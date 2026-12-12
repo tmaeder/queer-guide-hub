@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import ContactCenter from '@/components/admin/contact-center/ContactCenter';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, Send, Trash2, Plus } from '@/components/icons';
@@ -122,8 +124,25 @@ function TabButton({
 }
 
 export default function AdminMailbox() {
-  const { user } = useAuth();
   const { isAdmin } = useAdminRoles();
+  const [params, setParams] = useSearchParams();
+  if (!isAdmin) return <StaffMailbox />;
+  if (params.get('view') === 'staff')
+    return (
+      <>
+        <Button variant="ghost" className="mb-4" onClick={() => setParams({})}>
+          ← Contact center
+        </Button>
+        <StaffMailbox internalOnly />
+      </>
+    );
+  return <ContactCenter onStaff={() => setParams({ view: 'staff' })} />;
+}
+
+export function StaffMailbox({ internalOnly = false }: { internalOnly?: boolean }) {
+  const { user } = useAuth();
+  const { isAdmin: adminRole } = useAdminRoles();
+  const isAdmin = adminRole && !internalOnly;
   const uid = user?.id ?? '';
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('inbox');
