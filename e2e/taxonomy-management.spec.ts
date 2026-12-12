@@ -151,7 +151,9 @@ for (const family of taxonomyFamilies) {
       taxonomy.own(target.id);
       await page.goto('/admin/taxonomies');
       await expect(page.getByRole('heading', { name: 'Taxonomies', exact: true })).toBeVisible();
-      await page.getByRole('link', { name: target.label, exact: true }).click();
+      // Scoped to <main>: the admin sidebar also links some taxonomies (Tags)
+      // under the same accessible name.
+      await page.getByRole('main').getByRole('link', { name: target.label, exact: true }).click();
       await page.getByRole('button', { name: /^New / }).press('Enter');
       await page.getByRole('textbox', { name: target.titleInput, exact: true }).fill(name);
       if (target.hasSlug) await page.getByRole('textbox', { name: /^Slug\*?$/ }).fill(taxonomy.key);
