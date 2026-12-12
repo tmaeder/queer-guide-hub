@@ -76,7 +76,10 @@ export function TripContextBar() {
     <div
       role="region"
       aria-label={t('trips.contextBar.ariaLabel', 'Active trip context')}
-      className="fixed bottom-20 left-4 right-20 z-[1099] md:sticky md:inset-x-auto md:bottom-auto md:top-[var(--header-pinned-bottom)] md:px-6 md:py-2"
+      // --z-floating-bar, not 1099: at 1099 this bar sat above every dialog,
+      // sheet and popover (z-50), so on a phone it covered the bottom of any
+      // that opened while a trip was active.
+      className="fixed bottom-20 left-4 right-20 z-[var(--z-floating-bar)] md:sticky md:inset-x-auto md:bottom-auto md:top-[var(--header-pinned-bottom)] md:px-6 md:py-2"
     >
       <div className="mx-auto flex min-h-12 max-w-[1400px] items-center gap-2 rounded-element bg-foreground px-4 py-2 text-background md:min-h-10 md:rounded-none md:bg-background md:text-foreground">
         <button
