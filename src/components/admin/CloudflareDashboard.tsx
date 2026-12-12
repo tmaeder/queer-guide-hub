@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import {
   cloudflareAPI,
+  CLOUDFLARE_DASHBOARD_SECTIONS,
   type CloudflareAnalytics,
   type CloudflareZoneInfo,
   type CloudflareSecuritySettings,
@@ -53,7 +54,7 @@ export function CloudflareDashboard() {
         cloudflareAPI.getSecuritySettings(),
         cloudflareAPI.getPerformanceSettings(),
       ]);
-      const keys = ['analytics', 'zoneInfo', 'securitySettings', 'performanceSettings'] as const;
+      const keys = CLOUDFLARE_DASHBOARD_SECTIONS;
       const errors: NonNullable<CloudflareStats['errors']> = {};
       results.forEach((result, index) => {
         if (result.status === 'rejected') {

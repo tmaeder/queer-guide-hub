@@ -5,13 +5,12 @@ import { useAdminReviewSummary } from '@/hooks/useAdminReview';
  * (shared useAdminCounts), berry active indicator, and a collapse-to-icon-rail.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router';
 import {
   ChevronDown,
   LogOut,
   Layers,
-  Shield,
   Search as SearchIcon,
   Star,
   PanelLeftClose,
@@ -34,7 +33,7 @@ import { useTheme } from '@/components/theme/ThemeProvider';
 import { useAuth } from '@/hooks/useAuth';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { roleAtLeast } from '@/config/adminRoles';
-import { useAdminCounts, readCount } from '@/hooks/useAdminCounts';
+import { useAdminNavigationCounts } from '@/hooks/useAdminNavigationCounts';
 import { useAdminNavPins } from '@/hooks/useAdminNavPins';
 import { cn } from '@/lib/utils';
 import { badgeVariants } from '@/components/ui/badge';
@@ -50,30 +49,68 @@ function IconBadge({
   size?: number;
 }) {
   return (
-    <div className="w-7 h-7 flex items-center justify-center text-muted-foreground">
+    <div className="w-7 h-7 flex items-center justify-center text-current">
       <Icon size={size} />
     </div>
   );
 }
 
-function CountBadge({ count, overdue }: { count: number | undefined; overdue?: number }) {
-  if (count === undefined) return null;
+function CountBadge({
+  count,
+  overdue,
+  unit,
+  approximate,
+  asOf,
+  active,
+  id,
+}: {
+  count: number | undefined;
+  overdue?: number;
+  unit: string;
+  approximate?: boolean;
+  asOf?: string;
+  active?: boolean;
+  id: string;
+}) {
+  const description =
+    count === undefined
+      ? 'Count unavailable'
+      : `${approximate ? 'About ' : ''}${count.toLocaleString('en')} ${unit}${overdue ? `, ${overdue} overdue` : ''}${asOf ? ` · Updated ${new Date(asOf).toLocaleString('en')}` : ''}`;
+
   const hasOverdue = (overdue ?? 0) > 0;
   return (
-    <span className="inline-flex items-center gap-1">
+    <span title={description} className="inline-flex shrink-0 items-center gap-1 tabular-nums">
+      {/* Hidden from the link's NAME, still read through the link's
+          aria-describedby: a description reference resolves hidden nodes. */}
+      <span id={id} className="sr-only" aria-hidden="true">
+        {description}
+      </span>
       {hasOverdue && (
         <Tooltip>
           <TooltipTrigger asChild>
             <span
-              aria-label={`${overdue} overdue`}
-              className="inline-block w-1.5 h-1.5 rounded-full bg-destructive"
+              aria-hidden="true"
+              className={cn(
+                'inline-block w-1.5 h-1.5 rounded-full bg-destructive',
+                active && 'ring-1 ring-background',
+              )}
             />
           </TooltipTrigger>
           <TooltipContent>{overdue} overdue</TooltipContent>
         </Tooltip>
       )}
-      <span className={badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' })}>
-        {count >= 1000 ? `${(count / 1000).toFixed(1)}k` : count}
+      <span
+        aria-hidden="true"
+        className={cn(
+          badgeVariants({ variant: hasOverdue ? 'count-alert' : 'count' }),
+          active && 'bg-background text-foreground',
+        )}
+      >
+        {count === undefined
+          ? '—'
+          : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
+              count,
+            )}
       </span>
     </span>
   );
@@ -93,7 +130,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   const { effectiveRole } = useGranularRoles();
   const isAdmin = effectiveRole === 'admin';
 
-  const { data: counts, isLoading: countsLoading } = useAdminCounts();
+  const { data: counts, isLoading: countsLoading } = useAdminNavigationCounts();
   // The queue workspace supplies these exact totals through its own request.
   const review = useAdminReviewSummary(
     !['/admin', '/admin/governance', '/admin/inbox', '/admin/review'].includes(
@@ -149,17 +186,30 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // ("this field is empty"), which would badge the nav with 335k instead of 54k.
         count: review.data?.human_total ?? review.data?.ready_total ?? review.data?.decisions_total,
         overdue: review.data?.overdue_total ?? 0,
-        hasCount: true,
+        unit: 'pending reviews',
+        approximate: false,
       };
-    const key = item.countTable ?? item.reviewCountKey;
-    const { count, overdue } = readCount(counts, key);
-    return { count, overdue, hasCount: Boolean(item.countTable || item.reviewCountKey) };
+    const metadata = counts[item.id];
+    return {
+      count: metadata?.count,
+      overdue: 0,
+      unit: metadata?.unit ?? item.label.toLowerCase(),
+      approximate: metadata?.approximate,
+      asOf: metadata?.asOf,
+    };
   };
 
-  const isItemActive = (item: AdminNavItem) =>
-    item.route === '/admin'
-      ? location.pathname === '/admin'
-      : location.pathname === item.route || location.pathname.startsWith(item.route + '/');
+  const isItemActive = (item: AdminNavItem) => {
+    const [pathname, search] = item.route.split('?');
+    const pathMatches =
+      location.pathname === pathname ||
+      (pathname !== '/admin' && location.pathname.startsWith(pathname + '/'));
+    if (!pathMatches) return false;
+    const currentParams = new URLSearchParams(location.search);
+    return [...new URLSearchParams(search)].every(
+      ([key, value]) => currentParams.get(key) === value,
+    );
+  };
 
   /**
    * The ONE row that may announce itself as the current page.
@@ -179,9 +229,9 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
       if (isItemActive(item) && item.route.length > best.length) best = item.route;
     }
     return best;
-    // isItemActive closes over location.pathname, which is the real dependency.
+    // Query-based destinations share a pathname but select different workspace views.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleItems, location.pathname]);
+  }, [visibleItems, location.pathname, location.search]);
 
   // Keep the current destination in view without moving the page itself.
   useEffect(() => {
@@ -218,36 +268,53 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   // navigate() did.
   function NavRow({ item }: { item: AdminNavItem }) {
     const active = item.route === currentRoute;
-    const { count, overdue, hasCount } = itemCount(item);
+    const { count, overdue, unit, approximate, asOf } = itemCount(item);
+    const countId = useId();
     const pinned = isPinned(item.id);
 
     const link = (
       <Link
         to={item.route}
+        // Expanded, the visible label IS the name; an aria-label here made the
+        // name drop the visible count (axe label-content-name-mismatch, WCAG
+        // 2.5.3). Collapsed, the row shows only an icon, so it needs one.
+        aria-label={collapsed ? item.label : undefined}
+        aria-describedby={!collapsed ? countId : undefined}
         // Screen readers announce the current page from `aria-current`, where
         // sighted users read the fill. Keyed on `currentRoute`, NOT on
         // `active` — see the comment there; `active` is true for every
         // ancestor row and would claim the page three times over.
         aria-current={item.route === currentRoute ? 'page' : undefined}
         className={cn(
-          'rounded-element mx-1.5 mb-px py-1.5 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-12px)] no-underline text-foreground',
+          'rounded-element mx-2 mb-1 min-h-10 py-1.5 pr-8 inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%-16px)] no-underline',
           active
-            ? 'bg-muted font-semibold border-l border-border-hairline pl-4'
-            : 'pl-4.5 border-l border-transparent',
+            ? 'bg-foreground text-background font-semibold border-l-2 border-foreground pl-2'
+            : 'pl-2 border-l-2 border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
         )}
       >
-        <span className="min-w-9 flex">
+        <span className="flex shrink-0">
           <IconBadge icon={item.icon} />
         </span>
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
-            {hasCount &&
-              (countsLoading ? (
-                <Skeleton className="w-7 h-[18px] rounded-full" />
-              ) : (
-                <CountBadge count={count} overdue={overdue} />
-              ))}
+            {countsLoading && count === undefined ? (
+              <Skeleton
+                id={countId}
+                aria-label="Loading count"
+                className="w-7 h-[18px] rounded-full"
+              />
+            ) : (
+              <CountBadge
+                count={count}
+                overdue={overdue}
+                unit={unit}
+                approximate={approximate}
+                asOf={asOf}
+                active={active}
+                id={countId}
+              />
+            )}
           </>
         )}
       </Link>
@@ -280,7 +347,10 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
             togglePin(item.id);
           }}
           className={cn(
-            'absolute right-8 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground',
+            'absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-element focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            active
+              ? 'text-background/70 hover:text-background focus-visible:ring-background'
+              : 'text-muted-foreground hover:text-foreground',
             // `focus-visible:` is load-bearing, not polish. The pin is
             // opacity-0 until the row is hovered, but it has always been
             // TABBABLE — so a keyboard user could land on a control they
@@ -314,7 +384,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         {items.map((item, index) => (
           <div key={item.id}>
             {!collapsed && item.group && item.group !== items[index - 1]?.group && (
-              <div className="mx-4 mt-2 mb-0.5 text-3xs font-semibold uppercase tracking-label text-muted-foreground">
+              <div className="mx-4 mt-2 mb-0.5 text-xs2 font-medium text-muted-foreground">
                 {item.group}
               </div>
             )}
@@ -364,11 +434,11 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         <div
           className={cn(
             'border-b border-border',
-            collapsed ? 'px-2 py-4' : 'px-6 py-6',
+            collapsed ? 'px-2 py-4' : 'px-4 py-4',
             inDrawer && 'pe-16',
           )}
         >
-          <div className="flex items-center gap-4">
+          <div className={cn('flex items-center gap-2', collapsed && 'flex-col')}>
             {inDrawer ? (
               brandLink
             ) : (
@@ -380,17 +450,26 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight leading-tight">Admin Console</p>
-                <p className="text-xs2 text-muted-foreground">Editorial workspace</p>
               </div>
             )}
-            {!collapsed && isAdmin && (
+            {!inDrawer && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="ml-auto flex items-center text-foreground">
-                    <Shield size={14} />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleCollapsed}
+                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      !collapsed && 'ml-auto',
+                    )}
+                  >
+                    {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+                  </button>
                 </TooltipTrigger>
-                <TooltipContent>Admin role</TooltipContent>
+                <TooltipContent side="right">
+                  {collapsed ? 'Expand navigation' : 'Collapse navigation'}
+                </TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -409,7 +488,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Find a page…"
-                className="h-10 pl-8 text-13 rounded-element"
+                className="h-10 border-transparent bg-muted/50 pl-8 text-13 rounded-element shadow-none"
                 aria-label="Search navigation"
               />
             </div>
@@ -417,7 +496,11 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         )}
 
         {/* Scrollable nav area */}
-        <div ref={navigationRef} className="min-h-0 flex-1 overflow-auto py-1">
+        <nav
+          ref={navigationRef}
+          aria-label="Admin navigation"
+          className="min-h-0 flex-1 overflow-auto py-2"
+        >
           {searching ? (
             <div className="flex flex-col">
               {searchResults.length === 0 ? (
@@ -434,7 +517,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                   <div className="mx-1.5 mt-1 mb-px py-1 px-2 inline-flex items-center gap-2">
                     <Pin size={12} className="text-muted-foreground/70" aria-hidden />
                     <span className="text-2xs font-bold tracking-[0.08em] text-muted-foreground">
-                      PINNED
+                      Pinned
                     </span>
                   </div>
                   {pinnedItems.map(({ item }) => (
@@ -463,7 +546,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           }}
                           className={cn(
                             'mx-2 mb-2 flex h-12 w-12 items-center justify-center rounded-element hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isCurrentSection && 'bg-muted',
+                            isCurrentSection && 'bg-foreground text-background',
                           )}
                         >
                           <section.icon size={18} aria-hidden="true" />
@@ -487,8 +570,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                         <button
                           type="button"
                           aria-expanded={isOpen}
-                          className="w-[calc(100%-12px)] rounded-element mx-1.5 mb-px py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          style={{ marginTop: sectionIdx === 0 ? 4 : 0 }}
+                          className="w-[calc(100%-16px)] rounded-element mx-2 mb-1 py-1 px-2 inline-flex items-center gap-2 min-h-10 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <span
                             className={cn(
@@ -498,11 +580,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                           >
                             <ChevronDown size={14} />
                           </span>
-                          <span className="flex-1 text-left text-2xs font-bold tracking-[0.08em] text-muted-foreground">
-                            {section.label.toUpperCase()}
-                          </span>
-                          <span className="text-2xs font-medium text-muted-foreground">
-                            {items.length}
+                          <span className="flex-1 text-left text-xs font-semibold text-muted-foreground">
+                            {section.label}
                           </span>
                         </button>
                       </CollapsibleTrigger>
@@ -520,27 +599,14 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
               })}
             </>
           )}
-        </div>
-
-        {/* Collapse toggle */}
-        {!inDrawer && (
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="border-t border-border px-4 py-2 inline-flex items-center gap-2 text-muted-foreground hover:text-muted-foreground hover:bg-muted/40"
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            {!collapsed && <span className="text-2xs font-medium">Collapse</span>}
-          </button>
-        )}
+        </nav>
 
         {/* User info footer. Theme toggle and sign-out live OUTSIDE the
             !collapsed guard: with the public header gone they are the only
             copies in the app, and the collapsed state is persisted. */}
         <div
           className={cn(
-            'border-t border-border flex gap-4 bg-muted/40',
+            'border-t border-border flex gap-2',
             collapsed ? 'flex-col items-center px-2 py-4' : 'items-center px-4 py-4',
           )}
         >
@@ -567,8 +633,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 className={cn(
-                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
-                  inDrawer ? 'h-11 w-11' : 'p-1',
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'h-8 w-8',
                 )}
               >
                 {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
@@ -585,8 +651,8 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                 onClick={() => supabase.auth.signOut()}
                 aria-label="Sign out"
                 className={cn(
-                  'rounded-element text-muted-foreground hover:bg-muted hover:text-muted-foreground transition-colors flex items-center justify-center flex-shrink-0',
-                  inDrawer ? 'h-11 w-11' : 'p-1',
+                  'rounded-element text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors flex items-center justify-center flex-shrink-0',
+                  inDrawer ? 'h-11 w-11' : 'h-8 w-8',
                 )}
               >
                 <LogOut size={14} />

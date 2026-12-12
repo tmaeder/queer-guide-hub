@@ -167,3 +167,10 @@ export class CloudflareAPI {
 }
 
 export const cloudflareAPI = new CloudflareAPI();
+
+export const CLOUDFLARE_DASHBOARD_SECTIONS = [
+  'analytics',
+  'zoneInfo',
+  'securitySettings',
+  'performanceSettings',
+] as const;
