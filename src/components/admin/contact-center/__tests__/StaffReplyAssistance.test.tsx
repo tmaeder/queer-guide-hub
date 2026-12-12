@@ -72,6 +72,15 @@ describe('Reply assistance and recovery', () => {
     await waitFor(() => expect(mocks.close).toHaveBeenCalled());
     expect(mocks.draft?.body).toBe('Updated wording');
   });
+  it('keeps an intentionally cleared saved draft empty after closing', async () => {
+    mocks.draft = { body: 'Old wording', request_id: 'saved-request', locked: false };
+    mount();
+    fireEvent.change(await screen.findByLabelText('Reply message'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save & close' }));
+    await waitFor(() => expect(mocks.close).toHaveBeenCalled());
+    expect(mocks.draft?.body).toBe('');
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
   it('AI preview never overwrites the current draft or sends a message', async () => {
     mount();
     const input = await screen.findByLabelText('Reply message');

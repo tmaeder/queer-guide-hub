@@ -248,7 +248,7 @@ function ReplyComposer({
   const busy = send.isPending || save.isPending || editAgain.isPending;
   const close = async () => {
     if (busy) return;
-    if (ticketId && body.trim()) {
+    if (ticketId && (body.trim() || savedDraft)) {
       try {
         await save.mutateAsync();
       } catch {
@@ -426,12 +426,16 @@ function ReplyComposer({
             </Button>
           )}
           {ticketId && !attempted && (
-            <Button variant="outline" disabled={busy || !body.trim()} onClick={() => save.mutate()}>
+            <Button
+              variant="outline"
+              disabled={busy || (!body.trim() && !savedDraft)}
+              onClick={() => save.mutate()}
+            >
               Save draft
             </Button>
           )}
           <Button variant="outline" disabled={busy} onClick={() => void close()}>
-            {ticketId && body.trim() ? 'Save & close' : 'Close'}
+            {ticketId && (body.trim() || savedDraft) ? 'Save & close' : 'Close'}
           </Button>
           <Button disabled={busy || !body.trim() || ai.isPending} onClick={() => send.mutate()}>
             {send.isPending ? 'Sending…' : attempted ? 'Retry reply' : 'Send reply'}
