@@ -7,6 +7,8 @@ vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 const calls: { op: string; arg?: unknown }[] = [];
 let rows: unknown[] = [];
+let writeError: unknown = null;
+let writeGate: Promise<void> | null = null;
 
 vi.mock('@/integrations/supabase/client', () => {
   const chain = () => {
@@ -16,7 +18,18 @@ vi.mock('@/integrations/supabase/client', () => {
       return c;
     };
     for (const op of ['select', 'delete', 'update', 'insert', 'or', 'eq']) c[op] = rec(op);
-    c.then = (res: (v: unknown) => void) => res({ data: rows, error: null });
+    let isWrite = false;
+    for (const op of ['delete', 'update', 'insert']) {
+      c[op] = (arg?: unknown) => {
+        isWrite = true;
+        calls.push({ op, arg });
+        return c;
+      };
+    }
+    c.then = async (res: (v: unknown) => void) => {
+      if (isWrite && writeGate) await writeGate;
+      res({ data: rows, error: isWrite ? writeError : null });
+    };
     return c;
   };
   return { supabase: { from: () => chain() } };
@@ -39,6 +52,8 @@ const ops = () => calls.map((c) => c.op);
 describe('useUserRelationships writes', () => {
   beforeEach(() => {
     calls.length = 0;
+    writeError = null;
+    writeGate = null;
   });
 
   it('unfriend also removes a friendship the other person started', async () => {
@@ -64,7 +79,13 @@ describe('useUserRelationships writes', () => {
 
   it('adding someone who already requested you accepts their request instead of a mirror row', async () => {
     rows = [
-      { id: 'r1', user_id: 'them', target_user_id: 'me', relationship_type: 'friend', status: 'pending' },
+      {
+        id: 'r1',
+        user_id: 'them',
+        target_user_id: 'me',
+        relationship_type: 'friend',
+        status: 'pending',
+      },
     ];
     const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.relationships).toHaveLength(1));
@@ -76,7 +97,13 @@ describe('useUserRelationships writes', () => {
 
   it('a rejected request still reads as pending to its sender', async () => {
     rows = [
-      { id: 'r1', user_id: 'me', target_user_id: 'them', relationship_type: 'friend', status: 'rejected' },
+      {
+        id: 'r1',
+        user_id: 'me',
+        target_user_id: 'them',
+        relationship_type: 'friend',
+        status: 'rejected',
+      },
     ];
     const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.relationships).toHaveLength(1));
@@ -91,9 +118,66 @@ describe('useUserRelationships writes', () => {
     const b = renderHook(() => useUserRelationships(), { wrapper });
     await waitFor(() => expect(b.result.current.hasLoaded).toBe(true));
     rows = [
-      { id: 'r1', user_id: 'me', target_user_id: 'them', relationship_type: 'friend', status: 'accepted' },
+      {
+        id: 'r1',
+        user_id: 'me',
+        target_user_id: 'them',
+        relationship_type: 'friend',
+        status: 'accepted',
+      },
     ];
     await act(() => a.result.current.removeRelationship('x'));
     await waitFor(() => expect(b.result.current.getFriends()).toHaveLength(1));
+  });
+  it('keeps actions busy in every consumer until a write finishes', async () => {
+    rows = [];
+    let release!: () => void;
+    writeGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const wrapper = makeWrapper();
+    const a = renderHook(() => useUserRelationships(), { wrapper });
+    const b = renderHook(() => useUserRelationships(), { wrapper });
+    await waitFor(() => expect(b.result.current.hasLoaded).toBe(true));
+    let pending!: ReturnType<typeof a.result.current.addFriend>;
+    act(() => {
+      pending = a.result.current.addFriend('them');
+    });
+    await waitFor(() => expect(b.result.current.loading).toBe(true));
+    await act(async () => {
+      release();
+      await pending;
+    });
+    await waitFor(() => expect(b.result.current.loading).toBe(false));
+  });
+
+  it('invalidates friend ids, profile visibility, counts and inbox after acceptance', async () => {
+    rows = [];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useUserRelationships(), { wrapper });
+    await act(() => result.current.acceptFriendRequest('r1'));
+    for (const queryKey of [
+      ['user-relationships', 'me'],
+      ['friend-ids', 'me'],
+      ['friend-profiles'],
+      ['social-summary'],
+      ['inbox-feed', 'me'],
+      ['inbox-unread', 'me'],
+    ])
+      expect(invalidate).toHaveBeenCalledWith({ queryKey });
+  });
+
+  it('returns write failures and clears pending state', async () => {
+    rows = [];
+    writeError = { message: 'Denied' };
+    const { result } = renderHook(() => useUserRelationships(), { wrapper: makeWrapper() });
+    await act(async () => {
+      expect(await result.current.addFriend('them')).toEqual({ error: 'Denied' });
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
   });
 });
