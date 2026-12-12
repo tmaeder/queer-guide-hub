@@ -10,6 +10,7 @@ import { StagingPreview } from './StagingPreview';
 import { FieldDiffView, computeFieldDiffs } from './FieldDiffView';
 import { ActionBar } from './ActionBar';
 import { DedupPairCompare } from './DedupPairCompare';
+import { DedupFieldMerge } from './DedupFieldMerge';
 import { MessageReportEvidence } from './MessageReportEvidence';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import {
@@ -290,9 +291,22 @@ export function TriageDetailPanel({
                   entityType={item.content_type}
                   meta={meta}
                   keepId={keepId}
-                  onFlip={(value) => onAnswersChange({ keepId: value })}
+                  onFlip={(value) =>
+                    onAnswersChange({ keepId: value, mergeFields: {}, mergeRevision: undefined })
+                  }
                   flipped={Boolean(keepId && keepId !== originalKeepId)}
+                  fieldsEditable={!answers.parentId}
                 />
+                {!answers.parentId && (
+                  <DedupFieldMerge
+                    key={`${item.id}:${keepId}`}
+                    reviewId={item.id}
+                    keepId={keepId}
+                    answers={answers}
+                    onChange={onAnswersChange}
+                    disabled={isActionLoading}
+                  />
+                )}
                 {item.content_type === 'event' && (
                   <ProgrammeChildChoice
                     meta={meta}
