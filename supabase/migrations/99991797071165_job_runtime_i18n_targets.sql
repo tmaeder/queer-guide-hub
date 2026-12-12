@@ -197,7 +197,9 @@ DO $verify$
 DECLARE
   v_src text;
 BEGIN
-  v_src := pg_get_functiondef('public.run_i18n_translation_dispatch(integer)'::regprocedure);
+  -- Comments stripped, so prose cannot satisfy or trip these checks.
+  v_src := regexp_replace(pg_get_functiondef('public.run_i18n_translation_dispatch(integer)'::regprocedure),
+                          '--[^' || chr(10) || ']*', '', 'g');
   IF position('net.http_post' IN v_src) > 0 THEN
     RAISE EXCEPTION 'run_i18n_translation_dispatch still posts through pg_net';
   END IF;
@@ -214,7 +216,8 @@ BEGIN
   END IF;
 
   IF position('runtime_jobs j WHERE j.dedupe_key'
-              IN pg_get_functiondef('public.i18n_dispatch_signals()'::regprocedure)) = 0 THEN
+              IN regexp_replace(pg_get_functiondef('public.i18n_dispatch_signals()'::regprocedure),
+                                '--[^' || chr(10) || ']*', '', 'g')) = 0 THEN
     RAISE EXCEPTION 'i18n_dispatch_signals does not count open translation jobs';
   END IF;
 END
