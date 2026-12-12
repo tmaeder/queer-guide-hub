@@ -1,3 +1,17 @@
+-- ── History repair (2026-12-12) ─────────────────────────────────────────────
+-- Prod's schema_migrations records version 20260619180000 as "20260619180000_extract_worker_circuit_breakers", not as this
+-- file's original name (search_documents_tags_facet_all_types). db push matches by version, so the SQL that
+-- was in this file never ran AT THIS VERSION, and the SQL prod recorded here
+-- was in no repo file at this version.
+--
+-- The objects the original SQL creates already exist on prod (applied by other
+-- means, and superseded since), so this file is NOT renumbered: a new version
+-- would make db push run months-old definitions over the current ones.
+-- Instead it keeps the original SQL (a from-scratch rebuild still needs it) and
+-- appends, verbatim, the statement prod recorded at this version. db push skips
+-- the version as already applied, so nothing runs on prod.
+-- ─────────────────────────────────────────────────────────────────────────────
+
 -- Tags as a first-class discovery axis — Phase 3.
 --
 -- Extend the search_documents index builders so facets->'tags' is populated for
@@ -175,3 +189,13 @@ as $function$
     price_min=excluded.price_min, price_max=excluded.price_max,
     slug=excluded.slug, image_url=excluded.image_url, updated_at=now();
 $function$;
+
+-- ── Recorded on prod at this version as "20260619180000_extract_worker_circuit_breakers" (verbatim from schema_migrations.statements) ──
+INSERT INTO public.api_circuit_breakers (api_name, state, threshold, reset_timeout_seconds)
+VALUES
+  ('deepcrawl_extract', 'closed', 5, 300),
+  ('cf_browser_render', 'closed', 5, 600)
+ON CONFLICT (api_name) DO UPDATE
+  SET threshold = EXCLUDED.threshold,
+      reset_timeout_seconds = EXCLUDED.reset_timeout_seconds,
+      updated_at = now();
