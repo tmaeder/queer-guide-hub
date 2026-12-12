@@ -128,6 +128,14 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
     exempt: 'The admin 404 is shell chrome, not content. Restyled in place.',
   },
   {
+    path: 'marketing',
+    archetype: null,
+    exempt:
+      'A launcher: one card per marketing tool, each opening the tool on its own page. It ' +
+      'holds no records, runs, rules or decisions, so none of the eight frames describes it. ' +
+      'Adopts AdminArchetypeHeader only.',
+  },
+  {
     path: 'review',
     archetype: null,
     exempt:
