@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // calls get_admin_review_work_summary (~1.7 s of database time). This keeps the
 // stub from being dropped, and keeps it answering with the fields the sidebar
 // badge renders (AdminSidebar reads human_total / ready_total /
-// decisions_total and overdue_total).
+// decisions_total).
 
 const spec = readFileSync(join(process.cwd(), 'e2e/a11y-admin.spec.ts'), 'utf8');
 const code = spec.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -29,9 +29,7 @@ describe('a11y admin spec answers the review summary locally', () => {
   });
 
   it('gives the sidebar badge non-zero totals so it is still rendered and scanned', () => {
-    for (const field of ['human_total', 'overdue_total']) {
-      expect(sidebar).toContain(`review.data?.${field}`);
-      expect(code).toMatch(new RegExp(`\\b${field}: [1-9]`));
-    }
+    expect(sidebar).toContain('review.data?.human_total');
+    expect(code).toMatch(/\bhuman_total: [1-9]/);
   });
 });
