@@ -14,7 +14,7 @@ sources = re.findall(r"\('[^']+', '([^']+)', '[^']+', [123]\)", patch)
 content_tables = re.search(r'foreach v_table in array array\[([^]]+)\]', patch).group(1)
 redirect_tables = re.findall(r"'([^']+)'", re.findall(r'foreach v_table in array array\[([^]]+)\]', patch)[1])
 tables = set(sources + redirect_tables + re.findall(r"'([^']+)'", content_tables) + [
-    'regions', 'continents', 'image_assets', 'cms_media', 'admin_lifecycle_audit',
+    'contact_center_tickets', 'regions', 'continents', 'image_assets', 'cms_media', 'admin_lifecycle_audit',
     'community_submissions', 'admin_messages', 'scrape_sources', 'ingestion_sources',
     'content_graph_stats', 'styleguide_rules', 'styleguide_terms', 'styleguide_examples',
 ])
@@ -42,6 +42,7 @@ grant usage on schema public, api_private, auth to anon, authenticated, service_
 schema += '\n'.join(f'create table public.{table} ({special.get(table, "id integer")});' for table in sorted(tables))
 schema += """
 insert into profiles values (1),(2);
+insert into contact_center_tickets values (1),(2),(3);
 insert into countries values (1);
 insert into cities values (1),(2);
 insert into queer_villages values (1),(2),(3);
@@ -99,11 +100,13 @@ end$$;
 set request.staff_role='admin';
 do $$declare c jsonb := public.get_admin_navigation_counts(); begin
  if (c#>>'{all-content,count}')::bigint <> 25018 then raise exception 'Admin aggregate is incomplete'; end if;
+ if (c#>>'{postfach,count}')::bigint <> 3 or c#>>'{postfach,unit}' <> 'contact center tickets' then raise exception 'Contact center totals are incorrect'; end if;
  if (c#>>'{users,count}')::bigint <> 2 then raise exception 'User total is incorrect'; end if;
  if (c#>>'{content-graph,count}')::bigint <> 20 then raise exception 'Graph snapshot total is incorrect'; end if;
  if (c#>>'{marketing-overview,count}')::bigint <> 1 then raise exception 'Flyer short-link count is incorrect'; end if;
  if (select count(*) from jsonb_object_keys(c)) <> 33 then raise exception 'Missing backend navigation counts: %',c; end if;
 end$$;
+set request.staff_role='editor';
 set request.uid='00000000-0000-0000-0000-000000000009';
 do $$begin
  if (public.get_admin_navigation_counts()#>>'{postfach,count}')::bigint <> 0 then

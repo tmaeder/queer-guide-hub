@@ -127,6 +127,10 @@ begin
     jsonb_build_object('count', v_count, 'unit', 'staff messages'));
 
   if v_rank = 3 then
+    select count(*) into v_count from public.contact_center_tickets;
+    v_result := v_result || jsonb_build_object('postfach',
+      jsonb_build_object('count', v_count, 'unit', 'contact center tickets'));
+
     select count(*) into v_count from public.redirects
       where type = 'SHORT' and slug like 'flyer-%';
     v_result := v_result || jsonb_build_object('marketing-overview',
