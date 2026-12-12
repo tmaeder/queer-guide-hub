@@ -45,7 +45,17 @@ $idx$;
 
 -- The 2s limit above is for the index build only. CREATE STATISTICS and
 -- ANALYZE take a lock that writers do not wait on but autovacuum holds.
-set local lock_timeout = '120s';
+--
+-- These are session SETs, reset at the end of the file, not SET LOCAL.
+-- `supabase db push` does not wrap a migration in a transaction block, so a
+-- top-level SET LOCAL is a no-op there ("WARNING (25P01): SET LOCAL can only be
+-- used in transaction blocks" in the 2026-12-12 15:09 deploy), and the ANALYZE
+-- below then ran at the full default target under the 2-minute
+-- statement_timeout and was cancelled (SQLSTATE 57014). Measured on prod the
+-- same day: ANALYZE of these three columns at the default target ran past two
+-- minutes.
+set lock_timeout = '120s';
+set statement_timeout = '15min';
 
 do $stx$
 declare
@@ -64,9 +74,13 @@ $stx$;
 -- Full-table ANALYZE timed out on unrelated large content/translation columns,
 -- rolling back the index and blocking every following migration. Collect only
 -- the batch query's columns; title_i18n also covers all expression statistics.
--- Bound the initial sample; the normal target returns after this transaction.
-set local default_statistics_target = 25;
+-- Bound the initial sample (7,500 rows instead of 30,000); the normal target
+-- returns with the reset below.
+set default_statistics_target = 25;
 analyze public.news_articles (updated_at, title_i18n, title);
+reset default_statistics_target;
+reset statement_timeout;
+reset lock_timeout;
 
 do $verify$
 declare
