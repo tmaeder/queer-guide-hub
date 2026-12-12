@@ -18,7 +18,7 @@ grant execute on function auth.uid() to authenticated,anon;
 create function public.is_admin(user_id uuid) returns boolean language sql stable as $$ select user_id='00000000-0000-0000-0000-000000000003'::uuid $$;
 create type public.app_role as enum ('admin','moderator','editor');
 create function public.has_role(_user_id uuid,_role public.app_role) returns boolean language sql stable as $$ select _role='admin' and public.is_admin(_user_id) $$;
-create table public.organizations(id uuid primary key, name text, description text, website text, phone text, email text, address text, slug text, status text default 'active', duplicate_of_id uuid, updated_at timestamptz default now());
+create table public.organizations(id uuid primary key, name text, description text, website text, phone text, email text, address text, archived_at timestamptz,slug text, status text default 'active', duplicate_of_id uuid, updated_at timestamptz default now());
 create table public.venues(like public.organizations including all);
 alter table public.venues drop column status;
 create table public.hotels(like public.venues including all);
@@ -52,10 +52,17 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         native_checks = """
 begin;
+insert into public.hotels(id,name,slug,archived_at) values('20000000-0000-0000-0000-000000000002','Archived hotel','archived-hotel',now());
 insert into public.events(id,title,slug,start_date,group_id,created_by) values
  ('20000000-0000-0000-0000-000000000001','Native group event','native-group',now(),'30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+ begin
+  perform public.request_listing_ownership('hotels','20000000-0000-0000-0000-000000000002','https://example.org/team','Archived records must stay unavailable.');
+  raise exception 'Archived listing was exposed through ownership request';
+ exception when no_data_found then null;end;
+end$$;
 do $$declare n integer;begin
  update public.events set description='Creator edit' where slug='native-group';get diagnostics n=row_count;
  if n<>1 then raise exception 'Native group creator lost event editing';end if;
@@ -75,6 +82,13 @@ do $$declare n integer;begin
  if n<>1 then raise exception 'Group admin lost event editing';end if;
  delete from public.events where slug='native-group';get diagnostics n=row_count;
  if n<>1 then raise exception 'Group admin lost event deletion';end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+do $$begin
+ begin
+  perform public.request_listing_ownership('venues','10000000-0000-0000-0000-000000000001','https://example.org/team','Unconfirmed email account must not request ownership.');
+  raise exception 'Unconfirmed account requested ownership';
+ exception when insufficient_privilege then null;end;
 end$$;
 rollback;
 """

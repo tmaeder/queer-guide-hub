@@ -88,7 +88,7 @@ declare v_row jsonb; v_values jsonb; v_fields text[];
 begin
   v_fields := public.listing_owner_fields(p_type);
   execute format('select to_jsonb(t) from public.%I t where id = $1', p_type) into v_row using p_id;
-  if v_row is null or v_row->>'duplicate_of_id' is not null
+  if v_row is null or v_row->>'duplicate_of_id' is not null or v_row->>'archived_at' is not null
      or coalesce(v_row->>'status','active') not in ('active','published','approved') then
     raise exception 'Listing unavailable' using errcode = 'P0002';
   end if;
