@@ -9752,5 +9752,14 @@
       "price": "Precio",
       "currency": "Moneda"
     }
+  },
+  "provenance": {
+    "title": "Procedencia",
+    "added": "Añadido el {{date}}",
+    "addedBy": "Añadido por {{who}}",
+    "addedByOn": "Añadido por {{who}} el {{date}}",
+    "lastChecked": "Última comprobación: {{date}}",
+    "notChecked": "Aún no verificado de forma independiente.",
+    "correct": "Corregir esta página"
   }
 }

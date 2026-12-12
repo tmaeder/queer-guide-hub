@@ -9718,5 +9718,14 @@
     },
     "accountEmail": "Verified account email",
     "pages": "Listing pages"
+  },
+  "provenance": {
+    "title": "Provenance",
+    "added": "Added {{date}}",
+    "addedBy": "Added by {{who}}",
+    "addedByOn": "Added by {{who}} in {{date}}",
+    "lastChecked": "Last checked {{date}}",
+    "notChecked": "Not independently checked yet.",
+    "correct": "Correct this page"
   }
 }

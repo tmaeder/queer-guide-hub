@@ -9752,5 +9752,14 @@
       "price": "価格",
       "currency": "通貨"
     }
+  },
+  "provenance": {
+    "title": "出典",
+    "added": "{{date}}に追加",
+    "addedBy": "{{who}}が追加",
+    "addedByOn": "{{who}}が{{date}}に追加",
+    "lastChecked": "最終確認日 {{date}}",
+    "notChecked": "まだ独自に確認されていません。",
+    "correct": "このページを修正"
   }
 }

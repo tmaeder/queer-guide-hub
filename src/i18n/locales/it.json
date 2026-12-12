@@ -9752,5 +9752,14 @@
       "price": "Prezzo",
       "currency": "Valuta"
     }
+  },
+  "provenance": {
+    "title": "Provenienza",
+    "added": "Aggiunto il {{date}}",
+    "addedBy": "Aggiunto da {{who}}",
+    "addedByOn": "Aggiunto da {{who}} il {{date}}",
+    "lastChecked": "Ultimo controllo il {{date}}",
+    "notChecked": "Non ancora verificato in modo indipendente.",
+    "correct": "Correggi questa pagina"
   }
 }

@@ -9770,5 +9770,14 @@
       "price": "السعر",
       "currency": "العملة"
     }
+  },
+  "provenance": {
+    "title": "المصدر",
+    "added": "أُضيف في {{date}}",
+    "addedBy": "أضافه {{who}}",
+    "addedByOn": "أضافه {{who}} في {{date}}",
+    "lastChecked": "آخر تحقق في {{date}}",
+    "notChecked": "لم يتم التحقق منه بشكل مستقل بعد.",
+    "correct": "صحّح هذه الصفحة"
   }
 }
