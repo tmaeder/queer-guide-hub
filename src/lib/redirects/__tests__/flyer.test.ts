@@ -11,12 +11,14 @@ import { validateSlug } from '../validation';
 
 describe('flyer tracking', () => {
   it('gives every city and spot its own valid short-link slug', () => {
-    expect(flyerSlug('events', 'de', 'Zürich')).toBe('flyer-events-zurich');
-    expect(flyerSlug('help', 'en', 'Köln', 'CSD Straße')).toBe('flyer-help-koln-csd-strasse-en');
+    expect(flyerSlug('main', 'de', 'Zürich')).toBe('zurich');
+    expect(flyerSlug('events', 'de', 'Zürich')).toBe('zurich-events');
+    expect(flyerSlug('main', 'en', 'Zürich')).toBe('zurich-en');
+    expect(flyerSlug('help', 'en', 'Köln', 'CSD Straße')).toBe('koln-csd-strasse-help-en');
     const long = flyerSlug('venues', 'en', 'x'.repeat(80), 'y'.repeat(80));
     expect(validateSlug(long).valid).toBe(true);
     expect(long).toHaveLength(64);
-    expect(long.endsWith('-en')).toBe(true);
+    expect(long.endsWith('-venues-en')).toBe(true);
     expect(flyerSlug('venues', 'de', 'x'.repeat(80), 'y'.repeat(80))).not.toBe(long);
   });
 
