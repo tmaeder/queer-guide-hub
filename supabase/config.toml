@@ -4,6 +4,11 @@ project_id = "xqeacpakadqfxjxjcewc"
 # The handler requires the internal secret, service-role bearer or an admin.
 verify_jwt = false
 
+[functions.ingestion-domain-worker]
+# Deployed with verify_jwt off since it was created; the handler requires the
+# internal secret, service-role bearer or an admin.
+verify_jwt = false
+
 [api]
 enabled = true
 port = 54321
@@ -820,4 +825,8 @@ verify_jwt = false
 
 [functions.reply-to-staff-message]
 # Handler verifies the user JWT and requires the admin role before any read/send.
+verify_jwt = false
+
+[functions.contact-center-assist]
+# Handler verifies user JWT and current admin role before reading support context.
 verify_jwt = false

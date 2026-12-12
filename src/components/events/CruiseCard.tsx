@@ -10,8 +10,11 @@ import { formatSailingDates, type CruiseListItem } from '@/lib/cruise';
  * One sailing in the /events/cruises list. Facts are labelled fields, not
  * prose, so they stay filterable and readable at a glance. The whole card is
  * a link through an overlay sibling (never a wrapping <a>).
+ *
+ * `past`: the sailing has ended (the archive). Price and booking status
+ * describe nothing a reader can act on, so the card says "Sailed" instead.
  */
-export function CruiseCard({ cruise }: { cruise: CruiseListItem }) {
+export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; past?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || 'en';
   const route =
@@ -66,14 +69,20 @@ export function CruiseCard({ cruise }: { cruise: CruiseListItem }) {
               })}
             </p>
           )}
-          <div className="mt-auto flex items-baseline justify-between gap-2 pt-2">
-            <span className="text-15 font-bold">
-              {price ? t('events.cruise.priceFrom', 'From {{price}}', { price }) : ''}
-            </span>
-            <span className={soldOut ? 'text-13 font-semibold' : 'text-13 text-muted-foreground'}>
-              {t(`events.cruise.status.${cruise.booking_status}`)}
-            </span>
-          </div>
+          {past ? (
+            <p className="mt-auto pt-2 text-13 text-muted-foreground">
+              {t('events.cruise.sailed', 'Sailed')}
+            </p>
+          ) : (
+            <div className="mt-auto flex items-baseline justify-between gap-2 pt-2">
+              <span className="text-15 font-bold">
+                {price ? t('events.cruise.priceFrom', 'From {{price}}', { price }) : ''}
+              </span>
+              <span className={soldOut ? 'text-13 font-semibold' : 'text-13 text-muted-foreground'}>
+                {t(`events.cruise.status.${cruise.booking_status}`)}
+              </span>
+            </div>
+          )}
         </div>
       </Card>
       <LocalizedLink

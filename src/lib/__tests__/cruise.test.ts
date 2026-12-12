@@ -3,7 +3,9 @@ import {
   EMPTY_CRUISE_FILTERS,
   cruiseFiltersToParams,
   cruiseListArgs,
+  isSailingPast,
   parseCruiseFilters,
+  pastMonths,
   routeCoordinates,
   upcomingMonths,
   formatPortTime,
@@ -118,6 +120,8 @@ describe('cruise list filters', () => {
       ),
     );
     expect(f).toEqual({
+      when: 'upcoming',
+      q: null,
       month: '2027-02',
       region: 'caribbean',
       type: null,
@@ -127,6 +131,60 @@ describe('cruise list filters', () => {
     });
     expect(parseCruiseFilters(cruiseFiltersToParams(f))).toEqual(f);
     expect(parseCruiseFilters(new URLSearchParams('month=2027-13')).month).toBeNull();
+  });
+
+  it('reads past mode and a trimmed query, and drops sold-out hiding in the archive', () => {
+    const f = parseCruiseFilters(new URLSearchParams('when=past&q=%20Atlantis%20&available=1'));
+    expect(f.when).toBe('past');
+    expect(f.q).toBe('Atlantis');
+    expect(f.hideSoldOut).toBe(false);
+    expect(cruiseFiltersToParams(f).toString()).toBe('when=past&q=Atlantis');
+    expect(parseCruiseFilters(new URLSearchParams('when=bogus&q=%20%20')).when).toBe('upcoming');
+    expect(parseCruiseFilters(new URLSearchParams('q=%20%20')).q).toBeNull();
+    expect(parseCruiseFilters(new URLSearchParams(`q=${'x'.repeat(150)}`)).q).toHaveLength(100);
+  });
+
+  it('asks the RPC for the archive with no lower date bound', () => {
+    const args = cruiseListArgs(
+      { ...EMPTY_CRUISE_FILTERS, when: 'past', hideSoldOut: true, q: 'Bear' },
+      '2027-02-10',
+    );
+    expect(args.p_past).toBe(true);
+    expect(args.p_from).toBeNull();
+    expect(args.p_to).toBeNull();
+    expect(args.p_hide_sold_out).toBe(false);
+    expect(args.p_q).toBe('Bear');
+    const up = cruiseListArgs(EMPTY_CRUISE_FILTERS, '2027-02-10');
+    expect(up.p_from).toBe('2027-02-10');
+    // Not sent at all for the plain list, so it works against the old RPC.
+    expect(up).not.toHaveProperty('p_past');
+    expect(up).not.toHaveProperty('p_q');
+  });
+
+  it('keeps a past month whole instead of clamping it to today', () => {
+    const args = cruiseListArgs(
+      { ...EMPTY_CRUISE_FILTERS, when: 'past', month: '2025-03' },
+      '2027-02-10',
+    );
+    expect([args.p_from, args.p_to]).toEqual(['2025-03-01', '2025-03-31']);
+  });
+
+  it('lists past months newest first, ending with the current one', () => {
+    expect(pastMonths(new Date('2026-01-15T00:00:00Z'), 3)).toEqual([
+      '2026-01',
+      '2025-12',
+      '2025-11',
+    ]);
+  });
+
+  it('calls a sailing past only once its last day is over', () => {
+    expect(isSailingPast({ start_date: '2027-02-01', end_date: '2027-02-09' }, '2027-02-10')).toBe(
+      true,
+    );
+    expect(isSailingPast({ start_date: '2027-02-01', end_date: '2027-02-10' }, '2027-02-10')).toBe(
+      false,
+    );
+    expect(isSailingPast({ start_date: '2027-02-09', end_date: null }, '2027-02-10')).toBe(true);
   });
 
   it('turns a month into a date window that never starts in the past', () => {
