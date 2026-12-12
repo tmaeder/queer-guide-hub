@@ -30,10 +30,12 @@ export function ContributionsTab({
   if (!visible) {
     return (
       <p className="py-8 text-center text-13 text-muted-foreground">
-        Contributions hidden at this visibility.{' '}
+        {t('profile.contributions.hidden', {
+          defaultValue: 'Contributions hidden at this visibility.',
+        })}{' '}
         {isOwnProfile && (
           <LocalizedLink to={profileEditPath(userId, 'privacy')} className="underline">
-            Privacy settings
+            {t('profile.contributions.privacySettings', { defaultValue: 'Privacy settings' })}
           </LocalizedLink>
         )}
       </p>
@@ -61,7 +63,9 @@ export function ContributionsTab({
       {ownView && (
         <section id={submissions.id} aria-label={submissions.title} className="flex flex-col gap-4">
           <h3 className="font-sans text-title font-bold">{submissions.title}</h3>
-          <p className="text-13 text-muted-foreground -mt-2">Visible only to you.</p>
+          <p className="text-13 text-muted-foreground -mt-2">
+            {t('profile.contributions.onlyYou', { defaultValue: 'Visible only to you.' })}
+          </p>
           <UserSubmissionsList />
         </section>
       )}
@@ -69,7 +73,9 @@ export function ContributionsTab({
         <section id={watches.id} aria-label={watches.title} className="flex flex-col gap-4">
           <h3 className="font-sans text-title font-bold">{watches.title}</h3>
           <p className="text-13 text-muted-foreground -mt-2">
-            Sites we re-check for new content to import. Visible only to you.
+            {t('profile.contributions.watchesHint', {
+              defaultValue: 'Sites we re-check for new content to import. Visible only to you.',
+            })}
           </p>
           <WatchedSitesList />
         </section>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User } from '@/components/icons';
 import { BigHead } from '@bigheads/core';
@@ -31,6 +32,7 @@ export const AvatarDisplay = ({
   email,
   size = 'md',
 }: AvatarDisplayProps) => {
+  const { t } = useTranslation();
   const initialsUrl = generateAvatarUrl(email, sizePixels[size]);
   const dims = sizeStyles[size];
 
@@ -39,7 +41,10 @@ export const AvatarDisplay = ({
     return (
       <Avatar style={dims}>
         <>
-          <AvatarImage src={avatarUrl} alt="User avatar" />
+          <AvatarImage
+            src={avatarUrl}
+            alt={t('profile.avatarAlt', { defaultValue: 'User avatar' })}
+          />
           <AvatarFallback>
             <User size={16} />
           </AvatarFallback>
@@ -80,7 +85,10 @@ export const AvatarDisplay = ({
     return (
       <Avatar style={dims}>
         <>
-          <AvatarImage src={initialsUrl} alt="User avatar" />
+          <AvatarImage
+            src={initialsUrl}
+            alt={t('profile.avatarAlt', { defaultValue: 'User avatar' })}
+          />
           <AvatarFallback>
             <User size={16} />
           </AvatarFallback>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Globe, Music, BadgeCheck, ShieldCheck, EyeOff } from '@/components/icons';
 import { Twitter, Instagram, Linkedin, Github, Facebook, Youtube } from '@/components/icons/brand';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -21,6 +22,7 @@ interface SocialAccountsDisplayProps {
 }
 
 function AccountChip({ account, onClick }: { account: SocialAccount; onClick?: () => void }) {
+  const { t } = useTranslation();
   const handle = displayHandle(account);
   const name = account.title?.trim() || account.display_name || handle;
   const sensitive = account.sensitive || isSensitivePlatform(account.platform);
@@ -30,14 +32,21 @@ function AccountChip({ account, onClick }: { account: SocialAccount; onClick?: (
       target="_blank"
       onClick={onClick}
       rel={sensitive ? 'noopener noreferrer nofollow' : 'noopener noreferrer'}
-      aria-label={`${name} on ${account.platform}`}
+      aria-label={t('profile.links.onPlatform', {
+        name,
+        platform: account.platform,
+        defaultValue: `${name} on ${account.platform}`,
+      })}
       className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-hairline bg-background py-1.5 pl-2.5 pr-4 text-13 font-bold text-foreground no-underline transition-colors hover:border-foreground hover:bg-muted"
     >
       <PlatformIcon platform={account.platform} />
       <span className="truncate">{name}</span>
       <VerifiedMarker status={account.verified} />
       {sensitive && (
-        <span className="text-2xs font-bold text-muted-foreground" aria-label="Sensitive — 18+">
+        <span
+          className="text-2xs font-bold text-muted-foreground"
+          aria-label={t('profile.links.sensitive', { defaultValue: 'Sensitive, 18+' })}
+        >
           18+
         </span>
       )}
@@ -64,12 +73,23 @@ function PlatformIcon({ platform }: { platform: string }) {
 }
 
 function VerifiedMarker({ status }: { status: SocialAccount['verified'] }) {
+  const { t } = useTranslation();
   if (status === 'verified') {
-    return <BadgeCheck size={14} className="text-foreground" aria-label="Verified account" />;
+    return (
+      <BadgeCheck
+        size={14}
+        className="text-foreground"
+        aria-label={t('profile.links.verified', { defaultValue: 'Verified account' })}
+      />
+    );
   }
   if (status === 'linked') {
     return (
-      <ShieldCheck size={14} className="text-muted-foreground" aria-label="Self-linked account" />
+      <ShieldCheck
+        size={14}
+        className="text-muted-foreground"
+        aria-label={t('profile.links.selfLinked', { defaultValue: 'Self-linked account' })}
+      />
     );
   }
   return null;
@@ -134,13 +154,17 @@ export function SocialAccountsDisplay({
   onLinkClick,
   variant = 'cards',
 }: SocialAccountsDisplayProps) {
+  const { t } = useTranslation();
   const accounts = readAccounts(socialAccounts, socialLinks);
   if (accounts.length === 0) return null;
 
   if (variant === 'chips') {
     const ordered = [...accounts].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
     return (
-      <ul aria-label="Links" className="flex flex-wrap gap-2">
+      <ul
+        aria-label={t('profile.links.label', { defaultValue: 'Links' })}
+        className="flex flex-wrap gap-2"
+      >
         {ordered.map((account, i) => (
           <li key={`${account.platform}-${account.url}-${i}`} className="max-w-full">
             <AccountChip

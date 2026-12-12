@@ -2226,7 +2226,8 @@
       "activity": "النشاط",
       "dating": "المواعدة",
       "groups": "المجموعات",
-      "friends": "الأصدقاء"
+      "friends": "الأصدقاء",
+      "posts": "المنشورات"
     },
     "share": "مشاركة الملف",
     "report": "الإبلاغ عن الملف",
@@ -2350,6 +2351,265 @@
       "countMany": "{{count}} من الأصدقاء.",
       "noneListed": "لا أصدقاء للعرض.",
       "previewNote": "لا يرى الآخرون إلا الأصدقاء الذين يُظهرون لهم أصدقاءهم."
+    },
+    "social": {
+      "friends_one": "صديق",
+      "friends_other": "أصدقاء",
+      "groups_one": "مجموعة",
+      "groups_other": "مجموعات",
+      "posts_one": "منشور",
+      "posts_other": "منشورات",
+      "mutual": "{{count}} مشترك",
+      "summary": "ملخص المجتمع"
+    },
+    "trustTier": {
+      "aria": "مستوى الثقة: {{label}}. {{description}}",
+      "visitor": {
+        "label": "زائر",
+        "description": "عضو مسجّل الدخول. تعكس المستويات المساهمات، وليست تحققًا من الهوية."
+      },
+      "local": {
+        "label": "محلي",
+        "description": "ساهم بمشاركات مقبولة أو إشارات أمان."
+      },
+      "scout": {
+        "label": "مستكشف",
+        "description": "مساهم موثوق. يمكنه تعليم الأماكن كأماكن زارها شخصيًا."
+      },
+      "steward": {
+        "label": "مشرف",
+        "description": "المساهمات المراجعة تمر أسرع عبر الإشراف."
+      },
+      "guardian": {
+        "label": "حارس",
+        "description": "يمنحه الفريق. وصول مبكر إلى الميزات الجديدة."
+      }
+    },
+    "page": {
+      "metaTitle": "الملف الشخصي",
+      "shareTitle": "الملف الشخصي لـ {{name}}",
+      "shareTitleAnon": "ملف شخصي على queer.guide",
+      "shareText": "{{name}} على queer.guide",
+      "shareTextAnon": "ملف شخصي على queer.guide",
+      "linkCopied": "تم نسخ الرابط",
+      "linkCopiedBody": "تم نسخ رابط الملف الشخصي إلى الحافظة",
+      "shareThis": "شارك هذا الملف الشخصي",
+      "notFound": "الملف الشخصي غير موجود",
+      "notFoundBody": "هذا الملف الشخصي غير موجود أو تمت إزالته.",
+      "memberFallback": "عضو",
+      "joined": "تاريخ الانضمام: {{date}}",
+      "lockedFriends": "باقي هذا الملف الشخصي مرئي للأصدقاء فقط.",
+      "lockedPrivate": "باقي هذا الملف الشخصي خاص.",
+      "private": "ملف شخصي خاص",
+      "privateBody": "جعل هذا المستخدم ملفه الشخصي خاصًا.",
+      "backToDirectory": "العودة إلى الدليل",
+      "anonymous": "مستخدم مجهول"
+    },
+    "relationship": {
+      "unblock": "إلغاء الحظر",
+      "cancelRequest": "إلغاء الطلب",
+      "accept": "قبول",
+      "reject": "رفض",
+      "friends": "أصدقاء",
+      "unfriend": "إلغاء الصداقة",
+      "block": "حظر",
+      "addFriend": "إضافة صديق",
+      "sendRequest": "إرسال طلب صداقة",
+      "blockUser": "حظر المستخدم"
+    },
+    "viewAs": {
+      "groupLabel": "عرض الملف الشخصي كـ",
+      "label": "العرض كـ",
+      "lens": {
+        "you": "أنت",
+        "community": "المجتمع",
+        "public": "العامة"
+      }
+    },
+    "avatarAlt": "صورة المستخدم الرمزية",
+    "links": {
+      "onPlatform": "{{name}} على {{platform}}",
+      "sensitive": "محتوى حساس، 18+",
+      "verified": "حساب موثّق",
+      "selfLinked": "حساب أضافه صاحبه",
+      "label": "روابط"
+    },
+    "about": {
+      "empty": "لا يوجد شيء عنك هنا بعد.",
+      "addDetails": "أضف تفاصيل",
+      "or": "أو",
+      "identity": "الهوية",
+      "title": "نبذة",
+      "edit": "تعديل",
+      "work": "العمل",
+      "studied": "الدراسة",
+      "speaks": "اللغات",
+      "gender": "النوع الاجتماعي",
+      "orientation": "التوجه",
+      "relationship": "العلاقة",
+      "website": "الموقع",
+      "phone": "الهاتف",
+      "into": "الاهتمامات",
+      "editIdentity": "تعديل الهوية",
+      "whoCanSee": "من يمكنه رؤية هذا",
+      "adminAccess": "وصول المشرف",
+      "adminNotice": "وصول المشرف: يتم تسجيل ومراقبة الاطلاع على هذه المعلومات الحساسة لأغراض أمنية."
+    },
+    "activity": {
+      "empty": "لا يوجد نشاط بعد.",
+      "title": "النشاط الأخير",
+      "points": "+{{count}} نقطة",
+      "justNow": "الآن",
+      "events": {
+        "venue_checkin": "سجّل الحضور في مكان",
+        "venue_first_visit_bonus": "اكتشف مكانًا جديدًا",
+        "marketplace_favorite_added": "حفظ إعلانًا من السوق",
+        "marketplace_review_posted": "كتب مراجعة في السوق",
+        "marketplace_guide_completed": "أنهى دليلًا في السوق",
+        "profile_completion_milestone": "مرحلة في الملف الشخصي",
+        "profile_field_filled": "ملأ حقلًا في الملف الشخصي",
+        "contribution_submission_accepted": "تم قبول مساهمة",
+        "contribution_endorsement_received": "حصل على تزكية",
+        "group_joined": "انضم إلى مجموعة",
+        "group_post_created": "نشر في مجموعة",
+        "social_friend_accepted": "صداقة جديدة",
+        "event_rsvp": "أكّد حضور فعالية",
+        "trip_created": "بدأ رحلة"
+      }
+    },
+    "gaps": {
+      "later": "لاحقًا",
+      "username": {
+        "title": "احجز اسم المستخدم @ الخاص بك",
+        "body": "اسمك الدائم للإشارات ولرابط ملفك الشخصي.",
+        "cta": "احجز الآن"
+      },
+      "avatar": {
+        "title": "اجعل صورتك الرمزية تشبهك",
+        "body": "أعطيناك مظهرًا مبدئيًا. ارفع صورة، أو استوردها، أو صمّم صورتك.",
+        "cta": "اختر صورة رمزية"
+      },
+      "pronouns": {
+        "title": "أضف ضمائرك",
+        "body": "اختياري، يستغرق 30 ثانية. أنت تقرر من يراها.",
+        "cta": "أضف الضمائر"
+      },
+      "travel": {
+        "title": "خصّص سفرك",
+        "body": "حدّد الميزانية والأمان والاهتمامات لترتيب الرحلات والأماكن حسبك.",
+        "cta": "حدّد التفضيلات"
+      }
+    },
+    "bodyCard": {
+      "build": "البنية",
+      "height": "الطول",
+      "weight": "الوزن",
+      "top": "القميص",
+      "trousers": "البنطال",
+      "shoes": "الحذاء",
+      "underwear": "الملابس الداخلية",
+      "title": "الجسم والمقاسات"
+    },
+    "contributions": {
+      "hidden": "المساهمات مخفية في مستوى الرؤية هذا.",
+      "privacySettings": "إعدادات الخصوصية",
+      "onlyYou": "مرئي لك فقط.",
+      "watchesHint": "مواقع نعيد فحصها بحثًا عن محتوى جديد لاستيراده. مرئي لك فقط.",
+      "stars": "{{rating}} من 5 نجوم",
+      "noReviews": "لا توجد مراجعات بعد.",
+      "kindVenue": "مكان",
+      "kindMarketplace": "السوق",
+      "reviews": "المراجعات",
+      "submissions": "المساهمات المُرسلة",
+      "watches": "المواقع المتابَعة"
+    },
+    "watches": {
+      "everyWeeks": "كل {{count}} أسبوع",
+      "everyDays": "كل {{count}} يوم",
+      "everyHours": "كل {{count}} ساعة",
+      "everyMinutes": "كل {{count}} دقيقة",
+      "loading": "جارٍ تحميل المواقع المتابَعة",
+      "empty": "لا توجد مواقع متابَعة بعد. امسح رابطًا في صفحة الإرسال، ثم اختر «تابع هذا الموقع» لاستيراد المحتوى الجديد تلقائيًا.",
+      "checked": "تم الفحص {{date}}",
+      "notChecked": "لم يُفحص بعد",
+      "imported": "تم استيراد {{count}}",
+      "pause": "إيقاف المتابعة مؤقتًا",
+      "resume": "استئناف المتابعة",
+      "remove": "إزالة المتابعة",
+      "removeFailed": "تعذّرت إزالة المتابعة"
+    },
+    "travel": {
+      "private": "سجل السفر هذا خاص.",
+      "unknownCity": "مدينة غير معروفة",
+      "planTrip": "خطّط لرحلة",
+      "atlas": "الأطلس",
+      "badges": "الشارات",
+      "heatmap": "خريطة النشاط السنوية",
+      "fromTrips": "من رحلاتك",
+      "tripFallback": "رحلة",
+      "fromTrip": "من الرحلة: {{title}}",
+      "cityCompletion": "إكمال المدن",
+      "shareNote": "الإحصاءات التي تشاركها في الإعدادات أعلاه فقط هي ما يراه الآخرون.",
+      "saveNudge_one": "حفظت {{count}} مكانًا. حوّله إلى رحلة.",
+      "saveNudge_other": "حفظت {{count}} أماكن. حوّلها إلى رحلة.",
+      "saved": "المحفوظات",
+      "allSaved": "كل المحفوظات",
+      "nothingSaved": "لم تحفظ شيئًا بعد.",
+      "savedKind": {
+        "venues": "أماكن",
+        "events": "فعاليات",
+        "cities": "مدن",
+        "shop": "متجر",
+        "news": "أخبار"
+      },
+      "preferences": "تفضيلات السفر",
+      "visibility": "ظهور السفر"
+    },
+    "dating": {
+      "thisMember": "هذا العضو",
+      "interested": "مهتم بـ {{name}}؟",
+      "meetsRequirements": "يستوفي المتطلبات المتبادلة. التوافق دعوة للحديث، وليس موافقة على أي نشاط.",
+      "age": "العمر",
+      "build": "البنية",
+      "height": "الطول",
+      "role": "الدور",
+      "size": "المقاس",
+      "ownHint": "هكذا يرى الأعضاء الآخرون ملف المواعدة الخاص بك.",
+      "edit": "تعديل ملف المواعدة",
+      "atAGlance": "نظرة سريعة",
+      "into": "الاهتمامات",
+      "saferSex": "الجنس الآمن",
+      "notFilled": "لم يملأ {{name}} ملف المواعدة بعد.",
+      "hanky": "Hanky code",
+      "matched": "حصل توافق بينك وبين {{name}}",
+      "matchedHint": "أعجب كل منكما بالآخر. قل مرحبًا.",
+      "likeHint": "أبدِ إعجابك. إذا بادلك الإعجاب، يحصل توافق ويراه كلاكما في قائمة التوافقات.",
+      "message": "رسالة",
+      "kinkList": "قائمة الـ Kink",
+      "kinkOwn": "تظهر كل فئة للأشخاص الذين اخترتهم في قائمتك.",
+      "kinkShared": "ما يشاركه {{name}} معك.",
+      "kinkNotShared": "لم يشارك {{name}} قائمة الـ Kink معك. شارك قائمتك، أو اطلب المقارنة: المقارنة تُظهر فقط ما يعجبكما معًا.",
+      "fillChecklist": "املأ قائمتك"
+    },
+    "groups": {
+      "hidden": "المجموعات مخفية في مستوى الرؤية هذا.",
+      "countNone": "ليس عضوًا في أي مجموعة عامة.",
+      "countOne": "عضو في مجموعة واحدة.",
+      "countMany": "عضو في {{count}} مجموعات.",
+      "ownEmptyTitle": "لم تنضم إلى أي مجموعة بعد",
+      "emptyTitle": "لا توجد مجموعات بعد",
+      "ownEmptyDescription": "اعثر على مجتمع يناسبك.",
+      "emptyDescription": "لم ينضم هذا العضو إلى أي مجموعة عامة.",
+      "find": "ابحث عن مجموعات",
+      "manage": "إدارة مجموعاتي"
+    },
+    "privacySettings": "إعدادات الخصوصية",
+    "posts": {
+      "latest": "أحدث المنشورات",
+      "all": "كل المنشورات",
+      "hidden": "المنشورات مخفية في مستوى الرؤية هذا.",
+      "privacy": "إعدادات الخصوصية",
+      "openFeed": "افتح موجز المجتمع"
     }
   },
   "groups": {
@@ -4557,7 +4817,68 @@
       "hide": "إخفاء (مع الاحتفاظ بالبيانات)",
       "show": "إظهار الملف",
       "unsavedLabel": "الملف الحميم",
-      "saveFailed": "لم يُحفظ الملف الحميم: {{reason}}"
+      "saveFailed": "لم يُحفظ الملف الحميم: {{reason}}",
+      "fields": {
+        "aboutMe": "عنّي (اختياري)",
+        "aboutMePlaceholder": "بضعة أسطر عنك.",
+        "lookingFor": "ما أبحث عنه (اختياري)",
+        "lookingForPlaceholder": "ما الذي يستهويك الآن؟",
+        "sizeCm": "الحجم (سم)",
+        "heightCm": "الطول (سم)",
+        "notSet": "غير محدد",
+        "ageBand": "الفئة العمرية",
+        "angle": "الزاوية {{label}}",
+        "selectOne": "اختر خيارًا واحدًا"
+      },
+      "options": {
+        "penis": "قضيب",
+        "vagina": "مهبل",
+        "intersex": "ثنائي الجنس",
+        "prefer_not_to_say": "أفضّل عدم الإفصاح",
+        "slim": "نحيف",
+        "average": "متوسط",
+        "athletic": "رياضي",
+        "muscular": "مفتول العضلات",
+        "bear": "دب",
+        "chub": "ممتلئ",
+        "twink": "Twink",
+        "otter": "قضاعة",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-top",
+        "vers-bottom": "Vers-bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "تقبيل",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "ألعاب",
+        "roleplay": "لعب أدوار",
+        "public": "في العلن",
+        "group": "جماعي",
+        "cuddling": "عناق",
+        "massage": "تدليك",
+        "sensual": "حسّي",
+        "rough": "عنيف",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "جلد",
+        "rubber": "لاتكس",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "دغدغة",
+        "condoms_always": "واقٍ دائمًا",
+        "condoms_sometimes": "واقٍ أحيانًا",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "غير قابل للكشف",
+        "tested_recently": "فحص حديث"
+      }
     },
     "body": {
       "loading": "جارٍ تحميل ملف الجسم",
@@ -6123,7 +6444,73 @@
   },
   "status": {
     "lookingFor": "أبحث عن",
-    "lookingForHint": "يساعد في ترتيب الأشخاص لك. لا يظهر في ملفك الشخصي."
+    "lookingForHint": "يساعد في ترتيب الأشخاص لك. لا يظهر في ملفك الشخصي.",
+    "availability": {
+      "chat": "متاح للدردشة",
+      "coffee": "قهوة",
+      "meet": "لقاء",
+      "advice": "أحتاج نصيحة",
+      "venue-buddy": "رفيق لمكان",
+      "event-buddy": "رفيق لفعالية",
+      "open-to-msg": "منفتح على الرسائل"
+    },
+    "picker": {
+      "title": "حدّد حالتك",
+      "description": "لا يراها أحد غيرك حتى تختار أدناه من يمكنه رؤيتها.",
+      "pickEmoji": "اختر رمزًا تعبيريًا",
+      "changeEmoji": "الرمز: {{emoji}}. تغيير",
+      "text": "نص الحالة",
+      "textPlaceholder": "ماذا تفعل الآن؟",
+      "removeText": "إزالة نص الحالة والرمز",
+      "clearAfter": "المسح بعد",
+      "clearAfterLabel": "مسح الحالة بعد",
+      "clearsAt": "تُمسح {{time}}",
+      "openTo": "منفتح على",
+      "whoCanSee": "من يمكنه رؤية هذا",
+      "nobody": "لا أحد بعد. فعّل خيارًا واحدًا على الأقل لمشاركة حالتك.",
+      "shownIn_one": "تظهر في مكان واحد.",
+      "shownIn_other": "تظهر في {{count}} أماكن.",
+      "modes": "الأوضاع",
+      "dnd": "عدم الإزعاج",
+      "dndHint": "يوقف الإشعارات مؤقتًا",
+      "dndFor": "عدم الإزعاج لمدة",
+      "dndUntil": "مفعّل حتى {{time}}",
+      "travelling": "مسافر",
+      "travellingHint": "يعرض المدينة التي تزورها",
+      "city": "المدينة",
+      "cityPlaceholder": "مثلًا برلين",
+      "until": "حتى (اختياري)",
+      "clear": "مسح الحالة",
+      "save": "حفظ",
+      "saveFailed": "تعذّر حفظ حالتك. حاول مرة أخرى.",
+      "duration": {
+        "oneHour": "ساعة واحدة",
+        "fourHours": "4 ساعات",
+        "today": "اليوم",
+        "dontClear": "عدم المسح",
+        "untilTomorrow": "حتى الغد"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "الأصدقاء",
+          "hint": "أثناء اتصالك"
+        },
+        "in_groups": {
+          "label": "أشخاص في مجموعاتي"
+        },
+        "in_directory": {
+          "label": "ملفي الشخصي ودليل الأعضاء"
+        },
+        "in_discovery": {
+          "label": "الاستكشاف",
+          "hint": "فقط إذا كنت تستخدمه"
+        },
+        "global_dot": {
+          "label": "نقطة الاتصال على صورتي الرمزية",
+          "hint": "يراها كل عضو مسجّل الدخول"
+        }
+      }
+    }
   },
   "people": {
     "intent": {

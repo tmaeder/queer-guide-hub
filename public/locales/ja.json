@@ -2220,7 +2220,8 @@
       "activity": "アクティビティ",
       "dating": "出会い",
       "groups": "グループ",
-      "friends": "友達"
+      "friends": "友達",
+      "posts": "投稿"
     },
     "share": "プロフィールを共有",
     "report": "プロフィールを報告",
@@ -2344,6 +2345,265 @@
       "countMany": "友達 {{count}} 人。",
       "noneListed": "表示できる友達はいません。",
       "previewNote": "他の人には、その人に自分の友達を見せている友達だけが表示されます。"
+    },
+    "social": {
+      "friends_one": "友達",
+      "friends_other": "友達",
+      "groups_one": "グループ",
+      "groups_other": "グループ",
+      "posts_one": "投稿",
+      "posts_other": "投稿",
+      "mutual": "共通 {{count}}",
+      "summary": "コミュニティ概要"
+    },
+    "trustTier": {
+      "aria": "信頼レベル：{{label}}。{{description}}",
+      "visitor": {
+        "label": "ビジター",
+        "description": "ログイン中のメンバー。レベルは貢献を表し、本人確認ではありません。"
+      },
+      "local": {
+        "label": "ローカル",
+        "description": "承認された投稿や安全情報を提供しています。"
+      },
+      "scout": {
+        "label": "スカウト",
+        "description": "信頼できる貢献者。訪れた場所に印を付けられます。"
+      },
+      "steward": {
+        "label": "スチュワード",
+        "description": "審査済みの貢献はモデレーションを優先的に通過します。"
+      },
+      "guardian": {
+        "label": "ガーディアン",
+        "description": "スタッフが付与。新機能を先行利用できます。"
+      }
+    },
+    "page": {
+      "metaTitle": "プロフィール",
+      "shareTitle": "{{name}}さんのプロフィール",
+      "shareTitleAnon": "queer.guideのプロフィール",
+      "shareText": "queer.guideの{{name}}さん",
+      "shareTextAnon": "queer.guideのプロフィール",
+      "linkCopied": "リンクをコピーしました",
+      "linkCopiedBody": "プロフィールのリンクをクリップボードにコピーしました",
+      "shareThis": "このプロフィールを共有",
+      "notFound": "プロフィールが見つかりません",
+      "notFoundBody": "このユーザーのプロフィールは存在しないか、削除されています。",
+      "memberFallback": "メンバー",
+      "joined": "{{date}}に参加",
+      "lockedFriends": "このプロフィールの残りは友達にのみ表示されます。",
+      "lockedPrivate": "このプロフィールの残りは非公開です。",
+      "private": "非公開プロフィール",
+      "privateBody": "このユーザーはプロフィールを非公開にしています。",
+      "backToDirectory": "一覧に戻る",
+      "anonymous": "匿名ユーザー"
+    },
+    "relationship": {
+      "unblock": "ブロック解除",
+      "cancelRequest": "リクエストを取り消す",
+      "accept": "承認",
+      "reject": "拒否",
+      "friends": "友達",
+      "unfriend": "友達を解除",
+      "block": "ブロック",
+      "addFriend": "友達に追加",
+      "sendRequest": "友達リクエストを送る",
+      "blockUser": "ユーザーをブロック"
+    },
+    "viewAs": {
+      "groupLabel": "プロフィールの表示視点",
+      "label": "表示視点",
+      "lens": {
+        "you": "自分",
+        "community": "コミュニティ",
+        "public": "一般公開"
+      }
+    },
+    "avatarAlt": "ユーザーのアバター",
+    "links": {
+      "onPlatform": "{{platform}}の{{name}}さん",
+      "sensitive": "センシティブ、18歳以上",
+      "verified": "認証済みアカウント",
+      "selfLinked": "本人がリンクしたアカウント",
+      "label": "リンク"
+    },
+    "about": {
+      "empty": "まだ自己紹介がありません。",
+      "addDetails": "詳細を追加",
+      "or": "または",
+      "identity": "アイデンティティ",
+      "title": "自己紹介",
+      "edit": "編集",
+      "work": "仕事",
+      "studied": "学歴",
+      "speaks": "話せる言語",
+      "gender": "ジェンダー",
+      "orientation": "性的指向",
+      "relationship": "交際状況",
+      "website": "ウェブサイト",
+      "phone": "電話",
+      "into": "好きなもの",
+      "editIdentity": "アイデンティティを編集",
+      "whoCanSee": "公開範囲",
+      "adminAccess": "管理者アクセス",
+      "adminNotice": "管理者アクセス：このセンシティブな情報へのアクセスはセキュリティ遵守のため記録・監視されています。"
+    },
+    "activity": {
+      "empty": "まだアクティビティはありません。",
+      "title": "最近のアクティビティ",
+      "points": "+{{count}}ポイント",
+      "justNow": "たった今",
+      "events": {
+        "venue_checkin": "スポットにチェックイン",
+        "venue_first_visit_bonus": "新しいスポットを発見",
+        "marketplace_favorite_added": "マーケットプレイスの商品を保存",
+        "marketplace_review_posted": "マーケットプレイスのレビューを投稿",
+        "marketplace_guide_completed": "マーケットプレイスのガイドを読了",
+        "profile_completion_milestone": "プロフィールの節目",
+        "profile_field_filled": "プロフィール項目を入力",
+        "contribution_submission_accepted": "投稿が承認されました",
+        "contribution_endorsement_received": "推薦を受けました",
+        "group_joined": "グループに参加",
+        "group_post_created": "グループに投稿",
+        "social_friend_accepted": "新しい友達とつながりました",
+        "event_rsvp": "イベントに参加登録",
+        "trip_created": "旅行を作成"
+      }
+    },
+    "gaps": {
+      "later": "後で",
+      "username": {
+        "title": "@ユーザー名を取得",
+        "body": "メンションとプロフィールのリンクに使う固定のハンドルです。",
+        "cta": "今すぐ取得"
+      },
+      "avatar": {
+        "title": "自分らしいアバターに",
+        "body": "仮のアバターを設定しています。写真をアップロード、インポート、または自分で作成できます。",
+        "cta": "アバターを選ぶ"
+      },
+      "pronouns": {
+        "title": "代名詞を追加",
+        "body": "任意、30秒で完了。誰に表示するかは自分で決められます。",
+        "cta": "代名詞を追加"
+      },
+      "travel": {
+        "title": "旅行の設定をカスタマイズ",
+        "body": "予算、安全性、興味を設定すると、旅行やスポットがあなた向けに並びます。",
+        "cta": "設定する"
+      }
+    },
+    "bodyCard": {
+      "build": "体型",
+      "height": "身長",
+      "weight": "体重",
+      "top": "トップス",
+      "trousers": "パンツ",
+      "shoes": "靴",
+      "underwear": "下着",
+      "title": "体型とサイズ"
+    },
+    "contributions": {
+      "hidden": "この公開範囲では貢献は非表示です。",
+      "privacySettings": "プライバシー設定",
+      "onlyYou": "自分にのみ表示されます。",
+      "watchesHint": "新しいコンテンツを取り込むために再チェックするサイトです。自分にのみ表示されます。",
+      "stars": "5つ星中{{rating}}",
+      "noReviews": "まだレビューはありません。",
+      "kindVenue": "スポット",
+      "kindMarketplace": "マーケットプレイス",
+      "reviews": "レビュー",
+      "submissions": "投稿",
+      "watches": "ウォッチ中のサイト"
+    },
+    "watches": {
+      "everyWeeks": "{{count}}週ごと",
+      "everyDays": "{{count}}日ごと",
+      "everyHours": "{{count}}時間ごと",
+      "everyMinutes": "{{count}}分ごと",
+      "loading": "ウォッチ中のサイトを読み込み中",
+      "empty": "ウォッチ中のサイトはまだありません。投稿ページでリンクをスキャンし、「このサイトをウォッチ」を選ぶと新しいコンテンツを自動で取り込みます。",
+      "checked": "{{date}}に確認",
+      "notChecked": "未確認",
+      "imported": "{{count}}件取り込み済み",
+      "pause": "ウォッチを一時停止",
+      "resume": "ウォッチを再開",
+      "remove": "ウォッチを削除",
+      "removeFailed": "ウォッチを削除できませんでした"
+    },
+    "travel": {
+      "private": "この旅の記録は非公開です。",
+      "unknownCity": "不明な都市",
+      "planTrip": "旅行を計画",
+      "atlas": "アトラス",
+      "badges": "バッジ",
+      "heatmap": "年間ヒートマップ",
+      "fromTrips": "あなたの旅行から",
+      "tripFallback": "旅行",
+      "fromTrip": "旅行より：{{title}}",
+      "cityCompletion": "都市の達成度",
+      "shareNote": "他の人に表示されるのは、上の設定で共有した統計だけです。",
+      "saveNudge_one": "{{count}}か所を保存しました。旅行にまとめましょう。",
+      "saveNudge_other": "{{count}}か所を保存しました。旅行にまとめましょう。",
+      "saved": "保存済み",
+      "allSaved": "保存したすべて",
+      "nothingSaved": "まだ何も保存していません。",
+      "savedKind": {
+        "venues": "スポット",
+        "events": "イベント",
+        "cities": "都市",
+        "shop": "ショップ",
+        "news": "ニュース"
+      },
+      "preferences": "旅行の設定",
+      "visibility": "旅行の公開範囲"
+    },
+    "dating": {
+      "thisMember": "このメンバー",
+      "interested": "{{name}}さんに興味がありますか？",
+      "meetsRequirements": "お互いの条件を満たしています。マッチは会話へのきっかけであり、行為への同意ではありません。",
+      "age": "年齢",
+      "build": "体型",
+      "height": "身長",
+      "role": "ロール",
+      "size": "サイズ",
+      "ownHint": "他のメンバーにはあなたのデーティングプロフィールがこのように表示されます。",
+      "edit": "デーティングプロフィールを編集",
+      "atAGlance": "概要",
+      "into": "好きなこと",
+      "saferSex": "セーファーセックス",
+      "notFilled": "{{name}}さんはまだデーティングプロフィールを入力していません。",
+      "hanky": "ハンキーコード",
+      "matched": "{{name}}さんとマッチしました",
+      "matchedHint": "お互いにいいねしました。挨拶してみましょう。",
+      "likeHint": "いいねしましょう。相手もいいねすればマッチとなり、お互いのマッチ一覧に表示されます。",
+      "message": "メッセージ",
+      "kinkList": "キンクリスト",
+      "kinkOwn": "各カテゴリーは、チェックリストで選んだ相手にだけ表示されます。",
+      "kinkShared": "{{name}}さんがあなたと共有している内容。",
+      "kinkNotShared": "{{name}}さんはキンクリストをあなたと共有していません。自分のリストを共有するか、比較をリクエストしましょう。比較ではお互いが好きなものだけが表示されます。",
+      "fillChecklist": "チェックリストを入力"
+    },
+    "groups": {
+      "hidden": "この公開範囲ではグループは非表示です。",
+      "countNone": "公開グループに参加していません。",
+      "countOne": "1つのグループに参加中。",
+      "countMany": "{{count}}個のグループに参加中。",
+      "ownEmptyTitle": "まだグループに参加していません",
+      "emptyTitle": "グループはまだありません",
+      "ownEmptyDescription": "自分に合うコミュニティを見つけましょう。",
+      "emptyDescription": "このメンバーは公開グループに参加していません。",
+      "find": "グループを探す",
+      "manage": "参加中のグループを管理"
+    },
+    "privacySettings": "プライバシー設定",
+    "posts": {
+      "latest": "最新の投稿",
+      "all": "すべての投稿",
+      "hidden": "この公開範囲では投稿は非表示です。",
+      "privacy": "プライバシー設定",
+      "openFeed": "コミュニティフィードを開く"
     }
   },
   "groups": {
@@ -4539,7 +4799,68 @@
       "hide": "非表示（データは保持）",
       "show": "プロフィールを表示",
       "unsavedLabel": "親密なプロフィール",
-      "saveFailed": "インティメイトプロフィールを保存できませんでした：{{reason}}"
+      "saveFailed": "インティメイトプロフィールを保存できませんでした：{{reason}}",
+      "fields": {
+        "aboutMe": "自己紹介（任意）",
+        "aboutMePlaceholder": "自分について数行で。",
+        "lookingFor": "探しているもの（任意）",
+        "lookingForPlaceholder": "今どんな気分？",
+        "sizeCm": "サイズ（cm）",
+        "heightCm": "身長（cm）",
+        "notSet": "未設定",
+        "ageBand": "年齢層",
+        "angle": "角度 {{label}}",
+        "selectOne": "1つ選択"
+      },
+      "options": {
+        "penis": "ペニス",
+        "vagina": "ヴァギナ",
+        "intersex": "インターセックス",
+        "prefer_not_to_say": "回答しない",
+        "slim": "細身",
+        "average": "標準",
+        "athletic": "アスリート体型",
+        "muscular": "筋肉質",
+        "bear": "熊系",
+        "chub": "ぽっちゃり",
+        "twink": "トゥインク",
+        "otter": "オッター",
+        "top": "Top",
+        "bottom": "Bottom",
+        "vers": "Vers",
+        "vers-top": "Vers-top",
+        "vers-bottom": "Vers-bottom",
+        "side": "Side",
+        "switch": "Switch",
+        "dom": "Dom",
+        "sub": "Sub",
+        "oral": "Oral",
+        "anal": "Anal",
+        "kissing": "キス",
+        "fisting": "Fisting",
+        "rimming": "Rimming",
+        "toys": "おもちゃ",
+        "roleplay": "ロールプレイ",
+        "public": "屋外",
+        "group": "複数人",
+        "cuddling": "ハグ",
+        "massage": "マッサージ",
+        "sensual": "官能的",
+        "rough": "激しめ",
+        "bondage": "Bondage",
+        "spanking": "Spanking",
+        "leather": "レザー",
+        "rubber": "ラバー",
+        "edging": "Edging",
+        "tantra": "Tantra",
+        "tickling": "くすぐり",
+        "condoms_always": "コンドーム必須",
+        "condoms_sometimes": "コンドーム時々",
+        "prep": "PrEP",
+        "doxypep": "DoxyPEP",
+        "undetectable": "検出限界以下",
+        "tested_recently": "最近検査済み"
+      }
     },
     "body": {
       "loading": "体型プロフィールを読み込み中",
@@ -6105,7 +6426,73 @@
   },
   "status": {
     "lookingFor": "探しているもの",
-    "lookingForHint": "あなたへのおすすめ順に反映されます。プロフィールには表示されません。"
+    "lookingForHint": "あなたへのおすすめ順に反映されます。プロフィールには表示されません。",
+    "availability": {
+      "chat": "チャットOK",
+      "coffee": "コーヒー",
+      "meet": "会える",
+      "advice": "相談したい",
+      "venue-buddy": "お店の同行",
+      "event-buddy": "イベントの同行",
+      "open-to-msg": "メッセージ歓迎"
+    },
+    "picker": {
+      "title": "ステータスを設定",
+      "description": "下で公開範囲を選ぶまでは自分にしか見えません。",
+      "pickEmoji": "絵文字を選ぶ",
+      "changeEmoji": "絵文字：{{emoji}}。変更",
+      "text": "ステータステキスト",
+      "textPlaceholder": "今何してる？",
+      "removeText": "テキストと絵文字を削除",
+      "clearAfter": "消去まで",
+      "clearAfterLabel": "ステータスを消去するまで",
+      "clearsAt": "{{time}}に消去",
+      "openTo": "対応可能",
+      "whoCanSee": "公開範囲",
+      "nobody": "まだ誰にも見えません。ステータスを共有するには1つ以上オンにしてください。",
+      "shownIn_one": "{{count}}か所に表示。",
+      "shownIn_other": "{{count}}か所に表示。",
+      "modes": "モード",
+      "dnd": "おやすみモード",
+      "dndHint": "通知を一時停止",
+      "dndFor": "おやすみモードの期間",
+      "dndUntil": "{{time}}までオン",
+      "travelling": "旅行中",
+      "travellingHint": "訪問中の都市を表示",
+      "city": "都市",
+      "cityPlaceholder": "例：ベルリン",
+      "until": "終了日（任意）",
+      "clear": "ステータスを消去",
+      "save": "保存",
+      "saveFailed": "ステータスを保存できませんでした。もう一度お試しください。",
+      "duration": {
+        "oneHour": "1時間",
+        "fourHours": "4時間",
+        "today": "今日",
+        "dontClear": "消去しない",
+        "untilTomorrow": "明日まで"
+      },
+      "audience": {
+        "to_friends": {
+          "label": "友達",
+          "hint": "オンライン中のみ"
+        },
+        "in_groups": {
+          "label": "所属グループのメンバー"
+        },
+        "in_directory": {
+          "label": "プロフィールとメンバー一覧"
+        },
+        "in_discovery": {
+          "label": "ディスカバリー",
+          "hint": "利用している場合のみ"
+        },
+        "global_dot": {
+          "label": "アバターのオンライン表示",
+          "hint": "ログイン中の全メンバーに表示"
+        }
+      }
+    }
   },
   "people": {
     "intent": {
