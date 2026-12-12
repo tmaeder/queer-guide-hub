@@ -60,7 +60,7 @@ declare
   ]::uuid[];
   v_done int;
 begin
-  perform set_config('app.actor', 'migration:99991797102410_venue_unlocated_safety_hold_release', true);
+  perform set_config('app.actor', 'migration:99991797104883_venue_unlocated_safety_hold_release', true);
 
   update public.venues v
      set safety_gated = public.venue_is_safety_gated(v.country_id, v.city_id, v.category),
@@ -70,7 +70,7 @@ begin
            || jsonb_build_object(
                 'safety_hold_released', jsonb_build_object(
                   'at', now(),
-                  'by', 'migration:99991797102410',
+                  'by', 'migration:99991797104883',
                   'from', v.safety_gated,
                   'reason', 'safety_gated was set by hand on a venue with no country or city; '
                          || 'venue_is_safety_gated() is false for it'))
@@ -79,7 +79,7 @@ begin
                 else jsonb_build_object(
                   'nonvenue_candidate', jsonb_build_object(
                     'status', 'confirmed',
-                    'source', 'migration:99991797102410',
+                    'source', 'migration:99991797104883',
                     'reason', case when v.id = any (v_nonvenue)
                                    then 'place_name_not_venue'
                                    else 'no_location_evidence' end,

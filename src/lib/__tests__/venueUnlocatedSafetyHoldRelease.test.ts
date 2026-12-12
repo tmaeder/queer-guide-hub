@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991797102410_venue_unlocated_safety_hold_release';
+const MIGRATION = '99991797104883_venue_unlocated_safety_hold_release';
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8');
 
 // Strip full-line comments: the header explains the old state in prose, so an
