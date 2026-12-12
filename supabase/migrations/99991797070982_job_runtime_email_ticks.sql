@@ -194,7 +194,7 @@ BEGIN
   IF v_missing IS NOT NULL THEN
     RAISE WARNING 'email dispatchers not on the job runtime (still posted through pg_net): %', v_missing;
   END IF;
-  IF position('net.http_post' IN pg_get_functiondef('public.run_email_dispatch_tick()'::regprocedure)) > 0 THEN
+  IF position('net.http_post' IN regexp_replace(pg_get_functiondef('public.run_email_dispatch_tick()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 THEN
     RAISE EXCEPTION 'run_email_dispatch_tick posts through pg_net itself';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_trigger
