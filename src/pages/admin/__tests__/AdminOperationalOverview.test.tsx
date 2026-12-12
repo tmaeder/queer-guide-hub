@@ -234,7 +234,8 @@ describe('AdminOperationalOverview — Jump to', () => {
     expect(milestones.textContent).toContain('Count unavailable');
     expect(milestones.textContent).not.toContain('0');
     expect(within(jump).getByRole('link', { name: /Events/ }).textContent).toContain('32.0k');
-    // The redirects item is labelled "Short links & QR" since it moved to Marketing.
+    // The redirects table is labelled "Short links & QR" since it moved to the
+    // Marketing section (#6537); a real zero still renders as "0".
     expect(within(jump).getByRole('link', { name: /Short links & QR/ }).textContent).toBe(
       'Short links & QR0',
     );
