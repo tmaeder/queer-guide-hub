@@ -46,6 +46,11 @@ const MIG_T = resolve(
 );
 const MIG_U = resolve(ROOT, 'supabase/migrations/99991797067400_job_runtime_direct_http.sql');
 const MIG_V = resolve(ROOT, 'supabase/migrations/99991797067402_job_runtime_review_research.sql');
+const MIG_Y = resolve(ROOT, 'supabase/migrations/99991797087843_job_runtime_last_edge_jobs.sql');
+const MIG_Z = resolve(
+  ROOT,
+  'supabase/migrations/99991797087845_job_runtime_sql_helper_dispatchers.sql',
+);
 const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 
 let db: PGlite;
@@ -440,6 +445,45 @@ beforeAll(async () => {
     );
     await db.query(`select cron.schedule($1, '2-59/5 * * * *', $2)`, [slug, cmd]);
   }
+  // Last edge jobs (99991797087843): the news keyword alert stub.
+  await db.query(
+    `insert into public.admin_automations (slug, name, enabled, schedule, action)
+     values ('news_keyword_alerts_daily', 'news_keyword_alerts_daily', true, '0 7 * * *',
+             '{"type":"edge","jobname":"news_keyword_alerts_daily"}')`,
+  );
+  await db.query(`select cron.schedule('news_keyword_alerts_daily', '0 7 * * *', $1)`, [
+    `SELECT net.http_post( url := 'https://x.supabase.co/functions/v1/news-keyword-alerts', headers := jsonb_build_object('Content-Type','application/json'), body := '{"frequency":"daily"}'::jsonb, timeout_milliseconds := 55000 );`,
+  ]);
+  // SQL helper dispatchers (99991797087845): the cron calls a helper that
+  // posts, in production's three registry shapes.
+  for (const [slug, jobname, action, cmd] of [
+    [
+      'social_card_refresh',
+      'social_card_refresh',
+      '{"type":"run_function","jobname":"social_card_refresh","function":"run_social_card_refresh"}',
+      ' select public.run_social_card_refresh(); ',
+    ],
+    [
+      'marketplace_image_optimize',
+      'marketplace-image-optimize',
+      '{"type":"cron","command":"SELECT public.dispatch_marketplace_image_optimizer();","jobname":"marketplace-image-optimize"}',
+      'SELECT public.dispatch_marketplace_image_optimizer();',
+    ],
+    // Its helper does not exist here: must be left alone.
+    [
+      'marketplace_tag_backfill',
+      'marketplace_tag_backfill',
+      '{"fn":"run_marketplace_tag_backfill","type":"rpc","jobname":"marketplace_tag_backfill"}',
+      'SELECT public.run_marketplace_tag_backfill();',
+    ],
+  ] as const) {
+    await db.query(
+      `insert into public.admin_automations (slug, name, enabled, schedule, action)
+       values ($1, $1, true, '*/2 * * * *', $2::jsonb)`,
+      [slug, action],
+    );
+    await db.query(`select cron.schedule($1, '*/2 * * * *', $2)`, [jobname, cmd]);
+  }
   const a = readFileSync(MIG_A, 'utf8');
   const b = readFileSync(MIG_B, 'utf8');
   const c = readFileSync(MIG_C, 'utf8');
@@ -462,6 +506,8 @@ beforeAll(async () => {
   const tt = readFileSync(MIG_T, 'utf8');
   const uu = readFileSync(MIG_U, 'utf8');
   const vv = readFileSync(MIG_V, 'utf8');
+  const yy = readFileSync(MIG_Y, 'utf8');
+  const zz = readFileSync(MIG_Z, 'utf8');
   await db.query(
     `update public.admin_automations set conditions = '{"voice":"compact"}' where slug = 'city_agentic_enrich'`,
   );
@@ -487,6 +533,8 @@ beforeAll(async () => {
   await db.exec(tt);
   await db.exec(uu);
   await db.exec(vv);
+  await db.exec(yy);
+  await db.exec(zz);
   // Applied twice on purpose: a migration must compose with itself.
   await db.exec(a);
   await db.exec(b);
@@ -510,6 +558,8 @@ beforeAll(async () => {
   await db.exec(tt);
   await db.exec(uu);
   await db.exec(vv);
+  await db.exec(yy);
+  await db.exec(zz);
 }, 60_000);
 
 afterAll(async () => {
@@ -771,6 +821,55 @@ describe('adoption', () => {
       const cron = await one(`select command from cron.job where jobname = $1`, [slug]);
       expect(cron.command).toBe(a.action.command);
     }
+  });
+
+  it('adopts helper dispatchers from the helper body, gated where the helper was', async () => {
+    const s = await automation('social_card_refresh');
+    expect(s.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'social-card-refresh',
+      body: { mode: 'both', batch: 40 },
+      timeout_ms: 120000,
+    });
+    expect(s.action.legacy_command).toContain('run_social_card_refresh(');
+    expect(
+      (await one(`select command from cron.job where jobname = 'social_card_refresh'`)).command,
+    ).toBe("select public.job_enqueue_automation('social_card_refresh')");
+
+    const o = await automation('marketplace_image_optimize');
+    expect(o.action.job.body_fn).toBe('job_body_marketplace_image_optimize');
+    expect(o.action.job.body).toEqual({ batch_size: 30, entity_type: 'marketplace_listing' });
+    // Nothing waits: no job and no run row.
+    expect(await enqueue('marketplace_image_optimize')).toBeNull();
+    await db.query(
+      `with a as (insert into public.image_assets (status, optimization_status)
+                  values ('active', 'pending') returning id)
+       insert into public.image_asset_links (asset_id, entity_type)
+       select id, 'marketplace_listing' from a`,
+    );
+    const jobId = await enqueue('marketplace_image_optimize');
+    expect(jobId).not.toBeNull();
+    await db.query(`delete from public.runtime_jobs where id = $1`, [jobId]);
+    await db.query(`delete from public.image_asset_links`);
+    await db.query(`delete from public.image_assets`);
+
+    // The helper is missing, so the post cannot be verified: left on cron.
+    const t = await automation('marketplace_tag_backfill');
+    expect('job' in t.action).toBe(false);
+  });
+
+  it('adopts the news keyword alert stub and leaves an unexpected command alone', async () => {
+    const n = await automation('news_keyword_alerts_daily');
+    expect(n.action.job).toEqual({
+      kind: 'invoke_function',
+      function: 'news-keyword-alerts',
+      body: { frequency: 'daily' },
+      timeout_ms: 55000,
+    });
+    // This seed's translate command lacks source_type, so it is not the
+    // expected dispatch and stays on cron.
+    const t = await automation('marketplace_translate_titles');
+    expect('job' in t.action).toBe(false);
   });
 
   it('still refuses a function call in a value position', async () => {

@@ -136,3 +136,24 @@ create function public.ingestion_domain_backstop_allowed(p_domain text) returns 
 language sql as $$ select not exists (select 1 from public.test_backstop_closed where domain = p_domain) $$;
 create function public.city_ingestion_backstop_allowed() returns boolean
 language sql as $$ select not exists (select 1 from public.test_backstop_closed where domain = 'city') $$;
+
+-- SQL helper dispatchers (99991797087845): the image tables the optimiser gate
+-- reads, and two helpers shaped like production's (one post each).
+create table public.image_assets (id uuid primary key default gen_random_uuid(),
+  status text, optimization_status text);
+create table public.image_asset_links (asset_id uuid, entity_type text);
+create function public.run_social_card_refresh() returns void language plpgsql as $$
+begin
+  perform net.http_post(url := 'https://x.supabase.co/functions/v1/social-card-refresh',
+    headers := jsonb_build_object('Content-Type','application/json'),
+    body := jsonb_build_object('mode','both','batch',40));
+end $$;
+create function public.dispatch_marketplace_image_optimizer() returns jsonb language plpgsql as $$
+declare v_request bigint;
+begin
+  select net.http_post(url:='https://x.supabase.co/functions/v1/optimize-images-batch',
+    headers:=jsonb_build_object('Content-Type','application/json'),
+    body:='{"batch_size":30,"entity_type":"marketplace_listing"}'::jsonb,
+    timeout_milliseconds:=120000) into v_request;
+  return jsonb_build_object('request_id', v_request);
+end $$;
