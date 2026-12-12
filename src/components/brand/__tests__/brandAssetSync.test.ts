@@ -1,28 +1,20 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TRANSIT_ICON_PATHS } from '@/components/transit/transitIconPaths';
 
 /**
  * The brand renditions that must not drift apart.
  *
- * Until 2026-08-19 this pinned three copies of the "Cupid's transit" master
- * symbol — the component, the OG script and the favicon. That mark is retired:
- * the design project's brand rules say the logo "carries no symbol, no
- * container and no colour", and the mark "survives only on the Logo Options
- * sheet as history".
+ * The logo is the "Never straight" mark (four track lines, one 45° bend) plus
+ * the lowercase Anton wordmark with a station-ring period. It replaced the
+ * wordmark-alone logo and the "Rainbow" app icon on 2026-12-12.
  *
- * What replaced it is not a redraw but a REUSE, so the pinning changes shape:
- *
- *  - the app icon (`public/favicon.svg`, the input every `icon-*.png` and the
- *    .ico are resized from) is the Icon System's "Rainbow" glyph, and its path
- *    must be `TRANSIT_ICON_PATHS.rainbow` verbatim — the icon set stays the
- *    single source, so there is no second copy to drift.
- *  - the OG image (`scripts/generate-brand-assets.mjs`) and the header/footer
- *    lockup are the wordmark ALONE.
- *
- * The colour rule survives unchanged, and it is the one that has actually
- * broken before: every rendition is ink-only.
+ * Masters live in docs/brand/logo/. Each live copy must match its master
+ * byte-for-byte in geometry, so a redraw in one place cannot silently diverge:
+ *  - Wordmark.tsx inlines never-straight.svg (the full mark)
+ *  - public/favicon.svg is never-straight-small.svg (the 16-32px cut)
+ *  - scripts/generate-brand-assets.mjs rasterises from these files, never its
+ *    own drawing.
  */
 
 const ROOT = path.resolve(__dirname, '../../../..');
@@ -31,10 +23,8 @@ const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8');
 function paths(src: string): string[] {
   return [...src.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1].replace(/\s+/g, ' ').trim());
 }
-function strokeWidth(src: string): string {
-  const m = src.match(/strokeWidth=\{(\d+)\}/) ?? src.match(/stroke-width="(\d+)"/);
-  if (!m) throw new Error('no stroke width found');
-  return m[1];
+function fills(src: string): string[] {
+  return [...src.matchAll(/<path fill="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toUpperCase());
 }
 function viewBox(src: string): string {
   const m = src.match(/viewBox="([^"]+)"/);
@@ -42,62 +32,61 @@ function viewBox(src: string): string {
   return m[1];
 }
 
-const script = read('scripts/generate-brand-assets.mjs');
+const TRACK_ORDER = ['#FF1F8F', '#FFD500', '#2BE05A', '#00B4E6']; // pink, yellow, green, blue
+
+const master = read('docs/brand/logo/never-straight.svg');
+const masterSmall = read('docs/brand/logo/never-straight-small.svg');
 const favicon = read('public/favicon.svg');
 const wordmark = read('src/components/brand/Wordmark.tsx');
+const script = read('scripts/generate-brand-assets.mjs');
 
 describe('brand asset sync', () => {
-  it('the app icon is the Rainbow icon from the set, not a redraw', () => {
-    expect(paths(favicon)).toEqual([TRANSIT_ICON_PATHS.rainbow.replace(/\s+/g, ' ').trim()]);
+  it('the component mark is the master, not a redraw', () => {
+    // BANDS holds the four paths as string literals: ['fill-track-…', 'M…'].
+    const markPaths = [...wordmark.matchAll(/'fill-track-[a-z]+',\s*'([^']+)'/g)].map((m) =>
+      m[1].replace(/\s+/g, ' ').trim(),
+    );
+    expect(markPaths).toEqual(paths(master));
   });
 
-  it('the app icon stroke keeps the two arcs apart', () => {
-    // This glyph's failure mode at small sizes is the arcs MERGING, not thin
-    // strokes vanishing, so it takes the lighter weight. The gap between the
-    // arcs is 16 units; a stroke of 16 or more would close it.
-    const sw = Number(strokeWidth(favicon));
-    expect(sw).toBe(9);
-    expect(sw).toBeLessThan(16);
+  it('the component mark keeps the track order pink, yellow, green, blue', () => {
+    const classes = [...wordmark.matchAll(/'(fill-track-[a-z]+)'/g)].map((m) => m[1]);
+    expect(classes).toEqual([
+      'fill-track-pink',
+      'fill-track-yellow',
+      'fill-track-green',
+      'fill-track-blue',
+    ]);
+    expect(fills(master)).toEqual(TRACK_ORDER);
   });
 
-  it('the app icon box is square, so the resize cannot distort it', () => {
-    const [, , w, h] = viewBox(favicon).split(/\s+/).map(Number);
-    expect(w).toBe(h);
-    // The icon set is authored in a 100-unit box; anything else means the
-    // favicon re-framed the glyph and the two will read differently.
-    expect(viewBox(favicon)).toBe('0 0 100 100');
+  it('the favicon is the small-size cut, not the full mark', () => {
+    expect(paths(favicon)).toEqual(paths(masterSmall));
+    expect(fills(favicon)).toEqual(TRACK_ORDER);
+    // Transparent: it has to work on light and dark browser tabs.
+    expect(favicon).not.toMatch(/<rect/);
   });
 
-  it('the OG image is the wordmark alone — no symbol came back', () => {
-    // Brand Guidelines §03. The OG composition used to stack the master symbol
-    // above the wordmark; a <path> reappearing here is that regression.
+  it('every mark box is square, so the resize cannot distort it', () => {
+    for (const src of [master, masterSmall, favicon]) {
+      const [, , w, h] = viewBox(src).split(/\s+/).map(Number);
+      expect(w).toBe(h);
+    }
+  });
+
+  it('the mark bends — hard rule #1 of the subway map', () => {
+    // Every band runs through two arcs; a band without one is a straight stripe.
+    for (const d of paths(master)) expect(d.match(/A/g)?.length).toBe(4);
+  });
+
+  it('no arc has a negative radius (a wider band than the bend can hold)', () => {
+    for (const src of [master, masterSmall]) expect(src).not.toMatch(/A-/);
+  });
+
+  it('the generator draws nothing itself — it only rasterises the masters', () => {
     expect(paths(script)).toEqual([]);
-    expect(script).not.toMatch(/MASTER_SYMBOL/);
-  });
-
-  it('the mark carries no colour, in any rendition', () => {
-    // The wordmark used to nest a pink heart at the g's descender. It was
-    // removed on purpose — the mark is ink-only — and these renditions have
-    // already drifted apart once, so pin it: a hue reappearing in ANY of them
-    // is the regression.
-    for (const src of [wordmark, script, favicon]) {
-      expect(src).not.toMatch(/track-pink|#FF1F8F/i);
-    }
-    // Paper and ink are the only literals the non-TSX copies may name.
-    for (const src of [script, favicon]) {
-      for (const hex of src.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) {
-        expect(hex.toUpperCase()).toMatch(/^#(FAFAF5|111|111111)$/);
-      }
-    }
-    // The heart was a <path>; the wordmark is plain text and must stay so.
-    expect(paths(wordmark)).toEqual([]);
-  });
-
-  it('the icon bends — hard rule #1 of the subway map', () => {
-    // "Illustrative transit/subway lines are NEVER drawn straight." Both arcs
-    // on the app icon are curves, and neither may contain a straight run.
-    const [line] = paths(favicon);
-    expect(line).toMatch(/C/);
-    expect(line).not.toMatch(/[HV]/);
+    expect(script).toMatch(/docs\/brand\/logo\/never-straight\.svg/);
+    expect(script).toMatch(/docs\/brand\/logo\/lockup\.svg/);
+    expect(script).toMatch(/public\/favicon\.svg/);
   });
 });
