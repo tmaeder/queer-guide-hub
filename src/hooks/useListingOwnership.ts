@@ -15,7 +15,28 @@ export function useListingOwnership(review = false, page = 0) {
       query = query.order('created_at', { ascending: false });
       const { data, error } = await query.range(page * 50, page * 50 + 49);
       if (error) throw new Error(error.message);
-      return (data ?? []) as unknown as ListingOwnerClaim[];
+      const claims = (data ?? []) as unknown as ListingOwnerClaim[];
+      if (!review || claims.length === 0) return claims;
+      const slugs = new Map<string, string>();
+      const types = [...new Set(claims.map((claim) => claim.entity_type))];
+      await Promise.all(
+        types.map(async (type) => {
+          const ids = claims
+            .filter((claim) => claim.entity_type === type)
+            .map((claim) => claim.entity_id);
+          const { data: rows, error: slugError } = await untypedFrom(type)
+            .select('id,slug')
+            .in('id', ids);
+          if (slugError) throw new Error(slugError.message);
+          for (const row of (rows ?? []) as unknown as Array<{ id: string; slug: string | null }>) {
+            if (row.slug) slugs.set(`${type}:${row.id}`, row.slug);
+          }
+        }),
+      );
+      return claims.map((claim) => ({
+        ...claim,
+        listing_slug: slugs.get(`${claim.entity_type}:${claim.entity_id}`) ?? null,
+      }));
     },
   });
 }
@@ -35,7 +56,27 @@ export function useOwnedListing(claimId: string) {
   });
 }
 
+export function useListingOwnershipOptions(type: OwnerListingType | null, id: string | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['listing-ownership-options', user?.id, type, id],
+    enabled: Boolean(user && type && id),
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<{ domain_match: boolean; domain_instant: boolean }>(
+        'listing_ownership_options',
+        {
+          p_type: type,
+          p_id: id,
+        },
+      );
+      if (error) throw new Error(error.message);
+      return data ?? { domain_match: false, domain_instant: false };
+    },
+  });
+}
+
 type OwnershipAction =
+  | { kind: 'domainClaim'; type: OwnerListingType; id: string }
   | { kind: 'request'; type: OwnerListingType; id: string; evidenceUrl: string; notes: string }
   | {
       kind: 'review';
@@ -51,26 +92,28 @@ export function useListingOwnershipAction() {
   return useMutation({
     mutationFn: async (action: OwnershipAction) => {
       const request =
-        action.kind === 'request'
-          ? untypedRpc('request_listing_ownership', {
-              p_type: action.type,
-              p_id: action.id,
-              p_evidence_url: action.evidenceUrl,
-              p_notes: action.notes,
-            })
-          : action.kind === 'review'
-            ? untypedRpc('review_listing_ownership', {
-                p_claim_id: action.claimId,
-                p_decision: action.decision,
+        action.kind === 'domainClaim'
+          ? untypedRpc('claim_listing_by_email_domain', { p_type: action.type, p_id: action.id })
+          : action.kind === 'request'
+            ? untypedRpc('request_listing_ownership', {
+                p_type: action.type,
+                p_id: action.id,
+                p_evidence_url: action.evidenceUrl,
                 p_notes: action.notes,
               })
-            : action.kind === 'withdraw'
-              ? untypedRpc('withdraw_listing_ownership', { p_claim_id: action.claimId })
-              : untypedRpc<OwnedListing>('update_owned_listing', {
+            : action.kind === 'review'
+              ? untypedRpc('review_listing_ownership', {
                   p_claim_id: action.claimId,
-                  p_changes: action.changes,
-                  p_expected_updated_at: action.updatedAt,
-                });
+                  p_decision: action.decision,
+                  p_notes: action.notes,
+                })
+              : action.kind === 'withdraw'
+                ? untypedRpc('withdraw_listing_ownership', { p_claim_id: action.claimId })
+                : untypedRpc<OwnedListing>('update_owned_listing', {
+                    p_claim_id: action.claimId,
+                    p_changes: action.changes,
+                    p_expected_updated_at: action.updatedAt,
+                  });
       const { data, error } = await request;
       if (error) throw new Error(error.message);
       return data;
@@ -79,6 +122,7 @@ export function useListingOwnershipAction() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['listing-ownership'] }),
         queryClient.invalidateQueries({ queryKey: ['owned-listing'] }),
+        queryClient.invalidateQueries({ queryKey: ['listing-ownership-options'] }),
       ]);
     },
   });

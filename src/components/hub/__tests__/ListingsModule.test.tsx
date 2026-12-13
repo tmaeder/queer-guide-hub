@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   userId: 'owner',
   mutate: vi.fn(),
   actionError: null as Error | null,
+  options: { domain_match: false, domain_instant: false },
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: state.userId } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
@@ -18,6 +19,7 @@ vi.mock('@/hooks/useAdminRoles', () => ({
 }));
 vi.mock('@/hooks/useListingOwnership', () => ({
   useListingOwnership: () => ({ data: state.claims, isPending: false, error: null }),
+  useListingOwnershipOptions: () => ({ data: state.options }),
   useListingOwnershipAction: () => ({
     mutate: state.mutate,
     isPending: false,
@@ -62,6 +64,7 @@ beforeEach(() => {
   state.userId = 'owner';
   state.mutate.mockReset();
   state.actionError = null;
+  state.options = { domain_match: false, domain_instant: false };
 });
 
 describe('listing ownership workspace', () => {
@@ -166,5 +169,44 @@ describe('listing ownership workspace', () => {
     state.actionError = new Error('Listing changed. Reload before saving.');
     renderModule();
     expect(screen.getByRole('alert')).toHaveTextContent('Listing changed. Reload before saving.');
+  });
+
+  it('links review rows to the listing slug, not its id', () => {
+    state.admin = true;
+    state.claims = [{ ...claim, listing_slug: 'test-venue' }];
+    renderModule('/admin/ownership', true);
+    const link = screen.getByRole('link', { name: 'View listing' });
+    expect(link.getAttribute('href')).toContain('/venues/test-venue');
+    expect(link.getAttribute('href')).not.toContain(claim.entity_id);
+  });
+
+  const claimPath = `/hub/listings?type=venues&id=${claim.entity_id}&name=Test+venue`;
+
+  it('offers one-click verification when the email domain matches instantly', async () => {
+    state.options = { domain_match: true, domain_instant: true };
+    renderModule(claimPath);
+    await userEvent.click(screen.getByRole('button', { name: 'Verify with my email domain' }));
+    expect(state.mutate).toHaveBeenCalledWith({
+      kind: 'domainClaim',
+      type: 'venues',
+      id: claim.entity_id,
+    });
+  });
+
+  it('sends a domain claim for admin review when the match is not instant', async () => {
+    state.options = { domain_match: true, domain_instant: false };
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: 'Verify with my email domain' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Claim with my email domain' }));
+    expect(state.mutate).toHaveBeenCalledWith({
+      kind: 'domainClaim',
+      type: 'venues',
+      id: claim.entity_id,
+    });
+  });
+
+  it('hides the domain button when the domain does not match', () => {
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: /email domain/ })).toBeNull();
   });
 });

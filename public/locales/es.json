@@ -10102,7 +10102,12 @@
       "external_url": "URL del producto",
       "price": "Precio",
       "currency": "Moneda"
-    }
+    },
+    "domainMatchHelp": "El correo de tu cuenta usa el dominio del sitio web de esta ficha. Puedes verificar la titularidad de inmediato.",
+    "domainMatchVerify": "Verificar con el dominio de mi correo",
+    "domainReviewHelp": "El correo de tu cuenta coincide con el sitio web de esta ficha. Envía la solicitud y un administrador la confirmará.",
+    "domainReviewClaim": "Reclamar con el dominio de mi correo",
+    "listingGone": "Ficha ya no publicada"
   },
   "provenance": {
     "title": "Procedencia",
