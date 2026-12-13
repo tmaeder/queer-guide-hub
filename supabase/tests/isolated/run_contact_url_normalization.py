@@ -33,6 +33,9 @@ insert into venues(website,website_domain) values('https://instagram.com/venue',
 """
 assertions = """
 do $$ declare item organizations; job contact_url_jobs; previous uuid; begin
+ for job in select * from contact_url_jobs loop
+   perform finish_contact_url_job(job.entity_table,job.entity_id,job.generation,job.website,job.social);
+ end loop;
  if contact_social_platform('HTTPS://WWW.Instagram.com/demo')<>'instagram' then raise exception 'case/subdomain detection'; end if;
  if contact_social_platform('instagram.com.evil.org/demo') is not null or contact_social_platform('https://instagram.com@evil.org/') is not null or contact_social_platform('https://example.org/?url=instagram.com/demo') is not null then raise exception 'host spoof'; end if;
  select * into item from organizations where id='00000000-0000-0000-0000-000000000001';

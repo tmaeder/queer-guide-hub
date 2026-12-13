@@ -1,8 +1,12 @@
 -- Keep social URLs out of website/domain fields, including imports. Resolve
 -- redirects asynchronously so saving content never depends on an external host.
 create or replace function public.contact_social_platform(p_url text)
-returns text language sql immutable set search_path = pg_catalog as $$
-  select platform from (values
+returns text language plpgsql immutable set search_path = pg_catalog as $$
+declare
+  url_host text := substring(lower(btrim(p_url)) from '^(?:https?://)?([^/?#:@[:space:]]+)(?::[0-9]+)?(?:[/?#]|$)');
+  platform_key text;
+begin
+  select platform into platform_key from (values
     ('instagram','instagram.com'), ('facebook','facebook.com'), ('facebook','fb.com'),
     ('twitter','twitter.com'), ('twitter','x.com'), ('tiktok','tiktok.com'),
     ('youtube','youtube.com'), ('youtube','youtu.be'), ('threads','threads.net'),
@@ -17,9 +21,10 @@ returns text language sql immutable set search_path = pg_catalog as $$
     ('romeo','romeo.com'), ('romeo','planetromeo.com'), ('romeo','gayromeo.com'),
     ('grindr','grindr.com'), ('scruff','scruff.com'), ('recon','recon.com')
   ) hosts(platform,host)
-  where substring(lower(btrim(p_url)) from '^(?:https?://)?([^/?#:@[:space:]]+)(?::[0-9]+)?(?:[/?#]|$)')
-    ~ ('(^|[.])' || replace(host,'.','[.]') || '$')
+  where url_host=host or right(url_host,length(host)+1)='.' || host
   limit 1;
+  return platform_key;
+end;
 $$;
 
 create or replace function public.contact_add_social(p_links jsonb, p_platform text, p_url text)
@@ -122,7 +127,9 @@ begin
   end if;
   if current_row->>job.website_column is distinct from job.website or coalesce(current_row->job.social_column,'{}'::jsonb) is distinct from job.social then return false; end if;
   perform set_config('app.contact_url_normalizing','on',true);
-  if p_website is distinct from job.website or p_social is distinct from job.social then
+  if p_website is distinct from job.website or p_social is distinct from job.social
+    or public.contact_social_platform(p_website) is not null
+    or public.contact_social_platform(current_row->>'website_domain') is not null then
     execute format('update public.%I e set %I=$1,%I=$2 where %I=$3 returning to_jsonb(e)',p_table,job.website_column,job.social_column,id_column) into current_row using p_website,p_social,p_id;
   end if;
   perform set_config('app.contact_url_normalizing','off',true);
@@ -162,12 +169,12 @@ begin
     execute format('create trigger a0_contact_website_social before insert or update of %I,%I%s on public.%I for each row execute function public.contact_website_to_social(%L,%L%s)',
       spec.web,spec.social,case when spec.domain is null then '' else ',' || quote_ident(spec.domain) end,spec.tbl,spec.web,spec.social,domain_arg);
     execute format('create trigger contact_url_enqueue after insert or update of %I,%I on public.%I for each row execute function public.contact_enqueue_urls(%L,%L)',spec.web,spec.social,spec.tbl,spec.web,spec.social);
-    -- Repair direct social URLs now. Slow network work is queued separately.
-    execute format('update public.%I set %I=%I where public.contact_social_platform(%I) is not null%s',spec.tbl,spec.web,spec.web,spec.web,
-      case when spec.domain is null then '' else format(' or public.contact_social_platform(%I) is not null',spec.domain) end);
+    -- Queue old rows instead of firing expensive entity/search triggers inside
+    -- the schema transaction. Social URLs and shorteners take priority.
     execute format('insert into public.contact_url_jobs(entity_table,entity_id,website_column,social_column,website,social,next_attempt_at)
-      select %L,%I,%L,%L,%I,coalesce(%I,''{}''::jsonb),now()+case when %I ~* ''^(https?://)?(www[.])?(bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end from public.%I
-      where nullif(%I,'''') is not null or coalesce(%I,''{}''::jsonb)<>''{}''::jsonb on conflict do nothing',spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.web,spec.social,spec.web,spec.tbl,spec.web,spec.social);
+      select %L,%I,%L,%L,%I,coalesce(%I,''{}''::jsonb),now()+case when public.contact_social_platform(%I) is not null or %I ~* ''^(https?://)?(www[.])?(bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end from public.%I
+      where nullif(%I,'''') is not null or coalesce(%I,''{}''::jsonb)<>''{}''::jsonb%s on conflict do nothing',spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.web,spec.social,spec.web,spec.web,spec.tbl,spec.web,spec.social,
+      case when spec.domain is null then '' else format(' or public.contact_social_platform(%I) is not null',spec.domain) end);
   end loop;
 end;
 $$;
