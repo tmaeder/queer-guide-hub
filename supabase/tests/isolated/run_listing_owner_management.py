@@ -55,6 +55,8 @@ create schema extensions;
 create extension pgcrypto with schema extensions;
 update public.venues set email='Info@Test-Venue.example' where slug='test-venue';
 update public.hotels set email='frontdesk@gmail.com' where slug='test-hotel';
+-- test-only log: lets checks read the queued email while running as the claimant
+grant select on public.test_email_log to authenticated, anon;
 """
 
 with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
