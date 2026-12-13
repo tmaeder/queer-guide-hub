@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import type { ListingOwnerClaim, OwnedListing, OwnerListingType } from '@/lib/listingOwnership';
 
@@ -61,6 +62,7 @@ export interface ListingOwnershipOptions {
   domain_instant: boolean;
   listed_email_masked: string | null;
   code_available: boolean;
+  website_proof_available: boolean;
 }
 
 const NO_OPTIONS: ListingOwnershipOptions = {
@@ -68,6 +70,7 @@ const NO_OPTIONS: ListingOwnershipOptions = {
   domain_instant: false,
   listed_email_masked: null,
   code_available: false,
+  website_proof_available: false,
 };
 
 export function useListingOwnershipOptions(type: OwnerListingType | null, id: string | null) {
@@ -142,6 +145,64 @@ export function useListingOwnershipAction() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['listing-ownership'] }),
         queryClient.invalidateQueries({ queryKey: ['owned-listing'] }),
+        queryClient.invalidateQueries({ queryKey: ['listing-ownership-options'] }),
+      ]);
+    },
+  });
+}
+
+export type WebsiteCheckStatus =
+  'verified' | 'pending' | 'not_found' | 'fetch_failed' | 'unsafe_url' | 'too_many_checks';
+
+export interface ListingWebsiteCode {
+  code: string;
+  website: string;
+  meta_tag: string;
+  well_known_url: string;
+  last_check: { at: string; result: WebsiteCheckStatus } | null;
+}
+
+interface ListingTarget {
+  type: OwnerListingType;
+  id: string;
+}
+
+/** Issues (once) and returns the claimant's code for the listing's website. */
+export function useListingWebsiteCode() {
+  return useMutation({
+    mutationFn: async ({ type, id }: ListingTarget) => {
+      const { data, error } = await untypedRpc<ListingWebsiteCode>('listing_claim_website_code', {
+        p_type: type,
+        p_id: id,
+      });
+      if (error || !data) throw new Error(error?.message ?? 'Code unavailable');
+      return data;
+    },
+  });
+}
+
+/** Asks the listing-website-proof function to look for the code on the website. */
+export function useListingWebsiteCheck() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ type, id }: ListingTarget): Promise<{ status: WebsiteCheckStatus }> => {
+      const { data, error } = await supabase.functions.invoke('listing-website-proof', {
+        body: { type, id },
+      });
+      if (!error) return data as { status: WebsiteCheckStatus };
+      // functions.invoke puts the JSON body of a non-2xx answer on error.context.
+      const body: { status?: string; error?: string } | null = await (
+        error as { context?: Response }
+      ).context
+        ?.json()
+        .catch(() => null);
+      if (body?.status === 'too_many_checks') return { status: 'too_many_checks' };
+      throw new Error(body?.error ?? error.message);
+    },
+    onSuccess: async (result) => {
+      if (result.status !== 'verified' && result.status !== 'pending') return;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['listing-ownership'] }),
         queryClient.invalidateQueries({ queryKey: ['listing-ownership-options'] }),
       ]);
     },

@@ -10139,7 +10139,27 @@
     "pages": "Listing pages",
     "codeHelp": "Prove you run this listing: we send a one-time link to the email address on the listing. Open it within 24 hours with this account.",
     "codeSend": "Email a link to {{email}}",
-    "codeSent": "Link sent to {{email}}. It works for 24 hours."
+    "codeSent": "Link sent to {{email}}. It works for 24 hours.",
+    "website": {
+      "title": "Verify with my website",
+      "help": "Prove you run this listing by placing a personal code on its website. You need to be able to edit the site.",
+      "getCode": "Get my code",
+      "metaLabel": "Option 1: tag for the page {{website}}",
+      "fileUrlLabel": "Option 2: file address",
+      "fileContentLabel": "File content",
+      "check": "Check my website",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copying did not work. The text is selected; copy it yourself.",
+      "result": {
+        "verified": "Verified. You can edit the listing now.",
+        "pending": "We found your code. An admin will review your claim.",
+        "not_found": "We did not find your code on the website. Changes can take a few minutes to appear.",
+        "fetch_failed": "We could not reach the website. Try again later.",
+        "unsafe_url": "This website cannot be checked automatically. Use the evidence form below.",
+        "too_many_checks": "Too many checks. Try again in an hour."
+      }
+    }
   },
   "claimInvitation": {
     "title": "Manage a listing",

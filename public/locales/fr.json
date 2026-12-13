@@ -10177,7 +10177,27 @@
     "listingGone": "Fiche plus publiée",
     "codeHelp": "Prouvez que vous gérez cette fiche : nous envoyons un lien à usage unique à l'adresse e-mail indiquée sur la fiche. Ouvrez-le dans les 24 heures avec ce compte.",
     "codeSend": "Envoyer un lien à {{email}}",
-    "codeSent": "Lien envoyé à {{email}}. Il est valable 24 heures."
+    "codeSent": "Lien envoyé à {{email}}. Il est valable 24 heures.",
+    "website": {
+      "title": "Vérifier avec mon site web",
+      "help": "Prouve que tu gères cette fiche en plaçant un code personnel sur son site web. Tu dois pouvoir modifier le site.",
+      "getCode": "Obtenir mon code",
+      "metaLabel": "Option 1 : balise pour la page {{website}}",
+      "fileUrlLabel": "Option 2 : adresse du fichier",
+      "fileContentLabel": "Contenu du fichier",
+      "check": "Vérifier mon site web",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "La copie n’a pas fonctionné. Le texte est sélectionné ; copie-le toi-même.",
+      "result": {
+        "verified": "Vérifié. Tu peux modifier la fiche maintenant.",
+        "pending": "Nous avons trouvé ton code. Un·e admin va examiner ta demande.",
+        "not_found": "Nous n’avons pas trouvé ton code sur le site. Les changements peuvent prendre quelques minutes.",
+        "fetch_failed": "Nous n’avons pas pu joindre le site. Réessaie plus tard.",
+        "unsafe_url": "Ce site ne peut pas être vérifié automatiquement. Utilise le formulaire de preuve ci-dessous.",
+        "too_many_checks": "Trop de vérifications. Réessaie dans une heure."
+      }
+    }
   },
   "claimInvitation": {
     "title": "Gérer une fiche",

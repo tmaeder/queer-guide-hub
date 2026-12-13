@@ -10173,7 +10173,27 @@
     "listingGone": "Ficha ya no publicada",
     "codeHelp": "Demuestra que gestionas esta ficha: enviamos un enlace de un solo uso al correo que figura en la ficha. Ábrelo en 24 horas con esta cuenta.",
     "codeSend": "Enviar un enlace a {{email}}",
-    "codeSent": "Enlace enviado a {{email}}. Es válido durante 24 horas."
+    "codeSent": "Enlace enviado a {{email}}. Es válido durante 24 horas.",
+    "website": {
+      "title": "Verificar con mi sitio web",
+      "help": "Demuestra que gestionas esta ficha colocando un código personal en su sitio web. Necesitas poder editar el sitio.",
+      "getCode": "Obtener mi código",
+      "metaLabel": "Opción 1: etiqueta para la página {{website}}",
+      "fileUrlLabel": "Opción 2: dirección del archivo",
+      "fileContentLabel": "Contenido del archivo",
+      "check": "Comprobar mi sitio web",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. El texto está seleccionado; cópialo tú.",
+      "result": {
+        "verified": "Verificado. Ya puedes editar la ficha.",
+        "pending": "Encontramos tu código. Una persona de administración revisará tu solicitud.",
+        "not_found": "No encontramos tu código en el sitio web. Los cambios pueden tardar unos minutos en aparecer.",
+        "fetch_failed": "No pudimos acceder al sitio web. Inténtalo más tarde.",
+        "unsafe_url": "Este sitio web no se puede comprobar automáticamente. Usa el formulario de pruebas de abajo.",
+        "too_many_checks": "Demasiadas comprobaciones. Inténtalo de nuevo en una hora."
+      }
+    }
   },
   "claimInvitation": {
     "title": "Gestionar una ficha",

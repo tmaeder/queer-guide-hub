@@ -10173,7 +10173,27 @@
     "pages": "Eintragsseiten",
     "codeHelp": "Zeig, dass du diesen Eintrag betreibst: Wir senden einen Einmal-Link an die E-Mail-Adresse im Eintrag. Öffne ihn innerhalb von 24 Stunden mit diesem Konto.",
     "codeSend": "Link an {{email}} senden",
-    "codeSent": "Link an {{email}} gesendet. Er gilt 24 Stunden."
+    "codeSent": "Link an {{email}} gesendet. Er gilt 24 Stunden.",
+    "website": {
+      "title": "Mit meiner Website bestätigen",
+      "help": "Zeig, dass du diesen Eintrag betreibst, indem du einen persönlichen Code auf seiner Website platzierst. Du musst die Website bearbeiten können.",
+      "getCode": "Meinen Code anzeigen",
+      "metaLabel": "Option 1: Tag für die Seite {{website}}",
+      "fileUrlLabel": "Option 2: Dateiadresse",
+      "fileContentLabel": "Dateiinhalt",
+      "check": "Meine Website prüfen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht funktioniert. Der Text ist markiert; kopiere ihn selbst.",
+      "result": {
+        "verified": "Bestätigt. Du kannst den Eintrag jetzt bearbeiten.",
+        "pending": "Wir haben deinen Code gefunden. Ein Admin prüft deinen Anspruch.",
+        "not_found": "Wir haben deinen Code auf der Website nicht gefunden. Änderungen können ein paar Minuten brauchen.",
+        "fetch_failed": "Wir konnten die Website nicht erreichen. Versuch es später noch einmal.",
+        "unsafe_url": "Diese Website kann nicht automatisch geprüft werden. Nutze das Nachweisformular unten.",
+        "too_many_checks": "Zu viele Prüfungen. Versuch es in einer Stunde noch einmal."
+      }
+    }
   },
   "claimInvitation": {
     "title": "Eintrag verwalten",

@@ -10173,7 +10173,27 @@
     "listingGone": "Listagem já não publicada",
     "codeHelp": "Prove que geres esta ficha: enviamos uma ligação de uso único para o e-mail indicado na ficha. Abre-a em 24 horas com esta conta.",
     "codeSend": "Enviar uma ligação para {{email}}",
-    "codeSent": "Ligação enviada para {{email}}. É válida durante 24 horas."
+    "codeSent": "Ligação enviada para {{email}}. É válida durante 24 horas.",
+    "website": {
+      "title": "Verificar com o meu site",
+      "help": "Prova que geres esta ficha colocando um código pessoal no site dela. Precisas de conseguir editar o site.",
+      "getCode": "Obter o meu código",
+      "metaLabel": "Opção 1: tag para a página {{website}}",
+      "fileUrlLabel": "Opção 2: endereço do ficheiro",
+      "fileContentLabel": "Conteúdo do ficheiro",
+      "check": "Verificar o meu site",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar. O texto está selecionado; copia-o tu.",
+      "result": {
+        "verified": "Verificado. Já podes editar a ficha.",
+        "pending": "Encontrámos o teu código. Uma pessoa da administração vai analisar o teu pedido.",
+        "not_found": "Não encontrámos o teu código no site. As alterações podem demorar alguns minutos a aparecer.",
+        "fetch_failed": "Não conseguimos aceder ao site. Tenta mais tarde.",
+        "unsafe_url": "Este site não pode ser verificado automaticamente. Usa o formulário de provas abaixo.",
+        "too_many_checks": "Demasiadas verificações. Tenta novamente daqui a uma hora."
+      }
+    }
   },
   "claimInvitation": {
     "title": "Gerir uma ficha",
