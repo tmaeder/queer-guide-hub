@@ -73,8 +73,15 @@ describe('per-field merge', () => {
   it('previews automatic fills, preserves independent choices, and sends them through the shared decision path', async () => {
     const action = mount();
     const address = await screen.findByRole('group', { name: 'address' });
-    fireEvent.click(within(address).getByRole('radio', { name: /Other record/ }));
     const description = screen.getByRole('group', { name: 'description' });
+    // Pre-selects the record the automatic merge would use, not a separate "Automatic" option.
+    expect(
+      within(address).getByRole('radio', { name: /Keeping record · Suggested/ }),
+    ).toBeChecked();
+    expect(
+      within(description).getByRole('radio', { name: /Other record · Suggested/ }),
+    ).toBeChecked();
+    fireEvent.click(within(address).getByRole('radio', { name: /Other record/ }));
     fireEvent.click(within(description).getByRole('radio', { name: /Keeping record/ }));
     expect(within(address).getByRole('radio', { name: /Other record/ })).toBeChecked();
     expect(within(description).getByRole('radio', { name: /Keeping record/ })).toBeChecked();
@@ -88,7 +95,7 @@ describe('per-field merge', () => {
         },
       }),
     );
-    fireEvent.click(within(address).getByRole('radio', { name: 'Automatic' }));
+    fireEvent.click(within(address).getByRole('radio', { name: /Keeping record · Suggested/ }));
     fireEvent.click(screen.getByText('Merge'));
     expect(action).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -106,7 +113,10 @@ describe('per-field merge', () => {
   it('does not apply choices from a stale revision', async () => {
     mount({ mergeFields: { address: 'drop' }, mergeRevision: 'old-revision' });
     const address = await screen.findByRole('group', { name: 'address' });
-    expect(within(address).getByRole('radio', { name: 'Automatic' })).toBeChecked();
+    expect(
+      within(address).getByRole('radio', { name: /Keeping record · Suggested/ }),
+    ).toBeChecked();
+    expect(within(address).queryByRole('radio', { name: 'Automatic' })).toBeNull();
     expect(screen.getByRole('alert')).toHaveTextContent('Records changed');
   });
 
