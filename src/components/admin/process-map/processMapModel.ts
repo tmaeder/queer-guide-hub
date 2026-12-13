@@ -125,15 +125,15 @@ export interface StageDef {
   /** "How it works", shown in the detail panel. */
   explain: string;
   icon: LucideIcon;
-  x: number;
-  y: number;
+  /** Grid position (5 columns × 4 lanes); the canvas turns it into pixels. */
+  col: number;
+  row: number;
+  /** Position on the main ingest path (1 = first), shown as a numbered badge. */
+  step?: number;
   /** Where to act on this stage. */
   link?: { to: string; label: string };
   metric?: (m: ProcessMetrics) => StageMetric | null;
 }
-
-const COL = 290;
-const ROW = 230;
 
 export const STAGES: StageDef[] = [
   {
@@ -143,8 +143,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Every automation is a row in the registry with a cron schedule. pg_cron fires it on time. Most automations no longer call anything directly: they put a job into the job runtime. Pure SQL jobs run right here inside the database.',
     icon: Timer,
-    x: 0,
-    y: 0,
+    col: 0,
+    row: 0,
     link: { to: '/admin/automation', label: 'Open automations' },
   },
   {
@@ -154,8 +154,8 @@ export const STAGES: StageDef[] = [
     explain:
       'The job runtime holds a queue of jobs. Every 30 seconds the job-runner edge function claims due jobs, calls the target function, waits for its answer and records success or failure. Three failures in a row auto-pause an automation.',
     icon: Zap,
-    x: COL,
-    y: 0,
+    col: 1,
+    row: 0,
     metric: (m) => ({
       value: m.runtime_queued + m.runtime_running,
       label: 'jobs queued / running',
@@ -168,8 +168,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Multi-step pipelines (news, events, venues, marketplace …) are DAGs run by the pipeline executor, stepped forward every minute by the workflow dispatcher. Domain queues wake stage workers only when there is work.',
     icon: Workflow,
-    x: COL * 2,
-    y: 0,
+    col: 2,
+    row: 0,
     link: { to: '/admin/pipelines', label: 'Open pipelines' },
   },
   {
@@ -179,8 +179,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Source functions fetch raw records from feeds, APIs and websites (RSS, Ticketmaster, OSM, shops …). Cheap pre-filters drop obviously off-topic items. Everything that passes is written to the staging table, never straight to the live site.',
     icon: Download,
-    x: 0,
-    y: ROW,
+    col: 0,
+    row: 1,
+    step: 1,
     link: { to: '/admin/data-sources', label: 'Open data sources' },
   },
   {
@@ -190,8 +191,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Raw records are mapped into one common shape (title, dates, address, links …) and geocoded. Records that still lack a normalized form wait here.',
     icon: Filter,
-    x: COL,
-    y: ROW,
+    col: 1,
+    row: 1,
+    step: 2,
     metric: (m) => ({ value: m.staging_unnormalized, label: 'not yet normalized' }),
   },
   {
@@ -201,8 +203,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Deterministic checks: is there a title, a location, a plausible date? Hard errors reject the record. Warnings can send it to human review later.',
     icon: ShieldCheck,
-    x: COL * 2,
-    y: ROW,
+    col: 2,
+    row: 1,
+    step: 3,
     metric: (m) => ({ value: m.staging_validate, label: 'waiting for validation' }),
   },
   {
@@ -212,8 +215,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Each record is compared with existing content (same URL, same name and address, same title and date). A match becomes an update of the existing record instead of a second copy.',
     icon: Copy,
-    x: COL * 3,
-    y: ROW,
+    col: 3,
+    row: 1,
+    step: 4,
     metric: (m) => ({ value: m.staging_dedup, label: 'waiting for dedup' }),
   },
   {
@@ -223,8 +227,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Language models add tags, summaries and a relevance check, and a quality score is computed. Paid steps run only after the cheap checks have passed, and spend is capped by a central daily budget.',
     icon: Sparkles,
-    x: COL * 4,
-    y: ROW,
+    col: 4,
+    row: 1,
+    step: 5,
     metric: (m) => ({ value: m.staging_enrich, label: 'waiting for enrichment' }),
   },
   {
@@ -234,8 +239,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Confident, clean records are approved automatically. Uncertain ones go to the human inbox. Automated review sweeps also close stale or unactionable items.',
     icon: UserCheck,
-    x: COL * 5,
-    y: ROW,
+    col: 4,
+    row: 2,
+    step: 6,
   },
   {
     id: 'human',
@@ -244,8 +250,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Everything a machine could not decide on its own: staging records, proposed field changes and possible duplicates. An approval here lets the record continue to commit.',
     icon: Inbox,
-    x: COL * 5,
-    y: ROW * 2,
+    col: 4,
+    row: 3,
     link: { to: '/admin/inbox', label: 'Open inbox' },
     metric: (m) => ({
       value: m.staging_review_human + m.review_open + m.dedup_open,
@@ -259,8 +265,9 @@ export const STAGES: StageDef[] = [
     explain:
       'Approved records are written to the live tables in one atomic step per batch. Re-running a commit never creates a second copy.',
     icon: Upload,
-    x: COL * 6,
-    y: ROW,
+    col: 3,
+    row: 2,
+    step: 7,
     metric: (m) => ({ value: m.staging_commit_ready, label: 'approved, not yet live' }),
   },
   {
@@ -270,8 +277,9 @@ export const STAGES: StageDef[] = [
     explain:
       'The published records visitors see. Every change here triggers the follow-up processes: the search index, quality checks, duplicate sweeps, images and notifications.',
     icon: Database,
-    x: COL * 6,
-    y: ROW * 2,
+    col: 2,
+    row: 2,
+    step: 8,
     link: { to: '/admin/graph', label: 'Open content graph' },
   },
   {
@@ -281,20 +289,20 @@ export const STAGES: StageDef[] = [
     explain:
       'Changes to live content are queued. A drain job applies up to 400 reindexes per minute to the search table, and a worker adds vector embeddings for semantic search.',
     icon: Search,
-    x: COL * 7,
-    y: ROW * 2,
+    col: 1,
+    row: 2,
     link: { to: '/admin/search-intelligence', label: 'Open search intelligence' },
     metric: (m) => ({ value: m.reindex_queue, label: 'waiting for reindex' }),
   },
   {
     id: 'quality',
     label: 'Quality & truth',
-    short: 'Re-checks content over time',
+    short: 'Re-checks and corrects live content',
     explain:
       'Scheduled engines re-verify live content: is the event still on, is the link alive, do sources agree, how complete and trustworthy is a record? They update scores and flag problems.',
     icon: Gauge,
-    x: COL * 6,
-    y: ROW * 3,
+    col: 2,
+    row: 3,
     link: { to: '/admin/governance?mode=engines', label: 'Open quality engines' },
   },
   {
@@ -304,8 +312,8 @@ export const STAGES: StageDef[] = [
     explain:
       'A nightly sweep scores possible duplicates among live records. Certain pairs are merged (reversibly), unclear ones go to the human inbox.',
     icon: GitMerge,
-    x: COL * 5,
-    y: ROW * 3,
+    col: 3,
+    row: 3,
   },
   {
     id: 'media',
@@ -314,8 +322,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Images and logos are fetched, mirrored to our storage, measured and repaired. Broken or unusable images are flagged.',
     icon: Image,
-    x: COL * 7,
-    y: ROW * 3,
+    col: 1,
+    row: 3,
   },
   {
     id: 'linking',
@@ -324,8 +332,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Background jobs connect records (event to venue, city to country, tags to content) and fill missing fields from open data. Anything not covered by a more specific stage is listed here.',
     icon: Link2,
-    x: COL * 7,
-    y: ROW,
+    col: 0,
+    row: 2,
   },
   {
     id: 'comms',
@@ -334,8 +342,8 @@ export const STAGES: StageDef[] = [
     explain:
       'Messages to people: transactional and digest emails, push notifications, alerts and social posts. Each is sent at most once.',
     icon: Mail,
-    x: COL * 8,
-    y: ROW * 2,
+    col: 0,
+    row: 3,
   },
   {
     id: 'maintenance',
@@ -344,9 +352,19 @@ export const STAGES: StageDef[] = [
     explain:
       'Housekeeping: purge old logs and runs, enforce retention, reap stuck runs, refresh admin counters and watch the automation system itself.',
     icon: Wrench,
-    x: 0,
-    y: ROW * 2,
+    col: 4,
+    row: 0,
   },
+];
+
+/** `BottomR` is a second bottom handle at 75 % width, to keep two edges apart. */
+export type Side = 'Top' | 'Bottom' | 'Left' | 'Right' | 'BottomR';
+
+export const LANES: { row: number; label: string }[] = [
+  { row: 0, label: 'What starts the work' },
+  { row: 1, label: 'Ingest: from source to checked record' },
+  { row: 2, label: 'Review and publish' },
+  { row: 3, label: 'Keep live content correct' },
 ];
 
 export interface StageEdgeDef {
@@ -355,32 +373,33 @@ export interface StageEdgeDef {
   label?: string;
   /** A feedback/correction loop, drawn dashed. */
   loop?: boolean;
+  /** Force the sides an edge leaves/enters, to route it around other boxes. */
+  from?: Side;
+  to?: Side;
 }
 
 export const STAGE_EDGES: StageEdgeDef[] = [
-  { source: 'schedule', target: 'runtime', label: 'enqueues' },
+  { source: 'schedule', target: 'runtime' },
   { source: 'runtime', target: 'orchestration' },
-  { source: 'schedule', target: 'maintenance' },
+  { source: 'schedule', target: 'maintenance', from: 'Top', to: 'Top' },
   { source: 'runtime', target: 'source', label: 'runs' },
   { source: 'orchestration', target: 'source', label: 'starts' },
-  { source: 'source', target: 'normalize', label: 'staging' },
+  { source: 'source', target: 'normalize' },
   { source: 'normalize', target: 'validate' },
   { source: 'validate', target: 'dedup' },
   { source: 'dedup', target: 'enrich' },
   { source: 'enrich', target: 'review' },
   { source: 'review', target: 'commit', label: 'auto' },
   { source: 'review', target: 'human', label: 'unsure' },
-  { source: 'human', target: 'commit', label: 'approved' },
+  { source: 'human', target: 'commit', label: 'approved', to: 'BottomR' },
   { source: 'commit', target: 'content' },
-  { source: 'commit', target: 'linking' },
-  { source: 'linking', target: 'content', loop: true },
   { source: 'content', target: 'search' },
+  { source: 'content', target: 'linking', from: 'Top', to: 'Top' },
   { source: 'content', target: 'quality' },
-  { source: 'quality', target: 'content', label: 'corrects', loop: true },
   { source: 'content', target: 'dedup_sweep' },
   { source: 'dedup_sweep', target: 'human', label: 'unsure' },
   { source: 'content', target: 'media' },
-  { source: 'content', target: 'comms' },
+  { source: 'content', target: 'comms', from: 'Bottom', to: 'Bottom' },
 ];
 
 /* ── Classification ─────────────────────────────────────────────────────── */

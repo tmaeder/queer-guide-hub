@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { ArrowUpRight, CheckCircle2, Clock, XCircle } from '@/components/icons';
-import { formatNextFire } from '@/lib/nextCronFire';
+import { plainSchedule, plainWhat, usefulDescription } from './describeAutomation';
 import {
   automationHealth,
   DOMAINS,
@@ -33,29 +33,90 @@ function HealthGlyph({ h }: { h: AutomationHealth }) {
 function AutomationRow({ a }: { a: ProcessAutomation }) {
   const h = automationHealth(a);
   const domain = DOMAINS.find((d) => d.id === classifyDomain(a))?.label;
+  const when = plainSchedule(a.schedule);
+  const desc = usefulDescription(a);
   return (
-    <li>
-      <Link
-        to={`/admin/automation?automation=${encodeURIComponent(a.slug)}`}
-        className="flex items-start gap-2 rounded-element px-2 py-1.5 no-underline hover:bg-background"
-      >
-        <HealthGlyph h={h} />
-        <span className="min-w-0 flex-1">
-          <span className={`block truncate text-13 ${h === 'off' ? 'text-muted-foreground' : ''}`}>
-            {a.name}
-          </span>
-          <span className="block text-2xs text-muted-foreground">
-            <span className="sr-only">Status: </span>
-            {HEALTH_LABEL[h]}
-            {a.consecutive_failures > 0 && ` (${a.consecutive_failures}× in a row)`}
-            {a.last_run_at &&
-              ` · last ${formatDistanceToNowStrict(new Date(a.last_run_at), { addSuffix: true })}`}
-            {a.enabled && a.schedule && ` · next ${formatNextFire(a.schedule)}`}
-            {domain && ` · ${domain}`}
-          </span>
+    <li className="rounded-element bg-card px-4 py-2.5">
+      <div className="flex items-start gap-2">
+        <span className="pt-0.5">
+          <HealthGlyph h={h} />
         </span>
-      </Link>
+        <div className="min-w-0 flex-1">
+          <p
+            className={`m-0 text-13 font-bold leading-snug ${h === 'off' ? 'text-muted-foreground' : ''}`}
+          >
+            {plainWhat(a)}
+          </p>
+          <p className="m-0 mt-0.5 text-xs2 text-muted-foreground">
+            <span className="sr-only">Status: {HEALTH_LABEL[h]}. </span>
+            {h === 'off' ? 'Switched off' : when ? `Runs ${when}` : 'Runs on demand'}
+            {a.last_run_at &&
+              ` · last run ${formatDistanceToNowStrict(new Date(a.last_run_at), { addSuffix: true })}`}
+            {domain && ` · ${domain}`}
+          </p>
+          {h === 'failing' && (
+            <p className="m-0 mt-0.5 text-xs2 font-bold text-destructive">
+              Last run failed
+              {a.consecutive_failures > 1 && ` (${a.consecutive_failures}× in a row)`}
+            </p>
+          )}
+          <details className="m-0 mt-1 text-xs2 text-muted-foreground">
+            <summary className="cursor-pointer select-none">Details</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <span>
+                <span className="font-medium text-foreground">{a.name}</span>
+              </span>
+              {desc && <span>{desc}</span>}
+              <span className="font-mono text-2xs">
+                {a.slug}
+                {a.target && ` → ${a.target}`}
+                {a.schedule && ` · ${a.schedule}`}
+              </span>
+              <Link
+                to={`/admin/automation?automation=${encodeURIComponent(a.slug)}`}
+                className="inline-flex items-center gap-1 font-medium text-foreground"
+              >
+                Open in Automations
+                <ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+          </details>
+        </div>
+      </div>
     </li>
+  );
+}
+
+const GROUPS: { label: string; match: (h: AutomationHealth) => boolean }[] = [
+  { label: 'Needs attention', match: (h) => h === 'failing' },
+  { label: 'Running', match: (h) => h === 'ok' || h === 'running' || h === 'never' },
+  { label: 'Switched off', match: (h) => h === 'off' },
+];
+
+function AutomationList({ list }: { list: ProcessAutomation[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {GROUPS.map((g) => {
+        const items = list.filter((a) => g.match(automationHealth(a)));
+        if (!items.length) return null;
+        return (
+          <section key={g.label}>
+            <h3
+              className={`m-0 mb-2 text-2xs uppercase tracking-wide ${
+                g.label === 'Needs attention' ? 'text-destructive' : 'text-muted-foreground'
+              }`}
+            >
+              {g.label} ({items.length})
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {items.map((a) => (
+                <AutomationRow key={a.slug} a={a} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
@@ -110,17 +171,15 @@ export default function StageDetailPanel({ stage, summary, metrics }: Props) {
       )}
 
       <div>
-        <h3 className="m-0 mb-1 text-2xs uppercase tracking-wide text-muted-foreground">
-          Automations ({summary.automations.length})
+        <h3 className="m-0 mb-2 text-15 font-bold">
+          What runs here ({summary.automations.length})
         </h3>
         {summary.automations.length === 0 ? (
-          <p className="m-0 text-13 text-muted-foreground">No automations in this step.</p>
+          <p className="m-0 text-13 text-muted-foreground">
+            No automation of its own. This step is driven by the steps around it.
+          </p>
         ) : (
-          <ul className="m-0 list-none p-0">
-            {summary.automations.map((a) => (
-              <AutomationRow key={a.slug} a={a} />
-            ))}
-          </ul>
+          <AutomationList list={summary.automations} />
         )}
       </div>
     </div>
