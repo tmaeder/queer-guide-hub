@@ -43,7 +43,10 @@ describe('admin_review_top_time_budget', () => {
 
   it('aborts on a missing anchor and skips a re-run', () => {
     expect(patch).toMatch(/if v_count <> 1 then\s+raise exception/);
-    expect(patch).toMatch(/strpos\(v_def, 'v_over_budget'\) > 0 then\s+raise notice/);
+    // The re-run check reads a comment-stripped copy, so a comment that
+    // mentions v_over_budget cannot make an unpatched body look patched.
+    expect(patch).toContain('v_code := regexp_replace(pg_get_functiondef(');
+    expect(patch).toMatch(/strpos\(v_code, 'v_over_budget'\) > 0 then\s+raise notice/);
   });
 
   it('verifies the live definition, including the earlier patch', () => {

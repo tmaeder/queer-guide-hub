@@ -53,6 +53,7 @@
 do $patch$
 declare
   v_def text;
+  v_code text;
   v_from text;
   v_to text;
   v_count int;
@@ -123,9 +124,11 @@ begin
     return;
   end if;
   v_def := pg_get_functiondef('public.refresh_admin_review_queue_top_if_changed()'::regprocedure);
+  v_code := regexp_replace(pg_get_functiondef('public.refresh_admin_review_queue_top_if_changed()'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 
   -- Already patched (re-run): nothing to do.
-  if strpos(v_def, 'v_over_budget') > 0 then
+  if strpos(v_code, 'v_over_budget') > 0 then
     raise notice 'admin_review_top_time_budget: already patched';
     return;
   end if;
