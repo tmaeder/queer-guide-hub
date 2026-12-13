@@ -14,7 +14,12 @@ begin
     ('info@barxy.ch',         null,                             false, 'no website'),
     ('info@barxy.ch',         '',                               false, 'blank website'),
     ('not-an-email',          'https://barxy.ch',               false, 'no @'),
-    ('info@barxy.ch',         'https://user@barxy.ch:8080/x',   true,  'userinfo and port stripped')
+    ('info@barxy.ch',         'https://user@barxy.ch:8080/x',   true,  'userinfo and port stripped'),
+    ('a@b@barxy.ch',          'https://barxy.ch',               true,  'domain is the part after the last @'),
+    ('x@co.uk',               'https://barxy.co.uk',            true,  'accepted: registries own co.uk mailboxes'),
+    ('x@gmx.com',             'https://gmx.com',                false, 'freemail gmx.com'),
+    ('x@pm.me',               'https://pm.me',                  false, 'freemail pm.me'),
+    ('x@comcast.net',         'https://comcast.net',            false, 'freemail comcast.net')
   ) as t(email, website, expected, label) loop
     if public.listing_claim_domain_matches(r.email, r.website) is distinct from r.expected then
       raise exception 'listing_claim_domain_matches(%, %) should be % (%)', r.email, r.website, r.expected, r.label;
@@ -29,6 +34,7 @@ $$;
 begin;
 update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
 update auth.users set email='someone@gmail.com' where id='00000000-0000-0000-0000-000000000002';
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
 set local role authenticated;
 
 -- Options: true only for a matching confirmed account on a supported type.
@@ -128,5 +134,160 @@ update public.profiles set is_test_account = true where user_id='00000000-0000-0
 update public.listing_owner_claims set status='pending' where id=current_setting('test.status_claim')::uuid;
 do $$begin
   if exists(select 1 from public.test_email_log) then raise exception 'test account received a status email'; end if;
+end$$;
+rollback;
+
+-- Root-website helper.
+do $$
+declare r record;
+begin
+  for r in select * from (values
+    ('https://uzh.ch', true), ('https://uzh.ch/', true), ('https://uzh.ch/de', true), ('https://www.uzh.ch/en-gb/', true),
+    ('https://uzh.ch/?x=1', true), ('https://uzh.ch/#a', true), ('uzh.ch/de?x=1', true), ('https://uzh.ch:8080', true),
+    ('https://uzh.ch/queer-students', false), ('https://uzh.ch/de/queer', false), ('https://uzh.ch/index.html', false),
+    (null, false), ('', false)
+  ) as t(website, expected) loop
+    if public.listing_claim_website_is_root(r.website) is distinct from r.expected then
+      raise exception 'listing_claim_website_is_root(%) should be %', r.website, r.expected;
+    end if;
+  end loop;
+end;
+$$;
+
+-- A page on a shared host (path website) is a domain match but needs review.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example/queer' where slug='test-venue';
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid; v_status text; v_notes text; v_opts jsonb;begin
+  v_opts := public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001');
+  if (v_opts->>'domain_match')::boolean is not true or (v_opts->>'domain_instant')::boolean is not false then
+    raise exception 'path website: options should be match=true instant=false, got %', v_opts; end if;
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  select status, evidence_notes into v_status, v_notes from public.listing_owner_claims where id=v_claim;
+  if v_status <> 'pending' then raise exception 'path website claim should be pending, got %', v_status; end if;
+  if v_notes not like '%shared host%' then raise exception 'pending notes lack the reason: %', v_notes; end if;
+  if (select reviewed_at from public.listing_owner_claims where id=v_claim) is not null then
+    raise exception 'pending domain claim has reviewed_at'; end if;
+  if not exists(select 1 from public.listing_owner_audit where claim_id=v_claim and action='requested_by_domain') then
+    raise exception 'pending domain claim not audited'; end if;
+  begin perform public.get_owned_listing(v_claim); raise exception 'pending claim could edit';
+  exception when insufficient_privilege then null; end;
+end$$;
+reset role;
+do $$begin
+  if not exists(select 1 from public.test_email_log where key like '%:pending:%') then
+    raise exception 'pending domain claim sent no status email'; end if;
+end$$;
+rollback;
+
+-- Positive control: root website, no gate, no recent change -> instant, and the claimant is emailed.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://www.test-venue.example/de/' where slug='test-venue';
+insert into public.content_revisions(source_table,source_id,changed_fields,created_at)
+  values('venues','10000000-0000-0000-0000-000000000001',array['website'],now()-interval '40 days'),
+        ('venues','10000000-0000-0000-0000-000000000001',array['description'],now()-interval '1 day');
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid;begin
+  if (public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001')->>'domain_instant')::boolean is not true then
+    raise exception 'root website should be instant'; end if;
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  if (select status from public.listing_owner_claims where id=v_claim) <> 'verified' then
+    raise exception 'root website claim should be verified'; end if;
+end$$;
+reset role;
+do $$begin
+  if not exists(select 1 from public.test_email_log where key like '%:verified:%' and template='listing_claim_status') then
+    raise exception 'verified domain claim sent no status email'; end if;
+end$$;
+rollback;
+
+-- A safety-gated listing needs review.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example', safety_gated=true where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid; v_notes text;begin
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  select evidence_notes into v_notes from public.listing_owner_claims where id=v_claim and status='pending';
+  if v_notes is null or v_notes not like '%high-risk%' then raise exception 'gated listing was not held for review: %', v_notes; end if;
+end$$;
+rollback;
+
+-- A website changed in the last 30 days needs review.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example' where slug='test-venue';
+insert into public.content_revisions(source_table,source_id,changed_fields,created_at)
+  values('venues','10000000-0000-0000-0000-000000000001',array['name','website'],now()-interval '1 day');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid; v_notes text;begin
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  select evidence_notes into v_notes from public.listing_owner_claims where id=v_claim and status='pending';
+  if v_notes is null or v_notes not like '%changed recently%' then raise exception 'recent website change was not held for review: %', v_notes; end if;
+end$$;
+rollback;
+
+-- Intended: an admin decision (rejected) is not overridden by automation.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example' where slug='test-venue';
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status,review_notes)
+  values('venues','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','owner@test-venue.example','Test venue',
+         'https://example.org/team','Earlier evidence that was declined.','rejected','Declined earlier.');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'rejected claimant was re-verified by domain';
+  exception when others then
+    if sqlerrm not like '%declined or revoked%' then raise; end if;
+  end;
+end$$;
+rollback;
+
+-- Unconfirmed account is refused.
+begin;
+update auth.users set email='someone@test-venue.example' where id='00000000-0000-0000-0000-000000000004';
+update public.venues set website='https://test-venue.example' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'unconfirmed account claimed by domain';
+  exception when insufficient_privilege then null; end;
+end$$;
+rollback;
+
+-- A domain claim upgrades the user's own pending evidence claim to verified, and a pending path claim is not duplicated.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_a uuid; v_b uuid;begin
+  v_a := public.request_listing_ownership('venues','10000000-0000-0000-0000-000000000001','https://example.org/team','Own evidence submitted before the domain claim.');
+  v_b := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  if v_a <> v_b then raise exception 'domain claim created a second claim row'; end if;
+  if (select status from public.listing_owner_claims where id=v_b) <> 'verified' then
+    raise exception 'own pending claim not upgraded'; end if;
+end$$;
+reset role;
+update public.listing_owner_claims set status='withdrawn';
+update public.venues set website='https://test-venue.example/queer' where slug='test-venue';
+set local role authenticated;
+do $$declare v_a uuid; v_b uuid;begin
+  v_a := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  v_b := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  if v_a <> v_b or (select count(*) from public.listing_owner_claims) <> 1 then raise exception 'repeat pending domain claim not idempotent'; end if;
 end$$;
 rollback;

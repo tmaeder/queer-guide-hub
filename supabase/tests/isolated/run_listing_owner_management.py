@@ -19,7 +19,7 @@ grant execute on function auth.uid() to authenticated,anon;
 create function public.is_admin(user_id uuid) returns boolean language sql stable as $$ select user_id='00000000-0000-0000-0000-000000000003'::uuid $$;
 create type public.app_role as enum ('admin','moderator','editor');
 create function public.has_role(_user_id uuid,_role public.app_role) returns boolean language sql stable as $$ select _role='admin' and public.is_admin(_user_id) $$;
-create table public.organizations(id uuid primary key, name text, description text, website text, phone text, email text, address text, archived_at timestamptz,slug text, status text default 'active', duplicate_of_id uuid, updated_at timestamptz default now());
+create table public.organizations(id uuid primary key, name text, description text, website text, phone text, email text, address text, archived_at timestamptz,slug text, status text default 'active', duplicate_of_id uuid, updated_at timestamptz default now(), safety_gated boolean default false);
 create table public.venues(like public.organizations including all);
 alter table public.venues drop column status;
 create table public.hotels(like public.venues including all);
@@ -43,6 +43,7 @@ insert into public.hotels(id,name,slug) values('10000000-0000-0000-0000-00000000
 insert into public.events(id,title,slug,start_date,end_date) values('10000000-0000-0000-0000-000000000001','Test event','test-event','2026-12-20T12:00:00Z','2026-12-20T13:00:00Z');
 insert into public.marketplace_listings(id,title,slug,price,currency) values('10000000-0000-0000-0000-000000000001','Test product','test-product',12,'CHF');
 create schema api_private;
+create table public.content_revisions(id bigserial primary key, seq bigint, source_table text, source_id uuid, op char default 'U', before jsonb, after jsonb, changed_fields text[], actor_kind text, actor_id uuid, actor text, created_at timestamptz default now());
 create table public.profiles(user_id uuid primary key, privacy_settings jsonb default '{}', is_test_account boolean default false);
 create table public.test_email_log(key text, recipient text, payload jsonb, template text, user_id uuid);
 create function public.email_enqueue(p_key text,p_recipient text,p_payload jsonb,p_template text default null,p_expires timestamptz default null,p_user uuid default null)
