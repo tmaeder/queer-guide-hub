@@ -64,7 +64,7 @@
 begin;
 
 set local lock_timeout = '5s';
-select set_config('app.actor', 'migration:99991797167281_queer_cruises_2027_2028_import', true);
+select set_config('app.actor', 'migration:99991797174480_queer_cruises_2027_2028_import', true);
 
 create temporary table _qc_place (
   key text primary key, town text, cc text, lat numeric, lng numeric, mode text, pin uuid
@@ -539,7 +539,7 @@ begin
         r.operator, r.op_website, null,
         (select id from public.countries where code = r.op_cc),
         null, 'organizer',
-        jsonb_build_object('source', 'migration:99991797167281', 'at', now()),
+        jsonb_build_object('source', 'migration:99991797174480', 'at', now()),
         'active');
     end if;
     insert into _qc_org values (r.op_domain, v_id);
