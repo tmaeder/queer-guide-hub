@@ -404,3 +404,16 @@ do $$begin
   exception when insufficient_privilege then null; end;
 end$$;
 rollback;
+
+-- A client role without a user is never the service: by its claims, or by its database role.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','',true);
+do $$begin
+  begin perform public.listing_claim_outreach_state(); raise exception 'authenticated role without claims treated as service';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims','{"role":"anon"}',true);
+  begin perform public.listing_claim_outreach_state(); raise exception 'anon claims treated as service';
+  exception when insufficient_privilege then null; end;
+end$$;
+rollback;
