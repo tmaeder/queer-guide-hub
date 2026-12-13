@@ -41,6 +41,28 @@ const submissions = [
     promoted_to_table: 'events',
     reviewer_notes: null,
   },
+  {
+    id: 'd',
+    content_type: 'venue',
+    status: 'rejected',
+    submitted_at: '2026-12-10',
+    name: 'Rejected without reason',
+    promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
+    reviewer_notes: null,
+  },
+  {
+    id: 'e',
+    content_type: 'venue',
+    status: 'duplicate',
+    submitted_at: '2026-12-10',
+    name: 'Duplicate without reason',
+    promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
+    reviewer_notes: null,
+  },
 ];
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
@@ -116,18 +138,51 @@ describe('UserSubmissionsList rejection reasons', () => {
     expect(screen.getByText('Already listed.')).toBeInTheDocument();
   });
 
+  it('says plainly that a rejection was not published when there is no note or check', () => {
+    renderList();
+    // Only the rejected row without a note or check gets the fallback; the
+    // duplicate row's badge already says why.
+    expect(screen.getAllByText("This wasn't published after review.")).toHaveLength(1);
+  });
+
+  it('shows the fallback line in German', async () => {
+    await i18n.changeLanguage('de');
+    renderList();
+    expect(screen.getByText('Wurde nach der Prüfung nicht veröffentlicht.')).toBeInTheDocument();
+  });
+
   it('renders the reason, status and type in German', async () => {
     await i18n.changeLanguage('de');
     renderList();
     expect(screen.getByText('Nicht veröffentlicht:')).toBeInTheDocument();
     expect(screen.getByText(/Es wurde kein Ort angegeben/)).toBeInTheDocument();
-    expect(screen.getAllByText('abgelehnt')).toHaveLength(2);
+    expect(screen.getAllByText('abgelehnt')).toHaveLength(3);
     expect(screen.getByText('veröffentlicht')).toBeInTheDocument();
     expect(screen.getAllByText(/Veranstaltung/).length).toBeGreaterThan(0);
   });
 });
 
 describe('describeRejection', () => {
+  it('tells a type mismatch how to fix it in German', async () => {
+    await i18n.changeLanguage('de');
+    expect(
+      describeRejection([{ code: 'E_ENTITY_TYPE_MISMATCH', title: 'x' }], i18n.t, 'de'),
+    ).toEqual([
+      'Das passt nicht zu dem Typ, den du gewählt hast. Eine Veranstaltung braucht ein Datum, ein Veranstaltungsort ist ein Ort ohne Datum. Wähle den richtigen Typ und reiche es erneut ein.',
+    ]);
+  });
+
+  it('states the title minimum in English and German', async () => {
+    const short = [{ code: 'E_TITLE_TOO_SHORT', title: 'x' }];
+    expect(describeRejection(short, i18n.t, 'en')).toEqual([
+      'The title is too short: it needs at least 3 characters.',
+    ]);
+    await i18n.changeLanguage('de');
+    expect(describeRejection(short, i18n.t, 'de')).toEqual([
+      'Der Titel ist zu kurz: Er braucht mindestens 3 Zeichen.',
+    ]);
+  });
+
   const rows = [
     { code: 'E_MISSING_START_DATE', title: 'x' },
     { code: 'E_UNKNOWN', title: 'Some registry title' },

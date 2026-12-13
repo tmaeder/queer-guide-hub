@@ -2329,6 +2329,7 @@
     "submissions": {
       "empty": "Ainda não há envios.",
       "notPublished": "Não publicado:",
+      "noReason": "Não foi publicado após a revisão.",
       "opensInNewTab": "(abre em uma nova aba)",
       "status": {
         "published": "publicado",
@@ -2347,8 +2348,8 @@
         "E_INVALID_START_DATE": "Não foi possível ler a data de início.",
         "E_INVALID_END_DATE": "Não foi possível ler a data de fim.",
         "E_END_BEFORE_START": "A data de fim é anterior à data de início.",
-        "E_TITLE_TOO_SHORT": "O título é demasiado curto.",
-        "E_ENTITY_TYPE_MISMATCH": "Não parece ser do tipo com que o enviaste.",
+        "E_TITLE_TOO_SHORT": "O título é demasiado curto: precisa de pelo menos 3 caracteres.",
+        "E_ENTITY_TYPE_MISMATCH": "Não parece ser do tipo que escolheste. Um evento precisa de uma data; um espaço é um local sem data. Escolhe o tipo certo e envia-o de novo.",
         "generic": "Não passou numa verificação automática."
       }
     },
