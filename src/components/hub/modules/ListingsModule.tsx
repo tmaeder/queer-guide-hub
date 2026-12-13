@@ -48,6 +48,7 @@ function ClaimForm({
 }) {
   const { t } = useTranslation();
   const action = useListingOwnershipAction();
+  const codeAction = useListingOwnershipAction();
   const options = useListingOwnershipOptions(type, id);
   const [evidenceUrl, setEvidenceUrl] = useState('');
   const [notes, setNotes] = useState('');
@@ -82,6 +83,38 @@ function ClaimForm({
               ? t('ownership.domainMatchVerify', 'Verify with my email domain')
               : t('ownership.domainReviewClaim', 'Claim with my email domain')}
           </Button>
+        </div>
+      )}
+      {options.data?.code_available && options.data.listed_email_masked && (
+        <div className="grid gap-2 rounded-element bg-muted p-4">
+          <p>
+            {t(
+              'ownership.codeHelp',
+              'Prove you run this listing: we send a one-time link to the email address on the listing. Open it within 24 hours with this account.',
+            )}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => codeAction.mutate({ kind: 'requestCode', type, id })}
+            disabled={codeAction.isPending || codeAction.isSuccess}
+          >
+            {t('ownership.codeSend', 'Email a link to {{email}}', {
+              email: options.data.listed_email_masked,
+            })}
+          </Button>
+          {codeAction.isSuccess && (
+            <p role="status">
+              {t('ownership.codeSent', 'Link sent to {{email}}. It works for 24 hours.', {
+                email: options.data.listed_email_masked,
+              })}
+            </p>
+          )}
+          {codeAction.error && (
+            <p role="alert" className="text-destructive">
+              {codeAction.error.message}
+            </p>
+          )}
         </div>
       )}
       <p>
