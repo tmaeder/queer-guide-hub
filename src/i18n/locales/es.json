@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "Contacto",
       "intro": "Envía a la dirección de un listado un enlace único para gestionarlo. Cada listado recibe un solo correo, nunca más.",
-      "sentToday": "Enviados hoy: {{sent}} de {{cap}}",
+      "sentToday": "Enviados en las últimas 24 horas: {{sent}} de {{cap}}",
       "paused": "El envío está en pausa.",
       "resume": "Reanudar envío",
       "resumeTitle": "¿Reanudar el envío?",
@@ -10192,11 +10192,9 @@
       "selectAll": "Seleccionar todo en la página",
       "clearSelection": "Borrar selección",
       "preview": "Vista previa del correo",
-      "send": "Enviar a {{count}} listados",
-      "sendTitle": "¿Enviar {{count}} correos?",
       "sendHelp": "Cada listado recibe un solo correo, nunca más.",
       "sendConfirm": "Enviar",
-      "result": "Enviados {{sent}}, omitidos {{skipped}}.",
+      "result": "Enviados {{sent}}. {{skipped}} no aptos. {{trimmed}} retenidos por el límite diario.",
       "empty": "No hay listados para contactar.",
       "select": "Seleccionar",
       "listing": "Listado",
@@ -10213,7 +10211,13 @@
       "bounced": "Rebotados",
       "byAuto": "Automático",
       "byAdmin": "Admin",
-      "noBatches": "Aún no se ha enviado ningún contacto."
+      "noBatches": "Aún no se ha enviado ningún contacto.",
+      "send_one": "Enviar a {{count}} listado",
+      "send_other": "Enviar a {{count}} listados",
+      "sendTitle_one": "¿Enviar {{count}} correo?",
+      "sendTitle_other": "¿Enviar {{count}} correos?",
+      "capReached": "Se alcanzó el límite diario. Vuelve a intentarlo cuando los correos anteriores tengan más de 24 horas.",
+      "complained": "Quejas"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "Este enlace ya se usó.",
     "invalid": "Este enlace no es válido.",
     "wrongAccount": "Has iniciado sesión con una cuenta distinta de la que pidió este enlace. Cierra sesión e inicia sesión con esa cuenta.",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "notMine": "Esto no es mío"
   },
   "provenance": {
     "title": "Procedencia",

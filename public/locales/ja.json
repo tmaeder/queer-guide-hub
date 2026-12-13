@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "アウトリーチ",
       "intro": "掲載情報のメールアドレスに、管理用のワンタイムリンクを送ります。各掲載に送るメールは一生に一度だけです。",
-      "sentToday": "本日の送信：{{cap}}件中{{sent}}件",
+      "sentToday": "過去24時間の送信：{{cap}}件中{{sent}}件",
       "paused": "送信は一時停止中です。",
       "resume": "送信を再開",
       "resumeTitle": "送信を再開しますか？",
@@ -10192,11 +10192,9 @@
       "selectAll": "このページをすべて選択",
       "clearSelection": "選択を解除",
       "preview": "メールをプレビュー",
-      "send": "{{count}}件の掲載に送信",
-      "sendTitle": "{{count}}通のメールを送信しますか？",
       "sendHelp": "各掲載に送るメールは一生に一度だけです。",
       "sendConfirm": "送信",
-      "result": "送信{{sent}}件、スキップ{{skipped}}件。",
+      "result": "送信{{sent}}件。対象外{{skipped}}件。1日の上限により保留{{trimmed}}件。",
       "empty": "連絡できる掲載はありません。",
       "select": "選択",
       "listing": "掲載",
@@ -10213,7 +10211,13 @@
       "bounced": "バウンス",
       "byAuto": "自動",
       "byAdmin": "管理者",
-      "noBatches": "まだアウトリーチは送信されていません。"
+      "noBatches": "まだアウトリーチは送信されていません。",
+      "send_one": "{{count}}件の掲載に送信",
+      "send_other": "{{count}}件の掲載に送信",
+      "sendTitle_one": "{{count}}通のメールを送信しますか？",
+      "sendTitle_other": "{{count}}通のメールを送信しますか？",
+      "capReached": "1日の上限に達しました。以前のメールが24時間を過ぎてから再度お試しください。",
+      "complained": "苦情"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "このリンクはすでに使用されています。",
     "invalid": "このリンクは無効です。",
     "wrongAccount": "このリンクを依頼したアカウントとは別のアカウントでサインインしています。サインアウトして、そのアカウントでサインインし直してください。",
-    "signOut": "サインアウト"
+    "signOut": "サインアウト",
+    "notMine": "これは私のものではありません"
   },
   "provenance": {
     "title": "出典",

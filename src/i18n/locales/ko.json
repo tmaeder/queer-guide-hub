@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "아웃리치",
       "intro": "목록에 등록된 이메일 주소로 관리용 일회성 링크를 보냅니다. 각 목록은 이메일을 단 한 번만 받습니다.",
-      "sentToday": "오늘 발송: {{cap}}건 중 {{sent}}건",
+      "sentToday": "최근 24시간 발송: {{cap}}건 중 {{sent}}건",
       "paused": "발송이 일시 중지되었습니다.",
       "resume": "발송 재개",
       "resumeTitle": "발송을 재개할까요?",
@@ -10192,11 +10192,9 @@
       "selectAll": "페이지 전체 선택",
       "clearSelection": "선택 해제",
       "preview": "이메일 미리보기",
-      "send": "{{count}}개 목록에 발송",
-      "sendTitle": "{{count}}통의 이메일을 발송할까요?",
       "sendHelp": "각 목록은 이메일을 단 한 번만 받습니다.",
       "sendConfirm": "발송",
-      "result": "{{sent}}건 발송, {{skipped}}건 건너뜀.",
+      "result": "{{sent}}건 발송. 대상 아님 {{skipped}}건. 일일 한도로 보류 {{trimmed}}건.",
       "empty": "연락할 목록이 없습니다.",
       "select": "선택",
       "listing": "목록",
@@ -10213,7 +10211,13 @@
       "bounced": "반송됨",
       "byAuto": "자동",
       "byAdmin": "관리자",
-      "noBatches": "아직 발송된 아웃리치가 없습니다."
+      "noBatches": "아직 발송된 아웃리치가 없습니다.",
+      "send_one": "{{count}}개 목록에 발송",
+      "send_other": "{{count}}개 목록에 발송",
+      "sendTitle_one": "{{count}}통의 이메일을 발송할까요?",
+      "sendTitle_other": "{{count}}통의 이메일을 발송할까요?",
+      "capReached": "일일 한도에 도달했습니다. 이전 이메일이 24시간이 지난 후 다시 시도하세요.",
+      "complained": "신고"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "이 링크는 이미 사용되었습니다.",
     "invalid": "유효하지 않은 링크입니다.",
     "wrongAccount": "이 링크를 요청한 계정과 다른 계정으로 로그인되어 있습니다. 로그아웃한 뒤 그 계정으로 다시 로그인하세요.",
-    "signOut": "로그아웃"
+    "signOut": "로그아웃",
+    "notMine": "제 것이 아닙니다"
   },
   "provenance": {
     "title": "출처",

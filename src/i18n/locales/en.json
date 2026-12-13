@@ -10143,7 +10143,7 @@
     "outreach": {
       "title": "Outreach",
       "intro": "Email the address on a listing a one-time link to manage it. Each listing gets one email, ever.",
-      "sentToday": "Sent today: {{sent}} of {{cap}}",
+      "sentToday": "Sent in the last 24 hours: {{sent}} of {{cap}}",
       "paused": "Sending is paused.",
       "resume": "Resume sending",
       "resumeTitle": "Resume sending?",
@@ -10158,11 +10158,9 @@
       "selectAll": "Select all on page",
       "clearSelection": "Clear selection",
       "preview": "Preview email",
-      "send": "Send to {{count}} listings",
-      "sendTitle": "Send {{count}} emails?",
       "sendHelp": "Each listing gets one email, ever.",
       "sendConfirm": "Send",
-      "result": "Sent {{sent}}, skipped {{skipped}}.",
+      "result": "Sent {{sent}}. {{skipped}} not eligible. {{trimmed}} held back by the daily limit.",
       "empty": "No listings to contact.",
       "select": "Select",
       "listing": "Listing",
@@ -10179,7 +10177,13 @@
       "bounced": "Bounced",
       "byAuto": "Automatic",
       "byAdmin": "Admin",
-      "noBatches": "No outreach sent yet."
+      "noBatches": "No outreach sent yet.",
+      "send_one": "Send to {{count}} listing",
+      "send_other": "Send to {{count}} listings",
+      "sendTitle_one": "Send {{count}} email?",
+      "sendTitle_other": "Send {{count}} emails?",
+      "capReached": "The daily limit is reached. Try again once earlier emails are more than 24 hours old.",
+      "complained": "Complaints"
     }
   },
   "claimInvitation": {
@@ -10197,7 +10201,8 @@
     "used": "This link was already used.",
     "invalid": "This link is not valid.",
     "wrongAccount": "You're signed in with a different account than the one that asked for this link. Sign out and sign in with that account.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "notMine": "This isn't mine"
   },
   "provenance": {
     "title": "Provenance",

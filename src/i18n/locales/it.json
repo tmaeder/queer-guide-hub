@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "Contatti",
       "intro": "Invia all’indirizzo di una scheda un link monouso per gestirla. Ogni scheda riceve una sola email, per sempre.",
-      "sentToday": "Inviate oggi: {{sent}} di {{cap}}",
+      "sentToday": "Inviate nelle ultime 24 ore: {{sent}} di {{cap}}",
       "paused": "L’invio è in pausa.",
       "resume": "Riprendi l’invio",
       "resumeTitle": "Riprendere l’invio?",
@@ -10192,11 +10192,9 @@
       "selectAll": "Seleziona tutto nella pagina",
       "clearSelection": "Annulla selezione",
       "preview": "Anteprima email",
-      "send": "Invia a {{count}} schede",
-      "sendTitle": "Inviare {{count}} email?",
       "sendHelp": "Ogni scheda riceve una sola email, per sempre.",
       "sendConfirm": "Invia",
-      "result": "Inviate {{sent}}, saltate {{skipped}}.",
+      "result": "Inviate {{sent}}. {{skipped}} non idonee. {{trimmed}} trattenute dal limite giornaliero.",
       "empty": "Nessuna scheda da contattare.",
       "select": "Seleziona",
       "listing": "Scheda",
@@ -10213,7 +10211,13 @@
       "bounced": "Rimbalzate",
       "byAuto": "Automatico",
       "byAdmin": "Admin",
-      "noBatches": "Nessun contatto ancora inviato."
+      "noBatches": "Nessun contatto ancora inviato.",
+      "send_one": "Invia a {{count}} scheda",
+      "send_other": "Invia a {{count}} schede",
+      "sendTitle_one": "Inviare {{count}} email?",
+      "sendTitle_other": "Inviare {{count}} email?",
+      "capReached": "Limite giornaliero raggiunto. Riprova quando le email precedenti avranno più di 24 ore.",
+      "complained": "Reclami"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "Questo link è già stato usato.",
     "invalid": "Questo link non è valido.",
     "wrongAccount": "Hai effettuato l'accesso con un account diverso da quello che ha richiesto questo link. Esci e accedi con quell'account.",
-    "signOut": "Esci"
+    "signOut": "Esci",
+    "notMine": "Non è mio"
   },
   "provenance": {
     "title": "Provenienza",

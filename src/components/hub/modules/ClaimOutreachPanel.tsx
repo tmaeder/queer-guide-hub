@@ -76,13 +76,25 @@ export function ClaimOutreachPanel() {
   const outreach = stateQuery.data;
   const rows = candidates.data ?? [];
   const items = [...selected.values()];
+  // Never select more than today's cap still allows; the server would hold the rest back.
+  const limit = Math.min(MAX_SELECTED, outreach?.remaining ?? 0);
+
+  // Rows can drop out (sent, filtered, refetched): keep only selections still on screen.
+  const [seenRows, setSeenRows] = useState(candidates.data);
+  if (candidates.data !== seenRows) {
+    setSeenRows(candidates.data);
+    const present = new Set((candidates.data ?? []).map(key));
+    if ([...selected.keys()].some((k) => !present.has(k)))
+      setSelected(new Map([...selected].filter(([k]) => present.has(k))));
+  }
 
   function resetSelection() {
     setSelected(new Map());
+    preview.reset();
   }
   function toggle(row: OutreachCandidate, checked: boolean) {
     const next = new Map(selected);
-    if (checked && next.size < MAX_SELECTED)
+    if (checked && next.size < limit)
       next.set(key(row), { type: row.entity_type, id: row.entity_id });
     else next.delete(key(row));
     setSelected(next);
@@ -90,9 +102,7 @@ export function ClaimOutreachPanel() {
   function selectAll() {
     setSelected(
       new Map(
-        rows
-          .slice(0, MAX_SELECTED)
-          .map((row) => [key(row), { type: row.entity_type, id: row.entity_id }]),
+        rows.slice(0, limit).map((row) => [key(row), { type: row.entity_type, id: row.entity_id }]),
       ),
     );
   }
@@ -115,10 +125,18 @@ export function ClaimOutreachPanel() {
         </p>
         {outreach && (
           <p>
-            {t('ownership.outreach.sentToday', 'Sent today: {{sent}} of {{cap}}', {
+            {t('ownership.outreach.sentToday', 'Sent in the last 24 hours: {{sent}} of {{cap}}', {
               sent: outreach.sent_24h,
               cap: outreach.cap,
             })}
+          </p>
+        )}
+        {outreach && !outreach.paused && outreach.remaining === 0 && (
+          <p>
+            {t(
+              'ownership.outreach.capReached',
+              'The daily limit is reached. Try again once earlier emails are more than 24 hours old.',
+            )}
           </p>
         )}
         <ErrorLine error={stateQuery.error} />
@@ -154,9 +172,9 @@ export function ClaimOutreachPanel() {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <ErrorLine error={resume.error} />
         </div>
       )}
+      <ErrorLine error={resume.error} />
 
       <div className="flex flex-wrap items-end gap-4">
         <label className="grid gap-2 text-sm">
@@ -221,7 +239,7 @@ export function ClaimOutreachPanel() {
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
-          disabled={rows.length === 0}
+          disabled={rows.length === 0 || (selected.size === 0 && limit === 0)}
           onClick={() => (selected.size ? resetSelection() : selectAll())}
         >
           {selected.size
@@ -269,14 +287,19 @@ export function ClaimOutreachPanel() {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      {send.data && (
-        <p role="status">
-          {t('ownership.outreach.result', 'Sent {{sent}}, skipped {{skipped}}.', {
-            sent: send.data.sent,
-            skipped: send.data.skipped,
-          })}
-        </p>
-      )}
+      <p role="status">
+        {send.data
+          ? t(
+              'ownership.outreach.result',
+              'Sent {{sent}}. {{skipped}} not eligible. {{trimmed}} held back by the daily limit.',
+              {
+                sent: send.data.sent,
+                skipped: send.data.skipped - (send.data.trimmed ?? 0),
+                trimmed: send.data.trimmed ?? 0,
+              },
+            )
+          : ''}
+      </p>
       <ErrorLine error={send.error} />
       <ErrorLine error={preview.error} />
       {preview.data && (
@@ -313,7 +336,7 @@ export function ClaimOutreachPanel() {
                       name: row.name,
                     })}
                     checked={selected.has(key(row))}
-                    disabled={!selected.has(key(row)) && selected.size >= MAX_SELECTED}
+                    disabled={!selected.has(key(row)) && selected.size >= limit}
                     onCheckedChange={(checked) => toggle(row, checked === true)}
                   />
                 </TableCell>
@@ -383,6 +406,7 @@ export function ClaimOutreachPanel() {
               <TableHead>{t('ownership.outreach.claimed', 'Claimed')}</TableHead>
               <TableHead>{t('ownership.outreach.declined', 'Declined')}</TableHead>
               <TableHead>{t('ownership.outreach.bounced', 'Bounced')}</TableHead>
+              <TableHead>{t('ownership.outreach.complained', 'Complaints')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -398,6 +422,7 @@ export function ClaimOutreachPanel() {
                 <TableCell>{batch.claimed}</TableCell>
                 <TableCell>{batch.declined}</TableCell>
                 <TableCell>{batch.bounced}</TableCell>
+                <TableCell>{batch.complained}</TableCell>
               </TableRow>
             ))}
           </TableBody>

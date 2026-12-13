@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "Ansprache",
       "intro": "Sende der E-Mail-Adresse eines Eintrags einen einmaligen Link zur Verwaltung. Jeder Eintrag erhält nur eine einzige E-Mail.",
-      "sentToday": "Heute gesendet: {{sent}} von {{cap}}",
+      "sentToday": "In den letzten 24 Stunden gesendet: {{sent}} von {{cap}}",
       "paused": "Der Versand ist pausiert.",
       "resume": "Versand fortsetzen",
       "resumeTitle": "Versand fortsetzen?",
@@ -10192,11 +10192,9 @@
       "selectAll": "Alle auf dieser Seite auswählen",
       "clearSelection": "Auswahl aufheben",
       "preview": "E-Mail-Vorschau",
-      "send": "An {{count}} Einträge senden",
-      "sendTitle": "{{count}} E-Mails senden?",
       "sendHelp": "Jeder Eintrag erhält nur eine einzige E-Mail.",
       "sendConfirm": "Senden",
-      "result": "{{sent}} gesendet, {{skipped}} übersprungen.",
+      "result": "{{sent}} gesendet. {{skipped}} nicht geeignet. {{trimmed}} wegen des Tageslimits zurückgehalten.",
       "empty": "Keine Einträge zum Anschreiben.",
       "select": "Auswählen",
       "listing": "Eintrag",
@@ -10213,7 +10211,13 @@
       "bounced": "Unzustellbar",
       "byAuto": "Automatisch",
       "byAdmin": "Admin",
-      "noBatches": "Noch keine Ansprache gesendet."
+      "noBatches": "Noch keine Ansprache gesendet.",
+      "send_one": "An {{count}} Eintrag senden",
+      "send_other": "An {{count}} Einträge senden",
+      "sendTitle_one": "{{count}} E-Mail senden?",
+      "sendTitle_other": "{{count}} E-Mails senden?",
+      "capReached": "Das Tageslimit ist erreicht. Versuche es wieder, sobald frühere E-Mails älter als 24 Stunden sind.",
+      "complained": "Beschwerden"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "Dieser Link wurde schon verwendet.",
     "invalid": "Dieser Link ist ungültig.",
     "wrongAccount": "Du bist mit einem anderen Konto angemeldet als dem, das den Link angefordert hat. Melde dich ab und mit diesem Konto wieder an.",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "notMine": "Das gehört nicht mir"
   },
   "provenance": {
     "title": "Herkunft",

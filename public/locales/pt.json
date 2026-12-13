@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "Contato",
       "intro": "Envie ao endereço de um anúncio um link único para gerenciá-lo. Cada anúncio recebe um único e-mail, para sempre.",
-      "sentToday": "Enviados hoje: {{sent}} de {{cap}}",
+      "sentToday": "Enviados nas últimas 24 horas: {{sent}} de {{cap}}",
       "paused": "O envio está pausado.",
       "resume": "Retomar envio",
       "resumeTitle": "Retomar o envio?",
@@ -10192,11 +10192,9 @@
       "selectAll": "Selecionar tudo na página",
       "clearSelection": "Limpar seleção",
       "preview": "Pré-visualizar e-mail",
-      "send": "Enviar para {{count}} anúncios",
-      "sendTitle": "Enviar {{count}} e-mails?",
       "sendHelp": "Cada anúncio recebe um único e-mail, para sempre.",
       "sendConfirm": "Enviar",
-      "result": "Enviados {{sent}}, ignorados {{skipped}}.",
+      "result": "Enviados {{sent}}. {{skipped}} não elegíveis. {{trimmed}} retidos pelo limite diário.",
       "empty": "Nenhum anúncio para contatar.",
       "select": "Selecionar",
       "listing": "Anúncio",
@@ -10213,7 +10211,13 @@
       "bounced": "Devolvidos",
       "byAuto": "Automático",
       "byAdmin": "Admin",
-      "noBatches": "Nenhum contato enviado ainda."
+      "noBatches": "Nenhum contato enviado ainda.",
+      "send_one": "Enviar para {{count}} anúncio",
+      "send_other": "Enviar para {{count}} anúncios",
+      "sendTitle_one": "Enviar {{count}} e-mail?",
+      "sendTitle_other": "Enviar {{count}} e-mails?",
+      "capReached": "O limite diário foi atingido. Tente novamente quando os e-mails anteriores tiverem mais de 24 horas.",
+      "complained": "Reclamações"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "Esta ligação já foi usada.",
     "invalid": "Esta ligação não é válida.",
     "wrongAccount": "Iniciaste sessão com uma conta diferente da que pediu esta ligação. Termina a sessão e inicia-a com essa conta.",
-    "signOut": "Terminar sessão"
+    "signOut": "Terminar sessão",
+    "notMine": "Isto não é meu"
   },
   "provenance": {
     "title": "Proveniência",

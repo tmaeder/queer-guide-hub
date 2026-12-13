@@ -10177,7 +10177,7 @@
     "outreach": {
       "title": "联络",
       "intro": "向条目上的邮箱发送一次性管理链接。每个条目永远只会收到一封邮件。",
-      "sentToday": "今日已发送：{{sent}} / {{cap}}",
+      "sentToday": "过去 24 小时已发送：{{sent}} / {{cap}}",
       "paused": "发送已暂停。",
       "resume": "恢复发送",
       "resumeTitle": "恢复发送？",
@@ -10192,11 +10192,9 @@
       "selectAll": "选择本页全部",
       "clearSelection": "清除选择",
       "preview": "预览邮件",
-      "send": "发送给 {{count}} 个条目",
-      "sendTitle": "发送 {{count}} 封邮件？",
       "sendHelp": "每个条目永远只会收到一封邮件。",
       "sendConfirm": "发送",
-      "result": "已发送 {{sent}}，跳过 {{skipped}}。",
+      "result": "已发送 {{sent}}。不符合条件 {{skipped}}。因每日上限暂缓 {{trimmed}}。",
       "empty": "没有可联络的条目。",
       "select": "选择",
       "listing": "条目",
@@ -10213,7 +10211,13 @@
       "bounced": "已退信",
       "byAuto": "自动",
       "byAdmin": "管理员",
-      "noBatches": "尚未发送任何联络。"
+      "noBatches": "尚未发送任何联络。",
+      "send_one": "发送给 {{count}} 个条目",
+      "send_other": "发送给 {{count}} 个条目",
+      "sendTitle_one": "发送 {{count}} 封邮件？",
+      "sendTitle_other": "发送 {{count}} 封邮件？",
+      "capReached": "已达每日上限。请等之前的邮件超过 24 小时后再试。",
+      "complained": "投诉"
     }
   },
   "claimInvitation": {
@@ -10231,7 +10235,8 @@
     "used": "此链接已被使用。",
     "invalid": "此链接无效。",
     "wrongAccount": "你当前登录的账号与申请此链接的账号不同。请退出登录，再用该账号登录。",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "notMine": "这不是我的"
   },
   "provenance": {
     "title": "来源",

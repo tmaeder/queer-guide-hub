@@ -10181,7 +10181,7 @@
     "outreach": {
       "title": "Prise de contact",
       "intro": "Envoyez à l’adresse d’une fiche un lien unique pour la gérer. Chaque fiche ne reçoit qu’un seul e-mail.",
-      "sentToday": "Envoyés aujourd’hui : {{sent}} sur {{cap}}",
+      "sentToday": "Envoyés ces dernières 24 heures : {{sent}} sur {{cap}}",
       "paused": "L’envoi est en pause.",
       "resume": "Reprendre l’envoi",
       "resumeTitle": "Reprendre l’envoi ?",
@@ -10196,11 +10196,9 @@
       "selectAll": "Tout sélectionner sur la page",
       "clearSelection": "Effacer la sélection",
       "preview": "Aperçu de l’e-mail",
-      "send": "Envoyer à {{count}} fiches",
-      "sendTitle": "Envoyer {{count}} e-mails ?",
       "sendHelp": "Chaque fiche ne reçoit qu’un seul e-mail.",
       "sendConfirm": "Envoyer",
-      "result": "{{sent}} envoyés, {{skipped}} ignorés.",
+      "result": "{{sent}} envoyés. {{skipped}} non éligibles. {{trimmed}} retenus par la limite quotidienne.",
       "empty": "Aucune fiche à contacter.",
       "select": "Sélectionner",
       "listing": "Fiche",
@@ -10217,7 +10215,13 @@
       "bounced": "Rebonds",
       "byAuto": "Automatique",
       "byAdmin": "Admin",
-      "noBatches": "Aucune prise de contact envoyée."
+      "noBatches": "Aucune prise de contact envoyée.",
+      "send_one": "Envoyer à {{count}} fiche",
+      "send_other": "Envoyer à {{count}} fiches",
+      "sendTitle_one": "Envoyer {{count}} e-mail ?",
+      "sendTitle_other": "Envoyer {{count}} e-mails ?",
+      "capReached": "La limite quotidienne est atteinte. Réessayez quand les e-mails précédents auront plus de 24 heures.",
+      "complained": "Plaintes"
     }
   },
   "claimInvitation": {
@@ -10235,7 +10239,8 @@
     "used": "Ce lien a déjà été utilisé.",
     "invalid": "Ce lien n'est pas valide.",
     "wrongAccount": "Vous êtes connecté avec un autre compte que celui qui a demandé ce lien. Déconnectez-vous, puis reconnectez-vous avec ce compte.",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "notMine": "Ce n’est pas à moi"
   },
   "provenance": {
     "title": "Provenance",

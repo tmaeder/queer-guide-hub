@@ -36,6 +36,7 @@ export interface OutreachBatch {
   claimed: number;
   declined: number;
   bounced: number;
+  complained: number;
   pending: number;
 }
 
@@ -48,6 +49,15 @@ export interface OutreachFilters {
 export interface OutreachItem {
   type: OutreachListingType;
   id: string;
+}
+
+/** `skipped` includes `trimmed` (held back by the daily cap). */
+export interface OutreachSendResult {
+  batch_id: string;
+  sent: number;
+  skipped: number;
+  trimmed: number;
+  remaining: number;
 }
 
 export const OUTREACH_PAGE_SIZE = 50;
@@ -96,10 +106,10 @@ export function useClaimOutreachSend() {
   const invalidate = useInvalidateOutreach();
   return useMutation({
     mutationFn: (items: OutreachItem[]) =>
-      rpc<{ batch_id: string; sent: number; skipped: number; remaining: number }>(
-        'send_listing_claim_invitations',
-        { p_items: items, p_origin: 'admin' },
-      ),
+      rpc<OutreachSendResult>('send_listing_claim_invitations', {
+        p_items: items,
+        p_origin: 'admin',
+      }),
     onSettled: invalidate,
   });
 }
