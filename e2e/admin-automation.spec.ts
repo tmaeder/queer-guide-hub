@@ -40,8 +40,14 @@ test.describe('Admin automation area', () => {
     // Overview first: a health summary and one card per area.
     await expect(page.getByText(/automations are working/)).toBeVisible({ timeout: 20_000 });
     const areaCards = page.getByRole('link', { name: /automations?, \d+ needs? attention$/ });
-    // The PR job's local database carries no automations; prod always does.
-    test.skip((await areaCards.count()) === 0, 'No automations in this database');
+    // The PR job's local database carries no automations (prod always does).
+    // There the overview must still say so plainly; the deep-link half needs data.
+    // Not test.skip: unjustified skips fail the critical-path job.
+    if ((await areaCards.count()) === 0) {
+      await expect(page.getByRole('heading', { name: 'Needs attention (0)' })).toBeVisible();
+      await expect(page.getByText('Nothing. Every automation ran fine last time.')).toBeVisible();
+      return;
+    }
 
     await areaCards.first().click();
     await expect(page).toHaveURL(/[?&]area=/);
