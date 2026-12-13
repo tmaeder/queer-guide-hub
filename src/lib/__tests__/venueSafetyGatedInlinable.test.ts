@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -33,7 +33,7 @@ function stripComments(sql: string): string {
   return sql.replace(/--[^\n]*/g, '');
 }
 
-/** The most recent migration that (re)defines the function, by version order. */
+/** Latest three-argument wrapper; the four-argument flags overload is separate. */
 function latestDefinition(): { file: string; body: string } {
   const files = readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
@@ -42,10 +42,10 @@ function latestDefinition(): { file: string; body: string } {
   for (const file of files) {
     const sql = readFileSync(join(MIGRATIONS, file), 'utf8');
     const re =
-      /create\s+or\s+replace\s+function\s+public\.venue_is_safety_gated\s*\([\s\S]*?\$\$[\s\S]*?\$\$\s*;/gi;
-    const matches = sql.match(re);
-    if (matches && matches.length > 0) {
-      found = { file, body: matches[matches.length - 1] };
+      /create\s+or\s+replace\s+function\s+public\.venue_is_safety_gated\s*\(([^)]*)\)[\s\S]*?\$\$[\s\S]*?\$\$\s*;/gi;
+    const matches = [...sql.matchAll(re)].filter((match) => match[1].split(',').length === 3);
+    if (matches.length > 0) {
+      found = { file, body: matches[matches.length - 1][0] };
     }
   }
   if (!found) throw new Error('no migration defines public.venue_is_safety_gated');
@@ -53,15 +53,20 @@ function latestDefinition(): { file: string; body: string } {
 }
 
 describe('venue_is_safety_gated stays inlinable', () => {
+  let definition: ReturnType<typeof latestDefinition>;
+  beforeAll(() => {
+    definition = latestDefinition();
+  }, 60_000);
+
   it('is defined by at least one migration', () => {
-    expect(latestDefinition().file).toMatch(/^\d{14}_/);
+    expect(definition.file).toMatch(/^\d{14}_/);
   });
 
   it('carries no SET clause — a SET makes it un-inlinable and the gate times out', () => {
     // Comments are stripped first: the migration header names the banned clause
     // on purpose, to explain why it is absent. The first draft of this test
     // failed on its own documentation.
-    const { body } = latestDefinition();
+    const { body } = definition;
     expect(stripComments(body)).not.toMatch(/\bset\s+search_path\b/i);
   });
 
@@ -69,13 +74,13 @@ describe('venue_is_safety_gated stays inlinable', () => {
     // `20261112100000` deleted an inlined copy of the geographic predicate from
     // the gate after it produced 96 false positives. The speedup must not
     // reintroduce one: this wrapper is the ONE place the two rules meet.
-    const { body } = latestDefinition();
+    const { body } = definition;
     expect(body).toMatch(/public\.location_is_high_risk\s*\(/);
     expect(body).toMatch(/'cruising'/);
   });
 
   it('references no table, which is why dropping the SET is safe', () => {
-    const { body } = latestDefinition();
+    const { body } = definition;
     const sqlBody = body.slice(body.indexOf('$$') + 2, body.lastIndexOf('$$'));
     const withoutComments = stripComments(sqlBody);
     expect(withoutComments).not.toMatch(/\bfrom\s+\w/i);
