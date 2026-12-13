@@ -335,13 +335,15 @@ async function enforceEditorialReview(
   if (!rows?.length) return 0
 
   const ids = rows.map((row) => row.id as string)
-  const { error: updateError } = await supabase.from('ingestion_staging').update({
-    ai_validation_status: 'needs_review',
-    review_status: 'pending_review',
-    review_notes: 'Foursquare-only discovery requires independent editorial corroboration',
-    updated_at: new Date().toISOString(),
-  }).in('id', ids)
-  if (updateError) throw new Error(`Foursquare editorial gate update: ${updateError.message}`)
+  for (let offset = 0; offset < ids.length; offset += 20) {
+    const { error: updateError } = await supabase.from('ingestion_staging').update({
+      ai_validation_status: 'needs_review',
+      review_status: 'pending_review',
+      review_notes: 'Foursquare-only discovery requires independent editorial corroboration',
+      updated_at: new Date().toISOString(),
+    }).in('id', ids.slice(offset, offset + 20))
+    if (updateError) throw new Error(`Foursquare editorial gate update: ${updateError.message}`)
+  }
 
   const { data: queued, error: queueLoadError } = await supabase.from('review_queue')
     .select('entity_id')
