@@ -290,6 +290,33 @@ begin
 end;
 $$;
 
+-- Restated from 99991797183152 (grants kept by create or replace). New: declining an outreach link
+-- flags the listing's email as disputed. Hotels have no needs_attention/enrichment_status columns.
+create or replace function public.decline_listing_claim_invitation(p_token text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v public.listing_claim_invitations; v_disputed jsonb;
+begin
+  select * into v from public.listing_claim_invitations
+    where token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') for update;
+  if not found then return jsonb_build_object('status', 'invalid'); end if;
+  if v.status = 'sent' then
+    update public.listing_claim_invitations set status = 'declined', responded_at = now() where id = v.id;
+    if v.origin = 'outreach' then
+      v_disputed := jsonb_build_object('listing_email_disputed', jsonb_build_object('at', now(), 'invitation_id', v.id));
+      if v.entity_type = 'venues' then
+        update public.venues set needs_attention = true, enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || v_disputed
+          where id = v.entity_id;
+      elsif v.entity_type = 'organizations' then
+        update public.organizations set needs_attention = true, enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || v_disputed
+          where id = v.entity_id;
+      end if;
+    end if;
+    return jsonb_build_object('status', 'declined');
+  end if;
+  return jsonb_build_object('status', v.status);
+end;
+$$;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
   public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),

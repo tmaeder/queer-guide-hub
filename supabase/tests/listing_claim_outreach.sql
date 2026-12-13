@@ -274,3 +274,64 @@ do $$declare r jsonb;begin
   if (r->>'sent')::int <> 1 then raise exception 'resume did not allow sending: %', r; end if;
 end$$;
 rollback;
+
+-- Accept: an outreach link works for any confirmed account, not only the admin who sent it.
+begin;
+select pg_temp.outreach_fixtures();
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.send_listing_claim_invitations('[{"type":"venues","id":"40000000-0000-0000-0000-000000000001"}]');
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_outreach') from '/claim/([0-9a-f]{64})'), true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare r jsonb;begin
+  r := public.get_listing_claim_invitation(current_setting('test.token'));
+  if r->>'origin' <> 'outreach' or (r->>'requires_requester')::boolean then raise exception 'outreach read wrong: %', r; end if;
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'verified' then raise exception 'outreach link not accepted by another account: %', r; end if;
+end$$;
+rollback;
+
+-- Decline: marks the listing's email as disputed (venues, organizations); hotels just decline.
+begin;
+select pg_temp.outreach_fixtures();
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.send_listing_claim_invitations('[
+  {"type":"venues","id":"40000000-0000-0000-0000-000000000001"},
+  {"type":"organizations","id":"40000000-0000-0000-0000-000000000008"},
+  {"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
+reset role;
+set local role anon;
+do $$declare v_text text;begin
+  for v_text in select payload->>'text' from public.test_email_log where template='listing_claim_outreach' loop
+    if public.decline_listing_claim_invitation(substring(v_text from '/claim/([0-9a-f]{64})'))->>'status' <> 'declined' then
+      raise exception 'outreach decline failed'; end if;
+  end loop;
+end$$;
+reset role;
+do $$declare v record;begin
+  select needs_attention, enrichment_status into v from public.venues where id='40000000-0000-0000-0000-000000000001';
+  if not v.needs_attention or v.enrichment_status->'listing_email_disputed'->>'invitation_id' is null
+     or v.enrichment_status->'listing_email_disputed'->>'at' is null then raise exception 'venue not marked disputed: %', v; end if;
+  select needs_attention, enrichment_status into v from public.organizations where id='40000000-0000-0000-0000-000000000008';
+  if not v.needs_attention or not v.enrichment_status ? 'listing_email_disputed' then raise exception 'org not marked disputed: %', v; end if;
+  if (select count(*) from public.listing_claim_invitations where origin='outreach' and status='declined') <> 3 then
+    raise exception 'outreach invitations not declined'; end if;
+end$$;
+rollback;
+
+-- A self-service decline does not mark the listing.
+begin;
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select public.decline_listing_claim_invitation(substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'));
+do $$begin
+  if (select needs_attention from public.venues where id='10000000-0000-0000-0000-000000000001') then
+    raise exception 'self-service decline marked the listing'; end if;
+end$$;
+rollback;
