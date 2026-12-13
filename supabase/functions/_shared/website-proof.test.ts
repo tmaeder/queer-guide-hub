@@ -211,8 +211,9 @@ Deno.test('checkWebsite follows a www redirect but not one to another host', asy
     seen,
   )
   assertEquals(await checkWebsite('https://example.org/', CODE, evil), 'fetch_failed')
-  assertEquals(seen.includes('https://evil.org/'), false)
-  assertEquals(seen.some((u) => u.includes('127.0.0.1')), false)
+  const hosts = seen.map((u) => new URL(u).hostname)
+  assertEquals(hosts.includes('evil.org'), false)
+  assertEquals(hosts.includes('127.0.0.1'), false)
 })
 
 Deno.test('checkWebsite refuses a same-host redirect to an unsafe URL', async () => {
