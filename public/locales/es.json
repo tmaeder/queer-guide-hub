@@ -2344,6 +2344,9 @@
       "reasons": {
         "E_NO_LOCATION": "No se indicó ningún lugar. Añade un local, una dirección o una ciudad.",
         "E_MISSING_START_DATE": "No se indicó ninguna fecha de inicio.",
+        "E_INVALID_START_DATE": "No se pudo leer la fecha de inicio.",
+        "E_INVALID_END_DATE": "No se pudo leer la fecha de fin.",
+        "E_END_BEFORE_START": "La fecha de fin es anterior a la fecha de inicio.",
         "E_TITLE_TOO_SHORT": "El título es demasiado corto.",
         "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
         "generic": "No superó una comprobación automática."

@@ -147,4 +147,18 @@ describe('describeRejection', () => {
       'Es hat eine automatische Prüfung nicht bestanden.',
     ]);
   });
+
+  it('explains every event date code in German instead of the generic line', async () => {
+    await i18n.changeLanguage('de');
+    const dateRows = [
+      { code: 'E_INVALID_START_DATE', title: 'x' },
+      { code: 'E_INVALID_END_DATE', title: 'x' },
+      { code: 'E_END_BEFORE_START', title: 'x' },
+    ];
+    expect(describeRejection(dateRows, i18n.t, 'de')).toEqual([
+      'Das Startdatum konnte nicht gelesen werden.',
+      'Das Enddatum konnte nicht gelesen werden.',
+      'Das Enddatum liegt vor dem Startdatum.',
+    ]);
+  });
 });

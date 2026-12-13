@@ -29,8 +29,9 @@ const CONCURRENCY = 6;
 const STATE_RETENTION_DAYS = 14;
 
 const decode = (text) =>
-  text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  text.replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
 
 export function parseSitemap(xml) {
   const entries = [];
