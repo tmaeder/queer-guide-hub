@@ -2349,7 +2349,7 @@
         "E_INVALID_END_DATE": "无法读取结束日期。",
         "E_END_BEFORE_START": "结束日期早于开始日期。",
         "E_TITLE_TOO_SHORT": "标题太短：至少需要 3 个字符。",
-        "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
+        "E_ENTITY_TYPE_MISMATCH": "这似乎与你选择的类型不符。活动需要日期；场所是没有日期的地点。请选择正确的类型后重新提交。",
         "generic": "未通过自动检查。"
       }
     },

@@ -163,6 +163,15 @@ describe('UserSubmissionsList rejection reasons', () => {
 });
 
 describe('describeRejection', () => {
+  it('tells a type mismatch how to fix it in German', async () => {
+    await i18n.changeLanguage('de');
+    expect(
+      describeRejection([{ code: 'E_ENTITY_TYPE_MISMATCH', title: 'x' }], i18n.t, 'de'),
+    ).toEqual([
+      'Das passt nicht zu dem Typ, den du gewählt hast. Eine Veranstaltung braucht ein Datum, ein Veranstaltungsort ist ein Ort ohne Datum. Wähle den richtigen Typ und reiche es erneut ein.',
+    ]);
+  });
+
   it('states the title minimum in English and German', async () => {
     const short = [{ code: 'E_TITLE_TOO_SHORT', title: 'x' }];
     expect(describeRejection(short, i18n.t, 'en')).toEqual([

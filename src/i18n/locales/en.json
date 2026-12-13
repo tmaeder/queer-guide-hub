@@ -1632,7 +1632,7 @@
         "E_INVALID_END_DATE": "The end date could not be read.",
         "E_END_BEFORE_START": "The end date is before the start date.",
         "E_TITLE_TOO_SHORT": "The title is too short: it needs at least 3 characters.",
-        "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
+        "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you chose. An event needs a date; a venue is a place without one. Choose the right type and submit it again.",
         "generic": "It failed an automatic check."
       }
     },

@@ -2349,7 +2349,7 @@
         "E_INVALID_END_DATE": "No se pudo leer la fecha de fin.",
         "E_END_BEFORE_START": "La fecha de fin es anterior a la fecha de inicio.",
         "E_TITLE_TOO_SHORT": "El título es demasiado corto: necesita al menos 3 caracteres.",
-        "E_ENTITY_TYPE_MISMATCH": "No parece del tipo con el que lo enviaste.",
+        "E_ENTITY_TYPE_MISMATCH": "No parece del tipo que elegiste. Un evento necesita una fecha; un local es un lugar sin fecha. Elige el tipo correcto y vuelve a enviarlo.",
         "generic": "No superó una comprobación automática."
       }
     },

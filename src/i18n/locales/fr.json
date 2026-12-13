@@ -2353,7 +2353,7 @@
         "E_INVALID_END_DATE": "La date de fin n’a pas pu être lue.",
         "E_END_BEFORE_START": "La date de fin est antérieure à la date de début.",
         "E_TITLE_TOO_SHORT": "Le titre est trop court : il doit comporter au moins 3 caractères.",
-        "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type sous lequel tu l’as proposé.",
+        "E_ENTITY_TYPE_MISMATCH": "Cela ne correspond pas au type que tu as choisi. Un événement a besoin d’une date ; un établissement est un lieu sans date. Choisis le bon type et propose-le à nouveau.",
         "generic": "Une vérification automatique a échoué."
       }
     },
