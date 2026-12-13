@@ -5,6 +5,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { ClaimOutreachPanel } from '@/components/hub/modules/ClaimOutreachPanel';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -472,6 +473,7 @@ export function ListingsModule({ review = false }: { review?: boolean }) {
           {t('ownership.reviewTitle', 'Ownership review')}
         </LocalizedLink>
       )}
+      {review && !rolesLoading && isAdmin && <ClaimOutreachPanel />}
       {query.isPending && <p role="status">{t('ownership.loading', 'Loading listings…')}</p>}
       {query.error && (
         <div role="alert">

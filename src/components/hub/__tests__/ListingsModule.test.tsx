@@ -26,6 +26,9 @@ vi.mock('react-i18next', () => ({
     },
   }),
 }));
+vi.mock('@/components/hub/modules/ClaimOutreachPanel', () => ({
+  ClaimOutreachPanel: () => <div>Outreach panel</div>,
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: state.userId } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: state.admin, loading: false }),
@@ -140,6 +143,20 @@ describe('listing ownership workspace', () => {
     expect(state.mutate).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Confirm withdrawal' }));
     expect(state.mutate).toHaveBeenCalledWith({ kind: 'withdraw', claimId: claim.id });
+  });
+
+  it('shows outreach only to admins on the review page', () => {
+    state.admin = true;
+    const { unmount } = renderModule('/admin/ownership', true);
+    expect(screen.getByText('Outreach panel')).toBeInTheDocument();
+    unmount();
+    renderModule('/hub/listings', false);
+    expect(screen.queryByText('Outreach panel')).not.toBeInTheDocument();
+  });
+
+  it('hides outreach from non-admins on the review page', () => {
+    renderModule('/admin/ownership', true);
+    expect(screen.queryByText('Outreach panel')).not.toBeInTheDocument();
   });
 
   it('requires review findings and blocks staff self-approval', async () => {
