@@ -143,10 +143,10 @@ const Cruises = () => {
           <>
             <p className="mb-4 text-13 text-muted-foreground" aria-live="polite">
               {past
-                ? t('events.cruise.page.countPast', 'Past sailings: {{n}}', {
+                ? t('events.cruise.page.countPast', 'Past trips: {{n}}', {
                     n: data?.total ?? 0,
                   })
-                : t('events.cruise.page.count', 'Sailings: {{n}}', { n: data?.total ?? 0 })}
+                : t('events.cruise.page.count', 'Trips: {{n}}', { n: data?.total ?? 0 })}
             </p>
             <ul className="grid grid-cols-12 gap-6">
               {items.map((c) => (
