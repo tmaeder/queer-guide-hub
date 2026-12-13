@@ -212,6 +212,7 @@ export function pageDesignFamilyForModule(modulePath: string): PageDesignFamily 
     [
       'Auth',
       'AuthCallback',
+      'ClaimInvitation',
       'ClaimUsername',
       'EmailUpdates',
       'ResetPassword',
