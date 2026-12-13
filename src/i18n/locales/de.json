@@ -2512,6 +2512,7 @@
     "submissions": {
       "empty": "Noch keine Einreichungen.",
       "notPublished": "Nicht veröffentlicht:",
+      "noReason": "Wurde nach der Prüfung nicht veröffentlicht.",
       "opensInNewTab": "(öffnet in einem neuen Tab)",
       "status": {
         "published": "veröffentlicht",
@@ -2530,8 +2531,8 @@
         "E_INVALID_START_DATE": "Das Startdatum konnte nicht gelesen werden.",
         "E_INVALID_END_DATE": "Das Enddatum konnte nicht gelesen werden.",
         "E_END_BEFORE_START": "Das Enddatum liegt vor dem Startdatum.",
-        "E_TITLE_TOO_SHORT": "Der Titel ist zu kurz.",
-        "E_ENTITY_TYPE_MISMATCH": "Das passt nicht zu dem Typ, als den du es eingereicht hast.",
+        "E_TITLE_TOO_SHORT": "Der Titel ist zu kurz: Er braucht mindestens 3 Zeichen.",
+        "E_ENTITY_TYPE_MISMATCH": "Das passt nicht zu dem Typ, den du gewählt hast. Eine Veranstaltung braucht ein Datum, ein Veranstaltungsort ist ein Ort ohne Datum. Wähle den richtigen Typ und reiche es erneut ein.",
         "generic": "Es hat eine automatische Prüfung nicht bestanden."
       }
     },

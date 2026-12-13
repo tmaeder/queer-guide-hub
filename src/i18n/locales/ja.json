@@ -2329,6 +2329,7 @@
     "submissions": {
       "empty": "まだ投稿はありません。",
       "notPublished": "公開されていません：",
+      "noReason": "確認の結果、公開されませんでした。",
       "opensInNewTab": "（新しいタブで開きます）",
       "status": {
         "published": "公開済み",
@@ -2347,8 +2348,8 @@
         "E_INVALID_START_DATE": "開始日を読み取れませんでした。",
         "E_INVALID_END_DATE": "終了日を読み取れませんでした。",
         "E_END_BEFORE_START": "終了日が開始日より前になっています。",
-        "E_TITLE_TOO_SHORT": "タイトルが短すぎます。",
-        "E_ENTITY_TYPE_MISMATCH": "投稿時に選んだ種類と一致していないようです。",
+        "E_TITLE_TOO_SHORT": "タイトルが短すぎます。3文字以上必要です。",
+        "E_ENTITY_TYPE_MISMATCH": "選んだ種類と一致していないようです。イベントには日付が必要で、会場は日付のない場所です。正しい種類を選んで、もう一度投稿してください。",
         "generic": "自動チェックに通りませんでした。"
       }
     },
