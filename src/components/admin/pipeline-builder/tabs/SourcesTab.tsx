@@ -275,7 +275,7 @@ export default function SourcesTab() {
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 text-sm">
           <p>Search and manage all registered sources in one list.</p>
           <Button asChild variant="outline" size="sm">
-            <Link to="/admin/data-sources">Open Data sources</Link>
+            <Link to="/admin/automation/sources">Open Data sources</Link>
           </Button>
         </div>
         <div className="rounded-element bg-muted overflow-hidden">

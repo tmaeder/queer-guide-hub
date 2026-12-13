@@ -2682,9 +2682,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fimports%2Femail-ingestions:%2Fadmin%2Fpipelines%3Ftab%3Dsources%26sub%3Demail:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fimports%2Femail-ingestions:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources%26sub%3Demail:Navigate:0",
     "source": "/admin/imports/email-ingestions",
-    "target": "/admin/pipelines?tab=sources&sub=email",
+    "target": "/admin/automation/pipelines?tab=sources&sub=email",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2692,9 +2692,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fimports%2Fdata:%2Fadmin%2Fpipelines%3Ftab%3Dsources%26sub%3Dimports:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fimports%2Fdata:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources%26sub%3Dimports:Navigate:0",
     "source": "/admin/imports/data",
-    "target": "/admin/pipelines?tab=sources&sub=imports",
+    "target": "/admin/automation/pipelines?tab=sources&sub=imports",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2702,9 +2702,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fimports%2F*:%2Fadmin%2Fpipelines:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fimports%2F*:%2Fadmin%2Fautomation%2Fpipelines:Navigate:0",
     "source": "/admin/imports/*",
-    "target": "/admin/pipelines",
+    "target": "/admin/automation/pipelines",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2712,9 +2712,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fimports:%2Fadmin%2Fpipelines:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fimports:%2Fadmin%2Fautomation%2Fpipelines:Navigate:0",
     "source": "/admin/imports",
-    "target": "/admin/pipelines",
+    "target": "/admin/automation/pipelines",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2722,9 +2722,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fworkflows:%2Fadmin%2Fpipelines:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fworkflows:%2Fadmin%2Fautomation%2Fpipelines:Navigate:0",
     "source": "/admin/workflows",
-    "target": "/admin/pipelines",
+    "target": "/admin/automation/pipelines",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2732,9 +2732,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fingestion-rules:%2Fadmin%2Fpipelines%3Ftab%3Dsources%26sub%3Dimports:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fingestion-rules:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources%26sub%3Dimports:Navigate:0",
     "source": "/admin/ingestion-rules",
-    "target": "/admin/pipelines?tab=sources&sub=imports",
+    "target": "/admin/automation/pipelines?tab=sources&sub=imports",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2742,9 +2742,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fpipelines%2Fdashboard:%2Fadmin%2Fpipelines:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fpipelines%2Fdashboard:%2Fadmin%2Fautomation%2Fpipelines:Navigate:0",
     "source": "/admin/pipelines/dashboard",
-    "target": "/admin/pipelines",
+    "target": "/admin/automation/pipelines",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -2752,9 +2752,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fscraping:%2Fadmin%2Fpipelines%3Ftab%3Dsources:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fscraping:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources:Navigate:0",
     "source": "/admin/scraping",
-    "target": "/admin/pipelines?tab=sources",
+    "target": "/admin/automation/pipelines?tab=sources",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,
@@ -3192,9 +3192,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fimport-hub:%2Fadmin%2Fpipelines:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fimport-hub:%2Fadmin%2Fautomation%2Fpipelines:Navigate:0",
     "source": "/admin/import-hub",
-    "target": "/admin/pipelines",
+    "target": "/admin/automation/pipelines",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,

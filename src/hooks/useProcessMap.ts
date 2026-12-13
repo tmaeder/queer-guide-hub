@@ -3,7 +3,7 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 import type { ProcessSnapshot } from '@/components/admin/process-map/processMapModel';
 
 /**
- * Live snapshot for /admin/process-map: every automation plus the queue depths
+ * Live snapshot for /admin/automation: every automation plus the queue depths
  * between pipeline stages (`admin_process_map`, admin/moderator-gated).
  * Polled every 30 s while the tab is visible.
  */

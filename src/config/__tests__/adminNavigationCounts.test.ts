@@ -31,7 +31,10 @@ describe('Admin navigation counts', () => {
 
   it('keeps backend count access aligned with navigation permissions', () => {
     const rank = { editor: 1, moderator: 2, admin: 3, viewer: 0 };
-    for (const match of sourceRows) {
+    // Pipelines & imports folded into the Automation item; the RPC still
+    // counts it until its next restatement drops the row.
+    const retired = new Set(['pipelines']);
+    for (const match of sourceRows.filter((m) => !retired.has(m[1]))) {
       const section = adminNavSections.find((section) =>
         section.items.some((item) => item.id === match[1]),
       )!;
