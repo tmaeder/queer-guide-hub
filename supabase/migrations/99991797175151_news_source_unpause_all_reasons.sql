@@ -110,7 +110,8 @@ BEGIN
     RAISE EXCEPTION 'news source triage: % of the six named feeds still active and paused', v_bad;
   END IF;
 
-  IF position('ELSE interval ''7 days''' IN pg_get_functiondef('public.run_news_source_unpause_sweep(integer)'::regprocedure)) = 0 THEN
+  IF position('ELSE interval ''7 days''' IN regexp_replace(pg_get_functiondef('public.run_news_source_unpause_sweep(integer)'::regprocedure),
+                                                  '--[^' || chr(10) || ']*', '', 'g')) = 0 THEN
     RAISE EXCEPTION 'run_news_source_unpause_sweep does not retry non-transient pauses';
   END IF;
 END $verify$;
