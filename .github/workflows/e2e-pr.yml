@@ -224,6 +224,7 @@ jobs:
             e2e/trip-creation.spec.ts \
             e2e/marketplace.spec.ts \
             e2e/admin-pipelines.spec.ts \
+            e2e/admin-automation.spec.ts \
             e2e/admin-route-baseline.spec.ts \
             e2e/admin-inbox-renders.spec.ts \
             e2e/messages.spec.ts \
