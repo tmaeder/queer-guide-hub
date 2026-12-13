@@ -114,3 +114,121 @@ end;
 $$;
 revoke all on function public.request_listing_claim_code(text, uuid) from public, anon;
 grant execute on function public.request_listing_claim_code(text, uuid) to authenticated;
+
+-- NULL means the listed email is trustworthy (instant); otherwise the reasons, same rules as the
+-- email-domain claim plus a recent change to the listing's email.
+create function public.listing_claim_listed_email_review_reason(p_type text, p_id uuid, p_email text)
+returns text language plpgsql stable security definer set search_path = '' as $$
+declare v_website text; v_reasons text[] := '{}'; v_base text;
+begin
+  v_website := public.listing_owner_snapshot(p_type, p_id)->'values'->>'website';
+  if not public.listing_claim_domain_matches(p_email, v_website) then
+    v_reasons := array_append(v_reasons, 'listed email is not on the listing''s website domain');
+  else
+    v_base := public.listing_claim_domain_review_reason(p_type, p_id, p_email);
+    if v_base is not null then v_reasons := array_append(v_reasons, v_base); end if;
+  end if;
+  if exists (select 1 from public.content_revisions r where r.source_table = p_type and r.source_id = p_id
+      and 'email' = any(r.changed_fields) and r.created_at > now() - interval '30 days') then
+    v_reasons := array_append(v_reasons, 'listing email changed recently');
+  end if;
+  return nullif(array_to_string(v_reasons, '; '), '');
+end;
+$$;
+revoke all on function public.listing_claim_listed_email_review_reason(text, uuid, text) from public, anon, authenticated;
+
+create function public.get_listing_claim_invitation(p_token text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v public.listing_claim_invitations; v_listing jsonb;
+begin
+  select * into v from public.listing_claim_invitations
+    where token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex');
+  if not found then return jsonb_build_object('status', 'invalid'); end if;
+  begin
+    v_listing := public.listing_owner_snapshot(v.entity_type, v.entity_id);
+  exception when no_data_found then
+    return jsonb_build_object('status', 'invalid');
+  end;
+  return jsonb_build_object(
+    'status', case when v.status = 'sent' and v.expires_at <= now() then 'expired' else v.status end,
+    'origin', v.origin,
+    'entity_type', v.entity_type,
+    'listing_name', v_listing->>'name',
+    'listing_slug', v_listing->>'slug',
+    'masked_email', public.listing_claim_mask_email(v.email),
+    'requires_requester', v.origin = 'self_service');
+end;
+$$;
+
+create function public.accept_listing_claim_invitation(p_token text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid(); v_email text; v public.listing_claim_invitations; v_listing jsonb;
+  v_reason text; v_status text; v_host text; v_id uuid;
+begin
+  if v_uid is null then raise exception 'Sign in required' using errcode = '42501'; end if;
+  select email into v_email from auth.users where id = v_uid and email_confirmed_at is not null;
+  if v_email is null then raise exception 'Verify your account email before requesting ownership' using errcode = '42501'; end if;
+  select * into v from public.listing_claim_invitations
+    where token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') for update;
+  if not found or v.status <> 'sent' or v.expires_at <= now() then
+    raise exception 'This link is no longer valid' using errcode = 'P0002';
+  end if;
+  if v.origin = 'self_service' and v.requested_by is distinct from v_uid then
+    raise exception 'Open this link with the account that requested it' using errcode = '42501';
+  end if;
+  v_listing := public.listing_owner_snapshot(v.entity_type, v.entity_id);
+  if lower(btrim(coalesce(v_listing->'values'->>'email', ''))) <> v.email then
+    raise exception 'The listing''s email changed; request a new link' using errcode = 'P0002';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(v.entity_type || ':' || v.entity_id::text, 0));
+  v_reason := public.listing_claim_listed_email_review_reason(v.entity_type, v.entity_id, v.email);
+  if exists (select 1 from public.listing_owner_claims where entity_type = v.entity_type and entity_id = v.entity_id and status = 'verified') then
+    v_reason := concat_ws('; ', v_reason, 'listing already has a verified owner');
+  end if;
+  v_status := case when v_reason is null then 'verified' else 'pending' end;
+  v_host := coalesce(public.listing_claim_website_host(v_listing->'values'->>'website'), 'queer.guide');
+
+  insert into public.listing_owner_claims(entity_type, entity_id, user_id, contact_email, listing_name,
+      evidence_url, evidence_notes, status, review_notes, reviewed_at)
+  values (v.entity_type, v.entity_id, v_uid, v_email, v_listing->>'name', 'https://' || v_host,
+      format('Confirmed control of the listed email %s through a queer.guide link.', v.email)
+        || coalesce(' Needs review: ' || v_reason || '.', ''),
+      v_status,
+      case when v_status = 'verified' then 'Verified automatically: confirmed the listed email, which uses the listing website''s domain.' end,
+      case when v_status = 'verified' then now() end)
+  on conflict (entity_type, entity_id, user_id) do update
+    set status = excluded.status, evidence_url = excluded.evidence_url, evidence_notes = excluded.evidence_notes,
+        contact_email = excluded.contact_email, review_notes = excluded.review_notes,
+        reviewed_by = null, reviewed_at = excluded.reviewed_at, updated_at = now()
+    where listing_owner_claims.status in ('pending', 'withdrawn')
+  returning id into v_id;
+  if v_id is null then raise exception 'This claim was declined or revoked; contact support'; end if;
+
+  update public.listing_claim_invitations set status = 'claimed', claim_id = v_id, responded_at = now() where id = v.id;
+  insert into public.listing_owner_audit(claim_id, actor_id, action, changes)
+    values (v_id, v_uid, case when v_status = 'verified' then 'verified_by_listed_email' else 'requested_by_listed_email' end,
+      jsonb_build_object('invitation_id', v.id, 'listed_email', v.email, 'review_reason', v_reason));
+  return jsonb_build_object('claim_id', v_id, 'status', v_status);
+end;
+$$;
+
+create function public.decline_listing_claim_invitation(p_token text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v public.listing_claim_invitations;
+begin
+  select * into v from public.listing_claim_invitations
+    where token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') for update;
+  if not found then return jsonb_build_object('status', 'invalid'); end if;
+  if v.status = 'sent' then
+    update public.listing_claim_invitations set status = 'declined', responded_at = now() where id = v.id;
+    return jsonb_build_object('status', 'declined');
+  end if;
+  return jsonb_build_object('status', v.status);
+end;
+$$;
+
+revoke all on function public.get_listing_claim_invitation(text), public.accept_listing_claim_invitation(text),
+  public.decline_listing_claim_invitation(text) from public;
+grant execute on function public.get_listing_claim_invitation(text), public.decline_listing_claim_invitation(text) to anon, authenticated;
+grant execute on function public.accept_listing_claim_invitation(text) to authenticated;

@@ -57,3 +57,116 @@ do $$begin
     or has_table_privilege('anon','public.listing_claim_invitations','select') then
     raise exception 'invitation privileges leaked'; end if;
 end$$;
+
+-- Accept: trustworthy listed address -> verified; anon read shows the listing.
+begin;
+delete from public.test_email_log;
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+set local role anon;
+do $$declare r jsonb;begin
+  r := public.get_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'sent' or r->>'listing_name' <> 'Test venue' or r->>'masked_email' <> 'i***@test-venue.example' then
+    raise exception 'anon read wrong: %', r; end if;
+  if r ? 'email' then raise exception 'anon read exposes the full email'; end if;
+  if public.get_listing_claim_invitation(repeat('0',64))->>'status' <> 'invalid' then raise exception 'unknown token not invalid'; end if;
+end$$;
+reset role;
+set local role authenticated;
+-- Another account cannot use a self-service link.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+  begin
+    perform public.accept_listing_claim_invitation(current_setting('test.token'));
+    raise exception 'another account accepted a self-service link';
+  exception when insufficient_privilege then null; end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare r jsonb;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'verified' then raise exception 'trusted listed email not verified: %', r; end if;
+  perform public.get_owned_listing((r->>'claim_id')::uuid);
+  if not exists(select 1 from public.listing_owner_audit where claim_id=(r->>'claim_id')::uuid and action='verified_by_listed_email') then
+    raise exception 'accept not audited'; end if;
+  begin
+    perform public.accept_listing_claim_invitation(current_setting('test.token'));
+    raise exception 'token accepted twice';
+  exception when others then if sqlerrm not like '%no longer valid%' then raise; end if; end;
+end$$;
+rollback;
+
+-- Accept: freemail listed address -> pending with the reason.
+begin;
+delete from public.test_email_log;
+update public.hotels set website='https://test-hotel.example/' where slug='test-hotel';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('hotels','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+set local role authenticated;
+do $$declare r jsonb; v_notes text;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'pending' then raise exception 'freemail listed email verified instantly: %', r; end if;
+  select evidence_notes into v_notes from public.listing_owner_claims where id=(r->>'claim_id')::uuid;
+  if v_notes not like '%frontdesk@gmail.com%' then raise exception 'notes do not name the listed email: %', v_notes; end if;
+end$$;
+rollback;
+
+-- Listing email changed recently -> pending even with a matching domain.
+begin;
+delete from public.test_email_log;
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
+insert into public.content_revisions(source_table, source_id, changed_fields, created_at)
+  values ('venues','10000000-0000-0000-0000-000000000001', array['email'], now() - interval '2 days');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+set local role authenticated;
+do $$declare r jsonb;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'pending' then raise exception 'recently changed listing email verified instantly: %', r; end if;
+end$$;
+rollback;
+
+-- Expired and declined links.
+begin;
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+update public.listing_claim_invitations set expires_at = now() - interval '1 minute';
+set local role anon;
+do $$begin
+  if public.get_listing_claim_invitation(current_setting('test.token'))->>'status' <> 'expired' then raise exception 'expired link not reported'; end if;
+end$$;
+reset role;
+update public.listing_claim_invitations set expires_at = now() + interval '1 hour';
+set local role anon;
+do $$begin
+  if public.decline_listing_claim_invitation(current_setting('test.token'))->>'status' <> 'declined' then raise exception 'decline failed'; end if;
+end$$;
+reset role;
+set local role authenticated;
+do $$begin
+  begin
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'link sent to an address that declined';
+  exception when others then if sqlerrm not like '%asked us not to send%' then raise; end if; end;
+end$$;
+rollback;
+
+do $$begin
+  if not has_function_privilege('anon','public.get_listing_claim_invitation(text)','execute')
+    or not has_function_privilege('anon','public.decline_listing_claim_invitation(text)','execute')
+    or has_function_privilege('anon','public.accept_listing_claim_invitation(text)','execute') then
+    raise exception 'invitation RPC grants wrong'; end if;
+end$$;
