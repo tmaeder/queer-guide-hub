@@ -171,3 +171,106 @@ do $$declare p jsonb;begin
     raise exception 'notice text missing: %', p->>'text'; end if;
 end$$;
 rollback;
+
+-- Send: gates.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin perform public.send_listing_claim_invitations('[{"type":"venues","id":"10000000-0000-0000-0000-000000000001"}]');
+    raise exception 'non-admin sent outreach';
+  exception when insufficient_privilege then null; end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$begin
+  begin perform public.send_listing_claim_invitations('[{"type":"venues","id":"10000000-0000-0000-0000-000000000001"}]', 'auto');
+    raise exception 'admin used the automatic origin';
+  exception when insufficient_privilege then null; end;
+  begin perform public.send_listing_claim_invitations((select jsonb_agg(jsonb_build_object('type','venues','id',gen_random_uuid())) from generate_series(1,51)));
+    raise exception '51 items accepted';
+  exception when invalid_parameter_value then null; end;
+end$$;
+reset role;
+select set_config('request.jwt.claim.sub','',true);
+do $$begin
+  begin perform public.send_listing_claim_invitations('[{"type":"venues","id":"10000000-0000-0000-0000-000000000001"}]', 'admin');
+    raise exception 'service session used the admin origin';
+  exception when insufficient_privilege then null; end;
+end$$;
+rollback;
+do $$begin
+  if has_function_privilege('anon','public.send_listing_claim_invitations(jsonb,text)','execute')
+     or has_function_privilege('anon','public.listing_claim_outreach_candidates(text,text,text,integer,integer,interval)','execute')
+     or has_function_privilege('authenticated','public.listing_claim_outreach_eligible(text,uuid)','execute')
+     or has_function_privilege('authenticated','public.listing_claim_outreach_email(text,uuid,text)','execute') then
+    raise exception 'outreach function grants leaked'; end if;
+end$$;
+
+-- Send: creates hashed invitations and one email each; skips ineligible and repeats.
+begin;
+select pg_temp.outreach_fixtures();
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare r jsonb; n int; v record; v_token text;begin
+  r := public.send_listing_claim_invitations('[
+    {"type":"venues","id":"40000000-0000-0000-0000-000000000001"},
+    {"type":"venues","id":"10000000-0000-0000-0000-000000000001"},
+    {"type":"venues","id":"40000000-0000-0000-0000-000000000002"},
+    {"type":"venues","id":"40000000-0000-0000-0000-000000000010"},
+    {"type":"venues","id":"40000000-0000-0000-0000-000000000011"},
+    {"type":"events","id":"10000000-0000-0000-0000-000000000001"},
+    {"type":"venues","id":"not-a-uuid"}]');
+  if (r->>'sent')::int <> 3 or (r->>'skipped')::int <> 4 or (r->>'remaining')::int <> 47 or r->>'batch_id' is null then
+    raise exception 'send result wrong: %', r; end if;
+  if (select count(*) from public.test_email_log where template='listing_claim_outreach') <> 3
+     or (select count(distinct key) from public.test_email_log where key like 'listing-claim-outreach:%') <> 3 then
+    raise exception 'outreach emails not queued once each'; end if;
+  for v in select l.*, i.token_hash, i.requested_by, i.batch_id, i.expires_at, i.email from public.test_email_log l
+      join public.listing_claim_invitations i on l.key = 'listing-claim-outreach:' || i.id where l.template='listing_claim_outreach' loop
+    v_token := substring(v.payload->>'text' from '/claim/([0-9a-f]{64})');
+    if v_token is null or v.token_hash <> encode(sha256(convert_to(v_token,'UTF8')),'hex') then raise exception 'token not hashed: %', v.payload; end if;
+    if v.requested_by <> '00000000-0000-0000-0000-000000000003' or v.batch_id <> (r->>'batch_id')::uuid
+       or v.expires_at < now() + interval '29 days' or v.user_id is not null then raise exception 'invitation fields wrong: %', v; end if;
+    if v.payload->>'category' <> 'transactional' or v.payload->>'to' <> v.recipient or v.recipient <> v.email then
+      raise exception 'payload wrong: %', v.payload; end if;
+  end loop;
+  if exists(select 1 from public.listing_claim_invitations i join public.test_email_log l
+      on l.payload::text like '%' || i.token_hash || '%' where length(i.token_hash) = 64) then raise exception 'hash leaked into the email'; end if;
+  r := public.send_listing_claim_invitations('[{"type":"venues","id":"40000000-0000-0000-0000-000000000001"}]');
+  if (r->>'sent')::int <> 0 or (r->>'skipped')::int <> 1 then raise exception 'second send to a listing went out: %', r; end if;
+end$$;
+reset role;
+do $$begin
+  if (select sent_count from public.listing_claim_invitation_batches order by created_at limit 1) <> 3 then
+    raise exception 'batch sent_count wrong'; end if;
+end$$;
+rollback;
+
+-- Cap trims a batch; a complaint pauses sending until an admin resumes.
+begin;
+select pg_temp.outreach_fixtures();
+update public.listing_claim_outreach_settings set daily_cap = 2;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare r jsonb;begin
+  r := public.send_listing_claim_invitations('[
+    {"type":"venues","id":"40000000-0000-0000-0000-000000000001"},
+    {"type":"organizations","id":"40000000-0000-0000-0000-000000000008"},
+    {"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
+  if (r->>'sent')::int <> 2 or (r->>'remaining')::int <> 0 then raise exception 'cap not applied: %', r; end if;
+end$$;
+reset role;
+update public.listing_claim_outreach_settings set daily_cap = 50;
+update public.email_outbox set status = 'complained' where idempotency_key like 'listing-claim-outreach:%';
+set local role authenticated;
+do $$declare r jsonb;begin
+  begin
+    perform public.send_listing_claim_invitations('[{"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
+    raise exception 'sent while paused';
+  exception when others then if sqlerrm not like '%paused%' then raise; end if; end;
+  perform public.listing_claim_outreach_resume();
+  r := public.send_listing_claim_invitations('[{"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
+  if (r->>'sent')::int <> 1 then raise exception 'resume did not allow sending: %', r; end if;
+end$$;
+rollback;

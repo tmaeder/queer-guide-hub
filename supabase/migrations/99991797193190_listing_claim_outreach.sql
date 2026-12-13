@@ -233,13 +233,71 @@ begin
 end;
 $$;
 
+-- p_items = [{"type": "...", "id": "..."}], at most 50. 'admin' origin needs an admin, 'auto' the
+-- service role or a session with no JWT (pg_cron). Ineligible, malformed and over-cap items are
+-- skipped; nothing is sent while paused.
+create function public.send_listing_claim_invitations(p_items jsonb, p_origin text default 'admin')
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_caller text := public.listing_claim_outreach_caller(); v_state jsonb; v_remaining int; v_batch uuid;
+  v_item jsonb; v_type text; v_id uuid; v_email text; v_token text; v_inv uuid; v_mail jsonb;
+  v_sent int := 0; v_skipped int := 0; v_trimmed int := 0;
+begin
+  if p_origin is null or p_origin not in ('admin','auto') then
+    raise exception 'Unsupported origin' using errcode = '22023'; end if;
+  if (p_origin = 'admin' and v_caller is distinct from 'admin') or (p_origin = 'auto' and v_caller is distinct from 'service') then
+    raise exception 'Admin required' using errcode = '42501'; end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 50 then
+    raise exception 'Send a list of at most 50 listings' using errcode = '22023'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('claim-outreach-send', 0));
+  v_state := public.listing_claim_outreach_state();
+  if (v_state->>'paused')::boolean then
+    raise exception 'Outreach is paused: %', v_state->>'pause_reason' using errcode = 'P0001';
+  end if;
+  v_remaining := (v_state->>'remaining')::int;
+  insert into public.listing_claim_invitation_batches(created_by, origin, requested_count)
+    values (case when v_caller = 'admin' then auth.uid() end, p_origin, jsonb_array_length(p_items))
+    returning id into v_batch;
+
+  for v_item in select value from jsonb_array_elements(p_items) loop
+    if v_sent >= v_remaining then v_trimmed := v_trimmed + 1; continue; end if;
+    v_type := v_item->>'type';
+    v_id := case when v_item->>'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then (v_item->>'id')::uuid end;
+    v_email := public.listing_claim_outreach_eligible(v_type, v_id);
+    if v_email is null then v_skipped := v_skipped + 1; continue; end if;
+    v_token := encode(extensions.gen_random_bytes(32), 'hex');
+    v_mail := public.listing_claim_outreach_email(v_type, v_id, 'https://queer.guide/claim/' || v_token);
+    begin
+      insert into public.listing_claim_invitations(entity_type, entity_id, email, origin, token_hash, requested_by, batch_id, expires_at)
+      values (v_type, v_id, v_email, 'outreach', encode(sha256(convert_to(v_token, 'UTF8')), 'hex'),
+        case when v_caller = 'admin' then auth.uid() end, v_batch, now() + interval '30 days')
+      returning id into v_inv;
+    exception when unique_violation then
+      -- the one-outreach-per-listing index is the last line of defence
+      v_skipped := v_skipped + 1; continue;
+    end;
+    perform public.email_enqueue('listing-claim-outreach:' || v_inv::text, v_email,
+      jsonb_build_object('category', 'transactional', 'from', 'The Queer Guide <noreply@queer.guide>', 'to', v_email,
+        'subject', v_mail->>'subject', 'html', v_mail->>'html', 'text', v_mail->>'text', 'headers', '{}'::jsonb),
+      'listing_claim_outreach', now() + interval '7 days', null);
+    v_sent := v_sent + 1;
+  end loop;
+
+  update public.listing_claim_invitation_batches set sent_count = v_sent where id = v_batch;
+  return jsonb_build_object('batch_id', v_batch, 'sent', v_sent, 'skipped', v_skipped + v_trimmed,
+    'trimmed', v_trimmed, 'remaining', greatest(v_remaining - v_sent, 0));
+end;
+$$;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
   public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),
   public.listing_claim_outreach_eligible(text, uuid), public.listing_claim_outreach_html(text),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
-  public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid)
+  public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid),
+  public.send_listing_claim_invitations(jsonb, text)
   from public, anon, authenticated;
 grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume(),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
-  public.listing_claim_outreach_preview(text, uuid) to authenticated;
+  public.listing_claim_outreach_preview(text, uuid), public.send_listing_claim_invitations(jsonb, text) to authenticated;
