@@ -92,8 +92,7 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
           </h3>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">
             Pick either record for each field. The suggested record is pre-selected: it keeps
-            existing values and fills eligible gaps. Final values appear below each choice. Changes
-            apply when you approve the merge.
+            existing values and fills eligible gaps. Changes apply when you approve the merge.
           </p>
         </div>
         {Object.keys(choices).length > 0 && (
@@ -117,12 +116,6 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
           const label = field.replace(/_/g, ' ');
           const suggestion = suggested(field);
           const selected = choices[field] ?? suggestion ?? 'automatic';
-          const result =
-            selected === data.keep_id
-              ? data.keep[field]
-              : selected === data.drop_id
-                ? data.drop[field]
-                : data.automatic[field];
           const same = JSON.stringify(data.keep[field]) === JSON.stringify(data.drop[field]);
           return (
             <fieldset
@@ -132,7 +125,12 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
             >
               <legend className="px-1 text-sm font-semibold capitalize">{label}</legend>
               {same ? (
-                <p className="text-xs text-muted-foreground">Same in both records</p>
+                <div className="min-w-0 break-words text-sm">
+                  <span className="mb-1 block text-xs text-muted-foreground">
+                    Same in both records
+                  </span>
+                  <StructuredValue value={data.keep[field]} />
+                </div>
               ) : (
                 <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                   {(
@@ -177,12 +175,14 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
                   )}
                 </div>
               )}
-              <div className="mt-4 min-w-0 break-words text-sm">
-                <span className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  Final value
-                </span>
-                <StructuredValue value={result} />
-              </div>
+              {!same && selected === 'automatic' && (
+                <div className="mt-4 min-w-0 break-words text-sm">
+                  <span className="mb-1 block text-xs font-semibold text-muted-foreground">
+                    Merged value
+                  </span>
+                  <StructuredValue value={data.automatic[field]} />
+                </div>
+              )}
             </fieldset>
           );
         })}
