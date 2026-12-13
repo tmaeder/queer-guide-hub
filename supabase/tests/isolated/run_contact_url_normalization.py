@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797196143_entity_website_social_links.sql'
 LOOKUP = ROOT / 'supabase/migrations/99991797198702_contact_url_lookup_throughput.sql'
+GATE = ROOT / 'supabase/migrations/99991797199196_release_gate_retained_cruising_flag.sql'
 original = MIGRATION.read_text().split('create or replace function public.contact_add_social')[0]
 reference = original.replace('public.contact_social_platform(', 'public.contact_social_platform_reference(')
 url_cases = []
@@ -39,13 +40,17 @@ for table, web, social in [
     key = 'place_id' if table == 'geo_village_profiles' else 'id'
     schema += f'create table {table}({key} uuid primary key default gen_random_uuid(),{web} text,{social} jsonb default \'{{}}\',website_domain text,instagram text);\n'
 schema += """
+alter table venues add column category text, add column sensitivity_flags jsonb default '{}', add column safety_gated boolean default false;
+create function public.release_gate_checks_raw() returns integer language sql stable as $$
+ select count(*)::integer from public.venues t where coalesce(t.safety_gated,false)
+ is distinct from coalesce(false or coalesce(t.category = 'cruising', false), false) $$;
 insert into organizations(id,website,website_domain,social) values
  ('00000000-0000-0000-0000-000000000001','https://instagram.com/new','instagram.com','{"instagram":"https://instagram.com/old","facebook":"https://facebook.com/keep"}'),
  ('00000000-0000-0000-0000-000000000002',null,'facebook.com','{}');
 insert into venues(website,website_domain) values('https://instagram.com/venue','instagram.com');
 """
 assertions = """
-do $$ declare item organizations; job contact_url_jobs; previous uuid; begin
+do $$ declare item organizations; job contact_url_jobs; previous uuid; gate_venue uuid; begin
  for job in select * from contact_url_jobs loop
    perform finish_contact_url_job(job.entity_table,job.entity_id,job.generation,job.website,job.social);
  end loop;
@@ -75,6 +80,16 @@ do $$ declare item organizations; job contact_url_jobs; previous uuid; begin
  for previous in select gen_random_uuid() from generate_series(1,4) loop perform seed_contact_url_jobs(1); end loop;
  if (select count(*) from contact_url_jobs where entity_table='events')<>3 or not exists(select 1 from contact_url_backfill where entity_table='events' and completed) then raise exception 'bounded resumable backfill'; end if;
  if has_function_privilege('anon','public.seed_contact_url_jobs(integer)','EXECUTE') or has_table_privilege('authenticated','contact_url_backfill','SELECT') then raise exception 'public backfill access'; end if;
+ insert into venues(category,safety_gated,sensitivity_flags) values('bar',true,'{"keep_cruising_gate":true}') returning id into gate_venue;
+ if release_gate_checks_raw()<>0 then raise exception 'retained protection reported as drift'; end if;
+ update venues set safety_gated=false where id=gate_venue;
+ if release_gate_checks_raw()<>1 then raise exception 'missing retained protection not detected'; end if;
+ update venues set sensitivity_flags='{}' where id=gate_venue;
+ if release_gate_checks_raw()<>0 then raise exception 'ordinary venue drift'; end if;
+ update venues set category='cruising' where id=gate_venue;
+ if release_gate_checks_raw()<>1 then raise exception 'missing cruising protection not detected'; end if;
+ update venues set safety_gated=true where id=gate_venue;
+ if release_gate_checks_raw()<>0 then raise exception 'protected cruising venue drift'; end if;
 end $$;
 """
 with tempfile.TemporaryDirectory(prefix='contact-url-pg-') as tmp:
@@ -83,7 +98,7 @@ with tempfile.TemporaryDirectory(prefix='contact-url-pg-') as tmp:
     subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'log'),'-o',f'-k {sock} -p 55487 -h 127.0.0.1','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
-        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+reference+'\n'+LOOKUP.read_text()+'\n'+equivalence+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+reference+'\n'+LOOKUP.read_text()+'\n'+GATE.read_text()+'\n'+GATE.read_text()+'\n'+equivalence+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
         print('PASS contact URL migration, backfill, stale writes, retry snapshots and permissions')
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
