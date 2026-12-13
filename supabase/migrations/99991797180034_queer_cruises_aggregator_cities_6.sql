@@ -1,17 +1,17 @@
--- Queer cruises 2027/2028, aggregator sailings: port cities, part 1 of 7.
+-- Queer cruises 2027/2028, aggregator sailings: port cities, part 6 of 7.
 --
 -- 99991797174503 created all 158 new port cities in one statement and the
 -- deploy's db push was cut off after about two minutes (FATAL :timeout), so
 -- nothing of it applied. The cities are now created here in parts of 25,
 -- each in its own file, through city_resolve_or_create with the town's
--- coordinates. The load itself (99991797178833) then only looks them up.
+-- coordinates. The load itself (99991797180038) then only looks them up.
 -- A refusal is a NOTICE; that day keeps the name as a note.
 -- Skipped on a database without the production cities, like the load.
 
 begin;
 
 set local lock_timeout = '5s';
-select set_config('app.actor', 'migration:99991797178826_queer_cruises_aggregator_cities_1', true);
+select set_config('app.actor', 'migration:99991797180034_queer_cruises_aggregator_cities_6', true);
 
 create temporary table _qc_place (
   key text primary key, town text, cc text, lat numeric, lng numeric, mode text, pin uuid
@@ -499,7 +499,7 @@ begin
   if not (select ok from _qc_ready) then
     return;
   end if;
-  for r in select * from _qc_place where mode = 'create' and key in ('adamas|GR','agia efimia|GR','alimos|GR','aliveri|GR','amber cove|DO','antiparos|GR','arutanga|CK','aswan|EG','baltra island|EC','bar|ME','ben tre|VN','beppu|JP','bodrum|TR','braubach|DE','calamar|CO','capri|IT','cobh|IE','coxen hole|HN','cres|HR','crotone|IT','dartmouth|GB','dravuni|FJ','edfu|EG','engelhartszell|AT','ermioni|GR') order by key loop
+  for r in select * from _qc_place where mode = 'create' and key in ('shimonoseki|JP','sibenik|HR','sipanska luka|HR','skagen|DK','skagway|US','skjolden|NO','slano|HR','sobra|HR','souda|GR','spetses|GR','stromboli|IT','stykkisholmur|IS','supetar|HR','symi|GR','syvota|GR','tain-l''hermitage|FR','terre-de-haut|GP','tilos|GR','toba|JP','trogir|HR','trstenik|HR','vaitape|PF','vathy|GR','vela luka|HR','visegrad|HU') order by key loop
     begin
       select x.city_id, x.action, x.reason into v_id, v_act, v_why
       from public.city_resolve_or_create(

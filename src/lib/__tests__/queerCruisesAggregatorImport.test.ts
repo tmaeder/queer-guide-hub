@@ -1,4 +1,4 @@
-// Runs the port-city files (99991797178826..32) and 99991797178833_queer_cruises_2027_2028_aggregators end to end in PGlite
+// Runs the port-city files (99991797180023..32) and 99991797180038_queer_cruises_2027_2028_aggregators end to end in PGlite
 // against the real cruise_sailings / cruise_ports DDL and minimal stand-ins
 // for events, cities, organizations, city_resolve_or_create and org_mint.
 // The migration's own postconditions (P1-P4) run inside it; these tests
@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const read = (f: string) => readFileSync(resolve(process.cwd(), 'supabase/migrations', f), 'utf8');
-const migration = read('99991797178833_queer_cruises_2027_2028_aggregators.sql');
+const migration = read('99991797180038_queer_cruises_2027_2028_aggregators.sql');
 // The port cities are created by their own files first (one long statement
 // timed out on db push); the load only looks them up.
 const cityParts = readdirSync(resolve(process.cwd(), 'supabase/migrations'))

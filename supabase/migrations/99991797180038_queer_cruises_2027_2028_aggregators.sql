@@ -2,10 +2,10 @@
 -- (202 new events, 2 existing cruise events completed). Companion to
 -- 99991797174480, which loaded the sailings read on the operators' own sites.
 --
--- RE-ISSUED as 99991797178833: the first version (99991797174503) created
+-- RE-ISSUED as 99991797180038: the first version (99991797174503) created
 -- every new port city inside this file and its db push was cut off after
 -- about two minutes, so nothing applied. The cities now come from
--- 99991797178826 .. 99991797178832; this file only looks them up.
+-- 99991797180023 .. 99991797180036; this file only looks them up.
 --
 -- SOURCE. docs/research/queer-cruises-2027-2028.md lists 217 sailings taken
 -- from aggregators (happygaytravel.com, outxout.com, adonisholiday.com). Each
@@ -54,7 +54,7 @@
 begin;
 
 set local lock_timeout = '5s';
-select set_config('app.actor', 'migration:99991797178833_queer_cruises_2027_2028_aggregators', true);
+select set_config('app.actor', 'migration:99991797180038_queer_cruises_2027_2028_aggregators', true);
 
 create temporary table _qc_place (
   key text primary key, town text, cc text, lat numeric, lng numeric, mode text, pin uuid
