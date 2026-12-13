@@ -1,7 +1,7 @@
 import { assertPublicHttpUrl } from "./ssrf-guard.ts";
 import { isLoginWallUrl, unwrapLoginWall } from "./social.ts";
 
-export function cleanContactUrl(raw: string): string {
+function contactTargetUrl(raw: string): URL {
   const normalized = /^https?:\/\//i.test(raw.trim())
     ? raw.trim()
     : `https://${raw.trim()}`;
@@ -45,6 +45,11 @@ export function cleanContactUrl(raw: string): string {
   if (url.username || url.password) {
     throw new Error("URL credentials are not allowed");
   }
+  return url;
+}
+
+export function cleanContactUrl(raw: string): string {
+  const url = contactTargetUrl(raw);
   for (const key of [...url.searchParams.keys()]) {
     if (
       /^(utm_.+|mtm_.+|pk_(campaign|kwd|source|medium|content)|hsa_.+|fbclid|gclid|dclid|msclkid|gbraid|wbraid|igshid|igsh|mc_cid|mc_eid|_ga|_gl|srsltid|mkt_tok|vero_id|aff|affid|aff_id|affiliate|affiliate_id|affiliateid|aff_sub\d*|ref|ref_|refid|ref_id|referrer|referral|referral_code|refcode|partner|partner_id|partnerid|clickid|click_id|clickref|click_ref|irclickid|irgwc|ranmid|ranear|raneaid|ransiteid|zanpid|awc|subid|sub_id|tracking|tracking_id)$/i
@@ -97,7 +102,7 @@ export async function resolveContactUrl(
   const resolveDns = options.resolveDns ??
     ((host, type) => Deno.resolveDns(host, type));
   const signal = AbortSignal.timeout(options.timeoutMs ?? 8000);
-  let current = cleanContactUrl(raw);
+  let current = contactTargetUrl(raw).href;
   const visited = new Set<string>();
   for (let hop = 0; hop <= 8; hop++) {
     if (visited.has(current)) throw new Error("Redirect loop");
@@ -174,7 +179,9 @@ export async function resolveContactUrl(
     }
     if (!response.bodyUsed) await response.body?.cancel();
     if (!target) return cleanContactUrl(current);
-    current = cleanContactUrl(new URL(target, current).href);
+    const next = contactTargetUrl(new URL(target, current).href).href;
+    if (next === current && response.ok) return cleanContactUrl(current);
+    current = next;
   }
   throw new Error("Too many redirects");
 }

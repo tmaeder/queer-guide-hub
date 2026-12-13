@@ -42,8 +42,9 @@ Deno.serve(async (req) => {
         const failures: string[] = [];
         if (typeof website === "string" && website.trim()) {
           try {
+            const original = website;
             website = cleanContactUrl(website);
-            website = await resolve(website);
+            website = await resolve(original);
           } catch (e) {
             failures.push(String(e));
           }
@@ -54,7 +55,7 @@ Deno.serve(async (req) => {
               if (typeof value !== "string" || !value.trim()) return;
               try {
                 social[key] = cleanContactUrl(value);
-                social[key] = await resolve(social[key]);
+                social[key] = await resolve(value);
               } catch (e) {
                 failures.push(String(e));
               }

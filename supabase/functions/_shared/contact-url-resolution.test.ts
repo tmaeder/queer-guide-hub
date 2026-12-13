@@ -87,7 +87,7 @@ Deno.test("contact resolver follows shortener chain and relative redirects", asy
       status: 302,
       headers: { location: "/official?utm_source=short" },
     }),
-    "https://example.org/official": new Response("ok"),
+    "https://example.org/official?utm_source=short": new Response("ok"),
   });
   assertEquals(
     await resolveContactUrl("bit.ly/demo", { fetcher, resolveDns: dns }),
@@ -101,11 +101,30 @@ Deno.test("contact resolver follows meta refresh and keeps Facebook ID", async (
       '<meta content="0; URL=https://facebook.com/profile.php?id=123&amp;utm_source=x" http-equiv="refresh">',
       { headers: { "content-type": "text/html" } },
     ),
-    "https://facebook.com/profile.php?id=123": new Response("profile"),
+    "https://facebook.com/profile.php?id=123&utm_source=x": new Response(
+      "profile",
+    ),
   });
   assertEquals(
     await resolveContactUrl("example.org/go", { fetcher, resolveDns: dns }),
     "https://facebook.com/profile.php?id=123",
+  );
+});
+
+Deno.test("tracking is removed after redirects finish, preventing synthetic loops", async () => {
+  const fetcher = mockFetch({
+    "https://example.org/page": new Response(null, {
+      status: 302,
+      headers: { location: "/page?utm_source=redirect" },
+    }),
+    "https://example.org/page?utm_source=redirect": new Response("ok"),
+  });
+  assertEquals(
+    await resolveContactUrl("https://example.org/page", {
+      fetcher,
+      resolveDns: dns,
+    }),
+    "https://example.org/page",
   );
 });
 

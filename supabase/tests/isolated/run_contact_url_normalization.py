@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise migration, backfill, concurrency and permissions in disposable PG."""
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -8,6 +9,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797196143_entity_website_social_links.sql'
+LOOKUP = ROOT / 'supabase/migrations/99991797198702_contact_url_lookup_throughput.sql'
+original = MIGRATION.read_text().split('create or replace function public.contact_add_social')[0]
+reference = original.replace('public.contact_social_platform(', 'public.contact_social_platform_reference(')
+url_cases = []
+for _, host in re.findall(r"\('([^']+)','([^']+)'\)", original):
+    url_cases.extend([
+        f'https://{host}/profile?id=123', f'HTTP://M.{host.upper()}:443/foo',
+        f'{host}/p', f'https://{host}.evil.example/', f'https://{host}@evil.example/',
+        f'https://evil.example/?url=https://{host}', f'https://sub.{host}/profile',
+        f'https://{host}:bad/',
+    ])
+equivalence = "do $$ declare sample text; begin foreach sample in array array[" + ','.join("'"+url.replace("'","''")+"'" for url in url_cases) + "] loop if contact_social_platform(sample) is distinct from contact_social_platform_reference(sample) then raise exception 'Classification changed: %',sample; end if; end loop; end $$;"
 schema = """
 create role anon; create role authenticated; create role service_role;
 create function public.extract_website_domain(text) returns text language sql immutable as $$
@@ -70,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix='contact-url-pg-') as tmp:
     subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'log'),'-o',f'-k {sock} -p 55487 -h 127.0.0.1','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
-        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+reference+'\n'+LOOKUP.read_text()+'\n'+equivalence+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
         print('PASS contact URL migration, backfill, stale writes, retry snapshots and permissions')
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
