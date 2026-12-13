@@ -126,7 +126,7 @@ create function pg_temp.outreach_fixtures() returns void language sql as $$
     ('40000000-0000-0000-0000-000000000023','Closed hotel','closed-hotel','closedhotel@x.example',now()-interval '30 days','permanently_closed');
 $$;
 
--- Candidates read the hourly cache: empty until a refresh, filled after one.
+-- Candidates read the 6-hourly cache: empty until a refresh, filled after one.
 begin;
 select pg_temp.outreach_fixtures();
 set local role authenticated;
@@ -466,7 +466,7 @@ rollback;
 -- The pool refresh is registered enabled (it sends nothing).
 do $$declare a public.admin_automations;begin
   select * into a from public.admin_automations where slug='listing_claim_outreach_pool_refresh';
-  if a.slug is null or not a.enabled or a.action->>'type' <> 'cron' or a.schedule <> '7 * * * *'
+  if a.slug is null or not a.enabled or a.action->>'type' <> 'cron' or a.schedule <> '7 */6 * * *'
      or a.action->>'command' <> 'select public.refresh_listing_claim_outreach_pool()'
      or a.action->>'jobname' <> 'listing_claim_outreach_pool_refresh' or a.managed_by <> 'system' then
     raise exception 'pool refresh registry row wrong: %', to_jsonb(a); end if;
@@ -556,15 +556,15 @@ do $$begin
 end$$;
 rollback;
 
--- The auto runner refreshes only a pool older than 2 hours.
+-- The auto runner refreshes only a pool older than 7 hours.
 begin;
 select pg_temp.outreach_fixtures();
-update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '1 hour';
+update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '5 hours';
 do $$declare r jsonb;begin
   r := public.run_listing_claim_outreach_auto(50);
   if (r->>'sent')::int <> 0 then raise exception 'fresh (empty) pool was refreshed: %', r; end if;
 end$$;
-update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '3 hours';
+update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '8 hours';
 do $$declare r jsonb;begin
   r := public.run_listing_claim_outreach_auto(50);
   if (r->>'sent')::int <> 1 then raise exception 'stale pool not refreshed: %', r; end if;

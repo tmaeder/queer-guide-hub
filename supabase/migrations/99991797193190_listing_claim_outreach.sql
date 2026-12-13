@@ -14,7 +14,7 @@
 -- run_listing_claim_outreach_auto() sends only to trust 'auto' candidates (the address is on the
 -- listing's own root website) listed for more than 7 days. Its registry row is
 -- disabled; enabling it lets the nightly sync_automations_to_cron create the job.
--- Candidates are read from listing_claim_outreach_pool_cache, rebuilt hourly by
+-- Candidates are read from listing_claim_outreach_pool_cache, rebuilt every 6 hours (a rebuild takes ~50 s on prod) by
 -- refresh_listing_claim_outreach_pool() (enabled; it sends nothing): computing the pool over every
 -- listing takes seconds on prod, past PostgREST's statement timeout. The sender still re-checks
 -- each listing live, so a stale cache row can be listed but never emailed.
@@ -191,7 +191,7 @@ returns text language sql stable security definer set search_path = '' as $$
   select p.email from public.listing_claim_outreach_pool(p_type, p_id) p where p_id is not null limit 1;
 $$;
 
--- Rebuilds the candidate cache (service caller: the hourly cron or the auto runner).
+-- Rebuilds the candidate cache (service caller: the 6-hourly cron or the auto runner).
 create function public.refresh_listing_claim_outreach_pool()
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_start timestamptz := clock_timestamp(); v_rows int;
@@ -436,7 +436,7 @@ begin
   if (v_state->>'paused')::boolean then
     return jsonb_build_object('paused', true, 'pause_reason', v_state->>'pause_reason', 'sent', 0);
   end if;
-  if v_state->>'pool_refreshed_at' is null or (v_state->>'pool_refreshed_at')::timestamptz < now() - interval '2 hours' then
+  if v_state->>'pool_refreshed_at' is null or (v_state->>'pool_refreshed_at')::timestamptz < now() - interval '7 hours' then
     perform public.refresh_listing_claim_outreach_pool();
   end if;
   v_n := least(greatest(coalesce(p_limit, 50), 0), 50, (v_state->>'remaining')::int);
@@ -461,7 +461,7 @@ values (
 )
 on conflict (slug) do nothing;
 
--- The hourly cache refresh sends no email, so it ships enabled and is scheduled here; the nightly
+-- The 6-hourly cache refresh sends no email, so it ships enabled and is scheduled here; the nightly
 -- sync would otherwise create the job only at its next run. The cache is not filled here: the
 -- first refresh runs at :07.
 insert into public.admin_automations
@@ -469,8 +469,8 @@ insert into public.admin_automations
 values (
   'Listing claim outreach pool', 'listing_claim_outreach_pool_refresh',
   jsonb_build_object('type', 'cron', 'command', 'select public.refresh_listing_claim_outreach_pool()', 'jobname', 'listing_claim_outreach_pool_refresh'),
-  true, '{"type":"schedule"}'::jsonb, '7 * * * *', '[]'::jsonb, 'system',
-  'Hourly: rebuilds the cache of listings eligible for an outreach claim email, read by /admin/ownership. Sends nothing.',
+  true, '{"type":"schedule"}'::jsonb, '7 */6 * * *', '[]'::jsonb, 'system',
+  'Every 6 hours: rebuilds the cache of listings eligible for an outreach claim email, read by /admin/ownership. Sends nothing.',
   3
 )
 on conflict (slug) do nothing;
@@ -478,7 +478,7 @@ do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     if not exists (select 1 from cron.job where jobname = 'listing_claim_outreach_pool_refresh') then
-      perform cron.schedule('listing_claim_outreach_pool_refresh', '7 * * * *', 'select public.refresh_listing_claim_outreach_pool()');
+      perform cron.schedule('listing_claim_outreach_pool_refresh', '7 */6 * * *', 'select public.refresh_listing_claim_outreach_pool()');
     end if;
   end if;
 end $$;
