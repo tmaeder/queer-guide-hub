@@ -2,7 +2,7 @@ import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInt
 import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_shared/source-adapter.ts'
 import { writeToStaging } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
-import { pagesFromSitemap, parseEvent, type KwEvent } from '../_shared/kweer-parse.ts'
+import { kweerRecordKey, pagesFromSitemap, parseEvent, type KwEvent } from '../_shared/kweer-parse.ts'
 
 // ============================================================
 // Source: kweer.io — Zurich queer party promoter (Wix Events)
@@ -89,7 +89,7 @@ const eventAdapter: SourceAdapter = {
       end_date: e.end,
       dates: { start: e.start, end: e.end ?? undefined },
       // NULL where the source named the city — never the string "Zürich".
-      venue_name: e.venueName,
+      venue_name: e.venueName ?? undefined,
       website: e.url,
       ticket_url: e.url,
       location: {
@@ -135,7 +135,16 @@ Deno.serve(withErrorReporting('source-kweer', async (req) => {
       }, 200, req)
     }
 
-    const events = await writeToStaging(supabase, eventAdapter, rawEvents, { ...config, targetTable: 'events' })
+    let events = 0
+    const { data: existing, error: existingError } = await supabase.from('ingestion_staging')
+      .select('source_entity_id,raw_data').eq('source_name', 'kweer')
+      .in('source_entity_id', rawEvents.map(item => eventAdapter.getSourceId(item)))
+    if (existingError) throw new Error(`Could not check existing kweer events: ${existingError.message}`)
+    const knownPayloads = new Set((existing ?? []).map(row => `${row.source_entity_id}\n${kweerRecordKey((row.raw_data ?? {}) as Record<string, unknown>)}`))
+    const newEvents = rawEvents.filter(item => !knownPayloads.has(`${eventAdapter.getSourceId(item)}\n${kweerRecordKey(item.data)}`))
+    for (let offset = 0; offset < newEvents.length; offset += 4) {
+      events += await writeToStaging(supabase, eventAdapter, newEvents.slice(offset, offset + 4), { ...config, targetTable: 'events' })
+    }
 
     return jsonResponse({
       success: true,

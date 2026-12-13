@@ -13,11 +13,7 @@ Deno.serve(withErrorReporting('source-personality-staging', async (req) => {
     const body = await req.json().catch(() => ({}))
     const dryRun = body.dry_run || false
 
-    const { count, error } = await supabase
-      .from('ingestion_staging')
-      .select('*', { count: 'exact', head: true })
-      .eq('entity_type', 'personality')
-      .eq('disposition', 'pending')
+    const { data: count, error } = await supabase.rpc('pending_personality_staging_count')
 
     if (error) throw new Error(error.message)
 

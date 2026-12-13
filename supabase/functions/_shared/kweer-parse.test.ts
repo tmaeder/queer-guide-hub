@@ -1,5 +1,10 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
-import { cleanVenueName, pagesFromSitemap, parseEvent, slugFromUrl, splitAddress } from './kweer-parse.ts'
+import { cleanVenueName, kweerRecordKey, pagesFromSitemap, parseEvent, slugFromUrl, splitAddress } from './kweer-parse.ts'
+
+Deno.test('source retries ignore key order but retain changed event dates', () => {
+  assertEquals(kweerRecordKey({ slug: 'party', start: '2027-01-01' }), kweerRecordKey({ start: '2027-01-01', slug: 'party' }))
+  assertEquals(kweerRecordKey({ slug: 'party', start: '2027-01-01' }) === kweerRecordKey({ slug: 'party', start: '2027-01-02' }), false)
+})
 
 // ────────────────────────────────────────────────────────────
 // Fixtures are REAL, captured from kweer.io on 2026-08-22. All 25 event pages

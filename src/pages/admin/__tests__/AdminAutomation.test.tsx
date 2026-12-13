@@ -116,7 +116,8 @@ describe('Automation area', () => {
     // Working automations stay behind their area card on the overview.
     expect(screen.queryByText('Fetches new events from Eventbrite')).toBeNull();
     expect(
-      screen.getByRole('link', { name: 'Events: 2 automations, 1 need attention' }),
+      // The card's accessible name is its visible text (WCAG 2.5.3): no aria-label override.
+      screen.getByRole('link', { name: /^Events\s*2 automations.*1 needs attention/ }),
     ).toBeInTheDocument();
   });
 

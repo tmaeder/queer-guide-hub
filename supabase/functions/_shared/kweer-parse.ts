@@ -45,6 +45,10 @@ export interface KwEvent {
   country: string | null
 }
 
+export function kweerRecordKey(data: Record<string, unknown>): string {
+  return JSON.stringify(data, Object.keys(data).sort())
+}
+
 export const stripTags = (s: unknown): string =>
   String(s ?? '')
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
