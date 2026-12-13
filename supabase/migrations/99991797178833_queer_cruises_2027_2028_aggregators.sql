@@ -2,6 +2,11 @@
 -- (202 new events, 2 existing cruise events completed). Companion to
 -- 99991797174480, which loaded the sailings read on the operators' own sites.
 --
+-- RE-ISSUED as 99991797178833: the first version (99991797174503) created
+-- every new port city inside this file and its db push was cut off after
+-- about two minutes, so nothing applied. The cities now come from
+-- 99991797178826 .. 99991797178832; this file only looks them up.
+--
 -- SOURCE. docs/research/queer-cruises-2027-2028.md lists 217 sailings taken
 -- from aggregators (happygaytravel.com, outxout.com, adonisholiday.com). Each
 -- was checked again on 2026-12-13: on the operator's own site where one
@@ -49,7 +54,7 @@
 begin;
 
 set local lock_timeout = '5s';
-select set_config('app.actor', 'migration:99991797174503_queer_cruises_2027_2028_aggregators', true);
+select set_config('app.actor', 'migration:99991797178833_queer_cruises_2027_2028_aggregators', true);
 
 create temporary table _qc_place (
   key text primary key, town text, cc text, lat numeric, lng numeric, mode text, pin uuid
@@ -527,38 +532,42 @@ begin
 end
 $ready$;
 
-do $cities$
-declare
-  r     record;
-  v_id  uuid;
-  v_act text;
-  v_why text;
-begin
-  if not (select ok from _qc_ready) then
-    return;
-  end if;
-  for r in select * from _qc_place where mode = 'create' order by key loop
-    begin
-      select x.city_id, x.action, x.reason into v_id, v_act, v_why
-      from public.city_resolve_or_create(
-        p_name         => r.town,
-        p_country_code => r.cc,
-        p_lat          => r.lat,
-        p_lng          => r.lng,
-        p_source_slug  => 'queer-cruise-import',
-        p_actor        => 'resolver'
-      ) x;
-    exception when others then
-      v_id := null; v_act := 'error'; v_why := sqlerrm;
-    end;
-    if v_id is null then
-      raise notice 'queer cruises: % (%) not resolved (% %); kept as a note', r.town, r.cc, v_act, v_why;
-    else
-      insert into _qc_city (key, city_id) values (r.key, v_id);
-    end if;
-  end loop;
-end
-$cities$;
+-- Port cities were created by the files before this one (resolver, with
+-- coordinates). Find each by its exact coordinates in its own country: a
+-- row within 50 m is the one created from these coordinates. Nothing is
+-- created here, so this statement stays fast.
+insert into _qc_city (key, city_id)
+select p.key,
+       (select c.id
+          from public.cities c
+          join public.countries co on co.id = c.country_id and co.code = p.cc
+         where c.duplicate_of_id is null
+           and c.latitude is not null and c.longitude is not null
+           and public.haversine_m(p.lat, p.lng, c.latitude, c.longitude) < 50
+         order by public.haversine_m(p.lat, p.lng, c.latitude, c.longitude)
+         limit 1)
+from _qc_place p
+where p.mode = 'create' and (select ok from _qc_ready)
+on conflict (key) do nothing;
+
+-- Where the resolver matched an existing row instead of creating one (for
+-- example King's Wharf, created by 99991797174480 from slightly different
+-- coordinates), that row carries the same name within 25 km.
+update _qc_city q
+   set city_id = (select c.id
+                    from _qc_place p
+                    join public.countries co on co.code = p.cc
+                    join public.cities c on c.country_id = co.id
+                   where p.key = q.key
+                     and c.duplicate_of_id is null
+                     and lower(c.name) = lower(p.town)
+                     and public.haversine_m(p.lat, p.lng, c.latitude, c.longitude) < 25000
+                   order by public.haversine_m(p.lat, p.lng, c.latitude, c.longitude)
+                   limit 1)
+ where q.city_id is null;
+
+delete from _qc_city where city_id is null;
+
 
 -- ---------------------------------------------------------------------------
 -- Sailings

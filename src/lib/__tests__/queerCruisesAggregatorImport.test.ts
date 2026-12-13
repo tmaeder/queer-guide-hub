@@ -1,16 +1,22 @@
-// Runs 99991797174503_queer_cruises_2027_2028_aggregators end to end in PGlite
+// Runs the port-city files (99991797178826..32) and 99991797178833_queer_cruises_2027_2028_aggregators end to end in PGlite
 // against the real cruise_sailings / cruise_ports DDL and minimal stand-ins
 // for events, cities, organizations, city_resolve_or_create and org_mint.
 // The migration's own postconditions (P1-P4) run inside it; these tests
 // check what it wrote and that it skips cleanly on a database without the
 // production cities.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const read = (f: string) => readFileSync(resolve(process.cwd(), 'supabase/migrations', f), 'utf8');
-const migration = read('99991797174503_queer_cruises_2027_2028_aggregators.sql');
+const migration = read('99991797178833_queer_cruises_2027_2028_aggregators.sql');
+// The port cities are created by their own files first (one long statement
+// timed out on db push); the load only looks them up.
+const cityParts = readdirSync(resolve(process.cwd(), 'supabase/migrations'))
+  .filter((f) => /_queer_cruises_aggregator_cities_\d+\.sql$/.test(f))
+  .sort()
+  .map(read);
 const cruiseDdl = read('99991796890223_cruise_sailings.sql');
 
 const block = (start: string) => {
@@ -51,6 +57,11 @@ create table public.events (
   timezone text, country text, website text, is_free boolean, organizer_name text,
   target_groups text[], status text, liveness_status text, data_source text, is_public boolean,
   duplicate_of_id uuid);
+create function public.haversine_m(a numeric, b numeric, c numeric, d numeric) returns double precision
+language sql immutable as $f$
+  select 2 * 6371000 * asin(sqrt(power(sin(radians((c - a) / 2)), 2)
+    + cos(radians(a)) * cos(radians(c)) * power(sin(radians((d - b) / 2)), 2)))
+$f$;
 create function public.city_resolve_or_create(
   p_name text, p_country_code text, p_lat numeric, p_lng numeric, p_source_slug text, p_actor text)
 returns table(city_id uuid, action text, match_type text, confidence numeric, reason text, candidates jsonb)
@@ -114,6 +125,7 @@ async function seed({ withPins }: { withPins: boolean }) {
 
 describe('queer cruises 2027/2028 aggregator import', () => {
   it('parses a plausible load out of the migration', () => {
+    expect(cityParts.length).toBe(7);
     expect(sailingRows.length).toBe(SAILINGS);
     expect(sailingRows.filter((s) => s.existing).length).toBe(2);
     expect(placeRows.length).toBeGreaterThan(200);
@@ -122,6 +134,7 @@ describe('queer cruises 2027/2028 aggregator import', () => {
 
   it('loads every sailing, links organizations and writes complete itineraries', async () => {
     await seed({ withPins: true });
+    for (const part of cityParts) await db.exec(part);
     await db.exec(migration);
 
     const n = async (sql: string) => Number((await db.query<{ n: number }>(sql)).rows[0].n);
@@ -144,6 +157,12 @@ describe('queer cruises 2027/2028 aggregator import', () => {
         "select count(*)::int n from cruise_ports where note like 'Call at %' and city_id is null",
       ),
     ).toBeGreaterThan(0);
+    // the load finds the cities the earlier files created: only the
+    // deliberate notes (no coordinates, namesakes, the refused stand-in)
+    // stay without a city
+    expect(
+      await n("select count(*)::int n from cruise_ports where note like 'Call at %'"),
+    ).toBeLessThan(40);
     // sea-day rows never carry a time or an overnight flag
     expect(
       await n(
@@ -154,7 +173,9 @@ describe('queer cruises 2027/2028 aggregator import', () => {
 
   it('is idempotent', async () => {
     await seed({ withPins: true });
+    for (const part of cityParts) await db.exec(part);
     await db.exec(migration);
+    for (const part of cityParts) await db.exec(part);
     await db.exec(migration);
     const n = Number(
       (await db.query<{ n: number }>('select count(*)::int n from cruise_sailings')).rows[0].n,
@@ -164,6 +185,7 @@ describe('queer cruises 2027/2028 aggregator import', () => {
 
   it('skips the load on a database without the production cities', async () => {
     await seed({ withPins: false });
+    for (const part of cityParts) await db.exec(part);
     await db.exec(migration);
     const n = Number(
       (await db.query<{ n: number }>('select count(*)::int n from cruise_sailings')).rows[0].n,
