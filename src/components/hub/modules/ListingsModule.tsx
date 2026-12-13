@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import {
   useListingOwnership,
   useListingOwnershipAction,
+  useListingOwnershipOptions,
   useOwnedListing,
 } from '@/hooks/useListingOwnership';
 import {
@@ -47,6 +48,7 @@ function ClaimForm({
 }) {
   const { t } = useTranslation();
   const action = useListingOwnershipAction();
+  const options = useListingOwnershipOptions(type, id);
   const [evidenceUrl, setEvidenceUrl] = useState('');
   const [notes, setNotes] = useState('');
   function submit(event: FormEvent) {
@@ -58,6 +60,23 @@ function ClaimForm({
       <h2 className="text-xl font-semibold">
         {t('ownership.claim', 'Claim listing')}: {name}
       </h2>
+      {options.data?.domain_match && (
+        <div className="grid gap-2 rounded-element bg-muted p-4">
+          <p>
+            {t(
+              'ownership.domainMatchHelp',
+              "Your account email uses this listing's website domain. You can verify ownership right away.",
+            )}
+          </p>
+          <Button
+            type="button"
+            onClick={() => action.mutate({ kind: 'domainClaim', type, id })}
+            disabled={action.isPending}
+          >
+            {t('ownership.domainMatchVerify', 'Verify with my email domain')}
+          </Button>
+        </div>
+      )}
       <p>
         {t(
           'ownership.evidenceHelp',
@@ -266,12 +285,18 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
       {claim.review_notes && <p>{claim.review_notes}</p>}
       {review ? (
         <>
-          <LocalizedLink
-            className="underline"
-            to={listingPublicPath(claim.entity_type, claim.entity_id)}
-          >
-            {t('ownership.view', 'View listing')}
-          </LocalizedLink>
+          {claim.listing_slug ? (
+            <LocalizedLink
+              className="underline"
+              to={listingPublicPath(claim.entity_type, claim.listing_slug)}
+            >
+              {t('ownership.view', 'View listing')}
+            </LocalizedLink>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t('ownership.listingGone', 'Listing no longer published')}
+            </p>
+          )}
           <p className="break-all text-sm">
             {t('ownership.claimant', 'Claimant')}: {claim.user_id}
           </p>
