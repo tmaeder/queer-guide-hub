@@ -1,4 +1,4 @@
-// Runs 99991797171866_queer_cruises_2027_2028_aggregators end to end in PGlite
+// Runs 99991797174503_queer_cruises_2027_2028_aggregators end to end in PGlite
 // against the real cruise_sailings / cruise_ports DDL and minimal stand-ins
 // for events, cities, organizations, city_resolve_or_create and org_mint.
 // The migration's own postconditions (P1-P4) run inside it; these tests
@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const read = (f: string) => readFileSync(resolve(process.cwd(), 'supabase/migrations', f), 'utf8');
-const migration = read('99991797171866_queer_cruises_2027_2028_aggregators.sql');
+const migration = read('99991797174503_queer_cruises_2027_2028_aggregators.sql');
 const cruiseDdl = read('99991796890223_cruise_sailings.sql');
 
 const block = (start: string) => {

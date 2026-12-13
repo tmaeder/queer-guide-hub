@@ -1,6 +1,6 @@
 -- Queer cruises 2027/2028 found on aggregators: 204 sailings
 -- (202 new events, 2 existing cruise events completed). Companion to
--- 99991797167281, which loaded the sailings read on the operators' own sites.
+-- 99991797174480, which loaded the sailings read on the operators' own sites.
 --
 -- SOURCE. docs/research/queer-cruises-2027-2028.md lists 217 sailings taken
 -- from aggregators (happygaytravel.com, outxout.com, adonisholiday.com). Each
@@ -14,7 +14,7 @@
 --
 -- NOT LOADED: one sailing no page shows (Daddy Cruises Mexico); the two
 -- OUTbound Africa sailings, whose boat segment names no departure town;
--- six that 99991797167281 already loaded under the operator's own page
+-- six that 99991797174480 already loaded under the operator's own page
 -- (five Source Journeys sailings and Pied Piper Alaska); and four whose
 -- departure has no city to anchor the event at (two British Virgin Islands
 -- yacht weeks from Scrub Island, a Mekong cruise from Stueng Trang and a
@@ -25,7 +25,7 @@
 -- organiser anywhere (pages carry logo credits only); they get no
 -- organization and no organizer_name rather than the reseller's.
 --
--- DATES, PORTS, SAFETY: as in 99991797167281. Days on the ship, stored at
+-- DATES, PORTS, SAFETY: as in 99991797174480. Days on the ship, stored at
 -- local midnight. One cruise_ports row per day where a day plan is
 -- published; scenic cruising, landings, anchorages and private islands are
 -- days without a port with a note. Yacht and gulet weeks are small_ship.
@@ -49,7 +49,7 @@
 begin;
 
 set local lock_timeout = '5s';
-select set_config('app.actor', 'migration:99991797171866_queer_cruises_2027_2028_aggregators', true);
+select set_config('app.actor', 'migration:99991797174503_queer_cruises_2027_2028_aggregators', true);
 
 create temporary table _qc_place (
   key text primary key, town text, cc text, lat numeric, lng numeric, mode text, pin uuid
@@ -805,7 +805,7 @@ begin
         r.operator, r.op_website, null,
         (select id from public.countries where code = r.op_cc),
         null, 'organizer',
-        jsonb_build_object('source', 'migration:99991797171866', 'at', now()),
+        jsonb_build_object('source', 'migration:99991797174503', 'at', now()),
         'active');
     end if;
     insert into _qc_org values (r.op_key, v_id);
