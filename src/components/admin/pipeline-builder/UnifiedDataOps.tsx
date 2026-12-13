@@ -45,9 +45,11 @@ type SubSection = {
   Component: React.LazyExoticComponent<React.ComponentType>;
 };
 
+// Pipelines first: the inventory repeats the Automations and Sources sections
+// and is only needed for its cron cross-check (unregistered or missing jobs).
 const OVERVIEW_SUBS: SubSection[] = [
-  { key: 'inventory', label: 'Inventory', Component: DataOperationsTab },
-  { key: 'definitions', label: 'Pipeline and workflow definitions', Component: OverviewTab },
+  { key: 'definitions', label: 'Pipelines', Component: OverviewTab },
+  { key: 'inventory', label: 'Cron check', Component: DataOperationsTab },
 ];
 
 const HEALTH_SUBS: SubSection[] = [
@@ -59,9 +61,10 @@ const HEALTH_SUBS: SubSection[] = [
   { key: 'dlq', label: 'DLQ', Component: DLQTab },
 ];
 
+// The plain source list lives in Automation → Sources; this tab is for imports.
 const SOURCES_SUBS: SubSection[] = [
-  { key: 'sources', label: 'Source registry', Component: SourcesTab },
   { key: 'imports', label: 'Manual imports', Component: ManualImportsTab },
+  { key: 'sources', label: 'Source registry', Component: SourcesTab },
   { key: 'email', label: 'Email history', Component: EmailImportsTab },
   { key: 'test-inbox', label: 'Test inbox', Component: TestInboxTab },
   { key: 'coverage', label: 'Coverage', Component: CoverageTab },
@@ -73,7 +76,7 @@ const TABS: { key: Tab; label: string; icon: React.ComponentType<{ className?: s
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'builder', label: 'Builder', icon: Workflow },
   { key: 'health', label: 'Monitoring', icon: Shield },
-  { key: 'sources', label: 'Sources', icon: Plug },
+  { key: 'sources', label: 'Imports', icon: Plug },
   { key: 'news', label: 'News', icon: Newspaper },
   { key: 'audit', label: 'Audit', icon: History },
 ];
@@ -186,12 +189,12 @@ export default function UnifiedDataOps() {
   let content: ReactNode;
   if (activeTab === 'overview') {
     content = (
-      <SubTabs subs={OVERVIEW_SUBS} active={activeSub ?? 'inventory'} onSelect={switchSub} />
+      <SubTabs subs={OVERVIEW_SUBS} active={activeSub ?? 'definitions'} onSelect={switchSub} />
     );
   } else if (activeTab === 'health') {
     content = <SubTabs subs={HEALTH_SUBS} active={activeSub ?? 'monitor'} onSelect={switchSub} />;
   } else if (activeTab === 'sources') {
-    content = <SubTabs subs={SOURCES_SUBS} active={activeSub ?? 'sources'} onSelect={switchSub} />;
+    content = <SubTabs subs={SOURCES_SUBS} active={activeSub ?? 'imports'} onSelect={switchSub} />;
   } else {
     const ActiveComponent =
       activeTab === 'builder' ? PipelineBuilder : activeTab === 'news' ? NewsTab : AuditTab;

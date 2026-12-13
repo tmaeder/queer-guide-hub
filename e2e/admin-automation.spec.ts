@@ -37,14 +37,19 @@ test.describe('Admin automation area', () => {
     await gotoAdmin(page, '/admin/automation/list', HEADING);
     await expect(page.getByRole('searchbox', { name: 'Search automations' })).toBeVisible();
 
-    // Positive control: the registry is never empty on a real backend.
+    // Overview first: a health summary and one card per area.
+    await expect(page.getByText(/automations are working/)).toBeVisible({ timeout: 20_000 });
+    const areaCards = page.getByRole('link', { name: /automations?, \d+ needs? attention$/ });
+    // The PR job's local database carries no automations; prod always does.
+    test.skip((await areaCards.count()) === 0, 'No automations in this database');
+
+    await areaCards.first().click();
+    await expect(page).toHaveURL(/[?&]area=/);
     const firstDetails = page.getByRole('button', { name: /^Details: / }).first();
     await expect(firstDetails).toBeVisible({ timeout: 20_000 });
 
-    // Plain language: no status group heading shows a raw cron expression.
-    const groups = page.getByRole('heading', { level: 2 });
-    await expect(groups.first()).toBeVisible();
-    for (const text of await groups.allTextContents()) {
+    // Plain language: no step heading shows a raw cron expression.
+    for (const text of await page.getByRole('heading', { level: 2 }).allTextContents()) {
       expect(text).not.toMatch(/\*\/\d+|\d+ \* \* \*/);
     }
 
