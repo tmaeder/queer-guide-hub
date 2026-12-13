@@ -70,7 +70,8 @@ export function pageData(html: string): SourceRecord[] {
   // an expression, otherwise JavaScript interprets that comma as a sequence.
   const source = html.slice(offset + 6)
   const tokens = tokenizer(source, { ecmaVersion: 'latest' })
-  let brackets = 0, end = 0
+  let brackets = 0
+  let end: number
   for (;;) {
     const token = tokens.getToken()
     if (token.type.label === 'eof') throw new Error('Unterminated page data')
