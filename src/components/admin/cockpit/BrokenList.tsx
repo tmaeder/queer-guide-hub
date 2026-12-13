@@ -145,7 +145,7 @@ export function BrokenList({
               .map((e) => e.functionName)
               .join(', ')}
             count={ops.pipelineErrors24h}
-            route="/admin/pipelines"
+            route="/admin/automation/pipelines"
           />
         )}
         {ops.failedImportsToday > 0 && (
@@ -153,7 +153,7 @@ export function BrokenList({
             icon={Download}
             label="Imports failed today"
             count={ops.failedImportsToday}
-            route="/admin/pipelines?tab=health&sub=errors"
+            route="/admin/automation/pipelines?tab=health&sub=errors"
           />
         )}
       </CockpitList>

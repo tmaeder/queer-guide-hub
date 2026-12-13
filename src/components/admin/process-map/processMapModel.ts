@@ -1,6 +1,6 @@
 /**
  * Process map model — turns the live `admin_process_map()` snapshot into the
- * stage graph rendered at /admin/process-map.
+ * stage graph rendered at /admin/automation.
  *
  * The stages are hand-curated (they describe how the system is DESIGNED); the
  * automations and queue depths attached to them are live. Every automation is
@@ -145,7 +145,7 @@ export const STAGES: StageDef[] = [
     icon: Timer,
     col: 0,
     row: 0,
-    link: { to: '/admin/automation', label: 'Open automations' },
+    link: { to: '/admin/automation/list', label: 'See all automations' },
   },
   {
     id: 'runtime',
@@ -170,7 +170,7 @@ export const STAGES: StageDef[] = [
     icon: Workflow,
     col: 2,
     row: 0,
-    link: { to: '/admin/pipelines', label: 'Open pipelines' },
+    link: { to: '/admin/automation/pipelines', label: 'Open pipeline tools' },
   },
   {
     id: 'source',
@@ -182,7 +182,7 @@ export const STAGES: StageDef[] = [
     col: 0,
     row: 1,
     step: 1,
-    link: { to: '/admin/data-sources', label: 'Open data sources' },
+    link: { to: '/admin/automation/sources', label: 'See all sources' },
   },
   {
     id: 'normalize',
@@ -525,7 +525,9 @@ export function classifyDomain(a: Pick<ProcessAutomation, 'slug' | 'target'>): D
 export type AutomationHealth = 'failing' | 'off' | 'running' | 'ok' | 'never';
 
 export function automationHealth(a: ProcessAutomation): AutomationHealth {
-  if (!a.enabled) return 'off';
+  // Switched off by the system after repeated failures: that needs a person,
+  // it is not a deliberate pause.
+  if (!a.enabled) return a.last_run_status === 'auto_paused' ? 'failing' : 'off';
   if (a.last_run_status === 'error' || a.consecutive_failures > 0) return 'failing';
   if (a.last_run_status === 'running') return 'running';
   if (!a.last_run_at) return 'never';
@@ -563,8 +565,8 @@ export function summarizeStages(
     const sum = out[classifyStage(a)];
     sum.automations.push(a);
     const h = automationHealth(a);
-    if (h === 'off') sum.off++;
-    else sum.active++;
+    if (a.enabled) sum.active++;
+    else sum.off++;
     if (h === 'failing') sum.failing++;
     if (a.enabled && a.last_run_at) {
       if (!sum.lastRunAt || a.last_run_at > sum.lastRunAt) sum.lastRunAt = a.last_run_at;
@@ -579,4 +581,20 @@ export function summarizeStages(
     );
   }
   return out;
+}
+
+/** Target function/table of an automation, from its registry `action` JSON. */
+export function targetFromAction(action: Record<string, unknown> | null): string | null {
+  if (!action) return null;
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  const job = action.job as Record<string, unknown> | undefined;
+  const command = str(action.command) ?? '';
+  return (
+    str(job?.function) ??
+    str(action.function) ??
+    str(action.fn) ??
+    command.match(/functions\/v1\/([a-z0-9-]+)/)?.[1] ??
+    command.match(/select public\.([a-z_]+)/)?.[1] ??
+    str(action.table)
+  );
 }

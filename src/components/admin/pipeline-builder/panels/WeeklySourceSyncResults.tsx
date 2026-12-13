@@ -153,7 +153,7 @@ export default function WeeklySourceSyncResults({ runId }: { runId: string }) {
     <section className="space-y-4" aria-label="Weekly source sync results">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-sm">Source results</h3>
-        <Link to="/admin/data-sources" className="text-xs underline">
+        <Link to="/admin/automation/sources" className="text-xs underline">
           Manage data sources
         </Link>
       </div>

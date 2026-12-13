@@ -156,8 +156,8 @@ export default function OverviewTab() {
   }, [rows, filter, search]);
 
   const openRow = (row: UnifiedPipelineRow) => {
-    if (row.kind === 'pipeline') navigate(`/admin/pipelines?pipeline=${row.name}`);
-    else navigate(`/admin/pipelines?tab=monitor&workflow=${row.name}`);
+    if (row.kind === 'pipeline') navigate(`/admin/automation/pipelines?pipeline=${row.name}`);
+    else navigate(`/admin/automation/pipelines?tab=monitor&workflow=${row.name}`);
   };
 
   const FilterButton = ({

@@ -15,9 +15,9 @@ import { untypedSupabase } from '@/integrations/supabase/untyped';
 
 const REGISTRIES = {
   adapter: { label: 'Ingestion adapter', href: null },
-  scraper: { label: 'Scrape source', href: '/admin/pipelines?tab=sources' },
+  scraper: { label: 'Scrape source', href: '/admin/automation/pipelines?tab=sources' },
   feed: { label: 'News or podcast feed', href: '/admin/news-sources' },
-  automation: { label: 'Registered automation', href: '/admin/automation' },
+  automation: { label: 'Registered automation', href: '/admin/automation/list' },
   cron: { label: 'Unregistered cron job', href: null },
 } as const;
 
@@ -200,7 +200,7 @@ export default function DataOperationsTab() {
       render: (entry) => {
         const href =
           entry.kind === 'automation' && entry.identifier
-            ? `/admin/automation?automation=${encodeURIComponent(entry.identifier)}`
+            ? `/admin/automation/list?automation=${encodeURIComponent(entry.identifier)}`
             : REGISTRIES[entry.kind].href;
         const action = entry.kind === 'automation' ? 'Manage' : 'Open';
         const label =
@@ -264,7 +264,7 @@ export default function DataOperationsTab() {
       </div>
 
       <nav aria-label="Data operations tools" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-        <Link className={linkClass} to="/admin/pipelines?tab=sources">
+        <Link className={linkClass} to="/admin/automation/pipelines?tab=sources">
           Source registry
         </Link>
         <Link className={linkClass} to="/admin/news-sources">
@@ -273,7 +273,7 @@ export default function DataOperationsTab() {
         <Link className={linkClass} to="/admin/automation">
           Automation registry
         </Link>
-        <Link className={linkClass} to="/admin/pipelines?tab=health">
+        <Link className={linkClass} to="/admin/automation/pipelines?tab=health">
           Run monitoring
         </Link>
         <Link className={linkClass} to="/admin/inbox?queue=dedup-review">

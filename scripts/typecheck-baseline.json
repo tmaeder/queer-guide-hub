@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 550,
+  "total": 544,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -250,9 +250,6 @@
       "TS2556": 1
     },
     "src/components/profile/settings/BasicInfoTab.tsx": {
-      "TS2322": 1
-    },
-    "src/components/profile/tabs/GroupsTab.tsx": {
       "TS2322": 1
     },
     "src/components/profile/tabs/SavedTab.tsx": {
@@ -696,15 +693,6 @@
     },
     "src/pages/__tests__/PersonalityDetail.parts.test.tsx": {
       "TS2322": 3
-    },
-    "src/pages/admin/AdminAutomation.tsx": {
-      "TS2352": 2
-    },
-    "src/pages/admin/AdminMailbox.tsx": {
-      "TS2345": 2
-    },
-    "src/pages/admin/__tests__/AdminAutomation.test.tsx": {
-      "TS2345": 1
     },
     "src/pages/admin/feedback/index.tsx": {
       "TS2322": 1
