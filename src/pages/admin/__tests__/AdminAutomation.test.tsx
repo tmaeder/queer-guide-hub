@@ -102,16 +102,35 @@ describe('Automation area', () => {
     expect(screen.getByRole('link', { name: /Automations/ })).toBeInTheDocument();
   });
 
-  it('lists automations in plain language, failing first', async () => {
+  it('opens on an overview: health, what needs attention, then one card per area', async () => {
     mocks.rows = [
       row('ev_fill_eventbrite'),
       row('ev_fill_qcal', { last_run_status: 'error', consecutive_failures: 2 }),
     ];
     renderAt('/admin/automation/list');
-    expect(await screen.findByText('Fetches new events from Eventbrite')).toBeInTheDocument();
-    const groups = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(groups[0]).toMatch(/Needs attention \(1\)/);
+    expect(await screen.findByText(/automations are working/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Needs attention (1)' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Failed 2 times in a row')).toBeInTheDocument();
+    // Working automations stay behind their area card on the overview.
+    expect(screen.queryByText('Fetches new events from Eventbrite')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Events: 2 automations, 1 need attention' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows one area grouped by step', async () => {
+    mocks.rows = [
+      row('ev_fill_eventbrite'),
+      row('ev_fill_qcal', { last_run_status: 'error', consecutive_failures: 2 }),
+    ];
+    renderAt('/admin/automation/list?area=events');
+    expect(await screen.findByText('Fetches new events from Eventbrite')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Events (2)' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Fetch sources \(2\)/ }),
+    ).toBeInTheDocument();
   });
 
   it('sends old ?automation= links to the list', async () => {

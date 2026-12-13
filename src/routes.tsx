@@ -517,7 +517,7 @@ export const AppRoutes = () => {
           />
           <Route
             path="scraping"
-            element={<Navigate to="/admin/automation/pipelines?tab=sources" replace />}
+            element={<Navigate to="/admin/automation/pipelines?tab=sources&sub=sources" replace />}
           />
 
           {/* Review & Workflow section -- unified dashboard */}
