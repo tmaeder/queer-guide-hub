@@ -67,9 +67,18 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
           (priority.indexOf(b) < 0 ? priority.length : priority.indexOf(b)) || a.localeCompare(b),
     );
 
+  // The record whose value the automatic merge would keep. Picking it is the
+  // same as leaving the field on automatic, so it is not stored as a choice.
+  const suggested = (field: string): string | null => {
+    const auto = JSON.stringify(data.automatic[field]);
+    if (JSON.stringify(data.keep[field]) === auto) return data.keep_id;
+    if (JSON.stringify(data.drop[field]) === auto) return data.drop_id;
+    return null;
+  };
+
   function choose(field: string, sourceId: string | null) {
     const next = { ...choices };
-    if (sourceId) next[field] = sourceId;
+    if (sourceId && sourceId !== suggested(field)) next[field] = sourceId;
     else delete next[field];
     onChange({ mergeFields: next, mergeRevision: data.revision });
   }
@@ -82,8 +91,9 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
             Choose merged values
           </h3>
           <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-            Pick either record for each field. Automatic keeps existing values and fills eligible
-            gaps. Final values appear below each choice. Changes apply when you approve the merge.
+            Pick either record for each field. The suggested record is pre-selected: it keeps
+            existing values and fills eligible gaps. Final values appear below each choice. Changes
+            apply when you approve the merge.
           </p>
         </div>
         {Object.keys(choices).length > 0 && (
@@ -105,7 +115,8 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
       <div className="space-y-4">
         {fields.map((field) => {
           const label = field.replace(/_/g, ' ');
-          const selected = choices[field] ?? 'automatic';
+          const suggestion = suggested(field);
+          const selected = choices[field] ?? suggestion ?? 'automatic';
           const result =
             selected === data.keep_id
               ? data.keep[field]
@@ -143,22 +154,27 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
                         className="mt-1 shrink-0 accent-foreground"
                       />
                       <span className="min-w-0 break-words">
-                        <span className="mb-1 block text-xs text-muted-foreground">{title}</span>
+                        <span className="mb-1 block text-xs text-muted-foreground">
+                          {title}
+                          {id === suggestion && ' · Suggested'}
+                        </span>
                         <StructuredValue value={value} />
                       </span>
                     </label>
                   ))}
-                  <label className="flex items-center gap-2 text-xs sm:col-span-2">
-                    <input
-                      type="radio"
-                      name={`merge-${reviewId}-${field}`}
-                      value="automatic"
-                      checked={selected === 'automatic'}
-                      onChange={() => choose(field, null)}
-                      className="accent-foreground"
-                    />
-                    Automatic
-                  </label>
+                  {!suggestion && (
+                    <label className="flex items-center gap-2 text-xs sm:col-span-2">
+                      <input
+                        type="radio"
+                        name={`merge-${reviewId}-${field}`}
+                        value="automatic"
+                        checked={selected === 'automatic'}
+                        onChange={() => choose(field, null)}
+                        className="accent-foreground"
+                      />
+                      Automatic
+                    </label>
+                  )}
                 </div>
               )}
               <div className="mt-4 min-w-0 break-words text-sm">
