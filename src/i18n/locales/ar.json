@@ -3728,7 +3728,10 @@
       },
       "cover": {
         "kicker": "[AR] Cover story",
-        "read": "[AR] Read the guide"
+        "read": "[AR] Read the guide",
+        "label": "وجهات مقترحة",
+        "previous": "الاقتراح السابق",
+        "next": "الاقتراح التالي"
       },
       "destinations": {
         "empty": "[AR] No destinations match this filter."
@@ -3737,6 +3740,276 @@
       "trending": "[AR] Trending now",
       "cruises": {
         "all": "كل الرحلات البحرية الكويرية"
+      },
+      "packages": {
+        "section": "اعثر على هروبك",
+        "title": "رحلات مصممة لك",
+        "lede": "ابدأ من مزاج أو مكان تفكر فيه: فعالية حقيقية وأماكن كوير وإقامة وكل طرق الوصول.",
+        "ariaLabel": "باقات الرحلات",
+        "introKnow": "حدّد المكان والتواريخ، ثم رتّب الأنشطة والإقامة وطريقة الوصول. كل روابط الحجز في النهاية.",
+        "introInspire": "اختر مزاجًا ثم راجع الباقة: وجهة واحدة مع فعاليتها وأماكنها وإقامتها وطريقة الوصول. كل روابط الحجز في النهاية.",
+        "howToStart": "كيف تبدأ",
+        "door": {
+          "inspire": "ألهمني",
+          "know": "أعرف وجهتي"
+        },
+        "startingFrom": "نقطة الانطلاق",
+        "yourCity": "مدينتك",
+        "whereTo": "إلى أين؟",
+        "moodLabel": "المزاج",
+        "when": "متى؟",
+        "from": "من",
+        "to": "إلى",
+        "howLong": "المدة (اختياري)",
+        "budgetLabel": "الميزانية",
+        "where": "أين",
+        "who": "مع من",
+        "optional": "(اختياري)",
+        "anywhere": "أي مكان",
+        "showOtherPlaces": "عرض أماكن أخرى",
+        "otherPlaces": "أماكن أخرى",
+        "searchCity": "ابحث عن مدينة",
+        "noMatch": "لا توجد رحلة بمزاج {{mood}} إلى {{place}} حتى الآن. جرّب مزاجًا أو مدينة أخرى.",
+        "travellers": "المسافرون",
+        "travellerFewer": "مسافر أقل بواحد",
+        "travellerMore": "مسافر أكثر بواحد",
+        "people_one": "{{count}} شخص",
+        "people_other": "{{count}} شخص",
+        "days_one": "{{count}} يوم",
+        "days_other": "{{count}} يوم",
+        "nights_one": "{{count}} ليلة",
+        "nights_other": "{{count}} ليلة",
+        "matchedPlaces_one": "{{count}} مكان مطابق",
+        "matchedPlaces_other": "{{count}} مكان مطابق",
+        "buddies": "رفاق سفر (اختياري)",
+        "coverAlt": "إلهام سفر إلى {{city}}",
+        "yourTripTo": "رحلتك إلى {{city}}",
+        "yourPackage": "باقتك",
+        "yourEscape": "هروبك",
+        "yourRoute": "مسارك",
+        "anchorEvent": "الفعالية الرئيسية",
+        "datesToPick": "تواريخ للاختيار",
+        "priceUpTo": "حتى €{{price}} لليلة",
+        "anyPrice": "أي سعر",
+        "stays": "الإقامة",
+        "staysIn": "{{type}} في {{city}}",
+        "toursIn": "جولات في {{city}}",
+        "moreStays": "المزيد من خيارات الإقامة لهذه التواريخ",
+        "stayTypeLabel": "نوع الإقامة",
+        "queerOnly": "الأماكن الصديقة للكوير فقط",
+        "liveResult": "نتيجة مباشرة",
+        "arriveByLabel": "طريقة الوصول",
+        "change": "تغيير",
+        "inviteAlong": "ادعُ شخصًا للانضمام إليك في {{city}}",
+        "findBuddies": "اعثر على رفاق سفر في {{city}} في هذه التواريخ",
+        "optionalAddOn": "إضافة اختيارية",
+        "bookIt": "احجز",
+        "saveHint": "احفظها للإبقاء على الوجهة والفعالية وطريقة الوصول، ثم نظّم الأيام.",
+        "saveAsTrip": "حفظ كرحلة",
+        "chooseTitle": "اختر هروبك",
+        "chooseHint": "أفضل المطابقات لاختياراتك. اختر واحدة لعرض الباقة.",
+        "bestMatch": "أفضل مطابقة",
+        "eventLed": "هروب تقوده فعالية",
+        "anotherMatch": "مطابقة أخرى",
+        "emptyTitle": "باقات جديدة في الطريق",
+        "emptyBody": "لم نتمكن من التحقق من بيانات كافية عن الوجهة لنوصي بواحدة بأمان الآن.",
+        "back": "رجوع",
+        "seeThingsToDo": "عرض الأنشطة",
+        "createError": "تعذّر إنشاء الرحلة",
+        "stepN": "الخطوة {{n}}: ",
+        "stepsLabel": "خطوات البحث عن الرحلة",
+        "kindOfTour": "نوع الجولة",
+        "next": {
+          "1": "عرض المطابقات",
+          "2": "عرض الباقة",
+          "3": "أين تقيم",
+          "4": "كيف تصل",
+          "5": "حوّلها إلى رحلة"
+        },
+        "step": {
+          "mood": "المزاج",
+          "choose": "الاختيار",
+          "to-do": "الأنشطة",
+          "stay": "الإقامة",
+          "getting-there": "الوصول",
+          "book": "الحجز",
+          "whereWhen": "أين ومتى"
+        },
+        "part": {
+          "doKicker": "سبب سفرك",
+          "doTitle": "ماذا تفعل",
+          "stayKicker": "أين تنام",
+          "stayTitle": "أقم بطريقتك",
+          "arriveKicker": "من الباب إلى الباب",
+          "arriveTitle": "كيف تصل"
+        },
+        "route": {
+          "day1": "اليوم 1",
+          "to": "إلى {{city}}",
+          "stay": "الإقامة",
+          "between": "في الأثناء",
+          "things": "فعاليات وأماكن وجولات",
+          "theEvent": "الفعالية",
+          "freeDays": "أيام حرة تختارها كما تشاء",
+          "lastDay": "اليوم الأخير",
+          "backHome": "العودة إلى المنزل"
+        },
+        "arriveBy": {
+          "flight": "بالطائرة",
+          "rail": "بالقطار",
+          "transit": "بالحافلة",
+          "ferry": "بالعبّارة",
+          "drive": "بالسيارة"
+        },
+        "mood": {
+          "nightlife": "ليالٍ كبيرة",
+          "slow": "هادئ ورومانسي",
+          "pride": "أجواء Pride",
+          "kinky": "كينكي",
+          "nudist": "نودية",
+          "culture": "ثقافة ومجتمع",
+          "outdoors": "في الهواء الطلق من فضلك"
+        },
+        "moodHint": {
+          "nightlife": "نوادٍ وحانات وبدايات متأخرة",
+          "slow": "مقاهٍ وسبا وأيام بلا استعجال",
+          "pride": "رحلة تدور حول فعالية حقيقية",
+          "kinky": "Folsom وDarklands وEaster Berlin وغيرها",
+          "nudist": "شواطئ العراة ومنتجعات الطبيعيين",
+          "culture": "قصص محلية ومساحات كوير",
+          "outdoors": "ماء ومسارات وهواء نقي"
+        },
+        "timing": {
+          "weekend": "في عطلة نهاية الأسبوع هذه",
+          "month": "الشهر القادم",
+          "flexible": "فاجئني",
+          "custom": "اختر التواريخ"
+        },
+        "budget": {
+          "easy": "اقتصادي",
+          "comfortable": "مريح",
+          "special": "اجعلها مميزة"
+        },
+        "company": {
+          "none": "ليس هذه المرة",
+          "looking": "أبحث عن رفاق سفر",
+          "open": "منفتح على اللقاءات"
+        },
+        "duration": {
+          "auto": "حسب ما تقترحه الرحلة",
+          "weekend": "عطلة نهاية أسبوع طويلة",
+          "week": "أسبوع",
+          "twoweeks": "أسبوعان"
+        },
+        "stayType": {
+          "hotel": "فنادق",
+          "bnb": "B&Bs",
+          "apartment": "شقق",
+          "hostel": "نُزل"
+        },
+        "stayTypeShort": {
+          "apartment": "شقق"
+        },
+        "arrival": {
+          "flight": "طيران",
+          "rail": "قطار",
+          "transit": "حافلة",
+          "ferry": "عبّارة",
+          "drive": "قيادة"
+        },
+        "activity": {
+          "queer": "جولات كوير",
+          "walking": "جولات سيرًا",
+          "museums": "متاحف",
+          "food": "طعام وشراب",
+          "boat": "رحلات بالقارب",
+          "day": "رحلات يوم واحد"
+        },
+        "todoTab": {
+          "event": "فعاليات",
+          "venue": "أماكن",
+          "tours": "جولات"
+        },
+        "ground": {
+          "seeTrains": "عرض القطارات",
+          "compareTrains": "قارن القطارات",
+          "seeCoaches": "عرض الحافلات",
+          "compareCoaches": "قارن الحافلات",
+          "ferriesTrainsBuses": "عبّارات وقطارات وحافلات",
+          "routeCrossings": "مسار مع عبور بحري",
+          "drivingRoute": "مسار القيادة",
+          "drivingFrom": "القيادة من",
+          "travellingFrom": "السفر من",
+          "out": "الذهاب",
+          "back": "العودة",
+          "timetableSource": "الجداول من Transitous (بيانات مفتوحة). الأسعار والحجز عبر {{provider}}.",
+          "moreOptions": "المزيد من الخيارات",
+          "addStart": "أضف نقطة انطلاقك لعرض المسارات.",
+          "noTimetable": "لم يُعثر على جدول لهذا اليوم.",
+          "nextDay": "+1 يوم",
+          "direct": "مباشر",
+          "changes_one": "{{count}} تبديل",
+          "changes_other": "{{count}} تبديل",
+          "changes_zero": "{{count}} تبديل",
+          "changes_two": "تبديلان",
+          "changes_few": "{{count}} تبديلات",
+          "changes_many": "{{count}} تبديلًا"
+        },
+        "flights": {
+          "detecting": "جارٍ تحديد الموقع…",
+          "yourAirport": "مطارك",
+          "airportNear": "مطار قرب {{city}}",
+          "flyingFrom": "الطيران من",
+          "noAirport": "لا يوجد مطار مدرج لـ {{city}} حتى الآن.",
+          "out": "الذهاب",
+          "back": "العودة",
+          "source": "أرخص سعر وجده المسافرون مؤخرًا لكل يوم. كل رحلات ذلك اليوم بالأسعار النهائية على Aviasales.",
+          "direct": "مباشر",
+          "stops_one": "{{count}} توقف",
+          "stops_other": "{{count}} توقف",
+          "longLayover": "توقف طويل",
+          "unavailable": "الأسعار غير متاحة الآن. حاول مرة أخرى لاحقًا.",
+          "noFares": "لا توجد أسعار حديثة من {{from}} إلى {{to}} في هذا اليوم.",
+          "stops_zero": "{{count}} توقف",
+          "stops_two": "توقفان",
+          "stops_few": "{{count}} توقفات",
+          "stops_many": "{{count}} توقفًا"
+        },
+        "citySearch": {
+          "searchVenues": "ابحث عن أماكن في {{city}}",
+          "searchEvents": "ابحث عن فعاليات في {{city}}",
+          "venuePlaceholder": "حانات وساونا ومقاهٍ في {{city}}…",
+          "eventPlaceholder": "حفلات وPride وعروض في {{city}}…",
+          "empty": "لا شيء يطابق ذلك حتى الآن."
+        },
+        "transfer": {
+          "privateRecommended": "يُنصح بنقل خاص",
+          "airportTransfer": "النقل من المطار في {{city}}",
+          "saferNote": "النقل الخاص أكثر أمانًا في الوجهات ذات درجات المساواة المنخفضة",
+          "fixedPrice": "سعر ثابت، يُحجز مسبقًا",
+          "book": "احجز نقلًا"
+        },
+        "kindInCity": "{{kind}} في {{city}}",
+        "people_zero": "{{count}} أشخاص",
+        "people_two": "شخصان",
+        "people_few": "{{count}} أشخاص",
+        "people_many": "{{count}} شخصًا",
+        "days_zero": "{{count}} يوم",
+        "days_two": "يومان",
+        "days_few": "{{count}} أيام",
+        "days_many": "{{count}} يومًا",
+        "nights_zero": "{{count}} ليلة",
+        "nights_two": "ليلتان",
+        "nights_few": "{{count}} ليالٍ",
+        "nights_many": "{{count}} ليلة",
+        "matchedPlaces_zero": "{{count}} مكان مطابق",
+        "matchedPlaces_two": "مكانان مطابقان",
+        "matchedPlaces_few": "{{count}} أماكن مطابقة",
+        "matchedPlaces_many": "{{count}} مكانًا مطابقًا"
+      },
+      "meta": {
+        "title": "خطّط لرحلات LGBTQ+: مخطط رحلات كوير | Queer Guide",
+        "description": "باقات سفر كوير مع فعاليات حقيقية وأماكن وإقامة ومواصلات. ثم خطّط لكل يوم من رحلتك."
       }
     },
     "marketplace": {
@@ -9777,6 +10050,20 @@
       "external_url": "رابط المنتج",
       "price": "السعر",
       "currency": "العملة"
+    }
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "أحياء الكوير",
+      "seeAll": "عرض الكل"
+    },
+    "publicTripsRail": {
+      "kicker": "مسارات حقيقية",
+      "heading": "شاهد كيف خطط الآخرون لرحلاتهم"
+    },
+    "packages": {
+      "created": "رحلتك جاهزة لتشكيلها",
+      "createdDescription": "الوجهة والفعالية الرئيسية وطريقة الوصول محددة بالفعل."
     }
   }
 }

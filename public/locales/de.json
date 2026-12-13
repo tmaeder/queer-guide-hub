@@ -3675,50 +3675,299 @@
         "title": "Direkt buchen",
         "subtitle": "Suche Flüge, Hotels und Aktivitäten — keine Reise erforderlich.",
         "headline": "Buchen ohne Reise",
-        "tripContext": "[DE] Searching for your {{city}} trip",
-        "tripContextChange": "[DE] change"
+        "tripContext": "Suche für deine Reise nach {{city}}",
+        "tripContextChange": "ändern"
       },
       "plan": {
         "switchTrip": "Aktive Reise wechseln"
       },
-      "lede": "[DE] Pick a place, build the trip, book the pieces — with the legal picture built in.",
+      "lede": "Ort wählen, Reise planen, alles buchen – mit der Rechtslage gleich dabei.",
       "activeLede": "Entdecke weiter in {{city}} und füge Orte und Events direkt zu deiner aktiven Reise hinzu.",
       "sections": {
-        "plan": "[DE] Plan your trip",
-        "planKicker": "[DE] The planner",
-        "map": "[DE] See the map",
-        "mapKicker": "[DE] Destinations at a glance",
-        "inspiration": "[DE] Where to go",
-        "inspirationKicker": "[DE] Destinations",
-        "villages": "[DE] Neighborhoods",
-        "villagesKicker": "[DE] Queer villages worldwide",
-        "pride": "[DE] Pride season",
-        "book": "[DE] Getting there",
-        "bookKicker": "[DE] Flights and stays",
-        "safety": "[DE] Know before you go",
-        "safetyKicker": "[DE] The legal picture",
+        "plan": "Plane deine Reise",
+        "planKicker": "Der Planer",
+        "map": "Zur Karte",
+        "mapKicker": "Ziele auf einen Blick",
+        "inspiration": "Wohin",
+        "inspirationKicker": "Reiseziele",
+        "villages": "Viertel",
+        "villagesKicker": "Queere Viertel weltweit",
+        "pride": "Pride-Saison",
+        "book": "Anreise",
+        "bookKicker": "Flüge und Unterkünfte",
+        "safety": "Gut zu wissen",
+        "safetyKicker": "Die Rechtslage",
         "cruises": "Kreuzfahrten"
       },
       "map": {
-        "fullMap": "[DE] Full map with venues and filters",
-        "openFull": "[DE] Open the full map"
+        "fullMap": "Ganze Karte mit Orten und Filtern",
+        "openFull": "Ganze Karte öffnen"
       },
       "goNow": {
-        "kicker": "[DE] This month",
-        "heading": "[DE] Go now — {{month}}",
-        "trending": "[DE] Trending now"
+        "kicker": "Diesen Monat",
+        "heading": "Jetzt hin: {{month}}",
+        "trending": "Gerade gefragt"
       },
       "cover": {
-        "kicker": "[DE] Cover story",
-        "read": "[DE] Read the guide"
+        "kicker": "Titelgeschichte",
+        "read": "Guide lesen",
+        "label": "Vorgeschlagene Ziele",
+        "previous": "Vorheriger Vorschlag",
+        "next": "Nächster Vorschlag"
       },
       "destinations": {
-        "empty": "[DE] No destinations match this filter."
+        "empty": "Keine Ziele passen zu diesem Filter."
       },
-      "collections": "[DE] Collections",
-      "trending": "[DE] Trending now",
+      "collections": "Sammlungen",
+      "trending": "Gerade gefragt",
       "cruises": {
         "all": "Alle queeren Kreuzfahrten"
+      },
+      "packages": {
+        "section": "Finde dein Ziel",
+        "title": "Reisen nach deinem Geschmack",
+        "lede": "Starte mit einer Stimmung oder einem Ort: ein echtes Event, queere Orte, eine Unterkunft und alle Wege dorthin.",
+        "ariaLabel": "Reisepakete",
+        "introKnow": "Gib Ort und Termine an, dann stell Programm, Unterkunft und Anreise zusammen. Alle Buchungslinks kommen am Ende.",
+        "introInspire": "Wähl eine Stimmung und sieh dir das Paket an: ein Ziel mit Event, Orten, Unterkunft und Anreise. Alle Buchungslinks kommen am Ende.",
+        "howToStart": "Wie willst du starten?",
+        "door": {
+          "inspire": "Inspirier mich",
+          "know": "Ich weiß, wohin"
+        },
+        "startingFrom": "Abreise von",
+        "yourCity": "Deine Stadt",
+        "whereTo": "Wohin?",
+        "moodLabel": "Stimmung",
+        "when": "Wann?",
+        "from": "Von",
+        "to": "Bis",
+        "howLong": "Wie lange (optional)",
+        "budgetLabel": "Budget",
+        "where": "Wo",
+        "who": "Wer",
+        "optional": "(optional)",
+        "anywhere": "Überall",
+        "showOtherPlaces": "Andere Orte zeigen",
+        "otherPlaces": "Andere Orte",
+        "searchCity": "Stadt suchen",
+        "noMatch": "Noch keine Reise „{{mood}}“ nach {{place}}. Versuch eine andere Stimmung oder Stadt.",
+        "travellers": "Mitreisende",
+        "travellerFewer": "Eine Person weniger",
+        "travellerMore": "Eine Person mehr",
+        "people_one": "{{count}} Person",
+        "people_other": "{{count}} Personen",
+        "days_one": "{{count}} Tag",
+        "days_other": "{{count}} Tage",
+        "nights_one": "{{count}} Nacht",
+        "nights_other": "{{count}} Nächte",
+        "matchedPlaces_one": "{{count}} passender Ort",
+        "matchedPlaces_other": "{{count}} passende Orte",
+        "buddies": "Reisebegleitung (optional)",
+        "coverAlt": "Reiseinspiration {{city}}",
+        "yourTripTo": "Deine Reise nach {{city}}",
+        "yourPackage": "Dein Paket",
+        "yourEscape": "Deine Auszeit",
+        "yourRoute": "Deine Route",
+        "anchorEvent": "Haupt-Event",
+        "datesToPick": "Termine noch offen",
+        "priceUpTo": "bis {{price}} € pro Nacht",
+        "anyPrice": "jeder Preis",
+        "stays": "Unterkünfte",
+        "staysIn": "{{type}} in {{city}}",
+        "toursIn": "Touren in {{city}}",
+        "moreStays": "Weitere Unterkünfte für diese Termine",
+        "stayTypeLabel": "Art der Unterkunft",
+        "queerOnly": "Nur queerfreundlich",
+        "liveResult": "Live-Ergebnis",
+        "arriveByLabel": "Anreise mit",
+        "change": "Ändern",
+        "inviteAlong": "Nimm jemanden mit nach {{city}}",
+        "findBuddies": "Reisebegleitung in {{city}} für diese Termine finden",
+        "optionalAddOn": "Optionales Extra",
+        "bookIt": "Buchen",
+        "saveHint": "Speichere die Reise, um Ziel, Event und Anreise zu behalten, und plane dann die Tage.",
+        "saveAsTrip": "Als Reise speichern",
+        "chooseTitle": "Wähl dein Ziel",
+        "chooseHint": "Die besten Treffer für deine Auswahl. Wähl einen, um das Paket zu sehen.",
+        "bestMatch": "Bester Treffer",
+        "eventLed": "Reise rund um ein Event",
+        "anotherMatch": "Weiterer Treffer",
+        "emptyTitle": "Neue Pakete sind unterwegs",
+        "emptyBody": "Wir haben gerade nicht genug geprüfte Daten, um ein Ziel sicher zu empfehlen.",
+        "back": "Zurück",
+        "seeThingsToDo": "Programm ansehen",
+        "createError": "Die Reise konnte nicht erstellt werden",
+        "stepN": "Schritt {{n}}: ",
+        "stepsLabel": "Schritte der Reisesuche",
+        "kindOfTour": "Art der Tour",
+        "next": {
+          "1": "Treffer ansehen",
+          "2": "Paket ansehen",
+          "3": "Unterkunft wählen",
+          "4": "Anreise planen",
+          "5": "Als Reise anlegen"
+        },
+        "step": {
+          "mood": "Stimmung",
+          "choose": "Auswahl",
+          "to-do": "Programm",
+          "stay": "Unterkunft",
+          "getting-there": "Anreise",
+          "book": "Buchen",
+          "whereWhen": "Wo & wann"
+        },
+        "part": {
+          "doKicker": "Worum es geht",
+          "doTitle": "Programm",
+          "stayKicker": "Wo du schläfst",
+          "stayTitle": "Unterkunft nach deinem Geschmack",
+          "arriveKicker": "Von Tür zu Tür",
+          "arriveTitle": "Wie du hinkommst"
+        },
+        "route": {
+          "day1": "Tag 1",
+          "to": "Nach {{city}}",
+          "stay": "Unterkunft",
+          "between": "Dazwischen",
+          "things": "Events, Orte und Touren",
+          "theEvent": "Das Event",
+          "freeDays": "Freie Tage, spontan gefüllt",
+          "lastDay": "Letzter Tag",
+          "backHome": "Zurück nach Hause"
+        },
+        "arriveBy": {
+          "flight": "Mit dem Flugzeug",
+          "rail": "Mit dem Zug",
+          "transit": "Mit dem Fernbus",
+          "ferry": "Mit der Fähre",
+          "drive": "Mit dem Auto"
+        },
+        "mood": {
+          "nightlife": "Lange Nächte",
+          "slow": "Sanft & romantisch",
+          "pride": "Pride-Energie",
+          "kinky": "Kinky",
+          "nudist": "FKK",
+          "culture": "Kultur & Community",
+          "outdoors": "Raus in die Natur"
+        },
+        "moodHint": {
+          "nightlife": "Clubs, Bars und späte Starts",
+          "slow": "Cafés, Spas und entspannte Tage",
+          "pride": "Eine Reise rund um ein echtes Event",
+          "kinky": "Folsom, Darklands, Easter Berlin und mehr",
+          "nudist": "FKK-Strände und Naturisten-Resorts",
+          "culture": "Lokale Geschichten und queere Orte",
+          "outdoors": "Wasser, Wanderwege und frische Luft"
+        },
+        "timing": {
+          "weekend": "Dieses Wochenende",
+          "month": "Nächsten Monat",
+          "flexible": "Überrasch mich",
+          "custom": "Termine wählen"
+        },
+        "budget": {
+          "easy": "Günstig",
+          "comfortable": "Komfortabel",
+          "special": "Etwas Besonderes"
+        },
+        "company": {
+          "none": "Diesmal nicht",
+          "looking": "Suche Reisebegleitung",
+          "open": "Offen für Treffen"
+        },
+        "duration": {
+          "auto": "Wie die Reise vorschlägt",
+          "weekend": "Ein langes Wochenende",
+          "week": "Eine Woche",
+          "twoweeks": "Zwei Wochen"
+        },
+        "stayType": {
+          "hotel": "Hotels",
+          "bnb": "B&Bs",
+          "apartment": "Ferienwohnungen",
+          "hostel": "Hostels"
+        },
+        "stayTypeShort": {
+          "apartment": "Whg."
+        },
+        "arrival": {
+          "flight": "Flug",
+          "rail": "Zug",
+          "transit": "Fernbus",
+          "ferry": "Fähre",
+          "drive": "Auto"
+        },
+        "activity": {
+          "queer": "Queere Touren",
+          "walking": "Stadtführungen",
+          "museums": "Museen",
+          "food": "Essen & Trinken",
+          "boat": "Bootstouren",
+          "day": "Tagesausflüge"
+        },
+        "todoTab": {
+          "event": "Events",
+          "venue": "Orte",
+          "tours": "Touren"
+        },
+        "ground": {
+          "seeTrains": "Züge ansehen",
+          "compareTrains": "Züge vergleichen",
+          "seeCoaches": "Fernbusse ansehen",
+          "compareCoaches": "Fernbusse vergleichen",
+          "ferriesTrainsBuses": "Fähren, Züge und Busse",
+          "routeCrossings": "Route mit Überfahrten",
+          "drivingRoute": "Autoroute",
+          "drivingFrom": "Mit dem Auto ab",
+          "travellingFrom": "Abreise von",
+          "out": "Hin",
+          "back": "Zurück",
+          "timetableSource": "Fahrpläne von Transitous (Open Data). Preise und Buchung bei {{provider}}.",
+          "moreOptions": "Weitere Optionen",
+          "addStart": "Gib deinen Startort an, um Verbindungen zu sehen.",
+          "noTimetable": "Für diesen Tag keine Verbindungen gefunden.",
+          "nextDay": "+1 Tag",
+          "direct": "direkt",
+          "changes_one": "{{count}} Umstieg",
+          "changes_other": "{{count}} Umstiege"
+        },
+        "flights": {
+          "detecting": "Standort wird ermittelt…",
+          "yourAirport": "Dein Flughafen",
+          "airportNear": "Flughafen bei {{city}}",
+          "flyingFrom": "Abflug ab",
+          "noAirport": "Für {{city}} ist noch kein Flughafen hinterlegt.",
+          "out": "Hinflug",
+          "back": "Rückflug",
+          "source": "Der günstigste Preis, den Reisende zuletzt für jeden Tag gefunden haben. Alle Flüge des Tages mit Endpreisen gibt es bei Aviasales.",
+          "direct": "direkt",
+          "stops_one": "{{count}} Stopp",
+          "stops_other": "{{count}} Stopps",
+          "longLayover": "Langer Umstieg",
+          "unavailable": "Preise sind gerade nicht verfügbar. Versuch es später noch einmal.",
+          "noFares": "Keine aktuellen Preise von {{from}} nach {{to}} an diesem Tag."
+        },
+        "citySearch": {
+          "searchVenues": "Orte in {{city}} suchen",
+          "searchEvents": "Events in {{city}} suchen",
+          "venuePlaceholder": "Bars, Saunen, Cafés in {{city}}…",
+          "eventPlaceholder": "Partys, Pride, Shows in {{city}}…",
+          "empty": "Dazu passt noch nichts."
+        },
+        "transfer": {
+          "privateRecommended": "Privater Transfer empfohlen",
+          "airportTransfer": "Flughafentransfer in {{city}}",
+          "saferNote": "Private Transfers sind an Zielen mit niedrigerem Gleichstellungswert sicherer",
+          "fixedPrice": "Festpreis, im Voraus gebucht",
+          "book": "Transfer buchen"
+        },
+        "kindInCity": "{{kind}} in {{city}}"
+      },
+      "meta": {
+        "title": "LGBTQ+-Reisen planen: queerer Reiseplaner | Queer Guide",
+        "description": "Queere Reisepakete mit echten Events, Orten, Unterkünften und Anreise. Danach planst du jeden Tag selbst."
       }
     },
     "marketplace": {
@@ -9760,5 +10009,19 @@
     },
     "accountEmail": "Bestätigte Konto-E-Mail",
     "pages": "Eintragsseiten"
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "Queere Viertel",
+      "seeAll": "Alle ansehen"
+    },
+    "publicTripsRail": {
+      "kicker": "Echte Reisepläne",
+      "heading": "So haben andere ihre Reise geplant"
+    },
+    "packages": {
+      "created": "Deine Reise ist bereit zum Planen",
+      "createdDescription": "Ziel, Haupt-Event und Anreise sind schon eingetragen."
+    }
   }
 }

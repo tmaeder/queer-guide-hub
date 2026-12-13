@@ -45,6 +45,7 @@ import {
   Handshake,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardImage } from '@/components/ui/card';
@@ -207,10 +208,11 @@ function templateFromCity(
   city: { cityId: string; cityName: string; countryId: string },
   days: number,
   coverImageUrl: string | null,
+  title: string,
 ): TripTemplate {
   return {
     id: `city:${city.cityId}`,
-    title: `Your trip to ${city.cityName}`,
+    title,
     cities: city.cityName,
     cityIds: [city.cityId],
     primaryCityId: city.cityId,
@@ -358,6 +360,7 @@ function ChipGroup<T extends string>({
 }
 
 function StepHeading({ n, title, hint }: { n: number; title: string; hint?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-start gap-4">
       <span
@@ -368,7 +371,7 @@ function StepHeading({ n, title, hint }: { n: number; title: string; hint?: stri
       </span>
       <div>
         <h3 className="text-title font-bold">
-          <span className="sr-only">Step {n}: </span>
+          <span className="sr-only">{t('pages.travel.packages.stepN', 'Step {{n}}: ', { n })}</span>
           {title}
         </h3>
         {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
@@ -403,7 +406,31 @@ function PackagePart({
 }
 
 export function PersonalisedTripPackages() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tp = (key: string, fallback: string, options?: Record<string, unknown>): string =>
+    t(`pages.travel.packages.${key}`, fallback, options ?? {}) as string;
+  const dfLocale = dateFnsLocaleFor(i18n?.language);
+  const moods = MOODS.map((m) => ({
+    ...m,
+    label: tp(`mood.${m.value}`, m.label),
+    hint: tp(`moodHint.${m.value}`, m.hint),
+  }));
+  const timings = TIMINGS.map((o) => ({ ...o, label: tp(`timing.${o.value}`, o.label) }));
+  const budgets = BUDGETS.map((o) => ({ ...o, label: tp(`budget.${o.value}`, o.label) }));
+  const companyOptions = COMPANY.map((o) => ({ ...o, label: tp(`company.${o.value}`, o.label) }));
+  const durations = DURATIONS.map((o) => ({ ...o, label: tp(`duration.${o.value}`, o.label) }));
+  const stayTypes = STAY_TYPES.map((o) => ({
+    ...o,
+    label: tp(`stayType.${o.value}`, o.label),
+    short: o.short ? tp(`stayTypeShort.${o.value}`, o.short) : undefined,
+  }));
+  const arrivalModes = ARRIVAL_MODES.map((o) => ({
+    ...o,
+    label: tp(`arrival.${o.value}`, o.label),
+  }));
+  const peopleLabel = (count: number) => tp('people', '{{count}} people', { count });
+  const daysLabel = (count: number) => tp('days', '{{count}} days', { count });
+  const nightsLabel = (count: number) => tp('nights', '{{count}} nights', { count });
   const navigate = useLocalizedNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -499,7 +526,7 @@ export function PersonalisedTripPackages() {
       .map(([, c]) => c);
   }, [allPlaces, placeSeed]);
 
-  const moodOptions = MOODS.map((m) => ({ ...m, image: MOOD_IMAGES[m.value] }));
+  const moodOptions = moods.map((m) => ({ ...m, image: MOOD_IMAGES[m.value] }));
 
   const ranked = useMemo(
     () =>
@@ -530,6 +557,7 @@ export function PersonalisedTripPackages() {
             { cityId: dest.cityId, cityName: dest.cityName, countryId: dest.countryId },
             customDays,
             destPhotos?.[0]?.url ?? null,
+            tp('yourTripTo', 'Your trip to {{city}}', { city: dest.cityName }),
           )
         : undefined
       : (ranked.find((tpl) => tpl.id === pickedId) ?? ranked[0]);
@@ -552,13 +580,13 @@ export function PersonalisedTripPackages() {
         ? null
         : datesFor(timing, tripDays(best), customDates)
     : null;
-  const summaryMood = MOODS.find((m) => m.value === mood);
-  const summaryStay = STAY_TYPES.find((type) => type.value === stayType);
-  const summaryBudget = BUDGETS.find((b) => b.value === budget);
-  const summaryArrival = ARRIVAL_MODES.find((m) => m.value === arrivalMode);
+  const summaryMood = moods.find((m) => m.value === mood);
+  const summaryStay = stayTypes.find((type) => type.value === stayType);
+  const summaryBudget = budgets.find((b) => b.value === budget);
+  const summaryArrival = arrivalModes.find((m) => m.value === arrivalMode);
   const summaryRange = dates
-    ? `${format(new Date(dates.start), 'd MMM')} – ${format(new Date(dates.end), 'd MMM yyyy')}`
-    : 'Dates to pick';
+    ? `${format(new Date(dates.start), 'd MMM', { locale: dfLocale })} – ${format(new Date(dates.end), 'd MMM yyyy', { locale: dfLocale })}`
+    : tp('datesToPick', 'Dates to pick');
   const stayNights = dates
     ? differenceInCalendarDays(new Date(dates.end), new Date(dates.start))
     : 0;
@@ -572,9 +600,18 @@ export function PersonalisedTripPackages() {
           : arrivalMode === 'ferry'
             ? 'ferry'
             : 'car';
-  const dayLabel = (iso: string) => format(new Date(iso), 'EEE d MMM');
+  const arrivalBy = tp(`arriveBy.${arrivalMode}`, `By ${arrivalWord}`);
+  const dayLabel = (iso: string) => format(new Date(iso), 'EEE d MMM', { locale: dfLocale });
   const fromWhere = origin.trim();
   const priceMax = budget === 'easy' ? 140 : budget === 'comfortable' ? 300 : undefined;
+  const priceLabel = priceMax
+    ? tp('priceUpTo', 'up to €{{price}} a night', { price: priceMax })
+    : tp('anyPrice', 'any price');
+  const staysInLabel = (city: string) =>
+    tp('staysIn', '{{type}} in {{city}}', {
+      type: summaryStay?.label ?? tp('stays', 'Stays'),
+      city,
+    });
   const routeStops: Array<{
     key: string;
     when: string;
@@ -586,20 +623,21 @@ export function PersonalisedTripPackages() {
     ? [
         {
           key: 'out',
-          when: dates ? dayLabel(dates.start) : 'Day 1',
-          title: fromWhere ? `${fromWhere} → ${best.cities}` : `To ${best.cities}`,
-          detail: `By ${arrivalWord}`,
+          when: dates ? dayLabel(dates.start) : tp('route.day1', 'Day 1'),
+          title: fromWhere
+            ? `${fromWhere} → ${best.cities}`
+            : tp('route.to', 'To {{city}}', { city: best.cities }),
+          detail: arrivalBy,
           icon: summaryArrival?.icon ?? Plane,
           step: 5,
         },
         {
           key: 'stay',
-          when: dates ? `${dayLabel(dates.start)} – ${dayLabel(dates.end)}` : 'Stay',
-          title: summaryStay?.label ?? 'Stay',
-          detail: [
-            stayNights > 0 ? `${stayNights} ${stayNights === 1 ? 'night' : 'nights'}` : null,
-            priceMax ? `up to €${priceMax} a night` : 'any price',
-          ]
+          when: dates
+            ? `${dayLabel(dates.start)} – ${dayLabel(dates.end)}`
+            : tp('route.stay', 'Stay'),
+          title: summaryStay?.label ?? tp('route.stay', 'Stay'),
+          detail: [stayNights > 0 ? nightsLabel(stayNights) : null, priceLabel]
             .filter(Boolean)
             .join(' · '),
           icon: summaryStay?.icon ?? BedDouble,
@@ -607,17 +645,19 @@ export function PersonalisedTripPackages() {
         },
         {
           key: 'do',
-          when: best.event ? dayLabel(best.event.startDate) : 'In between',
-          title: best.event?.title ?? 'Events, places and tours',
-          detail: best.event ? 'The event' : 'Free days, picked as you go',
+          when: best.event ? dayLabel(best.event.startDate) : tp('route.between', 'In between'),
+          title: best.event?.title ?? tp('route.things', 'Events, places and tours'),
+          detail: best.event
+            ? tp('route.theEvent', 'The event')
+            : tp('route.freeDays', 'Free days, picked as you go'),
           icon: best.event ? Flag : Ticket,
           step: 3,
         },
         {
           key: 'back',
-          when: dates ? dayLabel(dates.end) : 'Last day',
-          title: fromWhere ? `${best.cities} → ${fromWhere}` : 'Back home',
-          detail: `By ${arrivalWord}`,
+          when: dates ? dayLabel(dates.end) : tp('route.lastDay', 'Last day'),
+          title: fromWhere ? `${best.cities} → ${fromWhere}` : tp('route.backHome', 'Back home'),
+          detail: arrivalBy,
           icon: summaryArrival?.icon ?? Plane,
           step: 5,
         },
@@ -663,7 +703,7 @@ export function PersonalisedTripPackages() {
         {
           key: 'stay',
           icon: summaryStay?.icon ?? Hotel,
-          label: `${summaryStay?.label ?? 'Stays'} in ${best.cities}`,
+          label: staysInLabel(best.cities),
           partner: 'Booking.com',
           href: bookingComSearch(best.cities, dates, travellers, stayType, priceMax),
         },
@@ -680,7 +720,7 @@ export function PersonalisedTripPackages() {
         {
           key: 'tours',
           icon: Ticket,
-          label: `Tours in ${best.cities}`,
+          label: tp('toursIn', 'Tours in {{city}}', { city: best.cities }),
           partner: 'GetYourGuide',
           href: applySubId(
             `https://www.getyourguide.com/s/?${new URLSearchParams({ q: best.cities, partner_id: GYG_PARTNER })}`,
@@ -749,7 +789,7 @@ export function PersonalisedTripPackages() {
         },
         onError: (error) =>
           toast({
-            title: 'Could not create the trip',
+            title: tp('createError', 'Could not create the trip'),
             description: error.message,
             variant: 'destructive',
           }),
@@ -758,15 +798,25 @@ export function PersonalisedTripPackages() {
   };
 
   return (
-    <section aria-label="Trip packages" className="space-y-8">
+    <section aria-label={tp('ariaLabel', 'Trip packages')} className="space-y-8">
       <p className="max-w-3xl text-body-lg text-muted-foreground">
         {door === 'know'
-          ? 'Name the place and dates, then line up things to do, a stay and the way there. Every booking link waits at the end.'
-          : 'Pick a mood, then check the package: one destination with its event, places, stay and way to get there. Every booking link waits at the end.'}
+          ? tp(
+              'introKnow',
+              'Name the place and dates, then line up things to do, a stay and the way there. Every booking link waits at the end.',
+            )
+          : tp(
+              'introInspire',
+              'Pick a mood, then check the package: one destination with its event, places, stay and way to get there. Every booking link waits at the end.',
+            )}
       </p>
 
       <div ref={wizardTop} className="scroll-mt-28 space-y-4">
-        <div role="group" aria-label="How to start" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label={tp('howToStart', 'How to start')}
+          className="flex flex-wrap gap-2"
+        >
           {(
             [
               ['inspire', 'Inspire me', Sparkles],
@@ -783,7 +833,7 @@ export function PersonalisedTripPackages() {
               }}
               label={
                 <>
-                  <Icon size={14} aria-hidden /> {label}
+                  <Icon size={14} aria-hidden /> {tp(`door.${value}`, label)}
                 </>
               }
             />
@@ -801,13 +851,13 @@ export function PersonalisedTripPackages() {
               <div className="flex flex-wrap items-end gap-4">
                 <div className="flex w-full max-w-xs flex-col gap-1.5">
                   <label htmlFor="trip-start" className="text-sm font-bold">
-                    Starting from
+                    {tp('startingFrom', 'Starting from')}
                   </label>
                   <Input
                     id="trip-start"
                     value={origin}
                     onChange={(e) => setOrigin(e.target.value)}
-                    placeholder="Your city"
+                    placeholder={tp('yourCity', 'Your city')}
                     autoComplete="address-level2"
                   />
                 </div>
@@ -815,7 +865,7 @@ export function PersonalisedTripPackages() {
                   <div className="w-full max-w-md">
                     <CityCountryAutocomplete
                       id="trip-finder-city"
-                      label="Where to?"
+                      label={tp('whereTo', 'Where to?')}
                       value={
                         dest?.cityId && dest.cityName && dest.countryId
                           ? {
@@ -834,15 +884,25 @@ export function PersonalisedTripPackages() {
                 )}
               </div>
               {door === 'inspire' && (
-                <ChipGroup label="Mood" value={mood} options={moodOptions} onChange={setMood} />
+                <ChipGroup
+                  label={tp('moodLabel', 'Mood')}
+                  value={mood}
+                  options={moodOptions}
+                  onChange={setMood}
+                />
               )}
             </div>
             <div className="flex flex-col gap-4">
-              <ChipGroup label="When?" value={timing} options={TIMINGS} onChange={setTiming} />
+              <ChipGroup
+                label={tp('when', 'When?')}
+                value={timing}
+                options={timings}
+                onChange={setTiming}
+              />
               {timing === 'custom' && (
                 <div className="flex flex-wrap gap-4">
                   <div className="flex flex-col gap-1.5 text-sm font-medium">
-                    <label htmlFor="trip-custom-start">From</label>
+                    <label htmlFor="trip-custom-start">{tp('from', 'From')}</label>
                     <Input
                       id="trip-custom-start"
                       type="date"
@@ -853,7 +913,7 @@ export function PersonalisedTripPackages() {
                     />
                   </div>
                   <div className="flex flex-col gap-1.5 text-sm font-medium">
-                    <label htmlFor="trip-custom-end">To</label>
+                    <label htmlFor="trip-custom-end">{tp('to', 'To')}</label>
                     <Input
                       id="trip-custom-end"
                       type="date"
@@ -867,16 +927,24 @@ export function PersonalisedTripPackages() {
               )}
             </div>
             <ChipGroup
-              label="How long (optional)"
+              label={tp('howLong', 'How long (optional)')}
               value={duration}
-              options={DURATIONS}
+              options={durations}
               onChange={setDuration}
             />
-            <ChipGroup label="Budget" value={budget} options={BUDGETS} onChange={setBudget} />
+            <ChipGroup
+              label={tp('budgetLabel', 'Budget')}
+              value={budget}
+              options={budgets}
+              onChange={setBudget}
+            />
             {door === 'inspire' && allPlaces.length > 1 && (
               <fieldset className="lg:col-span-2">
                 <legend className="mb-4 text-sm font-bold">
-                  Where <span className="font-normal text-muted-foreground">(optional)</span>
+                  {tp('where', 'Where')}{' '}
+                  <span className="font-normal text-muted-foreground">
+                    {tp('optional', '(optional)')}
+                  </span>
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   <FilterChip
@@ -884,7 +952,7 @@ export function PersonalisedTripPackages() {
                     onClick={() => setPlace(null)}
                     label={
                       <>
-                        <Compass size={14} aria-hidden /> Anywhere
+                        <Compass size={14} aria-hidden /> {tp('anywhere', 'Anywhere')}
                       </>
                     }
                   />
@@ -905,10 +973,10 @@ export function PersonalisedTripPackages() {
                     <FilterChip
                       active={false}
                       onClick={() => setPlaceSeed(Math.random())}
-                      aria-label="Show other places"
+                      aria-label={tp('showOtherPlaces', 'Show other places')}
                       label={
                         <>
-                          <Shuffle size={14} aria-hidden /> Other places
+                          <Shuffle size={14} aria-hidden /> {tp('otherPlaces', 'Other places')}
                         </>
                       }
                     />
@@ -923,8 +991,8 @@ export function PersonalisedTripPackages() {
                   <Input
                     type="search"
                     list="trip-place-options"
-                    aria-label="Search a city"
-                    placeholder="Search a city"
+                    aria-label={tp('searchCity', 'Search a city')}
+                    placeholder={tp('searchCity', 'Search a city')}
                     onChange={(e) => {
                       const q = e.target.value.trim();
                       setPlace(
@@ -943,22 +1011,31 @@ export function PersonalisedTripPackages() {
                 </div>
                 {place && ranked.length === 0 && (
                   <p className="mt-2 text-13 text-muted-foreground">
-                    No {MOODS.find((m) => m.value === mood)?.label.toLowerCase() ?? ''} trip for{' '}
-                    {place} yet. Try another mood or city.
+                    {tp(
+                      'noMatch',
+                      'No {{mood}} trip for {{place}} yet. Try another mood or city.',
+                      {
+                        mood: summaryMood?.label.toLowerCase() ?? '',
+                        place,
+                      },
+                    )}
                   </p>
                 )}
               </fieldset>
             )}
             <fieldset>
               <legend className="mb-4 text-sm font-bold">
-                Travellers <span className="font-normal text-muted-foreground">(optional)</span>
+                {tp('travellers', 'Travellers')}{' '}
+                <span className="font-normal text-muted-foreground">
+                  {tp('optional', '(optional)')}
+                </span>
               </legend>
               <div className="inline-flex items-center gap-1 rounded-element bg-card p-1 shadow-soft">
                 <button
                   type="button"
                   onClick={() => setTravellers(Math.max(1, travellers - 1))}
                   disabled={travellers <= 1}
-                  aria-label="One traveller fewer"
+                  aria-label={tp('travellerFewer', 'One traveller fewer')}
                   className="grid size-11 place-items-center rounded-element text-title font-bold hover:bg-muted disabled:opacity-40"
                 >
                   −
@@ -968,13 +1045,13 @@ export function PersonalisedTripPackages() {
                   aria-live="polite"
                 >
                   <Users size={16} aria-hidden />
-                  {travellers} {travellers === 1 ? 'person' : 'people'}
+                  {peopleLabel(travellers)}
                 </span>
                 <button
                   type="button"
                   onClick={() => setTravellers(Math.min(9, travellers + 1))}
                   disabled={travellers >= 9}
-                  aria-label="One traveller more"
+                  aria-label={tp('travellerMore', 'One traveller more')}
                   className="grid size-11 place-items-center rounded-element text-title font-bold hover:bg-muted disabled:opacity-40"
                 >
                   +
@@ -982,9 +1059,9 @@ export function PersonalisedTripPackages() {
               </div>
             </fieldset>
             <ChipGroup
-              label="Travel buddies (optional)"
+              label={tp('buddies', 'Travel buddies (optional)')}
               value={company}
-              options={COMPANY}
+              options={companyOptions}
               onChange={setCompany}
             />
           </div>
@@ -1000,14 +1077,14 @@ export function PersonalisedTripPackages() {
               <div className="relative">
                 <CardImage
                   src={best.coverImageUrl}
-                  alt={`${best.cities} travel inspiration`}
+                  alt={tp('coverAlt', '{{city}} travel inspiration', { city: best.cities })}
                   height={320}
                   priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
                   <p className="text-2xs font-bold uppercase tracking-wide text-white/80">
-                    Your package
+                    {tp('yourPackage', 'Your package')}
                   </p>
                   <h3 className="mt-2 max-w-2xl text-headline font-bold">{best.title}</h3>
                   <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/85">
@@ -1015,9 +1092,15 @@ export function PersonalisedTripPackages() {
                       <MapPin size={15} /> {best.cities}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <CalendarDays size={15} /> {tripDays(best)} days
+                      <CalendarDays size={15} /> {daysLabel(tripDays(best))}
                     </span>
-                    {best.venueCount ? <span>{best.venueCount} matched places</span> : null}
+                    {best.venueCount ? (
+                      <span>
+                        {tp('matchedPlaces', '{{count}} matched places', {
+                          count: best.venueCount,
+                        })}
+                      </span>
+                    ) : null}
                   </p>
                 </div>
               </div>
@@ -1025,7 +1108,11 @@ export function PersonalisedTripPackages() {
               <ol className="divide-y divide-border">
                 {step === 3 && (
                   <li className="p-6 sm:p-8">
-                    <PackagePart icon={Sparkles} kicker="What you go for" title="Things to do" />
+                    <PackagePart
+                      icon={Sparkles}
+                      kicker={tp('part.doKicker', 'What you go for')}
+                      title={tp('part.doTitle', 'Things to do')}
+                    />
                     <div className="mt-4 grid grid-cols-1 gap-4">
                       {best.event ? (
                         <LocalizedLink
@@ -1040,8 +1127,10 @@ export function PersonalisedTripPackages() {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-2xs font-bold uppercase tracking-label text-background/70">
-                              Anchor event ·{' '}
-                              {format(new Date(best.event.startDate), 'EEE d MMM yyyy')}
+                              {tp('anchorEvent', 'Anchor event')} ·{' '}
+                              {format(new Date(best.event.startDate), 'EEE d MMM yyyy', {
+                                locale: dfLocale,
+                              })}
                             </span>
                             <span className="block truncate font-bold">{best.event.title}</span>
                           </span>
@@ -1054,17 +1143,18 @@ export function PersonalisedTripPackages() {
                 )}
                 {step === 4 && (
                   <li className="p-6 sm:p-8">
-                    <PackagePart icon={BedDouble} kicker="Where you sleep" title="Stay your way" />
+                    <PackagePart
+                      icon={BedDouble}
+                      kicker={tp('part.stayKicker', 'Where you sleep')}
+                      title={tp('part.stayTitle', 'Stay your way')}
+                    />
                     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-13 text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
                         <CalendarRange size={14} aria-hidden /> {summaryRange}
-                        {stayNights > 0
-                          ? ` · ${stayNights} ${stayNights === 1 ? 'night' : 'nights'}`
-                          : ''}
+                        {stayNights > 0 ? ` · ${nightsLabel(stayNights)}` : ''}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Users size={14} aria-hidden /> {travellers}{' '}
-                        {travellers === 1 ? 'person' : 'people'}
+                        <Users size={14} aria-hidden /> {peopleLabel(travellers)}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Wallet size={14} aria-hidden /> {summaryBudget?.label}
@@ -1081,14 +1171,14 @@ export function PersonalisedTripPackages() {
                       // nudist package only offers stays tagged clothing-optional.
                       <section className="mt-8 flex flex-col gap-4">
                         <h5 className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                          More stays for these dates
+                          {tp('moreStays', 'More stays for these dates')}
                         </h5>
                         <div
                           role="group"
-                          aria-label="Stay type"
+                          aria-label={tp('stayTypeLabel', 'Stay type')}
                           className="flex gap-0.5 rounded-container bg-card p-1 shadow-soft sm:gap-1"
                         >
-                          {STAY_TYPES.map((type) => (
+                          {stayTypes.map((type) => (
                             <button
                               key={type.value}
                               type="button"
@@ -1124,7 +1214,8 @@ export function PersonalisedTripPackages() {
                             onClick={() => setQueerOnly(queerOnly === '1' ? '0' : '1')}
                             label={
                               <>
-                                <Rainbow size={14} aria-hidden /> Queer-friendly only
+                                <Rainbow size={14} aria-hidden />{' '}
+                                {tp('queerOnly', 'Queer-friendly only')}
                               </>
                             }
                           />
@@ -1155,7 +1246,7 @@ export function PersonalisedTripPackages() {
                               <span className="min-w-0">
                                 <span className="block truncate font-bold">{stay.title}</span>
                                 <span className="block text-xs text-muted-foreground">
-                                  Live result
+                                  {tp('liveResult', 'Live result')}
                                 </span>
                               </span>
                               <span className="text-sm font-bold">
@@ -1184,14 +1275,10 @@ export function PersonalisedTripPackages() {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block font-bold leading-snug">
-                              {summaryStay?.label ?? 'Stays'} in {best.cities}
+                              {staysInLabel(best.cities)}
                             </span>
                             <span className="block text-13 text-muted-foreground">
-                              {[
-                                summaryRange,
-                                `${travellers} ${travellers === 1 ? 'person' : 'people'}`,
-                                priceMax ? `up to €${priceMax} a night` : 'any price',
-                              ].join(' · ')}
+                              {[summaryRange, peopleLabel(travellers), priceLabel].join(' · ')}
                             </span>
                           </span>
                           <span className="inline-flex shrink-0 items-center gap-1 text-13 font-bold">
@@ -1207,17 +1294,17 @@ export function PersonalisedTripPackages() {
                   <li className="p-6 sm:p-8">
                     <PackagePart
                       icon={summaryArrival?.icon ?? Plane}
-                      kicker="Door to door"
-                      title="How you get there"
+                      kicker={tp('part.arriveKicker', 'Door to door')}
+                      title={tp('part.arriveTitle', 'How you get there')}
                     />
                     {/* One choice, one origin: the mode picks the provider so the
                     reader never chooses transport twice. One row at every width. */}
                     <div
                       role="group"
-                      aria-label="Arrive by"
+                      aria-label={tp('arriveByLabel', 'Arrive by')}
                       className="mt-4 flex gap-1 rounded-container bg-card p-1 shadow-soft"
                     >
-                      {ARRIVAL_MODES.map(({ value, label, icon: Icon }) => (
+                      {arrivalModes.map(({ value, label, icon: Icon }) => (
                         <button
                           key={value}
                           type="button"
@@ -1264,13 +1351,13 @@ export function PersonalisedTripPackages() {
               <div className="relative">
                 <CardImage
                   src={best.coverImageUrl}
-                  alt={`${best.cities} travel inspiration`}
+                  alt={tp('coverAlt', '{{city}} travel inspiration', { city: best.cities })}
                   height={240}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
                   <p className="text-2xs font-bold uppercase tracking-label text-white/80">
-                    Your escape
+                    {tp('yourEscape', 'Your escape')}
                   </p>
                   <h3 className="mt-1 text-headline font-bold leading-tight">{best.title}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/85">
@@ -1278,7 +1365,7 @@ export function PersonalisedTripPackages() {
                       <MapPin size={14} aria-hidden /> {best.cities}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays size={14} aria-hidden /> {tripDays(best)} days
+                      <CalendarDays size={14} aria-hidden /> {daysLabel(tripDays(best))}
                     </span>
                   </p>
                 </div>
@@ -1287,7 +1374,7 @@ export function PersonalisedTripPackages() {
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                   <div>
                     <h4 className="text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                      Your route
+                      {tp('yourRoute', 'Your route')}
                     </h4>
                     <ol className="m-0 mt-4 list-none p-0">
                       {routeStops.map((stop, i) => (
@@ -1303,7 +1390,7 @@ export function PersonalisedTripPackages() {
                           <button
                             type="button"
                             onClick={() => goTo(stop.step)}
-                            aria-label={`${stop.when}: ${stop.title}. ${stop.detail}. Change`}
+                            aria-label={`${stop.when}: ${stop.title}. ${stop.detail}. ${tp('change', 'Change')}`}
                             className="group flex min-w-0 flex-1 items-start gap-4 pb-6 text-start"
                           >
                             <span className="min-w-0 flex-1">
@@ -1322,7 +1409,9 @@ export function PersonalisedTripPackages() {
                               className="mt-4 shrink-0 text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground"
                             >
                               <ChevronRight size={16} className="sm:hidden" />
-                              <span className="hidden text-13 font-bold sm:inline">Change</span>
+                              <span className="hidden text-13 font-bold sm:inline">
+                                {tp('change', 'Change')}
+                              </span>
                             </span>
                           </button>
                         </li>
@@ -1333,15 +1422,15 @@ export function PersonalisedTripPackages() {
                     <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-1">
                       {[
                         door === 'know'
-                          ? { label: 'Where', value: best.cities, icon: MapPin }
+                          ? { label: tp('where', 'Where'), value: best.cities, icon: MapPin }
                           : {
-                              label: 'Mood',
+                              label: tp('moodLabel', 'Mood'),
                               value: summaryMood?.label ?? '',
                               icon: summaryMood?.icon ?? Sparkles,
                             },
                         {
-                          label: 'Who',
-                          value: `${travellers} ${travellers === 1 ? 'person' : 'people'}`,
+                          label: tp('who', 'Who'),
+                          value: peopleLabel(travellers),
                           icon: Users,
                         },
                       ].map((fact) => (
@@ -1349,7 +1438,7 @@ export function PersonalisedTripPackages() {
                           <button
                             type="button"
                             onClick={() => goTo(1)}
-                            aria-label={`${fact.label}: ${fact.value}. Change`}
+                            aria-label={`${fact.label}: ${fact.value}. ${tp('change', 'Change')}`}
                             className="flex w-full items-center gap-2 rounded-element bg-surface-container p-2 text-start hover:bg-muted"
                           >
                             <span
@@ -1380,15 +1469,19 @@ export function PersonalisedTripPackages() {
                         compose={company === 'open'}
                         label={
                           company === 'open'
-                            ? `Invite someone along in ${best.cities}`
-                            : `Find travel buddies in ${best.cities} on these dates`
+                            ? tp('inviteAlong', 'Invite someone along in {{city}}', {
+                                city: best.cities,
+                              })
+                            : tp('findBuddies', 'Find travel buddies in {{city}} on these dates', {
+                                city: best.cities,
+                              })
                         }
                       />
                     )}
                     {arrivalMode === 'flight' && (
                       <div>
                         <p className="mb-2 text-2xs font-bold uppercase tracking-label text-muted-foreground">
-                          Optional add-on
+                          {tp('optionalAddOn', 'Optional add-on')}
                         </p>
                         <TransferSection city={best.cities} compact />
                       </div>
@@ -1400,7 +1493,7 @@ export function PersonalisedTripPackages() {
                     id="trip-book-links"
                     className="text-2xs font-bold uppercase tracking-label text-muted-foreground"
                   >
-                    Book it
+                    {tp('bookIt', 'Book it')}
                   </h4>
                   <ul
                     aria-labelledby="trip-book-links"
@@ -1429,7 +1522,10 @@ export function PersonalisedTripPackages() {
                 </div>
                 <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Save it to keep the destination, event and arrival mode, then shape the days.
+                    {tp(
+                      'saveHint',
+                      'Save it to keep the destination, event and arrival mode, then shape the days.',
+                    )}
                   </p>
                   <Button
                     size="lg"
@@ -1439,7 +1535,7 @@ export function PersonalisedTripPackages() {
                     disabled={createTrip.isPending}
                   >
                     {createTrip.isPending ? <TrackLoader size={16} /> : null}
-                    Save as trip <ArrowRight />
+                    {tp('saveAsTrip', 'Save as trip')} <ArrowRight />
                   </Button>
                 </div>
               </div>
@@ -1450,8 +1546,11 @@ export function PersonalisedTripPackages() {
             <Card className="p-6 sm:p-8">
               <StepHeading
                 n={2}
-                title="Choose your escape"
-                hint="The best matches for your choices. Pick one to see the package."
+                title={tp('chooseTitle', 'Choose your escape')}
+                hint={tp(
+                  'chooseHint',
+                  'The best matches for your choices. Pick one to see the package.',
+                )}
               />
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {ranked.slice(0, 6).map((template) => (
@@ -1481,10 +1580,10 @@ export function PersonalisedTripPackages() {
                           <Sparkles size={12} aria-hidden />
                         )}
                         {template.id === ranked[0].id
-                          ? 'Best match'
+                          ? tp('bestMatch', 'Best match')
                           : template.source === 'event'
-                            ? 'Event-led escape'
-                            : 'Another match'}
+                            ? tp('eventLed', 'Event-led escape')
+                            : tp('anotherMatch', 'Another match')}
                       </span>
                       <span className="text-15 font-bold leading-tight group-hover:underline">
                         {template.title}
@@ -1496,7 +1595,7 @@ export function PersonalisedTripPackages() {
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <CalendarDays size={12} aria-hidden />
-                          {template.days} days
+                          {daysLabel(template.days)}
                         </span>
                       </span>
                       <span
@@ -1514,9 +1613,14 @@ export function PersonalisedTripPackages() {
         </>
       ) : door === 'know' ? null : (
         <Card className="p-8 text-center">
-          <h3 className="text-title font-bold">Fresh packages are on their way</h3>
+          <h3 className="text-title font-bold">
+            {tp('emptyTitle', 'Fresh packages are on their way')}
+          </h3>
           <p className="mt-2 text-muted-foreground">
-            We could not verify enough destination data to recommend one safely right now.
+            {tp(
+              'emptyBody',
+              'We could not verify enough destination data to recommend one safely right now.',
+            )}
           </p>
         </Card>
       )}
@@ -1533,7 +1637,7 @@ export function PersonalisedTripPackages() {
               onClick={() => goTo(stepBefore(step))}
             >
               <ArrowRight className="rotate-180 rtl:rotate-0" />
-              <span className="sr-only sm:not-sr-only">Back</span>
+              <span className="sr-only sm:not-sr-only">{tp('back', 'Back')}</span>
             </Button>
           ) : (
             <span className="hidden sm:block" />
@@ -1545,7 +1649,9 @@ export function PersonalisedTripPackages() {
               disabled={!best}
               onClick={() => goTo(stepAfter(step))}
             >
-              {door === 'know' && step === 1 ? 'See things to do' : NEXT_LABEL[step]}{' '}
+              {door === 'know' && step === 1
+                ? tp('seeThingsToDo', 'See things to do')
+                : tp(`next.${step}`, NEXT_LABEL[step])}{' '}
               <ArrowRight className="rtl:rotate-180" />
             </Button>
           ) : null}
@@ -1555,13 +1661,13 @@ export function PersonalisedTripPackages() {
   );
 }
 
-const ACTIVITY_KINDS: Array<{ label: string; query: string; icon: typeof Plane }> = [
-  { label: 'Queer tours', query: 'LGBTQ tour', icon: Rainbow },
-  { label: 'Walking tours', query: 'walking tour', icon: Footprints },
-  { label: 'Museums', query: 'museum tickets', icon: Landmark },
-  { label: 'Food & drink', query: 'food tour', icon: Utensils },
-  { label: 'Boat trips', query: 'boat tour', icon: Ship },
-  { label: 'Day trips', query: 'day trip', icon: Mountain },
+const ACTIVITY_KINDS: Array<{ id: string; label: string; query: string; icon: typeof Plane }> = [
+  { id: 'queer', label: 'Queer tours', query: 'LGBTQ tour', icon: Rainbow },
+  { id: 'walking', label: 'Walking tours', query: 'walking tour', icon: Footprints },
+  { id: 'museums', label: 'Museums', query: 'museum tickets', icon: Landmark },
+  { id: 'food', label: 'Food & drink', query: 'food tour', icon: Utensils },
+  { id: 'boat', label: 'Boat trips', query: 'boat tour', icon: Ship },
+  { id: 'day', label: 'Day trips', query: 'day trip', icon: Mountain },
 ];
 
 /**
@@ -1630,6 +1736,9 @@ function activityFrameSrc(city: string, query: string, items: number) {
  * GetYourGuide's own widget frame (CSP already allows it). The kinds filter it.
  */
 function PackageActivities({ city }: { city: string }) {
+  const { t } = useTranslation();
+  const kindLabel = (option: (typeof ACTIVITY_KINDS)[number]) =>
+    t(`pages.travel.packages.activity.${option.id}`, option.label) as string;
   const [kind, setKind] = useState(0);
   const [width, setWidth] = useState(0);
   const frameBox = useRef<HTMLDivElement>(null);
@@ -1647,7 +1756,11 @@ function PackageActivities({ city }: { city: string }) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of tour">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t('pages.travel.packages.kindOfTour', 'Kind of tour')}
+      >
         {ACTIVITY_KINDS.map((option, i) => (
           <FilterChip
             key={option.label}
@@ -1655,7 +1768,7 @@ function PackageActivities({ city }: { city: string }) {
             onClick={() => setKind(i)}
             label={
               <>
-                <option.icon size={14} aria-hidden /> {option.label}
+                <option.icon size={14} aria-hidden /> {kindLabel(option)}
               </>
             }
           />
@@ -1666,7 +1779,12 @@ function PackageActivities({ city }: { city: string }) {
           <iframe
             key={`${kind}-${layout.items}`}
             src={activityFrameSrc(city, active.query, layout.items)}
-            title={`${active.label} in ${city}`}
+            title={
+              t('pages.travel.packages.kindInCity', '{{kind}} in {{city}}', {
+                kind: kindLabel(active),
+                city,
+              }) as string
+            }
             loading="lazy"
             className="block w-full border-0"
             style={{ height: layout.height }}
@@ -1685,12 +1803,13 @@ const TODO_TABS = [
 
 /** Events, places and tours for the package city: one switch, one panel. */
 function PackageThingsToDo({ city, start, end }: { city: string; start?: string; end?: string }) {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<(typeof TODO_TABS)[number]['value']>('event');
   return (
     <div className="rounded-container bg-surface-container p-2 sm:p-4">
       <div
         role="group"
-        aria-label="Things to do"
+        aria-label={t('pages.travel.packages.part.doTitle', 'Things to do')}
         className="flex gap-1 rounded-container bg-card p-1 shadow-soft"
       >
         {TODO_TABS.map((option) => (
@@ -1704,7 +1823,7 @@ function PackageThingsToDo({ city, start, end }: { city: string; start?: string;
             }`}
           >
             <option.icon size={16} aria-hidden className="hidden shrink-0 sm:block" />
-            {option.label}
+            {t(`pages.travel.packages.todoTab.${option.value}`, option.label)}
           </button>
         ))}
       </div>
@@ -1741,13 +1860,17 @@ function WizardSteps({
   canChoose: boolean;
   onGo: (n: number) => void;
 }) {
+  const { t } = useTranslation();
   // Door 2 starts at the place and has no Choose step; numbers follow what is shown.
   const items = WIZARD_STEPS.map((label, i) => ({
     n: i + 1,
-    label: door === 'know' && i === 0 ? 'Where & when' : label,
+    label:
+      door === 'know' && i === 0
+        ? (t('pages.travel.packages.step.whereWhen', 'Where & when') as string)
+        : (t(`pages.travel.packages.step.${STEP_SLUGS[i]}`, label) as string),
   })).filter(({ n }) => !(door === 'know' && n === 2));
   return (
-    <nav aria-label="Trip finder steps">
+    <nav aria-label={t('pages.travel.packages.stepsLabel', 'Trip finder steps')}>
       {/* One segmented track, one row at every width. Below sm only the current
           step shows its name; the others shrink to their number (the name stays
           as the accessible name) and share the remaining width evenly. */}

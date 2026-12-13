@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { format } from 'date-fns';
 import { ArrowUpRight, Bus, Car, Map as MapIcon, Ship, Train } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -40,6 +42,8 @@ export function InlineGroundRoutes({
   dates: { start: string; end: string } | null;
   travellers: number;
 }) {
+  const { t, i18n } = useTranslation();
+  const dfLocale = dateFnsLocaleFor(i18n?.language);
   const from = origin.trim();
   const timetableMode = mode === 'rail' ? 'rail' : mode === 'transit' ? 'coach' : null;
   const debouncedFrom = useDebounce(from, 600);
@@ -58,9 +62,9 @@ export function InlineGroundRoutes({
     enabled: !!timetableMode,
   });
   const when = dates
-    ? `${format(new Date(dates.start), 'EEE d MMM')} – ${format(new Date(dates.end), 'EEE d MMM')}`
+    ? `${format(new Date(dates.start), 'EEE d MMM', { locale: dfLocale })} – ${format(new Date(dates.end), 'EEE d MMM', { locale: dfLocale })}`
     : null;
-  const note = [when, `${travellers} ${travellers === 1 ? 'person' : 'people'}`]
+  const note = [when, t('pages.travel.packages.people', '{{count}} people', { count: travellers })]
     .filter(Boolean)
     .join(' · ');
   const route = `${from} → ${city}`;
@@ -81,14 +85,14 @@ export function InlineGroundRoutes({
               key: 'trainline',
               icon: Train,
               title: 'Trainline',
-              cta: 'See trains',
+              cta: t('pages.travel.packages.ground.seeTrains', 'See trains'),
               href: buildTrainlineUrl(trip),
             },
             {
               key: 'omio',
               icon: Train,
               title: 'Omio',
-              cta: 'Compare trains',
+              cta: t('pages.travel.packages.ground.compareTrains', 'Compare trains'),
               href: buildOmioUrl({ ...trip, mode: 'trains' }),
             },
           ]
@@ -98,14 +102,14 @@ export function InlineGroundRoutes({
                 key: 'flixbus',
                 icon: Bus,
                 title: 'FlixBus',
-                cta: 'See coaches',
+                cta: t('pages.travel.packages.ground.seeCoaches', 'See coaches'),
                 href: buildFlixbusUrl(trip),
               },
               {
                 key: 'omio',
                 icon: Bus,
                 title: 'Omio',
-                cta: 'Compare coaches',
+                cta: t('pages.travel.packages.ground.compareCoaches', 'Compare coaches'),
                 href: buildOmioUrl({ ...trip, mode: 'buses' }),
               },
             ]
@@ -115,14 +119,17 @@ export function InlineGroundRoutes({
                   key: 'omio',
                   icon: Ship,
                   title: 'Omio',
-                  cta: 'Ferries, trains and buses',
+                  cta: t(
+                    'pages.travel.packages.ground.ferriesTrainsBuses',
+                    'Ferries, trains and buses',
+                  ),
                   href: buildOmioUrl(trip),
                 },
                 {
                   key: 'maps',
                   icon: MapIcon,
                   title: 'Google Maps',
-                  cta: 'Route with crossings',
+                  cta: t('pages.travel.packages.ground.routeCrossings', 'Route with crossings'),
                   href: mapsRoute(from, city, 'transit'),
                 },
               ]
@@ -131,7 +138,7 @@ export function InlineGroundRoutes({
                   key: 'maps',
                   icon: Car,
                   title: 'Google Maps',
-                  cta: 'Driving route',
+                  cta: t('pages.travel.packages.ground.drivingRoute', 'Driving route'),
                   href: mapsRoute(from, city, 'driving'),
                 },
               ];
@@ -140,26 +147,42 @@ export function InlineGroundRoutes({
     <div className="flex flex-col gap-4">
       <div className="flex max-w-sm flex-col gap-1.5">
         <label htmlFor="package-origin" className="text-sm font-medium">
-          {mode === 'drive' ? 'Driving from' : 'Travelling from'}
+          {mode === 'drive'
+            ? t('pages.travel.packages.ground.drivingFrom', 'Driving from')
+            : t('pages.travel.packages.ground.travellingFrom', 'Travelling from')}
         </label>
         <Input
           id="package-origin"
           value={origin}
           onChange={(event) => onOriginChange(event.target.value)}
-          placeholder="Your city"
+          placeholder={t('pages.travel.packages.yourCity', 'Your city')}
         />
       </div>
       {timetableMode && from.length >= 2 && dates && (
         <div className="flex flex-col gap-6">
           {(
             [
-              { key: 'out', label: 'Out', date: dates.start, query: outbound, a: from, b: city },
-              { key: 'back', label: 'Back', date: dates.end, query: inbound, a: city, b: from },
+              {
+                key: 'out',
+                label: t('pages.travel.packages.ground.out', 'Out'),
+                date: dates.start,
+                query: outbound,
+                a: from,
+                b: city,
+              },
+              {
+                key: 'back',
+                label: t('pages.travel.packages.ground.back', 'Back'),
+                date: dates.end,
+                query: inbound,
+                a: city,
+                b: from,
+              },
             ] as const
           ).map((leg) => (
             <Connections
               key={leg.key}
-              label={`${leg.label} · ${format(new Date(leg.date), 'EEE d MMM')}`}
+              label={`${leg.label} · ${format(new Date(leg.date), 'EEE d MMM', { locale: dfLocale })}`}
               query={leg.query}
               provider={timetableMode === 'rail' ? 'Trainline' : 'FlixBus'}
               linkFor={(c) =>
@@ -182,8 +205,11 @@ export function InlineGroundRoutes({
           ))}
           {!(outbound.isError && inbound.isError) && (
             <p className="text-xs text-muted-foreground">
-              Timetables from Transitous (open data). Prices and booking at{' '}
-              {timetableMode === 'rail' ? 'Trainline' : 'FlixBus'}.
+              {t(
+                'pages.travel.packages.ground.timetableSource',
+                'Timetables from Transitous (open data). Prices and booking at {{provider}}.',
+                { provider: timetableMode === 'rail' ? 'Trainline' : 'FlixBus' },
+              )}
             </p>
           )}
         </div>
@@ -191,7 +217,9 @@ export function InlineGroundRoutes({
       {timetableMode ? (
         cards.length > 0 && (
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-13">
-            <span className="text-muted-foreground">More options</span>
+            <span className="text-muted-foreground">
+              {t('pages.travel.packages.ground.moreOptions', 'More options')}
+            </span>
             {cards.map((card) => (
               <a
                 key={card.key}
@@ -229,7 +257,9 @@ export function InlineGroundRoutes({
         </div>
       )}
       {from.length < 2 && mode !== 'drive' && (
-        <p className="text-13 text-muted-foreground">Add where you start to see routes.</p>
+        <p className="text-13 text-muted-foreground">
+          {t('pages.travel.packages.ground.addStart', 'Add where you start to see routes.')}
+        </p>
       )}
     </div>
   );
@@ -266,6 +296,7 @@ function Connections({
   linkFor: (connection: GroundConnection) => string;
   provider: string;
 }) {
+  const { t } = useTranslation();
   if (query.isError) return null;
   if (query.isLoading || query.isFetching) {
     return (
@@ -281,7 +312,9 @@ function Connections({
     <div className="flex flex-col gap-2">
       <h5 className="text-2xs font-bold uppercase tracking-label text-muted-foreground">{label}</h5>
       {list.length === 0 ? (
-        <p className="text-13 text-muted-foreground">No timetable found for this day.</p>
+        <p className="text-13 text-muted-foreground">
+          {t('pages.travel.packages.ground.noTimetable', 'No timetable found for this day.')}
+        </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {list.map((c) => {
@@ -297,7 +330,9 @@ function Connections({
                   <span className="flex flex-wrap items-baseline gap-x-2 text-title font-bold tabular-nums">
                     {localTime(c.departure, c.departureTz)} → {localTime(c.arrival, c.arrivalTz)}
                     {nextDay && (
-                      <span className="text-13 font-bold text-muted-foreground">+1 day</span>
+                      <span className="text-13 font-bold text-muted-foreground">
+                        {t('pages.travel.packages.ground.nextDay', '+1 day')}
+                      </span>
                     )}
                   </span>
                   <span className="row-span-2 inline-flex items-center gap-1 text-13 font-bold">
@@ -307,8 +342,10 @@ function Connections({
                   <span className="min-w-0 text-13 text-muted-foreground">
                     {duration(c.durationMinutes)} ·{' '}
                     {c.transfers === 0
-                      ? 'direct'
-                      : `${c.transfers} ${c.transfers === 1 ? 'change' : 'changes'}`}{' '}
+                      ? t('pages.travel.packages.ground.direct', 'direct')
+                      : t('pages.travel.packages.ground.changes', '{{count}} changes', {
+                          count: c.transfers,
+                        })}{' '}
                     · <span className="font-semibold text-foreground">{c.lines.join(' · ')}</span>
                     <span className="block truncate">
                       {c.fromStop} → {c.toStop}
