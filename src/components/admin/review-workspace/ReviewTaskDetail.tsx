@@ -35,6 +35,8 @@ import {
 } from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { RepairSteps } from './RepairSteps';
+import { repairGuidance } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
 import { useReviewContext } from '@/hooks/useReviewContext';
@@ -179,8 +181,12 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
       : publicationUnsourced.map((e) => `No source for ${e.field}.`)),
   ];
   // With nothing missing, the claim itself is what a person must check.
+  // Repairs say which fields to look at; they are highlighted in the record preview.
+  const repair = repairGuidance(item);
   const reviewFlags: ReviewFlag[] | undefined = !personalityPublication
-    ? undefined
+    ? repair?.fields.length
+      ? repair.fields
+      : undefined
     : publicationFlags.length
       ? publicationFlags
       : [{ field: 'lgbti_details', reason: 'Check that a source supports this connection.' }];
@@ -322,6 +328,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
+        {repair && <RepairSteps item={item} guidance={repair} />}
         {workflow === 'brand-ownership' && (
           <fieldset className="mb-4">
             <legend className="mb-1 text-xs font-semibold">

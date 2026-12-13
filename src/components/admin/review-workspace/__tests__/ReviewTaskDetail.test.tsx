@@ -326,6 +326,18 @@ describe('inline decisions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Accept exception' }));
     expect(decide).toHaveBeenCalled();
   });
+  it('tells the reviewer what to check and edit for a repair', () => {
+    renderTask('event-quality', {
+      meta: {
+        severity: 'high',
+        issue_code: 'LIVENESS_STALE',
+        evidence: { liveness_status: 'unknown', last_verified_at: null },
+      },
+    });
+    const steps = screen.getByRole('region', { name: 'What to do' });
+    expect(steps).toHaveTextContent('Nobody has confirmed that this event is still happening');
+    expect(steps).toHaveTextContent('Open the ticket page or the website.');
+  });
   it('still needs a note to waive a business quality finding (server requires it)', () => {
     const decide = renderTask('business-quality');
     fireEvent.click(screen.getByRole('button', { name: 'Waive finding' }));
