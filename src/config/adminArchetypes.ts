@@ -292,6 +292,7 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   // ── G · Tree + canvas ─────────────────────────────────────────────────
   { path: 'geography', archetype: 'G', title: 'Geography', adopted: true },
   { path: 'graph', archetype: 'G', title: 'Content graph', adopted: true },
+  { path: 'process-map', archetype: 'G', title: 'Process map', adopted: true },
 
   // ── H · Registry ──────────────────────────────────────────────────────
   {

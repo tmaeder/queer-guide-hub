@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { getTaxonomyDestinations } from '@/config/taxonomyCatalog';
 import { COLOR_TOKENS, FONT_SLOTS, GLOBAL_TOKENS } from '@/components/admin/design/tokenCatalog';
 import { CLOUDFLARE_DASHBOARD_SECTIONS } from '@/integrations/supabase/cloudflare';
+import { STAGES as PROCESS_STAGES } from '@/components/admin/process-map/processMapModel';
 
 export interface AdminNavigationCount {
   count: number;
@@ -24,6 +25,7 @@ export const CONFIGURED_NAVIGATION_COUNTS: AdminNavigationCounts = {
     count: CLOUDFLARE_DASHBOARD_SECTIONS.length,
     unit: 'configured Cloudflare services',
   },
+  'process-map': { count: PROCESS_STAGES.length, unit: 'process stages' },
 };
 
 export function useAdminNavigationCounts() {
