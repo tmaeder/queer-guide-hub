@@ -43,6 +43,14 @@ comment on function public.merge_i18n_translation(text, uuid, text, text, text) 
   'Merges one machine translation into <table>.<field>_i18n in one UPDATE (99991797071187). '
   'Does not touch updated_at: no embedding or recompute reader uses *_i18n (99991797181664).';
 
+-- Prod grants execute to postgres and service_role only. A database rebuilt from the
+-- migrations (the Critical paths job) also had a PUBLIC grant, which the check below
+-- refuses; revoking it makes a rebuild match prod and changes nothing there.
+revoke execute on function public.merge_i18n_translation(text, uuid, text, text, text)
+  from public, anon, authenticated;
+grant execute on function public.merge_i18n_translation(text, uuid, text, text, text)
+  to service_role;
+
 do $verify$
 declare
   v_def text;
