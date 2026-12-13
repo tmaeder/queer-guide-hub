@@ -6,6 +6,8 @@ declare
   url_host text := substring(lower(btrim(p_url)) from '^(?:https?://)?([^/?#:@[:space:]]+)(?::[0-9]+)?(?:[/?#]|$)');
   platform_key text;
 begin
+  if url_host is null then return null; end if;
+  if url_host in ('l.facebook.com','lm.facebook.com') and p_url ~* '/l[.]php([?#]|$)' then return null; end if;
   select platform into platform_key from (values
     ('instagram','instagram.com'), ('facebook','facebook.com'), ('facebook','fb.com'),
     ('twitter','twitter.com'), ('twitter','x.com'), ('tiktok','tiktok.com'),
@@ -172,9 +174,9 @@ begin
     -- Queue old rows instead of firing expensive entity/search triggers inside
     -- the schema transaction. Social URLs and shorteners take priority.
     execute format('insert into public.contact_url_jobs(entity_table,entity_id,website_column,social_column,website,social,next_attempt_at)
-      select %L,%I,%L,%L,%I,coalesce(%I,''{}''::jsonb),now()+case when public.contact_social_platform(%I) is not null or %I ~* ''^(https?://)?(www[.])?(bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end from public.%I
-      where nullif(%I,'''') is not null or coalesce(%I,''{}''::jsonb)<>''{}''::jsonb%s on conflict do nothing',spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.web,spec.social,spec.web,spec.web,spec.tbl,spec.web,spec.social,
-      case when spec.domain is null then '' else format(' or public.contact_social_platform(%I) is not null',spec.domain) end);
+      select %L,%I,%L,%L,%I,coalesce(%I,''{}''::jsonb),now()+case when %I ~* ''^(https?://)?([a-z]+[.])?(instagram[.]com|facebook[.]com|twitter[.]com|x[.]com|bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end from public.%I
+      where nullif(%I,'''') is not null or coalesce(%I,''{}''::jsonb)<>''{}''::jsonb%s on conflict do nothing',spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.web,spec.social,spec.web,spec.tbl,spec.web,spec.social,
+      case when spec.domain is null then '' else format(' or (%I is not null and public.contact_social_platform(%I) is not null)',spec.domain,spec.domain) end);
   end loop;
 end;
 $$;

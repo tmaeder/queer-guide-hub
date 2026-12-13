@@ -1,18 +1,60 @@
 import { assertPublicHttpUrl } from "./ssrf-guard.ts";
-import { isLoginWallUrl } from "./social.ts";
+import { isLoginWallUrl, unwrapLoginWall } from "./social.ts";
 
 export function cleanContactUrl(raw: string): string {
-  const url = assertPublicHttpUrl(
-    /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`,
-  );
+  const normalized = /^https?:\/\//i.test(raw.trim())
+    ? raw.trim()
+    : `https://${raw.trim()}`;
+  let url = assertPublicHttpUrl(unwrapLoginWall(normalized) ?? normalized);
+  for (let hop = 0; hop < 5; hop++) {
+    const host = url.hostname.toLowerCase();
+    const targetKey = /(^|\.)awin1\.com$/.test(host)
+      ? "ued"
+      : /(^|\.)linksynergy\.com$/.test(host)
+      ? "murl"
+      : /(^|\.)(anrdoezrs|dpbolvw|jdoqocy|kqzyfj|tkqlhce)\.net$/.test(host)
+      ? "url"
+      : /(^|\.)(redirectingat\.com|tradedoubler\.com)$/.test(host)
+      ? "url"
+      : /(^|\.)viglink\.com$/.test(host)
+      ? "u"
+      : host === "prf.hn"
+      ? "destination"
+      : /^(?:l|lm)\.facebook\.com$/.test(host) && url.pathname === "/l.php"
+      ? "u"
+      : /^(?:www\.)?google\.com$/.test(host) && url.pathname === "/url"
+      ? (url.searchParams.has("url") ? "url" : "q")
+      : null;
+    if (!targetKey) break;
+    let target = url.searchParams.get(targetKey);
+    if (!target) break;
+    for (
+      let decode = 0;
+      decode < 2 && !/^https?:\/\//i.test(target);
+      decode++
+    ) {
+      try {
+        target = decodeURIComponent(target);
+      } catch {
+        break;
+      }
+    }
+    if (!/^https?:\/\//i.test(target)) break;
+    url = assertPublicHttpUrl(target);
+  }
   if (url.username || url.password) {
     throw new Error("URL credentials are not allowed");
   }
   for (const key of [...url.searchParams.keys()]) {
     if (
-      /^(utm_.+|fbclid|gclid|dclid|msclkid|igshid|igsh|mc_cid|mc_eid)$/i.test(
-        key,
-      )
+      /^(utm_.+|mtm_.+|pk_(campaign|kwd|source|medium|content)|hsa_.+|fbclid|gclid|dclid|msclkid|gbraid|wbraid|igshid|igsh|mc_cid|mc_eid|_ga|_gl|srsltid|mkt_tok|vero_id|aff|affid|aff_id|affiliate|affiliate_id|affiliateid|aff_sub\d*|ref|ref_|refid|ref_id|referrer|referral|referral_code|refcode|partner|partner_id|partnerid|clickid|click_id|clickref|click_ref|irclickid|irgwc|ranmid|ranear|raneaid|ransiteid|zanpid|awc|subid|sub_id|tracking|tracking_id)$/i
+        .test(
+          key,
+        ) ||
+      /(^|\.)amazon\.[a-z.]+$/i.test(url.hostname) &&
+        /^(tag|linkcode|camp|creative|creativeasin|ascsubtag)$/i.test(key) ||
+      /(^|\.)(youtube\.com|youtu\.be|spotify\.com)$/i.test(url.hostname) &&
+        /^(si|feature)$/i.test(key)
     ) url.searchParams.delete(key);
   }
   return url.href;

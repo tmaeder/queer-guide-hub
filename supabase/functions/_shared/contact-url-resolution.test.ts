@@ -8,6 +8,53 @@ import {
 } from "./contact-url-resolution.ts";
 
 const dns = () => Promise.resolve(["93.184.216.34"]);
+
+Deno.test("contact cleaner unwraps affiliate destinations and strips commission parameters", () => {
+  const target =
+    "https://example.org/event?id=123&ref=partner&aff_id=456&utm_medium=affiliate#tickets";
+  assertEquals(
+    cleanContactUrl(
+      `https://www.awin1.com/cread.php?awinmid=1&awinaffid=2&ued=${
+        encodeURIComponent(target)
+      }`,
+    ),
+    "https://example.org/event?id=123#tickets",
+  );
+  assertEquals(
+    cleanContactUrl(
+      "https://www.amazon.de/dp/B123?tag=commission-21&linkCode=abc&ascsubtag=test&psc=1",
+    ),
+    "https://www.amazon.de/dp/B123?psc=1",
+  );
+  assertEquals(
+    cleanContactUrl(
+      "https://youtube.com/watch?v=abc&si=tracking&feature=share",
+    ),
+    "https://youtube.com/watch?v=abc",
+  );
+  assertEquals(
+    cleanContactUrl(
+      "https://example.org/?tag=festival&id=123&referral_code=abc",
+    ),
+    "https://example.org/?tag=festival&id=123",
+  );
+});
+
+Deno.test("affiliate wrappers cannot unwrap private or non-HTTP destinations", () => {
+  let blocked = false;
+  try {
+    cleanContactUrl(
+      "https://www.awin1.com/cread.php?ued=http%3A%2F%2F127.0.0.1%2F",
+    );
+  } catch {
+    blocked = true;
+  }
+  assertEquals(blocked, true);
+  assertEquals(
+    cleanContactUrl("https://example.org/?url=https%3A%2F%2Fother.org%2F"),
+    "https://example.org/?url=https%3A%2F%2Fother.org%2F",
+  );
+});
 function mockFetch(routes: Record<string, Response>): typeof fetch {
   return ((url: string | URL | Request, init?: RequestInit) => {
     assertEquals(init?.redirect, "manual");
