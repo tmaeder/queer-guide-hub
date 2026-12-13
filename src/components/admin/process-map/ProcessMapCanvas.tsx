@@ -6,7 +6,6 @@ import {
   Controls,
   MarkerType,
   type Edge,
-  type SmoothStepEdge,
   type Node,
   type NodeProps,
   type NodeTypes,
@@ -151,7 +150,7 @@ function Inner({ summaries, metrics, totals, selected, onSelect }: Props) {
             strokeDasharray: e.loop ? '6 5' : undefined,
             opacity: selected && !touchesSelection ? 0.15 : 0.9,
           },
-        } satisfies SmoothStepEdge;
+        };
       }),
     [metrics, summaries, selected],
   );
