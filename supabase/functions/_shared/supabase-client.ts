@@ -17,8 +17,10 @@ const baseCorsHeaders = {
  * Build CORS headers with origin validation.
  * Returns the request origin only if it's in the allowlist.
  */
-export function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('Origin') ?? ''
+export function getCorsHeaders(req?: Request): Record<string, string> {
+  // Optional: a server-to-server caller (cron, job-runner) sends no Origin, and
+  // a helper that forgets to pass req must not turn every response into a 500.
+  const origin = req?.headers.get('Origin') ?? ''
   return {
     ...baseCorsHeaders,
     Vary: 'Origin',
