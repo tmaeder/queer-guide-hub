@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (auth instanceof Response) return auth;
   try {
     const body = await req.json().catch(() => ({}));
-    const seed = await db.rpc("seed_contact_url_jobs", { p_limit: 1000 });
+    const seed = await db.rpc("seed_contact_url_jobs", { p_limit: 50 });
     if (seed.error) throw seed.error;
     const { data: jobs, error } = await db.rpc("claim_contact_url_jobs", {
       p_limit: boundedInt(body.batch_size, 100, 500),
