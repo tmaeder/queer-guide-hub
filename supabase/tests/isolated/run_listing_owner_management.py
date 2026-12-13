@@ -51,6 +51,10 @@ returns void language sql as $$ insert into public.test_email_log values(p_key,p
 update public.organizations set website='https://www.test-org.example' where slug='test-org';
 update public.venues set website='https://test-venue.example/home' where slug='test-venue';
 update public.hotels set website='http://test-hotel.example' where slug='test-hotel';
+create schema extensions;
+create extension pgcrypto with schema extensions;
+update public.venues set email='Info@Test-Venue.example' where slug='test-venue';
+update public.hotels set email='frontdesk@gmail.com' where slug='test-hotel';
 """
 
 with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
@@ -61,8 +65,10 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         migrations_dir = ROOT / 'supabase/migrations'
         migration = next(migrations_dir.glob('*_verified_listing_owners.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_owner_domain_claims.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_claim_invitations.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
+        checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
         native_checks = """
 begin;
 insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');

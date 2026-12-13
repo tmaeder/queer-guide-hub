@@ -1,0 +1,1 @@
+-- Checks for the listing_claim_invitations migration. Run by supabase/tests/isolated/run_listing_owner_management.py.

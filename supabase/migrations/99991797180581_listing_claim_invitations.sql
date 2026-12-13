@@ -1,0 +1,13 @@
+-- Listing claims: prove control of the listing's published email.
+--
+-- A signed-in claimant asks us to email a one-time link to the address on a
+-- venue, organization or hotel. Opening the link (as the same account) creates
+-- the ownership claim. It is verified instantly when the address is trustworthy
+-- (its domain is the listing's own website, by the same rules as the email-domain
+-- claim, and the listing's email did not change in the last 30 days); otherwise
+-- the claim is pending for admin review.
+--
+-- listing_claim_invitations also carries the admin outreach invitations added
+-- later (origin = 'outreach'). Only token hashes are stored. The raw token is in
+-- the email body (email_outbox.payload, service-role only); self-service links
+-- expire after 24 hours and work once.
