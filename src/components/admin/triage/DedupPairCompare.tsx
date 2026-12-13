@@ -137,7 +137,7 @@ export function DedupPairCompare({
     );
   }
 
-  const sideHeader = (side: Side, role: 'Keeping' | 'Merging away', id?: string) => (
+  const sideHeader = (side: Side, role: 'Keeping' | 'Merging away', id?: string, other?: Side) => (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-xs2 font-bold uppercase tracking-label text-muted-foreground">
         {role}
@@ -145,8 +145,13 @@ export function DedupPairCompare({
       <span className="truncate font-bold">{fmt(side?.title)}</span>
       {!side && <span className="text-13 text-destructive">Record no longer exists</span>}
       {onFlip && id && id !== keepId && (
-        <Button size="sm" variant="outline" className="mt-1 self-start" onClick={() => onFlip(id)}>
-          Keep this one instead
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-1 h-auto self-start whitespace-normal text-left"
+          onClick={() => onFlip(id)}
+        >
+          Keep “{fmt(side?.title)}”, merge “{fmt(other?.title)}” into it
         </Button>
       )}
     </div>
@@ -168,12 +173,12 @@ export function DedupPairCompare({
               {conflicts} conflicting field{conflicts === 1 ? '' : 's'}
             </Badge>
           )}
-          {flipped && <Badge variant="default">canonical flipped</Badge>}
+          {flipped && <Badge variant="default">Surviving record changed</Badge>}
         </span>
       }
       routeLine={typeof meta?.reason === 'string' ? meta.reason : null}
-      leftHeader={sideHeader(keep, 'Keeping', keepIdStr)}
-      rightHeader={sideHeader(drop, 'Merging away', dropIdStr)}
+      leftHeader={sideHeader(keep, 'Keeping', keepIdStr, drop)}
+      rightHeader={sideHeader(drop, 'Merging away', dropIdStr, keep)}
       rows={
         fieldsEditable
           ? rows.filter((row) =>

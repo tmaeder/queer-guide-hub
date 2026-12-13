@@ -145,4 +145,20 @@ describe('surviving record', () => {
     expect(screen.getByText('Keeping').parentElement).toHaveTextContent('Club B');
     expect(screen.getByText('Merging away').parentElement).toHaveTextContent('Club A');
   });
+
+  it('names both records on the swap button', () => {
+    const onFlip = vi.fn();
+    render(
+      <MemoryRouter>
+        <DedupPairCompare
+          entityType="venue"
+          meta={{ keep: { id: 'keep', title: 'Club A' }, drop: { id: 'drop', title: 'Club B' } }}
+          keepId="keep"
+          onFlip={onFlip}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Keep “Club B”, merge “Club A” into it' }));
+    expect(onFlip).toHaveBeenCalledWith('drop');
+  });
 });
