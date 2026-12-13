@@ -2,120 +2,172 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const mocks = vi.hoisted(() => {
-  const supabase = {
-    from: vi.fn(() => ({
-      select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: [], error: null }),
-    })),
-    rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
-  };
-  return { supabase };
-});
+const mocks = vi.hoisted(() => ({ isAdmin: true, rows: [] as unknown[] }));
 
-vi.mock('@/integrations/supabase/client', () => ({ supabase: mocks.supabase }));
-vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => ({ isAdmin: true }) }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { rpc: vi.fn().mockResolvedValue({ data: null, error: null }) },
+}));
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedFrom: () => {
+    const q = {
+      select: () => q,
+      order: () => Promise.resolve({ data: mocks.rows, error: null }),
+      eq: () => q,
+      limit: () => Promise.resolve({ data: [], error: null }),
+    };
+    return q;
+  },
+}));
+vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => ({ isAdmin: mocks.isAdmin }) }));
 vi.mock('@/components/admin/command-palette/useAdminCommandActions', () => ({
   useRegisterAdminCommandAction: () => {},
 }));
-
-const sampleAutomation = {
-  id: '1',
-  slug: 'event_auto_archive',
-  name: 'Auto-archive past events',
-  description: 'Flip stale events',
-  managed_by: 'system' as const,
-  enabled: true,
-  schedule: '30 3 * * *',
-  last_run_at: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
-  last_run_status: 'success',
-  trigger: { type: 'schedule' },
-  conditions: [{ field: 'status', op: 'eq', value: 'active' }],
-  action: { type: 'set_status', table: 'events', value: 'completed' },
-  created_at: new Date(Date.now() - 86400e3 * 7).toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
-const sampleRun = {
-  id: 1,
-  automation_slug: 'event_auto_archive',
-  started_at: new Date(Date.now() - 3600e3).toISOString(),
-  finished_at: new Date(Date.now() - 3590e3).toISOString(),
-  status: 'success' as const,
-  items_examined: 12,
-  items_changed: 12,
-  summary: { rule: 'status=active -> completed' },
-  error: null,
-};
+vi.mock('../ProcessMap', () => ({ default: () => <div data-testid="process-map" /> }));
+vi.mock('../AdminDataSources', () => ({ default: () => <div data-testid="sources" /> }));
+vi.mock('@/components/admin/pipeline-builder/UnifiedDataOps', () => ({
+  default: () => <div data-testid="pipelines" />,
+}));
 
 import AdminAutomation from '../AdminAutomation';
+import { filterItems, type Item } from '@/components/admin/automation/AutomationList';
 
-function setupQueryResponses(rows: (typeof sampleAutomation)[], runs: (typeof sampleRun)[]) {
-  mocks.supabase.from.mockImplementation((table: string) => {
-    if (table === 'admin_automations') {
-      return {
-        select: vi.fn().mockReturnThis(),
-        order: vi.fn().mockImplementation(function (this: unknown) {
-          return Object.assign(this as object, {
-            then: (resolve: (v: unknown) => void) => resolve({ data: rows, error: null }),
-          });
-        }),
-      } as never;
-    }
-    if (table === 'admin_automation_runs') {
-      return {
-        select: vi.fn().mockReturnThis(),
-        order: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockResolvedValue({ data: runs, error: null }),
-        eq: vi.fn().mockReturnThis(),
-      } as never;
-    }
-    return {} as never;
-  });
-}
+const row = (slug: string, extra: Record<string, unknown> = {}) => ({
+  id: slug,
+  slug,
+  name: slug,
+  description: null,
+  enabled: true,
+  schedule: '*/5 * * * *',
+  last_run_at: new Date(Date.now() - 60_000).toISOString(),
+  last_run_status: 'success',
+  consecutive_failures: 0,
+  auto_pause_threshold: 3,
+  lifecycle_state: null,
+  trigger: { type: 'schedule' },
+  conditions: [],
+  action: { type: 'cron', job: { function: `source-${slug.split('_').pop()}` } },
+  ...extra,
+});
 
-function wrap(node: React.ReactNode, path = '/admin/automation') {
+function renderAt(path: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return (
-    <MemoryRouter initialEntries={[path]}>
-      <QueryClientProvider client={qc}>{node}</QueryClientProvider>
-    </MemoryRouter>
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/admin/automation" element={<AdminAutomation section="overview" />} />
+          <Route path="/admin/automation/list" element={<AdminAutomation section="list" />} />
+          <Route path="/admin/automation/sources" element={<AdminAutomation section="sources" />} />
+          <Route
+            path="/admin/automation/pipelines"
+            element={<AdminAutomation section="pipelines" />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
-describe('AdminAutomation', () => {
+describe('Automation area', () => {
   beforeEach(() => {
-    mocks.supabase.from.mockReset();
-    mocks.supabase.rpc.mockReset();
-    setupQueryResponses([sampleAutomation], [sampleRun]);
+    mocks.isAdmin = true;
+    mocks.rows = [];
   });
 
-  it('renders header, registry table, recent runs section', async () => {
-    render(wrap(<AdminAutomation />));
-    expect(await screen.findByRole('heading', { name: /^Automation$/i })).toBeTruthy();
-    expect(screen.getByText(/Registered automations/i)).toBeTruthy();
-    expect(screen.getByText(/Recent runs/i)).toBeTruthy();
+  it('opens on the overview with exactly one h1', async () => {
+    renderAt('/admin/automation');
+    expect(await screen.findByTestId('process-map')).toBeInTheDocument();
+    const h1s = screen.getAllByRole('heading', { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toHaveTextContent('Automation');
   });
 
-  it('opens the requested automation from an inventory deep link', async () => {
-    render(wrap(<AdminAutomation />, '/admin/automation?automation=event_auto_archive'));
-    expect(await screen.findByRole('dialog')).toHaveTextContent(sampleAutomation.description);
+  it.each([
+    ['/admin/automation/sources', 'sources'],
+    ['/admin/automation/pipelines', 'pipelines'],
+  ])('renders %s', async (path, testId) => {
+    renderAt(path);
+    expect(await screen.findByTestId(testId)).toBeInTheDocument();
   });
 
-  it('shows Pause all + Resume all header buttons for admins', () => {
-    render(wrap(<AdminAutomation />));
-    expect(screen.getByRole('button', { name: /^Pause all$/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Resume all$/ })).toBeTruthy();
+  it('hides admin-only sections from moderators', async () => {
+    mocks.isAdmin = false;
+    renderAt('/admin/automation/pipelines');
+    expect(await screen.findByRole('alert')).toHaveTextContent('only available to administrators');
+    expect(screen.queryByRole('link', { name: /Pipelines/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Automations/ })).toBeInTheDocument();
   });
 
-  it('shows Recent runs prompt when no filter active', () => {
-    render(wrap(<AdminAutomation />));
-    expect(screen.getByText(/"Filter runs" on any automation row/i)).toBeTruthy();
+  it('lists automations in plain language, failing first', async () => {
+    mocks.rows = [
+      row('ev_fill_eventbrite'),
+      row('ev_fill_qcal', { last_run_status: 'error', consecutive_failures: 2 }),
+    ];
+    renderAt('/admin/automation/list');
+    expect(await screen.findByText('Fetches new events from Eventbrite')).toBeInTheDocument();
+    const groups = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(groups[0]).toMatch(/Needs attention \(1\)/);
+    expect(screen.getByText('Failed 2 times in a row')).toBeInTheDocument();
+  });
+
+  it('sends old ?automation= links to the list', async () => {
+    mocks.rows = [row('ev_fill_eventbrite')];
+    renderAt('/admin/automation?automation=ev_fill_eventbrite');
+    await waitFor(() =>
+      expect(screen.getAllByText('Fetches new events from Eventbrite').length).toBeGreaterThan(0),
+    );
+  });
+});
+
+describe('filterItems', () => {
+  const item = (slug: string, extra: Partial<Item> = {}): Item =>
+    ({
+      slug,
+      name: slug,
+      description: null,
+      enabled: true,
+      schedule: null,
+      last_run_at: '2026-12-01T00:00:00Z',
+      last_run_status: 'success',
+      consecutive_failures: 0,
+      lifecycle_state: null,
+      action_type: 'cron',
+      trigger_type: 'schedule',
+      uses_job: true,
+      target: null,
+      row: {} as Item['row'],
+      ...extra,
+    }) as Item;
+  const all = [
+    item('ev_fill_eventbrite', { target: 'source-eventbrite' }),
+    item('news_fill_rss', { target: 'source-rss-news' }),
+    item('vn_drain_validate', { target: 'pipeline-validate', enabled: false }),
+    item('push_dm', { last_run_status: 'error' }),
+  ];
+  const f = { q: '', status: 'all' as const, area: 'all' as const, step: 'all' as const };
+
+  it('filters by search text, area, step and status', () => {
+    expect(filterItems(all, { ...f, q: 'eventbrite' }).map((a) => a.slug)).toEqual([
+      'ev_fill_eventbrite',
+    ]);
+    expect(filterItems(all, { ...f, area: 'news' }).map((a) => a.slug)).toEqual(['news_fill_rss']);
+    expect(filterItems(all, { ...f, step: 'source' })).toHaveLength(2);
+    expect(filterItems(all, { ...f, status: 'paused' }).map((a) => a.slug)).toEqual([
+      'vn_drain_validate',
+    ]);
+    expect(filterItems(all, { ...f, status: 'attention' }).map((a) => a.slug)).toEqual(['push_dm']);
+  });
+
+  it('treats an automation the system paused after failures as needing attention', () => {
+    const a = item('x', {
+      enabled: false,
+      last_run_status: 'auto_paused',
+      consecutive_failures: 3,
+    });
+    expect(filterItems([a], { ...f, status: 'attention' })).toHaveLength(1);
   });
 });

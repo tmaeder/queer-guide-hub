@@ -4,7 +4,7 @@
  * A single-column priority feed, not a dashboard. It answers three questions in
  * a fixed order: what needs me, what is broken, where do I go. Everything else
  * is a report and lives on its own page (/admin/inbox, /admin/quality,
- * /admin/pipelines, /admin/automation).
+ * /admin/automation/pipelines, /admin/automation).
  *
  * It replaced a fourteen-widget bento on a hard `grid-cols-12` with no
  * breakpoint, where a `sm` widget rendered ~90px wide on a phone holding a
@@ -141,11 +141,7 @@ export default function AdminOperationalOverview() {
               aria-label={refreshing ? 'Refreshing cockpit' : 'Refresh cockpit'}
               aria-busy={refreshing}
             >
-              <RefreshCw
-                size={15}
-                className="mr-1.5"
-                aria-hidden
-              />
+              <RefreshCw size={15} className="mr-1.5" aria-hidden />
               {refreshing ? 'Refreshing…' : 'Refresh'}
             </Button>
           </>

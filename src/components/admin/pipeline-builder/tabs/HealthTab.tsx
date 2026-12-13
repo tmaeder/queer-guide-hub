@@ -527,7 +527,7 @@ export default function HealthTab() {
               size="sm"
               variant="outline"
               className="h-7 text-xs"
-              onClick={() => navigate('/admin/pipelines')}
+              onClick={() => navigate('/admin/automation/pipelines')}
             >
               <Zap className="h-3.5 w-3.5 mr-1.5" /> Open Builder
             </Button>

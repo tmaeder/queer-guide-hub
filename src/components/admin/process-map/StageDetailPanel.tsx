@@ -73,7 +73,7 @@ function AutomationRow({ a }: { a: ProcessAutomation }) {
                 {a.schedule && ` · ${a.schedule}`}
               </span>
               <Link
-                to={`/admin/automation?automation=${encodeURIComponent(a.slug)}`}
+                to={`/admin/automation/list?automation=${encodeURIComponent(a.slug)}`}
                 className="inline-flex items-center gap-1 font-medium text-foreground"
               >
                 Open in Automations
@@ -124,9 +124,11 @@ interface Props {
   stage: StageDef | null;
   summary: StageSummary | null;
   metrics: ProcessMetrics;
+  /** Opens this step's automations in the full list, with filters applied. */
+  listHref?: string;
 }
 
-export default function StageDetailPanel({ stage, summary, metrics }: Props) {
+export default function StageDetailPanel({ stage, summary, metrics, listHref }: Props) {
   if (!stage || !summary) {
     return (
       <div className="flex flex-col gap-2 text-13 text-muted-foreground">
@@ -171,9 +173,14 @@ export default function StageDetailPanel({ stage, summary, metrics }: Props) {
       )}
 
       <div>
-        <h3 className="m-0 mb-2 text-15 font-bold">
-          What runs here ({summary.automations.length})
-        </h3>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="m-0 text-15 font-bold">What runs here ({summary.automations.length})</h3>
+          {listHref && summary.automations.length > 0 && (
+            <Link to={listHref} className="text-13 font-medium">
+              Open in list
+            </Link>
+          )}
+        </div>
         {summary.automations.length === 0 ? (
           <p className="m-0 text-13 text-muted-foreground">
             No automation of its own. This step is driven by the steps around it.

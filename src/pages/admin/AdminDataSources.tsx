@@ -263,7 +263,7 @@ function SourceDialog({
   );
 }
 
-export default function AdminDataSources() {
+export default function AdminDataSources({ embedded = false }: { embedded?: boolean } = {}) {
   const { isAdmin, loading: rolesLoading } = useAdminRoles();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
@@ -450,7 +450,7 @@ export default function AdminDataSources() {
 
   if (!rolesLoading && !isAdmin) {
     return (
-      <AdminRegistryFrame title="Data sources">
+      <AdminRegistryFrame title="Data sources" embedded={embedded}>
         <p className="p-4" role="alert">
           Administrator access required.
         </p>
@@ -461,10 +461,11 @@ export default function AdminDataSources() {
   return (
     <AdminRegistryFrame
       title="Data sources"
+      embedded={embedded}
       actions={
         <>
           <Button asChild variant="outline">
-            <Link to="/admin/pipelines?tab=sources">Advanced source tools</Link>
+            <Link to="/admin/automation/pipelines?tab=sources">Advanced source tools</Link>
           </Button>
           <Button
             aria-label="Refresh data sources"

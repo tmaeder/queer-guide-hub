@@ -19,7 +19,7 @@ import {
 
 const RECENT_MS = 15 * 60_000;
 
-export default function ProcessMap() {
+export default function ProcessMap({ embedded = false }: { embedded?: boolean } = {}) {
   const { data, isLoading, error, dataUpdatedAt } = useProcessMap();
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
@@ -27,8 +27,8 @@ export default function ProcessMap() {
   const selected = (params.get('stage') as StageId | null) ?? null;
 
   useEffect(() => {
-    document.title = 'Process map · Admin · Queer Guide';
-  }, []);
+    if (!embedded) document.title = 'Process map · Admin · Queer Guide';
+  }, [embedded]);
 
   const setParam = (key: string, value: string | null) =>
     setParams(
@@ -77,6 +77,13 @@ export default function ProcessMap() {
   }, [automations]);
 
   const stage = STAGES.find((s) => s.id === selected) ?? null;
+  const listHref = (id: StageId) => {
+    const p = new URLSearchParams();
+    if (id !== 'schedule') p.set('step', id);
+    if (domain) p.set('area', domain);
+    const qs = p.toString();
+    return `/admin/automation/list${qs ? `?${qs}` : ''}`;
+  };
   const stageSummary =
     selected === 'schedule' ? scheduleSummary : selected ? summaries[selected] : null;
 
@@ -96,7 +103,7 @@ export default function ProcessMap() {
 
   return (
     <div className="flex flex-col gap-4">
-      <AdminArchetypeHeader title="Process map" />
+      {!embedded && <AdminArchetypeHeader title="Process map" />}
       <p className="m-0 max-w-reading text-13 leading-relaxed text-muted-foreground">
         How content moves through Queer Guide: from a source, through checks and review, onto the
         site, and how background automations keep it up to date. Live data, refreshed every 30
@@ -136,7 +143,12 @@ export default function ProcessMap() {
             />
           </div>
           <aside className="w-96 shrink-0 overflow-y-auto rounded-container bg-muted p-4">
-            <StageDetailPanel stage={stage} summary={stageSummary} metrics={data.metrics} />
+            <StageDetailPanel
+              stage={stage}
+              summary={stageSummary}
+              metrics={data.metrics}
+              listHref={stage ? listHref(stage.id) : undefined}
+            />
           </aside>
         </div>
       )}
@@ -163,7 +175,12 @@ export default function ProcessMap() {
                 </button>
                 {open && (
                   <div className="mt-4">
-                    <StageDetailPanel stage={s} summary={sum} metrics={data.metrics} />
+                    <StageDetailPanel
+                      stage={s}
+                      summary={sum}
+                      metrics={data.metrics}
+                      listHref={listHref(s.id)}
+                    />
                   </div>
                 )}
               </div>

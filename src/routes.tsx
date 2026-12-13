@@ -1,4 +1,5 @@
 import { localizedRedirectTarget } from '@/lib/localizedRedirectTarget';
+import { RedirectWithSearch } from '@/components/admin/RedirectWithSearch';
 import { GovernanceRedirect } from '@/components/admin/GovernanceRedirect';
 import React, { Suspense } from 'react';
 import { Route, Navigate, useLocation, useParams } from 'react-router';
@@ -120,11 +121,8 @@ const AdminMailbox = lazyRetry(() => import('./pages/admin/AdminMailbox'));
 const AdminDiagnostics = lazyRetry(() => import('./pages/admin/QualityHub'));
 const AdminTrash = lazyRetry(() => import('./pages/admin/AdminTrash'));
 const ContentGraph = lazyRetry(() => import('./pages/admin/ContentGraph'));
-const ProcessMap = lazyRetry(() => import('./pages/admin/ProcessMap'));
 const EmailUpdates = lazyRetry(() => import('./pages/EmailUpdates'));
 const EmailPlatform = lazyRetry(() => import('./pages/admin/EmailPlatform'));
-const AdminPipelines = lazyRetry(() => import('./pages/admin/AdminPipelines'));
-const AdminDataSources = lazyRetry(() => import('./pages/admin/AdminDataSources'));
 
 const AdminSearchIntelligence = lazyRetry(() => import('./pages/admin/AdminSearchIntelligence'));
 const AdminDesignSystem = lazyRetry(() => import('./pages/admin/DesignSystem'));
@@ -491,23 +489,36 @@ export const AppRoutes = () => {
           {/* Legacy import URLs retain bookmarks while Sources owns the tools. */}
           <Route
             path="imports/email-ingestions"
-            element={<Navigate to="/admin/pipelines?tab=sources&sub=email" replace />}
+            element={<Navigate to="/admin/automation/pipelines?tab=sources&sub=email" replace />}
           />
           <Route
             path="imports/data"
-            element={<Navigate to="/admin/pipelines?tab=sources&sub=imports" replace />}
+            element={<Navigate to="/admin/automation/pipelines?tab=sources&sub=imports" replace />}
           />
-          <Route path="imports/*" element={<Navigate to="/admin/pipelines" replace />} />
-          <Route path="imports" element={<Navigate to="/admin/pipelines" replace />} />
-          <Route path="workflows" element={<Navigate to="/admin/pipelines" replace />} />
-          <Route path="pipelines" element={<AdminPipelines />} />
-          <Route path="data-sources" element={<AdminDataSources />} />
+          <Route path="imports/*" element={<Navigate to="/admin/automation/pipelines" replace />} />
+          <Route path="imports" element={<Navigate to="/admin/automation/pipelines" replace />} />
+          <Route path="workflows" element={<Navigate to="/admin/automation/pipelines" replace />} />
+          {/* Folded into the Automation area; query strings survive the redirect. */}
+          <Route
+            path="pipelines"
+            element={<RedirectWithSearch to="/admin/automation/pipelines" />}
+          />
+          <Route
+            path="data-sources"
+            element={<RedirectWithSearch to="/admin/automation/sources" />}
+          />
           <Route
             path="ingestion-rules"
-            element={<Navigate to="/admin/pipelines?tab=sources&sub=imports" replace />}
+            element={<Navigate to="/admin/automation/pipelines?tab=sources&sub=imports" replace />}
           />
-          <Route path="pipelines/dashboard" element={<Navigate to="/admin/pipelines" replace />} />
-          <Route path="scraping" element={<Navigate to="/admin/pipelines?tab=sources" replace />} />
+          <Route
+            path="pipelines/dashboard"
+            element={<Navigate to="/admin/automation/pipelines" replace />}
+          />
+          <Route
+            path="scraping"
+            element={<Navigate to="/admin/automation/pipelines?tab=sources" replace />}
+          />
 
           {/* Review & Workflow section -- unified dashboard */}
           <Route path="review" element={<ReviewRedirect />} />
@@ -515,8 +526,11 @@ export const AppRoutes = () => {
           <Route path="diagnostics" element={<AdminDiagnostics />} />
           <Route path="editorial-tools" element={<AdminPlacesEditorial />} />
           <Route path="inbox" element={<GovernanceRedirect mode="triage" />} />
-          <Route path="automation" element={<AdminAutomation />} />
-          <Route path="process-map" element={<ProcessMap />} />
+          <Route path="automation" element={<AdminAutomation section="overview" />} />
+          <Route path="automation/list" element={<AdminAutomation section="list" />} />
+          <Route path="automation/sources" element={<AdminAutomation section="sources" />} />
+          <Route path="automation/pipelines" element={<AdminAutomation section="pipelines" />} />
+          <Route path="process-map" element={<RedirectWithSearch to="/admin/automation" />} />
           <Route path="feedback" element={<AdminFeedback />} />
           <Route
             path="moderation"
@@ -660,7 +674,10 @@ export const AppRoutes = () => {
           <Route path="news-authors/articles" element={<AdminNewsAuthorArticles />} />
           <Route path="news-sources" element={<AdminNewsSources />} />
           <Route path="cms" element={<Navigate to="/admin/content" replace />} />
-          <Route path="import-hub" element={<Navigate to="/admin/pipelines" replace />} />
+          <Route
+            path="import-hub"
+            element={<Navigate to="/admin/automation/pipelines" replace />}
+          />
           <Route path="festivals" element={<Navigate to="/admin/events" replace />} />
           <Route
             path="venue-services"

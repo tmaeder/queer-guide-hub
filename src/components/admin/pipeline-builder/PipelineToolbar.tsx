@@ -545,7 +545,7 @@ export default function PipelineToolbar(p: Props) {
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() => p.navigate('/admin/pipelines?tab=monitor')}
+          onClick={() => p.navigate('/admin/automation/pipelines?tab=monitor')}
         >
           <BarChart3 className="h-3 w-3 mr-1" /> Monitor
         </Button>
