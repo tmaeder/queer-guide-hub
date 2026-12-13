@@ -2348,7 +2348,7 @@
         "E_INVALID_START_DATE": "Non è stato possibile leggere la data di inizio.",
         "E_INVALID_END_DATE": "Non è stato possibile leggere la data di fine.",
         "E_END_BEFORE_START": "La data di fine è precedente alla data di inizio.",
-        "E_TITLE_TOO_SHORT": "Il titolo è troppo corto.",
+        "E_TITLE_TOO_SHORT": "Il titolo è troppo corto: servono almeno 3 caratteri.",
         "E_ENTITY_TYPE_MISMATCH": "Non sembra del tipo con cui l’hai inviato.",
         "generic": "Non ha superato un controllo automatico."
       }

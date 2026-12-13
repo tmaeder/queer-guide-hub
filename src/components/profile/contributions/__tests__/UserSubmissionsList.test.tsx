@@ -163,6 +163,17 @@ describe('UserSubmissionsList rejection reasons', () => {
 });
 
 describe('describeRejection', () => {
+  it('states the title minimum in English and German', async () => {
+    const short = [{ code: 'E_TITLE_TOO_SHORT', title: 'x' }];
+    expect(describeRejection(short, i18n.t, 'en')).toEqual([
+      'The title is too short: it needs at least 3 characters.',
+    ]);
+    await i18n.changeLanguage('de');
+    expect(describeRejection(short, i18n.t, 'de')).toEqual([
+      'Der Titel ist zu kurz: Er braucht mindestens 3 Zeichen.',
+    ]);
+  });
+
   const rows = [
     { code: 'E_MISSING_START_DATE', title: 'x' },
     { code: 'E_UNKNOWN', title: 'Some registry title' },

@@ -1631,7 +1631,7 @@
         "E_INVALID_START_DATE": "The start date could not be read.",
         "E_INVALID_END_DATE": "The end date could not be read.",
         "E_END_BEFORE_START": "The end date is before the start date.",
-        "E_TITLE_TOO_SHORT": "The title is too short.",
+        "E_TITLE_TOO_SHORT": "The title is too short: it needs at least 3 characters.",
         "E_ENTITY_TYPE_MISMATCH": "This does not look like the type you submitted it as.",
         "generic": "It failed an automatic check."
       }
