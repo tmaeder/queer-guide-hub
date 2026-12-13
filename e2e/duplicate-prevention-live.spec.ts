@@ -131,7 +131,7 @@ test.describe('authenticated prevention boundary', () => {
       );
       expect(automation?.enabled).toBe(true);
       expect(automation.last_run_status).toBe('success');
-      await page.goto(`/admin/automation?automation=${slug}`);
+      await page.goto(`/admin/automation/list?automation=${slug}`);
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible({ timeout: 25000 });
       await expect(dialog).toContainText(automation.name);

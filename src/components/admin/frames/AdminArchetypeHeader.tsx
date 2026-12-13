@@ -22,6 +22,12 @@ interface AdminArchetypeHeaderProps {
   filters?: React.ReactNode;
   /** Right-aligned button cluster. Primary action last, as in the mocks. */
   actions?: React.ReactNode;
+  /**
+   * `h2` when the page is rendered as a tab inside a hub that owns the h1
+   * (the Automation area embeds Sources and Pipelines this way). Breadcrumbs
+   * are suppressed then too; the hub draws them once.
+   */
+  headingLevel?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -33,12 +39,14 @@ export function AdminArchetypeHeader({
   routeLine,
   filters,
   actions,
+  headingLevel = 'h1',
   className,
 }: AdminArchetypeHeaderProps) {
   const location = useLocation();
-  const breadcrumbs = hasAdoptedFrame(location.pathname)
-    ? getBreadcrumbsForRoute(location.pathname).slice(0, -1)
-    : [];
+  const breadcrumbs =
+    headingLevel === 'h1' && hasAdoptedFrame(location.pathname)
+      ? getBreadcrumbsForRoute(location.pathname).slice(0, -1)
+      : [];
 
   return (
     <header
@@ -72,7 +80,11 @@ export function AdminArchetypeHeader({
           </nav>
         )}
         {routeLine && <p className="mb-2 text-xs text-muted-foreground">{routeLine}</p>}
-        <h1 className="m-0 font-display text-headline leading-tight">{title}</h1>
+        {headingLevel === 'h1' ? (
+          <h1 className="m-0 font-display text-headline leading-tight">{title}</h1>
+        ) : (
+          <h2 className="m-0 text-title font-bold leading-tight">{title}</h2>
+        )}
         {filters && <div className="mt-4 flex flex-wrap items-center gap-2">{filters}</div>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}

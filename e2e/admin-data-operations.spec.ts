@@ -11,7 +11,7 @@ test('admin inventory loads production sources and automations', async ({ page }
       response.request().method() === 'POST',
     { timeout: 30_000 },
   );
-  await gotoAdmin(page, '/admin/pipelines', 'Pipelines');
+  await gotoAdmin(page, '/admin/automation/pipelines', 'Automation');
   const response = await snapshot;
   expect(response.status()).toBe(200);
   const payload = (await response.json()) as {
@@ -39,6 +39,6 @@ test('admin inventory loads production sources and automations', async ({ page }
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page).toHaveURL(
-    new RegExp(`/admin/automation\\?automation=${encodeURIComponent(automation.identifier)}$`),
+    new RegExp(`/admin/automation/list\\?automation=${encodeURIComponent(automation.identifier)}$`),
   );
 });

@@ -41,8 +41,9 @@ function routerAdminPaths(): string[] {
   const paths: string[] = [];
   if (/<Route index element=\{</.test(scope)) paths.push('(index)');
   for (const m of scope.matchAll(/<Route\s+path="([^"]+)"\s+element=\{<([A-Za-z]+)/g)) {
-    // `<Navigate>` is a redirect, not a page, and has nothing to render in a frame.
-    if (m[2] !== 'Navigate') paths.push(m[1]);
+    // `<Navigate>` (and its query-preserving wrapper) is a redirect, not a page,
+    // and has nothing to render in a frame.
+    if (m[2] !== 'Navigate' && m[2] !== 'RedirectWithSearch') paths.push(m[1]);
   }
   return paths;
 }
@@ -142,7 +143,8 @@ describe('admin archetype registry', () => {
   });
 
   it('resolves a live pathname to its frame', () => {
-    expect(getArchetypeForRoute('/admin/automation')).toBe('H');
+    expect(getArchetypeForRoute('/admin/automation')).toBe('G');
+    expect(getArchetypeForRoute('/admin/automation/list')).toBe('H');
     expect(getArchetypeForRoute('/admin/inbox')).toBe('F');
     expect(getArchetypeForRoute('/admin')).toBe('F'); // the shell itself
     expect(getArchetypeForRoute('/admin/design')).toBeNull(); // exempt

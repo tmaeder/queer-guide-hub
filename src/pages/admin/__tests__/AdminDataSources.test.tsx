@@ -116,7 +116,7 @@ describe('AdminDataSources', () => {
     expect(screen.getAllByRole('button', { name: /^Run .* now$/ })).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Advanced source tools' })).toHaveAttribute(
       'href',
-      '/admin/pipelines?tab=sources',
+      '/admin/automation/pipelines?tab=sources',
     );
   });
 

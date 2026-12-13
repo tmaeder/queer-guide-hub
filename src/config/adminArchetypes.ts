@@ -225,10 +225,10 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
 
   // ── D · Ops monitor ───────────────────────────────────────────────────
   { path: 'cloudflare', archetype: 'D', title: 'Cloudflare', adopted: true },
-  { path: 'data-sources', archetype: 'H', title: 'Data sources', adopted: true },
+  { path: 'automation/sources', archetype: 'H', title: 'Sources', adopted: true },
   { path: 'security', archetype: 'D', title: 'Security', adopted: true },
   {
-    path: 'pipelines',
+    path: 'automation/pipelines',
     archetype: 'D',
     title: 'Pipelines',
     subFrames: ['G', 'A', 'E'],
@@ -292,7 +292,7 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
   // ── G · Tree + canvas ─────────────────────────────────────────────────
   { path: 'geography', archetype: 'G', title: 'Geography', adopted: true },
   { path: 'graph', archetype: 'G', title: 'Content graph', adopted: true },
-  { path: 'process-map', archetype: 'G', title: 'Process map', adopted: true },
+  { path: 'automation', archetype: 'G', title: 'Automation', adopted: true },
 
   // ── H · Registry ──────────────────────────────────────────────────────
   {
@@ -302,7 +302,7 @@ export const ADMIN_ARCHETYPES: AdminArchetypeEntry[] = [
     adopted: true,
     caveat: 'H workspace with a B rich editor in the Templates tab.',
   },
-  { path: 'automation', archetype: 'H', title: 'Automations', adopted: true },
+  { path: 'automation/list', archetype: 'H', title: 'Automations', adopted: true },
   {
     path: 'trust',
     archetype: 'H',
