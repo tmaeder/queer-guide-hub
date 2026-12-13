@@ -31,6 +31,7 @@ Deno.test('safeHttpsUrl refuses private, local and odd targets', () => {
     'https://intranet/',
     'https://user:pw@example.org/',
     'https://example.org:8443/',
+    'https://example.org\\@evil.example/',
     'ftp://example.org/',
     'javascript:alert(1)',
     '',
@@ -57,6 +58,39 @@ Deno.test('metaHasCode reads the tag in either attribute order and case', () => 
   assertEquals(metaHasCode(`<p>${CODE}</p>`, CODE), false)
 })
 
+Deno.test('metaHasCode reads only real attributes of tags in the head', () => {
+  const tag = `<meta name="queerguide-verification" content="${CODE}">`
+  // an attribute value that spells out the attributes
+  assertEquals(
+    metaHasCode(`<head><meta data-x=" content=${CODE} name=queerguide-verification" content="x"></head>`, CODE),
+    false,
+  )
+  // first occurrence of an attribute wins
+  assertEquals(
+    metaHasCode(`<head><meta name="description" name="queerguide-verification" content="${CODE}"></head>`, CODE),
+    false,
+  )
+  assertEquals(metaHasCode(`<head><!-- ${tag} --></head>`, CODE), false)
+  assertEquals(metaHasCode(`<head><script>document.write('${tag}')</script></head>`, CODE), false)
+  assertEquals(metaHasCode(`<head><template>${tag}</template></head>`, CODE), false)
+  assertEquals(metaHasCode(`<head><noscript>${tag}</noscript></head>`, CODE), false)
+  assertEquals(metaHasCode(`<head><style>/* ${tag} */</style></head>`, CODE), false)
+  assertEquals(metaHasCode(`<head><title>${tag}</title></head>`, CODE), false)
+  assertEquals(metaHasCode(`<html><head><title>x</title></head><body>${tag}</body></html>`, CODE), false)
+  assertEquals(metaHasCode(`<html>${tag}<body>hello</body></html>`, CODE), true)
+  assertEquals(metaHasCode(`<html><head>${tag}</head></html>`, CODE), true)
+})
+
+Deno.test('codes compare case-insensitively', () => {
+  assertEquals(metaHasCode(`<meta name="queerguide-verification" content="${CODE.toUpperCase()}">`, CODE), true)
+  assertEquals(fileHasCode(`${CODE.toUpperCase()}\n`, CODE), true)
+  assertEquals(
+    metaHasCode(`<meta name="queerguide-verification" content="${CODE}">`, CODE.toUpperCase()),
+    true,
+  )
+  assertEquals(fileHasCode(`${CODE}\n`, CODE.toUpperCase()), true)
+})
+
 Deno.test('fileHasCode accepts the code on any line, trimmed', () => {
   assertEquals(fileHasCode(`${CODE}\n`, CODE), true)
   assertEquals(fileHasCode(`other\r\n  ${CODE}  \r\n`, CODE), true)
@@ -71,7 +105,7 @@ Deno.test('wellKnownUrl keeps www and drops the path', () => {
   )
 })
 
-type Route = { status: number; body?: string; location?: string }
+type Route = { status: number; body?: string; location?: string; type?: string }
 function fakeFetch(routes: Record<string, Route>, seen: string[] = []) {
   return (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
@@ -81,6 +115,7 @@ function fakeFetch(routes: Record<string, Route>, seen: string[] = []) {
     if (!route) return Promise.reject(new TypeError('network error'))
     const headers = new Headers()
     if (route.location) headers.set('location', route.location)
+    headers.set('content-type', route.type ?? 'text/html; charset=utf-8')
     return Promise.resolve(new Response(route.body ?? '', { status: route.status, headers }))
   }
 }
@@ -95,9 +130,50 @@ Deno.test('checkWebsite finds the meta tag on the listing page', async () => {
 Deno.test('checkWebsite falls back to the well-known file', async () => {
   const fetchFn = fakeFetch({
     'https://example.org/': { status: 200, body: '<html></html>' },
-    'https://example.org/.well-known/queerguide-verification.txt': { status: 200, body: `${CODE}\n` },
+    'https://example.org/.well-known/queerguide-verification.txt': {
+      status: 200,
+      body: `${CODE}\n`,
+      type: 'text/plain; charset=utf-8',
+    },
   })
   assertEquals(await checkWebsite('https://example.org/', CODE, fetchFn), 'file')
+})
+
+Deno.test('checkWebsite only accepts the file at its exact path, as plain text', async () => {
+  const redirected = fakeFetch({
+    'https://example.org/': { status: 200, body: '<html></html>' },
+    'https://example.org/.well-known/queerguide-verification.txt': { status: 302, location: '/uploads/proof.txt' },
+    'https://example.org/uploads/proof.txt': { status: 200, body: CODE, type: 'text/plain' },
+  })
+  assertEquals(await checkWebsite('https://example.org/', CODE, redirected), 'not_found')
+  const html = fakeFetch({
+    'https://example.org/': { status: 200, body: '<html></html>' },
+    'https://example.org/.well-known/queerguide-verification.txt': { status: 200, body: `${CODE}\n` },
+  })
+  assertEquals(await checkWebsite('https://example.org/', CODE, html), 'not_found')
+  const htmlAsText = fakeFetch({
+    'https://example.org/': { status: 200, body: '<html></html>' },
+    'https://example.org/.well-known/queerguide-verification.txt': {
+      status: 200,
+      body: `<html><body>\n${CODE}\n</body></html>`,
+      type: 'text/plain',
+    },
+  })
+  assertEquals(await checkWebsite('https://example.org/', CODE, htmlAsText), 'not_found')
+})
+
+Deno.test('checkWebsite reads the meta tag only on the listing page itself', async () => {
+  const fetchFn = fakeFetch({
+    'https://example.org/home': { status: 302, location: '/elsewhere' },
+    'https://example.org/elsewhere': { status: 200, body: `<meta name="queerguide-verification" content="${CODE}">` },
+    'https://example.org/.well-known/queerguide-verification.txt': { status: 404 },
+  })
+  assertEquals(await checkWebsite('https://example.org/home', CODE, fetchFn), 'not_found')
+  const slash = fakeFetch({
+    'https://example.org/home': { status: 301, location: '/home/' },
+    'https://example.org/home/': { status: 200, body: `<meta name="queerguide-verification" content="${CODE}">` },
+  })
+  assertEquals(await checkWebsite('https://example.org/home', CODE, slash), 'meta')
 })
 
 Deno.test('checkWebsite reports not_found when both answer without the code', async () => {
