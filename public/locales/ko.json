@@ -880,7 +880,54 @@
         "other": "기타"
       },
       "date": "날짜",
-      "splitAmong": "분담 인원"
+      "splitAmong": "분담 인원",
+      "editExpense": "지출 수정",
+      "saveExpense": "저장",
+      "expenseUpdated": "지출이 수정되었습니다",
+      "updateFailed": "지출을 저장할 수 없습니다",
+      "editAria": "{{title}} 수정",
+      "paidByLabel": "결제한 사람",
+      "paidByName": "{{name}} 님이 결제",
+      "yourShareOf": "내 몫 {{amount}}",
+      "notes": "메모",
+      "payments": "송금",
+      "exportCsv": "CSV 내보내기",
+      "bundleBookings": "예약 묶기",
+      "estimateCosts": "비용 추정",
+      "unconvertedItems_one": "{{count}}개 항목 제외(알 수 없는 통화)",
+      "unconvertedItems_other": "{{count}}개 항목 제외(알 수 없는 통화)",
+      "export": {
+        "type": "유형",
+        "expense": "지출",
+        "payment": "송금"
+      },
+      "split": {
+        "label": "나누기",
+        "mode": {
+          "evenly": "균등하게",
+          "shares": "지분별",
+          "percentage": "비율별",
+          "amount": "금액별"
+        },
+        "needPeople": "나눌 사람을 한 명 이상 선택하세요.",
+        "invalidValue": "모든 값은 0 이상이어야 합니다.",
+        "sharesZero": "지분 합계는 0보다 커야 합니다.",
+        "percentOff": "비율 합계가 100%가 아니라 {{sum}}%입니다.",
+        "amountLeft": "{{amount}}을(를) 더 배분해야 합니다.",
+        "amountOver": "합계보다 {{amount}} 많습니다.",
+        "valueFor": "{{name}}의 값"
+      },
+      "payment": {
+        "title": "송금 기록",
+        "description": "한 멤버가 다른 멤버에게 갚은 돈입니다. 잔액을 정산하며 지출로 계산되지 않습니다.",
+        "from": "보낸 사람",
+        "to": "받는 사람",
+        "save": "송금 기록",
+        "recorded": "송금이 기록되었습니다",
+        "failed": "송금을 기록할 수 없습니다",
+        "samePerson": "서로 다른 두 사람을 선택하세요.",
+        "itemTitle": "{{from}} → {{to}} 송금"
+      }
     },
     "reservations": {
       "emptyTitle": "아직 예약이 없어요",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "동네 보기"
+    },
+    "split": {
+      "title": "정산",
+      "suggestedTransfers": "추천 송금",
+      "skipped_one": "다른 통화 {{count}}개 항목 제외",
+      "skipped_other": "다른 통화 {{count}}개 항목 제외",
+      "youAreOwed": "받을 금액 {{amount}}",
+      "youOwe": "갚을 금액 {{amount}}",
+      "youAreSettled": "정산 완료",
+      "allSettled": "모두 정산되었습니다.",
+      "paidAndShare": "결제 {{paid}} · 몫 {{share}}",
+      "isOwed": "받을 돈",
+      "owes": "갚을 돈",
+      "pays": "→",
+      "markPaid": "송금 완료 표시",
+      "markPaidAria": "{{from}}이(가) {{to}}에게 {{amount}} 송금 완료로 표시"
     }
   },
   "auth": {

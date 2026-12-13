@@ -2405,7 +2405,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "Edit expense",
+      "saveExpense": "Save",
+      "expenseUpdated": "Expense updated",
+      "updateFailed": "Couldn't save the expense",
+      "editAria": "Edit {{title}}",
+      "paidByLabel": "Paid by",
+      "paidByName": "Paid by {{name}}",
+      "yourShareOf": "Your share {{amount}}",
+      "notes": "Notes",
+      "payments": "Payments",
+      "exportCsv": "Export CSV",
+      "bundleBookings": "Bundle bookings",
+      "estimateCosts": "Estimate costs",
+      "unconvertedItems_one": "{{count}} item skipped (unknown currency)",
+      "unconvertedItems_other": "{{count}} items skipped (unknown currency)",
+      "export": {
+        "type": "Type",
+        "expense": "Expense",
+        "payment": "Payment"
+      },
+      "split": {
+        "label": "Split",
+        "mode": {
+          "evenly": "Evenly",
+          "shares": "By shares",
+          "percentage": "By percentage",
+          "amount": "By amount"
+        },
+        "needPeople": "Pick at least one person to split with.",
+        "invalidValue": "Every value must be zero or more.",
+        "sharesZero": "Shares must add up to more than zero.",
+        "percentOff": "Percentages add up to {{sum}}%, not 100%.",
+        "amountLeft": "{{amount}} still to assign.",
+        "amountOver": "{{amount}} more than the total.",
+        "valueFor": "Value for {{name}}"
+      },
+      "payment": {
+        "title": "Record a payment",
+        "description": "Money one member paid another back. It settles balances and is not counted as spending.",
+        "from": "From",
+        "to": "To",
+        "save": "Record payment",
+        "recorded": "Payment recorded",
+        "failed": "Couldn't record the payment",
+        "samePerson": "Pick two different people.",
+        "itemTitle": "{{from}} paid {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "No reservations yet",
@@ -2994,6 +3041,22 @@
     },
     "localContext": {
       "explore": "See the neighborhood"
+    },
+    "split": {
+      "title": "Settle up",
+      "suggestedTransfers": "Suggested transfers",
+      "skipped_one": "{{count}} item in another currency excluded",
+      "skipped_other": "{{count}} items in other currencies excluded",
+      "youAreOwed": "You are owed {{amount}}",
+      "youOwe": "You owe {{amount}}",
+      "youAreSettled": "You're settled up",
+      "allSettled": "Everyone is settled up.",
+      "paidAndShare": "Paid {{paid}} · share {{share}}",
+      "isOwed": "is owed",
+      "owes": "owes",
+      "pays": "pays",
+      "markPaid": "Mark paid",
+      "markPaidAria": "Mark {{from}} paying {{to}} {{amount}} as paid"
     }
   },
   "help": {

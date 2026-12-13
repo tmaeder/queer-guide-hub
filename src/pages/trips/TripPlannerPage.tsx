@@ -611,6 +611,8 @@ function TripWorkspaceTools({
                     tripId={trip.id}
                     members={trip.trip_members}
                     defaultCurrency={trip.currency}
+                    canEdit={canEdit}
+                    tripTitle={trip.title}
                   />
                 </Suspense>
               </AccordionContent>

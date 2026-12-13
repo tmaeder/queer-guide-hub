@@ -2,103 +2,155 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
-const { listMock, useFxMock, computeBalancesMock, suggestSettlementsMock, convertAmountMock } = vi.hoisted(() => ({
-  listMock: vi.fn(),
-  useFxMock: vi.fn(),
-  computeBalancesMock: vi.fn(),
-  suggestSettlementsMock: vi.fn(),
-  convertAmountMock: vi.fn(),
-}));
+const { useFxMock } = vi.hoisted(() => ({ useFxMock: vi.fn() }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (_k: string, optsOrDefault?: string | Record<string, unknown>) => {
-      if (typeof optsOrDefault === 'string') return optsOrDefault;
-      const def = (optsOrDefault as { defaultValue?: string } | undefined)?.defaultValue ?? _k;
-      return def;
+    t: (k: string, d?: string | Record<string, unknown>) => {
+      if (typeof d === 'string') return d;
+      const def = typeof d?.defaultValue === 'string' ? d.defaultValue : k;
+      return def.replace(/\{\{(\w+)\}\}/g, (_, v) => String(d?.[v] ?? ''));
     },
   }),
 }));
-vi.mock('@/hooks/usePageFetchers', () => ({ listFromWhere: listMock }));
 vi.mock('@/hooks/useFxRates', () => ({ useFxRates: useFxMock }));
-vi.mock('@/utils/settleUp', () => ({
-  computeBalances: computeBalancesMock,
-  suggestSettlements: suggestSettlementsMock,
-  convertAmount: convertAmountMock,
-}));
 
 import { CostSplitSummary } from '../CostSplitSummary';
-
-function wrapper({ children }: { children: ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
-}
+import type { BudgetItem } from '@/hooks/useTripBudget';
 
 const members = [
   { user_id: 'u1', profiles: { display_name: 'Alice', avatar_url: null } },
   { user_id: 'u2', profiles: { display_name: 'Bob', avatar_url: null } },
+  { user_id: 'u3', profiles: { display_name: 'Cleo', avatar_url: null } },
 ] as never;
 
+function item(over: Partial<BudgetItem>): BudgetItem {
+  return {
+    id: Math.random().toString(36).slice(2),
+    trip_id: 't1',
+    place_id: null,
+    paid_by: 'u1',
+    split_among: ['u1', 'u2', 'u3'],
+    title: 'x',
+    amount: 30,
+    currency: 'EUR',
+    category: 'food',
+    date: null,
+    receipt_url: null,
+    split_mode: 'evenly',
+    split_shares: null,
+    is_reimbursement: false,
+    notes: null,
+    created_at: '2026-12-01T00:00:00Z',
+    ...over,
+  };
+}
+
 beforeEach(() => {
-  listMock.mockReset();
   useFxMock.mockReset();
-  computeBalancesMock.mockReset();
-  suggestSettlementsMock.mockReset();
-  convertAmountMock.mockReset();
-  useFxMock.mockReturnValue({ data: new Map() });
-  convertAmountMock.mockImplementation((amt: number) => amt);
+  useFxMock.mockReturnValue({
+    data: new Map([
+      ['EUR', 1.1],
+      ['USD', 1],
+    ]),
+  });
 });
 
 describe('CostSplitSummary', () => {
-  it('renders nothing while loading', () => {
-    listMock.mockReturnValue(new Promise(() => {}));
-    computeBalancesMock.mockReturnValue([]);
-    suggestSettlementsMock.mockReturnValue([]);
+  it('renders nothing without items', () => {
     const { container } = render(
-      <CostSplitSummary tripId="t1" members={members} defaultCurrency="EUR" />,
-      { wrapper },
+      <CostSplitSummary items={[]} members={members} defaultCurrency="EUR" />,
     );
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders nothing when no balances after load', async () => {
-    listMock.mockResolvedValue([]);
-    computeBalancesMock.mockReturnValue([]);
-    suggestSettlementsMock.mockReturnValue([]);
-    const { container } = render(
-      <CostSplitSummary tripId="t1" members={members} defaultCurrency="EUR" />,
-      { wrapper },
+  it('shows the viewer their position and suggested transfers', () => {
+    render(
+      <CostSplitSummary
+        items={[item({})]}
+        members={members}
+        defaultCurrency="EUR"
+        currentUserId="u2"
+      />,
     );
-    await new Promise(r => setTimeout(r, 0));
-    expect(container.firstChild).toBeNull();
+    expect(screen.getByText(/You owe/)).toHaveTextContent('10.00');
+    expect(screen.getByText('Suggested transfers')).toBeInTheDocument();
   });
 
-  it('renders balances + suggested transfers when present', async () => {
-    listMock.mockResolvedValue([{ paid_by: 'u1', split_among: ['u1', 'u2'], amount: 100, currency: 'EUR' }]);
-    computeBalancesMock.mockReturnValue([
-      { user_id: 'u1', net: 50 },
-      { user_id: 'u2', net: -50 },
-    ]);
-    suggestSettlementsMock.mockReturnValue([{ from_user_id: 'u2', to_user_id: 'u1', amount: 50 }]);
-    render(<CostSplitSummary tripId="t1" members={members} defaultCurrency="EUR" />, { wrapper });
-    await waitFor(() => expect(screen.getByText(/Settle up/i)).toBeInTheDocument());
-    expect(screen.getAllByText('Alice').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Bob').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Suggested transfers/i)).toBeInTheDocument();
+  it('applies a shares split to the balances', () => {
+    render(
+      <CostSplitSummary
+        items={[
+          item({
+            amount: 40,
+            split_among: ['u1', 'u2'],
+            split_mode: 'shares',
+            split_shares: { u1: 1, u2: 3 },
+          }),
+        ]}
+        members={members}
+        defaultCurrency="EUR"
+        currentUserId="u1"
+      />,
+    );
+    // Bob's share is 30 of 40, so Alice (who paid) is owed 30.
+    expect(screen.getByText(/You are owed/)).toHaveTextContent('30.00');
   });
 
-  it('shows skipped-items disclosure when convertAmount returns null', async () => {
-    listMock.mockResolvedValue([
-      { paid_by: 'u1', split_among: ['u1'], amount: 10, currency: 'XXX' },
-    ]);
-    convertAmountMock.mockReturnValue(null);
-    computeBalancesMock.mockReturnValue([{ user_id: 'u1', net: 0.01 }]);
-    suggestSettlementsMock.mockReturnValue([]);
-    render(<CostSplitSummary tripId="t1" members={members} defaultCurrency="EUR" />, { wrapper });
-    await waitFor(() => expect(screen.getByText(/items in other currencies excluded/i)).toBeInTheDocument());
+  it('a recorded payment settles the debt and is not counted as spending', () => {
+    render(
+      <CostSplitSummary
+        items={[
+          item({ amount: 20, split_among: ['u1', 'u2'] }),
+          item({ paid_by: 'u2', split_among: ['u1'], amount: 10, is_reimbursement: true }),
+        ]}
+        members={members}
+        defaultCurrency="EUR"
+        currentUserId="u2"
+      />,
+    );
+    expect(screen.getByText("You're settled up")).toBeInTheDocument();
+    expect(screen.getByText('Everyone is settled up.')).toBeInTheDocument();
+    expect(screen.queryByText('Suggested transfers')).toBeNull();
+  });
+
+  it('offers Mark paid only when recording is allowed, and passes the transfer', () => {
+    const onSettle = vi.fn();
+    const { rerender } = render(
+      <CostSplitSummary items={[item({})]} members={members} defaultCurrency="EUR" />,
+    );
+    expect(screen.queryByText('Mark paid')).toBeNull();
+    rerender(
+      <CostSplitSummary
+        items={[item({})]}
+        members={members}
+        defaultCurrency="EUR"
+        canRecord
+        onSettle={onSettle}
+      />,
+    );
+    fireEvent.click(screen.getAllByText('Mark paid')[0]);
+    expect(onSettle).toHaveBeenCalledWith(
+      expect.objectContaining({ to_user_id: 'u1', amount: 10 }),
+    );
+  });
+
+  it('converts other currencies and discloses the ones it cannot convert', () => {
+    render(
+      <CostSplitSummary
+        items={[
+          item({ amount: 11, currency: 'USD', split_among: ['u1', 'u2'] }),
+          item({ amount: 5, currency: 'XYZ', split_among: ['u1', 'u2'] }),
+        ]}
+        members={members}
+        defaultCurrency="EUR"
+        currentUserId="u2"
+      />,
+    );
+    // 11 USD at USD=1, EUR=1.1 → 10 EUR; Bob owes half.
+    expect(screen.getByText(/You owe/)).toHaveTextContent('5.00');
+    expect(screen.getByText(/1 items in other currencies excluded/)).toBeInTheDocument();
   });
 });
