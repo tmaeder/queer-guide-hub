@@ -2146,16 +2146,16 @@
       "page": {
         "title": "Queere Kreuzfahrten",
         "metaDescription": "Schwule, lesbische und LGBTQ+-Kreuzfahrten mit Schiff, Route, Häfen und der Rechtslage in jedem Hafen.",
-        "opening": "Vollcharter und Gruppenreisen für schwule, lesbische und LGBTQ+-Reisende. Jede Abfahrt nennt Schiff, Route und die Rechtslage in jedem Hafen.",
+        "opening": "Vollcharter und Gruppenreisen für schwule, lesbische und LGBTQ+-Reisende. Jede Reise nennt Schiff, Route und die Rechtslage in jedem Hafen.",
         "error": "Kreuzfahrten konnten nicht geladen werden.",
         "empty": "Noch keine Kreuzfahrten.",
-        "emptyHint": "Abfahrten kommen dazu, sobald Veranstalter sie ankündigen.",
-        "emptyFiltered": "Keine Abfahrt passt zu diesen Filtern.",
+        "emptyHint": "Reisen kommen dazu, sobald Veranstalter sie ankündigen.",
+        "emptyFiltered": "Keine Reise passt zu diesen Filtern.",
         "clearFilters": "Filter zurücksetzen",
-        "count": "Abfahrten: {{n}}",
+        "count": "Reisen: {{n}}",
         "emptyPast": "Noch keine vergangenen Kreuzfahrten.",
         "emptyPastHint": "Fahrten erscheinen hier, sobald sie beendet sind.",
-        "countPast": "Vergangene Fahrten: {{n}}",
+        "countPast": "Vergangene Reisen: {{n}}",
         "submit": "Kreuzfahrt melden"
       },
       "sailed": "Gefahren"

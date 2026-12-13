@@ -1973,10 +1973,10 @@
         "emptyHint": "Les départs sont ajoutés dès que les organisateurs les annoncent.",
         "emptyFiltered": "Aucun départ ne correspond à ces filtres.",
         "clearFilters": "Effacer les filtres",
-        "count": "Départs : {{n}}",
+        "count": "Voyages : {{n}}",
         "emptyPast": "Aucune croisière passée pour le moment.",
         "emptyPastHint": "Les croisières apparaissent ici une fois terminées.",
-        "countPast": "Croisières passées : {{n}}",
+        "countPast": "Voyages passés : {{n}}",
         "submit": "Ajouter une croisière"
       },
       "sailed": "Terminée"
