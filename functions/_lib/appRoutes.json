@@ -81,6 +81,7 @@
     "/admin/pipelines/dashboard",
     "/admin/places-editorial",
     "/admin/postfach",
+    "/admin/process-map",
     "/admin/quality",
     "/admin/quests",
     "/admin/redirects",
