@@ -11,6 +11,19 @@
 
 export const MAX_DUE_AGE_S = 900;
 
+// job_claim ages waiting jobs one step per minute (99991797169394), so work
+// above priority 100 is meant to wait behind the regular stream: a
+// priority-150 job passes fresh priority-100 work after ~50 minutes, a
+// priority-200 job after ~100. Those are held to a longer limit; a wait past
+// it means the runner is not draining them even with aging.
+export const LOW_PRIORITY_FROM = 101;
+export const MAX_LOW_PRIORITY_DUE_AGE_S = 7200;
+
+/** The due-wait limit for a job of this priority. */
+export function maxDueAgeFor(priority) {
+  return Number(priority) >= LOW_PRIORITY_FROM ? MAX_LOW_PRIORITY_DUE_AGE_S : MAX_DUE_AGE_S;
+}
+
 export function jobRuntimeProblems(s) {
   const errors = [];
   const warnings = [];
@@ -29,9 +42,22 @@ export function jobRuntimeProblems(s) {
   if (notEnqueuing.length) {
     errors.push(`runtime-managed automation(s) not scheduled as an enqueue: ${notEnqueuing.join(', ')}`);
   }
-  const age = s.oldest_due_age_s;
-  if (typeof age === 'number' && age > MAX_DUE_AGE_S) {
-    errors.push(`oldest due job has waited ${age}s (> ${MAX_DUE_AGE_S}s) — the runner is not draining the queue`);
+  const byPriority = s.oldest_due_age_s_by_priority;
+  if (byPriority && typeof byPriority === 'object' && !Array.isArray(byPriority)) {
+    const late = Object.entries(byPriority)
+      .filter(([priority, age]) => typeof age === 'number' && age > maxDueAgeFor(priority))
+      .sort(([a], [b]) => Number(a) - Number(b));
+    for (const [priority, age] of late) {
+      errors.push(
+        `oldest due priority-${priority} job has waited ${age}s (> ${maxDueAgeFor(priority)}s) — the runner is not draining the queue`,
+      );
+    }
+  } else {
+    // Older probe without the per-priority breakdown: one limit for all.
+    const age = s.oldest_due_age_s;
+    if (typeof age === 'number' && age > MAX_DUE_AGE_S) {
+      errors.push(`oldest due job has waited ${age}s (> ${MAX_DUE_AGE_S}s) — the runner is not draining the queue`);
+    }
   }
   if (Number(s.expired_leases ?? 0) > 0) {
     errors.push(`${s.expired_leases} job lease(s) expired over 10 minutes ago and were never reaped — job_claim is not running`);

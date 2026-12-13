@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Badge } from '@/components/ui/badge';
@@ -541,10 +541,54 @@ export function TriageDetailPanel({
 }
 
 /**
- * Venue pairs where neither row is a venue: both are pages about a gay district
- * ("Gay Madrid & the Chueca District" ⇄ "Chueca — Madrid Gay District"). The
- * district already has its own page (`queer_villages`); these rows are archived as
- * non-venues (`decide_venue_nonvenue`, reversible) instead of merged.
+ * "What is this pair?": one row of choices, the suggested one marked, and one line
+ * explaining only the selected choice. Shared by event and venue pairs.
+ */
+function PairChoice<T extends string>({
+  name,
+  options,
+  value,
+  suggested,
+  onChange,
+  children,
+}: {
+  name: string;
+  options: Array<[T, string]>;
+  value: T;
+  suggested: T;
+  onChange: (value: T) => void;
+  children?: ReactNode;
+}) {
+  return (
+    <fieldset className="mb-2 min-w-0 space-y-1 rounded-element bg-muted/40 px-2 py-1.5 text-xs">
+      <legend className="float-left mr-1.5 py-0.5 font-semibold">What is this pair?</legend>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {options.map(([option, label]) => (
+          <label
+            key={option}
+            className="cursor-pointer rounded-badge border border-input bg-background px-2 py-0.5 has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              className="sr-only"
+            />
+            {label}
+            {suggested === option && <span className="opacity-70"> · suggested</span>}
+          </label>
+        ))}
+      </div>
+      {children && <div className="min-w-0 break-words text-muted-foreground">{children}</div>}
+    </fieldset>
+  );
+}
+
+/**
+ * Venue pairs: one place twice, two businesses at one place, or neither a venue
+ * (a district page such as "Chueca — Madrid Gay District"). Not-a-venue archives
+ * both rows (`decide_venue_nonvenue`, reversible) instead of merging.
  */
 function VenuePairDecision({
   meta,
@@ -564,57 +608,38 @@ function VenuePairDecision({
     typeof keep?.category === 'string' &&
     typeof drop?.category === 'string' &&
     keep.category !== drop.category;
-  const option =
-    'grid min-w-0 cursor-pointer grid-cols-[auto_1fr] gap-x-2 gap-y-1 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground';
-  const options: Array<[VenuePairChoice, string, string]> = [
-    ['merge', 'Same place', 'Merge the two records into one. Choose the values below.'],
-    [
-      'separate',
-      'Two businesses at the same place',
-      `Keep both live, for example a bar and the hotel above it. The pair is not suggested again.${categoriesDiffer ? ` Categories differ (${String(keep?.category)} / ${String(drop?.category)}), but that alone does not prove two businesses.` : ''}`,
-    ],
-    [
-      'not_venue',
-      'Neither is a venue',
-      'Both describe a district or area, which has its own village page. Archive both records as non-venues. They can be restored.',
-    ],
-  ];
   return (
-    <fieldset className="mb-4 min-w-0 space-y-2 rounded-container bg-muted/40 p-4">
-      <legend className="px-1 text-sm font-semibold">What is this pair?</legend>
-      {options.map(([value, title, text]) => (
-        <label key={value} className={option}>
-          <input
-            type="radio"
-            name="venue-pair-decision"
-            checked={choice === value}
-            onChange={() => onChange({ venueChoice: value })}
-            className="row-span-2 mt-1 accent-foreground"
-          />
-          <span className="font-semibold">
-            {title}
-            {suggested === value && (
-              <span className="font-normal text-muted-foreground"> · Suggested</span>
-            )}
-          </span>
-          <span>{text}</span>
-        </label>
-      ))}
+    <PairChoice<VenuePairChoice>
+      name="venue-pair-decision"
+      options={[
+        ['merge', 'Same place'],
+        ['separate', 'Two businesses'],
+        ['not_venue', 'Not a venue'],
+      ]}
+      value={choice}
+      suggested={suggested}
+      onChange={(venueChoice) => onChange({ venueChoice })}
+    >
+      {choice === 'merge' && 'Merge into one record. Choose the values below.'}
       {choice === 'separate' && (
-        <label className="ml-8 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={sharedOperator}
-            onChange={(e) => onChange({ sharedOperator: e.target.checked })}
-            className="accent-foreground"
-          />
-          Run by the same operator: link both to one business record
-        </label>
+        <span className="flex flex-wrap items-center gap-x-2">
+          Keep both, e.g. a bar and the hotel above it.
+          {categoriesDiffer &&
+            ` Categories differ (${String(keep?.category)} / ${String(drop?.category)}) — that alone is not proof.`}
+          <label className="inline-flex items-center gap-1 text-foreground">
+            <input
+              type="checkbox"
+              checked={sharedOperator}
+              onChange={(e) => onChange({ sharedOperator: e.target.checked })}
+              className="accent-foreground"
+            />
+            Same operator
+          </label>
+        </span>
       )}
-      <p className="px-1 text-xs text-muted-foreground">
-        Two unrelated venues? Use “Keep both separate” below.
-      </p>
-    </fieldset>
+      {choice === 'not_venue' &&
+        'Both describe a district. Archive both as non-venues (can be restored).'}
+    </PairChoice>
   );
 }
 
@@ -641,10 +666,9 @@ function hours(side: PairSide): number {
 
 /**
  * Event pairs are often a festival and one of its parts, not two copies
- * ("Folsom Europe" ⇄ "PiG Die Offizielle Folsom Europe Party"). The decision is
- * asked FIRST, pre-selected from the dates (pairSuggestions.ts), because
- * Approve used to mean merge and merging deletes the part's own date. Linking
- * goes through `link_dedup_review_as_child`; nothing is merged.
+ * ("Folsom Europe" ⇄ "PiG Die Offizielle Folsom Europe Party"). Pre-selected from
+ * the dates (pairSuggestions.ts): merging would delete the part's own date.
+ * Linking goes through `link_dedup_review_as_child`; nothing is merged.
  */
 function EventPairDecision({
   meta,
@@ -666,59 +690,32 @@ function EventPairDecision({
   const festival = festivalId === keep.id ? keep : drop;
   const part = festival === keep ? drop : keep;
   const title = (side: PairSide) => String(side.title ?? 'Untitled');
-  const linking = Boolean(parentId);
-  const option =
-    'grid min-w-0 cursor-pointer grid-cols-[auto_1fr] gap-x-2 gap-y-1 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground';
-
   return (
-    <fieldset className="mb-4 min-w-0 space-y-2 rounded-container bg-muted/40 p-4">
-      <legend className="px-1 text-sm font-semibold">What is this pair?</legend>
-      <label className={option}>
-        <input
-          type="radio"
-          name="event-pair-decision"
-          checked={linking}
-          onChange={() => onChange(festivalId as string)}
-          className="row-span-2 mt-1 accent-foreground"
-        />
-        <span className="font-semibold">
-          Part of a festival
-          {suggestion && <span className="font-normal text-muted-foreground"> · Suggested</span>}
-        </span>
-        <span className="min-w-0 break-words">
-          “{title(part)}” <span className="text-muted-foreground">({datesOf(part)})</span> becomes
-          part of the programme of “{title(festival)}”{' '}
-          <span className="text-muted-foreground">({datesOf(festival)})</span>. Both keep their own
-          page and dates.
-        </span>
-      </label>
-      {linking && (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="ml-8"
-          onClick={() => onChange(part.id as string)}
-        >
-          Other way round: “{title(festival)}” is part of “{title(part)}”
-        </Button>
+    <PairChoice<'part' | 'same'>
+      name="event-pair-decision"
+      options={[
+        ['part', 'Part of a festival'],
+        ['same', 'Same event'],
+      ]}
+      value={parentId ? 'part' : 'same'}
+      suggested={suggestion ? 'part' : 'same'}
+      onChange={(v) => onChange(v === 'part' ? (festivalId as string) : null)}
+    >
+      {parentId ? (
+        <>
+          “{title(part)}” ({datesOf(part)}) becomes part of “{title(festival)}” ({datesOf(festival)}
+          ).{' '}
+          <button
+            type="button"
+            className="min-h-0 underline underline-offset-2 hover:text-foreground"
+            onClick={() => onChange(part.id as string)}
+          >
+            Swap
+          </button>
+        </>
+      ) : (
+        'Merge into one record. Choose the values below.'
       )}
-      <label className={option}>
-        <input
-          type="radio"
-          name="event-pair-decision"
-          checked={!linking}
-          onChange={() => onChange(null)}
-          className="row-span-2 mt-1 accent-foreground"
-        />
-        <span className="font-semibold">
-          Same event
-          {!suggestion && <span className="font-normal text-muted-foreground"> · Suggested</span>}
-        </span>
-        <span>Merge the two records into one. Choose the values below.</span>
-      </label>
-      <p className="px-1 text-xs text-muted-foreground">
-        Unrelated? Use “Keep both separate” below.
-      </p>
-    </fieldset>
+    </PairChoice>
   );
 }
