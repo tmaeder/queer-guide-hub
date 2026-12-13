@@ -56,6 +56,12 @@ do $$ declare item organizations; job contact_url_jobs; previous uuid; begin
  select * into job from contact_url_jobs where entity_table='geo_village_profiles';
  if not finish_contact_url_job(job.entity_table,job.entity_id,job.generation,'https://instagram.com/village','{}') then raise exception 'canonical village finish'; end if;
  if not exists(select 1 from geo_village_profiles where website is null and social_links->>'instagram'='https://instagram.com/village') then raise exception 'canonical village profile'; end if;
+ insert into events(website) values('https://one.example/'),('https://two.example/'),('https://three.example/');
+ delete from contact_url_jobs where entity_table='events';
+ update contact_url_backfill set last_id=null,completed=false where entity_table='events';
+ for previous in select gen_random_uuid() from generate_series(1,4) loop perform seed_contact_url_jobs(1); end loop;
+ if (select count(*) from contact_url_jobs where entity_table='events')<>3 or not exists(select 1 from contact_url_backfill where entity_table='events' and completed) then raise exception 'bounded resumable backfill'; end if;
+ if has_function_privilege('anon','public.seed_contact_url_jobs(integer)','EXECUTE') or has_table_privilege('authenticated','contact_url_backfill','SELECT') then raise exception 'public backfill access'; end if;
 end $$;
 """
 with tempfile.TemporaryDirectory(prefix='contact-url-pg-') as tmp:

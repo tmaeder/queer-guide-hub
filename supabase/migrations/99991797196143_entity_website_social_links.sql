@@ -88,6 +88,47 @@ revoke all on public.contact_url_jobs from anon,authenticated;
 grant all on public.contact_url_jobs to service_role;
 create index contact_url_jobs_due on public.contact_url_jobs(next_attempt_at);
 
+create table public.contact_url_backfill (
+  entity_table text primary key,
+  id_column text not null,
+  website_column text not null,
+  social_column text not null,
+  domain_column text,
+  last_id uuid,
+  completed boolean not null default false
+);
+alter table public.contact_url_backfill enable row level security;
+revoke all on public.contact_url_backfill from anon,authenticated;
+grant all on public.contact_url_backfill to service_role;
+
+create or replace function public.seed_contact_url_jobs(p_limit integer default 1000)
+returns integer language plpgsql security definer set search_path = pg_catalog, public as $$
+declare spec record; last_seen uuid; scanned integer; inserted integer; total integer := 0;
+begin
+  for spec in select * from public.contact_url_backfill where not completed for update skip locked loop
+    execute format('with batch as materialized (
+      select %I as id,%I as website,coalesce(%I,''{}''::jsonb) as social,%s as domain
+      from public.%I where ($1 is null or %I>$1) order by %I limit $2
+    ), queued as (
+      insert into public.contact_url_jobs(entity_table,entity_id,website_column,social_column,website,social,next_attempt_at)
+      select %L,id,%L,%L,website,social,now()+case when public.contact_social_platform(website) is not null
+        or website ~* ''^(https?://)?(www[.])?(bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end
+      from batch where nullif(website,'''') is not null or social<>''{}''::jsonb
+        or (domain is not null and public.contact_social_platform(domain) is not null)
+      on conflict do nothing returning 1
+    ) select (select id from batch order by id desc limit 1),(select count(*) from batch),(select count(*) from queued)',
+      spec.id_column,spec.website_column,spec.social_column,case when spec.domain_column is null then 'null::text' else quote_ident(spec.domain_column) end,
+      spec.entity_table,spec.id_column,spec.id_column,spec.entity_table,spec.website_column,spec.social_column)
+      into last_seen,scanned,inserted using spec.last_id,least(greatest(p_limit,1),5000);
+    update public.contact_url_backfill set last_id=coalesce(last_seen,last_id),completed=scanned<least(greatest(p_limit,1),5000) where entity_table=spec.entity_table;
+    total := total+inserted;
+  end loop;
+  return total;
+end;
+$$;
+revoke all on function public.seed_contact_url_jobs(integer) from public,anon,authenticated;
+grant execute on function public.seed_contact_url_jobs(integer) to service_role;
+
 create or replace function public.contact_enqueue_urls()
 returns trigger language plpgsql security definer set search_path = pg_catalog, public as $$
 declare row_data jsonb := to_jsonb(new);
@@ -153,7 +194,8 @@ values('contact_url_normalizer','Resolve contact URLs','Resolves website and soc
       headers:=jsonb_build_object('Content-Type','application/json','x-internal-secret',
         (select decrypted_secret from vault.decrypted_secrets where name='internal_invoke_secret')),
       body:='{"batch_size":200}'::jsonb,timeout_milliseconds:=120000
-    ) where exists(select 1 from public.contact_url_jobs where next_attempt_at<=now());
+    ) where exists(select 1 from public.contact_url_jobs where next_attempt_at<=now())
+      or exists(select 1 from public.contact_url_backfill where not completed);
   $cmd$),true,'system','* * * * *');
 revoke all on function public.finish_contact_url_job(text,uuid,uuid,text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.finish_contact_url_job(text,uuid,uuid,text,jsonb,text) to service_role;
@@ -171,15 +213,13 @@ begin
     execute format('create trigger a0_contact_website_social before insert or update of %I,%I%s on public.%I for each row execute function public.contact_website_to_social(%L,%L%s)',
       spec.web,spec.social,case when spec.domain is null then '' else ',' || quote_ident(spec.domain) end,spec.tbl,spec.web,spec.social,domain_arg);
     execute format('create trigger contact_url_enqueue after insert or update of %I,%I on public.%I for each row execute function public.contact_enqueue_urls(%L,%L)',spec.web,spec.social,spec.tbl,spec.web,spec.social);
-    -- Queue old rows instead of firing expensive entity/search triggers inside
-    -- the schema transaction. Social URLs and shorteners take priority.
-    execute format('insert into public.contact_url_jobs(entity_table,entity_id,website_column,social_column,website,social,next_attempt_at)
-      select %L,%I,%L,%L,%I,coalesce(%I,''{}''::jsonb),now()+case when %I ~* ''^(https?://)?([a-z]+[.])?(instagram[.]com|facebook[.]com|twitter[.]com|x[.]com|bit[.]ly|t[.]co|tinyurl[.]com|goo[.]gl|ow[.]ly|buff[.]ly|fb[.]me|lnkd[.]in|shorturl[.]at|rebrand[.]ly|cutt[.]ly)/'' then interval ''0 minutes'' else interval ''5 minutes'' end from public.%I
-      where nullif(%I,'''') is not null or coalesce(%I,''{}''::jsonb)<>''{}''::jsonb%s on conflict do nothing',spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.web,spec.social,spec.web,spec.tbl,spec.web,spec.social,
-      case when spec.domain is null then '' else format(' or (%I is not null and public.contact_social_platform(%I) is not null)',spec.domain,spec.domain) end);
+    insert into public.contact_url_backfill(entity_table,id_column,website_column,social_column,domain_column)
+    values(spec.tbl,case when spec.tbl='geo_village_profiles' then 'place_id' else 'id' end,spec.web,spec.social,spec.domain);
   end loop;
 end;
 $$;
+
+select public.seed_contact_url_jobs(50);
 
 select cron.schedule(slug,schedule,public.admin_automation_effective_command(slug,action->>'command'))
 from public.admin_automations where slug='contact_url_normalizer';

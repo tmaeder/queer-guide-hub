@@ -18,6 +18,8 @@ Deno.serve(async (req) => {
   if (auth instanceof Response) return auth;
   try {
     const body = await req.json().catch(() => ({}));
+    const seed = await db.rpc("seed_contact_url_jobs", { p_limit: 1000 });
+    if (seed.error) throw seed.error;
     const { data: jobs, error } = await db.rpc("claim_contact_url_jobs", {
       p_limit: boundedInt(body.batch_size, 100, 500),
     });
@@ -67,7 +69,16 @@ Deno.serve(async (req) => {
           p_social: social,
           p_error: failures.length ? failures.join("; ") : null,
         });
-        if (result.error) throw result.error;
+        if (result.error) {
+          const retry = await db.from("contact_url_jobs").update({
+            next_attempt_at: new Date(Date.now() + 86400000).toISOString(),
+            last_error: String(result.error.message).slice(0, 500),
+          }).eq("entity_table", job.entity_table).eq("entity_id", job.entity_id)
+            .eq("generation", job.generation);
+          if (retry.error) console.error("contact URL retry:", retry.error);
+          deferred++;
+          continue;
+        }
         if (!result.data) stale++;
         else if (failures.length) deferred++;
         else completed++;
