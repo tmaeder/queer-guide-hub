@@ -2752,9 +2752,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Fscraping:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources:Navigate:0",
+    "id": "client:admin:%2Fadmin%2Fscraping:%2Fadmin%2Fautomation%2Fpipelines%3Ftab%3Dsources%26sub%3Dsources:Navigate:0",
     "source": "/admin/scraping",
-    "target": "/admin/automation/pipelines?tab=sources",
+    "target": "/admin/automation/pipelines?tab=sources&sub=sources",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,

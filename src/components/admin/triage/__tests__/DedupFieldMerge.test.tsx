@@ -86,6 +86,8 @@ describe('per-field merge', () => {
     expect(within(address).getByRole('radio', { name: /Other record/ })).toBeChecked();
     expect(within(description).getByRole('radio', { name: /Keeping record/ })).toBeChecked();
     expect(screen.getByText('Same in both records')).toBeInTheDocument();
+    // The selection already shows the outcome; no separate result line per field.
+    expect(screen.queryByText(/Final value|Merged value/)).toBeNull();
     fireEvent.click(screen.getByText('Merge'));
     expect(action).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -142,5 +144,39 @@ describe('surviving record', () => {
     );
     expect(screen.getByText('Keeping').parentElement).toHaveTextContent('Club B');
     expect(screen.getByText('Merging away').parentElement).toHaveTextContent('Club A');
+  });
+
+  it('names both records on the swap button', () => {
+    const onFlip = vi.fn();
+    render(
+      <MemoryRouter>
+        <DedupPairCompare
+          entityType="venue"
+          meta={{ keep: { id: 'keep', title: 'Club A' }, drop: { id: 'drop', title: 'Club B' } }}
+          keepId="keep"
+          onFlip={onFlip}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Keep “Club B”, merge “Club A” into it' }));
+    expect(onFlip).toHaveBeenCalledWith('drop');
+  });
+});
+
+describe('image values', () => {
+  it('shows an image as a picture, not its URL', async () => {
+    rpc.mockResolvedValueOnce({
+      data: {
+        ...preview,
+        keep: { ...preview.keep, image_url: 'https://img.queer.guide/venues/a.webp' },
+        drop: { ...preview.drop, image_url: 'https://example.com/photos/b.jpg' },
+        automatic: { ...preview.automatic, image_url: 'https://img.queer.guide/venues/a.webp' },
+      },
+      error: null,
+    });
+    mount();
+    const group = await screen.findByRole('group', { name: 'image url' });
+    expect(within(group).getAllByRole('img')).toHaveLength(2);
+    expect(within(group).queryByText(/img\.queer\.guide\/venues/)).toBeNull();
   });
 });
