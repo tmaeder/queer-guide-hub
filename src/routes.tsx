@@ -211,6 +211,7 @@ const OwnershipReview = lazyRetry(() =>
 const Messages = lazyRetry(() => import('./pages/Messages'));
 const GroupDetail = lazyRetry(() => import('./pages/GroupDetail'));
 const GroupInviteAccept = lazyRetry(() => import('./pages/GroupInviteAccept'));
+const ClaimInvitation = lazyRetry(() => import('./pages/ClaimInvitation'));
 const HandleOrNotFound = lazyRetry(() => import('./pages/social/HandleOrNotFound'));
 const PostDetail = lazyRetry(() => import('./pages/social/PostDetail'));
 const BlueskyCallback = lazyRetry(() => import('./pages/social/BlueskyCallback'));
@@ -1100,6 +1101,7 @@ export const AppRoutes = () => {
           <Route path="meet/members" element={<Community tab="members" />} />
           <Route path="meet/groups" element={<Community tab="groups" />} />
           <Route path="meet/groups/invite/:token" element={<GroupInviteAccept />} />
+          <Route path="claim/:token" element={<ClaimInvitation />} />
           <Route path="meet/groups/:groupId" element={<GroupDetail />} />
           <Route path="meet/dating" element={<Cruising />} />
           <Route path="meet/dating/onboarding" element={<IntimateOnboard />} />
