@@ -93,7 +93,153 @@ begin
 end;
 $$;
 
+-- The one eligibility rule. p_id null = every eligible listing (candidates); p_id set = that listing
+-- (the sender's re-check). Published by the listing_owner_snapshot gates, not safety-gated, a valid
+-- address, no verified owner, never invited by outreach, address not declined (365 days),
+-- suppressed or sent outreach (90 days), and not an organization shadowing a venue.
+-- plpgsql so each call is planned with its values: a p_id call is a primary-key lookup.
+create function public.listing_claim_outreach_pool(p_type text, p_id uuid)
+returns table(entity_type text, entity_id uuid, name text, slug text, city text, country_code text,
+  email text, website text, created_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return query
+  with l as (
+    select 'venues'::text as lt, v.id as lid, v.name as lname, v.slug as lslug, coalesce(ci.name, v.city) as lcity,
+      co.code as lcc, lower(btrim(v.email)) as lemail, v.website as lweb, v.created_at as lcreated
+    from public.venues v
+    left join public.cities ci on ci.id = v.city_id
+    left join public.countries co on co.id = v.country_id
+    where (p_type is null or p_type = 'venues') and (p_id is null or v.id = p_id)
+      and v.email is not null and v.duplicate_of_id is null and v.closed_at is null
+      and v.review_status is distinct from 'archived' and not coalesce(v.safety_gated, false)
+    union all
+    select 'organizations', o.id, o.name, o.slug, ci.name, co.code, lower(btrim(o.email)), o.website, o.created_at
+    from public.organizations o
+    left join public.cities ci on ci.id = o.city_id
+    left join public.countries co on co.id = o.country_id
+    where (p_type is null or p_type = 'organizations') and (p_id is null or o.id = p_id)
+      and o.email is not null and o.duplicate_of_id is null and o.status = 'active'
+      and not coalesce(o.safety_gated, false)
+      and not (o.roles = '{venue}'::text[] and o.primary_venue_id is not null)
+    union all
+    select 'hotels', h.id, h.name, h.slug, coalesce(ci.name, h.city), co.code, lower(btrim(h.email)), h.website, h.created_at
+    from public.hotels h
+    left join public.cities ci on ci.id = h.city_id
+    left join public.countries co on co.id = h.country_id
+    where (p_type is null or p_type = 'hotels') and (p_id is null or h.id = p_id)
+      and h.email is not null and h.duplicate_of_id is null and h.archived_at is null
+      and not coalesce(h.safety_gated, false)
+  )
+  select l.lt, l.lid, l.lname, l.lslug, l.lcity, l.lcc, l.lemail, l.lweb, l.lcreated
+  from l
+  where public.listing_claim_mask_email(l.lemail) is not null
+    and not exists (select 1 from public.listing_owner_claims c
+      where c.entity_type = l.lt and c.entity_id = l.lid and c.status = 'verified')
+    and not exists (select 1 from public.listing_claim_invitations i
+      where i.entity_type = l.lt and i.entity_id = l.lid and i.origin = 'outreach')
+    and not exists (select 1 from public.listing_claim_invitations d
+      where d.email = l.lemail and d.status = 'declined' and d.responded_at > now() - interval '365 days')
+    and not exists (select 1 from public.email_suppressions x where x.email = l.lemail)
+    and not exists (select 1 from public.listing_claim_invitations r
+      where r.email = l.lemail and r.origin = 'outreach' and r.sent_at > now() - interval '90 days');
+end;
+$$;
+
+-- The address to send to, or null when the listing is not eligible.
+create function public.listing_claim_outreach_eligible(p_type text, p_id uuid)
+returns text language sql stable security definer set search_path = '' as $$
+  select p.email from public.listing_claim_outreach_pool(p_type, p_id) p where p_id is not null limit 1;
+$$;
+
+create function public.listing_claim_outreach_candidates(p_type text default null, p_trust text default null,
+  p_country_code text default null, p_limit integer default 50, p_offset integer default 0, p_min_age interval default null)
+returns table(entity_type text, entity_id uuid, name text, slug text, city text, country_code text,
+  email_masked text, trust text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if public.listing_claim_outreach_caller() is null then raise exception 'Admin required' using errcode = '42501'; end if;
+  if p_type is not null and p_type not in ('organizations','venues','hotels') then
+    raise exception 'Unsupported listing type' using errcode = '22023'; end if;
+  if p_trust is not null and p_trust not in ('auto','review') then
+    raise exception 'Unsupported trust filter' using errcode = '22023'; end if;
+  return query
+  with pool as (
+    select p.entity_type as pt, p.entity_id as pid, p.name as pname, p.slug as pslug, p.city as pcity,
+      p.country_code as pcc, p.email as pemail, p.created_at as pcreated,
+      case when public.listing_claim_domain_matches(p.email, p.website) and public.listing_claim_website_is_root(p.website)
+        then 'auto' else 'review' end as tr
+    from public.listing_claim_outreach_pool(p_type, null) p
+    where (p_min_age is null or p.created_at <= now() - p_min_age)
+      and (nullif(btrim(p_country_code), '') is null or upper(p.country_code) = upper(btrim(p_country_code)))
+  ), one as (
+    -- one row per address: the oldest listing
+    select distinct on (pool.pemail) pool.* from pool order by pool.pemail, pool.pcreated, pool.pid
+  )
+  select one.pt, one.pid, one.pname, one.pslug, one.pcity, one.pcc, public.listing_claim_mask_email(one.pemail), one.tr
+  from one
+  where p_trust is null or one.tr = p_trust
+  order by (one.tr = 'auto') desc, one.pcreated, one.pid
+  limit least(greatest(coalesce(p_limit, 50), 1), 200) offset greatest(coalesce(p_offset, 0), 0);
+end;
+$$;
+
+create function public.listing_claim_outreach_html(p text)
+returns text language sql immutable set search_path = '' as $$
+  select replace(replace(replace(replace(replace(p, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;'), '''', '&#39;');
+$$;
+
+-- Internal: the outreach email for one listing. A data notice, English only (v1).
+create function public.listing_claim_outreach_email(p_type text, p_id uuid, p_link text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v_listing jsonb; v_city text; v_plain text; v_url text; v_where text; v_where_html text;
+begin
+  if p_type not in ('organizations','venues','hotels') then
+    raise exception 'Unsupported listing type' using errcode = '22023'; end if;
+  v_listing := public.listing_owner_snapshot(p_type, p_id);
+  execute format('select ci.name from public.%I t join public.cities ci on ci.id = t.city_id where t.id = $1', p_type)
+    into v_city using p_id;
+  if v_city is null and p_type <> 'organizations' then
+    execute format('select t.city from public.%I t where t.id = $1', p_type) into v_city using p_id;
+  end if;
+  v_plain := btrim(regexp_replace(v_listing->>'name', '[[:cntrl:]]+', ' ', 'g'));
+  v_city := nullif(btrim(regexp_replace(v_city, '[[:cntrl:]]+', ' ', 'g')), '');
+  v_url := 'https://queer.guide/' || p_type || '/' || (v_listing->>'slug');
+  v_where := v_plain || coalesce(' in ' || v_city, '');
+  v_where_html := '<strong>' || public.listing_claim_outreach_html(v_plain) || '</strong>'
+    || coalesce(' in ' || public.listing_claim_outreach_html(v_city), '');
+  return jsonb_build_object(
+    'subject', 'Your listing on queer.guide: ' || v_plain,
+    'html', '<p>queer.guide lists ' || v_where_html || ' with this email address: <a href="'
+      || public.listing_claim_outreach_html(v_url) || '">' || public.listing_claim_outreach_html(v_url) || '</a></p>'
+      || '<p>If you run it, you can keep the listing correct: <a href="'
+      || public.listing_claim_outreach_html(p_link) || '">Manage this listing</a></p>'
+      || '<p>If this isn''t you or the address is wrong, use the same link and choose “This isn''t mine”. We won''t email you again.</p>'
+      || '<p>queer.guide never asks for your password.</p>',
+    'text', 'queer.guide lists ' || v_where || ' with this email address: ' || v_url || E'\n\n'
+      || 'If you run it, you can keep the listing correct. Manage this listing: ' || p_link || E'\n\n'
+      || 'If this isn''t you or the address is wrong, use the same link and choose "This isn''t mine". We won''t email you again.'
+      || E'\n\nqueer.guide never asks for your password.');
+end;
+$$;
+
+create function public.listing_claim_outreach_preview(p_type text, p_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if public.listing_claim_outreach_caller() is distinct from 'admin' then
+    raise exception 'Admin required' using errcode = '42501';
+  end if;
+  return public.listing_claim_outreach_email(p_type, p_id, 'https://queer.guide/claim/…');
+end;
+$$;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
-  public.listing_claim_outreach_resume() from public, anon, authenticated;
-grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume() to authenticated;
+  public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),
+  public.listing_claim_outreach_eligible(text, uuid), public.listing_claim_outreach_html(text),
+  public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
+  public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid)
+  from public, anon, authenticated;
+grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume(),
+  public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
+  public.listing_claim_outreach_preview(text, uuid) to authenticated;

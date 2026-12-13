@@ -78,3 +78,96 @@ do $$declare s jsonb;begin
     raise exception '1 bounce in 20 sends did not pause: %', s; end if;
 end$$;
 rollback;
+
+-- Candidates: fixtures for every exclusion. Kept in a temp template so later blocks can reuse it.
+create function pg_temp.outreach_fixtures() returns void language sql as $$
+  insert into public.countries values('50000000-0000-0000-0000-000000000001','DE','Germany');
+  insert into public.cities values('50000000-0000-0000-0000-000000000002','Berlin');
+  insert into public.venues(id,name,slug,email,website,created_at,city_id,country_id) values
+    ('40000000-0000-0000-0000-000000000001','Auto venue','auto-venue','Info@Auto.example','https://auto.example/',now()-interval '30 days','50000000-0000-0000-0000-000000000002','50000000-0000-0000-0000-000000000001'),
+    ('40000000-0000-0000-0000-000000000003','Owned venue','owned-venue','owned@x.example',null,now()-interval '30 days',null,null),
+    ('40000000-0000-0000-0000-000000000004','Invited venue','invited-venue','invited@x.example',null,now()-interval '30 days',null,null),
+    ('40000000-0000-0000-0000-000000000005','Declined venue','declined-venue','declined@x.example',null,now()-interval '30 days',null,null),
+    ('40000000-0000-0000-0000-000000000006','Suppressed venue','suppressed-venue','suppressed@x.example',null,now()-interval '30 days',null,null),
+    ('40000000-0000-0000-0000-000000000009','Young venue','young-venue','young@x.example',null,now(),null,null),
+    ('40000000-0000-0000-0000-000000000010','Dup older','dup-older','dup@x.example',null,now()-interval '20 days',null,null),
+    ('40000000-0000-0000-0000-000000000011','Dup newer','dup-newer','DUP@x.example',null,now()-interval '10 days',null,null),
+    ('40000000-0000-0000-0000-000000000015','Recent venue','recent-venue','recent@x.example',null,now()-interval '30 days',null,null),
+    ('40000000-0000-0000-0000-000000000018','Invalid venue','invalid-venue','not an email',null,now()-interval '30 days',null,null);
+  insert into public.venues(id,name,slug,email,created_at,safety_gated) values
+    ('40000000-0000-0000-0000-000000000002','Gated venue','gated-venue','gated@x.example',now()-interval '30 days',true);
+  insert into public.venues(id,name,slug,email,created_at,closed_at) values
+    ('40000000-0000-0000-0000-000000000012','Closed venue','closed-venue','closed@x.example',now()-interval '30 days',now());
+  insert into public.venues(id,name,slug,email,created_at,review_status) values
+    ('40000000-0000-0000-0000-000000000013','Archived venue','archived-venue','archived@x.example',now()-interval '30 days','archived');
+  insert into public.venues(id,name,slug,email,created_at,duplicate_of_id) values
+    ('40000000-0000-0000-0000-000000000014','Duplicate venue','duplicate-venue','duplicate@x.example',now()-interval '30 days','40000000-0000-0000-0000-000000000001');
+  insert into public.organizations(id,name,slug,email,created_at,roles,primary_venue_id) values
+    ('40000000-0000-0000-0000-000000000007','Shadow org','shadow-org','shadow@x.example',now()-interval '30 days','{venue}','40000000-0000-0000-0000-000000000001'),
+    ('40000000-0000-0000-0000-000000000008','Normal org','normal-org','org@org.example',now()-interval '30 days','{venue,organizer}','40000000-0000-0000-0000-000000000001');
+  insert into public.organizations(id,name,slug,email,created_at,status) values
+    ('40000000-0000-0000-0000-000000000017','Inactive org','inactive-org','inactive@x.example',now()-interval '30 days','inactive');
+  insert into public.hotels(id,name,slug,email,created_at) values
+    ('40000000-0000-0000-0000-000000000016','Hotel h16','hotel-h16','hotel@hotel.example',now()-interval '30 days');
+  insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+    values('venues','40000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002','x@example.org','Owned venue','https://example.org','twenty characters of evidence here','verified');
+  insert into public.listing_claim_invitations(entity_type,entity_id,email,origin,token_hash,expires_at,sent_at,status,responded_at) values
+    ('venues','40000000-0000-0000-0000-000000000004','other@x.example','outreach','hi',now()+interval '30 days',now()-interval '200 days','sent',null),
+    ('hotels',gen_random_uuid(),'declined@x.example','self_service','hd',now(),now()-interval '200 days','declined',now()-interval '100 days'),
+    ('hotels',gen_random_uuid(),'recent@x.example','outreach','hr',now()+interval '20 days',now()-interval '10 days','sent',null);
+  insert into public.email_suppressions values('suppressed@x.example');
+$$;
+
+begin;
+select pg_temp.outreach_fixtures();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin perform public.listing_claim_outreach_candidates(); raise exception 'non-admin listed outreach candidates';
+  exception when insufficient_privilege then null; end;
+  begin perform public.listing_claim_outreach_preview('venues','40000000-0000-0000-0000-000000000001'); raise exception 'non-admin previewed';
+  exception when insufficient_privilege then null; end;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare v_names text[]; r record;begin
+  select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_limit => 200);
+  if v_names <> array['Auto venue','Dup older','Hotel h16','Normal org','Test hotel','Test venue','Young venue'] then
+    raise exception 'candidate set wrong: %', v_names; end if;
+  select * into r from public.listing_claim_outreach_candidates(p_limit => 200) limit 1;
+  if r.name <> 'Auto venue' or r.trust <> 'auto' or r.city <> 'Berlin' or r.country_code <> 'DE'
+     or r.email_masked <> 'i***@auto.example' or r.slug <> 'auto-venue' or r.entity_type <> 'venues' then
+    raise exception 'first candidate wrong: %', r; end if;
+  if (select trust from public.listing_claim_outreach_candidates(p_limit => 200) where name='Test venue') <> 'review' then
+    raise exception 'non-root website not marked review'; end if;
+  select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_min_age => interval '7 days', p_limit => 200);
+  if 'Young venue' = any(v_names) or 'Test venue' = any(v_names) or not 'Auto venue' = any(v_names) then
+    raise exception 'min age not applied: %', v_names; end if;
+  select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_type => 'hotels', p_limit => 200);
+  if v_names <> array['Hotel h16','Test hotel'] then raise exception 'type filter wrong: %', v_names; end if;
+  select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_trust => 'auto', p_limit => 200);
+  if v_names <> array['Auto venue'] then raise exception 'trust filter wrong: %', v_names; end if;
+  select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_country_code => 'de', p_limit => 200);
+  if v_names <> array['Auto venue'] then raise exception 'country filter wrong: %', v_names; end if;
+  select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_limit => 2, p_offset => 1);
+  if cardinality(v_names) <> 2 or 'Auto venue' = any(v_names) then raise exception 'paging wrong: %', v_names; end if;
+end$$;
+rollback;
+
+-- Preview: data notice, escaped, one-line subject, public URL and the claim link.
+begin;
+update public.venues set name=E'<b>X</b>\n"Y"' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare p jsonb;begin
+  p := public.listing_claim_outreach_preview('venues','10000000-0000-0000-0000-000000000001');
+  if p->>'subject' like '%'||E'\n'||'%' or p->>'subject' not like 'Your listing on queer.guide: %' then raise exception 'subject wrong: %', p->>'subject'; end if;
+  if p->>'html' not like '%&lt;b&gt;X&lt;/b&gt;%' or p->>'html' like '%<b>X</b>%' or p->>'html' like '%"Y"%' then
+    raise exception 'html not escaped: %', p->>'html'; end if;
+  if p->>'text' not like '%https://queer.guide/claim/%' or p->>'text' not like '%https://queer.guide/venues/test-venue%'
+     or p->>'html' not like '%https://queer.guide/venues/test-venue%' then
+    raise exception 'links missing: %', p->>'text'; end if;
+  if p->>'text' not like '%never asks for your password%' or p->>'text' not like '%This isn''t mine%'
+     or p->>'html' not like '%never asks for your password%' then
+    raise exception 'notice text missing: %', p->>'text'; end if;
+end$$;
+rollback;
