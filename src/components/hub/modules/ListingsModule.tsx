@@ -85,10 +85,20 @@ function WebsiteProof({ type, id }: { type: OwnerListingType; id: string }) {
       </p>
       {code.data ? (
         <>
+          {code.data.needs_review && (
+            <p>
+              {t(
+                'ownership.website.needsReview',
+                'Even when we find your code, an admin reviews this claim before you can edit the listing.',
+              )}
+            </p>
+          )}
           <CopyableSnippet
-            label={t('ownership.website.metaLabel', 'Option 1: tag for the page {{website}}', {
-              website: code.data.website,
-            })}
+            label={t(
+              'ownership.website.metaLabel',
+              'Option 1: tag inside the <head> of the page {{website}}',
+              { website: code.data.website },
+            )}
             text={code.data.meta_tag}
             {...copy}
           />
@@ -109,7 +119,19 @@ function WebsiteProof({ type, id }: { type: OwnerListingType; id: string }) {
           >
             {t('ownership.website.check', 'Check my website')}
           </Button>
-          {result && messages[result] && <p role="status">{messages[result]}</p>}
+          {result && messages[result] && (
+            <p role="status">
+              {messages[result]}
+              {result === 'pending' && check.data?.review_reason && (
+                <>
+                  {' '}
+                  {t('ownership.website.reason', 'Reason: {{reason}}', {
+                    reason: check.data.review_reason,
+                  })}
+                </>
+              )}
+            </p>
+          )}
         </>
       ) : (
         <Button

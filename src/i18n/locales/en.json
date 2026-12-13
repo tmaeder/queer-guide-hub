@@ -10144,7 +10144,7 @@
       "title": "Verify with my website",
       "help": "Prove you run this listing by placing a personal code on its website. You need to be able to edit the site.",
       "getCode": "Get my code",
-      "metaLabel": "Option 1: tag for the page {{website}}",
+      "metaLabel": "Option 1: tag inside the <head> of the page {{website}}",
       "fileUrlLabel": "Option 2: file address",
       "fileContentLabel": "File content",
       "check": "Check my website",
@@ -10158,7 +10158,9 @@
         "fetch_failed": "We could not reach the website. Try again later.",
         "unsafe_url": "This website cannot be checked automatically. Use the evidence form below.",
         "too_many_checks": "Too many checks. Try again in an hour."
-      }
+      },
+      "needsReview": "Even when we find your code, an admin reviews this claim before you can edit the listing.",
+      "reason": "Reason: {{reason}}"
     }
   },
   "claimInvitation": {

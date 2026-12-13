@@ -10178,7 +10178,7 @@
       "title": "Verificar com o meu site",
       "help": "Prova que geres esta ficha colocando um código pessoal no site dela. Precisas de conseguir editar o site.",
       "getCode": "Obter o meu código",
-      "metaLabel": "Opção 1: tag para a página {{website}}",
+      "metaLabel": "Opção 1: tag dentro do <head> da página {{website}}",
       "fileUrlLabel": "Opção 2: endereço do ficheiro",
       "fileContentLabel": "Conteúdo do ficheiro",
       "check": "Verificar o meu site",
@@ -10192,7 +10192,9 @@
         "fetch_failed": "Não conseguimos aceder ao site. Tenta mais tarde.",
         "unsafe_url": "Este site não pode ser verificado automaticamente. Usa o formulário de provas abaixo.",
         "too_many_checks": "Demasiadas verificações. Tenta novamente daqui a uma hora."
-      }
+      },
+      "needsReview": "Mesmo que encontremos o teu código, uma pessoa da administração analisa este pedido antes de poderes editar a ficha.",
+      "reason": "Motivo: {{reason}}"
     }
   },
   "claimInvitation": {

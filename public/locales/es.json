@@ -10178,7 +10178,7 @@
       "title": "Verificar con mi sitio web",
       "help": "Demuestra que gestionas esta ficha colocando un código personal en su sitio web. Necesitas poder editar el sitio.",
       "getCode": "Obtener mi código",
-      "metaLabel": "Opción 1: etiqueta para la página {{website}}",
+      "metaLabel": "Opción 1: etiqueta dentro del <head> de la página {{website}}",
       "fileUrlLabel": "Opción 2: dirección del archivo",
       "fileContentLabel": "Contenido del archivo",
       "check": "Comprobar mi sitio web",
@@ -10192,7 +10192,9 @@
         "fetch_failed": "No pudimos acceder al sitio web. Inténtalo más tarde.",
         "unsafe_url": "Este sitio web no se puede comprobar automáticamente. Usa el formulario de pruebas de abajo.",
         "too_many_checks": "Demasiadas comprobaciones. Inténtalo de nuevo en una hora."
-      }
+      },
+      "needsReview": "Aunque encontremos tu código, una persona de administración revisa esta solicitud antes de que puedas editar la ficha.",
+      "reason": "Motivo: {{reason}}"
     }
   },
   "claimInvitation": {

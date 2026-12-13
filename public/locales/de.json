@@ -10178,7 +10178,7 @@
       "title": "Mit meiner Website bestätigen",
       "help": "Zeig, dass du diesen Eintrag betreibst, indem du einen persönlichen Code auf seiner Website platzierst. Du musst die Website bearbeiten können.",
       "getCode": "Meinen Code anzeigen",
-      "metaLabel": "Option 1: Tag für die Seite {{website}}",
+      "metaLabel": "Option 1: Tag im <head> der Seite {{website}}",
       "fileUrlLabel": "Option 2: Dateiadresse",
       "fileContentLabel": "Dateiinhalt",
       "check": "Meine Website prüfen",
@@ -10192,7 +10192,9 @@
         "fetch_failed": "Wir konnten die Website nicht erreichen. Versuch es später noch einmal.",
         "unsafe_url": "Diese Website kann nicht automatisch geprüft werden. Nutze das Nachweisformular unten.",
         "too_many_checks": "Zu viele Prüfungen. Versuch es in einer Stunde noch einmal."
-      }
+      },
+      "needsReview": "Auch wenn wir deinen Code finden, prüft ein Admin diesen Anspruch, bevor du den Eintrag bearbeiten kannst.",
+      "reason": "Grund: {{reason}}"
     }
   },
   "claimInvitation": {

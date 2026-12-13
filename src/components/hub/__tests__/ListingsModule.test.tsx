@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
   codeMutate: vi.fn(),
   codeData: undefined as Record<string, unknown> | undefined,
   checkMutate: vi.fn(),
-  checkData: undefined as { status: string } | undefined,
+  checkData: undefined as { status: string; review_reason?: string | null } | undefined,
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -276,6 +276,7 @@ describe('listing ownership workspace', () => {
     meta_tag: '<meta name="queerguide-verification" content="qg-0123456789abcdef01234567">',
     well_known_url: 'https://test-venue.example/.well-known/queerguide-verification.txt',
     last_check: null,
+    needs_review: false,
   };
 
   it('hides website verification when it is not available', () => {
@@ -326,6 +327,39 @@ describe('listing ownership workspace', () => {
     renderModule(claimPath);
     expect(screen.getByRole('status')).toHaveTextContent(
       'We did not find your code on the website.',
+    );
+  });
+
+  it('places the tag inside the page head', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    renderModule(claimPath);
+    expect(
+      screen.getByText('Option 1: tag inside the <head> of the page https://test-venue.example/'),
+    ).toBeInTheDocument();
+  });
+
+  it('says when the claim will need review even if the code is found', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = { ...websiteCode, needs_review: true };
+    renderModule(claimPath);
+    expect(screen.getByText(/an admin reviews this claim/)).toBeInTheDocument();
+  });
+
+  it('does not mention review for a website the code can verify', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    renderModule(claimPath);
+    expect(screen.queryByText(/an admin reviews this claim/)).toBeNull();
+  });
+
+  it('shows why a found code still needs review', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    state.checkData = { status: 'pending', review_reason: 'website is a page on a shared host' };
+    renderModule(claimPath);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Reason: website is a page on a shared host',
     );
   });
 });

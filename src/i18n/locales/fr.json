@@ -10182,7 +10182,7 @@
       "title": "Vérifier avec mon site web",
       "help": "Prouve que tu gères cette fiche en plaçant un code personnel sur son site web. Tu dois pouvoir modifier le site.",
       "getCode": "Obtenir mon code",
-      "metaLabel": "Option 1 : balise pour la page {{website}}",
+      "metaLabel": "Option 1 : balise dans le <head> de la page {{website}}",
       "fileUrlLabel": "Option 2 : adresse du fichier",
       "fileContentLabel": "Contenu du fichier",
       "check": "Vérifier mon site web",
@@ -10196,7 +10196,9 @@
         "fetch_failed": "Nous n’avons pas pu joindre le site. Réessaie plus tard.",
         "unsafe_url": "Ce site ne peut pas être vérifié automatiquement. Utilise le formulaire de preuve ci-dessous.",
         "too_many_checks": "Trop de vérifications. Réessaie dans une heure."
-      }
+      },
+      "needsReview": "Même si nous trouvons ton code, un·e admin examine cette demande avant que tu puisses modifier la fiche.",
+      "reason": "Raison : {{reason}}"
     }
   },
   "claimInvitation": {

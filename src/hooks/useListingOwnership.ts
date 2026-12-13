@@ -159,7 +159,14 @@ export interface ListingWebsiteCode {
   website: string;
   meta_tag: string;
   well_known_url: string;
+  /** True when an admin reviews the claim even if the code is found (e.g. a page on a shared host). */
+  needs_review: boolean;
   last_check: { at: string; result: WebsiteCheckStatus } | null;
+}
+
+export interface WebsiteCheckResult {
+  status: WebsiteCheckStatus;
+  review_reason?: string | null;
 }
 
 interface ListingTarget {
@@ -185,11 +192,11 @@ export function useListingWebsiteCode() {
 export function useListingWebsiteCheck() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ type, id }: ListingTarget): Promise<{ status: WebsiteCheckStatus }> => {
+    mutationFn: async ({ type, id }: ListingTarget): Promise<WebsiteCheckResult> => {
       const { data, error } = await supabase.functions.invoke('listing-website-proof', {
         body: { type, id },
       });
-      if (!error) return data as { status: WebsiteCheckStatus };
+      if (!error) return data as WebsiteCheckResult;
       // functions.invoke puts the JSON body of a non-2xx answer on error.context.
       const body: { status?: string; error?: string } | null = await (
         error as { context?: Response }

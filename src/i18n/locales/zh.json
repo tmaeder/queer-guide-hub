@@ -10178,7 +10178,7 @@
       "title": "通过我的网站验证",
       "help": "在该条目的网站上放置你的个人代码，证明你在经营它。你需要能够编辑该网站。",
       "getCode": "获取我的代码",
-      "metaLabel": "方式一：页面 {{website}} 的标签",
+      "metaLabel": "方式一：放在页面 {{website}} 的 <head> 中的标签",
       "fileUrlLabel": "方式二：文件地址",
       "fileContentLabel": "文件内容",
       "check": "检查我的网站",
@@ -10192,7 +10192,9 @@
         "fetch_failed": "我们无法访问该网站。请稍后再试。",
         "unsafe_url": "无法自动检查该网站。请使用下方的证明表单。",
         "too_many_checks": "检查次数过多。请一小时后再试。"
-      }
+      },
+      "needsReview": "即使我们找到了你的代码，管理员也会先审核此申请，然后你才能编辑该条目。",
+      "reason": "原因：{{reason}}"
     }
   },
   "claimInvitation": {
