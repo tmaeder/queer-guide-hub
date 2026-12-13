@@ -10183,7 +10183,10 @@
       "sendTitle_one": "Send {{count}} email?",
       "sendTitle_other": "Send {{count}} emails?",
       "capReached": "The daily limit is reached. Try again once earlier emails are more than 24 hours old.",
-      "complained": "Complaints"
+      "complained": "Complaints",
+      "poolUpdated": "Candidate list updated {{time}}.",
+      "poolHelp": "It updates every 6 hours; listings already emailed or claimed drop out at once.",
+      "poolBuilding": "The candidate list is being built. It is ready within 6 hours."
     }
   },
   "claimInvitation": {

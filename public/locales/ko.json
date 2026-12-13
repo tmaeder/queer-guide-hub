@@ -10217,7 +10217,10 @@
       "sendTitle_one": "{{count}}통의 이메일을 발송할까요?",
       "sendTitle_other": "{{count}}통의 이메일을 발송할까요?",
       "capReached": "일일 한도에 도달했습니다. 이전 이메일이 24시간이 지난 후 다시 시도하세요.",
-      "complained": "신고"
+      "complained": "신고",
+      "poolUpdated": "후보 목록 업데이트: {{time}}.",
+      "poolHelp": "6시간마다 업데이트되며, 이미 이메일을 보냈거나 클레임된 목록은 즉시 제외됩니다.",
+      "poolBuilding": "후보 목록을 만드는 중입니다. 6시간 이내에 준비됩니다."
     }
   },
   "claimInvitation": {

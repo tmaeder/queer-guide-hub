@@ -13,6 +13,9 @@ export interface OutreachState {
   complaints: number;
   bounces: number;
   window: number;
+  /** When the candidate cache was last rebuilt; null until the first rebuild. */
+  pool_refreshed_at: string | null;
+  pool_rows: number;
 }
 
 export interface OutreachCandidate {

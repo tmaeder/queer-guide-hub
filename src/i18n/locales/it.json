@@ -10217,7 +10217,10 @@
       "sendTitle_one": "Inviare {{count}} email?",
       "sendTitle_other": "Inviare {{count}} email?",
       "capReached": "Limite giornaliero raggiunto. Riprova quando le email precedenti avranno più di 24 ore.",
-      "complained": "Reclami"
+      "complained": "Reclami",
+      "poolUpdated": "Elenco dei candidati aggiornato {{time}}.",
+      "poolHelp": "Si aggiorna ogni 6 ore; le schede già contattate o rivendicate escono subito.",
+      "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore."
     }
   },
   "claimInvitation": {

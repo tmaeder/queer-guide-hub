@@ -10217,7 +10217,10 @@
       "sendTitle_one": "发送 {{count}} 封邮件？",
       "sendTitle_other": "发送 {{count}} 封邮件？",
       "capReached": "已达每日上限。请等之前的邮件超过 24 小时后再试。",
-      "complained": "投诉"
+      "complained": "投诉",
+      "poolUpdated": "候选列表更新于 {{time}}。",
+      "poolHelp": "每 6 小时更新一次；已发送邮件或已认领的条目会立即移出。",
+      "poolBuilding": "候选列表正在生成，将在 6 小时内就绪。"
     }
   },
   "claimInvitation": {

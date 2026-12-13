@@ -10221,7 +10221,10 @@
       "sendTitle_one": "Envoyer {{count}} e-mail ?",
       "sendTitle_other": "Envoyer {{count}} e-mails ?",
       "capReached": "La limite quotidienne est atteinte. Réessayez quand les e-mails précédents auront plus de 24 heures.",
-      "complained": "Plaintes"
+      "complained": "Plaintes",
+      "poolUpdated": "Liste des candidats mise à jour {{time}}.",
+      "poolHelp": "Elle est mise à jour toutes les 6 heures ; les fiches déjà contactées ou revendiquées en sortent aussitôt.",
+      "poolBuilding": "La liste des candidats est en cours de création. Elle sera prête d’ici 6 heures."
     }
   },
   "claimInvitation": {

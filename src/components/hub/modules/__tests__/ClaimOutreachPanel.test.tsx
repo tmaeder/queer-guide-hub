@@ -19,6 +19,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: { language: 'en' },
     t: (key: string, fallback?: unknown, opts?: Record<string, unknown>) => {
       const text = typeof fallback === 'string' ? fallback : key;
       return opts ? text.replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(opts[k] ?? '')) : text;
@@ -78,6 +79,8 @@ beforeEach(() => {
     complaints: 0,
     bounces: 0,
     window: 3,
+    pool_refreshed_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
+    pool_rows: 2,
   };
   state.send.mockReset();
   state.resume.mockReset();
@@ -100,6 +103,23 @@ describe('ClaimOutreachPanel', () => {
     expect(screen.getByText('v***@example1.org')).toBeInTheDocument();
     expect(screen.getByText('Instant')).toBeInTheDocument();
     expect(screen.getByText('Review')).toBeInTheDocument();
+  });
+
+  it('says when the candidate list was built', () => {
+    renderPanel();
+    expect(screen.getByText(/Candidate list updated 3 hours ago\./)).toBeInTheDocument();
+    expect(screen.getByText(/updates every 6 hours/)).toBeInTheDocument();
+  });
+
+  it('explains an empty list while the candidate list is still being built', () => {
+    state.candidates = [];
+    state.outreach = { ...state.outreach!, pool_refreshed_at: null, pool_rows: 0 };
+    renderPanel();
+    expect(
+      screen.getByText('The candidate list is being built. It is ready within 6 hours.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No listings to contact.')).toBeNull();
+    expect(screen.queryByText(/Candidate list updated/)).toBeNull();
   });
 
   it('caps select-all at 50', async () => {

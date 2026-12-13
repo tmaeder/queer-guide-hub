@@ -10217,7 +10217,10 @@
       "sendTitle_one": "{{count}}通のメールを送信しますか？",
       "sendTitle_other": "{{count}}通のメールを送信しますか？",
       "capReached": "1日の上限に達しました。以前のメールが24時間を過ぎてから再度お試しください。",
-      "complained": "苦情"
+      "complained": "苦情",
+      "poolUpdated": "候補リストの更新：{{time}}。",
+      "poolHelp": "6時間ごとに更新されます。メール送信済みまたは申請済みの掲載はすぐに外れます。",
+      "poolBuilding": "候補リストを作成中です。6時間以内に準備できます。"
     }
   },
   "claimInvitation": {

@@ -49,6 +49,17 @@ import { listingPublicPath } from '@/lib/listingOwnership';
 const MAX_SELECTED = 50;
 const key = (row: OutreachCandidate) => `${row.entity_type}:${row.entity_id}`;
 
+/** "3 hours ago" in the page language; the cache is at most 6 hours old. */
+function relativeTime(iso: string, locale: string | undefined): string {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return rtf.format(0, 'second');
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, 'hour');
+  return rtf.format(-Math.floor(hours / 24), 'day');
+}
+
 function ErrorLine({ error }: { error: Error | null }) {
   return error ? (
     <p role="alert" className="text-destructive">
@@ -58,7 +69,7 @@ function ErrorLine({ error }: { error: Error | null }) {
 }
 
 export function ClaimOutreachPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [type, setType] = useState<OutreachListingType | null>(null);
   const [trust, setTrust] = useState<OutreachTrust | null>(null);
   const [country, setCountry] = useState('');
@@ -129,6 +140,17 @@ export function ClaimOutreachPanel() {
               sent: outreach.sent_24h,
               cap: outreach.cap,
             })}
+          </p>
+        )}
+        {outreach?.pool_refreshed_at && (
+          <p className="text-sm text-muted-foreground">
+            {t('ownership.outreach.poolUpdated', 'Candidate list updated {{time}}.', {
+              time: relativeTime(outreach.pool_refreshed_at, i18n?.language),
+            })}{' '}
+            {t(
+              'ownership.outreach.poolHelp',
+              'It updates every 6 hours; listings already emailed or claimed drop out at once.',
+            )}
           </p>
         )}
         {outreach && !outreach.paused && outreach.remaining === 0 && (
@@ -313,7 +335,14 @@ export function ClaimOutreachPanel() {
       {candidates.isPending ? (
         <p role="status">{t('ownership.loading', 'Loading listings…')}</p>
       ) : rows.length === 0 ? (
-        <p>{t('ownership.outreach.empty', 'No listings to contact.')}</p>
+        <p>
+          {outreach && !outreach.pool_refreshed_at
+            ? t(
+                'ownership.outreach.poolBuilding',
+                'The candidate list is being built. It is ready within 6 hours.',
+              )
+            : t('ownership.outreach.empty', 'No listings to contact.')}
+        </p>
       ) : (
         <Table>
           <TableHeader>

@@ -10217,7 +10217,10 @@
       "sendTitle_one": "¿Enviar {{count}} correo?",
       "sendTitle_other": "¿Enviar {{count}} correos?",
       "capReached": "Se alcanzó el límite diario. Vuelve a intentarlo cuando los correos anteriores tengan más de 24 horas.",
-      "complained": "Quejas"
+      "complained": "Quejas",
+      "poolUpdated": "Lista de candidatos actualizada {{time}}.",
+      "poolHelp": "Se actualiza cada 6 horas; los listados ya contactados o reclamados desaparecen al instante.",
+      "poolBuilding": "La lista de candidatos se está creando. Estará lista en un plazo de 6 horas."
     }
   },
   "claimInvitation": {

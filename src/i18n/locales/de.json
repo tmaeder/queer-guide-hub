@@ -10217,7 +10217,10 @@
       "sendTitle_one": "{{count}} E-Mail senden?",
       "sendTitle_other": "{{count}} E-Mails senden?",
       "capReached": "Das Tageslimit ist erreicht. Versuche es wieder, sobald frühere E-Mails älter als 24 Stunden sind.",
-      "complained": "Beschwerden"
+      "complained": "Beschwerden",
+      "poolUpdated": "Kandidatenliste aktualisiert {{time}}.",
+      "poolHelp": "Sie wird alle 6 Stunden aktualisiert; bereits angeschriebene oder übernommene Einträge fallen sofort heraus.",
+      "poolBuilding": "Die Kandidatenliste wird gerade erstellt. Sie ist innerhalb von 6 Stunden fertig."
     }
   },
   "claimInvitation": {
