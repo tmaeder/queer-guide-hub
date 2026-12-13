@@ -1,3 +1,4 @@
+import { plainSchedule } from '@/components/admin/process-map/describeAutomation';
 import { useMemo, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Link, useNavigate } from 'react-router';
@@ -45,20 +46,8 @@ const statusClass: Record<string, string> = {
 
 function humanSchedule(cron: string | null): string {
   if (!cron) return 'Manual';
-  const map: Record<string, string> = {
-    '0 * * * *': 'Hourly',
-    '*/5 * * * *': 'Every 5 min',
-    '*/10 * * * *': 'Every 10 min',
-    '0 */6 * * *': 'Every 6 hours',
-    '0 2 * * *': 'Daily @ 02:00',
-    '0 3 * * *': 'Daily @ 03:00',
-    '0 4 * * *': 'Daily @ 04:00',
-    '0 5 * * *': 'Daily @ 05:00',
-    '0 6 * * *': 'Daily @ 06:00',
-    '0 8 * * *': 'Daily @ 08:00',
-    '30 * * * *': 'Hourly :30',
-  };
-  return map[cron] || cron;
+  const plain = plainSchedule(cron) ?? cron;
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
 }
 
 function StatusDots({ statuses }: { statuses: string[] }) {
@@ -379,10 +368,6 @@ export default function OverviewTab() {
             Dedup decisions →{' '}
             <Link to="/admin/inbox?queue=dedup-review" className="underline text-foreground">
               inbox
-            </Link>{' '}
-            · power tool →{' '}
-            <Link to="/admin/duplicates" className="underline text-foreground">
-              /admin/duplicates
             </Link>
           </span>
         </div>
