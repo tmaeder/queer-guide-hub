@@ -1,9 +1,11 @@
 import { getServiceClient, requireInternalOrAdmin, corsResponse, errorResponse, jsonResponse } from '../_shared/supabase-client.ts'
-import { finalizeAutomationRun } from './automation-run.ts'
-import { runDomainStages, type DomainStage, type DomainResult } from './runner.ts'
+import { finalizeAutomationRun, type AutomationRunStatus } from './automation-run.ts'
+import { runDomainStages, isTransientStageError, type DomainStage, type DomainResult } from './runner.ts'
+import { runSqlStageDirect } from './sql-stage.ts'
 import { finalizeQueueWithRetry, QueueFinalizationError } from './finalization.ts'
 
 const ENDPOINTS = new Set(['pipeline-normalize', 'pipeline-validate', 'pipeline-deduplicate', 'pipeline-quality-score', 'pipeline-review-gate', 'marketplace-relevance'])
+const runStatus = (error: string | null): AutomationRunStatus => !error ? 'success' : isTransientStageError(error) ? 'partial' : 'error'
 interface Claim { domain: string; parent_slug: string; target_table: string; lease_token: string; staging_ids: string[]; stage_cursor: number; stages: DomainStage[] }
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
@@ -24,6 +26,18 @@ Deno.serve(async (req: Request) => {
       const { data: valid, error: leaseError } = await db.rpc('ingestion_domain_lease_valid', { p_lease_token: lease.lease_token })
       if (leaseError || !valid) throw new Error('lease_expired_or_paused')
       if (!stage.endpoint) {
+        const dbUrl = Deno.env.get('SUPABASE_DB_URL')
+        if (dbUrl) {
+          try { return await runSqlStageDirect(dbUrl, lease.lease_token, stage.name, timeoutMs) }
+          catch (error) {
+            // A database error is the stage's answer; a connection failure is
+            // not, so that one falls back to the PostgREST path below.
+            if (error && typeof error === 'object' && 'severity' in error) {
+              throw new Error(`${stage.name}: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
+            }
+            console.error(`ingestion-domain-worker: direct SQL stage unavailable, using RPC: ${error}`)
+          }
+        }
         const { data, error } = await db.rpc('run_ingestion_domain_sql_stage', { p_lease_token: lease.lease_token, p_stage: stage.name })
         if (error) throw new Error(`${stage.name}: ${error.message}`)
         return data
@@ -44,7 +58,7 @@ Deno.serve(async (req: Request) => {
     const finalization = await finalizeQueueWithRetry(async signal =>
       await db.rpc('finish_ingestion_domain_queue', finishArgs).abortSignal(signal))
     const queue = finalization.data
-    await finalizeAutomationRun(req, db, { slug: lease.parent_slug, status: result.error ? 'error' : 'success', startedAt,
+    await finalizeAutomationRun(req, db, { slug: lease.parent_slug, status: runStatus(result.error), startedAt,
       itemsExamined: result.examined, itemsChanged: result.changed,
       summary: { cohort: lease.staging_ids, domain: lease.domain, stages: result.stages, next_stage: result.nextStage, more: result.more, deferred: result.deferred, queue,
         finalization: { attempts: finalization.attempts, recovered: finalization.recovered } },
@@ -52,7 +66,8 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ success: !result.error, domain: lease.domain, ...result, queue }, result.error ? 502 : 200, req)
   } catch (error) {
     console.error('ingestion-domain-worker:', error)
-    if (claim) await finalizeAutomationRun(req, db, { slug: claim.parent_slug, status: 'error', startedAt,
+    if (claim) await finalizeAutomationRun(req, db, { slug: claim.parent_slug,
+      status: runStatus(error instanceof Error ? error.message : 'worker_failed'), startedAt,
       itemsExamined: result?.examined, itemsChanged: result?.changed,
       summary: { cohort: claim.staging_ids, domain: claim.domain, stages: result?.stages ?? {},
         next_stage: result?.nextStage ?? claim.stage_cursor, more: result?.more, deferred: result?.deferred,
