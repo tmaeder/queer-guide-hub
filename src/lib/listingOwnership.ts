@@ -20,6 +20,8 @@ export interface ListingOwnerClaim {
   status: ListingClaimStatus;
   review_notes: string | null;
   created_at: string;
+  /** Resolved client-side for the admin review list; null when the listing is gone. */
+  listing_slug?: string | null;
 }
 
 export interface OwnedListing {

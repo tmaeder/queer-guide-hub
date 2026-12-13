@@ -10102,7 +10102,12 @@
       "external_url": "URL do produto",
       "price": "Preço",
       "currency": "Moeda"
-    }
+    },
+    "domainMatchHelp": "O e-mail da tua conta usa o domínio do site desta listagem. Podes verificar a titularidade de imediato.",
+    "domainMatchVerify": "Verificar com o domínio do meu e-mail",
+    "domainReviewHelp": "O e-mail da tua conta corresponde ao site desta listagem. Envia o pedido e um administrador confirma-o.",
+    "domainReviewClaim": "Reivindicar com o domínio do meu e-mail",
+    "listingGone": "Listagem já não publicada"
   },
   "provenance": {
     "title": "Proveniência",
