@@ -24,7 +24,7 @@ describe('§6c auto-paused staging drains', () => {
 
   it('hard-fails, with no time window', () => {
     expect(sec).toMatch(/if \(paused\.length\) \{[\s\S]*?FAILED = true/);
-    const query = /get\(\s*'([^']+)'/.exec(sec)![1];
+    const query = /(?:get|getOrReport)\(\s*'([^']+)'/.exec(sec)![1];
     expect(query).toMatch(/^admin_automations\?enabled=is\.false/);
     expect(query).not.toMatch(/started_at|last_run_at=gte|gte\./);
     const pred = /drains\.filter\(\s*(\(a\) =>[\s\S]*?\)),\s*\)\s*if/.exec(sec)![1];

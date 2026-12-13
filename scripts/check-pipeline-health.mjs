@@ -28,10 +28,20 @@ const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` }
 const since24h  = new Date(Date.now() - 86400_000).toISOString()
 const since7d   = new Date(Date.now() - 7 * 86400_000).toISOString()
 
+// A 5xx here is usually a statement timeout on a loaded database (the 06:00
+// nightly shares the hour with heavy crons), so it is retried once after a
+// pause. A second failure still throws: callers decide what it means.
 async function get(path) {
-  const res = await fetch(`${BASE}/rest/v1/${path}`, { headers })
-  if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`)
-  return res.json()
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${BASE}/rest/v1/${path}`, { headers })
+    if (res.ok) return res.json()
+    if (res.status >= 500 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, Number(process.env.PIPELINE_HEALTH_RETRY_MS ?? 5000)))
+      continue
+    }
+    const shown = path.length > 160 ? `${path.slice(0, 160)}…` : path
+    throw new Error(`${shown} → HTTP ${res.status}`)
+  }
 }
 
 // Every section runs; the script exits ONCE, at the end.
@@ -53,6 +63,22 @@ async function get(path) {
 // labelled `break` instead (see `reindexDrain` and `substanceFreshness`), so
 // "stop this section" survives without stopping the whole script.
 let FAILED = false
+
+// For a read whose section cannot continue without it. Until 2026-12-13 these
+// reads used get() bare, and one 500 threw out of the top level: on the 06:03
+// nightly that day an HTTP 500 on admin_automation_runs ended the script mid-
+// run, so every later section never ran and the log showed 3 ✗ where the
+// previous run had 33. A failed read is reported as a failed check (it
+// measured nothing) and the section is skipped; the rest of the script runs.
+async function getOrReport(path, what) {
+  try {
+    return await get(path)
+  } catch (e) {
+    console.error(`✗ ${what}: ${e.message} — measured nothing`)
+    FAILED = true
+    return null
+  }
+}
 
 // One stream, so the log reads in the order it was written.
 //
@@ -193,8 +219,10 @@ console.error = (...a) => console.log(...a)
 }
 
 // 1. Open alerts
-const alerts = await get('pipeline_health_alerts?resolved_at=is.null&select=kind,subject,first_seen_at')
-if (alerts.length > 0) {
+const alerts = await getOrReport('pipeline_health_alerts?resolved_at=is.null&select=kind,subject,first_seen_at', 'open health alerts')
+if (alerts === null) {
+  // reported by getOrReport
+} else if (alerts.length > 0) {
   console.warn(`⚠ ${alerts.length} open health alert(s):`)
   for (const a of alerts) console.warn(`  - [${a.kind}] ${a.subject} since ${a.first_seen_at}`)
 } else {
@@ -202,7 +230,9 @@ if (alerts.length > 0) {
 }
 
 // 2. Daily pipeline runs (last 24h)
-const runs24h = await get(`pipeline_runs?created_at=gte.${encodeURIComponent(since24h)}&select=pipeline_name,status`)
+dailyRuns: {
+const runs24h = await getOrReport(`pipeline_runs?created_at=gte.${encodeURIComponent(since24h)}&select=pipeline_name,status`, 'pipeline runs (24h)')
+if (runs24h === null) break dailyRuns
 const completed24h = new Set(runs24h.filter(r => r.status === 'completed').map(r => r.pipeline_name))
 const failed24h    = new Set(runs24h.filter(r => r.status === 'failed').map(r => r.pipeline_name))
 const onlyFailed   = [...failed24h].filter(n => !completed24h.has(n))
@@ -223,9 +253,12 @@ const missingDaily = dailyExpected.filter(n => runs24h.length > 0 && !completed2
 if (missingDaily.length > 0) {
   console.warn(`⚠ Daily pipelines with no runs in 24h: ${missingDaily.join(', ')}`)
 }
+}
 
 // 4. Weekly pipelines (city, country, tags) — warn if no run in last 7 days
-const runs7d = await get(`pipeline_runs?created_at=gte.${encodeURIComponent(since7d)}&select=pipeline_name,status`)
+weeklyRuns: {
+const runs7d = await getOrReport(`pipeline_runs?created_at=gte.${encodeURIComponent(since7d)}&select=pipeline_name,status`, 'pipeline runs (7d)')
+if (runs7d === null) break weeklyRuns
 const completed7d = new Set(runs7d.filter(r => r.status === 'completed').map(r => r.pipeline_name))
 const weeklyExpected = ['city-ingestion', 'country-ingestion', 'tags-ingestion']
 const missingWeekly = weeklyExpected.filter(n => !completed7d.has(n))
@@ -233,6 +266,7 @@ if (missingWeekly.length > 0) {
   console.warn(`⚠ Weekly pipelines with no completed run in 7 days: ${missingWeekly.join(', ')}`)
 } else {
   console.log(`✓ Weekly pipelines completed in last 7 days: ${weeklyExpected.join(', ')}`)
+}
 }
 
 // 5. Cron + staging hygiene (P0 simplification guards, 2026-07-26)
@@ -1588,7 +1622,8 @@ if (!starveRes.ok) {
 //    oldest row an hour old, while a DEAD drain on a quiet day never gets deep
 //    at all. Whether it ran is unambiguous, so that is what fails the build.
 reindexDrain: {
-  const drain = await get('admin_automations?slug=eq.search_reindex_drain&select=enabled')
+  const drain = await getOrReport('admin_automations?slug=eq.search_reindex_drain&select=enabled', 'search_reindex_drain registry row')
+  if (drain === null) break reindexDrain
   if (!drain.length) {
     // Not "nothing to check": the registry row IS the schedule for this job
     // (sync_automations_to_cron drives pg_cron from it), so a missing row means
@@ -1605,7 +1640,8 @@ reindexDrain: {
     FAILED = true
   }
 
-  const stats = await get('search_reindex_drain_stats?select=ran_at,failed&limit=1')
+  const stats = await getOrReport('search_reindex_drain_stats?select=ran_at,failed&limit=1', 'search_reindex_drain_stats')
+  if (stats === null) break reindexDrain
   if (!stats.length) {
     console.warn('⚠ search_reindex_drain_stats empty — the drain has never run')
   } else {
@@ -1671,14 +1707,17 @@ reindexDrain: {
 //    the same sweep that the by-hand restore had missed — 21,613 listings still
 //    unclassified, so demonstrably not a retirement) and leaves all ten
 //    genuinely-paused/retired rows on the warn path.
-{
+autoPausedRecovered: {
   const since = new Date(Date.now() - 14 * 864e5).toISOString()
-  const disabled = await get('admin_automations?enabled=is.false&select=id,slug,consecutive_failures,last_run_status,description')
+  const disabled = await getOrReport('admin_automations?enabled=is.false&select=id,slug,consecutive_failures,last_run_status,description', 'disabled automations')
+  if (disabled === null) break autoPausedRecovered
   if (disabled.length) {
     const ids = disabled.map((a) => a.id).join(',')
-    const pausedRuns = await get(
+    const pausedRuns = await getOrReport(
       `admin_automation_runs?automation_id=in.(${ids})&summary->>auto_paused=eq.true&started_at=gte.${since}&select=automation_id`,
+      'auto-pause history of disabled automations',
     )
+    if (pausedRuns === null) break autoPausedRecovered
     const pausedIds = new Set(pausedRuns.map((r) => r.automation_id))
     const suspects = disabled.filter((a) => pausedIds.has(a.id))
     // A row can be auto-paused AND THEN deliberately retired, and the columns
@@ -1760,10 +1799,12 @@ reindexDrain: {
 //    status, or its counter at the threshold) hard-fails, with no time window. A
 //    drain that should stay off says so in its description with [RETIRED] or
 //    [COMPLETED], the same migration-reviewed marker 6b honours.
-{
-  const rows = await get(
+pausedDrains: {
+  const rows = await getOrReport(
     'admin_automations?enabled=is.false&select=slug,consecutive_failures,auto_pause_threshold,last_run_status,last_run_at,description',
+    'disabled automations (drains)',
   )
+  if (rows === null) break pausedDrains
   const drains = rows.filter((a) => /_drain_/.test(a.slug))
   const paused = drains.filter(
     (a) =>
@@ -1952,15 +1993,18 @@ substanceFreshness: {
   const STALE_FAIL_DAYS = 14 // two missed runs of a weekly schedule
   const days = (iso) => (Date.now() - new Date(iso).getTime()) / 864e5
 
-  const sources = await get(
+  const sources = await getOrReport(
     'ingestion_sources?target_table=eq.substance_interactions&is_enabled=is.true&select=slug,name,schedule',
+    'substance interaction sources',
   )
+  if (sources === null) break substanceFreshness
   // An explicit limit with a guard, because PostgREST's default page is 1000 and
   // a silently truncated read would compute `max(fetched_at)` over a SUBSET —
   // which reads as staleness that is not there, or hides staleness that is. 476
   // rows today; the guard is what makes growing past the page size loud.
   const ROW_CAP = 5000
-  const rows = await get(`substance_interactions?select=source,fetched_at&limit=${ROW_CAP}`)
+  const rows = await getOrReport(`substance_interactions?select=source,fetched_at&limit=${ROW_CAP}`, 'substance_interactions')
+  if (rows === null) break substanceFreshness
 
   if (rows.length === 0) {
     console.error('✗ substance_interactions is EMPTY — /tags/interactions renders nothing')
@@ -2014,9 +2058,11 @@ substanceFreshness: {
   const autoSlugs = sources.map((s) => s.slug)
   const registered = new Map()
   if (autoSlugs.length) {
-    const regs = await get(
+    const regs = await getOrReport(
       `admin_automations?slug=in.(${autoSlugs.map((s) => `source_${s}`).join(',')})&select=slug,created_at,enabled`,
+      'substance source registry rows',
     )
+    if (regs === null) break substanceFreshness
     for (const a of regs) registered.set(a.slug.replace(/^source_/, ''), a)
   }
 
@@ -4757,19 +4803,23 @@ const DISOWNED_PROSE_CEILING = 380
 // over every source would match no summary shape and report a reassuring zero —
 // the vacuous-check failure this file documents elsewhere. Widen the slug list
 // when a second source adopts the same counters.
-{
+sourceYield: {
   const SLUG = 'ev_fill_gayout'
-  const auto = await get(
+  const auto = await getOrReport(
     `admin_automations?slug=eq.${SLUG}&select=id,slug,enabled,last_run_status,consecutive_failures`,
+    `${SLUG} registry row`,
   )
+  if (auto === null) break sourceYield
   if (auto.length === 0) {
     console.log(`source yield: no ${SLUG} registry row — nothing to check`)
   } else {
     const a = auto[0]
-    const runs = await get(
+    const runs = await getOrReport(
       `admin_automation_runs?automation_id=eq.${a.id}&started_at=gte.${since24h}` +
         `&select=started_at,status,summary&order=started_at.desc`,
+      `${SLUG} runs (24h)`,
     )
+    if (runs === null) break sourceYield
 
     // Reported FIRST: "0 runs examined" is not a clean result, and an empty
     // window reads identically to a healthy one without this line.
@@ -6282,9 +6332,12 @@ const DISOWNED_PROSE_CEILING = 380
       { headers: { ...headers, Prefer: 'count=exact' } },
     )
     const remaining = Number(left.headers.get('content-range')?.split('/')[1])
-    const [last] = await get('spot_fold_audit?select=folded_at&order=folded_at.desc&limit=1')
+    const lastRows = await getOrReport('spot_fold_audit?select=folded_at&order=folded_at.desc&limit=1', 'spot_fold_audit')
+    const last = lastRows?.[0]
     const ageH = last ? (Date.now() - new Date(last.folded_at).getTime()) / 3_600_000 : Infinity
-    if (!left.ok || !Number.isFinite(remaining)) {
+    if (lastRows === null) {
+      // reported by getOrReport; without the audit read "stalled" cannot be judged
+    } else if (!left.ok || !Number.isFinite(remaining)) {
       console.error(`✗ could not count venue-only organisations (HTTP ${left.status}) — measured nothing`)
       FAILED = true
     } else if (remaining < SHADOWS_DONE_BELOW) {
