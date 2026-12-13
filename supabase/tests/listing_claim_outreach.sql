@@ -364,3 +364,43 @@ do $$declare b record;begin
     raise exception 'batch history wrong: %', b; end if;
 end$$;
 rollback;
+
+-- Automatic runner: registered disabled; sends only to listings older than 7 days; idle while paused.
+do $$declare a public.admin_automations;begin
+  select * into a from public.admin_automations where slug='listing_claim_outreach_auto';
+  if a.slug is null or a.enabled or a.action->>'type' <> 'cron' or a.schedule <> '15 10 * * *'
+     or a.action->>'command' <> 'select public.run_listing_claim_outreach_auto(50)' then
+    raise exception 'registry row wrong: %', to_jsonb(a); end if;
+  if has_function_privilege('authenticated','public.run_listing_claim_outreach_auto(integer)','execute')
+     or has_function_privilege('anon','public.run_listing_claim_outreach_auto(integer)','execute') then
+    raise exception 'auto runner callable by clients'; end if;
+end$$;
+
+begin;
+select pg_temp.outreach_fixtures();
+delete from public.test_email_log;
+do $$declare r jsonb;begin
+  r := public.run_listing_claim_outreach_auto(50);
+  if (r->>'sent')::int <> 4 then raise exception 'auto run sent wrong: %', r; end if;
+  if (select array_agg(recipient order by recipient) from public.test_email_log where template='listing_claim_outreach')
+     <> array['dup@x.example','hotel@hotel.example','info@auto.example','org@org.example'] then
+    raise exception 'auto run ignored the minimum age'; end if;
+  if exists(select 1 from public.listing_claim_invitation_batches where origin <> 'auto' or created_by is not null)
+     or exists(select 1 from public.listing_claim_invitations where origin='outreach' and batch_id is not null and requested_by is not null) then
+    raise exception 'auto batch attributed to a person'; end if;
+  update public.email_outbox set status='complained' where recipient_email='dup@x.example';
+  delete from public.test_email_log;
+  r := public.run_listing_claim_outreach_auto(50);
+  if not (r->>'paused')::boolean or exists(select 1 from public.test_email_log) then raise exception 'auto run sent while paused: %', r; end if;
+end$$;
+rollback;
+
+-- The automatic origin is refused to signed-in users.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$begin
+  begin perform public.run_listing_claim_outreach_auto(50); raise exception 'admin ran the auto sender';
+  exception when insufficient_privilege then null; end;
+end$$;
+rollback;

@@ -340,13 +340,48 @@ begin
 end;
 $$;
 
+-- Daily: the same sender for listings older than 7 days. Returns {paused: true} instead of raising.
+create function public.run_listing_claim_outreach_auto(p_limit integer default 50)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_state jsonb; v_n int; v_items jsonb;
+begin
+  if public.listing_claim_outreach_caller() is distinct from 'service' then
+    raise exception 'Service role required' using errcode = '42501';
+  end if;
+  v_state := public.listing_claim_outreach_state();
+  if (v_state->>'paused')::boolean then
+    return jsonb_build_object('paused', true, 'pause_reason', v_state->>'pause_reason', 'sent', 0);
+  end if;
+  v_n := least(greatest(coalesce(p_limit, 50), 0), 50, (v_state->>'remaining')::int);
+  if v_n = 0 then return jsonb_build_object('paused', false, 'sent', 0, 'remaining', v_state->'remaining'); end if;
+  select coalesce(jsonb_agg(jsonb_build_object('type', c.entity_type, 'id', c.entity_id)), '[]'::jsonb) into v_items
+    from public.listing_claim_outreach_candidates(p_limit => v_n, p_min_age => interval '7 days') c;
+  if jsonb_array_length(v_items) = 0 then return jsonb_build_object('paused', false, 'sent', 0, 'remaining', v_state->'remaining'); end if;
+  return public.send_listing_claim_invitations(v_items, 'auto') || jsonb_build_object('paused', false);
+end;
+$$;
+
+-- Registry of record, shipped disabled. No cron.schedule here: enabling the row lets the nightly
+-- sync_automations_to_cron(true) create the job (branch d: enabled row with schedule and command).
+insert into public.admin_automations
+  (name, slug, action, enabled, trigger, schedule, conditions, managed_by, description, auto_pause_threshold)
+values (
+  'Listing claim outreach', 'listing_claim_outreach_auto',
+  jsonb_build_object('type', 'cron', 'command', 'select public.run_listing_claim_outreach_auto(50)', 'jobname', 'listing_claim_outreach_auto'),
+  false, '{"type":"schedule"}'::jsonb, '15 10 * * *', '[]'::jsonb, 'system',
+  'Daily: emails each eligible venue, organization and hotel listed for more than 7 days one claim link at its listed address (data notice, one email per listing ever). Shares the 50-per-24h outreach cap with /admin/ownership and pauses itself on a complaint or 5% bounces.',
+  3
+)
+on conflict (slug) do nothing;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
   public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),
   public.listing_claim_outreach_eligible(text, uuid), public.listing_claim_outreach_html(text),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
   public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid),
-  public.send_listing_claim_invitations(jsonb, text), public.listing_claim_outreach_batches(integer)
+  public.send_listing_claim_invitations(jsonb, text), public.listing_claim_outreach_batches(integer),
+  public.run_listing_claim_outreach_auto(integer)
   from public, anon, authenticated;
 grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume(),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
