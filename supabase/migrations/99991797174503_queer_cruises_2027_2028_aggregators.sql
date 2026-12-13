@@ -527,7 +527,16 @@ begin
 end
 $ready$;
 
-do $cities$
+-- Resolved in ten statements, not one. As a single statement the 158
+-- creates ran past the session pooler's timeout on every deploy
+-- (Supavisor "Internal error (authenticated): :timeout", the backend closed
+-- about 30 s into the loop), rolling the whole migration back. Each part
+-- below takes roughly 15 s. The order is unchanged: ntile keeps the
+-- parts in key order and they run in sequence.
+create function pg_temp.qc_resolve_cities(p_part int)
+returns void
+language plpgsql
+as $cities$
 declare
   r     record;
   v_id  uuid;
@@ -537,7 +546,14 @@ begin
   if not (select ok from _qc_ready) then
     return;
   end if;
-  for r in select * from _qc_place where mode = 'create' order by key loop
+  for r in
+    select q.* from (
+      select p.*, ntile(10) over (order by p.key) as part
+      from _qc_place p where p.mode = 'create'
+    ) q
+    where q.part = p_part
+    order by q.key
+  loop
     begin
       select x.city_id, x.action, x.reason into v_id, v_act, v_why
       from public.city_resolve_or_create(
@@ -559,6 +575,18 @@ begin
   end loop;
 end
 $cities$;
+
+select pg_temp.qc_resolve_cities(1);
+select pg_temp.qc_resolve_cities(2);
+select pg_temp.qc_resolve_cities(3);
+select pg_temp.qc_resolve_cities(4);
+select pg_temp.qc_resolve_cities(5);
+select pg_temp.qc_resolve_cities(6);
+select pg_temp.qc_resolve_cities(7);
+select pg_temp.qc_resolve_cities(8);
+select pg_temp.qc_resolve_cities(9);
+select pg_temp.qc_resolve_cities(10);
+drop function pg_temp.qc_resolve_cities(int);
 
 -- ---------------------------------------------------------------------------
 -- Sailings
