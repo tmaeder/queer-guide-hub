@@ -149,6 +149,14 @@ do $$begin
   if public.get_listing_claim_invitation(current_setting('test.token'))->>'status' <> 'expired' then raise exception 'expired link not reported'; end if;
 end$$;
 reset role;
+set local role authenticated;
+do $$begin
+  begin
+    perform public.accept_listing_claim_invitation(current_setting('test.token'));
+    raise exception 'expired link accepted';
+  exception when others then if sqlerrm not like '%no longer valid%' then raise; end if; end;
+end$$;
+reset role;
 update public.listing_claim_invitations set expires_at = now() + interval '1 hour';
 set local role anon;
 do $$begin
