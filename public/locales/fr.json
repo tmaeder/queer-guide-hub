@@ -10174,7 +10174,27 @@
     "domainMatchVerify": "Vérifier avec le domaine de mon e-mail",
     "domainReviewHelp": "L'e-mail de ton compte correspond au site web de cette fiche. Envoie la demande et un admin la confirmera.",
     "domainReviewClaim": "Revendiquer avec le domaine de mon e-mail",
-    "listingGone": "Fiche plus publiée"
+    "listingGone": "Fiche plus publiée",
+    "codeHelp": "Prouvez que vous gérez cette fiche : nous envoyons un lien à usage unique à l'adresse e-mail indiquée sur la fiche. Ouvrez-le dans les 24 heures avec ce compte.",
+    "codeSend": "Envoyer un lien à {{email}}",
+    "codeSent": "Lien envoyé à {{email}}. Il est valable 24 heures."
+  },
+  "claimInvitation": {
+    "title": "Gérer une fiche",
+    "intro": "Ce lien a été envoyé à {{email}}, l'adresse indiquée sur cette fiche. Gérez la fiche pour mettre à jour ses informations sur queer.guide.",
+    "sameAccount": "Utilisez le compte queer.guide qui a demandé ce lien.",
+    "accept": "Gérer cette fiche",
+    "signIn": "Se connecter pour gérer cette fiche",
+    "decline": "Ce n'était pas moi",
+    "verified": "Vous gérez maintenant cette fiche.",
+    "pending": "Votre demande est enregistrée. Un administrateur l'examinera et vous enverra le résultat par e-mail.",
+    "openListings": "Ouvrir mes fiches",
+    "declined": "Merci. Nous n'enverrons plus de liens à cette adresse.",
+    "expired": "Ce lien a expiré.",
+    "used": "Ce lien a déjà été utilisé.",
+    "invalid": "Ce lien n'est pas valide.",
+    "wrongAccount": "Vous êtes connecté avec un autre compte que celui qui a demandé ce lien. Déconnectez-vous, puis reconnectez-vous avec ce compte.",
+    "signOut": "Se déconnecter"
   },
   "provenance": {
     "title": "Provenance",

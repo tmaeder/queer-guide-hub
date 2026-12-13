@@ -10136,7 +10136,27 @@
       "currency": "Currency"
     },
     "accountEmail": "Verified account email",
-    "pages": "Listing pages"
+    "pages": "Listing pages",
+    "codeHelp": "Prove you run this listing: we send a one-time link to the email address on the listing. Open it within 24 hours with this account.",
+    "codeSend": "Email a link to {{email}}",
+    "codeSent": "Link sent to {{email}}. It works for 24 hours."
+  },
+  "claimInvitation": {
+    "title": "Manage a listing",
+    "intro": "This link was sent to {{email}}, the address on this listing. Manage the listing to update its details on queer.guide.",
+    "sameAccount": "Use the queer.guide account that asked for this link.",
+    "accept": "Manage this listing",
+    "signIn": "Sign in to manage this listing",
+    "decline": "This wasn't me",
+    "verified": "You now manage this listing.",
+    "pending": "Your claim is in. An admin will review it and email you the result.",
+    "openListings": "Open my listings",
+    "declined": "Thanks. We will not send links to this address again.",
+    "expired": "This link has expired.",
+    "used": "This link was already used.",
+    "invalid": "This link is not valid.",
+    "wrongAccount": "You're signed in with a different account than the one that asked for this link. Sign out and sign in with that account.",
+    "signOut": "Sign out"
   },
   "provenance": {
     "title": "Provenance",

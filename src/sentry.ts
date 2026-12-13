@@ -1,6 +1,7 @@
 import { withSentry } from '@/lib/sentryClient';
 import { hasAnalyticsConsent } from '@/lib/analyticsConsent';
 import { readSentryRelease } from '@/utils/buildId';
+import { scrubSecretPaths } from '@/lib/scrubSecretPaths';
 
 /**
  * Consent-gated Sentry init.
@@ -22,6 +23,18 @@ import { readSentryRelease } from '@/utils/buildId';
 
 let initialized = false;
 
+interface UrlBearingEvent {
+  transaction?: string;
+  request?: { url?: string };
+}
+
+/** Claim and invite links are bearer tokens; keep them out of events. */
+function scrubEventUrls<T extends UrlBearingEvent>(event: T): T {
+  if (event.request?.url) event.request.url = scrubSecretPaths(event.request.url);
+  if (event.transaction) event.transaction = scrubSecretPaths(event.transaction);
+  return event;
+}
+
 function initSentry(): void {
   if (initialized) return;
   if (!import.meta.env.VITE_SENTRY_DSN) return;
@@ -42,6 +55,16 @@ function initSentry(): void {
       // Session replay off.
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 0,
+      beforeBreadcrumb(breadcrumb) {
+        const data = breadcrumb.data;
+        if (data) {
+          for (const key of ['from', 'to', 'url']) {
+            if (typeof data[key] === 'string') data[key] = scrubSecretPaths(data[key]);
+          }
+        }
+        return breadcrumb;
+      },
+      beforeSendTransaction: scrubEventUrls,
       beforeSend(event) {
         // Strip user context that may contain PII before sending to Sentry.
         if (event.user) {
@@ -49,7 +72,7 @@ function initSentry(): void {
           const { id } = event.user;
           event.user = id ? { id } : undefined;
         }
-        return event;
+        return scrubEventUrls(event);
       },
       ignoreErrors: [
         'ResizeObserver loop limit exceeded',

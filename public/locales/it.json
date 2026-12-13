@@ -10170,7 +10170,27 @@
     "domainMatchVerify": "Verifica con il dominio della mia e-mail",
     "domainReviewHelp": "L'e-mail del tuo account corrisponde al sito web di questa scheda. Invia la richiesta e un admin la confermerà.",
     "domainReviewClaim": "Rivendica con il dominio della mia e-mail",
-    "listingGone": "Scheda non più pubblicata"
+    "listingGone": "Scheda non più pubblicata",
+    "codeHelp": "Dimostra di gestire questa scheda: inviamo un link monouso all'indirizzo e-mail indicato nella scheda. Aprilo entro 24 ore con questo account.",
+    "codeSend": "Invia un link a {{email}}",
+    "codeSent": "Link inviato a {{email}}. Vale 24 ore."
+  },
+  "claimInvitation": {
+    "title": "Gestisci una scheda",
+    "intro": "Questo link è stato inviato a {{email}}, l'indirizzo di questa scheda. Gestisci la scheda per aggiornarne i dati su queer.guide.",
+    "sameAccount": "Usa l'account queer.guide che ha richiesto questo link.",
+    "accept": "Gestisci questa scheda",
+    "signIn": "Accedi per gestire questa scheda",
+    "decline": "Non sono stato io",
+    "verified": "Ora gestisci questa scheda.",
+    "pending": "La tua richiesta è stata registrata. Un amministratore la esaminerà e ti invierà l'esito via e-mail.",
+    "openListings": "Apri le mie schede",
+    "declined": "Grazie. Non invieremo più link a questo indirizzo.",
+    "expired": "Questo link è scaduto.",
+    "used": "Questo link è già stato usato.",
+    "invalid": "Questo link non è valido.",
+    "wrongAccount": "Hai effettuato l'accesso con un account diverso da quello che ha richiesto questo link. Esci e accedi con quell'account.",
+    "signOut": "Esci"
   },
   "provenance": {
     "title": "Provenienza",

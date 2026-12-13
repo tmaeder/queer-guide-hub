@@ -10170,7 +10170,27 @@
     "domainMatchVerify": "使用我的邮箱域名验证",
     "domainReviewHelp": "你的账户邮箱与此条目的网站相符。提交申请后，管理员会进行确认。",
     "domainReviewClaim": "使用我的邮箱域名申请",
-    "listingGone": "条目已不再发布"
+    "listingGone": "条目已不再发布",
+    "codeHelp": "请证明你经营此条目：我们会向条目上的电子邮箱发送一次性链接。请在24小时内用此账号打开。",
+    "codeSend": "向 {{email}} 发送链接",
+    "codeSent": "链接已发送至 {{email}}，24小时内有效。"
+  },
+  "claimInvitation": {
+    "title": "管理条目",
+    "intro": "此链接已发送至 {{email}}，即该条目上的邮箱。管理条目即可在 queer.guide 上更新其信息。",
+    "sameAccount": "请使用申请此链接的 queer.guide 账号。",
+    "accept": "管理此条目",
+    "signIn": "登录以管理此条目",
+    "decline": "不是我",
+    "verified": "你现在可以管理此条目了。",
+    "pending": "你的申请已提交。管理员将进行审核，并通过电子邮件告知结果。",
+    "openListings": "打开我的条目",
+    "declined": "谢谢。我们不会再向此地址发送链接。",
+    "expired": "此链接已过期。",
+    "used": "此链接已被使用。",
+    "invalid": "此链接无效。",
+    "wrongAccount": "你当前登录的账号与申请此链接的账号不同。请退出登录，再用该账号登录。",
+    "signOut": "退出登录"
   },
   "provenance": {
     "title": "来源",

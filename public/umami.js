@@ -58,10 +58,18 @@
   // written by the editorial scroll-spy on every section a reader passes
   // (src/components/entity/editorial/EditorialDetailLayout.tsx) and ?preview=
   // is the CMS preview flag.
-  var DROP_PARAMS = ['section', 'preview'];
+  //
+  // ?redirect= / ?next= carry the page to return to after sign-in, which can be
+  // a one-time claim or invite link (/auth?redirect=/claim/<token>).
+  var DROP_PARAMS = ['section', 'preview', 'redirect', 'next'];
+
+  // Paths whose last segment is a bearer token are recorded without it. Keep in
+  // step with SECRET_PATH in src/lib/scrubSecretPaths.ts (this file cannot
+  // import it).
+  var SECRET_PATH = /(\/(?:claim|meet\/groups\/invite)\/)[^/?#]+/;
 
   var currentUrl = function () {
-    var path = location.pathname.replace(LOCALE_RE, '') || '/';
+    var path = (location.pathname.replace(LOCALE_RE, '') || '/').replace(SECRET_PATH, '$1:token');
     var params = new URLSearchParams(location.search);
     for (var i = 0; i < DROP_PARAMS.length; i++) params.delete(DROP_PARAMS[i]);
     var q = params.toString();
