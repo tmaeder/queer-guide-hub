@@ -114,8 +114,8 @@ Deno.serve(withErrorReporting('source-lavenderatlas', async req => {
         const url = `${SOURCE_ORIGIN}/${slug}${offset % 2 ? '/events' : ''}`
         const rows = cityRecords(await getPage(url), slug, url).map(normalize).filter((r): r is StagedRecord => r !== null)
         if (dry) sample.push(...rows.slice(0, 2))
-        else for (let i = 0; i < rows.length; i += 100) {
-          const counts = await rpc(client, 'stage_lavenderatlas_batch', { p_run: runId, p_rows: rows.slice(i, i + 100) })
+        else for (let i = 0; i < rows.length; i += 10) {
+          const counts = await rpc(client, 'stage_lavenderatlas_batch', { p_run: runId, p_rows: rows.slice(i, i + 10) })
           for (const [k, v] of Object.entries(counts)) stats[k] = (stats[k] ?? 0) + Number(v)
           items += counts.inserted + counts.refreshed + counts.adopted
         }
