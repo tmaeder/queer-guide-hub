@@ -1969,10 +1969,10 @@
         "emptyHint": "주최 측이 발표하면 항해가 추가됩니다.",
         "emptyFiltered": "이 필터에 맞는 항해가 없습니다.",
         "clearFilters": "필터 지우기",
-        "count": "항해: {{n}}",
+        "count": "여행: {{n}}",
         "emptyPast": "아직 지난 크루즈가 없습니다.",
         "emptyPastHint": "종료된 크루즈가 여기에 표시됩니다.",
-        "countPast": "지난 크루즈: {{n}}",
+        "countPast": "지난 여행: {{n}}",
         "submit": "크루즈 추가"
       },
       "sailed": "운항 완료"
