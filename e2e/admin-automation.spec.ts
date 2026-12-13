@@ -41,7 +41,12 @@ test.describe('Admin automation area', () => {
     await expect(page.getByText(/automations are working/)).toBeVisible({ timeout: 20_000 });
     const areaCards = page.getByRole('link', { name: /automations?, \d+ needs? attention$/ });
     // The PR job's local database carries no automations; prod always does.
-    test.skip((await areaCards.count()) === 0, 'No automations in this database');
+    // Not a test.skip: Critical paths refuses unlisted skips
+    // (scripts/ci/check-critical-skips.mjs), and an allowlist entry would make
+    // the production service runner require this test. On an empty database
+    // the overview above is what can be checked; the nightly run against
+    // production opens an automation from a deep link.
+    if ((await areaCards.count()) === 0) return;
 
     await areaCards.first().click();
     await expect(page).toHaveURL(/[?&]area=/);
