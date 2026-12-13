@@ -61,6 +61,10 @@ export function reviewQuestion(item: ReviewItem): string {
       return 'Does the source establish that this place or service has closed?';
     case 'org-link-review':
       return 'Do these records describe the same business?';
+    case 'dedup-review':
+      return item.content_type === 'event'
+        ? 'Is this one event twice, or a festival and one of its parts?'
+        : 'Do these two records describe the same thing?';
     case 'geography':
       return 'Which place does this record actually describe?';
     case 'event-quality':
