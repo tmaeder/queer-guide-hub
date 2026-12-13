@@ -192,3 +192,222 @@ do $$declare r jsonb;begin
     raise exception 'options offered a link for a listing without email: %', r; end if;
 end$$;
 rollback;
+
+-- Review round: safety-gated listings get no links and do not reveal the address.
+begin;
+update public.venues set safety_gated=true where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare r jsonb;begin
+  begin
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'link sent for a safety-gated listing';
+  exception when invalid_parameter_value then if sqlerrm not like '%not available for this listing%' then raise; end if; end;
+  r := public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001');
+  if (r->>'code_available')::boolean or r->>'listed_email_masked' is not null then
+    raise exception 'options reveal a gated listing address: %', r; end if;
+end$$;
+rollback;
+
+-- code_available is false with a verified owner or after the address declined.
+begin;
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+  values('venues','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','x@example.org','Test venue','https://example.org','twenty characters of evidence here','verified');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  if (public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001')->>'code_available')::boolean then
+    raise exception 'code offered for an owned listing'; end if;
+  begin
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'link sent for an owned listing';
+  exception when others then if sqlerrm not like '%verified owner%' then raise; end if; end;
+end$$;
+rollback;
+begin;
+insert into public.listing_claim_invitations(entity_type,entity_id,email,origin,token_hash,status,responded_at,expires_at)
+  values('venues','10000000-0000-0000-0000-000000000001','info@test-venue.example','self_service','h1','declined',now(),now()+interval '1 day');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  if (public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001')->>'code_available')::boolean then
+    raise exception 'code offered to an address that declined'; end if;
+end$$;
+rollback;
+
+-- Mask accepts one address only.
+do $$begin
+  if public.listing_claim_mask_email('info@a.com;x@b.com') is not null
+    or public.listing_claim_mask_email('info@a.com,x@b.com') is not null
+    or public.listing_claim_mask_email('Info <info@a.com>') is not null
+    or public.listing_claim_mask_email('info@a.com x@b.com') is not null
+    or public.listing_claim_mask_email('"a"@b.com') is not null then
+    raise exception 'mask accepted more than one address'; end if;
+end$$;
+
+-- Per-listing cap (three accounts, then a fourth request by an account under its own cap).
+begin;
+set local role authenticated;
+do $$declare u text;begin
+  foreach u in array array['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003'] loop
+    perform set_config('request.jwt.claim.sub',u,true);
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+  end loop;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+  begin
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'fourth link for one listing was allowed';
+  exception when others then if sqlerrm not like '%for this listing%' then raise; end if; end;
+end$$;
+rollback;
+
+-- Per-address cap across listings.
+begin;
+update public.organizations set email='info@test-venue.example' where slug='test-org';
+set local role authenticated;
+do $$declare u text;begin
+  foreach u in array array['00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003'] loop
+    perform set_config('request.jwt.claim.sub',u,true);
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+  end loop;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+  begin
+    perform public.request_listing_claim_code('organizations','10000000-0000-0000-0000-000000000001');
+    raise exception 'fourth link to one address was allowed';
+  exception when others then if sqlerrm not like '%to this address%' then raise; end if; end;
+end$$;
+rollback;
+
+-- A rejected claimant is refused at request.
+begin;
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+  values('venues','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','x@example.org','Test venue','https://example.org','twenty characters of evidence here','rejected');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin
+    perform public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'link sent to a rejected claimant';
+  exception when others then if sqlerrm not like '%declined or revoked%' then raise; end if; end;
+end$$;
+rollback;
+
+-- Email text: escaping, one-line subject, password sentence.
+begin;
+delete from public.test_email_log;
+update public.venues set name=E'<b>X</b>\nY' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+do $$declare p jsonb;begin
+  select payload into p from public.test_email_log where template='listing_claim_code';
+  if p->>'html' not like '%&lt;b&gt;X&lt;/b&gt;%' or p->>'html' like '%<b>X</b>%' then raise exception 'html not escaped: %', p->>'html'; end if;
+  if p->>'subject' like '%'||E'\n'||'%' then raise exception 'subject has a newline'; end if;
+  if p->>'html' not like '%never asks for your password%' or p->>'text' not like '%never asks for your password%' then
+    raise exception 'password sentence missing'; end if;
+end$$;
+rollback;
+
+-- Accept: owner appeared after the request -> pending; listing email changed -> refused; unpublished -> invalid.
+begin;
+delete from public.test_email_log;
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+  values('venues','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','x@example.org','Test venue','https://example.org','twenty characters of evidence here','verified');
+set local role authenticated;
+do $$declare r jsonb; v_notes text;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  select evidence_notes into v_notes from public.listing_owner_claims where id=(r->>'claim_id')::uuid;
+  if r->>'status' <> 'pending' or v_notes not like '%verified owner%' then raise exception 'owner appeared but claim not pending: % %', r, v_notes; end if;
+end$$;
+rollback;
+begin;
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+update public.venues set email='other@test-venue.example' where slug='test-venue';
+set local role authenticated;
+do $$begin
+  begin
+    perform public.accept_listing_claim_invitation(current_setting('test.token'));
+    raise exception 'accepted after the listing email changed';
+  exception when others then if sqlerrm not like '%changed%' then raise; end if; end;
+end$$;
+reset role;
+update public.venues set email='Info@Test-Venue.example', archived_at=now() where slug='test-venue';
+set local role anon;
+do $$begin
+  if public.get_listing_claim_invitation(current_setting('test.token'))->>'status' <> 'invalid' then
+    raise exception 'unpublished listing not invalid'; end if;
+end$$;
+rollback;
+
+-- Accept keeps a manual claim's evidence and records it in the audit.
+begin;
+delete from public.test_email_log;
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_ownership('venues','10000000-0000-0000-0000-000000000001','https://example.org/my-evidence','I run this venue, here is my manual evidence.');
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+set local role authenticated;
+do $$declare r jsonb; c public.listing_owner_claims; a jsonb;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  select * into c from public.listing_owner_claims where id=(r->>'claim_id')::uuid;
+  if c.evidence_url <> 'https://example.org/my-evidence' or c.evidence_notes not like '%my manual evidence%'
+     or c.evidence_notes not like '%listed email%' then
+    raise exception 'manual evidence lost: % %', c.evidence_url, c.evidence_notes; end if;
+  select changes into a from public.listing_owner_audit where claim_id=c.id and action like '%listed_email' order by created_at desc limit 1;
+  if a->>'previous_evidence_url' is distinct from 'https://example.org/my-evidence'
+     or a->>'previous_evidence_notes' not like '%my manual evidence%' then
+    raise exception 'audit lacks previous evidence: %', a; end if;
+end$$;
+rollback;
+
+-- Accept: the 20-pending cap holds for a new claim.
+begin;
+delete from public.test_email_log;
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes)
+  select 'venues', gen_random_uuid(), '00000000-0000-0000-0000-000000000002','x@example.org','X','https://example.org','twenty characters of evidence here' from generate_series(1,20);
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+select public.request_listing_claim_code('hotels','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+set local role authenticated;
+do $$begin
+  begin
+    perform public.accept_listing_claim_invitation(current_setting('test.token'));
+    raise exception 'accept bypassed the pending cap';
+  exception when others then if sqlerrm not like '%pending claims%' then raise; end if; end;
+end$$;
+rollback;
+
+-- Accept by the verified owner is a no-op success.
+begin;
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.request_listing_claim_code('venues','10000000-0000-0000-0000-000000000001');
+reset role;
+select set_config('test.token', substring((select payload->>'text' from public.test_email_log where template='listing_claim_code') from '/claim/([0-9a-f]{64})'), true);
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+  values('venues','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','x@example.org','Test venue','https://example.org','twenty characters of evidence here','verified');
+set local role authenticated;
+do $$declare r jsonb;begin
+  r := public.accept_listing_claim_invitation(current_setting('test.token'));
+  if r->>'status' <> 'verified' or r->>'claim_id' is null then raise exception 'owner accept wrong: %', r; end if;
+  if (select status from public.listing_claim_invitations limit 1) <> 'claimed' then raise exception 'invitation not marked claimed'; end if;
+end$$;
+rollback;
