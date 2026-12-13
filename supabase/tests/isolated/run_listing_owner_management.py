@@ -67,9 +67,17 @@ alter table public.venues add column city text, add column review_status text, a
   add column needs_attention boolean default false, add column enrichment_status jsonb default '{}',
   add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now();
 alter table public.hotels add column city text, add column country_id uuid, add column city_id uuid,
-  add column created_at timestamptz not null default now();
-create table public.email_outbox(idempotency_key text primary key, recipient_email text, status text not null default 'queued', created_at timestamptz not null default now());
+  add column created_at timestamptz not null default now(), add column enrichment_status jsonb not null default '{}',
+  add column hotel_type text, add column closure_status text not null default 'open';
+create table public.location_closure_statuses(slug text primary key, counts_as_closed boolean not null);
+insert into public.location_closure_statuses values('open',false),('presumed_closed',true),('permanently_closed',true);
+create table public.email_outbox(idempotency_key text primary key, recipient_email text, status text not null default 'queued',
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table public.email_suppressions(email text primary key);
+create table public.email_erased_mailboxes(mailbox_hash text primary key);
+-- PostgREST's login role name (session_user). Inherits here so a test reaches the RPC's own gate.
+create role authenticator;
+grant anon, authenticated to authenticator;
 create table public.admin_automations(slug text primary key, name text, description text, managed_by text, enabled boolean,
   trigger jsonb, conditions jsonb, action jsonb, schedule text, auto_pause_threshold int);
 create or replace function public.email_enqueue(p_key text,p_recipient text,p_payload jsonb,p_template text default null,p_expires timestamptz default null,p_user uuid default null)

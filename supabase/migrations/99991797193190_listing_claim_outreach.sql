@@ -3,12 +3,16 @@
 -- An admin picks listings (organizations, venues, hotels) and we email each listed address one
 -- claim link (listing_claim_invitations, origin 'outreach'). The email is a data notice: what we
 -- publish, a link to manage or correct it, and "This isn't mine". Rules:
--- * one outreach email per listing, ever (unique index from 99991797183152);
--- * never to safety-gated listings, owned listings, suppressed or recently declined addresses;
+-- * one outreach email per address and per listing, ever: an address that received outreach for
+--   any listing, or declined any link, is never emailed by outreach again;
+-- * never to safety-gated, owned or closed listings, private hosts (bnb/apartment hotels), or
+--   suppressed or erased mailboxes;
 -- * at most daily_cap (50) outreach sends per 24 hours, manual and automatic together;
 -- * sending pauses itself on any complaint, or on >= 5% bounces over the last 100 outreach sends
---   (once 20 exist); an admin resumes it, and only sends after that count again.
--- run_listing_claim_outreach_auto() sends to listings older than 7 days. Its registry row is
+--   (once 20 exist); an admin resumes it. After a resume, bounces count for emails sent after it,
+--   complaints for outbox rows that changed after it (a late complaint on an older email pauses).
+-- run_listing_claim_outreach_auto() sends only to trust 'auto' candidates (the address is on the
+-- listing's own root website) listed for more than 7 days. Its registry row is
 -- disabled; enabling it lets the nightly sync_automations_to_cron create the job.
 
 create table public.listing_claim_outreach_settings (
@@ -37,7 +41,8 @@ alter table public.listing_claim_outreach_settings enable row level security;
 alter table public.listing_claim_invitation_batches enable row level security;
 revoke all on public.listing_claim_outreach_settings, public.listing_claim_invitation_batches from public, anon, authenticated;
 
--- 'admin' for a signed-in admin, 'service' for service_role or a session with no JWT (pg_cron), else null.
+-- 'admin' for a signed-in admin; 'service' for service_role claims, or for a direct database session
+-- (pg_cron) with no JWT claims that is neither PostgREST's login role nor a client role; else null.
 create function public.listing_claim_outreach_caller()
 returns text language plpgsql stable set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_claims jsonb;
@@ -46,7 +51,8 @@ begin
     return case when public.is_admin(v_uid) then 'admin' end;
   end if;
   v_claims := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
-  if coalesce(v_claims->>'role', 'service_role') = 'service_role'
+  if v_claims->>'role' = 'service_role' then return 'service'; end if;
+  if v_claims is null and session_user <> 'authenticator'
      and coalesce(current_setting('role', true), 'none') not in ('anon', 'authenticated') then
     return 'service';
   end if;
@@ -70,7 +76,7 @@ begin
     order by i.sent_at desc limit 100) r;
   select count(*) into v_complaints from public.listing_claim_invitations i
     join public.email_outbox o on o.idempotency_key = 'listing-claim-outreach:' || i.id::text
-    where i.origin = 'outreach' and (s.resumed_at is null or i.sent_at > s.resumed_at) and o.status = 'complained';
+    where i.origin = 'outreach' and (s.resumed_at is null or o.updated_at > s.resumed_at) and o.status = 'complained';
   v_reason := case
     when v_complaints > 0 then 'A recipient marked an outreach email as spam.'
     when v_window >= 20 and v_bounces * 20 >= v_window then
@@ -94,9 +100,9 @@ end;
 $$;
 
 -- The one eligibility rule. p_id null = every eligible listing (candidates); p_id set = that listing
--- (the sender's re-check). Published by the listing_owner_snapshot gates, not safety-gated, a valid
--- address, no verified owner, never invited by outreach, address not declined (365 days),
--- suppressed or sent outreach (90 days), and not an organization shadowing a venue.
+-- (the sender's re-check). Published by the listing_owner_snapshot gates and open, not safety-gated,
+-- not a private host, a valid address, no verified owner, never invited by outreach, and an address
+-- that never received outreach, never declined a link, and is not suppressed or erased.
 -- Always planned with its values (force_custom_plan): a p_id call is a primary-key lookup, never
 -- a cached generic plan that scans every listing.
 create function public.listing_claim_outreach_pool(p_type text, p_id uuid)
@@ -131,6 +137,9 @@ begin
     where (p_type is null or p_type = 'hotels') and (p_id is null or h.id = p_id)
       and h.email is not null and h.duplicate_of_id is null and h.archived_at is null
       and not coalesce(h.safety_gated, false)
+      and h.hotel_type is distinct from 'bnb' and h.hotel_type is distinct from 'apartment'
+      and not exists (select 1 from public.location_closure_statuses cs
+        where cs.slug = h.closure_status and cs.counts_as_closed)
   )
   select l.lt, l.lid, l.lname, l.lslug, l.lcity, l.lcc, l.lemail, l.lweb, l.lcreated
   from l
@@ -140,10 +149,12 @@ begin
     and not exists (select 1 from public.listing_claim_invitations i
       where i.entity_type = l.lt and i.entity_id = l.lid and i.origin = 'outreach')
     and not exists (select 1 from public.listing_claim_invitations d
-      where d.email = l.lemail and d.status = 'declined' and d.responded_at > now() - interval '365 days')
+      where d.email = l.lemail and d.status = 'declined')
     and not exists (select 1 from public.email_suppressions x where x.email = l.lemail)
+    and not exists (select 1 from public.email_erased_mailboxes e
+      where e.mailbox_hash = encode(sha256(convert_to(l.lemail, 'UTF8')), 'hex'))
     and not exists (select 1 from public.listing_claim_invitations r
-      where r.email = l.lemail and r.origin = 'outreach' and r.sent_at > now() - interval '90 days');
+      where r.email = l.lemail and r.origin = 'outreach');
 end;
 $$;
 
@@ -203,23 +214,24 @@ begin
   if v_city is null and p_type <> 'organizations' then
     execute format('select t.city from public.%I t where t.id = $1', p_type) into v_city using p_id;
   end if;
-  v_plain := btrim(regexp_replace(v_listing->>'name', '[[:cntrl:]]+', ' ', 'g'));
+  v_plain := btrim(regexp_replace(regexp_replace(v_listing->>'name', '[[:cntrl:]]+', ' ', 'g'),
+    '[\u200B-\u200F\u202A-\u202E\u2066-\u2069]', '', 'g'));
   v_city := nullif(btrim(regexp_replace(v_city, '[[:cntrl:]]+', ' ', 'g')), '');
   v_url := 'https://queer.guide/' || p_type || '/' || (v_listing->>'slug');
   v_where := v_plain || coalesce(' in ' || v_city, '');
   v_where_html := '<strong>' || public.listing_claim_outreach_html(v_plain) || '</strong>'
     || coalesce(' in ' || public.listing_claim_outreach_html(v_city), '');
   return jsonb_build_object(
-    'subject', 'Your listing on queer.guide: ' || v_plain,
+    'subject', left('Your listing on queer.guide: ' || v_plain, 120),
     'html', '<p>queer.guide lists ' || v_where_html || ' with this email address: <a href="'
       || public.listing_claim_outreach_html(v_url) || '">' || public.listing_claim_outreach_html(v_url) || '</a></p>'
       || '<p>If you run it, you can keep the listing correct: <a href="'
       || public.listing_claim_outreach_html(p_link) || '">Manage this listing</a></p>'
-      || '<p>If this isn''t you or the address is wrong, use the same link and choose “This isn''t mine”. We won''t email you again.</p>'
+      || '<p>This is the only email we send about this listing unless someone asks to manage it. If it isn''t yours or the address is wrong, open the same link and choose “This isn''t mine”, and we''ll flag the listing for correction.</p>'
       || '<p>queer.guide never asks for your password.</p>',
     'text', 'queer.guide lists ' || v_where || ' with this email address: ' || v_url || E'\n\n'
       || 'If you run it, you can keep the listing correct. Manage this listing: ' || p_link || E'\n\n'
-      || 'If this isn''t you or the address is wrong, use the same link and choose "This isn''t mine". We won''t email you again.'
+      || 'This is the only email we send about this listing unless someone asks to manage it. If it isn''t yours or the address is wrong, open the same link and choose “This isn''t mine”, and we''ll flag the listing for correction.'
       || E'\n\nqueer.guide never asks for your password.');
 end;
 $$;
@@ -265,6 +277,9 @@ begin
     v_type := v_item->>'type';
     v_id := case when v_item->>'id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
       then (v_item->>'id')::uuid end;
+    if v_id is null or v_type is null or v_type not in ('organizations','venues','hotels') then
+      v_skipped := v_skipped + 1; continue;
+    end if;
     v_email := public.listing_claim_outreach_eligible(v_type, v_id);
     if v_email is null then v_skipped := v_skipped + 1; continue; end if;
     v_token := encode(extensions.gen_random_bytes(32), 'hex');
@@ -292,7 +307,7 @@ end;
 $$;
 
 -- Restated from 99991797183152 (grants kept by create or replace). New: declining an outreach link
--- flags the listing's email as disputed. Hotels have no needs_attention/enrichment_status columns.
+-- flags the listing's email as disputed (hotels have enrichment_status but no needs_attention).
 create or replace function public.decline_listing_claim_invitation(p_token text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v public.listing_claim_invitations; v_disputed jsonb;
@@ -310,6 +325,9 @@ begin
       elsif v.entity_type = 'organizations' then
         update public.organizations set needs_attention = true, enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || v_disputed
           where id = v.entity_id;
+      elsif v.entity_type = 'hotels' then
+        update public.hotels set enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || v_disputed
+          where id = v.entity_id;
       end if;
     end if;
     return jsonb_build_object('status', 'declined');
@@ -320,7 +338,7 @@ $$;
 
 create function public.listing_claim_outreach_batches(p_limit integer default 20)
 returns table(id uuid, created_at timestamptz, origin text, created_by uuid, requested_count integer, sent_count integer,
-  claimed bigint, declined bigint, bounced bigint, pending bigint)
+  claimed bigint, declined bigint, bounced bigint, complained bigint, pending bigint)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if public.listing_claim_outreach_caller() is distinct from 'admin' then
@@ -331,7 +349,8 @@ begin
     count(*) filter (where i.status = 'claimed'),
     count(*) filter (where i.status = 'declined'),
     count(*) filter (where o.status = 'bounced'),
-    count(*) filter (where i.status = 'sent' and o.status is distinct from 'bounced')
+    count(*) filter (where o.status = 'complained'),
+    count(*) filter (where i.status = 'sent' and o.status is distinct from 'bounced' and o.status is distinct from 'complained')
   from (select * from public.listing_claim_invitation_batches x
         order by x.created_at desc limit least(greatest(coalesce(p_limit, 20), 1), 100)) b
   left join public.listing_claim_invitations i on i.batch_id = b.id
@@ -341,7 +360,8 @@ begin
 end;
 $$;
 
--- Daily: the same sender for listings older than 7 days. Returns {paused: true} instead of raising.
+-- Daily: the same sender, for trust 'auto' candidates listed for more than 7 days. Returns
+-- {paused: true} instead of raising.
 create function public.run_listing_claim_outreach_auto(p_limit integer default 50)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_state jsonb; v_n int; v_items jsonb;
@@ -356,7 +376,7 @@ begin
   v_n := least(greatest(coalesce(p_limit, 50), 0), 50, (v_state->>'remaining')::int);
   if v_n = 0 then return jsonb_build_object('paused', false, 'sent', 0, 'remaining', v_state->'remaining'); end if;
   select coalesce(jsonb_agg(jsonb_build_object('type', c.entity_type, 'id', c.entity_id)), '[]'::jsonb) into v_items
-    from public.listing_claim_outreach_candidates(p_limit => v_n, p_min_age => interval '7 days') c;
+    from public.listing_claim_outreach_candidates(p_trust => 'auto', p_limit => v_n, p_min_age => interval '7 days') c;
   if jsonb_array_length(v_items) = 0 then return jsonb_build_object('paused', false, 'sent', 0, 'remaining', v_state->'remaining'); end if;
   return public.send_listing_claim_invitations(v_items, 'auto') || jsonb_build_object('paused', false);
 end;
@@ -370,7 +390,7 @@ values (
   'Listing claim outreach', 'listing_claim_outreach_auto',
   jsonb_build_object('type', 'cron', 'command', 'select public.run_listing_claim_outreach_auto(50)', 'jobname', 'listing_claim_outreach_auto'),
   false, '{"type":"schedule"}'::jsonb, '15 10 * * *', '[]'::jsonb, 'system',
-  'Daily: emails each eligible venue, organization and hotel listed for more than 7 days one claim link at its listed address (data notice, one email per listing ever). Shares the 50-per-24h outreach cap with /admin/ownership and pauses itself on a complaint or 5% bounces.',
+  'Daily: emails each eligible venue, organization and hotel listed for more than 7 days, whose address is on its own website, one claim link at its listed address (data notice, one email per listing ever). Shares the 50-per-24h outreach cap with /admin/ownership and pauses itself on a complaint or 5% bounces.',
   3
 )
 on conflict (slug) do nothing;

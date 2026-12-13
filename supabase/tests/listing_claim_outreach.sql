@@ -89,7 +89,8 @@ create function pg_temp.outreach_fixtures() returns void language sql as $$
     ('40000000-0000-0000-0000-000000000004','Invited venue','invited-venue','invited@x.example',null,now()-interval '30 days',null,null),
     ('40000000-0000-0000-0000-000000000005','Declined venue','declined-venue','declined@x.example',null,now()-interval '30 days',null,null),
     ('40000000-0000-0000-0000-000000000006','Suppressed venue','suppressed-venue','suppressed@x.example',null,now()-interval '30 days',null,null),
-    ('40000000-0000-0000-0000-000000000009','Young venue','young-venue','young@x.example',null,now(),null,null),
+    ('40000000-0000-0000-0000-000000000009','Young venue','young-venue','info@young.example','https://young.example/',now(),null,null),
+    ('40000000-0000-0000-0000-000000000019','Erased venue','erased-venue','erased@x.example',null,now()-interval '30 days',null,null),
     ('40000000-0000-0000-0000-000000000010','Dup older','dup-older','dup@x.example',null,now()-interval '20 days',null,null),
     ('40000000-0000-0000-0000-000000000011','Dup newer','dup-newer','DUP@x.example',null,now()-interval '10 days',null,null),
     ('40000000-0000-0000-0000-000000000015','Recent venue','recent-venue','recent@x.example',null,now()-interval '30 days',null,null),
@@ -113,9 +114,16 @@ create function pg_temp.outreach_fixtures() returns void language sql as $$
     values('venues','40000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000002','x@example.org','Owned venue','https://example.org','twenty characters of evidence here','verified');
   insert into public.listing_claim_invitations(entity_type,entity_id,email,origin,token_hash,expires_at,sent_at,status,responded_at) values
     ('venues','40000000-0000-0000-0000-000000000004','other@x.example','outreach','hi',now()+interval '30 days',now()-interval '200 days','sent',null),
-    ('hotels',gen_random_uuid(),'declined@x.example','self_service','hd',now(),now()-interval '200 days','declined',now()-interval '100 days'),
-    ('hotels',gen_random_uuid(),'recent@x.example','outreach','hr',now()+interval '20 days',now()-interval '10 days','sent',null);
+    ('hotels',gen_random_uuid(),'declined@x.example','self_service','hd',now(),now()-interval '800 days','declined',now()-interval '700 days'),
+    ('hotels',gen_random_uuid(),'recent@x.example','outreach','hr',now()-interval '370 days',now()-interval '400 days','sent',null);
   insert into public.email_suppressions values('suppressed@x.example');
+  insert into public.email_erased_mailboxes values(encode(sha256(convert_to('erased@x.example','UTF8')),'hex'));
+  insert into public.hotels(id,name,slug,email,created_at,hotel_type) values
+    ('40000000-0000-0000-0000-000000000020','Bnb host','bnb-host','bnb@x.example',now()-interval '30 days','bnb'),
+    ('40000000-0000-0000-0000-000000000021','Apartment host','apartment-host','apt@x.example',now()-interval '30 days','apartment'),
+    ('40000000-0000-0000-0000-000000000022','Guesthouse','guesthouse','guest@x.example',now()-interval '30 days','guesthouse');
+  insert into public.hotels(id,name,slug,email,created_at,closure_status) values
+    ('40000000-0000-0000-0000-000000000023','Closed hotel','closed-hotel','closedhotel@x.example',now()-interval '30 days','permanently_closed');
 $$;
 
 begin;
@@ -131,7 +139,7 @@ end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare v_names text[]; r record;begin
   select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_limit => 200);
-  if v_names <> array['Auto venue','Dup older','Hotel h16','Normal org','Test hotel','Test venue','Young venue'] then
+  if v_names <> array['Auto venue','Dup older','Guesthouse','Hotel h16','Normal org','Test hotel','Test venue','Young venue'] then
     raise exception 'candidate set wrong: %', v_names; end if;
   select * into r from public.listing_claim_outreach_candidates(p_limit => 200) limit 1;
   if r.name <> 'Auto venue' or r.trust <> 'auto' or r.city <> 'Berlin' or r.country_code <> 'DE'
@@ -143,9 +151,9 @@ do $$declare v_names text[]; r record;begin
   if 'Young venue' = any(v_names) or 'Test venue' = any(v_names) or not 'Auto venue' = any(v_names) then
     raise exception 'min age not applied: %', v_names; end if;
   select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_type => 'hotels', p_limit => 200);
-  if v_names <> array['Hotel h16','Test hotel'] then raise exception 'type filter wrong: %', v_names; end if;
+  if v_names <> array['Guesthouse','Hotel h16','Test hotel'] then raise exception 'type filter wrong: %', v_names; end if;
   select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_trust => 'auto', p_limit => 200);
-  if v_names <> array['Auto venue'] then raise exception 'trust filter wrong: %', v_names; end if;
+  if v_names <> array['Auto venue','Young venue'] then raise exception 'trust filter wrong: %', v_names; end if;
   select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_country_code => 'de', p_limit => 200);
   if v_names <> array['Auto venue'] then raise exception 'country filter wrong: %', v_names; end if;
   select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_limit => 2, p_offset => 1);
@@ -156,9 +164,13 @@ rollback;
 -- Preview: data notice, escaped, one-line subject, public URL and the claim link.
 begin;
 update public.venues set name=E'<b>X</b>\n"Y"' where slug='test-venue';
+update public.hotels set name=E'A\u202Eevil\u200B\u2066' || repeat('n', 200) where slug='test-hotel';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare p jsonb;begin
+  p := public.listing_claim_outreach_preview('hotels','10000000-0000-0000-0000-000000000001');
+  if p->>'subject' ~ E'[\u200B-\u200F\u202A-\u202E\u2066-\u2069]' or length(p->>'subject') > 120
+     or p->>'subject' not like 'Your listing on queer.guide: Aevil%' then raise exception 'subject not cleaned: %', p->>'subject'; end if;
   p := public.listing_claim_outreach_preview('venues','10000000-0000-0000-0000-000000000001');
   if p->>'subject' like '%'||E'\n'||'%' or p->>'subject' not like 'Your listing on queer.guide: %' then raise exception 'subject wrong: %', p->>'subject'; end if;
   if p->>'html' not like '%&lt;b&gt;X&lt;/b&gt;%' or p->>'html' like '%<b>X</b>%' or p->>'html' like '%"Y"%' then
@@ -167,7 +179,11 @@ do $$declare p jsonb;begin
      or p->>'html' not like '%https://queer.guide/venues/test-venue%' then
     raise exception 'links missing: %', p->>'text'; end if;
   if p->>'text' not like '%never asks for your password%' or p->>'text' not like '%This isn''t mine%'
-     or p->>'html' not like '%never asks for your password%' then
+     or p->>'html' not like '%never asks for your password%'
+     or p->>'text' not like '%This is the only email we send about this listing unless someone asks to manage it.%'
+     or p->>'html' not like '%This is the only email we send about this listing unless someone asks to manage it.%'
+     or p->>'text' not like '%flag the listing for correction%' or p->>'html' not like '%flag the listing for correction%'
+     or p->>'text' like '%email you again%' or p->>'html' like '%email you again%' then
     raise exception 'notice text missing: %', p->>'text'; end if;
 end$$;
 rollback;
@@ -220,8 +236,10 @@ do $$declare r jsonb; n int; v record; v_token text;begin
     {"type":"venues","id":"40000000-0000-0000-0000-000000000010"},
     {"type":"venues","id":"40000000-0000-0000-0000-000000000011"},
     {"type":"events","id":"10000000-0000-0000-0000-000000000001"},
-    {"type":"venues","id":"not-a-uuid"}]');
-  if (r->>'sent')::int <> 3 or (r->>'skipped')::int <> 4 or (r->>'remaining')::int <> 47 or r->>'batch_id' is null then
+    {"type":"venues","id":"not-a-uuid"},
+    {"id":"40000000-0000-0000-0000-000000000016"},
+    {"type":"venues"}]');
+  if (r->>'sent')::int <> 3 or (r->>'skipped')::int <> 6 or (r->>'remaining')::int <> 47 or r->>'batch_id' is null then
     raise exception 'send result wrong: %', r; end if;
   if (select count(*) from public.test_email_log where template='listing_claim_outreach') <> 3
      or (select count(distinct key) from public.test_email_log where key like 'listing-claim-outreach:%') <> 3 then
@@ -317,6 +335,8 @@ do $$declare v record;begin
      or v.enrichment_status->'listing_email_disputed'->>'at' is null then raise exception 'venue not marked disputed: %', v; end if;
   select needs_attention, enrichment_status into v from public.organizations where id='40000000-0000-0000-0000-000000000008';
   if not v.needs_attention or not v.enrichment_status ? 'listing_email_disputed' then raise exception 'org not marked disputed: %', v; end if;
+  if not (select enrichment_status ? 'listing_email_disputed' from public.hotels where id='40000000-0000-0000-0000-000000000016') then
+    raise exception 'hotel not marked disputed'; end if;
   if (select count(*) from public.listing_claim_invitations where origin='outreach' and status='declined') <> 3 then
     raise exception 'outreach invitations not declined'; end if;
 end$$;
@@ -346,7 +366,8 @@ select public.send_listing_claim_invitations('[
   {"type":"venues","id":"40000000-0000-0000-0000-000000000001"},
   {"type":"organizations","id":"40000000-0000-0000-0000-000000000008"},
   {"type":"hotels","id":"40000000-0000-0000-0000-000000000016"},
-  {"type":"venues","id":"40000000-0000-0000-0000-000000000009"}]');
+  {"type":"venues","id":"40000000-0000-0000-0000-000000000009"},
+  {"type":"venues","id":"40000000-0000-0000-0000-000000000010"}]');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select public.accept_listing_claim_invitation(substring((select payload->>'text' from public.test_email_log where recipient='info@auto.example') from '/claim/([0-9a-f]{64})'));
 select public.decline_listing_claim_invitation(substring((select payload->>'text' from public.test_email_log where recipient='org@org.example') from '/claim/([0-9a-f]{64})'));
@@ -356,11 +377,13 @@ do $$begin
 end$$;
 reset role;
 update public.email_outbox set status='bounced' where recipient_email='hotel@hotel.example';
+update public.email_outbox set status='complained' where recipient_email='dup@x.example';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$declare b record;begin
   select * into b from public.listing_claim_outreach_batches();
-  if b.origin <> 'admin' or b.sent_count <> 4 or b.claimed <> 1 or b.declined <> 1 or b.bounced <> 1 or b.pending <> 1 then
+  if b.origin <> 'admin' or b.sent_count <> 5 or b.claimed <> 1 or b.declined <> 1 or b.bounced <> 1
+     or b.complained <> 1 or b.pending <> 1 then
     raise exception 'batch history wrong: %', b; end if;
 end$$;
 rollback;
@@ -381,14 +404,14 @@ select pg_temp.outreach_fixtures();
 delete from public.test_email_log;
 do $$declare r jsonb;begin
   r := public.run_listing_claim_outreach_auto(50);
-  if (r->>'sent')::int <> 4 then raise exception 'auto run sent wrong: %', r; end if;
+  if (r->>'sent')::int <> 1 then raise exception 'auto run sent wrong: %', r; end if;
   if (select array_agg(recipient order by recipient) from public.test_email_log where template='listing_claim_outreach')
-     <> array['dup@x.example','hotel@hotel.example','info@auto.example','org@org.example'] then
-    raise exception 'auto run ignored the minimum age'; end if;
+     <> array['info@auto.example'] then
+    raise exception 'auto run ignored the minimum age or the trust rule'; end if;
   if exists(select 1 from public.listing_claim_invitation_batches where origin <> 'auto' or created_by is not null)
      or exists(select 1 from public.listing_claim_invitations where origin='outreach' and batch_id is not null and requested_by is not null) then
     raise exception 'auto batch attributed to a person'; end if;
-  update public.email_outbox set status='complained' where recipient_email='dup@x.example';
+  update public.email_outbox set status='complained' where recipient_email='info@auto.example';
   delete from public.test_email_log;
   r := public.run_listing_claim_outreach_auto(50);
   if not (r->>'paused')::boolean or exists(select 1 from public.test_email_log) then raise exception 'auto run sent while paused: %', r; end if;
@@ -415,5 +438,38 @@ do $$begin
   perform set_config('request.jwt.claims','{"role":"anon"}',true);
   begin perform public.listing_claim_outreach_state(); raise exception 'anon claims treated as service';
   exception when insufficient_privilege then null; end;
+end$$;
+rollback;
+
+-- A complaint that arrives after a resume pauses again, even for an email sent before the resume.
+begin;
+select pg_temp.outreach_fixtures();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.send_listing_claim_invitations('[{"type":"venues","id":"40000000-0000-0000-0000-000000000001"}]');
+select public.listing_claim_outreach_resume();
+reset role;
+update public.email_outbox set status='complained', updated_at=now()+interval '1 second'
+  where idempotency_key like 'listing-claim-outreach:%';
+do $$declare s jsonb;begin
+  s := public.listing_claim_outreach_state();
+  if not (s->>'paused')::boolean or (s->>'complaints')::int <> 1 then raise exception 'late complaint ignored: %', s; end if;
+end$$;
+rollback;
+
+-- service_role claims are the service caller; the PostgREST login role with no claims is not.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','',true);
+select set_config('request.jwt.claims','{"role":"service_role"}',true);
+do $$begin
+  perform public.listing_claim_outreach_state();
+end$$;
+reset role;
+select set_config('request.jwt.claims','',true);
+set local session authorization authenticator;
+do $$begin
+  begin perform public.listing_claim_outreach_state(); raise exception 'authenticator session treated as service';
+  exception when insufficient_privilege then if sqlerrm not like 'Admin required%' then raise; end if; end;
 end$$;
 rollback;
