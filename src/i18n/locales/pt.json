@@ -1969,10 +1969,10 @@
         "emptyHint": "As partidas são adicionadas quando os organizadores as anunciam.",
         "emptyFiltered": "Nenhuma partida corresponde a estes filtros.",
         "clearFilters": "Limpar filtros",
-        "count": "Partidas: {{n}}",
+        "count": "Viagens: {{n}}",
         "emptyPast": "Ainda não há cruzeiros anteriores.",
         "emptyPastHint": "Os cruzeiros aparecem aqui depois de terminarem.",
-        "countPast": "Cruzeiros anteriores: {{n}}",
+        "countPast": "Viagens anteriores: {{n}}",
         "submit": "Adicionar um cruzeiro"
       },
       "sailed": "Realizado"
