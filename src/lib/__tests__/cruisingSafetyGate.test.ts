@@ -19,7 +19,17 @@ import { NIGHTLIFE_CATEGORIES } from '@/hooks/useIntentData';
 
 const MIGRATIONS = join(process.cwd(), 'supabase', 'migrations');
 
-function latestDefinitionOf(fn: string): string {
+/**
+ * `venue_is_safety_gated` has two overloads since 20261213201356: the 3-arg
+ * predicate (geography OR cruising) and a 4-arg wrapper that adds the
+ * `keep_cruising_gate` sensitivity flag and delegates to the predicate. A plain
+ * name match reads whichever was defined last, so callers pass the argument list
+ * they mean.
+ */
+const PREDICATE_ARGS = String.raw`\s*p_country_id\s+uuid\s*,\s*p_city_id\s+uuid\s*,\s*p_category\s+text\s*\)`;
+const FLAGS_ARGS = String.raw`\s*p_country_id\s+uuid\s*,\s*p_city_id\s+uuid\s*,\s*p_category\s+text\s*,\s*p_flags\s+jsonb\s*\)`;
+
+function latestDefinitionOf(fn: string, args = ''): string {
   const files = readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
     .sort();
@@ -28,7 +38,10 @@ function latestDefinitionOf(fn: string): string {
     // `create [or replace] function`, not merely `function`: a GRANT, COMMENT ON
     // or ALTER naming the function would otherwise win the reverse scan.
     if (
-      new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(`, 'i').test(sql)
+      new RegExp(
+        `create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(${args}`,
+        'i',
+      ).test(sql)
     )
       return sql;
   }
@@ -48,10 +61,10 @@ function latestTriggerMigration(trigger: string): string {
 }
 
 /** Body of `fn` from the migration that most recently defines it. */
-function bodyOf(fn: string): string {
-  const sql = latestDefinitionOf(fn);
+function bodyOf(fn: string, args = ''): string {
+  const sql = latestDefinitionOf(fn, args);
   const start = sql.search(
-    new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(`, 'i'),
+    new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(${args}`, 'i'),
   );
   const rest = sql.slice(start);
   // Function bodies here are dollar-quoted; stop at the closing delimiter.
@@ -61,9 +74,17 @@ function bodyOf(fn: string): string {
 
 describe('cruising category safety gate', () => {
   it('gates the cruising category in the shared predicate', () => {
-    const body = bodyOf('venue_is_safety_gated');
+    const body = bodyOf('venue_is_safety_gated', PREDICATE_ARGS);
     expect(body).toMatch(/location_is_high_risk/i);
     expect(body).toMatch(/'cruising'/);
+  });
+
+  it('the flags overload delegates to the predicate, so it cannot drop the cruising gate', () => {
+    const body = bodyOf('venue_is_safety_gated', FLAGS_ARGS);
+    expect(body).toMatch(
+      /public\.venue_is_safety_gated\(\s*p_country_id\s*,\s*p_city_id\s*,\s*p_category\s*\)/i,
+    );
+    expect(body).toMatch(/keep_cruising_gate/);
   });
 
   it('guards against a NULL category — `false or NULL` is NULL, not false', () => {
@@ -73,7 +94,9 @@ describe('cruising category safety gate', () => {
     // NULL to, and safety_gated is NOT NULL — an unguarded `or p_category =
     // 'cruising'` returns NULL and the write fails. The earlier claim in this file
     // that the column was nullable was wrong; the probe corrected it.
-    expect(bodyOf('venue_is_safety_gated')).toMatch(/coalesce\s*\(\s*p_category\s*=\s*'cruising'/i);
+    expect(bodyOf('venue_is_safety_gated', PREDICATE_ARGS)).toMatch(
+      /coalesce\s*\(\s*p_category\s*=\s*'cruising'/i,
+    );
   });
 
   it('does not put a category reference in the SHARED entity trigger fn', () => {
