@@ -129,7 +129,7 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
                   <span className="mb-1 block text-xs text-muted-foreground">
                     Same in both records
                   </span>
-                  <StructuredValue value={data.keep[field]} />
+                  <StructuredValue value={data.keep[field]} field={field} />
                 </div>
               ) : (
                 <div className="grid min-w-0 gap-2 sm:grid-cols-2">
@@ -156,7 +156,7 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
                           {title}
                           {id === suggestion && ' · Suggested'}
                         </span>
-                        <StructuredValue value={value} />
+                        <StructuredValue value={value} field={field} />
                       </span>
                     </label>
                   ))}
@@ -180,7 +180,7 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
                   <span className="mb-1 block text-xs font-semibold text-muted-foreground">
                     Merged value
                   </span>
-                  <StructuredValue value={data.automatic[field]} />
+                  <StructuredValue value={data.automatic[field]} field={field} />
                 </div>
               )}
             </fieldset>

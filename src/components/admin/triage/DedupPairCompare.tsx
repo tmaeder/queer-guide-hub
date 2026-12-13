@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AdminCompareFrame, type CompareRow } from '@/components/admin/frames/AdminCompareFrame';
 import { summarizeStructured } from '@/components/cms/fields/structured/structuredValue';
+import { ReviewImage } from '@/components/admin/review-workspace/ReviewMedia';
+import { isImageUrl } from './imageUrl';
 
 /**
  * A queued duplicate pair, side by side, with the fields that decide it.
@@ -71,6 +73,13 @@ function fmt(v: unknown): string {
   return String(v);
 }
 
+/** An image shows as a picture; everything else as its formatted text. */
+function cell(v: unknown, field: string): ReactNode {
+  if (typeof v === 'string' && /^https?:\/\//.test(v) && isImageUrl(v, field))
+    return <ReviewImage src={v} label={field.replace(/_/g, ' ')} />;
+  return fmt(v);
+}
+
 /** Same-ness is compared on the FORMATTED value, so `null` and `''` agree. */
 const agree = (a: unknown, b: unknown) => fmt(a) === fmt(b);
 
@@ -117,8 +126,8 @@ export function DedupPairCompare({
         a !== undefined && a !== null && a !== '' && b !== undefined && b !== null && b !== '';
       return {
         field: field.replace(/_/g, ' '),
-        left: fmt(a),
-        right: fmt(b),
+        left: cell(a, field),
+        right: cell(b, field),
         // Only a real disagreement is a conflict. One side being blank is a GAP,
         // not evidence the records are different places — 6,049 of 26,688 live
         // venues carry a blank address, and calling that a conflict on every row

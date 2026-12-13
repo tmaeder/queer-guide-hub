@@ -71,3 +71,57 @@ export function effectiveParentId(
   if (item.queue_type !== 'dedup-review' || item.content_type !== 'event') return null;
   return suggestProgrammeParent(item.meta)?.parentId ?? null;
 }
+
+/**
+ * A venue "duplicate" pair where neither row is a venue: both describe a gay
+ * district ("Gay Madrid & the Chueca District" ⇄ "Chueca — Madrid Gay District").
+ * Districts live in `queer_villages`; these rows are guide pages filed as venues
+ * (one of them as a bar). Merging keeps a fake venue, rejecting keeps two.
+ *
+ * Only suggested when BOTH names read as a district. One name alone is not
+ * enough: measured 2026-12-13, the pattern also hits "Private Room in Capitol
+ * Hill (Gay District)" (a rental) and "District 272 Club" (a club).
+ */
+const DISTRICT_WORD = /\b(district|village|quarter|neighbou?rhood|street|scene)\b|gayborhood/i;
+const QUEER_WORD = /\b(gay|queer|lgbt\w*|lesbian)\b|gayborhood/i;
+const NOT_A_DISTRICT = /\b(room|apartment|loft|studio|tour|trail|hotel|hostel)\b/i;
+
+export function looksLikeDistrict(name: unknown): boolean {
+  return (
+    typeof name === 'string' &&
+    DISTRICT_WORD.test(name) &&
+    QUEER_WORD.test(name) &&
+    !NOT_A_DISTRICT.test(name)
+  );
+}
+
+export function suggestNotVenue(meta: unknown): boolean {
+  const m = (meta ?? null) as { keep?: { title?: unknown }; drop?: { title?: unknown } } | null;
+  return looksLikeDistrict(m?.keep?.title) && looksLikeDistrict(m?.drop?.title);
+}
+
+/**
+ * What a venue "duplicate" pair really is:
+ *   merge      — one place, two records;
+ *   separate   — two businesses at one place (a sauna and its hotel). Never
+ *                suggested: "DT's Pub" ⇄ "DT's Hotel" (Melbourne, 2026-12-13) has a
+ *                bar and a "hotel" at one address and IS one pub — in Australia a
+ *                hotel is a pub — so differing categories prove nothing;
+ *   not_venue  — neither is a venue (a district page).
+ * undefined = not chosen yet, so the suggestion applies.
+ */
+export type VenuePairChoice = 'merge' | 'separate' | 'not_venue';
+
+export function effectiveVenueChoice(
+  item: { queue_type: string; content_type: string; meta?: unknown },
+  chosen: VenuePairChoice | undefined,
+): VenuePairChoice | null {
+  if (item.queue_type !== 'dedup-review' || !/^venues?$/.test(item.content_type)) return null;
+  return chosen ?? (suggestNotVenue(item.meta) ? 'not_venue' : 'merge');
+}
+
+/** Ids of both sides, for archiving them together. */
+export function pairIds(meta: unknown): string[] {
+  const m = (meta ?? null) as { keep?: { id?: unknown }; drop?: { id?: unknown } } | null;
+  return [m?.keep?.id, m?.drop?.id].filter((id): id is string => typeof id === 'string');
+}

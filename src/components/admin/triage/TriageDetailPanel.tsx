@@ -11,7 +11,13 @@ import { FieldDiffView, computeFieldDiffs } from './FieldDiffView';
 import { ActionBar } from './ActionBar';
 import { DedupPairCompare } from './DedupPairCompare';
 import { DedupFieldMerge } from './DedupFieldMerge';
-import { effectiveParentId, suggestProgrammeParent } from './programmeSuggestion';
+import {
+  effectiveVenueChoice,
+  effectiveParentId,
+  suggestNotVenue,
+  suggestProgrammeParent,
+  type VenuePairChoice,
+} from './pairSuggestions';
 import { MessageReportEvidence } from './MessageReportEvidence';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import {
@@ -118,6 +124,10 @@ export function TriageDetailPanel({
   // reviewer says otherwise. Same rule resolveDecision applies on approve.
   const isEventPair = isDedup && item.content_type === 'event';
   const parentId = isEventPair ? effectiveParentId(item, answers.parentId) : null;
+  // Venue pairs: both rows may be a district page, not a venue at all.
+  const isVenuePair = isDedup && item.content_type === 'venue';
+  const venueChoice = effectiveVenueChoice(item, answers.venueChoice);
+  const merging = !parentId && (venueChoice ?? 'merge') === 'merge';
 
   // Namesake: `triage_src_dedup_review` has emitted this for personalities since the
   // queue existed and no component ever read it. Two different people with one name
@@ -204,6 +214,7 @@ export function TriageDetailPanel({
     proposedFieldCount: diffs.length,
     unsavedCount,
     linkingProgramme: Boolean(parentId),
+    venueChoice,
   });
   const approvalBlocked =
     unsavedCount > 0 ||
@@ -300,12 +311,20 @@ export function TriageDetailPanel({
                     onChange={(value) => onAnswersChange({ parentId: value })}
                   />
                 )}
+                {isVenuePair && (
+                  <VenuePairDecision
+                    meta={meta}
+                    choice={venueChoice ?? 'merge'}
+                    sharedOperator={Boolean(answers.sharedOperator)}
+                    onChange={onAnswersChange}
+                  />
+                )}
                 <DedupPairCompare
                   entityType={item.content_type}
                   meta={meta}
                   keepId={keepId}
                   onFlip={
-                    parentId
+                    !merging
                       ? undefined
                       : (value) =>
                           onAnswersChange({
@@ -315,9 +334,9 @@ export function TriageDetailPanel({
                           })
                   }
                   flipped={Boolean(keepId && keepId !== originalKeepId)}
-                  fieldsEditable={!parentId}
+                  fieldsEditable={merging}
                 />
-                {!parentId && (
+                {merging && (
                   <DedupFieldMerge
                     key={`${item.id}:${keepId}`}
                     reviewId={item.id}
@@ -461,7 +480,7 @@ export function TriageDetailPanel({
                         {formatMetaKey(key)}
                       </span>
                       <span className="min-w-0 break-words">
-                        <StructuredValue value={value} />
+                        <StructuredValue value={value} field={key} />
                       </span>
                     </div>
                   ))}
@@ -521,6 +540,84 @@ export function TriageDetailPanel({
   );
 }
 
+/**
+ * Venue pairs where neither row is a venue: both are pages about a gay district
+ * ("Gay Madrid & the Chueca District" ⇄ "Chueca — Madrid Gay District"). The
+ * district already has its own page (`queer_villages`); these rows are archived as
+ * non-venues (`decide_venue_nonvenue`, reversible) instead of merged.
+ */
+function VenuePairDecision({
+  meta,
+  choice,
+  sharedOperator,
+  onChange,
+}: {
+  meta: Record<string, unknown> | null;
+  choice: VenuePairChoice;
+  sharedOperator: boolean;
+  onChange: (patch: Partial<TriageAnswers>) => void;
+}) {
+  const suggested: VenuePairChoice = suggestNotVenue(meta) ? 'not_venue' : 'merge';
+  const keep = (meta?.keep ?? null) as { category?: unknown } | null;
+  const drop = (meta?.drop ?? null) as { category?: unknown } | null;
+  const categoriesDiffer =
+    typeof keep?.category === 'string' &&
+    typeof drop?.category === 'string' &&
+    keep.category !== drop.category;
+  const option =
+    'grid min-w-0 cursor-pointer grid-cols-[auto_1fr] gap-x-2 gap-y-1 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground';
+  const options: Array<[VenuePairChoice, string, string]> = [
+    ['merge', 'Same place', 'Merge the two records into one. Choose the values below.'],
+    [
+      'separate',
+      'Two businesses at the same place',
+      `Keep both live, for example a bar and the hotel above it. The pair is not suggested again.${categoriesDiffer ? ` Categories differ (${String(keep?.category)} / ${String(drop?.category)}), but that alone does not prove two businesses.` : ''}`,
+    ],
+    [
+      'not_venue',
+      'Neither is a venue',
+      'Both describe a district or area, which has its own village page. Archive both records as non-venues. They can be restored.',
+    ],
+  ];
+  return (
+    <fieldset className="mb-4 min-w-0 space-y-2 rounded-container bg-muted/40 p-4">
+      <legend className="px-1 text-sm font-semibold">What is this pair?</legend>
+      {options.map(([value, title, text]) => (
+        <label key={value} className={option}>
+          <input
+            type="radio"
+            name="venue-pair-decision"
+            checked={choice === value}
+            onChange={() => onChange({ venueChoice: value })}
+            className="row-span-2 mt-1 accent-foreground"
+          />
+          <span className="font-semibold">
+            {title}
+            {suggested === value && (
+              <span className="font-normal text-muted-foreground"> · Suggested</span>
+            )}
+          </span>
+          <span>{text}</span>
+        </label>
+      ))}
+      {choice === 'separate' && (
+        <label className="ml-8 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={sharedOperator}
+            onChange={(e) => onChange({ sharedOperator: e.target.checked })}
+            className="accent-foreground"
+          />
+          Run by the same operator: link both to one business record
+        </label>
+      )}
+      <p className="px-1 text-xs text-muted-foreground">
+        Two unrelated venues? Use “Keep both separate” below.
+      </p>
+    </fieldset>
+  );
+}
+
 type PairSide = { id?: unknown; title?: unknown; start_date?: unknown; end_date?: unknown };
 
 const dayFmt = new Intl.DateTimeFormat('en-GB', {
@@ -545,7 +642,7 @@ function hours(side: PairSide): number {
 /**
  * Event pairs are often a festival and one of its parts, not two copies
  * ("Folsom Europe" ⇄ "PiG Die Offizielle Folsom Europe Party"). The decision is
- * asked FIRST, pre-selected from the dates (programmeSuggestion.ts), because
+ * asked FIRST, pre-selected from the dates (pairSuggestions.ts), because
  * Approve used to mean merge and merging deletes the part's own date. Linking
  * goes through `link_dedup_review_as_child`; nothing is merged.
  */

@@ -162,3 +162,21 @@ describe('surviving record', () => {
     expect(onFlip).toHaveBeenCalledWith('drop');
   });
 });
+
+describe('image values', () => {
+  it('shows an image as a picture, not its URL', async () => {
+    rpc.mockResolvedValueOnce({
+      data: {
+        ...preview,
+        keep: { ...preview.keep, image_url: 'https://img.queer.guide/venues/a.webp' },
+        drop: { ...preview.drop, image_url: 'https://example.com/photos/b.jpg' },
+        automatic: { ...preview.automatic, image_url: 'https://img.queer.guide/venues/a.webp' },
+      },
+      error: null,
+    });
+    mount();
+    const group = await screen.findByRole('group', { name: 'image url' });
+    expect(within(group).getAllByRole('img')).toHaveLength(2);
+    expect(within(group).queryByText(/img\.queer\.guide\/venues/)).toBeNull();
+  });
+});

@@ -245,7 +245,9 @@ function StandardReviewQueue() {
       }
       decide({
         item: selected,
-        action,
+        // Not always the button pressed: "not a venue" approves by archiving both
+        // rows and closing the pair as not-a-duplicate.
+        action: result.action === 'skip' ? action : result.action,
         notes: result.notes,
         confirm: result.confirm,
         payload: {

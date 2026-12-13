@@ -1,4 +1,6 @@
 import { ReviewImage } from '@/components/admin/review-workspace/ReviewMedia';
+import { isImageUrl } from './imageUrl';
+import { LinkPreview } from './LinkPreview';
 import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
 import { StructuredValueView } from '@/components/cms/fields/structured/StructuredValueView';
 import { RenderedContent } from '@/components/cms/fields/RenderedContent';
@@ -147,26 +149,25 @@ export function StructuredValue({
   if (typeof value === 'number') return <span className="tabular-nums">{value}</span>;
   if (typeof value === 'string') {
     const safeUrl = safeHttpUrl(value);
-    if (
-      safeUrl &&
-      field &&
-      /^(?:(?:curated|cover|hero|featured|thumbnail|profile)_)?(?:image|photo|portrait|logo)s?(?:_url)?$/.test(
-        field,
-      )
-    ) {
-      return <ReviewImage key={safeUrl} src={safeUrl} label={humanizeField(field)} />;
+    if (safeUrl && isImageUrl(safeUrl, field)) {
+      return (
+        <ReviewImage key={safeUrl} src={safeUrl} label={field ? humanizeField(field) : 'Image'} />
+      );
     }
     if (safeUrl) {
       return (
-        <a
-          href={safeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-w-0 items-center gap-1 break-all underline decoration-border underline-offset-2 hover:decoration-foreground"
-        >
-          {value.replace(/^https?:\/\//, '')}
-          <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-        </a>
+        <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2">
+          <a
+            href={safeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-w-0 items-center gap-1 break-all underline decoration-border underline-offset-2 hover:decoration-foreground"
+          >
+            {value.replace(/^https?:\/\//, '')}
+            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+          </a>
+          <LinkPreview url={safeUrl} />
+        </span>
       );
     }
     return <span className="whitespace-pre-wrap break-words">{displayString(value)}</span>;

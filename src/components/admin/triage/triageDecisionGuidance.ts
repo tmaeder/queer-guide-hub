@@ -15,6 +15,8 @@ interface DecisionContext {
   unsavedCount?: number;
   /** Event pair the reviewer is linking as festival + part instead of merging. */
   linkingProgramme?: boolean;
+  /** Venue pair choice other than merge. */
+  venueChoice?: 'separate' | 'not_venue' | 'merge' | null;
 }
 
 function humanize(value: string) {
@@ -143,6 +145,24 @@ export function getTriageDecisionGuidance(
         reject: 'Rejects the draft and keeps the current live content unchanged.',
       };
     case 'dedup-review':
+      if (context.venueChoice === 'separate')
+        return {
+          ...common,
+          rejectLabel: 'Keep both separate',
+          approveLabel: 'Keep both, close pair',
+          approve:
+            'Records that these are two businesses at the same place. Both stay live and this pair is not suggested again.',
+          reject: 'Marks the pair as unrelated. Both venues stay live and separate.',
+        };
+      if (context.venueChoice === 'not_venue')
+        return {
+          ...common,
+          rejectLabel: 'Keep both separate',
+          approveLabel: 'Archive both',
+          approve:
+            'Archives both records as non-venues and closes the pair. Nothing is merged; either record can be restored from its history.',
+          reject: 'Marks the pair as unrelated. Both venues stay live and separate.',
+        };
       if (context.linkingProgramme)
         return {
           ...common,

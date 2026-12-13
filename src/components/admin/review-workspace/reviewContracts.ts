@@ -2,7 +2,7 @@ import type { HumanReason, ReviewItem } from '@/hooks/useAdminReview';
 import { AUTO_DECISION_MIN_CONFIDENCE } from '@/hooks/useUnifiedTriageQueue';
 import { getTriageDecisionGuidance } from '@/components/admin/triage/triageDecisionGuidance';
 import { isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
-import { suggestProgrammeParent } from '@/components/admin/triage/programmeSuggestion';
+import { suggestNotVenue, suggestProgrammeParent } from '@/components/admin/triage/pairSuggestions';
 
 export function isVenueMatchReview(item: ReviewItem) {
   return (
@@ -326,7 +326,10 @@ export function isBulkSafe(item: ReviewItem) {
     !isUnbatchablePerson(item) &&
     !isVenueMatchReview(item) &&
     // A festival + one of its parts: bulk approve would merge the part away.
-    !(item.queue_type === 'dedup-review' && suggestProgrammeParent(item.meta)) &&
+    !(
+      item.queue_type === 'dedup-review' &&
+      (suggestProgrammeParent(item.meta) || suggestNotVenue(item.meta))
+    ) &&
     item.queue_type !== 'review-case'
   );
 }
