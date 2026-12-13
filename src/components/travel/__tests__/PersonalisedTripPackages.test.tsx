@@ -20,7 +20,12 @@ const {
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
+  useTranslation: () => ({
+    // Interpolates like i18next, so `{{count}} people` renders as "2 people".
+    t: (_key: string, fallback: string, options?: Record<string, unknown>) =>
+      fallback.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(options?.[name] ?? '')),
+    i18n: { language: 'en' },
+  }),
 }));
 vi.mock('lucide-react', () => {
   const Icon = () => <span aria-hidden="true" />;
