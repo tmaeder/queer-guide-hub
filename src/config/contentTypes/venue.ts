@@ -123,6 +123,13 @@ export const venueFields: FieldConfig[] = [
   },
   { name: 'email', label: 'Email', type: 'email', group: 'details' },
   { name: 'website', label: 'Website', type: 'url', group: 'details' },
+  {
+    name: 'social_links',
+    label: 'Social links',
+    type: 'social_links',
+    group: 'details',
+    colSpan: 2,
+  },
   { name: 'instagram', label: 'Instagram', type: 'text', group: 'details', placeholder: '@handle' },
   {
     // A number, NOT a select, because venues.price_range is an integer column.
