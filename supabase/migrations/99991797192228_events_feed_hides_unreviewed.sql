@@ -38,8 +38,9 @@ do $verify$
 declare
   v_bad int;
 begin
-  if position('e.review_status' in pg_get_functiondef(
-       'public.search_events(text,text,timestamptz,timestamptz,text[],text[],text[],text,boolean,integer,integer,uuid,uuid)'::regprocedure)) = 0 then
+  if position('e.review_status' in regexp_replace(pg_get_functiondef(
+       'public.search_events(text,text,timestamptz,timestamptz,text[],text[],text[],text,boolean,integer,integer,uuid,uuid)'::regprocedure),
+       '--[^\n]*', '', 'g')) = 0 then
     raise exception 'search_events does not filter review_status';
   end if;
   select count(*) into v_bad
