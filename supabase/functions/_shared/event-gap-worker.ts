@@ -219,7 +219,10 @@ export function serveEventGaps(lane: GapLane) {
       }
     })
     const failed = results.filter(r => r.outcome === 'failed').length
-    return jsonResponse({ success: failed === 0, lane, processed: results.length,
+    // A run fails only when every claimed event failed. One unreachable page
+    // in a batch of eight is an item outcome (it is in `failed`/`results`), and
+    // reporting it as a run failure auto-paused the content lane.
+    return jsonResponse({ success: failed === 0 || failed < results.length, lane, processed: results.length,
       updated: results.filter(r => r.fields.length > 0).length,
       fields_filled: results.reduce((n, r) => n + r.fields.length, 0),
       no_change: results.filter(r => r.outcome === 'no_change').length,
