@@ -524,10 +524,17 @@ export function classifyDomain(a: Pick<ProcessAutomation, 'slug' | 'target'>): D
 
 export type AutomationHealth = 'failing' | 'off' | 'running' | 'ok' | 'never';
 
+const RETIRED_LIFECYCLES = new Set(['retired', 'completed', 'consolidated']);
+
 export function automationHealth(a: ProcessAutomation): AutomationHealth {
   // Switched off by the system after repeated failures: that needs a person,
   // it is not a deliberate pause.
-  if (!a.enabled) return a.last_run_status === 'auto_paused' ? 'failing' : 'off';
+  if (!a.enabled) {
+    // A row someone retired after it auto-paused keeps last_run_status
+    // 'auto_paused'; the lifecycle says it is meant to be off.
+    if (a.lifecycle_state && RETIRED_LIFECYCLES.has(a.lifecycle_state)) return 'off';
+    return a.last_run_status === 'auto_paused' ? 'failing' : 'off';
+  }
   if (a.last_run_status === 'error' || a.consecutive_failures > 0) return 'failing';
   if (a.last_run_status === 'running') return 'running';
   if (!a.last_run_at) return 'never';

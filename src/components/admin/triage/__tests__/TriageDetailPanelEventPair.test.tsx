@@ -83,10 +83,10 @@ function Harness() {
 describe('event pair: festival + part', () => {
   it('pre-selects "part of a festival" and approve links instead of merging', () => {
     render(<Harness />);
-    expect(screen.getByRole('radio', { name: /^Part of a festival\s*· Suggested/ })).toBeChecked();
-    expect(
-      screen.getByText(/becomes part of the programme of “Folsom Europe”/),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Part of a festival\s*· suggested/ })).toBeChecked();
+    expect(screen.getByRole('group', { name: 'What is this pair?' })).toHaveTextContent(
+      /becomes part of “Folsom Europe” \(25 Aug – 31 Aug\)/,
+    );
     expect(screen.getByRole('button', { name: 'Link to festival' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Keep both separate' })).toBeInTheDocument();
     expect(screen.queryByTestId('field-merge')).toBeNull();
@@ -101,9 +101,9 @@ describe('event pair: festival + part', () => {
 
   it('can reverse the direction', () => {
     render(<Harness />);
-    fireEvent.click(screen.getByRole('button', { name: /Other way round/ }));
-    expect(
-      screen.getByText(/becomes part of the programme of “Adam Offizielle Eröffnungsparty”/),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Swap' }));
+    expect(screen.getByRole('group', { name: 'What is this pair?' })).toHaveTextContent(
+      /becomes part of “Adam Offizielle Eröffnungsparty”/,
+    );
   });
 });

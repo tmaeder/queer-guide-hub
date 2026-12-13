@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   STAGES,
   STAGE_EDGES,
+  automationHealth,
   classifyDomain,
   classifyStage,
   summarizeStages,
@@ -99,5 +100,24 @@ describe('summarizeStages', () => {
 
     const news = summarizeStages(list, 'news', now).validate;
     expect(news.automations.map((x) => x.slug)).toEqual(['news_drain_validate']);
+  });
+});
+
+describe('automationHealth', () => {
+  it('treats an auto-paused row as failing', () => {
+    expect(automationHealth(a('x', null, { enabled: false, last_run_status: 'auto_paused' }))).toBe(
+      'failing',
+    );
+  });
+  it('treats a retired row as off even if it last auto-paused', () => {
+    expect(
+      automationHealth(
+        a('x', null, {
+          enabled: false,
+          last_run_status: 'auto_paused',
+          lifecycle_state: 'retired',
+        }),
+      ),
+    ).toBe('off');
   });
 });

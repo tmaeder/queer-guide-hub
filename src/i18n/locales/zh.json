@@ -10102,7 +10102,12 @@
       "external_url": "产品网址",
       "price": "价格",
       "currency": "货币"
-    }
+    },
+    "domainMatchHelp": "你的账户邮箱使用此条目网站的域名。你可以立即验证所有权。",
+    "domainMatchVerify": "使用我的邮箱域名验证",
+    "domainReviewHelp": "你的账户邮箱与此条目的网站相符。提交申请后，管理员会进行确认。",
+    "domainReviewClaim": "使用我的邮箱域名申请",
+    "listingGone": "条目已不再发布"
   },
   "provenance": {
     "title": "来源",

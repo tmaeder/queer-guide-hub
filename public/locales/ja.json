@@ -10102,7 +10102,12 @@
       "external_url": "商品URL",
       "price": "価格",
       "currency": "通貨"
-    }
+    },
+    "domainMatchHelp": "アカウントのメールアドレスが、このリスティングのウェブサイトと同じドメインです。すぐにオーナーシップを確認できます。",
+    "domainMatchVerify": "メールドメインで確認する",
+    "domainReviewHelp": "アカウントのメールアドレスがこのリスティングのウェブサイトと一致しています。申請を送信すると、管理者が確認します。",
+    "domainReviewClaim": "メールドメインで申請する",
+    "listingGone": "リスティングは公開されていません"
   },
   "provenance": {
     "title": "出典",
