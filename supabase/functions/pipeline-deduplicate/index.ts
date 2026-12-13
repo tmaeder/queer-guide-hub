@@ -423,8 +423,15 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
               )
             requireGayOutCandidateSearch(item.source_name, r.error, r.circuitOpen, 'deterministic')
             if (r.circuitOpen) { circuitOpenForThisItem = true; circuitTripped++ }
-            else if (r.error) console.error(`dedup-${effType} ${item.id}:`, r.error.message)
-            else if (r.data) {
+            else if (r.error) {
+              // A failed deterministic search (e.g. a statement timeout) proves
+              // nothing about uniqueness: classifying on the semantic signal
+              // alone can commit a listing whose URL or source id already
+              // exists. Leave the item pending for the next run.
+              console.error(`dedup-${effType} ${item.id}:`, r.error.message)
+              hardFailures++
+              continue
+            } else if (r.data) {
               for (const c of r.data) {
                 const id = (c[cfg.idField] ?? c.venue_id ?? c.event_id ?? c.id) as string | undefined
                 if (!id) continue
