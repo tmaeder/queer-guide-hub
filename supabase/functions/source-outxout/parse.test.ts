@@ -13,6 +13,17 @@ import {
   venue,
 } from "./parse.ts";
 
+test('editorial circuit guide enumerates detail pages without an RSC catalogue', () => {
+  const faq = '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script>';
+  const links = '<a href="/event/folsom-street-fair">Folsom Street Fair</a>';
+  const parsed = extract(faq + links);
+  assert.equal(parsed.objects.length, 0);
+  assert.equal(parsed.linkedGuide, true);
+  assert.deepEqual(parsed.links, ['https://outxout.com/event/folsom-street-fair']);
+  assert.equal(extract(faq).linkedGuide, false);
+  assert.equal(extract(links).linkedGuide, false);
+});
+
 test("RSC text framing and split chunks retain catalogue identities", () => {
   const value = {
     cities: [{

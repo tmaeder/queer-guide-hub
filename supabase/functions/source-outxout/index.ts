@@ -175,7 +175,9 @@ async function collect(
               JSON.stringify(o),
             )
           ));
-      if (!x.objects.length && !explicitEmptyCalendar) {
+      // Editorial guides enumerate event detail links instead of RSC records.
+      // Those links are queued below and still require normal detail validation.
+      if (!x.objects.length && !explicitEmptyCalendar && !x.linkedGuide) {
         throw Error(
           "catalogue RSC contract changed or returned an empty shell",
         );
