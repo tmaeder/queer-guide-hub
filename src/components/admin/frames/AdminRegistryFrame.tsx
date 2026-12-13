@@ -73,6 +73,8 @@ interface AdminRegistryFrameProps {
   actions?: React.ReactNode;
   /** The registry body: `AdminRegistryRow`s, a table, whatever the data needs. */
   children: React.ReactNode;
+  /** Rendered as a tab inside a hub: the title becomes an h2. */
+  embedded?: boolean;
   className?: string;
 }
 
@@ -110,6 +112,7 @@ export function AdminRegistryFrame({
   filters,
   actions,
   children,
+  embedded = false,
   className,
 }: AdminRegistryFrameProps) {
   return (
@@ -119,6 +122,7 @@ export function AdminRegistryFrame({
         routeLine={routeLine}
         filters={filters}
         actions={actions}
+        headingLevel={embedded ? 'h2' : 'h1'}
       />
       <div className="min-w-0 overflow-x-auto pb-6">{children}</div>
     </div>

@@ -78,7 +78,7 @@ export default function OutxoutPipelineStatus() {
                 {row.pipelineId && (
                   <Link
                     className="inline-block text-primary underline-offset-4 hover:underline"
-                    to={`/admin/pipelines?pipeline=${encodeURIComponent(row.name)}`}
+                    to={`/admin/automation/pipelines?pipeline=${encodeURIComponent(row.name)}`}
                   >
                     View pipeline and run history
                   </Link>

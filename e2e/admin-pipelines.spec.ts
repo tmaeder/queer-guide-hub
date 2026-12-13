@@ -7,7 +7,7 @@ import {
 } from './support/adminAuth';
 
 /**
- * E2E smoke tests for /admin/pipelines.
+ * E2E smoke tests for /admin/automation/pipelines.
  * Unauthenticated tests verify the app shell loads without crashes.
  * Authenticated tests cover tab navigation, builder interactions, and the
  * audit / integrations / monitor features.
@@ -17,7 +17,7 @@ import {
  * config already attaches. See e2e/support/adminAuth.ts.
  */
 
-const HEADING = 'Pipelines';
+const HEADING = 'Automation';
 
 /** The six real top-level tabs (`TABS` in UnifiedDataOps.tsx). */
 const TOP_LEVEL_TABS = ['Overview', 'Builder', 'Monitoring', 'Sources', 'News', 'Audit'];
@@ -62,7 +62,7 @@ async function dismissBuilderTour(page: Page) {
  * Navigate to the builder, clear the tour, THEN assert the heading — in that
  * order, because the modal hides the heading from the a11y tree.
  */
-async function gotoBuilder(page: Page, url = '/admin/pipelines?tab=builder') {
+async function gotoBuilder(page: Page, url = '/admin/automation/pipelines?tab=builder') {
   await page.goto(url);
   await dismissBuilderTour(page);
   await expectAdminHeading(page, url, HEADING);
@@ -70,11 +70,13 @@ async function gotoBuilder(page: Page, url = '/admin/pipelines?tab=builder') {
 }
 
 test.describe('Admin pipelines — unauthenticated', () => {
-  test('reaches /admin/pipelines without runtime crash', async ({ page }) => {
+  test('reaches /admin/automation/pipelines without runtime crash', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    const response = await page.goto('/admin/pipelines', { waitUntil: 'domcontentloaded' });
+    const response = await page.goto('/admin/automation/pipelines', {
+      waitUntil: 'domcontentloaded',
+    });
     expect(response?.status()).toBeLessThan(500);
 
     await waitForAppReady(page);
@@ -90,7 +92,7 @@ test.describe('Admin pipelines — authenticated', () => {
   test.skip(!authenticated, ADMIN_SESSION_REQUIRED);
 
   test('Pipeline and workflow definitions show summary cards and table', async ({ page }) => {
-    await gotoAdmin(page, '/admin/pipelines?tab=overview&sub=definitions', HEADING);
+    await gotoAdmin(page, '/admin/automation/pipelines?tab=overview&sub=definitions', HEADING);
     // role=tab, not role=button: UnifiedDataOps renders `<button role="tab">`,
     // and an explicit ARIA role wins, so getByRole('button') matched nothing.
     await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15_000 });
@@ -102,7 +104,7 @@ test.describe('Admin pipelines — authenticated', () => {
   test('tab navigation reaches each of the six tabs without error', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await gotoAdmin(page, '/admin/pipelines', HEADING);
+    await gotoAdmin(page, '/admin/automation/pipelines', HEADING);
 
     // The old list named twelve tabs. Eight of them (Monitor, Review, DLQ,
     // Errors, Alerts, Coverage, Health, Integrations) are no longer top-level:
@@ -171,7 +173,7 @@ test.describe('Admin pipelines — authenticated', () => {
   });
 
   test('Audit tab shows event timeline', async ({ page }) => {
-    await gotoAdmin(page, '/admin/pipelines?tab=audit', HEADING);
+    await gotoAdmin(page, '/admin/automation/pipelines?tab=audit', HEADING);
     await expect(page.getByText(/Audit Trail/i)).toBeVisible({ timeout: 10_000 });
     // Filter chips
     await expect(page.getByRole('button', { name: /^save$/i })).toBeVisible();
@@ -179,7 +181,7 @@ test.describe('Admin pipelines — authenticated', () => {
   });
 
   test('Integrations tab allows adding a webhook', async ({ page }) => {
-    await gotoAdmin(page, '/admin/pipelines?tab=integrations', HEADING);
+    await gotoAdmin(page, '/admin/automation/pipelines?tab=integrations', HEADING);
     await expect(page.getByText(/Alert Webhook Integrations/i)).toBeVisible({ timeout: 10_000 });
 
     await page.getByRole('button', { name: /Add integration/i }).click();
@@ -190,7 +192,7 @@ test.describe('Admin pipelines — authenticated', () => {
   });
 
   test('Monitor tab shows charts', async ({ page }) => {
-    await gotoAdmin(page, '/admin/pipelines?tab=monitor', HEADING);
+    await gotoAdmin(page, '/admin/automation/pipelines?tab=monitor', HEADING);
     await expect(page.getByText(/Run duration distribution/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/Throughput \(last 24h\)/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Compare runs/i })).toBeVisible();

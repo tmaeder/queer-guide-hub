@@ -48,7 +48,6 @@ import {
   Send,
   Route as RouteIcon,
   Handshake,
-  Workflow,
   Timer,
   History,
   MessageSquarePlus,
@@ -57,10 +56,8 @@ import {
   SpellCheck,
   Award,
   Waypoints,
-  GitBranch,
   Network,
   Trash2,
-  Database,
   Megaphone,
   KeyRound,
 } from '@/components/icons';
@@ -377,41 +374,28 @@ export const adminNavSections: AdminNavSection[] = [
     minRole: 'moderator',
     items: [
       {
-        // The cron / job registry that drives every engine above it.
+        // One area for everything that runs on its own: the live process
+        // map, the automation registry, the source list and the expert
+        // pipeline tools. Replaced four separate items (Automations, Process
+        // map, Data sources, Pipelines & imports) that listed the same things.
         id: 'automation',
-        label: 'Automations',
+        label: 'Automation',
         icon: Timer,
         route: '/admin/automation',
         minRole: 'moderator',
-        group: 'Automation',
-        keywords: ['cron', 'jobs', 'schedules'],
-      },
-      {
-        // Live React Flow map of how pipelines and automations connect.
-        id: 'process-map',
-        label: 'Process map',
-        icon: GitBranch,
-        route: '/admin/process-map',
-        minRole: 'moderator',
-        group: 'Automation',
-        keywords: ['pipelines', 'flow', 'diagram', 'cron', 'jobs'],
-      },
-      {
-        id: 'pipelines',
-        label: 'Pipelines & imports',
-        icon: Workflow,
-        route: '/admin/pipelines',
-        adminOnly: true,
-        group: 'Automation',
-      },
-      {
-        id: 'data-sources',
-        label: 'Data sources',
-        icon: Database,
-        route: '/admin/data-sources',
-        adminOnly: true,
-        group: 'Automation',
-        keywords: ['sources', 'scrapers', 'feeds', 'rss', 'api', 'imports'],
+        keywords: [
+          'cron',
+          'jobs',
+          'schedules',
+          'pipelines',
+          'imports',
+          'sources',
+          'scrapers',
+          'feeds',
+          'rss',
+          'process map',
+          'flow',
+        ],
       },
       {
         id: 'search-intelligence',
@@ -561,6 +545,10 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/business': 'admin',
   // Confidential member register (statutes Art. 13): the board only.
   '/admin/verein': 'admin',
+  // Automation area: moderators see the overview and the automation list;
+  // the source list and the pipeline tools write to admin-only tables.
+  '/admin/automation/sources': 'admin',
+  '/admin/automation/pipelines': 'admin',
   // Controlled vocabularies — the tier the "Vocabularies" nav row intends.
   '/admin/content/venue_services': 'moderator',
   '/admin/content/event_types': 'moderator',
