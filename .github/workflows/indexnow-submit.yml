@@ -1,0 +1,57 @@
+name: IndexNow Submit
+# Notifies IndexNow (Bing, Yandex, Seznam, Naver, …) about public pages whose
+# sitemap <lastmod> changed recently. Until 2026-12-13 the only submitter was
+# Cloudflare Crawler Hints, which sent static assets and never content pages.
+# See scripts/seo-indexnow-recent.mjs and docs/SEO.md § Bing, Brave and IndexNow.
+#
+# Requires the repository secret INDEXNOW_KEY, set to the SAME value as the
+# Pages production secret of that name (the key file /<key>.txt is served by
+# functions/_middleware.ts). Without it the job fails loudly rather than
+# silently doing nothing.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate and report only, submit nothing
+        type: boolean
+        default: false
+      since_days:
+        description: Look-back window in days
+        default: "2"
+concurrency:
+  group: indexnow-submit
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      # Remembers which URL was submitted for which lastmod, so a page is not
+      # re-sent every three hours while its lastmod stays the same day.
+      - name: Restore submission state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}
+          restore-keys: indexnow-state-
+      - name: Submit recently changed pages
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          SINCE_DAYS: ${{ github.event.inputs.since_days || '2' }}
+          MAX_URLS: "700"
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: node scripts/seo-indexnow-recent.mjs $DRY_RUN
+      - name: Save submission state
+        if: always() && github.event.inputs.dry_run != 'true' && hashFiles('.indexnow-state.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}

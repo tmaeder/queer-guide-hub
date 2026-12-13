@@ -62,6 +62,7 @@ import { resolveHandleRoute } from './_lib/openWeb';
 import { toR2ImageUrl } from '../src/utils/imageHost';
 import { bootGuardTag } from './_lib/boot-guard';
 import { placeTagEdgeLocation } from './_lib/placeTagRedirect';
+import { legacyPathEdgeLocation } from './_lib/legacyPathRedirect';
 import { applySecurityHeaders, generateCspNonce } from './_lib/securityHeaders';
 import type { Env } from './_lib/sitemap';
 import {
@@ -310,6 +311,16 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const cleanPath = trimTrailingSlashes(basePath) || '/';
   const redirect = appRedirect(cleanPath, locale, url.search);
   if (redirect) return new Response(null, { status: 301, headers: { Location: redirect } });
+  // Legacy URL shapes (/places/:slug, /cities/:slug, /countries/:slug,
+  // /rights/:slug, merged /villages/:slug) whose `_redirects` rules do not
+  // reach production. See _lib/legacyPathRedirect.ts.
+  const legacyLocation = legacyPathEdgeLocation(basePath, locale, DEFAULT_LOCALE, url.search);
+  if (legacyLocation) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: legacyLocation, 'Cache-Control': 'public, s-maxage=3600, max-age=600' },
+    });
+  }
   // Spots URL switch (off by default): /venues/:slug and /organizations/:slug -> /spots/:slug.
   const spotTarget = spotsRedirect(env, cleanPath, locale, url.search);
   if (spotTarget) {
