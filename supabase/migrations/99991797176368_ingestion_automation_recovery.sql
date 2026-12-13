@@ -202,11 +202,11 @@ begin
     raise exception 'prideplaces_scan_continue priority not set';
   end if;
 
-  if position('set constraints' in lower(pg_get_functiondef('public.run_personality_auto_promote(integer)'::regprocedure))) = 0 then
+  if position('set constraints' in lower(regexp_replace(pg_get_functiondef('public.run_personality_auto_promote(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g'))) = 0 then
     raise exception 'run_personality_auto_promote does not fire the editorial guard per row';
   end if;
 
-  if position('jsonb_array_elements(coalesce(p_tasks' in pg_get_functiondef('public.outxout_finish_work(uuid,uuid,bigint,jsonb,jsonb,text)'::regprocedure)) = 0 then
+  if position('jsonb_array_elements(coalesce(p_tasks' in regexp_replace(pg_get_functiondef('public.outxout_finish_work(uuid,uuid,bigint,jsonb,jsonb,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'outxout_finish_work still inserts tasks row by row';
   end if;
 end

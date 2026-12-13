@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
             // A database error is the stage's answer; a connection failure is
             // not, so that one falls back to the PostgREST path below.
             if (error && typeof error === 'object' && 'severity' in error) {
-              throw new Error(`${stage.name}: ${error instanceof Error ? error.message : String(error)}`)
+              throw new Error(`${stage.name}: ${error instanceof Error ? error.message : String(error)}`, { cause: error })
             }
             console.error(`ingestion-domain-worker: direct SQL stage unavailable, using RPC: ${error}`)
           }
