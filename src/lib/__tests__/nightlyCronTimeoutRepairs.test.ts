@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991797175971_nightly_cron_timeout_repairs.sql';
+const MIGRATION = '99991797179880_nightly_cron_timeout_repairs.sql';
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 // The header quotes the defects; assert against code only.
 const sql = raw
