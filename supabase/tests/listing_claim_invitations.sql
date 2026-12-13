@@ -170,3 +170,17 @@ do $$begin
     or has_function_privilege('anon','public.accept_listing_claim_invitation(text)','execute') then
     raise exception 'invitation RPC grants wrong'; end if;
 end$$;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare r jsonb;begin
+  r := public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001');
+  if r->>'listed_email_masked' <> 'i***@test-venue.example' or (r->>'code_available')::boolean is not true then
+    raise exception 'options missing listed email: %', r; end if;
+  if r ? 'domain_match' is false or r ? 'domain_instant' is false then raise exception 'options lost PR 1 keys: %', r; end if;
+  r := public.listing_ownership_options('organizations','10000000-0000-0000-0000-000000000001');
+  if (r->>'code_available')::boolean or r->>'listed_email_masked' is not null then
+    raise exception 'options offered a link for a listing without email: %', r; end if;
+end$$;
+rollback;

@@ -232,3 +232,28 @@ revoke all on function public.get_listing_claim_invitation(text), public.accept_
   public.decline_listing_claim_invitation(text) from public;
 grant execute on function public.get_listing_claim_invitation(text), public.decline_listing_claim_invitation(text) to anon, authenticated;
 grant execute on function public.accept_listing_claim_invitation(text) to authenticated;
+
+create or replace function public.listing_ownership_options(p_type text, p_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v_email text; v_match boolean; v_listing jsonb; v_listed text; v_masked text;
+begin
+  if p_type not in ('organizations','venues','hotels') then
+    return jsonb_build_object('domain_match', false, 'domain_instant', false, 'listed_email_masked', null, 'code_available', false);
+  end if;
+  v_listing := public.listing_owner_snapshot(p_type, p_id);
+  v_listed := lower(btrim(coalesce(v_listing->'values'->>'email', '')));
+  v_masked := public.listing_claim_mask_email(v_listed);
+  select email into v_email from auth.users where id = auth.uid() and email_confirmed_at is not null;
+  if v_email is null then
+    return jsonb_build_object('domain_match', false, 'domain_instant', false, 'listed_email_masked', v_masked, 'code_available', false);
+  end if;
+  v_match := public.listing_claim_domain_matches(v_email, v_listing->'values'->>'website');
+  return jsonb_build_object(
+    'domain_match', v_match,
+    'domain_instant', v_match and public.listing_claim_domain_review_reason(p_type, p_id, v_email) is null,
+    'listed_email_masked', v_masked,
+    'code_available', v_masked is not null);
+exception when no_data_found then
+  return jsonb_build_object('domain_match', false, 'domain_instant', false, 'listed_email_masked', null, 'code_available', false);
+end;
+$$;
