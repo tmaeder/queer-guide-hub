@@ -43,8 +43,12 @@ function latestDefinition(): { file: string; body: string } {
     const sql = readFileSync(join(MIGRATIONS, file), 'utf8');
     const re =
       /create\s+or\s+replace\s+function\s+public\.venue_is_safety_gated\s*\([\s\S]*?\$\$[\s\S]*?\$\$\s*;/gi;
-    const matches = sql.match(re);
-    if (matches && matches.length > 0) {
+    // The three-argument wrapper only. 20261213201356 added a four-argument
+    // overload (p_flags) with its own SET; it calls this wrapper and is not it.
+    const matches = (sql.match(re) ?? []).filter(
+      (m) => !/p_flags/i.test(m.slice(0, m.indexOf(')'))),
+    );
+    if (matches.length > 0) {
       found = { file, body: matches[matches.length - 1] };
     }
   }
