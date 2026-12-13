@@ -1969,10 +1969,10 @@
         "emptyHint": "Las salidas se añaden cuando los organizadores las anuncian.",
         "emptyFiltered": "Ninguna salida coincide con estos filtros.",
         "clearFilters": "Borrar filtros",
-        "count": "Salidas: {{n}}",
+        "count": "Viajes: {{n}}",
         "emptyPast": "Aún no hay cruceros pasados.",
         "emptyPastHint": "Los cruceros aparecen aquí cuando terminan.",
-        "countPast": "Cruceros pasados: {{n}}",
+        "countPast": "Viajes pasados: {{n}}",
         "submit": "Añadir un crucero"
       },
       "sailed": "Realizado"

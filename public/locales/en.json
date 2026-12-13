@@ -1196,10 +1196,10 @@
         "emptyHint": "Sailings are added as operators announce them.",
         "emptyFiltered": "No sailing matches these filters.",
         "clearFilters": "Clear filters",
-        "count": "Sailings: {{n}}",
+        "count": "Trips: {{n}}",
         "emptyPast": "No past cruises yet.",
         "emptyPastHint": "Sailings move here once they have ended.",
-        "countPast": "Past sailings: {{n}}",
+        "countPast": "Past trips: {{n}}",
         "submit": "Add a cruise"
       },
       "sailed": "Sailed"

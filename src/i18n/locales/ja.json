@@ -1969,10 +1969,10 @@
         "emptyHint": "主催者が発表すると航海が追加されます。",
         "emptyFiltered": "この条件に合う航海はありません。",
         "clearFilters": "フィルターを解除",
-        "count": "航海: {{n}}",
+        "count": "旅程: {{n}}",
         "emptyPast": "過去のクルーズはまだありません。",
         "emptyPastHint": "終了したクルーズはここに表示されます。",
-        "countPast": "過去のクルーズ: {{n}}",
+        "countPast": "過去の旅程: {{n}}",
         "submit": "クルーズを追加"
       },
       "sailed": "終了"
