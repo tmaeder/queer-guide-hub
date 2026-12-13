@@ -57,9 +57,21 @@ export function cleanContactUrl(raw: string): string {
           key,
         ) ||
       /(^|\.)amazon\.[a-z.]+$/i.test(url.hostname) &&
-        /^(tag|linkcode|camp|creative|creativeasin|ascsubtag)$/i.test(key) ||
+        /^(tag|linkcode|camp|creative|creativeasin|ascsubtag|pf_rd_.+|pd_rd_.+)$/i
+          .test(key) ||
       /(^|\.)(youtube\.com|youtu\.be|spotify\.com)$/i.test(url.hostname) &&
-        /^(si|feature)$/i.test(key)
+        /^(si|feature)$/i.test(key) ||
+      /(^|\.)facebook\.com$/i.test(url.hostname) &&
+        /^(mibextid|fb_source|fb_action_ids|fb_action_types)$/i.test(key) ||
+      /(^|\.)(twitter|x)\.com$/i.test(url.hostname) && /^(s|t)$/i.test(key) ||
+      /(^|\.)linkedin\.com$/i.test(url.hostname) &&
+        /^(trk|trkinfo|lipi|li_fat_id|original_referer)$/i.test(key) ||
+      /(^|\.)tiktok\.com$/i.test(url.hostname) && /^(_r|_t)$/i.test(key) ||
+      /(^|\.)threads\.(net|com)$/i.test(url.hostname) && /^xmt$/i.test(key) ||
+      /(^|\.)booking\.com$/i.test(url.hostname) &&
+        /^(aid|label|sid)$/i.test(key) ||
+      /(^|\.)agoda\.com$/i.test(url.hostname) &&
+        /^(cid|tag|site_id|ckuid)$/i.test(key)
     ) url.searchParams.delete(key);
   }
   return url.href;
@@ -93,7 +105,7 @@ async function publicTarget(
   return url;
 }
 
-/** Bounded manual redirects; never persist login walls, failed probes or loops. */
+/** Resolve bounded redirects without persisting login walls or dead destinations. */
 export async function resolveContactUrl(
   raw: string,
   options: ResolutionOptions = {},

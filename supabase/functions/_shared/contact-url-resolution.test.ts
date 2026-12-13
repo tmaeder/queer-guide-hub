@@ -9,6 +9,38 @@ import {
 
 const dns = () => Promise.resolve(["93.184.216.34"]);
 
+Deno.test("platform tracking and booking affiliates are removed while destination IDs stay", () => {
+  for (
+    const [input, expected] of [
+      [
+        "https://facebook.com/profile.php?id=123&mibextid=share",
+        "https://facebook.com/profile.php?id=123",
+      ],
+      [
+        "https://x.com/brand/status/123?s=46&t=tracking",
+        "https://x.com/brand/status/123",
+      ],
+      [
+        "https://linkedin.com/company/brand?trk=share&lipi=tracking",
+        "https://linkedin.com/company/brand",
+      ],
+      [
+        "https://tiktok.com/@brand/video/123?_r=1&_t=tracking",
+        "https://tiktok.com/@brand/video/123",
+      ],
+      ["https://threads.com/@brand?xmt=tracking", "https://threads.com/@brand"],
+      [
+        "https://booking.com/hotel/brand.html?aid=123&label=partner&sid=session&checkin=2026-12-13&checkout=2026-12-20",
+        "https://booking.com/hotel/brand.html?checkin=2026-12-13&checkout=2026-12-20",
+      ],
+      [
+        "https://agoda.com/hotel.html?cid=123&tag=partner&adults=2",
+        "https://agoda.com/hotel.html?adults=2",
+      ],
+    ]
+  ) assertEquals(cleanContactUrl(input), expected);
+});
+
 Deno.test("contact cleaner unwraps affiliate destinations and strips commission parameters", () => {
   const target =
     "https://example.org/event?id=123&ref=partner&aff_id=456&utm_medium=affiliate#tickets";
