@@ -2329,6 +2329,7 @@
     "submissions": {
       "empty": "还没有提交内容。",
       "notPublished": "未发布：",
+      "noReason": "审核后未发布。",
       "opensInNewTab": "（在新标签页中打开）",
       "status": {
         "published": "已发布",

@@ -2333,6 +2333,7 @@
     "submissions": {
       "empty": "Aucune proposition pour l’instant.",
       "notPublished": "Non publié :",
+      "noReason": "Non publié après vérification.",
       "opensInNewTab": "(s’ouvre dans un nouvel onglet)",
       "status": {
         "published": "publié",

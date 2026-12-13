@@ -2335,6 +2335,7 @@
     "submissions": {
       "empty": "لا توجد مساهمات بعد.",
       "notPublished": "لم يُنشر:",
+      "noReason": "لم يُنشر بعد المراجعة.",
       "opensInNewTab": "(يُفتح في علامة تبويب جديدة)",
       "status": {
         "published": "منشور",

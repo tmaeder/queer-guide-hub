@@ -2329,6 +2329,7 @@
     "submissions": {
       "empty": "Todavía no hay envíos.",
       "notPublished": "No publicado:",
+      "noReason": "No se publicó tras la revisión.",
       "opensInNewTab": "(se abre en una pestaña nueva)",
       "status": {
         "published": "publicado",

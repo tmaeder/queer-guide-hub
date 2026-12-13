@@ -2512,6 +2512,7 @@
     "submissions": {
       "empty": "Noch keine Einreichungen.",
       "notPublished": "Nicht veröffentlicht:",
+      "noReason": "Wurde nach der Prüfung nicht veröffentlicht.",
       "opensInNewTab": "(öffnet in einem neuen Tab)",
       "status": {
         "published": "veröffentlicht",

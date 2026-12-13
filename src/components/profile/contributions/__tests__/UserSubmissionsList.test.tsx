@@ -41,6 +41,28 @@ const submissions = [
     promoted_to_table: 'events',
     reviewer_notes: null,
   },
+  {
+    id: 'd',
+    content_type: 'venue',
+    status: 'rejected',
+    submitted_at: '2026-12-10',
+    name: 'Rejected without reason',
+    promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
+    reviewer_notes: null,
+  },
+  {
+    id: 'e',
+    content_type: 'venue',
+    status: 'duplicate',
+    submitted_at: '2026-12-10',
+    name: 'Duplicate without reason',
+    promoted: false,
+    promoted_to_id: null,
+    promoted_to_table: null,
+    reviewer_notes: null,
+  },
 ];
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
@@ -116,12 +138,25 @@ describe('UserSubmissionsList rejection reasons', () => {
     expect(screen.getByText('Already listed.')).toBeInTheDocument();
   });
 
+  it('says plainly that a rejection was not published when there is no note or check', () => {
+    renderList();
+    // Only the rejected row without a note or check gets the fallback; the
+    // duplicate row's badge already says why.
+    expect(screen.getAllByText("This wasn't published after review.")).toHaveLength(1);
+  });
+
+  it('shows the fallback line in German', async () => {
+    await i18n.changeLanguage('de');
+    renderList();
+    expect(screen.getByText('Wurde nach der Prüfung nicht veröffentlicht.')).toBeInTheDocument();
+  });
+
   it('renders the reason, status and type in German', async () => {
     await i18n.changeLanguage('de');
     renderList();
     expect(screen.getByText('Nicht veröffentlicht:')).toBeInTheDocument();
     expect(screen.getByText(/Es wurde kein Ort angegeben/)).toBeInTheDocument();
-    expect(screen.getAllByText('abgelehnt')).toHaveLength(2);
+    expect(screen.getAllByText('abgelehnt')).toHaveLength(3);
     expect(screen.getByText('veröffentlicht')).toBeInTheDocument();
     expect(screen.getAllByText(/Veranstaltung/).length).toBeGreaterThan(0);
   });

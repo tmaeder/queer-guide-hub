@@ -2329,6 +2329,7 @@
     "submissions": {
       "empty": "아직 제출한 항목이 없습니다.",
       "notPublished": "게시되지 않음:",
+      "noReason": "검토 후 게시되지 않았습니다.",
       "opensInNewTab": "(새 탭에서 열림)",
       "status": {
         "published": "게시됨",

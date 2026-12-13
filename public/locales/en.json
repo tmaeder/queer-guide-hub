@@ -1612,6 +1612,7 @@
     "submissions": {
       "empty": "No submissions yet.",
       "notPublished": "Not published:",
+      "noReason": "This wasn't published after review.",
       "opensInNewTab": "(opens in a new tab)",
       "status": {
         "published": "published",
