@@ -267,7 +267,7 @@ set local role authenticated;
 do $$declare r jsonb;begin
   begin
     perform public.send_listing_claim_invitations('[{"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
-    raise exception 'sent while paused';
+    raise exception 'outreach went out with a complaint on record';
   exception when others then if sqlerrm not like '%paused%' then raise; end if; end;
   perform public.listing_claim_outreach_resume();
   r := public.send_listing_claim_invitations('[{"type":"hotels","id":"40000000-0000-0000-0000-000000000016"}]');
