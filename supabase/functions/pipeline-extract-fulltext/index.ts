@@ -89,6 +89,7 @@ Deno.serve(withErrorReporting('pipeline-extract-fulltext', async (req) => {
       .select('id, normalized_data')
       .eq('target_table', targetTable)
       .eq('enrichment_status', 'pending')
+      .eq('disposition', 'pending')
       .not('normalized_data', 'is', null)
       .order('created_at', { ascending: true })
       .limit(batchSize)

@@ -287,21 +287,9 @@ Deno.serve(
     const batchSize = Math.max(1, Math.min(100, body.batch_size ?? 50))
     const dryRun = body.dry_run === true
 
-    let q = supabase
-      .from('cities')
+    const q = supabase
+      .rpc('cities_due_for_image_backfill', { p_limit: batchSize, p_country: body.country_id ?? null })
       .select('id, name, notable_landmarks, field_provenance, wikidata_qid, enrichment_status, countries:country_id(name)')
-      .is('duplicate_of_id', null)
-      .not('shell_status', 'in', '(ghost,merged,placeholder)')
-      .eq('seo_indexable', true)
-      .or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true,enrichment_status->city_image_backfill->>shared_cover.eq.true')
-      // A wrong public cover first, then least-recently tried. Ordering by population alone
-      // re-selected the same ambiguous head every run and never reached the rest.
-      .order('image_flagged', { ascending: false })
-      .order('enrichment_status->city_image_backfill->>at', { ascending: true, nullsFirst: true })
-      .order('population', { ascending: false })
-      .limit(batchSize)
-
-    if (body.country_id) q = q.eq('country_id', body.country_id)
 
     const { data: rows, error } = await q
     if (error) {
