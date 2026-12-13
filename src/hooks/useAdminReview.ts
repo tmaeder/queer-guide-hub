@@ -174,7 +174,46 @@ export interface ReviewDecision {
   confirm?: boolean;
   payload?: Record<string, unknown>;
 }
-export async function decideReview({ item, action, notes, confirm, payload }: ReviewDecision) {
+export async function decideReview({
+  item,
+  action,
+  notes,
+  confirm,
+  payload: rawPayload,
+}: ReviewDecision) {
+  // "Neither is a venue" (dedup venue pair): archive both rows through the audited,
+  // reversible non-venue path BEFORE the pair is closed, so a failure leaves the
+  // pair open rather than closed with live fake venues behind it.
+  const {
+    archive_venues: archiveVenues,
+    share_operator: shareOperator,
+    ...payload
+  } = rawPayload ?? {};
+  // "Two businesses, one operator": both venues under one business record. The
+  // first venue's record is reused (or created) and the second is linked to it.
+  if (Array.isArray(shareOperator) && shareOperator.length === 2) {
+    const { data: orgId, error } = await untypedRpc<string>('promote_entity_to_organization', {
+      p_entity_type: 'venue',
+      p_entity_id: shareOperator[0],
+    });
+    if (error || !orgId) throw new Error(error?.message || 'Could not create the business record.');
+    const link = await untypedRpc('link_organization_entity', {
+      p_org_id: orgId,
+      p_entity_type: 'venue',
+      p_entity_id: shareOperator[1],
+    });
+    if (link.error) throw new Error(link.error.message);
+  }
+  if (Array.isArray(archiveVenues)) {
+    for (const venueId of archiveVenues) {
+      const { data, error } = await untypedRpc<{ ok?: boolean; error?: string; hint?: string }>(
+        'decide_venue_nonvenue',
+        { p_venue_id: venueId, p_confirm: true, p_note: notes ?? null },
+      );
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(data?.hint || data?.error || 'Could not archive the venue.');
+    }
+  }
   if (action === 'approve' && isCruiseSubmissionReview(item)) {
     // A cruise is taken over, not merely approved: one transaction creates or
     // completes the event and saves its itinerary (accept_cruise_submission).
