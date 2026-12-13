@@ -120,6 +120,7 @@ const AdminMailbox = lazyRetry(() => import('./pages/admin/AdminMailbox'));
 const AdminDiagnostics = lazyRetry(() => import('./pages/admin/QualityHub'));
 const AdminTrash = lazyRetry(() => import('./pages/admin/AdminTrash'));
 const ContentGraph = lazyRetry(() => import('./pages/admin/ContentGraph'));
+const ProcessMap = lazyRetry(() => import('./pages/admin/ProcessMap'));
 const EmailUpdates = lazyRetry(() => import('./pages/EmailUpdates'));
 const EmailPlatform = lazyRetry(() => import('./pages/admin/EmailPlatform'));
 const AdminPipelines = lazyRetry(() => import('./pages/admin/AdminPipelines'));
@@ -515,6 +516,7 @@ export const AppRoutes = () => {
           <Route path="editorial-tools" element={<AdminPlacesEditorial />} />
           <Route path="inbox" element={<GovernanceRedirect mode="triage" />} />
           <Route path="automation" element={<AdminAutomation />} />
+          <Route path="process-map" element={<ProcessMap />} />
           <Route path="feedback" element={<AdminFeedback />} />
           <Route
             path="moderation"

@@ -57,6 +57,7 @@ import {
   SpellCheck,
   Award,
   Waypoints,
+  GitBranch,
   Network,
   Trash2,
   Database,
@@ -384,6 +385,16 @@ export const adminNavSections: AdminNavSection[] = [
         minRole: 'moderator',
         group: 'Automation',
         keywords: ['cron', 'jobs', 'schedules'],
+      },
+      {
+        // Live React Flow map of how pipelines and automations connect.
+        id: 'process-map',
+        label: 'Process map',
+        icon: GitBranch,
+        route: '/admin/process-map',
+        minRole: 'moderator',
+        group: 'Automation',
+        keywords: ['pipelines', 'flow', 'diagram', 'cron', 'jobs'],
       },
       {
         id: 'pipelines',
