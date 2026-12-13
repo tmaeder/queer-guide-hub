@@ -107,3 +107,69 @@ revoke all on function public.listing_ownership_options(text, uuid), public.clai
   from public, anon;
 grant execute on function public.listing_ownership_options(text, uuid), public.claim_listing_by_email_domain(text, uuid)
   to authenticated;
+
+create function api_private.notify_listing_claim_status()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  v_email text; v_ps jsonb; v_test boolean;
+  v_link constant text := 'https://queer.guide/hub/listings';
+  v_name text := replace(replace(replace(replace(new.listing_name, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;');
+  v_notes text := replace(replace(replace(replace(coalesce(new.review_notes, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;');
+  v_from text := 'The Queer Guide <noreply@queer.guide>';
+  v_subject text; v_lead text; v_text text;
+begin
+  if tg_op = 'UPDATE' and new.status is not distinct from old.status then return new; end if;
+  if new.status not in ('pending', 'verified', 'rejected', 'revoked') then return new; end if;
+  select lower(btrim(u.email)) into v_email from auth.users u where u.id = new.user_id and u.email_confirmed_at is not null;
+  if v_email is null then return new; end if;
+  select p.privacy_settings, coalesce(p.is_test_account, false) into v_ps, v_test from public.profiles p where p.user_id = new.user_id;
+  if coalesce(v_test, false) then return new; end if;
+
+  if coalesce(v_ps->>'discreet_notifications', 'false') = 'true' then
+    v_from := 'Notifications <noreply@kampa.app>';
+    v_subject := 'You have a new notification';
+    v_lead := 'You have a new notification. Sign in to see it.';
+    v_text := v_lead || ' ' || v_link;
+    v_notes := '';
+  else
+    case new.status
+      when 'pending' then
+        v_subject := 'We received your claim for ' || new.listing_name;
+        v_lead := 'We received your claim for <strong>' || v_name || '</strong>. We will email you when it is decided.';
+      when 'verified' then
+        v_subject := 'You now manage ' || new.listing_name || ' on queer.guide';
+        v_lead := 'Your claim for <strong>' || v_name || '</strong> is verified. You can edit the listing now.';
+      when 'rejected' then
+        v_subject := 'Your claim for ' || new.listing_name || ' was not approved';
+        v_lead := 'Your claim for <strong>' || v_name || '</strong> was not approved.';
+      else
+        v_subject := 'Your access to ' || new.listing_name || ' was removed';
+        v_lead := 'Your access to manage <strong>' || v_name || '</strong> was removed.';
+    end case;
+    v_text := regexp_replace(v_lead, '<[^>]+>', '', 'g')
+      || case when new.status in ('rejected', 'revoked') and new.review_notes is not null then ' Reason: ' || new.review_notes else '' end
+      || ' ' || v_link;
+  end if;
+
+  perform public.email_enqueue(
+    'listing-claim:' || new.id::text || ':' || new.status || ':' || floor(extract(epoch from new.updated_at))::bigint::text,
+    v_email,
+    jsonb_build_object('category', 'transactional', 'from', v_from, 'to', v_email, 'subject', v_subject,
+      'html', '<p>' || v_lead || '</p>'
+        || case when new.status in ('rejected', 'revoked') and v_notes <> '' then '<p>Reason: ' || v_notes || '</p>' else '' end
+        || '<p><a href="' || v_link || '">Your listings</a></p>',
+      'text', v_text, 'headers', '{}'::jsonb),
+    'listing_claim_status',
+    now() + interval '7 days',
+    new.user_id);
+  return new;
+exception when others then
+  -- The claim decision stands either way; the audit row is the record.
+  return new;
+end;
+$$;
+revoke all on function api_private.notify_listing_claim_status() from public, anon, authenticated;
+
+create trigger listing_owner_claims_notify
+  after insert or update of status on public.listing_owner_claims
+  for each row execute function api_private.notify_listing_claim_status();

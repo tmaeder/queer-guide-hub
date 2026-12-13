@@ -98,3 +98,35 @@ do $$begin
     raise exception 'domain-claim privileges leaked';
   end if;
 end$$;
+
+begin;
+delete from public.test_email_log;
+insert into public.profiles(user_id) values ('00000000-0000-0000-0000-000000000001') on conflict do nothing;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid;begin
+  v_claim := public.request_listing_ownership('organizations','10000000-0000-0000-0000-000000000001',
+    'https://example.org/team','Status email check, rolled back.');
+  perform set_config('test.status_claim', v_claim::text, true);
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.review_listing_ownership(current_setting('test.status_claim')::uuid,'rejected','Evidence <b>does not</b> name the claimant.');
+reset role;
+do $$declare v_rows int; v_html text;begin
+  select count(*) into v_rows from public.test_email_log where template='listing_claim_status';
+  if v_rows <> 2 then raise exception 'expected 2 status emails (pending, rejected), got %', v_rows; end if;
+  select payload->>'html' into v_html from public.test_email_log where key like '%:rejected:%';
+  if v_html is null or v_html not like '%&lt;b&gt;does not&lt;/b&gt;%' then
+    raise exception 'review notes not HTML-escaped: %', v_html; end if;
+  if exists(select 1 from public.test_email_log where user_id is distinct from '00000000-0000-0000-0000-000000000001') then
+    raise exception 'status email addressed to someone other than the claimant'; end if;
+end$$;
+
+-- Test accounts get nothing.
+delete from public.test_email_log;
+update public.profiles set is_test_account = true where user_id='00000000-0000-0000-0000-000000000001';
+update public.listing_owner_claims set status='pending' where id=current_setting('test.status_claim')::uuid;
+do $$begin
+  if exists(select 1 from public.test_email_log) then raise exception 'test account received a status email'; end if;
+end$$;
+rollback;
