@@ -87,6 +87,11 @@ function renderPage(path = '/admin/data-sources') {
   );
 }
 
+/** The page opens on an overview; the full table is one click away. */
+async function showAllSources() {
+  fireEvent.click(await screen.findByRole('button', { name: /^Show all \d+ sources$/ }));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.roles.isAdmin = true;
@@ -107,22 +112,37 @@ describe('AdminDataSources', () => {
   });
   it('lists all source families, their health, and supported controls', async () => {
     renderPage();
+    await showAllSources();
     const table = await screen.findByRole('table', { name: 'All data sources' });
     await within(table).findByText('Places API');
     expect(within(table).getByText('City scraper')).toBeInTheDocument();
-    expect(within(table).getByText('News feed')).toBeInTheDocument();
+    expect(within(table).getByRole('button', { name: 'News feed' })).toBeInTheDocument();
     expect(within(table).getByText('Auto-paused')).toBeInTheDocument();
     expect(within(table).getByText('Feed timed out')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^Run .* now$/ })).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Advanced source tools' })).toHaveAttribute(
       'href',
-      '/admin/automation/pipelines?tab=sources',
+      '/admin/automation/pipelines?tab=sources&sub=sources',
     );
+  });
+
+  it('opens on an overview: health, what needs attention, then groups by what they feed', async () => {
+    renderPage();
+    expect(await screen.findByText(/sources delivered on time/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Needs attention \(\d+\)$/ })).toBeInTheDocument();
+    expect(screen.getByText('Feed timed out', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: /^News: \d+ sources?, \d+ needs? attention$/ }),
+    );
+    expect(await screen.findByRole('table', { name: 'All data sources' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to overview' }));
+    expect(await screen.findByText(/sources delivered on time/)).toBeInTheDocument();
   });
 
   it('filters by URL and registry and supports the legacy news source destination', async () => {
     renderPage('/admin/data-sources?registry=news_sources');
-    await screen.findByText('News feed');
+    await screen.findByRole('button', { name: 'News feed' });
     expect(screen.queryByRole('button', { name: 'Manage City scraper' })).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Registry' }), {
       target: { value: 'all' },
@@ -141,6 +161,7 @@ describe('AdminDataSources', () => {
 
   it('routes status changes and runs to the correct source even with shared IDs', async () => {
     renderPage();
+    await showAllSources();
     fireEvent.click(await screen.findByRole('switch', { name: 'Enable News feed (News & feeds)' }));
     await waitFor(() => expect(mocks.toggle).toHaveBeenCalledWith(allSources[2], false));
     await waitFor(() =>
@@ -177,6 +198,7 @@ describe('AdminDataSources', () => {
   it('keeps the editor open and preserves input if saving fails', async () => {
     mocks.save.mockRejectedValue(new Error('Permission denied'));
     renderPage();
+    await showAllSources();
     fireEvent.click(await screen.findByRole('button', { name: 'Manage City scraper' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'My edits' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -201,6 +223,7 @@ describe('AdminDataSources', () => {
       ),
     );
     renderPage();
+    await showAllSources();
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     expect(screen.getByRole('button', { name: 'Manage Source 50' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Manage Source 0' })).not.toBeInTheDocument();

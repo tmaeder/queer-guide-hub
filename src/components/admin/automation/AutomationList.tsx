@@ -26,6 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
+import { AdminHealthSummary } from '@/components/admin/primitives/AdminHealthSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -135,6 +136,15 @@ async function fetchRuns(slug: string): Promise<RunRow[]> {
 
 const ORDER: Exclude<StatusFilter, 'all'>[] = ['attention', 'ok', 'never', 'paused'];
 
+const ATTENTION_PREVIEW = 6;
+
+const BAR: { key: Exclude<StatusFilter, 'all'>; className: string }[] = [
+  { key: 'ok', className: 'bg-foreground' },
+  { key: 'attention', className: 'bg-destructive' },
+  { key: 'paused', className: 'bg-muted-foreground/40' },
+  { key: 'never', className: 'bg-border' },
+];
+
 function StatusGlyph({ h }: { h: AutomationHealth }) {
   if (h === 'failing')
     return <XCircle size={16} className="shrink-0 text-destructive" aria-hidden="true" />;
@@ -216,11 +226,6 @@ export default function AutomationList() {
     () => filterItems(items, { q, status, area, step }),
     [items, q, status, area, step],
   );
-  const groups = ORDER.map((g) => ({
-    key: g,
-    items: shown.filter((a) => STATUS_OF[automationHealth(a)] === g),
-  })).filter((g) => g.items.length > 0);
-
   const open = items.find((a) => a.slug === openSlug) ?? null;
   const runsQ = useQuery({
     queryKey: ['admin-automation-runs', openSlug],
@@ -325,8 +330,102 @@ export default function AutomationList() {
 
   const stagesWithItems = STAGES.filter((s) => items.some((a) => classifyStage(a) === s.id));
 
+  // Three views, chosen by the URL: no filter = overview (health, what needs
+  // attention, one card per area); an area = that area grouped by step; a
+  // search or status filter = the flat matching list.
+  const filtering = q.trim() !== '' || status !== 'all' || step !== 'all';
+  const view: 'overview' | 'area' | 'list' = filtering
+    ? 'list'
+    : area !== 'all'
+      ? 'area'
+      : 'overview';
+  const attention = items.filter((a) => automationHealth(a) === 'failing');
+  const areaLabel = DOMAINS.find((d) => d.id === area)?.label;
+
+  const areaStats = DOMAINS.map((d) => {
+    const own = items.filter((a) => classifyDomain(a) === d.id);
+    const last = own.reduce<string | null>(
+      (m, a) => (a.last_run_at && (!m || a.last_run_at > m) ? a.last_run_at : m),
+      null,
+    );
+    return {
+      ...d,
+      total: own.length,
+      failing: own.filter((a) => automationHealth(a) === 'failing').length,
+      paused: own.filter((a) => automationHealth(a) === 'off').length,
+      last,
+    };
+  }).filter((d) => d.total > 0);
+
+  const renderRow = (a: Item, showArea: boolean) => {
+    const h = automationHealth(a);
+    const domain = DOMAINS.find((d) => d.id === classifyDomain(a));
+    const problem = h === 'failing' || h === 'never';
+    return (
+      <li
+        key={a.slug}
+        className="relative flex items-center gap-4 rounded-element px-4 py-2 hover:bg-muted/50"
+      >
+        <StatusGlyph h={h} />
+        <div className="min-w-0 flex-1">
+          <p
+            className={`m-0 truncate text-13 font-bold leading-snug ${h === 'off' ? 'text-muted-foreground' : ''}`}
+          >
+            {plainWhat(a)}
+          </p>
+          <p className="m-0 text-xs2 text-muted-foreground">
+            {problem ? (
+              <span className={h === 'failing' ? 'font-bold text-destructive' : ''}>
+                {statusSentence(a)}
+              </span>
+            ) : (
+              <span className="sr-only">{statusSentence(a)}. </span>
+            )}
+            {problem && ' · '}
+            {whenLine(a)}
+            {showArea && domain && ` · ${domain.label}`}
+          </p>
+        </div>
+        {/* Overlay sibling: the whole row opens the panel without nesting buttons. */}
+        <button
+          type="button"
+          onClick={() => setParam('automation', a.slug)}
+          aria-label={`Details: ${plainWhat(a)}`}
+          className="absolute inset-0 min-h-0 rounded-element"
+        />
+        {isAdmin && (
+          <div className="relative z-10 shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy !== null}
+              onClick={() => void setEnabled(a, !a.enabled)}
+            >
+              {a.enabled ? 'Pause' : 'Resume'}
+            </Button>
+          </div>
+        )}
+      </li>
+    );
+  };
+
+  const groups =
+    view === 'area'
+      ? STAGES.map((s) => ({
+          key: s.id as string,
+          label: s.label,
+          tone: 'muted' as const,
+          items: shown.filter((a) => classifyStage(a) === s.id),
+        }))
+      : ORDER.map((g) => ({
+          key: g as string,
+          label: STATUS_LABEL[g],
+          tone: g === 'attention' ? ('alert' as const) : ('muted' as const),
+          items: shown.filter((a) => STATUS_OF[automationHealth(a)] === g),
+        }));
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <Search
@@ -356,19 +455,21 @@ export default function AutomationList() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={step} onValueChange={(v) => setParam('step', v)}>
-          <SelectTrigger className="w-48" aria-label="Step in the process">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All steps</SelectItem>
-            {stagesWithItems.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {filtering && (
+          <Select value={step} onValueChange={(v) => setParam('step', v)}>
+            <SelectTrigger className="w-48" aria-label="Step in the process">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All steps</SelectItem>
+              {stagesWithItems.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {isAdmin && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -392,108 +493,140 @@ export default function AutomationList() {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-        {(['all', ...ORDER] as StatusFilter[]).map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={status === s}
-            onClick={() => setParam('status', s)}
-            className={`rounded-badge border px-2 py-0.5 text-xs2 ${
-              status === s
-                ? 'border-foreground bg-foreground text-background'
-                : 'border-border-hairline'
-            } ${s === 'attention' && counts.attention > 0 && status !== s ? 'font-bold text-destructive' : ''}`}
-          >
-            {s === 'all' ? 'All' : STATUS_LABEL[s]}{' '}
-            <span className="tabular-nums">{counts[s]}</span>
-          </button>
-        ))}
-      </div>
-
       {listQ.error && (
         <p role="alert" className="m-0 rounded-container bg-muted p-4 text-13">
           Could not load automations: {(listQ.error as Error).message}
         </p>
       )}
-      {listQ.isLoading && (
-        <div className="h-64 animate-pulse rounded-container bg-muted/40" aria-hidden="true" />
-      )}
-      {!listQ.isLoading && !listQ.error && shown.length === 0 && (
-        <p className="m-0 text-13 text-muted-foreground">No automations match these filters.</p>
+      {listQ.isLoading && <AdminTextSkeleton lines={4} />}
+
+      {!listQ.isLoading && !listQ.error && view === 'overview' && (
+        <>
+          <AdminHealthSummary
+            sentence={
+              <>
+                <strong className="tabular-nums">{counts.ok}</strong> of{' '}
+                <span className="tabular-nums">{counts.all}</span> automations are working.
+              </>
+            }
+            segments={BAR.map((b) => ({ ...b, label: STATUS_LABEL[b.key], count: counts[b.key] }))}
+            onPick={(s) => setParam('status', s)}
+          />
+
+          <section aria-labelledby="grp-attention">
+            <h2 id="grp-attention" className="m-0 mb-2 text-title font-bold">
+              Needs attention ({attention.length})
+            </h2>
+            {attention.length === 0 ? (
+              <p className="m-0 text-13 text-muted-foreground">
+                Nothing. Every automation ran fine last time.
+              </p>
+            ) : (
+              <>
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {attention.slice(0, ATTENTION_PREVIEW).map((a) => renderRow(a, true))}
+                </ul>
+                {attention.length > ATTENTION_PREVIEW && (
+                  <Button
+                    variant="link"
+                    className="px-4"
+                    onClick={() => setParam('status', 'attention')}
+                  >
+                    Show all {attention.length}
+                  </Button>
+                )}
+              </>
+            )}
+          </section>
+
+          <section aria-labelledby="grp-areas">
+            <h2 id="grp-areas" className="m-0 mb-2 text-title font-bold">
+              By area
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {areaStats.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    to={`?area=${d.id}`}
+                    className="flex h-full flex-col gap-1 rounded-container bg-card p-4 no-underline shadow-soft card-lift"
+                    aria-label={`${d.label}: ${d.total} automations, ${d.failing} need attention`}
+                  >
+                    <span className="text-15 font-bold">{d.label}</span>
+                    <span className="text-13 text-muted-foreground">
+                      {d.total} automation{d.total === 1 ? '' : 's'}
+                      {d.last &&
+                        ` · last ran ${formatDistanceToNowStrict(new Date(d.last), { addSuffix: true })}`}
+                    </span>
+                    <span className="text-13">
+                      {d.failing > 0 ? (
+                        <span className="font-bold text-destructive">
+                          {d.failing} need{d.failing === 1 ? 's' : ''} attention
+                        </span>
+                      ) : (
+                        'All working'
+                      )}
+                      {d.paused > 0 && (
+                        <span className="text-muted-foreground"> · {d.paused} paused</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
 
-      {groups.map((g) => (
-        <section key={g.key} aria-labelledby={`grp-${g.key}`}>
-          <h2
-            id={`grp-${g.key}`}
-            className={`m-0 mb-2 text-2xs uppercase tracking-wide ${g.key === 'attention' ? 'text-destructive' : 'text-muted-foreground'}`}
-          >
-            {STATUS_LABEL[g.key]} ({g.items.length})
-          </h2>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {g.items.map((a) => {
-              const h = automationHealth(a);
-              const stage = STAGES.find((s) => s.id === classifyStage(a));
-              const domain = DOMAINS.find((d) => d.id === classifyDomain(a));
-              return (
-                <li
-                  key={a.slug}
-                  className="relative flex items-center gap-4 rounded-element bg-card px-4 py-2.5 shadow-soft"
+      {!listQ.isLoading && !listQ.error && view !== 'overview' && (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            {view === 'area' && (
+              <h2 className="m-0 mr-2 text-title font-bold">
+                {areaLabel} ({shown.length})
+              </h2>
+            )}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+              {(['all', ...ORDER] as StatusFilter[]).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={status === s}
+                  onClick={() => setParam('status', s)}
+                  className={`rounded-badge border px-2 py-0.5 text-xs2 ${
+                    status === s
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border-hairline'
+                  }`}
                 >
-                  <StatusGlyph h={h} />
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`m-0 text-13 font-bold leading-snug ${h === 'off' ? 'text-muted-foreground' : ''}`}
-                    >
-                      {plainWhat(a)}
-                    </p>
-                    <p className="m-0 text-xs2 text-muted-foreground">
-                      <span className="sr-only">{statusSentence(a)}. </span>
-                      {whenLine(a)}
-                      {domain && ` · ${domain.label}`}
-                      {stage && ` · ${stage.label}`}
-                    </p>
-                    {h === 'failing' && (
-                      <p className="m-0 text-xs2 font-bold text-destructive">{statusSentence(a)}</p>
-                    )}
-                  </div>
-                  {/* Overlay sibling: the whole row opens the panel without nesting buttons. */}
-                  <button
-                    type="button"
-                    onClick={() => setParam('automation', a.slug)}
-                    aria-label={`Details: ${plainWhat(a)}`}
-                    className="absolute inset-0 min-h-0 rounded-element"
-                  />
-                  {isAdmin && (
-                    <div className="relative z-10 flex shrink-0 gap-2">
-                      {a.enabled ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy !== null}
-                          onClick={() => void setEnabled(a, false)}
-                        >
-                          Pause
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy !== null}
-                          onClick={() => void setEnabled(a, true)}
-                        >
-                          Resume
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+                  {s === 'all' ? 'All' : STATUS_LABEL[s]}{' '}
+                  <span className="tabular-nums">{counts[s]}</span>
+                </button>
+              ))}
+            </div>
+            <Button variant="link" onClick={() => setParams({}, { replace: true })}>
+              Back to overview
+            </Button>
+          </div>
+
+          {shown.length === 0 && <AdminEmpty noun="matching automations" />}
+
+          {groups
+            .filter((g) => g.items.length > 0)
+            .map((g) => (
+              <section key={g.key} aria-labelledby={`grp-${g.key}`}>
+                <h2
+                  id={`grp-${g.key}`}
+                  className={`m-0 mb-1 text-2xs uppercase tracking-wide ${g.tone === 'alert' ? 'text-destructive' : 'text-muted-foreground'}`}
+                >
+                  {g.label} ({g.items.length})
+                </h2>
+                <ul className="m-0 flex list-none flex-col p-0">
+                  {g.items.map((a) => renderRow(a, view === 'list' && area === 'all'))}
+                </ul>
+              </section>
+            ))}
+        </>
+      )}
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setParam('automation', null)}>
         <SheetContent side="right" className="w-full overflow-auto p-6 sm:w-[520px]">

@@ -20,7 +20,7 @@ import {
 const HEADING = 'Automation';
 
 /** The six real top-level tabs (`TABS` in UnifiedDataOps.tsx). */
-const TOP_LEVEL_TABS = ['Overview', 'Builder', 'Monitoring', 'Sources', 'News', 'Audit'];
+const TOP_LEVEL_TABS = ['Overview', 'Builder', 'Monitoring', 'Imports', 'News', 'Audit'];
 
 async function waitForAppReady(page: Page) {
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {

@@ -11,7 +11,7 @@ test('admin inventory loads production sources and automations', async ({ page }
       response.request().method() === 'POST',
     { timeout: 30_000 },
   );
-  await gotoAdmin(page, '/admin/automation/pipelines', 'Automation');
+  await gotoAdmin(page, '/admin/automation/pipelines?tab=overview&sub=inventory', 'Automation');
   const response = await snapshot;
   expect(response.status()).toBe(200);
   const payload = (await response.json()) as {
