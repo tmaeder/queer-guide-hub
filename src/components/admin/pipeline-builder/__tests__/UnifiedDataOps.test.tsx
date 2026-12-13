@@ -62,7 +62,7 @@ describe('UnifiedDataOps', () => {
   });
   it('renders the slimmed tab bar', () => {
     renderAt('/admin/pipelines');
-    for (const name of ['Overview', 'Builder', 'Monitoring', 'Sources', 'News', 'Audit']) {
+    for (const name of ['Overview', 'Builder', 'Monitoring', 'Imports', 'News', 'Audit']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     }
     // Removed tabs are gone from the top bar.
@@ -79,9 +79,9 @@ describe('UnifiedDataOps', () => {
     expect(screen.getByRole('tab', { name: 'Runs' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('legacy ?tab=integrations lands on Sources with the Integrations sub-section active', () => {
+  it('legacy ?tab=integrations lands on Imports with the Integrations sub-section active', () => {
     renderAt('/admin/pipelines?tab=integrations');
-    expect(screen.getByRole('tab', { name: 'Sources' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Imports' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: 'Integrations' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -93,11 +93,11 @@ describe('UnifiedDataOps', () => {
     expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('opens the inventory by default and keeps the definitions accessible', async () => {
+  it('opens the pipeline list by default and keeps the cron check accessible', async () => {
     renderAt('/admin/pipelines');
-    await screen.findByTestId('inventory');
-    fireEvent.click(screen.getByRole('tab', { name: 'Pipeline and workflow definitions' }));
     await screen.findByTestId('overview');
+    fireEvent.click(screen.getByRole('tab', { name: 'Cron check' }));
+    await screen.findByTestId('inventory');
   });
 
   it('opens the builder for an existing pipeline deep link', async () => {

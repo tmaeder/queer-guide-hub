@@ -231,12 +231,70 @@ export function sourceHealth(source: DataSource, now = Date.now()): SourceHealth
   return now - Date.parse(source.lastSuccess) > staleAfterHours * 3_600_000 ? 'stale' : 'healthy';
 }
 
+/** Health states a person should look at, most urgent first. */
+export const SOURCE_ATTENTION: SourceHealth[] = ['paused', 'failing', 'stale'];
+
 export interface SourceFilters {
   search: string;
   registry: string;
   type: string;
   enabled: string;
   health: string;
+  /** A `SOURCE_GROUPS` id, or 'all'. */
+  group?: string;
+}
+
+/** What a source feeds, in reader terms. Podcasts are split out of news by feed type. */
+export const SOURCE_GROUPS = [
+  { id: 'news', label: 'News' },
+  { id: 'podcasts', label: 'Podcasts' },
+  { id: 'shop', label: 'Shop' },
+  { id: 'events', label: 'Events' },
+  { id: 'venues', label: 'Venues & hotels' },
+  { id: 'places', label: 'Cities & countries' },
+  { id: 'other', label: 'Other' },
+] as const;
+export type SourceGroupId = (typeof SOURCE_GROUPS)[number]['id'];
+
+export function sourceGroup(source: Pick<DataSource, 'target' | 'type'>): SourceGroupId {
+  const t = source.target;
+  if (t === 'news_articles') return source.type.startsWith('podcast') ? 'podcasts' : 'news';
+  if (t.startsWith('marketplace')) return 'shop';
+  if (t === 'events') return 'events';
+  if (t === 'venues' || t === 'hotels') return 'venues';
+  if (t === 'cities' || t === 'countries') return 'places';
+  return 'other';
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  api: 'API',
+  dataset: 'Dataset',
+  html_fetch: 'Web page',
+  native_crawl: 'Website crawl',
+  sitemap: 'Sitemap crawl',
+  scraper: 'Scraper',
+  rss: 'RSS feed',
+  'news / rss': 'News feed',
+  'news / api': 'News API',
+  'news / manual': 'Added by hand',
+  'news / wikimedia': 'Wikimedia',
+  'podcast / rss': 'Podcast feed',
+};
+
+/** `native_crawl` → "Website crawl". Unknown codes are shown as they are. */
+export function plainSourceType(type: string): string {
+  return TYPE_LABELS[type] ?? type;
+}
+
+/** "Every 1440 minutes" → "daily". Cron strings are left to the caller. */
+export function plainInterval(hours: number | null): string | null {
+  if (!hours || hours <= 0) return null;
+  if (hours < 1) return `every ${Math.round(hours * 60)} min`;
+  if (hours === 1) return 'hourly';
+  if (hours === 24) return 'daily';
+  if (hours === 168) return 'weekly';
+  if (hours % 24 === 0) return `every ${hours / 24} days`;
+  return `every ${hours} h`;
 }
 
 export function filterDataSources(sources: DataSource[], filters: SourceFilters): DataSource[] {
@@ -246,7 +304,11 @@ export function filterDataSources(sources: DataSource[], filters: SourceFilters)
       (filters.registry === 'all' || s.registry === filters.registry) &&
       (filters.type === 'all' || s.type === filters.type) &&
       (filters.enabled === 'all' || s.enabled === (filters.enabled === 'enabled')) &&
-      (filters.health === 'all' || sourceHealth(s) === filters.health) &&
+      (filters.health === 'all' ||
+        (filters.health === 'attention'
+          ? SOURCE_ATTENTION.includes(sourceHealth(s))
+          : sourceHealth(s) === filters.health)) &&
+      (!filters.group || filters.group === 'all' || sourceGroup(s) === filters.group) &&
       (!search ||
         [s.name, s.identifier, s.url, s.target, s.type, SOURCE_REGISTRIES[s.registry]].some(
           (value) => value?.toLowerCase().includes(search),
