@@ -114,7 +114,7 @@ test.describe('Admin pipelines — authenticated', () => {
     // as top-level tabs could only ever fail.
     await expect(page.getByRole('tablist', { name: /Data ops sections/i })).toBeVisible();
     for (const label of TOP_LEVEL_TABS) {
-      const tab = page.getByRole('tab', { name: label });
+      const tab = page.getByRole('tab', { name: label, exact: true });
       await expect(tab, `top-level tab "${label}" is missing`).toBeVisible({ timeout: 15_000 });
       await tab.click({ timeout: 10_000 });
       await expect(tab).toHaveAttribute('aria-selected', 'true');
