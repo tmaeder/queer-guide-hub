@@ -335,7 +335,7 @@ between priorities. The limit is 12 since then.
   - translation targets (`99991797085499_job_runtime_i18n_targets.sql`):
     `run_i18n_translation_dispatch` enqueues one job per due
     `i18n_translation_targets` row (key `i18n_target:<id>`, priority 100
-    since `99991797179687`, 150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
+    since `99991797180224`, 150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
     back to the target row; a partial is not counted as a failure. The
     dispatcher keeps at most 5 open, so translation throughput is 5 divided
     by how long a job waits to be claimed; at priority 150 it waited behind

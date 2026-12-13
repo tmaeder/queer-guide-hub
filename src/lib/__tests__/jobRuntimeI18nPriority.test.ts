@@ -1,6 +1,6 @@
 /**
  * Translation jobs are not starved by the job runtime
- * (99991797179687_i18n_dispatch_priority_100 + job-runner CLAIM_LIMIT).
+ * (99991797180224_i18n_dispatch_priority_100 + job-runner CLAIM_LIMIT).
  *
  * Measured on prod 2026-12-13: job-runner claimed 6 jobs per 30-second tick
  * (~700/h) and every invocation was full once the email ticks added ~290
@@ -22,7 +22,7 @@ const STUBS = resolve(__dirname, 'fixtures/jobRuntimeStubs.sql');
 const RUNTIME = resolve(ROOT, 'supabase/migrations/99991797004762_job_runtime.sql');
 const AGING = resolve(ROOT, 'supabase/migrations/99991797169394_job_claim_aging.sql');
 const I18N = resolve(ROOT, 'supabase/migrations/99991797085499_job_runtime_i18n_targets.sql');
-const PATCH = resolve(ROOT, 'supabase/migrations/99991797179687_i18n_dispatch_priority_100.sql');
+const PATCH = resolve(ROOT, 'supabase/migrations/99991797180224_i18n_dispatch_priority_100.sql');
 const RUNNER = resolve(ROOT, 'supabase/functions/job-runner/index.ts');
 
 let db: PGlite;
