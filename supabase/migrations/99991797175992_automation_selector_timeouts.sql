@@ -154,9 +154,15 @@ begin
   perform set_config('app.automation_state_reason',
     'selector timeouts and cron start-up collisions (99991797175992)', true);
 
+  -- jsonb_set(create_missing) only creates the LAST path element, so a row whose
+  -- job carries no body would be left untouched. Build the body explicitly, and
+  -- only on a row that runs on the job runtime (a database without that adoption,
+  -- such as the CI snapshot, has no HTTP job to change).
   update public.admin_automations
-     set action = jsonb_set(action, '{job,body,mode}', '"resolve"')
-   where slug = 'social_card_refresh';
+     set action = jsonb_set(action, '{job,body}',
+           coalesce(action#>'{job,body}', '{}'::jsonb) || '{"mode":"resolve"}'::jsonb)
+   where slug = 'social_card_refresh'
+     and jsonb_typeof(action->'job') = 'object';
 
   insert into public.admin_automations
     (name, slug, description, action, trigger, schedule, enabled, managed_by, can_run_now, can_dry_run)
@@ -243,8 +249,10 @@ begin
     raise exception 'automations not enabled and scheduled as registered: %', v_bad;
   end if;
 
-  if (select action#>>'{job,body,mode}' from public.admin_automations
-       where slug = 'social_card_refresh') is distinct from 'resolve' then
+  if exists (select 1 from public.admin_automations
+              where slug = 'social_card_refresh'
+                and jsonb_typeof(action->'job') = 'object'
+                and action#>>'{job,body,mode}' is distinct from 'resolve') then
     raise exception 'social_card_refresh still seeds inside the HTTP job';
   end if;
 
@@ -254,7 +262,12 @@ begin
     raise exception 'work-list indexes missing';
   end if;
 
-  if (select count(*) from public.venues_due_for_existence_check(5)) = 0 then
+  -- Every eligible venue is either never checked or carries a signal, so the
+  -- function must return rows whenever one exists (an empty database passes).
+  if exists (select 1 from public.venues v
+              where v.closed_at is null and v.duplicate_of_id is null
+                and (v.website is not null or (v.latitude is not null and v.longitude is not null)))
+     and (select count(*) from public.venues_due_for_existence_check(5)) = 0 then
     raise exception 'venues_due_for_existence_check returned nothing';
   end if;
 end
