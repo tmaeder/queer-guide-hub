@@ -155,11 +155,12 @@ Deno.test("contact resolver refuses loops, unavailable targets and login walls",
         status: 302,
         headers: { location: "https://example.org/" },
       }),
-      new Response(null, { status: 403 }),
+      new Response(null, { status: 404 }),
       new Response(null, {
         status: 302,
         headers: {
-          location: "https://instagram.com/accounts/login/?next=/demo",
+          location:
+            "https://instagram.com/accounts/login/?next=https://evil.example/",
         },
       }),
       new Response("<title>Domain for sale</title>", {
@@ -174,4 +175,48 @@ Deno.test("contact resolver refuses loops, unavailable targets and login walls",
       })
     );
   }
+});
+
+Deno.test("short links retain public social profiles when platforms redirect to login", async () => {
+  const fetcher = mockFetch({
+    "https://bit.ly/social": new Response(null, {
+      status: 302,
+      headers: { location: "https://www.instagram.com/demo/?utm_source=short" },
+    }),
+    "https://www.instagram.com/demo/?utm_source=short": new Response(null, {
+      status: 302,
+      headers: {
+        location: "https://www.instagram.com/accounts/login/?next=%2Fdemo%2F",
+      },
+    }),
+  });
+  assertEquals(
+    await resolveContactUrl("https://bit.ly/social", {
+      fetcher,
+      resolveDns: dns,
+    }),
+    "https://www.instagram.com/demo/",
+  );
+});
+
+Deno.test("bot protection preserves the resolved destination and removes tracking", async () => {
+  const fetcher = mockFetch({
+    "https://bit.ly/business": new Response(null, {
+      status: 302,
+      headers: {
+        location: "https://business.example/?ref=affiliate&utm_source=short",
+      },
+    }),
+    "https://business.example/?ref=affiliate&utm_source=short": new Response(
+      null,
+      { status: 403 },
+    ),
+  });
+  assertEquals(
+    await resolveContactUrl("https://bit.ly/business", {
+      fetcher,
+      resolveDns: dns,
+    }),
+    "https://business.example/",
+  );
 });

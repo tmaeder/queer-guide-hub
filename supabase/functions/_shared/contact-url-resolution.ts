@@ -1,5 +1,5 @@
 import { assertPublicHttpUrl } from "./ssrf-guard.ts";
-import { isLoginWallUrl, unwrapLoginWall } from "./social.ts";
+import { detectPlatform, isLoginWallUrl, unwrapLoginWall } from "./social.ts";
 
 function contactTargetUrl(raw: string): URL {
   const normalized = /^https?:\/\//i.test(raw.trim())
@@ -134,6 +134,10 @@ export async function resolveContactUrl(
     }
     if (!target && !response.ok) {
       await response.body?.cancel();
+      // Auth/bot walls establish a reachable destination, not a dead short link.
+      if ([401, 403, 405, 429, 999].includes(response.status)) {
+        return cleanContactUrl(current);
+      }
       throw new Error(`HTTP ${response.status}`);
     }
     if (!target) {
@@ -179,7 +183,17 @@ export async function resolveContactUrl(
     }
     if (!response.bodyUsed) await response.body?.cancel();
     if (!target) return cleanContactUrl(current);
-    const next = contactTargetUrl(new URL(target, current).href).href;
+    const redirected = new URL(target, current).href;
+    if (isLoginWallUrl(redirected)) {
+      const platform = detectPlatform(current);
+      if (platform === "instagram" || platform === "facebook") {
+        return cleanContactUrl(current);
+      }
+      const guarded = unwrapLoginWall(redirected);
+      if (guarded) return cleanContactUrl(guarded);
+      throw new Error("Login redirect without a public profile");
+    }
+    const next = contactTargetUrl(redirected).href;
     if (next === current && response.ok) return cleanContactUrl(current);
     current = next;
   }
