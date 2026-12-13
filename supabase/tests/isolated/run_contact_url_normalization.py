@@ -11,6 +11,7 @@ PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797196143_entity_website_social_links.sql'
 LOOKUP = ROOT / 'supabase/migrations/99991797198702_contact_url_lookup_throughput.sql'
 GATE = ROOT / 'supabase/migrations/99991797199196_release_gate_retained_cruising_flag.sql'
+PRIORITY = ROOT / 'supabase/migrations/99991797199586_contact_url_fresh_edit_priority.sql'
 original = MIGRATION.read_text().split('create or replace function public.contact_add_social')[0]
 reference = original.replace('public.contact_social_platform(', 'public.contact_social_platform_reference(')
 url_cases = []
@@ -62,13 +63,16 @@ do $$ declare item organizations; job contact_url_jobs; previous uuid; gate_venu
  if exists(select 1 from venues where website is not null or website_domain is not null or instagram<>'https://instagram.com/venue') then raise exception 'venue legacy sync'; end if;
  insert into organizations(id,website,social) values('00000000-0000-0000-0000-000000000003','https://short.example/test','{}');
  select * into job from contact_url_jobs where entity_id='00000000-0000-0000-0000-000000000003'; previous:=job.generation;
+ if job.priority<>0 then raise exception 'fresh edit not prioritized'; end if;
+ update contact_url_jobs set next_attempt_at=now()-interval '1 day' where entity_id='00000000-0000-0000-0000-000000000001';
+ if not exists(select 1 from claim_contact_url_jobs(1) where entity_id=job.entity_id) then raise exception 'fresh edit waited behind old catalog'; end if;
  update organizations set website='https://short.example/new' where id=job.entity_id;
  if finish_contact_url_job('organizations',job.entity_id,previous,'https://wrong.example/','{}') then raise exception 'stale generation applied'; end if;
  select * into job from contact_url_jobs where entity_id=job.entity_id and entity_table='organizations';
  if not finish_contact_url_job('organizations',job.entity_id,job.generation,'https://facebook.com/profile.php?id=123','{}') then raise exception 'finish failed'; end if;
  select * into item from organizations where id=job.entity_id;
  if item.website is not null or item.website_domain is not null or item.social->>'facebook'<>'https://facebook.com/profile.php?id=123' then raise exception 'resolved social not moved'; end if;
- if not exists(select 1 from contact_url_jobs where entity_id=item.id and website is null and social=item.social and completed_at is not null and next_attempt_at>now()+interval '29 days') then raise exception 'self enqueue or stale job snapshot'; end if;
+ if not exists(select 1 from contact_url_jobs where entity_id=item.id and website is null and social=item.social and priority=20 and completed_at is not null and next_attempt_at>now()+interval '29 days') then raise exception 'self enqueue or stale job snapshot'; end if;
  if has_function_privilege('anon','public.finish_contact_url_job(text,uuid,uuid,text,jsonb,text)','EXECUTE') or has_function_privilege('authenticated','public.claim_contact_url_jobs(integer)','EXECUTE') or has_table_privilege('anon','contact_url_jobs','SELECT') then raise exception 'public queue access'; end if;
  insert into geo_village_profiles(website) values('https://bit.ly/village');
  select * into job from contact_url_jobs where entity_table='geo_village_profiles';
@@ -98,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix='contact-url-pg-') as tmp:
     subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'log'),'-o',f'-k {sock} -p 55487 -h 127.0.0.1','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
-        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+reference+'\n'+LOOKUP.read_text()+'\n'+GATE.read_text()+'\n'+GATE.read_text()+'\n'+equivalence+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([str(PG/'psql'),'-X','-h',str(sock),'-p','55487','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+'\n'+MIGRATION.read_text()+'\n'+reference+'\n'+LOOKUP.read_text()+'\n'+GATE.read_text()+'\n'+GATE.read_text()+'\n'+PRIORITY.read_text()+'\n'+equivalence+'\n'+assertions,text=True,check=True,stdout=subprocess.DEVNULL)
         print('PASS contact URL migration, backfill, stale writes, retry snapshots and permissions')
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
