@@ -10105,6 +10105,8 @@
     },
     "domainMatchHelp": "계정 이메일이 이 항목의 웹사이트 도메인을 사용합니다. 바로 소유권을 확인할 수 있습니다.",
     "domainMatchVerify": "내 이메일 도메인으로 확인",
+    "domainReviewHelp": "계정 이메일이 이 항목의 웹사이트와 일치합니다. 신청을 보내면 관리자가 확인합니다.",
+    "domainReviewClaim": "내 이메일 도메인으로 신청",
     "listingGone": "더 이상 게시되지 않은 항목입니다"
   },
   "provenance": {

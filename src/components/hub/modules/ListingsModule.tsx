@@ -63,17 +63,24 @@ function ClaimForm({
       {options.data?.domain_match && (
         <div className="grid gap-2 rounded-element bg-muted p-4">
           <p>
-            {t(
-              'ownership.domainMatchHelp',
-              "Your account email uses this listing's website domain. You can verify ownership right away.",
-            )}
+            {options.data.domain_instant
+              ? t(
+                  'ownership.domainMatchHelp',
+                  "Your account email uses this listing's website domain. You can verify ownership right away.",
+                )
+              : t(
+                  'ownership.domainReviewHelp',
+                  "Your account email matches this listing's website. Send the claim and an admin will confirm it.",
+                )}
           </p>
           <Button
             type="button"
             onClick={() => action.mutate({ kind: 'domainClaim', type, id })}
-            disabled={action.isPending}
+            disabled={action.isPending || action.isSuccess}
           >
-            {t('ownership.domainMatchVerify', 'Verify with my email domain')}
+            {options.data.domain_instant
+              ? t('ownership.domainMatchVerify', 'Verify with my email domain')
+              : t('ownership.domainReviewClaim', 'Claim with my email domain')}
           </Button>
         </div>
       )}

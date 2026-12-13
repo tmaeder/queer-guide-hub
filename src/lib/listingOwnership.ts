@@ -24,13 +24,6 @@ export interface ListingOwnerClaim {
   listing_slug?: string | null;
 }
 
-/** Types where a matching account email domain verifies ownership without review. */
-export const DOMAIN_CLAIM_TYPES: readonly OwnerListingType[] = [
-  'organizations',
-  'venues',
-  'hotels',
-];
-
 export interface OwnedListing {
   name: string;
   slug: string;

@@ -18,15 +18,21 @@ export function useListingOwnership(review = false, page = 0) {
       const claims = (data ?? []) as unknown as ListingOwnerClaim[];
       if (!review || claims.length === 0) return claims;
       const slugs = new Map<string, string>();
-      for (const type of new Set(claims.map((claim) => claim.entity_type))) {
-        const ids = claims
-          .filter((claim) => claim.entity_type === type)
-          .map((claim) => claim.entity_id);
-        const { data: rows } = await untypedFrom(type).select('id,slug').in('id', ids);
-        for (const row of (rows ?? []) as unknown as Array<{ id: string; slug: string | null }>) {
-          if (row.slug) slugs.set(`${type}:${row.id}`, row.slug);
-        }
-      }
+      const types = [...new Set(claims.map((claim) => claim.entity_type))];
+      await Promise.all(
+        types.map(async (type) => {
+          const ids = claims
+            .filter((claim) => claim.entity_type === type)
+            .map((claim) => claim.entity_id);
+          const { data: rows, error: slugError } = await untypedFrom(type)
+            .select('id,slug')
+            .in('id', ids);
+          if (slugError) throw new Error(slugError.message);
+          for (const row of (rows ?? []) as unknown as Array<{ id: string; slug: string | null }>) {
+            if (row.slug) slugs.set(`${type}:${row.id}`, row.slug);
+          }
+        }),
+      );
       return claims.map((claim) => ({
         ...claim,
         listing_slug: slugs.get(`${claim.entity_type}:${claim.entity_id}`) ?? null,
@@ -56,7 +62,7 @@ export function useListingOwnershipOptions(type: OwnerListingType | null, id: st
     queryKey: ['listing-ownership-options', user?.id, type, id],
     enabled: Boolean(user && type && id),
     queryFn: async () => {
-      const { data, error } = await untypedRpc<{ domain_match: boolean }>(
+      const { data, error } = await untypedRpc<{ domain_match: boolean; domain_instant: boolean }>(
         'listing_ownership_options',
         {
           p_type: type,
@@ -64,7 +70,7 @@ export function useListingOwnershipOptions(type: OwnerListingType | null, id: st
         },
       );
       if (error) throw new Error(error.message);
-      return data ?? { domain_match: false };
+      return data ?? { domain_match: false, domain_instant: false };
     },
   });
 }
@@ -116,6 +122,7 @@ export function useListingOwnershipAction() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['listing-ownership'] }),
         queryClient.invalidateQueries({ queryKey: ['owned-listing'] }),
+        queryClient.invalidateQueries({ queryKey: ['listing-ownership-options'] }),
       ]);
     },
   });
