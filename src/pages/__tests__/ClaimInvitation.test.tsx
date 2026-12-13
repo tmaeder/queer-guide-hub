@@ -11,6 +11,9 @@ const state = vi.hoisted(() => ({
   mutate: vi.fn(),
   navigate: vi.fn(),
   result: undefined as undefined | { status: string },
+  error: null as Error | null,
+  signOut: vi.fn(),
+  useMeta: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -21,7 +24,10 @@ vi.mock('react-i18next', () => ({
     },
   }),
 }));
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user, loading: false }) }));
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: state.user, loading: false, signOut: state.signOut }),
+}));
+vi.mock('@/hooks/useMeta', () => ({ useMeta: state.useMeta }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => state.navigate }));
 vi.mock('@/hooks/useListingClaimInvitation', () => ({
   useListingClaimInvitation: () => ({
@@ -34,7 +40,7 @@ vi.mock('@/hooks/useListingClaimInvitation', () => ({
     mutate: state.mutate,
     isPending: false,
     data: state.result,
-    error: null,
+    error: state.error,
   }),
 }));
 
@@ -68,38 +74,43 @@ describe('ClaimInvitation', () => {
     state.mutate.mockReset();
     state.navigate.mockReset();
     state.result = undefined;
+    state.error = null;
+    state.signOut.mockReset();
+    state.useMeta.mockReset();
   });
 
   it('asks a signed-out visitor to sign in and come back', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Bar Example' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in to manage this listing' }));
-    expect(state.navigate).toHaveBeenCalledWith(`/auth?redirect=/claim/${TOKEN}`);
+    expect(state.navigate).toHaveBeenCalledWith(
+      `/auth?redirect=${encodeURIComponent(`/claim/${TOKEN}`)}`,
+    );
   });
 
   it('accepts for a signed-in user', () => {
     state.user = { id: 'u1' };
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Manage this listing' }));
-    expect(state.mutate).toHaveBeenCalledWith('accept');
+    expect(state.mutate).toHaveBeenCalledWith('accept', expect.any(Object));
   });
 
   it('lets anyone decline without signing in', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: "This wasn't me" }));
-    expect(state.mutate).toHaveBeenCalledWith('decline');
+    expect(state.mutate).toHaveBeenCalledWith('decline', expect.any(Object));
   });
 
   it('explains an expired link', () => {
     state.invitation = { ...sent, status: 'expired' };
     renderPage();
-    expect(screen.getByText('This link has expired')).toBeTruthy();
+    expect(screen.getByText('This link has expired.')).toBeTruthy();
   });
 
   it('explains an unknown link', () => {
     state.invitation = { status: 'invalid' };
     renderPage();
-    expect(screen.getByText('This link is not valid')).toBeTruthy();
+    expect(screen.getByText('This link is not valid.')).toBeTruthy();
   });
 
   it('reports a pending claim after accepting', () => {
@@ -107,5 +118,36 @@ describe('ClaimInvitation', () => {
     state.result = { status: 'pending' };
     renderPage();
     expect(screen.getByText(/An admin will review it/)).toBeTruthy();
+  });
+
+  it('ignores a second click while the first request is in flight', () => {
+    state.user = { id: 'u1' };
+    renderPage();
+    const button = screen.getByRole('button', { name: 'Manage this listing' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(state.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the page out of search', () => {
+    renderPage();
+    expect(state.useMeta).toHaveBeenCalledWith({ noIndex: true });
+  });
+
+  it('explains a wrong-account error and offers to sign out', () => {
+    state.user = { id: 'u1' };
+    state.error = new Error('Open this link with the account that requested it');
+    renderPage();
+    expect(screen.getByRole('alert').textContent).toMatch(/different account/);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(state.signOut).toHaveBeenCalled();
+  });
+
+  it('shows other accept errors as they are', () => {
+    state.user = { id: 'u1' };
+    state.error = new Error('Something else went wrong');
+    renderPage();
+    expect(screen.getByRole('alert').textContent).toBe('Something else went wrong');
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 });

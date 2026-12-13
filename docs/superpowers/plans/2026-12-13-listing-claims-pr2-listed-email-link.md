@@ -897,7 +897,7 @@ describe('ClaimInvitation', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Bar Example' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in to manage this listing' }));
-    expect(state.navigate).toHaveBeenCalledWith(`/auth?redirect=/claim/${TOKEN}`);
+    expect(state.navigate).toHaveBeenCalledWith(`/auth?redirect=${encodeURIComponent(`/claim/${TOKEN}`)}`);
   });
 
   it('accepts for a signed-in user', () => {
@@ -916,13 +916,13 @@ describe('ClaimInvitation', () => {
   it('explains an expired link', () => {
     state.invitation = { ...sent, status: 'expired' };
     renderPage();
-    expect(screen.getByText('This link has expired')).toBeTruthy();
+    expect(screen.getByText('This link has expired.')).toBeTruthy();
   });
 
   it('explains an unknown link', () => {
     state.invitation = { status: 'invalid' };
     renderPage();
-    expect(screen.getByText('This link is not valid')).toBeTruthy();
+    expect(screen.getByText('This link is not valid.')).toBeTruthy();
   });
 
   it('reports a pending claim after accepting', () => {
@@ -995,11 +995,11 @@ export default function ClaimInvitation() {
   } else if (outcome === 'declined' || invitation?.status === 'declined') {
     body = <p>{t('claimInvitation.declined', 'Thanks. We will not send links to this address again.')}</p>;
   } else if (invitation?.status === 'expired') {
-    body = <p>{t('claimInvitation.expired', 'This link has expired')}</p>;
+    body = <p>{t('claimInvitation.expired', 'This link has expired.')}</p>;
   } else if (invitation?.status === 'claimed') {
-    body = <p>{t('claimInvitation.used', 'This link was already used')}</p>;
+    body = <p>{t('claimInvitation.used', 'This link was already used.')}</p>;
   } else if (invitation?.status !== 'sent') {
-    body = <p>{t('claimInvitation.invalid', 'This link is not valid')}</p>;
+    body = <p>{t('claimInvitation.invalid', 'This link is not valid.')}</p>;
   } else {
     body = (
       <>
@@ -1029,7 +1029,7 @@ export default function ClaimInvitation() {
               {t('claimInvitation.accept', 'Manage this listing')}
             </Button>
           ) : (
-            <Button onClick={() => navigate(`/auth?redirect=/claim/${token}`)}>
+            <Button onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/claim/${token}`)}`)}>
               {t('claimInvitation.signIn', 'Sign in to manage this listing')}
             </Button>
           )}
@@ -1085,7 +1085,7 @@ git commit -m "Listing claims: /claim/:token page"
 
 ### Task 8: Locale keys
 
-- [ ] Add to `en.json` / `de.json` under `ownership`: `codeHelp`, `codeSend`, `codeSent`; and a new top-level `claimInvitation` object with `title`, `intro`, `sameAccount`, `accept`, `signIn`, `decline`, `verified`, `pending`, `openListings`, `declined`, `expired`, `used`, `invalid` — English text exactly as the `t()` defaults above. German:
+- [ ] Add to `en.json` / `de.json` under `ownership`: `codeHelp`, `codeSend`, `codeSent`; and a new top-level `claimInvitation` object with `title`, `intro`, `sameAccount`, `accept`, `signIn`, `decline`, `verified`, `pending`, `openListings`, `declined`, `expired`, `used`, `invalid`, `wrongAccount`, `signOut` — English text exactly as the `t()` defaults above. German:
 
 ```json
 "codeHelp": "Zeig, dass du diesen Eintrag betreibst: Wir senden einen Einmal-Link an die E-Mail-Adresse im Eintrag. Öffne ihn innerhalb von 24 Stunden mit diesem Konto.",
@@ -1100,14 +1100,16 @@ git commit -m "Listing claims: /claim/:token page"
   "sameAccount": "Nutze das queer.guide-Konto, das den Link angefordert hat.",
   "accept": "Diesen Eintrag verwalten",
   "signIn": "Anmelden und Eintrag verwalten",
-  "decline": "Das war nicht ich",
+  "decline": "Das war ich nicht",
   "verified": "Du verwaltest diesen Eintrag jetzt.",
-  "pending": "Dein Anspruch ist eingegangen. Ein Admin prüft ihn und schickt dir das Ergebnis per E-Mail.",
+  "pending": "Deine Anfrage ist eingegangen. Ein Admin prüft sie und schickt dir das Ergebnis per E-Mail.",
+  "wrongAccount": "Du bist mit einem anderen Konto angemeldet als dem, das den Link angefordert hat. Melde dich ab und mit diesem Konto wieder an.",
+  "signOut": "Abmelden",
   "openListings": "Meine Einträge öffnen",
   "declined": "Danke. Wir senden keine Links mehr an diese Adresse.",
-  "expired": "Dieser Link ist abgelaufen",
-  "used": "Dieser Link wurde schon verwendet",
-  "invalid": "Dieser Link ist ungültig"
+  "expired": "Dieser Link ist abgelaufen.",
+  "used": "Dieser Link wurde schon verwendet.",
+  "invalid": "Dieser Link ist ungültig."
 }
 ```
 

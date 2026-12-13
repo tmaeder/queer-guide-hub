@@ -10127,9 +10127,11 @@
     "pending": "Votre demande est enregistrée. Un administrateur l'examinera et vous enverra le résultat par e-mail.",
     "openListings": "Ouvrir mes fiches",
     "declined": "Merci. Nous n'enverrons plus de liens à cette adresse.",
-    "expired": "Ce lien a expiré",
-    "used": "Ce lien a déjà été utilisé",
-    "invalid": "Ce lien n'est pas valide"
+    "expired": "Ce lien a expiré.",
+    "used": "Ce lien a déjà été utilisé.",
+    "invalid": "Ce lien n'est pas valide.",
+    "wrongAccount": "Vous êtes connecté avec un autre compte que celui qui a demandé ce lien. Déconnectez-vous, puis reconnectez-vous avec ce compte.",
+    "signOut": "Se déconnecter"
   },
   "provenance": {
     "title": "Provenance",

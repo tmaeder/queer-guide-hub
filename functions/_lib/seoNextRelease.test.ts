@@ -294,3 +294,9 @@ describe('section and product parent discovery', () => {
     expect(fetchRows.mock.calls[0][2].split(',')).toContain('department');
   });
 });
+
+describe('one-time claim links', () => {
+  it('are noindex', () => {
+    expect(isIndexable('/claim/' + 'a'.repeat(64))).toBe(false);
+  });
+});

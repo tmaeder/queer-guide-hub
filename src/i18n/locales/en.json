@@ -10089,9 +10089,11 @@
     "pending": "Your claim is in. An admin will review it and email you the result.",
     "openListings": "Open my listings",
     "declined": "Thanks. We will not send links to this address again.",
-    "expired": "This link has expired",
-    "used": "This link was already used",
-    "invalid": "This link is not valid"
+    "expired": "This link has expired.",
+    "used": "This link was already used.",
+    "invalid": "This link is not valid.",
+    "wrongAccount": "You're signed in with a different account than the one that asked for this link. Sign out and sign in with that account.",
+    "signOut": "Sign out"
   },
   "provenance": {
     "title": "Provenance",

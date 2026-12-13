@@ -10123,9 +10123,11 @@
     "pending": "La tua richiesta è stata registrata. Un amministratore la esaminerà e ti invierà l'esito via e-mail.",
     "openListings": "Apri le mie schede",
     "declined": "Grazie. Non invieremo più link a questo indirizzo.",
-    "expired": "Questo link è scaduto",
-    "used": "Questo link è già stato usato",
-    "invalid": "Questo link non è valido"
+    "expired": "Questo link è scaduto.",
+    "used": "Questo link è già stato usato.",
+    "invalid": "Questo link non è valido.",
+    "wrongAccount": "Hai effettuato l'accesso con un account diverso da quello che ha richiesto questo link. Esci e accedi con quell'account.",
+    "signOut": "Esci"
   },
   "provenance": {
     "title": "Provenienza",

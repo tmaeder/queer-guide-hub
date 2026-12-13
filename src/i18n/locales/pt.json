@@ -10123,9 +10123,11 @@
     "pending": "O teu pedido foi registado. Um administrador vai analisá-lo e enviar-te o resultado por e-mail.",
     "openListings": "Abrir as minhas fichas",
     "declined": "Obrigado. Não voltaremos a enviar ligações para este endereço.",
-    "expired": "Esta ligação expirou",
-    "used": "Esta ligação já foi usada",
-    "invalid": "Esta ligação não é válida"
+    "expired": "Esta ligação expirou.",
+    "used": "Esta ligação já foi usada.",
+    "invalid": "Esta ligação não é válida.",
+    "wrongAccount": "Iniciaste sessão com uma conta diferente da que pediu esta ligação. Termina a sessão e inicia-a com essa conta.",
+    "signOut": "Terminar sessão"
   },
   "provenance": {
     "title": "Proveniência",

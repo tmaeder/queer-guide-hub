@@ -667,6 +667,8 @@ export function isIndexable(pathname: string): boolean {
     // group detail pages have no crawler head (same class as /groups/:id).
     /^\/meet\/(dating|travel|nearby)(\/|$)/,
     /^\/meet\/groups\/[^/]+/,
+    // One-time claim links: the last segment is a bearer token.
+    /^\/claim\/[^/]+/,
     // Legacy People sources remain suppressed if middleware sees them before
     // their edge or client-side redirect runs.
     /^\/people(\/|$)/,
