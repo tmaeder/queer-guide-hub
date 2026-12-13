@@ -2344,6 +2344,9 @@
       "reasons": {
         "E_NO_LOCATION": "未提供地点。请添加场所、地址或城市。",
         "E_MISSING_START_DATE": "未提供开始日期。",
+        "E_INVALID_START_DATE": "无法读取开始日期。",
+        "E_INVALID_END_DATE": "无法读取结束日期。",
+        "E_END_BEFORE_START": "结束日期早于开始日期。",
         "E_TITLE_TOO_SHORT": "标题太短。",
         "E_ENTITY_TYPE_MISMATCH": "这似乎与你提交时选择的类型不符。",
         "generic": "未通过自动检查。"
