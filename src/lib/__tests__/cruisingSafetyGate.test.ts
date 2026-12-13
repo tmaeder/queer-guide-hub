@@ -1,4 +1,4 @@
-import { beforeAll, describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { NIGHTLIFE_CATEGORIES } from '@/hooks/useIntentData';
@@ -18,43 +18,53 @@ import { NIGHTLIFE_CATEGORIES } from '@/hooks/useIntentData';
  */
 
 const MIGRATIONS = join(process.cwd(), 'supabase', 'migrations');
-let migrations: string[];
-beforeAll(() => {
-  migrations = readdirSync(MIGRATIONS)
-    .filter((file) => file.endsWith('.sql'))
-    .sort()
-    .map((file) => readFileSync(join(MIGRATIONS, file), 'utf8'));
-}, 60_000);
 
-function latestDefinitionOf(fn: string, parameterCount?: number): string {
-  for (const sql of [...migrations].reverse()) {
+/**
+ * `venue_is_safety_gated` has two overloads since 20261213201356: the 3-arg
+ * predicate (geography OR cruising) and a 4-arg wrapper that adds the
+ * `keep_cruising_gate` sensitivity flag and delegates to the predicate. A plain
+ * name match reads whichever was defined last, so callers pass the argument list
+ * they mean.
+ */
+const PREDICATE_ARGS = String.raw`\s*p_country_id\s+uuid\s*,\s*p_city_id\s+uuid\s*,\s*p_category\s+text\s*\)`;
+const FLAGS_ARGS = String.raw`\s*p_country_id\s+uuid\s*,\s*p_city_id\s+uuid\s*,\s*p_category\s+text\s*,\s*p_flags\s+jsonb\s*\)`;
+
+function latestDefinitionOf(fn: string, args = ''): string {
+  const files = readdirSync(MIGRATIONS)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+  for (const f of [...files].reverse()) {
+    const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
     // `create [or replace] function`, not merely `function`: a GRANT, COMMENT ON
     // or ALTER naming the function would otherwise win the reverse scan.
-    const expression = new RegExp(
-      `create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(([^)]*)\\)`,
-      'gi',
-    );
-    const matches = [...sql.matchAll(expression)].filter(
-      (match) => parameterCount === undefined || match[2].split(',').length === parameterCount,
-    );
-    if (matches.length) return sql.slice(matches[matches.length - 1].index);
+    if (
+      new RegExp(
+        `create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(${args}`,
+        'i',
+      ).test(sql)
+    )
+      return sql;
   }
   throw new Error(`no migration defines ${fn}`);
 }
 
 /** The migration that most recently CREATEs a given trigger. */
 function latestTriggerMigration(trigger: string): string {
-  for (const sql of [...migrations].reverse()) {
+  const files = readdirSync(MIGRATIONS)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+  for (const f of [...files].reverse()) {
+    const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
     if (new RegExp(`create\\s+trigger\\s+${trigger}\\b`, 'i').test(sql)) return sql;
   }
   throw new Error(`no migration creates ${trigger}`);
 }
 
 /** Body of `fn` from the migration that most recently defines it. */
-function bodyOf(fn: string, parameterCount?: number): string {
-  const sql = latestDefinitionOf(fn, parameterCount);
+function bodyOf(fn: string, args = ''): string {
+  const sql = latestDefinitionOf(fn, args);
   const start = sql.search(
-    new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(`, 'i'),
+    new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+public\\.${fn}\\s*\\(${args}`, 'i'),
   );
   const rest = sql.slice(start);
   // Function bodies here are dollar-quoted; stop at the closing delimiter.
@@ -64,9 +74,17 @@ function bodyOf(fn: string, parameterCount?: number): string {
 
 describe('cruising category safety gate', () => {
   it('gates the cruising category in the shared predicate', () => {
-    const body = bodyOf('venue_is_safety_gated', 3);
+    const body = bodyOf('venue_is_safety_gated', PREDICATE_ARGS);
     expect(body).toMatch(/location_is_high_risk/i);
     expect(body).toMatch(/'cruising'/);
+  });
+
+  it('the flags overload delegates to the predicate, so it cannot drop the cruising gate', () => {
+    const body = bodyOf('venue_is_safety_gated', FLAGS_ARGS);
+    expect(body).toMatch(
+      /public\.venue_is_safety_gated\(\s*p_country_id\s*,\s*p_city_id\s*,\s*p_category\s*\)/i,
+    );
+    expect(body).toMatch(/keep_cruising_gate/);
   });
 
   it('guards against a NULL category — `false or NULL` is NULL, not false', () => {
@@ -76,7 +94,7 @@ describe('cruising category safety gate', () => {
     // NULL to, and safety_gated is NOT NULL — an unguarded `or p_category =
     // 'cruising'` returns NULL and the write fails. The earlier claim in this file
     // that the column was nullable was wrong; the probe corrected it.
-    expect(bodyOf('venue_is_safety_gated', 3)).toMatch(
+    expect(bodyOf('venue_is_safety_gated', PREDICATE_ARGS)).toMatch(
       /coalesce\s*\(\s*p_category\s*=\s*'cruising'/i,
     );
   });
@@ -142,8 +160,12 @@ describe('cruising category safety gate', () => {
     //                       enforced in the schema so no batch-approve can sweep them
     //   risk_gate        -> approving a cruising categorisation in a criminalizing
     //                       country needs explicit confirmation (outing safety)
-    const reg = [...migrations]
+    const files = readdirSync(MIGRATIONS)
+      .filter((f) => f.endsWith('.sql'))
+      .sort();
+    const reg = [...files]
       .reverse()
+      .map((f) => readFileSync(join(MIGRATIONS, f), 'utf8'))
       .find((s) => /insert into public\.review_field_registry/i.test(s) && /'category'/.test(s));
     expect(reg, 'no migration registers venue.category').toBeTruthy();
     const row = reg!.slice(reg!.search(/insert into public\.review_field_registry/i));
