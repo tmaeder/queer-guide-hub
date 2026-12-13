@@ -65,8 +65,22 @@ describe('event_type_title_fill pending index', () => {
   it('acquires the lock with retries instead of queueing behind writers', () => {
     expect(sql).toContain("set local lock_timeout = '2s'");
     expect(sql).toMatch(/exception when lock_not_available then/);
-    expect(sql).toMatch(/if v_try >= 20 then\s+raise exception/);
+    expect(sql).toMatch(/if v_try >= 120 then\s+raise exception/);
     expect(sql).toMatch(/perform pg_sleep\(2\)/);
+  });
+
+  it('retries for longer than the longest regular writer on events, inside the statement timeout', () => {
+    // event_quality_cluster_refresh held events for 6m00s on 2026-12-13; a
+    // shorter budget let the 09:36Z deploy fail behind a 3-minute writer.
+    const attempts = Number(sql.match(/if v_try >= (\d+) then/)![1]);
+    const lockWait = Number(sql.match(/set local lock_timeout = '(\d+)s'/)![1]);
+    const pause = Number(sql.match(/perform pg_sleep\((\d+)\)/)![1]);
+    const statementTimeout = Number(sql.match(/set local statement_timeout = '(\d+)s'/)![1]);
+    const budget = attempts * (lockWait + pause);
+    expect(budget).toBeGreaterThanOrEqual(6 * 60);
+    expect(statementTimeout).toBeGreaterThan(budget);
+    // the deploy job is limited to 20 minutes
+    expect(statementTimeout).toBeLessThan(20 * 60);
   });
 
   it('verifies the index exists, is valid and carries the predicate', () => {

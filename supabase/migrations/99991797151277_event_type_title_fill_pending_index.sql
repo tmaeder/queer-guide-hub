@@ -36,9 +36,20 @@
 -- rather than queueing every reader and writer behind it. After that, each
 -- write to an event evaluates the predicate once.
 --
+-- The retry budget is 120 attempts of a 2s lock wait plus a 2s pause, about
+-- 8 minutes. It was 20 attempts (about 80s) when this first ran, and the
+-- 2026-12-13 09:36Z deploy failed with 'could not lock public.events after 20
+-- attempts': event_completeness_recompute (35 */3) held a write lock on events
+-- for about 3 minutes. The longest regular writers measured that day were
+-- event_quality_cluster_refresh 6m00s, event_auto_archive 3m57s,
+-- enrich-logos-events 3m55s and event_completeness_recompute 3m51s, so 8
+-- minutes outlasts any one of them. The deploy job's limit is 20 minutes.
+-- The retried deploy applied it at 09:40:52Z; this budget is the one later
+-- index migrations on events should copy.
+--
 -- Undo: drop index public.events_event_type_title_fill_pending_idx.
 
-set local statement_timeout = '300s';
+set local statement_timeout = '600s';
 
 do $index$
 declare
@@ -59,7 +70,7 @@ begin
           and not (coalesce(enrichment_status, '{}'::jsonb) ? 'event_type_title_fill');
       exit;
     exception when lock_not_available then
-      if v_try >= 20 then
+      if v_try >= 120 then
         raise exception 'could not lock public.events after % attempts', v_try;
       end if;
       perform pg_sleep(2);
