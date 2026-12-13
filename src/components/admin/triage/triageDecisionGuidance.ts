@@ -145,7 +145,7 @@ export function getTriageDecisionGuidance(
         ...common,
         approveLabel: 'Approve merge',
         approve:
-          'Merges the duplicate pair using your selected record and field choices above. Fields left on Automatic keep existing values and fill eligible gaps. References move to the surviving record; this cannot be fully undone.',
+          'Merges the duplicate pair using your selected record and field choices above. Fields left on the suggested record keep existing values and fill eligible gaps. References move to the surviving record; this cannot be fully undone.',
         reject: 'Marks the pair as distinct. Both records and their relationships remain separate.',
       };
     default:

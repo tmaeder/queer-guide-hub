@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -6,36 +6,71 @@ import {
   Controls,
   MarkerType,
   type Edge,
+  type Node,
+  type NodeProps,
   type NodeTypes,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import StageNode, { type StageFlowNode } from './StageNode';
+import StageNode, { NODE_W, type StageFlowNode } from './StageNode';
 import {
+  LANES,
   STAGES,
   STAGE_EDGES,
   type ProcessMetrics,
+  type Side,
+  type StageEdgeDef,
   type StageId,
   type StageSummary,
 } from './processMapModel';
 import { GRAPH_STROKE } from '@/components/admin/content-graph/contentGraphMeta';
 
-const nodeTypes = { stage: StageNode } satisfies NodeTypes;
+/* Grid → pixels. A lane is one row; its label sits in the top padding. */
+const COL = NODE_W + 56;
+const ROW = 236;
+const LANE_PAD_TOP = 34;
+const LANE_PAD_X = 24;
+const COLS = 5;
+
+type LaneFlowNode = Node<{ label: string; index: number }, 'lane'>;
+
+const LaneNode = memo(function LaneNode({ data }: NodeProps<LaneFlowNode>) {
+  return (
+    <div className="pointer-events-none h-full w-full rounded-container border border-border-hairline bg-background/60">
+      <span className="absolute left-4 top-2 text-2xs uppercase tracking-wide text-muted-foreground">
+        {data.index + 1} · {data.label}
+      </span>
+    </div>
+  );
+});
+
+const nodeTypes = { stage: StageNode, lane: LaneNode } satisfies NodeTypes;
 const byId = new Map(STAGES.map((s) => [s.id, s]));
 
-/** Pick the facing sides so edges never cut through their own nodes. */
-function handles(source: StageId, target: StageId) {
-  const a = byId.get(source)!;
-  const b = byId.get(target)!;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    return dx >= 0
-      ? { sourceHandle: 'sRight', targetHandle: 'tLeft' }
-      : { sourceHandle: 'sLeft', targetHandle: 'tRight' };
+/** Rows differ → leave/enter vertically; same row → horizontally. Overrides win. */
+function handles(e: StageEdgeDef) {
+  const a = byId.get(e.source)!;
+  const b = byId.get(e.target)!;
+  let from: Side;
+  let to: Side;
+  if (a.row !== b.row) {
+    from = b.row > a.row ? 'Bottom' : 'Top';
+    to = b.row > a.row ? 'Top' : 'Bottom';
+  } else {
+    from = b.col > a.col ? 'Right' : 'Left';
+    to = b.col > a.col ? 'Left' : 'Right';
   }
-  return dy >= 0
-    ? { sourceHandle: 'sBottom', targetHandle: 'tTop' }
-    : { sourceHandle: 'sTop', targetHandle: 'tBottom' };
+  return { sourceHandle: `s${e.from ?? from}`, targetHandle: `t${e.to ?? to}` };
+}
+
+/** Stages directly connected to the selected one, so the rest can fade back. */
+function neighbours(id: StageId | null): Set<StageId> | null {
+  if (!id) return null;
+  const set = new Set<StageId>([id]);
+  for (const e of STAGE_EDGES) {
+    if (e.source === id) set.add(e.target);
+    if (e.target === id) set.add(e.source);
+  }
+  return set;
 }
 
 interface Props {
@@ -47,32 +82,46 @@ interface Props {
 }
 
 function Inner({ summaries, metrics, totals, selected, onSelect }: Props) {
-  const nodes = useMemo<StageFlowNode[]>(
-    () =>
-      STAGES.map((s) => {
-        // The schedule node stands for the whole registry.
-        const sum = s.id === 'schedule' ? totals : summaries[s.id];
-        return {
-          id: s.id,
-          type: 'stage' as const,
-          position: { x: s.x, y: s.y },
-          draggable: false,
-          data: {
-            label: s.label,
-            short: s.short,
-            icon: s.icon,
-            metric: s.metric?.(metrics) ?? null,
-            active: sum.active,
-            failing: sum.failing,
-            off: sum.off,
-            lastRunAt: sum.lastRunAt,
-            recentlyActive: sum.recentlyActive,
-            selected: s.id === selected,
-          },
-        };
-      }),
-    [summaries, metrics, totals, selected],
-  );
+  const focus = useMemo(() => neighbours(selected), [selected]);
+
+  const nodes = useMemo<(StageFlowNode | LaneFlowNode)[]>(() => {
+    const lanes: LaneFlowNode[] = LANES.map((l, i) => ({
+      id: `lane-${l.row}`,
+      type: 'lane' as const,
+      position: { x: -LANE_PAD_X, y: l.row * ROW },
+      data: { label: l.label, index: i },
+      style: { width: (COLS - 1) * COL + NODE_W + LANE_PAD_X * 2, height: ROW - 16 },
+      draggable: false,
+      selectable: false,
+      focusable: false,
+      zIndex: -1,
+    }));
+    const stages: StageFlowNode[] = STAGES.map((s) => {
+      // The schedule node stands for the whole registry.
+      const sum = s.id === 'schedule' ? totals : summaries[s.id];
+      return {
+        id: s.id,
+        type: 'stage' as const,
+        position: { x: s.col * COL, y: s.row * ROW + LANE_PAD_TOP },
+        draggable: false,
+        data: {
+          label: s.label,
+          short: s.short,
+          icon: s.icon,
+          step: s.step ?? null,
+          metric: s.metric?.(metrics) ?? null,
+          active: sum.active,
+          failing: sum.failing,
+          off: sum.off,
+          lastRunAt: sum.lastRunAt,
+          recentlyActive: sum.recentlyActive,
+          selected: s.id === selected,
+          dimmed: !!focus && !focus.has(s.id),
+        },
+      };
+    });
+    return [...lanes, ...stages];
+  }, [summaries, metrics, totals, selected, focus]);
 
   const edges = useMemo<Edge[]>(
     () =>
@@ -86,40 +135,45 @@ function Inner({ summaries, metrics, totals, selected, onSelect }: Props) {
           id: `${e.source}->${e.target}`,
           source: e.source,
           target: e.target,
-          ...handles(e.source, e.target),
+          ...handles(e),
           type: 'smoothstep',
+          pathOptions: { borderRadius: 12, offset: 18 },
           label: e.label,
           animated,
-          markerEnd: { type: MarkerType.ArrowClosed, color: GRAPH_STROKE },
-          labelStyle: { fontSize: 11 },
+          markerEnd: { type: MarkerType.ArrowClosed, color: GRAPH_STROKE, width: 16, height: 16 },
+          labelStyle: { fontSize: 12, fontWeight: 600 },
+          labelBgPadding: [6, 3] as [number, number],
+          labelBgBorderRadius: 6,
           style: {
             stroke: GRAPH_STROKE,
-            strokeWidth: touchesSelection ? 2.5 : 1.5,
-            strokeDasharray: e.loop ? '6 4' : undefined,
-            opacity: selected && !touchesSelection ? 0.25 : 0.85,
+            strokeWidth: touchesSelection ? 3 : 2,
+            strokeDasharray: e.loop ? '6 5' : undefined,
+            opacity: selected && !touchesSelection ? 0.15 : 0.9,
           },
-        } satisfies Edge;
+        };
       }),
     [metrics, summaries, selected],
   );
 
   return (
-    <ReactFlow<StageFlowNode>
+    <ReactFlow
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
-      onNodeClick={(_, node) => onSelect(node.id as StageId)}
+      onNodeClick={(_, node) => {
+        if (node.type === 'stage') onSelect(node.id as StageId);
+      }}
       onPaneClick={() => onSelect(null)}
       fitView
-      fitViewOptions={{ padding: 0.15 }}
+      fitViewOptions={{ padding: 0.06 }}
       nodesConnectable={false}
       deleteKeyCode={null}
-      minZoom={0.2}
+      minZoom={0.3}
       maxZoom={1.6}
       proOptions={{ hideAttribution: true }}
     >
-      <Background gap={18} size={1} />
-      <Controls showInteractive={false} />
+      <Background gap={20} size={1} />
+      <Controls showInteractive={false} orientation="horizontal" />
     </ReactFlow>
   );
 }
