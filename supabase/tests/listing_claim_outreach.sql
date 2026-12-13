@@ -126,8 +126,82 @@ create function pg_temp.outreach_fixtures() returns void language sql as $$
     ('40000000-0000-0000-0000-000000000023','Closed hotel','closed-hotel','closedhotel@x.example',now()-interval '30 days','permanently_closed');
 $$;
 
+-- Candidates read the hourly cache: empty until a refresh, filled after one.
 begin;
 select pg_temp.outreach_fixtures();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare s jsonb;begin
+  if exists(select 1 from public.listing_claim_outreach_candidates(p_limit => 200)) then
+    raise exception 'candidates listed before any refresh'; end if;
+  s := public.listing_claim_outreach_state();
+  if s->>'pool_refreshed_at' is not null or (s->>'pool_rows')::int <> 0 then raise exception 'state before refresh wrong: %', s; end if;
+  begin perform public.refresh_listing_claim_outreach_pool(); raise exception 'admin refreshed the pool';
+  exception when insufficient_privilege then null; end;
+end$$;
+-- Even with execute (PostgREST's service-free roles never get it), a signed-in caller is refused.
+reset role;
+grant execute on function public.refresh_listing_claim_outreach_pool() to authenticated;
+set local role authenticated;
+do $$begin
+  begin perform public.refresh_listing_claim_outreach_pool(); raise exception 'admin refreshed the pool';
+  exception when insufficient_privilege then if sqlerrm not like 'Service role required%' then raise; end if; end;
+end$$;
+reset role;
+revoke execute on function public.refresh_listing_claim_outreach_pool() from authenticated;
+select set_config('request.jwt.claim.sub','',true);
+do $$declare r jsonb;begin
+  r := public.refresh_listing_claim_outreach_pool();
+  if (r->>'rows')::int <> 9 or r->>'ms' is null then raise exception 'refresh result wrong: %', r; end if;
+  if (select trust from public.listing_claim_outreach_pool_cache where entity_id='40000000-0000-0000-0000-000000000001') <> 'auto'
+     or (select email_masked from public.listing_claim_outreach_pool_cache where entity_id='40000000-0000-0000-0000-000000000001') <> 'i***@auto.example' then
+    raise exception 'cache row wrong'; end if;
+  if has_table_privilege('authenticated','public.listing_claim_outreach_pool_cache','select')
+     or has_function_privilege('authenticated','public.refresh_listing_claim_outreach_pool()','execute') then
+    raise exception 'pool cache open to clients'; end if;
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+set local role authenticated;
+do $$declare s jsonb;begin
+  s := public.listing_claim_outreach_state();
+  if s->>'pool_refreshed_at' is null or (s->>'pool_rows')::int <> 9 then raise exception 'state after refresh wrong: %', s; end if;
+  if (select count(*) from public.listing_claim_outreach_candidates(p_limit => 200)) <> 8 then raise exception 'candidates not read from the cache'; end if;
+end$$;
+reset role;
+-- Changes since the refresh: an outreach invitation for the listing, outreach to the address, a decline, an owner.
+insert into public.listing_claim_invitations(entity_type,entity_id,email,origin,token_hash,expires_at) values
+  -- sent to an earlier address of the listing, so only the per-listing rule removes it
+  ('venues','40000000-0000-0000-0000-000000000001','old@auto.example','outreach','late1',now()+interval '30 days'),
+  ('hotels',gen_random_uuid(),'org@org.example','outreach','late2',now()+interval '30 days');
+insert into public.listing_claim_invitations(entity_type,entity_id,email,origin,token_hash,expires_at,status,responded_at) values
+  ('hotels',gen_random_uuid(),'hotel@hotel.example','self_service','late3',now()+interval '1 day','declined',now());
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes,status)
+  values('hotels','40000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000002','x@example.org','Guesthouse','https://example.org','twenty characters of evidence here','verified');
+insert into public.email_suppressions values('dup@x.example');
+set local role authenticated;
+do $$declare v_names text[];begin
+  select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_limit => 200);
+  if v_names <> array['Test hotel','Test venue','Young venue'] then raise exception 'stale cache rows listed: %', v_names; end if;
+end$$;
+rollback;
+
+-- Sending removes the sent listings from the cache.
+begin;
+select pg_temp.outreach_fixtures();
+select public.refresh_listing_claim_outreach_pool();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.send_listing_claim_invitations('[{"type":"venues","id":"40000000-0000-0000-0000-000000000001"}]');
+reset role;
+do $$begin
+  if exists(select 1 from public.listing_claim_outreach_pool_cache where entity_id='40000000-0000-0000-0000-000000000001') then
+    raise exception 'sent listing left in the cache'; end if;
+end$$;
+rollback;
+
+begin;
+select pg_temp.outreach_fixtures();
+select public.refresh_listing_claim_outreach_pool();
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 do $$begin
@@ -389,7 +463,13 @@ end$$;
 rollback;
 
 -- Automatic runner: registered disabled; sends only to listings older than 7 days; idle while paused.
+-- The pool refresh is registered enabled (it sends nothing).
 do $$declare a public.admin_automations;begin
+  select * into a from public.admin_automations where slug='listing_claim_outreach_pool_refresh';
+  if a.slug is null or not a.enabled or a.action->>'type' <> 'cron' or a.schedule <> '7 * * * *'
+     or a.action->>'command' <> 'select public.refresh_listing_claim_outreach_pool()'
+     or a.action->>'jobname' <> 'listing_claim_outreach_pool_refresh' or a.managed_by <> 'system' then
+    raise exception 'pool refresh registry row wrong: %', to_jsonb(a); end if;
   select * into a from public.admin_automations where slug='listing_claim_outreach_auto';
   if a.slug is null or a.enabled or a.action->>'type' <> 'cron' or a.schedule <> '15 10 * * *'
      or a.action->>'command' <> 'select public.run_listing_claim_outreach_auto(50)' then
@@ -405,6 +485,8 @@ delete from public.test_email_log;
 do $$declare r jsonb;begin
   r := public.run_listing_claim_outreach_auto(50);
   if (r->>'sent')::int <> 1 then raise exception 'auto run sent wrong: %', r; end if;
+  if (select pool_refreshed_at from public.listing_claim_outreach_settings) is null then
+    raise exception 'auto run did not refresh a missing pool'; end if;
   if (select array_agg(recipient order by recipient) from public.test_email_log where template='listing_claim_outreach')
      <> array['info@auto.example'] then
     raise exception 'auto run ignored the minimum age or the trust rule'; end if;
@@ -471,5 +553,20 @@ set local session authorization authenticator;
 do $$begin
   begin perform public.listing_claim_outreach_state(); raise exception 'authenticator session treated as service';
   exception when insufficient_privilege then if sqlerrm not like 'Admin required%' then raise; end if; end;
+end$$;
+rollback;
+
+-- The auto runner refreshes only a pool older than 2 hours.
+begin;
+select pg_temp.outreach_fixtures();
+update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '1 hour';
+do $$declare r jsonb;begin
+  r := public.run_listing_claim_outreach_auto(50);
+  if (r->>'sent')::int <> 0 then raise exception 'fresh (empty) pool was refreshed: %', r; end if;
+end$$;
+update public.listing_claim_outreach_settings set pool_refreshed_at = now() - interval '3 hours';
+do $$declare r jsonb;begin
+  r := public.run_listing_claim_outreach_auto(50);
+  if (r->>'sent')::int <> 1 then raise exception 'stale pool not refreshed: %', r; end if;
 end$$;
 rollback;

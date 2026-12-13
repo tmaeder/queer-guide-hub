@@ -14,13 +14,18 @@
 -- run_listing_claim_outreach_auto() sends only to trust 'auto' candidates (the address is on the
 -- listing's own root website) listed for more than 7 days. Its registry row is
 -- disabled; enabling it lets the nightly sync_automations_to_cron create the job.
+-- Candidates are read from listing_claim_outreach_pool_cache, rebuilt hourly by
+-- refresh_listing_claim_outreach_pool() (enabled; it sends nothing): computing the pool over every
+-- listing takes seconds on prod, past PostgREST's statement timeout. The sender still re-checks
+-- each listing live, so a stale cache row can be listed but never emailed.
 
 create table public.listing_claim_outreach_settings (
   id boolean primary key default true check (id),
   daily_cap integer not null default 50 check (daily_cap between 0 and 500),
   resumed_at timestamptz,
   updated_at timestamptz not null default now(),
-  updated_by uuid references auth.users(id) on delete set null
+  updated_by uuid references auth.users(id) on delete set null,
+  pool_refreshed_at timestamptz
 );
 insert into public.listing_claim_outreach_settings default values;
 
@@ -37,9 +42,27 @@ alter table public.listing_claim_invitations add constraint listing_claim_invita
 create index listing_claim_invitations_batch on public.listing_claim_invitations(batch_id) where batch_id is not null;
 create index listing_claim_invitations_outreach_sent on public.listing_claim_invitations(sent_at desc) where origin = 'outreach';
 
+create table public.listing_claim_outreach_pool_cache (
+  entity_type text not null,
+  entity_id uuid not null,
+  name text,
+  slug text,
+  city text,
+  country_code text,
+  email text not null,
+  email_masked text not null,
+  trust text not null check (trust in ('auto','review')),
+  created_at timestamptz,
+  primary key (entity_type, entity_id)
+);
+create index listing_claim_outreach_pool_cache_trust on public.listing_claim_outreach_pool_cache(trust, created_at);
+create index listing_claim_outreach_pool_cache_email on public.listing_claim_outreach_pool_cache(email);
+
+alter table public.listing_claim_outreach_pool_cache enable row level security;
 alter table public.listing_claim_outreach_settings enable row level security;
 alter table public.listing_claim_invitation_batches enable row level security;
-revoke all on public.listing_claim_outreach_settings, public.listing_claim_invitation_batches from public, anon, authenticated;
+revoke all on public.listing_claim_outreach_settings, public.listing_claim_invitation_batches,
+  public.listing_claim_outreach_pool_cache from public, anon, authenticated;
 
 -- 'admin' for a signed-in admin; 'service' for service_role claims, or for a direct database session
 -- (pg_cron) with no JWT claims that is neither PostgREST's login role nor a client role; else null.
@@ -84,7 +107,9 @@ begin
   end;
   return jsonb_build_object('sent_24h', v_sent, 'cap', s.daily_cap, 'remaining', greatest(s.daily_cap - v_sent, 0),
     'paused', v_reason is not null, 'pause_reason', v_reason, 'complaints', v_complaints,
-    'bounces', v_bounces, 'window', v_window, 'resumed_at', s.resumed_at);
+    'bounces', v_bounces, 'window', v_window, 'resumed_at', s.resumed_at,
+    'pool_refreshed_at', s.pool_refreshed_at,
+    'pool_rows', (select count(*) from public.listing_claim_outreach_pool_cache));
 end;
 $$;
 
@@ -143,7 +168,9 @@ begin
   )
   select l.lt, l.lid, l.lname, l.lslug, l.lcity, l.lcc, l.lemail, l.lweb, l.lcreated
   from l
-  where public.listing_claim_mask_email(l.lemail) is not null
+  -- the address shape of listing_claim_mask_email, inlined: a per-row call to a function with a SET
+  -- clause is not inlined and costs ~0.5 ms per listing
+  where l.lemail ~ '^[^[:space:]@,;<>"]+@[^[:space:]@,;<>"]+\.[^[:space:]@,;<>"]+$'
     and not exists (select 1 from public.listing_owner_claims c
       where c.entity_type = l.lt and c.entity_id = l.lid and c.status = 'verified')
     and not exists (select 1 from public.listing_claim_invitations i
@@ -164,6 +191,34 @@ returns text language sql stable security definer set search_path = '' as $$
   select p.email from public.listing_claim_outreach_pool(p_type, p_id) p where p_id is not null limit 1;
 $$;
 
+-- Rebuilds the candidate cache (service caller: the hourly cron or the auto runner).
+create function public.refresh_listing_claim_outreach_pool()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_start timestamptz := clock_timestamp(); v_rows int;
+begin
+  if public.listing_claim_outreach_caller() is distinct from 'service' then
+    raise exception 'Service role required' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('claim-outreach-pool', 0));
+  delete from public.listing_claim_outreach_pool_cache;
+  insert into public.listing_claim_outreach_pool_cache(entity_type, entity_id, name, slug, city, country_code,
+      email, email_masked, trust, created_at)
+  select p.entity_type, p.entity_id, p.name, p.slug, p.city, p.country_code, p.email,
+    public.listing_claim_mask_email(p.email),
+    case when public.listing_claim_domain_matches(p.email, p.website) and public.listing_claim_website_is_root(p.website)
+      then 'auto' else 'review' end,
+    p.created_at
+  from public.listing_claim_outreach_pool(null, null) p;
+  get diagnostics v_rows = row_count;
+  update public.listing_claim_outreach_settings set pool_refreshed_at = now();
+  return jsonb_build_object('rows', v_rows,
+    'ms', round(extract(epoch from clock_timestamp() - v_start) * 1000));
+end;
+$$;
+
+-- Reads the cache only. Rows whose listing or address changed since the refresh in a way that
+-- makes them ineligible (outreach sent, declined, owned, suppressed, erased) are dropped here by
+-- indexed anti-joins; anything else stale is caught by the sender's live re-check.
 create function public.listing_claim_outreach_candidates(p_type text default null, p_trust text default null,
   p_country_code text default null, p_limit integer default 50, p_offset integer default 0, p_min_age interval default null)
 returns table(entity_type text, entity_id uuid, name text, slug text, city text, country_code text,
@@ -177,21 +232,27 @@ begin
     raise exception 'Unsupported trust filter' using errcode = '22023'; end if;
   return query
   with pool as (
-    select p.entity_type as pt, p.entity_id as pid, p.name as pname, p.slug as pslug, p.city as pcity,
-      p.country_code as pcc, p.email as pemail, p.created_at as pcreated,
-      case when public.listing_claim_domain_matches(p.email, p.website) and public.listing_claim_website_is_root(p.website)
-        then 'auto' else 'review' end as tr
-    from public.listing_claim_outreach_pool(p_type, null) p
-    where (p_min_age is null or p.created_at <= now() - p_min_age)
-      and (nullif(btrim(p_country_code), '') is null or upper(p.country_code) = upper(btrim(p_country_code)))
+    select c.* from public.listing_claim_outreach_pool_cache c
+    where (p_type is null or c.entity_type = p_type)
+      and (p_min_age is null or c.created_at <= now() - p_min_age)
+      and (nullif(btrim(p_country_code), '') is null or upper(c.country_code) = upper(btrim(p_country_code)))
+      and not exists (select 1 from public.listing_claim_invitations i
+        where i.entity_type = c.entity_type and i.entity_id = c.entity_id and i.origin = 'outreach')
+      and not exists (select 1 from public.listing_claim_invitations i
+        where i.email = c.email and (i.origin = 'outreach' or i.status = 'declined'))
+      and not exists (select 1 from public.listing_owner_claims o
+        where o.entity_type = c.entity_type and o.entity_id = c.entity_id and o.status = 'verified')
+      and not exists (select 1 from public.email_suppressions x where x.email = c.email)
+      and not exists (select 1 from public.email_erased_mailboxes e
+        where e.mailbox_hash = encode(sha256(convert_to(c.email, 'UTF8')), 'hex'))
   ), one as (
     -- one row per address: the oldest listing
-    select distinct on (pool.pemail) pool.* from pool order by pool.pemail, pool.pcreated, pool.pid
+    select distinct on (pool.email) pool.* from pool order by pool.email, pool.created_at, pool.entity_id
   )
-  select one.pt, one.pid, one.pname, one.pslug, one.pcity, one.pcc, public.listing_claim_mask_email(one.pemail), one.tr
+  select one.entity_type, one.entity_id, one.name, one.slug, one.city, one.country_code, one.email_masked, one.trust
   from one
-  where p_trust is null or one.tr = p_trust
-  order by (one.tr = 'auto') desc, one.pcreated, one.pid
+  where p_trust is null or one.trust = p_trust
+  order by (one.trust = 'auto') desc, one.created_at, one.entity_id
   limit least(greatest(coalesce(p_limit, 50), 1), 200) offset greatest(coalesce(p_offset, 0), 0);
 end;
 $$;
@@ -281,6 +342,8 @@ begin
       v_skipped := v_skipped + 1; continue;
     end if;
     v_email := public.listing_claim_outreach_eligible(v_type, v_id);
+    -- the listing leaves the candidate cache whether it is sent now or no longer eligible
+    delete from public.listing_claim_outreach_pool_cache c where c.entity_type = v_type and c.entity_id = v_id;
     if v_email is null then v_skipped := v_skipped + 1; continue; end if;
     v_token := encode(extensions.gen_random_bytes(32), 'hex');
     v_mail := public.listing_claim_outreach_email(v_type, v_id, 'https://queer.guide/claim/' || v_token);
@@ -373,6 +436,9 @@ begin
   if (v_state->>'paused')::boolean then
     return jsonb_build_object('paused', true, 'pause_reason', v_state->>'pause_reason', 'sent', 0);
   end if;
+  if v_state->>'pool_refreshed_at' is null or (v_state->>'pool_refreshed_at')::timestamptz < now() - interval '2 hours' then
+    perform public.refresh_listing_claim_outreach_pool();
+  end if;
   v_n := least(greatest(coalesce(p_limit, 50), 0), 50, (v_state->>'remaining')::int);
   if v_n = 0 then return jsonb_build_object('paused', false, 'sent', 0, 'remaining', v_state->'remaining'); end if;
   select coalesce(jsonb_agg(jsonb_build_object('type', c.entity_type, 'id', c.entity_id)), '[]'::jsonb) into v_items
@@ -395,6 +461,28 @@ values (
 )
 on conflict (slug) do nothing;
 
+-- The hourly cache refresh sends no email, so it ships enabled and is scheduled here; the nightly
+-- sync would otherwise create the job only at its next run. The cache is not filled here: the
+-- first refresh runs at :07.
+insert into public.admin_automations
+  (name, slug, action, enabled, trigger, schedule, conditions, managed_by, description, auto_pause_threshold)
+values (
+  'Listing claim outreach pool', 'listing_claim_outreach_pool_refresh',
+  jsonb_build_object('type', 'cron', 'command', 'select public.refresh_listing_claim_outreach_pool()', 'jobname', 'listing_claim_outreach_pool_refresh'),
+  true, '{"type":"schedule"}'::jsonb, '7 * * * *', '[]'::jsonb, 'system',
+  'Hourly: rebuilds the cache of listings eligible for an outreach claim email, read by /admin/ownership. Sends nothing.',
+  3
+)
+on conflict (slug) do nothing;
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    if not exists (select 1 from cron.job where jobname = 'listing_claim_outreach_pool_refresh') then
+      perform cron.schedule('listing_claim_outreach_pool_refresh', '7 * * * *', 'select public.refresh_listing_claim_outreach_pool()');
+    end if;
+  end if;
+end $$;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
   public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),
@@ -402,7 +490,7 @@ revoke all on function public.listing_claim_outreach_caller(), public.listing_cl
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
   public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid),
   public.send_listing_claim_invitations(jsonb, text), public.listing_claim_outreach_batches(integer),
-  public.run_listing_claim_outreach_auto(integer)
+  public.run_listing_claim_outreach_auto(integer), public.refresh_listing_claim_outreach_pool()
   from public, anon, authenticated;
 grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume(),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
