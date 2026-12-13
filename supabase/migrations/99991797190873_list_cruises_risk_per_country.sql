@@ -147,7 +147,10 @@ grant execute on function public.list_cruises(date, date, text, text, text, uuid
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.list_cruises(date, date, text, text, text, uuid, int, int, boolean, int, int, boolean, text)'::regprocedure);
+  -- comments stripped: the body's own comments name cruise_country_risk
+  v_src text := regexp_replace(pg_get_functiondef(
+    'public.list_cruises(date, date, text, text, text, uuid, int, int, boolean, int, int, boolean, text)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('page_risk' in v_src) = 0 then
     raise exception 'list_cruises: per-country risk CTE missing';
