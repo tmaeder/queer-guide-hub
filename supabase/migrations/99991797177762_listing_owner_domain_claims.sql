@@ -1,0 +1,14 @@
+-- Listing claims: verify by email domain, and tell claimants what happened.
+--
+-- 1. listing_claim_domain_matches(email, website): the account email's domain
+--    is the listing website's host or a parent/child of it, and is not a
+--    freemail provider. One implementation; the invitation PRs reuse it.
+-- 2. claim_listing_by_email_domain(type, id): a confirmed account whose email
+--    passes (1) becomes the verified owner of an organization, venue or hotel
+--    with no admin step. Events and products are excluded: their website is
+--    often a ticketing or shop platform, not the owner's own domain.
+-- 3. listing_ownership_options(type, id): tells the claim form whether (2)
+--    is available to the signed-in user.
+-- 4. A trigger on listing_owner_claims queues a transactional email to the
+--    claimant on pending / verified / rejected / revoked. A failure to queue
+--    never blocks the claim.

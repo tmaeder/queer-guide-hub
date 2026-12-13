@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise ownership RPCs and RLS against PostgreSQL, with no production writes."""
 import os
+os.environ.setdefault('LC_ALL', 'C')  # macOS: postmaster refuses to start without a locale
 from pathlib import Path
 import subprocess
 import tempfile
@@ -41,6 +42,14 @@ insert into public.venues(id,name,slug) values('10000000-0000-0000-0000-00000000
 insert into public.hotels(id,name,slug) values('10000000-0000-0000-0000-000000000001','Test hotel','test-hotel');
 insert into public.events(id,title,slug,start_date,end_date) values('10000000-0000-0000-0000-000000000001','Test event','test-event','2026-12-20T12:00:00Z','2026-12-20T13:00:00Z');
 insert into public.marketplace_listings(id,title,slug,price,currency) values('10000000-0000-0000-0000-000000000001','Test product','test-product',12,'CHF');
+create schema api_private;
+create table public.profiles(user_id uuid primary key, privacy_settings jsonb default '{}', is_test_account boolean default false);
+create table public.test_email_log(key text, recipient text, payload jsonb, template text, user_id uuid);
+create function public.email_enqueue(p_key text,p_recipient text,p_payload jsonb,p_template text default null,p_expires timestamptz default null,p_user uuid default null)
+returns void language sql as $$ insert into public.test_email_log values(p_key,p_recipient,p_payload,p_template,p_user) $$;
+update public.organizations set website='https://www.test-org.example' where slug='test-org';
+update public.venues set website='https://test-venue.example/home' where slug='test-venue';
+update public.hotels set website='http://test-hotel.example' where slug='test-hotel';
 """
 
 with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
@@ -48,8 +57,11 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '-U', 'postgres', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(directory) / 'postgres.log'), '-o', f'-k {directory} -p 55439 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
-        migration = next((ROOT / 'supabase/migrations').glob('*_verified_listing_owners.sql')).read_text()
+        migrations_dir = ROOT / 'supabase/migrations'
+        migration = next(migrations_dir.glob('*_verified_listing_owners.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_owner_domain_claims.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
+        checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
         native_checks = """
 begin;
 insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');
