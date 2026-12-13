@@ -13,6 +13,14 @@ const state = vi.hoisted(() => ({
   actionError: null as Error | null,
   options: { domain_match: false, domain_instant: false },
 }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, fallback?: unknown, opts?: Record<string, string>) => {
+      const text = typeof fallback === 'string' ? fallback : key;
+      return opts ? text.replace(/\{\{(\w+)\}\}/g, (_, k: string) => opts[k] ?? '') : text;
+    },
+  }),
+}));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: state.userId } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: state.admin, loading: false }),
