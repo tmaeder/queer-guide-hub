@@ -60,6 +60,7 @@ export function UserSubmissionsList() {
           </div>
           {!s.promoted && DECLINED.includes(s.status) && (
             <SubmissionReason
+              status={s.status}
               note={s.reviewer_notes}
               checks={describeRejection(reasons[s.id] ?? [], t, i18n.language)}
             />
@@ -70,13 +71,28 @@ export function UserSubmissionsList() {
   );
 }
 
-/** Why a submission was declined: the reviewer's note, else the failed automatic checks. */
-function SubmissionReason({ note, checks }: { note: string | null; checks: string[] }) {
+/**
+ * Why a submission was declined: the reviewer's note, else the failed
+ * automatic checks, else (for a rejection) a plain line, so a rejected
+ * submission never shows no reason at all.
+ */
+function SubmissionReason({
+  status,
+  note,
+  checks,
+}: {
+  status: string;
+  note: string | null;
+  checks: string[];
+}) {
   const { t } = useTranslation();
   if (note) {
     return <p className="text-sm text-muted-foreground">{note}</p>;
   }
-  if (checks.length === 0) return null;
+  if (checks.length === 0) {
+    if (status !== 'rejected') return null;
+    return <p className="text-sm text-muted-foreground">{t('profile.submissions.noReason')}</p>;
+  }
   return (
     <div className="text-sm text-muted-foreground">
       <p>{t('profile.submissions.notPublished')}</p>
