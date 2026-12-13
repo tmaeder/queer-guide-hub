@@ -32,7 +32,7 @@ export function safeHttpsUrl(raw: string): URL | null {
     return null
   }
   if (url.protocol === 'http:') url.protocol = 'https:'
-  if (url.protocol !== 'https:' || url.username || url.password || url.port) return null
+  if (url.protocol !== 'https:' || url.port || url.username !== '' || url.password !== '') return null
   const host = url.hostname.replace(/\.$/, '')
   if (
     !host.includes('.') ||
@@ -60,7 +60,7 @@ export function wellKnownUrl(url: URL): string {
 function attributes(tag: string): Map<string, string> {
   const found = new Map<string, string>()
   const inner = tag.replace(/^<meta/i, '')
-  for (const m of inner.matchAll(/\s([^\s=\/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)) {
+  for (const m of inner.matchAll(/\s([^\s=/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)) {
     const name = m[1].toLowerCase()
     if (found.has(name)) continue
     found.set(name, (m[2] ?? '').replace(/^(["'])([\s\S]*)\1$/, '$2'))
