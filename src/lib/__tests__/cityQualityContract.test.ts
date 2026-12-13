@@ -22,6 +22,10 @@ const IMAGE_PRODUCER = readFileSync(
   join(process.cwd(), 'supabase/functions/backfill-cities-images/index.ts'),
   'utf8',
 ).toLowerCase();
+const IMAGE_WORK_LIST = readFileSync(
+  join(process.cwd(), 'supabase/migrations/20261213184010_automation_worker_query_budgets.sql'),
+  'utf8',
+).toLowerCase();
 const CI_GATE = readFileSync(join(process.cwd(), 'scripts/check-city-quality.mjs'), 'utf8');
 const DQ_WORKFLOW = readFileSync(
   join(process.cwd(), '.github/workflows/data-quality-gates.yml'),
@@ -132,9 +136,10 @@ describe('city quality contract migration', () => {
     expect(IMAGE_PRODUCER).toContain('insufficient_identity_margin');
     expect(IMAGE_PRODUCER).toContain("startsWith('image/')".toLowerCase());
     expect(IMAGE_PRODUCER).toContain('city_image_ambiguous');
-    expect(IMAGE_PRODUCER).toContain(
-      ".or('and(image_url.is.null,curated_image_url.is.null),image_flagged.eq.true,enrichment_status->city_image_backfill->>shared_cover.eq.true')",
-    );
+    expect(IMAGE_PRODUCER).toContain(".rpc('cities_due_for_image_backfill'");
+    expect(IMAGE_WORK_LIST).toContain('c.image_url is null and c.curated_image_url is null');
+    expect(IMAGE_WORK_LIST).toContain("c.enrichment_status->'city_image_backfill'->>'shared_cover'='true'");
+    expect(IMAGE_WORK_LIST).toContain('or c.image_flagged');
   });
 });
 
