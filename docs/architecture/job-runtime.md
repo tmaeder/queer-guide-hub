@@ -101,6 +101,28 @@ enqueue return without creating a job, on the next firing.
 
 Per-job failures only warn there, because auto-pause already acts on them.
 
+## Capacity
+
+The runner starts at most `CLAIM_LIMIT` jobs per invocation
+(`job-runner/index.ts`), and the tick wakes it every 30 seconds, so
+`CLAIM_LIMIT` × ~115 is the hourly ceiling. Concurrency is capped
+separately by `job_claim`'s `p_max_running` (12). Check how full the
+invocations are before adding a producer:
+
+```sql
+select date_trunc('hour', started_at) h, count(*) jobs,
+       count(distinct locked_by) invocations
+from runtime_jobs where started_at > now() - interval '24 hours'
+group by 1 order by 1;
+```
+
+`jobs / invocations` equal to `CLAIM_LIMIT` means every invocation was
+full and the lowest priorities are waiting. That happened on 2026-12-12:
+at a limit of 6 (~700/h) the email ticks added ~290 jobs/h, priority 100
+kept a queue of ~30 and priority 150/200 stopped for 18 hours. Claim aging
+(`99991797169394`) lets waiting jobs rise, but it only moves the shortfall
+between priorities. The limit is 12 since then.
+
 ## Status and next steps
 
 - **Live:**
@@ -312,9 +334,12 @@ Per-job failures only warn there, because auto-pause already acts on them.
   record outcomes themselves where they need them:
   - translation targets (`99991797085499_job_runtime_i18n_targets.sql`):
     `run_i18n_translation_dispatch` enqueues one job per due
-    `i18n_translation_targets` row (key `i18n_target:<id>`, priority 150,
-    150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
-    back to the target row; a partial is not counted as a failure.
+    `i18n_translation_targets` row (key `i18n_target:<id>`, priority 100
+    since `99991797179687`, 150s). Trigger `trg_runtime_jobs_close_i18n_target` writes the outcome
+    back to the target row; a partial is not counted as a failure. The
+    dispatcher keeps at most 5 open, so translation throughput is 5 divided
+    by how long a job waits to be claimed; at priority 150 it waited behind
+    every priority-100 job and stopped when the runner was full (below).
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
     as JSON, which can take longer than that.
