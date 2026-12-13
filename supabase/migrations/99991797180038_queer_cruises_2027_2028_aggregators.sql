@@ -831,6 +831,20 @@ from _qc_sailing s
 join public.events e on e.id = s.existing_event_id and e.duplicate_of_id is null
 where (select ok from _qc_ready);
 
+-- Sailings whose event already exists under the same slug and title are
+-- attached before the insert loop. On production 99991797174503 already
+-- loaded 201 of these 202 events, and sending each through the loop (a
+-- refused insert per row) outlasted the pooler: db push died with
+-- "Internal error (authenticated): :timeout". The same statement runs again
+-- after the loop for the events the loop creates.
+insert into _qc_event (key, event_id)
+select s.key, e.id
+from _qc_sailing s
+join public.events e on e.slug = s.slug and e.title = s.title and e.event_type = 'cruise'
+                     and e.duplicate_of_id is null
+where (select ok from _qc_ready)
+  and s.key not in (select key from _qc_event);
+
 -- One row at a time: api_private.guard_content_insert refuses an event whose
 -- identity already exists (it raises unique_violation, constraint
 -- content_identity_guard, with the canonical id in DETAIL), which
