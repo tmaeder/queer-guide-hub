@@ -97,11 +97,12 @@ $$;
 -- (the sender's re-check). Published by the listing_owner_snapshot gates, not safety-gated, a valid
 -- address, no verified owner, never invited by outreach, address not declined (365 days),
 -- suppressed or sent outreach (90 days), and not an organization shadowing a venue.
--- plpgsql so each call is planned with its values: a p_id call is a primary-key lookup.
+-- Always planned with its values (force_custom_plan): a p_id call is a primary-key lookup, never
+-- a cached generic plan that scans every listing.
 create function public.listing_claim_outreach_pool(p_type text, p_id uuid)
 returns table(entity_type text, entity_id uuid, name text, slug text, city text, country_code text,
   email text, website text, created_at timestamptz)
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' set plan_cache_mode = 'force_custom_plan' as $$
 begin
   return query
   with l as (
