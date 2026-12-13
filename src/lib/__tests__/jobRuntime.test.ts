@@ -8,7 +8,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { jobRuntimeProblems, MAX_DUE_AGE_S } from '../../../scripts/lib/job-runtime-signals.mjs';
+import {
+  jobRuntimeProblems,
+  MAX_DUE_AGE_S,
+  MAX_LOW_PRIORITY_DUE_AGE_S,
+} from '../../../scripts/lib/job-runtime-signals.mjs';
 
 const ROOT = join(__dirname, '../../..');
 const RUNTIME = '99991797004762_job_runtime';
@@ -65,6 +69,35 @@ describe('jobRuntimeProblems', () => {
     expect(
       jobRuntimeProblems({ ...healthy, oldest_due_age_s: MAX_DUE_AGE_S + 1 }).errors[0],
     ).toMatch(/not draining/);
+  });
+
+  it('holds each priority to its own due-wait limit when the probe reports them', () => {
+    const at = (byPriority: Record<string, number>) =>
+      jobRuntimeProblems({
+        ...healthy,
+        oldest_due_age_s: 99_999,
+        oldest_due_age_s_by_priority: byPriority,
+      });
+
+    // The 2026-12-13 15:40 shape: regular work current, translations waiting ~29 min.
+    expect(at({ '10': 20, '100': 600, '150': 1760 }).errors).toEqual([]);
+    // Regular work past 900 s still fails.
+    expect(at({ '100': MAX_DUE_AGE_S + 1 }).errors[0]).toMatch(/priority-100 .* not draining/);
+    // Low-priority work fails only past its own, longer limit.
+    expect(at({ '200': MAX_LOW_PRIORITY_DUE_AGE_S }).errors).toEqual([]);
+    expect(at({ '200': MAX_LOW_PRIORITY_DUE_AGE_S + 1 }).errors[0]).toMatch(/priority-200/);
+    // The overall figure is ignored once the breakdown is present.
+    expect(at({}).errors).toEqual([]);
+  });
+
+  it('falls back to the single limit when the probe has no breakdown', () => {
+    expect(
+      jobRuntimeProblems({
+        ...healthy,
+        oldest_due_age_s: MAX_DUE_AGE_S + 1,
+        oldest_due_age_s_by_priority: null,
+      }).errors[0],
+    ).toMatch(/oldest due job has waited/);
   });
 
   it('fails unreaped leases and automations scheduled outside the runtime', () => {
