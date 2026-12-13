@@ -301,6 +301,10 @@ verify_jwt = false
 [functions.source-aids-ch]
 verify_jwt = false
 
+[functions.source-lavenderatlas]
+# The handler requires the internal secret, service-role bearer or an admin.
+verify_jwt = false
+
 [functions.shared-mobility-refresh]
 verify_jwt = false
 
