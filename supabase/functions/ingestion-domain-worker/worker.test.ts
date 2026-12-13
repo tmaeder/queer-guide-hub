@@ -2,7 +2,7 @@
 // been deployed from a branch that never merged). These pin the two pure
 // modules before the job runtime starts calling it.
 import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { runDomainStages, type DomainStage } from './runner.ts'
+import { runDomainStages, isTransientStageError, sqlStageTimeoutMs, type DomainStage } from './runner.ts'
 import { finalizeQueueWithRetry, QueueFinalizationError } from './finalization.ts'
 
 const stages: DomainStage[] = [{ name: 'normalize', endpoint: 'pipeline-normalize' }, { name: 'validate' }, { name: 'dedup' }]
@@ -58,4 +58,17 @@ Deno.test('finalization does not retry a permanent failure', async () => {
   }, { sleep: async () => {} }), QueueFinalizationError)
   assertEquals(calls, 1)
   assert(err instanceof QueueFinalizationError && err.attempts === 1)
+})
+
+Deno.test('timeouts and lock waits are transient, a bad cohort is not', () => {
+  for (const m of ['commit: canceling statement due to statement timeout', 'Signal timed out.',
+    'finish: TimeoutError: Signal timed out.', 'normalize: HTTP 504', 'lease_expired_or_paused'])
+    assert(isTransientStageError(m), m)
+  for (const m of ['review: stage reported failures', 'normalize: HTTP 500', 'invalid cohort', null, ''])
+    assert(!isTransientStageError(m), String(m))
+})
+
+Deno.test('the SQL stage gets the stage budget, never less than PostgREST gave it', () => {
+  assertEquals([sqlStageTimeoutMs(30_000), sqlStageTimeoutMs(12_000), sqlStageTimeoutMs(5_000), sqlStageTimeoutMs(90_000)],
+    [28_000, 10_000, 8_000, 28_000])
 })

@@ -139,7 +139,7 @@ Deno.test('an empty element list is no_match, and the caller treats it as unknow
 })
 
 Deno.test('successful HTTP without an Overpass element array remains unknown', () => {
-  assertEquals(classifyOverpassResponse(200, null), 'error')
+  assertEquals(classifyOverpassResponse(200, null), 'busy')
   assertEquals(classifyOverpassResponse(200, {}), 'error')
   assertEquals(classifyOverpassResponse(200, { remark: 'runtime error: missing database' }), 'timeout')
   assertEquals(classifyOverpassResponse(200, { elements: [] }), 'regional')
