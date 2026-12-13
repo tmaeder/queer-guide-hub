@@ -880,7 +880,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "编辑支出",
+      "saveExpense": "保存",
+      "expenseUpdated": "支出已更新",
+      "updateFailed": "无法保存支出",
+      "editAria": "编辑 {{title}}",
+      "paidByLabel": "付款人",
+      "paidByName": "{{name}} 付款",
+      "yourShareOf": "你的份额 {{amount}}",
+      "notes": "备注",
+      "payments": "付款",
+      "exportCsv": "导出 CSV",
+      "bundleBookings": "合并预订",
+      "estimateCosts": "估算费用",
+      "unconvertedItems_one": "已跳过 {{count}} 项(未知货币)",
+      "unconvertedItems_other": "已跳过 {{count}} 项(未知货币)",
+      "export": {
+        "type": "类型",
+        "expense": "支出",
+        "payment": "付款"
+      },
+      "split": {
+        "label": "分摊方式",
+        "mode": {
+          "evenly": "平均分摊",
+          "shares": "按份数",
+          "percentage": "按百分比",
+          "amount": "按金额"
+        },
+        "needPeople": "请至少选择一人分摊。",
+        "invalidValue": "每个数值都必须大于或等于零。",
+        "sharesZero": "份数之和必须大于零。",
+        "percentOff": "百分比之和为 {{sum}}%,不是 100%。",
+        "amountLeft": "还有 {{amount}} 未分配。",
+        "amountOver": "比总额多 {{amount}}。",
+        "valueFor": "{{name}} 的数值"
+      },
+      "payment": {
+        "title": "记录一笔付款",
+        "description": "一位成员还给另一位成员的钱。它用于结清余额,不计入支出。",
+        "from": "付款人",
+        "to": "收款人",
+        "save": "记录付款",
+        "recorded": "已记录付款",
+        "failed": "无法记录付款",
+        "samePerson": "请选择两个不同的人。",
+        "itemTitle": "{{from}} 付给 {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "暂无预订",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "查看街区"
+    },
+    "split": {
+      "title": "结算",
+      "suggestedTransfers": "建议转账",
+      "skipped_one": "已排除 {{count}} 项其他货币的条目",
+      "skipped_other": "已排除 {{count}} 项其他货币的条目",
+      "youAreOwed": "别人欠你 {{amount}}",
+      "youOwe": "你欠 {{amount}}",
+      "youAreSettled": "你已结清",
+      "allSettled": "所有人都已结清。",
+      "paidAndShare": "已付 {{paid}} · 份额 {{share}}",
+      "isOwed": "应收",
+      "owes": "应付",
+      "pays": "付给",
+      "markPaid": "标记为已付",
+      "markPaidAria": "将 {{from}} 付给 {{to}} 的 {{amount}} 标记为已付"
     }
   },
   "auth": {
@@ -10102,7 +10165,32 @@
       "external_url": "产品网址",
       "price": "价格",
       "currency": "货币"
-    }
+    },
+    "domainMatchHelp": "你的账户邮箱使用此条目网站的域名。你可以立即验证所有权。",
+    "domainMatchVerify": "使用我的邮箱域名验证",
+    "domainReviewHelp": "你的账户邮箱与此条目的网站相符。提交申请后，管理员会进行确认。",
+    "domainReviewClaim": "使用我的邮箱域名申请",
+    "listingGone": "条目已不再发布",
+    "codeHelp": "请证明你经营此条目：我们会向条目上的电子邮箱发送一次性链接。请在24小时内用此账号打开。",
+    "codeSend": "向 {{email}} 发送链接",
+    "codeSent": "链接已发送至 {{email}}，24小时内有效。"
+  },
+  "claimInvitation": {
+    "title": "管理条目",
+    "intro": "此链接已发送至 {{email}}，即该条目上的邮箱。管理条目即可在 queer.guide 上更新其信息。",
+    "sameAccount": "请使用申请此链接的 queer.guide 账号。",
+    "accept": "管理此条目",
+    "signIn": "登录以管理此条目",
+    "decline": "不是我",
+    "verified": "你现在可以管理此条目了。",
+    "pending": "你的申请已提交。管理员将进行审核，并通过电子邮件告知结果。",
+    "openListings": "打开我的条目",
+    "declined": "谢谢。我们不会再向此地址发送链接。",
+    "expired": "此链接已过期。",
+    "used": "此链接已被使用。",
+    "invalid": "此链接无效。",
+    "wrongAccount": "你当前登录的账号与申请此链接的账号不同。请退出登录，再用该账号登录。",
+    "signOut": "退出登录"
   },
   "provenance": {
     "title": "来源",

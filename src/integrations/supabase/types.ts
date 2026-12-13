@@ -21713,12 +21713,17 @@ export type Database = {
           currency: string
           date: string | null
           id: string
+          is_reimbursement: boolean
+          notes: string | null
           paid_by: string
           place_id: string | null
           receipt_url: string | null
           split_among: string[]
+          split_mode: string
+          split_shares: Json | null
           title: string
           trip_id: string
+          updated_at: string | null
         }
         Insert: {
           amount: number
@@ -21727,12 +21732,17 @@ export type Database = {
           currency: string
           date?: string | null
           id?: string
+          is_reimbursement?: boolean
+          notes?: string | null
           paid_by: string
           place_id?: string | null
           receipt_url?: string | null
           split_among: string[]
+          split_mode?: string
+          split_shares?: Json | null
           title: string
           trip_id: string
+          updated_at?: string | null
         }
         Update: {
           amount?: number
@@ -21741,12 +21751,17 @@ export type Database = {
           currency?: string
           date?: string | null
           id?: string
+          is_reimbursement?: boolean
+          notes?: string | null
           paid_by?: string
           place_id?: string | null
           receipt_url?: string | null
           split_among?: string[]
+          split_mode?: string
+          split_shares?: Json | null
           title?: string
           trip_id?: string
+          updated_at?: string | null
         }
         Relationships: [
           {

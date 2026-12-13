@@ -880,7 +880,54 @@
         "other": "Otro"
       },
       "date": "Fecha",
-      "splitAmong": "Dividir entre"
+      "splitAmong": "Dividir entre",
+      "editExpense": "Editar gasto",
+      "saveExpense": "Guardar",
+      "expenseUpdated": "Gasto actualizado",
+      "updateFailed": "No se pudo guardar el gasto",
+      "editAria": "Editar {{title}}",
+      "paidByLabel": "Pagado por",
+      "paidByName": "Pagado por {{name}}",
+      "yourShareOf": "Tu parte {{amount}}",
+      "notes": "Notas",
+      "payments": "Pagos",
+      "exportCsv": "Exportar CSV",
+      "bundleBookings": "Agrupar reservas",
+      "estimateCosts": "Estimar costes",
+      "unconvertedItems_one": "{{count}} elemento omitido (moneda desconocida)",
+      "unconvertedItems_other": "{{count}} elementos omitidos (moneda desconocida)",
+      "export": {
+        "type": "Tipo",
+        "expense": "Gasto",
+        "payment": "Pago"
+      },
+      "split": {
+        "label": "División",
+        "mode": {
+          "evenly": "A partes iguales",
+          "shares": "Por partes",
+          "percentage": "Por porcentaje",
+          "amount": "Por importe"
+        },
+        "needPeople": "Elige al menos una persona con quien dividir.",
+        "invalidValue": "Cada valor debe ser cero o mayor.",
+        "sharesZero": "Las partes deben sumar más de cero.",
+        "percentOff": "Los porcentajes suman {{sum}} %, no 100 %.",
+        "amountLeft": "Faltan {{amount}} por asignar.",
+        "amountOver": "{{amount}} más que el total.",
+        "valueFor": "Valor para {{name}}"
+      },
+      "payment": {
+        "title": "Registrar un pago",
+        "description": "Dinero que un miembro devolvió a otro. Salda los balances y no cuenta como gasto.",
+        "from": "De",
+        "to": "A",
+        "save": "Registrar pago",
+        "recorded": "Pago registrado",
+        "failed": "No se pudo registrar el pago",
+        "samePerson": "Elige dos personas distintas.",
+        "itemTitle": "{{from}} pagó a {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Sin reservas todavía",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Ver el barrio"
+    },
+    "split": {
+      "title": "Saldar cuentas",
+      "suggestedTransfers": "Transferencias sugeridas",
+      "skipped_one": "{{count}} elemento en otra moneda excluido",
+      "skipped_other": "{{count}} elementos en otras monedas excluidos",
+      "youAreOwed": "Te deben {{amount}}",
+      "youOwe": "Debes {{amount}}",
+      "youAreSettled": "Estás al día",
+      "allSettled": "Todos están al día.",
+      "paidAndShare": "Pagó {{paid}} · parte {{share}}",
+      "isOwed": "le deben",
+      "owes": "debe",
+      "pays": "paga a",
+      "markPaid": "Marcar como pagado",
+      "markPaidAria": "Marcar como pagado: {{from}} paga {{amount}} a {{to}}"
     }
   },
   "auth": {
@@ -10102,7 +10165,32 @@
       "external_url": "URL del producto",
       "price": "Precio",
       "currency": "Moneda"
-    }
+    },
+    "domainMatchHelp": "El correo de tu cuenta usa el dominio del sitio web de esta ficha. Puedes verificar la titularidad de inmediato.",
+    "domainMatchVerify": "Verificar con el dominio de mi correo",
+    "domainReviewHelp": "El correo de tu cuenta coincide con el sitio web de esta ficha. Envía la solicitud y un administrador la confirmará.",
+    "domainReviewClaim": "Reclamar con el dominio de mi correo",
+    "listingGone": "Ficha ya no publicada",
+    "codeHelp": "Demuestra que gestionas esta ficha: enviamos un enlace de un solo uso al correo que figura en la ficha. Ábrelo en 24 horas con esta cuenta.",
+    "codeSend": "Enviar un enlace a {{email}}",
+    "codeSent": "Enlace enviado a {{email}}. Es válido durante 24 horas."
+  },
+  "claimInvitation": {
+    "title": "Gestionar una ficha",
+    "intro": "Este enlace se envió a {{email}}, la dirección de esta ficha. Gestiona la ficha para actualizar sus datos en queer.guide.",
+    "sameAccount": "Usa la cuenta de queer.guide que pidió este enlace.",
+    "accept": "Gestionar esta ficha",
+    "signIn": "Inicia sesión para gestionar esta ficha",
+    "decline": "No fui yo",
+    "verified": "Ya gestionas esta ficha.",
+    "pending": "Tu solicitud está registrada. Un administrador la revisará y te enviará el resultado por correo.",
+    "openListings": "Abrir mis fichas",
+    "declined": "Gracias. No volveremos a enviar enlaces a esta dirección.",
+    "expired": "Este enlace ha caducado.",
+    "used": "Este enlace ya se usó.",
+    "invalid": "Este enlace no es válido.",
+    "wrongAccount": "Has iniciado sesión con una cuenta distinta de la que pidió este enlace. Cierra sesión e inicia sesión con esa cuenta.",
+    "signOut": "Cerrar sesión"
   },
   "provenance": {
     "title": "Procedencia",

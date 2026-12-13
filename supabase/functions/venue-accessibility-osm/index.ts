@@ -202,10 +202,14 @@ async function probeEndpoints(
   // Distinguish "every mirror is momentarily overloaded" from "every mirror is
   // wrong". The first is upstream weather and must not be reported as our
   // failure; the second is a real misconfiguration.
+  // Transient if ANY mirror failed for a reason that can pass (busy, timeout,
+  // unreachable): one flaky mirror beside one answering 'regional' is still
+  // upstream weather, not misconfiguration (2026-12-06 paused this job on
+  // exactly that). Only when every mirror gave a deterministic verdict is it
+  // our failure. A sustained run still escalates below.
   const verdicts = Object.values(probe)
   const allBusy = healthy.length === 0 &&
-    verdicts.length > 0 &&
-    verdicts.every((v) => v === 'busy' || v === 'timeout' || v.startsWith('unreachable'))
+    verdicts.some((v) => v === 'busy' || v === 'timeout' || v.startsWith('unreachable'))
   return { healthy, probe, allBusy }
 }
 

@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import {
   useListingOwnership,
   useListingOwnershipAction,
+  useListingOwnershipOptions,
   useOwnedListing,
 } from '@/hooks/useListingOwnership';
 import {
@@ -47,6 +48,8 @@ function ClaimForm({
 }) {
   const { t } = useTranslation();
   const action = useListingOwnershipAction();
+  const codeAction = useListingOwnershipAction();
+  const options = useListingOwnershipOptions(type, id);
   const [evidenceUrl, setEvidenceUrl] = useState('');
   const [notes, setNotes] = useState('');
   function submit(event: FormEvent) {
@@ -58,6 +61,62 @@ function ClaimForm({
       <h2 className="text-xl font-semibold">
         {t('ownership.claim', 'Claim listing')}: {name}
       </h2>
+      {options.data?.domain_match && (
+        <div className="grid gap-2 rounded-element bg-muted p-4">
+          <p>
+            {options.data.domain_instant
+              ? t(
+                  'ownership.domainMatchHelp',
+                  "Your account email uses this listing's website domain. You can verify ownership right away.",
+                )
+              : t(
+                  'ownership.domainReviewHelp',
+                  "Your account email matches this listing's website. Send the claim and an admin will confirm it.",
+                )}
+          </p>
+          <Button
+            type="button"
+            onClick={() => action.mutate({ kind: 'domainClaim', type, id })}
+            disabled={action.isPending || action.isSuccess}
+          >
+            {options.data.domain_instant
+              ? t('ownership.domainMatchVerify', 'Verify with my email domain')
+              : t('ownership.domainReviewClaim', 'Claim with my email domain')}
+          </Button>
+        </div>
+      )}
+      {options.data?.code_available && options.data.listed_email_masked && (
+        <div className="grid gap-2 rounded-element bg-muted p-4">
+          <p>
+            {t(
+              'ownership.codeHelp',
+              'Prove you run this listing: we send a one-time link to the email address on the listing. Open it within 24 hours with this account.',
+            )}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => codeAction.mutate({ kind: 'requestCode', type, id })}
+            disabled={codeAction.isPending || codeAction.isSuccess}
+          >
+            {t('ownership.codeSend', 'Email a link to {{email}}', {
+              email: options.data.listed_email_masked,
+            })}
+          </Button>
+          {codeAction.isSuccess && (
+            <p role="status">
+              {t('ownership.codeSent', 'Link sent to {{email}}. It works for 24 hours.', {
+                email: options.data.listed_email_masked,
+              })}
+            </p>
+          )}
+          {codeAction.error && (
+            <p role="alert" className="text-destructive">
+              {codeAction.error.message}
+            </p>
+          )}
+        </div>
+      )}
       <p>
         {t(
           'ownership.evidenceHelp',
@@ -266,12 +325,18 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
       {claim.review_notes && <p>{claim.review_notes}</p>}
       {review ? (
         <>
-          <LocalizedLink
-            className="underline"
-            to={listingPublicPath(claim.entity_type, claim.entity_id)}
-          >
-            {t('ownership.view', 'View listing')}
-          </LocalizedLink>
+          {claim.listing_slug ? (
+            <LocalizedLink
+              className="underline"
+              to={listingPublicPath(claim.entity_type, claim.listing_slug)}
+            >
+              {t('ownership.view', 'View listing')}
+            </LocalizedLink>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t('ownership.listingGone', 'Listing no longer published')}
+            </p>
+          )}
           <p className="break-all text-sm">
             {t('ownership.claimant', 'Claimant')}: {claim.user_id}
           </p>

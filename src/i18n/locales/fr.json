@@ -884,7 +884,54 @@
         "other": "Autre"
       },
       "date": "Date",
-      "splitAmong": "Partager entre"
+      "splitAmong": "Partager entre",
+      "editExpense": "Modifier la dépense",
+      "saveExpense": "Enregistrer",
+      "expenseUpdated": "Dépense mise à jour",
+      "updateFailed": "Impossible d'enregistrer la dépense",
+      "editAria": "Modifier {{title}}",
+      "paidByLabel": "Payé par",
+      "paidByName": "Payé par {{name}}",
+      "yourShareOf": "Ta part {{amount}}",
+      "notes": "Notes",
+      "payments": "Paiements",
+      "exportCsv": "Exporter en CSV",
+      "bundleBookings": "Regrouper les réservations",
+      "estimateCosts": "Estimer les coûts",
+      "unconvertedItems_one": "{{count}} élément ignoré (devise inconnue)",
+      "unconvertedItems_other": "{{count}} éléments ignorés (devise inconnue)",
+      "export": {
+        "type": "Type",
+        "expense": "Dépense",
+        "payment": "Paiement"
+      },
+      "split": {
+        "label": "Répartition",
+        "mode": {
+          "evenly": "À parts égales",
+          "shares": "Par parts",
+          "percentage": "Par pourcentage",
+          "amount": "Par montant"
+        },
+        "needPeople": "Choisis au moins une personne pour la répartition.",
+        "invalidValue": "Chaque valeur doit être positive ou nulle.",
+        "sharesZero": "Les parts doivent totaliser plus de zéro.",
+        "percentOff": "Les pourcentages totalisent {{sum}} %, pas 100 %.",
+        "amountLeft": "Il reste {{amount}} à répartir.",
+        "amountOver": "{{amount}} de plus que le total.",
+        "valueFor": "Valeur pour {{name}}"
+      },
+      "payment": {
+        "title": "Enregistrer un paiement",
+        "description": "Argent qu’un membre a remboursé à un autre. Il équilibre les soldes et ne compte pas comme une dépense.",
+        "from": "De",
+        "to": "À",
+        "save": "Enregistrer le paiement",
+        "recorded": "Paiement enregistré",
+        "failed": "Impossible d'enregistrer le paiement",
+        "samePerson": "Choisis deux personnes différentes.",
+        "itemTitle": "{{from}} a payé {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Pas encore de réservations",
@@ -1493,6 +1540,22 @@
     },
     "localContext": {
       "explore": "Voir le quartier"
+    },
+    "split": {
+      "title": "Équilibrer les comptes",
+      "suggestedTransfers": "Virements suggérés",
+      "skipped_one": "{{count}} élément dans une autre devise exclu",
+      "skipped_other": "{{count}} éléments dans d’autres devises exclus",
+      "youAreOwed": "On te doit {{amount}}",
+      "youOwe": "Tu dois {{amount}}",
+      "youAreSettled": "Tes comptes sont équilibrés",
+      "allSettled": "Tout le monde est à l’équilibre.",
+      "paidAndShare": "Payé {{paid}} · part {{share}}",
+      "isOwed": "à recevoir",
+      "owes": "doit",
+      "pays": "paie",
+      "markPaid": "Marquer payé",
+      "markPaidAria": "Marquer comme payé : {{from}} verse {{amount}} à {{to}}"
     }
   },
   "auth": {
@@ -10106,7 +10169,32 @@
       "external_url": "URL du produit",
       "price": "Prix",
       "currency": "Devise"
-    }
+    },
+    "domainMatchHelp": "L'e-mail de ton compte utilise le domaine du site web de cette fiche. Tu peux vérifier la propriété immédiatement.",
+    "domainMatchVerify": "Vérifier avec le domaine de mon e-mail",
+    "domainReviewHelp": "L'e-mail de ton compte correspond au site web de cette fiche. Envoie la demande et un admin la confirmera.",
+    "domainReviewClaim": "Revendiquer avec le domaine de mon e-mail",
+    "listingGone": "Fiche plus publiée",
+    "codeHelp": "Prouvez que vous gérez cette fiche : nous envoyons un lien à usage unique à l'adresse e-mail indiquée sur la fiche. Ouvrez-le dans les 24 heures avec ce compte.",
+    "codeSend": "Envoyer un lien à {{email}}",
+    "codeSent": "Lien envoyé à {{email}}. Il est valable 24 heures."
+  },
+  "claimInvitation": {
+    "title": "Gérer une fiche",
+    "intro": "Ce lien a été envoyé à {{email}}, l'adresse indiquée sur cette fiche. Gérez la fiche pour mettre à jour ses informations sur queer.guide.",
+    "sameAccount": "Utilisez le compte queer.guide qui a demandé ce lien.",
+    "accept": "Gérer cette fiche",
+    "signIn": "Se connecter pour gérer cette fiche",
+    "decline": "Ce n'était pas moi",
+    "verified": "Vous gérez maintenant cette fiche.",
+    "pending": "Votre demande est enregistrée. Un administrateur l'examinera et vous enverra le résultat par e-mail.",
+    "openListings": "Ouvrir mes fiches",
+    "declined": "Merci. Nous n'enverrons plus de liens à cette adresse.",
+    "expired": "Ce lien a expiré.",
+    "used": "Ce lien a déjà été utilisé.",
+    "invalid": "Ce lien n'est pas valide.",
+    "wrongAccount": "Vous êtes connecté avec un autre compte que celui qui a demandé ce lien. Déconnectez-vous, puis reconnectez-vous avec ce compte.",
+    "signOut": "Se déconnecter"
   },
   "provenance": {
     "title": "Provenance",

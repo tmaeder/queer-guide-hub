@@ -128,6 +128,7 @@
     "/city/:slug",
     "/city/compare",
     "/claim-username",
+    "/claim/:token",
     "/code-licence",
     "/code-of-conduct",
     "/community",

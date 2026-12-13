@@ -179,6 +179,21 @@ describe('public/umami.js — URL normalization', () => {
     expect(beacons()[0].body.url).toBe('/travel?q=berlin');
   });
 
+  it('records claim and invite links without their token, and drops ?redirect=', () => {
+    go('/de/claim/' + 'a'.repeat(64));
+    loadTracker();
+    vi.advanceTimersByTime(400);
+    history.pushState({}, '', '/meet/groups/invite/' + 'b'.repeat(64));
+    vi.advanceTimersByTime(400);
+    history.pushState({}, '', '/auth?redirect=' + encodeURIComponent('/claim/' + 'a'.repeat(64)));
+    vi.advanceTimersByTime(400);
+    expect(beacons().map((b) => b.body.url)).toEqual([
+      '/claim/:token',
+      '/meet/groups/invite/:token',
+      '/auth',
+    ]);
+  });
+
   it('treats two ?section= values of one page as the same page view', () => {
     go('/travel');
     loadTracker();

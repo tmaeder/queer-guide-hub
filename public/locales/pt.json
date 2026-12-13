@@ -880,7 +880,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "Editar despesa",
+      "saveExpense": "Salvar",
+      "expenseUpdated": "Despesa atualizada",
+      "updateFailed": "Não foi possível salvar a despesa",
+      "editAria": "Editar {{title}}",
+      "paidByLabel": "Pago por",
+      "paidByName": "Pago por {{name}}",
+      "yourShareOf": "Sua parte {{amount}}",
+      "notes": "Notas",
+      "payments": "Pagamentos",
+      "exportCsv": "Exportar CSV",
+      "bundleBookings": "Agrupar reservas",
+      "estimateCosts": "Estimar custos",
+      "unconvertedItems_one": "{{count}} item ignorado (moeda desconhecida)",
+      "unconvertedItems_other": "{{count}} itens ignorados (moeda desconhecida)",
+      "export": {
+        "type": "Tipo",
+        "expense": "Despesa",
+        "payment": "Pagamento"
+      },
+      "split": {
+        "label": "Divisão",
+        "mode": {
+          "evenly": "Igualmente",
+          "shares": "Por cotas",
+          "percentage": "Por porcentagem",
+          "amount": "Por valor"
+        },
+        "needPeople": "Escolha pelo menos uma pessoa para dividir.",
+        "invalidValue": "Cada valor deve ser zero ou maior.",
+        "sharesZero": "As cotas devem somar mais que zero.",
+        "percentOff": "As porcentagens somam {{sum}}%, não 100%.",
+        "amountLeft": "Faltam {{amount}} para distribuir.",
+        "amountOver": "{{amount}} a mais que o total.",
+        "valueFor": "Valor para {{name}}"
+      },
+      "payment": {
+        "title": "Registrar um pagamento",
+        "description": "Dinheiro que um membro devolveu a outro. Acerta os saldos e não conta como gasto.",
+        "from": "De",
+        "to": "Para",
+        "save": "Registrar pagamento",
+        "recorded": "Pagamento registrado",
+        "failed": "Não foi possível registrar o pagamento",
+        "samePerson": "Escolha duas pessoas diferentes.",
+        "itemTitle": "{{from}} pagou {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Sem reservas ainda",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Ver o bairro"
+    },
+    "split": {
+      "title": "Acertar contas",
+      "suggestedTransfers": "Transferências sugeridas",
+      "skipped_one": "{{count}} item em outra moeda excluído",
+      "skipped_other": "{{count}} itens em outras moedas excluídos",
+      "youAreOwed": "Devem a você {{amount}}",
+      "youOwe": "Você deve {{amount}}",
+      "youAreSettled": "Suas contas estão acertadas",
+      "allSettled": "Todos estão com as contas acertadas.",
+      "paidAndShare": "Pagou {{paid}} · parte {{share}}",
+      "isOwed": "a receber",
+      "owes": "deve",
+      "pays": "paga",
+      "markPaid": "Marcar como pago",
+      "markPaidAria": "Marcar como pago: {{from}} paga {{amount}} a {{to}}"
     }
   },
   "auth": {
@@ -10102,7 +10165,32 @@
       "external_url": "URL do produto",
       "price": "Preço",
       "currency": "Moeda"
-    }
+    },
+    "domainMatchHelp": "O e-mail da tua conta usa o domínio do site desta listagem. Podes verificar a titularidade de imediato.",
+    "domainMatchVerify": "Verificar com o domínio do meu e-mail",
+    "domainReviewHelp": "O e-mail da tua conta corresponde ao site desta listagem. Envia o pedido e um administrador confirma-o.",
+    "domainReviewClaim": "Reivindicar com o domínio do meu e-mail",
+    "listingGone": "Listagem já não publicada",
+    "codeHelp": "Prove que geres esta ficha: enviamos uma ligação de uso único para o e-mail indicado na ficha. Abre-a em 24 horas com esta conta.",
+    "codeSend": "Enviar uma ligação para {{email}}",
+    "codeSent": "Ligação enviada para {{email}}. É válida durante 24 horas."
+  },
+  "claimInvitation": {
+    "title": "Gerir uma ficha",
+    "intro": "Esta ligação foi enviada para {{email}}, o endereço desta ficha. Gere a ficha para atualizar os seus dados no queer.guide.",
+    "sameAccount": "Usa a conta queer.guide que pediu esta ligação.",
+    "accept": "Gerir esta ficha",
+    "signIn": "Inicia sessão para gerir esta ficha",
+    "decline": "Não fui eu",
+    "verified": "Agora geres esta ficha.",
+    "pending": "O teu pedido foi registado. Um administrador vai analisá-lo e enviar-te o resultado por e-mail.",
+    "openListings": "Abrir as minhas fichas",
+    "declined": "Obrigado. Não voltaremos a enviar ligações para este endereço.",
+    "expired": "Esta ligação expirou.",
+    "used": "Esta ligação já foi usada.",
+    "invalid": "Esta ligação não é válida.",
+    "wrongAccount": "Iniciaste sessão com uma conta diferente da que pediu esta ligação. Termina a sessão e inicia-a com essa conta.",
+    "signOut": "Terminar sessão"
   },
   "provenance": {
     "title": "Proveniência",

@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Plus,
   Trash2,
   ArrowRight,
+  Pencil,
+  Download,
+  Banknote,
   Utensils,
   Car,
   Home,
@@ -23,6 +26,11 @@ import { useTripBudget, useBudgetMutations, type BudgetItem } from '@/hooks/useT
 import type { TripMember } from '@/hooks/useTrips';
 import { AddBudgetDialog } from './AddBudgetDialog';
 import { CostSplitSummary } from './CostSplitSummary';
+import { RecordPaymentDialog, type PaymentDraft } from './budget/RecordPaymentDialog';
+import { expenseExportColumns } from './budget/exportExpenses';
+import { formatMoney } from './budget/money';
+import { exportToCsv } from '@/utils/csvExport';
+import { computeShares } from '@/utils/settleUp';
 import { EstimateCostsDialog } from './EstimateCostsDialog';
 import { BookingActivitySection } from './BookingActivitySection';
 import { BundledCheckoutDialog } from './BundledCheckoutDialog';
@@ -102,30 +110,38 @@ const CATEGORY_ICONS: Record<string, typeof Utensils> = {
   other: Package,
 };
 
-function formatAmount(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
-}
+const formatAmount = formatMoney;
 
 interface Props {
   tripId: string;
   members: TripMember[];
   defaultCurrency: string;
+  /** Owners and editors may add, edit and delete; viewers get a read-only list. */
+  canEdit?: boolean;
+  /** Used for the export file name. */
+  tripTitle?: string;
 }
 
-export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
+export function BudgetTab({ tripId, members, defaultCurrency, canEdit = true, tripTitle }: Props) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { items, summary, isLoading } = useTripBudget(tripId, defaultCurrency);
   const { deleteBudgetItem } = useBudgetMutations(tripId);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<BudgetItem | null>(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paymentDraft, setPaymentDraft] = useState<Partial<PaymentDraft> | null>(null);
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [bundleOpen, setBundleOpen] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const { user } = useAuth();
+
+  // Only accepted members can pay or share a cost (the database refuses
+  // anyone else); pending invitees are left out of every picker.
+  const people = useMemo(() => {
+    const accepted = members.filter((m) => m.accepted_at);
+    return accepted.length > 0 ? accepted : members;
+  }, [members]);
 
   // Monochrome — categories are distinguished by a foreground opacity ramp
   // (the former chromatic per-category hues were removed in the monochrome
@@ -151,9 +167,35 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
   };
 
   const categoryLabel = (cat: string) =>
-    t(`trips.budget.category.${cat}`, {
+    t(`trips.budget.categories.${cat}`, {
       defaultValue: cat.charAt(0).toUpperCase() + cat.slice(1),
     });
+
+  const splitModeLabel = (mode: string) =>
+    t(`trips.budget.split.mode.${mode}`, {
+      defaultValue:
+        (
+          {
+            evenly: 'Evenly',
+            shares: 'By shares',
+            percentage: 'By percentage',
+            amount: 'By amount',
+          } as Record<string, string>
+        )[mode] ?? mode,
+    });
+
+  const openNewExpense = () => {
+    setEditingItem(null);
+    setDialogOpen(true);
+  };
+  const openEdit = (item: BudgetItem) => {
+    setEditingItem(item);
+    setDialogOpen(true);
+  };
+  const openPayment = (draft: Partial<PaymentDraft> | null) => {
+    setPaymentDraft(draft);
+    setPaymentOpen(true);
+  };
 
   const handleDelete = (id: string) => {
     deleteBudgetItem.mutate(id, {
@@ -161,26 +203,87 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
       onError: (err) =>
         toast({
           title: t('trips.budget.deleteFailed'),
-          description: String(err),
+          description: err instanceof Error ? err.message : String(err),
           variant: 'destructive',
         }),
     });
     setDeleteConfirmId(null);
   };
 
+  const handleExport = () => {
+    const columns = expenseExportColumns(members, {
+      date: t('trips.budget.date', 'Date'),
+      title: t('trips.budget.titleLabel', 'Title'),
+      category: t('trips.budget.category', 'Category'),
+      amount: t('trips.budget.amount', 'Amount'),
+      currency: t('trips.budget.currency', 'Currency'),
+      paidBy: t('trips.budget.paidByLabel', 'Paid by'),
+      splitMode: t('trips.budget.split.label', 'Split'),
+      type: t('trips.budget.export.type', 'Type'),
+      expense: t('trips.budget.export.expense', 'Expense'),
+      payment: t('trips.budget.export.payment', 'Payment'),
+      notes: t('trips.budget.notes', 'Notes'),
+      unknown: t('trips.budget.unknownMember', 'Unknown'),
+    });
+    const slug = (tripTitle || 'trip')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    exportToCsv([...items].reverse(), columns, `${slug || 'trip'}-expenses.csv`);
+  };
+
+  const dialogs = (
+    <>
+      <AddBudgetDialog
+        open={dialogOpen}
+        onClose={() => {
+          setDialogOpen(false);
+          setEditingItem(null);
+        }}
+        tripId={tripId}
+        members={people}
+        defaultCurrency={defaultCurrency}
+        currentUserId={user?.id}
+        item={editingItem}
+      />
+      <RecordPaymentDialog
+        open={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        tripId={tripId}
+        members={people}
+        defaultCurrency={defaultCurrency}
+        draft={paymentDraft}
+      />
+      <EstimateCostsDialog
+        open={estimateOpen}
+        onClose={() => setEstimateOpen(false)}
+        tripId={tripId}
+        members={people}
+        currentUserId={user?.id}
+      />
+    </>
+  );
+
   if (isLoading) return <PageLoadingState count={3} variant="list" />;
+
+  const expenses = items.filter((i) => !i.is_reimbursement);
+  const payments = items.filter((i) => i.is_reimbursement);
 
   const primaryCurrency = defaultCurrency;
   const chartData = Object.entries(summary.totalByCategory)
     .map(([cat, currencies]) => ({
-      name: cat.charAt(0).toUpperCase() + cat.slice(1),
-      value: currencies[primaryCurrency] || Object.values(currencies)[0] || 0,
+      name: categoryLabel(cat),
+      value:
+        summary.totalByCategoryConverted[cat] ??
+        currencies[primaryCurrency] ??
+        Object.values(currencies)[0] ??
+        0,
       color: categoryColors[cat] || categoryColors.other,
     }))
     .filter((d) => d.value > 0);
 
   const itemsByCategory: Record<string, BudgetItem[]> = {};
-  for (const item of items) {
+  for (const item of expenses) {
     const cat = item.category || 'other';
     if (!itemsByCategory[cat]) itemsByCategory[cat] = [];
     itemsByCategory[cat].push(item);
@@ -200,37 +303,137 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
           <p className="text-sm text-muted-foreground mb-4 max-w-[360px] mx-auto">
             {t('trips.budget.emptyDescription')}
           </p>
-          <div className="flex gap-1 justify-center flex-wrap">
-            <Button variant="brand" onClick={() => setDialogOpen(true)}>
-              <Plus size={16} className="mr-1.5" />
-              {t('trips.budget.addExpense')}
-            </Button>
-            <Button variant="outline" onClick={() => setEstimateOpen(true)}>
-              <Sparkles size={16} className="mr-1.5" />
-              {t('trips.budget.estimateCosts', { defaultValue: 'Estimate costs' })}
-            </Button>
-          </div>
+          {canEdit && (
+            <div className="flex gap-1 justify-center flex-wrap">
+              <Button variant="brand" onClick={openNewExpense}>
+                <Plus size={16} className="mr-1.5" />
+                {t('trips.budget.addExpense')}
+              </Button>
+              <Button variant="outline" onClick={() => setEstimateOpen(true)}>
+                <Sparkles size={16} className="mr-1.5" />
+                {t('trips.budget.estimateCosts', { defaultValue: 'Estimate costs' })}
+              </Button>
+            </div>
+          )}
         </div>
-        <AddBudgetDialog
-          open={dialogOpen}
-          onClose={() => setDialogOpen(false)}
-          tripId={tripId}
-          members={members}
-          defaultCurrency={defaultCurrency}
-        />
-        <EstimateCostsDialog
-          open={estimateOpen}
-          onClose={() => setEstimateOpen(false)}
-          tripId={tripId}
-          members={members}
-          currentUserId={user?.id}
-        />
+        {dialogs}
       </>
     );
   }
 
+  const renderRow = (item: BudgetItem) => {
+    const recipient = item.split_among[0];
+    const myShare =
+      !item.is_reimbursement && user?.id && item.split_among.includes(user.id)
+        ? computeShares({ ...item, amount: Number(item.amount) }).get(user.id)
+        : undefined;
+    return (
+      <Card key={item.id} className="mb-1">
+        <CardContent>
+          <div className="flex items-center gap-[0.3125rem]">
+            <Avatar className="w-8 h-8 text-13">
+              {memberAvatar(item.paid_by) && <AvatarImage src={memberAvatar(item.paid_by)} />}
+              <AvatarFallback>{memberName(item.paid_by)[0]?.toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold truncate">
+                {item.is_reimbursement
+                  ? t('trips.budget.payment.itemTitle', {
+                      defaultValue: '{{from}} paid {{to}}',
+                      from: memberName(item.paid_by),
+                      to: memberName(recipient),
+                    })
+                  : item.title}
+              </p>
+              <div className="flex items-center gap-1 flex-wrap text-muted-foreground">
+                {item.date && <span className="text-xs">{item.date}</span>}
+                {!item.is_reimbursement && (
+                  <span className="text-xs">
+                    {t('trips.budget.paidByName', {
+                      defaultValue: 'Paid by {{name}}',
+                      name: memberName(item.paid_by),
+                    })}
+                  </span>
+                )}
+                {!item.is_reimbursement && item.split_among.length > 1 && (
+                  <Badge variant="outline">
+                    {t('trips.budget.splitWays', { count: item.split_among.length })}
+                  </Badge>
+                )}
+                {!item.is_reimbursement && item.split_mode !== 'evenly' && (
+                  <Badge variant="outline">{splitModeLabel(item.split_mode)}</Badge>
+                )}
+                {myShare != null && (
+                  <span className="text-xs tabular-nums">
+                    {t('trips.budget.yourShareOf', {
+                      defaultValue: 'Your share {{amount}}',
+                      amount: formatAmount(myShare, item.currency),
+                    })}
+                  </span>
+                )}
+              </div>
+              {item.notes && (
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.notes}</p>
+              )}
+            </div>
+            <span className="text-sm font-bold tabular-nums">
+              {formatAmount(Number(item.amount), item.currency)}
+            </span>
+            {canEdit && !item.is_reimbursement && (
+              <Button
+                variant="ghost"
+                className="h-7 w-7 p-0 opacity-60 hover:opacity-100 transition-opacity duration-fast"
+                onClick={() => openEdit(item)}
+                aria-label={t('trips.budget.editAria', {
+                  defaultValue: 'Edit {{title}}',
+                  title: item.title,
+                })}
+              >
+                <Pencil size={14} />
+              </Button>
+            )}
+            {canEdit && (
+              <Button
+                variant="ghost"
+                className="h-7 w-7 p-0 opacity-45 hover:opacity-100 hover:text-destructive transition-[opacity,color] duration-fast"
+                onClick={() => setDeleteConfirmId(item.id)}
+                aria-label={t('trips.budget.deleteAria')}
+              >
+                <Trash2 size={14} />
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
     <div>
+      {/* Toolbar */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        {canEdit && (
+          <>
+            <Button variant="brand" size="sm" onClick={openNewExpense}>
+              <Plus size={14} className="mr-1.5" />
+              {t('trips.budget.addExpense')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => openPayment(null)}>
+              <Banknote size={14} className="mr-1.5" />
+              {t('trips.budget.payment.title', 'Record a payment')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setEstimateOpen(true)}>
+              <Sparkles size={14} className="mr-1.5" />
+              {t('trips.budget.estimateCosts', { defaultValue: 'Estimate costs' })}
+            </Button>
+          </>
+        )}
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <Download size={14} className="mr-1.5" />
+          {t('trips.budget.exportCsv', 'Export CSV')}
+        </Button>
+      </div>
+
       {/* Summary card */}
       <Card>
         <CardContent>
@@ -239,7 +442,7 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
               {t('trips.budget.totalSpend')}
             </span>
             <Badge variant="secondary">
-              {t('trips.budget.membersCount', { count: members.length })}
+              {t('trips.budget.membersCount', { count: people.length })}
             </Badge>
           </div>
           <div className="flex items-baseline gap-4 flex-wrap">
@@ -256,16 +459,20 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
                   )
                 </span>
               </>
-            ) : (
+            ) : Object.keys(summary.totalByCurrency).length > 0 ? (
               Object.entries(summary.totalByCurrency).map(([cur, total]) => (
                 <span key={cur} className="text-2xl md:text-headline font-bold tabular-nums">
                   {formatAmount(total, cur)}
                 </span>
               ))
+            ) : (
+              <span className="text-2xl md:text-headline font-bold tabular-nums">
+                {formatAmount(0, defaultCurrency)}
+              </span>
             )}
           </div>
           <span className="text-xs text-muted-foreground block mt-0.5">
-            {t('trips.budget.itemsCount', { count: items.length })}
+            {t('trips.budget.itemsCount', { count: expenses.length })}
             {summary.unconvertedCount > 0 &&
               ` · ${t('trips.budget.unconvertedItems', { count: summary.unconvertedCount, defaultValue: '{{count}} item(s) skipped (unknown currency)' })}`}
           </span>
@@ -299,6 +506,22 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
         </Card>
       )}
 
+      <CostSplitSummary
+        items={items}
+        members={members}
+        defaultCurrency={defaultCurrency}
+        currentUserId={user?.id}
+        canRecord={canEdit}
+        onSettle={(s) =>
+          openPayment({
+            from: s.from_user_id,
+            to: s.to_user_id,
+            amount: s.amount,
+            currency: defaultCurrency,
+          })
+        }
+      />
+
       {/* Expenses grouped by category */}
       {Object.entries(itemsByCategory).map(([cat, catItems]) => {
         const Icon = CATEGORY_ICONS[cat] || Package;
@@ -329,126 +552,36 @@ export function BudgetTab({ tripId, members, defaultCurrency }: Props) {
               </div>
             </div>
 
-            {catItems.map((item) => (
-              <Card key={item.id} className="mb-1">
-                <CardContent>
-                  <div className="flex items-center gap-[0.3125rem]">
-                    <Avatar className="w-8 h-8 text-13">
-                      {memberAvatar(item.paid_by) && (
-                        <AvatarImage src={memberAvatar(item.paid_by)} />
-                      )}
-                      <AvatarFallback>{memberName(item.paid_by)[0]?.toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate">{item.title}</p>
-                      <div className="flex items-center gap-1 flex-wrap text-muted-foreground">
-                        {item.date && <span className="text-xs">{item.date}</span>}
-                        <span className="text-xs">
-                          {t('trips.budget.paidBy', { name: memberName(item.paid_by) })}
-                        </span>
-                        {item.split_among.length > 1 && (
-                          <Badge variant="outline">
-                            {t('trips.budget.splitWays', { count: item.split_among.length })}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold tabular-nums">
-                      {formatAmount(Number(item.amount), item.currency)}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      className="h-7 w-7 p-0 opacity-45 hover:opacity-100 hover:text-destructive transition-[opacity,color] duration-fast"
-                      onClick={() => setDeleteConfirmId(item.id)}
-                      aria-label={t('trips.budget.deleteAria')}
-                    >
-                      <Trash2 size={14} />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {catItems.map(renderRow)}
           </div>
         );
       })}
 
-      {/* Settlements */}
-      {Object.keys(summary.perPersonBalance).length > 0 && (
+      {/* Payments between members */}
+      {payments.length > 0 && (
         <div className="mt-4">
-          <div className="mb-2" />
-          <span className="uppercase tracking-[0.06em] font-bold text-muted-foreground text-xs2 block mb-1">
-            {t('trips.budget.settlements')}
-          </span>
-          {Object.entries(summary.perPersonBalance).map(([cur, settlements]) =>
-            settlements.map((s, i) => (
-              <Card key={`${cur}-${i}`} className="mb-1">
-                <CardContent>
-                  <div className="flex items-center gap-2">
-                    <Avatar className="w-6 h-6 text-xs2">
-                      {memberAvatar(s.from) && <AvatarImage src={memberAvatar(s.from)} />}
-                      <AvatarFallback>{memberName(s.from)[0]?.toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm">{memberName(s.from)}</span>
-                    <ArrowRight size={14} className="text-muted-foreground" />
-                    <Avatar className="w-6 h-6 text-xs2">
-                      {memberAvatar(s.to) && <AvatarImage src={memberAvatar(s.to)} />}
-                      <AvatarFallback>{memberName(s.to)[0]?.toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm">{memberName(s.to)}</span>
-                    <span className="text-sm font-bold ml-auto">{formatAmount(s.amount, cur)}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            )),
-          )}
+          <div className="flex items-center gap-1 mb-[0.3125rem]">
+            <div className="w-7 h-7 rounded-badge flex items-center justify-center bg-muted">
+              <ArrowRight size={14} />
+            </div>
+            <span className="font-bold text-sm">{t('trips.budget.payments', 'Payments')}</span>
+          </div>
+          {payments.map(renderRow)}
         </div>
       )}
-
-      {/* FABs */}
-      <Button
-        variant="outline"
-        className="fixed bottom-[84px] right-7 h-10 w-10 p-0 rounded-full bg-surface-container"
-        onClick={() => setEstimateOpen(true)}
-        aria-label={t('trips.budget.estimateCosts', { defaultValue: 'Estimate costs' })}
-      >
-        <Sparkles size={18} />
-      </Button>
-      <Button
-        className="fixed bottom-6 right-6 h-14 w-14 p-0 rounded-full text-white hover:opacity-90"
-        style={{ backgroundColor: brand }}
-        onClick={() => setDialogOpen(true)}
-      >
-        <Plus size={22} />
-      </Button>
-
-      <AddBudgetDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        tripId={tripId}
-        members={members}
-        defaultCurrency={defaultCurrency}
-      />
-
-      <EstimateCostsDialog
-        open={estimateOpen}
-        onClose={() => setEstimateOpen(false)}
-        tripId={tripId}
-        members={members}
-        currentUserId={user?.id}
-      />
-
-      <CostSplitSummary tripId={tripId} members={members} defaultCurrency={defaultCurrency} />
 
       <div className="mt-4">
         <Button variant="outline" size="sm" onClick={() => setBundleOpen(true)}>
           <Wallet size={14} className="mr-1.5" />
-          Bundle bookings
+          {t('trips.budget.bundleBookings', 'Bundle bookings')}
         </Button>
       </div>
 
       <BookingActivitySection tripId={tripId} />
 
       <BundledCheckoutDialog open={bundleOpen} onOpenChange={setBundleOpen} tripId={tripId} />
+
+      {dialogs}
 
       {/* Delete confirmation */}
       <Dialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>

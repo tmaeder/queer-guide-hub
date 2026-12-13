@@ -880,7 +880,54 @@
         "other": "Sonstiges"
       },
       "date": "Datum",
-      "splitAmong": "Aufteilen unter"
+      "splitAmong": "Aufteilen unter",
+      "editExpense": "Ausgabe bearbeiten",
+      "saveExpense": "Speichern",
+      "expenseUpdated": "Ausgabe aktualisiert",
+      "updateFailed": "Ausgabe konnte nicht gespeichert werden",
+      "editAria": "{{title}} bearbeiten",
+      "paidByLabel": "Bezahlt von",
+      "paidByName": "Bezahlt von {{name}}",
+      "yourShareOf": "Dein Anteil {{amount}}",
+      "notes": "Notizen",
+      "payments": "Zahlungen",
+      "exportCsv": "CSV exportieren",
+      "bundleBookings": "Buchungen bündeln",
+      "estimateCosts": "Kosten schätzen",
+      "unconvertedItems_one": "{{count}} Eintrag übersprungen (unbekannte Währung)",
+      "unconvertedItems_other": "{{count}} Einträge übersprungen (unbekannte Währung)",
+      "export": {
+        "type": "Typ",
+        "expense": "Ausgabe",
+        "payment": "Zahlung"
+      },
+      "split": {
+        "label": "Aufteilung",
+        "mode": {
+          "evenly": "Gleichmäßig",
+          "shares": "Nach Anteilen",
+          "percentage": "Nach Prozent",
+          "amount": "Nach Betrag"
+        },
+        "needPeople": "Wähle mindestens eine Person für die Aufteilung.",
+        "invalidValue": "Jeder Wert muss null oder größer sein.",
+        "sharesZero": "Die Anteile müssen zusammen mehr als null ergeben.",
+        "percentOff": "Die Prozente ergeben {{sum}} %, nicht 100 %.",
+        "amountLeft": "{{amount}} noch zu verteilen.",
+        "amountOver": "{{amount}} mehr als der Gesamtbetrag.",
+        "valueFor": "Wert für {{name}}"
+      },
+      "payment": {
+        "title": "Zahlung erfassen",
+        "description": "Geld, das ein Mitglied einem anderen zurückgezahlt hat. Es gleicht Salden aus und zählt nicht als Ausgabe.",
+        "from": "Von",
+        "to": "An",
+        "save": "Zahlung erfassen",
+        "recorded": "Zahlung erfasst",
+        "failed": "Zahlung konnte nicht erfasst werden",
+        "samePerson": "Wähle zwei verschiedene Personen.",
+        "itemTitle": "{{from}} hat {{to}} bezahlt"
+      }
     },
     "reservations": {
       "emptyTitle": "Noch keine Buchungen",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Zum Viertel"
+    },
+    "split": {
+      "title": "Abrechnen",
+      "suggestedTransfers": "Vorgeschlagene Überweisungen",
+      "skipped_one": "{{count}} Eintrag in anderer Währung ausgeschlossen",
+      "skipped_other": "{{count}} Einträge in anderen Währungen ausgeschlossen",
+      "youAreOwed": "Dir werden {{amount}} geschuldet",
+      "youOwe": "Du schuldest {{amount}}",
+      "youAreSettled": "Du bist ausgeglichen",
+      "allSettled": "Alle sind ausgeglichen.",
+      "paidAndShare": "Bezahlt {{paid}} · Anteil {{share}}",
+      "isOwed": "bekommt Geld",
+      "owes": "schuldet",
+      "pays": "zahlt an",
+      "markPaid": "Als bezahlt markieren",
+      "markPaidAria": "Zahlung von {{from}} an {{to}} über {{amount}} als bezahlt markieren"
     }
   },
   "help": {
@@ -10040,6 +10103,11 @@
     "joining": "Wird beigetreten…"
   },
   "ownership": {
+    "domainMatchHelp": "Deine Konto-E-Mail nutzt die Domain der Website dieses Eintrags. Du kannst die Inhaberschaft sofort bestätigen.",
+    "domainMatchVerify": "Mit meiner E-Mail-Domain bestätigen",
+    "domainReviewHelp": "Deine Konto-E-Mail passt zur Website dieses Eintrags. Sende den Anspruch, ein Admin bestätigt ihn.",
+    "domainReviewClaim": "Mit meiner E-Mail-Domain beanspruchen",
+    "listingGone": "Eintrag nicht mehr veröffentlicht",
     "title": "Meine Einträge",
     "entry": "Eintrag beanspruchen oder verwalten",
     "claim": "Eintrag beanspruchen",
@@ -10102,7 +10170,27 @@
       "currency": "Währung"
     },
     "accountEmail": "Bestätigte Konto-E-Mail",
-    "pages": "Eintragsseiten"
+    "pages": "Eintragsseiten",
+    "codeHelp": "Zeig, dass du diesen Eintrag betreibst: Wir senden einen Einmal-Link an die E-Mail-Adresse im Eintrag. Öffne ihn innerhalb von 24 Stunden mit diesem Konto.",
+    "codeSend": "Link an {{email}} senden",
+    "codeSent": "Link an {{email}} gesendet. Er gilt 24 Stunden."
+  },
+  "claimInvitation": {
+    "title": "Eintrag verwalten",
+    "intro": "Dieser Link ging an {{email}}, die Adresse in diesem Eintrag. Verwalte den Eintrag, um seine Angaben auf queer.guide zu aktualisieren.",
+    "sameAccount": "Nutze das queer.guide-Konto, das den Link angefordert hat.",
+    "accept": "Diesen Eintrag verwalten",
+    "signIn": "Anmelden und Eintrag verwalten",
+    "decline": "Das war ich nicht",
+    "verified": "Du verwaltest diesen Eintrag jetzt.",
+    "pending": "Deine Anfrage ist eingegangen. Ein Admin prüft sie und schickt dir das Ergebnis per E-Mail.",
+    "openListings": "Meine Einträge öffnen",
+    "declined": "Danke. Wir senden keine Links mehr an diese Adresse.",
+    "expired": "Dieser Link ist abgelaufen.",
+    "used": "Dieser Link wurde schon verwendet.",
+    "invalid": "Dieser Link ist ungültig.",
+    "wrongAccount": "Du bist mit einem anderen Konto angemeldet als dem, das den Link angefordert hat. Melde dich ab und mit diesem Konto wieder an.",
+    "signOut": "Abmelden"
   },
   "provenance": {
     "title": "Herkunft",

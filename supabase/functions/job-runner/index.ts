@@ -16,7 +16,19 @@ import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInt
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { claimAndRun, type RunnerDeps } from '../_shared/job-runtime/runner.ts'
 
-const CLAIM_LIMIT = 6
+/**
+ * Jobs claimed per invocation. job_runtime_tick wakes this function every 30
+ * seconds, so this number caps how many jobs the runtime starts per hour
+ * (~115 invocations an hour on prod). At 6 that was ~700/h, and every
+ * invocation was full from 2026-12-12 on: the email ticks added ~290 jobs/h at
+ * priority 20, priority 100 kept a queue of ~30 and priority 150/200 stopped
+ * (translations waited up to 18 h). Demand measured then was ~920/h.
+ *
+ * Concurrency is still bounded by job_claim's own running cap (p_max_running,
+ * default 12), which this must not exceed: a claim never returns more jobs than
+ * free running slots. Most jobs take seconds, so ~12 slots are rarely in use.
+ */
+const CLAIM_LIMIT = 12
 
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const r = await callRpc<T>(fn, args, 20_000)

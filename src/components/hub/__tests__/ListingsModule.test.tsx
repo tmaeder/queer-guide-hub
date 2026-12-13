@@ -11,6 +11,20 @@ const state = vi.hoisted(() => ({
   userId: 'owner',
   mutate: vi.fn(),
   actionError: null as Error | null,
+  options: {
+    domain_match: false,
+    domain_instant: false,
+    listed_email_masked: null as string | null,
+    code_available: false,
+  },
+}));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, fallback?: unknown, opts?: Record<string, string>) => {
+      const text = typeof fallback === 'string' ? fallback : key;
+      return opts ? text.replace(/\{\{(\w+)\}\}/g, (_, k: string) => opts[k] ?? '') : text;
+    },
+  }),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: state.userId } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
@@ -18,6 +32,7 @@ vi.mock('@/hooks/useAdminRoles', () => ({
 }));
 vi.mock('@/hooks/useListingOwnership', () => ({
   useListingOwnership: () => ({ data: state.claims, isPending: false, error: null }),
+  useListingOwnershipOptions: () => ({ data: state.options }),
   useListingOwnershipAction: () => ({
     mutate: state.mutate,
     isPending: false,
@@ -62,6 +77,12 @@ beforeEach(() => {
   state.userId = 'owner';
   state.mutate.mockReset();
   state.actionError = null;
+  state.options = {
+    domain_match: false,
+    domain_instant: false,
+    listed_email_masked: null,
+    code_available: false,
+  };
 });
 
 describe('listing ownership workspace', () => {
@@ -166,5 +187,65 @@ describe('listing ownership workspace', () => {
     state.actionError = new Error('Listing changed. Reload before saving.');
     renderModule();
     expect(screen.getByRole('alert')).toHaveTextContent('Listing changed. Reload before saving.');
+  });
+
+  it('links review rows to the listing slug, not its id', () => {
+    state.admin = true;
+    state.claims = [{ ...claim, listing_slug: 'test-venue' }];
+    renderModule('/admin/ownership', true);
+    const link = screen.getByRole('link', { name: 'View listing' });
+    expect(link.getAttribute('href')).toContain('/venues/test-venue');
+    expect(link.getAttribute('href')).not.toContain(claim.entity_id);
+  });
+
+  const claimPath = `/hub/listings?type=venues&id=${claim.entity_id}&name=Test+venue`;
+
+  it('offers one-click verification when the email domain matches instantly', async () => {
+    state.options = { ...state.options, domain_match: true, domain_instant: true };
+    renderModule(claimPath);
+    await userEvent.click(screen.getByRole('button', { name: 'Verify with my email domain' }));
+    expect(state.mutate).toHaveBeenCalledWith({
+      kind: 'domainClaim',
+      type: 'venues',
+      id: claim.entity_id,
+    });
+  });
+
+  it('sends a domain claim for admin review when the match is not instant', async () => {
+    state.options = { ...state.options, domain_match: true, domain_instant: false };
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: 'Verify with my email domain' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Claim with my email domain' }));
+    expect(state.mutate).toHaveBeenCalledWith({
+      kind: 'domainClaim',
+      type: 'venues',
+      id: claim.entity_id,
+    });
+  });
+
+  it('hides the domain button when the domain does not match', () => {
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: /email domain/ })).toBeNull();
+  });
+
+  it('offers to email a link to the listed address', async () => {
+    state.options = {
+      domain_match: false,
+      domain_instant: false,
+      listed_email_masked: 'i***@bar.example',
+      code_available: true,
+    };
+    renderModule(claimPath);
+    await userEvent.click(screen.getByRole('button', { name: 'Email a link to i***@bar.example' }));
+    expect(state.mutate).toHaveBeenCalledWith({
+      kind: 'requestCode',
+      type: 'venues',
+      id: claim.entity_id,
+    });
+  });
+
+  it('hides the email-link block when the listing has no email', () => {
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: /Email a link/ })).toBeNull();
   });
 });

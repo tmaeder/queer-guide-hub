@@ -880,7 +880,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "支出を編集",
+      "saveExpense": "保存",
+      "expenseUpdated": "支出を更新しました",
+      "updateFailed": "支出を保存できませんでした",
+      "editAria": "{{title}}を編集",
+      "paidByLabel": "支払った人",
+      "paidByName": "{{name}}が支払い",
+      "yourShareOf": "あなたの負担 {{amount}}",
+      "notes": "メモ",
+      "payments": "支払い",
+      "exportCsv": "CSVを書き出す",
+      "bundleBookings": "予約をまとめる",
+      "estimateCosts": "費用を見積もる",
+      "unconvertedItems_one": "{{count}}件をスキップ(不明な通貨)",
+      "unconvertedItems_other": "{{count}}件をスキップ(不明な通貨)",
+      "export": {
+        "type": "種類",
+        "expense": "支出",
+        "payment": "支払い"
+      },
+      "split": {
+        "label": "分け方",
+        "mode": {
+          "evenly": "均等",
+          "shares": "口数で",
+          "percentage": "割合で",
+          "amount": "金額で"
+        },
+        "needPeople": "分ける相手を1人以上選んでください。",
+        "invalidValue": "すべての値は0以上にしてください。",
+        "sharesZero": "口数の合計は0より大きくしてください。",
+        "percentOff": "割合の合計が{{sum}}%です(100%にしてください)。",
+        "amountLeft": "あと{{amount}}を割り当ててください。",
+        "amountOver": "合計より{{amount}}多いです。",
+        "valueFor": "{{name}}の値"
+      },
+      "payment": {
+        "title": "支払いを記録",
+        "description": "メンバー間で返金したお金です。残高を精算し、支出には含まれません。",
+        "from": "支払った人",
+        "to": "受け取った人",
+        "save": "支払いを記録",
+        "recorded": "支払いを記録しました",
+        "failed": "支払いを記録できませんでした",
+        "samePerson": "異なる2人を選んでください。",
+        "itemTitle": "{{from}}が{{to}}に支払い"
+      }
     },
     "reservations": {
       "emptyTitle": "予約はまだありません",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "エリアを見る"
+    },
+    "split": {
+      "title": "精算",
+      "suggestedTransfers": "おすすめの送金",
+      "skipped_one": "他通貨の{{count}}件を除外",
+      "skipped_other": "他通貨の{{count}}件を除外",
+      "youAreOwed": "あなたへの未払い:{{amount}}",
+      "youOwe": "あなたの支払い残り:{{amount}}",
+      "youAreSettled": "精算済みです",
+      "allSettled": "全員精算済みです。",
+      "paidAndShare": "支払い {{paid}} · 負担 {{share}}",
+      "isOwed": "受け取り",
+      "owes": "支払い",
+      "pays": "→",
+      "markPaid": "支払済みにする",
+      "markPaidAria": "{{from}}から{{to}}への{{amount}}を支払済みにする"
     }
   },
   "auth": {
@@ -10102,7 +10165,32 @@
       "external_url": "商品URL",
       "price": "価格",
       "currency": "通貨"
-    }
+    },
+    "domainMatchHelp": "アカウントのメールアドレスが、このリスティングのウェブサイトと同じドメインです。すぐにオーナーシップを確認できます。",
+    "domainMatchVerify": "メールドメインで確認する",
+    "domainReviewHelp": "アカウントのメールアドレスがこのリスティングのウェブサイトと一致しています。申請を送信すると、管理者が確認します。",
+    "domainReviewClaim": "メールドメインで申請する",
+    "listingGone": "リスティングは公開されていません",
+    "codeHelp": "このリスティングを運営していることを確認します。掲載されているメールアドレスにワンタイムリンクを送ります。24時間以内にこのアカウントで開いてください。",
+    "codeSend": "{{email}} にリンクを送る",
+    "codeSent": "{{email}} にリンクを送りました。24時間有効です。"
+  },
+  "claimInvitation": {
+    "title": "リスティングを管理する",
+    "intro": "このリンクは、このリスティングに掲載されているアドレス {{email}} に送られました。リスティングを管理して、queer.guide上の情報を更新できます。",
+    "sameAccount": "このリンクを依頼した queer.guide アカウントを使ってください。",
+    "accept": "このリスティングを管理する",
+    "signIn": "サインインしてこのリスティングを管理する",
+    "decline": "自分ではありません",
+    "verified": "このリスティングを管理できるようになりました。",
+    "pending": "申請を受け付けました。管理者が確認し、結果をメールでお知らせします。",
+    "openListings": "自分のリスティングを開く",
+    "declined": "ありがとうございます。このアドレスにはもうリンクを送りません。",
+    "expired": "このリンクは期限切れです。",
+    "used": "このリンクはすでに使用されています。",
+    "invalid": "このリンクは無効です。",
+    "wrongAccount": "このリンクを依頼したアカウントとは別のアカウントでサインインしています。サインアウトして、そのアカウントでサインインし直してください。",
+    "signOut": "サインアウト"
   },
   "provenance": {
     "title": "出典",

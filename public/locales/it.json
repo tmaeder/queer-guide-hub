@@ -880,7 +880,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "Modifica spesa",
+      "saveExpense": "Salva",
+      "expenseUpdated": "Spesa aggiornata",
+      "updateFailed": "Impossibile salvare la spesa",
+      "editAria": "Modifica {{title}}",
+      "paidByLabel": "Pagato da",
+      "paidByName": "Pagato da {{name}}",
+      "yourShareOf": "La tua quota {{amount}}",
+      "notes": "Note",
+      "payments": "Pagamenti",
+      "exportCsv": "Esporta CSV",
+      "bundleBookings": "Raggruppa prenotazioni",
+      "estimateCosts": "Stima i costi",
+      "unconvertedItems_one": "{{count}} voce esclusa (valuta sconosciuta)",
+      "unconvertedItems_other": "{{count}} voci escluse (valuta sconosciuta)",
+      "export": {
+        "type": "Tipo",
+        "expense": "Spesa",
+        "payment": "Pagamento"
+      },
+      "split": {
+        "label": "Divisione",
+        "mode": {
+          "evenly": "In parti uguali",
+          "shares": "Per quote",
+          "percentage": "Per percentuale",
+          "amount": "Per importo"
+        },
+        "needPeople": "Scegli almeno una persona con cui dividere.",
+        "invalidValue": "Ogni valore deve essere zero o superiore.",
+        "sharesZero": "Le quote devono sommare più di zero.",
+        "percentOff": "Le percentuali sommano {{sum}}%, non 100%.",
+        "amountLeft": "Restano da assegnare {{amount}}.",
+        "amountOver": "{{amount}} in più rispetto al totale.",
+        "valueFor": "Valore per {{name}}"
+      },
+      "payment": {
+        "title": "Registra un pagamento",
+        "description": "Denaro che un membro ha restituito a un altro. Salda i saldi e non conta come spesa.",
+        "from": "Da",
+        "to": "A",
+        "save": "Registra pagamento",
+        "recorded": "Pagamento registrato",
+        "failed": "Impossibile registrare il pagamento",
+        "samePerson": "Scegli due persone diverse.",
+        "itemTitle": "{{from}} ha pagato {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Nessuna prenotazione",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Vedi il quartiere"
+    },
+    "split": {
+      "title": "Salda i conti",
+      "suggestedTransfers": "Trasferimenti suggeriti",
+      "skipped_one": "{{count}} voce in altra valuta esclusa",
+      "skipped_other": "{{count}} voci in altre valute escluse",
+      "youAreOwed": "Ti devono {{amount}}",
+      "youOwe": "Devi {{amount}}",
+      "youAreSettled": "Sei in pari",
+      "allSettled": "Sono tutti in pari.",
+      "paidAndShare": "Pagato {{paid}} · quota {{share}}",
+      "isOwed": "in credito",
+      "owes": "deve",
+      "pays": "paga",
+      "markPaid": "Segna come pagato",
+      "markPaidAria": "Segna come pagato: {{from}} paga {{amount}} a {{to}}"
     }
   },
   "auth": {
@@ -10102,7 +10165,32 @@
       "external_url": "URL del prodotto",
       "price": "Prezzo",
       "currency": "Valuta"
-    }
+    },
+    "domainMatchHelp": "L'e-mail del tuo account usa il dominio del sito web di questa scheda. Puoi verificare subito la proprietà.",
+    "domainMatchVerify": "Verifica con il dominio della mia e-mail",
+    "domainReviewHelp": "L'e-mail del tuo account corrisponde al sito web di questa scheda. Invia la richiesta e un admin la confermerà.",
+    "domainReviewClaim": "Rivendica con il dominio della mia e-mail",
+    "listingGone": "Scheda non più pubblicata",
+    "codeHelp": "Dimostra di gestire questa scheda: inviamo un link monouso all'indirizzo e-mail indicato nella scheda. Aprilo entro 24 ore con questo account.",
+    "codeSend": "Invia un link a {{email}}",
+    "codeSent": "Link inviato a {{email}}. Vale 24 ore."
+  },
+  "claimInvitation": {
+    "title": "Gestisci una scheda",
+    "intro": "Questo link è stato inviato a {{email}}, l'indirizzo di questa scheda. Gestisci la scheda per aggiornarne i dati su queer.guide.",
+    "sameAccount": "Usa l'account queer.guide che ha richiesto questo link.",
+    "accept": "Gestisci questa scheda",
+    "signIn": "Accedi per gestire questa scheda",
+    "decline": "Non sono stato io",
+    "verified": "Ora gestisci questa scheda.",
+    "pending": "La tua richiesta è stata registrata. Un amministratore la esaminerà e ti invierà l'esito via e-mail.",
+    "openListings": "Apri le mie schede",
+    "declined": "Grazie. Non invieremo più link a questo indirizzo.",
+    "expired": "Questo link è scaduto.",
+    "used": "Questo link è già stato usato.",
+    "invalid": "Questo link non è valido.",
+    "wrongAccount": "Hai effettuato l'accesso con un account diverso da quello che ha richiesto questo link. Esci e accedi con quell'account.",
+    "signOut": "Esci"
   },
   "provenance": {
     "title": "Provenienza",
