@@ -25,3 +25,76 @@ begin
   end if;
 end;
 $$;
+
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update auth.users set email='someone@gmail.com' where id='00000000-0000-0000-0000-000000000002';
+set local role authenticated;
+
+-- Options: true only for a matching confirmed account on a supported type.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  if (public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001')->>'domain_match')::boolean is not true then
+    raise exception 'options should offer domain match on the matching venue'; end if;
+  if (public.listing_ownership_options('hotels','10000000-0000-0000-0000-000000000001')->>'domain_match')::boolean then
+    raise exception 'options offered domain match on a non-matching hotel'; end if;
+  if (public.listing_ownership_options('events','10000000-0000-0000-0000-000000000001')->>'domain_match')::boolean then
+    raise exception 'options offered domain match on an event'; end if;
+  if (public.listing_ownership_options('venues','99999999-0000-0000-0000-000000000001')->>'domain_match')::boolean then
+    raise exception 'options offered domain match on a missing listing'; end if;
+end$$;
+
+-- Non-matching account is refused.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'freemail account verified by domain';
+  exception when insufficient_privilege then null; end;
+end$$;
+
+-- Matching account becomes the verified owner and can edit.
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid; v_status text;begin
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  select status into v_status from public.listing_owner_claims where id=v_claim;
+  if v_status <> 'verified' then raise exception 'domain claim status is %', v_status; end if;
+  perform public.get_owned_listing(v_claim);
+  if not exists(select 1 from public.listing_owner_audit where claim_id=v_claim and action='verified_by_domain') then
+    raise exception 'domain claim not audited'; end if;
+end$$;
+
+-- A second matching account cannot take an owned listing.
+reset role;
+update auth.users set email='other@test-venue.example' where id='00000000-0000-0000-0000-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'second owner verified by domain';
+  exception when others then
+    if sqlerrm not like '%already has a verified owner%' then raise; end if;
+  end;
+end$$;
+
+-- Events are not eligible even with a matching domain.
+reset role;
+update public.events set website='https://test-venue.example' where slug='test-event';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('events','10000000-0000-0000-0000-000000000001');
+    raise exception 'event verified by domain';
+  exception when invalid_parameter_value then null; end;
+end$$;
+rollback;
+
+do $$begin
+  if has_function_privilege('anon','public.claim_listing_by_email_domain(text,uuid)','execute')
+    or has_function_privilege('anon','public.listing_ownership_options(text,uuid)','execute')
+    or has_function_privilege('authenticated','public.listing_claim_domain_matches(text,text)','execute') then
+    raise exception 'domain-claim privileges leaked';
+  end if;
+end$$;
