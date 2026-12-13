@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Guards `99991797179079`: merge_i18n_translation no longer bumps updated_at. Every bump marked
+// Guards `99991797181664`: merge_i18n_translation no longer bumps updated_at. Every bump marked
 // the row dirty for the embedding drain (embedding_candidates keys on updated_at, and the
 // embedding text reads no *_i18n column) and re-opened it for the nightly city recomputes.
-const MIGRATION = '99991797179079_i18n_translation_keeps_updated_at.sql';
+const MIGRATION = '99991797181664_i18n_translation_keeps_updated_at.sql';
 const sql = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8')
   .split('\n')
   .filter((line) => !/^\s*--/.test(line))

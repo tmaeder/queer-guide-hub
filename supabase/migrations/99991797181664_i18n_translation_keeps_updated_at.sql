@@ -41,7 +41,7 @@ $patch$;
 
 comment on function public.merge_i18n_translation(text, uuid, text, text, text) is
   'Merges one machine translation into <table>.<field>_i18n in one UPDATE (99991797071187). '
-  'Does not touch updated_at: no embedding or recompute reader uses *_i18n (99991797179079).';
+  'Does not touch updated_at: no embedding or recompute reader uses *_i18n (99991797181664).';
 
 do $verify$
 declare
