@@ -18,6 +18,7 @@ vi.mock('@/hooks/useAdminRoles', () => ({
 }));
 vi.mock('@/hooks/useListingOwnership', () => ({
   useListingOwnership: () => ({ data: state.claims, isPending: false, error: null }),
+  useListingOwnershipOptions: () => ({ data: { domain_match: false } }),
   useListingOwnershipAction: () => ({
     mutate: state.mutate,
     isPending: false,
