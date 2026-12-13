@@ -17,7 +17,7 @@ import { checkWebsite } from '../_shared/website-proof.ts'
 //      | 429 { status: 'too_many_checks' }
 //
 // The user JWT only identifies the caller; every database call goes through the
-// service-only RPCs in 99991797199529_listing_claim_website_proof.sql.
+// service-only RPCs in 99991797200347_listing_claim_website_proof.sql.
 // ============================================================
 
 const TYPES = new Set(['organizations', 'venues', 'hotels'])
