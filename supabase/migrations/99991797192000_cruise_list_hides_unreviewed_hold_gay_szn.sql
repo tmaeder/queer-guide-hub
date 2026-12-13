@@ -62,7 +62,8 @@ where e.slug = 'luxaro-travel-gay-szn-cruise-2027-02-01'
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.list_cruises(date,date,text,text,text,uuid,int,int,boolean,int,int,boolean,text)'::regprocedure);
+  v_src text := regexp_replace(pg_get_functiondef('public.list_cruises(date,date,text,text,text,uuid,int,int,boolean,int,int,boolean,text)'::regprocedure),
+                                '--[^\n]*', '', 'g');
   v_res jsonb;
 begin
   if position('''pending''' in v_src) = 0 then
