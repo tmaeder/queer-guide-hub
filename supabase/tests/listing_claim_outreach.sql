@@ -335,3 +335,32 @@ do $$begin
     raise exception 'self-service decline marked the listing'; end if;
 end$$;
 rollback;
+
+-- Batch history: claimed, declined, bounced and pending per batch; admin only.
+begin;
+select pg_temp.outreach_fixtures();
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.send_listing_claim_invitations('[
+  {"type":"venues","id":"40000000-0000-0000-0000-000000000001"},
+  {"type":"organizations","id":"40000000-0000-0000-0000-000000000008"},
+  {"type":"hotels","id":"40000000-0000-0000-0000-000000000016"},
+  {"type":"venues","id":"40000000-0000-0000-0000-000000000009"}]');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.accept_listing_claim_invitation(substring((select payload->>'text' from public.test_email_log where recipient='info@auto.example') from '/claim/([0-9a-f]{64})'));
+select public.decline_listing_claim_invitation(substring((select payload->>'text' from public.test_email_log where recipient='org@org.example') from '/claim/([0-9a-f]{64})'));
+do $$begin
+  begin perform public.listing_claim_outreach_batches(); raise exception 'non-admin listed batches';
+  exception when insufficient_privilege then null; end;
+end$$;
+reset role;
+update public.email_outbox set status='bounced' where recipient_email='hotel@hotel.example';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare b record;begin
+  select * into b from public.listing_claim_outreach_batches();
+  if b.origin <> 'admin' or b.sent_count <> 4 or b.claimed <> 1 or b.declined <> 1 or b.bounced <> 1 or b.pending <> 1 then
+    raise exception 'batch history wrong: %', b; end if;
+end$$;
+rollback;

@@ -317,14 +317,38 @@ begin
 end;
 $$;
 
+create function public.listing_claim_outreach_batches(p_limit integer default 20)
+returns table(id uuid, created_at timestamptz, origin text, created_by uuid, requested_count integer, sent_count integer,
+  claimed bigint, declined bigint, bounced bigint, pending bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if public.listing_claim_outreach_caller() is distinct from 'admin' then
+    raise exception 'Admin required' using errcode = '42501';
+  end if;
+  return query
+  select b.id, b.created_at, b.origin, b.created_by, b.requested_count, b.sent_count,
+    count(*) filter (where i.status = 'claimed'),
+    count(*) filter (where i.status = 'declined'),
+    count(*) filter (where o.status = 'bounced'),
+    count(*) filter (where i.status = 'sent' and o.status is distinct from 'bounced')
+  from (select * from public.listing_claim_invitation_batches x
+        order by x.created_at desc limit least(greatest(coalesce(p_limit, 20), 1), 100)) b
+  left join public.listing_claim_invitations i on i.batch_id = b.id
+  left join public.email_outbox o on o.idempotency_key = 'listing-claim-outreach:' || i.id::text
+  group by b.id, b.created_at, b.origin, b.created_by, b.requested_count, b.sent_count
+  order by b.created_at desc;
+end;
+$$;
+
 -- GRANTS (keep last)
 revoke all on function public.listing_claim_outreach_caller(), public.listing_claim_outreach_state(),
   public.listing_claim_outreach_resume(), public.listing_claim_outreach_pool(text, uuid),
   public.listing_claim_outreach_eligible(text, uuid), public.listing_claim_outreach_html(text),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
   public.listing_claim_outreach_email(text, uuid, text), public.listing_claim_outreach_preview(text, uuid),
-  public.send_listing_claim_invitations(jsonb, text)
+  public.send_listing_claim_invitations(jsonb, text), public.listing_claim_outreach_batches(integer)
   from public, anon, authenticated;
 grant execute on function public.listing_claim_outreach_state(), public.listing_claim_outreach_resume(),
   public.listing_claim_outreach_candidates(text, text, text, integer, integer, interval),
-  public.listing_claim_outreach_preview(text, uuid), public.send_listing_claim_invitations(jsonb, text) to authenticated;
+  public.listing_claim_outreach_preview(text, uuid), public.send_listing_claim_invitations(jsonb, text),
+  public.listing_claim_outreach_batches(integer) to authenticated;
