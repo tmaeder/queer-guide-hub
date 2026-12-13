@@ -10102,7 +10102,10 @@
       "external_url": "URL del prodotto",
       "price": "Prezzo",
       "currency": "Valuta"
-    }
+    },
+    "domainMatchHelp": "L'e-mail del tuo account usa il dominio del sito web di questa scheda. Puoi verificare subito la proprietà.",
+    "domainMatchVerify": "Verifica con il dominio della mia e-mail",
+    "listingGone": "Scheda non più pubblicata"
   },
   "provenance": {
     "title": "Provenienza",

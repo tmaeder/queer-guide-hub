@@ -10040,6 +10040,9 @@
     "joining": "Wird beigetreten…"
   },
   "ownership": {
+    "domainMatchHelp": "Deine Konto-E-Mail nutzt die Domain der Website dieses Eintrags. Du kannst die Inhaberschaft sofort bestätigen.",
+    "domainMatchVerify": "Mit meiner E-Mail-Domain bestätigen",
+    "listingGone": "Eintrag nicht mehr veröffentlicht",
     "title": "Meine Einträge",
     "entry": "Eintrag beanspruchen oder verwalten",
     "claim": "Eintrag beanspruchen",

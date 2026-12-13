@@ -10006,6 +10006,9 @@
     "joining": "Joining…"
   },
   "ownership": {
+    "domainMatchHelp": "Your account email uses this listing's website domain. You can verify ownership right away.",
+    "domainMatchVerify": "Verify with my email domain",
+    "listingGone": "Listing no longer published",
     "title": "My listings",
     "entry": "Claim or manage listing",
     "claim": "Claim listing",

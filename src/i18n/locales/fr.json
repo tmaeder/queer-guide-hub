@@ -10106,7 +10106,10 @@
       "external_url": "URL du produit",
       "price": "Prix",
       "currency": "Devise"
-    }
+    },
+    "domainMatchHelp": "L'e-mail de ton compte utilise le domaine du site web de cette fiche. Tu peux vérifier la propriété immédiatement.",
+    "domainMatchVerify": "Vérifier avec le domaine de mon e-mail",
+    "listingGone": "Fiche plus publiée"
   },
   "provenance": {
     "title": "Provenance",
