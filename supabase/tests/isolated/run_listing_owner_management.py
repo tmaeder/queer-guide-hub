@@ -57,6 +57,26 @@ update public.venues set email='Info@Test-Venue.example' where slug='test-venue'
 update public.hotels set email='frontdesk@gmail.com' where slug='test-hotel';
 -- test-only log: lets checks read the queued email while running as the claimant
 grant select on public.test_email_log to authenticated, anon;
+-- Outreach (listing_claim_outreach): the real columns these RPCs read, minimal shapes.
+create table public.countries(id uuid primary key, code text, name text);
+create table public.cities(id uuid primary key, name text);
+alter table public.organizations add column roles text[] not null default '{}', add column primary_venue_id uuid,
+  add column needs_attention boolean not null default false, add column enrichment_status jsonb not null default '{}',
+  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now();
+alter table public.venues add column city text, add column review_status text, add column closed_at timestamptz,
+  add column needs_attention boolean default false, add column enrichment_status jsonb default '{}',
+  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now();
+alter table public.hotels add column city text, add column country_id uuid, add column city_id uuid,
+  add column created_at timestamptz not null default now();
+create table public.email_outbox(idempotency_key text primary key, recipient_email text, status text not null default 'queued', created_at timestamptz not null default now());
+create table public.email_suppressions(email text primary key);
+create table public.admin_automations(slug text primary key, name text, description text, managed_by text, enabled boolean,
+  trigger jsonb, conditions jsonb, action jsonb, schedule text, auto_pause_threshold int);
+create or replace function public.email_enqueue(p_key text,p_recipient text,p_payload jsonb,p_template text default null,p_expires timestamptz default null,p_user uuid default null)
+returns void language sql as $$
+  insert into public.test_email_log values(p_key,p_recipient,p_payload,p_template,p_user);
+  insert into public.email_outbox(idempotency_key,recipient_email) values(p_key,lower(btrim(p_recipient))) on conflict do nothing;
+$$;
 """
 
 with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
@@ -68,9 +88,11 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         migration = next(migrations_dir.glob('*_verified_listing_owners.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_owner_domain_claims.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_invitations.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_claim_outreach.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
+        checks += (ROOT / 'supabase/tests/listing_claim_outreach.sql').read_text()
         native_checks = """
 begin;
 insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');

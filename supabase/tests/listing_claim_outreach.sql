@@ -1,0 +1,2 @@
+-- Checks for the listing_claim_outreach migration. Run by supabase/tests/isolated/run_listing_owner_management.py.
+-- Admin is ...0003 (stub is_admin); ...0001 and ...0002 are ordinary confirmed accounts.

@@ -1,0 +1,1 @@
+-- Listing claims: admin outreach batches, and the same sender on a daily schedule (shipped disabled).
