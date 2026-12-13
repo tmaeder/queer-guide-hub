@@ -347,6 +347,7 @@ export default function AdminDataSources({ embedded = false }: { embedded?: bool
       total: own.length,
       attention: own.filter((s) => ATTENTION.includes(healthOf.get(sourceKey(s))!)).length,
       disabled: own.filter((s) => !s.enabled).length,
+      never: own.filter((s) => healthOf.get(sourceKey(s)) === 'never').length,
     };
   }).filter((g) => g.total > 0);
   const changeFilter = (key: keyof SourceFilters, value: string) => {
@@ -727,8 +728,13 @@ export default function AdminDataSources({ embedded = false }: { embedded?: bool
                         <span className="font-bold text-destructive">
                           {g.attention} need{g.attention === 1 ? 's' : ''} attention
                         </span>
+                      ) : g.never > 0 ? (
+                        'No errors'
                       ) : (
                         'All healthy'
+                      )}
+                      {g.never > 0 && (
+                        <span className="text-muted-foreground"> · {g.never} never delivered</span>
                       )}
                       {g.disabled > 0 && (
                         <span className="text-muted-foreground"> · {g.disabled} disabled</span>

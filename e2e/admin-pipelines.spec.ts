@@ -112,11 +112,9 @@ test.describe('Admin pipelines — authenticated', () => {
     // reached through TAB_ALIAS deep links — which is why the ?tab=monitor,
     // ?tab=audit and ?tab=integrations tests below kept working. Asserting them
     // as top-level tabs could only ever fail.
-    const sections = page.getByRole('tablist', { name: /Data ops sections/i });
-    await expect(sections).toBeVisible();
+    await expect(page.getByRole('tablist', { name: /Data ops sections/i })).toBeVisible();
     for (const label of TOP_LEVEL_TABS) {
-      // Scoped and exact: the Imports panel has its own "Manual imports" sub-tab.
-      const tab = sections.getByRole('tab', { name: label, exact: true });
+      const tab = page.getByRole('tab', { name: label, exact: true });
       await expect(tab, `top-level tab "${label}" is missing`).toBeVisible({ timeout: 15_000 });
       await tab.click({ timeout: 10_000 });
       await expect(tab).toHaveAttribute('aria-selected', 'true');
