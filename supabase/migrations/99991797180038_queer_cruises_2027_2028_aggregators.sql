@@ -831,21 +831,64 @@ from _qc_sailing s
 join public.events e on e.id = s.existing_event_id and e.duplicate_of_id is null
 where (select ok from _qc_ready);
 
-insert into public.events (
-  slug, title, description, event_type, start_date, end_date,
-  city_id, city, timezone, country, website, is_free,
-  organizer_name, target_groups, status, liveness_status, data_source, is_public)
-select s.slug, s.title, s.description, 'cruise',
-       (s.start_day::timestamp) at time zone coalesce(ci.timezone, 'UTC'),
-       (s.end_day::timestamp)   at time zone coalesce(ci.timezone, 'UTC'),
-       c.city_id, ci.name, ci.timezone, s.op_cc_dep, s.website, false,
-       s.operator, s.target_groups, 'active', 'unknown', 'editorial', true
-from (select s.*, p.cc as op_cc_dep from _qc_sailing s join _qc_place p on p.key = s.dep_key) s
-join _qc_city c on c.key = s.dep_key
-join public.cities ci on ci.id = c.city_id
-where (select ok from _qc_ready)
-  and s.key not in (select key from _qc_event)
-on conflict (slug) do nothing;
+-- One row at a time: api_private.guard_content_insert refuses an event whose
+-- identity already exists (it raises unique_violation, constraint
+-- content_identity_guard, with the canonical id in DETAIL), which
+-- "on conflict (slug)" cannot catch. Such a sailing is attached to that
+-- existing event, exactly like the known existing events above.
+-- (Added after the first db push of this file failed with
+-- "Matching content already exists" at this insert.)
+do $ev$
+declare
+  r record;
+  v_detail text;
+  v_constraint text;
+  v_message text;
+  v_existing uuid;
+begin
+  if not (select ok from _qc_ready) then
+    return;
+  end if;
+  for r in
+    select s.key, s.slug, s.title, s.description,
+           (s.start_day::timestamp) at time zone coalesce(ci.timezone, 'UTC') as start_at,
+           (s.end_day::timestamp)   at time zone coalesce(ci.timezone, 'UTC') as end_at,
+           c.city_id, ci.name as city_name, ci.timezone, s.op_cc_dep, s.website,
+           s.operator, s.target_groups
+    from (select s.*, p.cc as op_cc_dep from _qc_sailing s join _qc_place p on p.key = s.dep_key) s
+    join _qc_city c on c.key = s.dep_key
+    join public.cities ci on ci.id = c.city_id
+    where s.key not in (select key from _qc_event)
+  loop
+    begin
+      insert into public.events (
+        slug, title, description, event_type, start_date, end_date,
+        city_id, city, timezone, country, website, is_free,
+        organizer_name, target_groups, status, liveness_status, data_source, is_public)
+      values (r.slug, r.title, r.description, 'cruise', r.start_at, r.end_at,
+        r.city_id, r.city_name, r.timezone, r.op_cc_dep, r.website, false,
+        r.operator, r.target_groups, 'active', 'unknown', 'editorial', true)
+      on conflict (slug) do nothing;
+    exception when unique_violation then
+      get stacked diagnostics v_detail = pg_exception_detail, v_constraint = constraint_name, v_message = message_text;
+      if v_message = 'Multiple identity candidates require review' then
+        -- Several existing events match: skip the sailing rather than guess which one.
+        raise notice 'queer cruises: % matches several existing events (%); not loaded', r.slug, v_detail;
+        continue;
+      end if;
+      if v_constraint is distinct from 'content_identity_guard' then
+        raise;
+      end if;
+      v_existing := substring(v_detail from 'canonical_id=([0-9a-f-]{36})')::uuid;
+      if v_existing is null then
+        raise;
+      end if;
+      insert into _qc_event (key, event_id) values (r.key, v_existing);
+      raise notice 'queer cruises: % matches existing event %; sailing attached to it', r.slug, v_existing;
+    end;
+  end loop;
+end
+$ev$;
 
 insert into _qc_event (key, event_id)
 select s.key, e.id
