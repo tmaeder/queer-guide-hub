@@ -71,7 +71,12 @@ interface OverpassBody {
 export function classifyOverpassResponse(status: number, body: OverpassBody | null): OverpassVerdict {
   if (status === 429 || status >= 500) return 'busy'
   if (status !== 200) return 'error'
-  if (!body || typeof body !== 'object') return 'error'
+  // A 200 that is not JSON is Overpass's HTML "OSM3S Response" error page
+  // (runtime error, dispatcher overload). That is the server's moment, not our
+  // query, so it is retryable like a 5xx. Measured 2026-12-13: a planet mirror
+  // answered the control query this way.
+  if (body === null) return 'busy'
+  if (typeof body !== 'object') return 'error'
   const b = body
   // The remark is checked BEFORE the element count: a partial result carrying a
   // remark is still a truncated answer, not a complete one.

@@ -63,7 +63,7 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
       return jsonResponse({ success: true, items: 0, message: 'nothing to normalize' }, 200, req)
     }
 
-    let ok = 0, failed = 0
+    let ok = 0, failed = 0, duplicates = 0
 
     for (const item of items) {
       try {
@@ -140,10 +140,17 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
         ok++
       } catch (e) {
         console.error(`normalize ${item.id}:`, (e as Error).message)
+        // A row staged without a payload hash gets one here; when another row
+        // already holds the same source, entity and hash, this one is a second
+        // copy of the same payload, not a failure. Counting it as one paused
+        // city_ingestion_pilot (20/20 "failed" on 2026-12-07), and leaving
+        // normalized_data empty made the uncohorted run retry it every hour.
+        const duplicate = isDuplicatePayload((e as Error).message)
         if (!dryRun) {
           await supabase.from('ingestion_staging').update({
-            error_message: `normalize: ${(e as Error).message}`,
+            error_message: duplicate ? 'normalize: duplicate of an already staged payload' : `normalize: ${(e as Error).message}`,
             disposition:   'rejected',
+            ...(duplicate ? { normalized_data: { duplicate_payload: true } } : {}),
             updated_at:    new Date().toISOString(),
           }).eq('id', item.id)
           await supabase.from('ingestion_events').insert({
@@ -151,7 +158,8 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
             actor: 'pipeline-normalize', payload: { error: (e as Error).message },
           })
         }
-        failed++
+        if (duplicate) duplicates++
+        else failed++
       }
     }
 
@@ -160,9 +168,10 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
       success: true,
       items: ok,
       items_total: items.length,
-      items_processed: ok + failed,
+      items_processed: ok + failed + duplicates,
       items_succeeded: ok,
       items_failed: failed,
+      duplicates,
       dry_run: dryRun,
     }, 200, req)
   } catch (error) {
@@ -171,6 +180,10 @@ Deno.serve(withErrorReporting('pipeline-normalize', async (req) => {
     return errorResponse((error as Error).message, 500, req)
   }
 }))
+
+export function isDuplicatePayload(message: string): boolean {
+  return message.includes('uk_ingestion_staging_source_payload_idem')
+}
 
 function guessEntityType(t: string | null): string {
   if (!t) return 'unknown'

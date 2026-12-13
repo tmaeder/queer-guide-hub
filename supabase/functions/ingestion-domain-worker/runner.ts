@@ -35,3 +35,18 @@ export async function runDomainStages(
   result.nextStage = 0
   return result
 }
+
+// Timeouts, lock waits and gateway errors say the attempt ran out of time, not
+// that the cohort is bad. The queue still retries the cohort with backoff, but
+// the automation run is recorded `partial`, which never counts toward
+// auto-pause: three of these in a row paused event_ingestion_queue on
+// 2026-12-13 after 4,659 successes in ten days.
+const TRANSIENT = /statement timeout|signal timed out|timeouterror|lock_not_available|could not obtain lock|deadlock detected|lease_expired_or_paused|HTTP 50[234]\b|HTTP 546\b/i
+export function isTransientStageError(message: string | null | undefined): boolean {
+  return !!message && TRANSIENT.test(message)
+}
+
+/** Leave the worker 2s to report a timeout before its own stage budget ends. */
+export function sqlStageTimeoutMs(stageBudgetMs: number): number {
+  return Math.max(8_000, Math.min(28_000, Math.floor(stageBudgetMs) - 2_000))
+}
