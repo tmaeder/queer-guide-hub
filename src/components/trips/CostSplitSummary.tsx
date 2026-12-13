@@ -1,53 +1,51 @@
 import { useMemo } from 'react';
 import { ArrowRight, Scale } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
-import { listFromWhere } from '@/hooks/usePageFetchers';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   computeBalances,
+  computePersonTotals,
   convertAmount,
   suggestSettlements,
   type ExpenseItem,
+  type Settlement,
 } from '@/utils/settleUp';
 import { useFxRates } from '@/hooks/useFxRates';
+import type { BudgetItem } from '@/hooks/useTripBudget';
 import type { TripMember } from '@/hooks/useTrips';
-import { qk } from '@/lib/queryKeys';
+import { formatMoney } from './budget/money';
 
 interface Props {
-  tripId: string;
+  items: BudgetItem[];
   members: TripMember[];
   defaultCurrency: string;
-}
-
-interface BudgetItemRow {
-  paid_by: string;
-  split_among: string[];
-  amount: number;
-  currency: string;
+  currentUserId?: string;
+  /** Offer "Mark paid" on suggested transfers. */
+  canRecord?: boolean;
+  onSettle?: (settlement: Settlement) => void;
 }
 
 /**
- * Per-trip balance + suggested settlements.
+ * Balances and suggested transfers for a trip, in the trip's currency.
  *
- * Reads `trip_budget_items` directly (RLS limits to trip members). Only
- * items in the trip's default currency are included — mixed-currency
- * balances need conversion which we don't ship yet; those items just
- * don't contribute.
+ * Every item is converted into `defaultCurrency` before balancing, so a
+ * trip paid partly in EUR and partly in THB still nets to one set of
+ * transfers. Items in a currency with no fx rate are left out and counted.
+ *
+ * Takes its items from the Budget tab rather than querying them itself:
+ * a second query under a different cache key was not invalidated by the
+ * expense mutations, so balances lagged every new expense by up to a minute.
  */
-export function CostSplitSummary({ tripId, members, defaultCurrency }: Props) {
+export function CostSplitSummary({
+  items,
+  members,
+  defaultCurrency,
+  currentUserId,
+  canRecord = false,
+  onSettle,
+}: Props) {
   const { t } = useTranslation();
-
-  const { data: items, isLoading } = useQuery({
-    queryKey: qk.trip.facet(tripId, 'budget-items'),
-    enabled: !!tripId,
-    staleTime: 60 * 1000,
-    queryFn: () =>
-      listFromWhere<BudgetItemRow>('trip_budget_items', 'paid_by, split_among, amount, currency', [
-        { col: 'trip_id', val: tripId },
-      ]),
-  });
-
   const { data: fxRates } = useFxRates();
 
   const memberLookup = useMemo(() => {
@@ -56,93 +54,157 @@ export function CostSplitSummary({ tripId, members, defaultCurrency }: Props) {
     return m;
   }, [members]);
 
-  // Convert every item into the trip's default currency before balancing.
-  // Items in unknown currencies (or when fx_rates hasn't loaded) are
-  // skipped and counted so the UI can disclose them.
-  const { balances, settlements, skippedCount } = useMemo(() => {
+  const { balances, settlements, totals, skippedCount } = useMemo(() => {
     let skipped = 0;
     const expenses: ExpenseItem[] = [];
     const rates = fxRates ?? new Map<string, number>();
-    for (const i of items ?? []) {
-      const converted = convertAmount(Number(i.amount), i.currency, defaultCurrency, rates);
+    for (const i of items) {
+      const amount = Number(i.amount);
+      const converted = convertAmount(amount, i.currency, defaultCurrency, rates);
       if (converted == null) {
         skipped += 1;
         continue;
       }
+      // Amount-mode shares are absolute amounts in the item's currency;
+      // scale them with the amount so they keep summing to it.
+      const factor = amount > 0 ? converted / amount : 1;
+      const shares =
+        i.split_mode === 'amount' && i.split_shares
+          ? Object.fromEntries(
+              Object.entries(i.split_shares).map(([k, v]) => [k, Number(v) * factor]),
+            )
+          : (i.split_shares ?? null);
       expenses.push({
         paid_by: i.paid_by,
         split_among: i.split_among ?? [],
         amount: converted,
+        split_mode: i.split_mode,
+        split_shares: shares,
+        is_reimbursement: i.is_reimbursement,
       });
     }
-    const b = computeBalances(expenses);
-    const s = suggestSettlements(b);
-    return { balances: b, settlements: s, skippedCount: skipped };
+    const b = computeBalances(expenses).sort((x, y) => y.net - x.net);
+    return {
+      balances: b,
+      settlements: suggestSettlements(b),
+      totals: new Map(computePersonTotals(expenses).map((p) => [p.user_id, p])),
+      skippedCount: skipped,
+    };
   }, [items, defaultCurrency, fxRates]);
 
-  if (isLoading) return null;
+  if (items.length === 0) return null;
 
-  if (balances.length === 0) {
-    return null; // Budget tab already shows its own empty state.
-  }
-
-  const displayName = (userId: string): string => {
-    return memberLookup.get(userId)?.profiles?.display_name || userId.slice(0, 6);
-  };
-
+  const displayName = (userId: string): string =>
+    memberLookup.get(userId)?.profiles?.display_name || t('trips.budget.unknownMember', 'Unknown');
   const avatarFor = (userId: string): string | undefined =>
     memberLookup.get(userId)?.profiles?.avatar_url ?? undefined;
+  const fmt = (amount: number) => formatMoney(amount, defaultCurrency);
 
-  const fmt = (amount: number): string => {
-    try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: defaultCurrency,
-      }).format(amount);
-    } catch {
-      return `${amount.toFixed(2)} ${defaultCurrency}`;
-    }
-  };
+  const mine = currentUserId ? balances.find((b) => b.user_id === currentUserId) : undefined;
+  const myNet = mine?.net ?? 0;
+  const youLine =
+    currentUserId && memberLookup.has(currentUserId)
+      ? myNet > 0
+        ? t('trips.split.youAreOwed', {
+            defaultValue: 'You are owed {{amount}}',
+            amount: fmt(myNet),
+          })
+        : myNet < 0
+          ? t('trips.split.youOwe', { defaultValue: 'You owe {{amount}}', amount: fmt(-myNet) })
+          : t('trips.split.youAreSettled', "You're settled up")
+      : null;
 
   return (
-    <div className="mt-8">
-      <div className="flex items-center gap-2 mb-4">
+    <section className="mt-8" aria-labelledby="trip-settle-up-heading">
+      <div className="flex items-center gap-2 mb-2">
         <Scale size={18} className="text-primary" />
-        <p className="text-base font-bold">{t('trips.split.title', 'Settle up')}</p>
+        <h3 id="trip-settle-up-heading" className="text-base font-bold">
+          {t('trips.split.title', 'Settle up')}
+        </h3>
       </div>
+      {youLine && <p className="text-sm font-semibold mb-4">{youLine}</p>}
 
-      {/* Per-member balances */}
-      <div className="flex flex-col gap-2 mb-4">
-        {balances.map((b) => (
-          <div key={b.user_id} className="flex items-center gap-4">
-            <Avatar className="h-7 w-7">
-              <AvatarImage src={avatarFor(b.user_id)} />
-              <AvatarFallback>{displayName(b.user_id).slice(0, 1).toUpperCase()}</AvatarFallback>
-            </Avatar>
-            <p className="flex-1 text-sm">{displayName(b.user_id)}</p>
-            <p
-              className="text-sm font-bold tabular-nums"
-              style={{ color: b.net > 0 ? 'hsl(var(--foreground))' : 'hsl(var(--destructive))' }}
-            >
-              {b.net > 0 ? '+' : ''}
-              {fmt(b.net)}
-            </p>
-          </div>
-        ))}
-      </div>
+      {/* Per-member balances: net, with what they paid and their share. */}
+      {balances.length > 0 ? (
+        <ul className="flex flex-col gap-2 mb-4">
+          {balances.map((b) => {
+            const pt = totals.get(b.user_id);
+            return (
+              <li key={b.user_id} className="flex items-center gap-4">
+                <Avatar className="h-7 w-7">
+                  <AvatarImage src={avatarFor(b.user_id)} />
+                  <AvatarFallback>
+                    {displayName(b.user_id).slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm truncate">{displayName(b.user_id)}</p>
+                  {pt && (
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {t('trips.split.paidAndShare', {
+                        defaultValue: 'Paid {{paid}} · share {{share}}',
+                        paid: fmt(pt.paid),
+                        share: fmt(pt.share),
+                      })}
+                    </p>
+                  )}
+                </div>
+                <p
+                  className={
+                    b.net > 0
+                      ? 'text-sm font-bold tabular-nums'
+                      : 'text-sm font-bold tabular-nums text-destructive'
+                  }
+                >
+                  {b.net > 0 ? '+' : '−'}
+                  {fmt(Math.abs(b.net))}
+                  <span className="sr-only">
+                    {' ('}
+                    {b.net > 0 ? t('trips.split.isOwed', 'is owed') : t('trips.split.owes', 'owes')}
+                    {')'}
+                  </span>
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground mb-4">
+          {t('trips.split.allSettled', 'Everyone is settled up.')}
+        </p>
+      )}
 
       {settlements.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <p className="text-xs text-muted-foreground mb-1">
             {t('trips.split.suggestedTransfers', 'Suggested transfers')}
           </p>
-          {settlements.map((s, i) => (
-            <div key={i} className="flex items-center gap-2 p-2 bg-muted text-sm">
-              <p className="text-sm">{displayName(s.from_user_id)}</p>
-              <ArrowRight size={14} className="text-muted-foreground" />
-              <p className="text-sm">{displayName(s.to_user_id)}</p>
+          {settlements.map((s) => (
+            <div
+              key={`${s.from_user_id}-${s.to_user_id}`}
+              className="flex items-center gap-2 p-2 bg-muted rounded-element text-sm"
+            >
+              <span className="text-sm">{displayName(s.from_user_id)}</span>
+              <ArrowRight size={14} className="text-muted-foreground" aria-hidden />
+              <span className="sr-only">{t('trips.split.pays', 'pays')}</span>
+              <span className="text-sm">{displayName(s.to_user_id)}</span>
               <div className="flex-1" />
-              <p className="text-sm font-bold tabular-nums">{fmt(s.amount)}</p>
+              <span className="text-sm font-bold tabular-nums">{fmt(s.amount)}</span>
+              {canRecord && onSettle && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onSettle(s)}
+                  aria-label={t('trips.split.markPaidAria', {
+                    defaultValue: 'Mark {{from}} paying {{to}} {{amount}} as paid',
+                    from: displayName(s.from_user_id),
+                    to: displayName(s.to_user_id),
+                    amount: fmt(s.amount),
+                  })}
+                >
+                  {t('trips.split.markPaid', 'Mark paid')}
+                </Button>
+              )}
             </div>
           ))}
         </div>
@@ -156,6 +218,6 @@ export function CostSplitSummary({ tripId, members, defaultCurrency }: Props) {
           })}
         </p>
       )}
-    </div>
+    </section>
   );
 }

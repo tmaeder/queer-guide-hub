@@ -908,7 +908,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "Изменить расход",
+      "saveExpense": "Сохранить",
+      "expenseUpdated": "Расход обновлён",
+      "updateFailed": "Не удалось сохранить расход",
+      "editAria": "Изменить «{{title}}»",
+      "paidByLabel": "Оплатил(а)",
+      "paidByName": "Оплатил(а) {{name}}",
+      "yourShareOf": "Ваша доля {{amount}}",
+      "notes": "Заметки",
+      "payments": "Платежи",
+      "exportCsv": "Экспорт в CSV",
+      "bundleBookings": "Объединить бронирования",
+      "estimateCosts": "Оценить расходы",
+      "unconvertedItems_one": "{{count}} позиция пропущена (неизвестная валюта)",
+      "unconvertedItems_other": "Пропущено позиций: {{count}} (неизвестная валюта)",
+      "export": {
+        "type": "Тип",
+        "expense": "Расход",
+        "payment": "Платёж"
+      },
+      "split": {
+        "label": "Разделение",
+        "mode": {
+          "evenly": "Поровну",
+          "shares": "По долям",
+          "percentage": "В процентах",
+          "amount": "По сумме"
+        },
+        "needPeople": "Выберите хотя бы одного человека.",
+        "invalidValue": "Каждое значение должно быть не меньше нуля.",
+        "sharesZero": "Сумма долей должна быть больше нуля.",
+        "percentOff": "Сумма процентов — {{sum}}%, а не 100%.",
+        "amountLeft": "Осталось распределить {{amount}}.",
+        "amountOver": "На {{amount}} больше общей суммы.",
+        "valueFor": "Значение для {{name}}"
+      },
+      "payment": {
+        "title": "Записать платёж",
+        "description": "Деньги, которые один участник вернул другому. Они закрывают долги и не считаются расходом.",
+        "from": "От кого",
+        "to": "Кому",
+        "save": "Записать платёж",
+        "recorded": "Платёж записан",
+        "failed": "Не удалось записать платёж",
+        "samePerson": "Выберите двух разных людей.",
+        "itemTitle": "{{from}} заплатил(а) {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Пока нет броней",
@@ -1521,6 +1568,22 @@
     },
     "localContext": {
       "explore": "Смотреть район"
+    },
+    "split": {
+      "title": "Расчёты",
+      "suggestedTransfers": "Предлагаемые переводы",
+      "skipped_one": "Исключена {{count}} позиция в другой валюте",
+      "skipped_other": "Исключено позиций в других валютах: {{count}}",
+      "youAreOwed": "Вам должны {{amount}}",
+      "youOwe": "Вы должны {{amount}}",
+      "youAreSettled": "У вас нет долгов",
+      "allSettled": "Ни у кого нет долгов.",
+      "paidAndShare": "Оплатил(а) {{paid}} · доля {{share}}",
+      "isOwed": "ему/ей должны",
+      "owes": "должен(на)",
+      "pays": "платит",
+      "markPaid": "Отметить оплату",
+      "markPaidAria": "Отметить, что {{from}} заплатил(а) {{to}} {{amount}}"
     }
   },
   "auth": {

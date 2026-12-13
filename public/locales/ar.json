@@ -880,7 +880,54 @@
         "other": "Other"
       },
       "date": "Date",
-      "splitAmong": "Split among"
+      "splitAmong": "Split among",
+      "editExpense": "تعديل المصروف",
+      "saveExpense": "حفظ",
+      "expenseUpdated": "تم تحديث المصروف",
+      "updateFailed": "تعذّر حفظ المصروف",
+      "editAria": "تعديل {{title}}",
+      "paidByLabel": "دفعه",
+      "paidByName": "دفعه {{name}}",
+      "yourShareOf": "حصتك {{amount}}",
+      "notes": "ملاحظات",
+      "payments": "المدفوعات",
+      "exportCsv": "تصدير CSV",
+      "bundleBookings": "تجميع الحجوزات",
+      "estimateCosts": "تقدير التكاليف",
+      "unconvertedItems_one": "تم تخطي {{count}} عنصر (عملة غير معروفة)",
+      "unconvertedItems_other": "تم تخطي {{count}} عناصر (عملة غير معروفة)",
+      "export": {
+        "type": "النوع",
+        "expense": "مصروف",
+        "payment": "دفعة"
+      },
+      "split": {
+        "label": "التقسيم",
+        "mode": {
+          "evenly": "بالتساوي",
+          "shares": "حسب الحصص",
+          "percentage": "حسب النسبة المئوية",
+          "amount": "حسب المبلغ"
+        },
+        "needPeople": "اختر شخصًا واحدًا على الأقل للتقسيم.",
+        "invalidValue": "يجب أن تكون كل قيمة صفرًا أو أكثر.",
+        "sharesZero": "يجب أن يكون مجموع الحصص أكبر من صفر.",
+        "percentOff": "مجموع النسب {{sum}}% وليس 100%.",
+        "amountLeft": "لا يزال {{amount}} بحاجة إلى توزيع.",
+        "amountOver": "أكثر من الإجمالي بمقدار {{amount}}.",
+        "valueFor": "القيمة لـ {{name}}"
+      },
+      "payment": {
+        "title": "تسجيل دفعة",
+        "description": "مال أعاده عضو إلى آخر. يسوّي الأرصدة ولا يُحتسب ضمن الإنفاق.",
+        "from": "من",
+        "to": "إلى",
+        "save": "تسجيل الدفعة",
+        "recorded": "تم تسجيل الدفعة",
+        "failed": "تعذّر تسجيل الدفعة",
+        "samePerson": "اختر شخصين مختلفين.",
+        "itemTitle": "{{from}} دفع إلى {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "لا توجد حجوزات بعد",
@@ -1495,6 +1542,22 @@
     },
     "localContext": {
       "explore": "عرض الحي"
+    },
+    "split": {
+      "title": "تسوية الحساب",
+      "suggestedTransfers": "التحويلات المقترحة",
+      "skipped_one": "تم استبعاد {{count}} عنصر بعملة أخرى",
+      "skipped_other": "تم استبعاد {{count}} عناصر بعملات أخرى",
+      "youAreOwed": "مستحق لك {{amount}}",
+      "youOwe": "عليك {{amount}}",
+      "youAreSettled": "حسابك مسوّى",
+      "allSettled": "حسابات الجميع مسوّاة.",
+      "paidAndShare": "دفع {{paid}} · الحصة {{share}}",
+      "isOwed": "مستحق له",
+      "owes": "عليه",
+      "pays": "يدفع إلى",
+      "markPaid": "تحديد كمدفوع",
+      "markPaidAria": "تحديد دفع {{from}} إلى {{to}} بمبلغ {{amount}} كمدفوع"
     }
   },
   "auth": {

@@ -880,7 +880,54 @@
         "other": "Otro"
       },
       "date": "Fecha",
-      "splitAmong": "Dividir entre"
+      "splitAmong": "Dividir entre",
+      "editExpense": "Editar gasto",
+      "saveExpense": "Guardar",
+      "expenseUpdated": "Gasto actualizado",
+      "updateFailed": "No se pudo guardar el gasto",
+      "editAria": "Editar {{title}}",
+      "paidByLabel": "Pagado por",
+      "paidByName": "Pagado por {{name}}",
+      "yourShareOf": "Tu parte {{amount}}",
+      "notes": "Notas",
+      "payments": "Pagos",
+      "exportCsv": "Exportar CSV",
+      "bundleBookings": "Agrupar reservas",
+      "estimateCosts": "Estimar costes",
+      "unconvertedItems_one": "{{count}} elemento omitido (moneda desconocida)",
+      "unconvertedItems_other": "{{count}} elementos omitidos (moneda desconocida)",
+      "export": {
+        "type": "Tipo",
+        "expense": "Gasto",
+        "payment": "Pago"
+      },
+      "split": {
+        "label": "División",
+        "mode": {
+          "evenly": "A partes iguales",
+          "shares": "Por partes",
+          "percentage": "Por porcentaje",
+          "amount": "Por importe"
+        },
+        "needPeople": "Elige al menos una persona con quien dividir.",
+        "invalidValue": "Cada valor debe ser cero o mayor.",
+        "sharesZero": "Las partes deben sumar más de cero.",
+        "percentOff": "Los porcentajes suman {{sum}} %, no 100 %.",
+        "amountLeft": "Faltan {{amount}} por asignar.",
+        "amountOver": "{{amount}} más que el total.",
+        "valueFor": "Valor para {{name}}"
+      },
+      "payment": {
+        "title": "Registrar un pago",
+        "description": "Dinero que un miembro devolvió a otro. Salda los balances y no cuenta como gasto.",
+        "from": "De",
+        "to": "A",
+        "save": "Registrar pago",
+        "recorded": "Pago registrado",
+        "failed": "No se pudo registrar el pago",
+        "samePerson": "Elige dos personas distintas.",
+        "itemTitle": "{{from}} pagó a {{to}}"
+      }
     },
     "reservations": {
       "emptyTitle": "Sin reservas todavía",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Ver el barrio"
+    },
+    "split": {
+      "title": "Saldar cuentas",
+      "suggestedTransfers": "Transferencias sugeridas",
+      "skipped_one": "{{count}} elemento en otra moneda excluido",
+      "skipped_other": "{{count}} elementos en otras monedas excluidos",
+      "youAreOwed": "Te deben {{amount}}",
+      "youOwe": "Debes {{amount}}",
+      "youAreSettled": "Estás al día",
+      "allSettled": "Todos están al día.",
+      "paidAndShare": "Pagó {{paid}} · parte {{share}}",
+      "isOwed": "le deben",
+      "owes": "debe",
+      "pays": "paga a",
+      "markPaid": "Marcar como pagado",
+      "markPaidAria": "Marcar como pagado: {{from}} paga {{amount}} a {{to}}"
     }
   },
   "auth": {
