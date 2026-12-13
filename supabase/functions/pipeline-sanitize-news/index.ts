@@ -21,6 +21,7 @@ Deno.serve(withErrorReporting('pipeline-sanitize-news', async (req) => {
       .select('id, normalized_data, target_table')
       .in('target_table', ['news_articles'])
       .eq('enrichment_status', 'pending')
+      .eq('disposition', 'pending')
       .not('normalized_data', 'is', null)
       .order('created_at', { ascending: true })
       .limit(batchSize)

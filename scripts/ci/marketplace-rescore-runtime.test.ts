@@ -31,7 +31,10 @@ async function run(options: { body?: unknown; raw?: string; denied?: boolean; wr
   const filters: unknown[][] = [], writes: unknown[] = []
   const row = { id: 'fixture-listing', title: 'Fixture public product', brand: null, category: null, subcategory: null,
     description: 'Fixture', lgbti_relevance_score: 0.2, updated_at: '2026-10-29T12:00:00Z', classified_at: null, status: 'active', review_status: 'approved' }
-  const db = { from: () => ({
+  const db = { rpc: (name: string) => {
+    assert.equal(name, 'marketplace_rescore_candidates')
+    return { select: async () => ({ data: [row], error: null }) }
+  }, from: () => ({
     select: () => {
       const q = { not: () => q, order: () => q, limit: () => q, eq: () => q, or: () => q,
         then: (resolve: (v: unknown) => unknown) => resolve({ data: [row], error: null }) }
