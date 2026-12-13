@@ -10107,7 +10107,25 @@
       "currency": "Währung"
     },
     "accountEmail": "Bestätigte Konto-E-Mail",
-    "pages": "Eintragsseiten"
+    "pages": "Eintragsseiten",
+    "codeHelp": "Zeig, dass du diesen Eintrag betreibst: Wir senden einen Einmal-Link an die E-Mail-Adresse im Eintrag. Öffne ihn innerhalb von 24 Stunden mit diesem Konto.",
+    "codeSend": "Link an {{email}} senden",
+    "codeSent": "Link an {{email}} gesendet. Er gilt 24 Stunden."
+  },
+  "claimInvitation": {
+    "title": "Eintrag verwalten",
+    "intro": "Dieser Link ging an {{email}}, die Adresse in diesem Eintrag. Verwalte den Eintrag, um seine Angaben auf queer.guide zu aktualisieren.",
+    "sameAccount": "Nutze das queer.guide-Konto, das den Link angefordert hat.",
+    "accept": "Diesen Eintrag verwalten",
+    "signIn": "Anmelden und Eintrag verwalten",
+    "decline": "Das war nicht ich",
+    "verified": "Du verwaltest diesen Eintrag jetzt.",
+    "pending": "Dein Anspruch ist eingegangen. Ein Admin prüft ihn und schickt dir das Ergebnis per E-Mail.",
+    "openListings": "Meine Einträge öffnen",
+    "declined": "Danke. Wir senden keine Links mehr an diese Adresse.",
+    "expired": "Dieser Link ist abgelaufen",
+    "used": "Dieser Link wurde schon verwendet",
+    "invalid": "Dieser Link ist ungültig"
   },
   "provenance": {
     "title": "Herkunft",

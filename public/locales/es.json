@@ -10107,7 +10107,25 @@
     "domainMatchVerify": "Verificar con el dominio de mi correo",
     "domainReviewHelp": "El correo de tu cuenta coincide con el sitio web de esta ficha. Envía la solicitud y un administrador la confirmará.",
     "domainReviewClaim": "Reclamar con el dominio de mi correo",
-    "listingGone": "Ficha ya no publicada"
+    "listingGone": "Ficha ya no publicada",
+    "codeHelp": "Demuestra que gestionas esta ficha: enviamos un enlace de un solo uso al correo que figura en la ficha. Ábrelo en 24 horas con esta cuenta.",
+    "codeSend": "Enviar un enlace a {{email}}",
+    "codeSent": "Enlace enviado a {{email}}. Es válido durante 24 horas."
+  },
+  "claimInvitation": {
+    "title": "Gestionar una ficha",
+    "intro": "Este enlace se envió a {{email}}, la dirección de esta ficha. Gestiona la ficha para actualizar sus datos en queer.guide.",
+    "sameAccount": "Usa la cuenta de queer.guide que pidió este enlace.",
+    "accept": "Gestionar esta ficha",
+    "signIn": "Inicia sesión para gestionar esta ficha",
+    "decline": "No fui yo",
+    "verified": "Ya gestionas esta ficha.",
+    "pending": "Tu solicitud está registrada. Un administrador la revisará y te enviará el resultado por correo.",
+    "openListings": "Abrir mis fichas",
+    "declined": "Gracias. No volveremos a enviar enlaces a esta dirección.",
+    "expired": "Este enlace ha caducado",
+    "used": "Este enlace ya se usó",
+    "invalid": "Este enlace no es válido"
   },
   "provenance": {
     "title": "Procedencia",
