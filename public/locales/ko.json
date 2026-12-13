@@ -3713,7 +3713,10 @@
       },
       "cover": {
         "kicker": "표지 이야기",
-        "read": "가이드 읽기"
+        "read": "가이드 읽기",
+        "label": "추천 여행지",
+        "previous": "이전 추천",
+        "next": "다음 추천"
       },
       "destinations": {
         "empty": "이 필터에 맞는 여행지가 없어요."
@@ -3722,6 +3725,252 @@
       "trending": "지금 인기",
       "cruises": {
         "all": "모든 퀴어 크루즈"
+      },
+      "packages": {
+        "section": "나에게 맞는 여행지 찾기",
+        "title": "나를 위한 여행",
+        "lede": "기분이나 마음에 둔 장소에서 시작하세요. 실제 이벤트, 퀴어 장소, 숙소, 가는 방법을 모두 보여 드립니다.",
+        "ariaLabel": "여행 패키지",
+        "introKnow": "장소와 날짜를 입력하면 할 일, 숙소, 가는 방법을 한 번에 확인할 수 있습니다. 예약 링크는 마지막에 모아서 보여 드립니다.",
+        "introInspire": "기분을 고르고 패키지를 확인하세요. 이벤트, 장소, 숙소, 가는 방법이 갖춰진 여행지 하나를 보여 드립니다. 예약 링크는 마지막에 모아서 보여 드립니다.",
+        "howToStart": "시작 방법",
+        "door": {
+          "inspire": "추천받기",
+          "know": "갈 곳이 정해져 있어요"
+        },
+        "startingFrom": "출발지",
+        "yourCity": "내 도시",
+        "whereTo": "어디로 갈까요?",
+        "moodLabel": "기분",
+        "when": "언제?",
+        "from": "출발일",
+        "to": "도착일",
+        "howLong": "기간(선택)",
+        "budgetLabel": "예산",
+        "where": "장소",
+        "who": "인원",
+        "optional": "(선택)",
+        "anywhere": "어디든",
+        "showOtherPlaces": "다른 장소 보기",
+        "otherPlaces": "다른 장소",
+        "searchCity": "도시 검색",
+        "noMatch": "{{place}}에는 아직 '{{mood}}' 여행이 없습니다. 다른 기분이나 도시를 선택해 보세요.",
+        "travellers": "여행자",
+        "travellerFewer": "여행자 1명 줄이기",
+        "travellerMore": "여행자 1명 늘리기",
+        "people_one": "{{count}}명",
+        "people_other": "{{count}}명",
+        "days_one": "{{count}}일",
+        "days_other": "{{count}}일",
+        "nights_one": "{{count}}박",
+        "nights_other": "{{count}}박",
+        "matchedPlaces_one": "일치하는 장소 {{count}}곳",
+        "matchedPlaces_other": "일치하는 장소 {{count}}곳",
+        "buddies": "여행 동행(선택)",
+        "coverAlt": "{{city}} 여행 영감",
+        "yourTripTo": "{{city}} 여행",
+        "yourPackage": "내 패키지",
+        "yourEscape": "내 여행",
+        "yourRoute": "내 경로",
+        "anchorEvent": "핵심 이벤트",
+        "datesToPick": "선택할 날짜",
+        "priceUpTo": "1박 최대 €{{price}}",
+        "anyPrice": "가격 무관",
+        "stays": "숙소",
+        "staysIn": "{{city}}의 {{type}}",
+        "toursIn": "{{city}} 투어",
+        "moreStays": "이 날짜의 다른 숙소",
+        "stayTypeLabel": "숙소 유형",
+        "queerOnly": "퀴어 프렌들리만",
+        "liveResult": "실시간 결과",
+        "arriveByLabel": "이동 수단",
+        "change": "변경",
+        "inviteAlong": "{{city}}에 함께 갈 사람 초대하기",
+        "findBuddies": "이 날짜에 {{city}}에서 여행 동행 찾기",
+        "optionalAddOn": "추가 옵션",
+        "bookIt": "예약하기",
+        "saveHint": "저장하면 여행지, 이벤트, 이동 수단이 유지되고, 이후 일정을 짤 수 있습니다.",
+        "saveAsTrip": "여행으로 저장",
+        "chooseTitle": "여행 고르기",
+        "chooseHint": "선택에 가장 잘 맞는 결과입니다. 하나를 고르면 패키지를 볼 수 있습니다.",
+        "bestMatch": "가장 잘 맞음",
+        "eventLed": "이벤트 중심 여행",
+        "anotherMatch": "다른 추천",
+        "emptyTitle": "새 패키지를 준비하고 있습니다",
+        "emptyBody": "지금은 안전하게 추천할 만큼 여행지 데이터를 확인하지 못했습니다.",
+        "back": "뒤로",
+        "seeThingsToDo": "할 일 보기",
+        "createError": "여행을 만들지 못했습니다",
+        "stepN": "{{n}}단계: ",
+        "stepsLabel": "여행 찾기 단계",
+        "kindOfTour": "투어 종류",
+        "next": {
+          "1": "추천 보기",
+          "2": "패키지 보기",
+          "3": "숙소 보기",
+          "4": "가는 방법 보기",
+          "5": "여행으로 만들기"
+        },
+        "step": {
+          "mood": "기분",
+          "choose": "선택",
+          "to-do": "할 일",
+          "stay": "숙소",
+          "getting-there": "가는 방법",
+          "book": "예약",
+          "whereWhen": "장소와 날짜"
+        },
+        "part": {
+          "doKicker": "여행의 목적",
+          "doTitle": "할 일",
+          "stayKicker": "잠자는 곳",
+          "stayTitle": "나에게 맞는 숙소",
+          "arriveKicker": "문에서 문까지",
+          "arriveTitle": "가는 방법"
+        },
+        "route": {
+          "day1": "1일차",
+          "to": "{{city}}행",
+          "stay": "숙박",
+          "between": "중간 일정",
+          "things": "이벤트, 장소, 투어",
+          "theEvent": "이벤트",
+          "freeDays": "자유 일정(현지에서 선택)",
+          "lastDay": "마지막 날",
+          "backHome": "귀가"
+        },
+        "arriveBy": {
+          "flight": "비행기",
+          "rail": "기차",
+          "transit": "장거리 버스",
+          "ferry": "페리",
+          "drive": "자동차"
+        },
+        "mood": {
+          "nightlife": "신나는 밤",
+          "slow": "부드럽고 로맨틱하게",
+          "pride": "Pride의 열기",
+          "kinky": "킨키",
+          "nudist": "누디스트",
+          "culture": "문화와 커뮤니티",
+          "outdoors": "야외 활동"
+        },
+        "moodHint": {
+          "nightlife": "클럽, 바, 늦은 시작",
+          "slow": "카페, 스파, 여유로운 하루",
+          "pride": "실제 이벤트를 중심으로 한 여행",
+          "kinky": "Folsom, Darklands, Easter Berlin 등",
+          "nudist": "누드 비치와 나체주의 리조트",
+          "culture": "현지 이야기와 퀴어 공간",
+          "outdoors": "물가, 트레일, 맑은 공기"
+        },
+        "timing": {
+          "weekend": "이번 주말",
+          "month": "다음 달",
+          "flexible": "알아서 추천",
+          "custom": "날짜 선택"
+        },
+        "budget": {
+          "easy": "알뜰하게",
+          "comfortable": "적당하게",
+          "special": "특별하게"
+        },
+        "company": {
+          "none": "이번엔 괜찮아요",
+          "looking": "여행 동행을 찾고 있어요",
+          "open": "만날 수 있어요"
+        },
+        "duration": {
+          "auto": "여행에 맞춰서",
+          "weekend": "긴 주말",
+          "week": "일주일",
+          "twoweeks": "2주"
+        },
+        "stayType": {
+          "hotel": "호텔",
+          "bnb": "B&B",
+          "apartment": "아파트",
+          "hostel": "호스텔"
+        },
+        "stayTypeShort": {
+          "apartment": "아파트"
+        },
+        "arrival": {
+          "flight": "비행기",
+          "rail": "기차",
+          "transit": "장거리 버스",
+          "ferry": "페리",
+          "drive": "자동차"
+        },
+        "activity": {
+          "queer": "퀴어 투어",
+          "walking": "도보 투어",
+          "museums": "박물관",
+          "food": "음식과 음료",
+          "boat": "보트 투어",
+          "day": "당일 여행"
+        },
+        "todoTab": {
+          "event": "이벤트",
+          "venue": "장소",
+          "tours": "투어"
+        },
+        "ground": {
+          "seeTrains": "기차 보기",
+          "compareTrains": "기차 비교",
+          "seeCoaches": "장거리 버스 보기",
+          "compareCoaches": "장거리 버스 비교",
+          "ferriesTrainsBuses": "페리, 기차, 버스",
+          "routeCrossings": "해상 이동을 포함한 경로",
+          "drivingRoute": "운전 경로",
+          "drivingFrom": "운전 출발지",
+          "travellingFrom": "출발지",
+          "out": "가는 편",
+          "back": "오는 편",
+          "timetableSource": "시간표는 Transitous(오픈 데이터) 기준입니다. 요금과 예약은 {{provider}}에서 확인하세요.",
+          "moreOptions": "다른 옵션",
+          "addStart": "출발지를 입력하면 경로를 볼 수 있습니다.",
+          "noTimetable": "이 날짜의 시간표를 찾을 수 없습니다.",
+          "nextDay": "+1일",
+          "direct": "직행",
+          "changes_one": "환승 {{count}}회",
+          "changes_other": "환승 {{count}}회"
+        },
+        "flights": {
+          "detecting": "위치 확인 중…",
+          "yourAirport": "내 공항",
+          "airportNear": "{{city}} 근처 공항",
+          "flyingFrom": "출발 공항",
+          "noAirport": "{{city}}에는 아직 등록된 공항이 없습니다.",
+          "out": "가는 편",
+          "back": "오는 편",
+          "source": "날짜별로 여행자들이 최근 찾은 최저 요금입니다. 해당 날짜의 모든 항공편과 최종 가격은 Aviasales에서 확인하세요.",
+          "direct": "직항",
+          "stops_one": "경유 {{count}}회",
+          "stops_other": "경유 {{count}}회",
+          "longLayover": "긴 대기 시간",
+          "unavailable": "지금은 요금을 확인할 수 없습니다. 나중에 다시 시도해 주세요.",
+          "noFares": "이 날짜에 {{from}}에서 {{to}}(으)로 가는 최근 요금이 없습니다."
+        },
+        "citySearch": {
+          "searchVenues": "{{city}}에서 장소 검색",
+          "searchEvents": "{{city}}에서 이벤트 검색",
+          "venuePlaceholder": "{{city}}의 바, 사우나, 카페…",
+          "eventPlaceholder": "{{city}}의 파티, Pride, 공연…",
+          "empty": "일치하는 결과가 아직 없습니다."
+        },
+        "transfer": {
+          "privateRecommended": "프라이빗 트랜스퍼를 권장합니다",
+          "airportTransfer": "{{city}} 공항 트랜스퍼",
+          "saferNote": "평등 점수가 낮은 여행지에서는 프라이빗 트랜스퍼가 더 안전합니다",
+          "fixedPrice": "사전 예약 고정 요금",
+          "book": "트랜스퍼 예약"
+        },
+        "kindInCity": "{{city}}의 {{kind}}"
+      },
+      "meta": {
+        "title": "LGBTQ+ 여행 계획: 퀴어 여행 플래너 | Queer Guide",
+        "description": "실제 이벤트, 장소, 숙소, 교통을 담은 퀴어 여행 패키지. 일정의 하루하루를 직접 계획하세요."
       }
     },
     "marketplace": {
@@ -9859,5 +10108,19 @@
     "lastChecked": "마지막 확인 {{date}}",
     "notChecked": "아직 독립적으로 확인되지 않았습니다.",
     "correct": "이 페이지 수정"
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "퀴어 빌리지",
+      "seeAll": "모두 보기"
+    },
+    "publicTripsRail": {
+      "kicker": "실제 일정",
+      "heading": "다른 사람들의 여행 계획 보기"
+    },
+    "packages": {
+      "created": "여행을 구성할 준비가 되었습니다",
+      "createdDescription": "여행지, 핵심 이벤트, 이동 수단이 이미 설정되어 있습니다."
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, MapPin, Search, Star } from '@/components/icons';
 import { Image } from '@/components/ui/Image';
@@ -24,6 +25,7 @@ export function InlineCitySearch({
   start?: string;
   end?: string;
 }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const dateRange: [Date, Date] | undefined =
     kind === 'event' && start
@@ -51,11 +53,27 @@ export function InlineCitySearch({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label={`Search ${kind === 'venue' ? 'venues' : 'events'} in ${city}`}
+          aria-label={
+            kind === 'venue'
+              ? t('pages.travel.packages.citySearch.searchVenues', 'Search venues in {{city}}', {
+                  city,
+                })
+              : t('pages.travel.packages.citySearch.searchEvents', 'Search events in {{city}}', {
+                  city,
+                })
+          }
           placeholder={
             kind === 'venue'
-              ? `Bars, saunas, cafés in ${city}…`
-              : `Parties, Pride, shows in ${city}…`
+              ? t(
+                  'pages.travel.packages.citySearch.venuePlaceholder',
+                  'Bars, saunas, cafés in {{city}}…',
+                  { city },
+                )
+              : t(
+                  'pages.travel.packages.citySearch.eventPlaceholder',
+                  'Parties, Pride, shows in {{city}}…',
+                  { city },
+                )
           }
           className="ps-10"
         />
@@ -128,7 +146,7 @@ export function InlineCitySearch({
             ))}
         {!loading && top.length === 0 && (
           <li className="px-1 text-13 text-muted-foreground sm:col-span-2 lg:col-span-3">
-            Nothing matches that yet.
+            {t('pages.travel.packages.citySearch.empty', 'Nothing matches that yet.')}
           </li>
         )}
       </ul>

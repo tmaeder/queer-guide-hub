@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { TravelLinkCard } from '@/components/travel/TravelLinkCard';
 import { Bus, Shield, ExternalLink } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export function TransferSection({
   airportCode,
   compact = false,
 }: TransferSectionProps) {
+  const { t } = useTranslation();
   const isLowSafety = equalityScore != null && equalityScore < 50;
   const kiwitaxiUrl = buildKiwitaxiUrl(city);
   const getTransferUrl = buildGetTransferUrl(city);
@@ -34,13 +36,22 @@ export function TransferSection({
     return (
       <TravelLinkCard
         icon={Bus}
-        title={isLowSafety ? 'Private transfer recommended' : `Airport transfer in ${city}`}
+        title={
+          isLowSafety
+            ? t('pages.travel.packages.transfer.privateRecommended', 'Private transfer recommended')
+            : t('pages.travel.packages.transfer.airportTransfer', 'Airport transfer in {{city}}', {
+                city,
+              })
+        }
         note={
           isLowSafety
-            ? 'Private transfers are safer in destinations with lower equality scores'
-            : 'Fixed price, booked ahead'
+            ? t(
+                'pages.travel.packages.transfer.saferNote',
+                'Private transfers are safer in destinations with lower equality scores',
+              )
+            : t('pages.travel.packages.transfer.fixedPrice', 'Fixed price, booked ahead')
         }
-        cta="Book a transfer"
+        cta={t('pages.travel.packages.transfer.book', 'Book a transfer')}
         href={kiwitaxiUrl}
         warn={isLowSafety}
       />

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { dateFnsLocaleFor } from '@/i18n/dateFnsLocale';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { AirportAutocomplete } from '@/components/travel/AirportAutocomplete';
@@ -29,6 +31,8 @@ export function InlineFlightDeals({
   startCity?: string;
   dates?: { start: string; end: string } | null;
 }) {
+  const { t, i18n } = useTranslation();
+  const dfLocale = dateFnsLocaleFor(i18n?.language);
   const { originIata: detectedIata, originCity, loading: originLoading } = useVisitorOrigin();
   const startsAtDetected =
     !startCity?.trim() || startCity.trim().toLowerCase() === (originCity ?? '').toLowerCase();
@@ -67,37 +71,49 @@ export function InlineFlightDeals({
           onChange={(iata, label) => setPicked({ iata, label })}
           placeholder={
             originLoading
-              ? 'Detecting location…'
+              ? t('pages.travel.packages.flights.detecting', 'Detecting location…')
               : startsAtDetected
-                ? 'Your airport'
-                : `Airport near ${startCity?.trim()}`
+                ? t('pages.travel.packages.flights.yourAirport', 'Your airport')
+                : t('pages.travel.packages.flights.airportNear', 'Airport near {{city}}', {
+                    city: startCity?.trim(),
+                  })
           }
-          label="Flying from"
+          label={t('pages.travel.packages.flights.flyingFrom', 'Flying from')}
         />
       </div>
       {!origin ? null : destLoading ? (
         <Loading />
       ) : !destIata ? (
-        <p className="text-13 text-muted-foreground">No airport listed for {city} yet.</p>
+        <p className="text-13 text-muted-foreground">
+          {t('pages.travel.packages.flights.noAirport', 'No airport listed for {{city}} yet.', {
+            city,
+          })}
+        </p>
       ) : (
         <>
           <Leg
-            label={dates ? `Out · ${format(new Date(dates.start), 'EEE d MMM')}` : 'Out'}
+            label={
+              dates
+                ? `${t('pages.travel.packages.flights.out', 'Out')} · ${format(new Date(dates.start), 'EEE d MMM', { locale: dfLocale })}`
+                : t('pages.travel.packages.flights.out', 'Out')
+            }
             query={out}
             from={originName || origin}
             to={city}
           />
           {dates && (
             <Leg
-              label={`Back · ${format(new Date(dates.end), 'EEE d MMM')}`}
+              label={`${t('pages.travel.packages.flights.back', 'Back')} · ${format(new Date(dates.end), 'EEE d MMM', { locale: dfLocale })}`}
               query={back}
               from={city}
               to={originName || origin}
             />
           )}
           <p className="text-xs text-muted-foreground">
-            The cheapest fare travellers found recently for each day. Every flight that day, with
-            final prices, at Aviasales.
+            {t(
+              'pages.travel.packages.flights.source',
+              'The cheapest fare travellers found recently for each day. Every flight that day, with final prices, at Aviasales.',
+            )}
           </p>
         </>
       )}
@@ -139,6 +155,7 @@ function duration(minutes: number) {
 
 /** One fare as a connection row: departure time is local to the departure airport. */
 function FlightRow({ deal }: { deal: TravelDeal }) {
+  const { t } = useTranslation();
   const time = deal.departure_date?.slice(11, 16);
   const flight = deal.airline
     ? `${deal.airline}${deal.flight_number ? ` ${deal.flight_number}` : ''}`
@@ -178,7 +195,9 @@ function FlightRow({ deal }: { deal: TravelDeal }) {
       <span className="min-w-0 text-13 text-muted-foreground">
         {[
           deal.duration ? duration(deal.duration) : null,
-          deal.stops === 0 ? 'direct' : `${deal.stops} ${deal.stops === 1 ? 'stop' : 'stops'}`,
+          deal.stops === 0
+            ? t('pages.travel.packages.flights.direct', 'direct')
+            : t('pages.travel.packages.flights.stops', '{{count}} stops', { count: deal.stops }),
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -190,7 +209,7 @@ function FlightRow({ deal }: { deal: TravelDeal }) {
         )}
         {deal.stops > 0 && (deal.duration ?? 0) > LONG_LAYOVER_MINUTES && (
           <span className="ms-2 rounded-badge bg-muted px-1.5 py-0.5 text-2xs font-bold uppercase text-foreground">
-            Long layover
+            {t('pages.travel.packages.flights.longLayover', 'Long layover')}
           </span>
         )}
       </span>
@@ -209,6 +228,7 @@ function Leg({
   from: string;
   to: string;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-2">
       <h5 className="text-2xs font-bold uppercase tracking-label text-muted-foreground">{label}</h5>
@@ -216,11 +236,18 @@ function Leg({
         <Loading />
       ) : query.isError ? (
         <p className="text-13 text-muted-foreground">
-          Fares are unavailable right now. Try again later.
+          {t(
+            'pages.travel.packages.flights.unavailable',
+            'Fares are unavailable right now. Try again later.',
+          )}
         </p>
       ) : !query.data || query.data.length === 0 ? (
         <p className="text-13 text-muted-foreground">
-          No recent fares from {from} to {to} on this day.
+          {t(
+            'pages.travel.packages.flights.noFares',
+            'No recent fares from {{from}} to {{to}} on this day.',
+            { from, to },
+          )}
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
