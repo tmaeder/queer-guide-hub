@@ -170,9 +170,12 @@ function statusSentence(a: Item): string {
   return 'Working';
 }
 
-function whenLine(a: Item): string {
+/** `statusShown`: the row already says it is paused, so do not say it twice. */
+function whenLine(a: Item, statusShown = false): string {
   const when = plainSchedule(a.schedule);
-  const parts = [a.enabled ? (when ? `Runs ${when}` : 'Runs on demand') : 'Paused'];
+  const parts: string[] = [];
+  if (a.enabled) parts.push(when ? `Runs ${when}` : 'Runs on demand');
+  else if (!statusShown) parts.push('Paused');
   if (a.last_run_at)
     parts.push(
       `last ran ${formatDistanceToNowStrict(new Date(a.last_run_at), { addSuffix: true })}`,
@@ -218,9 +221,12 @@ export default function AutomationList() {
       paused: 0,
       never: 0,
     };
-    for (const a of items) c[STATUS_OF[automationHealth(a)]]++;
+    // In an area, the status chips count that area only.
+    const scope = area === 'all' ? items : items.filter((a) => classifyDomain(a) === area);
+    c.all = scope.length;
+    for (const a of scope) c[STATUS_OF[automationHealth(a)]]++;
     return c;
-  }, [items]);
+  }, [items, area]);
 
   const shown = useMemo(
     () => filterItems(items, { q, status, area, step }),
@@ -381,8 +387,8 @@ export default function AutomationList() {
             ) : (
               <span className="sr-only">{statusSentence(a)}. </span>
             )}
-            {problem && ' · '}
-            {whenLine(a)}
+            {problem && whenLine(a, true) && ' · '}
+            {whenLine(a, problem)}
             {showArea && domain && ` · ${domain.label}`}
           </p>
         </div>
@@ -411,12 +417,14 @@ export default function AutomationList() {
 
   const groups =
     view === 'area'
-      ? STAGES.map((s) => ({
-          key: s.id as string,
-          label: s.label,
-          tone: 'muted' as const,
-          items: shown.filter((a) => classifyStage(a) === s.id),
-        }))
+      ? [...STAGES]
+          .sort((x, y) => (x.step ?? 99) - (y.step ?? 99))
+          .map((s) => ({
+            key: s.id as string,
+            label: s.label,
+            tone: 'muted' as const,
+            items: shown.filter((a) => classifyStage(a) === s.id),
+          }))
       : ORDER.map((g) => ({
           key: g as string,
           label: STATUS_LABEL[g],
