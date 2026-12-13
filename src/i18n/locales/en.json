@@ -1025,6 +1025,8 @@
     "peopleYouMayKnow": "People you may know",
     "detail": {
       "timePending": "Time to be announced",
+      "embarkation": "Embarkation",
+      "ship": "Ship",
       "eyebrow": "Event",
       "sections": "Sections",
       "section": {
@@ -1197,7 +1199,8 @@
         "count": "Sailings: {{n}}",
         "emptyPast": "No past cruises yet.",
         "emptyPastHint": "Sailings move here once they have ended.",
-        "countPast": "Past sailings: {{n}}"
+        "countPast": "Past sailings: {{n}}",
+        "submit": "Add a cruise"
       },
       "sailed": "Sailed"
     }
@@ -8620,7 +8623,94 @@
       "contact": "Contact",
       "when-where": "When & where",
       "details": "Details",
-      "suggest": "Suggestion"
+      "suggest": "Suggestion",
+      "cruise-sailing": "Sailing",
+      "cruise-route": "Route",
+      "cruise-booking": "Price & booking",
+      "cruise-contact": "Contact"
+    },
+    "cruise": {
+      "progress": "Progress",
+      "basicsHint": "Next you add the operator, the ship and the route port by port.",
+      "choose": "Choose",
+      "change": "Change",
+      "organizer": "Operator",
+      "organizerHint": "Type the name. Pick it from the list if it appears.",
+      "organizerMatches": "Known operators",
+      "organizerWebsite": "Operator website",
+      "ship": "Ship",
+      "cruiseLine": "Cruise line",
+      "sailingType": "Sailing type",
+      "crowd": "Crowd",
+      "region": "Region",
+      "startDate": "Departure date",
+      "endDate": "Return date",
+      "nightsCount": "Nights: {{count}}",
+      "itinerary": "Itinerary",
+      "itineraryHint": "One row per port or sea day, in sailing order. Start with the departure port.",
+      "day": "Day",
+      "date": "Date",
+      "seaDay": "Sea day",
+      "moveUp": "Move row {{n}} up",
+      "moveDown": "Move row {{n}} down",
+      "removeRow": "Remove row {{n}}",
+      "portCity": "Port city",
+      "portUnknownHint": "We match this port before publishing.",
+      "portCityName": "Port name",
+      "portCountry": "Country",
+      "portSearchAgain": "Search the list again",
+      "arrives": "Arrives",
+      "departs": "Departs",
+      "overnight": "Overnight in port",
+      "portStatus": "Port status",
+      "portNote": "Note",
+      "addPort": "Add port",
+      "addSeaDay": "Add sea day",
+      "ticketUrl": "Booking link",
+      "bookingStatus": "Booking status",
+      "priceFrom": "Price from (per person)",
+      "priceHint": "Lowest price per person, numbers only.",
+      "currency": "Currency",
+      "priceIncludes": "Price includes",
+      "worksForOperator": "I work for the operator",
+      "contactEmail": "Contact email",
+      "contactEmailHint": "Only for questions about this sailing. Not shown publicly.",
+      "reviewNote": "We check every cruise before it is published, including the legal situation at each port.",
+      "submitFailed": "Not submitted: {{message}}",
+      "portStatuses": {
+        "scheduled": "Planned",
+        "cancelled": "Cancelled",
+        "substituted": "Replaced"
+      },
+      "includes": {
+        "taxes": "Taxes",
+        "port_fees": "Port fees",
+        "gratuities": "Gratuities",
+        "drinks": "Drinks",
+        "wifi": "Wi-Fi"
+      },
+      "errors": {
+        "organizerRequired": "Enter the operator.",
+        "url": "Enter a full link starting with https://",
+        "shipRequired": "Enter the ship.",
+        "choose": "Choose an option.",
+        "dateRequired": "Enter a date.",
+        "endBeforeStart": "The return date is before the departure date.",
+        "tooLong": "A sailing can be at most 120 nights.",
+        "portsRequired": "Add at least one port.",
+        "startsInPort": "The first row must be the departure port, not a sea day.",
+        "dayNumber": "Enter the day as a whole number from 1.",
+        "dayOrder": "Days must not go backwards.",
+        "dateFormat": "Enter a valid date.",
+        "outsideSailing": "This date is outside the sailing dates.",
+        "portCity": "Choose the port city or mark the row as a sea day.",
+        "timeFormat": "Enter a time as HH:MM.",
+        "noteLength": "Keep the note under 500 characters.",
+        "price": "Enter the price as a number, e.g. 1899.",
+        "currency": "Choose a currency.",
+        "email": "Enter a valid email address.",
+        "emailForOperator": "Add an email so we can reach you."
+      }
     }
   },
   "contribute": {
@@ -9975,6 +10065,15 @@
     },
     "accountEmail": "Verified account email",
     "pages": "Listing pages"
+  },
+  "provenance": {
+    "title": "Provenance",
+    "added": "Added {{date}}",
+    "addedBy": "Added by {{who}}",
+    "addedByOn": "Added by {{who}} in {{date}}",
+    "lastChecked": "Last checked {{date}}",
+    "notChecked": "Not independently checked yet.",
+    "correct": "Correct this page"
   },
   "travel": {
     "villagesRail": {

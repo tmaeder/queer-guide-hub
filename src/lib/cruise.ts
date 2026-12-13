@@ -21,6 +21,8 @@ export interface CruisePort {
   is_overnight: boolean;
   status: 'scheduled' | 'cancelled' | 'substituted';
   note: string | null;
+  /** Translations of `note` keyed by locale (cruise_note_translations); English is `note`. */
+  note_i18n?: Record<string, string> | null;
   city: {
     id: string;
     name: string;
@@ -106,6 +108,16 @@ export function portCountryWarnings(ports: CruisePort[]): PortCountryWarning[] {
 }
 
 /** "08:00" from a Postgres time value like "08:00:00". */
+/** The port note in the reader's language, or the English original. */
+export function localizedPortNote(
+  port: Pick<CruisePort, 'note' | 'note_i18n'>,
+  language: string,
+): string | null {
+  if (!port.note) return null;
+  const base = (language || 'en').toLowerCase().split(/[-_]/)[0];
+  return port.note_i18n?.[base]?.trim() || port.note;
+}
+
 export function formatPortTime(value: string | null): string | null {
   if (!value) return null;
   const m = /^(\d{2}):(\d{2})/.exec(value);

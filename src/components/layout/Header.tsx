@@ -65,7 +65,10 @@ export function Header() {
   const brand = (
     <Link
       to="/"
-      aria-label={siteName}
+      // Only the custom-logo branch needs a label (its text is hidden below md).
+      // The Wordmark's live text "queer.guide" IS the name: an aria-label of
+      // "Queer Guide" over it fails axe label-content-name-mismatch (WCAG 2.5.3).
+      aria-label={branding.logoUrl ? siteName : undefined}
       className="flex min-h-11 items-center gap-2.5 shrink-0 no-underline"
     >
       {branding.logoUrl ? (
@@ -95,17 +98,11 @@ export function Header() {
           </span>
         </>
       ) : (
-        // The wordmark IS the logo: "It carries no symbol, no container and no
-        // colour" (Brand Guidelines §03). The "Cupid's transit" mark that used
-        // to sit beside it here is retired — it survives only on the design
-        // project's Logo Options sheet as history.
-        //
-        // So the wordmark can no longer be dropped below `sm`, which is what it
-        // did while the mark was there to carry the brand at 320px. It steps
-        // down instead, and the bottom step is 17px rather than the 32px of
-        // --text-headline (which measures 142px and left the search field
-        // unusable at 320px, plus 94 axe `target-size` violations). §03 puts the
-        // floor at 16px on screen, so 17px is inside the rule with a little air.
+        // The lockup: "Never straight" mark + wordmark (docs/brand/logo/).
+        // It steps down rather than dropping below `sm`; the bottom step is 17px
+        // rather than the 32px of --text-headline (which left the search field
+        // unusable at 320px, plus 94 axe `target-size` violations). Measured
+        // with the mark added: no horizontal overflow at 320px.
         <Wordmark className="text-body-lg text-foreground sm:text-title md:text-headline" />
       )}
     </Link>
@@ -324,7 +321,7 @@ export function Header() {
               44px box. Measured on prod at 1440: 12px above the mark, 27px
               below it, in a bar whose every other item is centred. Making the
               link a flex row centres the span box itself — 20/19. */}
-          <Link to="/" className="flex shrink-0 items-center no-underline" aria-label={siteName}>
+          <Link to="/" className="flex shrink-0 items-center no-underline">
             <Wordmark className="text-title text-background" />
           </Link>
           {/* The real tab row, not a chip standing in for it. See the override

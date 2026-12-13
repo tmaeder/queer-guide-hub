@@ -6,6 +6,7 @@ import { CruisePortSafety } from '@/components/events/CruisePortSafety';
 import { EntityMap, type EntityMapMarker } from '@/components/map/EntityMap';
 import {
   formatPortTime,
+  localizedPortNote,
   isStatusStale,
   portRiskKind,
   routeCoordinates,
@@ -201,7 +202,11 @@ export function EventCruiseItinerary({
                       {t('events.cruise.overnight', 'Overnight')}
                     </span>
                   )}
-                  {p.note && <span className="block text-13 text-muted-foreground">{p.note}</span>}
+                  {p.note && (
+                    <span className="block text-13 text-muted-foreground">
+                      {localizedPortNote(p, i18n.language)}
+                    </span>
+                  )}
                 </span>
                 {timeText && !cancelled && (
                   <span className="flex-shrink-0 text-13 tabular-nums text-muted-foreground">

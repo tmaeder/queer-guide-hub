@@ -39,17 +39,22 @@ export function validateEventSourceContract(item: NormalizedItem): EventSourceCo
   const end = item.dates?.end?.trim()
   const startMs = start ? Date.parse(start) : Number.NaN
   const endMs = end ? Date.parse(end) : Number.NaN
-  if (!start) errors.push('E_START_DATE_MISSING')
-  else if (!Number.isFinite(startMs)) errors.push('E_START_DATE_INVALID')
+  // The four date checks below use the codes pipeline-validate emits for the
+  // same defects. This contract used to write its own names
+  // (E_START_DATE_MISSING, E_START_DATE_INVALID, E_END_DATE_INVALID,
+  // E_DATE_ORDER_INVALID), and pipeline-validate copies contract errors into its
+  // own list, so one defect was recorded under two codes and counted twice.
+  if (!start) errors.push('E_MISSING_START_DATE')
+  else if (!Number.isFinite(startMs)) errors.push('E_INVALID_START_DATE')
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(start) && !/(z|[+-]\d{2}:?\d{2})$/i.test(start)) {
     errors.push('E_START_TIMEZONE_MISSING')
   }
-  if (end && !Number.isFinite(endMs)) errors.push('E_END_DATE_INVALID')
+  if (end && !Number.isFinite(endMs)) errors.push('E_INVALID_END_DATE')
   else if (end && !/^\d{4}-\d{2}-\d{2}$/.test(end) && !/(z|[+-]\d{2}:?\d{2})$/i.test(end)) {
     errors.push('E_END_TIMEZONE_MISSING')
   }
   if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs < startMs) {
-    errors.push('E_DATE_ORDER_INVALID')
+    errors.push('E_END_BEFORE_START')
   }
 
   const lat = item.location?.lat

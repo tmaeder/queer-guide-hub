@@ -159,7 +159,13 @@ Per-job failures only warn there, because auto-pause already acts on them.
     call, a cast, a concatenation, a subselect) still fails the match.
     `organisation_description_*` were left out here because production ran
     an `organisation-description-cleanup` function with no source in the
-    repo; see below.
+    repo; see below. The `entity_location_jobs` wake triggers
+    (`99991797107105_job_runtime_location_wake.sql`) used to post to
+    `complete-entity-location` around this automation, so disabling its
+    registry row did not stop them; they now call
+    `job_enqueue_automation('entity_location_completion')` and share its
+    dedupe key, so a wake is an ordinary run and never starts a second
+    worker.
   - the ingestion stage drains (`99991797023711_job_runtime_stage_drains.sql`):
     `news_drain_validate`, `news_drain_dedup`, `city_drain_normalize`,
     `city_drain_validate`, `city_drain_dedup`, `mp_drain_quality`,
@@ -320,6 +326,36 @@ Per-job failures only warn there, because auto-pause already acts on them.
     workers beside the leases, since a queued wake holds no lease yet. The
     worker records its outcome on the domain's parent automation itself. Its
     source was added in the same change, transcribed from deployed version 11.
+  - venue and event geocoding (`99991797103310_job_runtime_geocode_triggers.sql`):
+    `trg_venue_geocode` and `trg_event_geocode` call
+    `job_enqueue_geocode(kind, id)` instead of posting to
+    `backfill-venue-cities` once per row (key `geocode:<kind>:<id>`, priority
+    200, 60s, one attempt). A bulk import used to fire one simultaneous call
+    per row at a geocoder that allows about one request a second; the
+    runtime's running cap now spreads it out. The `venue_geocode_reverse`
+    and `venue_geocode_forward` sweeps still cover any row this path misses.
+  - feedback triggers (`99991797104368_job_runtime_feedback_triggers.sql`):
+    the three `community_submissions` triggers call
+    `job_enqueue_feedback(kind, ...)` instead of posting: triage (key
+    `feedback_triage:<id>`, one attempt, 120s), embedding (key
+    `feedback_embed:<id>:<md5 of the embedded text>`, three attempts, 60s)
+    and story narration (key `story_narrate:<story>:<id>`, one attempt,
+    90s). `feedback-embed` had answered 401 to every trigger call, since the
+    trigger sent only the anon key; about 1,000 calls a day came from
+    `UPDATE OF data` on recurring `api_error` rows. The embed trigger now
+    compares the fields `feedback-embed` embeds (`feedback_embed_text`) and
+    skips an update that leaves them unchanged. The nightly sweeps still
+    cover anything this path misses.
+  - the email dispatchers (`99991797107108_job_runtime_email_ticks.sql`):
+    `email_dispatch_tick` (every minute) enqueues one job per enabled
+    dispatcher (group mentions, journeys, operations, outbox, trip
+    invitations; key `email_tick:<slug>`, priority 20, 60s, one attempt)
+    instead of calling each `run_email_*()` post. Run rows stay sampled:
+    trigger `trg_runtime_jobs_email_tick_failed` writes an `error` run for a
+    failed job, and the tick writes a `success` run only when that
+    dispatcher's newest job succeeded in the last 10 minutes, so a stalled
+    runner stops the successes. The tick deletes its own succeeded jobs
+    after a day. The `run_email_*()` functions stay as the manual path.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never

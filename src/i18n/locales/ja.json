@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[JA] People you may know",
     "detail": {
       "timePending": "時刻は後日発表",
+      "embarkation": "乗船",
+      "ship": "船",
       "eyebrow": "[JA] Event",
       "sections": "[JA] Sections",
       "section": {
@@ -1907,7 +1909,8 @@
         "count": "航海: {{n}}",
         "emptyPast": "過去のクルーズはまだありません。",
         "emptyPastHint": "終了したクルーズはここに表示されます。",
-        "countPast": "過去のクルーズ: {{n}}"
+        "countPast": "過去のクルーズ: {{n}}",
+        "submit": "クルーズを追加"
       },
       "sailed": "終了"
     }
@@ -8654,7 +8657,94 @@
       "contact": "連絡先",
       "when-where": "日時と場所",
       "details": "詳細",
-      "suggest": "提案"
+      "suggest": "提案",
+      "cruise-sailing": "航海",
+      "cruise-route": "ルート",
+      "cruise-booking": "料金と予約",
+      "cruise-contact": "連絡先"
+    },
+    "cruise": {
+      "progress": "進捗",
+      "basicsHint": "次に主催者、船、寄港地ごとのルートを入力します。",
+      "choose": "選択",
+      "change": "変更",
+      "organizer": "主催者",
+      "organizerHint": "名前を入力してください。一覧に表示されたら選択してください。",
+      "organizerMatches": "登録済みの主催者",
+      "organizerWebsite": "主催者のウェブサイト",
+      "ship": "船",
+      "cruiseLine": "クルーズ会社",
+      "sailingType": "航海の種類",
+      "crowd": "対象",
+      "region": "地域",
+      "startDate": "出発日",
+      "endDate": "帰着日",
+      "nightsCount": "泊数: {{count}}",
+      "itinerary": "日程",
+      "itineraryHint": "寄港地または終日航海ごとに1行、航海順に入力。出発港から始めてください。",
+      "day": "日目",
+      "date": "日付",
+      "seaDay": "終日航海",
+      "moveUp": "{{n}}行目を上へ",
+      "moveDown": "{{n}}行目を下へ",
+      "removeRow": "{{n}}行目を削除",
+      "portCity": "寄港地の都市",
+      "portUnknownHint": "公開前にこの港を照合します。",
+      "portCityName": "港の名前",
+      "portCountry": "国",
+      "portSearchAgain": "一覧をもう一度検索",
+      "arrives": "到着",
+      "departs": "出港",
+      "overnight": "港で停泊",
+      "portStatus": "寄港状況",
+      "portNote": "メモ",
+      "addPort": "寄港地を追加",
+      "addSeaDay": "終日航海を追加",
+      "ticketUrl": "予約リンク",
+      "bookingStatus": "予約状況",
+      "priceFrom": "最低料金(1人あたり)",
+      "priceHint": "1人あたりの最低料金、数字のみ。",
+      "currency": "通貨",
+      "priceIncludes": "料金に含まれるもの",
+      "worksForOperator": "主催者で働いています",
+      "contactEmail": "連絡用メール",
+      "contactEmailHint": "この航海に関する問い合わせ専用。公開されません。",
+      "reviewNote": "公開前にすべてのクルーズを確認します。各寄港地の法的状況も含みます。",
+      "submitFailed": "送信できませんでした: {{message}}",
+      "portStatuses": {
+        "scheduled": "予定",
+        "cancelled": "中止",
+        "substituted": "変更"
+      },
+      "includes": {
+        "taxes": "税金",
+        "port_fees": "港湾使用料",
+        "gratuities": "チップ",
+        "drinks": "飲み物",
+        "wifi": "Wi-Fi"
+      },
+      "errors": {
+        "organizerRequired": "主催者を入力してください。",
+        "url": "https:// から始まる完全なリンクを入力してください。",
+        "shipRequired": "船を入力してください。",
+        "choose": "選択してください。",
+        "dateRequired": "日付を入力してください。",
+        "endBeforeStart": "帰着日が出発日より前です。",
+        "tooLong": "航海は最長120泊です。",
+        "portsRequired": "寄港地を1つ以上追加してください。",
+        "startsInPort": "最初の行は終日航海ではなく出発港にしてください。",
+        "dayNumber": "日目は1以上の整数で入力してください。",
+        "dayOrder": "日目を逆順にはできません。",
+        "dateFormat": "正しい日付を入力してください。",
+        "outsideSailing": "この日付は航海期間外です。",
+        "portCity": "寄港地の都市を選ぶか、終日航海にしてください。",
+        "timeFormat": "時刻は HH:MM で入力してください。",
+        "noteLength": "メモは500文字未満にしてください。",
+        "price": "料金は数字で入力してください(例: 1899)。",
+        "currency": "通貨を選択してください。",
+        "email": "正しいメールアドレスを入力してください。",
+        "emailForOperator": "連絡できるようメールを入力してください。"
+      }
     }
   },
   "contribute": {
@@ -10009,6 +10099,15 @@
       "price": "価格",
       "currency": "通貨"
     }
+  },
+  "provenance": {
+    "title": "出典",
+    "added": "{{date}}に追加",
+    "addedBy": "{{who}}が追加",
+    "addedByOn": "{{who}}が{{date}}に追加",
+    "lastChecked": "最終確認日 {{date}}",
+    "notChecked": "まだ独自に確認されていません。",
+    "correct": "このページを修正"
   },
   "travel": {
     "villagesRail": {

@@ -31,6 +31,34 @@ vi.mock('../ReviewEvidencePanel', () => ({
     </div>
   ),
 }));
+const cruiseRow = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock('@/hooks/useCruiseSubmission', () => ({
+  useCruiseSubmission: (id: string | null) => ({
+    data: id ? cruiseRow.current : undefined,
+    isLoading: false,
+    error: null,
+  }),
+}));
+// The take-over panel is stubbed; it exposes a button that resolves the one
+// unresolved port so tests can see the approve button unlock.
+vi.mock('../CruiseSubmissionPanel', () => ({
+  CruiseSubmissionPanel: ({
+    onChange,
+  }: {
+    onChange: (c: { eventId: string | null; resolved: Record<number, unknown> }) => void;
+  }) => (
+    <button
+      onClick={() =>
+        onChange({
+          eventId: 'existing-event',
+          resolved: { 1: { city_id: 'roatan', city_name: 'Roatán', country_name: 'Honduras' } },
+        })
+      }
+    >
+      Resolve cruise ports
+    </button>
+  ),
+}));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
   useAdminShell: () => ({ openEditor: mocks.openEditor }),
 }));
@@ -202,6 +230,46 @@ describe('inline decisions', () => {
         payload: expect.objectContaining({ venue_id: 'venue', expected_updated_at: 'timestamp' }),
       }),
     );
+  });
+  it('takes a cruise over only once every port has a city, with the chosen target', () => {
+    cruiseRow.current = {
+      id: 'sub-1',
+      status: 'pending',
+      submitted_at: '2026-12-12T00:00:00Z',
+      promoted_to_id: null,
+      data: {
+        title: 'Atlantis Caribbean',
+        start_date: '2027-02-01',
+        end_date: '2027-02-08',
+        cruise: {
+          ports: [
+            { is_sea_day: false, city_id: 'miami', city_name: 'Miami' },
+            { is_sea_day: false, city_id: null, city_name: 'Roatán' },
+          ],
+        },
+      },
+    };
+    const decide = renderTask('submissions', { id: 'sub-1', content_type: 'cruise' });
+    expect(screen.getByRole('button', { name: 'Take over cruise' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve cruise ports' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take over cruise' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'approve',
+        payload: expect.objectContaining({
+          cruise_event_id: 'existing-event',
+          cruise_data: expect.objectContaining({
+            cruise: expect.objectContaining({
+              ports: [
+                expect.objectContaining({ city_id: 'miami' }),
+                expect.objectContaining({ city_id: 'roatan', country_name: 'Honduras' }),
+              ],
+            }),
+          }),
+        }),
+      }),
+    );
+    cruiseRow.current = null;
   });
   it('preserves the full editorial prose when approving a corrected draft', () => {
     const prose = 'A complete source-grounded description. '.repeat(100);

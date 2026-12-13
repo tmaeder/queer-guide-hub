@@ -1735,6 +1735,8 @@
     "peopleYouMayKnow": "[IT] People you may know",
     "detail": {
       "timePending": "Orario da definire",
+      "embarkation": "Imbarco",
+      "ship": "Nave",
       "eyebrow": "[IT] Event",
       "sections": "[IT] Sections",
       "section": {
@@ -1907,7 +1909,8 @@
         "count": "Partenze: {{n}}",
         "emptyPast": "Ancora nessuna crociera passata.",
         "emptyPastHint": "Le crociere compaiono qui una volta concluse.",
-        "countPast": "Crociere passate: {{n}}"
+        "countPast": "Crociere passate: {{n}}",
+        "submit": "Aggiungi una crociera"
       },
       "sailed": "Conclusa"
     }
@@ -8654,7 +8657,94 @@
       "contact": "Contatti",
       "when-where": "Quando e dove",
       "details": "Dettagli",
-      "suggest": "Suggerimento"
+      "suggest": "Suggerimento",
+      "cruise-sailing": "Crociera",
+      "cruise-route": "Itinerario",
+      "cruise-booking": "Prezzo e prenotazione",
+      "cruise-contact": "Contatto"
+    },
+    "cruise": {
+      "progress": "Avanzamento",
+      "basicsHint": "Poi indichi l’organizzatore, la nave e l’itinerario porto per porto.",
+      "choose": "Scegli",
+      "change": "Cambia",
+      "organizer": "Organizzatore",
+      "organizerHint": "Scrivi il nome. Sceglilo dall’elenco se compare.",
+      "organizerMatches": "Organizzatori noti",
+      "organizerWebsite": "Sito dell’organizzatore",
+      "ship": "Nave",
+      "cruiseLine": "Compagnia",
+      "sailingType": "Tipo di crociera",
+      "crowd": "Pubblico",
+      "region": "Regione",
+      "startDate": "Data di partenza",
+      "endDate": "Data di rientro",
+      "nightsCount": "Notti: {{count}}",
+      "itinerary": "Itinerario",
+      "itineraryHint": "Una riga per porto o giorno di navigazione, in ordine. Inizia dal porto di partenza.",
+      "day": "Giorno",
+      "date": "Data",
+      "seaDay": "Giorno di navigazione",
+      "moveUp": "Sposta su la riga {{n}}",
+      "moveDown": "Sposta giù la riga {{n}}",
+      "removeRow": "Rimuovi la riga {{n}}",
+      "portCity": "Città del porto",
+      "portUnknownHint": "Abbiniamo questo porto prima della pubblicazione.",
+      "portCityName": "Nome del porto",
+      "portCountry": "Paese",
+      "portSearchAgain": "Cerca di nuovo nell’elenco",
+      "arrives": "Arrivo",
+      "departs": "Partenza",
+      "overnight": "Notte in porto",
+      "portStatus": "Stato del porto",
+      "portNote": "Nota",
+      "addPort": "Aggiungi porto",
+      "addSeaDay": "Aggiungi giorno di navigazione",
+      "ticketUrl": "Link di prenotazione",
+      "bookingStatus": "Stato della prenotazione",
+      "priceFrom": "Prezzo da (a persona)",
+      "priceHint": "Prezzo più basso a persona, solo numeri.",
+      "currency": "Valuta",
+      "priceIncludes": "Il prezzo include",
+      "worksForOperator": "Lavoro per l’organizzatore",
+      "contactEmail": "Email di contatto",
+      "contactEmailHint": "Solo per domande su questa crociera. Non visibile pubblicamente.",
+      "reviewNote": "Controlliamo ogni crociera prima della pubblicazione, compresa la situazione legale in ogni porto.",
+      "submitFailed": "Non inviato: {{message}}",
+      "portStatuses": {
+        "scheduled": "Previsto",
+        "cancelled": "Annullato",
+        "substituted": "Sostituito"
+      },
+      "includes": {
+        "taxes": "Tasse",
+        "port_fees": "Tasse portuali",
+        "gratuities": "Mance",
+        "drinks": "Bevande",
+        "wifi": "Wi-Fi"
+      },
+      "errors": {
+        "organizerRequired": "Indica l’organizzatore.",
+        "url": "Inserisci un link completo che inizi con https://",
+        "shipRequired": "Indica la nave.",
+        "choose": "Scegli un’opzione.",
+        "dateRequired": "Inserisci una data.",
+        "endBeforeStart": "La data di rientro è prima della partenza.",
+        "tooLong": "Una crociera dura al massimo 120 notti.",
+        "portsRequired": "Aggiungi almeno un porto.",
+        "startsInPort": "La prima riga deve essere il porto di partenza, non un giorno di navigazione.",
+        "dayNumber": "Inserisci il giorno come numero intero da 1.",
+        "dayOrder": "I giorni non possono tornare indietro.",
+        "dateFormat": "Inserisci una data valida.",
+        "outsideSailing": "Questa data è fuori dalle date della crociera.",
+        "portCity": "Scegli la città del porto o segna la riga come giorno di navigazione.",
+        "timeFormat": "Inserisci l’ora come HH:MM.",
+        "noteLength": "La nota deve avere meno di 500 caratteri.",
+        "price": "Inserisci il prezzo come numero, ad es. 1899.",
+        "currency": "Scegli una valuta.",
+        "email": "Inserisci un indirizzo email valido.",
+        "emailForOperator": "Aggiungi un’email per poterti contattare."
+      }
     }
   },
   "contribute": {
@@ -10009,6 +10099,15 @@
       "price": "Prezzo",
       "currency": "Valuta"
     }
+  },
+  "provenance": {
+    "title": "Provenienza",
+    "added": "Aggiunto il {{date}}",
+    "addedBy": "Aggiunto da {{who}}",
+    "addedByOn": "Aggiunto da {{who}} il {{date}}",
+    "lastChecked": "Ultimo controllo il {{date}}",
+    "notChecked": "Non ancora verificato in modo indipendente.",
+    "correct": "Correggi questa pagina"
   },
   "travel": {
     "villagesRail": {

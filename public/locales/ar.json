@@ -1741,6 +1741,8 @@
     "peopleYouMayKnow": "[AR] People you may know",
     "detail": {
       "timePending": "سيُعلن الوقت لاحقًا",
+      "embarkation": "الصعود إلى السفينة",
+      "ship": "السفينة",
       "eyebrow": "[AR] Event",
       "sections": "[AR] Sections",
       "section": {
@@ -1913,7 +1915,8 @@
         "count": "الرحلات: {{n}}",
         "emptyPast": "لا توجد رحلات بحرية سابقة بعد.",
         "emptyPastHint": "تظهر الرحلات هنا بعد انتهائها.",
-        "countPast": "الرحلات السابقة: {{n}}"
+        "countPast": "الرحلات السابقة: {{n}}",
+        "submit": "إضافة رحلة بحرية"
       },
       "sailed": "انتهت"
     }
@@ -8696,7 +8699,94 @@
       "contact": "التواصل",
       "when-where": "الزمان والمكان",
       "details": "التفاصيل",
-      "suggest": "اقتراح"
+      "suggest": "اقتراح",
+      "cruise-sailing": "الرحلة",
+      "cruise-route": "المسار",
+      "cruise-booking": "السعر والحجز",
+      "cruise-contact": "التواصل"
+    },
+    "cruise": {
+      "progress": "التقدّم",
+      "basicsHint": "بعد ذلك أضف الجهة المنظمة والسفينة والمسار ميناءً بميناء.",
+      "choose": "اختر",
+      "change": "تغيير",
+      "organizer": "الجهة المنظمة",
+      "organizerHint": "اكتب الاسم. اختره من القائمة إن ظهر.",
+      "organizerMatches": "جهات منظمة معروفة",
+      "organizerWebsite": "موقع الجهة المنظمة",
+      "ship": "السفينة",
+      "cruiseLine": "شركة الرحلات",
+      "sailingType": "نوع الرحلة",
+      "crowd": "الجمهور",
+      "region": "المنطقة",
+      "startDate": "تاريخ المغادرة",
+      "endDate": "تاريخ العودة",
+      "nightsCount": "عدد الليالي: {{count}}",
+      "itinerary": "برنامج الرحلة",
+      "itineraryHint": "سطر لكل ميناء أو يوم في البحر بالترتيب. ابدأ بميناء المغادرة.",
+      "day": "اليوم",
+      "date": "التاريخ",
+      "seaDay": "يوم في البحر",
+      "moveUp": "نقل السطر {{n}} للأعلى",
+      "moveDown": "نقل السطر {{n}} للأسفل",
+      "removeRow": "حذف السطر {{n}}",
+      "portCity": "مدينة الميناء",
+      "portUnknownHint": "سنطابق هذا الميناء قبل النشر.",
+      "portCityName": "اسم الميناء",
+      "portCountry": "البلد",
+      "portSearchAgain": "البحث في القائمة مجددًا",
+      "arrives": "الوصول",
+      "departs": "المغادرة",
+      "overnight": "مبيت في الميناء",
+      "portStatus": "حالة الميناء",
+      "portNote": "ملاحظة",
+      "addPort": "إضافة ميناء",
+      "addSeaDay": "إضافة يوم في البحر",
+      "ticketUrl": "رابط الحجز",
+      "bookingStatus": "حالة الحجز",
+      "priceFrom": "السعر ابتداءً من (للشخص)",
+      "priceHint": "أقل سعر للشخص، أرقام فقط.",
+      "currency": "العملة",
+      "priceIncludes": "يشمل السعر",
+      "worksForOperator": "أعمل لدى الجهة المنظمة",
+      "contactEmail": "بريد التواصل",
+      "contactEmailHint": "فقط للأسئلة حول هذه الرحلة. لا يُعرض علنًا.",
+      "reviewNote": "نراجع كل رحلة بحرية قبل نشرها، بما في ذلك الوضع القانوني في كل ميناء.",
+      "submitFailed": "لم يُرسل: {{message}}",
+      "portStatuses": {
+        "scheduled": "مخطط",
+        "cancelled": "ملغى",
+        "substituted": "مستبدل"
+      },
+      "includes": {
+        "taxes": "الضرائب",
+        "port_fees": "رسوم الموانئ",
+        "gratuities": "الإكراميات",
+        "drinks": "المشروبات",
+        "wifi": "واي فاي"
+      },
+      "errors": {
+        "organizerRequired": "أدخل الجهة المنظمة.",
+        "url": "أدخل رابطًا كاملًا يبدأ بـ https://",
+        "shipRequired": "أدخل السفينة.",
+        "choose": "اختر خيارًا.",
+        "dateRequired": "أدخل تاريخًا.",
+        "endBeforeStart": "تاريخ العودة قبل تاريخ المغادرة.",
+        "tooLong": "يمكن أن تستمر الرحلة 120 ليلة كحد أقصى.",
+        "portsRequired": "أضف ميناءً واحدًا على الأقل.",
+        "startsInPort": "يجب أن يكون السطر الأول ميناء المغادرة وليس يومًا في البحر.",
+        "dayNumber": "أدخل اليوم كعدد صحيح يبدأ من 1.",
+        "dayOrder": "لا يمكن أن تعود الأيام إلى الوراء.",
+        "dateFormat": "أدخل تاريخًا صالحًا.",
+        "outsideSailing": "هذا التاريخ خارج تواريخ الرحلة.",
+        "portCity": "اختر مدينة الميناء أو علّم السطر كيوم في البحر.",
+        "timeFormat": "أدخل الوقت بصيغة HH:MM.",
+        "noteLength": "اجعل الملاحظة أقل من 500 حرف.",
+        "price": "أدخل السعر كرقم، مثل 1899.",
+        "currency": "اختر عملة.",
+        "email": "أدخل بريدًا إلكترونيًا صالحًا.",
+        "emailForOperator": "أضف بريدًا إلكترونيًا لنتمكن من التواصل معك."
+      }
     }
   },
   "contribute": {
@@ -10051,6 +10141,15 @@
       "price": "السعر",
       "currency": "العملة"
     }
+  },
+  "provenance": {
+    "title": "المصدر",
+    "added": "أُضيف في {{date}}",
+    "addedBy": "أضافه {{who}}",
+    "addedByOn": "أضافه {{who}} في {{date}}",
+    "lastChecked": "آخر تحقق في {{date}}",
+    "notChecked": "لم يتم التحقق منه بشكل مستقل بعد.",
+    "correct": "صحّح هذه الصفحة"
   },
   "travel": {
     "villagesRail": {

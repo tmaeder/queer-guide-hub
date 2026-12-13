@@ -1,3 +1,4 @@
+import '@/i18n';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HoursTable } from '@/components/transit/HoursTable';
