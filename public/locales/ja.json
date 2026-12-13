@@ -2344,6 +2344,9 @@
       "reasons": {
         "E_NO_LOCATION": "場所が指定されていません。会場、住所、または都市を追加してください。",
         "E_MISSING_START_DATE": "開始日が指定されていません。",
+        "E_INVALID_START_DATE": "開始日を読み取れませんでした。",
+        "E_INVALID_END_DATE": "終了日を読み取れませんでした。",
+        "E_END_BEFORE_START": "終了日が開始日より前になっています。",
         "E_TITLE_TOO_SHORT": "タイトルが短すぎます。",
         "E_ENTITY_TYPE_MISMATCH": "投稿時に選んだ種類と一致していないようです。",
         "generic": "自動チェックに通りませんでした。"
