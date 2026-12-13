@@ -11,7 +11,12 @@ const state = vi.hoisted(() => ({
   userId: 'owner',
   mutate: vi.fn(),
   actionError: null as Error | null,
-  options: { domain_match: false, domain_instant: false },
+  options: {
+    domain_match: false,
+    domain_instant: false,
+    listed_email_masked: null as string | null,
+    code_available: false,
+  },
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
