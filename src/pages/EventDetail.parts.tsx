@@ -870,8 +870,13 @@ export function EventPlanHint({ event, isPast }: { event: EventWithRelations; is
   const { t } = useTranslation();
   const delivery = (event.liveness_status || event.status || '').toLowerCase();
   const online = delivery === 'online' || delivery.includes('moved_online');
+  // A cruise's place is its departure port (the event's city); the ship is
+  // not a venue, so a cruise with no venue_name is not "missing" one.
+  const cruiseWithPort =
+    event.event_type === 'cruise' && Boolean(event.cities?.name?.trim() || event.city?.trim());
   const hasVenue =
     online ||
+    cruiseWithPort ||
     Boolean(
       event.venues?.name?.trim() ||
       event.venue_name?.trim() ||
