@@ -1,4 +1,4 @@
-// 99991797178978: list_cruises checks a port's country risk once per
+// 99991797190873: list_cruises checks a port's country risk once per
 // country on the page, not once per port call (the per-port form passed the
 // 8 s statement timeout once ~800 port calls existed).
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const sql = readFileSync(
   resolve(
     __dirname,
-    '../../../supabase/migrations/99991797178978_list_cruises_risk_per_country.sql',
+    '../../../supabase/migrations/99991797190873_list_cruises_risk_per_country.sql',
   ),
   'utf8',
 );
