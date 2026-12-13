@@ -80,7 +80,7 @@ function walk(value: unknown, visit: (o: Obj) => void): void {
 }
 export function extract(
   html: string,
-): { objects: Obj[]; jsonld: Obj[]; links: string[]; emptyEvents: boolean } {
+): { objects: Obj[]; jsonld: Obj[]; links: string[]; emptyEvents: boolean; linkedGuide: boolean } {
   const objects: Obj[] = [], jsonld: Obj[] = [];
   let flight = "";
   for (
@@ -154,6 +154,7 @@ export function extract(
     jsonld,
     links: [...new Set(links)],
     emptyEvents: /"initialEvents"\s*:\s*\[\]/.test(flight),
+    linkedGuide: links.length > 0 && jsonld.some((o) => o['@type'] === 'FAQPage'),
   };
 }
 function wrap(kind: string, slug: string, normalized: Obj, raw: Obj): Item {

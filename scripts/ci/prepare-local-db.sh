@@ -88,6 +88,17 @@ if [ -f /tmp/migrations/99991795947806_milestone_what_changed_batch5_laws.sql ] 
   psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-milestone-laws-fixtures.sql
 fi
 
+# MCP-stamped recovery versions sort below their already-deployed dependencies.
+# Replay those main-branch definitions first, matching production application order.
+if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && ! grep -qx '20261213184010' snapshot/versions.txt; then
+  for v in 99991797176368 99991797179880; do
+    if ! grep -qx "$v" snapshot/versions.txt; then
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/${v}_*.sql
+      echo "$v" >> snapshot/versions.txt
+    fi
+  done
+fi
+
 # Only the PR's NEW migrations: versions production has not applied.
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
