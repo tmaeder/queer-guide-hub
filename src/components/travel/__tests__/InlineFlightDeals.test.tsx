@@ -4,6 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 const { dealsMock } = vi.hoisted(() => ({ dealsMock: vi.fn() }));
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    // Interpolates like i18next, so `{{count}} stops` renders as "1 stops".
+    t: (_key: string, fallback: string, options?: Record<string, unknown>) =>
+      fallback.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(options?.[name] ?? '')),
+    i18n: { language: 'en' },
+  }),
+}));
 vi.mock('@/hooks/useVisitorOrigin', () => ({
   useVisitorOrigin: () => ({ originIata: 'ZRH', originCity: 'Zurich', loading: false }),
 }));

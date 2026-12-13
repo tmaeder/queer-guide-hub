@@ -3713,7 +3713,10 @@
       },
       "cover": {
         "kicker": "[ZH] Cover story",
-        "read": "[ZH] Read the guide"
+        "read": "[ZH] Read the guide",
+        "label": "推荐目的地",
+        "previous": "上一个推荐",
+        "next": "下一个推荐"
       },
       "destinations": {
         "empty": "[ZH] No destinations match this filter."
@@ -3722,6 +3725,252 @@
       "trending": "[ZH] Trending now",
       "cruises": {
         "all": "所有酷儿邮轮"
+      },
+      "packages": {
+        "section": "找到你的出行目的地",
+        "title": "为你定制的旅行",
+        "lede": "从心情或你想去的地方开始：真实的活动、酷儿场所、住宿，以及所有前往的方式。",
+        "ariaLabel": "旅行套餐",
+        "introKnow": "填写地点和日期，即可安排活动、住宿和交通。所有预订链接都在最后。",
+        "introInspire": "选择心情并查看套餐：一个目的地，包含活动、场所、住宿和前往方式。所有预订链接都在最后。",
+        "howToStart": "如何开始",
+        "door": {
+          "inspire": "给我灵感",
+          "know": "我已有目的地"
+        },
+        "startingFrom": "出发地",
+        "yourCity": "你的城市",
+        "whereTo": "去哪里？",
+        "moodLabel": "心情",
+        "when": "什么时候？",
+        "from": "出发日期",
+        "to": "返回日期",
+        "howLong": "时长（可选）",
+        "budgetLabel": "预算",
+        "where": "地点",
+        "who": "同行人数",
+        "optional": "（可选）",
+        "anywhere": "任意地点",
+        "showOtherPlaces": "显示其他地点",
+        "otherPlaces": "其他地点",
+        "searchCity": "搜索城市",
+        "noMatch": "{{place}}暂无“{{mood}}”主题的旅行。请换一种心情或城市试试。",
+        "travellers": "旅行者",
+        "travellerFewer": "减少一位旅行者",
+        "travellerMore": "增加一位旅行者",
+        "people_one": "{{count}}人",
+        "people_other": "{{count}}人",
+        "days_one": "{{count}}天",
+        "days_other": "{{count}}天",
+        "nights_one": "{{count}}晚",
+        "nights_other": "{{count}}晚",
+        "matchedPlaces_one": "{{count}}个匹配地点",
+        "matchedPlaces_other": "{{count}}个匹配地点",
+        "buddies": "旅伴（可选）",
+        "coverAlt": "{{city}}旅行灵感",
+        "yourTripTo": "你的{{city}}之旅",
+        "yourPackage": "你的套餐",
+        "yourEscape": "你的出行",
+        "yourRoute": "你的路线",
+        "anchorEvent": "核心活动",
+        "datesToPick": "可选日期",
+        "priceUpTo": "每晚最高 €{{price}}",
+        "anyPrice": "不限价格",
+        "stays": "住宿",
+        "staysIn": "{{city}}的{{type}}",
+        "toursIn": "{{city}}的游览",
+        "moreStays": "这些日期的更多住宿",
+        "stayTypeLabel": "住宿类型",
+        "queerOnly": "仅限酷儿友好",
+        "liveResult": "实时结果",
+        "arriveByLabel": "出行方式",
+        "change": "更改",
+        "inviteAlong": "邀请他人一起去{{city}}",
+        "findBuddies": "在这些日期寻找{{city}}的旅伴",
+        "optionalAddOn": "可选附加项",
+        "bookIt": "立即预订",
+        "saveHint": "保存后会保留目的地、活动和出行方式，然后你可以安排每天的行程。",
+        "saveAsTrip": "保存为行程",
+        "chooseTitle": "选择你的出行",
+        "chooseHint": "与你的选择最匹配的结果。选一个即可查看套餐。",
+        "bestMatch": "最佳匹配",
+        "eventLed": "以活动为主的出行",
+        "anotherMatch": "其他匹配",
+        "emptyTitle": "新套餐即将上线",
+        "emptyBody": "目前无法核实足够的目的地数据，因此无法安全地为你推荐。",
+        "back": "返回",
+        "seeThingsToDo": "查看可做的事",
+        "createError": "无法创建行程",
+        "stepN": "第{{n}}步：",
+        "stepsLabel": "行程查找步骤",
+        "kindOfTour": "游览类型",
+        "next": {
+          "1": "查看匹配结果",
+          "2": "查看套餐",
+          "3": "住在哪里",
+          "4": "如何前往",
+          "5": "生成行程"
+        },
+        "step": {
+          "mood": "心情",
+          "choose": "选择",
+          "to-do": "可做的事",
+          "stay": "住宿",
+          "getting-there": "前往方式",
+          "book": "预订",
+          "whereWhen": "地点与时间"
+        },
+        "part": {
+          "doKicker": "此行的目的",
+          "doTitle": "可做的事",
+          "stayKicker": "住在哪里",
+          "stayTitle": "按你的方式住宿",
+          "arriveKicker": "门到门",
+          "arriveTitle": "如何前往"
+        },
+        "route": {
+          "day1": "第1天",
+          "to": "前往{{city}}",
+          "stay": "住宿",
+          "between": "期间",
+          "things": "活动、场所和游览",
+          "theEvent": "活动",
+          "freeDays": "自由活动日，随行随选",
+          "lastDay": "最后一天",
+          "backHome": "返程回家"
+        },
+        "arriveBy": {
+          "flight": "乘飞机",
+          "rail": "乘火车",
+          "transit": "乘长途汽车",
+          "ferry": "乘渡轮",
+          "drive": "驾车"
+        },
+        "mood": {
+          "nightlife": "尽情夜生活",
+          "slow": "轻柔浪漫",
+          "pride": "Pride 氛围",
+          "kinky": "Kink 主题",
+          "nudist": "裸体主义",
+          "culture": "文化与社群",
+          "outdoors": "户外活动"
+        },
+        "moodHint": {
+          "nightlife": "俱乐部、酒吧和深夜狂欢",
+          "slow": "咖啡馆、水疗和悠闲的日子",
+          "pride": "以真实活动为核心的旅行",
+          "kinky": "Folsom、Darklands、Easter Berlin 等",
+          "nudist": "裸体海滩和天体度假村",
+          "culture": "本地故事和酷儿空间",
+          "outdoors": "水边、步道和新鲜空气"
+        },
+        "timing": {
+          "weekend": "本周末",
+          "month": "下个月",
+          "flexible": "随机推荐",
+          "custom": "选择日期"
+        },
+        "budget": {
+          "easy": "经济实惠",
+          "comfortable": "舒适",
+          "special": "特别体验"
+        },
+        "company": {
+          "none": "这次不用",
+          "looking": "寻找旅伴",
+          "open": "愿意碰面"
+        },
+        "duration": {
+          "auto": "按行程建议",
+          "weekend": "长周末",
+          "week": "一周",
+          "twoweeks": "两周"
+        },
+        "stayType": {
+          "hotel": "酒店",
+          "bnb": "B&B",
+          "apartment": "公寓",
+          "hostel": "青年旅舍"
+        },
+        "stayTypeShort": {
+          "apartment": "公寓"
+        },
+        "arrival": {
+          "flight": "飞机",
+          "rail": "火车",
+          "transit": "长途汽车",
+          "ferry": "渡轮",
+          "drive": "自驾"
+        },
+        "activity": {
+          "queer": "酷儿游览",
+          "walking": "步行游览",
+          "museums": "博物馆",
+          "food": "美食与饮品",
+          "boat": "乘船游览",
+          "day": "一日游"
+        },
+        "todoTab": {
+          "event": "活动",
+          "venue": "场所",
+          "tours": "游览"
+        },
+        "ground": {
+          "seeTrains": "查看火车",
+          "compareTrains": "比较火车",
+          "seeCoaches": "查看长途汽车",
+          "compareCoaches": "比较长途汽车",
+          "ferriesTrainsBuses": "渡轮、火车和巴士",
+          "routeCrossings": "含渡海的路线",
+          "drivingRoute": "驾车路线",
+          "drivingFrom": "驾车出发地",
+          "travellingFrom": "出发地",
+          "out": "去程",
+          "back": "返程",
+          "timetableSource": "时刻表来自 Transitous（开放数据）。价格和预订请见{{provider}}。",
+          "moreOptions": "更多选择",
+          "addStart": "填写出发地以查看路线。",
+          "noTimetable": "未找到当天的时刻表。",
+          "nextDay": "+1天",
+          "direct": "直达",
+          "changes_one": "换乘{{count}}次",
+          "changes_other": "换乘{{count}}次"
+        },
+        "flights": {
+          "detecting": "正在检测位置…",
+          "yourAirport": "你的机场",
+          "airportNear": "{{city}}附近的机场",
+          "flyingFrom": "出发机场",
+          "noAirport": "暂无{{city}}的机场信息。",
+          "out": "去程",
+          "back": "返程",
+          "source": "旅行者近期查到的每日最低票价。当天所有航班及最终价格请见 Aviasales。",
+          "direct": "直飞",
+          "stops_one": "经停{{count}}次",
+          "stops_other": "经停{{count}}次",
+          "longLayover": "中转等待时间长",
+          "unavailable": "目前无法获取票价。请稍后再试。",
+          "noFares": "当天暂无从{{from}}到{{to}}的近期票价。"
+        },
+        "citySearch": {
+          "searchVenues": "搜索{{city}}的场所",
+          "searchEvents": "搜索{{city}}的活动",
+          "venuePlaceholder": "{{city}}的酒吧、桑拿、咖啡馆…",
+          "eventPlaceholder": "{{city}}的派对、Pride、演出…",
+          "empty": "暂无匹配结果。"
+        },
+        "transfer": {
+          "privateRecommended": "推荐私人接送",
+          "airportTransfer": "{{city}}机场接送",
+          "saferNote": "在平等评分较低的目的地，私人接送更安全",
+          "fixedPrice": "提前预订，价格固定",
+          "book": "预订接送"
+        },
+        "kindInCity": "{{city}}的{{kind}}"
+      },
+      "meta": {
+        "title": "规划 LGBTQ+ 旅行: 酷儿旅行规划 | Queer Guide",
+        "description": "包含真实活动、场所、住宿和交通的酷儿旅行套餐，再自行安排行程的每一天。"
       }
     },
     "marketplace": {
@@ -9859,5 +10108,19 @@
     "lastChecked": "最后核实于 {{date}}",
     "notChecked": "尚未经过独立核实。",
     "correct": "更正此页面"
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "酷儿街区",
+      "seeAll": "查看全部"
+    },
+    "publicTripsRail": {
+      "kicker": "真实行程",
+      "heading": "看看其他人如何规划"
+    },
+    "packages": {
+      "created": "你的行程已可开始安排",
+      "createdDescription": "目的地、核心活动和出行方式已设置好。"
+    }
   }
 }

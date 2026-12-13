@@ -3713,7 +3713,10 @@
       },
       "cover": {
         "kicker": "[IT] Cover story",
-        "read": "[IT] Read the guide"
+        "read": "[IT] Read the guide",
+        "label": "Destinazioni suggerite",
+        "previous": "Suggerimento precedente",
+        "next": "Suggerimento successivo"
       },
       "destinations": {
         "empty": "[IT] No destinations match this filter."
@@ -3722,6 +3725,252 @@
       "trending": "[IT] Trending now",
       "cruises": {
         "all": "Tutte le crociere queer"
+      },
+      "packages": {
+        "section": "Trova la tua fuga",
+        "title": "Viaggi fatti per te",
+        "lede": "Parti da un mood o da un posto che hai in mente: un evento vero, locali queer, un alloggio e tutti i modi per arrivarci.",
+        "ariaLabel": "Pacchetti di viaggio",
+        "introKnow": "Indica il posto e le date, poi metti insieme cosa fare, dove dormire e come arrivare. Tutti i link di prenotazione sono alla fine.",
+        "introInspire": "Scegli un mood, poi guarda il pacchetto: una destinazione con il suo evento, i locali, l'alloggio e il modo di arrivarci. Tutti i link di prenotazione sono alla fine.",
+        "howToStart": "Come iniziare",
+        "door": {
+          "inspire": "Ispirami",
+          "know": "So dove vado"
+        },
+        "startingFrom": "Partendo da",
+        "yourCity": "La tua città",
+        "whereTo": "Dove?",
+        "moodLabel": "Mood",
+        "when": "Quando?",
+        "from": "Dal",
+        "to": "Al",
+        "howLong": "Quanto a lungo (facoltativo)",
+        "budgetLabel": "Budget",
+        "where": "Dove",
+        "who": "Con chi",
+        "optional": "(facoltativo)",
+        "anywhere": "Ovunque",
+        "showOtherPlaces": "Mostra altri posti",
+        "otherPlaces": "Altri posti",
+        "searchCity": "Cerca una città",
+        "noMatch": "Ancora nessun viaggio {{mood}} per {{place}}. Prova un altro mood o un'altra città.",
+        "travellers": "Viaggiatori",
+        "travellerFewer": "Un viaggiatore in meno",
+        "travellerMore": "Un viaggiatore in più",
+        "people_one": "{{count}} persona",
+        "people_other": "{{count}} persone",
+        "days_one": "{{count}} giorno",
+        "days_other": "{{count}} giorni",
+        "nights_one": "{{count}} notte",
+        "nights_other": "{{count}} notti",
+        "matchedPlaces_one": "{{count}} posto in linea",
+        "matchedPlaces_other": "{{count}} posti in linea",
+        "buddies": "Compagni di viaggio (facoltativo)",
+        "coverAlt": "Ispirazione di viaggio: {{city}}",
+        "yourTripTo": "Il tuo viaggio a {{city}}",
+        "yourPackage": "Il tuo pacchetto",
+        "yourEscape": "La tua fuga",
+        "yourRoute": "Il tuo percorso",
+        "anchorEvent": "Evento principale",
+        "datesToPick": "Date da scegliere",
+        "priceUpTo": "fino a {{price}} € a notte",
+        "anyPrice": "qualsiasi prezzo",
+        "stays": "Alloggi",
+        "staysIn": "{{type}} a {{city}}",
+        "toursIn": "Tour a {{city}}",
+        "moreStays": "Altri alloggi per queste date",
+        "stayTypeLabel": "Tipo di alloggio",
+        "queerOnly": "Solo queer-friendly",
+        "liveResult": "Risultato in tempo reale",
+        "arriveByLabel": "Arrivo in",
+        "change": "Cambia",
+        "inviteAlong": "Invita qualcuno a venire a {{city}}",
+        "findBuddies": "Trova compagni di viaggio a {{city}} in queste date",
+        "optionalAddOn": "Extra facoltativo",
+        "bookIt": "Prenota",
+        "saveHint": "Salvalo per tenere destinazione, evento e mezzo di arrivo, poi organizza i giorni.",
+        "saveAsTrip": "Salva come viaggio",
+        "chooseTitle": "Scegli la tua fuga",
+        "chooseHint": "Le migliori corrispondenze con le tue scelte. Scegline una per vedere il pacchetto.",
+        "bestMatch": "Migliore corrispondenza",
+        "eventLed": "Fuga costruita su un evento",
+        "anotherMatch": "Un'altra corrispondenza",
+        "emptyTitle": "Stanno arrivando nuovi pacchetti",
+        "emptyBody": "Non abbiamo potuto verificare abbastanza dati sulle destinazioni per consigliarne una in sicurezza in questo momento.",
+        "back": "Indietro",
+        "seeThingsToDo": "Vedi cosa fare",
+        "createError": "Impossibile creare il viaggio",
+        "stepN": "Passo {{n}}: ",
+        "stepsLabel": "Passi del trova-viaggi",
+        "kindOfTour": "Tipo di tour",
+        "next": {
+          "1": "Vedi le corrispondenze",
+          "2": "Vedi il pacchetto",
+          "3": "Dove dormire",
+          "4": "Come arrivare",
+          "5": "Trasformalo in un viaggio"
+        },
+        "step": {
+          "mood": "Mood",
+          "choose": "Scegli",
+          "to-do": "Da fare",
+          "stay": "Alloggio",
+          "getting-there": "Come arrivare",
+          "book": "Prenota",
+          "whereWhen": "Dove e quando"
+        },
+        "part": {
+          "doKicker": "Il motivo per cui parti",
+          "doTitle": "Cosa fare",
+          "stayKicker": "Dove dormi",
+          "stayTitle": "Dormi a modo tuo",
+          "arriveKicker": "Da porta a porta",
+          "arriveTitle": "Come arrivi"
+        },
+        "route": {
+          "day1": "Giorno 1",
+          "to": "Verso {{city}}",
+          "stay": "Alloggio",
+          "between": "Nel frattempo",
+          "things": "Eventi, locali e tour",
+          "theEvent": "L'evento",
+          "freeDays": "Giorni liberi, da scegliere strada facendo",
+          "lastDay": "Ultimo giorno",
+          "backHome": "Ritorno a casa"
+        },
+        "arriveBy": {
+          "flight": "In aereo",
+          "rail": "In treno",
+          "transit": "In pullman",
+          "ferry": "In traghetto",
+          "drive": "In auto"
+        },
+        "mood": {
+          "nightlife": "Grandi serate",
+          "slow": "Dolce e romantico",
+          "pride": "Energia Pride",
+          "kinky": "Kinky",
+          "nudist": "Nudista",
+          "culture": "Cultura e comunità",
+          "outdoors": "All'aperto, grazie"
+        },
+        "moodHint": {
+          "nightlife": "Club, bar e serate fino a tardi",
+          "slow": "Caffè, spa e giornate senza fretta",
+          "pride": "Un viaggio costruito su un evento vero",
+          "kinky": "Folsom, Darklands, Easter Berlin e altro",
+          "nudist": "Spiagge nudiste e resort naturisti",
+          "culture": "Storie locali e spazi queer",
+          "outdoors": "Acqua, sentieri e aria aperta"
+        },
+        "timing": {
+          "weekend": "Questo weekend",
+          "month": "Il mese prossimo",
+          "flexible": "Sorprendimi",
+          "custom": "Scegli le date"
+        },
+        "budget": {
+          "easy": "Leggero per il portafoglio",
+          "comfortable": "Comodo",
+          "special": "Rendilo speciale"
+        },
+        "company": {
+          "none": "Non questa volta",
+          "looking": "Cerco compagni di viaggio",
+          "open": "Aperto a incontrarsi"
+        },
+        "duration": {
+          "auto": "Come suggerisce il viaggio",
+          "weekend": "Un weekend lungo",
+          "week": "Una settimana",
+          "twoweeks": "Due settimane"
+        },
+        "stayType": {
+          "hotel": "Hotel",
+          "bnb": "B&Bs",
+          "apartment": "Appartamenti",
+          "hostel": "Ostelli"
+        },
+        "stayTypeShort": {
+          "apartment": "Appartamenti"
+        },
+        "arrival": {
+          "flight": "Aereo",
+          "rail": "Treno",
+          "transit": "Pullman",
+          "ferry": "Traghetto",
+          "drive": "Auto"
+        },
+        "activity": {
+          "queer": "Tour queer",
+          "walking": "Tour a piedi",
+          "museums": "Musei",
+          "food": "Cibo e bevande",
+          "boat": "Gite in barca",
+          "day": "Gite di un giorno"
+        },
+        "todoTab": {
+          "event": "Eventi",
+          "venue": "Locali",
+          "tours": "Tour"
+        },
+        "ground": {
+          "seeTrains": "Vedi i treni",
+          "compareTrains": "Confronta i treni",
+          "seeCoaches": "Vedi i pullman",
+          "compareCoaches": "Confronta i pullman",
+          "ferriesTrainsBuses": "Traghetti, treni e autobus",
+          "routeCrossings": "Percorso con traversate",
+          "drivingRoute": "Percorso in auto",
+          "drivingFrom": "In auto da",
+          "travellingFrom": "In viaggio da",
+          "out": "Andata",
+          "back": "Ritorno",
+          "timetableSource": "Orari da Transitous (dati aperti). Prezzi e prenotazione su {{provider}}.",
+          "moreOptions": "Altre opzioni",
+          "addStart": "Aggiungi il punto di partenza per vedere i percorsi.",
+          "noTimetable": "Nessun orario trovato per questo giorno.",
+          "nextDay": "+1 giorno",
+          "direct": "diretto",
+          "changes_one": "{{count}} cambio",
+          "changes_other": "{{count}} cambi"
+        },
+        "flights": {
+          "detecting": "Rilevamento della posizione…",
+          "yourAirport": "Il tuo aeroporto",
+          "airportNear": "Aeroporto vicino a {{city}}",
+          "flyingFrom": "Volo da",
+          "noAirport": "Nessun aeroporto indicato per {{city}} per ora.",
+          "out": "Andata",
+          "back": "Ritorno",
+          "source": "La tariffa più bassa trovata di recente dai viaggiatori per ogni giorno. Tutti i voli di quel giorno, con i prezzi finali, su Aviasales.",
+          "direct": "diretto",
+          "stops_one": "{{count}} scalo",
+          "stops_other": "{{count}} scali",
+          "longLayover": "Scalo lungo",
+          "unavailable": "Le tariffe non sono disponibili al momento. Riprova più tardi.",
+          "noFares": "Nessuna tariffa recente da {{from}} a {{to}} per questo giorno."
+        },
+        "citySearch": {
+          "searchVenues": "Cerca locali a {{city}}",
+          "searchEvents": "Cerca eventi a {{city}}",
+          "venuePlaceholder": "Bar, saune, caffè a {{city}}…",
+          "eventPlaceholder": "Feste, Pride, spettacoli a {{city}}…",
+          "empty": "Per ora non c'è nulla che corrisponda."
+        },
+        "transfer": {
+          "privateRecommended": "Transfer privato consigliato",
+          "airportTransfer": "Transfer dall'aeroporto a {{city}}",
+          "saferNote": "I transfer privati sono più sicuri nelle destinazioni con punteggi di uguaglianza più bassi",
+          "fixedPrice": "Prezzo fisso, prenotato in anticipo",
+          "book": "Prenota un transfer"
+        },
+        "kindInCity": "{{kind}} a {{city}}"
+      },
+      "meta": {
+        "title": "Pianifica viaggi LGBTQ+: Planner di viaggio queer | Queer Guide",
+        "description": "Pacchetti di viaggio queer con eventi reali, locali, alloggi e trasporti. Poi organizza ogni giorno dell’itinerario."
       }
     },
     "marketplace": {
@@ -9859,5 +10108,19 @@
     "lastChecked": "Ultimo controllo il {{date}}",
     "notChecked": "Non ancora verificato in modo indipendente.",
     "correct": "Correggi questa pagina"
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "Quartieri queer",
+      "seeAll": "Vedi tutto"
+    },
+    "publicTripsRail": {
+      "kicker": "Itinerari reali",
+      "heading": "Guarda come hanno pianificato gli altri"
+    },
+    "packages": {
+      "created": "Il tuo viaggio è pronto per essere definito",
+      "createdDescription": "La destinazione, l'evento principale e il mezzo di arrivo sono già al loro posto."
+    }
   }
 }

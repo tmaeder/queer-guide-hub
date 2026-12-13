@@ -50,9 +50,11 @@ export default function Travel() {
   }, [track]);
 
   useMeta({
-    title: 'Plan LGBTQ+ Trips — Queer Travel Planner | Queer Guide',
-    description:
-      'Discover personalised queer trip packages with real events, venues, stays and transport, then shape every day of the itinerary.',
+    title: t('pages.travel.meta.title', 'Plan LGBTQ+ Trips: Queer Travel Planner | Queer Guide'),
+    description: t(
+      'pages.travel.meta.description',
+      'Queer trip packages with real events, venues, stays and transport. Then shape every day of the itinerary.',
+    ),
     canonicalPath: '/travel',
   });
 

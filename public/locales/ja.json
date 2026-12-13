@@ -3713,7 +3713,10 @@
       },
       "cover": {
         "kicker": "[JA] Cover story",
-        "read": "[JA] Read the guide"
+        "read": "[JA] Read the guide",
+        "label": "おすすめの行き先",
+        "previous": "前のおすすめ",
+        "next": "次のおすすめ"
       },
       "destinations": {
         "empty": "[JA] No destinations match this filter."
@@ -3722,6 +3725,252 @@
       "trending": "[JA] Trending now",
       "cruises": {
         "all": "すべてのクィア・クルーズ"
+      },
+      "packages": {
+        "section": "旅の行き先を見つける",
+        "title": "あなたに合わせた旅",
+        "lede": "気分や行きたい場所から始めましょう。実際のイベント、クィアなスポット、宿泊先、そこへの行き方がそろいます。",
+        "ariaLabel": "旅行プラン",
+        "introKnow": "行き先と日程を入力すると、やること、宿泊先、行き方をまとめて確認できます。予約リンクは最後にまとめて表示されます。",
+        "introInspire": "気分を選んで、プランを確認しましょう。イベント、スポット、宿泊先、行き方がそろった1つの行き先を表示します。予約リンクは最後にまとめて表示されます。",
+        "howToStart": "始め方",
+        "door": {
+          "inspire": "おすすめを見る",
+          "know": "行き先は決まっている"
+        },
+        "startingFrom": "出発地",
+        "yourCity": "お住まいの都市",
+        "whereTo": "行き先は？",
+        "moodLabel": "気分",
+        "when": "いつ？",
+        "from": "出発日",
+        "to": "帰着日",
+        "howLong": "日数（任意）",
+        "budgetLabel": "予算",
+        "where": "場所",
+        "who": "人数・同行者",
+        "optional": "（任意）",
+        "anywhere": "どこでも",
+        "showOtherPlaces": "他の場所を表示",
+        "otherPlaces": "他の場所",
+        "searchCity": "都市を検索",
+        "noMatch": "{{place}}の「{{mood}}」の旅はまだありません。別の気分や都市をお試しください。",
+        "travellers": "旅行者",
+        "travellerFewer": "旅行者を1人減らす",
+        "travellerMore": "旅行者を1人増やす",
+        "people_one": "{{count}}人",
+        "people_other": "{{count}}人",
+        "days_one": "{{count}}日",
+        "days_other": "{{count}}日",
+        "nights_one": "{{count}}泊",
+        "nights_other": "{{count}}泊",
+        "matchedPlaces_one": "一致した場所 {{count}}件",
+        "matchedPlaces_other": "一致した場所 {{count}}件",
+        "buddies": "旅仲間（任意）",
+        "coverAlt": "{{city}}の旅のイメージ",
+        "yourTripTo": "{{city}}への旅",
+        "yourPackage": "あなたのプラン",
+        "yourEscape": "あなたの旅",
+        "yourRoute": "あなたのルート",
+        "anchorEvent": "メインイベント",
+        "datesToPick": "選べる日程",
+        "priceUpTo": "1泊 €{{price}}まで",
+        "anyPrice": "価格指定なし",
+        "stays": "宿泊先",
+        "staysIn": "{{city}}の{{type}}",
+        "toursIn": "{{city}}のツアー",
+        "moreStays": "この日程の他の宿泊先",
+        "stayTypeLabel": "宿泊タイプ",
+        "queerOnly": "クィアフレンドリーのみ",
+        "liveResult": "最新の結果",
+        "arriveByLabel": "移動手段",
+        "change": "変更",
+        "inviteAlong": "{{city}}で誰かを誘う",
+        "findBuddies": "この日程で{{city}}の旅仲間を探す",
+        "optionalAddOn": "オプション",
+        "bookIt": "予約する",
+        "saveHint": "保存すると、行き先、イベント、移動手段が残ります。そのあと日程を組み立てられます。",
+        "saveAsTrip": "旅として保存",
+        "chooseTitle": "旅を選ぶ",
+        "chooseHint": "選択内容に合う上位のプランです。1つ選ぶと詳細を表示します。",
+        "bestMatch": "いちばん合うプラン",
+        "eventLed": "イベント中心の旅",
+        "anotherMatch": "他の候補",
+        "emptyTitle": "新しいプランを準備中です",
+        "emptyBody": "安全におすすめできるだけの行き先データを確認できませんでした。",
+        "back": "戻る",
+        "seeThingsToDo": "やることを見る",
+        "createError": "旅を作成できませんでした",
+        "stepN": "ステップ{{n}}：",
+        "stepsLabel": "旅行プラン作成のステップ",
+        "kindOfTour": "ツアーの種類",
+        "next": {
+          "1": "候補を見る",
+          "2": "プランを見る",
+          "3": "宿泊先を見る",
+          "4": "行き方を見る",
+          "5": "旅にする"
+        },
+        "step": {
+          "mood": "気分",
+          "choose": "選ぶ",
+          "to-do": "やること",
+          "stay": "宿泊",
+          "getting-there": "行き方",
+          "book": "予約",
+          "whereWhen": "場所と日程"
+        },
+        "part": {
+          "doKicker": "旅の目的",
+          "doTitle": "やること",
+          "stayKicker": "泊まる場所",
+          "stayTitle": "自分に合う宿泊先",
+          "arriveKicker": "ドアからドアまで",
+          "arriveTitle": "行き方"
+        },
+        "route": {
+          "day1": "1日目",
+          "to": "{{city}}へ",
+          "stay": "宿泊",
+          "between": "その間",
+          "things": "イベント、スポット、ツアー",
+          "theEvent": "イベント",
+          "freeDays": "自由行動日（その場で選ぶ）",
+          "lastDay": "最終日",
+          "backHome": "帰宅"
+        },
+        "arriveBy": {
+          "flight": "飛行機",
+          "rail": "電車",
+          "transit": "長距離バス",
+          "ferry": "フェリー",
+          "drive": "車"
+        },
+        "mood": {
+          "nightlife": "夜遊び",
+          "slow": "のんびり・ロマンチック",
+          "pride": "Prideの熱気",
+          "kinky": "キンク",
+          "nudist": "ヌーディスト",
+          "culture": "文化とコミュニティ",
+          "outdoors": "アウトドア"
+        },
+        "moodHint": {
+          "nightlife": "クラブ、バー、夜遅くまで",
+          "slow": "カフェ、スパ、ゆったりした日々",
+          "pride": "実際のイベントを軸にした旅",
+          "kinky": "Folsom、Darklands、Easter Berlinなど",
+          "nudist": "ヌードビーチとナチュリストリゾート",
+          "culture": "地元の物語とクィアスペース",
+          "outdoors": "水辺、トレイル、新鮮な空気"
+        },
+        "timing": {
+          "weekend": "今週末",
+          "month": "来月",
+          "flexible": "おまかせ",
+          "custom": "日程を選ぶ"
+        },
+        "budget": {
+          "easy": "節約したい",
+          "comfortable": "ほどほど",
+          "special": "特別な旅にしたい"
+        },
+        "company": {
+          "none": "今回はなし",
+          "looking": "旅仲間を探している",
+          "open": "会うのはOK"
+        },
+        "duration": {
+          "auto": "プランに合わせる",
+          "weekend": "3連休",
+          "week": "1週間",
+          "twoweeks": "2週間"
+        },
+        "stayType": {
+          "hotel": "ホテル",
+          "bnb": "B&B",
+          "apartment": "アパートメント",
+          "hostel": "ホステル"
+        },
+        "stayTypeShort": {
+          "apartment": "アパート"
+        },
+        "arrival": {
+          "flight": "飛行機",
+          "rail": "電車",
+          "transit": "長距離バス",
+          "ferry": "フェリー",
+          "drive": "車"
+        },
+        "activity": {
+          "queer": "クィアツアー",
+          "walking": "ウォーキングツアー",
+          "museums": "美術館・博物館",
+          "food": "食べ物と飲み物",
+          "boat": "ボートツアー",
+          "day": "日帰りツアー"
+        },
+        "todoTab": {
+          "event": "イベント",
+          "venue": "スポット",
+          "tours": "ツアー"
+        },
+        "ground": {
+          "seeTrains": "電車を見る",
+          "compareTrains": "電車を比較",
+          "seeCoaches": "長距離バスを見る",
+          "compareCoaches": "長距離バスを比較",
+          "ferriesTrainsBuses": "フェリー、電車、バス",
+          "routeCrossings": "海峡・水上移動を含むルート",
+          "drivingRoute": "車のルート",
+          "drivingFrom": "車での出発地",
+          "travellingFrom": "出発地",
+          "out": "往路",
+          "back": "復路",
+          "timetableSource": "時刻表はTransitous（オープンデータ）のものです。料金と予約は{{provider}}で確認できます。",
+          "moreOptions": "他の選択肢",
+          "addStart": "出発地を入力するとルートを表示します。",
+          "noTimetable": "この日の時刻表が見つかりません。",
+          "nextDay": "+1日",
+          "direct": "直通",
+          "changes_one": "乗り換え{{count}}回",
+          "changes_other": "乗り換え{{count}}回"
+        },
+        "flights": {
+          "detecting": "現在地を検出中…",
+          "yourAirport": "最寄りの空港",
+          "airportNear": "{{city}}付近の空港",
+          "flyingFrom": "出発空港",
+          "noAirport": "{{city}}の空港はまだ登録されていません。",
+          "out": "往路",
+          "back": "復路",
+          "source": "各日について、旅行者が最近見つけた最安運賃です。その日のすべてのフライトと最終価格はAviasalesで確認できます。",
+          "direct": "直行",
+          "stops_one": "経由{{count}}回",
+          "stops_other": "経由{{count}}回",
+          "longLayover": "乗り継ぎ時間が長い",
+          "unavailable": "現在、運賃を取得できません。後でもう一度お試しください。",
+          "noFares": "この日の{{from}}発{{to}}行きの最近の運賃はありません。"
+        },
+        "citySearch": {
+          "searchVenues": "{{city}}のスポットを検索",
+          "searchEvents": "{{city}}のイベントを検索",
+          "venuePlaceholder": "{{city}}のバー、サウナ、カフェ…",
+          "eventPlaceholder": "{{city}}のパーティー、Pride、ショー…",
+          "empty": "一致する結果はまだありません。"
+        },
+        "transfer": {
+          "privateRecommended": "専用送迎をおすすめします",
+          "airportTransfer": "{{city}}の空港送迎",
+          "saferNote": "平等スコアが低い行き先では、専用送迎のほうが安全です",
+          "fixedPrice": "事前予約の定額料金",
+          "book": "送迎を予約"
+        },
+        "kindInCity": "{{city}}の{{kind}}"
+      },
+      "meta": {
+        "title": "LGBTQ+旅行を計画: クィア旅行プランナー | Queer Guide",
+        "description": "実際のイベント、スポット、宿泊、交通をまとめたクィア旅行パッケージ。旅程の毎日を自由に組み立てられます。"
       }
     },
     "marketplace": {
@@ -9859,5 +10108,19 @@
     "lastChecked": "最終確認日 {{date}}",
     "notChecked": "まだ独自に確認されていません。",
     "correct": "このページを修正"
+  },
+  "travel": {
+    "villagesRail": {
+      "heading": "クィアビレッジ",
+      "seeAll": "すべて見る"
+    },
+    "publicTripsRail": {
+      "kicker": "実際の旅程",
+      "heading": "他の人の旅の計画を見る"
+    },
+    "packages": {
+      "created": "旅の準備ができました",
+      "createdDescription": "行き先、メインイベント、移動手段はすでに設定されています。"
+    }
   }
 }
