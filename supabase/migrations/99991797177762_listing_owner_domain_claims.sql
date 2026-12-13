@@ -50,13 +50,15 @@ returns boolean language sql immutable set search_path = '' as $$
   from x;
 $$;
 
--- True for no path, "/" or a single language segment ("/de", "/en-gb/"); query and fragment are ignored.
--- Anything deeper is a page on a host the listing may not own (uzh.ch/queer-students).
+-- True for no path, "/" or a single language segment ("/de", "/en-gb/"). Any query, fragment or
+-- backslash makes it false: they can all smuggle a page ("/?page_id=x", "/#/x", "queer\@uzh.ch")
+-- onto a host the listing may not own. Anything deeper is a page on a shared host (uzh.ch/queer-students).
 create function public.listing_claim_website_is_root(p_website text)
 returns boolean language sql immutable set search_path = '' as $$
   select public.listing_claim_website_host(p_website) is not null
+    and p_website !~ '[?#]' and strpos(p_website, '\') = 0
     and coalesce(substring(
-      regexp_replace(regexp_replace(lower(btrim(p_website)), '^[a-z][a-z0-9+.-]*://', ''), '[?#].*$', '')
+      regexp_replace(lower(btrim(p_website)), '^[a-z][a-z0-9+.-]*://', '')
       from '^[^/]*(/.*)$'), '') ~ '^/?([a-z]{2}(-[a-z]{2})?)?/?$';
 $$;
 
@@ -67,12 +69,18 @@ revoke all on function public.listing_claim_website_host(text), public.listing_c
 -- otherwise the text says why an admin must review it. Callers check the domain match first.
 create function public.listing_claim_domain_review_reason(p_type text, p_id uuid, p_email text)
 returns text language plpgsql stable security definer set search_path = '' as $$
-declare v_website text; v_gated boolean; v_reasons text[] := '{}';
+declare v_website text; v_gated boolean; v_reasons text[] := '{}'; v_ed text; v_host text;
 begin
   v_website := public.listing_owner_snapshot(p_type, p_id)->'values'->>'website';
+  v_ed := lower(btrim(coalesce(substring(p_email from '@([^@]+)$'), '')));
+  v_host := public.listing_claim_website_host(v_website);
   execute format('select (to_jsonb(t)->>''safety_gated'')::boolean from public.%I t where id = $1', p_type) into v_gated using p_id;
   if not public.listing_claim_website_is_root(v_website) then
     v_reasons := array_append(v_reasons, 'website is a page on a shared host');
+  end if;
+  -- x@uzh.ch must not own queer.uzh.ch: a subdomain may belong to a different team.
+  if v_ed <> '' and v_host <> v_ed and right(v_host, length(v_ed) + 1) = '.' || v_ed then
+    v_reasons := array_append(v_reasons, 'website is on a subdomain of the email domain');
   end if;
   if coalesce(v_gated, false) then
     v_reasons := array_append(v_reasons, 'listing is in a high-risk country');

@@ -143,7 +143,8 @@ declare r record;
 begin
   for r in select * from (values
     ('https://uzh.ch', true), ('https://uzh.ch/', true), ('https://uzh.ch/de', true), ('https://www.uzh.ch/en-gb/', true),
-    ('https://uzh.ch/?x=1', true), ('https://uzh.ch/#a', true), ('uzh.ch/de?x=1', true), ('https://uzh.ch:8080', true),
+    ('https://uzh.ch/?x=1', false), ('https://uzh.ch/#a', false), ('uzh.ch/de?x=1', false),
+    ('https://uzh.ch/?page_id=queer', false), ('https://uzh.ch/#/queer-students', false), ('https://queer\@uzh.ch', false), ('https://uzh.ch:8080', true),
     ('https://uzh.ch/queer-students', false), ('https://uzh.ch/de/queer', false), ('https://uzh.ch/index.html', false),
     (null, false), ('', false)
   ) as t(website, expected) loop
@@ -289,5 +290,100 @@ do $$declare v_a uuid; v_b uuid;begin
   v_a := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
   v_b := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
   if v_a <> v_b or (select count(*) from public.listing_owner_claims) <> 1 then raise exception 'repeat pending domain claim not idempotent'; end if;
+end$$;
+rollback;
+
+-- A subdomain of the email domain is not the listing owner's own root: review.
+begin;
+update auth.users set email='info@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://queer.test-venue.example/' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid; v_notes text;begin
+  if (public.listing_ownership_options('venues','10000000-0000-0000-0000-000000000001')->>'domain_instant')::boolean is not false then
+    raise exception 'subdomain website should not be instant'; end if;
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  select evidence_notes into v_notes from public.listing_owner_claims where id=v_claim and status='pending';
+  if v_notes is null or v_notes not like '%subdomain of the email domain%' then
+    raise exception 'subdomain website was not held for review: %', v_notes; end if;
+end$$;
+rollback;
+
+-- An email on a subdomain of the website host stays instant.
+begin;
+update auth.users set email='team@mail.test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example/' where slug='test-venue';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid;begin
+  v_claim := public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+  if (select status from public.listing_owner_claims where id=v_claim) <> 'verified' then
+    raise exception 'email on a subdomain of the website host should be instant'; end if;
+end$$;
+rollback;
+
+-- Revocation emails the claimant.
+begin;
+delete from public.test_email_log;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid;begin
+  v_claim := public.request_listing_ownership('organizations','10000000-0000-0000-0000-000000000001',
+    'https://example.org/team','Revocation email check, rolled back.');
+  perform set_config('test.revoke_claim', v_claim::text, true);
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.review_listing_ownership(current_setting('test.revoke_claim')::uuid,'verified','Looks right, approved.');
+select public.review_listing_ownership(current_setting('test.revoke_claim')::uuid,'revoked','Access withdrawn after a complaint.');
+reset role;
+do $$begin
+  if not exists(select 1 from public.test_email_log where key like '%:verified:%') then raise exception 'no verified status email'; end if;
+  if not exists(select 1 from public.test_email_log where key like '%:revoked:%' and payload->>'subject' like 'Your access to Test org was removed') then
+    raise exception 'revocation sent no status email'; end if;
+end$$;
+rollback;
+
+-- Discreet notifications: no listing name and no review notes anywhere in the message.
+begin;
+delete from public.test_email_log;
+insert into public.profiles(user_id, privacy_settings) values ('00000000-0000-0000-0000-000000000001', '{"discreet_notifications":"true"}')
+  on conflict (user_id) do update set privacy_settings = excluded.privacy_settings;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$declare v_claim uuid;begin
+  v_claim := public.request_listing_ownership('organizations','10000000-0000-0000-0000-000000000001',
+    'https://example.org/team','Discreet email check, rolled back.');
+  perform set_config('test.discreet_claim', v_claim::text, true);
+end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.review_listing_ownership(current_setting('test.discreet_claim')::uuid,'rejected','Confidential reason text.');
+reset role;
+do $$begin
+  if (select count(*) from public.test_email_log) <> 2 then raise exception 'discreet: expected 2 emails'; end if;
+  if exists(select 1 from public.test_email_log where payload->>'subject' <> 'You have a new notification') then
+    raise exception 'discreet subject leaks'; end if;
+  if exists(select 1 from public.test_email_log
+      where payload->>'html' ilike '%Test org%' or payload->>'text' ilike '%Test org%'
+         or payload->>'html' ilike '%Confidential%' or payload->>'text' ilike '%Confidential%') then
+    raise exception 'discreet email leaks the listing name or review notes'; end if;
+end$$;
+rollback;
+
+-- The pending cap applies to the domain pending branch.
+begin;
+update auth.users set email='owner@test-venue.example' where id='00000000-0000-0000-0000-000000000001';
+update public.venues set website='https://test-venue.example/queer' where slug='test-venue';
+insert into public.listing_owner_claims(entity_type,entity_id,user_id,contact_email,listing_name,evidence_url,evidence_notes)
+  select 'venues', gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'owner@test-venue.example', 'Seed '||g,
+         'https://example.org/team', 'Seeded pending claim number '||g from generate_series(1,20) g;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$begin
+  begin
+    perform public.claim_listing_by_email_domain('venues','10000000-0000-0000-0000-000000000001');
+    raise exception 'pending cap not enforced on the domain branch';
+  exception when others then
+    if sqlerrm not like '%Finish your pending claims%' then raise; end if;
+  end;
 end$$;
 rollback;
