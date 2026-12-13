@@ -123,3 +123,4 @@ scripts/.cache/
 # closed on a cache miss under --cached-only rather than reclassifying on
 # partial evidence.
 scripts/data-quality/cache/
+.indexnow-state.json

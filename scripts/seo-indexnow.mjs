@@ -4,6 +4,23 @@ import { pathToFileURL } from 'node:url';
 const ORIGIN = 'https://queer.guide';
 const PUBLIC_PATH = /^\/(?:travel|cities|news|personalities|marketplace|city|country|venues|spots|villages|hotels|events|guides|history|tags|days|podcasts)(?:\/|$)/;
 
+export function isSubmittableUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.origin === ORIGIN && !url.username && !url.password && !url.search && !url.hash &&
+      PUBLIC_PATH.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+// Cloudflare bot management answers GitHub Actions IPs with 403 on the custom
+// domain, so a scheduled run validates against the Pages deployment, which
+// serves the same Functions and the same queer.guide canonicals.
+function viaOrigin(url, checkOrigin) {
+  return checkOrigin ? url.replace(ORIGIN, checkOrigin) : url;
+}
+
 export function submissionUrls(values) {
   if (!Array.isArray(values) || values.length === 0 || values.length > 100) {
     throw new Error('Provide between 1 and 100 explicitly selected public URLs');
@@ -21,8 +38,8 @@ function attributes(tag) {
     .map((match) => [match[1].toLowerCase(), match[3]]));
 }
 
-export async function checkPublicPage(url, fetcher = fetch) {
-  const response = await fetcher(url, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
+export async function checkPublicPage(url, fetcher = fetch, checkOrigin) {
+  const response = await fetcher(viaOrigin(url, checkOrigin), { redirect: 'error', signal: AbortSignal.timeout(20_000) });
   if (response.status !== 200 || !response.headers.get('content-type')?.includes('text/html')) {
     throw new Error('Public HTML unavailable');
   }
@@ -38,14 +55,14 @@ export async function checkPublicPage(url, fetcher = fetch) {
   if (canonicals.length !== 1 || canonicals[0] !== url) throw new Error('Noncanonical page');
 }
 
-export async function submitIndexNow(values, key, fetcher = fetch) {
+export async function submitIndexNow(values, key, fetcher = fetch, { checkOrigin, skipPageChecks = false } = {}) {
   if (!/^[a-f0-9]{32}$/.test(key ?? '')) throw new Error('Missing or invalid IndexNow key');
   const urls = submissionUrls(values);
   const keyLocation = `${ORIGIN}/${key}.txt`;
-  const proof = await fetcher(keyLocation, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
+  const proof = await fetcher(viaOrigin(keyLocation, checkOrigin), { redirect: 'error', signal: AbortSignal.timeout(20_000) });
   if (proof.status !== 200 || (await proof.text()).trim() !== key) throw new Error('Ownership proof unavailable');
   // Validate the entire batch before sending any notification.
-  for (const url of urls) await checkPublicPage(url, fetcher);
+  if (!skipPageChecks) for (const url of urls) await checkPublicPage(url, fetcher, checkOrigin);
   const response = await fetcher('https://api.indexnow.org/indexnow', {
     method: 'POST', signal: AbortSignal.timeout(30_000),
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
