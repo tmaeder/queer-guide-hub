@@ -33,7 +33,7 @@ vi.mock('@/components/admin/pipeline-builder/UnifiedDataOps', () => ({
 }));
 
 import AdminAutomation from '../AdminAutomation';
-import { filterItems, type Item } from '@/components/admin/automation/AutomationList';
+import { filterItems, type Item } from '@/components/admin/automation/automationFilter';
 
 const row = (slug: string, extra: Record<string, unknown> = {}) => ({
   id: slug,
