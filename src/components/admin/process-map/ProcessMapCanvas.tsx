@@ -41,7 +41,7 @@ function handles(source: StageId, target: StageId) {
 interface Props {
   summaries: Record<StageId, StageSummary>;
   metrics: ProcessMetrics;
-  totals: { active: number; failing: number; off: number; lastRunAt: string | null };
+  totals: StageSummary;
   selected: StageId | null;
   onSelect: (id: StageId | null) => void;
 }
@@ -51,7 +51,7 @@ function Inner({ summaries, metrics, totals, selected, onSelect }: Props) {
     () =>
       STAGES.map((s) => {
         // The schedule node stands for the whole registry.
-        const sum = s.id === 'schedule' ? { ...totals, recentlyActive: true } : summaries[s.id];
+        const sum = s.id === 'schedule' ? totals : summaries[s.id];
         return {
           id: s.id,
           type: 'stage' as const,
