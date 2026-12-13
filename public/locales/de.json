@@ -880,7 +880,54 @@
         "other": "Sonstiges"
       },
       "date": "Datum",
-      "splitAmong": "Aufteilen unter"
+      "splitAmong": "Aufteilen unter",
+      "editExpense": "Ausgabe bearbeiten",
+      "saveExpense": "Speichern",
+      "expenseUpdated": "Ausgabe aktualisiert",
+      "updateFailed": "Ausgabe konnte nicht gespeichert werden",
+      "editAria": "{{title}} bearbeiten",
+      "paidByLabel": "Bezahlt von",
+      "paidByName": "Bezahlt von {{name}}",
+      "yourShareOf": "Dein Anteil {{amount}}",
+      "notes": "Notizen",
+      "payments": "Zahlungen",
+      "exportCsv": "CSV exportieren",
+      "bundleBookings": "Buchungen bündeln",
+      "estimateCosts": "Kosten schätzen",
+      "unconvertedItems_one": "{{count}} Eintrag übersprungen (unbekannte Währung)",
+      "unconvertedItems_other": "{{count}} Einträge übersprungen (unbekannte Währung)",
+      "export": {
+        "type": "Typ",
+        "expense": "Ausgabe",
+        "payment": "Zahlung"
+      },
+      "split": {
+        "label": "Aufteilung",
+        "mode": {
+          "evenly": "Gleichmäßig",
+          "shares": "Nach Anteilen",
+          "percentage": "Nach Prozent",
+          "amount": "Nach Betrag"
+        },
+        "needPeople": "Wähle mindestens eine Person für die Aufteilung.",
+        "invalidValue": "Jeder Wert muss null oder größer sein.",
+        "sharesZero": "Die Anteile müssen zusammen mehr als null ergeben.",
+        "percentOff": "Die Prozente ergeben {{sum}} %, nicht 100 %.",
+        "amountLeft": "{{amount}} noch zu verteilen.",
+        "amountOver": "{{amount}} mehr als der Gesamtbetrag.",
+        "valueFor": "Wert für {{name}}"
+      },
+      "payment": {
+        "title": "Zahlung erfassen",
+        "description": "Geld, das ein Mitglied einem anderen zurückgezahlt hat. Es gleicht Salden aus und zählt nicht als Ausgabe.",
+        "from": "Von",
+        "to": "An",
+        "save": "Zahlung erfassen",
+        "recorded": "Zahlung erfasst",
+        "failed": "Zahlung konnte nicht erfasst werden",
+        "samePerson": "Wähle zwei verschiedene Personen.",
+        "itemTitle": "{{from}} hat {{to}} bezahlt"
+      }
     },
     "reservations": {
       "emptyTitle": "Noch keine Buchungen",
@@ -1489,6 +1536,22 @@
     },
     "localContext": {
       "explore": "Zum Viertel"
+    },
+    "split": {
+      "title": "Abrechnen",
+      "suggestedTransfers": "Vorgeschlagene Überweisungen",
+      "skipped_one": "{{count}} Eintrag in anderer Währung ausgeschlossen",
+      "skipped_other": "{{count}} Einträge in anderen Währungen ausgeschlossen",
+      "youAreOwed": "Dir werden {{amount}} geschuldet",
+      "youOwe": "Du schuldest {{amount}}",
+      "youAreSettled": "Du bist ausgeglichen",
+      "allSettled": "Alle sind ausgeglichen.",
+      "paidAndShare": "Bezahlt {{paid}} · Anteil {{share}}",
+      "isOwed": "bekommt Geld",
+      "owes": "schuldet",
+      "pays": "zahlt an",
+      "markPaid": "Als bezahlt markieren",
+      "markPaidAria": "Zahlung von {{from}} an {{to}} über {{amount}} als bezahlt markieren"
     }
   },
   "help": {
