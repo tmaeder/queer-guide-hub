@@ -73,7 +73,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
     for (const [k, v] of Object.entries(next)) {
       if (v.trim() !== '') cleaned[k] = v.trim();
     }
-    onChange(Object.keys(cleaned).length === 0 ? null : cleaned);
+    onChange(cleaned);
   };
 
   const setUrl = (key: string, url: string) => update({ ...links, [key]: url });

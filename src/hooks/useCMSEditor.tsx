@@ -462,8 +462,25 @@ export function useCMSEditor({
       // wrote what they typed.
       const droppedFields: string[] = [];
       if (serverRow) {
+        const websiteTransferred = ['website', 'website_url'].some((field) => {
+          const value = saveData[field];
+          if (typeof value !== 'string' || !value.trim() || serverRow?.[field] !== null)
+            return false;
+          const url = /^https?:\/\//i.test(value.trim()) ? value.trim() : `https://${value.trim()}`;
+          return ['social', 'social_links', 'social_media'].some((field) => {
+            const links = serverRow?.[field];
+            return (
+              links &&
+              typeof links === 'object' &&
+              !Array.isArray(links) &&
+              Object.values(links).includes(url)
+            );
+          });
+        });
         for (const [key, submitted] of Object.entries(saveData)) {
           if (key === 'updated_at' || key === 'created_by') continue;
+          if (websiteTransferred && ['website', 'website_url', 'website_domain'].includes(key))
+            continue;
           const server = serverRow[key];
           const wasNonEmpty = submitted !== null && submitted !== undefined && submitted !== '';
           const isNullOnServer = server === null || server === undefined;

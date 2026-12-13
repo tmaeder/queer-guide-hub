@@ -531,6 +531,9 @@ verify_jwt = false
 [functions.venue-url-checker]
 verify_jwt = false
 
+[functions.contact-url-normalizer]
+verify_jwt = false
+
 [functions.marketplace-link-checker]
 verify_jwt = false
 
