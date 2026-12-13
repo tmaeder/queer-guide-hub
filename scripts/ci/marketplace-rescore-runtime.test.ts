@@ -31,12 +31,11 @@ async function run(options: { body?: unknown; raw?: string; denied?: boolean; wr
   const filters: unknown[][] = [], writes: unknown[] = []
   const row = { id: 'fixture-listing', title: 'Fixture public product', brand: null, category: null, subcategory: null,
     description: 'Fixture', lgbti_relevance_score: 0.2, updated_at: '2026-10-29T12:00:00Z', classified_at: null, status: 'active', review_status: 'approved' }
-  const db = { from: () => ({
-    select: () => {
-      const q = { not: () => q, order: () => q, limit: () => q, eq: () => q, or: () => q,
-        then: (resolve: (v: unknown) => unknown) => resolve({ data: [row], error: null }) }
-      return q
-    },
+  const rpcs: unknown[][] = []
+  const db = { rpc: (name: string, args: unknown) => {
+    rpcs.push([name, args])
+    return { select: () => ({ then: (resolve: (v: unknown) => unknown) => resolve({ data: [row], error: null }) }) }
+  }, from: () => ({
     update: (value: unknown) => {
       writes.push(value)
       const q = { eq: (...args: unknown[]) => { filters.push(['eq', ...args]); return q }, is: (...args: unknown[]) => { filters.push(['is', ...args]); return q }, select: async () => ({ data: options.stale ? [] : [{ id: row.id }], error: options.writeError ? { message: 'PRIVATE_DB_ERROR' } : null }) }
@@ -48,12 +47,13 @@ async function run(options: { body?: unknown; raw?: string; denied?: boolean; wr
     Deno: { serve: (fn: typeof handler) => { handler = fn } }, Response, Date, console })
   assert.ok(handler)
   const response = await handler(new Request('https://example.test', { method: 'POST', body: options.raw ?? JSON.stringify(options.body ?? {}) }))
-  return { status: response.status, body: await response.json(), calls, writes, filters }
+  return { status: response.status, body: await response.json(), calls, writes, filters, rpcs }
 }
 
 test('rescore counts only successful version-matched writes and keeps errors distinct from stale snapshots', async () => {
   const ok = await run()
   assert.equal(ok.status, 200); assert.equal(ok.body.scored, 1); assert.equal(ok.body.raised, 1)
+  assert.deepEqual(ok.rpcs.map(r => r[0]), ['marketplace_rescore_candidates'])
   assert.deepEqual(ok.filters, [['eq', 'id', 'fixture-listing'], ['eq', 'updated_at', '2026-10-29T12:00:00Z'],
     ['eq', 'title', 'Fixture public product'], ['is', 'brand', null], ['is', 'category', null], ['is', 'subcategory', null],
     ['eq', 'description', 'Fixture'], ['eq', 'lgbti_relevance_score', 0.2], ['is', 'classified_at', null], ['eq', 'status', 'active'], ['eq', 'review_status', 'approved']])
