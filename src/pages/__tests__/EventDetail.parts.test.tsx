@@ -531,3 +531,33 @@ describe('Cruise: Getting there shows the port, not the ship', () => {
     );
   });
 });
+
+describe('Plan hint for a cruise', () => {
+  it('does not call a cruise with a departure port venue-less', () => {
+    renderWithProviders(
+      <EventPlanHint
+        isPast={false}
+        event={
+          {
+            ...event,
+            event_type: 'cruise',
+            venue_name: null,
+            cities: { id: 'pm', slug: 'palma', name: 'Palma' },
+            ticket_url: 'https://example.com/book',
+            is_free: false,
+          } as unknown as EventWithRelations
+        }
+      />,
+    );
+    expect(screen.queryByText(/Venue details/)).toBeNull();
+  });
+  it('still flags an ordinary event with no venue', () => {
+    renderWithProviders(
+      <EventPlanHint
+        isPast={false}
+        event={{ ...event, venue_name: null, ticket_url: null } as unknown as EventWithRelations}
+      />,
+    );
+    expect(screen.getByText(/Venue details/)).toBeInTheDocument();
+  });
+});
