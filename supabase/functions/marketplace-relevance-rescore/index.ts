@@ -51,14 +51,11 @@ Deno.serve(async (req) => {
     const rescoreBefore = Number.isNaN(beforeMs) ? undefined : new Date(beforeMs).toISOString()
     const dryRun      = body.dry_run ?? false
 
-    let q = supabase
-      .from('marketplace_listings')
+    const q = supabase
+      .rpc('marketplace_rescore_candidates', {
+        p_limit: limit, p_before: rescoreBefore ?? null, p_include_inactive: includeAll,
+      })
       .select('id, title, brand, category, subcategory, description, lgbti_relevance_score, updated_at, classified_at, status, review_status')
-      .not('title', 'is', null)
-      .order('classified_at', { ascending: true, nullsFirst: true })
-      .limit(limit)
-    if (!includeAll) q = q.eq('status', 'active')
-    if (rescoreBefore) q = q.or(`classified_at.is.null,classified_at.lt.${rescoreBefore}`)
 
     const { data: rows, error } = await q
     if (error) return errorResponse(`load: ${error.message}`, 500, req)

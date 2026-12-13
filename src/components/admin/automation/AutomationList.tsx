@@ -557,7 +557,6 @@ export default function AutomationList() {
                   <Link
                     to={`?area=${d.id}`}
                     className="flex h-full flex-col gap-1 rounded-container bg-card p-4 no-underline shadow-soft card-lift"
-                    aria-label={`${d.label}: ${d.total} automations, ${d.failing} need attention`}
                   >
                     <span className="text-15 font-bold">{d.label}</span>
                     <span className="text-13 text-muted-foreground">
