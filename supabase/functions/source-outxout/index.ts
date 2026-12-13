@@ -330,12 +330,21 @@ Deno.serve(async (req: Request) => {
                   p_items: result.items.slice(offset, offset + 20),
                 });
               }
+              // The sitemap yields ~5,200 tasks; one call inserting them ran
+              // past the 8s statement timeout from 2026-12-06 on and failed
+              // every weekly run. Queue them in idempotent chunks first.
+              for (let offset = 0; offset < result.tasks.length; offset += 1000) {
+                await rpc("outxout_add_work", {
+                  p_run: run,
+                  p_token: token,
+                  p_tasks: result.tasks.slice(offset, offset + 1000),
+                });
+              }
               await rpc("outxout_finish_work", {
                 p_run: run,
                 p_token: token,
                 p_work: work.id,
                 p_items: [],
-                p_tasks: result.tasks,
               });
               processed++;
             } catch (error) {

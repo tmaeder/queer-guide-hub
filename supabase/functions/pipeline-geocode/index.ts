@@ -60,6 +60,7 @@ import { str, num, cityCorroborates, fillableGaps, applyPlace, mayForwardGeocode
 // which — since photonForward throws rather than returning null — abandons rows
 // instead of silently mislabelling them.
 const CALLER = 'pipeline-geocode'
+const GEOCODED_TYPES = ['venue', 'event', 'stay']
 
 type Refusal =
   | 'no_query'
@@ -104,7 +105,11 @@ Deno.serve(withErrorReporting('pipeline-geocode', async (req) => {
       .limit(batchSize)
 
     if (pipelineRunId) q = q.eq('pipeline_run_id', pipelineRunId)
-    if (entityType)    q = q.eq('entity_type', entityType)
+    // Only these types are ever geocoded below. Without the filter the oldest
+    // 25 pending rows were ~29k marketplace rows, so every batch skipped all
+    // of them, and the unindexed scan ran 11.3s into the 8s timeout (HTTP 500,
+    // staging_geocode auto-paused 2026-12-06). Index: 99991797176366.
+    q = entityType ? q.eq('entity_type', entityType) : q.in('entity_type', GEOCODED_TYPES)
     // Explicit id list for the one-shot drain of an existing backlog, so it does
     // not have to race the created_at cursor.
     if (stagingIds?.length) q = q.in('id', stagingIds)
@@ -137,7 +142,7 @@ Deno.serve(withErrorReporting('pipeline-geocode', async (req) => {
 
       // Only venue/event/stay. Places usually come from Wikipedia with geo, and
       // marketplace/news/personality have no geography to fill.
-      if (!['venue', 'event', 'stay'].includes(String(type))) { results.push(outcome); continue }
+      if (!GEOCODED_TYPES.includes(String(type))) { results.push(outcome); continue }
 
       const gaps = fillableGaps(loc)
       if (gaps.length === 0) { results.push(outcome); continue }
