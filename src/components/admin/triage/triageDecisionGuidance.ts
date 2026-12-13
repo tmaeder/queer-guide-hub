@@ -13,6 +13,8 @@ interface DecisionContext {
   changedFields?: string[];
   proposedFieldCount?: number;
   unsavedCount?: number;
+  /** Event pair the reviewer is linking as festival + part instead of merging. */
+  linkingProgramme?: boolean;
 }
 
 function humanize(value: string) {
@@ -141,12 +143,23 @@ export function getTriageDecisionGuidance(
         reject: 'Rejects the draft and keeps the current live content unchanged.',
       };
     case 'dedup-review':
+      if (context.linkingProgramme)
+        return {
+          ...common,
+          rejectLabel: 'Keep both separate',
+          approveLabel: 'Link to festival',
+          approve:
+            'Adds the shorter event to the festival’s programme. Nothing is merged: both records keep their own page, dates and sources.',
+          reject: 'Marks the pair as unrelated. Both events stay separate and are not linked.',
+        };
       return {
         ...common,
+        rejectLabel: 'Keep both separate',
         approveLabel: 'Approve merge',
         approve:
           'Merges the duplicate pair using your selected record and field choices above. Fields left on the suggested record keep existing values and fill eligible gaps. References move to the surviving record; this cannot be fully undone.',
-        reject: 'Marks the pair as distinct. Both records and their relationships remain separate.',
+        reject:
+          'Marks the pair as unrelated. Both records and their relationships remain separate.',
       };
     default:
       if (item.queue_type.startsWith('quality-')) {

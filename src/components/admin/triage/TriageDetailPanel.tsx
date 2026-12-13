@@ -11,6 +11,7 @@ import { FieldDiffView, computeFieldDiffs } from './FieldDiffView';
 import { ActionBar } from './ActionBar';
 import { DedupPairCompare } from './DedupPairCompare';
 import { DedupFieldMerge } from './DedupFieldMerge';
+import { effectiveParentId, suggestProgrammeParent } from './programmeSuggestion';
 import { MessageReportEvidence } from './MessageReportEvidence';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import {
@@ -113,6 +114,10 @@ export function TriageDetailPanel({
   const isDedup = item.queue_type === 'dedup-review';
   const meta = (item.meta ?? null) as Record<string, unknown> | null;
   const originalKeepId = queuedKeepId(item);
+  // Event pairs: festival + one of its parts is linked, not merged, unless the
+  // reviewer says otherwise. Same rule resolveDecision applies on approve.
+  const isEventPair = isDedup && item.content_type === 'event';
+  const parentId = isEventPair ? effectiveParentId(item, answers.parentId) : null;
 
   // Namesake: `triage_src_dedup_review` has emitted this for personalities since the
   // queue existed and no component ever read it. Two different people with one name
@@ -198,6 +203,7 @@ export function TriageDetailPanel({
     changedFields: savedFields,
     proposedFieldCount: diffs.length,
     unsavedCount,
+    linkingProgramme: Boolean(parentId),
   });
   const approvalBlocked =
     unsavedCount > 0 ||
@@ -287,17 +293,31 @@ export function TriageDetailPanel({
               />
             ) : isDedup ? (
               <div className="px-4 pt-4 md:px-6">
+                {isEventPair && (
+                  <EventPairDecision
+                    meta={meta}
+                    parentId={parentId}
+                    onChange={(value) => onAnswersChange({ parentId: value })}
+                  />
+                )}
                 <DedupPairCompare
                   entityType={item.content_type}
                   meta={meta}
                   keepId={keepId}
-                  onFlip={(value) =>
-                    onAnswersChange({ keepId: value, mergeFields: {}, mergeRevision: undefined })
+                  onFlip={
+                    parentId
+                      ? undefined
+                      : (value) =>
+                          onAnswersChange({
+                            keepId: value,
+                            mergeFields: {},
+                            mergeRevision: undefined,
+                          })
                   }
                   flipped={Boolean(keepId && keepId !== originalKeepId)}
-                  fieldsEditable={!answers.parentId}
+                  fieldsEditable={!parentId}
                 />
-                {!answers.parentId && (
+                {!parentId && (
                   <DedupFieldMerge
                     key={`${item.id}:${keepId}`}
                     reviewId={item.id}
@@ -305,13 +325,6 @@ export function TriageDetailPanel({
                     answers={answers}
                     onChange={onAnswersChange}
                     disabled={isActionLoading}
-                  />
-                )}
-                {item.content_type === 'event' && (
-                  <ProgrammeChildChoice
-                    meta={meta}
-                    parentId={answers.parentId ?? null}
-                    onChange={(parentId) => onAnswersChange({ parentId })}
                   />
                 )}
               </div>
@@ -508,12 +521,35 @@ export function TriageDetailPanel({
   );
 }
 
+type PairSide = { id?: unknown; title?: unknown; start_date?: unknown; end_date?: unknown };
+
+const dayFmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+function datesOf(side: PairSide): string {
+  if (typeof side.start_date !== 'string') return 'no date';
+  const start = new Date(side.start_date);
+  const end = typeof side.end_date === 'string' ? new Date(side.end_date) : start;
+  const a = dayFmt.format(start);
+  const b = dayFmt.format(end);
+  return a === b ? a : `${a} – ${b}`;
+}
+function hours(side: PairSide): number {
+  const s = typeof side.start_date === 'string' ? Date.parse(side.start_date) : NaN;
+  const e = typeof side.end_date === 'string' ? Date.parse(side.end_date) : s;
+  return Number.isNaN(s) || Number.isNaN(e) ? 0 : e - s;
+}
+
 /**
- * Event pairs from the umbrella arms are often a festival and one of its parts,
- * not two copies. Picking a parent here makes Approve link the other side under
- * it (`link_dedup_review_as_child`) instead of merging, so no date is lost.
+ * Event pairs are often a festival and one of its parts, not two copies
+ * ("Folsom Europe" ⇄ "PiG Die Offizielle Folsom Europe Party"). The decision is
+ * asked FIRST, pre-selected from the dates (programmeSuggestion.ts), because
+ * Approve used to mean merge and merging deletes the part's own date. Linking
+ * goes through `link_dedup_review_as_child`; nothing is merged.
  */
-function ProgrammeChildChoice({
+function EventPairDecision({
   meta,
   parentId,
   onChange,
@@ -522,44 +558,70 @@ function ProgrammeChildChoice({
   parentId: string | null;
   onChange: (parentId: string | null) => void;
 }) {
-  const keep = (meta?.keep ?? null) as { id?: unknown; title?: unknown } | null;
-  const drop = (meta?.drop ?? null) as { id?: unknown; title?: unknown } | null;
-  if (typeof keep?.id !== 'string' || typeof drop?.id !== 'string') return null;
-  const sides = [
-    {
-      id: keep.id,
-      title: String(keep.title ?? 'Untitled'),
-      other: String(drop.title ?? 'Untitled'),
-    },
-    {
-      id: drop.id,
-      title: String(drop.title ?? 'Untitled'),
-      other: String(keep.title ?? 'Untitled'),
-    },
-  ];
-  const chosen = sides.find((s) => s.id === parentId);
+  const keep = (meta?.keep ?? null) as PairSide | null;
+  const drop = (meta?.drop ?? null) as PairSide | null;
+  if (!keep || !drop || typeof keep.id !== 'string' || typeof drop.id !== 'string') return null;
+  const suggestion = suggestProgrammeParent(meta);
+  // Direction for "part of": the reviewer's pick, else the suggestion, else the
+  // longer-running side is the festival.
+  const festivalId =
+    parentId ?? suggestion?.parentId ?? (hours(drop) > hours(keep) ? drop.id : keep.id);
+  const festival = festivalId === keep.id ? keep : drop;
+  const part = festival === keep ? drop : keep;
+  const title = (side: PairSide) => String(side.title ?? 'Untitled');
+  const linking = Boolean(parentId);
+  const option =
+    'grid min-w-0 cursor-pointer grid-cols-[auto_1fr] gap-x-2 gap-y-1 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground';
 
   return (
-    <div className="mt-2 space-y-2 rounded-element border border-input px-4 py-2">
-      <p className="text-13 font-bold">Not a duplicate? One is part of the other:</p>
-      <div className="flex flex-wrap gap-2">
-        {sides.map((s) => (
-          <Button
-            key={s.id}
-            size="sm"
-            variant={parentId === s.id ? 'default' : 'outline'}
-            aria-pressed={parentId === s.id}
-            onClick={() => onChange(parentId === s.id ? null : s.id)}
-          >
-            Make “{s.other}” part of “{s.title}”
-          </Button>
-        ))}
-      </div>
-      {chosen && (
-        <p className="text-13">
-          Approve links “{chosen.other}” under “{chosen.title}”. Nothing is merged.
-        </p>
+    <fieldset className="mb-4 min-w-0 space-y-2 rounded-container bg-muted/40 p-4">
+      <legend className="px-1 text-sm font-semibold">What is this pair?</legend>
+      <label className={option}>
+        <input
+          type="radio"
+          name="event-pair-decision"
+          checked={linking}
+          onChange={() => onChange(festivalId as string)}
+          className="row-span-2 mt-1 accent-foreground"
+        />
+        <span className="font-semibold">
+          Part of a festival
+          {suggestion && <span className="font-normal text-muted-foreground"> · Suggested</span>}
+        </span>
+        <span className="min-w-0 break-words">
+          “{title(part)}” <span className="text-muted-foreground">({datesOf(part)})</span> becomes
+          part of the programme of “{title(festival)}”{' '}
+          <span className="text-muted-foreground">({datesOf(festival)})</span>. Both keep their own
+          page and dates.
+        </span>
+      </label>
+      {linking && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="ml-8"
+          onClick={() => onChange(part.id as string)}
+        >
+          Other way round: “{title(festival)}” is part of “{title(part)}”
+        </Button>
       )}
-    </div>
+      <label className={option}>
+        <input
+          type="radio"
+          name="event-pair-decision"
+          checked={!linking}
+          onChange={() => onChange(null)}
+          className="row-span-2 mt-1 accent-foreground"
+        />
+        <span className="font-semibold">
+          Same event
+          {!suggestion && <span className="font-normal text-muted-foreground"> · Suggested</span>}
+        </span>
+        <span>Merge the two records into one. Choose the values below.</span>
+      </label>
+      <p className="px-1 text-xs text-muted-foreground">
+        Unrelated? Use “Keep both separate” below.
+      </p>
+    </fieldset>
   );
 }
