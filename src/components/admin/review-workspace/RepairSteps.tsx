@@ -85,7 +85,7 @@ export function RepairSteps({
   );
   return (
     <section aria-label="What to do" className="mb-6 space-y-4">
-      <h3 className="text-title font-bold">
+      <h3 className="text-base font-bold sm:text-title">
         {descriptionIssue ? 'Fix description' : 'What to check'}
       </h3>
       <p className="font-medium">{guidance.problem}</p>

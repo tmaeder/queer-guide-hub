@@ -127,7 +127,7 @@ export function ReviewTaskDetail({
       meta.issue_code === 'description_cleanup_review');
   const baseContract = reviewContract(item);
   const contract = descriptionRepair
-    ? { ...baseContract, approve: 'Resolve description issue' }
+    ? { ...baseContract, approve: 'Resolve finding' }
     : baseContract;
   const venueMatch = isVenueMatchReview(item);
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);

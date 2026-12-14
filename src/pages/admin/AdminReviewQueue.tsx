@@ -369,11 +369,10 @@ function StandardReviewQueue() {
         className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-2 md:px-6`}
       >
         {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
-        <h1 className="font-sans text-title font-bold tracking-tight">Review queue</h1>
-        <nav
-          aria-label="Review views"
-          className="order-last flex w-full items-center gap-1 sm:order-none sm:w-auto"
-        >
+        <h1 className="sr-only font-sans text-title font-bold tracking-tight md:not-sr-only">
+          Review queue
+        </h1>
+        <nav aria-label="Review views" className="flex min-w-0 items-center gap-1">
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],
