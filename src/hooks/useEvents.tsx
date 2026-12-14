@@ -11,7 +11,7 @@ import { orderUpcoming } from '@/lib/eventOrdering';
 
 type Event = Database['public']['Tables']['events']['Row'];
 
-/** review_status values that keep an event out of the feed (99991797225431). */
+/** review_status values that keep an event out of the feed (99991797229025). */
 export const HIDDEN_REVIEW_STATUSES = [
   'rejected',
   'archived',
