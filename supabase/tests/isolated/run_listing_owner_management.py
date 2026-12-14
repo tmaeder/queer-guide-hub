@@ -11,6 +11,7 @@ PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 SCHEMA = r"""
 create role anon;
 create role authenticated;
+create role service_role bypassrls;  -- as in Supabase
 create schema auth;
 create table auth.users(id uuid primary key, email_confirmed_at timestamptz, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -97,10 +98,12 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         migration += next(migrations_dir.glob('*_listing_owner_domain_claims.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_invitations.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_outreach.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_claim_website_proof.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_outreach.sql').read_text()
+        checks += (ROOT / 'supabase/tests/listing_claim_website_proof.sql').read_text()
         native_checks = """
 begin;
 insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');
