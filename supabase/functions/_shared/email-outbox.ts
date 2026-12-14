@@ -1,5 +1,12 @@
 import { readEmailGatewayReceipt } from "./email-gateway-receipt.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
+import {
+  type EmailBranding,
+  getEmailBranding,
+  MESSAGE_CLASSES,
+  toPlainText,
+  wrapHtml,
+} from "./branding.ts";
 export interface OutboxRow {
   id: string;
   lease_id: string;
@@ -8,6 +15,36 @@ export interface OutboxRow {
   provider_id: string | null;
   last_error: string | null;
 }
+const str = (v: unknown, max: number) =>
+  typeof v === "string" && v.length > 0 && v.length <= max ? v : undefined;
+const httpsUrl = (v: unknown) =>
+  typeof v === "string" && /^https:\/\/[^\s"'<>]{1,500}$/.test(v) ? v : undefined;
+
+/**
+ * Emails built in SQL (claim invitations, claim status) carry only their body
+ * and set `payload.wrap`; the branded shell is applied here, at send time, so
+ * the shell has one implementation. Payloads without `wrap` pass unchanged.
+ */
+export function renderOutboxPayload(
+  payload: Record<string, unknown>,
+  branding: EmailBranding,
+): Record<string, unknown> {
+  const { wrap, ...rest } = payload;
+  if (!wrap || typeof wrap !== "object" || typeof rest.html !== "string") return rest;
+  const w = wrap as Record<string, unknown>;
+  const label = str((w.action as Record<string, unknown> | undefined)?.label, 80);
+  const url = httpsUrl((w.action as Record<string, unknown> | undefined)?.url);
+  const opts = {
+    messageClass: typeof w.message_class === "string" && w.message_class in MESSAGE_CLASSES
+      ? w.message_class as keyof typeof MESSAGE_CLASSES
+      : "account" as const,
+    subject: str(w.heading, 120),
+    reason: str(w.reason, 400),
+    action: label && url ? { label, url } : undefined,
+  };
+  return { ...rest, html: wrapHtml(rest.html, branding, opts), text: toPlainText(rest.html, opts) };
+}
+
 export async function dispatchEmail(
   db: SupabaseClient,
   row: OutboxRow,
@@ -46,7 +83,12 @@ export async function dispatchEmail(
         Authorization: `Bearer ${secret}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ ...row.payload, id: row.id }),
+      body: JSON.stringify({
+        ...(row.payload.wrap
+          ? renderOutboxPayload(row.payload, await getEmailBranding())
+          : row.payload),
+        id: row.id,
+      }),
     });
     if (response.ok) {
       const receipt = await readEmailGatewayReceipt(response);
