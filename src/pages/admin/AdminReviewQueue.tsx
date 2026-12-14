@@ -452,7 +452,7 @@ function StandardReviewQueue() {
                 aria-label="Search review queue"
                 disabled={busy}
                 placeholder="Search"
-                className="h-10 bg-card pl-10 shadow-none"
+                className="h-10 bg-card pl-10 text-foreground shadow-none placeholder:text-muted-foreground"
                 value={search}
                 onChange={(e) => changeParams({ q: e.target.value || null })}
               />
