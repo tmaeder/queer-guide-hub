@@ -1748,7 +1748,8 @@
       "whoCanSee": "Who can see this",
       "adminAccess": "Admin access",
       "adminNotice": "Admin access: this sensitive information is logged and monitored for security compliance.",
-      "sharedLanguages": "You both speak {{languages}}"
+      "sharedLanguages": "You both speak {{languages}}",
+      "vibes": "Vibes"
     },
     "activity": {
       "empty": "No activity yet.",
@@ -6954,7 +6955,9 @@
     "card": {
       "member": "Member",
       "match": "{{score}}% match",
-      "dating": "Dating"
+      "dating": "Dating",
+      "youShare": "You share:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "No members are listed here yet",
@@ -10251,5 +10254,22 @@
       "created": "Your trip is ready to shape",
       "createdDescription": "The destination, anchor event and arrival mode are already in place."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Going out",
+      "quieter": "Quieter",
+      "culture": "Culture",
+      "active": "Active",
+      "outInTheWorld": "Out in the world"
+    }
+  },
+  "profileInterests": {
+    "heading": "Interests",
+    "empty": "No interests yet.",
+    "add": "Add interests",
+    "edit": "Edit interests",
+    "sharedCount": "{{count}} in common with you",
+    "sharedLabel": "(shared)"
   }
 }

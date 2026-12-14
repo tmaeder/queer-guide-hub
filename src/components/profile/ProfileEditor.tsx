@@ -44,6 +44,7 @@ import { StatusEditor } from '@/components/status/StatusEditor';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import { UsernamePanel } from '@/components/profile/UsernamePanel';
 import { VibesEditor } from '@/components/profile/settings/VibesEditor';
+import { InterestPicker } from '@/components/people/InterestPicker';
 import { cleanLanguageCodes } from '@/lib/spokenLanguages';
 import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
 import { useSettingsSectionTitles } from '@/components/profile/settingsNav';
@@ -485,6 +486,7 @@ function ProfileSettingsContent({
           onLanguagesChange={handleLanguagesChange}
           onPrivacyChange={handlePrivacyChange}
         />
+        <InterestPicker />
         <LinkPageSettings username={username} />
       </>
     ) : section === 'identity' ? (
