@@ -122,7 +122,6 @@ export type WrapOptions = {
   subject?: string;
 };
 
-const POSTAL = 'Queer Guide · Europaallee 40 · 8004 Zürich · Switzerland';
 
 /**
  * The 600px single-column shell: ink on paper, one accent per message class,
@@ -182,7 +181,7 @@ export function wrapHtml(inner: string, branding: EmailBranding, opts: WrapOptio
         ${action}
       </table>
       <tr><td style="padding:16px 24px 0;font-size:12px;line-height:1.5;color:${branding.wrapper_fg};font-family:${BODY_STACK};">
-        ${reason}${escapeHtml(POSTAL)}<br />
+        ${reason}
         <a href="https://queer.guide" style="color:${branding.wrapper_fg};">queer.guide</a>${prefs}${unsub}
       </td></tr>
     </table>
@@ -302,7 +301,6 @@ export function toPlainText(html: string, opts: WrapOptions = {}): string {
     opts.action ? `\n${opts.action.label}: ${opts.action.url}` : '',
     '\n---',
     opts.reason ?? '',
-    POSTAL,
     'https://queer.guide',
     opts.preferencesUrl ? `Email preferences: ${opts.preferencesUrl}` : '',
     cls.unsubscribable && opts.unsubscribeUrl ? `Unsubscribe: ${opts.unsubscribeUrl}` : '',
