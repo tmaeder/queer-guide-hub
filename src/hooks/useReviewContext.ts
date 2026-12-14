@@ -112,7 +112,7 @@ export function useReviewContext(
         claims,
       };
     },
-    staleTime: 0,
+    staleTime: 30_000,
   });
 }
 

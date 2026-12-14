@@ -66,7 +66,7 @@ export function ActionBar({
           }}
           placeholder="Note (optional)"
           aria-label="Review notes"
-          className="h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
+          className="h-10 min-h-10 resize-none py-2 text-sm "
         />
         <Button
           variant="ghost"

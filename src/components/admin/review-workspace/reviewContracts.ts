@@ -407,12 +407,20 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
   brand_ownership: 'Brand owner correct?',
   personality_publication: 'Publish this person?',
   conflict: 'Which version is right?',
-  machine_failed: 'Machine gave up: decide',
+  machine_failed: 'Check the evidence',
   geography_country: 'Country correct?',
   safety: 'Safe to change?',
 };
 
 export function reviewQuestion(item: ReviewItem): string {
+  if (!item.human_reason || item.human_reason === 'machine_failed') {
+    const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
+    if (family === 'city_identity') return 'Confirm place identity';
+    if (family === 'venue') return 'Match event venue';
+    if (family === 'artwork') return 'Check shared artwork';
+    if (family === 'business_link') return 'Verify business relationship';
+    if (item.meta?.suggestion_type === 'translation') return 'Check translation';
+  }
   return item.human_reason ? HUMAN_REASON_QUESTION[item.human_reason] : item.source_label;
 }
 

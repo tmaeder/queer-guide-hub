@@ -4,7 +4,9 @@ import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), mutateRpc: vi.fn() }));
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'staff' } }) }));
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 'staff' } }),
+}));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedSupabase: { rpc: mocks.rpc },
   untypedRpc: mocks.mutateRpc,
@@ -17,6 +19,7 @@ vi.mock('@/hooks/useSearchIntelligence', () => ({
 import {
   useAdminReview,
   useAdminReviewSummary,
+  useReviewMachineActivity,
   useReviewDecision,
   type ReviewItem,
 } from '../useAdminReview';
@@ -30,8 +33,14 @@ function Wrapper({ children }: { children: ReactNode }) {
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
   it('removes a saved decision immediately while preserving other queues and failed decisions', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const item = { id: 'pair', queue_type: 'dedup-review', meta: {} } as ReviewItem;
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const item = {
+      id: 'pair',
+      queue_type: 'dedup-review',
+      meta: {},
+    } as ReviewItem;
     const unrelated = { ...item, queue_type: 'feedback' };
     const key = ['admin-review', 'staff', { scope: 'human' }];
     client.setQueryData(key, { items: [item, unrelated], total: 2 });
@@ -42,14 +51,23 @@ describe('review requests', () => {
     });
     mocks.mutateRpc.mockResolvedValue({ data: { ok: true }, error: null });
     await act(() => result.current.mutateAsync({ item, action: 'approve' }));
-    expect(client.getQueryData(key)).toMatchObject({ items: [unrelated], total: 1 });
-    mocks.mutateRpc.mockResolvedValue({ data: null, error: { message: 'Refused' } });
+    expect(client.getQueryData(key)).toMatchObject({
+      items: [unrelated],
+      total: 1,
+    });
+    mocks.mutateRpc.mockResolvedValue({
+      data: null,
+      error: { message: 'Refused' },
+    });
     await act(async () => {
       await expect(
         result.current.mutateAsync({ item: unrelated, action: 'reject' }),
       ).rejects.toThrow('Refused');
     });
-    expect(client.getQueryData(key)).toMatchObject({ items: [unrelated], total: 1 });
+    expect(client.getQueryData(key)).toMatchObject({
+      items: [unrelated],
+      total: 1,
+    });
   });
   it('loads sidebar counts without fetching or hydrating a queue page', async () => {
     const summary = {
@@ -60,7 +78,9 @@ describe('review requests', () => {
     };
     const abortSignal = vi.fn().mockResolvedValue({ data: summary, error: null });
     mocks.rpc.mockReturnValue({ abortSignal });
-    const { result } = renderHook(() => useAdminReviewSummary(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useAdminReviewSummary(), {
+      wrapper: Wrapper,
+    });
     await waitFor(() => expect(result.current.data).toEqual(summary));
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_work_summary');
     expect(abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
@@ -75,7 +95,13 @@ describe('review requests', () => {
     });
     const { unmount } = renderHook(
       () =>
-        useAdminReview({ queues: null, search: '', scope: 'decisions', sort: 'priority', page: 1 }),
+        useAdminReview({
+          queues: null,
+          search: '',
+          scope: 'decisions',
+          sort: 'priority',
+          page: 1,
+        }),
       { wrapper: Wrapper },
     );
     await waitFor(() => expect(captured).toBeDefined());
@@ -132,5 +158,96 @@ describe('review requests', () => {
     await waitFor(() => expect(captured).toBeDefined());
     rerender({ enabled: false });
     await waitFor(() => expect(captured?.aborted).toBe(true));
+  });
+  it('shares one summary request and keeps it alive while another consumer still needs it', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    let captured: AbortSignal | undefined;
+    mocks.rpc.mockReturnValue({
+      abortSignal: (signal: AbortSignal) => {
+        captured = signal;
+        return new Promise((done) => {
+          resolve = done;
+        });
+      },
+    });
+    const { result, rerender } = renderHook(
+      ({ enabled }) => ({
+        sidebar: useAdminReviewSummary(enabled),
+        machine: useReviewMachineActivity(),
+      }),
+      { wrapper: Wrapper, initialProps: { enabled: true } },
+    );
+    await waitFor(() => expect(captured).toBeDefined());
+    rerender({ enabled: false });
+    expect(captured?.aborted).toBe(false);
+    await act(async () =>
+      resolve({
+        data: {
+          updated_at: '2026-12-14T00:00:00Z',
+          machine_decided_24h: 23,
+          machine_recent: [],
+        },
+        error: null,
+      }),
+    );
+    await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(23));
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_work_summary');
+  });
+  it('keeps machine evidence when an older summary finishes after a newer queue page', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    const page = {
+      items: [],
+      total: 7,
+      all_total: 20,
+      decisions_total: 12,
+      findings_total: 8,
+      overdue_total: 2,
+      safety_total: 1,
+      sources: [],
+      updated_at: '2026-12-14T12:00:02Z',
+      human_total: 7,
+      page: 1,
+      per_page: 50,
+    };
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: () =>
+        name === 'get_admin_review_work_summary'
+          ? new Promise((done) => {
+              resolve = done;
+            })
+          : Promise.resolve({ data: page, error: null }),
+    }));
+    const { result } = renderHook(
+      () => ({
+        queue: useAdminReview({
+          queues: null,
+          search: '',
+          scope: 'human',
+          sort: 'priority',
+          page: 1,
+        }),
+        machine: useReviewMachineActivity(),
+      }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.queue.data?.human_total).toBe(7));
+    await act(async () =>
+      resolve({
+        data: {
+          ...page,
+          updated_at: '2026-12-14T12:00:01Z',
+          human_total: 6,
+          machine_decided_24h: 23,
+          machine_recent: [
+            { at: '2026-12-14', source: 'event', outcome: 'approved', note: 'Verified' },
+          ],
+          source_health: [],
+        },
+        error: null,
+      }),
+    );
+    await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(23));
+    expect(result.current.queue.summary?.human_total).toBe(7);
+    expect(result.current.machine.data?.recent).toHaveLength(1);
   });
 });

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 const { useEntityDataMock, useStagingDataMock, useUpdateStagingReviewFieldsMock } = vi.hoisted(
@@ -36,7 +36,12 @@ vi.mock('../DedupFieldMerge', () => ({
   DedupFieldMerge: () => <div data-testid="merge-fields" />,
 }));
 vi.mock('../ActionBar', () => ({
-  ActionBar: () => <div data-testid="actions" />,
+  ActionBar: ({ disabledActions = [] }: { disabledActions?: string[] }) => (
+    <div data-testid="actions">
+      <button disabled={disabledActions.includes('approve')}>Approve</button>
+      <button>Reject</button>
+    </div>
+  ),
 }));
 
 import { TriageDetailPanel } from '../TriageDetailPanel';
@@ -80,7 +85,7 @@ describe('TriageDetailPanel', () => {
 
   it('shows loading spinner while entity loads', () => {
     useEntityDataMock.mockReturnValue({ data: null, isLoading: true });
-    useStagingDataMock.mockReturnValue({ data: null });
+    useStagingDataMock.mockReturnValue({ data: null, isLoading: true });
     const { container } = render(
       <TriageDetailPanel
         item={item}
@@ -95,6 +100,30 @@ describe('TriageDetailPanel', () => {
     // keeps the test's intent (a loading state is shown) rather than
     // pinning it to the old implementation.
     expect(container.querySelector('.track-loader')).toBeInTheDocument();
+  });
+
+  it('shows load failures and keeps approval disabled until preview reload succeeds', () => {
+    const reload = vi.fn();
+    useEntityDataMock.mockReturnValue({ data: null, isLoading: false });
+    useStagingDataMock.mockReturnValue({
+      data: null,
+      error: new Error('Unavailable'),
+      refetch: reload,
+    });
+    render(
+      <TriageDetailPanel
+        item={item}
+        answers={{}}
+        onAnswersChange={vi.fn()}
+        onAction={vi.fn()}
+        isActionLoading={false}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load the current preview');
+    expect(screen.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject', exact: true })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload preview' }));
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('shows confidence percentage', () => {

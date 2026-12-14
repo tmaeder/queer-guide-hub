@@ -118,6 +118,7 @@ function StandardReviewQueue() {
   const search = params.get('q') ?? '';
   const debouncedSearch = useDebounce(search, 300);
   const [lastActed, setLastActed] = useState<ReviewItem | null>(null);
+  const [lastViewedKey, setLastViewedKey] = useState<string | null>(null);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
   const detailRef = useRef<HTMLDivElement>(null);
   const mutation = useReviewDecision();
@@ -201,6 +202,10 @@ function StandardReviewQueue() {
   const choose = useCallback(
     (item?: ReviewItem) => {
       mutation.reset();
+      if (item) {
+        setLastViewedKey(reviewKey(item));
+        setGroupOpen((old) => new Map(old).set(reviewQuestion(item), true));
+      }
       changeParams({ selected: item ? reviewKey(item) : null }, false);
     },
     [changeParams, mutation],
@@ -327,6 +332,7 @@ function StandardReviewQueue() {
       )
         return;
       const key = event.key;
+      if (busy && key !== '?') return;
       if (key === '?') setHelp(true);
       else if (key === 'j' || key === 'k') navigateItem(key === 'j' ? 1 : -1);
       else if (key === 's') navigateItem(1);
@@ -338,7 +344,7 @@ function StandardReviewQueue() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [view, navigateItem, selected, undo, press]);
+  }, [view, navigateItem, selected, undo, press, busy]);
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 50));
   const error = mutation.error?.message;
   useEffect(() => {
@@ -347,52 +353,26 @@ function StandardReviewQueue() {
   }, [query.data, filters.page, pages, changeParams]);
   const detailOpen = mobile && view === 'review' && !!selected;
   const humanTotal = summary?.human_total;
+  const stageCountKey =
+    filters.scope === 'human'
+      ? 'needs_you'
+      : filters.scope === 'research'
+        ? 'researching'
+        : filters.scope === 'ready' || filters.scope === 'blocked'
+          ? filters.scope
+          : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-background md:overflow-hidden">
       <header
-        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-col gap-2 border-b border-border px-4 py-2 md:px-6`}
+        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-2 md:px-6`}
       >
-        <div className="flex items-start justify-between gap-2">
-          {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
-          <h1 className="font-sans text-base font-bold tracking-tight md:text-title">
-            Review queue
-          </h1>
-          <div className="flex shrink-0 items-center gap-1">
-            {lastActed && (
-              <Button variant="outline" size="sm" onClick={undo} disabled={mutation.isPending}>
-                Undo
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setHelp(true)}
-              aria-label="Keyboard shortcuts"
-              className="hidden md:inline-flex"
-            >
-              <Keyboard size={17} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                void query.refetch();
-                void machine.refetch();
-              }}
-              disabled={refreshing}
-              aria-label="Refresh review queue"
-              aria-busy={refreshing}
-            >
-              {refreshing ? (
-                <TrackLoader size={16} label="Refreshing review queue" />
-              ) : (
-                <RefreshCw size={16} aria-hidden="true" />
-              )}
-            </Button>
-          </div>
-        </div>
-        <nav aria-label="Review views" className="flex flex-wrap items-center gap-1">
+        {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
+        <h1 className="font-sans text-base font-bold tracking-tight">Review queue</h1>
+        <nav
+          aria-label="Review views"
+          className="order-last flex w-full items-center gap-1 sm:order-none sm:w-auto"
+        >
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],
@@ -405,6 +385,7 @@ function StandardReviewQueue() {
               size="sm"
               className="min-h-10"
               aria-pressed={view === key}
+              disabled={busy}
               onClick={() =>
                 changeParams({ view: key === 'review' ? null : key, scope: null, selected: null })
               }
@@ -412,32 +393,64 @@ function StandardReviewQueue() {
               {label}
             </Button>
           ))}
-          <button
-            type="button"
-            aria-live="polite"
-            className="ml-auto hidden min-h-10 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground sm:block"
-            onClick={() => changeParams({ view: 'automation' })}
-          >
-            Automation: {fmtCount(machine.data?.decided24h)} actions in 24h
-          </button>
         </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {lastActed && (
+            <Button variant="outline" size="sm" onClick={undo} disabled={busy}>
+              Undo
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setHelp(true)}
+            aria-label="Keyboard shortcuts"
+            className="hidden md:inline-flex"
+          >
+            <Keyboard size={17} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              void query.refetch();
+              void machine.refetch();
+            }}
+            disabled={refreshing || busy}
+            aria-label="Refresh review queue"
+            aria-busy={refreshing}
+          >
+            {refreshing ? (
+              <TrackLoader size={16} label="Refreshing review queue" />
+            ) : (
+              <RefreshCw size={16} aria-hidden="true" />
+            )}
+          </Button>
+        </div>
       </header>
       {view === 'automation' ? (
         <ReviewAutomationPanel
           summary={summary}
           onInspect={(scope, source) =>
-            changeParams({ view: null, scope, queue: source ?? null, family: null, q: null })
+            changeParams({
+              view: null,
+              scope,
+              queue: source ?? null,
+              family: null,
+              q: null,
+            })
           }
         />
       ) : (
         <>
           <div
-            className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-row gap-2 border-b border-border px-4 py-2 md:px-6`}
+            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 gap-2 border-b border-border px-4 py-2 sm:grid-cols-[minmax(0,1fr)_14rem_11rem] md:px-6`}
           >
-            <div className="relative min-w-0 flex-1">
+            <div className="relative col-span-2 min-w-0 sm:col-span-1">
               <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search review queue"
+                disabled={busy}
                 placeholder="Search"
                 className="h-10 pl-10"
                 value={search}
@@ -446,8 +459,9 @@ function StandardReviewQueue() {
             </div>
             <select
               aria-label="Review type"
+              disabled={busy}
               value={queue ?? (family ? `family:${family}` : 'all')}
-              className={`${selectClass.replace('w-full ', '')} w-32 shrink-0 sm:w-64`}
+              className={selectClass}
               onChange={(e) => {
                 const value = e.target.value;
                 changeParams({
@@ -465,51 +479,31 @@ function StandardReviewQueue() {
                 .filter((source) => source.count > 0 || source.key === queue)
                 .map((source) => (
                   <option key={source.key} value={source.key}>
-                    {source.label} ({fmtCount(source.count)} source rows)
+                    {source.label}
+                    {stageCountKey && machine.data?.sourceHealth
+                      ? ` (${fmtCount(machine.data.sourceHealth.find((health) => health.source_key === source.key)?.[stageCountKey] ?? 0)})`
+                      : ''}
                   </option>
                 ))}
             </select>
-          </div>
-          {!detailOpen && queue && (
-            <div
-              className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-border px-4 py-1 md:px-6"
-              aria-label="Category workflow"
+            <select
+              aria-label="Review status"
+              value={filters.scope}
+              disabled={busy}
+              className={selectClass}
+              onChange={(event) => changeParams({ scope: event.target.value })}
             >
-              {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => {
-                const health = machine.data?.sourceHealth?.find(
-                  (source) => source.source_key === queue,
-                );
-                const count =
-                  health?.[
-                    scope === 'human' ? 'needs_you' : scope === 'research' ? 'researching' : scope
-                  ] ?? (machine.data?.sourceHealth ? 0 : undefined);
-                return (
-                  <button
-                    key={scope}
-                    type="button"
-                    aria-pressed={filters.scope === scope}
-                    className="min-h-10 text-sm underline underline-offset-4 aria-pressed:font-semibold"
-                    onClick={() => changeParams({ scope })}
-                  >
-                    {SCOPE_LABEL[scope]} ({fmtCount(count)})
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {filters.scope !== DEFAULT_REVIEW_SCOPE && !detailOpen && (
-            <p className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 text-sm md:px-6">
-              Showing {SCOPE_LABEL[filters.scope]}, not only the cases that need you.
-              <button
-                type="button"
-                className="underline underline-offset-4"
-                onClick={() => changeParams({ scope: null })}
-              >
-                Back to Needs you
-              </button>
-            </p>
-          )}
-          {query.isError ? (
+              {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => (
+                <option key={scope} value={scope}>
+                  {SCOPE_LABEL[scope]}
+                </option>
+              ))}
+              {!['human', 'ready', 'research', 'blocked'].includes(filters.scope) && (
+                <option value={filters.scope}>{SCOPE_LABEL[filters.scope]}</option>
+              )}
+            </select>
+          </div>
+          {query.isError && !query.data ? (
             <div
               role="alert"
               className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center"
@@ -525,228 +519,265 @@ function StandardReviewQueue() {
               <AdminTableSkeleton />
             </div>
           ) : (
-            <div className="flex flex-1 md:min-h-0">
-              {!detailOpen && (
-                <section
-                  className="flex min-h-0 w-full flex-col md:w-[38%] md:min-w-72 md:max-w-lg md:border-r md:border-border"
-                  aria-label="Review worklist"
+            <div className="flex min-h-0 flex-1 flex-col">
+              {query.isError && (
+                <div
+                  role="alert"
+                  className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-2 text-sm md:px-6"
                 >
-                  {/* One scroller on mobile: the page root. md+ scrolls the column. */}
-                  <div className="flex-1 md:min-h-0 md:overflow-y-auto">
-                    {items.length === 0 ? (
-                      <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-                        <Check className="size-7 text-muted-foreground" />
-                        <h2 className="font-sans text-title font-bold">
-                          {filters.scope === 'human' &&
-                          !filters.search &&
-                          !filters.queues &&
-                          query.data?.total === 0
-                            ? 'Nothing needs you'
-                            : 'No matching cases'}
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                          {filters.scope === 'human' && !filters.search && !filters.queues
-                            ? 'Machines are handling the rest. See Automation for what they did.'
-                            : 'Clear the filters to see the remaining work.'}
-                        </p>
-                        {(filters.search || filters.queues) && (
-                          <Button
-                            variant="outline"
-                            onClick={() => changeParams({ queue: null, family: null, q: null })}
-                          >
-                            Clear filters
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      groups.map((group, index) => {
-                        // The selected case's group is always open (j/k land in view); others
-                        // start open only for the first group, and a click overrides that.
-                        const open =
-                          (!!selected && reviewQuestion(selected) === group.question) ||
-                          (groupOpen.get(group.question) ?? index === 0);
-                        return (
-                          <div key={group.question} role="group" aria-label={group.question}>
-                            <ReviewGroupHeader
-                              question={group.question}
-                              count={group.items.length}
-                              open={open}
-                              onToggle={() =>
-                                setGroupOpen((old) => new Map(old).set(group.question, !open))
-                              }
-                            />
-                            {open && canApplySuggestionToGroup(group.items) && (
-                              <div className="flex justify-end border-b border-border px-4 py-1">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="min-h-10"
-                                  disabled={busy}
-                                  onClick={() => applyGroupSuggestions(group.items)}
-                                >
-                                  Apply suggestion to all {group.items.length}
-                                </Button>
-                              </div>
-                            )}
-                            {open &&
-                              group.items.map((item) => (
-                                <ReviewListRow
-                                  key={reviewKey(item)}
-                                  item={item}
-                                  detail={newsOf(item) ? reasonTitleFor(item) : undefined}
-                                  active={!!selected && reviewKey(selected) === reviewKey(item)}
-                                  onSelect={() => choose(item)}
-                                />
-                              ))}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                  <nav
-                    aria-label="Review queue pages"
-                    className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-t border-border px-4 text-sm"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Previous page"
-                      disabled={filters.page <= 1}
-                      onClick={() =>
-                        changeParams({ page: String(filters.page - 1), selected: null }, false)
-                      }
-                    >
-                      <ChevronLeft size={16} />
-                    </Button>
-                    <span className="tabular-nums">
-                      {fmtCount(query.data?.total)} · page {Math.min(filters.page, pages)} of{' '}
-                      {pages}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Next page"
-                      disabled={filters.page >= pages}
-                      onClick={() =>
-                        changeParams({ page: String(filters.page + 1), selected: null }, false)
-                      }
-                    >
-                      <ChevronRight size={16} />
-                    </Button>
-                  </nav>
-                </section>
+                  <p>Could not refresh. Showing previously loaded cases.</p>
+                  <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+                    Retry
+                  </Button>
+                </div>
               )}
-              {/* Phones: this column is the one scroller, so the decision header and
+              <div className="flex min-h-0 flex-1">
+                {!detailOpen && (
+                  <section
+                    className="flex min-h-0 w-full flex-col md:w-[38%] md:min-w-72 md:max-w-lg md:border-r md:border-border"
+                    aria-label="Review worklist"
+                  >
+                    {/* One scroller on mobile: the page root. md+ scrolls the column. */}
+                    <div className="flex-1 md:min-h-0 md:overflow-y-auto">
+                      {items.length === 0 ? (
+                        <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+                          <Check className="size-7 text-muted-foreground" />
+                          <h2 className="font-sans text-title font-bold">
+                            {filters.scope === 'human' &&
+                            !filters.search &&
+                            !filters.queues &&
+                            query.data?.total === 0
+                              ? 'Nothing needs you'
+                              : 'No matching cases'}
+                          </h2>
+                          <p className="text-sm text-muted-foreground">
+                            {filters.scope === 'human' && !filters.search && !filters.queues
+                              ? 'Machines are handling the rest. See Automation for what they did.'
+                              : 'Clear the filters to see the remaining work.'}
+                          </p>
+                          {(filters.search || filters.queues) && (
+                            <Button
+                              variant="outline"
+                              onClick={() =>
+                                changeParams({
+                                  queue: null,
+                                  family: null,
+                                  q: null,
+                                })
+                              }
+                            >
+                              Clear filters
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        groups.map((group, index) => {
+                          // The selected case's group is always open (j/k land in view); others
+                          // start open only for the first group, and a click overrides that.
+                          const open =
+                            groupOpen.get(group.question) ??
+                            ((!!selected && reviewQuestion(selected) === group.question) ||
+                              index === 0);
+                          return (
+                            <div key={group.question} role="group" aria-label={group.question}>
+                              <ReviewGroupHeader
+                                question={group.question}
+                                count={group.items.length}
+                                open={open}
+                                onToggle={() =>
+                                  setGroupOpen((old) => new Map(old).set(group.question, !open))
+                                }
+                              />
+                              {open && canApplySuggestionToGroup(group.items) && (
+                                <div className="flex justify-end border-b border-border px-4 py-1">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="min-h-10"
+                                    disabled={busy}
+                                    onClick={() => applyGroupSuggestions(group.items)}
+                                  >
+                                    Apply suggestion to all {group.items.length}
+                                  </Button>
+                                </div>
+                              )}
+                              {open &&
+                                group.items.map((item) => (
+                                  <ReviewListRow
+                                    key={reviewKey(item)}
+                                    item={item}
+                                    detail={newsOf(item) ? reasonTitleFor(item) : undefined}
+                                    active={
+                                      selected
+                                        ? reviewKey(selected) === reviewKey(item)
+                                        : mobile && lastViewedKey === reviewKey(item)
+                                    }
+                                    disabled={busy}
+                                    onSelect={() => choose(item)}
+                                  />
+                                ))}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                    <nav
+                      aria-label="Review queue pages"
+                      className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-t border-border px-4 text-sm"
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label="Previous page"
+                        disabled={busy || filters.page <= 1}
+                        onClick={() =>
+                          changeParams({ page: String(filters.page - 1), selected: null }, false)
+                        }
+                      >
+                        <ChevronLeft size={16} />
+                      </Button>
+                      <span className="tabular-nums">
+                        {fmtCount(query.data?.total)} · page {Math.min(filters.page, pages)} of{' '}
+                        {pages}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label="Next page"
+                        disabled={busy || filters.page >= pages}
+                        onClick={() =>
+                          changeParams({ page: String(filters.page + 1), selected: null }, false)
+                        }
+                      >
+                        <ChevronRight size={16} />
+                      </Button>
+                    </nav>
+                  </section>
+                )}
+                {/* Phones: this column is the one scroller, so the decision header and
                 cohort bar scroll away with the evidence and only the action
                 footer (sticky in each panel) stays pinned. md+ keeps the
                 fixed header + scrolling body. */}
-              {(!mobile || selected) && (
-                <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  {selected ? (
-                    <>
-                      <ReviewDecisionHeader
-                        item={selected}
-                        onUseRecommendation={press}
-                        onBack={mobile ? () => choose() : undefined}
-                      />
-                      {cohort.length > 1 && (
-                        <div
-                          aria-label="Similar cases"
-                          className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 md:px-6"
-                        >
-                          <span className="text-sm">{cohort.length} like this on this page</span>
-                          <Button
-                            size="sm"
-                            className="min-h-10"
-                            disabled={busy}
-                            onClick={() => setCohortAction('approve')}
+                {(!mobile || selected) && (
+                  <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    {selected ? (
+                      <>
+                        <ReviewDecisionHeader
+                          item={selected}
+                          busy={busy}
+                          onBack={mobile ? () => choose() : undefined}
+                        />
+                        {cohort.length > 1 && (
+                          <div
+                            aria-label="Similar cases"
+                            className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 md:px-6"
                           >
-                            Approve {cohort.length}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="min-h-10"
-                            disabled={busy}
-                            onClick={() => setCohortAction('reject')}
-                          >
-                            Reject {cohort.length}
-                          </Button>
-                        </div>
-                      )}
-                      <div className="flex-1 md:min-h-0">
-                        {selected.queue_type === 'review-case' ? (
-                          <ReviewCaseDetail
-                            key={reviewKey(selected)}
-                            item={selected}
-                            busy={busy}
-                            error={error}
-                            onDecision={decide}
-                            onSkip={skip}
-                            onBack={() => choose()}
-                          />
-                        ) : hasSpecialReview(selected) ? (
-                          <ReviewTaskDetail
-                            key={reviewKey(selected)}
-                            item={selected}
-                            busy={busy}
-                            error={error}
-                            onDecision={decide}
-                            onSkip={skip}
-                            onBack={() => choose()}
-                          />
-                        ) : (
-                          <div className="flex min-h-full flex-col md:h-full md:min-h-0">
-                            {error && (
-                              <p
-                                role="alert"
-                                className="shrink-0 px-4 py-2 text-sm text-destructive"
-                              >
-                                {error}
-                              </p>
-                            )}
-                            <div className="flex flex-1 flex-col md:min-h-0">
-                              <TriageDetailPanel
-                                key={reviewKey(selected)}
-                                item={selected}
-                                answers={activeAnswers}
-                                onAnswersChange={(patch) =>
-                                  setAnswersByKey((old) => ({
-                                    ...old,
-                                    [reviewKey(selected)]: { ...activeAnswers, ...patch },
-                                  }))
-                                }
-                                onAction={legacyAction}
-                                isActionLoading={busy}
-                                hideHeader
-                              />
-                            </div>
+                            <span className="text-sm">{cohort.length} like this on this page</span>
+                            <Button
+                              size="sm"
+                              className="min-h-10"
+                              disabled={busy}
+                              onClick={() => setCohortAction('approve')}
+                            >
+                              Approve {cohort.length}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="min-h-10"
+                              disabled={busy}
+                              onClick={() => setCohortAction('reject')}
+                            >
+                              Reject {cohort.length}
+                            </Button>
                           </div>
                         )}
+                        <div className="flex-1 md:min-h-0">
+                          {selected.queue_type === 'review-case' ? (
+                            <ReviewCaseDetail
+                              key={reviewKey(selected)}
+                              item={selected}
+                              busy={busy}
+                              error={error}
+                              onDecision={decide}
+                              onSkip={skip}
+                              onBack={() => choose()}
+                            />
+                          ) : hasSpecialReview(selected) ? (
+                            <ReviewTaskDetail
+                              key={reviewKey(selected)}
+                              item={selected}
+                              busy={busy}
+                              error={error}
+                              onDecision={decide}
+                              onSkip={skip}
+                              onBack={() => choose()}
+                            />
+                          ) : (
+                            <div className="flex min-h-full flex-col md:h-full md:min-h-0">
+                              {error && (
+                                <p
+                                  role="alert"
+                                  className="shrink-0 px-4 py-2 text-sm text-destructive"
+                                >
+                                  {error}
+                                </p>
+                              )}
+                              <div className="flex flex-1 flex-col md:min-h-0">
+                                <TriageDetailPanel
+                                  key={reviewKey(selected)}
+                                  item={selected}
+                                  answers={activeAnswers}
+                                  onAnswersChange={(patch) =>
+                                    setAnswersByKey((old) => ({
+                                      ...old,
+                                      [reviewKey(selected)]: {
+                                        ...activeAnswers,
+                                        ...patch,
+                                      },
+                                    }))
+                                  }
+                                  onAction={legacyAction}
+                                  isActionLoading={busy}
+                                  hideHeader
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+                        <Inbox className="size-7 text-muted-foreground" />
+                        <h2 className="font-sans text-title font-bold">
+                          {bookmarked.isError
+                            ? 'Could not load selected case'
+                            : bookmarked.isLoading
+                              ? 'Loading bookmarked case'
+                              : selectedKey
+                                ? 'This case is no longer pending'
+                                : 'Choose a case to review'}
+                        </h2>
+                        <p className="max-w-sm text-sm text-muted-foreground">
+                          {bookmarked.isError
+                            ? 'Retry loading the selected case to continue.'
+                            : selectedKey
+                              ? 'It may have been decided already, or it may require different permissions.'
+                              : 'Why it needs you, the evidence and the decision appear here.'}
+                        </p>
+                        {bookmarked.isError && (
+                          <Button onClick={() => void bookmarked.refetch()}>
+                            Retry loading case
+                          </Button>
+                        )}
+                        {items[0] && (
+                          <Button onClick={() => choose(items[0])}>Review first case</Button>
+                        )}
                       </div>
-                    </>
-                  ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-                      <Inbox className="size-7 text-muted-foreground" />
-                      <h2 className="font-sans text-title font-bold">
-                        {bookmarked.isLoading
-                          ? 'Loading bookmarked case'
-                          : selectedKey
-                            ? 'This case is no longer pending'
-                            : 'Choose a case to review'}
-                      </h2>
-                      <p className="max-w-sm text-sm text-muted-foreground">
-                        {selectedKey
-                          ? 'It may have been decided already, or it may require different permissions.'
-                          : 'Why it needs you, the evidence and the decision appear here.'}
-                      </p>
-                      {items[0] && (
-                        <Button onClick={() => choose(items[0])}>Review first case</Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </>

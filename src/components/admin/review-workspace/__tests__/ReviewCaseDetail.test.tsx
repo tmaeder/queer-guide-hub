@@ -10,7 +10,9 @@ const state = vi.hoisted(() => ({
   venueQuery: {} as Record<string, unknown>,
   articleRecord: null as Record<string, unknown> | null,
 }));
-vi.mock('../JevReviewStatus', () => ({ JevReviewStatus: () => null }));
+vi.mock('../JevReviewStatus', () => ({
+  JevReviewStatus: () => <span>Automation status loaded</span>,
+}));
 vi.mock('@/hooks/useReviewCase', () => ({
   reviewCaseInfo: (item: ReviewItem) => item.meta.review_case,
   useReviewCase: () => ({ ...state, isError: !!state.error, isLoading: false, refetch: vi.fn() }),
@@ -82,6 +84,38 @@ describe('review cases', () => {
       members: [member('one'), member('two')],
       research: null,
     };
+  });
+  it('loads automation status only when expanded', () => {
+    render(
+      <ReviewCaseDetail
+        item={item()}
+        busy={false}
+        onDecision={vi.fn()}
+        onBack={vi.fn()}
+        onSkip={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText('Automation status loaded')).not.toBeInTheDocument();
+    const details = screen.getByText('Automation details').closest('details')!;
+    details.open = true;
+    fireEvent(details, new Event('toggle'));
+    expect(screen.getByText('Automation status loaded')).toBeInTheDocument();
+  });
+  it('keeps cached evidence visible after refresh failure and blocks saving', () => {
+    state.error = new Error('Refresh failed');
+    render(
+      <ReviewCaseDetail
+        item={item()}
+        busy={false}
+        onDecision={vi.fn()}
+        onBack={vi.fn()}
+        onSkip={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not refresh evidence');
+    expect(screen.getByRole('button', { name: 'Retry case evidence' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Include Event one: IMAGE_REUSED' })).toBeVisible();
   });
   it('shows the article and model hints on a pending entity-link case', () => {
     state.articleRecord = {

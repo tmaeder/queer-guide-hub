@@ -34,61 +34,99 @@ export function ReviewAutomationPanel({
       <section aria-label="Category backlog" className="border-b border-border px-4 py-4 md:px-6">
         <h2 className="font-sans text-title font-bold">Category backlog</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Open a count to work that category. Blocked cases need new evidence or a decision;
-          unchanged blockers stop retrying. A case can belong to several categories.
+          Open a count to review cases. A case can appear in more than one category.
         </p>
-        {machine.isError && <p role="alert">Category counts unavailable. Refresh to retry.</p>}
+        {machine.isError && (
+          <div role="alert" className="mt-4 flex items-center justify-between gap-4 text-sm">
+            <p>
+              {machine.data
+                ? 'Could not refresh counts. Showing last update.'
+                : 'Category counts unavailable.'}
+            </p>
+            <Button size="sm" variant="outline" onClick={() => void machine.refetch()}>
+              Retry
+            </Button>
+          </div>
+        )}
         {machine.data?.sourceHealth === undefined ? (
-          <p className="mt-4 text-sm text-muted-foreground">Category counts unavailable.</p>
+          !machine.isError && (
+            <p
+              className="mt-4 text-sm text-muted-foreground"
+              role={machine.isLoading ? 'status' : undefined}
+            >
+              {machine.isLoading ? 'Loading category counts…' : 'Category counts unavailable.'}
+            </p>
+          )
         ) : machine.data.sourceHealth.length === 0 ? (
           <p className="mt-4 text-sm">No open categories.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {machine.data.sourceHealth.map((source) => (
-              <li key={source.source_key} className="py-4">
-                <h3 className="text-sm font-semibold">{source.label}</h3>
-                <div className="mt-1 flex flex-wrap gap-x-4">
-                  {(
-                    [
-                      ['human', 'Needs you', source.needs_you],
-                      ['ready', 'Ready', source.ready],
-                      ['research', 'Researching', source.researching],
-                      ['blocked', 'Blocked', source.blocked],
-                    ] as const
-                  ).map(([scope, label, count]) => (
-                    <button
-                      key={scope}
-                      type="button"
-                      disabled={count === 0}
-                      aria-label={`${source.label}: ${label} ${fmt(count)}`}
-                      className="min-h-10 text-sm tabular-nums underline underline-offset-4 disabled:text-muted-foreground disabled:no-underline"
-                      onClick={() => onInspect(scope, source.source_key)}
-                    >
-                      {label} {fmt(count)}
-                    </button>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-sm">
+              <caption className="sr-only">Review cases by category and workflow status</caption>
+              <thead className="border-b border-border text-left text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="py-2 font-medium">
+                    Category
+                  </th>
+                  {['Needs you', 'Ready', 'Researching', 'Blocked'].map((label) => (
+                    <th key={label} scope="col" className="px-2 py-2 text-right font-medium">
+                      {label}
+                    </th>
                   ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {fmt(source.overdue)} overdue · Oldest{' '}
-                  {new Date(source.oldest_at).toLocaleDateString()}
-                  {source.next_attempt_at &&
-                    ` · Retry eligible ${new Date(source.next_attempt_at).toLocaleString()}`}
-                </p>
-                {!!source.blockers.length && (
-                  <details className="mt-2 text-sm">
-                    <summary className="cursor-pointer">What unblocks this category</summary>
-                    <ul className="mt-2 space-y-1 text-muted-foreground">
-                      {source.blockers.map((blocker) => (
-                        <li key={blocker.reason}>
-                          {fmt(blocker.cases)}: {reviewBlockerAction(blocker.reason)}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </li>
-            ))}
-          </ul>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {machine.data.sourceHealth.map((source) => (
+                  <tr key={source.source_key} className="align-top">
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 min-w-44 bg-background py-4 pr-4 text-left font-normal"
+                    >
+                      <span className="font-medium">{source.label}</span>
+                      {!!source.blockers.length && (
+                        <details className="mt-1 text-xs text-muted-foreground">
+                          <summary className="cursor-pointer">What unblocks this category</summary>
+                          <ul className="mt-2 max-w-sm space-y-2">
+                            {source.blockers.map((blocker) => (
+                              <li key={blocker.reason}>
+                                {fmt(blocker.cases)}: {reviewBlockerAction(blocker.reason)}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="mt-2">
+                            {fmt(source.overdue)} overdue · Oldest{' '}
+                            {new Date(source.oldest_at).toLocaleDateString()}
+                            {source.next_attempt_at &&
+                              ` · Retry eligible ${new Date(source.next_attempt_at).toLocaleString()}`}
+                          </p>
+                        </details>
+                      )}
+                    </th>
+                    {(
+                      [
+                        ['human', 'Needs you', source.needs_you],
+                        ['ready', 'Ready', source.ready],
+                        ['research', 'Researching', source.researching],
+                        ['blocked', 'Blocked', source.blocked],
+                      ] as const
+                    ).map(([scope, label, count]) => (
+                      <td key={scope} className="px-2 py-1.5 text-right">
+                        <button
+                          type="button"
+                          disabled={count === 0}
+                          aria-label={`${source.label}: ${label} ${fmt(count)}`}
+                          className="min-h-10 min-w-10 rounded-element px-2 tabular-nums underline underline-offset-4 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground disabled:no-underline"
+                          onClick={() => onInspect(scope, source.source_key)}
+                        >
+                          {fmt(count)}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
       <section aria-label="Machine actions" className="border-b border-border px-4 py-4 md:px-6">
@@ -104,21 +142,26 @@ export function ReviewAutomationPanel({
           </p>
         )}
         {!!machine.data?.recent.length && (
-          <ul className="mt-4 divide-y divide-border border-y border-border">
-            {machine.data.recent.slice(0, 20).map((row, index) => (
-              <li key={`${row.at}-${index}`} className="py-2 text-sm">
-                <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <span className="min-w-0 break-words font-medium">{row.source}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {row.outcome} · {new Date(row.at).toLocaleString()}
-                  </span>
-                </p>
-                {row.note && (
-                  <p className="mt-1 break-words text-xs text-muted-foreground">{row.note}</p>
-                )}
-              </li>
-            ))}
-          </ul>
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              Recent activity
+            </summary>
+            <ul className="mt-4 divide-y divide-border border-y border-border">
+              {machine.data.recent.slice(0, 20).map((row, index) => (
+                <li key={`${row.at}-${index}`} className="py-2 text-sm">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span className="min-w-0 break-words font-medium">{row.source}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {row.outcome} · {new Date(row.at).toLocaleString()}
+                    </span>
+                  </p>
+                  {row.note && (
+                    <p className="mt-1 break-words text-xs text-muted-foreground">{row.note}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </section>
       <RegionRecords />
