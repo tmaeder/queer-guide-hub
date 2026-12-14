@@ -36,5 +36,3 @@ DO $verify$ BEGIN
   RAISE EXCEPTION 'reviewed directory utility vocabulary verification failed';
  END IF;
 END $verify$;
-
-

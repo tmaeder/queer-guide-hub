@@ -129,5 +129,3 @@ DO $verify$ BEGIN
   RAISE EXCEPTION 'active audience tags remain unresolved';
  END IF;
 END $verify$;
-
-

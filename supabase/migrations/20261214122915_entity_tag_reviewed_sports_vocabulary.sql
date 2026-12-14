@@ -23,5 +23,3 @@ FROM public.unified_tags t WHERE t.slug IN ('bowling','pickleball','volleyball',
 DO $verify$ BEGIN
  IF (SELECT count(*) FROM public.unified_tags t WHERE t.slug IN ('bowling','pickleball','volleyball','softball','kickball','dodgeball','flag-football') AND t.status='active' AND t.merged_into_id IS NULL AND public.resolve_entity_tag(t.slug)=t.id AND public.entity_tag_facet(t.id)='activity' AND t.publication_role='utility' AND NOT t.seo_indexable)<>7 THEN RAISE EXCEPTION 'sports utility vocabulary verification failed';END IF;
 END $verify$;
-
-
