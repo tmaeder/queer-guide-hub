@@ -51,6 +51,7 @@ INSERT INTO kink_filter_terms(tag_id,term_group,sort,applies_to,public_without_1
 \ir ../migrations/20261214094757_entity_tag_candidate_fast_paths.sql
 \ir ../migrations/20261214095250_entity_tag_candidate_plan_cache.sql
 \ir ../migrations/20261214100457_entity_tag_reconcile_statement_batches.sql
+\ir ../migrations/20261214100944_entity_tag_reconcile_bounded_schedule.sql
 CREATE TRIGGER venue_graph AFTER INSERT OR UPDATE OR DELETE ON venue_tag_assignments FOR EACH ROW EXECUTE FUNCTION sync_venue_tag_assignment_graph();
 
 CREATE FUNCTION public.check_true(boolean,text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF $1 IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',$2; END IF; END$$;
