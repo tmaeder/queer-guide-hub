@@ -1,4 +1,4 @@
-// 99991797190873: list_cruises checks a port's country risk once per
+// 99991797225454: list_cruises checks a port's country risk once per
 // country on the page, not once per port call (the per-port form passed the
 // 8 s statement timeout once ~800 port calls existed). The migration patches
 // the live body with two exactly-once anchors; this test applies the same
@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (f: string) =>
   readFileSync(resolve(__dirname, '../../../supabase/migrations', f), 'utf8');
-const migration = read('99991797190873_list_cruises_risk_per_country.sql');
+const migration = read('99991797225454_list_cruises_risk_per_country.sql');
 const restated = read('99991797091265_cruise_list_past_and_search.sql');
 
 const literal = (name: string) => {
