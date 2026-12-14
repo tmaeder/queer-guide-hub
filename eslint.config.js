@@ -286,7 +286,6 @@ export default tseslint.config(
       // Submission scan results — confidence traffic-light + flyer overlays.
       'src/components/submission/**',
       // Trip cover gradient palette + status badges.
-      'src/components/trips/TripCoverBand.tsx',
       'src/pages/trips/**',
       // Severity-tagged content warnings.
       // Categorical tag link palettes.
@@ -573,7 +572,6 @@ export default tseslint.config(
       'src/utils/equalityScore.ts',
       'src/components/country/**',
       'src/components/trips/TripSafetyBriefing.tsx',
-      'src/components/trips/TripCoverBand.tsx',
       'src/components/trips/TripDocExpiryBanner.tsx',
       'src/components/trips/TripNudgesBanner.tsx',
       'src/components/trips/TripMap.tsx',
@@ -603,7 +601,7 @@ export default tseslint.config(
       'src/pages/cities/CitiesMapPane.tsx',
       'src/components/venues/VenueFilters.tsx',
       // Trip cover gradient palette (sanctioned exception, same as
-      // TripCoverBand/pages/trips) — the palette source itself.
+      // pages/trips) — the palette source itself.
       'src/hooks/useTripTemplates.ts',
       // MapLibre paint config — hex required by the map API (same rationale
       // as src/components/map/**).
