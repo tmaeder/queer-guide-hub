@@ -131,6 +131,7 @@ const SINGLE_PAGES = new Set([
 const PLACE_PAGES = new Set(['CityDetail', 'CountryDetail', 'PlaceDetail', 'QueerVillageDetail']);
 
 const STATIC_PAGES = new Set([
+  'ClaimOrRegister',
   'About',
   'AppInstall',
   'Brand',
