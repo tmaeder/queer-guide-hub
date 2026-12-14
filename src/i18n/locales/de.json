@@ -2711,7 +2711,8 @@
       "whoCanSee": "Wer das sehen kann",
       "adminAccess": "Admin-Zugriff",
       "adminNotice": "Admin-Zugriff: Der Zugriff auf diese sensiblen Angaben wird protokolliert und aus Sicherheitsgründen überwacht.",
-      "sharedLanguages": "Ihr sprecht beide {{languages}}"
+      "sharedLanguages": "Ihr sprecht beide {{languages}}",
+      "vibes": "Vibes"
     },
     "activity": {
       "empty": "Noch keine Aktivität.",
@@ -6883,7 +6884,9 @@
     "card": {
       "member": "[DE] Member",
       "match": "[DE] {{score}}% match",
-      "dating": "Dating"
+      "dating": "Dating",
+      "youShare": "Ihr teilt:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[DE] No members are listed here yet",
@@ -10174,6 +10177,28 @@
     "codeHelp": "Zeig, dass du diesen Eintrag betreibst: Wir senden einen Einmal-Link an die E-Mail-Adresse im Eintrag. Öffne ihn innerhalb von 24 Stunden mit diesem Konto.",
     "codeSend": "Link an {{email}} senden",
     "codeSent": "Link an {{email}} gesendet. Er gilt 24 Stunden.",
+    "website": {
+      "title": "Mit meiner Website bestätigen",
+      "help": "Zeig, dass du diesen Eintrag betreibst, indem du einen persönlichen Code auf seiner Website platzierst. Du musst die Website bearbeiten können.",
+      "getCode": "Meinen Code anzeigen",
+      "metaLabel": "Option 1: Tag im <head> der Seite {{website}}",
+      "fileUrlLabel": "Option 2: Dateiadresse",
+      "fileContentLabel": "Dateiinhalt",
+      "check": "Meine Website prüfen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht funktioniert. Der Text ist markiert; kopiere ihn selbst.",
+      "result": {
+        "verified": "Bestätigt. Du kannst den Eintrag jetzt bearbeiten.",
+        "pending": "Wir haben deinen Code gefunden. Ein Admin prüft deinen Anspruch.",
+        "not_found": "Wir haben deinen Code auf der Website nicht gefunden. Änderungen können ein paar Minuten brauchen.",
+        "fetch_failed": "Wir konnten die Website nicht erreichen. Versuch es später noch einmal.",
+        "unsafe_url": "Diese Website kann nicht automatisch geprüft werden. Nutze das Nachweisformular unten.",
+        "too_many_checks": "Zu viele Prüfungen. Versuch es in einer Stunde noch einmal."
+      },
+      "needsReview": "Auch wenn wir deinen Code finden, prüft ein Admin diesen Anspruch, bevor du den Eintrag bearbeiten kannst.",
+      "reason": "Grund: {{reason}}"
+    },
     "outreach": {
       "title": "Ansprache",
       "intro": "Sende der E-Mail-Adresse eines Eintrags einen einmaligen Link zur Verwaltung. Jeder Eintrag erhält nur eine einzige E-Mail.",
@@ -10263,5 +10288,22 @@
       "created": "Deine Reise ist bereit zum Planen",
       "createdDescription": "Ziel, Haupt-Event und Anreise sind schon eingetragen."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Ausgehen",
+      "quieter": "Ruhiger",
+      "culture": "Kultur",
+      "active": "Aktiv",
+      "outInTheWorld": "Unterwegs"
+    }
+  },
+  "profileInterests": {
+    "heading": "Interessen",
+    "empty": "Noch keine Interessen.",
+    "add": "Interessen hinzufügen",
+    "edit": "Interessen bearbeiten",
+    "sharedCount": "{{count}} gemeinsam mit dir",
+    "sharedLabel": "(gemeinsam)"
   }
 }
