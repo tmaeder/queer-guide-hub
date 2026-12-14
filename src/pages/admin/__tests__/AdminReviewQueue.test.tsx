@@ -114,7 +114,7 @@ it('keeps cached cases and preview visible when a background refresh fails', () 
   expect(screen.getByRole('alert')).toHaveTextContent('Showing previously loaded cases');
   expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toBeVisible();
   expect(screen.getByText('Case evidence')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Retry', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   expect(state.refetch).toHaveBeenCalledOnce();
 });
 
@@ -122,7 +122,7 @@ it('locks selection, filters, editing and keyboard navigation while a decision s
   state.busy = true;
   openQueue();
   expect(screen.getByRole('button', { name: 'Tenerife, City' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Edit', exact: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled();
   expect(screen.getByLabelText('Review type')).toBeDisabled();
   expect(screen.getByLabelText('Review status')).toBeDisabled();
   fireEvent.keyDown(document.body, { key: 'j' });

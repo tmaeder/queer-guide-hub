@@ -120,8 +120,8 @@ describe('TriageDetailPanel', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load the current preview');
-    expect(screen.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reject', exact: true })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).not.toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Reload preview' }));
     expect(reload).toHaveBeenCalledOnce();
   });
