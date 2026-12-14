@@ -1973,7 +1973,9 @@
         "emptyPast": "過去のクルーズはまだありません。",
         "emptyPastHint": "終了したクルーズはここに表示されます。",
         "countPast": "過去の旅程: {{n}}",
-        "submit": "クルーズを追加"
+        "submit": "クルーズを追加",
+        "loadMore": "さらにクルーズを読み込む",
+        "loadMoreError": "これ以上クルーズを読み込めませんでした。"
       },
       "sailed": "終了"
     }

@@ -11,7 +11,7 @@ import { EMPTY_CRUISE_FILTERS } from '@/lib/cruise';
  */
 export function CruisesRail() {
   const { t } = useTranslation();
-  const { data } = useCruiseList(EMPTY_CRUISE_FILTERS);
+  const { data } = useCruiseList(EMPTY_CRUISE_FILTERS, 3);
   const items = (data?.items ?? []).slice(0, 3);
 
   return (
