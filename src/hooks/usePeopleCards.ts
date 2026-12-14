@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePeopleDiscovery, type PeopleDiscoveryParams } from '@/hooks/usePeopleDiscovery';
 import { useFriendProfilesQuery } from '@/hooks/useFriendProfiles';
+import { useSharedInterests } from '@/hooks/useUserInterests';
 
 /** One result lifecycle for ranked rails and grids, including profile hydration. */
 export function usePeopleCards(params: PeopleDiscoveryParams) {
@@ -13,6 +14,7 @@ export function usePeopleCards(params: PeopleDiscoveryParams) {
   const ids = useMemo(() => matches?.map((match) => match.userId) ?? [], [matches]);
   const profiles = useFriendProfilesQuery(ids, enabled && ids.length > 0, user?.id);
   const { data: datingIds } = useDatingMarks(enabled ? ids : []);
+  const { data: sharedById } = useSharedInterests(enabled ? ids : []);
   const cards = useMemo(() => {
     const byId = new Map(profiles.data?.map((profile) => [profile.user_id, profile]));
     // Rows that are no longer visible must not become nameless profile links.
@@ -27,11 +29,12 @@ export function usePeopleCards(params: PeopleDiscoveryParams) {
               score: match.score,
               shared: match.shared,
               dating: !!datingIds?.has(match.userId),
+              sharedInterests: sharedById?.get(match.userId) ?? null,
             },
           ]
         : [];
     });
-  }, [matches, profiles.data, datingIds]);
+  }, [matches, profiles.data, datingIds, sharedById]);
 
   return {
     cards: enabled ? cards : [],
