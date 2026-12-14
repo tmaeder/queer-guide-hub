@@ -8,6 +8,8 @@ import type { PeopleMatchShared } from '@/hooks/usePeopleDiscovery';
 import type { SimilarReason } from '@/hooks/useSimilarMembers';
 import { SignalChips } from './SignalChips';
 import { ReasonChips } from './ReasonChips';
+import { SharedInterestsLine } from './SharedInterestsLine';
+import type { SharedInterests } from '@/hooks/useUserInterests';
 
 export interface PersonCardData {
   userId: string;
@@ -22,6 +24,8 @@ export interface PersonCardData {
   reasons?: SimilarReason[];
   /** Both viewer and member are opted in to dating (RLS-checked by the caller). */
   dating?: boolean;
+  /** Interests the viewer shares with this member (get shared_interests_with). */
+  sharedInterests?: SharedInterests | null;
 }
 
 /** Initials fallback — 0 of 17 profiles carry an avatar, so this is the norm. */
@@ -101,6 +105,7 @@ export const PersonCard = memo(function PersonCard({
             ) : (
               <SignalChips shared={person.shared} className="mt-1.5" max={2} />
             )}
+            <SharedInterestsLine shared={person.sharedInterests} className="mt-1.5" />
             {person.dating && (
               <LocalizedLink
                 to={`/user/${person.userId}/dating`}

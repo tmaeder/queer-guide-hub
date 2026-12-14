@@ -5,6 +5,7 @@ import { ActivityStrip } from '@/components/profile/ActivityStrip';
 import { GapPromptCard } from '@/components/profile/GapPromptCard';
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { BodyProfileCard } from '@/components/profile/BodyProfileCard';
+import { ProfileInterests } from '@/components/profile/ProfileInterests';
 import { UserPostsList } from '@/components/posts/UserPostsList';
 import { Button } from '@/components/ui/button';
 import { getProfileGap } from '@/lib/profileGaps';
@@ -55,6 +56,18 @@ export function OverviewTab({
     isOwnProfile ? lens : 'community',
     'public',
   );
+
+  // Owner previews mirror get_public_profile_safe's interests block; other
+  // viewers are gated server-side by get_member_interests.
+  const interestsSetting =
+    typeof privacy.interests_visibility === 'string'
+      ? privacy.interests_visibility
+      : typeof privacy.interests_public === 'boolean'
+        ? privacy.interests_public
+          ? 'public'
+          : 'private'
+        : undefined;
+  const interestsVisible = !isOwnProfile || sectionVisible(interestsSetting, lens, 'community');
 
   return (
     <div className="flex flex-col gap-6">
@@ -111,6 +124,11 @@ export function OverviewTab({
 
         <aside className="flex min-w-0 flex-col gap-6 empty:hidden">
           {stats}
+          <ProfileInterests
+            userId={profile.user_id as string}
+            ownView={ownView}
+            visible={interestsVisible}
+          />
           <SecureProfileViewer
             profile={isOwnProfile ? previewFilterProfile(profile, lens) : profile}
             isOwnProfile={ownView}
