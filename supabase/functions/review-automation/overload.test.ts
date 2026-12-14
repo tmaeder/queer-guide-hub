@@ -31,14 +31,12 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
         if (modelStatus !== 200) return new Response(null, { status: modelStatus })
         const answers = Object.fromEntries(Object.entries(body.questions).map(([name, question]) => {
           const choices = Object.keys((question as { criteria: object }).criteria)
-          const translation = body.state?.issue?.queue_type === 'ai-suggestions'
-          const sensitive = translation && body.state.current_record.description.includes('same-sex activity')
-          const changed = translation && body.state.proposal.proposed_value.value.includes('Italien')
+          const translation = body.state?.state_version === 'jev-description-fidelity-v1'
+          const sensitive = translation && body.state.original.includes('same-sex activity')
+          const changed = translation && body.state.translation.includes('Italien')
           const choice = translation
-            ? name === 'decision' ? sensitive ? 'abstain' : changed ? 'reject' : 'approve_translation'
-              : name === 'translation_fidelity' ? changed ? 'changed' : 'faithful'
-                : name === 'risk' ? sensitive ? 'sensitive' : 'routine'
-                  : name === 'reason' ? sensitive ? 'protected_review' : changed ? 'invalid_proposal' : 'verified' : 'supported'
+            ? name === 'translation_fidelity' ? changed ? 'changed' : 'faithful'
+              : name === 'translation_language' ? 'requested' : sensitive ? 'protected' : 'descriptive'
             : name === 'decision' ? 'abstain' : name === 'reason' ? 'missing_source' : name === 'risk' ? 'routine' : 'missing'
           return [name, { type: 'choice', choice, confidence: 1,
             probabilities: Object.fromEntries(choices.map(key => [key, Number(key === choice)])) }]

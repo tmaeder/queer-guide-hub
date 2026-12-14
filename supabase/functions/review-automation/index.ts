@@ -225,7 +225,7 @@ Deno.serve(async req => {
             const evaluation = parseEvaluation(await evaluate(request, db, account), context.candidates)
             const decision = decide(context, evaluation)
             result = { evaluation, blocker: decision.blocker, policy_version: POLICY_VERSION,
-              state_version: STATE_VERSION, request_hash: requestHash, source_errors: errors }
+              state_version: request.state.state_version, request_hash: requestHash, source_errors: errors }
           }
         }
       } catch (error) {

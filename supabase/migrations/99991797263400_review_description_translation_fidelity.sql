@@ -53,8 +53,8 @@ grant execute on function api_private.jev_description_translation_source(jsonb,j
 do $context$
 declare d text; anchor text:='select coalesce(jsonb_object_agg(key,case when key in(''publisher_sources'',''category_source'')';
 begin
- d:=pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure);
- if position(anchor in d)=0 or position('-- Never overwrite protected review or infer a safety-critical field.' in d)=0
+ d:=regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),'--[^' || chr(10) || ']*','','g');
+ if position(anchor in d)=0 or position('if q like ''quality-%'' and s is not null and public._review_risk_blocked' in d)=0
  then raise exception 'Translation context anchors changed';end if;
  d:=replace(d,anchor,$new$if q='ai-suggestions' and s->>'suggestion_type'='translation' then
  if not coalesce(s->>'entity_type' in('cities','countries') and s#>>'{proposed_value,field}'='description'
@@ -66,20 +66,20 @@ begin
  rawrel:=rawrel||jsonb_build_object('translation_source',api_private.jev_description_translation_source(s,e));
  end if;
  select coalesce(jsonb_object_agg(key,case when key in('publisher_sources','category_source','translation_source')$new$);
- execute replace(d,'-- Never overwrite protected review or infer a safety-critical field.',$new$
+ execute replace(d,'if q like ''quality-%'' and s is not null and public._review_risk_blocked',$new$
  if q='ai-suggestions' and jsonb_typeof(rawrel->'translation_source')='object' then
  candidates:=candidates||jsonb_build_array(jsonb_build_object('id','approve_translation','action','approve',
   'payload',jsonb_build_object('translation_policy','description_fidelity:v1','source_hash',rawrel#>>'{translation_source,source_hash}',
    'locale',s->>'locale'),'explanation','Fill only this empty localized description when it faithfully preserves the existing public English text, names, uncertainty and meaning in the requested language. Do not add facts or translate safety, accessibility, legal, medical or private identity claims. Existing locale text, English facts and manual holds remain unchanged.'));
  end if;
- -- Never overwrite protected review or infer a safety-critical field.$new$);
+ if q like 'quality-%' and s is not null and public._review_risk_blocked$new$);
 end $context$;
 
 do $apply$
 declare d text; anchor text:=$old$if a<>'reject' then raise exception 'suggestion_requires_atomic_application';end if;
  update public.ai_suggestions set status='rejected',reviewer_id=null,rejected_at=now(),review_notes=note where id=i and status in ('pending','approved');$old$;
 begin
- d:=pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure);
+ d:=regexp_replace(pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure),'--[^' || chr(10) || ']*','','g');
  if position(anchor in d)=0 or position('provenance_table text;' in d)=0 then raise exception 'Translation apply anchors changed';end if;
  d:=replace(d,'provenance_table text;','provenance_table text; translation_row jsonb; translation_source jsonb; translation_before jsonb; translation_after jsonb; translation_next jsonb;');
  execute replace(d,anchor,$new$if a='approve' then
@@ -114,18 +114,50 @@ begin
  end if;$new$);
 end $apply$;
 
-do $finish$
-declare d text; anchor text:='if k is null then raise exception ''No permitted candidate'';end if;';
+create function api_private.jev_description_translation_candidate(answers jsonb,threshold numeric)
+returns text language plpgsql immutable set search_path='' as $fn$
+declare name text;options text[];a jsonb;option text;total numeric;probability numeric;selected text;
 begin
- d:=pg_get_functiondef('public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure);
- if position(anchor in d)=0 then raise exception 'Translation decision anchor changed';end if;
- execute replace(d,anchor,anchor||$new$
- if jsonb_typeof(ctx#>'{related,translation_source}')='object' then
- a:=p_result#>'{evaluation,answers,translation_fidelity}';
- if a->>'type' is distinct from 'choice' or a->>'choice' is distinct from (case when k->>'action'='approve' then 'faithful' else 'changed' end)
-  or jsonb_typeof(a->'confidence') is distinct from 'number' or (a->>'confidence')::numeric not between threshold and 1
-  or jsonb_typeof(a#>array['probabilities',a->>'choice']) is distinct from 'number'
-  or (a#>>array['probabilities',a->>'choice'])::numeric not between threshold and 1
- then raise exception 'Translation fidelity is unverified';end if;
- end if;$new$);
+ if threshold not between 0.97 and 1 or threshold is null then return null;end if;
+ foreach name in array array['translation_fidelity','translation_language','translation_scope'] loop
+  options:=case name when 'translation_fidelity' then array['faithful','changed','unclear']
+   when 'translation_language' then array['requested','different','unclear'] else array['descriptive','protected','unclear'] end;
+  a:=answers->name;selected:=a->>'choice';
+  if a->>'type' is distinct from 'choice' or not coalesce(selected=any(options),false)
+   or jsonb_typeof(a->'confidence') is distinct from 'number' or (a->>'confidence')::numeric not between 0 and 1
+   or jsonb_typeof(a->'probabilities') is distinct from 'object' then return null;end if;
+  if (select count(*) from jsonb_object_keys(a->'probabilities'))<>3 then return null;end if;
+  total:=0;
+  foreach option in array options loop
+   if jsonb_typeof(a#>array['probabilities',option]) is distinct from 'number' then return null;end if;
+   probability:=(a#>>array['probabilities',option])::numeric;
+   if probability not between 0 and 1 then return null;end if;
+   total:=total+probability;
+   if probability>(a#>>array['probabilities',selected])::numeric+0.000001 then return null;end if;
+  end loop;
+  if abs(total-1)>0.015001 then return null;end if;
+ end loop;
+ if answers#>>'{translation_scope,choice}'<>'descriptive' or (answers#>>'{translation_scope,probabilities,descriptive}')::numeric<threshold then return null;end if;
+ if (answers#>>'{translation_fidelity,choice}'='changed' and (answers#>>'{translation_fidelity,probabilities,changed}')::numeric>=threshold)
+  or (answers#>>'{translation_language,choice}'='different' and (answers#>>'{translation_language,probabilities,different}')::numeric>=threshold) then return 'reject';end if;
+ if answers#>>'{translation_fidelity,choice}'='faithful' and (answers#>>'{translation_fidelity,probabilities,faithful}')::numeric>=threshold
+  and answers#>>'{translation_language,choice}'='requested' and (answers#>>'{translation_language,probabilities,requested}')::numeric>=threshold then return 'approve_translation';end if;
+ return null;
+end $fn$;
+revoke all on function api_private.jev_description_translation_candidate(jsonb,numeric) from public,anon,authenticated;
+grant execute on function api_private.jev_description_translation_candidate(jsonb,numeric) to service_role;
+
+do $finish$
+declare d text;start_at integer;end_at integer;original_gate text;
+begin
+ d:=regexp_replace(pg_get_functiondef('public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure),'--[^' || chr(10) || ']*','','g');
+ start_at:=position('selected:=p_result#>>''{evaluation,answers,decision,choice}'';' in d);
+ end_at:=position('select x into k from jsonb_array_elements(ctx->''candidates'')x where x->>''id''=selected;' in d);
+ if start_at=0 or end_at<=start_at then raise exception 'Translation decision anchors changed';end if;
+ original_gate:=substring(d from start_at for end_at-start_at);
+ execute replace(d,original_gate,$new$if jsonb_typeof(ctx#>'{related,translation_source}')='object' then
+ selected:=api_private.jev_description_translation_candidate(p_result#>'{evaluation,answers}',threshold);
+ if selected is null then raise exception 'Translation fidelity is unverified';end if;
+ else
+ $new$||original_gate||'end if; ');
 end $finish$;

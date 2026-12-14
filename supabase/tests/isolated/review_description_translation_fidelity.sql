@@ -31,6 +31,7 @@ declare result jsonb;begin
  if t not in('cities','countries','ai_suggestions') then return null;end if;
  execute format('select to_jsonb(r) from public.%I r where id=$1'||case when p_lock then ' for update' else '' end,t) into result using i;
  return result;end$$;
+create function public._review_risk_blocked(text,text,uuid) returns boolean language sql immutable as $$select false$$;
 create function api_private.jev_public_record(jsonb) returns jsonb language sql immutable as $$select $1$$;
 create function api_private.jev_context(p_case uuid,p_lock boolean default false) returns jsonb language plpgsql as $fn$
 declare c public.admin_review_cases;q text;s jsonb;e jsonb;rawrel jsonb:='{}';rel jsonb;full_input jsonb;candidates jsonb;
@@ -42,7 +43,8 @@ begin
  select coalesce(jsonb_object_agg(key,case when key in('publisher_sources','category_source') then value else api_private.jev_public_record(value) end),'{}') into rel from jsonb_each(rawrel);
  full_input:=jsonb_build_object('source',s,'record',e,'related',rawrel,'fingerprint',c.fingerprint);
  candidates:=jsonb_build_array(jsonb_build_object('id','reject','action','reject','payload','{}'::jsonb,'explanation','Reject invalid proposal'));
- -- Never overwrite protected review or infer a safety-critical field.
+ if q like 'quality-%' and s is not null and public._review_risk_blocked(s->>'entity_type',s->>'field',(s->>'entity_id')::uuid) then
+ select jsonb_agg(x) into candidates from jsonb_array_elements(candidates)x where x->>'action'<>'approve';end if;
  return jsonb_build_object('item',c.item,'record',e,'proposal',s,'related',rel,'candidates',candidates,'urls','[]'::jsonb,'input_hash',md5(full_input::text));
 end $fn$;
 \ir :native_review_functions
@@ -59,11 +61,31 @@ insert into public.admin_review_cases(id,family,item,members)
  jsonb_build_array(jsonb_build_object('id',s.id,'queue_type','ai-suggestions')) from generate_series(1,2)n
  join public.ai_suggestions s on s.id=fixture_id('suggestion'||n);
 insert into public.admin_review_automation_jobs(case_id,lease_token) select fixture_id('case'||n),fixture_id('lease'||n) from generate_series(1,2)n;
-create function public.fixture_answer(text) returns jsonb language sql immutable as $$
- select jsonb_build_object('type','choice','choice',$1,'confidence',1,'probabilities',jsonb_build_object($1,1))$$;
+create function public.fixture_answer(choice text,options text[] default array['faithful','changed','unclear']) returns jsonb language sql immutable as $$
+ select jsonb_build_object('type','choice','choice',choice,'confidence',1,'probabilities',
+  (select jsonb_object_agg(option,case when option=choice then 1 else 0 end) from unnest(options)option))$$;
 create function public.fixture_evaluation() returns jsonb language sql immutable as $$select jsonb_build_object('evaluation',jsonb_build_object('model','fixture-jev',
- 'answers',jsonb_build_object('decision',public.fixture_answer('approve_translation'),'support',public.fixture_answer('supported'),
- 'risk',public.fixture_answer('routine'),'support_approve_translation',public.fixture_answer('supported'),'translation_fidelity',public.fixture_answer('faithful'))))$$;
+ 'answers',jsonb_build_object('translation_fidelity',public.fixture_answer('faithful'),
+ 'translation_language',public.fixture_answer('requested',array['requested','different','unclear']),
+ 'translation_scope',public.fixture_answer('descriptive',array['descriptive','protected','unclear']))))$$;
+do $mapping$
+declare fidelity text;language text;scope text;answers jsonb;expected text;
+begin
+ foreach fidelity in array array['faithful','changed','unclear'] loop
+ foreach language in array array['requested','different','unclear'] loop
+ foreach scope in array array['descriptive','protected','unclear'] loop
+  answers:=jsonb_build_object('translation_fidelity',public.fixture_answer(fidelity),
+   'translation_language',public.fixture_answer(language,array['requested','different','unclear']),
+   'translation_scope',public.fixture_answer(scope,array['descriptive','protected','unclear']));
+  expected:=case when scope<>'descriptive' then null when fidelity='changed' or language='different' then 'reject'
+   when fidelity='faithful' and language='requested' then 'approve_translation' else null end;
+  assert api_private.jev_description_translation_candidate(answers,0.97) is not distinct from expected,format('Translation mapping mismatch %s/%s/%s',fidelity,language,scope);
+ end loop;end loop;end loop;
+ answers:=public.fixture_evaluation()#>'{evaluation,answers}';
+ assert api_private.jev_description_translation_candidate(jsonb_set(answers,'{translation_fidelity,confidence}','0.5'),0.97)='approve_translation';
+ assert api_private.jev_description_translation_candidate(answers,0.5) is null;
+ assert not has_function_privilege('authenticated','api_private.jev_description_translation_candidate(jsonb,numeric)','execute');
+end $mapping$;
 do $guards$
 declare s jsonb;e jsonb;bad jsonb;changes jsonb;
 begin
@@ -110,8 +132,8 @@ begin
  update public.admin_review_automation_jobs set status='running',lease_token=fixture_id('lease1'),lease_expires_at=now()+interval '1 hour' where case_id=fixture_id('case1');
  for mutation in select value from jsonb_array_elements(jsonb_build_array(
   evaluation#-'{evaluation,answers,translation_fidelity}',
-  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity}',public.fixture_answer('changed')),
-  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity,confidence}','0.5'),
+  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity}',public.fixture_answer('unclear')),
+  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity,confidence}','2'),
   jsonb_set(evaluation,'{evaluation,answers,translation_fidelity,probabilities,faithful}','0.5')
  )) loop
   begin perform public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',mutation,evidence,false);
@@ -159,6 +181,6 @@ begin
  assert (select status='pending' from public.ai_suggestions where id=fixture_id('suggestion2'));
  assert (select count(*) from public.admin_review_repairs)=1 and (select count(*) from public.admin_review_automation_audit)=1, 'Failed apply leaked audit';
  assert (select active from public.admin_review_cases where id=fixture_id('case2'));
- raise notice 'Description translations: 22 source/destination refusals, independent fidelity gate, preview, stale source/manual edits, pauses, native atomic apply/merge/reconcile, immutable English/other locales, idempotence, rollback and ACLs passed';
+ raise notice 'Description translations: 22 source/destination refusals, 27 primitive decision combinations and independent fidelity gate, preview, stale source/manual edits, pauses, native atomic apply/merge/reconcile, immutable English/other locales, idempotence, rollback and ACLs passed';
 end $rollback$;
 rollback;
