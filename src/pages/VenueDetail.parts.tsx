@@ -4,7 +4,7 @@ import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
 import { buildProfileUrl, normalizeHandle } from '@/lib/social/registry';
 import { contactEmail, displayWebsite, hasSocialLinks } from '@/lib/entityContact';
 import { ShareMenu } from '@/components/share/ShareMenu';
-import { TagChipRow } from '@/components/tags/TagChipRow';
+import { EntityTagGroups } from '@/components/tags/EntityTagGroups';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Eyebrow } from '@/components/ui/Eyebrow';
@@ -153,7 +153,6 @@ export function instagramHandle(raw: string | null | undefined): string | null {
 
 // venue.tags is uncontrolled scraper data — some rows carry 40+ noisy terms.
 // Cap the visible chips so the tag row never becomes a wall.
-const TAG_DISPLAY_LIMIT = 16;
 
 const HOURS_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const HOURS_DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -1072,7 +1071,7 @@ export function VenueTags({
       onSaved={onContentUpdated}
       as="div"
     >
-      <TagChipRow tags={venue.tags} max={TAG_DISPLAY_LIMIT} icon more="expand" />
+      <EntityTagGroups type="venue" id={venue.id} fallbackTags={venue.tags} />
     </Editable>
   );
 }

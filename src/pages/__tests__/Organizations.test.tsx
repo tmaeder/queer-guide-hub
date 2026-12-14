@@ -7,11 +7,24 @@ import { MemoryRouter } from 'react-router';
 
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
 vi.mock('@/contexts/BreadcrumbContext', () => ({ useBreadcrumbs: vi.fn() }));
+vi.mock('@/hooks/useEntityTagging', () => ({ useEntityTagOptions: () => ({ data: [] }) }));
+vi.mock('@/hooks/useAgeAffirmation', () => ({ useAgeAffirmation: () => ({ affirmed: false }) }));
+vi.mock('@/hooks/useKinkFilterTerms', () => ({
+  useKinkFilterTerms: () => ({ data: [] }),
+  termsFor: () => [],
+}));
 vi.mock('@/components/organizations/OrganizationCard', () => ({
   OrganizationCard: ({ org }: { org: { name: string } }) => <div data-testid="org">{org.name}</div>,
 }));
 
-type Opts = { role?: string; q?: string; countryCode?: string; limit?: number; enabled?: boolean };
+type Opts = {
+  role?: string;
+  q?: string;
+  countryCode?: string;
+  tags?: string[];
+  limit?: number;
+  enabled?: boolean;
+};
 const calls: Opts[] = [];
 const byRole: Record<string, string[]> = {
   support: ['Switchboard'],
@@ -59,6 +72,18 @@ beforeEach(() => {
 });
 
 describe('Organizations directory', () => {
+  it('applies canonical tag filters from shared links before showing results', () => {
+    renderAt('/organizations?tags=fisting,piss-play&country=GB');
+    expect(
+      calls.some(
+        (opts) =>
+          opts.enabled !== false &&
+          opts.countryCode === 'GB' &&
+          opts.tags?.join(',') === 'fisting,piss-play',
+      ),
+    ).toBe(true);
+    expect(screen.queryByRole('button', { name: 'All support →' })).toBeNull();
+  });
   it('opens on an overview of what the lede promises, not on venues', () => {
     // As a flat list, "All" returned 100 venue identities on prod and nothing else.
     renderAt();
@@ -103,7 +128,9 @@ describe('Organizations directory', () => {
   it('filters by country in the query and keeps it in the URL', () => {
     renderAt('/organizations?role=support&country=gb');
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('GB');
-    expect(calls.some((c) => c.role === 'support' && c.countryCode === 'GB' && c.enabled !== false)).toBe(true);
+    expect(
+      calls.some((c) => c.role === 'support' && c.countryCode === 'GB' && c.enabled !== false),
+    ).toBe(true);
   });
 
   it('scopes the overview sections to the chosen country', () => {

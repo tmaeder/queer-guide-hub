@@ -17,6 +17,7 @@ import { NearbyMapLegend } from '@/components/map/NearbyMapLegend';
 import { NewsCard } from '@/components/news/NewsCard';
 import { useNearbyMapPoints } from '@/hooks/useNearbyMapPoints';
 import { TagChipRow } from '@/components/tags/TagChipRow';
+import { EntityTagGroups } from '@/components/tags/EntityTagGroups';
 import { formatPhoneDisplay, formatPhoneHref } from '@/lib/formatPhone';
 import {
   useOrganizationArticles,
@@ -405,7 +406,7 @@ export function OrgWhatTheyDo({ org }: { org: Organization }) {
 /** Masthead tag row — the same slot venue uses for `VenueTags`. */
 export function OrgTags({ org }: { org: Organization }) {
   if (!org.tags?.length) return null;
-  return <TagChipRow tags={org.tags} max={16} icon more="expand" />;
+  return <EntityTagGroups type="organization" id={org.id} fallbackTags={org.tags} />;
 }
 
 /** The organisation's own phone, else its primary venue's (the RPC lists the
