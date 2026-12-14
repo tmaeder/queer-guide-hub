@@ -2528,7 +2528,8 @@
       "whoCanSee": "公開範囲",
       "adminAccess": "管理者アクセス",
       "adminNotice": "管理者アクセス：このセンシティブな情報へのアクセスはセキュリティ遵守のため記録・監視されています。",
-      "sharedLanguages": "お二人とも{{languages}}を話します"
+      "sharedLanguages": "お二人とも{{languages}}を話します",
+      "vibes": "雰囲気"
     },
     "activity": {
       "empty": "まだアクティビティはありません。",
@@ -6883,7 +6884,9 @@
     "card": {
       "member": "[JA] Member",
       "match": "[JA] {{score}}% match",
-      "dating": "出会い"
+      "dating": "出会い",
+      "youShare": "共通:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[JA] No members are listed here yet",
@@ -10285,5 +10288,22 @@
       "created": "旅の準備ができました",
       "createdDescription": "行き先、メインイベント、移動手段はすでに設定されています。"
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "お出かけ",
+      "quieter": "のんびり",
+      "culture": "カルチャー",
+      "active": "アクティブ",
+      "outInTheWorld": "世界へ"
+    }
+  },
+  "profileInterests": {
+    "heading": "興味",
+    "empty": "まだ興味はありません。",
+    "add": "興味を追加",
+    "edit": "興味を編集",
+    "sharedCount": "あなたと共通: {{count}}",
+    "sharedLabel": "(共通)"
   }
 }
