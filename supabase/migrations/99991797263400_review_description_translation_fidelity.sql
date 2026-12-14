@@ -1,6 +1,25 @@
 -- Owner-approved policy: verify descriptive translation fidelity against the
 -- existing public text, including high-risk destinations. Preserve human holds.
 set local lock_timeout='5s';
+create function api_private.jev_description_translation_protected(s jsonb,e jsonb)
+returns boolean language plpgsql stable security definer set search_path='' as $fn$
+begin
+ if not coalesce(pg_input_is_valid(s->>'entity_id','uuid'),false) then return true;end if;
+ return coalesce((s->>'status' in('pending','approved') and (
+   s->>'reviewer_id' is not null or s->>'approved_at' is not null
+   or coalesce(s->>'review_notes','') not in('','high-risk destination: human review before publishing')))
+  or coalesce(e#>>'{field_provenance,description_i18n,human_reviewed}','false')='true'
+  or coalesce(e#>>array['field_provenance','description_i18n',(s->>'locale'),'human_reviewed'],'false')='true'
+  or coalesce(e#>'{field_provenance,description_i18n}','{}') ?| array['manual_hold','manual_review_required','requires_confirm','force_review','governance_resolution']
+  or coalesce(e#>array['field_provenance','description_i18n',(s->>'locale')],'{}') ?| array['manual_hold','manual_review_required','requires_confirm','force_review','governance_resolution']
+  or lower(coalesce(e#>>'{field_provenance,description_i18n,source}','')) in('human','manual','user','admin')
+  or lower(coalesce(e#>>array['field_provenance','description_i18n',(s->>'locale'),'source'],'')) in('human','manual','user','admin')
+  or exists(select 1 from public.content_translations t where t.table_name=s->>'entity_type' and t.record_id=(s->>'entity_id')::uuid
+   and t.field_name='description' and t.language=(s->>'locale') and (t.translated_by is not null or t.editorial_reviewed_by is not null)),false);
+end $fn$;
+revoke all on function api_private.jev_description_translation_protected(jsonb,jsonb) from public,anon,authenticated;
+grant execute on function api_private.jev_description_translation_protected(jsonb,jsonb) to service_role;
+
 create function api_private.jev_description_translation_source(s jsonb,e jsonb)
 returns jsonb language plpgsql stable security definer set search_path='' as $fn$
 declare locale text:=s->>'locale'; original text:=s#>>'{current_value,value}'; translated text:=s#>>'{proposed_value,value}';
@@ -21,12 +40,7 @@ begin
   and (s->>'expires_at' is null or (s->>'expires_at')::timestamptz>now()),false)
  then return null;end if;
  if not pg_input_is_valid(s->>'entity_id','uuid') or not pg_input_is_valid(s->>'id','uuid')
-  or coalesce(e#>>'{field_provenance,description_i18n,human_reviewed}','false')='true'
-  or coalesce(e#>>array['field_provenance','description_i18n',locale,'human_reviewed'],'false')='true'
-  or coalesce(e#>'{field_provenance,description_i18n}','{}') ?| array['manual_hold','manual_review_required','requires_confirm','force_review','governance_resolution']
-  or coalesce(e#>array['field_provenance','description_i18n',locale],'{}') ?| array['manual_hold','manual_review_required','requires_confirm','force_review','governance_resolution']
-  or lower(coalesce(e#>>'{field_provenance,description_i18n,source}','')) in('human','manual','user','admin')
-  or lower(coalesce(e#>>array['field_provenance','description_i18n',locale,'source'],'')) in('human','manual','user','admin')
+  or api_private.jev_description_translation_protected(s,e)
   or exists(select 1 from public.content_translations t where t.table_name=s->>'entity_type' and t.record_id=(s->>'entity_id')::uuid
    and t.field_name='description' and t.language=locale and (nullif(btrim(t.value),'') is not null or t.translated_by is not null or t.editorial_reviewed_by is not null))
  then return null;end if;
@@ -42,7 +56,13 @@ begin
  d:=pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure);
  if position(anchor in d)=0 or position('-- Never overwrite protected review or infer a safety-critical field.' in d)=0
  then raise exception 'Translation context anchors changed';end if;
- d:=replace(d,anchor,$new$if q='ai-suggestions' then
+ d:=replace(d,anchor,$new$if q='ai-suggestions' and s->>'suggestion_type'='translation' then
+ if not coalesce(s->>'entity_type' in('cities','countries') and s#>>'{proposed_value,field}'='description'
+  and e->>'seo_indexable'='true' and coalesce(e->>'shell_status','real')='real' and e->>'duplicate_of_id' is null,false)
+  or api_private.jev_description_translation_protected(s,e) then
+ return jsonb_build_object('item',jsonb_build_object('queue_type',q),'record',null,'proposal',null,'related','{}'::jsonb,
+  'candidates','[]'::jsonb,'urls','[]'::jsonb,'input_hash',md5(c.fingerprint||coalesce(s::text,'')||coalesce(e::text,'')),'blocker','protected_review');
+ end if;
  rawrel:=rawrel||jsonb_build_object('translation_source',api_private.jev_description_translation_source(s,e));
  end if;
  select coalesce(jsonb_object_agg(key,case when key in('publisher_sources','category_source','translation_source')$new$);

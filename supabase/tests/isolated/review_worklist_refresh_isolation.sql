@@ -65,7 +65,7 @@ insert into public.fixture_source(id,queue_type,entity_table,entity_id,meta)
  jsonb_build_object('family',case n when 2 then 'venue' when 3 then 'city_identity' when 4 then 'business_link' else 'record' end,
  'case_key',case when n in(5,6) then 'grouped' else n::text end) from generate_series(1,6)n;
 insert into public.events values(fixture_id('2'),'Café-Étoile',null,fixture_id('city'),fixture_id('country'),'https://fixture.invalid',null);
-update public.fixture_source set queue_type='ai-suggestions',meta=meta||'{"suggestion_type":"translation"}' where id=fixture_id('1');
+update public.fixture_source set queue_type='ai-suggestions',meta=meta||'{"suggestion_type":"translation","field":"description"}' where id=fixture_id('1');
 insert into public.cities values(fixture_id('3'),'Q123','{}');
 insert into public.organizations values(fixture_id('4'),'https://fixture.invalid',null,null,null,null,array['community'],'pending');
 do $test$

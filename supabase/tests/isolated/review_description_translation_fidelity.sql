@@ -86,9 +86,16 @@ begin
  ] loop assert api_private.jev_description_translation_source(s,e||changes) is null, 'Destination guard bypassed';end loop;
  insert into public.content_translations values('cities',fixture_id('city1'),'description','de','Editorial translation',fixture_id('editor'),'Editor');
  assert api_private.jev_description_translation_source(s,e) is null, 'Editorial translation overwritten';
+ bad:=api_private.jev_context(fixture_id('case1'),false);
+ assert bad->>'blocker'='protected_review' and bad->'record'='null'::jsonb and bad->'candidates'='[]'::jsonb, 'Editorial hold reached generic rejection';
  delete from public.content_translations;
+ update public.ai_suggestions set review_notes='Manual hold' where id=fixture_id('suggestion1');
+ bad:=api_private.jev_context(fixture_id('case1'),false);
+ assert bad->>'blocker'='protected_review' and bad->'candidates'='[]'::jsonb, 'Manual hold reached generic rejection';
+ update public.ai_suggestions set review_notes='high-risk destination: human review before publishing' where id=fixture_id('suggestion1');
  assert not has_function_privilege('anon','api_private.jev_description_translation_source(jsonb,jsonb)','execute');
  assert not has_function_privilege('authenticated','api_private.jev_description_translation_source(jsonb,jsonb)','execute');
+ assert not has_function_privilege('authenticated','api_private.jev_description_translation_protected(jsonb,jsonb)','execute');
 end $guards$;
 do $flow$
 declare ctx jsonb;result jsonb;evaluation jsonb:=public.fixture_evaluation();evidence jsonb;before_record jsonb;mutation jsonb;
