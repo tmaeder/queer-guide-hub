@@ -65,6 +65,7 @@ CREATE TRIGGER trg_uta_normalize_entity_type BEFORE INSERT OR UPDATE ON public.u
 \ir ../migrations/20261214101920_entity_tag_venue_namespace_compatibility.sql
 \ir ../migrations/20261214102053_entity_tag_piss_room_evidence.sql
 \ir ../migrations/20261214102542_entity_tag_discovery_count_plan.sql
+\ir ../migrations/20261214103733_entity_tag_normalized_review_guard.sql
 CREATE TRIGGER venue_graph AFTER INSERT OR UPDATE OR DELETE ON venue_tag_assignments FOR EACH ROW EXECUTE FUNCTION sync_venue_tag_assignment_graph();
 
 CREATE FUNCTION public.check_true(boolean,text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF $1 IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',$2; END IF; END$$;
@@ -196,15 +197,18 @@ RESET ROLE;
 SELECT set_config('test.tag_id',(SELECT id::text FROM unified_tags WHERE slug='fisting'),true);
 GRANT INSERT ON unified_tag_assignments TO authenticated;
 SET LOCAL ROLE authenticated;
-DO $$ BEGIN
- BEGIN
-  INSERT INTO public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source,reviewed_at)
-   VALUES(current_setting('test.tag_id')::uuid,gen_random_uuid(),'event','manual',now());
-  RAISE EXCEPTION 'unreviewed caller forged protected assignment';
- EXCEPTION WHEN insufficient_privilege THEN
-  IF SQLERRM<>'directory tag assignments require reviewed writer' THEN RAISE; END IF;
- END;
+DO $$ DECLARE entity_type_input text; BEGIN
+ FOREACH entity_type_input IN ARRAY ARRAY['event','EVENTS',' venue ','VENUE','organization','ORGANIZATIONS'] LOOP
+  BEGIN
+   INSERT INTO public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source,reviewed_at)
+    VALUES(current_setting('test.tag_id')::uuid,gen_random_uuid(),entity_type_input,'manual',now());
+   RAISE EXCEPTION 'unreviewed caller forged protected assignment with %',entity_type_input;
+  EXCEPTION WHEN insufficient_privilege THEN
+   IF SQLERRM<>'directory tag assignments require reviewed writer' THEN RAISE; END IF;
+  END;
+ END LOOP;
 END $$;
 RESET ROLE;
+SELECT check_true(NOT entity_tag_entity_visible(' VENUES ',(SELECT id FROM venues WHERE name='Playhouse')),'visibility normalizes directory aliases before checking private entity');
 SELECT 'entity tagging tests passed' result;
 ROLLBACK;
