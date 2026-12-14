@@ -108,6 +108,7 @@ interface Props {
   onSkip: () => void;
   onBack: () => void;
   onEditingChange?: (editing: boolean) => void;
+  decisionPending?: boolean;
 }
 
 export function ReviewTaskDetail({
@@ -117,6 +118,7 @@ export function ReviewTaskDetail({
   onDecision,
   onSkip,
   onEditingChange,
+  decisionPending = busy,
 }: Props) {
   const meta = item.meta ?? {};
   const descriptionRepair =
@@ -332,7 +334,7 @@ export function ReviewTaskDetail({
       aria-label={`Review ${item.title}`}
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
-      <div className="flex-1 px-4 py-6 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
+      <div className="flex-1 px-4 py-4 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {cruise && (
           <CruiseSubmissionPanel
             submissionId={cruiseSubmissionId(item)}
@@ -638,7 +640,7 @@ export function ReviewTaskDetail({
             className="min-h-10 min-w-0 px-2"
           >
             <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
-            <span className="truncate">{busy ? 'Saving…' : contract.approve}</span>
+            <span className="truncate">{decisionPending ? 'Saving…' : contract.approve}</span>
           </Button>
         </div>
       </footer>

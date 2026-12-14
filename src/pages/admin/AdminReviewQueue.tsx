@@ -717,6 +717,7 @@ function StandardReviewQueue() {
                               onSkip={skip}
                               onBack={() => choose()}
                               onEditingChange={setInlineEditing}
+                              decisionPending={mutation.isPending}
                             />
                           ) : (
                             <div className="flex min-h-full flex-col md:h-full md:min-h-0">

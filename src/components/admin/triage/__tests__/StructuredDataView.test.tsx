@@ -81,6 +81,16 @@ describe('StructuredFieldEditor', () => {
     rerender(<StructuredFieldEditor {...props} inferLocation />);
     expect(screen.getByText('Location', { exact: true })).toBeInTheDocument();
   });
+  it('locks fields while their save is pending', () => {
+    render(
+      <StructuredFieldEditor
+        data={{ description: 'Current description' }}
+        saving
+        onSave={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('textbox', { name: 'Description' })).toBeDisabled();
+  });
   it('tracks a correction and sends only changed fields', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onDirtyChange = vi.fn();

@@ -52,6 +52,7 @@ export function RepairSteps({
     [fieldsKey, record],
   );
   const sources = reviewCitations(item.meta ?? {}, record);
+  const descriptionIssue = guidance.fields.some((flag) => flag.field === 'description');
   const handleDirtyChange = useCallback(
     (count: number) => {
       if (!dirtyCount && count) {
@@ -85,14 +86,22 @@ export function RepairSteps({
   return (
     <section aria-label="What to do" className="mb-6 space-y-4">
       <h3 className="text-title font-bold">
-        {fieldsKey === 'description' ? 'Fix description' : 'What to check'}
+        {descriptionIssue ? 'Fix description' : 'What to check'}
       </h3>
       <p className="font-medium">{guidance.problem}</p>
-      <ol className="list-decimal space-y-2 pl-6 text-sm leading-relaxed">
-        {guidance.checks.map((check) => (
-          <li key={check}>{check}</li>
-        ))}
-      </ol>
+      {descriptionIssue ? (
+        <p className="text-sm leading-relaxed">
+          Match the source’s event name, date and venue. Write at least 80 characters describing
+          this event using verified details.
+        </p>
+      ) : (
+        <ol className="list-decimal space-y-2 pl-6 text-sm leading-relaxed">
+          {guidance.checks.map((check) => (
+            <li key={check}>{check}</li>
+          ))}
+        </ol>
+      )}
+
       {!!sources.length && (
         <div aria-label="Repair sources" className="flex flex-wrap gap-4">
           {sources.slice(0, 3).map((source) => (
@@ -142,6 +151,16 @@ export function RepairSteps({
             </Button>
           )}
         </div>
+      )}
+      {descriptionIssue && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-medium">Description checklist</summary>
+          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-relaxed">
+            {guidance.checks.map((check) => (
+              <li key={check}>{check}</li>
+            ))}
+          </ol>
+        </details>
       )}
       {dirtyCount > 0 && (
         <p role="status" className="text-sm font-medium">

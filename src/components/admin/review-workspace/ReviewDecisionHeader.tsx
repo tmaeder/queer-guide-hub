@@ -32,7 +32,7 @@ export function ReviewDecisionHeader({
   return (
     <section
       aria-label="Decision summary"
-      className="shrink-0 space-y-4 border-b border-border bg-card px-4 py-6 md:px-6"
+      className="shrink-0 space-y-4 border-b border-border bg-card px-4 py-4 md:px-6"
     >
       <div className="flex items-start gap-4">
         {onBack && (

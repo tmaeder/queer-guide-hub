@@ -356,7 +356,11 @@ export function StructuredFieldEditor({
           {saveError}
         </p>
       )}
-      <div className="grid gap-x-4 gap-y-4 p-4 xl:grid-cols-2">
+      <fieldset
+        disabled={saving}
+        aria-label={heading}
+        className="grid gap-x-4 gap-y-4 p-4 xl:grid-cols-2"
+      >
         {entries.map(([key, original]) => {
           const value = key in drafts ? drafts[key] : original;
           const controlKind = fieldControlKind(entityType, key);
@@ -451,7 +455,7 @@ export function StructuredFieldEditor({
             </div>
           );
         })}
-      </div>
+      </fieldset>
     </section>
   );
 }
