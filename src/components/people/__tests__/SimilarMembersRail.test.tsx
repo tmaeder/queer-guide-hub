@@ -14,6 +14,7 @@ let result: { data?: SimilarMember[]; isLoading: boolean; isError: boolean } = {
 
 // Resolves {{vars}} and i18next's _one/_other plural defaults, so assertions
 // read real copy rather than templates.
+vi.mock('@/hooks/useUserInterests', () => ({ useSharedInterests: () => ({ data: undefined }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: string | Record<string, unknown>) => {

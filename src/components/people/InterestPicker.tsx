@@ -1,60 +1,36 @@
 import { useTranslation } from 'react-i18next';
-import { Check, Coffee, Globe, Heart, LogIn, Mountain, Music, Palette } from '@/components/icons';
+import { Check, Heart, LogIn } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
-import { useFollowedTags } from '@/hooks/useFollowedTags';
-import { useInterestVocabularyTags, type InterestTag } from '@/hooks/useInterestVocabularyTags';
-import { INTEREST_GROUPS } from '@/config/interestVocabulary';
+import { MAX_INTERESTS, useInterestVocabulary, useMyInterests } from '@/hooks/useUserInterests';
+import { INTEREST_CATEGORY_META, groupByCategory } from '@/lib/interestCategories';
 import { cn } from '@/lib/utils';
 
+export { MAX_INTERESTS };
+
 /**
- * Declare a few interests, in one place.
+ * Pick interests (activities, never identity). Saved per tap to
+ * `user_interests`, which people matching reads: shared picks raise the
+ * compatibility score, rarer shared picks more. Mounted in /settings/profile.
  *
- * The matching this feeds was already fully built — interestMatch.ts,
- * people_discovery's shared-interest signals, follow_tag/unfollow_tag,
- * useFollowedTags — and had zero input: `tag_follows` held 0 rows against 9,170
- * tags, and 1 of 17 profiles had any interests. The reason was reachability,
- * not disinterest: the only way to follow a tag was to land on that single
- * tag's detail page and click follow, one tag at a time.
- *
- * So this is not a new feature so much as the missing front door to one.
- *
- * Vocabulary and its safety rule live in config/interestVocabulary — activities
- * only, never identity, because a match here is shown to another user.
+ * The vocabulary is `interest_terms` (migration 99991797221737). Its safety
+ * rule (no identity, kink or sexual-health terms, because a match is shown to
+ * another member) is enforced where it is seeded and tested in
+ * src/lib/__tests__/userInterests.test.ts.
  */
-/** Enough to find common ground; more turns the signal into noise. */
-export const MAX_INTERESTS = 8;
-
-const GROUP_ICONS: Record<string, typeof Music> = {
-  'Going out': Music,
-  Quieter: Coffee,
-  Culture: Palette,
-  Active: Mountain,
-  'Out in the world': Globe,
-};
-
 export function InterestPicker({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const { isFollowing, toggleFollow, signedIn } = useFollowedTags();
+  const { data: terms = [] } = useInterestVocabulary();
+  const { has, toggle, tagIds, atLimit, signedIn } = useMyInterests();
 
-  const { data: tags = [] } = useInterestVocabularyTags();
-
-  const bySlug = new Map(tags.map((tg) => [tg.slug, tg]));
-  const selectedCount = tags.filter((tg) => isFollowing(tg.id)).length;
-  const atLimit = selectedCount >= MAX_INTERESTS;
-
-  // Rule 2 of the intent pages: a module with no data does not render. If the
-  // vocabulary resolved to nothing, showing empty headings would be worse than
-  // showing nothing.
-  if (tags.length === 0) return null;
+  // A module with no data does not render: empty headings would be worse.
+  if (terms.length === 0) return null;
 
   const blurb = t(
     'people.interests.blurb',
     'Pick a few. They shape what we suggest, and they are how other members find people with something in common.',
   );
 
-  // Signed out: no picker. A grid of buttons that cannot be pressed reads as
-  // broken; the honest version is one sentence of purpose and the way in.
   if (!signedIn) {
     return (
       <section
@@ -78,7 +54,7 @@ export function InterestPicker({ className }: { className?: string }) {
           </div>
         </div>
         <Button asChild className="shrink-0">
-          <LocalizedLink to="/auth?redirect=/meet" className="no-underline">
+          <LocalizedLink to="/auth?redirect=/settings/profile" className="no-underline">
             <LogIn aria-hidden /> {t('people.interests.signIn', 'Sign in to pick interests')}
           </LocalizedLink>
         </Button>
@@ -87,7 +63,10 @@ export function InterestPicker({ className }: { className?: string }) {
   }
 
   return (
-    <section className={cn('rounded-container bg-card p-6 shadow-soft', className)}>
+    <section
+      id="settings-interests"
+      className={cn('rounded-container bg-card p-6 shadow-soft', className)}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="text-title font-bold">
@@ -101,33 +80,32 @@ export function InterestPicker({ className }: { className?: string }) {
         >
           {t('people.interests.limit', {
             defaultValue: '{{count}} of {{max}} picked',
-            count: selectedCount,
+            count: tagIds.length,
             max: MAX_INTERESTS,
           })}
         </p>
       </div>
 
       <div className="mt-6 grid gap-4">
-        {INTEREST_GROUPS.map((group) => {
-          const groupTags = group.slugs.map((s) => bySlug.get(s)).filter(Boolean) as InterestTag[];
-          if (groupTags.length === 0) return null;
-          const Icon = GROUP_ICONS[group.label] ?? Heart;
+        {groupByCategory(terms).map(({ category, items }) => {
+          const meta = INTEREST_CATEGORY_META[category];
+          const Icon = meta.icon;
           return (
-            <div key={group.label} className="grid gap-2 sm:grid-cols-[10rem_1fr] sm:items-start">
+            <div key={category} className="grid gap-2 sm:grid-cols-[10rem_1fr] sm:items-start">
               <p className="inline-flex min-h-9 items-center gap-2 text-xs font-bold text-muted-foreground">
                 <Icon size={16} aria-hidden />
-                {group.label}
+                {t(meta.labelKey, meta.label)}
               </p>
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                {groupTags.map((tg) => {
-                  const on = isFollowing(tg.id);
+                {items.map((term) => {
+                  const on = has(term.tagId);
                   return (
-                    <li key={tg.id}>
+                    <li key={term.tagId}>
                       <button
                         type="button"
                         aria-pressed={on}
                         disabled={!on && atLimit}
-                        onClick={() => toggleFollow({ tagId: tg.id, name: tg.name, slug: tg.slug })}
+                        onClick={() => toggle(term.tagId)}
                         className={cn(
                           'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 py-1 text-13 font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                           on
@@ -136,7 +114,7 @@ export function InterestPicker({ className }: { className?: string }) {
                         )}
                       >
                         {on && <Check size={14} aria-hidden="true" />}
-                        {tg.name}
+                        {term.name}
                       </button>
                     </li>
                   );
