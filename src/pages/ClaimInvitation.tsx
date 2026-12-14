@@ -52,7 +52,7 @@ export default function ClaimInvitation() {
 
   const openListings = (
     <Button className="self-start" onClick={() => navigate('/hub/listings')}>
-      {t('claimInvitation.openListings', 'Open my listings')}
+      {t('claimInvitation.openListings', 'Go to my listings')}
     </Button>
   );
 
@@ -64,7 +64,12 @@ export default function ClaimInvitation() {
   } else if (outcome === 'verified') {
     body = (
       <>
-        <p>{t('claimInvitation.verified', 'You now manage this listing.')}</p>
+        <p>
+          {t(
+            'claimInvitation.verified',
+            'Welcome aboard! You now manage this listing. A good start: add a few photos and check your opening hours.',
+          )}
+        </p>
         {openListings}
       </>
     );
@@ -74,7 +79,7 @@ export default function ClaimInvitation() {
         <p>
           {t(
             'claimInvitation.pending',
-            'Your claim is in. An admin will review it and email you the result.',
+            'Thank you! A person on our team checks every claim to keep listings safe. We will email you as soon as it is done, usually within a few days.',
           )}
         </p>
         {openListings}
@@ -83,13 +88,21 @@ export default function ClaimInvitation() {
   } else if (outcome === 'declined' || invitation?.status === 'declined') {
     body = (
       <p>
-        {t('claimInvitation.declined', 'Thanks. We will not send links to this address again.')}
+        {t(
+          'claimInvitation.declined',
+          'Thanks for letting us know. We will not send links to this address again.',
+        )}
       </p>
     );
   } else if (invitation?.status === 'expired') {
     body = (
       <>
-        <p>{t('claimInvitation.expired', 'This link has expired.')}</p>
+        <p>
+          {t(
+            'claimInvitation.expired',
+            'This link has expired. You can ask for a new one on the listing page.',
+          )}
+        </p>
         {outreach && (
           <>
             {action.error && (
@@ -105,14 +118,18 @@ export default function ClaimInvitation() {
   } else if (invitation?.status === 'claimed') {
     body = <p>{t('claimInvitation.used', 'This link was already used.')}</p>;
   } else if (invitation?.status !== 'sent') {
-    body = <p>{t('claimInvitation.invalid', 'This link is not valid.')}</p>;
+    body = (
+      <p>
+        {t('claimInvitation.invalid', 'This link does not work. It may be incomplete or mistyped.')}
+      </p>
+    );
   } else {
     body = (
       <>
         <p>
           {t(
             'claimInvitation.intro',
-            'This link was sent to {{email}}, the address on this listing. Manage the listing to update its details on queer.guide.',
+            'Welcome! We sent this link to {{email}}, the address on this listing. Take it over to add photos, keep opening hours and contact details current, and tell visitors what makes your place welcoming. It is free.',
             { email: invitation.masked_email ?? '' },
           )}
         </p>
@@ -120,7 +137,7 @@ export default function ClaimInvitation() {
           <p className="text-13 text-muted-foreground">
             {t(
               'claimInvitation.sameAccount',
-              'Use the queer.guide account that asked for this link.',
+              'Use the same queer.guide account that asked for this link.',
             )}
           </p>
         )}
@@ -142,13 +159,13 @@ export default function ClaimInvitation() {
         <div className="flex flex-wrap gap-2">
           {user ? (
             <Button onClick={() => submit('accept')} disabled={action.isPending}>
-              {t('claimInvitation.accept', 'Manage this listing')}
+              {t('claimInvitation.accept', 'Take over this listing')}
             </Button>
           ) : (
             <Button
               onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/claim/${token}`)}`)}
             >
-              {t('claimInvitation.signIn', 'Sign in to manage this listing')}
+              {t('claimInvitation.signIn', 'Sign in to take over this listing')}
             </Button>
           )}
           {declineButton}
@@ -162,7 +179,7 @@ export default function ClaimInvitation() {
       <Card>
         <CardContent className="flex flex-col gap-4 p-6">
           <h1 className="font-display text-headline leading-tight">
-            {invitation?.listing_name ?? t('claimInvitation.title', 'Manage a listing')}
+            {invitation?.listing_name ?? t('claimInvitation.title', 'Is this your place?')}
           </h1>
           {body}
         </CardContent>
