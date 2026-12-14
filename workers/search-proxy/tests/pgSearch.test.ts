@@ -21,6 +21,38 @@ function mockRpc(routes: Record<string, unknown>, failing: string[] = []) {
 
 afterEach(() => vi.restoreAllMocks());
 
+it.each([
+	{ delay: 7500, succeeds: true },
+	{ delay: 11000, succeeds: false },
+])("bounds a $delay ms hybrid RPC within the ten-second release deadline", async ({ delay, succeeds }) => {
+	vi.useFakeTimers();
+	try {
+		global.fetch = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((resolve, reject) => {
+			const timer = setTimeout(() => resolve(Response.json({
+				total: 1, hits: [{ objectID: "cold-hit", type: "venue", title: "Sauna" }],
+			})), delay);
+			init.signal!.addEventListener("abort", () => {
+				clearTimeout(timer);
+				reject(init.signal!.reason);
+			}, { once: true });
+		})) as never;
+		let outcome: unknown;
+		void pgHybridSearch(env, {
+			query: "sauna", queryVec: [0.1], hitsPerPage: 3, page: 0,
+		}, undefined, { skipFacets: true }).then(
+			value => { outcome = { value }; },
+			error => { outcome = { error }; },
+		);
+		await vi.advanceTimersByTimeAsync(9500);
+		expect(outcome).toMatchObject(succeeds
+			? { value: { hits: [{ id: "cold-hit", title: "Sauna" }] } }
+			: { error: "pg-rpc-timeout" });
+	} finally {
+		vi.clearAllTimers();
+		vi.useRealTimers();
+	}
+});
+
 describe("pgHybridSearch", () => {
 	it("maps a search_hybrid hit into the Worker hit shape", async () => {
 		const hit = {

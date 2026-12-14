@@ -20,16 +20,23 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-it("returns scoped suggestions from an RPC that takes longer than 800 ms", async () => {
+it("returns scoped suggestions from a cold RPC within the five-second release deadline", async () => {
 	vi.useFakeTimers();
-	vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+	vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
 		expect(JSON.parse(init.body as string).p_content_types).toEqual(["city"]);
-		await new Promise((resolve) => setTimeout(resolve, 900));
-		return Response.json([{ objectID: "city-1", type: "city", title: "Berlin", slug: "berlin" }]);
+		return new Promise<Response>((resolve, reject) => {
+			const timer = setTimeout(() => resolve(Response.json([
+				{ objectID: "city-1", type: "city", title: "Berlin", slug: "berlin" },
+			])), 3200);
+			init.signal!.addEventListener("abort", () => {
+				clearTimeout(timer);
+				reject(init.signal!.reason);
+			}, { once: true });
+		});
 	}));
 
 	const response = requestAutocomplete();
-	await vi.advanceTimersByTimeAsync(900);
+	await vi.advanceTimersByTimeAsync(3200);
 	const result = await response;
 	expect(result.status).toBe(200);
 	expect(await result.json()).toMatchObject({ suggestions: [{ type: "city", slug: "berlin" }] });
@@ -43,7 +50,7 @@ it("aborts a stalled RPC and reports temporary unavailability", async () => {
 	})));
 
 	const response = requestAutocomplete();
-	await vi.advanceTimersByTimeAsync(2500);
+	await vi.advanceTimersByTimeAsync(4500);
 	const result = await response;
 	expect(result.status).toBe(503);
 	expect(await result.json()).toMatchObject({ code: "autocomplete_unavailable" });
