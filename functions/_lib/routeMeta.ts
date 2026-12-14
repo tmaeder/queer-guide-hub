@@ -212,6 +212,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     title: 'Sitemap | Queer Guide',
     description: 'A human-readable index of every public section of Queer Guide.',
   },
+  '/claim-or-register': {
+    title: 'Claim Ownership or Register a Listing | Queer Guide',
+    description:
+      'Learn how to request ownership of an existing listing or submit a new venue, organisation, event or product to Queer Guide for review.',
+  },
   '/submit': {
     title: 'Submit a Venue, Event or Resource | Queer Guide',
     description:
