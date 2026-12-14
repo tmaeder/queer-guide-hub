@@ -20,12 +20,14 @@ describe('ClaimOrRegister', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         'Claim ownership or register something new',
       );
-      expect(screen.getByRole('link', { name: 'Request ownership' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Get help with a claim' })).toHaveAttribute(
         'href',
         `${locale}/contact?category=support`,
       );
       for (const [name, path] of [
         ['Find your listing', '/search'],
+        ['Find a listing to claim', '/search'],
+        ['My listings', '/hub/listings'],
         ['Sign in or create an account', '/auth'],
         ['Venue or accommodation', '/submit/venue'],
         ['Organisation', '/submit/organization'],
@@ -38,9 +40,7 @@ describe('ClaimOrRegister', () => {
           path === '/auth' ? path : `${locale}${path}`,
         );
       }
-      expect(
-        screen.getByText(/does not automatically grant ownership or editing access/),
-      ).toBeVisible();
+      expect(screen.getByText(/Some claims need admin review/)).toBeVisible();
       expect(screen.getByText(/submit them for moderation/)).toBeVisible();
     },
   );

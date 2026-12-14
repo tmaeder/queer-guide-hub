@@ -20,7 +20,7 @@ export default function ClaimOrRegister() {
         <p className="text-base leading-relaxed text-muted-foreground">
           {t(
             'claimOrRegister.intro',
-            'Already listed on Queer Guide? Contact us about claiming your listing. Missing from the guide? Submit a new venue, organisation, event or product.',
+            'Already listed on Queer Guide? Verify your connection to claim and manage your listing. Missing from the guide? Submit a new venue, organisation, event or product.',
           )}
         </p>
       </header>
@@ -37,7 +37,7 @@ export default function ClaimOrRegister() {
           <p className="mt-4 leading-relaxed text-muted-foreground">
             {t(
               'claimOrRegister.claimIntro',
-              'If you own or are authorised to represent a listed business or organisation, send an ownership request to the team. Requests are handled through our contact form.',
+              'Owners and authorised representatives can request access to existing venues, organisations, events, accommodation and marketplace listings.',
             )}
           </p>
           <ol className="my-6 list-decimal space-y-4 pl-6 leading-relaxed">
@@ -46,33 +46,47 @@ export default function ClaimOrRegister() {
                 {t('claimOrRegister.find', 'Find your listing')}
               </LocalizedLink>
               {' — '}
-              {t('claimOrRegister.findBody', 'search by name and city, then copy its page link.')}
+              {t('claimOrRegister.findBody', 'search by name and city, then open its page.')}
             </li>
             <li>
               {t(
                 'claimOrRegister.request',
-                'Contact the team using Support. Include the listing link, your name, your role and the official website. Use your business email if you have one, and explain what you want to manage or update.',
+                'Choose “Claim or manage listing” on the listing page. Sign in or create an account when prompted.',
               )}
             </li>
             <li>
               {t(
                 'claimOrRegister.review',
-                'The team reviews your request and replies to the email address you provide. We may ask for more information to confirm your connection to the listing.',
+                'Choose an available verification method. Use a matching business email domain, request a link to the email on the listing, or place a verification code on the listing’s website. Available options depend on the listing.',
+              )}
+            </li>
+            <li>
+              {t(
+                'claimOrRegister.evidence',
+                'If those options do not work for you, provide an official evidence URL and explain your role in the claim form, then choose “Request verification”. An admin reviews this evidence before granting editing access.',
               )}
             </li>
           </ol>
           <Button asChild>
-            <LocalizedLink to="/contact?category=support">
-              {t('claimOrRegister.claimAction', 'Request ownership')}
+            <LocalizedLink to="/search">
+              {t('claimOrRegister.claimAction', 'Find a listing to claim')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LocalizedLink>
           </Button>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             {t(
               'claimOrRegister.claimNote',
-              'Sending a request does not automatically grant ownership or editing access. You can also report an incorrect listing without being its owner.',
+              'Some claims need admin review even after an email or website check. Track your claim in My listings; once verified, use Edit listing to update its details.',
             )}
           </p>
+          <div className="mt-4 flex flex-wrap gap-x-6">
+            <LocalizedLink to="/hub/listings" className={linkClass}>
+              {t('claimOrRegister.myListings', 'My listings')}
+            </LocalizedLink>
+            <LocalizedLink to="/contact?category=support" className={linkClass}>
+              {t('claimOrRegister.claimHelp', 'Get help with a claim')}
+            </LocalizedLink>
+          </div>
         </section>
 
         <section
