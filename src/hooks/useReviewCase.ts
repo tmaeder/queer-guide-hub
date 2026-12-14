@@ -77,6 +77,7 @@ export function useRetryReviewResearch() {
       void client.invalidateQueries({ queryKey: ['review-case-details'] });
       void client.invalidateQueries({ queryKey: ['admin-review'] });
       void client.invalidateQueries({ queryKey: ['admin-review-summary'] });
+      void client.invalidateQueries({ queryKey: ['admin-review-machine'] });
     },
   });
 }

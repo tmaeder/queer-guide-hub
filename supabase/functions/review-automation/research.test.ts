@@ -14,8 +14,23 @@ test('recovers explicit publisher, staging, canonical and prior-research URLs wi
     { related: { venue_candidates: [{ website: 'https://example.org/event' }] } },
     { research: { candidates: [{ source_url: 'https://example.org/event' }] } },
     { record: { website: 'https://example.org/event' } },
+    { record: { ticket_url: 'https://example.org/event' } },
   ]) assert.deepEqual(sourceCandidates({ ...context, ...patch }), ['https://example.org/event'])
   assert.deepEqual(sourceCandidates({ ...context, record: { description: 'Use https://example.org/event', name: 'example.org' } }), [])
+})
+
+test('reads larger publisher pages completely but retains bounded evidence and rejects oversized bodies', async () => {
+  const html = '<html><head><script>' + 'x'.repeat(600000) + '</script></head><body><main>' +
+    'Official venue address and programme. '.repeat(1000) + '</main></body></html>'
+  const readable = await recoverSources({ ...context, record: { ticket_url: 'https://publisher.example/event' } },
+    async () => new Response(html, { headers: { 'content-type': 'text/html' } }))
+  assert.equal(readable.evidence.length, 1)
+  assert.ok(readable.evidence[0].text.startsWith('Official venue address'))
+  assert.ok(readable.evidence[0].text.length <= 18000)
+  const oversized = await recoverSources({ ...context, urls: ['https://publisher.example/huge'] },
+    async () => new Response('x'.repeat(2097153), { headers: { 'content-type': 'text/html' } }))
+  assert.deepEqual(oversized.evidence, [])
+  assert.deepEqual(oversized.errors, ['Source exceeds 2 MiB limit'])
 })
 
 test('normalized source URL arrays retain existing attempt bounds and reject nested metadata', async () => {

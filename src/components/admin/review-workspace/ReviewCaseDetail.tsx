@@ -9,7 +9,7 @@ import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { useReviewCase, useRetryReviewResearch, reviewCaseInfo } from '@/hooks/useReviewCase';
 import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
-import { cityResearchExplanation, reviewHttpUrl } from './reviewEvidence';
+import { cityResearchExplanation, reviewHttpUrl, reviewBlockerAction } from './reviewEvidence';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { CityIdentityContext } from './CityIdentityContext';
 import { BusinessMergeContext } from './BusinessMergeContext';
@@ -308,6 +308,12 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                   Attempts: {research?.attempts ?? 0} · Last attempt:{' '}
                   {date(research?.last_attempt_at)}
                 </p>
+                {stage === 'blocked' && researchReason && (
+                  <p className="mt-2 text-sm font-medium">
+                    {reviewBlockerAction(researchReason)} Unchanged blockers do not retry
+                    automatically after escalation.
+                  </p>
+                )}
                 {research?.status === 'retry' && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     Next retry: {date(research.next_attempt_at)}

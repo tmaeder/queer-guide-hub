@@ -149,6 +149,7 @@ function StandardReviewQueue() {
       : 1,
   };
   const query = useAdminReview(filters);
+  const refreshing = query.isFetching || machine.isFetching;
   const summary = query.summary ?? query.data;
   const rawItems = query.data?.items ?? EMPTY_ITEMS;
   const groups = useMemo(() => groupByQuestion(rawItems), [rawItems]);
@@ -375,12 +376,15 @@ function StandardReviewQueue() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => void query.refetch()}
-              disabled={query.isFetching}
+              onClick={() => {
+                void query.refetch();
+                void machine.refetch();
+              }}
+              disabled={refreshing}
               aria-label="Refresh review queue"
-              aria-busy={query.isFetching}
+              aria-busy={refreshing}
             >
-              {query.isFetching ? (
+              {refreshing ? (
                 <TrackLoader size={16} label="Refreshing review queue" />
               ) : (
                 <RefreshCw size={16} aria-hidden="true" />
@@ -414,14 +418,16 @@ function StandardReviewQueue() {
             className="ml-auto hidden min-h-10 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground sm:block"
             onClick={() => changeParams({ view: 'automation' })}
           >
-            Machines handled {fmtCount(machine.data?.decided24h)} in 24h
+            Automation: {fmtCount(machine.data?.decided24h)} actions in 24h
           </button>
         </nav>
       </header>
       {view === 'automation' ? (
         <ReviewAutomationPanel
           summary={summary}
-          onInspect={(scope) => changeParams({ view: null, scope })}
+          onInspect={(scope, source) =>
+            changeParams({ view: null, scope, queue: source ?? null, family: null, q: null })
+          }
         />
       ) : (
         <>
@@ -459,11 +465,38 @@ function StandardReviewQueue() {
                 .filter((source) => source.count > 0 || source.key === queue)
                 .map((source) => (
                   <option key={source.key} value={source.key}>
-                    {source.label}
+                    {source.label} ({fmtCount(source.count)} source rows)
                   </option>
                 ))}
             </select>
           </div>
+          {!detailOpen && queue && (
+            <div
+              className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-border px-4 py-1 md:px-6"
+              aria-label="Category workflow"
+            >
+              {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => {
+                const health = machine.data?.sourceHealth?.find(
+                  (source) => source.source_key === queue,
+                );
+                const count =
+                  health?.[
+                    scope === 'human' ? 'needs_you' : scope === 'research' ? 'researching' : scope
+                  ] ?? (machine.data?.sourceHealth ? 0 : undefined);
+                return (
+                  <button
+                    key={scope}
+                    type="button"
+                    aria-pressed={filters.scope === scope}
+                    className="min-h-10 text-sm underline underline-offset-4 aria-pressed:font-semibold"
+                    onClick={() => changeParams({ scope })}
+                  >
+                    {SCOPE_LABEL[scope]} ({fmtCount(count)})
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {filters.scope !== DEFAULT_REVIEW_SCOPE && !detailOpen && (
             <p className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 text-sm md:px-6">
               Showing {SCOPE_LABEL[filters.scope]}, not only the cases that need you.

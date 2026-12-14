@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 interface CleanupStatus {
   enabled: boolean;
+  schedule: string | null;
   last_run_at: string | null;
   last_run_status: string | null;
 }
@@ -13,7 +14,7 @@ export function useReviewCleanupStatus() {
     enabled: !!user?.id,
     queryFn: async ({ signal }) => {
       const { data, error } = await untypedFrom('admin_automations')
-        .select('enabled,last_run_at,last_run_status')
+        .select('enabled,schedule,last_run_at,last_run_status')
         .eq('slug', 'review_queue_hygiene')
         .abortSignal(signal)
         .maybeSingle();

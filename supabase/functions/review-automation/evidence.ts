@@ -28,7 +28,7 @@ export async function fetchEvidence(raw: string, fetcher: typeof fetch = fetch):
     if (!/text\/|application\/(?:json|ld\+json)/i.test(type)) { await response.body?.cancel(); throw new Error('Source requires visual or non-text research') }
     if (!response.body) throw new Error('Empty source')
     const reader = response.body.getReader(); const decoder = new TextDecoder(); let text = ''; let bytes = 0
-    try { while (true) { const part = await reader.read(); if (part.done) break; bytes += part.value.byteLength; if (bytes > 524288) throw new Error('Source exceeds 512 KiB limit'); text += decoder.decode(part.value, { stream: true }) } text += decoder.decode() }
+    try { while (true) { const part = await reader.read(); if (part.done) break; bytes += part.value.byteLength; if (bytes > 2097152) throw new Error('Source exceeds 2 MiB limit'); text += decoder.decode(part.value, { stream: true }) } text += decoder.decode() }
     finally { await reader.cancel().catch(() => {}) }
     text = readableSource(text, type)
     if (text.length < 100) throw new Error('Source has insufficient readable text')
