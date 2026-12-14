@@ -16,6 +16,8 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
   let modelCalls = 0
   const finished: Array<{ p_result: Record<string, unknown>; p_evidence: unknown[] }> = []
   const runLogs: Array<{ status: string; summary: { reason?: string } }> = []
+  const registryWrites: unknown[] = []
+  const budgetAccounts: string[] = []
   const jobs = ['first', 'second'].map(case_id => ({ case_id, lease_token: 'lease', queue_type: 'milestone-review' }))
   try {
     for (const [key, value] of Object.entries(env)) Deno.env.set(key, value)
@@ -29,7 +31,13 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
         if (modelStatus !== 200) return new Response(null, { status: modelStatus })
         const answers = Object.fromEntries(Object.entries(body.questions).map(([name, question]) => {
           const choices = Object.keys((question as { criteria: object }).criteria)
-          const choice = name === 'decision' ? 'abstain' : name === 'reason' ? 'missing_source' : name === 'risk' ? 'routine' : 'missing'
+          const translation = body.state?.state_version === 'jev-description-fidelity-v1'
+          const sensitive = translation && body.state.original.includes('same-sex activity')
+          const changed = translation && body.state.translation.includes('Italien')
+          const choice = translation
+            ? name === 'translation_fidelity' ? changed ? 'changed' : 'faithful'
+              : name === 'translation_language' ? 'requested' : sensitive ? 'protected' : 'descriptive'
+            : name === 'decision' ? 'abstain' : name === 'reason' ? 'missing_source' : name === 'risk' ? 'routine' : 'missing'
           return [name, { type: 'choice', choice, confidence: 1,
             probabilities: Object.fromEntries(choices.map(key => [key, Number(key === choice)])) }]
         }))
@@ -42,13 +50,17 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
         record: null, proposal: null, related: {}, research: null, urls: [], input_hash: 'hash',
         candidates: [{ id: 'reject', action: 'reject', explanation: 'Synthetic proposal', payload: { integrity_rule: 'fixture' } }],
       })
-      if (path === 'reserve_jev_budget' || path === 'settle_jev_budget') return Response.json(true)
+      if (path === 'reserve_jev_budget' || path === 'settle_jev_budget') {
+        if (path === 'reserve_jev_budget') budgetAccounts.push(body.p_account)
+        return Response.json(true)
+      }
       if (path === 'finish_jev_review_job') {
         finished.push(body)
         return Response.json({ status: body.p_result.retry ? 'retry' : 'blocked' })
       }
       if (path === 'admin_automation_runs') runLogs.push(body)
-      else if (path !== 'admin_automations') throw new Error('Unexpected database request: ' + path)
+      else if (path === 'admin_automations') registryWrites.push(body)
+      else throw new Error('Unexpected database request: ' + path)
       return new Response(null, { status: 204 })
     }) as typeof fetch
     await import('./index.ts')
@@ -79,6 +91,30 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
     assertEquals(invalidKey.status, 503)
     assertEquals((await invalidKey.json()).error, 'Jev HTTP 401')
     assertEquals(runLogs.at(-1)?.status, 'error')
+    const saved = { runs: runLogs.length, registry: registryWrites.length, finished: finished.length }
+    const probe = (fixture: string, enabled = true) => handler!(new Request('https://edge.example.test', {
+      method: 'POST', headers: { 'x-internal-secret': env.INTERNAL_INVOKE_SECRET },
+      body: JSON.stringify({ probe: enabled, translation_probe: fixture }),
+    }))
+    modelStatus = 529
+    const failedProbe = await probe('faithful')
+    assertEquals(failedProbe.status, 503)
+    assertEquals((await failedProbe.json()).error, 'probe_failed')
+    modelStatus = 200
+    for (const fixture of ['faithful', 'changed', 'sensitive']) {
+      const response = await probe(fixture)
+      assertEquals(response.status, 200)
+      const result = await response.json()
+      assertEquals(result.success, true)
+      assertEquals(result.selected, fixture === 'faithful' ? 'approve_translation' : fixture === 'changed' ? 'reject' : null)
+      assertEquals(JSON.stringify(result.request).includes(env.SUPABASE_SERVICE_ROLE_KEY), false)
+    }
+    const beforeInvalid = modelCalls
+    assertEquals((await probe('unknown')).status, 400)
+    assertEquals((await probe('faithful', false)).status, 400)
+    assertEquals(modelCalls, beforeInvalid)
+    assertEquals(budgetAccounts.slice(-4), Array(4).fill('validation-2026-10-29'))
+    assertEquals({ runs: runLogs.length, registry: registryWrites.length, finished: finished.length }, saved)
   } finally {
     Object.defineProperty(Deno, 'serve', originalServe)
     globalThis.fetch = originalFetch

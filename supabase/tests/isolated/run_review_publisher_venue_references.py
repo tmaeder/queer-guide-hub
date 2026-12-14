@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Run publisher identity and case reconciliation regressions in isolated PG."""
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -17,7 +18,24 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p {port} -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
         for fixture in FIXTURES:
-            result = subprocess.run([str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
+            args = [str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+            if fixture == 'review_description_translation_fidelity.sql':
+                source = (Path(__file__).parents[2] / 'migrations/99991793212707_jev_review_automation.sql').read_text()
+                native = []
+                for name in ['api_private.jev_apply', 'api_private.jev_reconcile', 'public.finish_jev_review_job']:
+                    match = re.search(r'create function ' + re.escape(name) + r'\([\s\S]*?\nend \$\$;', source)
+                    if match is None:
+                        raise AssertionError(f'Native Review function missing: {name}')
+                    native.append(match.group())
+                merge_source = (Path(__file__).parents[2] / 'migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
+                merge = re.search(r'create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;', merge_source)
+                if merge is None:
+                    raise AssertionError('Native atomic locale merge missing')
+                native.append(merge.group())
+                bootstrap = Path(tmp) / 'native_review.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_review_functions={bootstrap}']
+            result = subprocess.run(args + ['-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
             if result.returncode:
                 raise AssertionError(result.stderr)
             print(result.stderr.strip())

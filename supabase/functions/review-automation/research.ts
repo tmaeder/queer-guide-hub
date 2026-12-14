@@ -1,5 +1,5 @@
 import { fetchEvidence, sourceUrl } from './evidence.ts'
-import type { Context, Evidence } from './policy.ts'
+import { isDescriptionTranslation, type Context, type Evidence } from './policy.ts'
 
 const MAX_ATTEMPTS = 4
 const MAX_EVIDENCE = 2
@@ -75,8 +75,39 @@ function capturedCategoryEvidence(context: Context): Evidence | null {
       description: source.description }) }
 }
 
-/** Direct bounded retrieval; a qualified archive is usable only for the matching activity-category decision. */
+/** Native SQL proves public membership, empty locale and absence of human holds. */
+export function descriptionTranslationEvidence(context: Context): Evidence | null {
+  if (context.blocker || context.item.queue_type !== 'ai-suggestions' || !isDescriptionTranslation(context.candidates)) return null
+  const value = context.related.translation_source
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const source = value as Record<string, unknown>
+  const proposal = context.proposal
+  const current = proposal?.current_value as { value?: unknown } | undefined
+  const proposed = proposal?.proposed_value as { field?: unknown; value?: unknown } | undefined
+  const approve = context.candidates.find(c => c.id === 'approve_translation')
+  if (source.version !== 1 || source.policy !== 'description_fidelity:v1' ||
+      !['cities', 'countries'].includes(String(source.entity_type)) || source.entity_type !== proposal?.entity_type ||
+      source.suggestion_id !== proposal?.id || source.entity_id !== proposal?.entity_id || source.entity_id !== context.record?.id ||
+      proposal?.status !== 'pending' || proposal.suggestion_type !== 'translation' || proposed?.field !== 'description' ||
+      context.record?.seo_indexable !== true || (context.record.shell_status != null && context.record.shell_status !== 'real') ||
+      context.record.duplicate_of_id != null || source.field !== 'description' || source.locale !== proposal.locale ||
+      typeof source.locale !== 'string' || !/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(source.locale) || source.locale === 'en' ||
+      typeof source.original !== 'string' || source.original.trim().length < 40 || source.original.length > 18000 ||
+      typeof source.translation !== 'string' || source.translation.trim().length < 10 || source.translation.length > 18000 ||
+      source.original !== context.record.description || source.original !== current?.value || source.translation !== proposed.value ||
+      typeof source.source_hash !== 'string' || !/^[a-f0-9]{32}$/.test(source.source_hash) ||
+      approve?.payload.source_hash !== source.source_hash || approve.payload.locale !== source.locale ||
+      context.candidates.some(c => c.action === 'approve' && c.id !== 'approve_translation')) return null
+  return { url: 'https://queer.guide/admin', retrieved_at: new Date().toISOString(), kind: 'translation_source',
+    text: JSON.stringify({ scope: 'Translation fidelity only against the current public English description. No underlying facts are independently verified.',
+      suggestion_id: source.suggestion_id, entity_type: source.entity_type, entity_id: source.entity_id,
+      locale: source.locale, original: source.original, translation: source.translation, source_hash: source.source_hash }) }
+}
+
+/** Direct bounded retrieval; internal evidence supports only its qualified narrow decision. */
 export async function recoverSources(context: Context, fetcher: typeof fetch = fetch): Promise<{ evidence: Evidence[]; errors: string[]; attempted: number }> {
+  const translation = descriptionTranslationEvidence(context)
+  if (translation) return { evidence: [translation], errors: [], attempted: 0 }
   const captured = capturedCategoryEvidence(context)
   if (captured) return { evidence: [captured], errors: [], attempted: 0 }
   const evidence: Evidence[] = [], errors: string[] = []

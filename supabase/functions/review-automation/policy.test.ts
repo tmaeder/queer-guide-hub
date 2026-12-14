@@ -5,6 +5,56 @@ import { fetchEvidence, sourceUrl } from './evidence.ts'
 const context: Context = { item: { queue_type: 'event-quality', title: 'Example', risk: 'integrity' }, record: null, proposal: null, related: {}, research: null, candidates: [{ id: 'approve', action: 'approve', payload: {}, explanation: 'Supported action' }], urls: [], input_hash: 'test' }
 const answer = (choice: string, options: string[]) => ({ type: 'choice' as const, choice, confidence: 1, probabilities: Object.fromEntries(options.map(x => [x, x === choice ? 1 : 0])) })
 function evaluation(): Evaluation { return { model: 'jev-test', answers: { support_approve: answer('supported', ['supported', 'missing', 'conflicting']), decision: answer('approve', ['approve', 'abstain']), support: answer('supported', ['supported', 'missing', 'conflicting']), risk: answer('routine', ['routine', 'human', 'sensitive']), reason: answer('verified', ['verified', 'missing_source', 'conflicting_identity', 'protected_review', 'insufficient_confidence', 'invalid_proposal']) } } }
+const translationContext: Context = { ...context, item: { queue_type: 'ai-suggestions', title: 'Public description', risk: 'integrity' },
+  record: { description: 'Exampletown is a city beside a lake in Switzerland.' },
+  proposal: { current_value: { value: 'Exampletown is a city beside a lake in Switzerland.' },
+    proposed_value: { field: 'description', value: 'Exampletown ist eine Stadt an einem See in der Schweiz.' }, locale: 'de' },
+  candidates: [ { id: 'reject', action: 'reject', explanation: 'Reject altered meaning', payload: {} },
+    { id: 'approve_translation', action: 'approve', explanation: 'Fill empty locale with faithful description', payload: { translation_policy: 'description_fidelity:v1' } } ] }
+function translationEvaluation(fidelity = 'faithful', language = 'requested', scope = 'descriptive'): Evaluation {
+  return { model: 'jev-test', answers: {
+    translation_fidelity: answer(fidelity, ['faithful', 'changed', 'unclear']),
+    translation_language: answer(language, ['requested', 'different', 'unclear']),
+    translation_scope: answer(scope, ['descriptive', 'protected', 'unclear']),
+  } }
+}
+test('translation questions expose only meaning, language and content scope with minimal public text', () => {
+  const q = buildQuestions(translationContext, [])
+  assert.deepEqual(Object.keys(q.questions), ['translation_fidelity', 'translation_language', 'translation_scope'])
+  assert.ok('original' in q.state)
+  assert.equal(q.state.original, translationContext.record?.description)
+  assert.equal(q.state.requested_language, 'German')
+  assert.doesNotMatch(JSON.stringify(q), /approve_translation|Fill empty|input_hash|source_hash/)
+  assert.throws(() => buildQuestions({ ...translationContext, record: { description: 'Changed reference' } }, []), /Invalid translation/)
+  assert.throws(() => buildQuestions({ ...translationContext, proposal: { ...translationContext.proposal, locale: 'zz' } }, []), /Unknown translation/)
+})
+test('translation action mapping covers every fidelity, language and protected-scope combination', () => {
+  for (const fidelity of ['faithful', 'changed', 'unclear']) for (const language of ['requested', 'different', 'unclear']) for (const scope of ['descriptive', 'protected', 'unclear']) {
+    const e = parseEvaluation(translationEvaluation(fidelity, language, scope), translationContext.candidates)
+    const actual = decide(translationContext, e)
+    const expected = scope !== 'descriptive' ? undefined : fidelity === 'changed' || language === 'different' ? 'reject' : fidelity === 'faithful' && language === 'requested' ? 'approve_translation' : undefined
+    assert.equal(actual.candidate?.id, expected, `${fidelity}/${language}/${scope}`)
+    if (scope !== 'descriptive') assert.equal(actual.blocker, 'protected_review')
+  }
+})
+test('translation probability gates remain strict; derived confidence is validated but not an independent threshold', () => {
+  for (const name of ['translation_fidelity', 'translation_language', 'translation_scope']) {
+    const e = translationEvaluation()
+    const a = e.answers[name]
+    a.confidence = 0.5
+    assert.equal(decide(translationContext, parseEvaluation(e, translationContext.candidates)).candidate?.id, 'approve_translation')
+    a.probabilities = Object.fromEntries(Object.keys(a.probabilities).map(k => [k, k === a.choice ? 0.96 : 0.02]))
+    assert.equal(decide(translationContext, parseEvaluation(e, translationContext.candidates)).candidate, null)
+    a.confidence = 2
+    assert.throws(() => parseEvaluation(e, translationContext.candidates))
+  }
+  const e = translationEvaluation()
+  e.answers.translation_fidelity.probabilities = { faithful: 0.98, changed: 0.01, unclear: 0.01 }
+  assert.equal(decide(translationContext, e).candidate?.id, 'approve_translation')
+  assert.equal(decide({ ...translationContext, item: { ...translationContext.item, risk: 'safety' } }, e).candidate, null)
+  delete e.answers.translation_language
+  assert.throws(() => parseEvaluation(e, translationContext.candidates), /translation_language/)
+})
 test('all 41 source policies have an explicit decision or refuse protected model traffic', () => {
   assert.equal(Object.keys(SOURCES).length, 41)
   for (const [queue_type, kind] of Object.entries(SOURCES)) {

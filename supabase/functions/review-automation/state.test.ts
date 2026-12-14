@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestions, type Context } from './policy.ts'
 
+function publicState(request: ReturnType<typeof buildQuestions>) {
+  assert.ok('current_record' in request.state)
+  return request.state
+}
+
 const context: Context = {
   item: { queue_type: 'quality-city', title: 'Public proposal', risk: 'safety', meta: { issue_code: 'DESCRIPTION',
     details: { account_id: 'PRIVATE_ACCOUNT', text: 'PRIVATE_SUBMISSION' }, submitted_by: 'PRIVATE_ACCOUNT' } },
@@ -23,11 +28,11 @@ test('actual Review question builder forwards explicit public facts and qualific
   const request = buildQuestions(context, evidence)
   const json = JSON.stringify(request)
   assert.doesNotMatch(json, /PRIVATE_|account_id|submitted_by|user_id|password|prior_research/)
-  assert.equal(request.state.current_record?.description, context.record?.description)
-  assert.equal(request.state.fetched_sources[0].text, evidence[0].text)
-  assert.equal(request.state.issue.meta?.issue_code, 'DESCRIPTION')
-  assert.deepEqual(request.state.proposal?.citations, [{ url: 'https://example.org/access', quote: 'Upper floors require stairs.' }])
-  assert.equal(request.state.state_version, 'jev-review-public-state-v3')
+  assert.equal(publicState(request).current_record?.description, context.record?.description)
+  assert.equal(publicState(request).fetched_sources[0].text, evidence[0].text)
+  assert.equal(publicState(request).issue.meta?.issue_code, 'DESCRIPTION')
+  assert.deepEqual(publicState(request).proposal?.citations, [{ url: 'https://example.org/access', quote: 'Upper floors require stairs.' }])
+  assert.equal(publicState(request).state_version, 'jev-review-public-state-v3')
 })
 
 test('structural integrity evidence is rebuilt from the sanitized proposal instead of forwarding a raw JSON text escape hatch', () => {
@@ -36,8 +41,8 @@ test('structural integrity evidence is rebuilt from the sanitized proposal inste
   }] }
   const request = buildQuestions(c, [{ ...evidence[0], kind: 'proposal_integrity', text: JSON.stringify(context) }])
   assert.doesNotMatch(JSON.stringify(request), /PRIVATE_|prior_research/)
-  assert.match(request.state.fetched_sources[0].text, /uncertainty_without_replacement/)
-  assert.match(request.state.fetched_sources[0].text, /Upper floors require stairs/)
+  assert.match(publicState(request).fetched_sources[0].text, /uncertainty_without_replacement/)
+  assert.match(publicState(request).fetched_sources[0].text, /Upper floors require stairs/)
 })
 
 test('projection omits credential/private destinations and refuses excessive known structure without truncating text', () => {
@@ -45,7 +50,7 @@ test('projection omits credential/private destinations and refuses excessive kno
   assert.throws(() => buildQuestions(c, evidence), /exceeds bounds/)
   c.record.description = 'Public qualification'
   const request = buildQuestions(c, evidence)
-  assert.deepEqual(request.state.current_record, { description: 'Public qualification' })
+  assert.deepEqual(publicState(request).current_record, { description: 'Public qualification' })
   assert.throws(() => buildQuestions({ ...context, proposal: { issues: Array(129).fill('qualification') } }, evidence), /exceeds bounds/)
   assert.throws(() => buildQuestions({ ...context, proposal: { field: 'website', proposed_value: { value: 'https://example.org/private?access_token=PRIVATE_CREDENTIAL' } } }, evidence), /unsupported URL/)
 })
@@ -54,7 +59,7 @@ test('long nested source captures are bounded, visibly incomplete, and retain co
   const request = buildQuestions({ ...context, proposal: {
     source_content: { normalized: { content: 'ARTICLE START ' + 'public text '.repeat(3000) + ' END: venue remains unconfirmed', account_id: 'PRIVATE_ACCOUNT' } },
   } }, evidence)
-  const source = request.state.proposal?.source_content as { normalized: { content: string } }
+  const source = publicState(request).proposal?.source_content as { normalized: { content: string } }
   assert.equal(source.normalized.content.length, 18000)
   assert.match(source.normalized.content, /^ARTICLE START/)
   assert.match(source.normalized.content, /Source text omitted/)
