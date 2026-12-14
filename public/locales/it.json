@@ -10174,6 +10174,28 @@
     "codeHelp": "Dimostra di gestire questa scheda: inviamo un link monouso all'indirizzo e-mail indicato nella scheda. Aprilo entro 24 ore con questo account.",
     "codeSend": "Invia un link a {{email}}",
     "codeSent": "Link inviato a {{email}}. Vale 24 ore.",
+    "website": {
+      "title": "Verifica con il mio sito web",
+      "help": "Dimostra che gestisci questa scheda inserendo un codice personale sul suo sito web. Devi poter modificare il sito.",
+      "getCode": "Ottieni il mio codice",
+      "metaLabel": "Opzione 1: tag dentro l’<head> della pagina {{website}}",
+      "fileUrlLabel": "Opzione 2: indirizzo del file",
+      "fileContentLabel": "Contenuto del file",
+      "check": "Controlla il mio sito web",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "copyFailed": "La copia non è riuscita. Il testo è selezionato; copialo tu.",
+      "result": {
+        "verified": "Verificato. Ora puoi modificare la scheda.",
+        "pending": "Abbiamo trovato il tuo codice. Un admin esaminerà la tua richiesta.",
+        "not_found": "Non abbiamo trovato il tuo codice sul sito. Le modifiche possono richiedere qualche minuto.",
+        "fetch_failed": "Non siamo riusciti a raggiungere il sito. Riprova più tardi.",
+        "unsafe_url": "Questo sito non può essere controllato automaticamente. Usa il modulo delle prove qui sotto.",
+        "too_many_checks": "Troppi controlli. Riprova tra un’ora."
+      },
+      "needsReview": "Anche se troviamo il tuo codice, un admin esamina questa richiesta prima che tu possa modificare la scheda.",
+      "reason": "Motivo: {{reason}}"
+    },
     "outreach": {
       "title": "Contatti",
       "intro": "Invia all’indirizzo di una scheda un link monouso per gestirla. Ogni scheda riceve una sola email, per sempre.",
