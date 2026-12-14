@@ -40,6 +40,7 @@ export function useDynamicSitemap() {
         { label: 'About Hub', to: '/about-hub' },
         { label: 'About', to: '/about' },
         { label: 'Contact', to: '/contact' },
+        { label: 'Claim or register a listing', to: '/claim-or-register' },
         { label: 'Press', to: '/press' },
         { label: 'Blog', to: '/blog' },
         { label: 'Sustainability', to: '/sustainability' },

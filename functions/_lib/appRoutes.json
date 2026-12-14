@@ -127,6 +127,7 @@
     "/cities/compare",
     "/city/:slug",
     "/city/compare",
+    "/claim-or-register",
     "/claim-username",
     "/claim/:token",
     "/code-licence",
