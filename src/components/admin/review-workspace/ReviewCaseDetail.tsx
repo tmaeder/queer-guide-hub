@@ -236,13 +236,10 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             ? 'Research the business relationship'
             : 'Review the reported issue';
   return (
-    <section
-      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
-      aria-label={title}
-    >
+    <section className="flex min-h-full flex-col bg-card md:h-full md:min-h-0" aria-label={title}>
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-xs font-medium text-muted-foreground">Evidence</p>
+          <p className="truncate text-sm font-semibold">Evidence</p>
         </div>
         <Button
           variant="ghost"
@@ -254,7 +251,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
           <RefreshCw size={16} />
         </Button>
       </header>
-      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
+      <div className="flex-1 px-4 py-6 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {query.isLoading ? (
           <p role="status">Loading current evidence and affected records…</p>
         ) : query.isError && !data ? (
@@ -267,7 +264,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
         ) : !data ? (
           <p>This case is no longer pending. Refresh the queue to continue.</p>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {query.isError && (
               <div
                 role="alert"
@@ -364,7 +361,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
             {!!artwork.length && (
               <section aria-label="Artwork under review">
-                <h3 className="mb-2 text-sm font-semibold">Artwork under review</h3>
+                <h3 className="mb-4 text-base font-semibold">Artwork under review</h3>
                 <div className="flex flex-wrap gap-2">
                   {artwork.map((url) => (
                     <ReviewImage key={url} src={url} label="Shared event artwork" />
@@ -373,7 +370,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
               </section>
             )}
             <section aria-label="Affected source records">
-              <h3 className="mb-2 text-sm font-semibold">
+              <h3 className="mb-4 text-base font-semibold">
                 {info.family === 'artwork'
                   ? 'Select findings covered by this decision'
                   : 'Related findings and current records'}
@@ -592,7 +589,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
             {Boolean(outcome.source_evidence) && (
               <section aria-label="Publisher evidence">
-                <h3 className="mb-2 text-sm font-semibold">Publisher evidence</h3>
+                <h3 className="mb-4 text-base font-semibold">Publisher evidence</h3>
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
@@ -656,7 +653,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
       </div>
       {/* Same order as ActionBar: Skip first, the primary action last on the
         thumb side, full width on a phone. */}
-      <footer className="sticky bottom-0 z-10 md:static flex shrink-0 items-center gap-2 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static flex shrink-0 items-center gap-2 border-t border-border bg-muted px-4 py-2 md:px-6">
         <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
           <SkipForward size={16} className="mr-2" />
           Skip

@@ -32,7 +32,7 @@ export function ReviewDecisionHeader({
   return (
     <section
       aria-label="Decision summary"
-      className="shrink-0 space-y-4 border-b border-border px-4 py-4 md:px-6"
+      className="shrink-0 space-y-4 border-b border-border bg-card px-4 py-6 md:px-6"
     >
       <div className="flex items-start gap-4">
         {onBack && (
@@ -49,10 +49,10 @@ export function ReviewDecisionHeader({
         )}
         {image && <ReviewThumb src={image} name={item.title} size="md" />}
         <div className="min-w-0 flex-1">
-          <h2 className="break-words font-sans text-base font-semibold leading-snug">
+          <h2 className="break-words font-sans text-headline font-bold tracking-tight">
             {item.title}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{reviewQuestion(item)}</p>
+          <p className="mt-2 text-base font-medium">{reviewQuestion(item)}</p>
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {[...new Set(metadata)].join(' · ')}
             {item.overdue && ' · overdue'}
@@ -61,7 +61,7 @@ export function ReviewDecisionHeader({
         {item.entity_id && item.entity_table && (
           <Button
             size="sm"
-            variant="ghost"
+            variant="outline"
             className="min-h-10 shrink-0"
             data-review-action="edit"
             disabled={busy}

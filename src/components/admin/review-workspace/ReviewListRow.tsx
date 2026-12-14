@@ -24,11 +24,13 @@ export function ReviewGroupHeader({
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex min-h-10 w-full items-center gap-2 border-b border-border px-4 text-left text-xs font-semibold text-muted-foreground hover:text-foreground"
+      className="sticky top-0 z-10 flex min-h-10 w-full items-center gap-2 bg-muted px-4 text-left text-xs font-semibold text-foreground"
     >
       <Icon size={14} className="shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate">{question}</span>
-      <span className="shrink-0 tabular-nums text-muted-foreground">{count}</span>
+      <span className="shrink-0 rounded-badge bg-card px-2 py-0.5 tabular-nums text-foreground">
+        {count}
+      </span>
     </button>
   );
 }
@@ -67,19 +69,27 @@ export function ReviewListRow({
       disabled={disabled}
       className={cn(
         'flex min-h-12 w-full items-center gap-2 border-b border-border px-4 py-1.5 text-left',
-        active ? 'bg-muted' : 'hover:bg-muted/60',
+        active ? 'bg-foreground text-background' : 'hover:bg-muted/60',
       )}
     >
       {image && <ReviewThumb src={image} name={item.title} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{item.title}</span>
-        <span className="block truncate text-xs text-muted-foreground">
+        <span
+          className={cn(
+            'block truncate text-xs',
+            active ? 'text-background/80' : 'text-muted-foreground',
+          )}
+        >
           {detail ?? reviewTypeLabel(item)}
           {item.overdue && ' · overdue'}
         </span>
         {active && blocker && (
           <span
-            className="block truncate text-xs text-muted-foreground"
+            className={cn(
+              'block truncate text-xs',
+              active ? 'text-background/80' : 'text-muted-foreground',
+            )}
             title={reviewBlockerAction(blocker)}
           >
             {reviewBlockerAction(blocker)}
@@ -87,7 +97,12 @@ export function ReviewListRow({
         )}
       </span>
       {age && (
-        <span className="shrink-0 self-start pt-0.5 text-xs tabular-nums text-muted-foreground">
+        <span
+          className={cn(
+            'shrink-0 self-start pt-0.5 text-xs tabular-nums',
+            active ? 'text-background/80' : 'text-muted-foreground',
+          )}
+        >
           {age}
         </span>
       )}

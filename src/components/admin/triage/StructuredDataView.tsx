@@ -300,9 +300,9 @@ export function StructuredFieldEditor({
 
   return (
     <section aria-labelledby="review-fields-heading" className="border-t border-border">
-      <div className="flex items-center justify-between gap-2 bg-muted/40 px-4 py-2">
+      <div className="flex items-center justify-between gap-2 bg-muted px-4 py-4">
         <div>
-          <h3 id="review-fields-heading" className="text-13 font-semibold">
+          <h3 id="review-fields-heading" className="text-base font-semibold">
             Review fields
           </h3>
           <p className="text-2xs text-muted-foreground">
@@ -316,7 +316,7 @@ export function StructuredFieldEditor({
           </Button>
         )}
       </div>
-      <div className="grid gap-x-4 gap-y-4 p-2 xl:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-4 p-4 xl:grid-cols-2">
         {entries.map(([key, original]) => {
           const value = key in drafts ? drafts[key] : original;
           const controlKind = fieldControlKind(entityType, key);
@@ -327,7 +327,7 @@ export function StructuredFieldEditor({
               key={key}
               className={`min-w-0 space-y-1 ${isLong || controlKind === 'location' || (typeof original === 'object' && !Array.isArray(original)) ? 'xl:col-span-2' : ''}`}
             >
-              <span className="flex items-center gap-2 text-2xs font-medium text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 {humanizeField(key)}
                 {key in drafts && <span className="text-foreground">Edited</span>}
               </span>

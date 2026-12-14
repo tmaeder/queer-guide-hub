@@ -311,11 +311,11 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   }
   return (
     <section
-      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
+      className="flex min-h-full flex-col bg-card md:h-full md:min-h-0"
       aria-label={`Review ${item.title}`}
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
-      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
+      <div className="flex-1 px-4 py-6 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {cruise && (
           <CruiseSubmissionPanel
             submissionId={cruiseSubmissionId(item)}
@@ -337,7 +337,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
         {repair && <RepairSteps item={item} guidance={repair} />}
         {workflow === 'brand-ownership' && (
           <fieldset className="mb-4">
-            <legend className="mb-1 text-xs font-semibold">
+            <legend className="mb-4 text-base font-semibold">
               Up for review: which claims are true?
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -413,7 +413,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             <div className="mt-2 space-y-4">
               {evidenceEntries.map(([key, value]) => (
                 <div key={key}>
-                  <h3 className="mb-2 text-sm font-semibold">
+                  <h3 className="mb-4 text-base font-semibold">
                     {key === 'current_value'
                       ? 'Value at proposal time'
                       : key === 'proposed_value'
@@ -427,7 +427,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           </details>
           {workflow === 'org-link-review' && (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-semibold">Business to link</legend>
+              <legend className="mb-4 text-base font-semibold">Business to link</legend>
               <GovernanceSelectField
                 value={adoptionChoice}
                 ariaLabel="Business adoption strategy"
@@ -563,7 +563,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
         </div>
       </div>
-      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-muted px-4 py-2 md:px-6">
         {(error || validation) && (
           <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
