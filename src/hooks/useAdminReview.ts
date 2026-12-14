@@ -360,6 +360,7 @@ export function useReviewDecision() {
       void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
       void qc.invalidateQueries({ queryKey: ['review-case-details'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-summary'] });
+      void qc.invalidateQueries({ queryKey: ['admin-review-machine'] });
       void qc.invalidateQueries({ queryKey: ['admin-counts'] });
       void qc.invalidateQueries({ queryKey: ['triage-queue'] });
       void qc.invalidateQueries({ queryKey: ['admin-feedback-board'] });

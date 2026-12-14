@@ -422,7 +422,7 @@ function StandardReviewQueue() {
         <ReviewAutomationPanel
           summary={summary}
           onInspect={(scope, source) =>
-            changeParams({ view: null, scope, queue: source ?? null, family: null })
+            changeParams({ view: null, scope, queue: source ?? null, family: null, q: null })
           }
         />
       ) : (
