@@ -45,6 +45,16 @@ INSERT INTO tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status) SE
 INSERT INTO kink_filter_terms(tag_id,term_group,sort,applies_to,public_without_18,enabled,amenity_slug)
  SELECT id,CASE WHEN slug='darkroom' THEN 'feature' ELSE 'kink' END,10,ARRAY['events','venues'],false,true,CASE WHEN slug='darkroom' THEN slug END
  FROM unified_tags WHERE slug IN ('bondage','fisting','piss-play','bdsm','leather','darkroom');
+CREATE FUNCTION public.normalize_uta_entity_type() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE v_norm text:=lower(btrim(coalesce(NEW.entity_type,'')));
+BEGIN
+ NEW.entity_type:=CASE v_norm WHEN 'news_article' THEN 'news' WHEN 'venue' THEN 'venues'
+ WHEN 'hotels' THEN 'hotel' WHEN 'personalities' THEN 'personality' WHEN 'marketplace' THEN 'marketplace_listing'
+ WHEN 'events' THEN 'event' WHEN 'cities' THEN 'city' WHEN 'countries' THEN 'country'
+ WHEN 'queer_village' THEN 'village' WHEN 'group' THEN 'community_group' ELSE v_norm END;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER trg_uta_normalize_entity_type BEFORE INSERT OR UPDATE ON public.unified_tag_assignments FOR EACH ROW EXECUTE FUNCTION public.normalize_uta_entity_type();
 \ir ../migrations/20261214092351_evidence_backed_entity_tagging.sql
 \ir ../migrations/20261214092358_entity_tag_discovery_and_reviews.sql
 \ir ../migrations/20261214094023_entity_tag_alias_lookup_indexes.sql
@@ -52,6 +62,9 @@ INSERT INTO kink_filter_terms(tag_id,term_group,sort,applies_to,public_without_1
 \ir ../migrations/20261214095250_entity_tag_candidate_plan_cache.sql
 \ir ../migrations/20261214100457_entity_tag_reconcile_statement_batches.sql
 \ir ../migrations/20261214100944_entity_tag_reconcile_bounded_schedule.sql
+\ir ../migrations/20261214101920_entity_tag_venue_namespace_compatibility.sql
+\ir ../migrations/20261214102053_entity_tag_piss_room_evidence.sql
+\ir ../migrations/20261214102542_entity_tag_discovery_count_plan.sql
 CREATE TRIGGER venue_graph AFTER INSERT OR UPDATE OR DELETE ON venue_tag_assignments FOR EACH ROW EXECUTE FUNCTION sync_venue_tag_assignment_graph();
 
 CREATE FUNCTION public.check_true(boolean,text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF $1 IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',$2; END IF; END$$;
@@ -72,6 +85,8 @@ SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('venue','Ordinar
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('event','Bondage and fisting','',NULL) WHERE auto_apply),'missing external source requires review');
 SELECT check_true((SELECT count(*)=1 FROM entity_tag_candidates('event','Latex fetish night','','https://example.org') WHERE auto_apply AND slug='latex'),'latex stays distinct');
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('event','Latex fetish night','','https://example.org') WHERE slug='rubber'),'latex not silently rubber');
+SELECT check_true((SELECT count(*)=1 FROM entity_tag_candidates('venue','The Club','Slings, piss room and cabins.','https://example.org') WHERE auto_apply AND slug='piss-play' AND context='facility'),'dedicated piss room is explicit play evidence');
+SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('venue','Pissouri Beach','Public beach with watersports.','https://example.org') WHERE auto_apply AND slug='piss-play'),'place names and recreational watersports do not imply kink');
 SELECT check_true((SELECT count(*)=1 FROM entity_tag_candidates('event','Piss fetish party','','https://example.org') WHERE auto_apply AND slug='piss-play'),'piss assigned explicitly');
 
 INSERT INTO events(title,description,website) VALUES('Bondage and fisting workshop','Piss play and spanking sessions.','https://example.org/event');
@@ -143,6 +158,32 @@ UPDATE organizations SET tags=ARRAY['fisting'] WHERE name='Reviewed organisation
 SELECT check_true((SELECT q.status='approved' FROM tag_suggestions q JOIN organizations o ON o.id=q.entity_id WHERE o.name='Reviewed organisation'),'explicit new human choice supersedes rejection');
 SET LOCAL test.admin='false';
 SET LOCAL test.uid='';
+INSERT INTO venues(name,description,website) VALUES('Visible bondage venue','Dedicated bondage rooms.','https://example.org/venue');
+SELECT check_true((SELECT count(*)=1 FROM get_entity_tag_facets('venue',(SELECT id FROM venues WHERE name='Visible bondage venue')) WHERE slug='bondage'),'venue facets accept established plural assignments');
+SELECT check_true((SELECT count(*)=1 FROM entity_tag_options('venue','kink') WHERE slug='bondage'),'venue counts accept established plural assignments');
+SELECT set_config('test.venue_assignment',(SELECT a.id::text FROM unified_tag_assignments a JOIN venues v ON v.id=a.entity_id WHERE v.name='Visible bondage venue' AND a.entity_type='venues'),true);
+UPDATE venues SET tags=tags WHERE name='Visible bondage venue';
+SELECT check_true((SELECT a.id::text=current_setting('test.venue_assignment') FROM unified_tag_assignments a JOIN venues v ON v.id=a.entity_id WHERE v.name='Visible bondage venue'),'venue sync preserves canonical assignment row');
+INSERT INTO venues(name) VALUES('Legacy venue review');
+INSERT INTO tag_suggestions(entity_id,entity_type,tag_id,suggested_tag_name,status,metadata)
+ SELECT v.id,'venues',t.id,t.slug,'pending','{"source_url":"https://example.org/venue-review","context":"facility"}'
+ FROM venues v,unified_tags t WHERE v.name='Legacy venue review' AND t.slug='fisting';
+SET LOCAL test.admin='true';
+SET LOCAL test.uid='11111111-1111-1111-1111-111111111111';
+SELECT api_private.approve_tag_suggestions(ARRAY[(SELECT q.id FROM tag_suggestions q JOIN venues v ON v.id=q.entity_id WHERE v.name='Legacy venue review')]);
+SELECT check_true((SELECT tags @> ARRAY['fisting'] FROM venues WHERE name='Legacy venue review'),'plural venue approval projects array');
+SELECT check_true((SELECT a.reviewed_at IS NOT NULL AND a.assignment_context='facility' FROM unified_tag_assignments a JOIN venues v ON v.id=a.entity_id WHERE v.name='Legacy venue review' AND a.entity_type='venues'),'plural venue approval protects canonical assignment');
+SET LOCAL test.admin='false';
+SET LOCAL test.uid='';
+UPDATE venues SET tags='{}' WHERE name='Legacy venue review';
+SELECT check_true((SELECT tags @> ARRAY['fisting'] FROM venues WHERE name='Legacy venue review'),'import preserves reviewed plural venue assignment');
+UPDATE tag_suggestions q SET status='rejected' FROM venues v WHERE v.id=q.entity_id AND v.name='Legacy venue review';
+SELECT check_true((SELECT cardinality(tags)=0 FROM venues WHERE name='Legacy venue review'),'plural venue rejection retracts array');
+SELECT check_true((SELECT count(*)=0 FROM unified_tag_assignments a JOIN venues v ON v.id=a.entity_id WHERE v.name='Legacy venue review'),'plural venue rejection retracts assignment');
+INSERT INTO unified_tag_assignments(tag_id,entity_id,entity_type)
+ SELECT t.id,e.id,'event' FROM unified_tags t,events e WHERE t.slug='comedy' AND e.title='Ordinary social';
+SELECT check_true((SELECT count(*)=0 FROM entity_tag_options('event',NULL) WHERE slug='comedy'),'counts exclude orphan links absent from filter arrays');
+SELECT check_true((SELECT count(*)=0 FROM entity_tag_options('venue','kink') WHERE slug='fisting'),'counts exclude gated venue interests');
 SELECT check_true(NOT has_function_privilege('anon','public.run_entity_tag_reconcile(integer,text)','execute'),'anonymous mutation denied');
 SELECT check_true(NOT has_function_privilege('authenticated','api_private.queue_entity_tag(text,uuid,uuid,text,jsonb)','execute'),'internal queue helper inaccessible');
 GRANT SELECT ON events,venues,organizations,unified_tags,unified_tag_assignments,entity_tag_rules TO anon;
