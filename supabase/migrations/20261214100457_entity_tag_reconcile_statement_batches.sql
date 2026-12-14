@@ -56,4 +56,3 @@ SELECT * FROM (
  PERFORM set_config('app.entity_tag_mode',prior_mode,true);
  RETURN jsonb_build_object('processed',processed,'changed',changed);
 END $$;
-

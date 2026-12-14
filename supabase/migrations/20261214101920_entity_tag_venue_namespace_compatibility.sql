@@ -151,4 +151,3 @@ BEGIN
   RETURN approved_count;
 END;
 $function$;
-

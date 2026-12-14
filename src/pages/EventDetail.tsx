@@ -60,7 +60,7 @@ import {
   useSingleActiveSection,
   type SingleSectionDef,
 } from '@/components/transit/singleSectionModel';
-import { TagChipRow } from '@/components/tags/TagChipRow';
+import { EntityTagGroups } from '@/components/tags/EntityTagGroups';
 import SafetyAlertBanner from '@/components/country/SafetyAlertBanner';
 import { EventObservanceChip } from '@/components/events/EventObservanceChip';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
@@ -557,7 +557,7 @@ export default function EventDetail() {
               </div>
             )}
             {event.tags && event.tags.length > 0 && (
-              <TagChipRow tags={event.tags} max={6} more="expand" />
+              <EntityTagGroups type="event" id={event.id} fallbackTags={event.tags} />
             )}
             <ErrorBoundary section="event-for-you" fallback={null}>
               <EventForYou

@@ -7,6 +7,9 @@ import { render } from '@testing-library/react';
 vi.mock('@/hooks/useUnifiedTags', () => ({
   useUnifiedTags: () => ({ tags: [], loading: false, fetchTags: vi.fn() }),
 }));
+vi.mock('@/hooks/useEntityTagging', () => ({
+  useEntityTagOptions: () => ({ data: [], isLoading: false }),
+}));
 vi.mock('@/hooks/useAccessibilityAttributes', () => ({
   useAccessibilityAttributes: () => ({ data: [], isLoading: false }),
 }));

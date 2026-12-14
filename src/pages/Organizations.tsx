@@ -28,6 +28,8 @@ import {
 } from '@/hooks/useOrganization';
 import { useHomeRegion } from '@/hooks/useHomeRegion';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { EntityTagFilter } from '@/components/tags/EntityTagFilter';
+import { KinkFilterGroup } from '@/components/kink/KinkFilterGroup';
 
 type Tab = { id: string; label: string; role?: OrgRole; icon?: typeof LifeBuoy };
 
@@ -128,6 +130,7 @@ export default function Organizations() {
   // ISO-2 code, filtered by `list_organizations(p_country_code)` server-side.
   const country = searchParams.get('country')?.toUpperCase() || '';
   const countryCode = country || undefined;
+  const selectedTags = (searchParams.get('tags') ?? '').split(',').filter(Boolean);
   const { data: countries = [] } = useOrganizationCountries();
   const region = useHomeRegion();
   const nearCode = region.countryCode?.toUpperCase() ?? '';
@@ -158,7 +161,7 @@ export default function Organizations() {
   };
   const tabs = TABS.filter((t) => !PROBED.has(t.id) || probeHit[t.id] || t.id === active);
 
-  const showOverview = active === 'all' && !q;
+  const showOverview = active === 'all' && !q && selectedTags.length === 0;
   // Same query keys as OverviewSection, so React Query dedupes them.
   const overview = {
     support: useOrganizationsList({
@@ -201,13 +204,14 @@ export default function Organizations() {
   ];
   const { data: orgs = [], isLoading } = useOrganizationsList({
     role,
+    tags: selectedTags,
     q: q || undefined,
     countryCode,
     limit: 100,
     enabled: !showOverview,
   });
 
-  const updateParams = (next: { role?: string; q?: string; country?: string }) =>
+  const updateParams = (next: { role?: string; q?: string; country?: string; tags?: string[] }) =>
     setSearchParams(
       (prev) => {
         const p = new URLSearchParams(prev);
@@ -222,6 +226,10 @@ export default function Organizations() {
         if (next.country !== undefined) {
           if (next.country) p.set('country', next.country);
           else p.delete('country');
+        }
+        if (next.tags !== undefined) {
+          if (next.tags.length) p.set('tags', next.tags.join(','));
+          else p.delete('tags');
         }
         return p;
       },
@@ -275,6 +283,25 @@ export default function Organizations() {
       </header>
 
       <PublicPagePhoto slug="organizations" />
+
+      <div className="mb-6 flex flex-col gap-4">
+        <EntityTagFilter
+          type="organization"
+          selected={selectedTags}
+          onChange={(tags) => updateParams({ tags })}
+        />
+        <KinkFilterGroup
+          target="organizations"
+          selected={selectedTags}
+          onToggle={(slug) =>
+            updateParams({
+              tags: selectedTags.includes(slug)
+                ? selectedTags.filter((tag) => tag !== slug)
+                : [...selectedTags, slug],
+            })
+          }
+        />
+      </div>
 
       <div className="mb-2 flex flex-wrap gap-2">
         <label className="flex h-11 min-w-0 basis-full items-center gap-2 bg-card px-4 shadow-soft rounded-container sm:basis-0 sm:flex-1">

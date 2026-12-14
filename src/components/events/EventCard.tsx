@@ -250,7 +250,7 @@ export const EventCard = memo(function EventCard({
                 </div>
               )}
               {cardTags.length > 0 && (
-                <TagChipRow tags={cardTags} max={2} size="sm" className="mt-2" linkless />
+                <TagChipRow tags={cardTags} max={4} size="sm" className="mt-2" linkless />
               )}
               <SocialSignalBar
                 className="mt-2"

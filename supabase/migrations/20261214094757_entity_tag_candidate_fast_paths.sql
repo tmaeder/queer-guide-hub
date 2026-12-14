@@ -68,4 +68,3 @@ LANGUAGE sql STABLE SET search_path TO '' AS $$
  SELECT tag_id,slug,facet,ctx,left(sentence,1000),p_url,supported,
         md5(tag_id::text||'|'||ctx||'|'||sentence||'|'||coalesce(p_url,'')) FROM best;
 $$;
-

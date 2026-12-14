@@ -39,4 +39,3 @@ BEGIN
         md5(tag_id::text||'|'||ctx||'|'||sentence||'|'||coalesce(p_url,'')) FROM best;
 END;
 $$;
-

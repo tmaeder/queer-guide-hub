@@ -25,4 +25,3 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $$
    AND (t.is_sensitive IS NOT TRUE OR k.enabled OR auth.uid() IS NOT NULL)
  ORDER BY c.entity_count DESC,t.name LIMIT 300;
 $$;
-

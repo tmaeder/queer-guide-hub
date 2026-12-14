@@ -80,4 +80,3 @@ END $$;
 -- Rotate directories; every transaction stays below the worker timeout.
 SELECT cron.schedule('entity_tag_reconcile','* * * * *',
  $job$SELECT public.run_entity_tag_reconcile(100,(ARRAY['event','venue','organization'])[1+(extract(epoch FROM now())::bigint/60%3)::integer]);$job$);
-
