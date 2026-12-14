@@ -89,14 +89,19 @@ Deno.test('an unknown/omitted class defaults to account, the safest', () => {
   assert(!/href=["']https:\/\/x\.test\/u["']/.test(html), 'default class must not be treated as bulk');
 });
 
-Deno.test('the footer band carries reason and postal address', () => {
+// The footer once printed a private home address. No email may carry a street
+// address: a postcode followed by a place name.
+const POSTCODE = /\b\d{4,5}\s+[A-ZÄÖÜ][a-zäöü]+/;
+
+Deno.test('the footer band carries the reason and no postal address', () => {
   const html = wrapHtml('<p>hi</p>', BRANDING, {
     reason: 'You get this because you saved a trip.',
     preferencesUrl: 'https://queer.guide/profile/settings',
   });
   assertStringIncludes(html, 'You get this because you saved a trip.');
-  assertStringIncludes(html, 'Z&uuml;rich'.replace('&uuml;', 'ü'));
   assertStringIncludes(html, 'Email preferences');
+  assert(!POSTCODE.test(html), 'html footer must not carry a postal address');
+  assert(!POSTCODE.test(toPlainText('<p>hi</p>', { reason: 'Because.' })), 'text footer must not carry a postal address');
 });
 
 Deno.test('user content is escaped into the shell', () => {
