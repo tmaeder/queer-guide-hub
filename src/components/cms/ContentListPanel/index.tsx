@@ -335,7 +335,11 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           <p className="text-sm text-muted-foreground tabular-nums">
             {c.loading
               ? 'Loading records…'
-              : `${c.totalCount.toLocaleString()} ${(c.totalCount === 1 ? config.label.singular : config.label.plural).toLowerCase()}`}
+              : c.countLoading
+                ? 'Counting records…'
+                : c.loadError
+                  ? 'Record count unavailable'
+                  : `${c.totalCount.toLocaleString()} ${(c.totalCount === 1 ? config.label.singular : config.label.plural).toLowerCase()}`}
           </p>
           <div className="flex items-center justify-end gap-2">
             <AdminToolsPopover label="List tools">
@@ -405,7 +409,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
               AdminArchetypeHeader has no such slot (that is AdminIndexFrame's,
               and adopting the full body contract here would mean restructuring
               five view modes in a layout diff). */}
-              {!c.loading && (
+              {!c.loading && !c.countLoading && !c.loadError && (
                 <Badge
                   variant="secondary"
                   className="h-[22px] text-xs font-semibold"
@@ -619,7 +623,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           config={config}
           items={c.items}
           loading={c.loading}
-          totalCount={c.totalCount}
+          totalCount={c.countLoading || c.loadError ? 0 : c.totalCount}
           page={c.page}
           rowsPerPage={c.rowsPerPage}
           setPage={c.setPage}
@@ -693,7 +697,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         <ListPagination
           page={c.page}
           rowsPerPage={c.rowsPerPage}
-          totalCount={c.totalCount}
+          totalCount={c.countLoading || c.loadError ? 0 : c.totalCount}
           setPage={c.setPage}
           setRowsPerPage={c.setRowsPerPage}
           hidden={c.items.length === 0}

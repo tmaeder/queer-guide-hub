@@ -80,7 +80,9 @@ export function useContentListController({
   const [items, setItems] = useState<ListItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [countLoading, setCountLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const loadVersion = useRef(0);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
@@ -209,7 +211,9 @@ export function useContentListController({
 
   // Data loading
   const loadItems = useCallback(async () => {
+    const request = ++loadVersion.current;
     setLoading(true);
+    setCountLoading(false);
     setLoadError(null);
     try {
       if (source?.error) throw new Error(source.error);
@@ -227,16 +231,17 @@ export function useContentListController({
         setTotalCount(result.total);
       } else if (contentTypeId && config) {
         // eslint-disable-next-line react-hooks/immutability -- function declared below; effect/callback fires after render so the binding is initialized when called.
-        await loadSingleType(config);
+        await loadSingleType(config, request);
       } else {
         // eslint-disable-next-line react-hooks/immutability -- function declared below; effect/callback fires after render so the binding is initialized when called.
         await loadAllTypes();
       }
     } catch (err) {
+      if (request !== loadVersion.current) return;
       console.error('Error loading content:', err);
       setLoadError(err instanceof Error ? err.message : 'Could not load records.');
     } finally {
-      setLoading(false);
+      if (request === loadVersion.current) setLoading(false);
     }
     // mergedView belongs in these deps or the toggle renders and does nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- helpers below, deps control re-fetching
@@ -256,7 +261,7 @@ export function useContentListController({
     mergedView,
   ]);
 
-  async function loadSingleType(ct: ContentTypeConfig) {
+  async function loadSingleType(ct: ContentTypeConfig, request: number) {
     const from = page * rowsPerPage;
     const to = from + rowsPerPage - 1;
 
@@ -278,35 +283,62 @@ export function useContentListController({
     // Filters on a child table (organisations "with a venue in city X") need
     // their `!inner` embed in the select before any filter is applied.
     const embedded = resolveEmbeddedFilters(select, filters, ct.fields);
-    let query = supabase
-      .from(ct.tableName as 'events')
-      .select(embedded.select, { count: 'exact' })
-      .range(from, to);
-    query = applySorts(query as never, sorts, resolveSortField) as typeof query;
+    const buildQuery = (countOnly: boolean) => {
+      let query = supabase
+        .from(ct.tableName as 'events')
+        .select(embedded.select, countOnly ? { count: 'exact', head: true } : {});
+      if (!countOnly) {
+        query = query.range(from, to);
+        query = applySorts(query as never, sorts, resolveSortField) as typeof query;
+      }
 
-    if (debouncedSearch) {
-      query = applyContentSearch(query as never, ct, debouncedSearch) as typeof query;
-    }
+      if (debouncedSearch) {
+        query = applyContentSearch(query as never, ct, debouncedSearch) as typeof query;
+      }
 
-    // Every filter goes through the shared translator. The previous inline
-    // version had five type branches and silently skipped everything else, so
-    // filtering on an autocomplete/url/textarea did nothing at all.
-    query = applyFilters(query as never, embedded.filters) as typeof query;
-    query = applyEmbeddedFilterScopes(query as never, embedded.scopes) as typeof query;
-    // After the user's own filters, so an explicit filter on the archive column
-    // still composes rather than being overwritten.
-    query = applyArchivedView(query as never, ct.lifecycle?.archive, archivedView) as typeof query;
-    // Orthogonal to the archive slice, so it composes rather than replaces:
-    // a row can be archived AND merged away.
-    query = applyMergedView(query as never, ct.merge, mergedView) as typeof query;
-    // Scope count embeds (e.g. a city's `venues(count)`) to the embedded
-    // type's default slice, so the number matches the list it links to.
-    for (const { embed, type } of ct.listCountsAfterPagination ? [] : (ct.listEmbedScopes ?? [])) {
-      query = applyEmbeddedLiveScope(query as never, embed, type) as typeof query;
-    }
+      // Every filter goes through the shared translator. The previous inline
+      // version had five type branches and silently skipped everything else, so
+      // filtering on an autocomplete/url/textarea did nothing at all.
+      query = applyFilters(query as never, embedded.filters) as typeof query;
+      query = applyEmbeddedFilterScopes(query as never, embedded.scopes) as typeof query;
+      // After the user's own filters, so an explicit filter on the archive column
+      // still composes rather than being overwritten.
+      query = applyArchivedView(
+        query as never,
+        ct.lifecycle?.archive,
+        archivedView,
+      ) as typeof query;
+      // Orthogonal to the archive slice, so it composes rather than replaces:
+      // a row can be archived AND merged away.
+      query = applyMergedView(query as never, ct.merge, mergedView) as typeof query;
+      // Scope count embeds (e.g. a city's `venues(count)`) to the embedded
+      // type's default slice, so the number matches the list it links to.
+      for (const { embed, type } of ct.listCountsAfterPagination
+        ? []
+        : (ct.listEmbedScopes ?? [])) {
+        query = applyEmbeddedLiveScope(query as never, embed, type) as typeof query;
+      }
+      return query;
+    };
 
-    const { data, error, count } = await query;
+    setCountLoading(true);
+    void Promise.resolve(buildQuery(true))
+      .then(({ count, error }) => {
+        if (request !== loadVersion.current) return;
+        if (error) throw error;
+        setTotalCount(count ?? 0);
+      })
+      .catch((error: unknown) => {
+        if (request !== loadVersion.current) return;
+        setLoadError(error instanceof Error ? error.message : 'Could not load record count.');
+      })
+      .finally(() => {
+        if (request === loadVersion.current) setCountLoading(false);
+      });
+
+    const { data, error } = await buildQuery(false);
     if (error) throw error;
+    if (request !== loadVersion.current) return;
 
     const rows = (data ?? []) as unknown as Record<string, unknown>[];
     if (rows.length && pageCounts.length) {
@@ -336,8 +368,8 @@ export function useContentListController({
     }
     const mapped = rows.map((row) => toListItem(row, ct));
 
+    if (request !== loadVersion.current) return;
     setItems(mapped);
-    setTotalCount(count ?? 0);
   }
 
   async function loadAllTypes() {
@@ -527,6 +559,7 @@ export function useContentListController({
     onCreate,
     items,
     totalCount,
+    countLoading,
     loading: loading || Boolean(source?.loading),
     loadError,
     search,

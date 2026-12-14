@@ -1,20 +1,25 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), mutateRpc: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'staff' } }) }));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedSupabase: { rpc: mocks.rpc },
-  untypedRpc: vi.fn(),
+  untypedRpc: mocks.mutateRpc,
   untypedFrom: vi.fn(),
 }));
 vi.mock('@/hooks/useSearchIntelligence', () => ({
   callSearchIntelligence: vi.fn(),
   createTagFromProposal: vi.fn(),
 }));
-import { useAdminReview, useAdminReviewSummary } from '../useAdminReview';
+import {
+  useAdminReview,
+  useAdminReviewSummary,
+  useReviewDecision,
+  type ReviewItem,
+} from '../useAdminReview';
 
 function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -24,6 +29,28 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('removes a saved decision immediately while preserving other queues and failed decisions', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const item = { id: 'pair', queue_type: 'dedup-review', meta: {} } as ReviewItem;
+    const unrelated = { ...item, queue_type: 'feedback' };
+    const key = ['admin-review', 'staff', { scope: 'human' }];
+    client.setQueryData(key, { items: [item, unrelated], total: 2 });
+    const { result } = renderHook(() => useReviewDecision(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    mocks.mutateRpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await act(() => result.current.mutateAsync({ item, action: 'approve' }));
+    expect(client.getQueryData(key)).toMatchObject({ items: [unrelated], total: 1 });
+    mocks.mutateRpc.mockResolvedValue({ data: null, error: { message: 'Refused' } });
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({ item: unrelated, action: 'reject' }),
+      ).rejects.toThrow('Refused');
+    });
+    expect(client.getQueryData(key)).toMatchObject({ items: [unrelated], total: 1 });
+  });
   it('loads sidebar counts without fetching or hydrating a queue page', async () => {
     const summary = {
       decisions_total: 12,

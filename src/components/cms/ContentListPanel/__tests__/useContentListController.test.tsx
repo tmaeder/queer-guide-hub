@@ -23,13 +23,22 @@ const fixtures = vi.hoisted(() => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => {
+      let allTypes = false;
       const chain: Record<string, unknown> = {};
       chain.select = () => chain;
       chain.eq = () => chain;
       chain.order = () => chain;
-      chain.range = () => Promise.resolve({ data: [], error: null, count: 0 });
-      chain.limit = () =>
-        Promise.resolve({ data: fixtures.rows, error: null, count: fixtures.rows.length });
+      chain.range = () => chain;
+      chain.limit = () => {
+        allTypes = true;
+        return chain;
+      };
+      chain.then = (resolve: (value: unknown) => void) =>
+        resolve({
+          data: allTypes ? fixtures.rows : [],
+          error: null,
+          count: allTypes ? fixtures.rows.length : 0,
+        });
       return chain;
     },
   },
@@ -46,11 +55,12 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('useContentListController', () => {
-  it('returns initial state', () => {
+  it('loads initial state without a query error', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
       wrapper,
     });
-    expect(result.current).toBeDefined();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.loadError).toBeNull();
   });
 
   it('keeps raw source values in the all-content list for inline editing', async () => {

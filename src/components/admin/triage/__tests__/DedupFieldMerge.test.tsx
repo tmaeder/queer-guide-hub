@@ -70,6 +70,19 @@ beforeEach(() => {
 });
 
 describe('per-field merge', () => {
+  it('refreshes stale queue data without retrying a closed pair', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'review pair is no longer open' } });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    render(
+      <QueryClientProvider client={client}>
+        <DedupFieldMerge reviewId="closed" keepId="keep" answers={{}} onChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('already reviewed or merged');
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['admin-review'] });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
   it('previews automatic fills, preserves independent choices, and sends them through the shared decision path', async () => {
     const action = mount();
     const address = await screen.findByRole('group', { name: 'address' });
@@ -123,9 +136,10 @@ describe('per-field merge', () => {
   });
 
   it('offers retry when fields cannot load', async () => {
-    rpc.mockResolvedValueOnce({ data: null, error: new Error('offline') });
+    rpc.mockResolvedValue({ data: null, error: new Error('offline') });
     mount();
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load field choices');
+    rpc.mockResolvedValue({ data: preview, error: null });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('group', { name: 'address' })).toBeInTheDocument();
   });
