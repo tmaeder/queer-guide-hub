@@ -96,9 +96,9 @@ export function RecordPreview({
           </p>
           <p className="text-xs text-muted-foreground">{flag.reason}</p>
           {'proposed' in flag ? (
-            <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Now</p>
+                <p className="text-xs text-muted-foreground">Current</p>
                 {empty(record[flag.field]) ? (
                   <p className="text-muted-foreground">Empty</p>
                 ) : (
@@ -106,7 +106,7 @@ export function RecordPreview({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">After</p>
+                <p className="text-xs text-muted-foreground">Proposed</p>
                 <div className="font-semibold">
                   <StructuredValue value={flag.proposed ?? null} field={flag.field} />
                 </div>
@@ -122,26 +122,29 @@ export function RecordPreview({
         </div>
       ))}
       {(image || rest.length > 0) && (
-        <h3 className="pt-2 text-xs font-semibold">Preview{location ? ` · ${location}` : ''}</h3>
-      )}
-      {image && <ReviewImage src={image} label={`Image of ${title}`} />}
-      {rest.length > 0 && (
-        <dl className="space-y-1">
-          {rest.map((key) => (
-            <div key={key} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2 text-sm">
-              <dt className="text-xs text-muted-foreground">{label(key)}</dt>
-              <dd
-                className={
-                  key === 'description' || key === 'bio' || key === 'lgbti_details'
-                    ? 'line-clamp-4 break-words leading-relaxed'
-                    : 'break-words'
-                }
-              >
-                <StructuredValue value={record[key]} field={key} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <details open={flags.length ? undefined : true} className="border-t border-border pt-4">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+            Record details{location ? ` · ${location}` : ''}
+          </summary>
+          <div className="mt-4 space-y-4">
+            {image && <ReviewImage src={image} label={`Image of ${title}`} />}
+            {rest.length > 0 && (
+              <dl className="space-y-4">
+                {rest.map((key) => (
+                  <div
+                    key={key}
+                    className="grid gap-1 text-sm sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <dt className="text-xs text-muted-foreground">{label(key)}</dt>
+                    <dd className="min-w-0 whitespace-pre-wrap break-words leading-relaxed">
+                      <StructuredValue value={record[key]} field={key} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </details>
       )}
     </section>
   );

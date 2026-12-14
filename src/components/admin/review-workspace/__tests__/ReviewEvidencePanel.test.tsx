@@ -69,7 +69,7 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Preview · Zürich, Switzerland')).toBeVisible();
+    expect(screen.getByText('Record details · Zürich, Switzerland')).toBeVisible();
     expect(screen.getByText('42 Main Street')).toBeVisible();
     expect(screen.getByText(/We have moved/)).toBeVisible();
     fireEvent.click(screen.getByText(/Existence signals/));
@@ -95,8 +95,8 @@ describe('review evidence', () => {
         }}
       />,
     );
-    expect(screen.getByText('Now').parentElement).toHaveTextContent('bar');
-    expect(screen.getByText('After').parentElement).toHaveTextContent('cafe');
+    expect(screen.getByText('Current').parentElement).toHaveTextContent('bar');
+    expect(screen.getByText('Proposed').parentElement).toHaveTextContent('cafe');
   });
   it('does not treat arbitrary metadata or unsafe links as sources', () => {
     expect(reviewHttpUrl('javascript:alert(1)')).toBeNull();

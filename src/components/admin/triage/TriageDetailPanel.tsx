@@ -104,8 +104,10 @@ export function TriageDetailPanel({
   isActionLoading,
   hideHeader = false,
 }: TriageDetailPanelProps) {
-  const { data: entityData, isLoading: entityLoading } = useEntityData(item);
-  const { data: stagingData } = useStagingData(item);
+  const entityQuery = useEntityData(item);
+  const { data: entityData, isLoading: entityLoading } = entityQuery;
+  const stagingQuery = useStagingData(item);
+  const { data: stagingData } = stagingQuery;
   const updateStagingFields = useUpdateStagingReviewFields(item);
   const {
     externalConsoleFor,
@@ -216,7 +218,13 @@ export function TriageDetailPanel({
     linkingProgramme: Boolean(parentId),
     venueChoice,
   });
+  const previewQuery = item.queue_type === 'staging' ? stagingQuery : entityQuery;
+  const previewLoading =
+    !isDedup && Boolean(item.queue_type === 'staging' ? stagingQuery.isLoading : entityLoading);
+  const previewError = !isDedup ? previewQuery.error : null;
+  const previewUnavailable = previewLoading || Boolean(previewError);
   const approvalBlocked =
+    previewUnavailable ||
     unsavedCount > 0 ||
     (isDedup && namesake && !namesakeConfirmed) ||
     (requiresConfirm && !safetyConfirmed);
@@ -273,7 +281,18 @@ export function TriageDetailPanel({
         aria-label="Item details"
         className="flex-1 bg-background md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {entityLoading ? (
+        {previewError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-4 text-sm md:px-6"
+          >
+            <p>Could not load the current preview. Reload before approving.</p>
+            <Button size="sm" variant="outline" onClick={() => void previewQuery.refetch()}>
+              Reload preview
+            </Button>
+          </div>
+        )}
+        {previewLoading ? (
           <div className="flex items-center justify-center py-12">
             <TrackLoader size={20} />
           </div>
@@ -373,7 +392,11 @@ export function TriageDetailPanel({
                       <input
                         type="checkbox"
                         checked={namesakeConfirmed}
-                        onChange={(e) => onAnswersChange({ namesakeConfirmed: e.target.checked })}
+                        onChange={(e) =>
+                          onAnswersChange({
+                            namesakeConfirmed: e.target.checked,
+                          })
+                        }
                       />
                       I have confirmed these are the same person
                     </label>
@@ -509,11 +532,13 @@ export function TriageDetailPanel({
         // safety note: "this claim should not publish" must be the easy answer.
         <div className="sticky bottom-0 z-10 md:static border-t bg-background">
           <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
-            {unsavedCount > 0
-              ? 'Save or undo the inline corrections above before approving this item.'
-              : isDedup
-                ? 'Confirm the namesake check above to enable approving this merge.'
-                : 'Confirm the safety check above to enable publishing this note.'}
+            {previewUnavailable
+              ? 'Load the current preview before approving this item.'
+              : unsavedCount > 0
+                ? 'Save or undo the inline corrections above before approving this item.'
+                : isDedup
+                  ? 'Confirm the namesake check above to enable approving this merge.'
+                  : 'Confirm the safety check above to enable publishing this note.'}
           </p>
           <ActionBar
             notes={answers.notes ?? ''}
@@ -643,7 +668,12 @@ function VenuePairDecision({
   );
 }
 
-type PairSide = { id?: unknown; title?: unknown; start_date?: unknown; end_date?: unknown };
+type PairSide = {
+  id?: unknown;
+  title?: unknown;
+  start_date?: unknown;
+  end_date?: unknown;
+};
 
 const dayFmt = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',

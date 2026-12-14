@@ -13,7 +13,7 @@ create table public.admin_automations(slug text,enabled boolean);
 insert into public.admin_automations values('review_research',true);
 create table public.admin_review_cases(id uuid primary key,active boolean,fingerprint text,source_keys text[],item jsonb,read_risk text,work_stage text,
  created_at timestamptz default now()-interval '10 days',updated_at timestamptz default now(),next_attempt_at timestamptz default now()+interval '1 hour',
- outcome jsonb default '{}',member_count integer default 1);
+ outcome jsonb default '{}',member_count integer default 1, family text default 'record',members jsonb default '[]',read_confidence numeric default 0.8,research_status text,attempts integer default 1,last_attempt_at timestamptz);
 create table public.admin_review_automation_jobs(case_id uuid,fingerprint text,policy_version text,status text,attempts integer,outcome jsonb);
 create table public.admin_review_research_jobs(case_id uuid,fingerprint text,status text,attempts integer);
 create function api_private.review_job_needs_input(p_status text,p_attempts integer,p_outcome jsonb) returns boolean language sql immutable as $$
@@ -90,4 +90,47 @@ begin
  begin perform api_private.get_admin_review_work_summary();raise exception 'Nonstaff accepted';exception when insufficient_privilege then null;end;
  raise notice 'Shared summary: 260 policy comparisons, three staff roles, mixed-source isolation, totals, category counters, blocker ranking, machine activity and nonstaff refusal passed';
 end $test$;
+create function public.admin_review_authorized_source_keys() returns text[] language sql stable as $$
+ select array_agg(queue_key) from public.admin_review_sources where active and (
+ public.has_role_jwt('admin') or (min_role='moderator' and public.has_role_jwt('moderator'))
+ or(min_role='editor' and public.has_any_role_jwt(array['moderator','editor']::public.app_role[])))$$;
+create function api_private.admin_review_human_reason(text[],jsonb,text,text,boolean) returns text language sql immutable as $$select case when $5 then 'machine_failed' end$$;
+create function api_private.review_member_search_text(jsonb) returns text language sql immutable as $$
+ select lower(string_agg(coalesce(m->>'title','')||' '||coalesce(m->>'subtitle',''),' ')) from jsonb_array_elements($1)m$$;
+create table public.admin_review_recommendations(queue_type text,item_id text,recommendation text,reason text,evidence jsonb,payload jsonb);
+update public.admin_review_cases set item=item||jsonb_build_object('id',id,'title','Case '||id::text,'queue_type',source_keys[1],'meta','{}'::jsonb);
+update public.admin_review_cases set members=jsonb_build_array(item);
+\ir ../../migrations/99991797275724_review_worklist_cached_escalation.sql
+create or replace function api_private.admin_review_escalated_case_ids() returns uuid[] language plpgsql stable as $$begin raise exception 'Historical job scan used';end$$;
+do $pages$
+declare role_name text;scope text;allowed text[];expected uuid[];actual uuid[];page integer;result jsonb;
+begin
+ foreach role_name in array array['admin','moderator','editor'] loop
+  perform set_config('fixture.role',role_name,true);
+  allowed:=case role_name when 'admin' then array['a','m','e'] when 'moderator' then array['m','e'] else array['e'] end;
+  foreach scope in array array['human','ready','research','blocked'] loop
+   for page in 1..3 loop
+    result:=api_private.get_admin_review_worklist(null,null,scope,'priority',page,2);
+    select coalesce(array_agg(id order by safety_order desc,created_at,id),'{}') into expected from (
+     select id,created_at,case when read_risk='safety' then 1 else 0 end safety_order from public.admin_review_cases where active and source_keys<@allowed
+      and (case when scope='human' then id=any(array[md5('1')::uuid,md5('2')::uuid,md5('4')::uuid,md5('6')::uuid,md5('7')::uuid]) else work_stage=scope end)
+     order by safety_order desc,created_at,id limit 2 offset(page-1)*2)x;
+    select coalesce(array_agg((value->>'id')::uuid order by ordinality),'{}') into actual from jsonb_array_elements(result->'items') with ordinality;
+    assert actual=expected,format('Page mismatch for %s/%s/%s',role_name,scope,page);
+    assert (result->>'all_total')::integer=999, 'Raw summary lost';
+   end loop;
+  end loop;
+ end loop;
+ perform set_config('fixture.role','admin',true);
+ result:=api_private.get_admin_review_worklist(array['e'],null,'human','age',1,50);
+ assert jsonb_array_length(result->'items')=2, 'Mixed-source filtering changed';
+ result:=api_private.get_admin_review_worklist(null,'Case %','human','priority',1,50);
+ assert jsonb_array_length(result->'items')=0, 'Search wildcard treated as a pattern';
+ result:=api_private.get_admin_review_worklist(null,md5('6')::uuid::text,'human','priority',1,50);
+ assert jsonb_array_length(result->'items')=1, 'Member search changed';
+ assert not exists(select 1 from pg_proc where oid='api_private.get_admin_review_worklist(text[],text,text,text,integer,integer)'::regprocedure and proconfig @> array['enable_nestloop=off']), 'Planner override retained';
+ perform set_config('fixture.role','guest',true);
+ begin perform api_private.get_admin_review_worklist(null,null,'human','priority',1,50);raise exception 'Nonstaff page accepted';exception when insufficient_privilege then null;end;
+ raise notice 'Worklist: 36 role/scope/page comparisons, mixed-source filters, literal and member search, current-job escalation, planner settings and nonstaff refusal passed';
+end $pages$;
 rollback;

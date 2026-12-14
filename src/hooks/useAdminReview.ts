@@ -148,6 +148,7 @@ export function useAdminReview(filters: ReviewFilters) {
         old && Date.parse(old.updated_at) > Date.parse(data.updated_at)
           ? old
           : {
+              ...old,
               all_total: data.all_total,
               decisions_total: data.decisions_total,
               findings_total: data.findings_total,
@@ -221,10 +222,15 @@ export async function decideReview({
   }
   if (Array.isArray(archiveVenues)) {
     for (const venueId of archiveVenues) {
-      const { data, error } = await untypedRpc<{ ok?: boolean; error?: string; hint?: string }>(
-        'decide_venue_nonvenue',
-        { p_venue_id: venueId, p_confirm: true, p_note: notes ?? null },
-      );
+      const { data, error } = await untypedRpc<{
+        ok?: boolean;
+        error?: string;
+        hint?: string;
+      }>('decide_venue_nonvenue', {
+        p_venue_id: venueId,
+        p_confirm: true,
+        p_note: notes ?? null,
+      });
       if (error) throw new Error(error.message);
       if (!data?.ok) throw new Error(data?.hint || data?.error || 'Could not archive the venue.');
     }
@@ -277,16 +283,16 @@ export async function decideReview({
       if (!created.success) throw new Error(created.error);
       createdId = created.data.id;
     }
-    const result = await callSearchIntelligence<{ status: string; review_notes?: string }>(
-      `suggestions/${item.id}`,
-      {
-        method: 'PATCH',
-        body: {
-          status: action === 'reject' ? 'rejected' : createdId ? 'applied' : 'approved',
-          review_notes: notes || (createdId ? `Created tag ${createdId}` : undefined),
-        },
+    const result = await callSearchIntelligence<{
+      status: string;
+      review_notes?: string;
+    }>(`suggestions/${item.id}`, {
+      method: 'PATCH',
+      body: {
+        status: action === 'reject' ? 'rejected' : createdId ? 'applied' : 'approved',
+        review_notes: notes || (createdId ? `Created tag ${createdId}` : undefined),
       },
-    );
+    });
     if (!result.success) throw new Error(result.error);
     if (action === 'approve' && result.data.status !== 'applied') {
       throw new Error(
@@ -318,7 +324,11 @@ export async function decideReview({
             p_venue_id: payload!.venue_id,
             p_expected_updated_at: payload!.expected_updated_at,
           }
-        : { p_action: action, p_confirm: confirm ?? false, p_payload: payload ?? {} }),
+        : {
+            p_action: action,
+            p_confirm: confirm ?? false,
+            p_payload: payload ?? {},
+          }),
       p_notes: notes || null,
     },
   );
@@ -439,25 +449,33 @@ async function fetchReviewSummary({
   const incoming = data as ReviewSummary;
   const cached = client.getQueryData<ReviewSummary>(queryKey);
   return cached && Date.parse(cached.updated_at) > Date.parse(incoming.updated_at)
-    ? cached
+    ? {
+        ...incoming,
+        ...cached,
+        machine_decided_24h: incoming.machine_decided_24h ?? cached.machine_decided_24h,
+        machine_recent: incoming.machine_recent ?? cached.machine_recent,
+        source_health: incoming.source_health ?? cached.source_health,
+      }
     : incoming;
 }
 export function useAdminReviewSummary(enabled = true) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  useEffect(() => {
-    if (!enabled)
-      void qc.cancelQueries({ queryKey: ['admin-review-summary', user?.id], exact: true });
-  }, [enabled, user?.id, qc]);
-  return useQuery<ReviewSummary>({
+  const result = useQuery<ReviewSummary>({
     queryKey: ['admin-review-summary', user?.id],
     enabled: enabled && !!user?.id,
     queryFn: fetchReviewSummary,
     staleTime: 30_000,
-    // The review worklist and queue snapshots are rebuilt every 10-15 min by cron;
-    // polling every minute mostly re-read unchanged data on a CPU-bound database.
     refetchInterval: 5 * 60_000,
   });
+  useEffect(() => {
+    if (!enabled) {
+      const queryKey = ['admin-review-summary', user?.id];
+      if (!qc.getQueryCache().find({ queryKey, exact: true })?.isActive())
+        void qc.cancelQueries({ queryKey, exact: true });
+    }
+  }, [enabled, user?.id, qc]);
+  return result;
 }
 
 export function useSelectedReviewItem(
@@ -493,35 +511,24 @@ export function useSelectedReviewItem(
   });
 }
 
-/**
- * Machine activity for the review header and Automation tab. Its own query key, so it never
- * hydrates or races the sidebar summary cache that useAdminReview shares with the page; refreshed
- * every five minutes because a 24-hour total does not move faster than that.
- */
+/** Queue counts and machine activity share one authorized summary request. */
 export function useReviewMachineActivity() {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ['admin-review-machine', user?.id],
-    enabled: !!user?.id,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await untypedSupabase
-        .rpc('get_admin_review_work_summary')
-        .abortSignal(signal);
-      if (error) throw new Error(error.message);
-      const summary = (data ?? {}) as ReviewSummary;
-      return {
-        decided24h: summary.machine_decided_24h,
-        recent: [...(summary.machine_recent ?? [])].sort((a, b) => b.at.localeCompare(a.at)),
-        researchEnabled: summary.research_enabled,
-        researchTotal: summary.research_total,
-        blockedTotal: summary.blocked_total,
-        readyTotal: summary.ready_total,
-        sourceHealth: summary.source_health,
-      };
-    },
-    staleTime: 5 * 60_000,
-    refetchInterval: 5 * 60_000,
-  });
+  const query = useAdminReviewSummary();
+  const summary = query.data;
+  return {
+    ...query,
+    data: summary
+      ? {
+          decided24h: summary.machine_decided_24h,
+          recent: [...(summary.machine_recent ?? [])].sort((a, b) => b.at.localeCompare(a.at)),
+          researchEnabled: summary.research_enabled,
+          researchTotal: summary.research_total,
+          blockedTotal: summary.blocked_total,
+          readyTotal: summary.ready_total,
+          sourceHealth: summary.source_health,
+        }
+      : undefined,
+  };
 }
 
 export interface RegionRecord {
@@ -582,15 +589,15 @@ export function useReviewCohortBulk() {
           ? []
           : args.items.filter((item) => item.queue_type === 'staging');
       if (staging.length && args.action !== 'suggested') {
-        const { data, error } = await untypedRpc<{ ok: boolean; count: number }>(
-          'admin_review_bulk',
-          {
-            p_queue_type: 'staging',
-            p_item_ids: staging.map((item) => item.id),
-            p_action: args.action,
-            p_notes: args.notes || null,
-          },
-        );
+        const { data, error } = await untypedRpc<{
+          ok: boolean;
+          count: number;
+        }>('admin_review_bulk', {
+          p_queue_type: 'staging',
+          p_item_ids: staging.map((item) => item.id),
+          p_action: args.action,
+          p_notes: args.notes || null,
+        });
         if (error || !data?.ok) {
           result.failed += staging.length;
           result.firstError = error?.message ?? 'The bulk decision was not saved.';
@@ -619,7 +626,11 @@ export function useReviewCohortBulk() {
                   notes: args.notes || suggestion.reason,
                   payload: suggestion.payload,
                 }
-              : { item, action: args.action as 'approve' | 'reject', notes: args.notes },
+              : {
+                  item,
+                  action: args.action as 'approve' | 'reject',
+                  notes: args.notes,
+                },
           );
           result.done += 1;
         } catch (err) {

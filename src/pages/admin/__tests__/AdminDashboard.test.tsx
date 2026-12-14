@@ -97,15 +97,18 @@ describe('admin landing review workspace', () => {
     expect(screen.getByRole('heading', { name: 'Review queue', level: 1 })).toBeInTheDocument();
     expect(state.filters).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'human' }));
     expect(screen.getByRole('button', { name: 'Needs you (6)' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Automation: 3,025 actions in 24h' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Automation' })).toBeInTheDocument();
     // Raw scopes, research segments and grouping are off the main bar.
     expect(screen.queryByRole('combobox', { name: 'Source task scope' })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Group review queue' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Ready/ })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Search review queue' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Review type' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Review status' })).toHaveValue('human');
+    fireEvent.click(screen.getByRole('button', { name: 'Automation' }));
+    expect(
+      screen.getByRole('heading', { name: '3,025 machine actions in 24 hours' }),
+    ).toBeVisible();
   });
   it('keeps raw source rows reachable from the Automation tab', () => {
     render(

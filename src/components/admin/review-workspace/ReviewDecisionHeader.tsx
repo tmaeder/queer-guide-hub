@@ -10,57 +10,53 @@ import {
   reviewTypeLabel,
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
+import { reviewHttpUrl } from './reviewEvidence';
 
-/**
- * One compact header for every case: the question, the record it is about, and the machine's
- * recommendation on one line. Approve and Reject stay in each detail body, because those carry the
- * queue-specific gates (namesake confirmation, canonical keep_id, the outing-safety confirm); "Use
- * recommendation" clicks that body's own button, so it passes through the same gates.
- */
 export function ReviewDecisionHeader({
   item,
-  onUseRecommendation,
   onBack,
+  busy = false,
 }: {
   item: ReviewItem;
-  onUseRecommendation: (action: 'approve' | 'reject') => void;
-  /** Mobile only: return to the list. */
   onBack?: () => void;
+  busy?: boolean;
 }) {
   const { openEditor } = useAdminShell();
   const recommendation = machineRecommendation(item);
   const research = item.research_recommendation;
-  const score = item.confidence_score;
+  const image = reviewImage(item);
   const age = reviewAge(item.created_at);
-  const meta = [reviewTypeLabel(item), age && `waiting ${age}`].filter(Boolean).join(' · ');
+  const metadata = [reviewTypeLabel(item), item.source_label, age && `${age} waiting`].filter(
+    Boolean,
+  );
   return (
     <section
       aria-label="Decision summary"
-      className="shrink-0 space-y-2 border-b border-border px-4 py-2 md:px-6"
+      className="shrink-0 space-y-4 border-b border-border px-4 py-4 md:px-6"
     >
-      <div className="flex items-center gap-1">
+      <div className="flex items-start gap-4">
         {onBack && (
           <Button
             variant="ghost"
             size="sm"
-            className="-ml-2 md:hidden"
+            className="-ml-2 min-h-10 md:hidden"
             onClick={onBack}
+            disabled={busy}
             aria-label="Back to list"
           >
             <ArrowLeft size={16} />
           </Button>
         )}
-        <p className="text-xs text-muted-foreground">
-          {item.source_label}
-          {item.overdue && ' · overdue'}
-        </p>
-      </div>
-      <h2 className="font-sans text-base font-semibold leading-snug">{reviewQuestion(item)}</h2>
-      <div className="flex items-center gap-2">
-        <ReviewThumb src={reviewImage(item)} name={item.title} size="md" />
+        {image && <ReviewThumb src={image} name={item.title} size="md" />}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{item.title}</p>
-          <p className="line-clamp-2 break-words text-xs text-muted-foreground">{meta}</p>
+          <h2 className="break-words font-sans text-base font-semibold leading-snug">
+            {item.title}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{reviewQuestion(item)}</p>
+          <p className="mt-1 truncate text-xs text-muted-foreground">
+            {[...new Set(metadata)].join(' · ')}
+            {item.overdue && ' · overdue'}
+          </p>
         </div>
         {item.entity_id && item.entity_table && (
           <Button
@@ -68,6 +64,7 @@ export function ReviewDecisionHeader({
             variant="ghost"
             className="min-h-10 shrink-0"
             data-review-action="edit"
+            disabled={busy}
             onClick={() => openEditor(item.entity_table!, item.entity_id!)}
           >
             Edit
@@ -75,55 +72,44 @@ export function ReviewDecisionHeader({
         )}
       </div>
       {recommendation && (
-        <div className="flex items-start gap-2 text-xs">
-          {research ? (
-            <div className="min-w-0 space-y-1">
-              <p className="text-muted-foreground">
-                Suggested:{' '}
-                <span className="font-semibold capitalize text-foreground">{recommendation}</span> —{' '}
-                {research.reason}
-              </p>
-              {research.evidence.length > 0 && (
-                <ul aria-label="Research evidence" className="space-y-1">
-                  {research.evidence.map((e, i) => (
+        <div className="border-l-2 border-border pl-4 text-xs text-muted-foreground">
+          <p>
+            <span className="font-medium text-foreground">Suggested: {recommendation}</span>
+            {research
+              ? ` · ${research.reason}`
+              : typeof item.confidence_score === 'number' && Number.isFinite(item.confidence_score)
+                ? ` · ${Math.round(item.confidence_score * 100)}% at detection`
+                : ''}
+          </p>
+          {!!research?.evidence.length && (
+            <details className="mt-2">
+              <summary className="cursor-pointer">
+                Recommendation sources ({research.evidence.length})
+              </summary>
+              <ul aria-label="Research evidence" className="mt-2 space-y-2">
+                {research.evidence.map((e, i) => {
+                  const url = reviewHttpUrl(e.url);
+                  return (
                     <li key={`${e.url ?? ''}-${i}`} className="min-w-0">
-                      {e.url && (
+                      {url && (
                         <a
-                          href={e.url}
+                          href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="break-all underline"
+                          className="break-words underline underline-offset-4"
                         >
-                          {e.url}
+                          {new URL(url).hostname.replace(/^www\./, '')}
                         </a>
                       )}
                       {e.quote && (
-                        <span className="line-clamp-2 text-muted-foreground">
-                          &ldquo;{e.quote}&rdquo;
-                        </span>
+                        <p className="mt-1 whitespace-pre-wrap break-words">“{e.quote}”</p>
                       )}
                     </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : (
-            <span className="text-muted-foreground">
-              Machine suggests{' '}
-              <span className="font-semibold text-foreground">{recommendation}</span>
-              {typeof score === 'number' &&
-                Number.isFinite(score) &&
-                ` · ${Math.round(score * 100)}%`}
-            </span>
+                  );
+                })}
+              </ul>
+            </details>
           )}
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto min-h-10 shrink-0"
-            onClick={() => onUseRecommendation(recommendation)}
-          >
-            Use it
-          </Button>
         </div>
       )}
     </section>

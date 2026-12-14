@@ -186,6 +186,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
     (VenueMatchSelection & { fingerprint: string }) | null
   >(null);
   const [notes, setNotes] = useState('');
+  const [automationOpen, setAutomationOpen] = useState(false);
   const [confirmedFingerprint, setConfirmedFingerprint] = useState<string | null>(null);
   const data = query.data;
   const confirmed = !!data && confirmedFingerprint === data.fingerprint;
@@ -211,11 +212,18 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
     data?.candidates ?? outcome.candidates ?? asObject(members[0]?.meta?.details).candidates,
   );
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
-  const canSave = !!data && !busy && !query.isFetching && confirmed && selected.length > 0;
+  const canSave =
+    !!data && !query.isError && !busy && !query.isFetching && confirmed && selected.length > 0;
   const actionItem =
     liveItem ??
     (data
-      ? { ...item, meta: { ...item.meta, review_case: { ...info, fingerprint: data.fingerprint } } }
+      ? {
+          ...item,
+          meta: {
+            ...item.meta,
+            review_case: { ...info, fingerprint: data.fingerprint },
+          },
+        }
       : item);
   const title =
     info.family === 'artwork'
@@ -234,7 +242,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
     >
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
+          <p className="truncate text-xs font-medium text-muted-foreground">Evidence</p>
         </div>
         <Button
           variant="ghost"
@@ -249,7 +257,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
       <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {query.isLoading ? (
           <p role="status">Loading current evidence and affected records…</p>
-        ) : query.isError ? (
+        ) : query.isError && !data ? (
           <div role="alert">
             <p>{query.error.message}</p>
             <Button className="mt-2" onClick={() => void query.refetch()}>
@@ -260,7 +268,22 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
           <p>This case is no longer pending. Refresh the queue to continue.</p>
         ) : (
           <div className="space-y-4">
-            <JevReviewStatus caseId={info.id} />
+            {query.isError && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-4 rounded-element border border-border p-2"
+              >
+                <p>Could not refresh evidence. Showing the last loaded version.</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label="Retry case evidence"
+                  onClick={() => void query.refetch()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
             <div>
               {info.family === 'artwork' && (
                 <p className="text-sm font-medium">{`${members.length} findings across ${events} events`}</p>
@@ -270,7 +293,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                   ? 'Shared artwork can be valid for a series or organizer. Compare the actual image, event dates and source pages. Exclude any event that needs a different decision.'
                   : info.family === 'venue'
                     ? 'Compare the supplied venue name and address with canonical candidates. A link changes the event’s venue relationship; it does not create a new venue.'
-                    : 'Identity and relationship changes require cited evidence. Missing evidence remains visible as research; it is never treated as verification.'}
+                    : null}
               </p>
             </div>
             {info.family === 'city_identity' && (
@@ -508,7 +531,10 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             {info.family === 'venue' && stage === 'ready' && data && (
               <VenueMatchPanel
                 key={data.fingerprint}
-                item={{ ...item, entity_id: members[0]?.entity_id ?? item.entity_id }}
+                item={{
+                  ...item,
+                  entity_id: members[0]?.entity_id ?? item.entity_id,
+                }}
                 busy={busy}
                 selection={venueSelection?.fingerprint === data.fingerprint ? venueSelection : null}
                 onSelect={(selection) =>
@@ -606,6 +632,12 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 </label>
               </div>
             )}
+            <details onToggle={(event) => setAutomationOpen(event.currentTarget.open)}>
+              <summary className="cursor-pointer text-sm text-muted-foreground">
+                Automation details
+              </summary>
+              {automationOpen && <JevReviewStatus caseId={info.id} />}
+            </details>
             <details>
               <summary className="cursor-pointer text-sm text-muted-foreground">
                 Technical details
@@ -677,7 +709,12 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             data-review-action="approve"
             disabled={!canSave}
             onClick={() =>
-              onDecision({ item: actionItem, action: 'approve', notes, confirm: confirmed })
+              onDecision({
+                item: actionItem,
+                action: 'approve',
+                notes,
+                confirm: confirmed,
+              })
             }
           >
             Recheck corrected record

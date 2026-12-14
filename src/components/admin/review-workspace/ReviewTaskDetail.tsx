@@ -146,7 +146,13 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   const [validation, setValidation] = useState('');
   const workflow = item.queue_type;
   const personalityPublication = workflow === 'personality-publication';
-  const publicationContext = useReviewContext(item, undefined, personalityPublication);
+  const publicationContext = useReviewContext(
+    item,
+    workflow === 'org-link-review' ? (adoptionChoice === 'existing' ? orgId : null) : undefined,
+    !venueMatch && !cruise,
+  );
+  const previewUnavailable =
+    !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isError);
   const publicationRecord = publicationContext.data?.record;
   const publicationTextLength = (field: string) =>
     Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
@@ -572,7 +578,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Note (optional)"
-            className="h-10 min-h-10 resize-none py-2 text-sm focus:h-20"
+            className="h-10 min-h-10 resize-none py-2 text-sm "
           />
           <Button
             variant="ghost"
@@ -604,6 +610,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               busy ||
               contract.approveDisabled ||
               publicationBlocked ||
+              previewUnavailable ||
               (venueMatch && !venueSelection) ||
               (cruise && !cruiseReady)
             }

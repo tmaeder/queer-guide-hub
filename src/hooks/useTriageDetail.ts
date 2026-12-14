@@ -8,7 +8,7 @@ export function useEntityData(item: TriageItem) {
 
   return useQuery({
     queryKey: ['entity-preview', entityTable, entityId],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!entityId || !entityTable) return null;
       const validTables = [
         'venues',
@@ -23,8 +23,9 @@ export function useEntityData(item: TriageItem) {
       const { data, error } = await untypedFrom(entityTable)
         .select('*')
         .eq('id', entityId)
+        .abortSignal(signal)
         .maybeSingle();
-      if (error) return null;
+      if (error) throw new Error(error.message);
       return data as Record<string, unknown> | null;
     },
     enabled: !!entityId && !!entityTable,
@@ -35,7 +36,7 @@ export function useEntityData(item: TriageItem) {
 export function useStagingData(item: TriageItem) {
   return useQuery({
     queryKey: ['staging-detail', item.id],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (item.queue_type !== 'staging') return null;
       // `ai_validation_result` / `ai_validation_status` added 2026-10-04. The
       // panel could not say WHY a row was queued: the validator's warning codes
@@ -49,8 +50,9 @@ export function useStagingData(item: TriageItem) {
           'raw_data, normalized_data, enriched_data, dedup_match_id, dedup_match_table, dedup_match_score, ai_confidence_score, source_type, target_table, ai_validation_result, ai_validation_status',
         )
         .eq('id', item.id)
+        .abortSignal(signal)
         .maybeSingle();
-      if (error) return null;
+      if (error) throw new Error(error.message);
       return data as Record<string, unknown> | null;
     },
     enabled: item.queue_type === 'staging',
@@ -99,12 +101,13 @@ export function useDedupMatchData(stagingData: Record<string, unknown> | null | 
 
   return useQuery({
     queryKey: ['dedup-match', matchTable, matchId],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { data, error } = await untypedFrom(matchTable as string)
         .select('*')
         .eq('id', matchId as string)
+        .abortSignal(signal)
         .maybeSingle();
-      if (error) return null;
+      if (error) throw new Error(error.message);
       return data as Record<string, unknown> | null;
     },
     enabled,
