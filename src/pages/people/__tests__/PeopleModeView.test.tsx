@@ -15,6 +15,7 @@ let friendProfiles: { user_id: string; display_name: string; avatar_url: string 
 // interpolation included. Without this the score badge renders the literal
 // "{{score}}% match" and the assertion below would silently pass on a string no
 // user ever sees.
+vi.mock('@/hooks/useUserInterests', () => ({ useSharedInterests: () => ({ data: undefined }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: string | Record<string, unknown>) => {

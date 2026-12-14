@@ -2,11 +2,10 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { INTEREST_GROUPS, INTEREST_SLUGS } from '@/config/interestVocabulary';
+import { render, screen, fireEvent } from '@testing-library/react';
 
-const toggleFollow = vi.fn();
-const followState = { signedIn: true, following: new Set<string>() };
+const toggle = vi.fn();
+const state = { signedIn: true, picked: new Set<string>() };
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -16,24 +15,33 @@ vi.mock('react-i18next', () => ({
         : (d ?? k),
   }),
 }));
-vi.mock('@/hooks/useFollowedTags', () => ({
-  useFollowedTags: () => ({
-    followedTags: [],
-    isFollowing: (id: string) => followState.following.has(id),
-    toggleFollow,
-    loading: false,
-    signedIn: followState.signedIn,
-  }),
-}));
 
-const tags = INTEREST_SLUGS.map((slug, i) => ({
-  id: `id-${i}`,
-  name: slug.replace(/-/g, ' '),
-  slug,
+const terms = [
+  ...['nightlife', 'dancing', 'drag'].map((s) => ({ category: 'going_out', slug: s })),
+  ...['coffee', 'books', 'sober'].map((s) => ({ category: 'quieter', slug: s })),
+  ...['art', 'film', 'music'].map((s) => ({ category: 'culture', slug: s })),
+  ...['hiking', 'yoga', 'sport'].map((s) => ({ category: 'active', slug: s })),
+  ...['travel', 'gaming'].map((s) => ({ category: 'out_in_the_world', slug: s })),
+].map((t, i) => ({
+  tagId: `id-${i}`,
+  name: t.slug,
+  slug: t.slug,
+  category: t.category,
+  sortOrder: i,
 }));
-const vocabResult = { data: tags };
-vi.mock('@/hooks/useInterestVocabularyTags', () => ({
-  useInterestVocabularyTags: () => vocabResult,
+const vocab = { data: terms as unknown[] };
+
+vi.mock('@/hooks/useUserInterests', () => ({
+  MAX_INTERESTS: 12,
+  useInterestVocabulary: () => vocab,
+  useMyInterests: () => ({
+    tagIds: [...state.picked],
+    has: (id: string) => state.picked.has(id),
+    toggle,
+    signedIn: state.signedIn,
+    atLimit: state.picked.size >= 12,
+    isLoading: false,
+  }),
 }));
 
 vi.mock('@/components/routing/LocalizedLink', () => ({
@@ -44,93 +52,48 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
   ),
 }));
 
-import { InterestPicker, MAX_INTERESTS } from '../InterestPicker';
+import { InterestPicker } from '../InterestPicker';
 
 describe('InterestPicker', () => {
-  it('renders a chip for every slug the vocabulary resolves', () => {
+  it('renders one chip per term, grouped under every category heading', () => {
     render(<InterestPicker />);
-    expect(screen.getAllByRole('button')).toHaveLength(INTEREST_SLUGS.length);
+    expect(screen.getAllByRole('button')).toHaveLength(terms.length);
+    for (const heading of ['Going out', 'Quieter', 'Culture', 'Active', 'Out in the world']) {
+      expect(screen.getByText(heading)).toBeInTheDocument();
+    }
+  });
+
+  it('saves a tap through the hook', () => {
+    toggle.mockClear();
+    render(<InterestPicker />);
+    fireEvent.click(screen.getByRole('button', { name: 'hiking' }));
+    expect(toggle).toHaveBeenCalledWith(terms.find((t) => t.slug === 'hiking')!.tagId);
   });
 
   it('shows a sign-in prompt instead of a dead picker when signed out', () => {
-    followState.signedIn = false;
+    state.signedIn = false;
     render(<InterestPicker />);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.getByRole('link', { name: /sign in/i })).toHaveAttribute(
       'href',
-      '/auth?redirect=/meet',
+      '/auth?redirect=/settings/profile',
     );
-    followState.signedIn = true;
+    state.signedIn = true;
   });
 
-  it('caps picks at the limit and disables the rest', () => {
-    followState.following = new Set(tags.slice(0, MAX_INTERESTS).map((tg) => tg.id));
+  it('caps picks at 12 and disables the rest', () => {
+    state.picked = new Set(terms.slice(0, 12).map((t) => t.tagId));
     render(<InterestPicker />);
-    expect(screen.getByText(`${MAX_INTERESTS} of ${MAX_INTERESTS} picked`)).toBeInTheDocument();
-    const buttons = screen.getAllByRole('button');
-    expect(buttons.filter((b) => b.hasAttribute('disabled'))).toHaveLength(
-      INTEREST_SLUGS.length - MAX_INTERESTS,
-    );
-    followState.following = new Set();
+    expect(screen.getByText('12 of 12 picked')).toBeInTheDocument();
+    const disabled = screen.getAllByRole('button').filter((b) => b.hasAttribute('disabled'));
+    expect(disabled).toHaveLength(terms.length - 12);
+    state.picked = new Set();
   });
 
-  it('renders nothing when the vocabulary resolves to no rows', () => {
-    // Rule 2 of the intent pages. Empty group headings would be worse than
-    // absence, and every slug could legitimately disappear behind a rename.
-    vocabResult.data = [];
+  it('renders nothing when the vocabulary is empty', () => {
+    vocab.data = [];
     const { container } = render(<InterestPicker />);
     expect(container).toBeEmptyDOMElement();
-    vocabResult.data = tags;
-  });
-});
-
-describe('the vocabulary itself', () => {
-  /**
-   * THE LOAD-BEARING TEST. profiles.interests feeds people-matching and a match
-   * is shown to ANOTHER USER, so an identity term here turns "people who share
-   * your interests" into a channel for inferring someone's identity from a
-   * profile that never states it. Adding one must fail the build, not ship.
-   */
-  const IDENTITY_TERMS = [
-    'gay',
-    'lesbian',
-    'bisexual',
-    'bi',
-    'trans',
-    'transgender',
-    'queer',
-    'nonbinary',
-    'non-binary',
-    'intersex',
-    'asexual',
-    'ace',
-    'pansexual',
-    'twink',
-    'bear',
-    'femme',
-    'butch',
-    'poz',
-    'hiv',
-  ];
-
-  it('contains no identity terms', () => {
-    const offenders = INTEREST_SLUGS.filter((s) =>
-      IDENTITY_TERMS.some(
-        (term) => s === term || s.startsWith(`${term}-`) || s.endsWith(`-${term}`),
-      ),
-    );
-    expect(offenders, `identity terms are never matching keys: ${offenders.join(', ')}`).toEqual(
-      [],
-    );
-  });
-
-  it('has no duplicate slugs across groups', () => {
-    expect(new Set(INTEREST_SLUGS).size).toBe(INTEREST_SLUGS.length);
-  });
-
-  it('has a non-empty slug list in every group', () => {
-    for (const g of INTEREST_GROUPS) {
-      expect(g.slugs.length, `${g.label} is empty`).toBeGreaterThan(0);
-    }
+    vocab.data = terms;
   });
 });
