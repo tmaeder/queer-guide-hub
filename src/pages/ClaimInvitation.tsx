@@ -39,6 +39,17 @@ export default function ClaimInvitation() {
     'Open this link with the account that requested it',
   );
 
+  // Outreach emails tell people to click "This isn't mine"; they can do so even after the
+  // link expired (the server allows declining an expired outreach invitation).
+  const outreach = invitation?.origin === 'outreach';
+  const declineButton = (
+    <Button variant="outline" onClick={() => submit('decline')} disabled={action.isPending}>
+      {outreach
+        ? t('claimInvitation.notMine', "This isn't mine")
+        : t('claimInvitation.decline', "This wasn't me")}
+    </Button>
+  );
+
   const openListings = (
     <Button className="self-start" onClick={() => navigate('/hub/listings')}>
       {t('claimInvitation.openListings', 'Open my listings')}
@@ -76,7 +87,21 @@ export default function ClaimInvitation() {
       </p>
     );
   } else if (invitation?.status === 'expired') {
-    body = <p>{t('claimInvitation.expired', 'This link has expired.')}</p>;
+    body = (
+      <>
+        <p>{t('claimInvitation.expired', 'This link has expired.')}</p>
+        {outreach && (
+          <>
+            {action.error && (
+              <p role="alert" className="text-destructive">
+                {action.error.message}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">{declineButton}</div>
+          </>
+        )}
+      </>
+    );
   } else if (invitation?.status === 'claimed') {
     body = <p>{t('claimInvitation.used', 'This link was already used.')}</p>;
   } else if (invitation?.status !== 'sent') {
@@ -126,9 +151,7 @@ export default function ClaimInvitation() {
               {t('claimInvitation.signIn', 'Sign in to manage this listing')}
             </Button>
           )}
-          <Button variant="outline" onClick={() => submit('decline')} disabled={action.isPending}>
-            {t('claimInvitation.decline', "This wasn't me")}
-          </Button>
+          {declineButton}
         </div>
       </>
     );

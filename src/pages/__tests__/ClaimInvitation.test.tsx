@@ -107,6 +107,28 @@ describe('ClaimInvitation', () => {
     expect(screen.getByText('This link has expired.')).toBeTruthy();
   });
 
+  it('still lets an expired outreach link be declined', () => {
+    state.invitation = { ...sent, origin: 'outreach', status: 'expired' };
+    renderPage();
+    expect(screen.getByText('This link has expired.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: "This isn't mine" }));
+    expect(state.mutate).toHaveBeenCalledWith('decline', expect.any(Object));
+  });
+
+  it('offers no decline on an expired self-service link', () => {
+    state.invitation = { ...sent, status: 'expired' };
+    renderPage();
+    expect(screen.queryByRole('button', { name: "This wasn't me" })).toBeNull();
+    expect(screen.queryByRole('button', { name: "This isn't mine" })).toBeNull();
+  });
+
+  it('labels the outreach decline the way the email does', () => {
+    state.invitation = { ...sent, origin: 'outreach', requires_requester: false };
+    renderPage();
+    expect(screen.getByRole('button', { name: "This isn't mine" })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: "This wasn't me" })).toBeNull();
+  });
+
   it('explains an unknown link', () => {
     state.invitation = { status: 'invalid' };
     renderPage();
