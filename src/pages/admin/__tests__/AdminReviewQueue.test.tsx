@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
+  empty: false,
   mobile: false,
   busy: false,
   failed: false,
@@ -33,8 +34,8 @@ vi.mock('@/hooks/useAdminReview', () => ({
   DEFAULT_REVIEW_SCOPE: 'human',
   useAdminReview: () => ({
     data: {
-      items,
-      total: items.length,
+      items: state.empty ? [] : items,
+      total: state.empty ? 0 : items.length,
       human_total: items.length,
       sources: [],
       page: 1,
@@ -85,14 +86,15 @@ vi.mock('@/components/admin/review-workspace/KnowledgeReviewQueue', () => ({
 import AdminReviewQueue from '../AdminReviewQueue';
 
 beforeEach(() => {
+  state.empty = false;
   state.mobile = false;
   state.busy = false;
   state.failed = false;
   vi.clearAllMocks();
 });
-const openQueue = () =>
+const openQueue = (entry = '/admin') =>
   render(
-    <MemoryRouter initialEntries={['/admin']}>
+    <MemoryRouter initialEntries={[entry]}>
       <AdminReviewQueue />
     </MemoryRouter>,
   );
@@ -141,3 +143,18 @@ it('returns to the last viewed case when leaving a phone preview', () => {
     'true',
   );
 });
+
+it('says nothing needs you only when the unfiltered human queue is empty', () => {
+  state.empty = true;
+  openQueue();
+  expect(screen.getByRole('heading', { name: 'Nothing needs you' })).toBeVisible();
+});
+it.each(['/admin?q=missing', '/admin?queue=event-quality', '/admin?scope=research'])(
+  'keeps an empty filtered view distinct from an empty human queue: %s',
+  (entry) => {
+    state.empty = true;
+    openQueue(entry);
+    expect(screen.getByRole('heading', { name: 'No matching cases' })).toBeVisible();
+    expect(screen.queryByText('Nothing needs you')).not.toBeInTheDocument();
+  },
+);
