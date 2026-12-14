@@ -137,10 +137,12 @@ export interface OrgListItem {
   country_id: string | null;
   founded_at: string | null;
   dissolved_at: string | null;
+  tags?: string[];
 }
 
 /** List organizations for the directory + the /help support section. */
 export function useOrganizationsList(opts: {
+  tags?: string[];
   role?: OrgRole;
   q?: string;
   countryId?: string;
@@ -148,7 +150,7 @@ export function useOrganizationsList(opts: {
   limit?: number;
   enabled?: boolean;
 }) {
-  const { role, q, countryId, countryCode, limit = 60, enabled = true } = opts;
+  const { role, q, countryId, countryCode, tags = [], limit = 60, enabled = true } = opts;
   return useQuery({
     queryKey: [
       'organizations-list',
@@ -157,10 +159,23 @@ export function useOrganizationsList(opts: {
       countryId ?? '',
       countryCode ?? '',
       limit,
+      tags.join(','),
     ],
     enabled,
     staleTime: 60_000,
     queryFn: async (): Promise<OrgListItem[]> => {
+      if (tags.length > 0) {
+        const { data, error } = await callRpc<OrgListItem[]>('list_organizations_by_tags', {
+          p_tags: tags,
+          p_role: role ?? null,
+          p_q: q ?? null,
+          p_country_id: countryId ?? null,
+          p_country_code: countryCode ?? null,
+          p_limit: limit,
+        });
+        if (error) throw new Error(error.message);
+        return data ?? [];
+      }
       const { data, error } = await callRpc<OrgListItem[]>('list_organizations', {
         p_role: role ?? null,
         p_q: q ?? null,

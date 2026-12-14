@@ -82,6 +82,13 @@ export interface TagVillage {
 }
 
 export interface TagContentResult {
+  organizations?: {
+    id: string;
+    name: string;
+    slug: string | null;
+    description: string | null;
+    roles: string[];
+  }[];
   venues: TagVenue[];
   news: TagNewsArticle[];
   events: TagEvent[];

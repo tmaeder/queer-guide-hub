@@ -48,8 +48,11 @@ export function UnifiedTagAutocompleteField({
         }
         const rows = await searchUnifiedTagsByName<TagHit>(q);
         if (cancelled) return;
-        for (const r of rows) idMapRef.current[r.name.toLowerCase()] = r.id;
-        setHits(rows.filter((r) => !tags.includes(r.name)));
+        for (const r of rows) {
+          idMapRef.current[r.name.toLowerCase()] = r.id;
+          idMapRef.current[r.slug.toLowerCase()] = r.id;
+        }
+        setHits(rows.filter((r) => !tags.includes(r.name) && !tags.includes(r.slug)));
       },
       valid ? 250 : 0,
     );
@@ -175,7 +178,7 @@ export function UnifiedTagAutocompleteField({
                   onMouseDown={(e) => {
                     e.preventDefault();
                     idMapRef.current[hit.name.toLowerCase()] = hit.id;
-                    addTag(hit.name);
+                    addTag(hit.slug);
                   }}
                   className="w-full text-left px-2 py-2 text-sm hover:bg-muted"
                 >
@@ -189,7 +192,7 @@ export function UnifiedTagAutocompleteField({
 
       {!disabled && (
         <p className="text-xs text-muted-foreground mt-0.5">
-          Pick from existing tags, or press Enter to add a new one.
+          Pick existing tags. New terms enter review when saved.
         </p>
       )}
     </FieldWrapper>

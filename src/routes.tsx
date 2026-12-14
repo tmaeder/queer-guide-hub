@@ -78,6 +78,7 @@ const Personalities = lazyRetry(() => import('./pages/Personalities'));
 const PersonalityDetail = lazyRetry(() => import('./pages/PersonalityDetail'));
 // CMS-managed pages (content from cms_pages table)
 const CMSRoutePage = lazyRetry(() => import('./pages/CMSRoutePage'));
+const ClaimOrRegister = lazyRetry(() => import('./pages/ClaimOrRegister'));
 const About = lazyRetry(() => import('./pages/About'));
 const AppInstall = lazyRetry(() => import('./pages/AppInstall'));
 const BrandGuidelines = lazyRetry(() => import('./pages/Brand'));
@@ -1000,6 +1001,7 @@ export const AppRoutes = () => {
           <Route path="donate" element={<Donate />} />
           <Route path="verein" element={<Verein />} />
           <Route path="about-hub" element={<CMSRoutePage slug="about-hub" />} />
+          <Route path="claim-or-register" element={<ClaimOrRegister />} />
           <Route path="about" element={<About />} />
           <Route path="technical" element={<Technical />} />
           <Route path="app" element={<AppInstall />} />

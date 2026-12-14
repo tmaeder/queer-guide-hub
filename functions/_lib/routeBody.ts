@@ -611,6 +611,19 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   // home on /travel (a trip planner) or /cities (a city index) — recorded here
   // rather than silently dropped, since re-siting it is a content decision.
 
+  '/claim-or-register': {
+    h1: 'Claim ownership or register something new',
+    paragraphs: [
+      'To claim an existing listing, open its page and choose Claim or manage listing. Sign in and use an available email domain, email link or website code option, or submit an official evidence URL and your role for admin review. Track claims and edit verified listings in My listings.',
+      'To register something new, search for duplicates first, sign in or create an account, then choose a submission type. Add accurate details and official contact information, review your submission and send it for moderation. Submission does not automatically grant ownership or mean immediate publication.',
+    ],
+    links: [
+      { href: '/search', label: 'Find your listing' },
+      { href: '/hub/listings', label: 'My listings' },
+      { href: '/contact?category=support', label: 'Get help with a claim' },
+      { href: '/submit', label: 'Add something new' },
+    ],
+  },
   '/about': {
     h1: 'About Queer Guide',
     paragraphs: [
