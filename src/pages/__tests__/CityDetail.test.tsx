@@ -79,7 +79,6 @@ vi.mock('@/components/discovery/PersonalitiesForEntity', () => ({
   PersonalitiesForEntity: () => null,
 }));
 vi.mock('@/components/discovery/NearbyTriptych', () => ({ NearbyTriptych: () => null }));
-vi.mock('@/components/discovery/TrendingStrip', () => ({ TrendingStrip: () => null }));
 vi.mock('@/components/people/PeopleHereRail', () => ({ PeopleHereRail: () => null }));
 vi.mock('@/components/personalization/SimilarCities', () => ({ SimilarCities: () => null }));
 vi.mock('@/components/guides/GuidesRail', () => ({ GuidesRail: () => null }));

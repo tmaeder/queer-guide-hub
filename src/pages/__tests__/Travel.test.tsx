@@ -53,26 +53,14 @@ vi.mock('@/components/travel/PersonalisedTripPackages', () => ({
 vi.mock('@/components/travel/DiscoverableTripsRail', () => ({
   DiscoverableTripsRail: () => <div data-testid="discoverable" />,
 }));
-vi.mock('@/components/travel/BrowseVisitedToolbar', () => ({
-  BrowseVisitedToolbar: () => <div data-testid="visited-toolbar" />,
-}));
-vi.mock('@/components/travel/TravelDiscoveryMap', () => ({
-  TravelDiscoveryMap: () => <div data-testid="discovery-map" />,
-}));
 vi.mock('@/components/travel/TravelCoverStory', () => ({
   TravelCoverStory: () => <div data-testid="cover-story" />,
 }));
 vi.mock('@/components/travel/GoNowRail', () => ({
   GoNowRail: () => <div data-testid="go-now" />,
 }));
-vi.mock('@/components/travel/DestinationGrid', () => ({
-  DestinationGrid: () => <div data-testid="destination-grid" />,
-}));
 vi.mock('@/components/guides/GuidesRail', () => ({
   GuidesRail: () => <div data-testid="guides-rail" />,
-}));
-vi.mock('@/components/discovery/TrendingStrip', () => ({
-  TrendingStrip: () => <div data-testid="trending-strip" />,
 }));
 vi.mock('@/components/routing/LocalizedLink', () => ({
   LocalizedLink: ({ to, children }: { to: string; children: React.ReactNode }) => (
