@@ -125,3 +125,9 @@ Ambient chrome uses tonal contrast and backdrop blur before added shadow. Sticky
 - **Do** use the intimate photograph of two adults embracing on a bed for Sex & relationships. Preserve the older relationships asset and existing topic imagery; photograph selection never changes age gates.
 - **Do** keep new editorial copy behind translation keys with honest English fallbacks until translations exist; locale-aware links do not imply translated prose.
 - **Don't** create duplicate article routes or promote operational venue/travel facets into public articles merely because their categories participate in reader navigation.
+
+### Ownership and registration guide
+
+- Keep this Read surface warm and everyday: a quiet paper canvas, honey account station, candid café and game-night photography. Preserve the subway geometry without adding Pride-parade imagery.
+- Show one shared member-account start branching into claim and registration routes, with visible numbered steps, review expectations and credited photographs.
+- Guest actions enter existing sign-in/sign-up with locale-aware return destinations. Signed-in members continue directly to listings or submission forms.
