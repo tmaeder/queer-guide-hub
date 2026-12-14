@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { useUnifiedTags } from '@/hooks/useUnifiedTags';
+import { useEntityTagOptions } from '@/hooks/useEntityTagging';
 import { useAmenityVocabulary } from '@/hooks/useAmenityVocabulary';
 import { useTargetGroups } from '@/hooks/useTargetGroups';
 import {
@@ -58,8 +58,7 @@ export function useVenueFilters({
     null,
   );
 
-  // useUnifiedTags fetches on mount itself; a second fetchTags() here only doubled the request.
-  const { tags: unifiedTags, loading: tagsLoading } = useUnifiedTags();
+  const { data: unifiedTags = [], isLoading: tagsLoading } = useEntityTagOptions('venue');
   const { vocab: amenityVocab, loading: vocabLoading } = useAmenityVocabulary();
   const amenityOptions = Array.from(amenityVocab?.values() ?? [])
     .filter((a) => a.kind === 'amenity')
