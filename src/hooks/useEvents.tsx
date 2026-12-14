@@ -11,6 +11,14 @@ import { orderUpcoming } from '@/lib/eventOrdering';
 
 type Event = Database['public']['Tables']['events']['Row'];
 
+/** review_status values that keep an event out of the feed (99991797229025). */
+export const HIDDEN_REVIEW_STATUSES = [
+  'rejected',
+  'archived',
+  'pending',
+  'pending_review',
+] as const;
+
 /**
  * PostgREST spelling of `COALESCE(end_date, start_date) >= iso`, the predicate
  * `search_events` uses for both "is this still on" and the lower bound of a date
@@ -169,7 +177,10 @@ export async function fetchEventsPage(
         { count: 'exact' },
       )
       .eq('status', 'active')
-      .is('duplicate_of_id', null);
+      .is('duplicate_of_id', null)
+      // Held, rejected and archived events stay out of the feed, the same
+      // rule search_events and site search apply. NULL counts as approved.
+      .or(`review_status.is.null,review_status.not.in.(${HIDDEN_REVIEW_STATUSES.join(',')})`);
 
     // Repeat dates stay collapsed unless the reader requests a date window.
     if (!filters?.includePast && !filters?.dateRange && !filters?.observance) {

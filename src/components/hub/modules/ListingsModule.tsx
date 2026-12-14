@@ -5,6 +5,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { CopyableSnippet } from '@/components/ui/copyable-snippet';
 import { ClaimOutreachPanel } from '@/components/hub/modules/ClaimOutreachPanel';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +13,8 @@ import {
   useListingOwnership,
   useListingOwnershipAction,
   useListingOwnershipOptions,
+  useListingWebsiteCheck,
+  useListingWebsiteCode,
   useOwnedListing,
 } from '@/hooks/useListingOwnership';
 import {
@@ -33,6 +36,120 @@ function ActionFeedback({ action }: { action: ReturnType<typeof useListingOwners
       )}
       {action.isSuccess && <p role="status">{t('ownership.done', 'Saved successfully.')}</p>}
     </>
+  );
+}
+
+function WebsiteProof({ type, id }: { type: OwnerListingType; id: string }) {
+  const { t } = useTranslation();
+  const code = useListingWebsiteCode();
+  const check = useListingWebsiteCheck();
+  const result = check.data?.status ?? code.data?.last_check?.result;
+  const messages: Record<string, string> = {
+    verified: t('ownership.website.result.verified', 'Verified. You can edit the listing now.'),
+    pending: t(
+      'ownership.website.result.pending',
+      'We found your code. An admin will review your claim.',
+    ),
+    not_found: t(
+      'ownership.website.result.not_found',
+      'We did not find your code on the website. Changes can take a few minutes to appear.',
+    ),
+    fetch_failed: t(
+      'ownership.website.result.fetch_failed',
+      'We could not reach the website. Try again later.',
+    ),
+    unsafe_url: t(
+      'ownership.website.result.unsafe_url',
+      'This website cannot be checked automatically. Use the evidence form below.',
+    ),
+    too_many_checks: t(
+      'ownership.website.result.too_many_checks',
+      'Too many checks. Try again in an hour.',
+    ),
+  };
+  const copy = {
+    copyLabel: t('ownership.website.copy', 'Copy'),
+    copiedLabel: t('ownership.website.copied', 'Copied'),
+    failedMessage: t(
+      'ownership.website.copyFailed',
+      'Copying did not work. The text is selected; copy it yourself.',
+    ),
+  };
+  return (
+    <div className="grid gap-2 rounded-element bg-muted p-4">
+      <h3 className="font-semibold">{t('ownership.website.title', 'Verify with my website')}</h3>
+      <p>
+        {t(
+          'ownership.website.help',
+          'Prove you run this listing by placing a personal code on its website. You need to be able to edit the site.',
+        )}
+      </p>
+      {code.data ? (
+        <>
+          {code.data.needs_review && (
+            <p>
+              {t(
+                'ownership.website.needsReview',
+                'Even when we find your code, an admin reviews this claim before you can edit the listing.',
+              )}
+            </p>
+          )}
+          <CopyableSnippet
+            label={t(
+              'ownership.website.metaLabel',
+              'Option 1: tag inside the <head> of the page {{website}}',
+              { website: code.data.website },
+            )}
+            text={code.data.meta_tag}
+            {...copy}
+          />
+          <CopyableSnippet
+            label={t('ownership.website.fileUrlLabel', 'Option 2: file address')}
+            text={code.data.well_known_url}
+            {...copy}
+          />
+          <CopyableSnippet
+            label={t('ownership.website.fileContentLabel', 'File content')}
+            text={code.data.code}
+            {...copy}
+          />
+          <Button
+            type="button"
+            onClick={() => check.mutate({ type, id })}
+            disabled={check.isPending}
+          >
+            {t('ownership.website.check', 'Check my website')}
+          </Button>
+          {result && messages[result] && (
+            <p role="status">
+              {messages[result]}
+              {result === 'pending' && check.data?.review_reason && (
+                <>
+                  {' '}
+                  {t('ownership.website.reason', 'Reason: {{reason}}', {
+                    reason: check.data.review_reason,
+                  })}
+                </>
+              )}
+            </p>
+          )}
+        </>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => code.mutate({ type, id })}
+          disabled={code.isPending}
+        >
+          {t('ownership.website.getCode', 'Get my code')}
+        </Button>
+      )}
+      {(code.error ?? check.error) && (
+        <p role="alert" className="text-destructive">
+          {(code.error ?? check.error)?.message}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -118,6 +235,7 @@ function ClaimForm({
           )}
         </div>
       )}
+      {options.data?.website_proof_available && <WebsiteProof type={type} id={id} />}
       <p>
         {t(
           'ownership.evidenceHelp',

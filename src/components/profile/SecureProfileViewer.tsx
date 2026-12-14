@@ -213,7 +213,7 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
       {interests && (
         <div className="flex flex-col gap-2">
           <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-            {t('profile.about.into', { defaultValue: 'Into' })}
+            {t('profile.about.vibes', { defaultValue: 'Vibes' })}
           </h3>
           <ul className="flex flex-wrap gap-2">
             {interests.map((interest, index) => (

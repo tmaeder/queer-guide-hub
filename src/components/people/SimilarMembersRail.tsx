@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PersonCard } from '@/components/people/PersonCard';
+import { useSharedInterests } from '@/hooks/useUserInterests';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useSimilarMembers } from '@/hooks/useSimilarMembers';
@@ -26,6 +27,7 @@ export function SimilarMembersRail({
   const { profile } = useProfile();
   const max = limit ?? (variant === 'compact' ? 4 : 12);
   const { data = [], isLoading, isError } = useSimilarMembers({ limit: max });
+  const { data: sharedById } = useSharedInterests(data.map((m) => m.userId));
 
   if (!user) return null;
   if (variant === 'compact' && (isLoading || isError || data.length === 0)) return null;
@@ -77,6 +79,7 @@ export function SimilarMembersRail({
                   displayName: m.displayName ?? m.username,
                   avatarUrl: m.avatarUrl,
                   reasons: m.reasons,
+                  sharedInterests: sharedById?.get(m.userId) ?? null,
                 }}
               />
             </li>
