@@ -1,10 +1,57 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { recoverSources, sourceCandidates } from './research.ts'
+import { descriptionTranslationEvidence, recoverSources, sourceCandidates } from './research.ts'
 import type { Context } from './policy.ts'
 
 const context: Context = { item: { queue_type: 'event-quality', title: 'Example' }, record: null, proposal: null, related: {}, research: null, candidates: [], urls: [], input_hash: 'synthetic' }
 const page = () => new Response('Publisher programme and exact venue address. '.repeat(10), { headers: { 'content-type': 'text/html' } })
+function translationContext(): Context {
+  const original = 'Exampletown is a city beside a lake in Switzerland, north of the railway station.'
+  const translation = 'Exampletown ist eine Stadt an einem See in der Schweiz, nördlich des Bahnhofs.'
+  const source = { version: 1, policy: 'description_fidelity:v1', suggestion_id: 'suggestion', entity_type: 'cities', entity_id: 'city',
+    locale: 'de', field: 'description', original, translation, source_hash: 'a'.repeat(32), private_metadata: 'DO_NOT_FORWARD' }
+  return { ...context, item: { queue_type: 'ai-suggestions', title: 'Exampletown' },
+    record: { id: 'city', description: original, seo_indexable: true, shell_status: 'real', duplicate_of_id: null },
+    proposal: { id: 'suggestion', entity_type: 'cities', entity_id: 'city', status: 'pending', suggestion_type: 'translation', locale: 'de',
+      current_value: { value: original }, proposed_value: { field: 'description', value: translation } },
+    related: { translation_source: source }, candidates: [
+      { id: 'reject', action: 'reject', payload: {}, explanation: 'Reject altered meaning' },
+      { id: 'approve_translation', action: 'approve', payload: { translation_policy: 'description_fidelity:v1', source_hash: source.source_hash, locale: 'de' }, explanation: 'Apply faithful translation only' },
+    ] }
+}
+
+test('public description is evidence only for translation fidelity, without a network request', async () => {
+  const result = await recoverSources(translationContext(), async () => { throw new Error('Translation must not fetch an unrelated URL') })
+  assert.equal(result.attempted, 0); assert.equal(result.evidence.length, 1)
+  assert.equal(result.evidence[0].kind, 'translation_source')
+  const text = JSON.parse(result.evidence[0].text)
+  assert.match(text.scope, /No underlying facts are independently verified/)
+  assert.equal(text.locale, 'de'); assert.match(text.original, /Switzerland/)
+  assert.doesNotMatch(result.evidence[0].text, /DO_NOT_FORWARD/)
+})
+
+test('translation evidence refuses stale, private, mismatched, oversized and unqualified contexts', () => {
+  const patches: Array<(c: Context) => void> = [
+    c => { c.blocker = 'protected_review' },
+    c => { c.item.queue_type = 'tag-enrichment' },
+    c => { c.related = {} },
+    c => { c.record!.id = 'another-city' },
+    c => { c.record!.description = 'Edited English text' },
+    c => { c.record!.seo_indexable = false },
+    c => { c.record!.shell_status = 'placeholder' },
+    c => { c.record!.duplicate_of_id = 'canonical-city' },
+    c => { c.proposal!.status = 'rejected' },
+    c => { c.proposal!.entity_type = 'personalities' },
+    c => { c.proposal!.current_value = { value: 'Stale snapshot' } },
+    c => { c.proposal!.proposed_value = { field: 'safety_notes', value: 'New claim' } },
+    c => { (c.related.translation_source as Record<string, unknown>).locale = 'en' },
+    c => { (c.related.translation_source as Record<string, unknown>).translation = 'x'.repeat(18001) },
+    c => { c.candidates[1].payload.source_hash = 'wrong-hash' },
+    c => { c.candidates[1].payload.locale = 'fr' },
+    c => { c.candidates.push({ id: 'another-action', action: 'approve', payload: {}, explanation: 'Unsafe unrelated action' }) },
+  ]
+  for (const patch of patches) { const c = translationContext(); patch(c); assert.equal(descriptionTranslationEvidence(c), null) }
+})
 
 test('recovers explicit publisher, staging, canonical and prior-research URLs without guessing from prose', () => {
   for (const patch of [

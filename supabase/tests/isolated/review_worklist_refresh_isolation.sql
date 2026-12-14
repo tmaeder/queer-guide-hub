@@ -59,11 +59,13 @@ create table public.venue_context_expected as
 \ir ../../migrations/99991797263202_review_venue_context_batch.sql
 \ir ../../migrations/99991797263203_review_case_classification_once.sql
 \ir ../../migrations/99991797263204_review_research_bulk_enqueue.sql
+\ir ../../migrations/99991797263401_review_translation_policy_fingerprint.sql
 insert into public.fixture_source(id,queue_type,entity_table,entity_id,meta)
  select fixture_id(n::text),'fixture',case n when 4 then 'organizations' else 'events' end,fixture_id(n::text),
  jsonb_build_object('family',case n when 2 then 'venue' when 3 then 'city_identity' when 4 then 'business_link' else 'record' end,
  'case_key',case when n in(5,6) then 'grouped' else n::text end) from generate_series(1,6)n;
 insert into public.events values(fixture_id('2'),'Café-Étoile',null,fixture_id('city'),fixture_id('country'),'https://fixture.invalid',null);
+update public.fixture_source set queue_type='ai-suggestions',meta=meta||'{"suggestion_type":"translation"}' where id=fixture_id('1');
 insert into public.cities values(fixture_id('3'),'Q123','{}');
 insert into public.organizations values(fixture_id('4'),'https://fixture.invalid',null,null,null,null,array['community'],'pending');
 do $test$
@@ -76,6 +78,10 @@ begin
  perform set_config('fixture.fail_maintenance','true',true);
  r:=public.refresh_admin_review_worklist();
  assert r->>'cases'='5', 'Grouped source cases lost';
+ assert (select c.fingerprint=md5(jsonb_build_array(jsonb_build_object('queue',s.queue_type,'id',s.id,'meta',s.meta#-'{details,observed_at}',
+  'context',jsonb_build_object('translation_policy','description_fidelity:v1')))::text)
+  from public.admin_review_cases c join public.fixture_source s on s.id=fixture_id('1') where c.case_key='1'),
+  'New fidelity policy did not refresh legacy translation fingerprint';
  assert (select c.fingerprint=md5(jsonb_build_array(jsonb_build_object('queue',s.queue_type,'id',s.id,'meta',s.meta#-'{details,observed_at}',
   'context',jsonb_build_object('venue_name',e.venue_name,'venue_id',e.venue_id,'city_id',e.city_id,'country_id',e.country_id,
    'catalogue_candidates',api_private.review_venue_catalogue_context(e.city_id,e.country_id,e.venue_name),'website',e.website,'ticket_url',e.ticket_url)))::text)

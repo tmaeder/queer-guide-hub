@@ -5,6 +5,41 @@ import { fetchEvidence, sourceUrl } from './evidence.ts'
 const context: Context = { item: { queue_type: 'event-quality', title: 'Example', risk: 'integrity' }, record: null, proposal: null, related: {}, research: null, candidates: [{ id: 'approve', action: 'approve', payload: {}, explanation: 'Supported action' }], urls: [], input_hash: 'test' }
 const answer = (choice: string, options: string[]) => ({ type: 'choice' as const, choice, confidence: 1, probabilities: Object.fromEntries(options.map(x => [x, x === choice ? 1 : 0])) })
 function evaluation(): Evaluation { return { model: 'jev-test', answers: { support_approve: answer('supported', ['supported', 'missing', 'conflicting']), decision: answer('approve', ['approve', 'abstain']), support: answer('supported', ['supported', 'missing', 'conflicting']), risk: answer('routine', ['routine', 'human', 'sensitive']), reason: answer('verified', ['verified', 'missing_source', 'conflicting_identity', 'protected_review', 'insufficient_confidence', 'invalid_proposal']) } } }
+test('translations require an independent fidelity judgment and keep sensitive content protected', () => {
+  const c: Context = { ...context, item: { queue_type: 'ai-suggestions', title: 'Public description', risk: 'integrity' }, candidates: [
+    { id: 'reject', action: 'reject', explanation: 'Reject altered meaning', payload: {} },
+    { id: 'approve_translation', action: 'approve', explanation: 'Fill empty locale with faithful description', payload: { translation_policy: 'description_fidelity:v1' } },
+  ] }
+  const q = buildQuestions(c, [])
+  assert.ok(q.questions.translation_fidelity)
+  assert.match(q.questions.support.instructions, /external URLs are unnecessary/)
+  assert.match(q.questions.risk.instructions, /private identity claims require human review/)
+  const e = evaluation()
+  e.answers.decision = answer('approve_translation', ['reject', 'approve_translation', 'abstain'])
+  delete e.answers.support_approve
+  e.answers.support_approve_translation = answer('supported', ['supported', 'missing', 'conflicting'])
+  e.answers.support_reject = answer('missing', ['supported', 'missing', 'conflicting'])
+  assert.throws(() => parseEvaluation(e, c.candidates), /translation_fidelity/)
+  e.answers.translation_fidelity = answer('faithful', ['faithful', 'changed', 'unclear'])
+  assert.equal(decide(c, parseEvaluation(e, c.candidates)).candidate?.id, 'approve_translation')
+  for (const fidelity of ['changed', 'unclear']) {
+    e.answers.translation_fidelity = answer(fidelity, ['faithful', 'changed', 'unclear'])
+    assert.equal(decide(c, e).candidate, null)
+  }
+  e.answers.translation_fidelity = answer('faithful', ['faithful', 'changed', 'unclear'])
+  e.answers.translation_fidelity.probabilities = { faithful: 0.96, changed: 0.02, unclear: 0.02 }
+  assert.equal(decide(c, e).candidate, null)
+  e.answers.translation_fidelity = answer('faithful', ['faithful', 'changed', 'unclear'])
+  e.answers.risk = answer('sensitive', ['routine', 'human', 'sensitive'])
+  assert.equal(decide(c, e).candidate, null)
+  assert.equal(decide(c, e).blocker, 'protected_review')
+  e.answers.risk = answer('routine', ['routine', 'human', 'sensitive'])
+  e.answers.decision = answer('reject', ['reject', 'approve_translation', 'abstain'])
+  e.answers.support_reject = answer('supported', ['supported', 'missing', 'conflicting'])
+  assert.equal(decide(c, e).candidate, null)
+  e.answers.translation_fidelity = answer('changed', ['faithful', 'changed', 'unclear'])
+  assert.equal(decide(c, parseEvaluation(e, c.candidates)).candidate?.id, 'reject')
+})
 test('all 41 source policies have an explicit decision or refuse protected model traffic', () => {
   assert.equal(Object.keys(SOURCES).length, 41)
   for (const [queue_type, kind] of Object.entries(SOURCES)) {

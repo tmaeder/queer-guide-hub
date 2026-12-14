@@ -1,0 +1,157 @@
+-- Run through run_review_publisher_venue_references.py for native apply/finish/reconcile definitions.
+\set ON_ERROR_STOP on
+begin;
+create role anon;create role authenticated;create role service_role;
+create schema api_private;
+create table public.review_field_registry(id integer);
+create table public.entity_review_queue(id uuid);
+create table public.admin_review_cases(id uuid primary key,family text,item jsonb,members jsonb,fingerprint text default 'initial',active boolean default true);
+create table public.admin_review_automation_jobs(case_id uuid primary key,fingerprint text default 'initial',status text default 'running',
+ lease_token uuid,lease_expires_at timestamptz default now()+interval '1 hour',next_attempt_at timestamptz default now(),attempts integer default 1,
+ outcome jsonb default '{}',updated_at timestamptz default now());
+create table public.admin_automations(slug text,enabled boolean);
+insert into public.admin_automations values('review_jev',true);
+create table public.admin_review_sources(queue_key text,active boolean,view_name text);
+create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create table public.admin_review_decisions(queue_key text,item_id uuid,actor_id uuid,actor_kind text default 'automation',decision text,notes text);
+create table public.admin_review_automation_audit(case_id uuid,input_hash text,policy_version text,model text,decision jsonb,evidence jsonb,previous_value jsonb,next_value jsonb);
+create table public.cities(id uuid primary key,name text,description text,description_i18n jsonb default '{"fr":"Existing French text"}',
+ field_provenance jsonb default '{"description_i18n":{"fr":{"human_reviewed":true,"source":"human"}}}',seo_indexable boolean default true,
+ shell_status text default 'real',duplicate_of_id uuid,updated_at timestamptz default now());
+create table public.countries(like public.cities including all);
+create table public.ai_suggestions(id uuid primary key,entity_id uuid,entity_type text default 'cities',locale text default 'de',
+ suggestion_type text default 'translation',status text default 'pending',reviewer_id uuid,review_notes text default 'high-risk destination: human review before publishing',
+ current_value jsonb,proposed_value jsonb,approved_at timestamptz,applied_at timestamptz,rejected_at timestamptz,expires_at timestamptz,updated_at timestamptz default now());
+create table public.content_translations(table_name text,record_id uuid,field_name text,language text,value text,translated_by uuid,editorial_reviewed_by text);
+create view public.source_ai as select id from public.ai_suggestions where status in('pending','approved') and applied_at is null;
+insert into public.admin_review_sources values('ai-suggestions',true,'source_ai');
+create function api_private.assert_jev_internal() returns void language sql as $$select$$;
+create function api_private.jev_record(t text,i uuid,p_lock boolean default false) returns jsonb language plpgsql as $$
+declare result jsonb;begin
+ if t not in('cities','countries','ai_suggestions') then return null;end if;
+ execute format('select to_jsonb(r) from public.%I r where id=$1'||case when p_lock then ' for update' else '' end,t) into result using i;
+ return result;end$$;
+create function api_private.jev_public_record(jsonb) returns jsonb language sql immutable as $$select $1$$;
+create function api_private.jev_context(p_case uuid,p_lock boolean default false) returns jsonb language plpgsql as $fn$
+declare c public.admin_review_cases;q text;s jsonb;e jsonb;rawrel jsonb:='{}';rel jsonb;full_input jsonb;candidates jsonb;
+begin
+ select * into strict c from public.admin_review_cases where id=p_case and active;
+ q:=c.item->>'queue_type';
+ s:=api_private.jev_record('ai_suggestions',(c.item->>'id')::uuid,p_lock);
+ e:=api_private.jev_record(s->>'entity_type',(s->>'entity_id')::uuid,p_lock);
+ select coalesce(jsonb_object_agg(key,case when key in('publisher_sources','category_source') then value else api_private.jev_public_record(value) end),'{}') into rel from jsonb_each(rawrel);
+ full_input:=jsonb_build_object('source',s,'record',e,'related',rawrel,'fingerprint',c.fingerprint);
+ candidates:=jsonb_build_array(jsonb_build_object('id','reject','action','reject','payload','{}'::jsonb,'explanation','Reject invalid proposal'));
+ -- Never overwrite protected review or infer a safety-critical field.
+ return jsonb_build_object('item',c.item,'record',e,'proposal',s,'related',rel,'candidates',candidates,'urls','[]'::jsonb,'input_hash',md5(full_input::text));
+end $fn$;
+\ir :native_review_functions
+\ir ../../migrations/99991797263400_review_description_translation_fidelity.sql
+create function public.fixture_id(text) returns uuid language sql immutable as $$select md5($1)::uuid$$;
+insert into public.cities(id,name,description) select fixture_id('city'||n),'Exampletown',
+ 'Exampletown is a city beside a lake in Switzerland, north of the railway station.' from generate_series(1,2)n;
+insert into public.ai_suggestions(id,entity_id,current_value,proposed_value)
+ select fixture_id('suggestion'||n),c.id,jsonb_build_object('value',c.description),
+ jsonb_build_object('field','description','value','Exampletown ist eine Stadt an einem See in der Schweiz, nördlich des Bahnhofs.')
+ from generate_series(1,2)n join public.cities c on c.id=fixture_id('city'||n);
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('case'||n),'record',jsonb_build_object('id',s.id,'queue_type','ai-suggestions','entity_id',s.entity_id,'risk','integrity'),
+ jsonb_build_array(jsonb_build_object('id',s.id,'queue_type','ai-suggestions')) from generate_series(1,2)n
+ join public.ai_suggestions s on s.id=fixture_id('suggestion'||n);
+insert into public.admin_review_automation_jobs(case_id,lease_token) select fixture_id('case'||n),fixture_id('lease'||n) from generate_series(1,2)n;
+create function public.fixture_answer(text) returns jsonb language sql immutable as $$
+ select jsonb_build_object('type','choice','choice',$1,'confidence',1,'probabilities',jsonb_build_object($1,1))$$;
+create function public.fixture_evaluation() returns jsonb language sql immutable as $$select jsonb_build_object('evaluation',jsonb_build_object('model','fixture-jev',
+ 'answers',jsonb_build_object('decision',public.fixture_answer('approve_translation'),'support',public.fixture_answer('supported'),
+ 'risk',public.fixture_answer('routine'),'support_approve_translation',public.fixture_answer('supported'),'translation_fidelity',public.fixture_answer('faithful'))))$$;
+do $guards$
+declare s jsonb;e jsonb;bad jsonb;changes jsonb;
+begin
+ select to_jsonb(a) into s from public.ai_suggestions a where id=fixture_id('suggestion1');
+ select to_jsonb(c) into e from public.cities c where id=fixture_id('city1');
+ assert api_private.jev_description_translation_source(s,e) is not null, 'Public descriptive translation refused';
+ foreach changes in array array[
+  '{"review_notes":"Manual hold"}'::jsonb,jsonb_build_object('reviewer_id',fixture_id('human')),'{"status":"approved"}',
+  '{"entity_type":"personalities"}','{"locale":"en"}','{"locale":"invalid-locale"}','{"current_value":{"value":"Stale source"}}',
+  '{"proposed_value":{"field":"safety_notes","value":"New claim"}}','{"proposed_value":{"field":"description","value":4}}',
+  jsonb_build_object('expires_at',now()-interval '1 day'),jsonb_build_object('applied_at',now()),jsonb_build_object('rejected_at',now()),
+  jsonb_build_object('proposed_value',jsonb_build_object('field','description','value',repeat('x',18001)))
+ ] loop assert api_private.jev_description_translation_source(s||changes,e) is null, 'Source guard bypassed';end loop;
+ foreach changes in array array[
+  '{"seo_indexable":false}'::jsonb,'{"shell_status":"placeholder"}',jsonb_build_object('duplicate_of_id',fixture_id('merged')),
+  '{"description":"Edited English"}','{"description_i18n":{"de":"Existing manual translation"}}','{"description_i18n":[]}',
+  '{"field_provenance":{"description_i18n":{"human_reviewed":true}}}',
+  '{"field_provenance":{"description_i18n":{"de":{"manual_hold":true}}}}',
+  '{"field_provenance":{"description_i18n":{"de":{"source":"human"}}}}'
+ ] loop assert api_private.jev_description_translation_source(s,e||changes) is null, 'Destination guard bypassed';end loop;
+ insert into public.content_translations values('cities',fixture_id('city1'),'description','de','Editorial translation',fixture_id('editor'),'Editor');
+ assert api_private.jev_description_translation_source(s,e) is null, 'Editorial translation overwritten';
+ delete from public.content_translations;
+ assert not has_function_privilege('anon','api_private.jev_description_translation_source(jsonb,jsonb)','execute');
+ assert not has_function_privilege('authenticated','api_private.jev_description_translation_source(jsonb,jsonb)','execute');
+end $guards$;
+do $flow$
+declare ctx jsonb;result jsonb;evaluation jsonb:=public.fixture_evaluation();evidence jsonb;before_record jsonb;mutation jsonb;
+begin
+ ctx:=api_private.jev_context(fixture_id('case1'),false);
+ assert jsonb_array_length(ctx->'candidates')=2 and jsonb_typeof(ctx#>'{related,translation_source}')='object', 'Qualified approval or source missing';
+ evidence:=jsonb_build_array(jsonb_build_object('url','https://queer.guide/admin','retrieved_at',now(),'kind','translation_source','text',(ctx#>'{related,translation_source}')::text));
+ select to_jsonb(c) into before_record from public.cities c where id=fixture_id('city1');
+ result:=public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,true);
+ assert result->>'status'='preview' and (select status='pending' from public.ai_suggestions where id=fixture_id('suggestion1'));
+ assert before_record=(select to_jsonb(c) from public.cities c where id=fixture_id('city1')), 'Preview wrote translation';
+ update public.admin_review_automation_jobs set status='running',lease_token=fixture_id('lease1'),lease_expires_at=now()+interval '1 hour' where case_id=fixture_id('case1');
+ for mutation in select value from jsonb_array_elements(jsonb_build_array(
+  evaluation#-'{evaluation,answers,translation_fidelity}',
+  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity}',public.fixture_answer('changed')),
+  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity,confidence}','0.5'),
+  jsonb_set(evaluation,'{evaluation,answers,translation_fidelity,probabilities,faithful}','0.5')
+ )) loop
+  begin perform public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',mutation,evidence,false);
+   raise exception 'Missing fidelity refusal';
+  exception when others then if sqlerrm<>'Translation fidelity is unverified' then raise;end if;end;
+ end loop;
+ update public.cities set description='Edited English while review was running.' where id=fixture_id('city1');
+ result:=public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,false);
+ assert result->>'status'='stale', 'Stale source applied';
+ update public.cities set description=before_record->>'description',description_i18n=description_i18n||'{"de":"Manual edit during review"}' where id=fixture_id('city1');
+ update public.admin_review_automation_jobs set status='running',lease_token=fixture_id('lease1') where case_id=fixture_id('case1');
+ result:=public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,false);
+ assert result->>'status'='stale' and (select description_i18n->>'de'='Manual edit during review' from public.cities where id=fixture_id('city1')), 'Concurrent manual translation overwritten';
+ update public.cities set description_i18n=description_i18n-'de' where id=fixture_id('city1');
+ update public.admin_review_automation_jobs set status='running',lease_token=fixture_id('lease1') where case_id=fixture_id('case1');
+ update public.admin_automations set enabled=false;
+ result:=public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,false);
+ assert result->>'status'='paused';
+ update public.admin_automations set enabled=true;
+ update public.admin_review_automation_jobs set status='running',lease_token=fixture_id('lease1') where case_id=fixture_id('case1');
+ ctx:=api_private.jev_context(fixture_id('case1'),false);
+ result:=public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,false);
+ assert result->>'status'='applied', 'Atomic translation failed';
+ assert (select status='applied' and reviewer_id is null and applied_at is not null from public.ai_suggestions where id=fixture_id('suggestion1'));
+ assert (select description=before_record->>'description' and description_i18n->>'fr'='Existing French text'
+  and description_i18n->>'de'=(select proposed_value->>'value' from public.ai_suggestions where id=fixture_id('suggestion1'))
+  and field_provenance#>>'{description_i18n,fr,human_reviewed}'='true' and field_provenance#>>'{description_i18n,de,human_reviewed}'='false'
+  from public.cities where id=fixture_id('city1')), 'Facts, other locales or human provenance changed';
+ assert (select count(*) from public.admin_review_repairs)=1 and (select count(*) from public.admin_review_automation_audit)=1;
+ assert not(select active from public.admin_review_cases where id=fixture_id('case1')), 'Applied source case stayed active';
+ assert public.finish_jev_review_job(fixture_id('case1'),fixture_id('lease1'),ctx->>'input_hash',evaluation,evidence,false)->>'status'='stale';
+end $flow$;
+create function public.fixture_apply_failure() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('suggestion2') and new.status='applied' then raise exception 'Fixture apply failure';end if;return new;end$$;
+create trigger fixture_apply_failure before update on public.ai_suggestions for each row execute function public.fixture_apply_failure();
+do $rollback$
+declare ctx jsonb;result jsonb;before_record jsonb;
+begin
+ select to_jsonb(c) into before_record from public.cities c where id=fixture_id('city2');
+ ctx:=api_private.jev_context(fixture_id('case2'),false);
+ result:=public.finish_jev_review_job(fixture_id('case2'),fixture_id('lease2'),ctx->>'input_hash',public.fixture_evaluation(),
+  jsonb_build_array(jsonb_build_object('url','https://queer.guide/admin','retrieved_at',now(),'text','Synthetic fidelity evidence')),false);
+ assert result->>'status'='blocked' and result->>'reason' like '%Fixture apply failure%',format('Expected injected rollback, got %s',result);
+ assert before_record=(select to_jsonb(c) from public.cities c where id=fixture_id('city2')), 'Failed apply leaked locale/provenance changes';
+ assert (select status='pending' from public.ai_suggestions where id=fixture_id('suggestion2'));
+ assert (select count(*) from public.admin_review_repairs)=1 and (select count(*) from public.admin_review_automation_audit)=1, 'Failed apply leaked audit';
+ assert (select active from public.admin_review_cases where id=fixture_id('case2'));
+ raise notice 'Description translations: 22 source/destination refusals, independent fidelity gate, preview, stale source/manual edits, pauses, native atomic apply/merge/reconcile, immutable English/other locales, idempotence, rollback and ACLs passed';
+end $rollback$;
+rollback;
