@@ -49,7 +49,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
 }));
 vi.mock('@/hooks/useReviewCleanupStatus', () => ({
   useReviewCleanupStatus: () => ({
-    data: { enabled: true, last_run_at: null, last_run_status: null },
+    data: { enabled: true, schedule: '1 * * * *', last_run_at: null, last_run_status: null },
     isLoading: false,
     isError: false,
     dataUpdatedAt: 0,
@@ -85,7 +85,7 @@ describe('admin landing review workspace', () => {
     expect(state.filters).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'human' }));
     expect(screen.getByRole('button', { name: 'Needs you (6)' })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Machines handled 3,025 in 24h' }),
+      screen.getByRole('button', { name: 'Automation: 3,025 actions in 24h' }),
     ).toBeInTheDocument();
     // Raw scopes, research segments and grouping are off the main bar.
     expect(screen.queryByRole('combobox', { name: 'Source task scope' })).not.toBeInTheDocument();
@@ -103,7 +103,7 @@ describe('admin landing review workspace', () => {
     expect(
       screen.getByRole('option', { name: 'All source rows & findings (25)' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Automatic cleanup runs every 5 minutes.')).toBeInTheDocument();
+    expect(screen.getByText('Automatic cleanup runs on its registered schedule.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Knowledge drafts (0 pending)' })).toHaveAttribute(
       'href',
       '/admin?queue=knowledge-editorial',
