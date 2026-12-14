@@ -2532,7 +2532,8 @@
       "whoCanSee": "Qui peut voir ceci",
       "adminAccess": "Accès admin",
       "adminNotice": "Accès admin : ces informations sensibles sont journalisées et surveillées pour des raisons de sécurité.",
-      "sharedLanguages": "Vous parlez tous les deux {{languages}}"
+      "sharedLanguages": "Vous parlez tous les deux {{languages}}",
+      "vibes": "Ambiances"
     },
     "activity": {
       "empty": "Aucune activité pour l’instant.",
@@ -6887,7 +6888,9 @@
     "card": {
       "member": "[FR] Member",
       "match": "[FR] {{score}}% match",
-      "dating": "Rencontres"
+      "dating": "Rencontres",
+      "youShare": "En commun :",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[FR] No members are listed here yet",
@@ -10289,5 +10292,22 @@
       "created": "Ton voyage est prêt à être façonné",
       "createdDescription": "La destination, l'événement principal et le mode d'arrivée sont déjà en place."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Sortir",
+      "quieter": "Plus calme",
+      "culture": "Culture",
+      "active": "Actif",
+      "outInTheWorld": "Par le monde"
+    }
+  },
+  "profileInterests": {
+    "heading": "Centres d’intérêt",
+    "empty": "Pas encore de centres d’intérêt.",
+    "add": "Ajouter des centres d’intérêt",
+    "edit": "Modifier les centres d’intérêt",
+    "sharedCount": "{{count}} en commun avec vous",
+    "sharedLabel": "(en commun)"
   }
 }

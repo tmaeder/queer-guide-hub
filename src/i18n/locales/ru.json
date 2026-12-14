@@ -2566,7 +2566,8 @@
       "whoCanSee": "Кто это видит",
       "adminAccess": "Доступ администратора",
       "adminNotice": "Доступ администратора: просмотр этих конфиденциальных данных записывается и проверяется в целях безопасности.",
-      "sharedLanguages": "Вы оба говорите: {{languages}}"
+      "sharedLanguages": "Вы оба говорите: {{languages}}",
+      "vibes": "Атмосфера"
     },
     "activity": {
       "empty": "Пока нет активности.",
@@ -6945,7 +6946,9 @@
     "card": {
       "member": "[RU] Member",
       "match": "[RU] {{score}}% match",
-      "dating": "Знакомства"
+      "dating": "Знакомства",
+      "youShare": "Общее:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[RU] No members are listed here yet",
@@ -10363,5 +10366,22 @@
       "created": "Твоя поездка готова к настройке",
       "createdDescription": "Направление, главное событие и способ добраться уже выбраны."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Выйти в свет",
+      "quieter": "Спокойнее",
+      "culture": "Культура",
+      "active": "Активность",
+      "outInTheWorld": "По миру"
+    }
+  },
+  "profileInterests": {
+    "heading": "Интересы",
+    "empty": "Интересов пока нет.",
+    "add": "Добавить интересы",
+    "edit": "Изменить интересы",
+    "sharedCount": "Общих с вами: {{count}}",
+    "sharedLabel": "(общий)"
   }
 }
