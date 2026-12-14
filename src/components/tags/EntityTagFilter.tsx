@@ -19,7 +19,7 @@ export function EntityTagFilter({
   onChange: (tags: string[]) => void;
 }) {
   const { t } = useTranslation();
-  const { data = [] } = useEntityTagOptions(type, facet);
+  const { data = [], isLoading } = useEntityTagOptions(type, facet);
   const { affirmed } = useAgeAffirmation();
   const visible = data.filter((tag) => affirmed || !tag.is_adult || selected.includes(tag.slug));
   const label =
@@ -33,7 +33,9 @@ export function EntityTagFilter({
         ariaLabel={label}
         placeholder={t('tags.filterPlaceholder', 'Choose tags…')}
         searchPlaceholder={t('tags.filterSearch', 'Search tags…')}
-        emptyText={t('tags.filterEmpty', 'No matching tags')}
+        emptyText={
+          isLoading ? t('common.loading', 'Loading…') : t('tags.filterEmpty', 'No matching tags')
+        }
         options={[
           ...visible.map((tag) => ({
             value: tag.slug,
