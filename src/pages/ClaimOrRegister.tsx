@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useMeta } from '@/hooks/useMeta';
 import { ArrowRight, ListPlus, ShieldCheck } from '@/components/icons';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -6,6 +7,14 @@ import { Button } from '@/components/ui/button';
 
 export default function ClaimOrRegister() {
   const { t } = useTranslation();
+  useMeta({
+    title: t('claimOrRegister.metaTitle', 'Claim Ownership or Register a Listing | Queer Guide'),
+    description: t(
+      'claimOrRegister.metaDescription',
+      'Learn how to request ownership of an existing listing or submit a new venue, organisation, event or product to Queer Guide for review.',
+    ),
+    canonicalPath: '/claim-or-register',
+  });
   const linkClass = 'inline-flex min-h-11 items-center gap-2 underline underline-offset-4';
 
   return (
