@@ -1,0 +1,94 @@
+\set ON_ERROR_STOP on
+begin;
+create role anon; create role authenticated; create role service_role;
+create schema api_private;create schema auth;
+create function auth.uid() returns uuid language sql as $$select null::uuid$$;
+create function assert_admin_or_internal() returns void language sql as $$select$$;
+create function city_canonical_key(text) returns text language sql immutable as $$select lower(btrim($1))$$;
+create function fixture_id(text) returns uuid language sql immutable as $$select md5($1)::uuid$$;
+create function api_private.ingestion_run_is_live(uuid) returns boolean language sql as $$select $1 is not null$$;
+create table admin_automations(slug text primary key,enabled boolean);
+insert into admin_automations values('review_automatic_resolution',true);
+create table countries(id uuid primary key,code text);
+create table cities(id uuid primary key,country_id uuid,name text,duplicate_of_id uuid);
+insert into countries values(fixture_id('country'),'CH');
+insert into cities values(fixture_id('city'),fixture_id('country'),'Bern',null);
+create table events(id uuid primary key,title text,start_date timestamptz,end_date timestamptz,venue_name text,parent_event_id uuid,
+ city_id uuid,country_id uuid,duplicate_of_id uuid,programme_official boolean,review_status text,is_public boolean,safety_gated boolean,field_provenance jsonb);
+create table ingestion_staging(id uuid primary key,source_name text,source_type text,source_entity_id text,entity_type text,target_table text,
+ disposition text,review_status text,target_record_id uuid,reviewed_by uuid,reviewed_at timestamptz,review_notes text,
+ dedup_status text,dedup_match_table text,dedup_match_id uuid,dedup_details jsonb,normalized_data jsonb,
+ raw_data jsonb,enriched_data jsonb,pipeline_run_id uuid,created_at timestamptz,processed_at timestamptz,updated_at timestamptz);
+create table content_revisions(source_table text,source_id uuid,actor_kind text);
+create table api_private.ingestion_domain_queue(staging_id uuid,lease_expires_at timestamptz);
+create table review_queue(id uuid primary key,entity_type text,entity_id uuid,resolved_by uuid,status text,details jsonb);
+create table admin_review_cases(id uuid primary key,family text,item jsonb,members jsonb,active boolean,updated_at timestamptz);
+create table admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create function admin_review_item(text,uuid) returns jsonb language sql as $$select to_jsonb(s) from public.ingestion_staging s where id=$2 and disposition='pending' and review_status='pending_review'$$;
+create function api_private.run_review_automatic_resolution(p_batch integer,p_dry_run boolean) returns jsonb language plpgsql as $$
+declare v_limit integer:=p_batch;begin return jsonb_build_object('dry_run',p_dry_run,'base',true);end$$;
+\ir ../../migrations/99991797262100_review_festival_occurrence_duplicates.sql
+\ir ../../migrations/99991797262101_review_festival_hold_lookups.sql
+
+create function add_festival_fixture(n integer) returns void language plpgsql as $$
+declare eid uuid:=fixture_id('event'||n);sid uuid:=fixture_id('stage'||n);
+begin
+ insert into events values(eid,'Film '||n,'2026-11-10T19:30Z',null,'Kino REX',fixture_id('edition'),fixture_id('city'),fixture_id('country'),
+  null,true,'approved',true,false,'{"official_source":{"url":"https://festival.example/de/film"}}');
+ insert into ingestion_staging values(sid,'festival-programme','festival-programme','source'||n,'event','events','pending','pending_review',null,null,null,null,
+  'duplicate','events',eid,'{}',jsonb_build_object('sourceName','festival-programme','entityType','event','sourceId','source'||n,
+   'title','Film '||n,'venue_name','Kino REX','parent_event_id',fixture_id('edition'),'start_date','2026-11-10T19:30Z',
+   'website','https://festival.example/fr/film','metadata',jsonb_build_object('edition_id',fixture_id('edition'),'source','festival-programme','url','https://festival.example/fr/film'),
+   'location',jsonb_build_object('city','Bern','country','CH')),'{"raw":"preserve"}','{"enriched":"preserve"}',null,now(),null,now());
+ insert into admin_review_cases values(fixture_id('case'||n),'record',jsonb_build_object('queue_type','staging','id',sid),
+  jsonb_build_array(jsonb_build_object('queue_type','staging','id',sid)),true,now());
+end$$;
+select add_festival_fixture(n) from generate_series(1,20)n;
+update ingestion_staging set reviewed_at='2026-12-11T10:16Z',review_notes='auto-autonomy:v1 approved: validation passed with warnings only' where id=fixture_id('stage2');
+insert into admin_review_repairs select 'ingestion_staging',id,'autonomy_staging_approved',null,to_jsonb(s) from ingestion_staging s where id=fixture_id('stage2');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{title}','"Unrelated film"') where id=fixture_id('stage3');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{start_date}','"2026-11-11T19:30Z"') where id=fixture_id('stage4');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{venue_name}','"Different cinema"') where id=fixture_id('stage5');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{parent_event_id}',to_jsonb(fixture_id('different-edition')::text)) where id=fixture_id('stage6');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{end_date}','"2026-11-11T19:30Z"') where id=fixture_id('stage7');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,country}','"DE"') where id=fixture_id('stage8');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','"Zurich"') where id=fixture_id('stage9');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{website}','"https://unrelated.example/film"') where id=fixture_id('stage10');
+update ingestion_staging set reviewed_by=fixture_id('human') where id=fixture_id('stage11');
+insert into content_revisions values('ingestion_staging',fixture_id('stage12'),'human');
+update ingestion_staging set reviewed_at=now(),review_notes='auto-autonomy:v1 approved: validation passed with warnings only' where id=fixture_id('stage13');
+update ingestion_staging set pipeline_run_id=fixture_id('live-run') where id=fixture_id('stage14');
+insert into api_private.ingestion_domain_queue values(fixture_id('stage15'),now()+interval '10 minutes');
+update events set review_status='pending' where id=fixture_id('event16');
+update events set duplicate_of_id=fixture_id('canonical') where id=fixture_id('event17');
+update ingestion_staging set source_name='untrusted-source' where id=fixture_id('stage18');
+insert into review_queue values(fixture_id('hold'),'ingestion_staging',fixture_id('stage19'),null,'pending','{"manual_hold":true}');
+update events set safety_gated=true where id=fixture_id('event20');
+insert into admin_review_cases select fixture_id('mixed-case'),family,item,members||members,true,now() from admin_review_cases where id=fixture_id('case1');
+
+do $test$
+declare r jsonb; originals jsonb; captures jsonb;
+begin
+ select jsonb_agg(to_jsonb(e) order by id) into originals from events e;
+ select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) into captures from ingestion_staging;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='2';
+ assert (select count(*) from ingestion_staging where disposition<>'pending')=0, 'Dry run changed imports';
+ assert api_private.reconcile_festival_occurrence_duplicates(0,false)->>'duplicate_imports'='0';
+ update admin_automations set enabled=false;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'skipped'='paused';
+ update admin_automations set enabled=true;
+ r:=api_private.run_review_automatic_resolution(100,false);
+ assert r#>>'{festival_occurrence_duplicates,duplicate_imports}'='2';
+ assert r#>>'{festival_occurrence_duplicates,cases_closed}'='2';
+ assert (select active from admin_review_cases where id=fixture_id('mixed-case')), 'Mixed case hidden';
+ assert originals=(select jsonb_agg(to_jsonb(e) order by id) from events e), 'Canonical content changed';
+ assert captures=(select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) from ingestion_staging), 'Captured evidence changed';
+ assert (select count(*) from ingestion_staging where disposition='skipped' and target_record_id=dedup_match_id)=2;
+ assert (select count(*) from ingestion_staging where disposition='pending')=18, 'Conflict or human hold discarded';
+ assert (select count(*) from admin_review_repairs where reason='festival_occurrence_duplicate:v1')=2;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'duplicate_imports'='0', 'Not idempotent';
+ assert not has_function_privilege('anon','api_private.reconcile_festival_occurrence_duplicates(integer,boolean)','execute');
+ assert not has_function_privilege('authenticated','api_private.reconcile_festival_occurrence_duplicates(integer,boolean)','execute');
+ raise notice 'Festival duplicates: exact identity, immutable canonical/captures, machine audit, source-case closure, 18 refusal cases, dry run, idempotence, ACLs passed';
+end $test$;
+rollback;
