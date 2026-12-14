@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 544,
+  "total": 541,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -297,16 +297,7 @@
     "src/components/trips/__tests__/TripCard.test.tsx": {
       "TS2739": 1
     },
-    "src/components/trips/__tests__/TripCoverBand.test.tsx": {
-      "TS2322": 1
-    },
-    "src/components/trips/__tests__/TripProgressRing.test.tsx": {
-      "TS2322": 1
-    },
     "src/components/trips/__tests__/tripProgress.test.ts": {
-      "TS2322": 1
-    },
-    "src/components/trips/__tests__/tripsFilters.test.ts": {
       "TS2322": 1
     },
     "src/components/ui/__tests__/date-range-picker.test.tsx": {
