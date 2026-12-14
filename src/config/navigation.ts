@@ -586,6 +586,7 @@ export const USER_MODES: { value: UserMode; icon: NavIcon; labelKey: string }[] 
  * omit a route; neither may invent one.
  */
 export const LEGAL_META_ROUTES = [
+  '/claim-or-register',
   '/about',
   '/accessibility',
   '/contact',
