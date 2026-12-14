@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
-import { render, screen } from '@testing-library/react';
+import { render as renderInDom, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -22,6 +23,8 @@ vi.mock('@/hooks/useUserSubmissions', async (importOriginal) => ({
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 
 import { ContributeDialog } from '../ContributeDialog';
+
+const render = (ui: React.ReactElement) => renderInDom(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('ContributeDialog branch routing', () => {
   it.each([
