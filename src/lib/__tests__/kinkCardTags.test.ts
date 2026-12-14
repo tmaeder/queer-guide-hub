@@ -39,8 +39,9 @@ describe('orderCardTags', () => {
     ]);
   });
 
-  it('returns tags unchanged while terms are loading', () => {
-    expect(orderCardTags(['fisting', 'party'], undefined, false)).toEqual([
+  it('waits for registry metadata before exposing tags without affirmation', () => {
+    expect(orderCardTags(['fisting', 'party'], undefined, false)).toEqual([]);
+    expect(orderCardTags(['fisting', 'party'], undefined, true)).toEqual([
       { tag: 'fisting' },
       { tag: 'party' },
     ]);

@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { MultiCombobox } from '@/components/events/MultiCombobox';
-import { TagSelector } from '@/components/tags/TagSelector';
+import { EntityTagFilter } from '@/components/tags/EntityTagFilter';
 import { KinkFilterGroup } from '@/components/kink/KinkFilterGroup';
 import { CalendarIcon, CalendarDays, MapPin, Ticket, Users, X } from '@/components/icons';
 import { FilterChip } from '@/components/transit/FilterChip';
@@ -169,14 +169,7 @@ export function EventFiltersPanel({
             selected={eventTypes}
             onChange={setEventTypes}
           />
-          <TagSelector
-            selectedTags={selectedTags}
-            onTagsChange={setSelectedTags}
-            placeholder={t('pages.events.filterTags', 'Tags…')}
-            maxTags={5}
-            allowCustomTags={false}
-            categories={['events']}
-          />
+          <EntityTagFilter type="event" selected={selectedTags} onChange={setSelectedTags} />
         </div>
         <KinkFilterGroup
           target="events"

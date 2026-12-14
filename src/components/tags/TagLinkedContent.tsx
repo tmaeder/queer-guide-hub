@@ -149,12 +149,36 @@ export function TagLinkedContent({
   if (!data) return null;
 
   const { venues, events, personalities, groups } = data;
+  const organizations = data.organizations ?? [];
   const marketplace = data.marketplace ?? [];
   const villages = data.queer_villages ?? [];
   const news = rankNewsByRelevance(data.news, tagName);
 
   return (
     <>
+      {organizations.length > 0 && (
+        <SingleSection id="organizations" title={t('tags.detail.organizations', 'Organisations')}>
+          <div className={GRID}>
+            {organizations.map((org) => (
+              <NestedEntityCard
+                key={org.id}
+                type="organization"
+                name={org.name}
+                description={org.description}
+                href={org.slug ? `/organizations/${org.slug}` : undefined}
+              />
+            ))}
+          </div>
+          {tagSlug && (
+            <LocalizedLink
+              to={`/organizations?tags=${encodeURIComponent(tagSlug)}`}
+              className="mt-4 inline-block text-13 font-medium underline underline-offset-4"
+            >
+              {t('tags.detail.seeAllOrganizations', 'See all organisations')}
+            </LocalizedLink>
+          )}
+        </SingleSection>
+      )}
       {venues.length > 0 && (
         <SingleSection
           id="venues"

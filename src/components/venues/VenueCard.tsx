@@ -93,7 +93,7 @@ function VenueCardImpl({
       : null;
   const isVerified = venue?.verified === true;
   const isClosed = !!venue?.closed_at && new Date(venue.closed_at) <= new Date();
-  const topTags = useKinkCardTags(venue?.tags).slice(0, 2);
+  const topTags = useKinkCardTags(venue?.tags);
   const locationLabel = venue ? [venue.city, venue.state].filter(Boolean).join(', ') : '';
 
   // Single overlay slot — priority order
@@ -219,7 +219,7 @@ function VenueCardImpl({
                 return <p className="mt-2 text-13 text-muted-foreground line-clamp-2">{blurb}</p>;
               })()}
               {topTags.length > 0 && (
-                <TagChipRow tags={topTags} max={2} size="sm" className="mt-2" linkless />
+                <TagChipRow tags={topTags} max={4} size="sm" className="mt-2" linkless />
               )}
               {socialSignal && (
                 <SocialSignalBar
