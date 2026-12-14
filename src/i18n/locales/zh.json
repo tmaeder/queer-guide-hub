@@ -2528,7 +2528,8 @@
       "whoCanSee": "谁可以看到",
       "adminAccess": "管理员访问",
       "adminNotice": "管理员访问：为符合安全要求，对这些敏感信息的访问会被记录和监控。",
-      "sharedLanguages": "你们都会说{{languages}}"
+      "sharedLanguages": "你们都会说{{languages}}",
+      "vibes": "氛围"
     },
     "activity": {
       "empty": "暂无动态。",
@@ -10285,5 +10286,22 @@
       "created": "你的行程已可开始安排",
       "createdDescription": "目的地、核心活动和出行方式已设置好。"
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "外出",
+      "quieter": "安静一点",
+      "culture": "文化",
+      "active": "运动",
+      "outInTheWorld": "走向世界"
+    }
+  },
+  "profileInterests": {
+    "heading": "兴趣",
+    "empty": "还没有兴趣。",
+    "add": "添加兴趣",
+    "edit": "编辑兴趣",
+    "sharedCount": "与你相同的有 {{count}} 个",
+    "sharedLabel": "(共同)"
   }
 }

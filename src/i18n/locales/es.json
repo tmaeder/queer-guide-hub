@@ -2528,7 +2528,8 @@
       "whoCanSee": "Quién puede ver esto",
       "adminAccess": "Acceso de admin",
       "adminNotice": "Acceso de admin: esta información sensible queda registrada y supervisada por motivos de seguridad.",
-      "sharedLanguages": "Ambos habláis {{languages}}"
+      "sharedLanguages": "Ambos habláis {{languages}}",
+      "vibes": "Ambientes"
     },
     "activity": {
       "empty": "Todavía no hay actividad.",
@@ -10285,5 +10286,22 @@
       "created": "Tu viaje está listo para darle forma",
       "createdDescription": "El destino, el evento principal y el medio de llegada ya están en su sitio."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Salir",
+      "quieter": "Más tranquilo",
+      "culture": "Cultura",
+      "active": "Activo",
+      "outInTheWorld": "Por el mundo"
+    }
+  },
+  "profileInterests": {
+    "heading": "Intereses",
+    "empty": "Aún no hay intereses.",
+    "add": "Añadir intereses",
+    "edit": "Editar intereses",
+    "sharedCount": "{{count}} en común contigo",
+    "sharedLabel": "(en común)"
   }
 }

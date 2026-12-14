@@ -2534,7 +2534,8 @@
       "whoCanSee": "من يمكنه رؤية هذا",
       "adminAccess": "وصول المشرف",
       "adminNotice": "وصول المشرف: يتم تسجيل ومراقبة الاطلاع على هذه المعلومات الحساسة لأغراض أمنية.",
-      "sharedLanguages": "كلاكما يتحدث {{languages}}"
+      "sharedLanguages": "كلاكما يتحدث {{languages}}",
+      "vibes": "الأجواء"
     },
     "activity": {
       "empty": "لا يوجد نشاط بعد.",
@@ -10335,5 +10336,22 @@
       "created": "رحلتك جاهزة لتشكيلها",
       "createdDescription": "الوجهة والفعالية الرئيسية وطريقة الوصول محددة بالفعل."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "الخروج",
+      "quieter": "أكثر هدوءًا",
+      "culture": "ثقافة",
+      "active": "نشاط",
+      "outInTheWorld": "حول العالم"
+    }
+  },
+  "profileInterests": {
+    "heading": "الاهتمامات",
+    "empty": "لا توجد اهتمامات بعد.",
+    "add": "إضافة اهتمامات",
+    "edit": "تعديل الاهتمامات",
+    "sharedCount": "{{count}} مشتركة معك",
+    "sharedLabel": "(مشترك)"
   }
 }
