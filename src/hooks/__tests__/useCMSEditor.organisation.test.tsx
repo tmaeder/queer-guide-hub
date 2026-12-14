@@ -44,6 +44,61 @@ describe('transactional organisation editor', () => {
     rpc.mockReset();
   });
 
+  it('accepts a website moved into social links and clears the displayed domain', async () => {
+    const website = 'https://instagram.com/example';
+    const social = { instagram: 'https://instagram.com/previous', instagram_2: website };
+    rpc.mockImplementation(async (_name, args) => ({
+      data: { ...identity, ...args.p_data, website: null, website_domain: null, social },
+      error: null,
+    }));
+    const onSaved = vi.fn();
+    const { result } = renderHook(() =>
+      useCMSEditor({
+        contentType: 'organizations',
+        itemId: null,
+        onSaved,
+        initialValues: {
+          name: identity.name,
+          roles: ['support'],
+          website,
+          website_domain: 'instagram.com',
+        },
+      }),
+    );
+    await act(async () => {
+      expect(await result.current.save()).toBe(true);
+    });
+    expect(result.current.state.errors).toEqual({});
+    expect(result.current.state.data).toMatchObject({
+      website: null,
+      website_domain: null,
+      social,
+    });
+    expect(onSaved).toHaveBeenCalledWith(identity.id);
+  });
+
+  it('still reports a rejected website when no social link retained the value', async () => {
+    rpc.mockImplementation(async (_name, args) => ({
+      data: { ...identity, ...args.p_data, website: null, social: {} },
+      error: null,
+    }));
+    const { result } = renderHook(() =>
+      useCMSEditor({
+        contentType: 'organizations',
+        itemId: null,
+        initialValues: {
+          name: identity.name,
+          roles: ['support'],
+          website: 'https://wikipedia.org/wiki/Example',
+        },
+      }),
+    );
+    await act(async () => {
+      expect(await result.current.save()).toBe(false);
+    });
+    expect(result.current.state.errors.website).toContain('rejected');
+  });
+
   it('creates an addressless identity then updates the returned ID on the next save', async () => {
     rpc.mockImplementation(async (_name, args) => ({
       data: { ...identity, ...args.p_data, updated_at: identity.updated_at },

@@ -16,7 +16,12 @@ const state = vi.hoisted(() => ({
     domain_instant: false,
     listed_email_masked: null as string | null,
     code_available: false,
+    website_proof_available: false,
   },
+  codeMutate: vi.fn(),
+  codeData: undefined as Record<string, unknown> | undefined,
+  checkMutate: vi.fn(),
+  checkData: undefined as { status: string; review_reason?: string | null } | undefined,
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -25,6 +30,9 @@ vi.mock('react-i18next', () => ({
       return opts ? text.replace(/\{\{(\w+)\}\}/g, (_, k: string) => opts[k] ?? '') : text;
     },
   }),
+}));
+vi.mock('@/components/hub/modules/ClaimOutreachPanel', () => ({
+  ClaimOutreachPanel: () => <div>Outreach panel</div>,
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: state.userId } }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
@@ -38,6 +46,18 @@ vi.mock('@/hooks/useListingOwnership', () => ({
     isPending: false,
     isSuccess: false,
     error: state.actionError,
+  }),
+  useListingWebsiteCode: () => ({
+    mutate: state.codeMutate,
+    data: state.codeData,
+    isPending: false,
+    error: null,
+  }),
+  useListingWebsiteCheck: () => ({
+    mutate: state.checkMutate,
+    data: state.checkData,
+    isPending: false,
+    error: null,
   }),
   useOwnedListing: () => ({
     data: {
@@ -82,7 +102,12 @@ beforeEach(() => {
     domain_instant: false,
     listed_email_masked: null,
     code_available: false,
+    website_proof_available: false,
   };
+  state.codeMutate.mockReset();
+  state.codeData = undefined;
+  state.checkMutate.mockReset();
+  state.checkData = undefined;
 });
 
 describe('listing ownership workspace', () => {
@@ -140,6 +165,20 @@ describe('listing ownership workspace', () => {
     expect(state.mutate).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Confirm withdrawal' }));
     expect(state.mutate).toHaveBeenCalledWith({ kind: 'withdraw', claimId: claim.id });
+  });
+
+  it('shows outreach only to admins on the review page', () => {
+    state.admin = true;
+    const { unmount } = renderModule('/admin/ownership', true);
+    expect(screen.getByText('Outreach panel')).toBeInTheDocument();
+    unmount();
+    renderModule('/hub/listings', false);
+    expect(screen.queryByText('Outreach panel')).not.toBeInTheDocument();
+  });
+
+  it('hides outreach from non-admins on the review page', () => {
+    renderModule('/admin/ownership', true);
+    expect(screen.queryByText('Outreach panel')).not.toBeInTheDocument();
   });
 
   it('requires review findings and blocks staff self-approval', async () => {
@@ -230,8 +269,7 @@ describe('listing ownership workspace', () => {
 
   it('offers to email a link to the listed address', async () => {
     state.options = {
-      domain_match: false,
-      domain_instant: false,
+      ...state.options,
       listed_email_masked: 'i***@bar.example',
       code_available: true,
     };
@@ -247,5 +285,98 @@ describe('listing ownership workspace', () => {
   it('hides the email-link block when the listing has no email', () => {
     renderModule(claimPath);
     expect(screen.queryByRole('button', { name: /Email a link/ })).toBeNull();
+  });
+
+  const websiteCode = {
+    code: 'qg-0123456789abcdef01234567',
+    website: 'https://test-venue.example/',
+    meta_tag: '<meta name="queerguide-verification" content="qg-0123456789abcdef01234567">',
+    well_known_url: 'https://test-venue.example/.well-known/queerguide-verification.txt',
+    last_check: null,
+    needs_review: false,
+  };
+
+  it('hides website verification when it is not available', () => {
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: 'Get my code' })).toBeNull();
+  });
+
+  it('asks for a website code for this listing', async () => {
+    state.options = { ...state.options, website_proof_available: true };
+    renderModule(claimPath);
+    await userEvent.click(screen.getByRole('button', { name: 'Get my code' }));
+    expect(state.codeMutate).toHaveBeenCalledWith({ type: 'venues', id: claim.entity_id });
+    expect(screen.queryByRole('button', { name: 'Check my website' })).toBeNull();
+  });
+
+  it('shows the tag and the file, and checks the website', async () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    renderModule(claimPath);
+    expect(screen.queryByRole('button', { name: 'Get my code' })).toBeNull();
+    expect(screen.getByText(websiteCode.meta_tag)).toBeInTheDocument();
+    expect(screen.getByText(websiteCode.well_known_url)).toBeInTheDocument();
+    expect(screen.getByText(websiteCode.code)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Check my website' }));
+    expect(state.checkMutate).toHaveBeenCalledWith({ type: 'venues', id: claim.entity_id });
+  });
+
+  it.each([
+    ['verified', 'Verified. You can edit the listing now.'],
+    ['pending', 'We found your code. An admin will review your claim.'],
+    ['not_found', 'We did not find your code on the website.'],
+    ['fetch_failed', 'We could not reach the website.'],
+    ['too_many_checks', 'Too many checks. Try again in an hour.'],
+  ])('reports the %s check result', (status, text) => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    state.checkData = { status };
+    renderModule(claimPath);
+    expect(screen.getByRole('status')).toHaveTextContent(text);
+  });
+
+  it('shows the last failed check with the code', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = {
+      ...websiteCode,
+      last_check: { at: '2026-12-13T10:00:00Z', result: 'not_found' },
+    };
+    renderModule(claimPath);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'We did not find your code on the website.',
+    );
+  });
+
+  it('places the tag inside the page head', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    renderModule(claimPath);
+    expect(
+      screen.getByText('Option 1: tag inside the <head> of the page https://test-venue.example/'),
+    ).toBeInTheDocument();
+  });
+
+  it('says when the claim will need review even if the code is found', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = { ...websiteCode, needs_review: true };
+    renderModule(claimPath);
+    expect(screen.getByText(/an admin reviews this claim/)).toBeInTheDocument();
+  });
+
+  it('does not mention review for a website the code can verify', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    renderModule(claimPath);
+    expect(screen.queryByText(/an admin reviews this claim/)).toBeNull();
+  });
+
+  it('shows why a found code still needs review', () => {
+    state.options = { ...state.options, website_proof_available: true };
+    state.codeData = websiteCode;
+    state.checkData = { status: 'pending', review_reason: 'website is a page on a shared host' };
+    renderModule(claimPath);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Reason: website is a page on a shared host',
+    );
   });
 });
