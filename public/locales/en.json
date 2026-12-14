@@ -1200,7 +1200,9 @@
         "emptyPast": "No past cruises yet.",
         "emptyPastHint": "Sailings move here once they have ended.",
         "countPast": "Past trips: {{n}}",
-        "submit": "Add a cruise"
+        "submit": "Add a cruise",
+        "loadMore": "Load more trips",
+        "loadMoreError": "More trips could not be loaded."
       },
       "sailed": "Sailed"
     }

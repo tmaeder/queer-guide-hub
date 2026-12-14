@@ -33,7 +33,16 @@ const Cruises = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = parseCruiseFilters(searchParams);
-  const { data, isLoading, isError, refetch } = useCruiseList(filters);
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useCruiseList(filters);
   const items = data?.items ?? [];
   const past = filters.when === 'past';
   // `when` is a view, not a filter: an empty archive is "no past cruises",
@@ -90,7 +99,8 @@ const Cruises = () => {
           <CruisesFilterBar filters={filters} onChange={setFilters} />
         </div>
 
-        {isError ? (
+        {/* A failed next page keeps the loaded trips on screen. */}
+        {isError && !isFetchNextPageError ? (
           <ErrorState
             title={t('events.cruise.page.error', 'Cruises could not be loaded.')}
             onRetry={() => void refetch()}
@@ -155,6 +165,22 @@ const Cruises = () => {
                 </li>
               ))}
             </ul>
+            {hasNextPage && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => void fetchNextPage()}
+                  loading={isFetchingNextPage}
+                >
+                  {t('events.cruise.page.loadMore', 'Load more trips')}
+                </Button>
+                {isFetchNextPageError && (
+                  <p className="text-13 text-muted-foreground" role="status">
+                    {t('events.cruise.page.loadMoreError', 'More trips could not be loaded.')}
+                  </p>
+                )}
+              </div>
+            )}
           </>
         )}
       </PageContainer>

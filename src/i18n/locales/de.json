@@ -2156,7 +2156,9 @@
         "emptyPast": "Noch keine vergangenen Kreuzfahrten.",
         "emptyPastHint": "Fahrten erscheinen hier, sobald sie beendet sind.",
         "countPast": "Vergangene Reisen: {{n}}",
-        "submit": "Kreuzfahrt melden"
+        "submit": "Kreuzfahrt melden",
+        "loadMore": "Weitere Reisen laden",
+        "loadMoreError": "Weitere Reisen konnten nicht geladen werden."
       },
       "sailed": "Gefahren"
     }

@@ -255,3 +255,11 @@ describe('localizedPortNote', () => {
     expect(localizedPortNote({ note: null, note_i18n: { de: 'x' } }, 'de')).toBeNull();
   });
 });
+
+describe('cruiseListArgs paging', () => {
+  it('requests one page at the given offset', () => {
+    const args = cruiseListArgs(EMPTY_CRUISE_FILTERS, '2027-02-10', 12, 24);
+    expect(args.p_limit).toBe(12);
+    expect(args.p_offset).toBe(24);
+  });
+});

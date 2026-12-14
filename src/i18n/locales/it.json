@@ -1973,7 +1973,9 @@
         "emptyPast": "Ancora nessuna crociera passata.",
         "emptyPastHint": "Le crociere compaiono qui una volta concluse.",
         "countPast": "Viaggi passati: {{n}}",
-        "submit": "Aggiungi una crociera"
+        "submit": "Aggiungi una crociera",
+        "loadMore": "Carica altri viaggi",
+        "loadMoreError": "Impossibile caricare altri viaggi."
       },
       "sailed": "Conclusa"
     }

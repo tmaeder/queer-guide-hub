@@ -1973,7 +1973,9 @@
         "emptyPast": "Aún no hay cruceros pasados.",
         "emptyPastHint": "Los cruceros aparecen aquí cuando terminan.",
         "countPast": "Viajes pasados: {{n}}",
-        "submit": "Añadir un crucero"
+        "submit": "Añadir un crucero",
+        "loadMore": "Cargar más viajes",
+        "loadMoreError": "No se pudieron cargar más viajes."
       },
       "sailed": "Realizado"
     }

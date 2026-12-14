@@ -1973,7 +1973,9 @@
         "emptyPast": "아직 지난 크루즈가 없습니다.",
         "emptyPastHint": "종료된 크루즈가 여기에 표시됩니다.",
         "countPast": "지난 여행: {{n}}",
-        "submit": "크루즈 추가"
+        "submit": "크루즈 추가",
+        "loadMore": "여행 더 보기",
+        "loadMoreError": "여행을 더 불러오지 못했습니다."
       },
       "sailed": "운항 완료"
     }

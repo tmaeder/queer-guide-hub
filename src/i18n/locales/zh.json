@@ -1973,7 +1973,9 @@
         "emptyPast": "暂无已结束的邮轮。",
         "emptyPastHint": "航次结束后会显示在这里。",
         "countPast": "已结束的行程：{{n}}",
-        "submit": "添加邮轮"
+        "submit": "添加邮轮",
+        "loadMore": "加载更多行程",
+        "loadMoreError": "无法加载更多行程。"
       },
       "sailed": "已航行"
     }

@@ -256,7 +256,19 @@ export function cruiseFiltersToParams(f: CruiseListFilters): URLSearchParams {
  * Upcoming: sailings that have not ended, oldest first. Past: sailings that
  * ended before today, newest first (the RPC sorts on p_past).
  */
-export function cruiseListArgs(f: CruiseListFilters, today: string, limit = 60) {
+/**
+ * Sailings per request. list_cruises costs roughly 70 ms per sailing and anon
+ * calls are cut off at 3 s, so a 60-sailing page timed out once the 2027/28
+ * imports landed; 12 per page stays well inside the limit.
+ */
+export const CRUISE_PAGE_SIZE = 12;
+
+export function cruiseListArgs(
+  f: CruiseListFilters,
+  today: string,
+  limit = CRUISE_PAGE_SIZE,
+  offset = 0,
+) {
   const past = f.when === 'past';
   let from: string | null = past ? null : today;
   let to: string | null = null;
@@ -279,7 +291,7 @@ export function cruiseListArgs(f: CruiseListFilters, today: string, limit = 60) 
     p_max_nights: maxN,
     p_hide_sold_out: past ? false : f.hideSoldOut,
     p_limit: limit,
-    p_offset: 0,
+    p_offset: offset,
     // Sent only when used: PostgREST rejects a named argument the deployed
     // function does not have, so the plain upcoming list keeps working even
     // if this bundle reaches users before the migration that adds them.

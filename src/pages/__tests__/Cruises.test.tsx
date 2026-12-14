@@ -77,4 +77,35 @@ describe('Cruises page', () => {
     });
     expect(screen.getByText('No sailing matches these filters.')).toBeTruthy();
   });
+
+  it('offers the next page while trips are left and keeps the loaded ones', () => {
+    const fetchNextPage = vi.fn();
+    hook.useCruiseList.mockReturnValue({
+      data: { total: 30, items: [item] },
+      isLoading: false,
+      isError: true,
+      isFetchNextPageError: true,
+      refetch: vi.fn(),
+      hasNextPage: true,
+      fetchNextPage,
+      isFetchingNextPage: false,
+    });
+    renderWithProviders(<Cruises />, { route: '/events/cruises' });
+    expect(screen.getByRole('link', { name: 'VACAYA Caribbean 2027' })).toBeTruthy();
+    expect(screen.getByText('More trips could not be loaded.')).toBeTruthy();
+    screen.getByRole('button', { name: 'Load more trips' }).click();
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no load button once every trip is listed', () => {
+    hook.useCruiseList.mockReturnValue({
+      data: { total: 1, items: [item] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+      hasNextPage: false,
+    });
+    renderWithProviders(<Cruises />, { route: '/events/cruises' });
+    expect(screen.queryByRole('button', { name: 'Load more trips' })).toBeNull();
+  });
 });
