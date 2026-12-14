@@ -42,6 +42,7 @@ begin
  return '{}';
 end$$;
 \ir ../../migrations/99991797263100_review_independent_organization_links.sql
+\ir ../../migrations/99991797263101_review_organization_policy_bounds.sql
 
 insert into public.organizations select fixture_id(n::text),'Organization '||n,array['community'],'pending',null,null,'{}',
  '{"contact":{"state":"fail"}}','https://organization.example/'||n,now() from generate_series(1,21)n;
