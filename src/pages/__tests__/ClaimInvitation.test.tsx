@@ -82,7 +82,7 @@ describe('ClaimInvitation', () => {
   it('asks a signed-out visitor to sign in and come back', () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Bar Example' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in to manage this listing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to take over this listing' }));
     expect(state.navigate).toHaveBeenCalledWith(
       `/auth?redirect=${encodeURIComponent(`/claim/${TOKEN}`)}`,
     );
@@ -91,7 +91,7 @@ describe('ClaimInvitation', () => {
   it('accepts for a signed-in user', () => {
     state.user = { id: 'u1' };
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Manage this listing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take over this listing' }));
     expect(state.mutate).toHaveBeenCalledWith('accept', expect.any(Object));
   });
 
@@ -104,13 +104,13 @@ describe('ClaimInvitation', () => {
   it('explains an expired link', () => {
     state.invitation = { ...sent, status: 'expired' };
     renderPage();
-    expect(screen.getByText('This link has expired.')).toBeTruthy();
+    expect(screen.getByText(/This link has expired/)).toBeTruthy();
   });
 
   it('still lets an expired outreach link be declined', () => {
     state.invitation = { ...sent, origin: 'outreach', status: 'expired' };
     renderPage();
-    expect(screen.getByText('This link has expired.')).toBeTruthy();
+    expect(screen.getByText(/This link has expired/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: "This isn't mine" }));
     expect(state.mutate).toHaveBeenCalledWith('decline', expect.any(Object));
   });
@@ -132,20 +132,20 @@ describe('ClaimInvitation', () => {
   it('explains an unknown link', () => {
     state.invitation = { status: 'invalid' };
     renderPage();
-    expect(screen.getByText('This link is not valid.')).toBeTruthy();
+    expect(screen.getByText(/This link does not work/)).toBeTruthy();
   });
 
   it('reports a pending claim after accepting', () => {
     state.user = { id: 'u1' };
     state.result = { status: 'pending' };
     renderPage();
-    expect(screen.getByText(/An admin will review it/)).toBeTruthy();
+    expect(screen.getByText(/checks every claim/)).toBeTruthy();
   });
 
   it('ignores a second click while the first request is in flight', () => {
     state.user = { id: 'u1' };
     renderPage();
-    const button = screen.getByRole('button', { name: 'Manage this listing' });
+    const button = screen.getByRole('button', { name: 'Take over this listing' });
     fireEvent.click(button);
     fireEvent.click(button);
     expect(state.mutate).toHaveBeenCalledTimes(1);

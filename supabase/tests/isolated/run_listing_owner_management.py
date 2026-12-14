@@ -99,6 +99,7 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         migration += next(migrations_dir.glob('*_listing_claim_invitations.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_outreach.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_website_proof.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_claim_emails_branded.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
