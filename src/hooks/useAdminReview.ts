@@ -320,6 +320,24 @@ export function useReviewDecision() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: decideReview,
+    onSuccess: async (_, { item, action }) => {
+      const reviewCase = item.meta?.review_case as { family?: string } | undefined;
+      if (action === 'reopen' || reviewCase?.family === 'artwork') return;
+      // Stop an older response from putting the saved decision back in the list.
+      await qc.cancelQueries({ queryKey: ['admin-review'] });
+      qc.setQueriesData<ReviewPage>({ queryKey: ['admin-review'] }, (page) => {
+        if (!page) return page;
+        const items = page.items.filter(
+          (row) => !(row.id === item.id && row.queue_type === item.queue_type),
+        );
+        if (items.length === page.items.length) return page;
+        return {
+          ...page,
+          items,
+          total: Math.max(0, page.total - (page.items.length - items.length)),
+        };
+      });
+    },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['admin-review'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-item'] });

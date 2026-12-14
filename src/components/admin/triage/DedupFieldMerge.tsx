@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { Button } from '@/components/ui/button';
 import { StructuredValue } from './StructuredDataView';
@@ -24,7 +25,13 @@ interface Props {
 const empty = (value: unknown): boolean =>
   value == null || value === '' || (typeof value === 'object' && Object.values(value).every(empty));
 
+const pairUnavailable = (error: unknown): boolean =>
+  /review pair is no longer open|record no longer available for merging/.test(
+    (error as { message?: string } | null)?.message ?? '',
+  );
+
 export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled }: Props) {
+  const queryClient = useQueryClient();
   const preview = useQuery({
     queryKey: ['dedup-merge-preview', reviewId, keepId],
     queryFn: async () => {
@@ -36,7 +43,14 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
       return data as MergePreview;
     },
     staleTime: 0,
+    retry: (attempt, error) => !pairUnavailable(error) && attempt < 2,
   });
+
+  useEffect(() => {
+    if (!pairUnavailable(preview.error)) return;
+    void queryClient.invalidateQueries({ queryKey: ['admin-review'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin-review-summary'] });
+  }, [preview.error, queryClient]);
 
   if (preview.isPending) {
     return (
@@ -48,7 +62,11 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
   if (preview.isError) {
     return (
       <div role="alert" className="space-y-2 py-4 text-sm">
-        <p>Could not load field choices.</p>
+        <p>
+          {pairUnavailable(preview.error)
+            ? 'This pair was already reviewed or merged. Refreshing the queue…'
+            : 'Could not load field choices.'}
+        </p>
         <Button variant="outline" size="sm" onClick={() => void preview.refetch()}>
           Retry
         </Button>

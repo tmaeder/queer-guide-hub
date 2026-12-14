@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { ReactNode } from 'react';
 const fixtures = vi.hoisted(() => ({
-  queries: [] as { select: string; ids?: unknown[]; scoped: string[] }[],
+  queries: [] as { select: string; head: boolean; ids?: unknown[]; scoped: string[] }[],
+  pendingCount: null as Promise<unknown> | null,
   config: {
     id: 'cities',
     tableName: 'cities',
@@ -42,14 +43,16 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => {
       const record = {
         select: '',
+        head: false,
         ids: undefined as unknown[] | undefined,
         scoped: [] as string[],
       };
       fixtures.queries.push(record);
       const q: Record<string, unknown> = {};
       for (const name of ['order', 'range', 'limit', 'eq']) q[name] = () => q;
-      q.select = (columns: string) => {
+      q.select = (columns: string, options?: { head?: boolean }) => {
         record.select = columns;
+        record.head = options?.head ?? false;
         return q;
       };
       q.in = (_column: string, ids: unknown[]) => {
@@ -65,12 +68,13 @@ vi.mock('@/integrations/supabase/client', () => ({
         return q;
       };
       q.then = (resolve: (result: unknown) => void) => {
+        if (record.head && fixtures.pendingCount) return fixtures.pendingCount.then(resolve);
         const embed = record.select.includes('venues(count)')
           ? 'venues'
           : record.select.includes('events(count)')
             ? 'events'
             : null;
-        resolve({
+        return resolve({
           data: embed
             ? (record.ids ?? []).map((id) => ({
                 id,
@@ -93,6 +97,57 @@ function wrapper({ children }: { children: ReactNode }) {
   return <MemoryRouter>{children}</MemoryRouter>;
 }
 describe('page-scoped embedded counts', () => {
+  beforeEach(() => {
+    fixtures.queries.length = 0;
+    fixtures.pendingCount = null;
+  });
+  it('shows records before a slow exact total finishes', async () => {
+    let finish!: (value: unknown) => void;
+    fixtures.pendingCount = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.items).toHaveLength(2);
+    expect(result.current.countLoading).toBe(true);
+    await act(async () => {
+      finish({ data: null, count: 17000, error: null });
+    });
+    await waitFor(() => expect(result.current.countLoading).toBe(false));
+    expect(result.current.totalCount).toBe(17000);
+  });
+  it('ignores a stale total after a newer page request finishes', async () => {
+    let finish!: (value: unknown) => void;
+    fixtures.pendingCount = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    fixtures.pendingCount = null;
+    act(() => result.current.setPage(1));
+    await waitFor(() => expect(result.current.totalCount).toBe(17000));
+    await act(async () => {
+      finish({ data: null, count: 5, error: null });
+    });
+    expect(result.current.totalCount).toBe(17000);
+  });
+  it('reuses an exact total while paging and refreshes it after an explicit reload', async () => {
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setPage(1));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fixtures.queries.filter((query) => query.head)).toHaveLength(1);
+    await act(async () => {
+      await result.current.loadItems();
+    });
+    expect(fixtures.queries.filter((query) => query.head)).toHaveLength(2);
+  });
   it('loads the page first and preserves scoped venue/event counts by ID', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
       wrapper,
@@ -103,12 +158,13 @@ describe('page-scoped embedded counts', () => {
       { id: 'c1', name: 'One', venues: [{ count: 7 }], events: [{ count: 9 }] },
       { id: 'c2', name: 'Two', venues: [{ count: 7 }], events: [{ count: 9 }] },
     ]);
-    expect(fixtures.queries[0].select).toBe('*,countries(name)');
-    expect(fixtures.queries.slice(1).map((q) => q.ids)).toEqual([
+    const rowQueries = fixtures.queries.filter((query) => !query.head);
+    expect(rowQueries[0].select).toBe('*,countries(name)');
+    expect(rowQueries.slice(1).map((q) => q.ids)).toEqual([
       ['c1', 'c2'],
       ['c1', 'c2'],
     ]);
-    expect(fixtures.queries[1].scoped.slice().sort()).toEqual(['venues', 'venues.duplicate_of_id']);
-    expect(fixtures.queries[2].scoped.slice().sort()).toEqual(['events', 'events.duplicate_of_id']);
+    expect(rowQueries[1].scoped.slice().sort()).toEqual(['venues', 'venues.duplicate_of_id']);
+    expect(rowQueries[2].scoped.slice().sort()).toEqual(['events', 'events.duplicate_of_id']);
   });
 });
