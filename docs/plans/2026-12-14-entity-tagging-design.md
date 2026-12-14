@@ -18,7 +18,7 @@ roles, audience, services, and accessibility distinct.
   assignment context, and provenance. Unknown facts stay unknown.
 - Kinks/fetish interests are discoverable across all three types. Distinguish play,
   fetish theme, dress code, and community focus. Examples include BDSM, bondage,
-  leather, latex, rubber, pup play, spanking, and further canonical interests when
+  leather, latex, rubber, pup play, spanking, piss/watersports, fisting, and further canonical interests when
   supported. A sauna/club category does not establish any specific kink.
 - Never inherit event interests into venues or organisers. Venue evidence must
   describe ongoing facilities/programming; organisation evidence describes its
