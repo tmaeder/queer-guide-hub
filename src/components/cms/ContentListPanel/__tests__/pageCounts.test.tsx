@@ -135,6 +135,19 @@ describe('page-scoped embedded counts', () => {
     });
     expect(result.current.totalCount).toBe(17000);
   });
+  it('reuses an exact total while paging and refreshes it after an explicit reload', async () => {
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setPage(1));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fixtures.queries.filter((query) => query.head)).toHaveLength(1);
+    await act(async () => {
+      await result.current.loadItems();
+    });
+    expect(fixtures.queries.filter((query) => query.head)).toHaveLength(2);
+  });
   it('loads the page first and preserves scoped venue/event counts by ID', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'cities' }), {
       wrapper,

@@ -83,6 +83,7 @@ export function useContentListController({
   const [countLoading, setCountLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const loadVersion = useRef(0);
+  const countCache = useRef<{ key: string; count: number; at: number } | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(0);
@@ -321,20 +322,33 @@ export function useContentListController({
       return query;
     };
 
-    setCountLoading(true);
-    void Promise.resolve(buildQuery(true))
-      .then(({ count, error }) => {
-        if (request !== loadVersion.current) return;
-        if (error) throw error;
-        setTotalCount(count ?? 0);
-      })
-      .catch((error: unknown) => {
-        if (request !== loadVersion.current) return;
-        setLoadError(error instanceof Error ? error.message : 'Could not load record count.');
-      })
-      .finally(() => {
-        if (request === loadVersion.current) setCountLoading(false);
-      });
+    const countKey = JSON.stringify([
+      ct.id,
+      debouncedSearch,
+      filters,
+      archivedView,
+      mergedView,
+      refreshKey,
+    ]);
+    if (countCache.current?.key === countKey && Date.now() - countCache.current.at < 30_000) {
+      setTotalCount(countCache.current.count);
+    } else {
+      setCountLoading(true);
+      void Promise.resolve(buildQuery(true))
+        .then(({ count, error }) => {
+          if (request !== loadVersion.current) return;
+          if (error) throw error;
+          countCache.current = { key: countKey, count: count ?? 0, at: Date.now() };
+          setTotalCount(count ?? 0);
+        })
+        .catch((error: unknown) => {
+          if (request !== loadVersion.current) return;
+          setLoadError(error instanceof Error ? error.message : 'Could not load record count.');
+        })
+        .finally(() => {
+          if (request === loadVersion.current) setCountLoading(false);
+        });
+    }
 
     const { data, error } = await buildQuery(false);
     if (error) throw error;
@@ -438,6 +452,7 @@ export function useContentListController({
 
   useEffect(() => {
     const saved = () => {
+      countCache.current = null;
       void loadItems();
     };
     window.addEventListener('cms:record-saved', saved);
@@ -596,7 +611,10 @@ export function useContentListController({
     allListColumns,
     extraColumns,
     filterFields,
-    loadItems,
+    loadItems: () => {
+      countCache.current = null;
+      return loadItems();
+    },
     handleSort,
     allSelected,
     someSelected,
