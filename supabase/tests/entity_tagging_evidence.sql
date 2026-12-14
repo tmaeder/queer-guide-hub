@@ -219,12 +219,15 @@ SELECT check_true((SELECT tags @> ARRAY['bipoc'] FROM organizations WHERE name='
 SELECT check_true((SELECT count(*)=1 FROM get_entity_tag_facets('organization',(SELECT id FROM organizations WHERE name='Reviewed audience')) WHERE slug='bipoc' AND facet='audience'),'reviewed audience retains correct facet');
 INSERT INTO unified_tags(name,slug,category,enrichment_status) VALUES('Hepatitis Testing','hepatitis-testing','Sexual Health','{"directory_facet":"service","directory_review":{"actor":"codex"}}');
 \ir ../migrations/20261214125821_entity_tag_review_required_utilities.sql
+\ir ../migrations/20261214130325_entity_tag_reviewed_canonical_projection.sql
 SET LOCAL app.entity_tag_mode='legacy';
 INSERT INTO organizations(name,website,tags) VALUES('Unverified imported service','https://example.org/provider',ARRAY['hepatitis-testing']);
 SELECT check_true((SELECT cardinality(tags)=0 FROM organizations WHERE name='Unverified imported service'),'new utility vocabulary cannot validate a legacy imported claim');
 SELECT check_true((SELECT q.status='pending' AND q.tag_id=t.id FROM tag_suggestions q JOIN organizations o ON o.id=q.entity_id JOIN unified_tags t ON t.slug='hepatitis-testing' WHERE o.name='Unverified imported service'),'review-required utility queues canonical candidate');
+UPDATE tag_suggestions q SET suggested_tag_name='provider-hepatitis-label' FROM organizations o WHERE o.id=q.entity_id AND o.name='Unverified imported service';
 SET LOCAL test.admin='true';
 SELECT api_private.approve_tag_suggestions(ARRAY[(SELECT q.id FROM tag_suggestions q JOIN organizations o ON o.id=q.entity_id WHERE o.name='Unverified imported service')]);
+SELECT check_true(NOT EXISTS(SELECT 1 FROM tag_suggestions q JOIN organizations o ON o.id=q.entity_id WHERE o.name='Unverified imported service' AND q.status='pending'),'reviewed canonical mapping creates no duplicate proposal');
 SET LOCAL test.admin='false';
 UPDATE organizations SET tags='{}' WHERE name='Unverified imported service';
 SELECT check_true((SELECT tags @> ARRAY['hepatitis-testing'] FROM organizations WHERE name='Unverified imported service'),'review-required utility retains delegated approval');
