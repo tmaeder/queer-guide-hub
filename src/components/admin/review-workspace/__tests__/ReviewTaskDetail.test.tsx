@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn(), save: v
 vi.mock('@/hooks/useReviewContext', () => ({
   useReviewContext: mocks.context,
   useSaveReviewFields: () => ({ mutate: mocks.save, isPending: false, error: null }),
+  reviewInlineFields: () => ['description', 'website', 'ticket_url', 'event_type', 'tags'],
 }));
 beforeEach(() => {
   mocks.context.mockReturnValue({ data: undefined, isError: false, isFetching: false });

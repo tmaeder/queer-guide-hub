@@ -79,11 +79,13 @@ export function ReviewEvidencePanel({
   item,
   candidateOrganizationId,
   flags,
+  hideFields = [],
 }: {
   item: ReviewItem;
   candidateOrganizationId?: string | null;
   /** Extra parts of the record that need a person (e.g. missing publication fields). */
   flags?: ReviewFlag[];
+  hideFields?: string[];
 }) {
   const context = useReviewContext(item, candidateOrganizationId);
   const record = context.data?.record;
@@ -111,22 +113,22 @@ export function ReviewEvidencePanel({
         ]
       : []),
     ...(flags ?? []).filter((flag) => flag.field !== field),
-  ];
+  ].filter((flag) => !hideFields.includes(flag.field));
   // Without a loaded record, fall back to the proposal snapshot.
   const change = field ? (
-    <section aria-label="What would change" className="grid grid-cols-2 gap-2">
-      <div className="min-w-0 rounded-element bg-muted/40 p-2">
+    <section aria-label="What would change" className="grid gap-4 sm:grid-cols-2">
+      <div className="min-w-0 rounded-element bg-muted p-4">
         <p className="text-xs text-muted-foreground">Value at proposal time</p>
         <StructuredValue value={meta.current_value ?? null} field={field} />
       </div>
-      <div className="min-w-0 rounded-element bg-muted p-2">
+      <div className="min-w-0 rounded-element bg-muted p-4">
         <p className="text-xs text-muted-foreground">Proposed</p>
         <StructuredValue value={meta.proposed_value ?? null} field={field} />
       </div>
     </section>
   ) : null;
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {item.queue_type === 'liveness' && (
         <p className="text-xs text-muted-foreground">
           A broken link or a past date does not prove closure.
@@ -134,7 +136,7 @@ export function ReviewEvidencePanel({
       )}
       {meta.checks && typeof meta.checks === 'object' ? (
         <section aria-label="Verification checks">
-          <h3 className="mb-1 text-xs font-semibold">Up for review</h3>
+          <h3 className="mb-4 text-base font-semibold">Up for review</h3>
           {'country_match' in (meta.checks as Record<string, unknown>) ? (
             <CountryCheck
               checks={meta.checks as Record<string, unknown>}
@@ -154,11 +156,12 @@ export function ReviewEvidencePanel({
             location={context.data?.location}
             image={image}
             flags={allFlags}
-            hide={
-              meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
+            hide={[
+              ...hideFields,
+              ...(meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
                 ? ['latitude', 'longitude']
-                : []
-            }
+                : []),
+            ]}
           />
         </>
       ) : (
@@ -168,13 +171,13 @@ export function ReviewEvidencePanel({
       typeof meta.evidence === 'object' &&
       Object.keys(meta.evidence).length > 0 ? (
         <section aria-label="Reported evidence">
-          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Reported evidence</h3>
+          <h3 className="mb-4 text-base font-semibold">Reported evidence</h3>
           <StructuredValue value={meta.evidence} />
         </section>
       ) : null}
       {item.queue_type === 'org-link-review' && candidateOrganizationId !== null ? (
         <section aria-label="Proposed business">
-          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Selected business</h3>
+          <h3 className="mb-4 text-base font-semibold">Selected business</h3>
           {context.data?.candidate ? (
             <StructuredValue value={context.data.candidate} />
           ) : (
@@ -193,7 +196,7 @@ export function ReviewEvidencePanel({
       ) : null}
       {sources.length > 0 && (
         <section aria-label="Source evidence">
-          <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Sources</h3>
+          <h3 className="mb-4 text-base font-semibold">Sources</h3>
           {sources.length ? (
             <ul className="space-y-2">
               {sources.map((source) => (

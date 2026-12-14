@@ -46,7 +46,7 @@ export function ActionBar({
   return (
     <div
       className={cn(
-        'flex shrink-0 flex-col gap-2 border-t border-border bg-background px-4 py-2 md:px-6',
+        'flex shrink-0 flex-col gap-2 border-t border-border bg-muted px-4 py-2 md:px-6',
         className,
       )}
     >

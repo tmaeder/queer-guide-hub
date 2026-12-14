@@ -43,20 +43,20 @@ function FallbackPreview({ item }: { item: TriageItem }) {
   // A field proposal reads as a before/after pair, the same shape as the evidence panel.
   if ('proposed_value' in meta) {
     return (
-      <div className="space-y-2 px-4 py-2 md:px-6">
+      <div className="space-y-4 px-4 py-6 md:px-6">
         {typeof meta.field === 'string' && (
           <p className="text-xs text-muted-foreground">{formatFieldKey(meta.field)}</p>
         )}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="min-w-0 rounded-element bg-muted/40 p-2">
-            <p className="text-xs text-muted-foreground">Now</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="min-w-0 rounded-element bg-muted p-4">
+            <p className="text-xs text-muted-foreground">Value at proposal time</p>
             <StructuredValue
               value={meta.current_value ?? null}
               field={typeof meta.field === 'string' ? meta.field : undefined}
             />
           </div>
-          <div className="min-w-0 rounded-element bg-muted p-2">
-            <p className="text-xs text-muted-foreground">After</p>
+          <div className="min-w-0 rounded-element bg-muted p-4">
+            <p className="text-xs text-muted-foreground">Proposed</p>
             <StructuredValue
               value={meta.proposed_value ?? null}
               field={typeof meta.field === 'string' ? meta.field : undefined}
@@ -70,7 +70,7 @@ function FallbackPreview({ item }: { item: TriageItem }) {
     ([k, v]) => !HIDDEN_KEYS.has(k) && v !== null && v !== undefined && v !== '',
   );
   return (
-    <div className="space-y-2 px-4 py-2 md:px-6">
+    <div className="space-y-4 px-4 py-6 md:px-6">
       {item.subtitle && <p className="text-xs text-muted-foreground">{item.subtitle}</p>}
       {metaFields.length > 0 && (
         <dl className="space-y-1">
@@ -126,11 +126,11 @@ function RecordCard({
   const description = pick(row, ['short_description', 'description', 'excerpt', 'bio']);
   const link = httpUrl(row.website) ?? httpUrl(row.url) ?? httpUrl(row.ticket_url);
   return (
-    <div className="space-y-2 px-4 py-2 md:px-6">
+    <div className="space-y-4 px-4 py-6 md:px-6">
       <div className="flex items-center gap-2">
         <ReviewThumb src={firstImage(row)} name={name} size="md" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-title font-bold">{name}</p>
           {(kind || place) && (
             <p className="truncate text-xs text-muted-foreground">
               {[kind, place].filter(Boolean).join(' · ')}
@@ -142,9 +142,7 @@ function RecordCard({
         </div>
       </div>
       {description && (
-        <p className="line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{description}</p>
       )}
       {link && (
         <a
@@ -168,7 +166,7 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
   // A field proposal on a loaded record: preview the whole record with that field marked.
   if (entityData && typeof meta.field === 'string' && 'proposed_value' in meta) {
     return (
-      <div className="px-4 py-2 md:px-6">
+      <div className="px-4 py-6 md:px-6">
         <RecordPreview
           record={entityData}
           title={item.title}

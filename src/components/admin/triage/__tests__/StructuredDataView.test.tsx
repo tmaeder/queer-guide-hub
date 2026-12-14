@@ -67,6 +67,30 @@ describe('StructuredValue', () => {
 });
 
 describe('StructuredFieldEditor', () => {
+  it('keeps repair fields focused while allowing staging to infer missing location', () => {
+    const data = { description: '' };
+    const props = {
+      data,
+      entityType: 'event',
+      includeEmpty: true,
+      onSave: vi.fn().mockResolvedValue(undefined),
+    };
+    const { rerender } = render(<StructuredFieldEditor {...props} inferLocation={false} />);
+    expect(screen.getByRole('textbox', { name: 'Description' })).toBeVisible();
+    expect(screen.queryByText('Location', { exact: true })).not.toBeInTheDocument();
+    rerender(<StructuredFieldEditor {...props} inferLocation />);
+    expect(screen.getByText('Location', { exact: true })).toBeInTheDocument();
+  });
+  it('locks fields while their save is pending', () => {
+    render(
+      <StructuredFieldEditor
+        data={{ description: 'Current description' }}
+        saving
+        onSave={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('textbox', { name: 'Description' })).toBeDisabled();
+  });
   it('tracks a correction and sends only changed fields', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const onDirtyChange = vi.fn();

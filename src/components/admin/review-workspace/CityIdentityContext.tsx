@@ -152,9 +152,9 @@ export function CityIdentityContext({
       not_applicable: 'Not applicable',
     }[String(geography.status)] ?? 'Not recorded';
   return (
-    <section aria-label="Current city identity" className="space-y-4 border-y border-border py-4">
+    <section aria-label="Current city identity" className="space-y-6">
       <div>
-        <h3 className="text-sm font-semibold">Stored place</h3>
+        <h3 className="text-title font-bold">Stored place</h3>
         <p className="mt-2 break-words text-lg font-semibold">{String(city.name)}</p>
         <p className="mt-1 text-sm">
           {[
@@ -171,7 +171,7 @@ export function CityIdentityContext({
           </p>
         )}
       </div>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-container bg-muted p-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-muted-foreground">Stored coordinates</dt>
           <dd className="mt-1 tabular-nums">{stored?.label ?? 'Not recorded'}</dd>
@@ -256,7 +256,7 @@ export function CityIdentityContext({
         </div>
       )}
       <div>
-        <h4 className="text-sm font-semibold">Current verification</h4>
+        <h4 className="text-base font-semibold">Current verification</h4>
         {verifiedPlaceholder && (
           <div
             className="mt-2 space-y-1 bg-muted/40 p-2"
@@ -357,7 +357,7 @@ export function CityIdentityContext({
         </section>
       )}
       <div>
-        <h4 className="text-sm font-semibold">Related records</h4>
+        <h4 className="text-base font-semibold">Related records</h4>
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
           Counts include historical and private relationships. An empty venue list does not mean the
           place is unused.

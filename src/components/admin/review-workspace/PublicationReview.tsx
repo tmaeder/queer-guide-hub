@@ -85,10 +85,10 @@ export function PublicationReview({
     connection: missing.lgbti_connection ? connection : String(record.lgbti_connection ?? ''),
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {anyMissing && (
         <section aria-label="Missing" className="space-y-2">
-          <h3 className="text-xs font-semibold">Missing</h3>
+          <h3 className="text-base font-semibold">Missing</h3>
           {missing.description && (
             <div className="space-y-1">
               <label
@@ -170,7 +170,7 @@ export function PublicationReview({
         </section>
       )}
       <section aria-label="Up for review" className="space-y-1">
-        <h3 className="text-xs font-semibold">Up for review</h3>
+        <h3 className="text-base font-semibold">Up for review</h3>
         <p className="text-sm">
           Is this person&rsquo;s community connection true and fine to publish?
         </p>
@@ -205,12 +205,12 @@ export function PublicationReview({
         </ul>
       </section>
       <section aria-label="Preview" className="space-y-2">
-        <h3 className="text-xs font-semibold">Preview</h3>
-        <div className="space-y-2 rounded-element bg-muted p-2">
+        <h3 className="text-base font-semibold">Preview</h3>
+        <div className="space-y-4 rounded-container bg-muted p-4">
           <div className="flex items-center gap-2">
             <ReviewThumb src={image} name={title} size="md" />
             <div className="min-w-0">
-              <p className="truncate font-semibold">{String(record.name ?? title)}</p>
+              <p className="truncate text-title font-bold">{String(record.name ?? title)}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {[record.profession, CONNECTION_LABEL[shown.connection]]
                   .filter(Boolean)

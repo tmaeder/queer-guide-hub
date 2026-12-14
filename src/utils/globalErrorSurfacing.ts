@@ -47,6 +47,8 @@ function surface() {
 
 /** Shared path for both listeners: skip noise once, then toast + file. */
 function report(kind: AutoFileKind, name: string, message: string) {
+  // Navigating away cancels pending requests; cancellation is not a failed action.
+  if (name === 'AbortError') return;
   if (isNoisy(message)) return;
   surface();
   fileError({

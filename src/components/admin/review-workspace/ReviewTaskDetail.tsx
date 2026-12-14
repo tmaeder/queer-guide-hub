@@ -36,10 +36,10 @@ import {
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { RepairSteps } from './RepairSteps';
-import { repairGuidance } from './repairGuidance';
+import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
-import { useReviewContext } from '@/hooks/useReviewContext';
+import { reviewInlineFields, useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
   table,
@@ -107,11 +107,28 @@ interface Props {
   onDecision: (decision: ReviewDecision) => void;
   onSkip: () => void;
   onBack: () => void;
+  onEditingChange?: (editing: boolean) => void;
+  decisionPending?: boolean;
 }
 
-export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
-  const contract = reviewContract(item);
+export function ReviewTaskDetail({
+  item,
+  busy,
+  error,
+  onDecision,
+  onSkip,
+  onEditingChange,
+  decisionPending = busy,
+}: Props) {
   const meta = item.meta ?? {};
+  const descriptionRepair =
+    item.queue_type === 'event-quality' &&
+    (/^DESCRIPTION_/.test(String(meta.issue_code)) ||
+      meta.issue_code === 'description_cleanup_review');
+  const baseContract = reviewContract(item);
+  const contract = descriptionRepair
+    ? { ...baseContract, approve: 'Resolve finding' }
+    : baseContract;
   const venueMatch = isVenueMatchReview(item);
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);
   const cruise = isCruiseSubmissionReview(item);
@@ -154,6 +171,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   const previewUnavailable =
     !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isError);
   const publicationRecord = publicationContext.data?.record;
+  const descriptionReady = !reviewDescriptionProblem(publicationRecord?.description);
   const publicationTextLength = (field: string) =>
     Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
   const publicationFlags: ReviewFlag[] = [
@@ -249,6 +267,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   function decide(action: 'approve' | 'reject') {
     if (busy) return;
     if (action === 'approve' && publicationBlocked) return;
+    if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
     // Notes are optional. Only a business-quality waiver needs one: the server
     // (resolve_business_brand_quality_findings) refuses a waiver without a note.
@@ -311,11 +330,11 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   }
   return (
     <section
-      className="flex min-h-full flex-col bg-background md:h-full md:min-h-0"
+      className="flex min-h-full flex-col bg-card md:h-full md:min-h-0"
       aria-label={`Review ${item.title}`}
     >
       {/* Title, source, overdue, Edit and the mobile back button live in ReviewDecisionHeader. */}
-      <div className="flex-1 px-4 py-2 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
+      <div className="flex-1 px-4 py-4 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {cruise && (
           <CruiseSubmissionPanel
             submissionId={cruiseSubmissionId(item)}
@@ -334,10 +353,10 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
-        {repair && <RepairSteps item={item} guidance={repair} />}
+        {repair && <RepairSteps item={item} guidance={repair} onEditingChange={onEditingChange} />}
         {workflow === 'brand-ownership' && (
           <fieldset className="mb-4">
-            <legend className="mb-1 text-xs font-semibold">
+            <legend className="mb-4 text-base font-semibold">
               Up for review: which claims are true?
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -396,6 +415,9 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           <ReviewEvidencePanel
             item={item}
             flags={reviewFlags}
+            hideFields={repair?.fields
+              .map((flag) => flag.field)
+              .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
             candidateOrganizationId={
               workflow === 'org-link-review'
                 ? adoptionChoice === 'existing'
@@ -413,7 +435,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             <div className="mt-2 space-y-4">
               {evidenceEntries.map(([key, value]) => (
                 <div key={key}>
-                  <h3 className="mb-2 text-sm font-semibold">
+                  <h3 className="mb-4 text-base font-semibold">
                     {key === 'current_value'
                       ? 'Value at proposal time'
                       : key === 'proposed_value'
@@ -427,7 +449,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           </details>
           {workflow === 'org-link-review' && (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-semibold">Business to link</legend>
+              <legend className="mb-4 text-base font-semibold">Business to link</legend>
               <GovernanceSelectField
                 value={adoptionChoice}
                 ariaLabel="Business adoption strategy"
@@ -563,7 +585,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             )}
         </div>
       </div>
-      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-background px-4 py-2 md:px-6">
+      <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-muted px-4 py-2 md:px-6">
         {(error || validation) && (
           <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
@@ -611,13 +633,14 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               contract.approveDisabled ||
               publicationBlocked ||
               previewUnavailable ||
+              (descriptionRepair && !descriptionReady) ||
               (venueMatch && !venueSelection) ||
               (cruise && !cruiseReady)
             }
             className="min-h-10 min-w-0 px-2"
           >
             <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
-            <span className="truncate">{busy ? 'Saving…' : contract.approve}</span>
+            <span className="truncate">{decisionPending ? 'Saving…' : contract.approve}</span>
           </Button>
         </div>
       </footer>

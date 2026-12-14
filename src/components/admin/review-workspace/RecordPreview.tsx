@@ -82,22 +82,22 @@ export function RecordPreview({
     (key) => !flagged.has(key) && !hide.includes(key) && !empty(record[key]),
   );
   return (
-    <section aria-label="Record preview" className="space-y-2">
-      {flags.length > 0 && <h3 className="text-xs font-semibold">Up for review</h3>}
+    <section aria-label="Record preview" className="space-y-4">
+      {flags.length > 0 && <h3 className="text-title font-bold">Up for review</h3>}
       {flags.map((flag) => (
         <div
           key={flag.field}
           data-review-flag={flag.field}
-          className="space-y-1 rounded-element bg-muted p-2"
+          className="space-y-4 rounded-container bg-muted p-4"
         >
-          <p className="flex items-center gap-1 text-xs font-semibold">
-            <AlertTriangle size={12} aria-hidden="true" />
+          <p className="flex items-center gap-2 text-base font-semibold">
+            <AlertTriangle size={16} aria-hidden="true" />
             {label(flag.field)}
           </p>
-          <p className="text-xs text-muted-foreground">{flag.reason}</p>
+          <p className="text-sm text-muted-foreground">{flag.reason}</p>
           {'proposed' in flag ? (
             <div className="grid gap-4 text-sm sm:grid-cols-2">
-              <div className="min-w-0">
+              <div className="min-w-0 p-4">
                 <p className="text-xs text-muted-foreground">Current</p>
                 {empty(record[flag.field]) ? (
                   <p className="text-muted-foreground">Empty</p>
@@ -105,9 +105,9 @@ export function RecordPreview({
                   <StructuredValue value={record[flag.field]} field={flag.field} />
                 )}
               </div>
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">Proposed</p>
-                <div className="font-semibold">
+              <div className="min-w-0 rounded-element bg-card p-4">
+                <p className="text-xs font-semibold">Proposed</p>
+                <div className="mt-2">
                   <StructuredValue value={flag.proposed ?? null} field={flag.field} />
                 </div>
               </div>
@@ -123,7 +123,7 @@ export function RecordPreview({
       ))}
       {(image || rest.length > 0) && (
         <details open={flags.length ? undefined : true} className="border-t border-border pt-4">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+          <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
             Record details{location ? ` · ${location}` : ''}
           </summary>
           <div className="mt-4 space-y-4">

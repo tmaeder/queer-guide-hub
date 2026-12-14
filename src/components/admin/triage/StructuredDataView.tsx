@@ -234,6 +234,12 @@ interface StructuredFieldEditorProps {
   onSave: (changes: Record<string, unknown>) => Promise<void>;
   onDirtyChange?: (dirtyCount: number) => void;
   saving?: boolean;
+  includeEmpty?: boolean;
+  heading?: string;
+  saveLabel?: string;
+  inferLocation?: boolean;
+  preserveDraftsOnRefresh?: boolean;
+  description?: string;
 }
 
 export function StructuredFieldEditor({
@@ -242,7 +248,14 @@ export function StructuredFieldEditor({
   onSave,
   onDirtyChange,
   saving = false,
+  includeEmpty = false,
+  heading = 'Review fields',
+  saveLabel,
+  inferLocation = true,
+  preserveDraftsOnRefresh = false,
+  description = 'Correct the proposed content before approving.',
 }: StructuredFieldEditorProps) {
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [draftState, setDraftState] = useState<{
     source: Record<string, unknown>;
     values: Record<string, unknown>;
@@ -250,18 +263,22 @@ export function StructuredFieldEditor({
     source: data,
     values: {},
   });
-  if (draftState.source !== data) setDraftState({ source: data, values: {} });
-  const drafts = draftState.source === data ? draftState.values : {};
+  if (
+    draftState.source !== data &&
+    (!preserveDraftsOnRefresh || !Object.keys(draftState.values).length)
+  )
+    setDraftState({ source: data, values: {} });
+  const drafts = draftState.source === data || preserveDraftsOnRefresh ? draftState.values : {};
 
   const entries = useMemo(
     () =>
-      withExpectedLocation(data, entityType)
+      (inferLocation ? withExpectedLocation(data, entityType) : Object.entries(data))
         .filter(
           ([key, value]) =>
             !TECHNICAL_FIELDS.has(key.toLowerCase()) &&
             value !== null &&
             value !== undefined &&
-            value !== '',
+            (includeEmpty || value !== ''),
         )
         .sort(([a], [b]) => {
           const ai = PRIORITY_FIELDS.indexOf(a);
@@ -271,7 +288,7 @@ export function StructuredFieldEditor({
           if (bi === -1) return -1;
           return ai - bi;
         }),
-    [data, entityType],
+    [data, entityType, includeEmpty, inferLocation],
   );
   const dirtyCount = Object.keys(drafts).length;
 
@@ -294,42 +311,75 @@ export function StructuredFieldEditor({
   }
 
   async function saveDrafts() {
-    await onSave(drafts);
-    setDraftState({ source: data, values: {} });
+    setSaveError(null);
+    try {
+      await onSave(drafts);
+      setDraftState({ source: data, values: {} });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save changes. Try again.');
+    }
   }
 
   return (
     <section aria-labelledby="review-fields-heading" className="border-t border-border">
-      <div className="flex items-center justify-between gap-2 bg-muted/40 px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-muted px-4 py-4">
         <div>
-          <h3 id="review-fields-heading" className="text-13 font-semibold">
-            Review fields
+          <h3 id="review-fields-heading" className="text-base font-semibold">
+            {heading}
           </h3>
-          <p className="text-2xs text-muted-foreground">
-            Correct the proposed content before approving.
-          </p>
+          <p className="mt-1 max-w-prose text-xs text-muted-foreground">{description}</p>
         </div>
-        {dirtyCount > 0 && (
-          <Button size="sm" onClick={saveDrafts} disabled={saving} className="shrink-0">
-            <Save className="mr-1.5 size-3.5" aria-hidden="true" />
-            {saving ? 'Saving…' : `Save ${dirtyCount}`}
-          </Button>
+        {(dirtyCount > 0 || saveLabel) && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {dirtyCount > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={saving}
+                onClick={() => {
+                  setDraftState({ source: data, values: {} });
+                  setSaveError(null);
+                }}
+              >
+                Discard changes
+              </Button>
+            )}
+            <Button size="sm" onClick={saveDrafts} disabled={saving || !dirtyCount}>
+              <Save className="mr-1.5 size-3.5" aria-hidden="true" />
+              {saving ? 'Saving…' : (saveLabel ?? `Save ${dirtyCount}`)}
+            </Button>
+          </div>
         )}
       </div>
-      <div className="grid gap-x-4 gap-y-4 p-2 xl:grid-cols-2">
+      {saveError && (
+        <p role="alert" className="px-4 py-2 text-sm text-destructive">
+          {saveError}
+        </p>
+      )}
+      <fieldset
+        disabled={saving}
+        aria-label={heading}
+        className="grid gap-x-4 gap-y-4 p-4 xl:grid-cols-2"
+      >
         {entries.map(([key, original]) => {
           const value = key in drafts ? drafts[key] : original;
           const controlKind = fieldControlKind(entityType, key);
           const isLong =
-            typeof original === 'string' && (original.length > 100 || original.includes('\n'));
+            ['description', 'bio', 'lgbti_details'].includes(key) ||
+            (typeof original === 'string' && (original.length > 100 || original.includes('\n')));
           return (
             <div
               key={key}
               className={`min-w-0 space-y-1 ${isLong || controlKind === 'location' || (typeof original === 'object' && !Array.isArray(original)) ? 'xl:col-span-2' : ''}`}
             >
-              <span className="flex items-center gap-2 text-2xs font-medium text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 {humanizeField(key)}
                 {key in drafts && <span className="text-foreground">Edited</span>}
+                {isLong && (
+                  <span className="ml-auto tabular-nums">
+                    {String(value ?? '').trim().length} characters
+                  </span>
+                )}
               </span>
               {controlKind === 'venue-category' || controlKind === 'event-type' ? (
                 <GovernanceTaxonomySelectField
@@ -381,7 +431,7 @@ export function StructuredFieldEditor({
                   aria-label={humanizeField(key)}
                   value={Array.isArray(value) ? value.join(', ') : String(value ?? '')}
                   onChange={(event) => updateField(key, original, event.target.value)}
-                  className="min-h-24 resize-y text-13 leading-relaxed"
+                  className="min-h-32 resize-y text-sm leading-relaxed"
                 />
               ) : (
                 <Input
@@ -405,7 +455,7 @@ export function StructuredFieldEditor({
             </div>
           );
         })}
-      </div>
+      </fieldset>
     </section>
   );
 }

@@ -49,7 +49,9 @@ describe('a geo-bearing row always offers a location control', () => {
     // entityType is what decides whether a location is expected; leaving it out
     // of the dependency array pins the first row's verdict onto every later one.
     const memo = view.slice(view.indexOf('const entries = useMemo'));
-    expect(memo.slice(0, memo.indexOf('dirtyCount'))).toContain('[data, entityType]');
+    expect(memo.slice(0, memo.indexOf('dirtyCount'))).toContain(
+      '[data, entityType, includeEmpty, inferLocation]',
+    );
   });
 
   it('declares which entity types have geography', () => {

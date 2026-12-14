@@ -234,7 +234,7 @@ export function TriageDetailPanel({
       {/* Header (the review page renders its own compact header above this panel) */}
       <div
         hidden={hideHeader}
-        className="space-y-1.5 border-b border-border bg-background px-4 md:px-6 py-2"
+        className="space-y-1.5 border-b border-border bg-card px-4 md:px-6 py-2"
       >
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="outline" className="text-2xs normal-case">
@@ -279,7 +279,7 @@ export function TriageDetailPanel({
         tabIndex={0}
         role="region"
         aria-label="Item details"
-        className="flex-1 bg-background md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex-1 bg-card md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {previewError && (
           <div
@@ -516,7 +516,7 @@ export function TriageDetailPanel({
 
       {/* Action bar — or a deep link out for queues decided elsewhere */}
       {!capabilitiesLoading && externalConsole ? (
-        <div className="sticky bottom-0 z-10 md:static flex items-center justify-between gap-2 border-t border-border bg-background p-2">
+        <div className="sticky bottom-0 z-10 md:static flex items-center justify-between gap-2 border-t border-border bg-card p-2">
           <p className="text-13 text-muted-foreground">
             {externalConsoleNoteFor(item.queue_type) ??
               'Decided in its own console — approving picks a target business.'}
@@ -530,7 +530,7 @@ export function TriageDetailPanel({
         // reviewer cannot clear a pair they have decided is two different people,
         // which is the outcome this flag exists to make easy. The same holds for a
         // safety note: "this claim should not publish" must be the easy answer.
-        <div className="sticky bottom-0 z-10 md:static border-t bg-background">
+        <div className="sticky bottom-0 z-10 md:static border-t bg-card">
           <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
             {previewUnavailable
               ? 'Load the current preview before approving this item.'
@@ -591,7 +591,7 @@ function PairChoice<T extends string>({
         {options.map(([option, label]) => (
           <label
             key={option}
-            className="cursor-pointer rounded-badge border border-input bg-background px-2 py-0.5 has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+            className="cursor-pointer rounded-badge border border-input bg-card px-2 py-0.5 has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
           >
             <input
               type="radio"

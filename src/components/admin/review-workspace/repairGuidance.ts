@@ -34,6 +34,20 @@ const DAY_FMT = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 });
 
+export function reviewDescriptionProblem(value: unknown): string | null {
+  const description = typeof value === 'string' ? value.trim() : '';
+  if (description.length < 80)
+    return 'Write at least 80 characters of source-supported event information before saving.';
+  if (/<[a-z][^>]*>/i.test(description)) return 'Remove HTML tags and keep readable event text.';
+  if (
+    /(accept cookies|cookie policy|sign in to read|subscribe to continue|all rights reserved|privacy policy|erfasse deinen event schnell)/i.test(
+      description,
+    )
+  )
+    return 'Remove website boilerplate such as cookie notices and subscription prompts.';
+  return null;
+}
+
 export function repairGuidance(item: ReviewItem): RepairGuidance | null {
   const meta = (item.meta ?? {}) as Record<string, unknown>;
   if (meta.workflow !== 'event-quality' && item.queue_type !== 'event-quality') return null;
@@ -41,6 +55,46 @@ export function repairGuidance(item: ReviewItem): RepairGuidance | null {
   const ev = (meta.evidence ?? {}) as Record<string, unknown>;
 
   switch (code) {
+    case 'DESCRIPTION_MISSING':
+    case 'DESCRIPTION_THIN':
+      return {
+        problem:
+          code === 'DESCRIPTION_MISSING'
+            ? 'This event has no usable description.'
+            : 'The description is too short to explain this event.',
+        checks: [
+          'Open the organiser or ticket source below. Check that its event name, date and location match this record.',
+          'Write at least 80 characters explaining what happens at this event, using only details supported by that source.',
+          'Do not copy cookie notices, navigation or unrelated editions. If the source gives no usable details, accept an exception with a note instead of inventing a description.',
+        ],
+        fields: [
+          {
+            field: 'description',
+            reason: 'Add a factual, event-specific description of at least 80 characters.',
+          },
+        ],
+        done: 'Save the description below, then resolve the finding after checking it against the source.',
+      };
+    case 'DESCRIPTION_HTML':
+    case 'DESCRIPTION_BOILERPLATE':
+      return {
+        problem:
+          code === 'DESCRIPTION_HTML'
+            ? 'The description contains HTML instead of readable event text.'
+            : 'The description contains website boilerplate rather than event information.',
+        checks: [
+          'Compare the current text with the organiser or ticket source below.',
+          'Keep factual information about this event. Remove HTML tags, cookie notices, navigation and subscription prompts.',
+          'Save at least 80 characters of readable text. Leave unsupported details out.',
+        ],
+        fields: [
+          {
+            field: 'description',
+            reason: 'Replace markup and website boilerplate with readable event information.',
+          },
+        ],
+        done: 'Save the corrected description below before resolving this finding.',
+      };
     case 'LIVENESS_STALE': {
       const last =
         typeof ev.last_verified_at === 'string' && !Number.isNaN(Date.parse(ev.last_verified_at))
@@ -132,10 +186,37 @@ export function repairGuidance(item: ReviewItem): RepairGuidance | null {
         done: 'Mark repaired once the tag and the type agree.',
       };
     }
+    case 'CATEGORY_UNRESOLVED':
+      return {
+        problem: 'The event category is not confirmed.',
+        checks: [
+          'Read the organiser or ticket page and check what happens at this event.',
+          'Choose the matching event type below. Keep the neutral type if the source does not support a more specific category.',
+        ],
+        fields: [
+          { field: 'event_type', reason: 'Choose the category supported by the event source.' },
+        ],
+        done: 'Save the event type before resolving the finding.',
+      };
+    case 'WEBSITE_INVALID':
+    case 'TICKET_URL_INVALID': {
+      const field = code === 'WEBSITE_INVALID' ? 'website' : 'ticket_url';
+      return {
+        problem: `The ${field === 'website' ? 'event website' : 'ticket link'} is invalid.`,
+        checks: [
+          'Find the organiser’s page for this exact event and occurrence.',
+          'Replace the broken link below with a working https:// address. Confirm its event name, date and venue before saving.',
+        ],
+        fields: [{ field, reason: 'Use a verified link to this event.' }],
+        done: 'Save and open the corrected link before resolving the finding.',
+      };
+    }
     default:
       return {
         problem: code ? `${humanize(code)}.` : 'A data problem was reported on this event.',
-        checks: ['Open the event and correct the reported problem (see evidence below).'],
+        checks: [
+          'Compare the reported evidence with the current event fields. Identify the exact discrepancy before editing. If no correction is supported, leave the finding open or accept a permitted exception with a note.',
+        ],
         fields: [],
         done: 'Mark repaired once the event is corrected.',
       };

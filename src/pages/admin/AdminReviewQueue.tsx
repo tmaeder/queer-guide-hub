@@ -100,7 +100,7 @@ const SCOPE_LABEL: Record<ReviewFilters['scope'], string> = {
 const fmtCount = (n: number | undefined | null) =>
   typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString() : '—';
 const selectClass =
-  'h-10 w-full min-w-0 rounded-element border border-input bg-background px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'h-10 w-full min-w-0 rounded-element border border-input bg-card px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const EMPTY_ITEMS: ReviewItem[] = [];
 export default function AdminReviewQueue() {
   const [params] = useSearchParams();
@@ -119,6 +119,7 @@ function StandardReviewQueue() {
   const debouncedSearch = useDebounce(search, 300);
   const [lastActed, setLastActed] = useState<ReviewItem | null>(null);
   const [lastViewedKey, setLastViewedKey] = useState<string | null>(null);
+  const [inlineEditing, setInlineEditing] = useState(false);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
   const detailRef = useRef<HTMLDivElement>(null);
   const mutation = useReviewDecision();
@@ -174,7 +175,7 @@ function StandardReviewQueue() {
         : [],
     [items, selected],
   );
-  const busy = mutation.isPending || cohortBulk.isPending;
+  const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
 
   const changeParams = useCallback(
     (changes: Record<string, string | null>, reset = true) => {
@@ -368,11 +369,10 @@ function StandardReviewQueue() {
         className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-2 md:px-6`}
       >
         {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
-        <h1 className="font-sans text-base font-bold tracking-tight">Review queue</h1>
-        <nav
-          aria-label="Review views"
-          className="order-last flex w-full items-center gap-1 sm:order-none sm:w-auto"
-        >
+        <h1 className="sr-only font-sans text-title font-bold tracking-tight md:not-sr-only">
+          Review queue
+        </h1>
+        <nav aria-label="Review views" className="flex min-w-0 items-center gap-1">
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],
@@ -452,7 +452,7 @@ function StandardReviewQueue() {
                 aria-label="Search review queue"
                 disabled={busy}
                 placeholder="Search"
-                className="h-10 pl-10"
+                className="h-10 bg-card pl-10 text-foreground shadow-none placeholder:text-muted-foreground"
                 value={search}
                 onChange={(e) => changeParams({ q: e.target.value || null })}
               />
@@ -531,10 +531,10 @@ function StandardReviewQueue() {
                   </Button>
                 </div>
               )}
-              <div className="flex min-h-0 flex-1">
+              <div className="flex min-h-0 flex-1 md:gap-4 md:pb-4 md:pr-4">
                 {!detailOpen && (
                   <section
-                    className="flex min-h-0 w-full flex-col md:w-[38%] md:min-w-72 md:max-w-lg md:border-r md:border-border"
+                    className="flex min-h-0 w-full flex-col md:w-1/3 md:min-w-72 md:max-w-96"
                     aria-label="Review worklist"
                   >
                     {/* One scroller on mobile: the page root. md+ scrolls the column. */}
@@ -659,7 +659,10 @@ function StandardReviewQueue() {
                 footer (sticky in each panel) stays pinned. md+ keeps the
                 fixed header + scrolling body. */}
                 {(!mobile || selected) && (
-                  <div ref={detailRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
+                  <div
+                    ref={detailRef}
+                    className="flex min-h-0 min-w-0 flex-1 flex-col bg-card md:overflow-hidden md:rounded-container md:shadow-soft"
+                  >
                     {selected ? (
                       <>
                         <ReviewDecisionHeader
@@ -712,6 +715,8 @@ function StandardReviewQueue() {
                               onDecision={decide}
                               onSkip={skip}
                               onBack={() => choose()}
+                              onEditingChange={setInlineEditing}
+                              decisionPending={mutation.isPending}
                             />
                           ) : (
                             <div className="flex min-h-full flex-col md:h-full md:min-h-0">
