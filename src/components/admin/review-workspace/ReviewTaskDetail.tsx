@@ -36,10 +36,10 @@ import {
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { RepairSteps } from './RepairSteps';
-import { repairGuidance } from './repairGuidance';
+import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
-import { useReviewContext } from '@/hooks/useReviewContext';
+import { reviewInlineFields, useReviewContext } from '@/hooks/useReviewContext';
 
 function Lookup({
   table,
@@ -107,11 +107,26 @@ interface Props {
   onDecision: (decision: ReviewDecision) => void;
   onSkip: () => void;
   onBack: () => void;
+  onEditingChange?: (editing: boolean) => void;
 }
 
-export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Props) {
-  const contract = reviewContract(item);
+export function ReviewTaskDetail({
+  item,
+  busy,
+  error,
+  onDecision,
+  onSkip,
+  onEditingChange,
+}: Props) {
   const meta = item.meta ?? {};
+  const descriptionRepair =
+    item.queue_type === 'event-quality' &&
+    (/^DESCRIPTION_/.test(String(meta.issue_code)) ||
+      meta.issue_code === 'description_cleanup_review');
+  const baseContract = reviewContract(item);
+  const contract = descriptionRepair
+    ? { ...baseContract, approve: 'Resolve description issue' }
+    : baseContract;
   const venueMatch = isVenueMatchReview(item);
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);
   const cruise = isCruiseSubmissionReview(item);
@@ -154,6 +169,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   const previewUnavailable =
     !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isError);
   const publicationRecord = publicationContext.data?.record;
+  const descriptionReady = !reviewDescriptionProblem(publicationRecord?.description);
   const publicationTextLength = (field: string) =>
     Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
   const publicationFlags: ReviewFlag[] = [
@@ -249,6 +265,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
   function decide(action: 'approve' | 'reject') {
     if (busy) return;
     if (action === 'approve' && publicationBlocked) return;
+    if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
     // Notes are optional. Only a business-quality waiver needs one: the server
     // (resolve_business_brand_quality_findings) refuses a waiver without a note.
@@ -334,7 +351,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
             onSelect={setVenueSelection}
           />
         )}
-        {repair && <RepairSteps item={item} guidance={repair} />}
+        {repair && <RepairSteps item={item} guidance={repair} onEditingChange={onEditingChange} />}
         {workflow === 'brand-ownership' && (
           <fieldset className="mb-4">
             <legend className="mb-4 text-base font-semibold">
@@ -396,6 +413,9 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
           <ReviewEvidencePanel
             item={item}
             flags={reviewFlags}
+            hideFields={repair?.fields
+              .map((flag) => flag.field)
+              .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
             candidateOrganizationId={
               workflow === 'org-link-review'
                 ? adoptionChoice === 'existing'
@@ -611,6 +631,7 @@ export function ReviewTaskDetail({ item, busy, error, onDecision, onSkip }: Prop
               contract.approveDisabled ||
               publicationBlocked ||
               previewUnavailable ||
+              (descriptionRepair && !descriptionReady) ||
               (venueMatch && !venueSelection) ||
               (cruise && !cruiseReady)
             }

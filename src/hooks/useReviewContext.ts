@@ -119,29 +119,58 @@ export function useReviewContext(
 /** Fields a reviewer may fill in inline, per table. Anything else goes through the editor. */
 const INLINE_FIELDS: Record<string, readonly string[]> = {
   personalities: ['description', 'lgbti_details', 'lgbti_connection'],
+  events: ['description', 'website', 'ticket_url', 'event_type', 'tags'],
 };
+
+export function reviewInlineFields(table: string | null | undefined) {
+  return INLINE_FIELDS[table ?? ''] ?? [];
+}
 
 /** Save a few fields of the record under review, then reload its review context. */
 export function useSaveReviewFields(
   table: string | null | undefined,
   id: string | null | undefined,
+  expectedUpdatedAt?: string,
+  expectedValues?: Record<string, unknown>,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
-      const allowed = INLINE_FIELDS[table ?? ''] ?? [];
+      const allowed = reviewInlineFields(table);
       const patch = Object.fromEntries(
         Object.entries(values).filter(([key]) => allowed.includes(key)),
       );
       if (!table || !id || !Object.keys(patch).length) throw new Error('Nothing to save.');
-      const { data, error } = await untypedFrom(table)
+      const changedFields = Object.keys(patch);
+      if (table === 'events') patch.updated_at = new Date().toISOString();
+      let update = untypedFrom(table)
         .update(patch as Record<string, never>)
-        .eq('id', id)
-        .select('id');
+        .eq('id', id);
+      if (expectedUpdatedAt) update = update.eq('updated_at', expectedUpdatedAt);
+      if (expectedValues) {
+        for (const field of changedFields) {
+          const previous = expectedValues[field];
+          update =
+            previous == null
+              ? update.is(field, null)
+              : update.eq(
+                  field,
+                  Array.isArray(previous)
+                    ? `{${previous.map((value) => JSON.stringify(value)).join(',')}}`
+                    : previous,
+                );
+        }
+      }
+      const { data, error } = await update.select('id');
       if (error) throw new Error(error.message);
       // RLS filters an UPDATE silently: a role without write access matches 0 rows and gets no
       // error, which would read as saved while the record is unchanged.
-      if (!data?.length) throw new Error("You can't edit this record.");
+      if (!data?.length)
+        throw new Error(
+          expectedUpdatedAt
+            ? 'Record changed or editing is unavailable. Keep your draft, then reload before saving.'
+            : "You can't edit this record.",
+        );
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['review-context'] }),
   });

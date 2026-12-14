@@ -119,6 +119,7 @@ function StandardReviewQueue() {
   const debouncedSearch = useDebounce(search, 300);
   const [lastActed, setLastActed] = useState<ReviewItem | null>(null);
   const [lastViewedKey, setLastViewedKey] = useState<string | null>(null);
+  const [inlineEditing, setInlineEditing] = useState(false);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
   const detailRef = useRef<HTMLDivElement>(null);
   const mutation = useReviewDecision();
@@ -174,7 +175,7 @@ function StandardReviewQueue() {
         : [],
     [items, selected],
   );
-  const busy = mutation.isPending || cohortBulk.isPending;
+  const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
 
   const changeParams = useCallback(
     (changes: Record<string, string | null>, reset = true) => {
@@ -715,6 +716,7 @@ function StandardReviewQueue() {
                               onDecision={decide}
                               onSkip={skip}
                               onBack={() => choose()}
+                              onEditingChange={setInlineEditing}
                             />
                           ) : (
                             <div className="flex min-h-full flex-col md:h-full md:min-h-0">

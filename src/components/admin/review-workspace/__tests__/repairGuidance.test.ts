@@ -10,6 +10,16 @@ const item = (issue_code: string, evidence: Record<string, unknown>) =>
   }) as unknown as ReviewItem;
 
 describe('repairGuidance', () => {
+  it.each(['DESCRIPTION_MISSING', 'DESCRIPTION_THIN'])(
+    'gives concrete source and editing checks for %s',
+    (code) => {
+      const guidance = repairGuidance(item(code, {}))!;
+      expect(guidance.fields[0].field).toBe('description');
+      expect(guidance.checks.join(' ')).toContain('at least 80 characters');
+      expect(guidance.checks.join(' ')).toContain('event name, date and location');
+      expect(guidance.checks.join(' ')).toContain('instead of inventing');
+    },
+  );
   it('LIVENESS_STALE: says it was never confirmed and points at the ticket page', () => {
     const g = repairGuidance(
       item('LIVENESS_STALE', { liveness_status: 'unknown', last_verified_at: null }),

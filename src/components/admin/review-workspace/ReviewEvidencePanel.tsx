@@ -79,11 +79,13 @@ export function ReviewEvidencePanel({
   item,
   candidateOrganizationId,
   flags,
+  hideFields = [],
 }: {
   item: ReviewItem;
   candidateOrganizationId?: string | null;
   /** Extra parts of the record that need a person (e.g. missing publication fields). */
   flags?: ReviewFlag[];
+  hideFields?: string[];
 }) {
   const context = useReviewContext(item, candidateOrganizationId);
   const record = context.data?.record;
@@ -111,7 +113,7 @@ export function ReviewEvidencePanel({
         ]
       : []),
     ...(flags ?? []).filter((flag) => flag.field !== field),
-  ];
+  ].filter((flag) => !hideFields.includes(flag.field));
   // Without a loaded record, fall back to the proposal snapshot.
   const change = field ? (
     <section aria-label="What would change" className="grid gap-4 sm:grid-cols-2">
@@ -154,11 +156,12 @@ export function ReviewEvidencePanel({
             location={context.data?.location}
             image={image}
             flags={allFlags}
-            hide={
-              meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
+            hide={[
+              ...hideFields,
+              ...(meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
                 ? ['latitude', 'longitude']
-                : []
-            }
+                : []),
+            ]}
           />
         </>
       ) : (
