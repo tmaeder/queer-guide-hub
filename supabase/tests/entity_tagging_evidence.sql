@@ -12,7 +12,7 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT nullif(current_
 CREATE FUNCTION public.has_role_jwt(public.app_role) RETURNS boolean LANGUAGE sql AS $$SELECT coalesce(current_setting('test.admin',true),'false')='true'$$;
 CREATE FUNCTION public.assert_admin_or_internal() RETURNS void LANGUAGE plpgsql AS $$BEGIN IF current_setting('test.allowed',true)='false' THEN RAISE EXCEPTION 'forbidden'; END IF; END$$;
 CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint LANGUAGE sql AS $$SELECT 1::bigint$$;
-CREATE TABLE public.unified_tags(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text,slug text UNIQUE,status text DEFAULT 'active',merged_into_id uuid,entity_kind text DEFAULT 'concept',category text,is_adult boolean DEFAULT false,is_sensitive boolean DEFAULT false,usage_count integer DEFAULT 0);
+CREATE TABLE public.unified_tags(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text,slug text UNIQUE,status text DEFAULT 'active',merged_into_id uuid,entity_kind text DEFAULT 'concept',category text,is_adult boolean DEFAULT false,is_sensitive boolean DEFAULT false,usage_count integer DEFAULT 0,enrichment_status jsonb DEFAULT '{}');
 CREATE TABLE public.tag_aliases(canonical_tag_id uuid,alias_name text,alias_slug text,review_status text,alias_type text);
 CREATE TABLE public.unified_tag_assignments(id uuid DEFAULT gen_random_uuid(),tag_id uuid REFERENCES unified_tags(id),entity_id uuid,entity_type text,created_at timestamptz DEFAULT now(),UNIQUE(tag_id,entity_id,entity_type));
 CREATE TABLE public.venue_tag_assignments(id uuid DEFAULT gen_random_uuid(),venue_id uuid,tag_id uuid,created_at timestamptz DEFAULT now(),UNIQUE(venue_id,tag_id));
@@ -55,6 +55,12 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER trg_uta_normalize_entity_type BEFORE INSERT OR UPDATE ON public.unified_tag_assignments FOR EACH ROW EXECUTE FUNCTION public.normalize_uta_entity_type();
+INSERT INTO unified_tags(name,slug,category,entity_kind) VALUES
+ ('Youth','youth','Audiences','audience'),('BIPOC','bipoc','Culture & Community','audience'),
+ ('City proxy','city-proxy','Geography','place'),('Person proxy','person-proxy','People & Icons','person');
+UPDATE unified_tags SET entity_kind='practice' WHERE slug='fisting';
+UPDATE unified_tags SET entity_kind='aesthetic' WHERE slug='leather';
+UPDATE unified_tags SET entity_kind='venue_feature' WHERE slug='darkroom';
 \ir ../migrations/20261214092351_evidence_backed_entity_tagging.sql
 \ir ../migrations/20261214092358_entity_tag_discovery_and_reviews.sql
 \ir ../migrations/20261214094023_entity_tag_alias_lookup_indexes.sql
@@ -66,9 +72,20 @@ CREATE TRIGGER trg_uta_normalize_entity_type BEFORE INSERT OR UPDATE ON public.u
 \ir ../migrations/20261214102053_entity_tag_piss_room_evidence.sql
 \ir ../migrations/20261214102542_entity_tag_discovery_count_plan.sql
 \ir ../migrations/20261214103733_entity_tag_normalized_review_guard.sql
+\ir ../migrations/20261214121253_entity_tag_supported_review_kinds.sql
 CREATE TRIGGER venue_graph AFTER INSERT OR UPDATE OR DELETE ON venue_tag_assignments FOR EACH ROW EXECUTE FUNCTION sync_venue_tag_assignment_graph();
 
 CREATE FUNCTION public.check_true(boolean,text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF $1 IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',$2; END IF; END$$;
+SELECT check_true(resolve_entity_tag('youth')=(SELECT id FROM unified_tags WHERE slug='youth'),'active audience resolves');
+SELECT check_true(resolve_entity_tag('fisting')=(SELECT id FROM unified_tags WHERE slug='fisting'),'active practice resolves');
+SELECT check_true(resolve_entity_tag('leather')=(SELECT id FROM unified_tags WHERE slug='leather'),'active aesthetic resolves');
+SELECT check_true(resolve_entity_tag('darkroom')=(SELECT id FROM unified_tags WHERE slug='darkroom'),'active venue feature resolves');
+SELECT check_true(entity_tag_facet((SELECT id FROM unified_tags WHERE slug='bipoc'))='audience','audience facet follows explicit kind');
+UPDATE unified_tags SET enrichment_status='{"directory_facet":"service"}' WHERE slug='duplicate-a';
+SELECT check_true(entity_tag_facet((SELECT id FROM unified_tags WHERE slug='duplicate-a'))='service','reviewed service facet without automatic matching rule');
+UPDATE unified_tags SET enrichment_status='{"directory_facet":"invalid"}' WHERE slug='duplicate-a';
+SELECT check_true(entity_tag_facet((SELECT id FROM unified_tags WHERE slug='duplicate-a'))='activity','invalid facet falls back to category');
+SELECT check_true(resolve_entity_tag('city-proxy') IS NULL AND resolve_entity_tag('person-proxy') IS NULL AND resolve_entity_tag('mat-leather') IS NULL,'entity proxies and material attributes remain excluded');
 SELECT check_true(resolve_entity_tag('Piss')=resolve_entity_tag('piss-play'),'approved piss synonym');
 SELECT check_true(resolve_entity_tag('Watersports')=resolve_entity_tag('piss-play'),'approved watersports synonym');
 SELECT check_true(resolve_entity_tag('Leather')=(SELECT id FROM unified_tags WHERE slug='leather'),'community sense beats material');
@@ -185,6 +202,21 @@ INSERT INTO unified_tag_assignments(tag_id,entity_id,entity_type)
  SELECT t.id,e.id,'event' FROM unified_tags t,events e WHERE t.slug='comedy' AND e.title='Ordinary social';
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_options('event',NULL) WHERE slug='comedy'),'counts exclude orphan links absent from filter arrays');
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_options('venue','kink') WHERE slug='fisting'),'counts exclude gated venue interests');
+INSERT INTO events(title,target_groups) VALUES('Explicit youth audience',ARRAY['Youth']);
+SELECT check_true((SELECT tags @> ARRAY['youth'] FROM events WHERE title='Explicit youth audience'),'structured audience remains assigned');
+INSERT INTO organizations(name) VALUES('Reviewed audience');
+INSERT INTO tag_suggestions(entity_id,entity_type,tag_id,suggested_tag_name,status,metadata)
+ SELECT o.id,'organization',t.id,t.slug,'pending','{"source_url":"https://example.org/audience","facet":"audience","context":"audience"}'
+ FROM organizations o,unified_tags t WHERE o.name='Reviewed audience' AND t.slug='bipoc';
+SET LOCAL test.admin='true';
+SET LOCAL test.uid='11111111-1111-1111-1111-111111111111';
+SELECT api_private.approve_tag_suggestions(ARRAY[(SELECT q.id FROM tag_suggestions q JOIN organizations o ON o.id=q.entity_id WHERE o.name='Reviewed audience')]);
+SELECT check_true((SELECT tags @> ARRAY['bipoc'] FROM organizations WHERE name='Reviewed audience'),'audience approval projects canonical array');
+SET LOCAL test.admin='false';
+SET LOCAL test.uid='';
+UPDATE organizations SET tags='{}' WHERE name='Reviewed audience';
+SELECT check_true((SELECT tags @> ARRAY['bipoc'] FROM organizations WHERE name='Reviewed audience'),'reviewed audience survives automated writer');
+SELECT check_true((SELECT count(*)=1 FROM get_entity_tag_facets('organization',(SELECT id FROM organizations WHERE name='Reviewed audience')) WHERE slug='bipoc' AND facet='audience'),'reviewed audience retains correct facet');
 SELECT check_true(NOT has_function_privilege('anon','public.run_entity_tag_reconcile(integer,text)','execute'),'anonymous mutation denied');
 SELECT check_true(NOT has_function_privilege('authenticated','api_private.queue_entity_tag(text,uuid,uuid,text,jsonb)','execute'),'internal queue helper inaccessible');
 GRANT SELECT ON events,venues,organizations,unified_tags,unified_tag_assignments,entity_tag_rules TO anon;
