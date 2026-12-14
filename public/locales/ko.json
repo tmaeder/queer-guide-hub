@@ -2528,7 +2528,8 @@
       "whoCanSee": "공개 범위",
       "adminAccess": "관리자 접근",
       "adminNotice": "관리자 접근: 이 민감한 정보는 보안 준수를 위해 기록 및 모니터링됩니다.",
-      "sharedLanguages": "두 분 모두 {{languages}}을(를) 사용합니다"
+      "sharedLanguages": "두 분 모두 {{languages}}을(를) 사용합니다",
+      "vibes": "분위기"
     },
     "activity": {
       "empty": "아직 활동이 없습니다.",
@@ -6883,7 +6884,9 @@
     "card": {
       "member": "멤버",
       "match": "일치도 {{score}} %",
-      "dating": "데이팅"
+      "dating": "데이팅",
+      "youShare": "공통:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "아직 여기 등록된 멤버가 없어요",
@@ -10174,6 +10177,28 @@
     "codeHelp": "이 항목을 운영하고 있음을 확인합니다. 항목에 등록된 이메일 주소로 일회용 링크를 보냅니다. 24시간 안에 이 계정으로 열어 주세요.",
     "codeSend": "{{email}}(으)로 링크 보내기",
     "codeSent": "{{email}}(으)로 링크를 보냈습니다. 24시간 동안 유효합니다.",
+    "website": {
+      "title": "내 웹사이트로 인증하기",
+      "help": "이 목록의 웹사이트에 개인 코드를 올려 운영자임을 증명하세요. 사이트를 편집할 수 있어야 합니다.",
+      "getCode": "내 코드 받기",
+      "metaLabel": "방법 1: {{website}} 페이지의 <head> 안에 넣는 태그",
+      "fileUrlLabel": "방법 2: 파일 주소",
+      "fileContentLabel": "파일 내용",
+      "check": "내 웹사이트 확인",
+      "copy": "복사",
+      "copied": "복사됨",
+      "copyFailed": "복사하지 못했습니다. 텍스트가 선택되어 있으니 직접 복사하세요.",
+      "result": {
+        "verified": "인증되었습니다. 이제 목록을 편집할 수 있습니다.",
+        "pending": "코드를 찾았습니다. 관리자가 신청을 검토합니다.",
+        "not_found": "웹사이트에서 코드를 찾지 못했습니다. 변경 사항이 반영되는 데 몇 분 걸릴 수 있습니다.",
+        "fetch_failed": "웹사이트에 접속할 수 없습니다. 나중에 다시 시도하세요.",
+        "unsafe_url": "이 웹사이트는 자동으로 확인할 수 없습니다. 아래 증빙 양식을 사용하세요.",
+        "too_many_checks": "확인 횟수가 너무 많습니다. 한 시간 후에 다시 시도하세요."
+      },
+      "needsReview": "코드를 찾더라도 목록을 편집하기 전에 관리자가 이 신청을 검토합니다.",
+      "reason": "이유: {{reason}}"
+    },
     "outreach": {
       "title": "아웃리치",
       "intro": "목록에 등록된 이메일 주소로 관리용 일회성 링크를 보냅니다. 각 목록은 이메일을 단 한 번만 받습니다.",
@@ -10263,5 +10288,22 @@
       "created": "여행을 구성할 준비가 되었습니다",
       "createdDescription": "여행지, 핵심 이벤트, 이동 수단이 이미 설정되어 있습니다."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "외출",
+      "quieter": "조용한 활동",
+      "culture": "문화",
+      "active": "활동적",
+      "outInTheWorld": "세상 밖으로"
+    }
+  },
+  "profileInterests": {
+    "heading": "관심사",
+    "empty": "아직 관심사가 없습니다.",
+    "add": "관심사 추가",
+    "edit": "관심사 편집",
+    "sharedCount": "공통 관심사 {{count}}개",
+    "sharedLabel": "(공통)"
   }
 }

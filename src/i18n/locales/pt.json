@@ -2528,7 +2528,8 @@
       "whoCanSee": "Quem pode ver isto",
       "adminAccess": "Acesso de admin",
       "adminNotice": "Acesso de admin: estas informações sensíveis são registradas e monitoradas por motivos de segurança.",
-      "sharedLanguages": "Vocês dois falam {{languages}}"
+      "sharedLanguages": "Vocês dois falam {{languages}}",
+      "vibes": "Vibrações"
     },
     "activity": {
       "empty": "Nenhuma atividade ainda.",
@@ -6883,7 +6884,9 @@
     "card": {
       "member": "[PT] Member",
       "match": "[PT] {{score}}% match",
-      "dating": "Encontros"
+      "dating": "Encontros",
+      "youShare": "Em comum:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[PT] No members are listed here yet",
@@ -10174,6 +10177,28 @@
     "codeHelp": "Prove que geres esta ficha: enviamos uma ligação de uso único para o e-mail indicado na ficha. Abre-a em 24 horas com esta conta.",
     "codeSend": "Enviar uma ligação para {{email}}",
     "codeSent": "Ligação enviada para {{email}}. É válida durante 24 horas.",
+    "website": {
+      "title": "Verificar com o meu site",
+      "help": "Prova que geres esta ficha colocando um código pessoal no site dela. Precisas de conseguir editar o site.",
+      "getCode": "Obter o meu código",
+      "metaLabel": "Opção 1: tag dentro do <head> da página {{website}}",
+      "fileUrlLabel": "Opção 2: endereço do ficheiro",
+      "fileContentLabel": "Conteúdo do ficheiro",
+      "check": "Verificar o meu site",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar. O texto está selecionado; copia-o tu.",
+      "result": {
+        "verified": "Verificado. Já podes editar a ficha.",
+        "pending": "Encontrámos o teu código. Uma pessoa da administração vai analisar o teu pedido.",
+        "not_found": "Não encontrámos o teu código no site. As alterações podem demorar alguns minutos a aparecer.",
+        "fetch_failed": "Não conseguimos aceder ao site. Tenta mais tarde.",
+        "unsafe_url": "Este site não pode ser verificado automaticamente. Usa o formulário de provas abaixo.",
+        "too_many_checks": "Demasiadas verificações. Tenta novamente daqui a uma hora."
+      },
+      "needsReview": "Mesmo que encontremos o teu código, uma pessoa da administração analisa este pedido antes de poderes editar a ficha.",
+      "reason": "Motivo: {{reason}}"
+    },
     "outreach": {
       "title": "Contato",
       "intro": "Envie ao endereço de um anúncio um link único para gerenciá-lo. Cada anúncio recebe um único e-mail, para sempre.",
@@ -10263,5 +10288,22 @@
       "created": "Sua viagem está pronta para ser moldada",
       "createdDescription": "O destino, o evento principal e o meio de chegada já estão definidos."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Sair",
+      "quieter": "Mais tranquilo",
+      "culture": "Cultura",
+      "active": "Ativo",
+      "outInTheWorld": "Pelo mundo"
+    }
+  },
+  "profileInterests": {
+    "heading": "Interesses",
+    "empty": "Ainda sem interesses.",
+    "add": "Adicionar interesses",
+    "edit": "Editar interesses",
+    "sharedCount": "{{count}} em comum com você",
+    "sharedLabel": "(em comum)"
   }
 }

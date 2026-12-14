@@ -1748,7 +1748,8 @@
       "whoCanSee": "Who can see this",
       "adminAccess": "Admin access",
       "adminNotice": "Admin access: this sensitive information is logged and monitored for security compliance.",
-      "sharedLanguages": "You both speak {{languages}}"
+      "sharedLanguages": "You both speak {{languages}}",
+      "vibes": "Vibes"
     },
     "activity": {
       "empty": "No activity yet.",
@@ -6954,7 +6955,9 @@
     "card": {
       "member": "Member",
       "match": "{{score}}% match",
-      "dating": "Dating"
+      "dating": "Dating",
+      "youShare": "You share:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "No members are listed here yet",
@@ -10140,6 +10143,28 @@
     "codeHelp": "Prove you run this listing: we send a one-time link to the email address on the listing. Open it within 24 hours with this account.",
     "codeSend": "Email a link to {{email}}",
     "codeSent": "Link sent to {{email}}. It works for 24 hours.",
+    "website": {
+      "title": "Verify with my website",
+      "help": "Prove you run this listing by placing a personal code on its website. You need to be able to edit the site.",
+      "getCode": "Get my code",
+      "metaLabel": "Option 1: tag inside the <head> of the page {{website}}",
+      "fileUrlLabel": "Option 2: file address",
+      "fileContentLabel": "File content",
+      "check": "Check my website",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copying did not work. The text is selected; copy it yourself.",
+      "result": {
+        "verified": "Verified. You can edit the listing now.",
+        "pending": "We found your code. An admin will review your claim.",
+        "not_found": "We did not find your code on the website. Changes can take a few minutes to appear.",
+        "fetch_failed": "We could not reach the website. Try again later.",
+        "unsafe_url": "This website cannot be checked automatically. Use the evidence form below.",
+        "too_many_checks": "Too many checks. Try again in an hour."
+      },
+      "needsReview": "Even when we find your code, an admin reviews this claim before you can edit the listing.",
+      "reason": "Reason: {{reason}}"
+    },
     "outreach": {
       "title": "Outreach",
       "intro": "Email the address on a listing a one-time link to manage it. Each listing gets one email, ever.",
@@ -10229,5 +10254,22 @@
       "created": "Your trip is ready to shape",
       "createdDescription": "The destination, anchor event and arrival mode are already in place."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "Going out",
+      "quieter": "Quieter",
+      "culture": "Culture",
+      "active": "Active",
+      "outInTheWorld": "Out in the world"
+    }
+  },
+  "profileInterests": {
+    "heading": "Interests",
+    "empty": "No interests yet.",
+    "add": "Add interests",
+    "edit": "Edit interests",
+    "sharedCount": "{{count}} in common with you",
+    "sharedLabel": "(shared)"
   }
 }

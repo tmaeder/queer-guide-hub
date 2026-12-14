@@ -8,6 +8,7 @@ const { rpc, profiles, auth } = vi.hoisted(() => ({
   profiles: vi.fn(),
   auth: { user: { id: 'viewer' } as { id: string } | null },
 }));
+vi.mock('@/hooks/useUserInterests', () => ({ useSharedInterests: () => ({ data: undefined }) }));
 vi.mock('@/hooks/useIntimateProfile', () => ({ useDatingMarks: () => ({ data: new Set() }) }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/integrations/supabase/client', () => ({
