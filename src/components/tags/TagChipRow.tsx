@@ -30,9 +30,16 @@ export interface TagChipRowProps {
 }
 
 function normalizeItems(tags: Array<string | TagChipItem>): TagChipItem[] {
+  const seen = new Set<string>();
   return tags
     .map((t) => (typeof t === 'string' ? { tag: t } : t))
-    .filter((t) => t.tag && t.tag.trim().length > 0);
+    .map((t) => ({ ...t, tag: t.tag?.trim() }))
+    .filter((t) => {
+      const key = t.tag?.toLowerCase().replace(/[\s_]+/g, '-');
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 /** Renders a wrapped row of {@link TagChip}s with consistent overflow handling. */
