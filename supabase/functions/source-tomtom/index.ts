@@ -3,6 +3,7 @@ import { withCircuitBreaker } from '../_shared/circuit-breaker.ts'
 import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_shared/source-adapter.ts'
 import { writeToStaging, MissingCredentialsError, skippedResponse } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
+import { filterTomTomDiscoveries } from './discovery.ts'
 
 // ============================================================
 // Source: TomTom Search API
@@ -113,15 +114,36 @@ Deno.serve(withErrorReporting('source-tomtom', async (req) => {
       dryRun: body.dry_run || false,
       pipelineRunId: body.pipeline_run_id, nodeId: body.node_id,
     }
-    const rawItems = await tomtomAdapter.fetch(config)
-    if (config.dryRun) return jsonResponse({ success: true, items: rawItems.length, dry_run: true }, 200, req)
+    const fetchedItems = await tomtomAdapter.fetch(config)
+    const ids = fetchedItems.map(item => item.sourceId)
+    const existing = new Set<string>()
+    if (ids.length) {
+      const results = await Promise.all([
+        supabase.from('venues').select('tomtom_id').in('tomtom_id', ids).eq('review_status', 'approved'),
+        supabase.from('venues').select('external_id').eq('data_source', 'tomtom')
+          .in('external_id', ids).eq('review_status', 'approved'),
+        supabase.from('venue_sources').select('source_entity_id, venues!inner(review_status)')
+          .eq('source_slug', 'tomtom').in('source_entity_id', ids).eq('venues.review_status', 'approved'),
+      ])
+      for (const result of results) {
+        if (result.error) throw new Error(`TomTom identity lookup: ${result.error.message}`)
+        for (const row of result.data ?? []) {
+          const identity = row as Record<string, unknown>
+          const id = identity.tomtom_id || identity.external_id || identity.source_entity_id
+          if (typeof id === 'string') existing.add(id)
+        }
+      }
+    }
+    const rawItems = filterTomTomDiscoveries(fetchedItems, existing)
+    const skippedIrrelevant = fetchedItems.length - rawItems.length
+    if (config.dryRun) return jsonResponse({ success: true, items: rawItems.length, skipped_irrelevant: skippedIrrelevant, dry_run: true }, 200, req)
     // sourceType: admin imports tag rows 'import-tomtom' for source_type continuity.
     const written = await writeToStaging(supabase, tomtomAdapter, rawItems, { ...config, targetTable: 'venues', sourceType: body.sourceType })
     const { error: healthError } = await supabase.from('ingestion_sources').update({
       last_run_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null,
     }).eq('slug', 'tomtom')
     if (healthError) throw new Error(`Could not record TomTom import health: ${healthError.message}`)
-    return jsonResponse({ success: true, items: written, items_total: rawItems.length, items_processed: written, items_succeeded: written, items_failed: 0 }, 200, req)
+    return jsonResponse({ success: true, items: written, items_total: rawItems.length, items_processed: written, items_succeeded: written, items_failed: 0, skipped_irrelevant: skippedIrrelevant }, 200, req)
   } catch (error) {
     await supabase.from('ingestion_sources').update({
       last_run_at: new Date().toISOString(), last_error: (error as Error).message.slice(0, 1000),
