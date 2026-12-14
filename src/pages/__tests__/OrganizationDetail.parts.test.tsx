@@ -10,6 +10,11 @@ import type { Organization } from '@/hooks/useOrganization';
 vi.mock('@/components/map/EntityMap', () => ({ EntityMap: () => <div data-testid="map" /> }));
 vi.mock('@/components/map/NearbyMapLegend', () => ({ NearbyMapLegend: () => null }));
 vi.mock('@/hooks/useNearbyMapPoints', () => ({ useNearbyMapPoints: () => [] }));
+vi.mock('@/hooks/useEntityTagging', () => ({ useEntityTagFacets: () => ({ data: [] }) }));
+vi.mock('@/hooks/useAgeAffirmation', () => ({ useAgeAffirmation: () => ({ affirmed: false }) }));
+vi.mock('@/hooks/useKinkFilterTerms', () => ({
+  useKinkCardTags: (tags?: string[]) => (tags ?? []).map((tag) => ({ tag })),
+}));
 vi.mock('@/components/share/ShareMenu', () => ({ ShareMenu: () => <button>Share</button> }));
 vi.mock('@/components/moderation/ReportButton', () => ({ ReportButton: () => null }));
 vi.mock('@/components/admin/AdminEditButton', () => ({

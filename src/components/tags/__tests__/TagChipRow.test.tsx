@@ -6,6 +6,15 @@ import { TagChipRow } from '../TagChipRow';
 const wrap = (ui: React.ReactNode) => <MemoryRouter>{ui}</MemoryRouter>;
 
 describe('TagChipRow', () => {
+  it('deduplicates labels before calculating overflow', () => {
+    render(
+      wrap(
+        <TagChipRow tags={[' bondage ', 'Bondage', 'fisting', 'fisting', 'piss-play']} max={2} />,
+      ),
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByText('+1')).toBeInTheDocument();
+  });
   it('renders one link per tag by default', () => {
     render(wrap(<TagChipRow tags={['bear-bar', 'drag-show']} />));
     expect(screen.getAllByRole('link')).toHaveLength(2);

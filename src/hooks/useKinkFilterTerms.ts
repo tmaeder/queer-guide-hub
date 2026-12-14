@@ -13,7 +13,7 @@ import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 import { orderCardTags } from '@/lib/kinkCardTags';
 
 export type KinkTermGroup = 'feature' | 'kink';
-export type KinkTarget = 'events' | 'venues';
+export type KinkTarget = 'events' | 'venues' | 'organizations';
 
 export interface KinkFilterTerm {
   slug: string;
@@ -26,19 +26,36 @@ export interface KinkFilterTerm {
   public_without_18: boolean;
   event_count: number;
   venue_count: number;
+  organization_count?: number;
 }
 
-export function useKinkFilterTerms() {
+export function useKinkFilterTerms(target?: KinkTarget) {
   return useQuery({
-    queryKey: ['kink-filter-terms'],
+    queryKey:
+      target === 'organizations' ? ['kink-filter-terms', 'organizations'] : ['kink-filter-terms'],
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await untypedRpc<KinkFilterTerm[]>('kink_filter_terms_list');
       if (error) throw new Error(error.message);
+      let organizationCounts: Record<string, number> = {};
+      if (target === 'organizations') {
+        const result = await untypedRpc<{ slug: string; entity_count: number }[]>(
+          'entity_tag_options',
+          {
+            p_entity_type: 'organization',
+            p_facet: 'kink',
+          },
+        );
+        if (result.error) throw new Error(result.error.message);
+        organizationCounts = Object.fromEntries(
+          (result.data ?? []).map((row) => [row.slug, Number(row.entity_count)]),
+        );
+      }
       return (data ?? []).map((t) => ({
         ...t,
         event_count: Number(t.event_count ?? 0),
         venue_count: Number(t.venue_count ?? 0),
+        organization_count: organizationCounts[t.slug] ?? 0,
       }));
     },
   });
@@ -48,7 +65,15 @@ export function useKinkFilterTerms() {
 export function termsFor(terms: KinkFilterTerm[] | undefined, target: KinkTarget) {
   return (terms ?? [])
     .filter((t) => t.applies_to.includes(target))
-    .map((t) => ({ ...t, count: target === 'events' ? t.event_count : t.venue_count }));
+    .map((t) => ({
+      ...t,
+      count:
+        target === 'events'
+          ? t.event_count
+          : target === 'venues'
+            ? t.venue_count
+            : (t.organization_count ?? 0),
+    }));
 }
 
 export interface KinkFilterTermRow {

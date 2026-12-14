@@ -6,8 +6,7 @@ import type { KinkFilterTerm } from '@/hooks/useKinkFilterTerms';
  * e.g. "Sling" for `sex-swing`), then the remaining tags as before. Terms that
  * need the 18+ confirmation are dropped when the visitor has not given it.
  *
- * `terms` undefined (still loading) returns the tags unchanged — the previous
- * behaviour — rather than guessing which are gated.
+ * Wait for registry metadata before showing chips to an unaffirmed visitor.
  */
 export function orderCardTags(
   tags: string[] | null | undefined,
@@ -15,7 +14,7 @@ export function orderCardTags(
   affirmed: boolean,
 ): TagChipItem[] {
   const list = tags ?? [];
-  if (!terms) return list.map((tag) => ({ tag }));
+  if (!terms) return affirmed ? list.map((tag) => ({ tag })) : [];
   const bySlug = new Map(terms.map((t) => [t.slug, t]));
   const kink = list
     .map((tag) => bySlug.get(tag))

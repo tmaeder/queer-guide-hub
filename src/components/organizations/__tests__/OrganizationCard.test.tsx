@@ -1,12 +1,16 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';
 import { OrganizationCard } from '../OrganizationCard';
 import type { OrgListItem } from '@/hooks/useOrganization';
+
+vi.mock('@/hooks/useKinkFilterTerms', () => ({
+  useKinkCardTags: (tags?: string[]) => (tags ?? []).map((tag) => ({ tag })),
+}));
 
 const ORG: OrgListItem = {
   id: 'o1',
