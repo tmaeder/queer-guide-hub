@@ -259,6 +259,9 @@ do $$declare p jsonb;begin
      or p->>'text' not like '%flag the listing for correction%' or p->>'html' not like '%flag the listing for correction%'
      or p->>'text' like '%email you again%' or p->>'html' like '%email you again%' then
     raise exception 'notice text missing: %', p->>'text'; end if;
+  -- The sender applies the branded shell only when the payload asks for it.
+  if p->'wrap'->>'heading' is null or p->'wrap'->'action'->>'url' not like 'https://queer.guide/claim/%' then
+    raise exception 'branded wrap missing: %', p->'wrap'; end if;
 end$$;
 rollback;
 
