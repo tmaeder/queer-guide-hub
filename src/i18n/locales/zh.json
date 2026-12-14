@@ -6884,7 +6884,9 @@
     "card": {
       "member": "[ZH] Member",
       "match": "[ZH] {{score}}% match",
-      "dating": "约会"
+      "dating": "约会",
+      "youShare": "共同点:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[ZH] No members are listed here yet",

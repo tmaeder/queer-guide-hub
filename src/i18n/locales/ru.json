@@ -6946,7 +6946,9 @@
     "card": {
       "member": "[RU] Member",
       "match": "[RU] {{score}}% match",
-      "dating": "Знакомства"
+      "dating": "Знакомства",
+      "youShare": "Общее:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[RU] No members are listed here yet",

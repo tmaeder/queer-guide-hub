@@ -28,6 +28,7 @@
 --      for a rare one, capped at 12 as before. profiles.interests stays the
 --      place-vibe list for search ranking and is no longer a people signal.
 --   5. dating rank_pair (opt-in use_interests) also counts shared picks.
+--   6. shared_interests_with(ids): the "You share: ..." line on person cards.
 --
 -- profiles.interests, tag_follows and the vibes editor are left as they are.
 
@@ -264,6 +265,61 @@ revoke all on function public.get_member_interests(uuid) from public;
 grant execute on function api_private.get_member_interests(uuid) to anon, authenticated;
 grant execute on function public.get_member_interests(uuid) to anon, authenticated;
 
+-- "You share: ..." on person cards, for many members in one call. Same gate
+-- as get_member_interests: a member's picks are only compared when
+-- get_public_profile_safe would show them to this viewer. Names come rarest
+-- first (the ones worth mentioning), at most 3, plus the full count.
+create or replace function api_private.shared_interests_with(p_user_ids uuid[])
+returns table (user_id uuid, names text[], total int)
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $fn$
+#variable_conflict use_column
+declare
+  v_viewer uuid := (select auth.uid());
+begin
+  if v_viewer is null or p_user_ids is null then
+    return;
+  end if;
+
+  return query
+  with cand as (
+    select distinct c.id
+    from unnest(p_user_ids[1:100]) c(id)
+    where c.id is not null and c.id <> v_viewer
+      and coalesce(api_private.get_public_profile_safe(c.id) ? 'interests', false)
+  ),
+  shared as (
+    select theirs.user_id, t.name, it.member_count
+    from cand
+    join public.user_interests theirs on theirs.user_id = cand.id
+    join public.user_interests mine on mine.user_id = v_viewer and mine.tag_id = theirs.tag_id
+    join public.interest_terms it on it.tag_id = theirs.tag_id and it.is_active
+    join public.unified_tags t on t.id = theirs.tag_id and t.status = 'active'
+  )
+  select s.user_id,
+         (array_agg(s.name order by s.member_count, s.name))[1:3],
+         count(*)::int
+  from shared s
+  group by s.user_id;
+end
+$fn$;
+
+create or replace function public.shared_interests_with(p_user_ids uuid[])
+returns table (user_id uuid, names text[], total int)
+language sql
+stable
+security invoker
+set search_path to ''
+as $fn$ select * from api_private.shared_interests_with(p_user_ids => $1) $fn$;
+
+revoke all on function api_private.shared_interests_with(uuid[]) from public, anon;
+revoke all on function public.shared_interests_with(uuid[]) from public, anon;
+grant execute on function api_private.shared_interests_with(uuid[]) to authenticated;
+grant execute on function public.shared_interests_with(uuid[]) to authenticated;
+
 -- 5. compute_compatibility: shared picks, weighted by rarity -----------------
 -- Patched from the live definition with exactly-once anchors (the function
 -- body was moved to api_private by 20261021174528; restating it from a file
@@ -376,6 +432,9 @@ begin
   end if;
   if has_table_privilege('anon', 'public.user_interests', 'SELECT') then
     raise exception 'anon can read user_interests';
+  end if;
+  if has_function_privilege('anon', 'public.shared_interests_with(uuid[])', 'EXECUTE') then
+    raise exception 'shared_interests_with is callable by anon';
   end if;
   if has_function_privilege('anon', 'public.user_interests_guard()', 'EXECUTE') then
     raise exception 'user_interests_guard is callable by anon';

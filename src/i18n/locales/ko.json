@@ -6884,7 +6884,9 @@
     "card": {
       "member": "멤버",
       "match": "일치도 {{score}} %",
-      "dating": "데이팅"
+      "dating": "데이팅",
+      "youShare": "공통:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "아직 여기 등록된 멤버가 없어요",

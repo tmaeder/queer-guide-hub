@@ -6884,7 +6884,9 @@
     "card": {
       "member": "[DE] Member",
       "match": "[DE] {{score}}% match",
-      "dating": "Dating"
+      "dating": "Dating",
+      "youShare": "Ihr teilt:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[DE] No members are listed here yet",

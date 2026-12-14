@@ -105,6 +105,18 @@ describe('user_interests store', () => {
     expect(fn).toMatch(/api_private\.get_public_profile_safe\(p_user_id\) \? 'interests'/);
     expect(fn.indexOf("? 'interests'")).toBeLessThan(fn.indexOf('return query'));
   });
+  it('compares picks for person cards only behind the same visibility gate', () => {
+    const fn = code.slice(
+      code.indexOf('create or replace function api_private.shared_interests_with'),
+    );
+    const body = fn.slice(0, fn.indexOf('$fn$;'));
+    expect(body).toMatch(/api_private\.get_public_profile_safe\(c\.id\) \? 'interests'/);
+    expect(body).toContain('p_user_ids[1:100]');
+    expect(body).toMatch(/c\.id <> v_viewer/);
+    expect(code).toMatch(
+      /revoke all on function public\.shared_interests_with\(uuid\[\]\) from public, anon/,
+    );
+  });
 });
 
 describe('matching', () => {

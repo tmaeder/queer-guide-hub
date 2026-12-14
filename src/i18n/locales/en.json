@@ -6955,7 +6955,9 @@
     "card": {
       "member": "Member",
       "match": "{{score}}% match",
-      "dating": "Dating"
+      "dating": "Dating",
+      "youShare": "You share:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "No members are listed here yet",

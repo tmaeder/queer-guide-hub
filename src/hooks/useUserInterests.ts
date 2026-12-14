@@ -142,3 +142,33 @@ export function useMemberInterests(userId: string | null | undefined) {
     },
   });
 }
+
+export interface SharedInterests {
+  /** Rarest first, at most 3. */
+  names: string[];
+  total: number;
+}
+
+/**
+ * Interests the viewer shares with each of these members, for the
+ * "You share: …" line on person cards. One request per list. Members whose
+ * interests the viewer may not see are absent from the map.
+ */
+export function useSharedInterests(userIds: readonly string[]) {
+  const { user } = useAuth();
+  const ids = [...new Set(userIds)].sort();
+  return useQuery({
+    queryKey: ['shared-interests', user?.id ?? null, ids],
+    enabled: !!user && ids.length > 0,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<Map<string, SharedInterests>> => {
+      const { data, error } = await untypedRpc<
+        Array<{ user_id: string; names: string[] | null; total: number }>
+      >('shared_interests_with', { p_user_ids: ids });
+      if (error) throw new Error(error.message);
+      return new Map(
+        (data ?? []).map((r) => [r.user_id, { names: r.names ?? [], total: r.total }]),
+      );
+    },
+  });
+}

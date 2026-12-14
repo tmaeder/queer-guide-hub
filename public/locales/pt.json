@@ -6884,7 +6884,9 @@
     "card": {
       "member": "[PT] Member",
       "match": "[PT] {{score}}% match",
-      "dating": "Encontros"
+      "dating": "Encontros",
+      "youShare": "Em comum:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[PT] No members are listed here yet",

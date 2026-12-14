@@ -6884,7 +6884,9 @@
     "card": {
       "member": "[IT] Member",
       "match": "[IT] {{score}}% match",
-      "dating": "Incontri"
+      "dating": "Incontri",
+      "youShare": "In comune:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[IT] No members are listed here yet",

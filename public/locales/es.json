@@ -6884,7 +6884,9 @@
     "card": {
       "member": "[ES] Member",
       "match": "[ES] {{score}}% match",
-      "dating": "Citas"
+      "dating": "Citas",
+      "youShare": "Compartís:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "[ES] No members are listed here yet",
