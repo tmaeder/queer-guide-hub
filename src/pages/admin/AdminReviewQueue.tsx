@@ -421,7 +421,9 @@ function StandardReviewQueue() {
       {view === 'automation' ? (
         <ReviewAutomationPanel
           summary={summary}
-          onInspect={(scope) => changeParams({ view: null, scope })}
+          onInspect={(scope, source) =>
+            changeParams({ view: null, scope, queue: source ?? null, family: null })
+          }
         />
       ) : (
         <>
@@ -459,11 +461,38 @@ function StandardReviewQueue() {
                 .filter((source) => source.count > 0 || source.key === queue)
                 .map((source) => (
                   <option key={source.key} value={source.key}>
-                    {source.label}
+                    {source.label} ({fmtCount(source.count)} source rows)
                   </option>
                 ))}
             </select>
           </div>
+          {!detailOpen && queue && (
+            <div
+              className="flex shrink-0 flex-wrap items-center gap-x-4 border-b border-border px-4 py-1 md:px-6"
+              aria-label="Category workflow"
+            >
+              {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => {
+                const health = machine.data?.sourceHealth?.find(
+                  (source) => source.source_key === queue,
+                );
+                const count =
+                  health?.[
+                    scope === 'human' ? 'needs_you' : scope === 'research' ? 'researching' : scope
+                  ];
+                return (
+                  <button
+                    key={scope}
+                    type="button"
+                    aria-pressed={filters.scope === scope}
+                    className="min-h-10 text-sm underline underline-offset-4 aria-pressed:font-semibold"
+                    onClick={() => changeParams({ scope })}
+                  >
+                    {SCOPE_LABEL[scope]} ({fmtCount(count)})
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {filters.scope !== DEFAULT_REVIEW_SCOPE && !detailOpen && (
             <p className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 text-sm md:px-6">
               Showing {SCOPE_LABEL[filters.scope]}, not only the cases that need you.

@@ -1,5 +1,24 @@
 import type { ReviewItem } from '@/hooks/useAdminReview';
 
+export function reviewBlockerAction(reason: string): string {
+  const actions: Record<string, string> = {
+    source_not_authorized: 'Review source eligibility and publication requirements.',
+    missing_action_candidate: 'Find or create the correct canonical record, then retry.',
+    missing_source_url: 'Add an official source link to the record, then retry.',
+    missing_source: 'Add source evidence supporting the proposed change, then retry.',
+    source_unavailable: 'Check the source link or replace it with a working official page.',
+    conflicting_identity: 'Compare identities and locations using the cited sources.',
+    insufficient_confidence: 'Check the proposal against the source and decide.',
+    city_lifecycle_requires_human_review:
+      'Check place identity and linked content before changing lifecycle.',
+    protected_review: 'Check the evidence and make the required human decision.',
+    mandatory_human_publication_review: 'Complete the required publication review.',
+    private_consent_or_moderation: 'Complete the consent or moderation review.',
+    visual_evidence_requires_human_review: 'Inspect the images and decide.',
+  };
+  return actions[reason] ?? 'Inspect the evidence and repair the record before retrying.';
+}
+
 export function reviewHttpUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {

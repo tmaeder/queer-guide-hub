@@ -58,6 +58,19 @@ export interface ReviewSource {
   can_reopen: boolean;
   can_bulk?: boolean;
 }
+export interface ReviewSourceHealth {
+  source_key: string;
+  label: string;
+  cases: number;
+  needs_you: number;
+  ready: number;
+  researching: number;
+  blocked: number;
+  overdue: number;
+  oldest_at: string;
+  next_attempt_at: string | null;
+  blockers: { reason: string; cases: number }[];
+}
 export interface ReviewPage {
   items: ReviewItem[];
   total: number;
@@ -88,6 +101,7 @@ export interface ReviewPage {
   /** Summary RPC only: rows machines closed in the last 24 hours. */
   machine_decided_24h?: number;
   machine_recent?: MachineDecision[];
+  source_health?: ReviewSourceHealth[];
 }
 export interface ReviewFilters {
   queues: string[] | null;
@@ -150,6 +164,7 @@ export function useAdminReview(filters: ReviewFilters) {
               worklist_as_of: data.worklist_as_of ?? old?.worklist_as_of,
               research_enabled: data.research_enabled ?? old?.research_enabled,
               human_total: data.human_total ?? old?.human_total,
+              source_health: data.source_health ?? old?.source_health,
             },
       );
       return data;
@@ -393,6 +408,7 @@ type ReviewSummary = Pick<
   | 'human_total'
   | 'machine_decided_24h'
   | 'machine_recent'
+  | 'source_health'
 >;
 // Shared landing scope for the review workspace: only the cases a person must decide.
 // Sidebar counts use a separate summary RPC.
@@ -499,6 +515,7 @@ export function useReviewMachineActivity() {
         researchTotal: summary.research_total,
         blockedTotal: summary.blocked_total,
         readyTotal: summary.ready_total,
+        sourceHealth: summary.source_health,
       };
     },
     staleTime: 5 * 60_000,

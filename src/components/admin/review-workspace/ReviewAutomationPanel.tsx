@@ -10,6 +10,7 @@ import {
   type ReviewPage,
 } from '@/hooks/useAdminReview';
 import { cmsEditPath } from '@/lib/cmsLinks';
+import { reviewBlockerAction } from './reviewEvidence';
 
 const fmt = (n: number | undefined | null) =>
   typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString() : '—';
@@ -25,11 +26,71 @@ export function ReviewAutomationPanel({
   onInspect,
 }: {
   summary: Partial<ReviewPage> | undefined;
-  onInspect: (scope: string) => void;
+  onInspect: (scope: string, queue?: string) => void;
 }) {
   const machine = useReviewMachineActivity();
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <section aria-label="Category backlog" className="border-b border-border px-4 py-4 md:px-6">
+        <h2 className="font-sans text-title font-bold">Category backlog</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Open a count to work that category. Blocked cases need new evidence or a decision;
+          unchanged blockers stop retrying. A case can belong to several categories.
+        </p>
+        {machine.isError && <p role="alert">Category counts unavailable. Refresh to retry.</p>}
+        {machine.data?.sourceHealth === undefined ? (
+          <p className="mt-4 text-sm text-muted-foreground">Category counts unavailable.</p>
+        ) : machine.data.sourceHealth.length === 0 ? (
+          <p className="mt-4 text-sm">No open categories.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-border border-y border-border">
+            {machine.data.sourceHealth.map((source) => (
+              <li key={source.source_key} className="py-4">
+                <h3 className="text-sm font-semibold">{source.label}</h3>
+                <div className="mt-1 flex flex-wrap gap-x-4">
+                  {(
+                    [
+                      ['human', 'Needs you', source.needs_you],
+                      ['ready', 'Ready', source.ready],
+                      ['research', 'Researching', source.researching],
+                      ['blocked', 'Blocked', source.blocked],
+                    ] as const
+                  ).map(([scope, label, count]) => (
+                    <button
+                      key={scope}
+                      type="button"
+                      disabled={count === 0}
+                      aria-label={`${source.label}: ${label} ${fmt(count)}`}
+                      className="min-h-10 text-sm tabular-nums underline underline-offset-4 disabled:text-muted-foreground disabled:no-underline"
+                      onClick={() => onInspect(scope, source.source_key)}
+                    >
+                      {label} {fmt(count)}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {fmt(source.overdue)} overdue · Oldest{' '}
+                  {new Date(source.oldest_at).toLocaleDateString()}
+                  {source.next_attempt_at &&
+                    ` · Retry eligible ${new Date(source.next_attempt_at).toLocaleString()}`}
+                </p>
+                {!!source.blockers.length && (
+                  <details className="mt-2 text-sm">
+                    <summary className="cursor-pointer">What unblocks this category</summary>
+                    <ul className="mt-2 space-y-1 text-muted-foreground">
+                      {source.blockers.map((blocker) => (
+                        <li key={blocker.reason}>
+                          {fmt(blocker.cases)}: {reviewBlockerAction(blocker.reason)}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section aria-label="Machine decisions" className="border-b border-border px-4 py-4 md:px-6">
         <h2 className="font-sans text-title font-bold">
           {fmt(machine.data?.decided24h)} machine decisions in 24 hours

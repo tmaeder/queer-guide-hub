@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewAge, reviewImage, reviewTypeLabel } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
+import { reviewBlockerAction } from './reviewEvidence';
 
 /** Group header: the shared question and how many cases ask it. */
 export function ReviewGroupHeader({
@@ -45,6 +46,9 @@ export function ReviewListRow({
   detail?: string;
 }) {
   const age = reviewAge(item.created_at);
+  const state = item.meta?.review_case as
+    { stage?: string; outcome?: { reason?: string } } | undefined;
+  const blocker = state?.stage === 'blocked' ? state.outcome?.reason : undefined;
   return (
     <button
       type="button"
@@ -64,6 +68,14 @@ export function ReviewListRow({
           {age && ` · ${age}`}
           {item.overdue && ' · overdue'}
         </span>
+        {blocker && (
+          <span
+            className="block truncate text-xs text-muted-foreground"
+            title={reviewBlockerAction(blocker)}
+          >
+            {reviewBlockerAction(blocker)}
+          </span>
+        )}
       </span>
     </button>
   );
