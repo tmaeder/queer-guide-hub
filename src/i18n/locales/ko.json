@@ -2528,7 +2528,8 @@
       "whoCanSee": "공개 범위",
       "adminAccess": "관리자 접근",
       "adminNotice": "관리자 접근: 이 민감한 정보는 보안 준수를 위해 기록 및 모니터링됩니다.",
-      "sharedLanguages": "두 분 모두 {{languages}}을(를) 사용합니다"
+      "sharedLanguages": "두 분 모두 {{languages}}을(를) 사용합니다",
+      "vibes": "분위기"
     },
     "activity": {
       "empty": "아직 활동이 없습니다.",
@@ -6883,7 +6884,9 @@
     "card": {
       "member": "멤버",
       "match": "일치도 {{score}} %",
-      "dating": "데이팅"
+      "dating": "데이팅",
+      "youShare": "공통:",
+      "youShareMore": "+{{count}}"
     },
     "members": {
       "emptyTitle": "아직 여기 등록된 멤버가 없어요",
@@ -10285,5 +10288,22 @@
       "created": "여행을 구성할 준비가 되었습니다",
       "createdDescription": "여행지, 핵심 이벤트, 이동 수단이 이미 설정되어 있습니다."
     }
+  },
+  "interests": {
+    "category": {
+      "goingOut": "외출",
+      "quieter": "조용한 활동",
+      "culture": "문화",
+      "active": "활동적",
+      "outInTheWorld": "세상 밖으로"
+    }
+  },
+  "profileInterests": {
+    "heading": "관심사",
+    "empty": "아직 관심사가 없습니다.",
+    "add": "관심사 추가",
+    "edit": "관심사 편집",
+    "sharedCount": "공통 관심사 {{count}}개",
+    "sharedLabel": "(공통)"
   }
 }

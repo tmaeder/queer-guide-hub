@@ -13,6 +13,7 @@ let lastDiscoveryArgs: Record<string, unknown> | null = null;
 
 // See the note in PeopleModeView.test.tsx — the score badge is interpolated, so
 // a pass-through `t` would assert on "{{score}}% match".
+vi.mock('@/hooks/useUserInterests', () => ({ useSharedInterests: () => ({ data: undefined }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: string | Record<string, unknown>) => {
