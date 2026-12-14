@@ -9,6 +9,8 @@ vi.mock('@/hooks/knowledge/useKnowledgeReviewIndex', () => ({
 }));
 const state = vi.hoisted(() => ({
   filters: vi.fn(),
+  queueRefetch: vi.fn(),
+  machineRefetch: vi.fn(),
   data: {
     items: [],
     total: 0,
@@ -36,7 +38,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
   DEFAULT_REVIEW_SCOPE: 'human',
   useAdminReview: (filters: unknown) => {
     state.filters(filters);
-    return { ...state, refetch: vi.fn() };
+    return { ...state, refetch: state.queueRefetch };
   },
   useReviewDecision: () => ({ reset: vi.fn(), mutate: vi.fn(), isPending: false }),
   useSelectedReviewItem: () => ({ data: null, isLoading: false }),
@@ -44,6 +46,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
   useReviewMachineActivity: () => ({
     data: { decided24h: 3025, recent: [], researchEnabled: true },
     isError: false,
+    refetch: state.machineRefetch,
   }),
   useReviewRegionRecords: () => ({ data: [], isError: false, isLoading: false }),
 }));
@@ -74,6 +77,16 @@ vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/components/admin/triage/TriageItemRow', () => ({ TriageItemRow: () => null }));
 import AdminDashboard from '../AdminDashboard';
 describe('admin landing review workspace', () => {
+  it('refreshes category counts together with the worklist', () => {
+    render(
+      <MemoryRouter>
+        <AdminDashboard />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh review queue' }));
+    expect(state.queueRefetch).toHaveBeenCalled();
+    expect(state.machineRefetch).toHaveBeenCalled();
+  });
   it('opens on the cases that need a person, with machine activity one click away', () => {
     render(
       <MemoryRouter>
@@ -103,7 +116,9 @@ describe('admin landing review workspace', () => {
     expect(
       screen.getByRole('option', { name: 'All source rows & findings (25)' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Automatic cleanup runs on its registered schedule.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Automatic cleanup runs on its registered schedule.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Knowledge drafts (0 pending)' })).toHaveAttribute(
       'href',
       '/admin?queue=knowledge-editorial',

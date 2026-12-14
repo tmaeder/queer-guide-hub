@@ -149,6 +149,7 @@ function StandardReviewQueue() {
       : 1,
   };
   const query = useAdminReview(filters);
+  const refreshing = query.isFetching || machine.isFetching;
   const summary = query.summary ?? query.data;
   const rawItems = query.data?.items ?? EMPTY_ITEMS;
   const groups = useMemo(() => groupByQuestion(rawItems), [rawItems]);
@@ -375,12 +376,15 @@ function StandardReviewQueue() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => void query.refetch()}
-              disabled={query.isFetching}
+              onClick={() => {
+                void query.refetch();
+                void machine.refetch();
+              }}
+              disabled={refreshing}
               aria-label="Refresh review queue"
-              aria-busy={query.isFetching}
+              aria-busy={refreshing}
             >
-              {query.isFetching ? (
+              {refreshing ? (
                 <TrackLoader size={16} label="Refreshing review queue" />
               ) : (
                 <RefreshCw size={16} aria-hidden="true" />
@@ -478,7 +482,7 @@ function StandardReviewQueue() {
                 const count =
                   health?.[
                     scope === 'human' ? 'needs_you' : scope === 'research' ? 'researching' : scope
-                  ];
+                  ] ?? (machine.data?.sourceHealth ? 0 : undefined);
                 return (
                   <button
                     key={scope}
