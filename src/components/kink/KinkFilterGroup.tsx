@@ -25,7 +25,7 @@ interface KinkFilterGroupProps {
  */
 export function KinkFilterGroup({ target, selected, onToggle }: KinkFilterGroupProps) {
   const { t } = useTranslation();
-  const { data } = useKinkFilterTerms();
+  const { data } = useKinkFilterTerms(target);
   const { affirmed } = useAgeAffirmation();
   const [asking, setAsking] = useState(false);
 

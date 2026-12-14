@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { useAuth } from '@/hooks/useAuth';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { SubmissionStatusSummary } from './SubmissionStatusSummary';
 
 const FeedbackForm = lazy(() => import('./FeedbackForm'));
@@ -102,6 +103,17 @@ export function ContributeDialog({
         key={branch}
         className="animate-in fade-in-0 slide-in-from-bottom-1 duration-fast motion-reduce:animate-none"
       >
+        {branch === 'chooser' && (
+          <p className="mb-6 text-sm">
+            <LocalizedLink
+              to="/claim-or-register"
+              onClick={close}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              {t('claimOrRegister.helpLink', 'How to claim ownership or register something new')}
+            </LocalizedLink>
+          </p>
+        )}
         {branch === 'chooser' && <SubmissionStatusSummary className="mb-4" onNavigate={close} />}
         {branch === 'chooser' && (
           <Chooser

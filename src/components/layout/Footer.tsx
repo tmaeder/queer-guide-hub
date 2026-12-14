@@ -20,6 +20,11 @@ import { PAGE_GUTTER } from '@/components/layout/PageContainer';
 import './Footer.css';
 
 const legalLinks = [
+  {
+    href: '/claim-or-register',
+    labelKey: 'claimOrRegister.footer',
+    fallback: 'Claim or register a listing',
+  },
   { href: '/privacy', labelKey: 'footer.privacy', fallback: 'Privacy' },
   { href: '/terms', labelKey: 'footer.terms', fallback: 'Terms' },
   { href: '/legal', labelKey: 'footer.legalLink', fallback: 'Legal' },

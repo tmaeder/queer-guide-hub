@@ -6,6 +6,8 @@ import { StationBadge } from '@/components/ui/StationBadge';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { orgGlyph } from '@/lib/cardGlyphs';
 import type { OrgListItem, OrgRole } from '@/hooks/useOrganization';
+import { useKinkCardTags } from '@/hooks/useKinkFilterTerms';
+import { TagChipRow } from '@/components/tags/TagChipRow';
 
 const ORG_ROLE_LABEL: Partial<Record<OrgRole, string>> = {
   support: 'Support organization',
@@ -39,6 +41,7 @@ export function OrganizationCard({ org }: { org: OrgListItem }) {
   const src = org.cover_image_url || org.logo_url;
   const isLogo = !org.cover_image_url && !!org.logo_url;
   const roleLabels = org.roles.map((r) => ORG_ROLE_LABEL[r]).filter(Boolean) as string[];
+  const tags = useKinkCardTags(org.tags);
 
   return (
     <CardHoverEffect>
@@ -74,6 +77,7 @@ export function OrganizationCard({ org }: { org: OrgListItem }) {
             <p className="truncate text-xs text-muted-foreground">{org.website_domain}</p>
           )}
           {blurb && <p className="line-clamp-2 text-13 text-muted-foreground">{blurb}</p>}
+          <TagChipRow tags={tags} max={4} size="sm" linkless />
           {/* A dissolved organization must say so on the card. Without this it
               reads as a body you can still contact — the reason dissolved rows
               are deranked in search rather than presented as live. */}
