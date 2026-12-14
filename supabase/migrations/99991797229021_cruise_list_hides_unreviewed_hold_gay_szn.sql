@@ -52,7 +52,7 @@ set review_status = 'pending',
     enrichment_status = coalesce(e.enrichment_status, '{}'::jsonb)
       || jsonb_build_object('cruise_date_hold', jsonb_build_object(
            'at', now(),
-           'by', 'migration:99991797225433',
+           'by', 'migration:99991797229021',
            'reason', 'Freedom of the Seas has no 2027-02-01 departure; the ship is on the 2027-01-28 to 2027-02-06 sailing (Big Gay Cruise). Confirm the date with Luxaro Travel before releasing.',
            'previous_review_status', e.review_status))
 where e.slug = 'luxaro-travel-gay-szn-cruise-2027-02-01'
