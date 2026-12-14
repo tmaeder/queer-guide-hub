@@ -74,7 +74,7 @@ vi.mock('@/integrations/supabase/client', () => ({
           : record.select.includes('events(count)')
             ? 'events'
             : null;
-        resolve({
+        return resolve({
           data: embed
             ? (record.ids ?? []).map((id) => ({
                 id,
