@@ -47,6 +47,10 @@ INSERT INTO kink_filter_terms(tag_id,term_group,sort,applies_to,public_without_1
  FROM unified_tags WHERE slug IN ('bondage','fisting','piss-play','bdsm','leather','darkroom');
 \ir ../migrations/20261214092351_evidence_backed_entity_tagging.sql
 \ir ../migrations/20261214092358_entity_tag_discovery_and_reviews.sql
+\ir ../migrations/20261214094023_entity_tag_alias_lookup_indexes.sql
+\ir ../migrations/20261214094757_entity_tag_candidate_fast_paths.sql
+\ir ../migrations/20261214095250_entity_tag_candidate_plan_cache.sql
+\ir ../migrations/20261214100457_entity_tag_reconcile_statement_batches.sql
 CREATE TRIGGER venue_graph AFTER INSERT OR UPDATE OR DELETE ON venue_tag_assignments FOR EACH ROW EXECUTE FUNCTION sync_venue_tag_assignment_graph();
 
 CREATE FUNCTION public.check_true(boolean,text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF $1 IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',$2; END IF; END$$;
@@ -55,6 +59,9 @@ SELECT check_true(resolve_entity_tag('Watersports')=resolve_entity_tag('piss-pla
 SELECT check_true(resolve_entity_tag('Leather')=(SELECT id FROM unified_tags WHERE slug='leather'),'community sense beats material');
 SELECT check_true(resolve_entity_tag('Duplicate Label') IS NULL,'ambiguous label never guessed');
 SELECT check_true(resolve_entity_tag('Unreviewed Term') IS NULL,'unapproved alias excluded');
+INSERT INTO tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
+ SELECT id,'Shared Alias','shared-'||slug,'approved' FROM unified_tags WHERE slug IN ('bondage','fisting');
+SELECT check_true(resolve_entity_tag('Shared Alias') IS NULL,'indexed ambiguous aliases remain unresolved');
 SELECT check_true(resolve_entity_tag('retired') IS NULL,'deprecated term excluded');
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('event','No bondage. No fisting.','', 'https://example.org') WHERE auto_apply),'negation respected');
 SELECT check_true((SELECT count(*)=0 FROM entity_tag_candidates('event','Watersports weekend','Kayaking and sailing','https://example.org') WHERE auto_apply),'watersports sporting sense excluded');

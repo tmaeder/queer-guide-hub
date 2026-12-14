@@ -33,7 +33,8 @@ export function EntityTagGroups({
   const { affirmed } = useAgeAffirmation();
   const safeFallback = useKinkCardTags(fallbackTags);
   const visible = data.filter((tag) => affirmed || !tag.is_adult);
-  if (data.length === 0) return <TagChipRow tags={safeFallback} max={12} more="expand" />;
+  if (data.length === 0)
+    return <TagChipRow tags={safeFallback} max={type === 'event' ? 6 : 16} more="expand" />;
   return (
     <div className="flex flex-col gap-4">
       {FACETS.map((facet) => {
