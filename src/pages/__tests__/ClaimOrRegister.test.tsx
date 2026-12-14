@@ -35,7 +35,7 @@ describe('ClaimOrRegister', () => {
         ['Product or service', '/submit/product'],
         ['Add something new', '/submit'],
       ] as const) {
-        expect(screen.getByRole('link', { name, exact: true })).toHaveAttribute(
+        expect(screen.getByRole('link', { name })).toHaveAttribute(
           'href',
           path === '/auth' ? path : `${locale}${path}`,
         );
