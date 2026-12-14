@@ -6,7 +6,6 @@ import { discoverPublisherEvidence, eventPublisherDate, publisherTarget } from '
 import { discoverStagedNews, discoverStagedVenue, mergeStagedEvidence, stagedDiscoveryId, stagedTarget } from './staged-discovery.ts'
 import { sourceUrl } from './evidence.ts'
 import { ProviderError } from './provider.ts'
-import { STATE_VERSION } from './state.ts'
 import { callJev, createJevBudget, JevBudgetDeferred, JevBudgetError, type JevRequest } from '../_shared/jev-client.ts'
 import { automationRunId } from './run-id.ts'
 
