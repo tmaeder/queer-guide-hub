@@ -91,12 +91,12 @@ export function ReviewAutomationPanel({
           </ul>
         )}
       </section>
-      <section aria-label="Machine decisions" className="border-b border-border px-4 py-4 md:px-6">
+      <section aria-label="Machine actions" className="border-b border-border px-4 py-4 md:px-6">
         <h2 className="font-sans text-title font-bold">
-          {fmt(machine.data?.decided24h)} machine decisions in 24 hours
+          {fmt(machine.data?.decided24h)} machine actions in 24 hours
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Closed without a person: auto-approvals, duplicate merges, repairs and resolved findings.
+          Recorded approvals, duplicate merges, repairs, recovery attempts and resolved findings.
         </p>
         {machine.isError && (
           <p role="alert" className="mt-2 text-sm text-destructive">

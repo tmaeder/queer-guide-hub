@@ -414,7 +414,7 @@ function StandardReviewQueue() {
             className="ml-auto hidden min-h-10 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground sm:block"
             onClick={() => changeParams({ view: 'automation' })}
           >
-            Machines handled {fmtCount(machine.data?.decided24h)} in 24h
+            Automation: {fmtCount(machine.data?.decided24h)} actions in 24h
           </button>
         </nav>
       </header>
