@@ -26,7 +26,6 @@ vi.mock('@/hooks/useIntimateMatches', () => ({
   useLikeTarget: () => ({ mutate: vi.fn(), isPending: false }),
   usePassTarget: () => ({ mutate: vi.fn(), isPending: false }),
 }));
-vi.mock('@/hooks/useIntimateActions', () => ({ useBlockUser: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useHankySignals', () => ({
   useMemberHankySignals: () => ({ data: {} }),
   useMyHankySignals: () => ({ data: {} }),
