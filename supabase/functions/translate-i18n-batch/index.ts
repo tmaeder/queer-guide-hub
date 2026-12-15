@@ -215,6 +215,7 @@ Deno.serve(async (req) => {
     if (body.table === 'cities') query = query.eq('seo_indexable', true)
     if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
     if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
+    if (body.table === 'personalities') query = query.eq('visibility', 'public')
     if (body.table === 'unified_tags') query = query.is('merged_into_id', null)
     else query = query.is('duplicate_of_id', null)
     query = qualityGated

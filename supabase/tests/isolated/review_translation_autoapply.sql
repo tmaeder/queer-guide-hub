@@ -13,6 +13,7 @@ create table public.cities(id uuid primary key,name text default 'Exampletown',d
 create table public.countries(like public.cities including all);
 create table public.venues(like public.cities including all);
 create table public.personalities(like public.cities including all);
+alter table public.personalities add visibility text default 'public';
 create table public.queer_villages(like public.cities including all);
 create table public.hotels(like public.cities including all);
 create table public.unified_tags(like public.cities including all);
@@ -159,6 +160,21 @@ begin
   assert result->>'status'='applied',format('Registry pair %s.%s failed: %s',pair.target,pair.field,result);
  end loop;
 end $registry$;
+do $private_profiles$
+declare visibility text;record_id uuid;proposal_id uuid;
+begin
+ foreach visibility in array array['private','draft'] loop
+  record_id:=fixture_id(visibility);proposal_id:=fixture_id('translation'||visibility);
+  insert into public.personalities(id,visibility) values(record_id,visibility);
+  insert into public.ai_suggestions(id,entity_type,entity_id,status,approved_at,current_value,proposed_value)
+  values(proposal_id,'personalities',record_id,'approved',now(),'{"value":"Exampletown"}','{"field":"name","value":"Beispielstadt"}');
+  assert public.auto_apply_ai_translation(proposal_id)->>'reason'='private_identity','Private profile was automated';
+  assert (select status='approved' from public.ai_suggestions where id=proposal_id);
+  assert (select name_i18n='{}'::jsonb from public.personalities where id=record_id);
+ end loop;
+ assert not exists(select 1 from jsonb_array_elements(api_private.process_automatic_translations(50,true)->'results') r
+  where r->>'id' in(fixture_id('translationprivate')::text,fixture_id('translationdraft')::text)), 'Private profiles entered retry queue';
+end $private_profiles$;
 set local role service_role;
 do $$begin assert public.auto_apply_ai_translation(fixture_id('suggestion1'))->>'status'='applied','Service role failed';end$$;
 reset role;

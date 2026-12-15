@@ -43,6 +43,8 @@ begin
  end if;
  if e is null or e->>'duplicate_of_id' is not null or e->>'merged_into_id' is not null then
   disposition:='superseded';explanation:='Target removed or merged; regenerate against current record.';
+ elsif s.entity_type='personalities' and e->>'visibility' is distinct from 'public' then
+  return jsonb_build_object('status','skipped','reason','private_identity');
  elsif s.expires_at<=now() or e->>field is distinct from s.current_value->>'value' then
   disposition:='superseded';explanation:='English source changed or proposal expired; regenerate translation.';
  else
@@ -112,6 +114,8 @@ begin
    where entity_type='ai_suggestion' and entity_id=a.id and reason='translation_autoapply_attempt:v1') retry on true
   where a.suggestion_type='translation' and a.status in('pending','approved') and a.confidence>0.70
    and a.source in('anthropic','openai','workers-ai') and a.applied_at is null
+   and not exists(select 1 from public.personalities p where a.entity_type='personalities' and p.id=a.entity_id
+    and p.visibility is distinct from 'public')
    and (retry.latest is null or retry.latest<now()-interval '15 minutes')
   order by a.created_at,a.id limit p_limit for update of a skip locked
  loop
