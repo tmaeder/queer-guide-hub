@@ -103,8 +103,8 @@ fi
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
-  # These MCP recoveries ran after the native Review policy migrations in prod.
-  case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146) continue ;; esac
+  # Replay Review recoveries and their dependents in production dependency order.
+  case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|99991797359529) continue ;; esac
   echo "applying $(basename "$f")"
   # The capped snapshot can omit the chain logos this migration
   # must preserve. Seed local controls immediately before its checks.
@@ -124,7 +124,7 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
   esac
 done
-for v in 20261215164634 20261215164643 20261215164719 20261215170859 20261215170920 20261215172246 20261215173051 20261215181044 20261215181408 20261215182146; do
+for v in 20261215164634 20261215164643 20261215164719 20261215170859 20261215170920 20261215172246 20261215173051 20261215181044 20261215181408 20261215182146 99991797359529; do
   grep -qx "$v" snapshot/versions.txt && continue
   for f in /tmp/migrations/${v}_*.sql; do
     [ -f "$f" ] || continue
