@@ -10,6 +10,7 @@ import {
   isVenueMatchReview,
 } from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
+import { hydrateReviewGuides } from '@/hooks/useTriageDetail';
 
 export interface ReviewItem extends TriageItem {
   source_label: string;
@@ -155,12 +156,14 @@ export function useAdminReview(filters: ReviewFilters) {
         .map((item) => item.entity_id!);
       if (guideIds.length) {
         const result = await untypedFrom('guides')
-          .select('*')
+          .select('*,guide_picks(*),guide_sections(*)')
           .in('id', guideIds)
           .abortSignal(signal);
         if (result.error) throw new Error(result.error.message);
         const guides = new Map<string, Record<string, unknown>>();
-        for (const guide of (result.data ?? []) as Record<string, unknown>[]) {
+        for (const guide of await hydrateReviewGuides(
+          (result.data ?? []) as Record<string, unknown>[],
+        )) {
           if (typeof guide.id !== 'string') continue;
           guides.set(guide.id, guide);
           qc.setQueryData(['entity-preview', 'guides', guide.id], guide);

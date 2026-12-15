@@ -68,11 +68,23 @@ describe('EntityPreviewCard', () => {
           dek: 'Short guide introduction',
           intro_md: 'Guide prose under review',
           pick_count: 3,
+          review_sections: ['Detailed guide section'],
+          review_picks: [
+            {
+              name: 'Named guide pick',
+              rationale: 'Evidence for the pick',
+              safety_note: 'Access restriction',
+            },
+          ],
         }}
       />,
     );
     expect(screen.getByText('Guide prose under review')).toBeVisible();
     expect(screen.getByText('Guide picks')).toBeVisible();
+    expect(screen.getByText('Detailed guide section')).toBeVisible();
+    expect(screen.getByText('Named guide pick')).toBeVisible();
+    expect(screen.getByText('Evidence for the pick')).toBeVisible();
+    expect(screen.getByText('Access restriction')).toBeVisible();
   });
   it('keeps tag suggestions visible alongside their current target record', () => {
     render(

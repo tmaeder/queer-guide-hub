@@ -2,6 +2,48 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
+import { fetchPickEntities, type GuideEntityType } from '@/lib/guidePickAdapters';
+
+export async function hydrateReviewGuides(guides: Record<string, unknown>[]) {
+  const picksFor = (guide: Record<string, unknown>) =>
+    (Array.isArray(guide.guide_picks)
+      ? (guide.guide_picks as Record<string, unknown>[])
+      : []
+    ).filter((pick) => !pick.is_orphaned);
+  const picks = guides.flatMap(picksFor);
+  const entities = await fetchPickEntities(
+    picks
+      .filter((pick) => typeof pick.entity_id === 'string' && typeof pick.entity_type === 'string')
+      .map((pick) => ({
+        entity_id: pick.entity_id as string,
+        entity_type: pick.entity_type as GuideEntityType,
+      })),
+  );
+  return guides.map((guide) => ({
+    ...guide,
+    review_sections: (Array.isArray(guide.guide_sections)
+      ? (guide.guide_sections as Record<string, unknown>[])
+      : []
+    )
+      .slice()
+      .sort((a, b) => Number(a.position) - Number(b.position))
+      .map((section) => section.body_md)
+      .filter(Boolean),
+    review_picks: picksFor(guide)
+      .slice()
+      .sort((a, b) => Number(a.position) - Number(b.position))
+      .map((pick) => ({
+        name: entities.get(`${pick.entity_type}:${pick.entity_id}`)?.name ?? 'Target unavailable',
+        rationale: pick.rationale_md,
+        pros: pick.pros,
+        cons: pick.cons,
+        access_note: pick.access_note,
+        safety_note: pick.safety_note,
+        sources: pick.source_urls,
+        verified_at: pick.verified_at,
+      })),
+  }));
+}
 
 export function useEntityData(item: TriageItem) {
   const entityId = item.entity_id;
@@ -33,11 +75,13 @@ export function useEntityData(item: TriageItem) {
       if (!entityId || !entityTable) return null;
       if (!validTables.includes(entityTable)) return null;
       const { data, error } = await untypedFrom(entityTable)
-        .select('*')
+        .select(entityTable === 'guides' ? '*,guide_picks(*),guide_sections(*)' : '*')
         .eq('id', entityId)
         .abortSignal(signal)
         .maybeSingle();
       if (error) throw new Error(error.message);
+      if (data && entityTable === 'guides')
+        return (await hydrateReviewGuides([data as Record<string, unknown>]))[0];
       return data as Record<string, unknown> | null;
     },
     enabled: expectedRecord && item.queue_type !== 'dedup-review',
