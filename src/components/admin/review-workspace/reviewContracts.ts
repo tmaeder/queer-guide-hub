@@ -162,8 +162,7 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         consequence:
           'Record that you have repaired this issue. Edit the event first if a correction is needed.',
         rejectConsequence:
-          'Accept the remaining issue with an audit note. Critical issues must be repaired.',
-        rejectNeedsNote: true,
+          'Accept the remaining issue and record your decision. Notes are optional. Critical issues must be repaired.',
         rejectDisabled: item.meta.severity === 'critical',
       };
     case 'liveness':
@@ -210,7 +209,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         approveDisabled: ['article_missing_primary_category', 'high_risk_missing_source'].includes(
           issue,
         ),
-        rejectNeedsNote: true,
       };
     }
     case 'tag-enrichment':
@@ -240,7 +238,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         reject: 'Waive finding',
         consequence:
           'Recheck the quality finding after correcting the record. It stays pending if the problem remains.',
-        rejectNeedsNote: true,
       };
     case 'trip-geography':
       return {
@@ -264,7 +261,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         reject: 'Close without action',
         consequence:
           'Move reviewed feedback to planned work. This does not send a message or publish a change.',
-        rejectNeedsNote: true,
       };
     case 'general-review':
       return {
@@ -334,12 +330,28 @@ export function isBulkSafe(item: ReviewItem) {
   );
 }
 /** Rows "like this": same source, same kind of record, same reason the detector raised. */
+const proposalField = (item: ReviewItem) => {
+  const proposal = item.meta?.proposed_value;
+  return (
+    item.meta?.field ??
+    (proposal && typeof proposal === 'object' && 'field' in proposal ? proposal.field : '')
+  );
+};
 export const cohortKey = (item: ReviewItem) =>
   [
     item.queue_type,
-    item.content_type,
-    String(item.meta?.issue_code ?? item.meta?.review_type ?? item.meta?.field ?? ''),
+    item.content_type || item.entity_table,
+    String(item.meta?.issue_code ?? item.meta?.review_type ?? item.meta?.reason_code ?? ''),
+    String(proposalField(item)),
+    proposalLocale(item).toLowerCase(),
   ].join('|');
+const proposalLocale = (item: ReviewItem) => {
+  const proposal = item.meta?.proposed_value;
+  return String(
+    item.meta?.locale ??
+      (proposal && typeof proposal === 'object' && 'locale' in proposal ? proposal.locale : ''),
+  );
+};
 
 /** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
 export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
@@ -493,16 +505,46 @@ export function reviewQuestion(item: ReviewItem): string {
   return HUMAN_REASON_QUESTION[item.human_reason];
 }
 
-/** Stable grouping by question, groups in order of first appearance, items keep their order. */
-export function groupByQuestion(items: ReviewItem[]): { question: string; items: ReviewItem[] }[] {
+export const reviewGroupKey = (item: ReviewItem) => `${reviewQuestion(item)}|${cohortKey(item)}`;
+export function reviewGroupDescription(item: ReviewItem) {
+  const issue = item.meta?.issue_code || item.meta?.review_type || item.meta?.reason_code;
+  let language = proposalLocale(item);
+  if (language)
+    try {
+      language = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) || language;
+    } catch {
+      language = language.toUpperCase();
+    }
+  return [
+    ...new Set(
+      [
+        item.source_label,
+        reviewTypeLabel(item),
+        ...[proposalField(item), issue]
+          .filter((value): value is string => typeof value === 'string')
+          .map((value) => value.replace(/_/g, ' ').toLowerCase()),
+        language,
+      ].filter(Boolean),
+    ),
+  ].join(' · ');
+}
+/** Keep visible groups and group actions on the same source, record, issue and language. */
+export function groupByQuestion(
+  items: ReviewItem[],
+): { key: string; question: string; description: string; items: ReviewItem[] }[] {
   const groups = new Map<string, ReviewItem[]>();
   for (const item of items) {
-    const key = reviewQuestion(item);
+    const key = reviewGroupKey(item);
     const list = groups.get(key);
     if (list) list.push(item);
     else groups.set(key, [item]);
   }
-  return [...groups].map(([question, list]) => ({ question, items: list }));
+  return [...groups].map(([key, list]) => ({
+    key,
+    question: reviewQuestion(list[0]),
+    description: reviewGroupDescription(list[0]),
+    items: list,
+  }));
 }
 
 const TYPE_LABEL: Record<string, string> = {
