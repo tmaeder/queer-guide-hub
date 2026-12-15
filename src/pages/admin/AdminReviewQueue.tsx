@@ -660,7 +660,11 @@ function StandardReviewQueue() {
                           <ReviewListRow
                             key={reviewKey(item)}
                             item={item}
-                            detail={newsOf(item) ? reasonTitleFor(item) : undefined}
+                            detail={
+                              newsOf(item) && item.queue_type !== 'news-quality'
+                                ? reasonTitleFor(item)
+                                : undefined
+                            }
                             active={
                               selected
                                 ? reviewKey(selected) === reviewKey(item)

@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   rows: null as ReviewItem[] | null,
   total: 2,
   filters: vi.fn(),
+  newsLoaded: false,
 }));
 const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
   id: `case-${index}`,
@@ -70,7 +71,10 @@ vi.mock('@/hooks/useAdminReview', () => ({
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => state.mobile }));
 vi.mock('@/hooks/useNewsStagingSummaries', () => ({
-  useNewsReviewList: () => ({ newsOf: () => null, reasonTitleFor: () => '' }),
+  useNewsReviewList: () => ({
+    newsOf: () => (state.newsLoaded ? {} : null),
+    reasonTitleFor: () => 'Check the proposal against the source and decide.',
+  }),
 }));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
   useAdminShell: () => ({ openEditor: vi.fn() }),
@@ -112,6 +116,7 @@ beforeEach(() => {
   state.failed = false;
   state.rows = null;
   state.total = 2;
+  state.newsLoaded = false;
   vi.clearAllMocks();
 });
 const openQueue = (entry = '/admin') =>
@@ -186,6 +191,24 @@ it('preserves server ordering across types for list and keyboard navigation', ()
   expect(screen.queryByText('Page actions')).toBeNull();
   fireEvent.keyDown(document.body, { key: 'j' });
   expect(screen.getByRole('heading', { name: 'Pride opening' })).toBeVisible();
+});
+
+it('keeps the news review question visible after its summary loads', () => {
+  state.newsLoaded = true;
+  state.rows = [
+    {
+      ...items[0],
+      title: 'News story',
+      queue_type: 'news-quality',
+      entity_table: 'news_articles',
+      meta: {},
+    },
+  ] as unknown as ReviewItem[];
+  openQueue();
+  expect(screen.getByRole('button', { name: /News story/ })).toHaveTextContent(
+    'Article meets quality requirements?',
+  );
+  expect(screen.queryByText('Check the proposal against the source and decide.')).toBeNull();
 });
 
 it('keeps cached cases and preview visible when a background refresh fails', () => {
