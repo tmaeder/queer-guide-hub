@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const dir = path.resolve(__dirname, '../../../supabase/migrations');
 const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
-const MIGRATION = '99991797361013_cruise_list_groups_departures.sql';
+const MIGRATION = '99991797363058_cruise_list_groups_departures.sql';
 const sql = read(MIGRATION);
 // The last full statement of list_cruises; later migrations only patch it.
 const restated = read('99991797091265_cruise_list_past_and_search.sql');

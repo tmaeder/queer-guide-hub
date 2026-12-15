@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const MIGRATION = '99991797361201_interest_active_sport_families';
+const MIGRATION = '99991797363206_interest_active_sport_families';
 const sql = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8');
 // The header quotes the fetish slugs it refuses; assertions read statements only.
 const code = sql.replace(/--[^\n]*/g, '');
