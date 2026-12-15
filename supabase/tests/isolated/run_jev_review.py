@@ -241,6 +241,57 @@ do $$declare ctx jsonb;begin
   raise exception 'Manual-review gate was bypassed by candidate construction';end if;
 end $$;
 """
+programme_setup="""
+alter table ingestion_staging add column source_type text,add column target_table text,
+ add column disposition text,add column target_record_id uuid,add column reviewed_by uuid,
+ add column reviewed_at timestamptz,add column review_notes text;
+create table admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create temp table programme_fixtures(label text primary key);
+insert into programme_fixtures select unnest(array['eligible','held','reviewed','wrong_entity','stale','running','http','canonical','notes','wrong_target','wrong_adapter']);
+insert into ingestion_staging(id,source_name,source_type,entity_type,target_table,review_status,disposition,normalized_data,enriched_data)
+ select md5('programme:'||label)::uuid,'festival-programme','festival-programme','event','events','pending_review','pending',
+ '{"title":"Public programme event","description":"Public programme description","website":"https://example.org/programme","email":"DO_NOT_EXPORT"}','{}'
+ from programme_fixtures;
+insert into admin_review_cases(id,fingerprint,active,item,members,family)
+ select md5('programme-case:'||label)::uuid,'programme-'||label,true,
+ jsonb_build_object('queue_type','staging','id',md5('programme:'||label)::uuid,'entity_table','events'),'[]','record' from programme_fixtures;
+insert into admin_review_automation_jobs(case_id,fingerprint,status,outcome)
+ select md5('programme-case:'||label)::uuid,'programme-'||label,'blocked','{"reason":"source_not_authorized"}' from programme_fixtures;
+update ingestion_staging set enriched_data='{"metadata":{"manual_hold":false}}' where id=md5('programme:held')::uuid;
+update ingestion_staging set reviewed_by=md5('editor')::uuid where id=md5('programme:reviewed')::uuid;
+update ingestion_staging set entity_type='venue' where id=md5('programme:wrong_entity')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{website}','"http://example.org/programme"') where id=md5('programme:http')::uuid;
+update ingestion_staging set target_record_id=md5('event')::uuid where id=md5('programme:canonical')::uuid;
+update ingestion_staging set review_notes='Retain for review' where id=md5('programme:notes')::uuid;
+update ingestion_staging set target_table='venues' where id=md5('programme:wrong_target')::uuid;
+update ingestion_staging set source_type='community-submissions' where id=md5('programme:wrong_adapter')::uuid;
+update admin_review_automation_jobs set fingerprint='previous' where case_id=md5('programme-case:stale')::uuid;
+update admin_review_automation_jobs set status='running' where case_id=md5('programme-case:running')::uuid;
+create temp table programme_before as select * from ingestion_staging;
+do $$begin
+ assert api_private.jev_context(md5('programme-case:eligible')::uuid)->>'blocker'='source_not_authorized';
+end$$;
+"""
+programme_checks="""
+do $$declare ctx jsonb;kind text;begin
+ assert api_private.jev_staging_source_allowed('festival-programme','event');
+ foreach kind in array array['venue','marketplace','news_article','organization','personality',null] loop
+  assert not api_private.jev_staging_source_allowed('festival-programme',kind),'Cross-entity programme authorization';
+ end loop;
+ assert not api_private.jev_staging_source_allowed('community-submissions','event');
+ assert not has_function_privilege('authenticated','api_private.jev_staging_source_allowed(text,text)','execute');
+ ctx:=api_private.jev_context(md5('programme-case:eligible')::uuid);
+ assert ctx->>'blocker' is null and ctx#>>'{proposal,source_content,normalized,title}'='Public programme event';
+ assert ctx::text not like '%DO_NOT_EXPORT%','Private staging field exported';
+ assert not exists(select 1 from jsonb_array_elements(ctx->'candidates')x where x->>'action'='approve'),'Publication gate waived';
+ assert api_private.review_news_machine_outcome('{}') is null,'Native publication gate changed';
+ assert (select count(*) from admin_review_automation_jobs where case_id in(select md5('programme-case:'||label)::uuid from programme_fixtures) and status='queued')=1;
+ assert (select status='queued' and outcome#>>'{previous_outcome,reason}'='source_not_authorized' from admin_review_automation_jobs where case_id=md5('programme-case:eligible')::uuid);
+ assert (select count(*) from admin_review_repairs where reason='public_festival_programme_retry:v1')=1;
+ assert not exists((select * from programme_before except select * from ingestion_staging) union all (select * from ingestion_staging except select * from programme_before)),'Source record or hold changed';
+ raise notice 'Public festival programmes: event-only scope, native public projection, unchanged publication gate, one audited retry, ten exclusions, immutable staging rows and ACLs passed';
+end$$;
+"""
 category_catalog_checks="""
 insert into events(id,title,description,event_type,source_url)values(md5('category-event')::uuid,'Professional networking','Meet business owners','other','https://example.com/networking');
 insert into event_quality_issues values(md5('category-issue')::uuid,md5('category-event')::uuid,'CATEGORY_UNRESOLVED','open');
@@ -393,6 +444,7 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   sql+=integrity_fix+integrity_fix+milestone_integrity_checks
   catalog_fix=(ROOT/'supabase/migrations/20261030074741_jev_staging_permitted_candidates.sql').read_text()
   sql+=catalog_fix+catalog_fix+(ROOT/'supabase/tests/fixtures/jev_news_machine_outcome_baseline.sql').read_text()+staging_catalog_checks
+  sql+=programme_setup+(ROOT/'supabase/migrations/99991797352754_review_festival_programme_automation.sql').read_text()+programme_checks
   category_fix=(ROOT/'supabase/migrations/20261118142359_use_active_review_event_categories.sql').read_text()
   sql+="create temp table category_function_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where oid='api_private.jev_context(uuid,boolean)'::regprocedure;"
   sql+=category_fix+category_fix+category_catalog_checks
