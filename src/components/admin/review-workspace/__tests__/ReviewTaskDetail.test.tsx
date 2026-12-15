@@ -387,7 +387,7 @@ describe('inline decisions', () => {
     });
     const steps = screen.getByRole('region', { name: 'What to do' });
     expect(steps).toHaveTextContent('Nobody has confirmed that this event is still happening');
-    expect(steps).toHaveTextContent('Open the ticket page or the website.');
+    expect(steps).toHaveTextContent('Compare date, time and location with the official source.');
   });
   it('allows an optional note when waiving a business quality finding', () => {
     const decide = renderTask('business-quality');

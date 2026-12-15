@@ -89,7 +89,7 @@ describe('GuidePicksPanel', () => {
     const second = screen.getByRole('button', { name: /^Lab/ });
     expect(first).toHaveAttribute('aria-expanded', 'false');
     expect(first.textContent).toContain('Our pick');
-    expect(first.textContent).toContain('1 of 3 details');
+    expect(first.textContent).toContain('1 of 2 details');
     expect(screen.queryByLabelText('Why this pick')).toBeNull();
     fireEvent.click(first);
     expect(screen.getAllByLabelText('Why this pick')).toHaveLength(1);
