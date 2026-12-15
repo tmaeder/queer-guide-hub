@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards 99991797344993_cron_move_nightly_stall_jobs.sql.
+ * Guards 99991797349067_cron_move_nightly_stall_jobs.sql.
  *
  * pg_cron stopped starting jobs at 04:21-04:25 and 04:40-04:43 every night,
  * and each stall ended when city_quality_issue_sync or dedup_truth_marketplace
@@ -11,7 +11,7 @@ import { join } from 'node:path';
  * hours 00 and 01. This test keeps them there and out of 03:xx/04:xx.
  */
 
-const VERSION = '99991797344993';
+const VERSION = '99991797349067';
 const MIGRATIONS = join(__dirname, '../../../supabase/migrations');
 const file = readdirSync(MIGRATIONS).find((n) => n.startsWith(VERSION) && n.endsWith('.sql'));
 if (!file) throw new Error('migration missing');
