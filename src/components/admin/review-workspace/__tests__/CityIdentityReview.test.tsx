@@ -60,6 +60,8 @@ it('confirms verified place with one click and no note', async () => {
       notes: '',
     }),
   );
+  expect(screen.getByText('Linked venue')).not.toBeVisible();
+  fireEvent.click(screen.getByText('View 1 linked records'));
   expect(screen.getByText('Linked venue')).toBeVisible();
 });
 it('keeps correction inside queue and blocks stale evidence', () => {

@@ -126,9 +126,16 @@ export function ReviewTaskDetail({
     (/^DESCRIPTION_/.test(String(meta.issue_code)) ||
       meta.issue_code === 'description_cleanup_review');
   const baseContract = reviewContract(item);
-  const contract = descriptionRepair
-    ? { ...baseContract, approve: 'Resolve finding' }
-    : baseContract;
+  const contract =
+    item.queue_type === 'event-quality' && meta.issue_code === 'LIVENESS_STALE'
+      ? {
+          ...baseContract,
+          approve: 'Confirm event is current',
+          consequence: 'Records that you checked this occurrence against its official source.',
+        }
+      : descriptionRepair
+        ? { ...baseContract, approve: 'Resolve finding' }
+        : baseContract;
   const venueMatch = isVenueMatchReview(item);
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);
   const cruise = isCruiseSubmissionReview(item);
@@ -429,13 +436,24 @@ export function ReviewTaskDetail({
             </p>
           )
         ) : (
-          !venueMatch && (
+          !venueMatch &&
+          (repair ? (
+            <details>
+              <summary className="cursor-pointer text-sm text-muted-foreground">
+                Additional event evidence
+              </summary>
+              <ReviewEvidencePanel
+                item={item}
+                flags={reviewFlags}
+                hideFields={repair.fields
+                  .map((flag) => flag.field)
+                  .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
+              />
+            </details>
+          ) : (
             <ReviewEvidencePanel
               item={item}
               flags={reviewFlags}
-              hideFields={repair?.fields
-                .map((flag) => flag.field)
-                .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
               candidateOrganizationId={
                 workflow === 'org-link-review'
                   ? adoptionChoice === 'existing'
@@ -444,7 +462,7 @@ export function ReviewTaskDetail({
                   : undefined
               }
             />
-          )
+          ))
         )}
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
@@ -618,17 +636,24 @@ export function ReviewTaskDetail({
             {error || validation}
           </p>
         )}
-        <div className="mb-2 flex items-center gap-2">
-          <label htmlFor="review-note" className="sr-only">
-            Note
-          </label>
-          <Textarea
-            id="review-note"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Note (optional)"
-            className="h-10 min-h-10 resize-none py-2 text-sm "
-          />
+        <details className="mb-2">
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            Add note (optional)
+          </summary>
+          <div className="mt-2 flex items-center gap-2">
+            <label htmlFor="review-note" className="sr-only">
+              Note
+            </label>
+            <Textarea
+              id="review-note"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Note (optional)"
+              className="h-10 min-h-10 resize-none py-2 text-sm "
+            />
+          </div>
+        </details>
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -639,30 +664,34 @@ export function ReviewTaskDetail({
             <SkipForward size={14} className="mr-1" />
             Skip
           </Button>
-        </div>
-        <div className={contract.rejectDisabled ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
-          {!contract.rejectDisabled && (
-            <Button
-              variant="outline"
-              data-review-action="reject"
-              onClick={() => decide('reject')}
-              disabled={busy}
-              className="min-h-10 min-w-0 px-2"
-            >
-              <span className="truncate">{contract.reject}</span>
-            </Button>
-          )}
-          {!venueMatch && (
-            <Button
-              data-review-action="approve"
-              onClick={() => decide('approve')}
-              disabled={busy || Boolean(approvalBlockReason)}
-              className="min-h-10 min-w-0 px-2"
-            >
-              <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
-              <span className="truncate">{decisionPending ? 'Saving…' : contract.approve}</span>
-            </Button>
-          )}
+          <div
+            className={
+              contract.rejectDisabled ? 'grid flex-1 gap-2' : 'grid flex-1 grid-cols-2 gap-2'
+            }
+          >
+            {!contract.rejectDisabled && (
+              <Button
+                variant="outline"
+                data-review-action="reject"
+                onClick={() => decide('reject')}
+                disabled={busy}
+                className="min-h-10 min-w-0 whitespace-normal px-2"
+              >
+                <span>{contract.reject}</span>
+              </Button>
+            )}
+            {!venueMatch && (
+              <Button
+                data-review-action="approve"
+                onClick={() => decide('approve')}
+                disabled={busy || Boolean(approvalBlockReason)}
+                className="min-h-10 min-w-0 whitespace-normal px-2"
+              >
+                <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
+                <span>{decisionPending ? 'Saving…' : contract.approve}</span>
+              </Button>
+            )}
+          </div>
         </div>
       </footer>
     </section>

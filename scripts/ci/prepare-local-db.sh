@@ -99,13 +99,14 @@ if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && 
   done
 fi
 
-# The recovered seller policy was applied after the organizer policy in prod,
-# although its MCP timestamp sorts before that dependency's version.
+# The recovered seller policy was applied after these higher-numbered definitions.
 if [ -f /tmp/migrations/20261215164643_review_independent_seller_links.sql ] && ! grep -qx '20261215164643' snapshot/versions.txt; then
-  if ! grep -qx '99991797336082' snapshot/versions.txt; then
-    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/99991797336082_review_independent_organizer_links.sql
-    echo '99991797336082' >> snapshot/versions.txt
-  fi
+  for v in 99991797263100 99991797336082; do
+    if ! grep -qx "$v" snapshot/versions.txt; then
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/${v}_*.sql
+      echo "$v" >> snapshot/versions.txt
+    fi
+  done
 fi
 
 # Only the PR's NEW migrations: versions production has not applied.

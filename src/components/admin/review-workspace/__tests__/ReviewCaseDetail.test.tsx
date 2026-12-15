@@ -379,17 +379,19 @@ describe('review cases', () => {
       />,
     );
     const evidence = within(screen.getByRole('region', { name: 'Business and venue records' }));
+    expect(evidence.getByText('Surviving venue record')).not.toBeVisible();
+    fireEvent.click(screen.getByText('Venue merge evidence'));
     expect(evidence.getByText('Earlier business profile')).toBeInTheDocument();
     expect(evidence.getByText('Current business profile')).toBeInTheDocument();
     expect(evidence.getByText('Earlier venue record')).toBeInTheDocument();
     expect(evidence.getByText('Surviving venue record')).toBeInTheDocument();
     expect(evidence.getByText('Description, Phone')).toBeInTheDocument();
     expect(evidence.getByText('Berlin')).toBeVisible();
-    expect(evidence.getByText('Potsdam')).toBeVisible();
+    expect(evidence.getByText(/Potsdam/)).toBeVisible();
     expect(evidence.getByText(/\+49 30 5550100/)).toBeVisible();
     expect(evidence.getByText(/\+49 331 5550100/)).toBeVisible();
     expect(
-      evidence.getByRole('button', { name: 'Open surviving organization editor' }),
+      evidence.getByRole('button', { name: 'Review surviving business details' }),
     ).toBeEnabled();
     expect(evidence.getByRole('link', { name: 'Venue website' })).toHaveAttribute(
       'href',

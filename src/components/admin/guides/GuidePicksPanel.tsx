@@ -386,13 +386,9 @@ function PickSaveStatus({ state }: { state?: PickSaveState }) {
   );
 }
 
-/** Rationale, sources and checked-on date — the details a reader relies on. */
+/** Publication requires a rationale and sources; checked-on dates are optional. */
 function pickCompleteness(p: Pick<PickRow, 'rationale_md' | 'source_urls' | 'verified_at'>) {
-  const checks = [
-    Boolean(p.rationale_md?.trim()),
-    (p.source_urls ?? []).length > 0,
-    Boolean(p.verified_at),
-  ];
+  const checks = [Boolean(p.rationale_md?.trim()), (p.source_urls ?? []).length > 0];
   return { done: checks.filter(Boolean).length, total: checks.length };
 }
 
@@ -493,7 +489,7 @@ function PickDetails({
         />
       </label>
       <label htmlFor={`verified-${pick.id}`} className="flex flex-col gap-1 text-sm">
-        Sources checked on
+        Sources checked on (optional)
         <Input
           type="date"
           id={`verified-${pick.id}`}
