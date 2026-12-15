@@ -127,7 +127,7 @@ export function CityIdentityReview({
   const disabled =
     busy ||
     mutation.isPending ||
-    resolving ||
+    (outcome === 'correct' && resolving) ||
     stale ||
     !baseline.updatedAt ||
     !outcome ||

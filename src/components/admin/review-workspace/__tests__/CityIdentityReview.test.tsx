@@ -9,7 +9,16 @@ vi.mock('@/hooks/useReviewCase', () => ({
 vi.mock('@/hooks/useAdminReview', () => ({ useReviewLookup: () => ({ data: [] }) }));
 vi.mock('@/hooks/useReviewContext', () => ({ useReviewContext: () => ({}) }));
 vi.mock('@/components/admin/triage/GovernanceFieldControls', () => ({
-  GovernanceLocationField: () => <span>Inline location</span>,
+  GovernanceLocationField: ({
+    onResolvingChange,
+  }: {
+    onResolvingChange?: (resolving: boolean) => void;
+  }) => (
+    <>
+      <span>Inline location</span>
+      <button onClick={() => onResolvingChange?.(true)}>Start location lookup</button>
+    </>
+  ),
 }));
 import { CityIdentityReview } from '../CityIdentityReview';
 const item = {
@@ -61,6 +70,8 @@ it('keeps correction inside queue and blocks stale evidence', () => {
   });
   fireEvent.change(screen.getByLabelText('Place name'), { target: { value: 'Corrected city' } });
   expect(screen.getByText('Inline location')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Start location lookup' }));
+  expect(screen.getByRole('button', { name: 'Save corrections & recheck' })).toBeDisabled();
   rerender(<CityIdentityReview {...props} fingerprint="new" />);
   expect(screen.getByLabelText('Place name')).toHaveValue('Corrected city');
   expect(screen.getByRole('button', { name: 'Save corrections & recheck' })).toBeDisabled();
