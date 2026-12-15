@@ -3,7 +3,7 @@ import { encryptBlob } from '@/lib/e2ee/crypto';
 import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import { MAX_SOURCE_BYTES } from '@/lib/imageCrop';
+import { MAX_SOURCE_BYTES, preparePhotoFile } from '@/lib/imageCrop';
 
 /** Longest edge of the uploaded image; keeps chat photos light. */
 const MAX_EDGE = 1600;
@@ -77,10 +77,6 @@ export function useChatImageUpload(conversationId: string) {
   const upload = useCallback(
     async (file: File): Promise<ChatImage | null> => {
       if (!user) return null;
-      if (!file.type.startsWith('image/')) {
-        toast({ title: 'Unsupported file', description: 'Pick an image.', variant: 'destructive' });
-        return null;
-      }
       if (file.size > MAX_SOURCE_BYTES) {
         toast({ title: 'Image too large', description: 'Max 15 MB.', variant: 'destructive' });
         return null;
@@ -88,7 +84,16 @@ export function useChatImageUpload(conversationId: string) {
 
       setUploading(true);
       try {
-        const { blob, width, height } = await downscaleToWebp(file);
+        const imageFile = await preparePhotoFile(file);
+        if (!imageFile.type.startsWith('image/')) {
+          toast({
+            title: 'Unsupported file',
+            description: 'Pick an image.',
+            variant: 'destructive',
+          });
+          return null;
+        }
+        const { blob, width, height } = await downscaleToWebp(imageFile);
         // The server and CDN only ever hold ciphertext; the key rides in the
         // (end-to-end encrypted) message payload.
         const sealed = await encryptBlob(await blob.arrayBuffer());

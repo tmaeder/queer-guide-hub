@@ -5419,7 +5419,8 @@
       "emptyOwn": "まだ写真はありません。プロフィールのアバターの横に表示されます。",
       "empty": "まだ写真はありません。",
       "open": "写真を開く",
-      "photoAlt": "メンバーの写真"
+      "photoAlt": "メンバーの写真",
+      "preparing": "写真を準備中…"
     },
     "travelPrefs": {
       "interests": {

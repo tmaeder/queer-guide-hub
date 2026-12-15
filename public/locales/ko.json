@@ -5419,7 +5419,8 @@
       "emptyOwn": "아직 사진이 없어요. 프로필에서 아바타 옆에 보여요.",
       "empty": "아직 사진이 없어요.",
       "open": "사진 열기",
-      "photoAlt": "멤버 사진"
+      "photoAlt": "멤버 사진",
+      "preparing": "사진 준비 중…"
     },
     "travelPrefs": {
       "interests": {

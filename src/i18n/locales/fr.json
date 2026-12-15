@@ -5423,7 +5423,8 @@
       "emptyOwn": "Aucune photo pour l’instant. Elles s’affichent sur ton profil à côté de ton avatar.",
       "empty": "Aucune photo pour l’instant.",
       "open": "Ouvrir la photo",
-      "photoAlt": "Photo de membre"
+      "photoAlt": "Photo de membre",
+      "preparing": "Préparation de la photo…"
     },
     "travelPrefs": {
       "interests": {

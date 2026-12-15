@@ -5670,7 +5670,8 @@
       "emptyOwn": "No photos yet. They show on your profile beside your avatar.",
       "empty": "No photos yet.",
       "open": "Open photo",
-      "photoAlt": "User photo"
+      "photoAlt": "User photo",
+      "preparing": "Preparing photo…"
     },
     "travelPrefs": {
       "interests": {
