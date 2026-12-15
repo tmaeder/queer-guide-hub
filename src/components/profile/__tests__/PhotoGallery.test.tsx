@@ -59,10 +59,10 @@ describe('PhotoGallery', () => {
       const file = new File(['heic'], 'camera.HEIC', { type });
       fireEvent.change(input, { target: { files: [file] } });
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled(),
+        expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled(),
       );
       expect(screen.getByAltText('Preview')).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button', { name: 'Upload', exact: true }));
+      await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
       expect(state.upload).toHaveBeenCalledWith({
         file: expect.objectContaining({ name: 'camera.jpg', type: 'image/jpeg' }),
         caption: '',
@@ -75,9 +75,9 @@ describe('PhotoGallery', () => {
     const file = new File(['jpeg'], 'photo.jpg', { type: 'image/jpeg' });
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled(),
+      expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled(),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Upload', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
     expect(state.convert).not.toHaveBeenCalled();
     expect(state.upload).toHaveBeenCalledWith({ file, caption: '' });
   });
@@ -87,7 +87,7 @@ describe('PhotoGallery', () => {
     const input = await openUpload();
     fireEvent.change(input, { target: { files: [new File(['bad'], 'photo.heic')] } });
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't read this file/i);
-    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled();
     expect(state.upload).not.toHaveBeenCalled();
   });
 
@@ -112,12 +112,12 @@ describe('PhotoGallery', () => {
     const input = await openUpload();
     fireEvent.change(input, { target: { files: [new File(['heic'], 'photo.heic')] } });
     expect(await screen.findByRole('status')).toHaveTextContent('Preparing photo');
-    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled();
     await waitFor(() => expect(state.convert).toHaveBeenCalled());
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await act(async () => complete(new Blob(['jpeg'], { type: 'image/jpeg' })));
-    await userEvent.click(screen.getByRole('button', { name: 'Add photo', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add photo' }));
     expect(screen.queryByAltText('Preview')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled();
   });
 });
