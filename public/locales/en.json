@@ -1209,10 +1209,10 @@
       "sailed": "Sailed"
     },
     "tour": {
-      "title": "Trips & Tours",
-      "opening": "LGBTQ+ group trips, guided tours and travel guides. Compare dates, destinations and operators, then book directly with the operator.",
-      "all": "All trips & tours",
-      "details": "Trip details",
+      "title": "Tours",
+      "opening": "LGBTQ+ group tours, guided tours and travel guides. Compare dates, destinations and operators, then book directly with the operator.",
+      "all": "All tours",
+      "details": "Tour details",
       "guide": "Travel guide",
       "datesPending": "Exact dates to be confirmed",
       "days_one": "{{count}} day",
@@ -1229,15 +1229,15 @@
       "booking": "Booking status",
       "priceLabel": "Published starting price",
       "checked": "Source checked {{date}}",
-      "viewOperator": "View trip with operator",
+      "viewOperator": "View tour with operator",
       "source": "View source",
       "checkOperator": "Prices and availability were checked at import and can change. Confirm current terms, inclusions and availability with the operator. Travel guides have no scheduled departure.",
       "type": {
-        "group_trip": "Group trip",
+        "group_trip": "Group tour",
         "cruise": "Cruise & land package",
         "day_tour": "Day tour",
         "travel_guide": "Travel guide",
-        "private_trip": "Private / tailor-made trip"
+        "private_trip": "Private / tailor-made tour"
       },
       "audience": {
         "mixed": "LGBTQ+ travellers",
@@ -1255,29 +1255,29 @@
       },
       "when": "When",
       "upcoming": "Upcoming",
-      "past": "Past trips",
-      "typeLabel": "Trip type",
+      "past": "Past tours",
+      "typeLabel": "Tour type",
       "length": "Length",
       "lengths": {
         "short": "1–7 days",
         "week": "8–14 days",
         "long": "15+ days"
       },
-      "filters": "Trip filters",
-      "search": "Search trips & tours",
-      "searchHint": "Destination, operator or trip name",
+      "filters": "Tour filters",
+      "search": "Search tours",
+      "searchHint": "Destination, operator or tour name",
       "any": "All",
       "month": "Departure month",
       "availableOnly": "On sale only",
       "clear": "Clear filters",
-      "error": "Trips could not be loaded.",
-      "empty": "No trips yet.",
-      "emptyPast": "No past trips yet.",
-      "emptyFiltered": "No trip matches these filters.",
-      "count_one": "{{count}} trip or guide",
-      "count_other": "{{count}} trips and guides",
-      "loadMore": "Load more trips",
-      "moreError": "More trips could not be loaded.",
+      "error": "Tours could not be loaded.",
+      "empty": "No tours yet.",
+      "emptyPast": "No past tours yet.",
+      "emptyFiltered": "No tour matches these filters.",
+      "count_one": "{{count}} tour or guide",
+      "count_other": "{{count}} tours and guides",
+      "loadMore": "Load more tours",
+      "moreError": "More tours could not be loaded.",
       "safety": "Destination legal risks",
       "safetyUnavailable": "Destination legal information could not be loaded. Check country safety pages before booking.",
       "sources": "Sources",
@@ -1288,8 +1288,8 @@
       "destinationPhoto": "Destination photo",
       "operatorPrice": "Operator price: {{price}}",
       "calendarEvent": "View calendar event",
-      "notFound": "Trip unavailable",
-      "notFoundDescription": "Trip missing, unpublished, or available only after sign-in.",
+      "notFound": "Tour unavailable",
+      "notFoundDescription": "Tour missing, unpublished, or available only after sign-in.",
       "destinationNames": {
         "africa": "Africa",
         "alaska": "Alaska",
@@ -3619,7 +3619,7 @@
         "places": "Places"
       },
       "cruises": "Cruises",
-      "tours": "Trips & Tours"
+      "tours": "Tours"
     },
     "intents": {
       "knowledge": {
