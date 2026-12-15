@@ -454,9 +454,6 @@ export function ReviewTaskDetail({
             <ReviewEvidencePanel
               item={item}
               flags={reviewFlags}
-              hideFields={repair?.fields
-                .map((flag) => flag.field)
-                .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
               candidateOrganizationId={
                 workflow === 'org-link-review'
                   ? adoptionChoice === 'existing'
