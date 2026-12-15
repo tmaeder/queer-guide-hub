@@ -9,11 +9,13 @@ import { reviewBlockerAction } from './reviewEvidence';
 /** Group header: the shared question and how many cases ask it. */
 export function ReviewGroupHeader({
   question,
+  description,
   count,
   open,
   onToggle,
 }: {
   question: string;
+  description?: string;
   count: number;
   open: boolean;
   onToggle: () => void;
@@ -27,9 +29,16 @@ export function ReviewGroupHeader({
       className="sticky top-0 z-10 flex min-h-10 w-full items-center gap-2 bg-muted px-4 text-left text-xs font-semibold text-foreground"
     >
       <Icon size={14} className="shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate">{question}</span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="block text-sm font-semibold">{question}</span>
+        {description && (
+          <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </span>
       <span className="shrink-0 rounded-badge bg-card px-2 py-0.5 tabular-nums text-foreground">
-        {count}
+        {count} {count === 1 ? 'review' : 'reviews'}
       </span>
     </button>
   );

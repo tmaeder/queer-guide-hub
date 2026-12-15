@@ -138,7 +138,7 @@ it('locks selection, filters, editing and keyboard navigation while a decision s
   state.busy = true;
   openQueue();
   expect(screen.getByRole('button', { name: 'Tenerife, City' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
   expect(screen.getByLabelText('Review type')).toBeDisabled();
   expect(screen.getByLabelText('Review status')).toBeDisabled();
   fireEvent.keyDown(document.body, { key: 'j' });

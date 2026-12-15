@@ -113,6 +113,7 @@ jobs:
           python3 supabase/tests/isolated/run_review_replay_worklist.py
           python3 supabase/tests/isolated/run_review_case_expressions.py
           python3 supabase/tests/isolated/run_review_tag_proposal_targets.py
+          python3 supabase/tests/isolated/run_review_place_identity_inline.py
           python3 supabase/tests/isolated/run_neutral_category_evidence.py
           python3 supabase/tests/isolated/run_review_quality_cache_locks.py
           python3 supabase/tests/isolated/run_contact_center.py

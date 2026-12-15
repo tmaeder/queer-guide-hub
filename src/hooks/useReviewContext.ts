@@ -158,7 +158,22 @@ export function useReviewContext(
 /** Fields a reviewer may fill in inline, per table. Anything else goes through the editor. */
 const INLINE_FIELDS: Record<string, readonly string[]> = {
   personalities: ['description', 'lgbti_details', 'lgbti_connection'],
-  events: ['description', 'website', 'ticket_url', 'event_type', 'tags'],
+  events: [
+    'description',
+    'website',
+    'ticket_url',
+    'event_type',
+    'tags',
+    'address',
+    'city',
+    'country',
+    'postal_code',
+    'timezone',
+    'latitude',
+    'longitude',
+    'city_id',
+    'country_id',
+  ],
 };
 
 export function reviewInlineFields(table: string | null | undefined) {

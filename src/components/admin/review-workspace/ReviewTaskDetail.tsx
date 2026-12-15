@@ -280,15 +280,11 @@ export function ReviewTaskDetail({
         ].includes(key),
     );
 
-  function decide(action: 'approve' | 'reject') {
+  function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
     if (busy) return;
     if (action === 'approve' && publicationBlocked) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
-    // Notes are optional. Only a business-quality waiver needs one: the server
-    // (resolve_business_brand_quality_findings) refuses a waiver without a note.
-    if (action === 'reject' && workflow === 'business-quality' && !notes.trim())
-      problem = 'Add a note explaining why this issue is accepted.';
     if (
       action === 'approve' &&
       workflow === 'org-link-review' &&
@@ -307,7 +303,7 @@ export function ReviewTaskDetail({
       problem = 'Choose the correct city or country before resolving.';
     if (action === 'approve' && workflow === 'editorial' && !draftHook.trim())
       problem = 'Write a reviewed hook before publishing this draft.';
-    if (action === 'approve' && venueMatch && !venueSelection)
+    if (action === 'approve' && venueMatch && !venueChoice)
       problem = 'Compare and select a current catalogue venue before linking.';
     if (action === 'approve' && cruise && !cruiseReady)
       problem = 'Pick a city for every port the submitter could not find.';
@@ -322,7 +318,7 @@ export function ReviewTaskDetail({
       confirm:
         (action === 'approve' || Boolean(item.risk_flags?.confirm_rejection)) && requiresConfirm,
       payload: {
-        ...(venueMatch ? venueSelection : {}),
+        ...(venueMatch ? venueChoice : {}),
         ...(cruise && cruiseData
           ? {
               cruise_event_id: cruiseChoice.eventId,
@@ -367,9 +363,14 @@ export function ReviewTaskDetail({
             busy={busy}
             selection={venueSelection}
             onSelect={setVenueSelection}
+            onConfirm={(selection) => decide('approve', selection)}
+            onEditingChange={onEditingChange}
+            decisionPending={decisionPending}
           />
         )}
-        {repair && <RepairSteps item={item} guidance={repair} onEditingChange={onEditingChange} />}
+        {!venueMatch && repair && (
+          <RepairSteps item={item} guidance={repair} onEditingChange={onEditingChange} />
+        )}
         {workflow === 'brand-ownership' && (
           <fieldset className="mb-4">
             <legend className="mb-4 text-base font-semibold">
@@ -428,20 +429,22 @@ export function ReviewTaskDetail({
             </p>
           )
         ) : (
-          <ReviewEvidencePanel
-            item={item}
-            flags={reviewFlags}
-            hideFields={repair?.fields
-              .map((flag) => flag.field)
-              .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
-            candidateOrganizationId={
-              workflow === 'org-link-review'
-                ? adoptionChoice === 'existing'
-                  ? orgId
-                  : null
-                : undefined
-            }
-          />
+          !venueMatch && (
+            <ReviewEvidencePanel
+              item={item}
+              flags={reviewFlags}
+              hideFields={repair?.fields
+                .map((flag) => flag.field)
+                .filter((field) => reviewInlineFields(item.entity_table).includes(field))}
+              candidateOrganizationId={
+                workflow === 'org-link-review'
+                  ? adoptionChoice === 'existing'
+                    ? orgId
+                    : null
+                  : undefined
+              }
+            />
+          )
         )}
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
@@ -602,8 +605,10 @@ export function ReviewTaskDetail({
         </div>
       </div>
       <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-muted px-4 py-2 md:px-6">
-        <p className="mb-2 text-xs text-muted-foreground">{contract.consequence}</p>
-        {approvalBlockReason && (
+        {!venueMatch && (
+          <p className="mb-2 text-xs text-muted-foreground">{contract.consequence}</p>
+        )}
+        {approvalBlockReason && !venueMatch && (
           <p role="status" className="mb-2 text-xs font-medium">
             {approvalBlockReason}
           </p>
@@ -647,15 +652,17 @@ export function ReviewTaskDetail({
               <span className="truncate">{contract.reject}</span>
             </Button>
           )}
-          <Button
-            data-review-action="approve"
-            onClick={() => decide('approve')}
-            disabled={busy || Boolean(approvalBlockReason)}
-            className="min-h-10 min-w-0 px-2"
-          >
-            <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
-            <span className="truncate">{decisionPending ? 'Saving…' : contract.approve}</span>
-          </Button>
+          {!venueMatch && (
+            <Button
+              data-review-action="approve"
+              onClick={() => decide('approve')}
+              disabled={busy || Boolean(approvalBlockReason)}
+              className="min-h-10 min-w-0 px-2"
+            >
+              <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />
+              <span className="truncate">{decisionPending ? 'Saving…' : contract.approve}</span>
+            </Button>
+          )}
         </div>
       </footer>
     </section>
