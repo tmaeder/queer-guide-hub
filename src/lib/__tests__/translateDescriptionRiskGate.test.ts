@@ -2,9 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// translate-i18n-batch: a city or country description in a high-risk country
-// must be stored for review, never auto-applied. Asserted over comment-stripped
-// source because the function's comments quote the phrases being checked.
+// Cross-runtime translation contracts. Native apply, hold, source comparison and
+// retry behavior are exercised in isolated/review_translation_autoapply.sql.
 const src = readFileSync(
   resolve(__dirname, '../../../supabase/functions/translate-i18n-batch/index.ts'),
   'utf8',
@@ -12,31 +11,21 @@ const src = readFileSync(
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/^\s*\/\/.*$/gm, '');
 
-describe('translate-i18n-batch description risk gate', () => {
+describe('translate-i18n-batch automatic application', () => {
   it('accepts description for cities and countries', () => {
     expect(src).toMatch(
       /cities: \{[^}]*sources: \['name', 'description'\][\s\S]*?countries: \{[^}]*sources: \['name', 'description'\]/,
     );
   });
 
-  it('scopes the gate to city and country descriptions', () => {
-    expect(src).toMatch(
-      /const riskGated =\s*field === 'description' && \(body\.table === 'cities' \|\| body\.table === 'countries'\)/,
-    );
-  });
-
-  it('asks location_is_high_risk and fails closed', () => {
-    expect(src).toContain("supabase.rpc('location_is_high_risk'");
-    expect(src).toMatch(/if \(riskErr \|\| risky !== false\) heldForReview\.add\(id\)/);
-  });
-
-  it('stores held rows as pending and skips the apply', () => {
-    expect(src).toMatch(/heldForReview\.has\(id\)\s*\?\s*\{ status: 'pending'/);
-    const skip = src.indexOf('if (heldForReview.has(id)) {');
-    const apply = src.indexOf('await applySuggestion(');
-    expect(skip).toBeGreaterThan(0);
-    expect(skip).toBeLessThan(apply);
-    expect(src.slice(skip, apply)).toMatch(/held\+\+\s*continue/);
+  it('generation and retries use the same atomic writer for every destination', () => {
+    const migration = readFileSync(resolve(__dirname,
+      '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'), 'utf8');
+    const writer = src.match(/supabase\.rpc\('([^']+)', \{ p_id: inserted\.id \}\)/)?.[1];
+    expect(writer).toBe('auto_apply_ai_translation');
+    expect(migration).toContain(`create function public.${writer}(p_id uuid)`);
+    expect(migration).toContain(`r:=public.${writer}(s.id);`);
+    expect(src).not.toContain('location_is_high_risk');
   });
 
   it('filters untranslated rows in the database, not only in JS', () => {
@@ -54,20 +43,15 @@ describe('translate-i18n-batch description risk gate', () => {
     );
   });
 
-  it('every table/field the batch translates is one the apply helper accepts', () => {
-    const helper = readFileSync(
-      resolve(__dirname, '../../../supabase/functions/_shared/ai-suggestions.ts'),
+  it('every table/field the batch translates is accepted by the atomic writer', () => {
+    const migration = readFileSync(
+      resolve(__dirname, '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'),
       'utf8',
     );
     const allowed = new Map<string, string[]>();
-    const block = helper.slice(helper.indexOf('const TRANSLATION_FIELDS'));
-    for (const m of block
-      .slice(0, block.indexOf('}'))
-      .matchAll(/(\w+): new Set\(\[([^\]]*)\]\)/g)) {
-      allowed.set(
-        m[1],
-        [...m[2].matchAll(/'(\w+)'/g)].map((x) => x[1]),
-      );
+    const block = migration.slice(migration.indexOf('(s.entity_type,field) in('), migration.indexOf('and s.locale'));
+    for (const [, table, field] of block.matchAll(/\('(\w+)','(\w+)'\)/g)) {
+      allowed.set(table, [...(allowed.get(table) ?? []), field]);
     }
     const batch = src.slice(src.indexOf('const TABLE_FIELDS'));
     const pairs = [
