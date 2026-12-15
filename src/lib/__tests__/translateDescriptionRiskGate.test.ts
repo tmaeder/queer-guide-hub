@@ -20,7 +20,7 @@ describe('translate-i18n-batch automatic application', () => {
 
   it('generation and retries use the same atomic writer for every destination', () => {
     const migration = readFileSync(resolve(__dirname,
-      '../../../supabase/migrations/99991797341787_review_translation_autoapply.sql'), 'utf8');
+      '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'), 'utf8');
     const writer = src.match(/supabase\.rpc\('([^']+)', \{ p_id: inserted\.id \}\)/)?.[1];
     expect(writer).toBe('auto_apply_ai_translation');
     expect(migration).toContain(`create function public.${writer}(p_id uuid)`);
@@ -45,7 +45,7 @@ describe('translate-i18n-batch automatic application', () => {
 
   it('every table/field the batch translates is accepted by the atomic writer', () => {
     const migration = readFileSync(
-      resolve(__dirname, '../../../supabase/migrations/99991797341787_review_translation_autoapply.sql'),
+      resolve(__dirname, '../../../supabase/migrations/99991797346919_review_translation_autoapply.sql'),
       'utf8',
     );
     const allowed = new Map<string, string[]>();

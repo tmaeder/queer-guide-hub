@@ -47,7 +47,7 @@ create function api_private.retry_approved_translation_timeouts(integer,boolean)
 create function api_private.run_review_local_maintenance() returns jsonb language plpgsql as $$begin
  return api_private.retry_approved_translation_timeouts(5,false);end$$;
 \ir :native_translation_merge
-\ir ../../migrations/99991797341787_review_translation_autoapply.sql
+\ir ../../migrations/99991797346919_review_translation_autoapply.sql
 grant usage on schema api_private,auth to anon,authenticated,service_role;
 grant select,update on all tables in schema public to service_role;
 grant insert on public.admin_review_repairs to service_role;

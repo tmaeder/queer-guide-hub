@@ -84,7 +84,7 @@ do $$begin
  assert api_private.reconcile_event_no_fixed_venue(100,true)->>'review_rows'='1','Legacy historical edit veto not reproduced';
  assert (select bool_and(active) from public.admin_review_cases),'Legacy preview changed cases';
 end$$;
-\ir ../../migrations/99991797343565_review_nonfixed_venue_reconciliation.sql
+\ir ../../migrations/99991797346985_review_nonfixed_venue_reconciliation.sql
 do $checks$
 declare r jsonb;n integer;
 begin
