@@ -115,6 +115,17 @@ fi
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
+  # This guard was relabelled in the live ledger without changing its SQL.
+  # Older snapshots already executed it under the original recorded version.
+  if [ "$v" = 99991797361409 ] && grep -qx 20261215190428 snapshot/versions.txt; then
+    snapshot_guard_hash=$(openssl dgst -sha256 "$f" | awk '{print $NF}')
+    if [ "$snapshot_guard_hash" != f88e4b4ad37e4c44330b288ccd341828a8b3aa2fe6783de2b95ae02836916b26 ]; then
+      echo '::error::Relabelled geographic guard SQL changed; snapshot replay needs review.'
+      exit 1
+    fi
+    echo 'Geographic guard already applied in snapshot as 20261215190428'
+    continue
+  fi
   # Replay Review recoveries and their dependents in production dependency order.
   case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|20261215191459) continue ;; esac
   echo "applying $(basename "$f")"
