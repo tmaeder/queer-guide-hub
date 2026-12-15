@@ -159,6 +159,8 @@ export function useReviewContext(
 const INLINE_FIELDS: Record<string, readonly string[]> = {
   personalities: ['description', 'lgbti_details', 'lgbti_connection'],
   events: [
+    'start_date',
+    'end_date',
     'description',
     'website',
     'ticket_url',
@@ -195,6 +197,10 @@ export function useSaveReviewFields(
         Object.entries(values).filter(([key]) => allowed.includes(key)),
       );
       if (!table || !id || !Object.keys(patch).length) throw new Error('Nothing to save.');
+      for (const field of ['start_date', 'end_date']) {
+        if (field in patch && patch[field] && !Number.isFinite(Date.parse(String(patch[field]))))
+          throw new Error('Enter a valid event date and time.');
+      }
       const changedFields = Object.keys(patch);
       if (table === 'events') patch.updated_at = new Date().toISOString();
       let update = untypedFrom(table)

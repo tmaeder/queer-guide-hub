@@ -7,7 +7,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-MIGRATION = ROOT / 'supabase/migrations/99991797347385_review_place_identity_inline.sql'
+MIGRATION = ROOT / 'supabase/migrations/99991797351807_review_place_identity_inline.sql'
+GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797351812_guide_review_optional_dates.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
@@ -165,16 +166,51 @@ do $$begin
  then raise exception 'Decision access widened';end if;
 end$$;
 """
+guide_fixture = r"""
+create table guides(id uuid primary key,status text,format text,intro_md text,selection_method text,last_verified_at timestamptz,
+ starts_at timestamptz,ends_at timestamptz,criteria jsonb,meta jsonb,primary_entity_type text,published_at timestamptz,review_due_at timestamptz);
+create table guide_picks(guide_id uuid,is_orphaned boolean,rationale_md text,source_urls text[],verified_at timestamptz,entity_type text,entity_id uuid,tier text);
+create table cms_content_metadata(source_table text,source_id uuid,visibility_level text);
+"""
+guide_checks = r"""
+create trigger guide_guard before insert or update on guides for each row execute function api_private.guide_publication_guard();
+insert into guides(id,status,format,intro_md,criteria,meta,primary_entity_type) values
+ ('00000000-0000-0000-0000-000000000070','draft','guide',repeat('Useful sourced introduction. ',5),'{}','{}','venue');
+select expect_error($q$update guides set status='published'$q$,'at least one recommendation');
+insert into venues values('00000000-0000-0000-0000-000000000080',null);
+insert into guide_picks values('00000000-0000-0000-0000-000000000070',false,repeat('Supported recommendation. ',3),array['https://source.test'],null,'venue','00000000-0000-0000-0000-000000000080','top');
+update guides set status='published';
+do $$begin
+ if not exists(select 1 from guides where selection_method is null and last_verified_at is null and review_due_at>now())
+ then raise exception 'Optional guide fields blocked publication or immediate review loop';end if;
+end$$;
+update guides set status='review',last_verified_at=now()-interval '180 days';
+update guide_picks set verified_at=now()-interval '180 days';
+update guides set status='published';
+select expect_error($q$update guides set last_verified_at=now()+interval '1 day'$q$,'future');
+update guide_picks set source_urls=array['javascript:alert(1)'];
+select expect_error($q$update guides set status='published'$q$,'valid primary sources');
+update guide_picks set source_urls=array['https://source.test'],verified_at=now()+interval '1 day';
+select expect_error($q$update guides set status='published'$q$,'future');
+update guide_picks set verified_at=null;
+insert into cms_content_metadata select 'guides',id,'private' from guides;
+select expect_error($q$update guides set status='published'$q$,'visibility to public');
+do $$begin
+ if has_function_privilege('anon','api_private.guide_publication_guard()','execute') then raise exception 'Guide guard exposed';end if;
+end$$;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
     data = str(Path(tmp) / 'data')
-    subprocess.run([str(PG/'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([str(PG/'pg_ctl'), '-D', data, '-l', str(Path(tmp)/'postgres.log'), '-o', f'-k {tmp} -p 55497 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
+    socket_dir = os.environ.get('PG_TEST_SOCKET_DIR', tmp)
+    subprocess.run([str(PG/'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8', '--wal-segsize=1'], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PG/'pg_ctl'), '-D', data, '-l', str(Path(tmp)/'postgres.log'), '-o', f'-k {socket_dir} -p 55497 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
         sql = MIGRATION.read_text()
         fixture = schema.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
-        result = subprocess.run([str(PG/'psql'), '-X', '-h', tmp, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks, text=True, capture_output=True)
+        guide_sql = GUIDE_MIGRATION.read_text()
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
-        print('PASS: optional notes; place correction/confirmation/merge/archive; stale evidence, permissions, private links and idempotence')
+        print('PASS: optional notes and guide dates; publication source/visibility guards; place decisions; stale evidence, permissions, private links and idempotence')
     finally:
         subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)

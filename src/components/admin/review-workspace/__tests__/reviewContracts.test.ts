@@ -5,6 +5,23 @@ import type { ReviewItem } from '@/hooks/useAdminReview';
 const item = (queue_type: string, meta: Record<string, unknown> = {}) =>
   ({ queue_type, id: 'same-id', meta }) as ReviewItem;
 describe('unified review contracts', () => {
+  it('asks the actual event and place questions even when safety confirmation is required', () => {
+    expect(
+      reviewQuestion({
+        ...item('event-quality', { issue_code: 'LIVENESS_STALE' }),
+        human_reason: 'safety',
+      }),
+    ).toBe('Is this event still happening as listed?');
+    expect(
+      reviewQuestion({
+        ...item('review-case', { review_case: { family: 'city_identity' } }),
+        human_reason: 'safety',
+      }),
+    ).toBe('Is this a city, town or village?');
+    expect(reviewQuestion(item('review-case', { review_case: { family: 'business_link' } }))).toBe(
+      'Do these records describe the same business?',
+    );
+  });
   it('separates groups by source, record type, field and language and describes each group', () => {
     const proposal = (
       id: string,
