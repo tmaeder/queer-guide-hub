@@ -443,9 +443,9 @@ function StandardReviewQueue() {
           <div
             role="search"
             aria-label="Filter and sort all reviews"
-            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 items-end gap-2 border-b border-border px-4 py-2 sm:grid-cols-[minmax(0,1fr)_14rem_11rem_11rem] md:px-6`}
+            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 items-end gap-2 border-b border-border px-4 py-2 sm:grid-cols-3 md:px-6 xl:grid-cols-[minmax(0,1fr)_14rem_11rem_11rem]`}
           >
-            <div className="relative col-span-2 min-w-0 sm:col-span-1">
+            <div className="relative col-span-2 min-w-0 sm:col-span-3 xl:col-span-1">
               <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search review queue"

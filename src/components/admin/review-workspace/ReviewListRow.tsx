@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { ReviewItem } from '@/hooks/useAdminReview';
-import { reviewAge, reviewImage, reviewTypeLabel } from './reviewContracts';
+import { reviewAge, reviewImage, reviewQuestion, reviewTypeLabel } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
 import { reviewBlockerAction } from './reviewEvidence';
 
@@ -104,7 +104,7 @@ export function ReviewListRow({
             active ? 'text-background/80' : 'text-muted-foreground',
           )}
         >
-          {detail ?? (target || reviewTypeLabel(item))}
+          {detail ?? (target || reviewQuestion(item))}
           {item.overdue && ' · overdue'}
         </span>
         {active && blocker && (
