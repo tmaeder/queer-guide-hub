@@ -1656,7 +1656,8 @@
       "usePasskey": "使用通行密钥",
       "passkeyWhy": "无需记忆，也不会泄露。",
       "usePassword": "改用密码",
-      "passkeyAfter": "你将在下一个页面添加通行密钥。"
+      "passkeyAfter": "你将在下一个页面添加通行密钥。",
+      "benefits": "收藏场所和活动，规划旅行，将心仪之选汇集一处。账户免费。"
     },
     "pronouns": {
       "she/her": "she/her",
@@ -3194,6 +3195,10 @@
       "eyebrow": "术语库",
       "title": "认识这些词",
       "seeAll": "全部词条"
+    },
+    "registration": {
+      "cta": "创建免费账户",
+      "benefit": "收藏场所和活动，规划下一次旅行。"
     }
   },
   "header": {

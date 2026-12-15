@@ -40,6 +40,13 @@ describe('isLocaleExemptPath', () => {
     expect(isLocaleExemptPath('https://example.com')).toBe(true);
   });
 
+  it('keeps auth URLs with query strings or fragments unprefixed', () => {
+    expect(isLocaleExemptPath('/auth?mode=signup&redirect=%2Fhub%2Fsaved')).toBe(true);
+    expect(isLocaleExemptPath('/auth#signin')).toBe(true);
+    expect(isLocaleExemptPath('/onboarding?redirect=%2Fevents')).toBe(true);
+    expect(isLocaleExemptPath('/authors?mode=signup')).toBe(false);
+  });
+
   it('does NOT exempt ordinary localized content routes', () => {
     for (const p of ['/travel', '/venues', '/city/berlin', '/news', '/']) {
       expect(isLocaleExemptPath(p)).toBe(false);

@@ -1656,7 +1656,8 @@
       "usePasskey": "Usar uma chave de acesso",
       "passkeyWhy": "Nada para lembrar, nada para vazar.",
       "usePassword": "Usar antes uma palavra-passe",
-      "passkeyAfter": "Adicionas a chave de acesso no ecrã seguinte."
+      "passkeyAfter": "Adicionas a chave de acesso no ecrã seguinte.",
+      "benefits": "Guarda locais e eventos, planeia viagens e reúne os teus favoritos. Conta gratuita."
     },
     "pronouns": {
       "she/her": "ela/dela",
@@ -3194,6 +3195,10 @@
       "eyebrow": "Glossário",
       "title": "Conheça as palavras",
       "seeAll": "Todos os termos"
+    },
+    "registration": {
+      "cta": "Criar conta gratuita",
+      "benefit": "Guarda locais e eventos. Prepara a tua próxima viagem."
     }
   },
   "header": {

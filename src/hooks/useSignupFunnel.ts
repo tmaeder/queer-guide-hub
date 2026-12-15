@@ -36,6 +36,22 @@ interface EmitOpts {
 }
 
 const SESSION_KEY = 'qg:signup:session_id';
+const SOURCE_KEY = 'qg:signup:source';
+const SIGNUP_SOURCES = new Set(['home_hero', 'auth_dialog']);
+
+function getSignupSource(): string | undefined {
+  const source = new URLSearchParams(window.location.search).get('source');
+  try {
+    if (source && SIGNUP_SOURCES.has(source)) {
+      window.sessionStorage.setItem(SOURCE_KEY, source);
+      return source;
+    }
+    const saved = window.sessionStorage.getItem(SOURCE_KEY);
+    return saved && SIGNUP_SOURCES.has(saved) ? saved : undefined;
+  } catch {
+    return source && SIGNUP_SOURCES.has(source) ? source : undefined;
+  }
+}
 
 function getOrCreateSessionId(): string {
   try {
@@ -65,18 +81,20 @@ export function useSignupFunnel() {
     // consent-gated: this is one row per step of the sign-up form the visitor
     // is actively filling in, keyed to a session id and never to an account,
     // and it is what tells us the form is broken.
+    const source = getSignupSource();
     await insertTelemetry('signup_funnel_events', {
       session_id: sessionIdRef.current,
       event,
       step: opts.step ?? null,
       provider: opts.provider ?? null,
-      metadata: opts.metadata ?? {},
+      metadata: { ...opts.metadata, ...(source ? { source } : {}) },
     });
   }, []);
 
   const reset = useCallback(() => {
     try {
       window.sessionStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(SOURCE_KEY);
     } catch {
       /* ignore */
     }
