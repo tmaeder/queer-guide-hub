@@ -34,6 +34,11 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 native = []
                 for name in ['api_private.assert_jev_internal', 'api_private.jev_public_record', 'api_private.jev_record',
                              'api_private.jev_context', 'api_private.jev_apply', 'api_private.jev_reconcile', 'public.finish_jev_review_job']:
+                    if name == 'api_private.jev_context':
+                        current_context = (migrations / '99991793212905_jev_review_runtime_guards.sql').read_text()
+                        start = current_context.index('create or replace function ' + name + '(')
+                        native.append(current_context[start:current_context.index('$$;', start) + 3])
+                        continue
                     start = source.index('create function ' + name + '(')
                     native.append(source[start:source.index('$$;', start) + 3])
                 policy = (migrations / '99991797326129_review_approval_threshold_seventy.sql').read_text()
@@ -42,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_tag_review.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'native_tag_review_functions={bootstrap}']
-                source = (migrations / '99991797352615_review_tag_evidence_automation.sql').read_text()
+                source = (migrations / '20261215170859_review_tag_evidence_automation.sql').read_text()
                 retry = Path(tmp) / 'tag_evidence_retry.sql'
                 retry.write_text(source[source.index('with eligible as ('):])
                 args += ['-v', f'tag_evidence_retry_policy={retry}']

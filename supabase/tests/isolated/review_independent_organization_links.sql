@@ -109,7 +109,7 @@ do $$begin
  assert api_private.reconcile_optional_organization_links(200,true)->>'optional_links'='5';
 end$$;
 \ir ../../migrations/99991797336082_review_independent_organizer_links.sql
-\ir ../../migrations/99991797352457_review_independent_seller_links.sql
+\ir ../../migrations/20261215164643_review_independent_seller_links.sql
 
 do $test$
 declare r jsonb;before_orgs jsonb;after_orgs jsonb;

@@ -444,7 +444,7 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   sql+=integrity_fix+integrity_fix+milestone_integrity_checks
   catalog_fix=(ROOT/'supabase/migrations/20261030074741_jev_staging_permitted_candidates.sql').read_text()
   sql+=catalog_fix+catalog_fix+(ROOT/'supabase/tests/fixtures/jev_news_machine_outcome_baseline.sql').read_text()+staging_catalog_checks
-  sql+=programme_setup+(ROOT/'supabase/migrations/99991797352754_review_festival_programme_automation.sql').read_text()+programme_checks
+  sql+=programme_setup+(ROOT/'supabase/migrations/20261215164719_review_festival_programme_automation.sql').read_text()+programme_checks
   category_fix=(ROOT/'supabase/migrations/20261118142359_use_active_review_event_categories.sql').read_text()
   sql+="create temp table category_function_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where oid='api_private.jev_context(uuid,boolean)'::regprocedure;"
   sql+=category_fix+category_fix+category_catalog_checks

@@ -103,6 +103,8 @@ fi
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
+  # These MCP recoveries ran after the native Review policy migrations in prod.
+  case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920) continue ;; esac
   echo "applying $(basename "$f")"
   # The capped snapshot can omit the chain logos this migration
   # must preserve. Seed local controls immediately before its checks.
@@ -121,6 +123,13 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
       psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
   esac
+done
+for v in 20261215164634 20261215164643 20261215164719 20261215170859 20261215170920; do
+  grep -qx "$v" snapshot/versions.txt && continue
+  for f in /tmp/migrations/${v}_*.sql; do
+    [ -f "$f" ] || continue
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f"
+  done
 done
 DB_URL="$DB_URL" node scripts/ci/check-geo-sweep.mjs
 psql "$DB_URL" -X -q -c "notify pgrst, 'reload schema'"
