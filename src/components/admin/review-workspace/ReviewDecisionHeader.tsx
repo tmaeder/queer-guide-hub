@@ -9,6 +9,7 @@ import {
   reviewImage,
   reviewQuestion,
   reviewTypeLabel,
+  isVenueMatchReview,
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
 import { reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
@@ -60,18 +61,26 @@ export function ReviewDecisionHeader({
             {item.overdue && ' · overdue'}
           </p>
         </div>
-        {item.entity_id && item.entity_table && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="min-h-10 shrink-0"
-            data-review-action="edit"
-            disabled={busy}
-            onClick={() => openEditor(reviewEntityTable(item.entity_table)!, item.entity_id!)}
-          >
-            Edit
-          </Button>
-        )}
+        {item.entity_id &&
+          item.entity_table &&
+          !isVenueMatchReview(item) &&
+          !(
+            item.queue_type === 'review-case' &&
+            ['city_identity', 'venue'].includes(
+              (item.meta.review_case as { family?: string } | undefined)?.family ?? '',
+            )
+          ) && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-10 shrink-0"
+              data-review-action="edit"
+              disabled={busy}
+              onClick={() => openEditor(reviewEntityTable(item.entity_table)!, item.entity_id!)}
+            >
+              Edit
+            </Button>
+          )}
       </div>
       {recommendation && (
         <div className="border-l-2 border-border pl-4 text-xs text-muted-foreground">
