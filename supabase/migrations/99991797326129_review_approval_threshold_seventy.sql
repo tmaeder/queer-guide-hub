@@ -15,7 +15,7 @@ begin
   ('api_private.triage_bulk_approve_high_conf(numeric,text[],uuid,boolean)',true),
   ('public.triage_bulk_approve_high_conf(numeric,text[],uuid,boolean)',false)
  ) f(signature,has_comparison) loop
-  definition:=pg_get_functiondef(r.signature::regprocedure);
+  definition:=regexp_replace(pg_get_functiondef(r.signature::regprocedure),'--[^'||chr(10)||']*','','g');
   if definition !~ 'p_min_confidence numeric DEFAULT [0-9.]+'
    or (r.has_comparison and definition !~ '>=[[:space:]]*p_min_confidence')
   then raise exception 'Auto-approval contract changed: %',r.signature;end if;
@@ -85,7 +85,7 @@ declare definition text;anchor text:=$a$threshold:=case when c.item->>'risk'='sa
  confidence_gate text:=$a$(a->>'confidence')::numeric<threshold$a$;
  probability_gate text:=$a$(a#>>array['probabilities',a->>'choice'])::numeric<threshold$a$;
 begin
- definition:=pg_get_functiondef('public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure);
+ definition:=regexp_replace(pg_get_functiondef('public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g');
  if position(anchor in definition)=0 or position(confidence_gate in definition)=0 or position(probability_gate in definition)=0
  then raise exception 'Jev approval contract changed';end if;
  definition:=replace(definition,anchor,anchor||$a$
