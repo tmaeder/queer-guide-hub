@@ -4,11 +4,32 @@ import { resolve } from 'node:path';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '../knowledgeCategoryPhotos';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '../knowledgeEditorial';
 import { describe, expect, it } from 'vitest';
-import { KNOWLEDGE_SECTIONS, knowledgeSectionForCategory } from '../knowledgeSections';
+import {
+  KNOWLEDGE_SECTIONS,
+  knowledgeSectionForCategory,
+  isKnowledgeArticle,
+} from '../knowledgeSections';
 import { STATIC_ROUTE_BODY } from '../../../functions/_lib/routeBody';
 import { STATIC_ROUTE_META } from '../../../functions/_lib/routeMeta';
 
 describe('Knowledge structure', () => {
+  it('includes explicitly published vocabulary while retaining review and retirement gates', () => {
+    const published = {
+      publication_role: 'utility',
+      knowledge_published_at: '2026-12-15T20:00:00Z',
+      verification_status: 'reviewed',
+      status: 'active',
+      entity_kind: 'concept',
+    };
+    expect(isKnowledgeArticle(published)).toBe(true);
+    expect(isKnowledgeArticle({ ...published, knowledge_published_at: null })).toBe(false);
+    expect(isKnowledgeArticle({ ...published, verification_status: 'auto' })).toBe(false);
+    expect(isKnowledgeArticle({ ...published, status: 'deprecated' })).toBe(false);
+    expect(isKnowledgeArticle({ ...published, restoration_review_required: true })).toBe(false);
+    expect(isKnowledgeArticle({ ...published, entity_kind: 'person' })).toBe(false);
+    expect(isKnowledgeArticle({ ...published, publication_role: 'entity_redirect' })).toBe(false);
+    expect(isKnowledgeArticle({ publication_role: 'article' })).toBe(true);
+  });
   it('accounts for all 54 audited categories exactly once across ten sections', () => {
     const categories = KNOWLEDGE_SECTIONS.flatMap((section) => section.categories);
     expect(KNOWLEDGE_SECTIONS).toHaveLength(10);
