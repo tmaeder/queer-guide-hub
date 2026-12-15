@@ -1982,9 +1982,9 @@
       "sailed": "Realizado"
     },
     "tour": {
-      "title": "Viagens e passeios",
+      "title": "Passeios",
       "opening": "Viagens em grupo LGBTQ+, passeios guiados e guias de viagem. Compare datas, destinos e operadores e reserve diretamente com o operador.",
-      "all": "Todas as viagens e passeios",
+      "all": "Todos os passeios",
       "details": "Detalhes da viagem",
       "guide": "Guia de viagem",
       "datesPending": "Datas exatas a confirmar",
@@ -2037,7 +2037,7 @@
         "long": "15 dias ou mais"
       },
       "filters": "Filtros de viagem",
-      "search": "Pesquisar viagens e passeios",
+      "search": "Pesquisar passeios",
       "searchHint": "Destino, operador ou nome da viagem",
       "any": "Todas",
       "month": "Mês de partida",
@@ -3364,7 +3364,7 @@
         "places": "Lugares"
       },
       "cruises": "Cruzeiros",
-      "tours": "Viagens e passeios"
+      "tours": "Passeios"
     },
     "intents": {
       "knowledge": {

@@ -1982,9 +1982,9 @@
       "sailed": "已航行"
     },
     "tour": {
-      "title": "旅行与游览",
+      "title": "游览",
       "opening": "LGBTQ+团体旅行、导览游及旅行指南。比较日期、目的地和运营商，再直接向运营商预订。",
-      "all": "所有旅行与游览",
+      "all": "所有游览",
       "details": "行程详情",
       "guide": "旅行指南",
       "datesPending": "具体日期待确认",
@@ -2037,7 +2037,7 @@
         "long": "15天以上"
       },
       "filters": "旅行筛选",
-      "search": "搜索旅行与游览",
+      "search": "搜索游览",
       "searchHint": "目的地、运营商或旅行名称",
       "any": "全部",
       "month": "出发月份",
@@ -3364,7 +3364,7 @@
         "places": "地点"
       },
       "cruises": "邮轮",
-      "tours": "旅行与游览"
+      "tours": "游览"
     },
     "intents": {
       "knowledge": {
