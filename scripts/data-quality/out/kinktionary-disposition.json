@@ -1,9 +1,9 @@
 {
   "_summary": {
     "terms": 2339,
-    "active": 2209,
+    "active": 2208,
     "deprecated": 0,
-    "merged": 107,
+    "merged": 108,
     "alias": 23,
     "absent": 0,
     "unresolved": 0,
@@ -13,7 +13,7 @@
     "covered_without_body": 0,
     "covered_needing_semantic_review": 0,
     "covered_needing_human_review": 2339,
-    "covered_needing_source_review": 288
+    "covered_needing_source_review": 289
   },
   "active": [
     {
@@ -46238,27 +46238,6 @@
       "needs_source_review": false
     },
     {
-      "term": "Sensation & Stimulation Devices",
-      "section": "toys-equipment",
-      "href": "/kinktionary/toys-equipment/sensation-stimulation-devices-ls5tn",
-      "slug_candidate": "sensation-and-stimulation-devices",
-      "slug": "sensation-and-stimulation-devices",
-      "tag_id": "f5c8c0b5-023c-449b-afb6-a0cdf9b56132",
-      "status": "active",
-      "has_description": true,
-      "has_body": true,
-      "long_description_len": 489,
-      "wikidata_id": null,
-      "category_id": "4bceda64-f790-4724-997a-88f50a537e08",
-      "image_url": null,
-      "verification_status": "reviewed",
-      "publication_role": "article",
-      "semantic_review_method": "automated",
-      "needs_semantic_review": false,
-      "needs_human_review": true,
-      "needs_source_review": false
-    },
-    {
       "term": "E-Stim Machine",
       "section": "toys-equipment",
       "href": "/kinktionary/toys-equipment/sensation-stimulation-devices/e-stim-machine-asar1",
@@ -48654,6 +48633,27 @@
       "needs_semantic_review": false,
       "needs_human_review": true,
       "needs_source_review": false
+    },
+    {
+      "term": "Sensation & Stimulation Devices",
+      "section": "toys-equipment",
+      "href": "/kinktionary/toys-equipment/sensation-stimulation-devices-ls5tn",
+      "slug_candidate": "sensation-and-stimulation-devices",
+      "slug": "sensation-stimulation-devices",
+      "tag_id": "dcbe76a8-3ea1-43db-961f-e4d1c13ddcad",
+      "status": "active",
+      "has_description": true,
+      "has_body": true,
+      "long_description_len": 1470,
+      "wikidata_id": null,
+      "category_id": "bdc1c9fd-4931-4253-a7ee-db6a6bfaa44c",
+      "image_url": null,
+      "verification_status": "reviewed",
+      "publication_role": "utility",
+      "semantic_review_method": "automated",
+      "needs_semantic_review": false,
+      "needs_human_review": true,
+      "needs_source_review": true
     }
   ],
   "alias": [
