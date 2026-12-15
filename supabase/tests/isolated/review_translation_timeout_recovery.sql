@@ -32,6 +32,7 @@ declare mechanical jsonb:='{}';research jsonb:='{}';begin
 end$$;
 \ir :native_translation_merge
 \ir ../../migrations/99991797324112_review_translation_timeout_recovery.sql
+\ir ../../migrations/99991797324555_review_translation_retry_lookup.sql
 grant usage on schema api_private,auth to anon,authenticated,service_role;
 grant select,update on public.events,public.venues,public.ai_suggestions to service_role;
 grant select,insert on public.admin_review_repairs to service_role;
