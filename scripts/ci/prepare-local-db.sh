@@ -33,9 +33,21 @@ fi
 echo "snapshot: ${HIT:-rebuilt in this run}" >> "$GITHUB_STEP_SUMMARY"
 
 mkdir -p /tmp/migrations && mv supabase/migrations/*.sql /tmp/migrations/
+# Hosted runners can already have a listener on the default database port.
+python3 - <<'PY'
+import pathlib, re, socket
+with socket.socket() as listener:
+    listener.bind(('0.0.0.0', 0))
+    port = listener.getsockname()[1]
+config = pathlib.Path('supabase/config.toml')
+text, count = re.subn(r'(\[db\]\s*\nport = )\d+', rf'\g<1>{port}', config.read_text())
+assert count == 1, 'Expected one local database port'
+config.write_text(text)
+print(f'Local database port: {port}')
+PY
 # PostgREST stays unhealthy until the snapshot creates pgmq_public (config.toml
 # exposes it); it retries the schema cache on its own, so do not wait for it.
-scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
 eval "$(supabase status -o env)"
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
 DB_URL="$DB_URL" node scripts/ci/seed-city-refresh-migration.mjs geo-parents > /tmp/ci-geo-parents.sql
