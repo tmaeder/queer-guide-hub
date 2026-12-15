@@ -123,10 +123,30 @@ do $$begin
  assert jsonb_array_length(api_private.jev_context(md5('venue-case:stale')::uuid)->'candidates')=1,'Exact-name visibility defect not reproduced';
 end$$;
 update public.venues set safety_gated=false where id=md5('canonical-room')::uuid;
+\if :{?legacy_venue_apply}
+do $legacy$
+declare d text;branch text:=$a$if c.family='venue' and k#>>'{payload,venue_id}' is not null then$a$;
+ guard text:=$a$if not api_private.jev_venue_automation_allowed(e) then raise exception 'protected_venue_link';end if;$a$;
+ start_at integer;end_at integer;
+begin
+ d:=pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure);
+ start_at:=position(branch in d)+length(branch);end_at:=position(guard in d)+length(guard);
+ assert end_at>start_at,'Native venue guard missing from positive fixture';
+ execute overlay(d placing '' from start_at for end_at-start_at);
+end $legacy$;
+\endif
 \ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
 do $visibility$
 declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;
 begin
+ foreach label in array array['private','human-field','revision','queue-hold','issue-hold'] loop
+  select * into strict c from public.admin_review_cases where id=md5('venue-case:'||label)::uuid;
+  begin
+   perform api_private.jev_apply(c,jsonb_build_object('action','approve','payload',
+    jsonb_build_object('venue_id',md5('canonical-room')::uuid)),'{}','Fixture protected venue');
+   raise exception 'Protected venue applied';
+  exception when raise_exception then assert sqlerrm='protected_venue_link',label||': '||sqlerrm;end;
+ end loop;
  ctx:=api_private.jev_context(md5('venue-case:stale')::uuid);k:=ctx->'candidates'->0;
  assert k#>>'{payload,venue_id}'=md5('canonical-room')::uuid::text;
  select * into strict c from public.admin_review_cases where id=md5('venue-case:stale')::uuid;
