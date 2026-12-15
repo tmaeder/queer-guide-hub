@@ -99,6 +99,16 @@ if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && 
   done
 fi
 
+# The recovered seller policy was applied after these higher-numbered definitions.
+if [ -f /tmp/migrations/20261215164643_review_independent_seller_links.sql ] && ! grep -qx '20261215164643' snapshot/versions.txt; then
+  for v in 99991797263100 99991797336082; do
+    if ! grep -qx "$v" snapshot/versions.txt; then
+      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/${v}_*.sql
+      echo "$v" >> snapshot/versions.txt
+    fi
+  done
+fi
+
 # Only the PR's NEW migrations: versions production has not applied.
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
