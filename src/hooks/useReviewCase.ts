@@ -31,6 +31,7 @@ export interface ReviewCaseDetails {
 
 interface BusinessRecordEvidence {
   id?: string;
+  updated_at?: string;
   name: string;
   city?: string | null;
   country?: string | null;
@@ -48,6 +49,7 @@ export interface BusinessMergeEvidence {
   surviving_organization: BusinessRecordEvidence | null;
   venue_merge_at: string | null;
   pending_fields: string[];
+  field_transfer?: Record<string, unknown>;
 }
 export const reviewCaseInfo = (item: ReviewItem) => item.meta.review_case as ReviewCaseInfo;
 export function useReviewCase(id: string) {
@@ -161,6 +163,50 @@ export function useCityIdentityDecision() {
         'admin-review-summary',
         'admin-review-machine',
         'city-identity-related',
+      ])
+        void client.invalidateQueries({ queryKey: [key] });
+    },
+  });
+}
+
+export function useBusinessIdentityDecision() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (decision: {
+      caseId: string;
+      fingerprint: string;
+      updatedAt: string;
+      targetId: string;
+      targetUpdatedAt: string;
+      outcome: 'merge' | 'separate';
+      sourceUrl: string;
+      notes: string;
+      confirm: boolean;
+    }) => {
+      const { data, error } = await untypedRpc<{ ok: boolean; message: string }>(
+        'admin_review_business_identity',
+        {
+          p_case_id: decision.caseId,
+          p_fingerprint: decision.fingerprint,
+          p_updated_at: decision.updatedAt,
+          p_target_id: decision.targetId,
+          p_target_updated_at: decision.targetUpdatedAt,
+          p_outcome: decision.outcome,
+          p_source_url: decision.sourceUrl,
+          p_notes: decision.notes.trim() || null,
+          p_confirm: decision.confirm,
+        },
+      );
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(data?.message || 'Business review was not saved.');
+      return data;
+    },
+    onSuccess: () => {
+      for (const key of [
+        'review-case-details',
+        'admin-review',
+        'admin-review-summary',
+        'admin-review-machine',
       ])
         void client.invalidateQueries({ queryKey: [key] });
     },

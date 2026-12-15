@@ -11,7 +11,7 @@ PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inline.sql'
 GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797353238_guide_review_optional_dates.sql'
 EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797356470_review_event_confirmation_persistence.sql'
-REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797357800_review_hidden_region_identity.sql'
+REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797357800_review_inline_identity_decisions.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
@@ -254,6 +254,40 @@ do $$begin
  or has_function_privilege('anon','api_private.confirm_review_event_liveness(uuid,timestamptz)','execute') then raise exception 'Confirmation helper exposed';end if;
 end$$;
 """
+business_fixture = r"""
+create role service_role;
+create table organizations(id uuid primary key,name text,city_id uuid,country_id uuid,primary_venue_id uuid,
+ duplicate_of_id uuid,updated_at timestamptz,claimed_by uuid,safety_gated boolean default false,status text default 'active',
+ slug text,website text,address text,email text,phone text,description text,description_i18n jsonb default '{}',social jsonb default '{}');
+alter table venues add column name text,add column organization_id uuid,add column duplicate_of_id uuid,
+ add column address text,add column website text,add column safety_gated boolean default false,add column closed_at timestamptz;
+create table hotels(id uuid,organization_id uuid);
+create table marketplace_brands(id uuid,organization_id uuid);
+create table marketplace_merchants(id uuid,organization_id uuid);
+create table affiliate_partners(id uuid,organization_id uuid);
+create table news_sources(id uuid,organization_id uuid);
+create table org_slug_redirects(old_slug text primary key,organization_id uuid);
+create table venue_merge_audit(id uuid default gen_random_uuid(),drop_id uuid,keep_id uuid,undone_at timestamptz,created_at timestamptz default now());
+create table entity_merge_audit(id uuid default gen_random_uuid(),entity_type text,keep_id uuid,drop_id uuid,actor uuid,reparented jsonb,details jsonb,undone_at timestamptz);
+create table entity_quality_findings(id bigint primary key,entity_type text,entity_id uuid,dimension text,state text,reason_code text,evidence jsonb,
+ waived_at timestamptz,waived_by uuid,waiver_note text,checked_at timestamptz);
+create or replace function api_private.resolve_business_brand_quality_findings(p_ids bigint[],p_action text,p_note text) returns jsonb language plpgsql as $$begin
+ if not has_any_role_jwt(array['admin'::app_role])then raise exception 'unauthorized';end if;
+ update entity_quality_findings set waived_at=now(),waived_by=auth.uid(),waiver_note=p_note where id=any(p_ids);
+ return '{"ok":true}';end$$;
+create function public.merge_entities(p_type text,p_keep_id uuid,p_drop_id uuid) returns jsonb language sql as $$
+ select public._organization_merge_core(p_keep_id,p_drop_id,auth.uid())$$;
+"""
+business_core_source = (ROOT / 'supabase/migrations/29000101100000_merge_cores_record_moved_rows.sql').read_text()
+business_core = re.search(r'CREATE OR REPLACE FUNCTION public\._organization_merge_core\(.*?end; \$function\$;', business_core_source, re.S).group()
+gap_source = (ROOT / 'supabase/migrations/99991792121194_merge_gap_policy.sql').read_text()
+gap_functions = gap_source.split('CREATE TRIGGER')[0]
+gap_trigger = r"""
+create trigger merge_gap_fields before insert or update of undone_at on entity_merge_audit
+ for each row execute function public.merge_gap_audit_trigger();
+"""
+business_context_source = (ROOT / 'supabase/migrations/99991793933600_review_business_merge_context.sql').read_text()
+business_context = re.search(r'create function api_private\.admin_review_business_merge_context\(.*?\$fn\$;', business_context_source, re.S).group()
 reference_fixture = r"""
 alter table cities add column seo_indexable boolean default false;
 alter table cities add column slug text default 'tmp-fixture';
@@ -291,7 +325,7 @@ create trigger review_geography_applicability before insert or update on geo_cms
 reference_checks = r"""
 select reset_case();
 insert into geo_places values('00000000-0000-0000-0000-000000000020','city');
-insert into venues values('00000000-0000-0000-0000-000000000050','00000000-0000-0000-0000-000000000020');
+insert into venues(id,city_id) values('00000000-0000-0000-0000-000000000050','00000000-0000-0000-0000-000000000020');
 insert into private_links values('00000000-0000-0000-0000-000000000020');
 select expect_error($q$select decide('reference')$q$,'Confirm the affected');
 update cities set seo_indexable=true where name='Placeholder';
@@ -329,6 +363,77 @@ update cities set field_provenance=jsonb_build_object('city_place_audit',jsonb_b
  'fingerprint',geo_cms_fingerprint(id))) where name='Canonical city';
 select expect_error($q$select decide('merge','{}',null,true)$q$,'cannot receive a city merge');
 """
+business_checks = r"""
+create function reset_business() returns void language plpgsql as $$begin
+ perform reset_case();
+ truncate organizations,entity_quality_findings,venue_merge_audit,entity_merge_audit,org_slug_redirects;
+ truncate admin_review_cases,admin_review_repairs,admin_review_decisions;
+ insert into organizations(id,name,city_id,country_id,primary_venue_id,updated_at,slug,website,description) values
+ (md5('source')::uuid,'Earlier business','00000000-0000-0000-0000-000000000020','00000000-0000-0000-0000-000000000010',md5('old-venue')::uuid,'2026-12-01','earlier-business','https://earlier.test/','Verified earlier description'),
+ (md5('target')::uuid,'Surviving business','00000000-0000-0000-0000-000000000020','00000000-0000-0000-0000-000000000010',md5('canonical-venue')::uuid,'2026-12-01','surviving-business','https://surviving.test/',null);
+ insert into venues(id,name,organization_id,duplicate_of_id,city_id)values
+ (md5('old-venue')::uuid,'Earlier venue',md5('source')::uuid,md5('canonical-venue')::uuid,'00000000-0000-0000-0000-000000000020'),
+ (md5('canonical-venue')::uuid,'Surviving venue',md5('target')::uuid,null,'00000000-0000-0000-0000-000000000020');
+ insert into venue_merge_audit(drop_id,keep_id)values(md5('old-venue')::uuid,md5('canonical-venue')::uuid);
+ insert into entity_quality_findings values(101,'organization',md5('source')::uuid,'linkage','pending','linkage_unresolved','{"disposition":"linked"}',null,null,null,now()),
+ (102,'organization',md5('source')::uuid,'contact','fail','contact_missing','{}',null,null,null,now());
+ insert into admin_review_cases values(md5('business-case')::uuid,'business_link','admin',
+ jsonb_build_object('entity_id',md5('source')::uuid,'entity_table','organizations'),
+ jsonb_build_array(jsonb_build_object('queue_type','business-quality','meta',jsonb_build_object('finding_id',101,'evidence',jsonb_build_object('disposition','linked')))),
+ 'fresh',true,now(),'integrity');
+end$$;
+create function decide_business(outcome text,confirmed boolean default false,stamp timestamptz default '2026-12-01',source_url text default 'https://source.test/business') returns jsonb language sql as $$
+ select public.admin_review_business_identity(md5('business-case')::uuid,'fresh',stamp,md5('target')::uuid,'2026-12-01',outcome,source_url,null,confirmed)$$;
+select reset_business();
+select expect_error($q$select decide_business('merge')$q$,'Confirm the business evidence');
+select expect_error($q$select decide_business('merge',true,'2026-11-01')$q$,'Business changed');
+select expect_error($q$select decide_business('separate',false,'2026-12-01','javascript:alert(1)')$q$,'valid source');
+select expect_error($q$select public.admin_review_business_identity(md5('business-case')::uuid,'old','2026-12-01',md5('target')::uuid,'2026-12-01','separate','https://source.test/')$q$,'evidence changed');
+set test.admin='no';select expect_error($q$select decide_business('separate')$q$,'Administrator access');set test.admin='yes';
+set test.source='no';select expect_error($q$select decide_business('separate')$q$,'Business case unavailable');set test.source='yes';
+update organizations set updated_at='2026-12-02'where name='Surviving business';
+select expect_error($q$select decide_business('merge',true)$q$,'Surviving business changed');
+update organizations set updated_at='2026-12-01',safety_gated=true where name='Surviving business';
+select expect_error($q$select decide_business('merge',true)$q$,'Protected business');
+update organizations set safety_gated=false where name='Surviving business';
+update venue_merge_audit set undone_at=now();
+select expect_error($q$select decide_business('merge',true)$q$,'Venue merge relationship changed');
+update venue_merge_audit set undone_at=null;
+update entity_quality_findings set evidence='{"changed":true}'where id=101;
+select expect_error($q$select decide_business('merge',true)$q$,'Business finding changed');
+update entity_quality_findings set evidence='{"disposition":"linked"}'where id=101;
+update organizations set claimed_by=auth.uid()where name='Earlier business';
+select expect_error($q$select decide_business('merge',true)$q$,'Reconcile claims');
+update organizations set claimed_by=null where name='Earlier business';
+insert into hotels values(md5('hotel')::uuid,md5('source')::uuid);
+select expect_error($q$select decide_business('merge',true)$q$,'Related venues');
+truncate hotels;
+select decide_business('merge',true);
+do $$begin
+ if not exists(select 1 from organizations where id=md5('source')::uuid and duplicate_of_id=md5('target')::uuid)
+ or not exists(select 1 from organizations where id=md5('target')::uuid and website='https://surviving.test/'and description='Verified earlier description')
+ or exists(select 1 from venues where organization_id=md5('source')::uuid)
+ or not exists(select 1 from entity_merge_audit where details#>>'{field_transfer,after,description}'='Verified earlier description')
+ or not exists(select 1 from org_slug_redirects where old_slug='earlier-business'and organization_id=md5('target')::uuid)
+ or exists(select 1 from admin_review_cases where active)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null and evidence#>>'{governance_resolution,source_url}'='https://source.test/business')
+ or exists(select 1 from entity_quality_findings where id=102 and waived_at is not null)
+ then raise exception 'Business merge lost native fields, redirects, links, audit or decision scope';end if;
+end$$;
+select reset_business();
+select decide_business('separate');
+select expect_error($q$select decide_business('separate')$q$,'Business case unavailable');
+do $$begin
+ if exists(select 1 from organizations where duplicate_of_id is not null)
+ or not exists(select 1 from venues where organization_id=md5('source')::uuid)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null and evidence#>>'{governance_resolution,outcome}'='separate')
+ or exists(select 1 from entity_quality_findings where id=102 and waived_at is not null)
+ or not exists(select 1 from admin_review_repairs where reason='human_business_identity_separate')
+ or has_function_privilege('anon','public.admin_review_business_identity(uuid,text,timestamptz,uuid,timestamptz,text,text,text,boolean)','execute')
+ or has_function_privilege('authenticated','api_private.admin_review_business_identity(uuid,text,timestamptz,uuid,timestamptz,text,text,text,boolean)','execute')
+ then raise exception 'Separate-business decision changed relationships or widened privileges';end if;
+end$$;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
     data = str(Path(tmp) / 'data')
     socket_dir = os.environ.get('PG_TEST_SOCKET_DIR', tmp)
@@ -342,9 +447,12 @@ with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
         event_schema = event_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
         reference_schema = reference_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
         reference_sql = REFERENCE_MIGRATION.read_text()
-        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks+reference_schema+applicability_function+reference_trigger+reference_sql+reference_sql+reference_checks, text=True, capture_output=True)
+        business_schema = business_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        business_schema = business_schema.replace('create function public.merge_entities', business_core+'\ncreate function public.merge_entities')
+        business_tests = business_checks.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks+reference_schema+applicability_function+reference_trigger+business_schema+gap_functions+gap_trigger+business_context+reference_sql+reference_sql+reference_checks+business_tests, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-2500:] + result.stderr)
-        print('PASS: hidden references preserve links and country/identity guards; event freshness; optional notes/guide dates; place decisions and idempotence')
+        print('PASS: native business merge/separation and guarded hidden references; event freshness; optional notes/guide dates; place decisions and idempotence')
     finally:
         subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)

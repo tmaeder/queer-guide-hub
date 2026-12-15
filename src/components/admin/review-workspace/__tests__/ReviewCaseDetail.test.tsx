@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import type { ReviewCaseDetails } from '@/hooks/useReviewCase';
@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   error: null as Error | null,
   venueQuery: {} as Record<string, unknown>,
   articleRecord: null as Record<string, unknown> | null,
+  saveBusiness: vi.fn(),
 }));
 vi.mock('../CityIdentityReview', () => ({
   CityIdentityReview: () => <div>Inline place decision</div>,
@@ -20,6 +21,11 @@ vi.mock('@/hooks/useReviewCase', () => ({
   reviewCaseInfo: (item: ReviewItem) => item.meta.review_case,
   useReviewCase: () => ({ ...state, isError: !!state.error, isLoading: false, refetch: vi.fn() }),
   useRetryReviewResearch: () => ({ mutate: vi.fn(), isPending: false, error: null }),
+  useBusinessIdentityDecision: () => ({
+    mutateAsync: state.saveBusiness,
+    isPending: false,
+    error: null,
+  }),
 }));
 vi.mock('@/hooks/useVenueMatchReview', () => ({ useVenueMatchReview: () => state.venueQuery }));
 vi.mock('@/hooks/useReviewContext', () => ({
@@ -53,6 +59,7 @@ const item = (family = 'artwork', stage = 'ready'): ReviewItem =>
   }) as unknown as ReviewItem;
 describe('review cases', () => {
   beforeEach(() => {
+    state.saveBusiness.mockReset().mockResolvedValue({ ok: true });
     state.articleRecord = null;
     state.venueQuery = {
       data: {
@@ -390,6 +397,7 @@ describe('review cases', () => {
     expect(evidence.getByText(/Potsdam/)).toBeVisible();
     expect(evidence.getByText(/\+49 30 5550100/)).toBeVisible();
     expect(evidence.getByText(/\+49 331 5550100/)).toBeVisible();
+    fireEvent.click(screen.getByText('Edit business details'));
     expect(
       evidence.getByRole('button', { name: 'Review surviving business details' }),
     ).toBeEnabled();
@@ -398,6 +406,112 @@ describe('review cases', () => {
       'https://venue.test/',
     );
     expect(evidence.queryByRole('link', { name: 'Organization website' })).not.toBeInTheDocument();
+  });
+  it('records separate businesses inline with a source and no note', async () => {
+    state.data!.family = 'business_link';
+    state.data!.business_context = {
+      organization: {
+        id: 'source',
+        name: 'Earlier profile',
+        updated_at: 'source-stamp',
+        website: 'https://source.test/business',
+      },
+      surviving_organization: {
+        id: 'target',
+        name: 'Surviving profile',
+        updated_at: 'target-stamp',
+      },
+      previous_venue: null,
+      surviving_venue: null,
+      venue_merge_at: '2026-12-01',
+      pending_fields: [],
+      field_transfer: {},
+    };
+    const saved = vi.fn();
+    render(
+      <ReviewCaseDetail
+        item={item('business_link', 'research')}
+        busy={false}
+        onDecision={vi.fn()}
+        onSkip={saved}
+        onBack={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Decision'), { target: { value: 'separate' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep businesses separate' }));
+    await waitFor(() => expect(saved).toHaveBeenCalled());
+    expect(state.saveBusiness).toHaveBeenCalledWith(
+      expect.objectContaining({
+        caseId: 'case',
+        fingerprint: 'current',
+        updatedAt: 'source-stamp',
+        targetId: 'target',
+        targetUpdatedAt: 'target-stamp',
+        outcome: 'separate',
+        notes: '',
+        sourceUrl: 'https://source.test/business',
+      }),
+    );
+  });
+  it('shows actual transferred details and blocks stale or unconfirmed business merges', () => {
+    state.data!.family = 'business_link';
+    state.data!.business_context = {
+      organization: {
+        id: 'source',
+        name: 'Earlier profile',
+        updated_at: 'source-stamp',
+        website: 'https://source.test/business',
+      },
+      surviving_organization: {
+        id: 'target',
+        name: 'Surviving profile',
+        updated_at: 'target-stamp',
+      },
+      previous_venue: null,
+      surviving_venue: null,
+      venue_merge_at: '2026-12-01',
+      pending_fields: ['description'],
+      field_transfer: { description: 'Description carried from earlier profile' },
+    };
+    const props = {
+      item: item('business_link', 'research'),
+      busy: false,
+      onDecision: vi.fn(),
+      onSkip: vi.fn(),
+      onBack: vi.fn(),
+    };
+    const { rerender } = render(<ReviewCaseDetail {...props} />);
+    fireEvent.change(screen.getByLabelText('Decision'), { target: { value: 'merge' } });
+    const save = screen.getByRole('button', { name: 'Merge business profiles' });
+    expect(
+      within(screen.getByRole('region', { name: 'Details transferred by merge' })).getByText(
+        'Description carried from earlier profile',
+      ),
+    ).toBeVisible();
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(save).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'javascript:alert(1)' },
+    });
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'https://new-source.test/' },
+    });
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(save).toBeEnabled();
+    state.data!.business_context = {
+      ...state.data!.business_context,
+      surviving_organization: {
+        ...state.data!.business_context.surviving_organization!,
+        updated_at: 'new-stamp',
+      },
+    };
+    rerender(<ReviewCaseDetail {...props} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Business evidence changed');
+    expect(save).toBeDisabled();
+    expect(state.saveBusiness).not.toHaveBeenCalled();
   });
   it('uses live comparison and clears venue selection when case evidence changes', () => {
     state.data!.family = 'venue';

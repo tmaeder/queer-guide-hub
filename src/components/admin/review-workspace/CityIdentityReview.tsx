@@ -379,16 +379,22 @@ export function CityIdentityReview({
         </p>
       )}
       {outcome && (
-        <label htmlFor="place-identity-note" className="block text-sm font-medium">
-          Note (optional)
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">
+            Note (optional)
+          </summary>
+          <label htmlFor="place-identity-note" className="sr-only">
+            Place review note (optional)
+          </label>
           <Textarea
             id="place-identity-note"
             aria-label="Place review note (optional)"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="Anything worth recording (optional)"
+            className="mt-2"
           />
-        </label>
+        </details>
       )}
       {outcome && needsConfirmation && (
         <label htmlFor="place-identity-confirm" className="flex items-start gap-2 text-sm">
