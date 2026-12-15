@@ -3,7 +3,9 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 const state = vi.hoisted(() => ({
-  record: {} as Record<string, unknown>,
+  record: {} as Record<string, unknown> | undefined,
+  loading: false,
+  error: false,
   save: vi.fn(),
   saveHook: vi.fn(),
   editing: vi.fn(),
@@ -13,7 +15,11 @@ vi.mock('@/components/admin/shell/AdminShell', () => ({
 }));
 vi.mock('@/hooks/useReviewContext', () => ({
   reviewInlineFields: () => ['description', 'website', 'ticket_url', 'event_type', 'tags'],
-  useReviewContext: () => ({ data: { record: state.record } }),
+  useReviewContext: () => ({
+    data: { record: state.record },
+    isLoading: state.loading,
+    isError: state.error,
+  }),
   useSaveReviewFields: (...args: unknown[]) => {
     state.saveHook(...args);
     return { mutateAsync: state.save, isPending: false };
@@ -38,6 +44,8 @@ const content = () => (
 beforeEach(() => {
   vi.clearAllMocks();
   state.save.mockResolvedValue(undefined);
+  state.loading = false;
+  state.error = false;
   state.record = {
     id: 'event',
     description: '',
@@ -58,6 +66,23 @@ it('shows concrete checks, source link and a multiline editor for a missing desc
   ).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Edit event fields' })).not.toBeInTheDocument();
   expect(screen.queryByText('Location')).not.toBeInTheDocument();
+});
+it('waits for the current record before claiming its source is missing', () => {
+  state.record = undefined;
+  state.loading = true;
+  const { rerender } = render(content());
+  expect(screen.getByRole('status')).toHaveTextContent('Loading current event fields');
+  expect(screen.queryByText(/No organiser or ticket link/)).not.toBeInTheDocument();
+  state.loading = false;
+  state.record = { description: '', updated_at: '2026-12-14T12:00:00Z' };
+  rerender(content());
+  expect(screen.getByText(/No organiser or ticket link/)).toBeVisible();
+});
+it('does not turn a failed source lookup into a missing-source claim', () => {
+  state.record = undefined;
+  state.error = true;
+  render(content());
+  expect(screen.queryByText(/No organiser or ticket link/)).not.toBeInTheDocument();
 });
 it('keeps a short draft and explains what is needed instead of claiming it was repaired', async () => {
   render(content());
