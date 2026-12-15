@@ -1979,7 +1979,10 @@
         "loadMore": "加载更多行程",
         "loadMoreError": "无法加载更多行程。"
       },
-      "sailed": "已航行"
+      "sailed": "已航行",
+      "moreDates": "其他日期：{{n}}",
+      "moreDatesPast": "其他航次：{{n}}",
+      "moreDatesRest": "另有 {{n}} 个"
     },
     "tour": {
       "title": "旅行与游览",

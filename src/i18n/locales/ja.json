@@ -1979,7 +1979,10 @@
         "loadMore": "さらにクルーズを読み込む",
         "loadMoreError": "これ以上クルーズを読み込めませんでした。"
       },
-      "sailed": "終了"
+      "sailed": "終了",
+      "moreDates": "他の日程: {{n}}",
+      "moreDatesPast": "他の出航: {{n}}",
+      "moreDatesRest": "他 {{n}} 件"
     },
     "tour": {
       "title": "旅行・ツアー",

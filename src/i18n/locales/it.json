@@ -1979,7 +1979,10 @@
         "loadMore": "Carica altri viaggi",
         "loadMoreError": "Impossibile caricare altri viaggi."
       },
-      "sailed": "Conclusa"
+      "sailed": "Conclusa",
+      "moreDates": "Altre date: {{n}}",
+      "moreDatesPast": "Altre partenze: {{n}}",
+      "moreDatesRest": "+{{n}} altre"
     },
     "tour": {
       "title": "Viaggi e tour",
