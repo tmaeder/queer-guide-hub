@@ -135,8 +135,8 @@ export default function EventDetail() {
   const { data: tourDeparture } = useTourDeparture(event?.id);
   const eventOgImage =
     (event ? resolveEntityImage('event', event).url : undefined) || tourDeparture?.image_url;
-  const cruisePhoto =
-    (event?.field_provenance as { cruise_photo?: TourImageMetadata } | null)?.cruise_photo;
+  const cruisePhoto = (event?.field_provenance as { cruise_photo?: TourImageMetadata } | null)
+    ?.cruise_photo;
   const coverCredit =
     tourDeparture?.image_url === eventOgImage
       ? tourDeparture?.image_metadata
