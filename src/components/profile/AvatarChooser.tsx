@@ -22,7 +22,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
-import { cropToAvatarBlob, MAX_SOURCE_BYTES, type PixelCrop } from '@/lib/imageCrop';
+import {
+  cropToAvatarBlob,
+  MAX_SOURCE_BYTES,
+  preparePhotoFile,
+  type PixelCrop,
+} from '@/lib/imageCrop';
 import { cn } from '@/lib/utils';
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
@@ -230,17 +235,29 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
     });
 
   // ---------- Upload path ----------
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/'))
-      return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
     if (file.size > MAX_SOURCE_BYTES)
       return fail(t('settings.avatar.tooLarge', { defaultValue: 'Image too large (max 15 MB).' }));
-    setCropSrc(URL.createObjectURL(file));
-    setCrop({ x: 0, y: 0 });
-    setZoom(1);
+    setBusy(true);
+    try {
+      const imageFile = await preparePhotoFile(file);
+      if (!imageFile.type.startsWith('image/'))
+        return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
+      setCropSrc(URL.createObjectURL(imageFile));
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+    } catch {
+      fail(
+        t('submission.errors.unreadableFile', {
+          defaultValue: "We couldn't read this file. It may be corrupted. Try a different file.",
+        }),
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const saveCrop = async () => {
@@ -407,6 +424,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 accept="image/*"
                 onChange={handleFileSelect}
+                disabled={busy}
               />
             </label>
           ) : (

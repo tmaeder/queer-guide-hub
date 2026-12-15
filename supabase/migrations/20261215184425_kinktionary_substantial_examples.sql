@@ -1,3 +1,17 @@
+-- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+--
+-- Applied to prod as version 20261215184425 with no repo file — the signature of
+-- MCP `apply_migration`, which stamps a version and commits nothing. An applied
+-- version with no file fails migration-versions on every PR in the repo and
+-- makes `db push` refuse to run.
+--
+-- Reconstructed from `schema_migrations.statements`, which holds the PARSED
+-- statements: trailing semicolons are stripped (re-added here) and any original
+-- comment header is NOT recorded, so the reasoning that accompanied this
+-- migration is lost. Verified by md5 against a server-computed digest.
+--
+-- Never re-run: `db push` matches on version and skips an applied one. The file
+-- exists so history is complete and a rebuild from zero works.
 -- Kinktionary vocabulary signal only; non-commercial source licence.
 -- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 -- User requested substantial text on every entry and immediate publication.
@@ -20,4 +34,4 @@ update public.unified_tags t set long_description=x.body,prose_reviewed_at=now()
 <h2>Different from intersex</h2><p>Altersex is not a synonym for being born intersex. Intersex concerns innate variations in sex characteristics; an altersex self-description can instead concern acquired characteristics, desires or fiction. Some people may use both words, but neither label should be assigned solely from the other. The distinction also avoids treating fictional anatomy as an explanation of real intersex bodies.</p>
 <h2>Different from a gender or orientation label</h2><p>A description of sex characteristics does not, by itself, establish a person''s gender, pronouns or sexual orientation. Someone may use altersex alongside a trans, nonbinary or other identity, or primarily when describing a character. For example, a person describing an imagined body and a person describing changes they have actually made may use the same word while referring to very different experiences. Context matters more than assuming one required body type or transition path.</p>')
 ) x(slug,body) where t.slug=x.slug and t.status='active';
-do $check$ begin if (select count(*) from public.unified_tags where slug in ('aftercare-buddy','trauma-informed-consensual-kink-tick','moirail','altersex') and status='active' and long_description like '%<h2>%')<>4 then raise exception 'Rich example publication incomplete';end if;end $check$;
+do $check$ begin if (select count(*) from public.unified_tags where slug in ('aftercare-buddy','trauma-informed-consensual-kink-tick','moirail','altersex') and status='active' and long_description like '%<h2>%')<>4 then raise exception 'Rich example publication incomplete';end if;end $check$;;

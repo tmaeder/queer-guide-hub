@@ -1810,7 +1810,8 @@
         "going": "参加者",
         "programmeSiblings": "プログラムの残り",
         "programme": "プログラム",
-        "itinerary": "旅程"
+        "itinerary": "旅程",
+        "otherDates": "他の日程"
       },
       "calendar": "カレンダー",
       "moreOptions": "その他の操作",
@@ -1979,7 +1980,10 @@
         "loadMore": "さらにクルーズを読み込む",
         "loadMoreError": "これ以上クルーズを読み込めませんでした。"
       },
-      "sailed": "終了"
+      "sailed": "終了",
+      "moreDates": "他の日程: {{n}}",
+      "moreDatesPast": "他の出航: {{n}}",
+      "moreDatesRest": "他 {{n}} 件"
     },
     "tour": {
       "title": "ツアー",
@@ -5415,7 +5419,8 @@
       "emptyOwn": "まだ写真はありません。プロフィールのアバターの横に表示されます。",
       "empty": "まだ写真はありません。",
       "open": "写真を開く",
-      "photoAlt": "メンバーの写真"
+      "photoAlt": "メンバーの写真",
+      "preparing": "写真を準備中…"
     },
     "travelPrefs": {
       "interests": {

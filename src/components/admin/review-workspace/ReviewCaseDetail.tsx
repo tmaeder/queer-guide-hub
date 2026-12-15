@@ -200,13 +200,15 @@ export function ReviewCaseDetail({
   const [automationOpen, setAutomationOpen] = useState(false);
   const [confirmedFingerprint, setConfirmedFingerprint] = useState<string | null>(null);
   const data = query.data;
-  const needsConfirmation =
-    item.risk === 'safety' ||
-    Boolean(
-      item.risk_flags?.requires_confirm ||
-      item.risk_flags?.confirm_may_be_required ||
-      item.risk_flags?.namesake,
-    );
+  const needsConfirmation = [item, data?.item].some(
+    (current) =>
+      current?.risk === 'safety' ||
+      Boolean(
+        current?.risk_flags?.requires_confirm ||
+        current?.risk_flags?.confirm_may_be_required ||
+        current?.risk_flags?.namesake,
+      ),
+  );
   const confirmed = !!data && (!needsConfirmation || confirmedFingerprint === data.fingerprint);
   const members = data?.members ?? [];
   const research = data?.research;
@@ -343,7 +345,14 @@ export function ReviewCaseDetail({
             {info.family === 'business_link' && data.business_context && (
               <BusinessMergeContext
                 value={data.business_context}
+                caseId={info.id}
+                fingerprint={data.fingerprint}
+                busy={decisionPending || query.isFetching || query.isError}
+                onSaved={onSkip}
+                onEditingChange={onEditingChange}
+                requireConfirmation={needsConfirmation}
                 onOpenOrganization={(id) => openEditor('organizations', id)}
+                onOpenVenue={(id) => openEditor('venues', id)}
               />
             )}
             {!['artwork', 'city_identity', 'venue'].includes(info.family) && (
@@ -618,36 +627,37 @@ export function ReviewCaseDetail({
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
-            {(stage === 'ready' || info.family === 'venue') && info.family !== 'city_identity' && (
-              <div className="space-y-2">
-                <div>
-                  <label htmlFor="case-evidence-note" className="text-sm font-medium">
-                    Note (optional)
-                  </label>
-                  <Textarea
-                    id="case-evidence-note"
-                    value={notes}
-                    onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Anything worth recording (optional)"
-                    className="mt-2"
-                  />
-                </div>
-                {needsConfirmation && (
-                  <label className="flex items-start gap-2 text-sm leading-relaxed">
-                    <Checkbox
-                      className="mt-0.5 size-6 shrink-0"
-                      checked={confirmed}
-                      onCheckedChange={(value) =>
-                        setConfirmedFingerprint(value === true && data ? data.fingerprint : null)
-                      }
+            {(stage === 'ready' || info.family === 'venue') &&
+              !['city_identity', 'business_link'].includes(info.family) && (
+                <div className="space-y-2">
+                  <div>
+                    <label htmlFor="case-evidence-note" className="text-sm font-medium">
+                      Note (optional)
+                    </label>
+                    <Textarea
+                      id="case-evidence-note"
+                      value={notes}
+                      onChange={(event) => setNotes(event.target.value)}
+                      placeholder="Anything worth recording (optional)"
+                      className="mt-2"
                     />
-                    {info.family === 'artwork'
-                      ? `I checked all ${selected.length} selected findings. Accepting shared artwork retains the images and records this note for each finding.`
-                      : 'I checked the current record, sources and consequences of this change.'}
-                  </label>
-                )}
-              </div>
-            )}
+                  </div>
+                  {needsConfirmation && (
+                    <label className="flex items-start gap-2 text-sm leading-relaxed">
+                      <Checkbox
+                        className="mt-0.5 size-6 shrink-0"
+                        checked={confirmed}
+                        onCheckedChange={(value) =>
+                          setConfirmedFingerprint(value === true && data ? data.fingerprint : null)
+                        }
+                      />
+                      {info.family === 'artwork'
+                        ? `I checked all ${selected.length} selected findings. Accepting shared artwork retains the images and records this note for each finding.`
+                        : 'I checked the current record, sources and consequences of this change.'}
+                    </label>
+                  )}
+                </div>
+              )}
             <details onToggle={(event) => setAutomationOpen(event.currentTarget.open)}>
               <summary className="cursor-pointer text-sm text-muted-foreground">
                 Automation details
