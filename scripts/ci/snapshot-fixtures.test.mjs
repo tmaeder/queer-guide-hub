@@ -90,17 +90,25 @@ test('glossary capture fixtures preserve native identity checks and existing rec
     ]);
     started = true;
     sql(`create table public.unified_tags(id uuid primary key,name text not null,slug text unique not null,
-      publication_role text not null,seo_indexable boolean,description text);
+      publication_role text not null,seo_indexable boolean,description text,status text default 'active',
+      deprecated_at timestamptz,human_reviewed boolean,is_adult boolean,is_sensitive boolean,
+      check ((status='active')=(deprecated_at is null)));
       create table public.tag_categories(id uuid,slug text);
       create table public._kink_copy as select * from jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
         n(slug text,expected_id uuid,category_id uuid,category_slug text);
       insert into public.tag_categories(slug) select distinct category_slug from _kink_copy where category_id is null;
-      insert into public.unified_tags values(${literal(rows[0].expected_id)},'Existing reviewed record',${literal(rows[0].slug)},'utility',true,'Preserve exact description');
+      insert into public.unified_tags(id,name,slug,publication_role,seo_indexable,description)
+      values(${literal(rows[0].expected_id)},'Existing reviewed record',${literal(rows[0].slug)},'utility',true,'Preserve exact description');
       create table original as select * from unified_tags;`);
     assert.throws(() => sql(guard), /Canonical identity changed since capture/);
     sql(seed);
     sql(seed);
     sql(guard);
+    assert.equal(sql(`select count(*) from unified_tags t join jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
+      n(expected_id uuid,name text,adult boolean) on n.expected_id=t.id
+      where t.id<>${literal(rows[0].expected_id)} and (t.name is distinct from n.name
+        or t.is_adult is distinct from n.adult or t.is_sensitive is distinct from n.adult
+        or t.status<>'deprecated' or t.human_reviewed or t.seo_indexable)`).trim(), '0');
     assert.equal(sql('select count(*) from unified_tags').trim(), String(rows.length));
     assert.equal(
       sql(

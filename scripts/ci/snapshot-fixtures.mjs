@@ -139,19 +139,21 @@ export function glossaryCaptureSeedSql(databaseUrl, migration) {
       if (
         !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(row.expected_id) ||
         typeof row.slug !== 'string' ||
-        !/^[a-z0-9][a-z0-9-]*$/.test(row.slug)
+        !/^[a-z0-9][a-z0-9-]*$/.test(row.slug) ||
+        typeof row.name !== 'string' ||
+        typeof row.adult !== 'boolean'
       ) {
         throw new Error('Invalid captured glossary identity');
       }
-      return { id: row.expected_id, slug: row.slug };
+      return { id: row.expected_id, slug: row.slug, name: row.name, adult: row.adult };
     });
   // Only fill absent identities. Existing conflicting IDs/slugs must still fail
   // the unchanged migration guard; no captured prose or review state is seeded.
   return `begin;
 set local session_replication_role='replica';
-insert into public.unified_tags(id,name,slug,publication_role,seo_indexable)
-select n.id,'CI synthetic glossary '||n.slug,n.slug,'utility',false
-from jsonb_to_recordset(${literal(JSON.stringify(identities))}::jsonb) n(id uuid,slug text)
+insert into public.unified_tags(id,name,slug,status,deprecated_at,human_reviewed,publication_role,seo_indexable,is_adult,is_sensitive)
+select n.id,n.name,n.slug,'deprecated',now(),false,'utility',false,n.adult,n.adult
+from jsonb_to_recordset(${literal(JSON.stringify(identities))}::jsonb) n(id uuid,slug text,name text,adult boolean)
 where not exists(select 1 from public.unified_tags t where t.id=n.id or t.slug=n.slug);
 commit;`;
 }

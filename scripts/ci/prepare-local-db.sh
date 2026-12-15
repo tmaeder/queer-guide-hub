@@ -130,9 +130,6 @@ if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && 
 fi
 
 # Only the PR's NEW migrations: versions production has not applied.
-# Anonymous snapshots omit gated tags required by historical identity guards.
-DB_URL="$DB_URL" node scripts/ci/seed-glossary-migrations.mjs > /tmp/ci-glossary-dependencies.sql
-psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-glossary-dependencies.sql
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
