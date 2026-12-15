@@ -6,6 +6,58 @@ import { render, screen } from '@testing-library/react';
 import { EntityPreviewCard } from '../EntityPreviewCard';
 
 describe('EntityPreviewCard', () => {
+  it('shows the actual target of a tag suggestion using a singular source type', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          {
+            queue_type: 'tags',
+            entity_table: 'event',
+            title: 'berlin',
+            meta: { reason: 'Check source' },
+          } as never
+        }
+        entityData={{ name: 'Berlin Pride opening', description: 'Target event details' }}
+      />,
+    );
+    expect(screen.getByText('Berlin Pride opening')).toBeVisible();
+    expect(screen.getByText('Target event details')).toBeVisible();
+    expect(screen.getByText('Check source')).toBeVisible();
+  });
+  it('shows identical article prose once and keeps differing proposed prose visible', () => {
+    const item = {
+      queue_type: 'news-quality',
+      entity_table: 'news_articles',
+      title: 'Article',
+      meta: {},
+    } as never;
+    const { rerender } = render(
+      <EntityPreviewCard
+        item={item}
+        entityData={{
+          content: 'Current article text.',
+          quality_decision: { reason: 'Check sourcing', cleaned_body: 'Current article text.' },
+        }}
+      />,
+    );
+    expect(screen.getAllByText('Current article text.')).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Article quality findings' })).not.toHaveTextContent(
+      'Current article text.',
+    );
+    rerender(
+      <EntityPreviewCard
+        item={item}
+        entityData={{
+          content: 'Current article text.',
+          quality_decision: { reason: 'Check sourcing', cleaned_body: 'Changed article text.' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Proposed article text' })).toHaveTextContent(
+      'Changed article text.',
+    );
+    expect(screen.getAllByText('Current article text.')).toHaveLength(1);
+  });
   it('shows actual guide prose for CMS publication review', () => {
     render(
       <EntityPreviewCard
@@ -16,11 +68,23 @@ describe('EntityPreviewCard', () => {
           dek: 'Short guide introduction',
           intro_md: 'Guide prose under review',
           pick_count: 3,
+          review_sections: ['Detailed guide section'],
+          review_picks: [
+            {
+              name: 'Named guide pick',
+              rationale: 'Evidence for the pick',
+              safety_note: 'Access restriction',
+            },
+          ],
         }}
       />,
     );
     expect(screen.getByText('Guide prose under review')).toBeVisible();
     expect(screen.getByText('Guide picks')).toBeVisible();
+    expect(screen.getByText('Detailed guide section')).toBeVisible();
+    expect(screen.getByText('Named guide pick')).toBeVisible();
+    expect(screen.getByText('Evidence for the pick')).toBeVisible();
+    expect(screen.getByText('Access restriction')).toBeVisible();
   });
   it('keeps tag suggestions visible alongside their current target record', () => {
     render(
