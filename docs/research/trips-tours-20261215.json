@@ -4344,7 +4344,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-maldive-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-maldive-2027/",
       "source_name": "MyGayTour",
-      "title": "MALDIVE",
+      "title": "Maldives",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Maldives"
@@ -4365,7 +4365,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "MALDIVE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/10/mygaytour_maldive_viaggio-1024x683.webp",
       "image_metadata": {
@@ -10784,7 +10786,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-mercatini-di-natale-alsazia-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-mercatini-di-natale-alsazia-2027/",
       "source_name": "MyGayTour",
-      "title": "MERCATINI di NATALE in ALSAZIA",
+      "title": "Christmas Markets in Alsace",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "France"
@@ -10805,7 +10807,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "MERCATINI di NATALE in ALSAZIA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/10/mygaytour_viaggio_gruppo_mercatini_natale_alsazia_gay-1024x571.webp",
       "image_metadata": {
@@ -10819,7 +10823,7 @@
       "source_key": "mygaytour:tour/weekend-gay-barcellona-sitges",
       "source_url": "https://mygaytour.com/tour/weekend-gay-barcellona-sitges/",
       "source_name": "MyGayTour",
-      "title": "Weekend Gay BARCELLONA & SITGES",
+      "title": "Gay Weekend in Barcelona & Sitges",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Spain"
@@ -10840,7 +10844,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Gay BARCELLONA & SITGES"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/imp-266-d2cc32a1-545c-4fe6-aba0-70aed9620c93.webp",
       "image_metadata": {
@@ -10854,7 +10860,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-lapponia-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-lapponia-2027/",
       "source_name": "MyGayTour",
-      "title": "LAPPONIA",
+      "title": "Lapland",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Finland"
@@ -10875,7 +10881,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "LAPPONIA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_lapponia_viaggio_orizzontale-1024x572.webp",
       "image_metadata": {
@@ -10889,7 +10897,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-islanda-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-islanda-2027/",
       "source_name": "MyGayTour",
-      "title": "ISLANDA",
+      "title": "Iceland",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Iceland"
@@ -10910,7 +10918,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "ISLANDA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/10/mygaytour_viaggio_gruppo_islanda_gay-1024x572.webp",
       "image_metadata": {
@@ -10994,7 +11004,7 @@
       "source_key": "mygaytour:tour/weekend-gay-malaga-torremolinos",
       "source_url": "https://mygaytour.com/tour/weekend-gay-malaga-torremolinos/",
       "source_name": "MyGayTour",
-      "title": "Weekend Gay MALAGA & TORREMOLINOS",
+      "title": "Gay Weekend in Malaga & Torremolinos",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Spain"
@@ -11015,7 +11025,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Gay MALAGA & TORREMOLINOS"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gay_torremolinos_weekend-1024x559.webp",
       "image_metadata": {
@@ -11029,7 +11041,7 @@
       "source_key": "mygaytour:tour/fin-de-semaine-gay-malaga-torremolinos",
       "source_url": "https://mygaytour.com/tour/fin-de-semaine-gay-malaga-torremolinos/",
       "source_name": "MyGayTour",
-      "title": "Fin de Semaine GAY à MALAGA & TORREMOLINOS",
+      "title": "Gay Weekend in Malaga & Torremolinos",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Spain"
@@ -11050,7 +11062,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "fr": "Fin de Semaine GAY à MALAGA & TORREMOLINOS"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gay_malaga_weekend-1024x572.webp",
       "image_metadata": {
@@ -11064,7 +11078,7 @@
       "source_key": "mygaytour:tour/fin-de-semana-gay-paris",
       "source_url": "https://mygaytour.com/tour/fin-de-semana-gay-paris/",
       "source_name": "MyGayTour",
-      "title": "14/Mayo/2027 - 16/Mayo/2027 • Fin de Semana GAY en PARÍS",
+      "title": "14–16 May 2027 • Gay Weekend in Paris",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "France"
@@ -11085,7 +11099,9 @@
       "schedule_note": "Dates arranged with operator.",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "es": "14/Mayo/2027 - 16/Mayo/2027 • Fin de Semana GAY en PARÍS"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.\n\nDates arranged with operator.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/IMG_8774-1024x572.webp",
       "image_metadata": {
@@ -11134,7 +11150,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-oktoberfest-monaco-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-oktoberfest-monaco-2027/",
       "source_name": "MyGayTour",
-      "title": "GAY OKTOBERFEST a Monaco di Baviera",
+      "title": "Gay Oktoberfest in Munich",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Germany"
@@ -11155,7 +11171,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "GAY OKTOBERFEST a Monaco di Baviera"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/10/mygaytour-gay-events-gay-oktoberfest-munich-viaggio-di-gruppo-world-mappers-1-1024x413.webp",
       "image_metadata": {
@@ -11204,7 +11222,7 @@
       "source_key": "mygaytour:tour/weekend-donne-queer-atene",
       "source_url": "https://mygaytour.com/tour/weekend-donne-queer-atene/",
       "source_name": "MyGayTour",
-      "title": "Weekend Donne Queer ATENE",
+      "title": "Queer Women’s Weekend in Athens",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Greece"
@@ -11225,7 +11243,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Donne Queer ATENE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_queer_lesbo_atene_weekend-1024x572.webp",
       "image_metadata": {
@@ -11239,7 +11259,7 @@
       "source_key": "mygaytour:tour/weekend-gay-berlino",
       "source_url": "https://mygaytour.com/tour/weekend-gay-berlino/",
       "source_name": "MyGayTour",
-      "title": "Weekend Gay BERLINO",
+      "title": "Gay Weekend in Berlin",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Germany"
@@ -11260,7 +11280,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Gay BERLINO"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gay_berlin_weekend-1024x572.webp",
       "image_metadata": {
@@ -11274,7 +11296,7 @@
       "source_key": "mygaytour:tour/weekend-gay-vienna",
       "source_url": "https://mygaytour.com/tour/weekend-gay-vienna/",
       "source_name": "MyGayTour",
-      "title": "Weekend Gay VIENNA",
+      "title": "Gay Weekend in Vienna",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Austria"
@@ -11295,7 +11317,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Gay VIENNA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_viaggio_gay_vienna_weekend_2-1024x572.webp",
       "image_metadata": {
@@ -11309,7 +11333,7 @@
       "source_key": "mygaytour:tour/fin-de-semaine-gay-vienne",
       "source_url": "https://mygaytour.com/tour/fin-de-semaine-gay-vienne/",
       "source_name": "MyGayTour",
-      "title": "Fin de Semaine GAY à VIENNE",
+      "title": "Gay Weekend in Vienna",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Austria"
@@ -11330,7 +11354,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "fr": "Fin de Semaine GAY à VIENNE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_viaggio_gay_vienna_weekend_3-1024x559.webp",
       "image_metadata": {
@@ -11344,7 +11370,7 @@
       "source_key": "mygaytour:tour/fin-de-semana-gay-viena",
       "source_url": "https://mygaytour.com/tour/fin-de-semana-gay-viena/",
       "source_name": "MyGayTour",
-      "title": "21/Mayo/2027 - 23/Mayo/2027 • Fin de Semana GAY en VIENA",
+      "title": "21–23 May 2027 • Gay Weekend in Vienna",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Austria"
@@ -11365,7 +11391,9 @@
       "schedule_note": "Dates arranged with operator.",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "es": "21/Mayo/2027 - 23/Mayo/2027 • Fin de Semana GAY en VIENA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.\n\nDates arranged with operator.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_viaggio_gay_vienna_weekend-1024x572.webp",
       "image_metadata": {
@@ -11379,7 +11407,7 @@
       "source_key": "mygaytour:tour/weekend-gay-lisbona",
       "source_url": "https://mygaytour.com/tour/weekend-gay-lisbona/",
       "source_name": "MyGayTour",
-      "title": "Weekend Gay LISBONA",
+      "title": "Gay Weekend in Lisbon",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Portugal"
@@ -11400,7 +11428,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Weekend Gay LISBONA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gay_lisbona_weekend-1024x559.webp",
       "image_metadata": {
@@ -11414,7 +11444,7 @@
       "source_key": "mygaytour:tour/fin-de-semaine-gay-lisbonne",
       "source_url": "https://mygaytour.com/tour/fin-de-semaine-gay-lisbonne/",
       "source_name": "MyGayTour",
-      "title": "25/Juin/2027 - 27/Juin/2027 • Fin de Semaine GAY à LISBONNE",
+      "title": "25–27 June 2027 • Gay Weekend in Lisbon",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Portugal"
@@ -11435,7 +11465,9 @@
       "schedule_note": "Dates arranged with operator.",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "fr": "25/Juin/2027 - 27/Juin/2027 • Fin de Semaine GAY à LISBONNE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.\n\nDates arranged with operator.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_viaggio_gay_lisbon_weekend_3-1024x559.webp",
       "image_metadata": {
@@ -11449,7 +11481,7 @@
       "source_key": "mygaytour:tour/fin-de-semana-gay-lisboa",
       "source_url": "https://mygaytour.com/tour/fin-de-semana-gay-lisboa/",
       "source_name": "MyGayTour",
-      "title": "Fin de Semana GAY en LISBOA",
+      "title": "Gay Weekend in Lisbon",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Portugal"
@@ -11470,7 +11502,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "es": "Fin de Semana GAY en LISBOA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_weekend_gay_lisbon_group-1024x559.webp",
       "image_metadata": {
@@ -11484,7 +11518,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-messico-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-messico-2027/",
       "source_name": "MyGayTour",
-      "title": "MESSICO",
+      "title": "Mexico",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Mexico"
@@ -11505,7 +11539,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "MESSICO"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gruppo_messico_gay-1024x559.webp",
       "image_metadata": {
@@ -11519,7 +11555,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-cina-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-cina-2027/",
       "source_name": "MyGayTour",
-      "title": "CINA",
+      "title": "China",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "China"
@@ -11540,7 +11576,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "CINA"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/11/mygaytour_viaggio_gruppo_cina_gay-scaled-e1793720359569-1024x462.webp",
       "image_metadata": {
@@ -11554,7 +11592,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-gay-isole-faroe-2027",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-gay-isole-faroe-2027/",
       "source_name": "MyGayTour",
-      "title": "ISOLE FAROE",
+      "title": "Faroe Islands",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Denmark"
@@ -11575,7 +11613,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "ISOLE FAROE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/10/mygaytour_viaggio_gruppo_isole_faroe_gay-1024x572.webp",
       "image_metadata": {
@@ -11589,7 +11629,7 @@
       "source_key": "mygaytour:tour/viaggio-gruppo-capodanno-gay-trentino-alto-adige",
       "source_url": "https://mygaytour.com/tour/viaggio-gruppo-capodanno-gay-trentino-alto-adige/",
       "source_name": "MyGayTour",
-      "title": "Capodanno Gay in TRENTINO - ALTO ADIGE",
+      "title": "Gay New Year in Trentino–South Tyrol",
       "summary": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "destinations": [
         "Italy"
@@ -11610,7 +11650,9 @@
       "schedule_note": "",
       "published": true,
       "alternate_urls": [],
-      "title_i18n": {},
+      "title_i18n": {
+        "it": "Capodanno Gay in TRENTINO - ALTO ADIGE"
+      },
       "description": "LGBTQ+ travel offering listed by MyGayTour. See source for programme and booking.",
       "image_url": "https://mygaytour.com/wp-content/uploads/2026/12/mygaytour_capodanno_gay_viaggio_di_gruppo-1024x576.webp",
       "image_metadata": {

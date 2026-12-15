@@ -22,6 +22,16 @@ do $$ begin
  if exists(select 1 from tour_departures where nullif(image_metadata->>'credit','') is null or nullif(image_metadata->>'source_url','') is null) then raise exception 'Photo provenance missing'; end if;
  if exists(select 1 from tour_departures where description='') then raise exception 'Localized description source missing'; end if;
  if exists(select 1 from tour_departures where title ilike '%Plätze%') then raise exception 'German availability in English title'; end if;
+ if (select title from tour_departures where source_key='mygaytour:tour/viaggio-gruppo-gay-cina-2027') <> 'China'
+  or (select title from tour_departures where source_key='mygaytour:tour/weekend-donne-queer-atene') <> 'Queer Women’s Weekend in Athens'
+  or (select title from tour_departures where source_key='mygaytour:tour/fin-de-semaine-gay-lisbonne') <> '25–27 June 2027 • Gay Weekend in Lisbon'
+ then raise exception 'Non-English source title in English catalogue'; end if;
+ if (select title_i18n->>'it' from tour_departures where source_key='mygaytour:tour/viaggio-gruppo-gay-cina-2027') <> 'CINA'
+ then raise exception 'Original Italian title lost'; end if;
+ if exists(select 1 from tour_departures t join events e on e.id=t.event_id where t.source_key='mygaytour:tour/viaggio-gruppo-gay-cina-2027' and e.title not in(t.title,t.source_name||': '||t.title))
+ then raise exception 'Native calendar kept non-English source title'; end if;
+ if exists(select 1 from tour_departures t join events e on e.id=t.event_id where e.data_source='trips-tours' and e.title not in(t.title,t.source_name||': '||t.title) and e.title in(t.title_i18n->>'de',t.source_name||': '||(t.title_i18n->>'de')))
+ then raise exception 'Native calendar kept German source title'; end if;
  if (select count(*) from i18n_translation_targets where table_name='tour_departures') <> 20 then raise exception 'Translation pipeline targets missing'; end if;
  perform public.merge_i18n_translation('tour_departures',(select id from tour_departures limit 1),'description','de','Deutsche Beschreibung');
  if not exists(select 1 from tour_departures where description_i18n->>'de'='Deutsche Beschreibung') then raise exception 'Translation write failed'; end if;

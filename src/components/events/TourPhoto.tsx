@@ -15,7 +15,7 @@ export function TourPhotoCredit({
   const { t, i18n } = useTranslation();
   if (!metadata?.credit) return null;
   const linkClass =
-    'relative z-10 inline-flex min-h-6 items-center underline decoration-border underline-offset-2';
+    'no-underline relative z-10 inline-flex min-h-6 items-center hover:underline decoration-border underline-offset-2';
   const credit = t('events.tour.photoSource', { source: metadata.credit });
   return (
     <div className={cn('text-2xs text-muted-foreground', className)}>
