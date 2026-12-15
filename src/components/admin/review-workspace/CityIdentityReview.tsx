@@ -237,7 +237,7 @@ export function CityIdentityReview({
             setConfirmedEvidence(null);
             setMessage('');
           }}
-          className="min-h-11 w-full rounded-element border border-input bg-background px-3"
+          className="min-h-11 w-full rounded-element border border-input bg-background px-4"
           disabled={busy || mutation.isPending}
         >
           <option value="">Choose what this record represents</option>
@@ -261,9 +261,10 @@ export function CityIdentityReview({
             Search an address or move the map pin. Location fields fill automatically. Save here to
             rerun verification; unverified places remain under review.
           </p>
-          <label className="block text-sm font-medium">
+          <label htmlFor="place-identity-name" className="block text-sm font-medium">
             Place name
             <Input
+              id="place-identity-name"
               aria-label="Place name"
               value={text(draft.name)}
               onChange={(event) => setDraft((old) => ({ ...old, name: event.target.value }))}
@@ -274,9 +275,10 @@ export function CityIdentityReview({
             onChange={setDraft}
             onResolvingChange={setResolving}
           />
-          <label className="block text-sm font-medium">
+          <label htmlFor="place-identity-wikidata" className="block text-sm font-medium">
             Wikidata identifier (if known)
             <Input
+              id="place-identity-wikidata"
               aria-label="Wikidata identifier"
               placeholder="Q…"
               value={text(draft.wikidata_qid)}
@@ -285,9 +287,10 @@ export function CityIdentityReview({
               }
             />
           </label>
-          <label className="block text-sm font-medium">
+          <label htmlFor="place-identity-website" className="block text-sm font-medium">
             Official website (if known)
             <Input
+              id="place-identity-website"
               aria-label="Official website"
               value={text(draft.official_website)}
               onChange={(event) =>
@@ -298,7 +301,7 @@ export function CityIdentityReview({
         </div>
       )}
       {outcome === 'merge' && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <p className="text-sm">
             Choose the correct city. Its record remains; this placeholder redirects to it. All
             linked records move together.
@@ -311,7 +314,7 @@ export function CityIdentityReview({
           />
           <select
             aria-label="Correct city"
-            className="min-h-11 w-full rounded-element border border-input bg-background px-3"
+            className="min-h-11 w-full rounded-element border border-input bg-background px-4"
             value={targetId}
             onChange={(event) => {
               setTargetId(event.target.value);
@@ -329,7 +332,7 @@ export function CityIdentityReview({
           </select>
           {lookup.error && <p role="alert">City search failed. Change the search to retry.</p>}
           {target.data?.record && (
-            <div aria-label="Selected city comparison" className="rounded-element bg-muted p-3">
+            <div aria-label="Selected city comparison" className="rounded-element bg-muted p-4">
               <p className="font-semibold">{String(target.data.record.name)}</p>
               <p>{target.data.location}</p>
               <p className="text-sm">
@@ -353,9 +356,10 @@ export function CityIdentityReview({
         </p>
       )}
       {outcome && (
-        <label className="block text-sm font-medium">
+        <label htmlFor="place-identity-note" className="block text-sm font-medium">
           Note (optional)
           <Textarea
+            id="place-identity-note"
             aria-label="Place review note (optional)"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
@@ -364,8 +368,9 @@ export function CityIdentityReview({
         </label>
       )}
       {needsConfirmation && (
-        <label className="flex items-start gap-2 text-sm">
+        <label htmlFor="place-identity-confirm" className="flex items-start gap-2 text-sm">
           <Checkbox
+            id="place-identity-confirm"
             checked={confirmed}
             onCheckedChange={(value) =>
               setConfirmedEvidence(value === true ? confirmationEvidence : null)

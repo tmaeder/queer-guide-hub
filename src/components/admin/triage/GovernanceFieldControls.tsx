@@ -405,7 +405,7 @@ export function GovernanceLocationField({
   }, [cities, currentCountry, value, onChange]);
 
   async function selectCountry(country: CountryOption) {
-    const next = {
+    const next: Record<string, unknown> = {
       ...value,
       [countryKey]:
         countryKey === 'country' && currentCountryValue.length !== 2 ? country.name : country.code,
@@ -479,7 +479,7 @@ export function GovernanceLocationField({
                 <li key={match.id}>
                   <button
                     type="button"
-                    className="min-h-10 w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                    className="min-h-10 w-full px-4 py-2 text-left text-sm hover:bg-muted"
                     onClick={() => void autofill.selectMatch(match)}
                   >
                     {match.place_name}

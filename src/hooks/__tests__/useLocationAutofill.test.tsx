@@ -189,6 +189,20 @@ it('ignores a response after the address has changed again', async () => {
   await act(async () => resolve({ data: { features: [match()] }, error: null }));
   expect(result.current.value).toEqual({ address: 'New address, Geneva', country: 'CH' });
 });
+it('hides stale suggestions and ignores a saved selection callback after editing the address', async () => {
+  const second = match({ id: 'two' });
+  mocks.invoke.mockResolvedValue({ data: { features: [match(), second] }, error: null });
+  const { result } = mount({ address: 'Teststrasse 12', country: 'CH' });
+  await settle();
+  expect(result.current.matches).toHaveLength(2);
+  const select = result.current.selectMatch;
+  act(() => result.current.setValue({ address: 'New address, Geneva', country: 'CH' }));
+  expect(result.current.matches).toHaveLength(0);
+  await act(async () => {
+    await select(second);
+  });
+  expect(result.current.value).toEqual({ address: 'New address, Geneva', country: 'CH' });
+});
 it('does not fill coordinates in a country that conflicts with existing context', async () => {
   mocks.invoke.mockResolvedValue({
     data: {

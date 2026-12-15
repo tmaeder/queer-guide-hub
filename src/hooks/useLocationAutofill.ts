@@ -60,13 +60,12 @@ export function useLocationAutofill(
     context: string;
   } | null>(null);
   const completed = useRef('');
-  const matchesSource = useRef('');
-  const loadingSource = useRef('');
   const [state, setState] = useState<{
+    source: string;
     loading: boolean;
     message: string;
     matches: LocationMatch[];
-  }>({ loading: false, message: '', matches: [] });
+  }>({ source: '', loading: false, message: '', matches: [] });
   useEffect(() => {
     latest.current = { value, onChange, countryCode };
   }, [value, onChange, countryCode]);
@@ -92,6 +91,7 @@ export function useLocationAutofill(
       completed.current = anchor(next);
       latest.current.onChange(next);
       setState({
+        source: JSON.stringify([anchor(next), latest.current.countryCode]),
         loading: false,
         message: 'Location filled automatically. Check the address and map pin.',
         matches: [],
@@ -140,12 +140,12 @@ export function useLocationAutofill(
       return;
     if (!validPoint && address.length < 4) return;
     let cancelled = false;
-    loadingSource.current = key;
     void Promise.resolve().then(() => {
-      if (!cancelled) setState({ loading: true, message: 'Filling location…', matches: [] });
+      if (!cancelled)
+        setState({ source: key, loading: true, message: 'Filling location…', matches: [] });
     });
     const timer = window.setTimeout(async () => {
-      setState({ loading: true, message: 'Filling location…', matches: [] });
+      setState({ source: key, loading: true, message: 'Filling location…', matches: [] });
       try {
         if (validPoint && !addressChanged && !pointChanged && !contextChanged && !missingDetails) {
           const { default: timezone } = await import('tz-lookup');
@@ -156,7 +156,12 @@ export function useLocationAutofill(
           };
           completed.current = anchor(next);
           latest.current.onChange(next);
-          setState({ loading: false, message: 'Timezone filled from coordinates.', matches: [] });
+          setState({
+            source: JSON.stringify([anchor(next), latest.current.countryCode]),
+            loading: false,
+            message: 'Timezone filled from coordinates.',
+            matches: [],
+          });
           return;
         }
         const { data, error } = await supabase.functions.invoke('mapbox-geocoding', {
@@ -208,8 +213,8 @@ export function useLocationAutofill(
             () => !cancelled,
           );
         else {
-          matchesSource.current = key;
           setState({
+            source: key,
             loading: false,
             message: usable.length
               ? 'Choose the matching address to fill location.'
@@ -220,6 +225,7 @@ export function useLocationAutofill(
       } catch {
         if (!cancelled)
           setState({
+            source: key,
             loading: false,
             message: 'Location lookup unavailable. Existing values kept; edit address to retry.',
             matches: [],
@@ -233,10 +239,16 @@ export function useLocationAutofill(
   }, [key, apply]);
   return {
     ...state,
-    loading: state.loading && loadingSource.current === key,
-    matches: matchesSource.current === key ? state.matches : [],
+    loading: state.loading && state.source === key,
+    matches: state.source === key ? state.matches : [],
+    message: state.source === key ? state.message : '',
     selectMatch: (match: LocationMatch) => {
-      if (matchesSource.current !== key || !state.matches.includes(match)) return;
+      if (
+        state.source !==
+          JSON.stringify([anchor(latest.current.value), latest.current.countryCode]) ||
+        !state.matches.includes(match)
+      )
+        return;
       const selectedKey = anchor(latest.current.value);
       return apply(match, true, false, () => anchor(latest.current.value) === selectedKey);
     },

@@ -17,7 +17,7 @@ const item = {
   entity_id: 'city',
   meta: { review_case: { id: 'case' } },
   risk_flags: {},
-} as ReviewItem;
+} as unknown as ReviewItem;
 const city = {
   id: 'city',
   name: 'Zürich',

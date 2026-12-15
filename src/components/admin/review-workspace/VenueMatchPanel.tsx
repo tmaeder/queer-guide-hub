@@ -91,7 +91,7 @@ function EventLocationForm({
   return (
     <section
       aria-label="Correct event location"
-      className="space-y-3 rounded-element border border-border p-3"
+      className="space-y-4 rounded-element border border-border p-4"
     >
       <h4 className="font-semibold">Correct event location</h4>
       <p className="text-sm">

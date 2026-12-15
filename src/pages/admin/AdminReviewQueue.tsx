@@ -581,7 +581,7 @@ function StandardReviewQueue() {
                               key={group.key}
                               role="group"
                               aria-label={`${group.question} — ${group.description}`}
-                              className="mb-3 overflow-hidden rounded-element border border-border"
+                              className="mb-4 overflow-hidden rounded-element border border-border"
                             >
                               <ReviewGroupHeader
                                 question={group.question}
@@ -820,7 +820,7 @@ function StandardReviewQueue() {
             </AlertDialogDescription>
             <ul
               aria-label="Reviews included in this group"
-              className="mt-3 max-h-60 overflow-y-auto divide-y divide-border text-sm"
+              className="mt-4 max-h-60 overflow-y-auto divide-y divide-border text-sm"
             >
               {cohort.map((item) => (
                 <li className="py-2" key={reviewKey(item)}>

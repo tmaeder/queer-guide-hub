@@ -306,9 +306,7 @@ export function ReviewCaseDetail({
                 <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
                   {info.family === 'artwork'
                     ? 'Shared artwork can be valid for a series or organizer. Compare the actual image, event dates and source pages. Exclude any event that needs a different decision.'
-                    : info.family === 'venue'
-                      ? 'Compare the supplied venue name and address with canonical candidates. A link changes the event’s venue relationship; it does not create a new venue.'
-                      : null}
+                    : null}
                 </p>
               </div>
             )}
