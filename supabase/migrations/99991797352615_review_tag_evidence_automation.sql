@@ -50,7 +50,7 @@ grant execute on function api_private.tag_review_automation_context(uuid,boolean
 do $context$
 declare d text;
  anchor text:=$a$select coalesce(jsonb_agg(distinct x),'[]') into urls from ($a$;
- url_anchor text:=$a$union all select to_jsonb(e->>'website') where e->>'website' like 'https://%'$a$;
+ url_anchor text:=$a$union all select to_jsonb(e->>'website') where e->>'website'$a$;
 begin
  d:=regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g');
  if (length(d)-length(replace(d,anchor,'')))/length(anchor)<>1
