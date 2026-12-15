@@ -18,6 +18,14 @@ export function useEntityData(item: TriageItem) {
         'cities',
         'countries',
         'marketplace_listings',
+        'marketplace_brands',
+        'queer_villages',
+        'organizations',
+        'hotels',
+        'cms_content',
+        'unified_tags',
+        'milestones',
+        'community_groups',
       ];
       if (!validTables.includes(entityTable)) return null;
       const { data, error } = await untypedFrom(entityTable)

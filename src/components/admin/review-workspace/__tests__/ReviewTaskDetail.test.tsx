@@ -92,6 +92,21 @@ function renderTask(queue_type: string, overrides: Partial<ReviewItem> = {}) {
   return onDecision;
 }
 describe('inline decisions', () => {
+  it('withholds merge approval until both live tag records are loaded', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { name: 'Canonical tag' } },
+      isLoading: false,
+      isError: false,
+    });
+    const decide = renderTask('tag-merges', {
+      meta: { canonical_name: 'Canonical tag', duplicate_name: 'Duplicate tag' },
+    });
+    const approve = screen.getByRole('button', { name: 'Merge tags' });
+    expect(approve).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Load both sides');
+    fireEvent.click(approve);
+    expect(decide).not.toHaveBeenCalled();
+  });
   it.each([...SPECIAL_REVIEW_SOURCES])(
     '%s renders evidence and locks decisions while saving',
     (queue_type) => {

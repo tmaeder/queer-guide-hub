@@ -409,7 +409,7 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
   namesake: 'Same person?',
   safety_notes: 'Safety note correct?',
   accessibility: 'Accessibility claim true?',
-  moderation: 'Keep this report?',
+  moderation: 'Resolve this member report?',
   brand_ownership: 'Brand owner correct?',
   personality_publication: 'Publish this person?',
   conflict: 'Which version is right?',
@@ -430,7 +430,18 @@ export function reviewQuestion(item: ReviewItem): string {
       const type = item.content_type;
       if (type === 'personality' || type === 'personalities') return 'Same person?';
       if (type === 'event' || type === 'events') return 'Same event or part of a festival?';
-      return 'Same place or separate businesses?';
+      if (['venue', 'venues', 'hotel', 'hotels'].includes(type))
+        return 'Same place or separate businesses?';
+      if (['organization', 'organizations'].includes(type)) return 'Same business?';
+      if (
+        ['city', 'cities', 'country', 'countries', 'queer_village', 'queer_villages'].includes(type)
+      )
+        return 'Same place?';
+      if (['tag', 'unified_tags'].includes(type)) return 'Same tag?';
+      if (['marketplace', 'marketplace_listings', 'marketplace_products'].includes(type))
+        return 'Same product?';
+      if (['milestone', 'milestones'].includes(type)) return 'Same milestone?';
+      return 'Same record?';
     }
     if (isVenueMatchReview(item)) return 'Match event venue';
     if (typeof item.meta?.field === 'string')

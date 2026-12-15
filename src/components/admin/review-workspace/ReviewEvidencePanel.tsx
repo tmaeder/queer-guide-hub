@@ -5,6 +5,7 @@ import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
+import { ReviewThumb } from './ReviewMedia';
 
 const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
 /** Detector checks as short rows: booleans read Yes / No, the long reason sits last. */
@@ -118,6 +119,19 @@ export function ReviewEvidencePanel({
         ? proposal.locale
         : null;
   const translation = meta.suggestion_type === 'translation';
+  const requestFields = [
+    'message',
+    'notes',
+    'review_type',
+    'details',
+    'metadata',
+    'reason_code',
+    'previous_reason',
+    'matched_name',
+    'proposed_role_kind',
+    ...(!record ? ['description'] : []),
+  ].filter((key) => meta[key] !== null && meta[key] !== undefined && meta[key] !== '');
+  const related = context.data?.related;
   const image =
     [
       record?.curated_image_url,
@@ -165,6 +179,107 @@ export function ReviewEvidencePanel({
         </p>
       )}
       {(!record || !field) && change}
+      {requestFields.length > 0 && (
+        <section aria-label="Review request" className="space-y-2">
+          <h3 className="text-base font-semibold">Review request</h3>
+          <dl className="space-y-2">
+            {requestFields.map((key) => (
+              <div key={key}>
+                <dt className="text-xs text-muted-foreground">{label(key)}</dt>
+                <dd className="mt-1 whitespace-pre-wrap break-words text-sm">
+                  <StructuredValue value={meta[key]} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {meta.proposal && typeof meta.proposal === 'object' ? (
+        <section aria-label="Classification proposal" className="space-y-2">
+          <h3 className="text-base font-semibold">Classification proposal</h3>
+          <StructuredValue value={meta.proposal} />
+          {item.queue_type === 'venue-kind' && (
+            <p className="text-xs text-muted-foreground">
+              Check the address and source. A matching place name alone does not establish that this
+              is a non-venue.
+            </p>
+          )}
+        </section>
+      ) : null}
+      {related && related.label !== 'Applicant' && (
+        <section
+          aria-label={
+            item.queue_type === 'tag-merges' ? 'Tag merge direction' : 'Record comparison'
+          }
+          className="grid gap-4 sm:grid-cols-2"
+        >
+          <section aria-label="Current record" className="min-w-0 space-y-2">
+            <h3 className="text-base font-semibold">
+              {item.queue_type === 'tag-merges' ? 'Keep this tag' : 'First milestone'}
+            </h3>
+            <p className="font-medium">
+              {String(
+                record?.name ??
+                  record?.title ??
+                  meta.canonical_name ??
+                  'Current record unavailable',
+              )}
+            </p>
+            {record && (
+              <RecordPreview
+                record={record}
+                title={item.title}
+                flags={allFlags}
+                hide={hideFields}
+              />
+            )}
+          </section>
+          <section aria-label={related.label} className="min-w-0 space-y-2">
+            <h3 className="text-base font-semibold">
+              {item.queue_type === 'tag-merges' ? 'Merge this tag' : related.label}
+            </h3>
+            {related.record ? (
+              <>
+                <p className="font-medium">
+                  {String(
+                    related.record.name ??
+                      related.record.title ??
+                      meta.duplicate_name ??
+                      'Unnamed record',
+                  )}
+                </p>
+                <RecordPreview record={related.record} title={related.label} flags={[]} />
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Could not load {related.label.toLowerCase()}. Reload the evidence before approving.
+              </p>
+            )}
+          </section>
+        </section>
+      )}
+      {related?.label === 'Applicant' && (
+        <section aria-label="Applicant" className="space-y-2">
+          <h3 className="text-base font-semibold">Applicant</h3>
+          {related.record ? (
+            <div className="flex items-center gap-2">
+              {typeof related.record.avatar_url === 'string' && (
+                <ReviewThumb
+                  src={reviewHttpUrl(related.record.avatar_url)}
+                  name={String(related.record.display_name || 'Applicant')}
+                />
+              )}
+              <p className="font-medium">
+                {String(related.record.display_name || 'Unnamed member')}
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Applicant profile unavailable. Reload the evidence before approving.
+            </p>
+          )}
+        </section>
+      )}
       {item.queue_type === 'liveness' && (
         <p className="text-xs text-muted-foreground">
           A broken link or a past date does not prove closure.
@@ -184,7 +299,7 @@ export function ReviewEvidencePanel({
           )}
         </section>
       ) : null}
-      {record || flags?.length ? (
+      {(!related || related.label === 'Applicant') && (record || flags?.length) ? (
         <>
           <RecordPreview
             record={record ?? {}}

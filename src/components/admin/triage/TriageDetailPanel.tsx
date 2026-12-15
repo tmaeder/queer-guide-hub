@@ -241,7 +241,13 @@ export function TriageDetailPanel({
   const previewLoading =
     !isDedup && Boolean(item.queue_type === 'staging' ? stagingQuery.isLoading : entityLoading);
   const previewError = !isDedup ? previewQuery.error : null;
-  const previewUnavailable = previewLoading || Boolean(previewError);
+  const previewMissing =
+    !isDedup &&
+    !previewLoading &&
+    (item.queue_type === 'staging'
+      ? !stagingData
+      : Boolean(item.entity_id && typeof item.meta?.field === 'string' && !entityData));
+  const previewUnavailable = previewLoading || Boolean(previewError) || previewMissing;
   const approvalBlocked =
     previewUnavailable ||
     mergeUnavailable ||
@@ -301,7 +307,7 @@ export function TriageDetailPanel({
         aria-label="Item details"
         className="flex-1 bg-card md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {previewError && (
+        {(previewError || previewMissing) && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-4 text-sm md:px-6"

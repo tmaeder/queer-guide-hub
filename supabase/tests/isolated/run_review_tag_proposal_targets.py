@@ -7,7 +7,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-migration = (ROOT / 'supabase/migrations/99991797329599_review_tag_proposal_targets.sql').read_text()
+migration = (ROOT / 'supabase/migrations/99991797332856_review_tag_proposal_targets.sql').read_text()
 before = migration.replace("    'locale', s.locale,\n", '').replace("    'field', s.proposed_value->>'field',\n", '')
 schema = """
 create role anon; create role authenticated;

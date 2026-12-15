@@ -17,6 +17,7 @@ const TABLES = new Set([
   'unified_tags',
   'milestones',
   'hotels',
+  'community_groups',
 ]);
 export interface ReviewContext {
   record: Record<string, unknown> | null;
@@ -25,6 +26,7 @@ export interface ReviewContext {
   candidate?: Record<string, unknown> | null;
   /** personality_claim_sources rows, for person publication only. */
   claims?: Record<string, unknown>[];
+  related?: { label: string; record: Record<string, unknown> | null };
 }
 export function useReviewContext(
   item: ReviewItem,
@@ -34,6 +36,22 @@ export function useReviewContext(
   const { user } = useAuth();
   const table = item.entity_table === 'tag' ? 'unified_tags' : item.entity_table;
   const proposed = item.meta?.org as { id?: string } | undefined;
+  const relatedTable =
+    item.queue_type === 'group-requests'
+      ? 'profiles'
+      : item.queue_type === 'tag-merges'
+        ? 'unified_tags'
+        : item.queue_type === 'milestone-duplicates'
+          ? 'milestones'
+          : null;
+  const relatedId =
+    item.meta?.[
+      item.queue_type === 'group-requests'
+        ? 'applicant_id'
+        : item.queue_type === 'tag-merges'
+          ? 'duplicate_id'
+          : 'milestone_id_2'
+    ];
   const candidateId =
     item.queue_type === 'org-link-review'
       ? candidateOrganizationId === undefined
@@ -47,6 +65,7 @@ export function useReviewContext(
       item.queue_type,
       table,
       item.entity_id,
+      ...(relatedTable ? [relatedTable, relatedId] : []),
       ...(candidateId ? [candidateId] : []),
     ],
     enabled: enabled && !!user?.id && !!item.entity_id && !!table && TABLES.has(table),
@@ -94,6 +113,28 @@ export function useReviewContext(
         candidate = result.data as Record<string, unknown> | null;
       }
       let claims: Record<string, unknown>[] | undefined;
+      let related: ReviewContext['related'];
+      if (relatedTable) {
+        let relatedRecord: Record<string, unknown> | null = null;
+        if (typeof relatedId === 'string') {
+          const result = await untypedFrom(relatedTable)
+            .select(relatedTable === 'profiles' ? 'display_name,avatar_url' : '*')
+            .eq(relatedTable === 'profiles' ? 'user_id' : 'id', relatedId)
+            .abortSignal(signal)
+            .maybeSingle();
+          if (result.error) throw new Error(result.error.message);
+          relatedRecord = result.data as Record<string, unknown> | null;
+        }
+        related = {
+          label:
+            relatedTable === 'profiles'
+              ? 'Applicant'
+              : relatedTable === 'unified_tags'
+                ? 'Tag to merge'
+                : 'Other milestone',
+          record: relatedRecord,
+        };
+      }
       if (item.queue_type === 'personality-publication') {
         const result = await untypedFrom('personality_claim_sources')
           .select(
@@ -110,6 +151,7 @@ export function useReviewContext(
         signals,
         candidate,
         claims,
+        related,
       };
     },
     staleTime: 30_000,

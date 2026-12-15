@@ -20,6 +20,87 @@ beforeEach(() => {
   state.reload.mockReset();
 });
 describe('review evidence', () => {
+  it('shows group request messages and applicant identity beside the decision', () => {
+    state.context = {
+      data: {
+        record: { name: 'Hiking group' },
+        signals: [],
+        related: { label: 'Applicant', record: { display_name: 'Sam Rivera' } },
+      },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'group-requests',
+          meta: { message: 'I would like to join the weekend hikes.', group_name: 'Hiking group' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Review request' })).toHaveTextContent(
+      'I would like to join the weekend hikes.',
+    );
+    expect(screen.getByRole('region', { name: 'Applicant' })).toHaveTextContent('Sam Rivera');
+  });
+  it('shows feedback text without requiring technical details or an entity record', () => {
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'feedback',
+          meta: { description: 'The search resets my city selection.' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Review request' })).toHaveTextContent(
+      'The search resets my city selection.',
+    );
+  });
+  it('shows both tag identities and the record being merged', () => {
+    state.context = {
+      data: {
+        record: { name: 'Canonical tag' },
+        signals: [],
+        related: {
+          label: 'Tag to merge',
+          record: { name: 'Duplicate tag', description: 'A different definition' },
+        },
+      },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-merges',
+          meta: { canonical_name: 'Canonical tag', duplicate_name: 'Duplicate tag' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Tag merge direction' })).toHaveTextContent(
+      'Duplicate tag',
+    );
+    expect(screen.getByRole('region', { name: 'Tag merge direction' })).toHaveTextContent(
+      'Canonical tag',
+    );
+    expect(screen.getByRole('region', { name: 'Tag to merge' })).toHaveTextContent(
+      'A different definition',
+    );
+  });
+  it('keeps classification reasons visible with the source record', () => {
+    state.context = { data: { record: { name: 'Churchill' }, signals: [] } };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'venue-kind',
+          meta: { proposal: { reason: 'matches_city_name' } },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Classification proposal' })).toHaveTextContent(
+      'matching place name alone',
+    );
+  });
   it('distinguishes same-name proposals by field and language in the worklist', () => {
     render(
       <ReviewListRow

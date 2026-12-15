@@ -222,17 +222,20 @@ export function ReviewTaskDetail({
       publicationMissing.length > 0);
   const approvalBlockReason = previewUnavailable
     ? 'Load the current record before approving.'
-    : publicationBlocked
-      ? 'Complete the profile and its source evidence before publishing.'
-      : descriptionRepair && !descriptionReady
-        ? 'Save a usable description before resolving this finding.'
-        : venueMatch && !venueSelection
-          ? 'Select a verified venue match below.'
-          : cruise && !cruiseReady
-            ? 'Choose the target event and resolve every itinerary port.'
-            : contract.approveDisabled
-              ? 'Correct the required fields using Edit before approving.'
-              : null;
+    : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
+        (!publicationRecord || !publicationContext.data?.related?.record)
+      ? 'Load both sides of this review before approving.'
+      : publicationBlocked
+        ? 'Complete the profile and its source evidence before publishing.'
+        : descriptionRepair && !descriptionReady
+          ? 'Save a usable description before resolving this finding.'
+          : venueMatch && !venueSelection
+            ? 'Select a verified venue match below.'
+            : cruise && !cruiseReady
+              ? 'Choose the target event and resolve every itinerary port.'
+              : contract.approveDisabled
+                ? 'Correct the required fields using Edit before approving.'
+                : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||

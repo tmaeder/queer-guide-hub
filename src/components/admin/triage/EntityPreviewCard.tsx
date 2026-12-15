@@ -159,10 +159,45 @@ function RecordCard({
 }
 
 const CARD_TABLES = new Set(['venues', 'events', 'news_articles', 'personalities']);
+const RECORD_TABLES = new Set([
+  'cities',
+  'countries',
+  'queer_villages',
+  'marketplace_listings',
+  'marketplace_brands',
+  'organizations',
+  'hotels',
+  'cms_content',
+  'unified_tags',
+  'milestones',
+  'community_groups',
+]);
 
 export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) {
   const table = item.entity_table ?? item.content_type;
   const meta = (item.meta ?? {}) as Record<string, unknown>;
+  if (entityData && item.queue_type === 'news-quality') {
+    return (
+      <div className="space-y-4 px-4 py-6 md:px-6">
+        <section aria-label="Article quality findings" className="space-y-2">
+          <h3 className="text-base font-semibold">Article quality findings</h3>
+          <StructuredValue value={entityData.quality_decision ?? meta} />
+        </section>
+        <section aria-label="Article text" className="space-y-2">
+          <h3 className="text-base font-semibold">Article text</h3>
+          <StructuredValue
+            value={
+              entityData.content ??
+              entityData.excerpt ??
+              entityData.description ??
+              'Article text unavailable'
+            }
+            field="content"
+          />
+        </section>
+      </div>
+    );
+  }
   // A field proposal on a loaded record: preview the whole record with that field marked.
   if (entityData && typeof meta.field === 'string' && 'proposed_value' in meta) {
     return (
@@ -181,8 +216,21 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
       </div>
     );
   }
-  if (!entityData || !CARD_TABLES.has(table ?? '')) {
+  if (!entityData || (!CARD_TABLES.has(table ?? '') && !RECORD_TABLES.has(table ?? ''))) {
     return <FallbackPreview item={item} />;
   }
-  return <RecordCard row={entityData} fallbackTitle={item.title} />;
+  return (
+    <>
+      {CARD_TABLES.has(table ?? '') ? (
+        <RecordCard row={entityData} fallbackTitle={item.title} />
+      ) : (
+        <div className="px-4 py-6 md:px-6">
+          <RecordPreview record={entityData} title={item.title} flags={[]} />
+        </div>
+      )}
+      {['moderation', 'automation', 'tags', 'entity-links'].includes(item.queue_type) && (
+        <FallbackPreview item={item} />
+      )}
+    </>
+  );
 }
