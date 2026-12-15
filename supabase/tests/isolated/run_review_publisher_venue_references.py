@@ -35,6 +35,13 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_review.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'native_review_functions={bootstrap}']
+                policy_source = (Path(__file__).parents[2] / 'migrations/99991797326129_review_approval_threshold_seventy.sql').read_text()
+                retry = re.search(r'do \$retry_policy\$[\s\S]*?\$retry_policy\$;', policy_source)
+                if retry is None:
+                    raise AssertionError('Native approval policy retry missing')
+                retry_file = Path(tmp) / 'threshold_retry_policy.sql'
+                retry_file.write_text(retry.group())
+                args += ['-v', f'threshold_retry_policy={retry_file}']
             if fixture == 'review_translation_timeout_recovery.sql':
                 source = (Path(__file__).parents[2] / 'migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
                 merge = re.search(r'create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;', source)
