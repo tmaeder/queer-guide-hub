@@ -92,7 +92,7 @@ test('glossary capture fixtures preserve native identity checks and existing rec
     started = true;
     sql(`create table public.unified_tags(id uuid primary key,name text not null,slug text unique not null,
       publication_role text not null,seo_indexable boolean,description text,status text default 'active',
-      deprecated_at timestamptz,human_reviewed boolean,is_adult boolean,is_sensitive boolean,
+      deprecated_at timestamptz,human_reviewed boolean,is_adult boolean,is_sensitive boolean,merged_into_id uuid,
       check ((status='active')=(deprecated_at is null)));
       create table public.tag_categories(id uuid,slug text);
       create table public._kink_copy as select * from jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
@@ -127,6 +127,13 @@ test('glossary capture fixtures preserve native identity checks and existing rec
       update unified_tags set slug='ci-conflicting-slug' where id=${literal(rows[2].expected_id)};`);
     sql(seed);
     assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+    sql(`update unified_tags set slug=${literal(rows[2].slug)} where id=${literal(rows[2].expected_id)};
+      update unified_tags set status='merged',deprecated_at=now(),merged_into_id=${literal(rows[0].expected_id)}
+      where id=${literal(rows[1].expected_id)};`);
+    sql(guard);
+    const compilerGuard = readFileSync(new URL('../data-quality/compile-kinktionary-publication.mjs', import.meta.url), 'utf8')
+      .match(/do \$guard\$[\s\S]*?end \$guard\$;/)[0];
+    assert.throws(() => sql(compilerGuard), /Canonical identity changed since capture/);
     sql(`create table public.tag_slug_redirects(id bigserial primary key,old_slug text unique);
       insert into public.tag_slug_redirects(id,old_slug) values(3,'existing');
       select setval('public.tag_slug_redirects_id_seq',3,false);
