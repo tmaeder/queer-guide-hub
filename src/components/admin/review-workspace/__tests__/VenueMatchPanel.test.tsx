@@ -107,7 +107,7 @@ describe('venue comparison', () => {
         country_id: 'country',
       }),
     );
-    expect(editing).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(editing).toHaveBeenLastCalledWith(false));
   });
   it('links an explicit candidate in one click using the current event timestamp', () => {
     const confirm = vi.fn();

@@ -1,0 +1,11 @@
+do $$begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon;end if;if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated;end if;if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls;end if;end$$;
+create table events(id uuid primary key,slug text,title text,start_date timestamptz default current_date+20,end_date timestamptz,price_min numeric default 1200,currency text default 'USD',ticket_url text,images text[],city_id uuid,event_type text default 'cruise',duplicate_of_id uuid,status text default 'active',review_status text default 'approved',is_public boolean default true,field_provenance jsonb default '{"fixture_fact":"preserve"}');
+create table tour_departures(id uuid primary key,event_id uuid,image_url text,image_metadata jsonb);
+create table cities(id uuid primary key,name text,slug text,country_id uuid,duplicate_of_id uuid);
+create table organizations(id uuid primary key,name text,slug text,duplicate_of_id uuid);
+create table cruise_sailings(event_id uuid primary key,ship_name text,cruise_line text,sailing_type text default 'full_charter',crowd text default 'mixed',nights integer default 7,region text default 'caribbean',booking_status text default 'on_sale',status_checked_at timestamptz,organization_id uuid,return_city_id uuid);
+create table cruise_ports(event_id uuid,seq int,city_id uuid,is_sea_day boolean,status text);
+create function cruise_country_risk(uuid) returns jsonb language sql stable as $$select '{"high_risk":false}'::jsonb$$;
+alter table events enable row level security;
+create policy event_read on events for select using(is_public);
+grant select on events,cruise_sailings,cruise_ports,cities,organizations to anon,authenticated;
