@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -61,6 +61,23 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_translation_merge.sql'
                 bootstrap.write_text(merge.group())
                 args += ['-v', f'native_translation_merge={bootstrap}']
+            if fixture == 'review_nonfixed_venue_reconciliation.sql':
+                migrations = Path(__file__).parents[2] / 'migrations'
+                native = []
+                for filename, name in [
+                    ('99991796153600_event_no_fixed_venue.sql', 'event_location_label_kind'),
+                    ('99991796153600_event_no_fixed_venue.sql', 'reconcile_event_no_fixed_venue'),
+                    ('99991797262009_review_completed_venue_cases.sql', 'reconcile_completed_venue_review_cases'),
+                    ('99991797263000_review_completed_source_cases.sql', 'reconcile_completed_record_cases'),
+                ]:
+                    source = (migrations / filename).read_text()
+                    function = source.index(f'function api_private.{name}(')
+                    start = source.rfind('create ', 0, function)
+                    end = source.index('$fn$;', function) + len('$fn$;')
+                    native.append(source[start:end])
+                bootstrap = Path(tmp) / 'native_nonfixed_venue.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_nonfixed_venue_functions={bootstrap}']
             if fixture == 'review_business_quality_refresh_isolation.sql':
                 migrations = Path(__file__).parents[2] / 'migrations'
                 args += ['-v', f'quality_refresh_alias_migration={migrations / "20261215091548_review_business_quality_refresh_isolation.sql"}']
