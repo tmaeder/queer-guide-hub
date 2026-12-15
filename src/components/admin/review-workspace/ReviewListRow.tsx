@@ -79,6 +79,7 @@ export function ReviewListRow({
         ? proposal.locale
         : null;
   const target = [field?.replace(/[_-]+/g, ' '), locale?.toUpperCase()].filter(Boolean).join(' · ');
+  const descriptionId = `review-question-${item.queue_type}-${item.id}`;
   const state = item.meta?.review_case as
     { stage?: string; outcome?: { reason?: string } } | undefined;
   const blocker = state?.stage === 'blocked' ? state.outcome?.reason : undefined;
@@ -87,6 +88,7 @@ export function ReviewListRow({
       type="button"
       ref={row}
       aria-current={active ? 'true' : undefined}
+      aria-describedby={!target ? descriptionId : undefined}
       aria-label={`${item.title}, ${reviewTypeLabel(item)}${target ? `, ${target}` : ''}${item.overdue ? ', overdue' : ''}`}
       onClick={onSelect}
       disabled={disabled}
@@ -104,7 +106,7 @@ export function ReviewListRow({
             active ? 'text-background/80' : 'text-muted-foreground',
           )}
         >
-          {detail ?? (target || reviewQuestion(item))}
+          <span id={descriptionId}>{detail ?? (target || reviewQuestion(item))}</span>
           {item.overdue && ' · overdue'}
         </span>
         {active && blocker && (

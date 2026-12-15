@@ -128,6 +128,9 @@ it('shows a flat list without page-local category headers', () => {
   expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toHaveTextContent(
     'Is this a city, town or village?',
   );
+  expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toHaveAccessibleDescription(
+    'Is this a city, town or village?',
+  );
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Tenerife, City' }));
   expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
