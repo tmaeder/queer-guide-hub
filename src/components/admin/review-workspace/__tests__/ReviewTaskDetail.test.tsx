@@ -14,9 +14,18 @@ beforeEach(() => {
   mocks.openEditor.mockClear();
 });
 vi.mock('../VenueMatchPanel', () => ({
-  VenueMatchPanel: ({ onSelect }: { onSelect: (value: unknown) => void }) => (
-    <button onClick={() => onSelect({ venue_id: 'venue', expected_updated_at: 'timestamp' })}>
-      Select verified venue
+  VenueMatchPanel: ({
+    onConfirm,
+    busy,
+  }: {
+    onConfirm: (value: unknown) => void;
+    busy: boolean;
+  }) => (
+    <button
+      disabled={busy}
+      onClick={() => onConfirm({ venue_id: 'venue', expected_updated_at: 'timestamp' })}
+    >
+      Link verified venue
     </button>
   ),
 }));
@@ -264,10 +273,9 @@ describe('inline decisions', () => {
       entity_id: 'event',
       meta: { review_type: 'venue_link_candidate' },
     });
-    expect(screen.getByRole('button', { name: 'Link selected venue' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Link selected venue' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Dismiss finding' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Select verified venue' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Link selected venue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Link verified venue' }));
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
         payload: expect.objectContaining({ venue_id: 'venue', expected_updated_at: 'timestamp' }),
@@ -381,9 +389,9 @@ describe('inline decisions', () => {
     expect(steps).toHaveTextContent('Nobody has confirmed that this event is still happening');
     expect(steps).toHaveTextContent('Open the ticket page or the website.');
   });
-  it('still needs a note to waive a business quality finding (server requires it)', () => {
+  it('allows an optional note when waiving a business quality finding', () => {
     const decide = renderTask('business-quality');
     fireEvent.click(screen.getByRole('button', { name: 'Waive finding' }));
-    expect(decide).not.toHaveBeenCalled();
+    expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'reject', notes: '' }));
   });
 });

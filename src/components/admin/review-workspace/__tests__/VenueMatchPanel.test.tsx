@@ -1,12 +1,52 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { VenueMatchPanel } from '../VenueMatchPanel';
 import type { ReviewItem } from '@/hooks/useAdminReview';
-const state = vi.hoisted(() => ({ query: {} as Record<string, unknown> }));
+const state = vi.hoisted(() => ({ query: {} as Record<string, unknown>, save: vi.fn() }));
 vi.mock('@/hooks/useVenueMatchReview', () => ({ useVenueMatchReview: () => state.query }));
+vi.mock('@/hooks/useReviewContext', () => ({
+  useReviewContext: () => ({
+    data: {
+      record: {
+        updated_at: 'stamp',
+        address: 'Old address',
+        city_id: 'city',
+        country_id: 'country',
+      },
+    },
+  }),
+  useSaveReviewFields: () => ({ mutateAsync: state.save, isPending: false }),
+}));
+vi.mock('@/components/admin/triage/GovernanceFieldControls', () => ({
+  GovernanceLocationField: ({
+    value,
+    onChange,
+  }: {
+    value: Record<string, unknown>;
+    onChange: (next: Record<string, unknown>) => void;
+  }) => (
+    <button
+      onClick={() =>
+        onChange({
+          ...value,
+          address: 'New address',
+          city: 'Zürich',
+          country: 'CH',
+          postal_code: '8001',
+          timezone: 'Europe/Zurich',
+          latitude: 47.37,
+          longitude: 8.54,
+        })
+      }
+    >
+      Fill location
+    </button>
+  ),
+}));
 vi.mock('@/hooks/useDebounce', () => ({ useDebounce: (value: string) => value }));
 const item = { entity_id: 'event', entity_table: 'events' } as ReviewItem;
 beforeEach(() => {
+  state.save.mockReset().mockResolvedValue(undefined);
   state.query = {
     data: {
       event: {
@@ -14,6 +54,7 @@ beforeEach(() => {
         venue_name: 'Source Hall',
         address: '42 Main Street, Zürich',
         city_id: 'city',
+        country_id: 'country',
         updated_at: '2026-10-21T10:00:00Z',
         source_url: 'https://example.org/event',
       },
@@ -34,6 +75,70 @@ beforeEach(() => {
   };
 });
 describe('venue comparison', () => {
+  it('repairs event location inline and reloads matches after saving', async () => {
+    const reload = vi.fn(),
+      editing = vi.fn();
+    render(
+      <VenueMatchPanel
+        item={item}
+        busy={false}
+        decisionPending={false}
+        selection={null}
+        onSelect={vi.fn()}
+        onConfirm={vi.fn()}
+        onReload={reload}
+        onEditingChange={editing}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Correct event location' }));
+    expect(editing).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Link Catalogue Hall' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Fill location' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save location' }));
+    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(state.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        address: 'New address',
+        postal_code: '8001',
+        timezone: 'Europe/Zurich',
+        latitude: 47.37,
+        longitude: 8.54,
+        city_id: 'city',
+        country_id: 'country',
+      }),
+    );
+    expect(editing).toHaveBeenLastCalledWith(false);
+  });
+  it('links an explicit candidate in one click using the current event timestamp', () => {
+    const confirm = vi.fn();
+    const { rerender } = render(
+      <VenueMatchPanel
+        item={item}
+        busy={false}
+        selection={null}
+        onSelect={vi.fn()}
+        onConfirm={confirm}
+      />,
+    );
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByLabelText('Search venues in this city')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Link Catalogue Hall' }));
+    expect(confirm).toHaveBeenCalledExactlyOnceWith({
+      venue_id: 'venue',
+      expected_updated_at: '2026-10-21T10:00:00Z',
+    });
+    state.query = { ...state.query, isFetching: true };
+    rerender(
+      <VenueMatchPanel
+        item={item}
+        busy={false}
+        selection={null}
+        onSelect={vi.fn()}
+        onConfirm={confirm}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Link Catalogue Hall' })).toBeDisabled();
+  });
   it('compares source and catalogue facts and requires an explicit selection', () => {
     const onSelect = vi.fn();
     render(<VenueMatchPanel item={item} busy={false} selection={null} onSelect={onSelect} />);
@@ -67,10 +172,10 @@ describe('venue comparison', () => {
       },
     });
     render(<VenueMatchPanel item={item} busy={false} selection={null} onSelect={vi.fn()} />);
-    expect(screen.getByText('42 Main Street, Zürich')).toBeVisible();
+    expect(screen.getByText(/Source Hall · 42 Main Street/)).not.toBeVisible();
     expect(screen.getByText('Publisher Hall')).toBeVisible();
     expect(screen.getByText('17 Other Street')).toBeVisible();
-    expect(screen.getByText(/capture differs from the saved location/)).toBeVisible();
+    expect(screen.getByText('Saved location differs')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Open publisher listing' })).toHaveAttribute(
       'href',
       'https://publisher.example/listing',
