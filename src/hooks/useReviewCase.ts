@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { untypedSupabase, untypedRpc } from '@/integrations/supabase/untyped';
+import { untypedSupabase, untypedRpc, untypedFrom } from '@/integrations/supabase/untyped';
 import type { ReviewItem } from './useAdminReview';
 
 export interface ReviewCaseInfo {
@@ -78,6 +78,91 @@ export function useRetryReviewResearch() {
       void client.invalidateQueries({ queryKey: ['admin-review'] });
       void client.invalidateQueries({ queryKey: ['admin-review-summary'] });
       void client.invalidateQueries({ queryKey: ['admin-review-machine'] });
+    },
+  });
+}
+
+export function useCityIdentityRelated(cityId: string, counts: Record<string, unknown>) {
+  return useQuery({
+    queryKey: ['city-identity-related', cityId],
+    enabled: !!cityId,
+    queryFn: async ({ signal }) => {
+      const sources = [
+        { table: 'venues', fields: 'id,name,address,latitude,longitude', label: 'Venue' },
+        {
+          table: 'events',
+          fields: 'id,title,venue_name,start_date,latitude,longitude',
+          label: 'Event',
+        },
+        { table: 'organizations', fields: 'id,name,address', label: 'Organization' },
+        { table: 'hotels', fields: 'id,name,address', label: 'Hotel' },
+      ].filter((source) => Number(counts[source.table]) > 0);
+      const results = await Promise.all(
+        sources.map(async (source) => {
+          const { data, error } = await untypedFrom(source.table)
+            .select(source.fields)
+            .eq('city_id', cityId)
+            .limit(10)
+            .abortSignal(signal);
+          if (error) throw new Error(error.message);
+          return ((data ?? []) as unknown as Record<string, unknown>[]).map(
+            (record): Record<string, unknown> => ({
+              ...record,
+              kind: source.label,
+            }),
+          );
+        }),
+      );
+      return results.flat();
+    },
+    staleTime: 30_000,
+  });
+}
+
+export interface CityIdentityDecision {
+  caseId: string;
+  fingerprint: string;
+  updatedAt: string;
+  outcome: 'correct' | 'confirm' | 'merge' | 'archive';
+  fields?: Record<string, unknown>;
+  targetId?: string;
+  targetUpdatedAt?: string;
+  notes?: string;
+  confirm?: boolean;
+}
+export function useCityIdentityDecision() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (decision: CityIdentityDecision) => {
+      const { data, error } = await untypedRpc<{
+        ok: boolean;
+        closed: boolean;
+        message: string;
+        updated_at?: string;
+      }>('admin_review_city_identity', {
+        p_case_id: decision.caseId,
+        p_fingerprint: decision.fingerprint,
+        p_updated_at: decision.updatedAt,
+        p_outcome: decision.outcome,
+        p_fields: decision.fields ?? {},
+        p_target_id: decision.targetId ?? null,
+        p_target_updated_at: decision.targetUpdatedAt ?? null,
+        p_notes: decision.notes?.trim() || null,
+        p_confirm: decision.confirm ?? false,
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(data?.message || 'Place review was not saved.');
+      return data;
+    },
+    onSuccess: () => {
+      for (const key of [
+        'review-case-details',
+        'admin-review',
+        'admin-review-summary',
+        'admin-review-machine',
+        'city-identity-related',
+      ])
+        void client.invalidateQueries({ queryKey: [key] });
     },
   });
 }

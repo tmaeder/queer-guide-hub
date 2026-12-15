@@ -33,13 +33,12 @@ import { ReviewAutomationPanel } from '@/components/admin/review-workspace/Revie
 import {
   MERGE_REVIEW_SOURCES,
   TAG_REVIEW_SOURCES,
-  cohortKey,
+  reviewGroupKey,
   canApplySuggestionToGroup,
   groupByQuestion,
   hasSpecialReview,
   isBulkSafe,
   reviewKey,
-  reviewQuestion,
 } from '@/components/admin/review-workspace/reviewContracts';
 import {
   useAdminReview,
@@ -127,6 +126,7 @@ function StandardReviewQueue() {
   const cohortBulk = useReviewCohortBulk();
   const machine = useReviewMachineActivity();
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
+  const [cohort, setCohort] = useState<ReviewItem[]>([]);
   const [cohortNotes, setCohortNotes] = useState('');
   const view = params.get('view') === 'automation' ? 'automation' : 'review';
   const family = params.get('family');
@@ -169,13 +169,6 @@ function StandardReviewQueue() {
   );
   const selected = onPage ?? bookmarked.data ?? (!selectedKey && !mobile ? items[0] : undefined);
   const activeAnswers = selected ? (answersByKey[reviewKey(selected)] ?? {}) : {};
-  const cohort = useMemo(
-    () =>
-      selected && isBulkSafe(selected)
-        ? items.filter((item) => isBulkSafe(item) && cohortKey(item) === cohortKey(selected))
-        : [],
-    [items, selected],
-  );
   const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
 
   const changeParams = useCallback(
@@ -206,7 +199,7 @@ function StandardReviewQueue() {
       mutation.reset();
       if (item) {
         setLastViewedKey(reviewKey(item));
-        setGroupOpen((old) => new Map(old).set(reviewQuestion(item), true));
+        setGroupOpen((old) => new Map(old).set(reviewGroupKey(item), true));
       }
       changeParams({ selected: item ? reviewKey(item) : null }, false);
     },
@@ -581,19 +574,58 @@ function StandardReviewQueue() {
                           // The selected case's group is always open (j/k land in view); others
                           // start open only for the first group, and a click overrides that.
                           const open =
-                            groupOpen.get(group.question) ??
-                            ((!!selected && reviewQuestion(selected) === group.question) ||
-                              index === 0);
+                            groupOpen.get(group.key) ??
+                            ((!!selected && reviewGroupKey(selected) === group.key) || index === 0);
                           return (
-                            <div key={group.question} role="group" aria-label={group.question}>
+                            <div
+                              key={group.key}
+                              role="group"
+                              aria-label={`${group.question} — ${group.description}`}
+                              className="mb-4 overflow-hidden rounded-element border border-border"
+                            >
                               <ReviewGroupHeader
                                 question={group.question}
+                                description={group.description}
                                 count={group.items.length}
                                 open={open}
                                 onToggle={() =>
-                                  setGroupOpen((old) => new Map(old).set(group.question, !open))
+                                  setGroupOpen((old) => new Map(old).set(group.key, !open))
                                 }
                               />
+                              {open && group.items.length > 1 && group.items.every(isBulkSafe) && (
+                                <details className="border-b border-border bg-muted/40 px-4 py-2">
+                                  <summary className="cursor-pointer text-xs font-medium">
+                                    Decide all {group.items.length} in this group
+                                  </summary>
+                                  <p className="mt-2 text-xs text-muted-foreground">
+                                    Current page only. Review each item’s content before choosing
+                                    one outcome for all.
+                                  </p>
+                                  <div className="mt-2 flex flex-wrap gap-2">
+                                    <Button
+                                      size="sm"
+                                      disabled={busy}
+                                      onClick={() => {
+                                        setCohort([...group.items]);
+                                        setCohortAction('approve');
+                                      }}
+                                    >
+                                      Approve all {group.items.length}
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      disabled={busy}
+                                      onClick={() => {
+                                        setCohort([...group.items]);
+                                        setCohortAction('reject');
+                                      }}
+                                    >
+                                      Reject all {group.items.length}
+                                    </Button>
+                                  </div>
+                                </details>
+                              )}
                               {open && canApplySuggestionToGroup(group.items) && (
                                 <div className="flex justify-end border-b border-border px-4 py-1">
                                   <Button
@@ -676,37 +708,14 @@ function StandardReviewQueue() {
                           busy={busy}
                           onBack={mobile ? () => choose() : undefined}
                         />
-                        {cohort.length > 1 && (
-                          <div
-                            aria-label="Similar cases"
-                            className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-muted px-4 py-2 md:px-6"
-                          >
-                            <span className="text-sm">{cohort.length} like this on this page</span>
-                            <Button
-                              size="sm"
-                              className="min-h-10"
-                              disabled={busy}
-                              onClick={() => setCohortAction('approve')}
-                            >
-                              Approve {cohort.length}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="min-h-10"
-                              disabled={busy}
-                              onClick={() => setCohortAction('reject')}
-                            >
-                              Reject {cohort.length}
-                            </Button>
-                          </div>
-                        )}
                         <div className="flex-1 md:min-h-0">
                           {selected.queue_type === 'review-case' ? (
                             <ReviewCaseDetail
                               key={reviewKey(selected)}
                               item={selected}
                               busy={busy}
+                              decisionPending={mutation.isPending || cohortBulk.isPending}
+                              onEditingChange={setInlineEditing}
                               error={error}
                               onDecision={decide}
                               onSkip={skip}
@@ -801,13 +810,27 @@ function StandardReviewQueue() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {cohortAction === 'reject' ? 'Reject' : 'Approve'} {cohort.length} similar cases?
+              {cohortAction === 'reject' ? 'Reject' : 'Approve'} {cohort.length} reviews in this
+              group?
             </AlertDialogTitle>
             <AlertDialogDescription>
               {cohortAction === 'reject'
                 ? 'Each case is rejected through the same check as a single decision. Undo only reopens the most recent single decision, so this cannot be undone here.'
                 : 'Each case is approved through the same check as a single decision. Outing and safety cases are never included.'}
             </AlertDialogDescription>
+            <ul
+              aria-label="Reviews included in this group"
+              className="mt-4 max-h-60 overflow-y-auto divide-y divide-border text-sm"
+            >
+              {cohort.map((item) => (
+                <li className="py-2" key={reviewKey(item)}>
+                  {item.title}
+                  {typeof item.meta?.locale === 'string'
+                    ? ` · ${item.meta.locale.toUpperCase()}`
+                    : ''}
+                </li>
+              ))}
+            </ul>
           </AlertDialogHeader>
           <Input
             aria-label="Note for these decisions"
