@@ -101,6 +101,30 @@ function renderTask(queue_type: string, overrides: Partial<ReviewItem> = {}) {
   return onDecision;
 }
 describe('inline decisions', () => {
+  it('keeps utility vocabulary hidden without offering an index action the server cannot apply', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { publication_role: 'utility' } },
+      isLoading: false,
+      isError: false,
+    });
+    const decide = renderTask('sensitive-tags');
+    const approve = screen.getByRole('button', { name: 'Approve & index' });
+    expect(approve).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Utility vocabulary stays unindexed');
+    expect(screen.getByRole('button', { name: 'Reviewed, keep hidden' })).toBeEnabled();
+    fireEvent.click(approve);
+    expect(decide).not.toHaveBeenCalled();
+  });
+  it('uses the current article role rather than stale utility metadata', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { publication_role: 'article' } },
+      isLoading: false,
+      isError: false,
+    });
+    renderTask('sensitive-tags', { meta: { publication_role: 'utility' } });
+    expect(screen.getByRole('button', { name: 'Approve & index' })).toBeEnabled();
+    expect(screen.queryByText(/Utility vocabulary stays unindexed/)).not.toBeInTheDocument();
+  });
   it('withholds merge approval until both live tag records are loaded', () => {
     mocks.context.mockReturnValue({
       data: { record: { name: 'Canonical tag' } },

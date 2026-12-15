@@ -178,6 +178,9 @@ export function ReviewTaskDetail({
   const previewUnavailable =
     !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isError);
   const publicationRecord = publicationContext.data?.record;
+  const utilityTag =
+    workflow === 'sensitive-tags' &&
+    (publicationRecord?.publication_role ?? meta.publication_role) === 'utility';
   const descriptionReady = !reviewDescriptionProblem(publicationRecord?.description);
   const publicationTextLength = (field: string) =>
     Array.from(String(publicationRecord?.[field] ?? '').trim()).length;
@@ -232,17 +235,19 @@ export function ReviewTaskDetail({
     : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
         (!publicationRecord || !publicationContext.data?.related?.record)
       ? 'Load both sides of this review before approving.'
-      : publicationBlocked
-        ? 'Complete the profile and its source evidence before publishing.'
-        : descriptionRepair && !descriptionReady
-          ? 'Save a usable description before resolving this finding.'
-          : venueMatch && !venueSelection
-            ? 'Select a verified venue match below.'
-            : cruise && !cruiseReady
-              ? 'Choose the target event and resolve every itinerary port.'
-              : contract.approveDisabled
-                ? 'Correct the required fields using Edit before approving.'
-                : null;
+      : utilityTag
+        ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
+        : publicationBlocked
+          ? 'Complete the profile and its source evidence before publishing.'
+          : descriptionRepair && !descriptionReady
+            ? 'Save a usable description before resolving this finding.'
+            : venueMatch && !venueSelection
+              ? 'Select a verified venue match below.'
+              : cruise && !cruiseReady
+                ? 'Choose the target event and resolve every itinerary port.'
+                : contract.approveDisabled
+                  ? 'Correct the required fields using Edit before approving.'
+                  : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -289,7 +294,7 @@ export function ReviewTaskDetail({
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
     if (busy) return;
-    if (action === 'approve' && publicationBlocked) return;
+    if (action === 'approve' && (publicationBlocked || utilityTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
     if (
