@@ -7,7 +7,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
-MIGRATION = ROOT / 'supabase/migrations/99991797347385_review_place_identity_inline.sql'
+MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inline.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;

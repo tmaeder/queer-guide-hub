@@ -422,7 +422,7 @@ export const eventContentType: ContentTypeConfig = {
       group: 'location',
       description:
         'Operator, full package dates, destinations, audience, price and booking status.',
-      visibleWhen: (values) => values.event_type === 'tour' || values.event_type === 'cruise',
+      visibleWhen: (values) => ['tour', 'cruise', 'pride'].includes(String(values.event_type)),
       render: (contentId: string) => createElement(TourDeparturePanel, { eventId: contentId }),
     },
     {

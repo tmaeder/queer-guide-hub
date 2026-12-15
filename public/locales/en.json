@@ -1212,7 +1212,7 @@
       "title": "Trips & Tours",
       "opening": "LGBTQ+ group trips, guided tours and travel guides. Compare dates, destinations and operators, then book directly with the operator.",
       "all": "All trips & tours",
-      "details": "Trip & tour details",
+      "details": "Trip details",
       "guide": "Travel guide",
       "datesPending": "Exact dates to be confirmed",
       "days_one": "{{count}} day",
@@ -1283,7 +1283,27 @@
       "sources": "Sources",
       "onRequestSchedule": "Dates arranged with operator",
       "legalRiskCountries": "Legal risks: {{countries}}",
-      "otherSources": "Other listings"
+      "otherSources": "Other listings",
+      "photoSource": "Photo: {{source}}",
+      "destinationPhoto": "Destination photo",
+      "operatorPrice": "Operator price: {{price}}",
+      "calendarEvent": "View calendar event",
+      "notFound": "Trip unavailable",
+      "notFoundDescription": "Trip missing, unpublished, or available only after sign-in.",
+      "destinationNames": {
+        "africa": "Africa",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Caribbean (calendar label)",
+        "shoreExcursions": "Cruise shore excursions",
+        "indochina": "Indochina",
+        "leewardWindward": "Leeward and Windward Islands",
+        "mediterranean": "Mediterranean",
+        "rhine": "Rhine River",
+        "scotland": "Scotland",
+        "dalmatia": "Dalmatia",
+        "ionianSea": "Ionian Sea",
+        "aeolianIslands": "Aeolian Islands"
+      }
     }
   },
   "venues": {
