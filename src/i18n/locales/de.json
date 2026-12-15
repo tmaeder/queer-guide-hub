@@ -2168,7 +2168,7 @@
       "title": "Reisen & Touren",
       "opening": "LGBTQ+ Gruppenreisen, geführte Touren und Reiseführer. Vergleiche Termine, Ziele und Anbieter und buche direkt beim Anbieter.",
       "all": "Alle Reisen & Touren",
-      "details": "Details zu Reise und Tour",
+      "details": "Reisedetails",
       "guide": "Reiseführer",
       "datesPending": "Genaue Termine werden noch bestätigt",
       "days_one": "{{count}} Tag",
@@ -2239,7 +2239,27 @@
       "sources": "Quellen",
       "onRequestSchedule": "Termine nach Absprache mit dem Anbieter",
       "legalRiskCountries": "Rechtliche Risiken: {{countries}}",
-      "otherSources": "Weitere Angebote"
+      "otherSources": "Weitere Angebote",
+      "photoSource": "Foto: {{source}}",
+      "destinationPhoto": "Reiseziel-Foto",
+      "operatorPrice": "Preis beim Anbieter: {{price}}",
+      "calendarEvent": "Kalendereintrag ansehen",
+      "notFound": "Reise nicht verfügbar",
+      "notFoundDescription": "Reise nicht gefunden, unveröffentlicht oder nur nach Anmeldung verfügbar.",
+      "destinationNames": {
+        "africa": "Afrika",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Karibik (Bezeichnung im Kalender)",
+        "shoreExcursions": "Landausflüge bei Kreuzfahrten",
+        "indochina": "Indochina",
+        "leewardWindward": "Leeward- und Windward-Inseln",
+        "mediterranean": "Mittelmeer",
+        "rhine": "Rhein",
+        "scotland": "Schottland",
+        "dalmatia": "Dalmatien",
+        "ionianSea": "Ionisches Meer",
+        "aeolianIslands": "Äolische Inseln"
+      }
     }
   },
   "venues": {

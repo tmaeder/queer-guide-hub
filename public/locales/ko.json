@@ -1985,7 +1985,7 @@
       "title": "여행 및 투어",
       "opening": "LGBTQ+ 단체 여행, 가이드 투어, 여행 안내서를 확인하세요. 일정, 여행지, 운영사를 비교하고 운영사에 직접 예약할 수 있습니다.",
       "all": "모든 여행 및 투어",
-      "details": "여행 및 투어 상세 정보",
+      "details": "여행 상세 정보",
       "guide": "여행 안내서",
       "datesPending": "정확한 일정 확인 예정",
       "days_one": "{{count}}일",
@@ -2056,7 +2056,27 @@
       "sources": "출처",
       "onRequestSchedule": "일정은 운영사와 협의",
       "legalRiskCountries": "법적 위험: {{countries}}",
-      "otherSources": "다른 판매처"
+      "otherSources": "다른 판매처",
+      "photoSource": "사진: {{source}}",
+      "destinationPhoto": "여행지 사진",
+      "operatorPrice": "운영사 가격: {{price}}",
+      "calendarEvent": "캘린더 일정 보기",
+      "notFound": "여행을 볼 수 없습니다",
+      "notFoundDescription": "여행을 찾을 수 없거나 미공개 상태이거나 로그인이 필요합니다.",
+      "destinationNames": {
+        "africa": "아프리카",
+        "alaska": "알래스카",
+        "caribbeanCalendar": "카리브해(달력의 표기)",
+        "shoreExcursions": "크루즈 기항지 관광",
+        "indochina": "인도차이나",
+        "leewardWindward": "리워드 제도와 윈드워드 제도",
+        "mediterranean": "지중해",
+        "rhine": "라인강",
+        "scotland": "스코틀랜드",
+        "dalmatia": "달마티아",
+        "ionianSea": "이오니아해",
+        "aeolianIslands": "에올리에 제도"
+      }
     }
   },
   "venues": {

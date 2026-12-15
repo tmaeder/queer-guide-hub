@@ -8,6 +8,8 @@ import manifest from '../../../docs/research/trips-tours-20261215.json';
 
 const hooks = vi.hoisted(() => ({ useTourList: vi.fn() }));
 vi.mock('@/hooks/useTours', () => hooks);
+vi.mock('@/hooks/useCurrency', () => ({ useCurrency: () => ({ currency: 'USD' }) }));
+vi.mock('@/hooks/useFxRates', () => ({ useFxRates: () => ({ data: { USD: 1, EUR: 1.2 } }) }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
 vi.mock('react-i18next', async () => {
   const { default: en } = await import('@/i18n/locales/en.json');
@@ -58,13 +60,13 @@ function ready(overrides = {}) {
 }
 
 describe('Trips & Tours', () => {
-  it('links dated departures to native event details without nested controls', () => {
+  it('links dated departures to internal trip details without nested controls', () => {
     ready();
     const { container } = renderWithProviders(<Tours />, { route: '/events/tours' });
     expect(screen.getByRole('heading', { level: 1, name: 'Trips & Tours' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: item.title })).toHaveAttribute(
       'href',
-      '/events/trip-1',
+      '/events/tours/tour-1',
     );
     expectNoNestedInteractive(container);
   });
@@ -94,7 +96,7 @@ describe('Trips & Tours', () => {
     expect(fetchNextPage).toHaveBeenCalledOnce();
   });
 
-  it('shows a source-linked guide without price or invented departure', () => {
+  it('links guides to internal details without price or invented departure', () => {
     const guide = {
       ...manifest.items.find((item) => item.source_name === 'Nomadic Boys'),
       id: 'guide',
@@ -104,7 +106,7 @@ describe('Trips & Tours', () => {
     renderWithProviders(<TourCard tour={guide} />);
     expect(screen.getByRole('link', { name: /Gay Zurich travel guide/ })).toHaveAttribute(
       'href',
-      'https://nomadicboys.com/gay-zurich/',
+      '/events/tours/guide',
     );
     expect(screen.getByText('Read guide')).toBeInTheDocument();
     expect(screen.queryByText('Price on request')).not.toBeInTheDocument();

@@ -667,10 +667,14 @@ export function EventFactStrip({
   event,
   showEventTz,
   setShowEventTz,
+  priceOverride,
+  timeOverride,
 }: {
   event: EventWithRelations;
   showEventTz: boolean;
   setShowEventTz: (fn: (prev: boolean) => boolean) => void;
+  priceOverride?: ReactNode;
+  timeOverride?: string;
 }) {
   const { t, i18n } = useTranslation();
   const eventZone = event.timezone && isValidTimezone(event.timezone) ? event.timezone : null;
@@ -679,6 +683,7 @@ export function EventFactStrip({
   const zoneName = getTimezoneAbbr(displayedZone, event.start_date);
   const timePending = hasPendingEventTime(event);
   const dateOnly =
+    Boolean(timeOverride) ||
     timePending ||
     event.indexed_occurrence === null ||
     isDateOnlyEvent(event.start_date, event.end_date);
@@ -711,15 +716,16 @@ export function EventFactStrip({
       : getPriceDisplay(event);
   const facts = [
     {
-      label: t('events.detail.time', 'Time'),
+      label: timeOverride ? t('events.tour.packageDates') : t('events.detail.time', 'Time'),
       value: (
         <>
           <span>
-            {timePending
-              ? t('events.detail.timePending', 'Time to be announced')
-              : event.indexed_occurrence === null
-                ? t('events.detail.notListed', 'Not listed')
-                : formatEventTime(event.start_date, event.end_date, zone)}
+            {timeOverride ??
+              (timePending
+                ? t('events.detail.timePending', 'Time to be announced')
+                : event.indexed_occurrence === null
+                  ? t('events.detail.notListed', 'Not listed')
+                  : formatEventTime(event.start_date, event.end_date, zone))}
           </span>
           {!dateOnly &&
             (eventZone ? (
@@ -757,17 +763,20 @@ export function EventFactStrip({
       // Not listed" took a slot in the glance row to say nothing.
       // Unknown entry on an upcoming event is an essential unknown, so it is
       // named rather than hidden; a past event needs no entry advice.
-      value: event.is_free
-        ? t('events.free', 'Free')
-        : price !== 'Price TBA'
-          ? price
-          : isEventPast(event)
-            ? null
-            : // No structured price, but the imported description quotes one:
-              // point there rather than contradict it with "ask the organiser".
-              descriptionMentionsPrice(event.description)
-              ? t('events.detail.entryInDescription', 'See prices in About')
-              : t('events.detail.entryUnknown', 'Check with the organiser'),
+      value:
+        priceOverride !== undefined
+          ? priceOverride
+          : event.is_free
+            ? t('events.free', 'Free')
+            : price !== 'Price TBA'
+              ? price
+              : isEventPast(event)
+                ? null
+                : // No structured price, but the imported description quotes one:
+                  // point there rather than contradict it with "ask the organiser".
+                  descriptionMentionsPrice(event.description)
+                  ? t('events.detail.entryInDescription', 'See prices in About')
+                  : t('events.detail.entryUnknown', 'Check with the organiser'),
     },
     {
       label: t('events.detail.address', 'Address'),
@@ -833,12 +842,16 @@ export function EventDecisionSummary({
   showEventTz,
   setShowEventTz,
   action,
+  priceOverride,
+  timeOverride,
 }: {
   event: EventWithRelations;
   isPast: boolean;
   showEventTz: boolean;
   setShowEventTz: (fn: (prev: boolean) => boolean) => void;
   action: ReactNode;
+  priceOverride?: ReactNode;
+  timeOverride?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -854,6 +867,8 @@ export function EventDecisionSummary({
               event={event}
               showEventTz={showEventTz}
               setShowEventTz={setShowEventTz}
+              priceOverride={priceOverride}
+              timeOverride={timeOverride}
             />
           </ErrorBoundary>
         </div>

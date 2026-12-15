@@ -112,6 +112,7 @@ const SINGLE_PAGES = new Set([
   // /spots/:slug renders EntityDetail for a venue or an organisation.
   'SpotDetail',
   'EventDetail',
+  'TourDetail',
   'FestivalDetail',
   'GuideDetail',
   'HotelDetail',

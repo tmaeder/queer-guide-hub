@@ -61,3 +61,24 @@ export function useTourDeparture(eventId: string | undefined, enabled = true) {
     },
   });
 }
+
+export function useTourDetail(id: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['tour-detail', id, user?.id ?? 'anon'],
+    queryFn: async () => {
+      if (!id || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
+      const { data, error } = await untypedFrom('tour_departures')
+        .select('*, events(slug,status)')
+        .eq('id', id)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const row = data as unknown as TourDeparture & {
+        events: { slug: string; status: string | null } | null;
+      };
+      if (row.events?.status === 'cancelled') return null;
+      return { ...row, event_slug: row.events?.slug ?? null };
+    },
+  });
+}

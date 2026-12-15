@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -52,6 +52,12 @@ describe('translate-i18n-batch automatic application', () => {
     const block = migration.slice(migration.indexOf('(s.entity_type,field) in('), migration.indexOf('and s.locale'));
     for (const [, table, field] of block.matchAll(/\('(\w+)','(\w+)'\)/g)) {
       allowed.set(table, [...(allowed.get(table) ?? []), field]);
+    }
+    const migrationDirectory = resolve(__dirname, '../../../supabase/migrations');
+    const tourExtension = readFileSync(resolve(migrationDirectory,
+      readdirSync(migrationDirectory).find(name => name.endsWith('_trips_tours_localized_search.sql'))!), 'utf8');
+    for (const [, field] of tourExtension.matchAll(/\(''tour_departures'',''(\w+)''\)/g)) {
+      allowed.set('tour_departures', [...(allowed.get('tour_departures') ?? []), field]);
     }
     const batch = src.slice(src.indexOf('const TABLE_FIELDS'));
     const pairs = [
