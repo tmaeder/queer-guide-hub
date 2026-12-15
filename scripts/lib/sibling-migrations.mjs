@@ -31,7 +31,26 @@
  * guard deliberately does not have.
  */
 
+import { execFileSync } from 'node:child_process'
+
 const VERSION_RE = /^(\d{14})_.+\.sql$/
+
+/** A stalled external volume must not block the guard's documented unreadable-sibling fallback. */
+export function readSiblingMigrationDirectory(worktree, { timeoutMs = 1500 } = {}) {
+  try {
+    return JSON.parse(execFileSync(process.execPath, ['-e', `
+      const fs = require('node:fs');
+      const real = fs.realpathSync(process.argv[1]);
+      console.log(JSON.stringify({ real, files: fs.readdirSync(real + '/supabase/migrations') }));
+    `, worktree], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: timeoutMs, killSignal: 'SIGKILL',
+    }))
+  } catch (error) {
+    if (error.code === 'ETIMEDOUT') console.warn(`Migration scan skipped timed-out sibling: ${worktree}`)
+    return null
+  }
+}
 
 /**
  * Sibling worktree paths from `git worktree list --porcelain`, excluding self.

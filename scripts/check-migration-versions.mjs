@@ -86,7 +86,7 @@
 import { readdirSync, realpathSync } from 'node:fs'
 import { execSync, execFileSync } from 'node:child_process'
 import { fetchRemoteMigrations, findAppliedNameMismatches } from './lib/remote-migrations.mjs'
-import { parseWorktreePaths, findSiblingCollisions, groupSiblingCollisions } from './lib/sibling-migrations.mjs'
+import { parseWorktreePaths, findSiblingCollisions, groupSiblingCollisions, readSiblingMigrationDirectory } from './lib/sibling-migrations.mjs'
 
 const MIGRATIONS_DIR = 'supabase/migrations'
 const VERSION_RE = /^(\d{14})_.+\.sql$/
@@ -145,20 +145,10 @@ function siblingCollisions() {
 
   const siblingFiles = []
   for (const p of parseWorktreePaths(porcelain, self)) {
-    let real
-    try {
-      real = realpathSync(p)
-    } catch {
-      continue
-    }
-    if (real === self) continue
-    try {
-      for (const f of readdirSync(`${real}/${MIGRATIONS_DIR}`)) {
-        if (f.endsWith('.sql')) siblingFiles.push({ worktree: p, file: f })
-      }
-    } catch {
-      // Worktree without a migrations dir, or pruned since `git worktree list`.
-      continue
+    const sibling = readSiblingMigrationDirectory(p)
+    if (!sibling || sibling.real === self) continue
+    for (const f of sibling.files) {
+      if (f.endsWith('.sql')) siblingFiles.push({ worktree: p, file: f })
     }
   }
   if (siblingFiles.length === 0) return []
