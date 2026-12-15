@@ -274,7 +274,8 @@
     "community": "커뮤니티",
     "fair": "박람회",
     "fetish": "페티시",
-    "other": "기타"
+    "other": "기타",
+    "tour": "단체 여행 / 당일 투어"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "여행을 더 불러오지 못했습니다."
       },
       "sailed": "운항 완료"
+    },
+    "tour": {
+      "title": "여행 및 투어",
+      "opening": "LGBTQ+ 단체 여행, 가이드 투어, 여행 안내서를 확인하세요. 일정, 여행지, 운영사를 비교하고 운영사에 직접 예약할 수 있습니다.",
+      "all": "모든 여행 및 투어",
+      "details": "여행 및 투어 상세 정보",
+      "guide": "여행 안내서",
+      "datesPending": "정확한 일정 확인 예정",
+      "days_one": "{{count}}일",
+      "days_other": "{{count}}일",
+      "priceFrom": "{{price}}부터",
+      "priceOnRequest": "가격 문의",
+      "readGuide": "안내서 읽기",
+      "opensExternal": "외부 웹사이트가 열립니다",
+      "completed": "종료됨",
+      "operator": "운영사 / 출처",
+      "destinations": "여행지",
+      "packageDates": "전체 패키지 일정",
+      "audienceLabel": "참가 대상",
+      "booking": "예약 상태",
+      "priceLabel": "공개된 시작 가격",
+      "checked": "출처 확인일: {{date}}",
+      "viewOperator": "운영사 여행 페이지 보기",
+      "source": "출처 보기",
+      "checkOperator": "가격과 예약 가능 여부는 자료를 가져올 때 확인했으며 변경될 수 있습니다. 최신 조건, 포함 서비스, 예약 가능 여부는 운영사에 확인하세요. 여행 안내서에는 출발일이 정해져 있지 않습니다.",
+      "type": {
+        "group_trip": "단체 여행",
+        "cruise": "크루즈 및 육상 일정",
+        "day_tour": "당일 투어",
+        "travel_guide": "여행 안내서",
+        "private_trip": "개인 맞춤 여행"
+      },
+      "audience": {
+        "mixed": "LGBTQ+ 여행자",
+        "gay_men": "게이 남성",
+        "women_trans_nonbinary": "퀴어 여성, 트랜스젠더 및 논바이너리 여행자",
+        "trans_nonbinary": "트랜스젠더 및 논바이너리 여행자",
+        "women": "레즈비언 및 퀴어 여성"
+      },
+      "status": {
+        "on_sale": "예약 가능",
+        "on_request": "예약 가능 여부 확인",
+        "waitlist": "대기 명단",
+        "sold_out": "매진",
+        "announced": "발표됨"
+      },
+      "when": "시기",
+      "upcoming": "예정된 여행",
+      "past": "지난 여행",
+      "typeLabel": "여행 유형",
+      "length": "기간",
+      "lengths": {
+        "short": "1~7일",
+        "week": "8~14일",
+        "long": "15일 이상"
+      },
+      "filters": "여행 필터",
+      "search": "여행 및 투어 검색",
+      "searchHint": "여행지, 운영사 또는 여행 이름",
+      "any": "전체",
+      "month": "출발 월",
+      "availableOnly": "예약 가능한 여행만",
+      "clear": "필터 지우기",
+      "error": "여행을 불러오지 못했습니다.",
+      "empty": "아직 여행이 없습니다.",
+      "emptyPast": "아직 지난 여행이 없습니다.",
+      "emptyFiltered": "필터에 맞는 여행이 없습니다.",
+      "count_one": "여행 또는 안내서 {{count}}개",
+      "count_other": "여행 및 안내서 {{count}}개",
+      "loadMore": "여행 더 불러오기",
+      "moreError": "추가 여행을 불러오지 못했습니다.",
+      "safety": "여행지의 법적 위험",
+      "safetyUnavailable": "여행지의 법률 정보를 불러오지 못했습니다. 예약 전에 국가별 안전 정보 페이지를 확인하세요.",
+      "sources": "출처",
+      "onRequestSchedule": "일정은 운영사와 협의",
+      "legalRiskCountries": "법적 위험: {{countries}}",
+      "otherSources": "다른 판매처"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "안전과 지원",
         "places": "장소"
       },
-      "cruises": "크루즈"
+      "cruises": "크루즈",
+      "tours": "여행 및 투어"
     },
     "intents": {
       "knowledge": {

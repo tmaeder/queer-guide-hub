@@ -274,7 +274,8 @@
     "community": "Comunità",
     "fair": "Fiera",
     "fetish": "Feticismo",
-    "other": "Altro"
+    "other": "Altro",
+    "tour": "Viaggio di gruppo / Tour giornaliero"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "Impossibile caricare altri viaggi."
       },
       "sailed": "Conclusa"
+    },
+    "tour": {
+      "title": "Viaggi e tour",
+      "opening": "Viaggi di gruppo LGBTQ+, visite guidate e guide di viaggio. Confronta date, destinazioni e operatori, poi prenota direttamente con l’operatore.",
+      "all": "Tutti i viaggi e tour",
+      "details": "Dettagli del viaggio e del tour",
+      "guide": "Guida di viaggio",
+      "datesPending": "Date esatte da confermare",
+      "days_one": "{{count}} giorno",
+      "days_other": "{{count}} giorni",
+      "priceFrom": "Da {{price}}",
+      "priceOnRequest": "Prezzo su richiesta",
+      "readGuide": "Leggi la guida",
+      "opensExternal": "apre un sito esterno",
+      "completed": "Concluso",
+      "operator": "Operatore / fonte",
+      "destinations": "Destinazioni",
+      "packageDates": "Date del pacchetto completo",
+      "audienceLabel": "A chi si rivolge",
+      "booking": "Stato delle prenotazioni",
+      "priceLabel": "Prezzo iniziale pubblicato",
+      "checked": "Fonte verificata il {{date}}",
+      "viewOperator": "Vedi il viaggio presso l’operatore",
+      "source": "Vedi la fonte",
+      "checkOperator": "Prezzi e disponibilità sono stati verificati al momento dell’importazione e possono cambiare. Conferma condizioni, servizi inclusi e disponibilità attuali con l’operatore. Le guide di viaggio non hanno una partenza programmata.",
+      "type": {
+        "group_trip": "Viaggio di gruppo",
+        "cruise": "Crociera e soggiorno a terra",
+        "day_tour": "Tour giornaliero",
+        "travel_guide": "Guida di viaggio",
+        "private_trip": "Viaggio privato / su misura"
+      },
+      "audience": {
+        "mixed": "Viaggiatori LGBTQ+",
+        "gay_men": "Uomini gay",
+        "women_trans_nonbinary": "Donne queer e persone trans e non binarie",
+        "trans_nonbinary": "Viaggiatori trans e non binari",
+        "women": "Donne lesbiche e queer"
+      },
+      "status": {
+        "on_sale": "In vendita",
+        "on_request": "Verifica disponibilità",
+        "waitlist": "Lista d’attesa",
+        "sold_out": "Esaurito",
+        "announced": "Annunciato"
+      },
+      "when": "Quando",
+      "upcoming": "In programma",
+      "past": "Viaggi passati",
+      "typeLabel": "Tipo di viaggio",
+      "length": "Durata",
+      "lengths": {
+        "short": "1–7 giorni",
+        "week": "8–14 giorni",
+        "long": "15 giorni o più"
+      },
+      "filters": "Filtri di viaggio",
+      "search": "Cerca viaggi e tour",
+      "searchHint": "Destinazione, operatore o nome del viaggio",
+      "any": "Tutti",
+      "month": "Mese di partenza",
+      "availableOnly": "Solo offerte in vendita",
+      "clear": "Cancella filtri",
+      "error": "Impossibile caricare i viaggi.",
+      "empty": "Nessun viaggio per ora.",
+      "emptyPast": "Nessun viaggio passato per ora.",
+      "emptyFiltered": "Nessun viaggio corrisponde a questi filtri.",
+      "count_one": "{{count}} viaggio o guida",
+      "count_other": "{{count}} viaggi e guide",
+      "loadMore": "Carica altri viaggi",
+      "moreError": "Impossibile caricare altri viaggi.",
+      "safety": "Rischi legali a destinazione",
+      "safetyUnavailable": "Impossibile caricare le informazioni legali della destinazione. Consulta le pagine sulla sicurezza dei paesi prima di prenotare.",
+      "sources": "Fonti",
+      "onRequestSchedule": "Date da concordare con l’operatore",
+      "legalRiskCountries": "Rischi legali: {{countries}}",
+      "otherSources": "Altre offerte"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "Sicurezza e sostegno",
         "places": "Luoghi"
       },
-      "cruises": "Crociere"
+      "cruises": "Crociere",
+      "tours": "Viaggi e tour"
     },
     "intents": {
       "knowledge": {

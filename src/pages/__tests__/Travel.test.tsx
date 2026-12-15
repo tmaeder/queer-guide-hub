@@ -41,6 +41,9 @@ vi.mock('@/hooks/useLegacyTravelParams', () => ({ useLegacyTravelParams: () => l
 vi.mock('@/components/travel/PrideScroller', () => ({
   PrideScroller: () => <div data-testid="pride" />,
 }));
+vi.mock('@/components/travel/ToursRail', () => ({
+  ToursRail: () => <div data-testid="tours" />,
+}));
 vi.mock('@/components/travel/CruisesRail', () => ({
   CruisesRail: () => <div data-testid="cruises" />,
 }));
