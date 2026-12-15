@@ -6,6 +6,37 @@ import { render, screen } from '@testing-library/react';
 import { RecordPreview } from '../RecordPreview';
 
 describe('RecordPreview', () => {
+  it('shows identical summaries once while preserving a hidden-field fallback', () => {
+    const record = {
+      short_description: 'Community  gathering.',
+      description: 'Community gathering.',
+    };
+    const { rerender } = render(<RecordPreview record={record} title="Event" flags={[]} />);
+    expect(screen.getByText('Summary')).toBeVisible();
+    expect(screen.queryByText('Short summary')).not.toBeInTheDocument();
+    rerender(<RecordPreview record={record} title="Event" flags={[]} hide={['description']} />);
+    expect(screen.getByText('Short summary')).toBeVisible();
+    expect(screen.queryByText('Summary')).not.toBeInTheDocument();
+  });
+  it('preserves every flagged summary and its proposed change', () => {
+    const { container } = render(
+      <RecordPreview
+        record={{ short_description: 'Community gathering.', description: 'Community gathering.' }}
+        title="Event"
+        flags={[
+          {
+            field: 'short_description',
+            reason: 'Check summary.',
+            proposed: 'Proposed short summary.',
+          },
+          { field: 'description', reason: 'Check description.', proposed: 'Proposed description.' },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll('[data-review-flag]')).toHaveLength(2);
+    expect(screen.getByText('Proposed short summary.')).toBeVisible();
+    expect(screen.getByText('Proposed description.')).toBeVisible();
+  });
   it('marks the parts under review and still shows the rest of the record', () => {
     const { container } = render(
       <RecordPreview

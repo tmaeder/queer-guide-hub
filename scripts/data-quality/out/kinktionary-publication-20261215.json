@@ -22950,14 +22950,15 @@
       "independent_source_url": null
     },
     {
-      "slug": "sensation-and-stimulation-devices",
+      "slug": "sensation-stimulation-devices",
       "source_pages": [
         "https://fetlife.com/kinktionary/toys-equipment/sensation-stimulation-devices-ls5tn"
       ],
       "meaning_uncertain": false,
       "uncertainty_reason": null,
       "prose_words": 210,
-      "independent_source_url": null
+      "independent_source_url": null,
+      "redirect_from": "sensation-and-stimulation-devices"
     }
   ],
   "live_anonymous_verification": {
@@ -22978,5 +22979,12 @@
       "antagonist"
     ],
     "method": "Preserve distinct historical or pharmacological meanings explicitly, and remove inherited off-topic warnings."
+  },
+  "surviving_new_concepts": 288,
+  "post_publication_canonical_merge": {
+    "from": "sensation-and-stimulation-devices",
+    "to": "sensation-stimulation-devices",
+    "migration": "20261215205500",
+    "summary": "Preserve established summary, source hold and primary category; retain expanded body and redirect."
   }
 }
