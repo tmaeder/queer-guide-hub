@@ -101,6 +101,19 @@ update public.unified_tags set canonical_entity_id=fixture_id('placeholder-count
 update public.venues set country_id=fixture_id('placeholder-country') where id=fixture_id('entity:44');
 \ir ../../migrations/99991797336852_review_redundant_location_tags.sql
 
+-- Count costly helper calls without changing their results or locks.
+create table public.fixture_location_checks(locked boolean);
+do $instrument$
+declare d text;anchor text:=E'\nbegin\n';
+begin
+ d:=pg_get_functiondef('api_private.redundant_location_tag(text,uuid,text,boolean)'::regprocedure);
+ assert (length(d)-length(replace(d,anchor,'')))/length(anchor)=1;
+ execute replace(d,anchor,anchor||'insert into public.fixture_location_checks values(p_lock);');
+ perform api_private.reconcile_redundant_location_tags(1,true);
+ assert exists(select 1 from public.fixture_location_checks where not locked), 'Pre-fix scan not reproduced';
+end $instrument$;
+\ir ../../migrations/99991797338667_review_location_tag_scan_bounds.sql
+
 -- A failing native side effect must roll back source writes, case closures and audit.
 create function public.fixture_bad_tag_trigger() returns trigger language plpgsql as $$begin
  if new.status='rejected' and new.id=public.fixture_id('suggestion:1') then
@@ -138,8 +151,11 @@ begin
  select jsonb_agg(to_jsonb(a)) into before_assignments from public.unified_tag_assignments a;
  select jsonb_agg(to_jsonb(s) order by id) into before_excluded from public.tag_suggestions s
   where id not in(select fixture_id('suggestion:'||n) from unnest(array[1,2,3,4,40,41])n);
+ truncate public.fixture_location_checks;
  r:=api_private.run_review_automatic_resolution(100,false);
  assert r#>>'{redundant_location_tags,redundant_proposals}'='6' and r#>>'{redundant_location_tags,cases_closed}'='4',r::text;
+ assert not exists(select 1 from public.fixture_location_checks where not locked), 'Candidate scan serialized unselected records';
+ assert (select count(*) from public.fixture_location_checks)<=12, 'Full checks exceeded bounded apply batch';
  assert before_entities=jsonb_build_array((select jsonb_agg(to_jsonb(v) order by id) from public.venues v),
   (select jsonb_agg(to_jsonb(e) order by id) from public.events e),(select jsonb_agg(to_jsonb(o) order by id) from public.organizations o),
   (select jsonb_agg(to_jsonb(c) order by id) from public.cities c),(select jsonb_agg(to_jsonb(c) order by id) from public.countries c));
