@@ -37,7 +37,7 @@
 set local search_path = public, pg_catalog;
 set local lock_timeout = '5s';
 
-select set_config('app.actor', 'migration:99991797363206_interest_active_sport_families', true);
+select set_config('app.actor', 'migration:99991797371136_interest_active_sport_families', true);
 
 -- 1. Tags ---------------------------------------------------------------------
 

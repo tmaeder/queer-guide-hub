@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inline.sql'
 GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797353238_guide_review_optional_dates.sql'
-EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797362938_review_event_confirmation_persistence.sql'
-REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797363214_review_inline_identity_decisions.sql'
+EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797371108_review_event_confirmation_persistence.sql'
+REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797371142_review_inline_identity_decisions.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
