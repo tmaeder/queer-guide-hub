@@ -1,7 +1,3 @@
--- 99991797348005_review_tag_evidence_automation
---
--- TODO: why this migration exists.
-
 -- Tag reviews lost their label and saved publisher URL at the public projector.
 -- Expose only named public fields, and let the existing Jev gate assess an
 -- assignment from the governed vocabulary. No glossary creation or human review.

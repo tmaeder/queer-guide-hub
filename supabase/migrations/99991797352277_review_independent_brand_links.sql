@@ -1,7 +1,3 @@
--- 99991797347316_review_independent_brand_links
---
--- TODO: why this migration exists.
-
 -- Independent brands need no parent organization. Preserve explicit proposals
 -- and editorial holds; this policy verifies no ownership or identity claim.
 set local lock_timeout='5s';

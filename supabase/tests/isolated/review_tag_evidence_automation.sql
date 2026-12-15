@@ -33,7 +33,7 @@ create view public.source_tags as select id from public.tag_suggestions where st
 insert into public.admin_review_sources values('tags',true,'source_tags','tag_suggestions');
 create function public._review_risk_blocked(text,text,uuid) returns boolean language sql immutable as $$select false$$;
 \ir :native_tag_review_functions
-\ir ../../migrations/99991797348005_review_tag_evidence_automation.sql
+\ir ../../migrations/99991797352615_review_tag_evidence_automation.sql
 
 insert into public.venues(id,name,description,website)
  select fixture_id(n),'Fixture room '||n,'A public bar.','https://example.org/'||n from unnest(array[

@@ -50,7 +50,7 @@ begin
  on conflict(entity_type,entity_id,dimension) do update set state=excluded.state,reason_code=excluded.reason_code,evidence=excluded.evidence;
  return '{}';
 end$$;
-\ir ../../migrations/99991797347316_review_independent_brand_links.sql
+\ir ../../migrations/99991797352277_review_independent_brand_links.sql
 
 create table fixture_brands(name text primary key,eligible boolean);
 insert into fixture_brands select unnest(array['eligible','rejected_proposal','ownership_reviewed','producer_completed','mixed_case','mismatched_case','unavailable','description_edit']),true;

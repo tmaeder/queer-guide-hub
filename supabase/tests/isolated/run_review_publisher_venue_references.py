@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_tag_review.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'native_tag_review_functions={bootstrap}']
-                source = (migrations / '99991797348005_review_tag_evidence_automation.sql').read_text()
+                source = (migrations / '99991797352615_review_tag_evidence_automation.sql').read_text()
                 retry = Path(tmp) / 'tag_evidence_retry.sql'
                 retry.write_text(source[source.index('with eligible as ('):])
                 args += ['-v', f'tag_evidence_retry_policy={retry}']
