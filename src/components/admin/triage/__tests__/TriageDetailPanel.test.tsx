@@ -71,6 +71,22 @@ beforeEach(() => {
 });
 
 describe('TriageDetailPanel', () => {
+  it('keeps publication disabled when the live record is missing', () => {
+    useEntityDataMock.mockReturnValue({ data: null, isLoading: false, expectedRecord: true });
+    useStagingDataMock.mockReturnValue({ data: null });
+    render(
+      <TriageDetailPanel
+        item={{ ...(item as object), queue_type: 'content', entity_table: 'guides' } as never}
+        answers={{}}
+        onAnswersChange={vi.fn()}
+        onAction={vi.fn()}
+        isActionLoading={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load the current preview');
+  });
   it('renders header + actionbar + entity preview', () => {
     useEntityDataMock.mockReturnValue({ data: { name: 'X' }, isLoading: false });
     useStagingDataMock.mockReturnValue({ data: null });

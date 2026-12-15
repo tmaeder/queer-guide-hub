@@ -5,30 +5,31 @@ import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 export function useEntityData(item: TriageItem) {
   const entityId = item.entity_id;
   const entityTable = item.entity_table;
+  const validTables = [
+    'venues',
+    'events',
+    'news_articles',
+    'personalities',
+    'cities',
+    'countries',
+    'marketplace_listings',
+    'marketplace_brands',
+    'queer_villages',
+    'organizations',
+    'hotels',
+    'cms_content',
+    'cms_pages',
+    'guides',
+    'unified_tags',
+    'milestones',
+    'community_groups',
+  ];
+  const expectedRecord = Boolean(entityId && entityTable && validTables.includes(entityTable));
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['entity-preview', entityTable, entityId],
     queryFn: async ({ signal }) => {
       if (!entityId || !entityTable) return null;
-      const validTables = [
-        'venues',
-        'events',
-        'news_articles',
-        'personalities',
-        'cities',
-        'countries',
-        'marketplace_listings',
-        'marketplace_brands',
-        'queer_villages',
-        'organizations',
-        'hotels',
-        'cms_content',
-        'cms_pages',
-        'guides',
-        'unified_tags',
-        'milestones',
-        'community_groups',
-      ];
       if (!validTables.includes(entityTable)) return null;
       const { data, error } = await untypedFrom(entityTable)
         .select('*')
@@ -38,9 +39,10 @@ export function useEntityData(item: TriageItem) {
       if (error) throw new Error(error.message);
       return data as Record<string, unknown> | null;
     },
-    enabled: !!entityId && !!entityTable,
+    enabled: expectedRecord && item.queue_type !== 'dedup-review',
     staleTime: 60_000,
   });
+  return { ...query, expectedRecord };
 }
 
 export function useStagingData(item: TriageItem) {

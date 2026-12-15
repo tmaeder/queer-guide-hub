@@ -246,7 +246,7 @@ export function TriageDetailPanel({
     !previewLoading &&
     (item.queue_type === 'staging'
       ? !stagingData
-      : Boolean(item.entity_id && typeof item.meta?.field === 'string' && !entityData));
+      : Boolean(entityQuery.expectedRecord && !entityData));
   const previewUnavailable = previewLoading || Boolean(previewError) || previewMissing;
   const approvalBlocked =
     previewUnavailable ||
