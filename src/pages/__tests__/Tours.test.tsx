@@ -59,11 +59,11 @@ function ready(overrides = {}) {
   });
 }
 
-describe('Trips & Tours', () => {
+describe('Tours', () => {
   it('links dated departures to internal trip details without nested controls', () => {
     ready();
     const { container } = renderWithProviders(<Tours />, { route: '/events/tours' });
-    expect(screen.getByRole('heading', { level: 1, name: 'Trips & Tours' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tours' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: item.title })).toHaveAttribute(
       'href',
       '/events/tours/tour-1',
@@ -86,13 +86,13 @@ describe('Trips & Tours', () => {
     expect(hooks.useTourList.mock.lastCall?.[0]).toMatchObject({ operator: 'Out Adventures' });
   });
 
-  it('keeps loaded trips when loading the next page fails', () => {
+  it('keeps loaded tours when loading the next page fails', () => {
     const fetchNextPage = vi.fn();
     ready({ isError: true, isFetchNextPageError: true, hasNextPage: true, fetchNextPage });
     renderWithProviders(<Tours />, { route: '/events/tours' });
     expect(screen.getByRole('link', { name: item.title })).toBeInTheDocument();
-    expect(screen.getByText('More trips could not be loaded.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Load more trips' }));
+    expect(screen.getByText('More tours could not be loaded.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more tours' }));
     expect(fetchNextPage).toHaveBeenCalledOnce();
   });
 
@@ -123,7 +123,7 @@ describe('Trips & Tours', () => {
     const refetch = vi.fn();
     ready({ isError: true, refetch });
     renderWithProviders(<Tours />, { route: '/events/tours' });
-    expect(screen.getByText('Trips could not be loaded.')).toBeInTheDocument();
+    expect(screen.getByText('Tours could not be loaded.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
     expect(refetch).toHaveBeenCalledOnce();
   });

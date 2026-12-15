@@ -200,7 +200,7 @@ function TourEditor({ initial }: { initial: TourDeparture }) {
           checked={draft.published}
           onChange={(event) => patch({ published: event.target.checked })}
         />
-        Published in Trips & Tours
+        Published in Tours
       </label>
       <Button type="button" loading={save.isPending} onClick={() => save.mutate()}>
         Save tour details

@@ -1986,9 +1986,9 @@
       "sailed": "Terminée"
     },
     "tour": {
-      "title": "Voyages et visites",
+      "title": "Circuits",
       "opening": "Voyages de groupe LGBTQ+, visites guidées et guides de voyage. Comparez les dates, les destinations et les organisateurs, puis réservez directement auprès de l’organisateur.",
-      "all": "Tous les voyages et visites",
+      "all": "Tous les circuits",
       "details": "Détails du voyage",
       "guide": "Guide de voyage",
       "datesPending": "Dates exactes à confirmer",
@@ -2041,7 +2041,7 @@
         "long": "15 jours et plus"
       },
       "filters": "Filtres de voyage",
-      "search": "Rechercher des voyages et visites",
+      "search": "Rechercher des circuits",
       "searchHint": "Destination, organisateur ou nom du voyage",
       "any": "Tous",
       "month": "Mois de départ",
@@ -3368,7 +3368,7 @@
         "places": "Lieux"
       },
       "cruises": "Croisières",
-      "tours": "Voyages et visites"
+      "tours": "Circuits"
     },
     "intents": {
       "knowledge": {
