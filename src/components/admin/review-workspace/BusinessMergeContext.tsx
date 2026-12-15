@@ -257,21 +257,23 @@ export function BusinessMergeContext({
           <p className="text-muted-foreground">{pendingFields.join(', ')}</p>
         </div>
       )}
-      <label htmlFor="business-review-source" className="block space-y-2 text-sm font-medium">
-        Source supporting this decision
-        <Input
-          id="business-review-source"
-          type="url"
-          value={sourceUrl}
-          onChange={(event) => setSourceUrl(event.target.value)}
-        />
-      </label>
-      {!optionalSourceValid && (
+      {record && (
+        <label htmlFor="business-review-source" className="block space-y-2 text-sm font-medium">
+          Source supporting this decision
+          <Input
+            id="business-review-source"
+            type="url"
+            value={sourceUrl}
+            onChange={(event) => setSourceUrl(event.target.value)}
+          />
+        </label>
+      )}
+      {record && !optionalSourceValid && (
         <p className="text-sm text-muted-foreground">
           Enter a valid source link or clear it before saving.
         </p>
       )}
-      {!sourceValid && optionalSourceValid && (
+      {record && !sourceValid && optionalSourceValid && (
         <p className="text-sm text-muted-foreground">
           A source link is required for linking or merging.
         </p>
@@ -298,7 +300,11 @@ export function BusinessMergeContext({
               setConfirmation(checked === true ? confirmationKey : null)
             }
           />
-          <span>I checked the business identity, location and source.</span>
+          <span>
+            {paired && !needsConfirmation
+              ? 'Confirm merge: these profiles describe the same business.'
+              : 'I checked the business identity, location and source.'}
+          </span>
         </label>
       )}
       {protectedDetails && (
