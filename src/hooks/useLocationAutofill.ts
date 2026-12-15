@@ -195,14 +195,25 @@ export function useLocationAutofill(
         const exact = usable.filter((match) => {
           const street = text(match.properties?.street).toLocaleLowerCase();
           const house = text(match.properties?.housenumber).toLocaleLowerCase();
-          return street && house && normalized.includes(street) && normalized.includes(house);
+          return (
+            street &&
+            house &&
+            normalized.includes(street) &&
+            normalized
+              .replace(street, '')
+              .split(/[\s,;]+/)
+              .filter(Boolean)[0] === house
+          );
         });
         const hasContext = !!expectedCountry || !!text(current.city) || address.includes(',');
         const match = reverse
           ? usable[0]
           : exact.length === 1 && hasContext
             ? exact[0]
-            : usable.length === 1 && address.includes(',')
+            : usable.length === 1 &&
+                address.includes(',') &&
+                !text(usable[0].properties?.housenumber) &&
+                !/\d/.test(address.split(',')[0])
               ? usable[0]
               : null;
         if (match)

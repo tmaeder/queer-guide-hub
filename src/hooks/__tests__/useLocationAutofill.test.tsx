@@ -223,3 +223,13 @@ it('does not fill coordinates in a country that conflicts with existing context'
   await settle();
   expect(result.current.value).toEqual({ address: 'Teststrasse 12, Zürich', country: 'CH' });
 });
+it.each(['112', '112 Apt 12'])(
+  'requires a choice when house 12 does not match %s',
+  async (house) => {
+    const address = `Teststrasse ${house}, Zürich`;
+    const { result } = mount({ address, country: 'CH' });
+    await settle();
+    expect(result.current.value).toEqual({ address, country: 'CH' });
+    expect(result.current.matches).toHaveLength(1);
+  },
+);
