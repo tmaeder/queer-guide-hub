@@ -385,7 +385,7 @@ insert into public.admin_review_cases(id,family,item,members)
  where s.id in(select fixture_id('retired-suggestion:'||n) from unnest(array['accept','mixed','event','organization'])n);
 update public.admin_review_cases set members=members||jsonb_build_array(jsonb_build_object('queue_type','general-review','id',fixture_id('other-retired-finding')))
  where item->>'id'=fixture_id('retired-suggestion:mixed')::text;
-\ir ../../migrations/99991797358703_review_retired_import_tags.sql
+\ir ../../migrations/20261215182146_review_retired_import_tags.sql
 
 create function public.fixture_break_retired_cleanup() returns trigger language plpgsql as $$begin
  if new.id=public.fixture_id('retired-suggestion:rollback') then
