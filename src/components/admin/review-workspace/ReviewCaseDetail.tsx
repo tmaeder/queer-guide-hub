@@ -12,6 +12,7 @@ import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
 import { cityResearchExplanation, reviewHttpUrl, reviewBlockerAction } from './reviewEvidence';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { CityIdentityContext } from './CityIdentityContext';
+import { CityIdentityReview } from './CityIdentityReview';
 import { BusinessMergeContext } from './BusinessMergeContext';
 import { ReviewImage } from './ReviewMedia';
 
@@ -22,6 +23,8 @@ type Props = {
   onDecision: (decision: ReviewDecision) => void;
   onSkip: () => void;
   onBack: () => void;
+  onEditingChange?: (editing: boolean) => void;
+  decisionPending?: boolean;
 };
 const timestamp = (value: unknown) =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value) : null;
@@ -176,7 +179,15 @@ function NewsEntityLinkContext({ member }: { member: ReviewItem }) {
     </section>
   );
 }
-export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Props) {
+export function ReviewCaseDetail({
+  item,
+  busy,
+  error,
+  onDecision,
+  onSkip,
+  onEditingChange,
+  decisionPending = busy,
+}: Props) {
   const info = reviewCaseInfo(item);
   const query = useReviewCase(info.id);
   const retry = useRetryReviewResearch();
@@ -215,9 +226,6 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
         : info.stage;
   const selected = members.filter((member) => !excluded.has(member.id));
   const events = new Set(members.map((member) => member.entity_id)).size;
-  const candidates = asList(
-    data?.candidates ?? outcome.candidates ?? asObject(members[0]?.meta?.details).candidates,
-  );
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
   const canSave =
     !!data && !query.isError && !busy && !query.isFetching && confirmed && selected.length > 0;
@@ -244,20 +252,22 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             : 'Review the reported issue';
   return (
     <section className="flex min-h-full flex-col bg-card md:h-full md:min-h-0" aria-label={title}>
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
-        <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-sm font-semibold">Evidence</p>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-          aria-label="Refresh case evidence"
-        >
-          <RefreshCw size={16} />
-        </Button>
-      </header>
+      {info.family !== 'venue' && (
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="truncate text-sm font-semibold">Evidence</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+            aria-label="Refresh case evidence"
+          >
+            <RefreshCw size={16} />
+          </Button>
+        </header>
+      )}
       <div className="flex-1 px-4 py-6 text-sm md:min-h-0 md:overflow-y-auto md:px-6">
         {query.isLoading ? (
           <p role="status">Loading current evidence and affected records…</p>
@@ -288,20 +298,37 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 </Button>
               </div>
             )}
-            <div>
-              {info.family === 'artwork' && (
-                <p className="text-sm font-medium">{`${members.length} findings across ${events} events`}</p>
-              )}
-              <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
-                {info.family === 'artwork'
-                  ? 'Shared artwork can be valid for a series or organizer. Compare the actual image, event dates and source pages. Exclude any event that needs a different decision.'
-                  : info.family === 'venue'
-                    ? 'Compare the supplied venue name and address with canonical candidates. A link changes the event’s venue relationship; it does not create a new venue.'
-                    : null}
-              </p>
-            </div>
+            {info.family !== 'venue' && (
+              <div>
+                {info.family === 'artwork' && (
+                  <p className="text-sm font-medium">{`${members.length} findings across ${events} events`}</p>
+                )}
+                <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
+                  {info.family === 'artwork'
+                    ? 'Shared artwork can be valid for a series or organizer. Compare the actual image, event dates and source pages. Exclude any event that needs a different decision.'
+                    : info.family === 'venue'
+                      ? 'Compare the supplied venue name and address with canonical candidates. A link changes the event’s venue relationship; it does not create a new venue.'
+                      : null}
+                </p>
+              </div>
+            )}
             {info.family === 'city_identity' && (
-              <CityIdentityContext value={data.city_context} research={outcome} />
+              <>
+                {data.city_context && (
+                  <CityIdentityReview
+                    item={actionItem}
+                    city={data.city_context}
+                    fingerprint={data.fingerprint}
+                    busy={decisionPending || query.isFetching}
+                    onEditingChange={onEditingChange}
+                    onSaved={(closed) => {
+                      if (closed) onSkip();
+                      else void query.refetch();
+                    }}
+                  />
+                )}
+                <CityIdentityContext value={data.city_context} research={outcome} />
+              </>
             )}
             {members
               .filter((member) => member.queue_type === 'entity-links')
@@ -314,7 +341,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 onOpenOrganization={(id) => openEditor('organizations', id)}
               />
             )}
-            {info.family !== 'artwork' && (
+            {!['artwork', 'city_identity', 'venue'].includes(info.family) && (
               <section aria-label="Research status" className="rounded-element bg-muted/40 p-2">
                 <h3 className="text-sm font-semibold">
                   {stage === 'ready'
@@ -376,170 +403,191 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 </div>
               </section>
             )}
-            <section aria-label="Affected source records">
-              <h3 className="mb-4 text-base font-semibold">
-                {info.family === 'artwork'
-                  ? 'Select findings covered by this decision'
-                  : 'Related findings and current records'}
-              </h3>
-              <div className="divide-y divide-border border-y border-border">
-                {members.map((member) => {
-                  const current = member.current_record ?? {};
-                  const dateMismatch = member.meta.review_type === 'date_mismatch';
-                  const dateEvidence = asObject(member.meta.details);
-                  const savedStart = dateMismatch ? timestamp(current.start_date) : null;
-                  const startAtDetection = dateMismatch ? timestamp(dateEvidence.start_date) : null;
-                  const extractedDate =
-                    typeof dateEvidence.extracted_date === 'string' &&
-                    /^\d{4}-\d{2}-\d{2}$/.test(dateEvidence.extracted_date)
-                      ? dateEvidence.extracted_date
+            {!['city_identity', 'venue'].includes(info.family) && (
+              <section aria-label="Affected source records">
+                <h3 className="mb-4 text-base font-semibold">
+                  {info.family === 'artwork'
+                    ? 'Select findings covered by this decision'
+                    : 'Related findings and current records'}
+                </h3>
+                <div className="divide-y divide-border border-y border-border">
+                  {members.map((member) => {
+                    const current = member.current_record ?? {};
+                    const dateMismatch = member.meta.review_type === 'date_mismatch';
+                    const dateEvidence = asObject(member.meta.details);
+                    const savedStart = dateMismatch ? timestamp(current.start_date) : null;
+                    const startAtDetection = dateMismatch
+                      ? timestamp(dateEvidence.start_date)
                       : null;
-                  const flagged = info.family === 'artwork' ? flaggedArtwork(member) : [];
-                  const liveImages =
-                    info.family === 'artwork' && Array.isArray(current.images)
-                      ? [
-                          ...new Set(
-                            current.images.map(reviewHttpUrl).filter((url): url is string => !!url),
-                          ),
-                        ]
-                      : [];
-                  const differentImages = liveImages.filter((url) => !flagged.includes(url));
-                  return (
-                    <div key={member.id} className="flex gap-2 py-2">
-                      {info.family === 'artwork' && (
-                        <Checkbox
-                          className="mt-1 size-6 shrink-0"
-                          checked={!excluded.has(member.id)}
-                          aria-label={`Include ${member.title}: ${member.subtitle}`}
-                          onCheckedChange={(checked) =>
-                            setExcluded((old) => {
-                              const next = new Set(old);
-                              if (checked) next.delete(member.id);
-                              else next.add(member.id);
-                              return next;
-                            })
-                          }
-                        />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="break-words text-sm font-semibold">{member.title}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {member.subtitle} · {member.source_label ?? member.queue_type}
-                        </p>
-                        {dateMismatch ? (
-                          <section aria-label="Event date comparison" className="mt-2 space-y-2">
-                            <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-                              <div>
-                                <dt className="text-muted-foreground">Saved start (UTC)</dt>
-                                <dd className="mt-1 font-medium tabular-nums">
-                                  {savedStart ? (
-                                    <time dateTime={savedStart.toISOString()}>
-                                      {savedStart.toISOString().slice(0, 16).replace('T', ' ')}
-                                    </time>
-                                  ) : (
-                                    'Unavailable'
-                                  )}
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-muted-foreground">Extracted date</dt>
-                                <dd className="mt-1 font-medium tabular-nums">
-                                  {extractedDate ? (
-                                    <time dateTime={extractedDate}>{extractedDate}</time>
-                                  ) : (
-                                    'Unavailable'
-                                  )}
-                                </dd>
-                              </div>
-                            </dl>
-                            {savedStart &&
-                              startAtDetection &&
-                              savedStart.getTime() !== startAtDetection.getTime() && (
-                                <p className="text-sm text-muted-foreground">
-                                  The saved start changed after this finding was created.
-                                </p>
-                              )}
-                            <p className="text-sm text-muted-foreground">
-                              Check that the source identifies this occurrence, including the year.
-                            </p>
-                            <SourceLink
-                              value={dateEvidence.page}
-                              label="Open page used for extraction"
-                            />
-                          </section>
-                        ) : (
-                          Boolean(current.start_date) && (
-                            <p className="mt-2 text-sm">{date(current.start_date)}</p>
-                          )
-                        )}
-                        {Boolean(current.venue_name || current.city) && (
-                          <p className="mt-1 text-sm">
-                            {[current.venue_name, current.city]
-                              .filter(Boolean)
-                              .map(String)
-                              .join(' · ')}
-                          </p>
-                        )}
-                        {Boolean(current.address) && (
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {String(current.address)}
-                          </p>
-                        )}
-                        {Boolean(current.organizer_name) && (
-                          <p className="mt-1 text-sm">
-                            Organizer: {String(current.organizer_name)}
-                          </p>
-                        )}
+                    const extractedDate =
+                      typeof dateEvidence.extracted_date === 'string' &&
+                      /^\d{4}-\d{2}-\d{2}$/.test(dateEvidence.extracted_date)
+                        ? dateEvidence.extracted_date
+                        : null;
+                    const flagged = info.family === 'artwork' ? flaggedArtwork(member) : [];
+                    const liveImages =
+                      info.family === 'artwork' && Array.isArray(current.images)
+                        ? [
+                            ...new Set(
+                              current.images
+                                .map(reviewHttpUrl)
+                                .filter((url): url is string => !!url),
+                            ),
+                          ]
+                        : [];
+                    const differentImages = liveImages.filter((url) => !flagged.includes(url));
+                    return (
+                      <div key={member.id} className="flex gap-2 py-2">
                         {info.family === 'artwork' && (
-                          <div className="mt-2">
-                            {flagged.length > 0 &&
-                              liveImages.some((url) => flagged.includes(url)) && (
-                                <p className="text-sm">
-                                  The flagged image URL appears on the current event.
+                          <Checkbox
+                            className="mt-1 size-6 shrink-0"
+                            checked={!excluded.has(member.id)}
+                            aria-label={`Include ${member.title}: ${member.subtitle}`}
+                            onCheckedChange={(checked) =>
+                              setExcluded((old) => {
+                                const next = new Set(old);
+                                if (checked) next.delete(member.id);
+                                else next.add(member.id);
+                                return next;
+                              })
+                            }
+                          />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm font-semibold">{member.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {member.subtitle} · {member.source_label ?? member.queue_type}
+                          </p>
+                          {dateMismatch ? (
+                            <section aria-label="Event date comparison" className="mt-2 space-y-2">
+                              <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                                <div>
+                                  <dt className="text-muted-foreground">Saved start (UTC)</dt>
+                                  <dd className="mt-1 font-medium tabular-nums">
+                                    {savedStart ? (
+                                      <time dateTime={savedStart.toISOString()}>
+                                        {savedStart.toISOString().slice(0, 16).replace('T', ' ')}
+                                      </time>
+                                    ) : (
+                                      'Unavailable'
+                                    )}
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt className="text-muted-foreground">Extracted date</dt>
+                                  <dd className="mt-1 font-medium tabular-nums">
+                                    {extractedDate ? (
+                                      <time dateTime={extractedDate}>{extractedDate}</time>
+                                    ) : (
+                                      'Unavailable'
+                                    )}
+                                  </dd>
+                                </div>
+                              </dl>
+                              {savedStart &&
+                                startAtDetection &&
+                                savedStart.getTime() !== startAtDetection.getTime() && (
+                                  <p className="text-sm text-muted-foreground">
+                                    The saved start changed after this finding was created.
+                                  </p>
+                                )}
+                              <p className="text-sm text-muted-foreground">
+                                Check that the source identifies this occurrence, including the
+                                year.
+                              </p>
+                              <SourceLink
+                                value={dateEvidence.page}
+                                label="Open page used for extraction"
+                              />
+                            </section>
+                          ) : (
+                            Boolean(current.start_date) && (
+                              <p className="mt-2 text-sm">{date(current.start_date)}</p>
+                            )
+                          )}
+                          {Boolean(current.venue_name || current.city) && (
+                            <p className="mt-1 text-sm">
+                              {[current.venue_name, current.city]
+                                .filter(Boolean)
+                                .map(String)
+                                .join(' · ')}
+                            </p>
+                          )}
+                          {Boolean(current.address) && (
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {String(current.address)}
+                            </p>
+                          )}
+                          {Boolean(current.organizer_name) && (
+                            <p className="mt-1 text-sm">
+                              Organizer: {String(current.organizer_name)}
+                            </p>
+                          )}
+                          {info.family === 'artwork' && (
+                            <div className="mt-2">
+                              {flagged.length > 0 &&
+                                liveImages.some((url) => flagged.includes(url)) && (
+                                  <p className="text-sm">
+                                    The flagged image URL appears on the current event.
+                                  </p>
+                                )}
+                              {differentImages.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {differentImages.map((url) => (
+                                    <ReviewImage
+                                      key={url}
+                                      src={url}
+                                      label={`Current artwork for ${member.title}`}
+                                    />
+                                  ))}
+                                </div>
+                              )}
+                              {liveImages.length === 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                  {member.current_record
+                                    ? 'The current record has no viewable artwork.'
+                                    : 'The current event record is unavailable.'}
                                 </p>
                               )}
-                            {differentImages.length > 0 && (
-                              <div className="mt-2 flex flex-wrap gap-2">
-                                {differentImages.map((url) => (
-                                  <ReviewImage
-                                    key={url}
-                                    src={url}
-                                    label={`Current artwork for ${member.title}`}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {liveImages.length === 0 && (
-                              <p className="text-sm text-muted-foreground">
-                                {member.current_record
-                                  ? 'The current record has no viewable artwork.'
-                                  : 'The current event record is unavailable.'}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                        <div className="mt-1 flex flex-wrap gap-x-4">
-                          <SourceLink value={current.website} label="Event source" />
-                          <SourceLink value={current.ticket_url} label="Ticket source" />
-                        </div>
-                        {member.queue_type === 'event-quality' &&
-                          member.meta.issue_code === 'CATEGORY_UNRESOLVED' && (
-                            <EventCategoryContext member={member} />
+                            </div>
                           )}
+                          <div className="mt-1 flex flex-wrap gap-x-4">
+                            <SourceLink value={current.website} label="Event source" />
+                            <SourceLink value={current.ticket_url} label="Ticket source" />
+                          </div>
+                          {member.queue_type === 'event-quality' &&
+                            member.meta.issue_code === 'CATEGORY_UNRESOLVED' && (
+                              <EventCategoryContext member={member} />
+                            )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-            {info.family === 'venue' && stage === 'ready' && data && (
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+            {info.family === 'venue' && data && (
               <VenueMatchPanel
-                key={data.fingerprint}
                 item={{
                   ...item,
+                  entity_table: 'events',
                   entity_id: members[0]?.entity_id ?? item.entity_id,
                 }}
-                busy={busy}
+                busy={busy || query.isFetching || query.isError}
+                linkingBlocked={!canSave}
+                decisionPending={decisionPending}
+                onEditingChange={onEditingChange}
+                onReload={() => void query.refetch()}
+                onConfirm={(selection) => {
+                  if (!canSave) return;
+                  onDecision({
+                    item: actionItem,
+                    action: 'approve',
+                    notes,
+                    confirm: confirmed,
+                    payload: { ...selection, member_ids: members.map((member) => member.id) },
+                  });
+                }}
                 selection={venueSelection?.fingerprint === data.fingerprint ? venueSelection : null}
                 onSelect={(selection) =>
                   setVenueSelection(
@@ -548,59 +596,19 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 }
               />
             )}
-            {info.family === 'venue' && stage !== 'ready' && data && (
-              <section aria-label="Research venue candidates" className="space-y-2">
-                <h3 className="text-sm font-semibold">Research venue candidates</h3>
-                <p className="text-sm text-muted-foreground">
-                  {candidates.length
-                    ? 'These are leads from research. Use the event source to verify the physical location. The event pin may be approximate.'
-                    : 'Research has no catalogue candidate for this case. Look for a physical venue and street address in the event source.'}
-                </p>
-                {candidates.length > 0 && (
-                  <ul className="divide-y divide-border border-y border-border">
-                    {candidates.map((candidate, index) => {
-                      const name = candidate.name ?? candidate.venue_name;
-                      const distance = candidate.distance_m;
-                      return (
-                        <li key={index} className="space-y-1 py-2">
-                          <p className="break-words text-sm font-medium">
-                            {typeof name === 'string' ? name : 'Unnamed catalogue candidate'}
-                          </p>
-                          <p className="break-words text-sm text-muted-foreground">
-                            {typeof candidate.address === 'string' && candidate.address.trim()
-                              ? candidate.address
-                              : 'Catalogue address not recorded'}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {candidate.name_exact === true
-                              ? 'Exact name · '
-                              : candidate.name_exact === false
-                                ? 'Similar name · '
-                                : ''}
-                            {typeof distance === 'number' &&
-                            Number.isFinite(distance) &&
-                            distance >= 0
-                              ? `${Math.round(distance).toLocaleString()} m from the event pin`
-                              : 'Distance unavailable'}
-                          </p>
-                          <SourceLink
-                            value={candidate.website}
-                            label="Open catalogue venue website"
-                          />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
+            {info.family === 'venue' && stage !== 'ready' && !venueSelection && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {venueReason ??
+                  'Choose a matching catalogue venue, or correct the event location to find it.'}
+              </p>
             )}
-            {Boolean(outcome.source_evidence) && (
+            {info.family !== 'venue' && Boolean(outcome.source_evidence) && (
               <section aria-label="Publisher evidence">
                 <h3 className="mb-4 text-base font-semibold">Publisher evidence</h3>
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
-            {stage === 'ready' && (
+            {(stage === 'ready' || info.family === 'venue') && info.family !== 'city_identity' && (
               <div className="space-y-2">
                 <div>
                   <label htmlFor="case-evidence-note" className="text-sm font-medium">
@@ -657,14 +665,14 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
       <footer className="sticky bottom-0 z-10 md:static shrink-0 space-y-2 border-t border-border bg-muted px-4 py-2 md:px-6">
         {data && (
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {stage !== 'ready'
-              ? 'Repair the record using Edit, then refresh the evidence. This case cannot be approved yet.'
-              : info.family === 'artwork'
-                ? `Retains the images and closes ${selected.length} selected findings as accepted shared artwork.`
-                : info.family === 'venue'
-                  ? 'Links the selected venue to this event and closes its venue findings.'
-                  : info.family === 'city_identity'
-                    ? 'Rechecks the corrected place against current evidence.'
+            {info.family === 'city_identity'
+              ? 'Choose an outcome above. Review the linked records, correct details and save without leaving this queue.'
+              : info.family === 'venue'
+                ? 'Choose the venue above. Correct the event location here if needed.'
+                : stage !== 'ready'
+                  ? 'Repair the record using Edit, then refresh the evidence. This case cannot be approved yet.'
+                  : info.family === 'artwork'
+                    ? `Retains the images and closes ${selected.length} selected findings as accepted shared artwork.`
                     : 'Review the evidence and repair the record using Edit.'}
           </p>
         )}
@@ -673,15 +681,20 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
             <SkipForward size={16} className="mr-2" />
             Skip
           </Button>
-          {data && stage !== 'ready' && item.entity_id && item.entity_table && (
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => openEditor(item.entity_table!, item.entity_id!)}
-            >
-              Repair record
-            </Button>
-          )}
+          {data &&
+            stage !== 'ready' &&
+            info.family !== 'city_identity' &&
+            info.family !== 'venue' &&
+            item.entity_id &&
+            item.entity_table && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => openEditor(item.entity_table!, item.entity_id!)}
+              >
+                Repair record
+              </Button>
+            )}
           {data && stage === 'ready' && info.family === 'artwork' && (
             <Button
               className="min-h-10 min-w-0 flex-1 sm:flex-none"
@@ -700,31 +713,7 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
               Accept shared artwork ({selected.length})
             </Button>
           )}
-          {data && stage === 'ready' && info.family === 'venue' && (
-            <Button
-              className="min-h-10 min-w-0 flex-1 sm:flex-none"
-              data-review-action="approve"
-              disabled={
-                !canSave || !venueSelection || venueSelection.fingerprint !== data.fingerprint
-              }
-              onClick={() =>
-                onDecision({
-                  item: actionItem,
-                  action: 'approve',
-                  notes,
-                  confirm: confirmed,
-                  payload: {
-                    venue_id: venueSelection?.venue_id,
-                    member_ids: members.map((member) => member.id),
-                    expected_updated_at: venueSelection?.expected_updated_at,
-                  },
-                })
-              }
-            >
-              Link selected venue
-            </Button>
-          )}
-          {data && stage === 'ready' && info.family === 'city_identity' && (
+          {data && stage === 'ready' && info.family === 'city_identity' && !data.city_context && (
             <Button
               className="min-h-10 min-w-0 flex-1 sm:flex-none"
               data-review-action="approve"

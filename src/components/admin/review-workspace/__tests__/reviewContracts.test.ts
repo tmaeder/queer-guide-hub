@@ -1,10 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { reviewContract, reviewKey, reviewQuestion } from '../reviewContracts';
+import { groupByQuestion, reviewContract, reviewKey, reviewQuestion } from '../reviewContracts';
 import { reviewRedirectUrl } from '../reviewRedirects';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 const item = (queue_type: string, meta: Record<string, unknown> = {}) =>
   ({ queue_type, id: 'same-id', meta }) as ReviewItem;
 describe('unified review contracts', () => {
+  it('separates groups by source, record type, field and language and describes each group', () => {
+    const proposal = (
+      id: string,
+      field: string,
+      locale: string,
+      queue_type = 'tag-enrichment',
+      content_type = 'venues',
+    ) => ({
+      ...item(queue_type, { field, locale }),
+      id,
+      content_type,
+      source_label: 'Tag proposals',
+    });
+    const groups = groupByQuestion([
+      proposal('one', 'description', 'en'),
+      proposal('two', 'description', 'en'),
+      proposal('de', 'description', 'de'),
+      proposal('title', 'name', 'en'),
+      proposal('event', 'description', 'en', 'tag-enrichment', 'events'),
+      proposal('other', 'description', 'en', 'ai-suggestions'),
+    ]);
+    expect(groups).toHaveLength(5);
+    expect(groups[0].items.map((row) => row.id)).toEqual(['one', 'two']);
+    expect(groups[0].description).toContain('English');
+    expect(groups[0].description).toContain('description');
+    expect(groups[1].description).toContain('German');
+    expect(new Set(groups.map((group) => group.key)).size).toBe(5);
+  });
   it.each([
     'ai-suggestions',
     'automation',

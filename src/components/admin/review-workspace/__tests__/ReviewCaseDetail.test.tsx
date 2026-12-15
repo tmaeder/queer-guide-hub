@@ -10,6 +10,9 @@ const state = vi.hoisted(() => ({
   venueQuery: {} as Record<string, unknown>,
   articleRecord: null as Record<string, unknown> | null,
 }));
+vi.mock('../CityIdentityReview', () => ({
+  CityIdentityReview: () => <div>Inline place decision</div>,
+}));
 vi.mock('../JevReviewStatus', () => ({
   JevReviewStatus: () => <span>Automation status loaded</span>,
 }));
@@ -56,6 +59,7 @@ describe('review cases', () => {
         event: {
           id: 'e1',
           city_id: 'city',
+          country_id: 'country',
           venue_name: 'Source venue',
           updated_at: '2026-10-21T12:00:00Z',
           source_url: 'https://source.test/event',
@@ -259,17 +263,13 @@ describe('review cases', () => {
         onSkip={vi.fn()}
       />,
     );
-    expect(screen.getByText('Research is blocked')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('region', { name: 'Research status' })).getByText(
-        'No canonical venue candidates in the same city and country',
-      ),
+      screen.getByText('No canonical venue candidates in the same city and country'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Link selected venue' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Open research source' })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Queue another research attempt' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Correct event location' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Link Live catalogue venue' })).toBeEnabled();
   });
   it('compares the live saved start with the extracted date and links the extraction page', () => {
     state.data!.family = 'record';
@@ -415,14 +415,12 @@ describe('review cases', () => {
     const { rerender } = render(<ReviewCaseDetail {...props} />);
     expect(screen.getByText('42 Source Street')).toBeVisible();
     expect(screen.getByText(/Exact name/)).toHaveTextContent('40 m');
-    expect(screen.getByLabelText('Search venues in this city')).toBeVisible();
+    expect(screen.queryByLabelText('Search venues in this city')).toBeNull();
     fireEvent.change(screen.getByLabelText('Note (optional)'), {
       target: { value: 'The event source identifies this exact address.' },
     });
     expect(screen.queryByRole('checkbox', { name: /I checked/ })).not.toBeInTheDocument();
-    const link = screen.getByRole('button', { name: 'Link selected venue' });
-    expect(link).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio'));
+    const link = screen.getByRole('button', { name: 'Link Live catalogue venue' });
     expect(link).toBeEnabled();
     fireEvent.click(link);
     expect(save).toHaveBeenCalledWith(
@@ -436,10 +434,11 @@ describe('review cases', () => {
     );
     state.data = { ...state.data!, fingerprint: 'new-current-evidence' };
     rerender(<ReviewCaseDetail {...props} />);
-    expect(screen.getByRole('radio')).not.toBeChecked();
-    expect(screen.getByRole('button', { name: 'Link selected venue' })).toBeDisabled();
+    state.isFetching = true;
+    rerender(<ReviewCaseDetail {...props} />);
+    expect(screen.getByRole('button', { name: 'Link Live catalogue venue' })).toBeDisabled();
   });
-  it('shows readable research leads without enabling a venue decision', () => {
+  it('allows a human to choose a current catalogue venue while research is incomplete', () => {
     state.data = {
       ...state.data!,
       family: 'venue',
@@ -472,17 +471,10 @@ describe('review cases', () => {
     expect(
       screen.getByText('Research found no verified catalogue match for this event.'),
     ).toBeInTheDocument();
-    const leads = within(screen.getByRole('region', { name: 'Research venue candidates' }));
-    expect(leads.getByText('Catalogue hall')).toBeInTheDocument();
-    expect(leads.getByText('42 Source Street')).toBeInTheDocument();
-    expect(leads.getByText('40 m from the event pin')).toBeInTheDocument();
-    expect(leads.getByText('Another hall')).toBeInTheDocument();
-    expect(leads.getByText('Catalogue address not recorded')).toBeInTheDocument();
-    expect(leads.getByRole('link', { name: 'Open catalogue venue website' })).toHaveAttribute(
-      'href',
-      'https://venue.test/',
-    );
-    expect(screen.queryByRole('button', { name: 'Link selected venue' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Research venue candidates' })).toBeNull();
+    expect(screen.getByText('Live catalogue venue')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Link Live catalogue venue' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Correct event location' })).toBeEnabled();
   });
 
   it('does not offer a decision when current evidence failed to load', () => {

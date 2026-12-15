@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Exercise queue identity decisions, optional notes and stale-record guards locally."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
+MIGRATION = ROOT / 'supabase/migrations/99991797342617_review_place_identity_inline.sql'
+schema = r"""
+create schema api_private; create schema auth;
+create role anon; create role authenticated;
+create type app_role as enum ('admin');
+create function auth.uid() returns uuid language sql as $$select '00000000-0000-0000-0000-000000000001'::uuid$$;
+create function has_any_role_jwt(app_role[]) returns boolean language sql as $$select current_setting('test.admin',true)='yes'$$;
+create function review_case_can_read(text) returns boolean language sql as $$select true$$;
+create function review_case_sources_authorized(jsonb) returns boolean language sql as $$select current_setting('test.source',true)='yes'$$;
+create table countries(id uuid primary key,name text,code text);
+create table cities(id uuid primary key,name text,country_id uuid,region_name text,latitude numeric,longitude numeric,
+ wikidata_qid text,official_website text,timezone text,updated_at timestamptz,shell_status text,
+ duplicate_of_id uuid,field_provenance jsonb,description text,verified boolean default false);
+create table venues(id uuid primary key,city_id uuid);
+create table private_links(city_id uuid);
+create table profiles(id uuid,user_id uuid);
+insert into profiles values('00000000-0000-0000-0000-000000000099',auth.uid());
+create table admin_review_cases(id uuid primary key,family text,required_role text,item jsonb,members jsonb,
+ fingerprint text,active boolean,updated_at timestamptz,review_risk text);
+create table review_queue(id uuid primary key,status text,resolved_by uuid,resolved_at timestamptz,details jsonb);
+create table admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create table admin_review_decisions(queue_key text,item_id uuid,actor_id uuid,decision text,notes text);
+create function api_private.resolve_business_brand_quality_findings(bigint[],p_action text,p_note text) returns jsonb language plpgsql as $$begin
+ if p_action='waive' and nullif(btrim(coalesce(p_note,'')),'') is null then raise exception 'waiver note required' using errcode='22023'; end if;
+ return jsonb_build_object('ok',true); end$$;
+create function api_private.decide_admin_review_case(uuid,text,text,text,boolean,jsonb) returns jsonb language plpgsql as $$
+ declare c record; begin select current_setting('test.family') as family,'research'::text as stage into c;
+ if c.stage='research' and not exists(select 1 where false) then raise exception 'Research incomplete';end if;
+ if $6->>'expected_updated_at' is distinct from 'fresh' then raise exception 'Stale event';end if;
+ return '{"ok":true}';end$$;
+create function api_private.admin_review_action(text,uuid,text,p_notes text,boolean,jsonb) returns jsonb language plpgsql as $$
+begin
+ if $1='general-review' then
+  if nullif(trim(p_notes),'') is null then raise exception 'Add a review note explaining the outcome'; end if;
+ elsif $1='cms-issues' then
+  if nullif(trim(p_notes),'') is null then raise exception 'Add a review note explaining the outcome'; end if;
+ end if;
+ return jsonb_build_object('ok',true,'notes',p_notes);
+end $$;
+create function api_private.admin_review_city_context(p_id uuid) returns jsonb language sql as $$
+ select jsonb_build_object('id',c.id,'name',c.name,'country',co.name,'country_code',co.code,
+ 'classification',jsonb_build_object('status',case when c.verified then 'settlement' else 'unresolved' end),
+ 'geography',jsonb_build_object('status',case when c.verified then 'verified' else 'review' end,
+ 'checks',jsonb_build_object('identity_verified',c.verified,'coordinates_verified',c.verified,'country_match',c.verified)),
+ 'relationship_counts',jsonb_build_object('venues',(select count(*) from venues where city_id=c.id),
+ 'saved_and_private_links',(select count(*) from private_links where city_id=c.id)))
+ from cities c left join countries co on co.id=c.country_id where c.id=p_id
+$$;
+create function geo_cms_verify(p_id uuid) returns jsonb language sql as $$select jsonb_build_object('verification_status',case when verified then 'verified' else 'review' end) from cities where id=p_id$$;
+create function retry_admin_review_research(uuid) returns void language plpgsql as $$begin return;end$$;
+create function archive_city_as_nonplace(p_id uuid,text,jsonb) returns jsonb language plpgsql as $$begin
+ update cities set shell_status='ghost',updated_at=now() where id=p_id;return '{"ok":true}';end$$;
+create function merge_cities(p_keep_id uuid,p_drop_id uuid,boolean) returns jsonb language plpgsql as $$begin
+ update venues set city_id=p_keep_id where city_id=p_drop_id;
+ update private_links set city_id=p_keep_id where city_id=p_drop_id;
+ update cities set shell_status='merged',duplicate_of_id=p_keep_id,updated_at=now() where id=p_drop_id;
+ return '{"ok":true}';end$$;
+insert into countries values('00000000-0000-0000-0000-000000000010','Switzerland','CH'),('00000000-0000-0000-0000-000000000011','Germany','DE');
+create function reset_case(verified boolean default false) returns void language plpgsql as $$begin
+ truncate cities,venues,private_links,admin_review_cases,review_queue,admin_review_repairs,admin_review_decisions;
+ insert into cities(id,name,country_id,latitude,longitude,timezone,updated_at,shell_status,field_provenance,verified)
+ values('00000000-0000-0000-0000-000000000020','Placeholder','00000000-0000-0000-0000-000000000010',47.37,8.54,'Europe/Zurich','2026-12-01','placeholder','{}',verified),
+ ('00000000-0000-0000-0000-000000000021','Canonical city','00000000-0000-0000-0000-000000000010',47.37,8.54,'Europe/Zurich','2026-12-01','real','{}',true);
+ insert into admin_review_cases values('00000000-0000-0000-0000-000000000030','city_identity','admin',
+ '{"entity_id":"00000000-0000-0000-0000-000000000020"}',
+ '[{"id":"00000000-0000-0000-0000-000000000040","queue_type":"general-review","meta":{"review_type":"CITY_LIFECYCLE_UNRESOLVED"}}]',
+ 'fresh',true,now(),'routine');
+ insert into review_queue values('00000000-0000-0000-0000-000000000040','pending',null,null,'{}');
+end$$;
+create function decide(outcome text,fields jsonb default '{}',note text default null,confirmed boolean default false) returns jsonb language plpgsql as $$
+ begin return public.admin_review_city_identity('00000000-0000-0000-0000-000000000030','fresh','2026-12-01',outcome,fields,
+ case when outcome='merge' then '00000000-0000-0000-0000-000000000021'::uuid else null end,'2026-12-01',note,confirmed);end
+$$;
+create function expect_error(command text,expected text) returns void language plpgsql as $$begin
+ begin execute command;exception when others then
+  if position(expected in sqlerrm)=0 then raise exception 'Wrong failure: %',sqlerrm;end if;return;end;
+ raise exception 'Expected rejection: %',expected;
+end$$;
+set test.admin='yes';set test.source='yes';
+"""
+checks = r"""
+select api_private.resolve_business_brand_quality_findings('{}','waive',null);
+set test.family='venue';
+select api_private.decide_admin_review_case(null,null,null,null,true,'{"expected_updated_at":"fresh"}');
+select expect_error($q$select api_private.decide_admin_review_case(null,null,null,null,true,'{}')$q$,'Stale event');
+set test.family='artwork';
+select expect_error($q$select api_private.decide_admin_review_case(null,null,null,null,true,'{"expected_updated_at":"fresh"}')$q$,'Research incomplete');
+do $$begin
+ if api_private.admin_review_action('general-review',null,'approve',null,false,'{}')->>'ok'<>'true'
+ or api_private.admin_review_action('cms-issues',null,'reject','',false,'{}')->>'ok'<>'true'
+ or api_private.admin_review_action('general-review',null,'approve','Useful note',false,'{}')->>'notes'<>'Useful note' then raise exception 'Optional note regression';end if;
+end$$;
+select reset_case();
+select expect_error($q$select decide('confirm')$q$,'must be verified');
+select expect_error($q$select decide('archive')$q$,'Confirm the affected');
+select expect_error($q$select decide('correct','{"name":""}')$q$,'name is required');
+select expect_error($q$select decide('correct','{"latitude":91}')$q$,'outside valid bounds');
+select expect_error($q$select decide('correct','{"timezone":"Invalid/Zone"}')$q$,'Timezone is invalid');
+select expect_error($q$select decide('correct','{"wikidata_qid":"wrong"}')$q$,'Wikidata identifier');
+select expect_error($q$select decide('correct','{"field_provenance":{}}')$q$,'Unsupported place correction');
+select expect_error($q$select public.admin_review_city_identity('00000000-0000-0000-0000-000000000030','old','2026-12-01','correct')$q$,'evidence changed');
+select expect_error($q$select public.admin_review_city_identity('00000000-0000-0000-0000-000000000030','fresh','2026-11-01','correct')$q$,'Place changed');
+set test.admin='no';select expect_error($q$select decide('correct')$q$,'Administrator access required');set test.admin='yes';
+set test.source='no';select expect_error($q$select decide('correct')$q$,'Place case unavailable');set test.source='yes';
+do $$declare result jsonb;begin
+ result:=decide('correct','{"name":"Corrected name","country":"CH","latitude":47.4,"longitude":8.6,"timezone":"Europe/Zurich"}','');
+ if result->>'closed'<>'false' or not(select active from admin_review_cases) then raise exception 'Unverified correction incorrectly closed case';end if;
+ if not exists(select 1 from cities where name='Corrected name' and latitude=47.4 and field_provenance#>>'{identity_review_input,actor_id}'=auth.uid()::text)
+ or not exists(select 1 from admin_review_repairs where reason='human_city_identity_correct') then raise exception 'Correction or audit missing';end if;
+end$$;
+select reset_case(true);
+select decide('confirm');
+do $$begin
+ if not exists(select 1 from cities where name='Placeholder' and shell_status='real') or (select active from admin_review_cases)
+ or not exists(select 1 from review_queue where status='resolved' and resolved_by='00000000-0000-0000-0000-000000000099')
+ or not exists(select 1 from admin_review_decisions where actor_id=auth.uid() and notes is null) then raise exception 'Verified confirmation failed';end if;
+end$$;
+select reset_case();
+insert into private_links values('00000000-0000-0000-0000-000000000020');
+select expect_error($q$select decide('archive','{}',null,true)$q$,'Move linked records');
+insert into venues values('00000000-0000-0000-0000-000000000050','00000000-0000-0000-0000-000000000020');
+update cities set country_id='00000000-0000-0000-0000-000000000011' where name='Canonical city';
+select expect_error($q$select decide('merge','{}',null,true)$q$,'share a country');
+update cities set country_id='00000000-0000-0000-0000-000000000010',updated_at='2026-12-02' where name='Canonical city';
+select expect_error($q$select decide('merge','{}',null,true)$q$,'Target city changed');
+update cities set updated_at='2026-12-01' where name='Canonical city';
+select decide('merge','{}',null,true);
+do $$begin
+ if exists(select 1 from venues where city_id='00000000-0000-0000-0000-000000000020')
+ or exists(select 1 from private_links where city_id='00000000-0000-0000-0000-000000000020')
+ or not exists(select 1 from cities where name='Placeholder' and shell_status='merged') or (select active from admin_review_cases)
+ then raise exception 'Related records or merge outcome incorrect';end if;
+end$$;
+select reset_case();select decide('archive','{}',null,true);
+do $$begin
+ if not exists(select 1 from cities where name='Placeholder' and shell_status='ghost') or (select active from admin_review_cases)
+ then raise exception 'Unused placeholder archive failed';end if;
+ if has_function_privilege('anon','public.admin_review_city_identity(uuid,text,timestamptz,text,jsonb,uuid,timestamptz,text,boolean)','execute')
+ or has_function_privilege('authenticated','api_private.admin_review_city_identity(uuid,text,timestamptz,text,jsonb,uuid,timestamptz,text,boolean)','execute')
+ then raise exception 'Decision access widened';end if;
+end$$;
+"""
+with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
+    data = str(Path(tmp) / 'data')
+    subprocess.run([str(PG/'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PG/'pg_ctl'), '-D', data, '-l', str(Path(tmp)/'postgres.log'), '-o', f'-k {tmp} -p 55497 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
+    try:
+        sql = MIGRATION.read_text()
+        fixture = schema.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', tmp, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks, text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        print('PASS: optional notes; place correction/confirmation/merge/archive; stale evidence, permissions, private links and idempotence')
+    finally:
+        subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)

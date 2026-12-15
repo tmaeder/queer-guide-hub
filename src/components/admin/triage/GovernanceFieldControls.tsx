@@ -21,6 +21,7 @@ import {
   searchUnifiedTagsByName,
 } from '@/hooks/usePageFetchers';
 import { cn } from '@/lib/utils';
+import { useLocationAutofill } from '@/hooks/useLocationAutofill';
 import {
   coordinateNumber,
   coordinatesFromLocation,
@@ -42,6 +43,7 @@ interface CityOption {
   country_id: string;
   latitude?: number | null;
   longitude?: number | null;
+  timezone?: string | null;
   countries?: { name?: string; code?: string } | null;
 }
 
@@ -284,9 +286,11 @@ function SearchableOptionField<T extends { id: string }>({
 export function GovernanceLocationField({
   value,
   onChange,
+  onResolvingChange,
 }: {
   value: Record<string, unknown>;
   onChange: (value: Record<string, unknown>) => void;
+  onResolvingChange?: (resolving: boolean) => void;
 }) {
   const [countries, setCountries] = useState<CountryOption[]>([]);
   const [cities, setCities] = useState<CityOption[]>([]);
@@ -339,7 +343,7 @@ export function GovernanceLocationField({
       if (currentCountry?.id) filters.push({ col: 'country_id', val: currentCountry.id });
       const rows = await listFromWhere<CityOption>(
         'cities',
-        'id,name,country_id,latitude,longitude,countries(name,code)',
+        'id,name,country_id,latitude,longitude,timezone,countries(name,code)',
         filters,
         { order: { col: 'name', ascending: true }, limit: 30 },
       );
@@ -359,12 +363,54 @@ export function GovernanceLocationField({
   }, [citySearch, currentCountry?.id, value.city]);
 
   const coordinates = coordinatesFromLocation(value);
+  const autofill = useLocationAutofill(
+    value,
+    (next) => {
+      if ('country_id' in value) {
+        const selected = countries.find(
+          (country) =>
+            country.name.toLowerCase() === String(next[countryKey] ?? '').toLowerCase() ||
+            country.code.toLowerCase() === String(next[countryKey] ?? '').toLowerCase(),
+        );
+        next = {
+          ...next,
+          country_id: selected?.id ?? null,
+          ...('city_id' in value &&
+          (next.city !== value.city || next[countryKey] !== value[countryKey])
+            ? { city_id: null }
+            : {}),
+        };
+      }
+      onChange(next);
+    },
+    currentCountry?.code,
+  );
+  useEffect(() => {
+    onResolvingChange?.(autofill.loading);
+  }, [autofill.loading, onResolvingChange]);
+
+  useEffect(() => {
+    if (!('city_id' in value) || !currentCountry) return;
+    const exact = cities.filter(
+      (city) =>
+        city.country_id === currentCountry.id &&
+        city.name.toLowerCase() ===
+          String(value.city ?? '')
+            .trim()
+            .toLowerCase(),
+    );
+    const cityId = exact.length === 1 ? exact[0].id : null;
+    if (cityId && (value.city_id !== cityId || value.country_id !== currentCountry.id))
+      onChange({ ...value, city_id: cityId, country_id: currentCountry.id });
+  }, [cities, currentCountry, value, onChange]);
 
   async function selectCountry(country: CountryOption) {
     const next = {
       ...value,
       [countryKey]:
         countryKey === 'country' && currentCountryValue.length !== 2 ? country.name : country.code,
+      ...('country_id' in value ? { country_id: country.id } : {}),
+      ...('city_id' in value && country.id !== value.country_id ? { city_id: null } : {}),
     };
     const cityName = String(value.city ?? '').trim();
     if (cityName) {
@@ -384,7 +430,16 @@ export function GovernanceLocationField({
   }
 
   function selectCity(city: CityOption) {
-    onChange({ ...value, city: city.name });
+    const country = countries.find((country) => country.id === city.country_id);
+    onChange({
+      ...value,
+      city: city.name,
+      ...(city.timezone ? { timezone: city.timezone } : {}),
+      ...('city_id' in value ? { city_id: city.id, country_id: city.country_id } : {}),
+      ...(country
+        ? { [countryKey]: currentCountryValue.length === 2 ? country.code : country.name }
+        : {}),
+    });
     if (city.latitude != null && city.longitude != null) {
       setCityCenter({ latitude: city.latitude, longitude: city.longitude });
     }
@@ -410,6 +465,29 @@ export function GovernanceLocationField({
             onChange={(event) => onChange({ ...value, address: event.target.value })}
             className="h-10 text-13"
           />
+          {autofill.message && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {autofill.message}
+            </p>
+          )}
+          {autofill.matches.length > 0 && (
+            <ul
+              aria-label="Matching addresses"
+              className="divide-y divide-border rounded-element border border-border"
+            >
+              {autofill.matches.map((match) => (
+                <li key={match.id}>
+                  <button
+                    type="button"
+                    className="min-h-10 w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                    onClick={() => void autofill.selectMatch(match)}
+                  >
+                    {match.place_name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="space-y-1">
           <span className="text-2xs font-medium text-muted-foreground">Country</span>
