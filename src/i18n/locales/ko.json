@@ -1810,7 +1810,8 @@
         "going": "참석자",
         "programmeSiblings": "나머지 프로그램",
         "programme": "프로그램",
-        "itinerary": "일정"
+        "itinerary": "일정",
+        "otherDates": "다른 일정"
       },
       "calendar": "달력",
       "moreOptions": "더 보기",

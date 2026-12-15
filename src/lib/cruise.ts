@@ -55,6 +55,11 @@ export interface CruiseSailing {
   organization: { id: string; name: string; slug: string | null } | null;
   return_city: { id: string; name: string; slug: string | null } | null;
   ports: CruisePort[];
+  /**
+   * The same trip's other upcoming departures, oldest first. Absent on a
+   * backend that does not return it yet, which reads as none.
+   */
+  other_departures?: CruiseDeparture[];
 }
 
 export type PortRiskKind = 'death_confirmed' | 'death_possible' | 'criminalized';

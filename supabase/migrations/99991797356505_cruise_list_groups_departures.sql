@@ -26,8 +26,29 @@
 -- the per-country risk CTEs survive in either merge order. An anchor not
 -- found exactly once skips with a NOTICE (the old, ungrouped function stays
 -- correct); the frontend treats a missing 'more_dates' as none.
+--
+-- The detail page (get_cruise_sailing) gets the same trip's other upcoming
+-- departures as 'other_departures'. Both read one key function,
+-- cruise_trip_key(), so the card and the detail page cannot disagree about
+-- what one trip is.
 
 begin;
+
+-- ===== The trip key: ONE definition, read by the list and the detail page.
+create or replace function public.cruise_trip_key(p_organization_id uuid, p_ship_name text, p_title text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path to 'public'
+as $fn$
+  select coalesce(p_organization_id::text, '') || '|' || lower(coalesce(btrim(p_ship_name), '')) || '|'
+      || btrim(regexp_replace(lower(regexp_replace(coalesce(p_title, ''),
+           '\s*[-–—([]?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(\s*[,–-]\s*\d{4})?\s*[])]?\s*$',
+           '', 'i')), '[^a-z0-9]+', ' ', 'g'))
+$fn$;
+revoke all on function public.cruise_trip_key(uuid, text, text) from public;
+grant execute on function public.cruise_trip_key(uuid, text, text) to anon, authenticated, service_role;
 
 do $patch$
 declare
@@ -35,10 +56,7 @@ declare
   v_src text := pg_get_functiondef(v_fn);
   v_new text;
   -- the grouping key, evaluated on a base row "b"
-  v_key text := $k$coalesce(b.organization_id::text, '') || '|' || lower(coalesce(btrim(b.ship_name), '')) || '|'
-             || btrim(regexp_replace(lower(regexp_replace(b.title,
-                  '\s*[-–—([]?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(\s*[,–-]\s*\d{4})?\s*[])]?\s*$',
-                  '', 'i')), '[^a-z0-9]+', ' ', 'g'))$k$;
+  v_key text := 'public.cruise_trip_key(b.organization_id, b.ship_name, b.title)';
   v_a   text[] := array[
     -- 1. the page CTE: put the grouping in front of it
     $x$  page as (
@@ -105,6 +123,47 @@ begin
 end
 $patch$;
 
+-- ===== get_cruise_sailing gains 'other_departures': the same trip's other
+-- upcoming departures ({slug, start_date, end_date, booking_status}, oldest
+-- first), under the same visibility rules as list_cruises. Security invoker,
+-- so a safety-gated sailing stays hidden from a signed-out reader. Patched
+-- with one exactly-once anchor (comments stripped first, as in
+-- 99991797104716); a miss skips with a NOTICE.
+do $patch2$
+declare
+  v_def text := regexp_replace(pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
+  v_pat text := '''price_includes'',\s*to_jsonb\(s\.price_includes\),';
+  v_n   int;
+begin
+  if position('other_departures' in v_def) > 0 then
+    raise notice 'get_cruise_sailing already returns other_departures, not patched';
+    return;
+  end if;
+  select count(*) into v_n from regexp_matches(v_def, v_pat, 'g');
+  if v_n <> 1 then
+    raise notice 'get_cruise_sailing patch skipped: anchor found % times, expected 1', v_n;
+    return;
+  end if;
+  execute regexp_replace(v_def, v_pat, $r$'price_includes', to_jsonb(s.price_includes),
+    'other_departures', (select coalesce(jsonb_agg(jsonb_build_object(
+                                 'slug',           e2.slug,
+                                 'start_date',     e2.start_date,
+                                 'end_date',       e2.end_date,
+                                 'booking_status', s2.booking_status)
+                               order by e2.start_date, e2.id), '[]'::jsonb)
+                          from public.cruise_sailings s2
+                          join public.events e2 on e2.id = s2.event_id
+                         where e2.id <> e.id
+                           and e2.duplicate_of_id is null
+                           and e2.status in ('active', 'postponed', 'completed')
+                           and coalesce(e2.review_status, 'approved') not in ('rejected', 'archived', 'pending', 'pending_review')
+                           and coalesce(e2.end_date, e2.start_date) >= current_date
+                           and public.cruise_trip_key(s2.organization_id, s2.ship_name, e2.title)
+                             = public.cruise_trip_key(s.organization_id, s.ship_name, e.title)),$r$);
+end
+$patch2$;
+
 do $verify$
 declare
   v_src text := pg_get_functiondef(
@@ -144,5 +203,32 @@ begin
   end if;
 end
 $verify$;
+
+do $verify_detail$
+declare
+  v_def text := pg_get_functiondef('public.get_cruise_sailing(uuid)'::regprocedure);
+  v_id  uuid;
+  v_res jsonb;
+begin
+  if position('other_departures' in v_def) = 0 then
+    raise notice 'get_cruise_sailing: not patched; no other_departures';
+    return;
+  end if;
+  select s.event_id into v_id from public.cruise_sailings s
+    join public.events e on e.id = s.event_id and e.duplicate_of_id is null
+   order by e.start_date desc limit 1;
+  if v_id is null then
+    return;
+  end if;
+  v_res := public.get_cruise_sailing(v_id);
+  if jsonb_typeof(v_res->'other_departures') <> 'array' then
+    raise exception 'get_cruise_sailing: other_departures is not an array';
+  end if;
+  if exists (select 1 from jsonb_array_elements(v_res->'other_departures') d
+             where d->>'slug' = (select slug from public.events where id = v_id)) then
+    raise exception 'get_cruise_sailing: a sailing lists itself as another departure';
+  end if;
+end
+$verify_detail$;
 
 commit;

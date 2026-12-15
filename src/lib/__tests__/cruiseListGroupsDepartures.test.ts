@@ -36,10 +36,13 @@ describe('list_cruises groups departures into trips', () => {
   });
 
   it('keys a trip on operator, ship and the title without a trailing date', () => {
-    const key = sql.match(/v_key text := \$k\$([\s\S]*?)\$k\$/)![1];
-    expect(key).toContain('b.organization_id');
-    expect(key).toContain('b.ship_name');
-    expect(key).toContain('b.title');
+    expect(sql).toContain(
+      "v_key text := 'public.cruise_trip_key(b.organization_id, b.ship_name, b.title)'",
+    );
+    const key = sql.match(/function public\.cruise_trip_key[\s\S]*?as \$fn\$([\s\S]*?)\$fn\$/)![1];
+    expect(key).toContain('p_organization_id');
+    expect(key).toContain('p_ship_name');
+    expect(key).toContain('p_title');
     // A year inside the title stays in the key: Spartacus 2027 and 2028 are
     // different trips. Only a trailing month + day (+ year) is stripped.
     expect(key).not.toMatch(/\\m(19|20)\\d/);
@@ -47,5 +50,17 @@ describe('list_cruises groups departures into trips', () => {
 
   it('verifies that no departure is listed twice', () => {
     expect(sql).toMatch(/a departure is listed twice/);
+  });
+
+  it('gives the detail page the same trip key and only other, upcoming departures', () => {
+    const det = sql.slice(sql.indexOf('do $patch2$'), sql.indexOf('$patch2$;'));
+    expect(det).toContain("'other_departures'");
+    expect(det).toContain('where e2.id <> e.id');
+    expect(det).toContain('coalesce(e2.end_date, e2.start_date) >= current_date');
+    expect(det).toMatch(
+      /cruise_trip_key\(s2\.organization_id, s2\.ship_name, e2\.title\)\s*=\s*public\.cruise_trip_key\(s\.organization_id, s\.ship_name, e\.title\)/,
+    );
+    // the same review filter as list_cruises
+    expect(det).toContain("not in ('rejected', 'archived', 'pending', 'pending_review')");
   });
 });
