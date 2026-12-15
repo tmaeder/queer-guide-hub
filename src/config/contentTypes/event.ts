@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { Calendar } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { EventProgrammePanel } from '@/components/admin/events/EventProgrammePanel';
+import { TourDeparturePanel } from '@/components/admin/events/TourDeparturePanel';
 import { CruiseSailingPanel } from '@/components/admin/events/CruiseSailingPanel';
 import { validateEvent } from '@/utils/contentValidation';
 import { EVENT_TYPE_OPTIONS } from '@/lib/eventTypes';
@@ -414,6 +415,15 @@ export const eventContentType: ContentTypeConfig = {
       description:
         'The day-by-day events of a festival or multi-part event. Attach existing events as parts of this one.',
       render: (contentId: string) => createElement(EventProgrammePanel, { eventId: contentId }),
+    },
+    {
+      id: 'tour',
+      label: 'Trip / tour details',
+      group: 'location',
+      description:
+        'Operator, full package dates, destinations, audience, price and booking status.',
+      visibleWhen: (values) => values.event_type === 'tour' || values.event_type === 'cruise',
+      render: (contentId: string) => createElement(TourDeparturePanel, { eventId: contentId }),
     },
     {
       id: 'cruise',
