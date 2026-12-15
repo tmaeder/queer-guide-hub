@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261215181044 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Exact country-code import markers duplicate existing venue geography, not
 -- public vocabulary. Retire the machine proposal without changing either fact.
 set local lock_timeout='5s';
@@ -125,6 +111,4 @@ begin
  then raise exception 'Automatic review resolution return changed';end if;
  execute replace(d,anchor,'jsonb_build_object(''country_import_markers'',api_private.reconcile_country_import_markers(least(v_limit,50),p_dry_run)) || '||anchor);
 end $hook$;
-
-;
 

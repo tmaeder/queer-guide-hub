@@ -8,6 +8,7 @@ import { sourceUrl } from './evidence.ts'
 import { ProviderError } from './provider.ts'
 import { callJev, createJevBudget, JevBudgetDeferred, JevBudgetError, type JevRequest } from '../_shared/jev-client.ts'
 import { automationRunId } from './run-id.ts'
+import { buildTagProbe, isTagProbe } from './tag-probe.ts'
 
 type Job = { case_id: string; lease_token: string; queue_type: string; outcome?: { reason?: string } }
 async function evaluate(body: JevRequest, db: ReturnType<typeof getServiceClient>, account: string) {
@@ -25,6 +26,8 @@ Deno.serve(async req => {
   const body = await req.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('Invalid request body', 400, req)
   if (body.translation_probe !== undefined && body.probe !== true) return errorResponse('Translation probes require probe=true', 400, req)
+  if (body.tag_probe !== undefined && (body.probe !== true || !isTagProbe(body.tag_probe))) return errorResponse('Choose a fixed tag probe with probe=true', 400, req)
+  if (body.tag_probe !== undefined && body.translation_probe !== undefined) return errorResponse('Choose one probe type', 400, req)
   // Read-only deployment diagnostic: no model, leases, decisions or automation-state writes.
   // Deliberately outside the job/run error handler so even a probe failure cannot update the registry.
   if (body.source_probe === true) {
@@ -41,7 +44,7 @@ Deno.serve(async req => {
   if (!Deno.env.get('JEV_API_KEY') && !Deno.env.get('TYPESAFE_API_KEY')) return errorResponse('Jev API key is not configured', 503, req)
   // Manual probes/previews consume the lifetime experiment budget, never the
   // unattended production allowance. Callers cannot supply arbitrary account names.
-  const account = body.probe === true || body.dry_run !== false
+  const account = body.tag_probe !== undefined ? 'validation-tag-2026-12-15' : body.probe === true || body.dry_run !== false
     ? 'validation-2026-10-29' : Deno.env.get('JEV_BUDGET_ACCOUNT') || 'production'
   const started = new Date().toISOString()
   const budgetStarted = Date.now()
@@ -70,6 +73,17 @@ Deno.serve(async req => {
     runId = automationRunId(body, req)
     if (body.probe === true) {
       try {
+        if (isTagProbe(body.tag_probe)) {
+          const fixture = buildTagProbe(body.tag_probe)
+          fixture.request.model = Deno.env.get('JEV_MODEL') || Deno.env.get('TYPESAFE_MODEL') || fixture.request.model
+          const evaluation = parseEvaluation(await evaluate(fixture.request, db, account), fixture.context.candidates)
+          const decision = decide(fixture.context, evaluation)
+          return jsonResponse({ success: (decision.candidate?.id === 'approve_tag') === fixture.expectedApproval,
+            probe: 'tag_assignment', fixture: body.tag_probe, expected_approval: fixture.expectedApproval,
+            selected: decision.candidate?.id ?? null, blocker: decision.blocker, evaluation,
+            model: fixture.request.model, retrieved_at: fixture.retrievedAt,
+            request: fixture.request }, 200, req)
+        }
         if (body.translation_probe !== undefined) {
           const fixture = body.translation_probe
           if (!['faithful', 'changed', 'sensitive'].includes(fixture)) return errorResponse('Unknown translation probe fixture', 400, req)

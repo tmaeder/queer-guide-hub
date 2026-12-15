@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261215181408 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Existing retired utility terms must not be proposed as new vocabulary.
 -- Keep exact country equality and every source/record/hold guard in place.
 set local lock_timeout='5s';
@@ -40,6 +26,4 @@ begin
  d:=replace(d,exclusion_anchor,'');
  execute replace(d,proof_anchor,proof_anchor||$a$,'retired_tag_hash',case when t.id is not null then md5(to_jsonb(t)::text) end$a$);
 end $retired$;
-
-;
 

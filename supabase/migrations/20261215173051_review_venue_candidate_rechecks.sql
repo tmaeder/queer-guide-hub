@@ -1,5 +1,3 @@
--- Recovered from production schema_migrations; already applied, never renumber.
--- Original statement digest: cdb40868e57a12eebe0715e26f02a3a0
 -- Revisit blocked discovery when the catalogue changes; leave negative checks visible.
 set local lock_timeout='5s';
 create function api_private.recheck_review_venue_candidates(p_batch integer default 5,p_dry_run boolean default true)
