@@ -3167,12 +3167,65 @@ async function organizationDetail(
 
 // Dispatch
 
+async function tourDetail(
+  env: Env,
+  id: string,
+  pathname: string,
+  locale?: string | null,
+): Promise<DetailResult | null> {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
+  const row = await fetchOne(env, 'tour_departures', 'id', id, '*');
+  if (!row || row.published !== true) return null;
+  const eventId = stringField(row, 'event_id');
+  if (eventId) {
+    const event = await fetchOne(
+      env,
+      'events',
+      'id',
+      eventId,
+      'is_public,review_status,status,duplicate_of_id,safety_gated',
+    );
+    if (!event) return gatedDetailResult();
+    if (event.safety_gated === true) return gatedDetailResult();
+    if (
+      event.is_public !== true ||
+      !['approved', 'auto'].includes(String(event.review_status)) ||
+      event.duplicate_of_id ||
+      event.status === 'cancelled'
+    )
+      return null;
+  }
+  const translation = descriptionTranslation(row, locale);
+  const titleMap = row.title_i18n as Record<string, string> | null;
+  const title = titleMap?.[(locale || 'en').split('-')[0]] || stringField(row, 'title') || 'Trip';
+  const description =
+    translation.text || stringField(row, 'description') || stringField(row, 'summary') || '';
+  const source = httpUrl(stringField(row, 'source_url') ?? undefined);
+  return {
+    meta: {
+      title: truncate(`${title}${TITLE_SUFFIX}`, MAX_TITLE),
+      description: truncate(collapseWs(description), MAX_DESC),
+      ogImage: safeOgImage(stringField(row, 'image_url') || DEFAULT_OG_IMAGE),
+    },
+    body: `<main data-prerendered="bot-ua"><article><h1>${escape(title)}</h1>${paragraphsHtml(description)}${source ? `<p><a href="${escape(source)}" rel="nofollow noopener">${escape(stringField(row, 'source_name') || 'Operator')}</a></p>` : ''}</article><a href="/events/tours">Trips &amp; Tours</a></main>`,
+    jsonLd: renderLd({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url: `${SITE_ORIGIN}${pathname}`,
+    }),
+    indexable: true,
+    translatedLocales: translation.locales,
+  };
+}
+
 // `marketplace/brands` is the one TWO-segment kind. The group is a literal
 // alternation, so a slash inside it is fine — the slug group still matches one
 // segment, and `/marketplace/brands` itself (no slug) cannot match because that
 // group requires at least one character.
 const DETAIL_ROUTE_RE =
-  /^\/(venues?|events?|news|podcasts|personalities|personality|city|country|hotels?|villages?|tags?|history|guides|festivals|days|marketplace\/brands|marketplace|organizations|spots)\/([^/?#]+)\/?$/;
+  /^\/(venues?|events?|news|podcasts|personalities|personality|city|country|hotels?|villages?|tags?|history|guides|festivals|days|events\/tours|marketplace\/brands|marketplace|organizations|spots)\/([^/?#]+)\/?$/;
 // `podcasts` is LITERAL, deliberately not `podcasts?`. An optional `s` would
 // silently mint a second `/podcast/:slug` URL space that nothing links to and
 // nothing canonicalises.
@@ -3544,6 +3597,7 @@ export async function resolveDetailRoute(
   const slug = decodeURIComponent(rawSlug);
   try {
     if (kindRaw.startsWith('venue')) return await venueDetail(env, slug, pathname);
+    if (kindRaw === 'events/tours') return await tourDetail(env, slug, pathname, locale);
     if (kindRaw.startsWith('event')) return await eventDetail(env, slug, pathname);
     if (kindRaw === 'news') return await newsDetail(env, slug, pathname);
     if (kindRaw === 'podcasts') return await podcastShowDetail(env, slug, pathname);

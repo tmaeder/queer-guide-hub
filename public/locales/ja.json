@@ -1985,7 +1985,7 @@
       "title": "旅行・ツアー",
       "opening": "LGBTQ+向けのグループ旅行、ガイド付きツアー、旅行ガイド。日程、行き先、主催者を比較し、主催者に直接予約できます。",
       "all": "すべての旅行・ツアー",
-      "details": "旅行・ツアーの詳細",
+      "details": "旅行の詳細",
       "guide": "旅行ガイド",
       "datesPending": "正確な日程は確認待ちです",
       "days_one": "{{count}}日間",
@@ -2056,7 +2056,27 @@
       "sources": "情報源",
       "onRequestSchedule": "日程は主催者と相談",
       "legalRiskCountries": "法律上のリスク：{{countries}}",
-      "otherSources": "その他の掲載先"
+      "otherSources": "その他の掲載先",
+      "photoSource": "写真：{{source}}",
+      "destinationPhoto": "目的地の写真",
+      "operatorPrice": "主催者の料金：{{price}}",
+      "calendarEvent": "カレンダーのイベントを見る",
+      "notFound": "旅行を表示できません",
+      "notFoundDescription": "旅行が見つからないか、未公開、またはログインが必要です。",
+      "destinationNames": {
+        "africa": "アフリカ",
+        "alaska": "アラスカ",
+        "caribbeanCalendar": "カリブ海地域（カレンダー表記）",
+        "shoreExcursions": "クルーズの寄港地観光",
+        "indochina": "インドシナ",
+        "leewardWindward": "リーワード諸島とウィンドワード諸島",
+        "mediterranean": "地中海",
+        "rhine": "ライン川",
+        "scotland": "スコットランド",
+        "dalmatia": "ダルマチア",
+        "ionianSea": "イオニア海",
+        "aeolianIslands": "エオリア諸島"
+      }
     }
   },
   "venues": {

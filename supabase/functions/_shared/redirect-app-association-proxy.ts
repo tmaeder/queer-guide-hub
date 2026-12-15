@@ -19,6 +19,7 @@ export const FIRST_PARTY_APP = {
     '/city/compare',
     '/events/cruises',
     '/events/tours',
+    '/events/tours/*',
     '/events/guides',
     '/events/guides/*',
     '/venues/events',
