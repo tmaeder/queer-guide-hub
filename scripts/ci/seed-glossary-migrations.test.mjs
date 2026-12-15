@@ -5,7 +5,7 @@ import { glossaryMigrationSeedSql } from './seed-glossary-migrations.mjs';
 
 const local = 'postgres://postgres@127.0.0.1:54322/postgres';
 const migration = (rows) => '$vocabulary$' + JSON.stringify(rows) + '$vocabulary$';
-const tag = { slug: 'ci-rope', name: "CI rope's name", expected_id: '81ea1ef2-bcc2-46ba-b27b-082369d7cea1' };
+const tag = { slug: 'ci-rope', name: "CI rope's name", expected_id: '81ea1ef2-bcc2-46ba-b27b-082369d7cea1', adult: true };
 
 test('glossary fixtures refuse production and missing database URLs', () => {
   for (const url of [undefined, 'postgres://example.org/postgres']) {
@@ -20,6 +20,8 @@ test('seed only known canonical dependencies without publishing or replacing exi
   assert.match(sql, /where t.slug=n.slug or t.id=n.id/);
   assert.match(sql, /'deprecated',now\(\),false,'utility',false/);
   assert.match(sql, /CI rope''s name/);
+  assert.match(sql, /"adult":true/);
+  assert.match(sql, /false,n.adult,n.adult/);
   await parse(sql);
 });
 
