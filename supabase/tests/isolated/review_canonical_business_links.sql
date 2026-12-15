@@ -11,7 +11,7 @@ create function cron.schedule(text,text,text) returns bigint language plpgsql as
  insert into cron.job values($1,$2,$3) on conflict(jobname) do update set schedule=excluded.schedule,command=excluded.command;return 1;end$$;
 create table public.organizations(id uuid primary key,name text,status text default 'active',duplicate_of_id uuid,primary_venue_id uuid,
  city_id uuid,country_id uuid,roles text[] default array['venue'],claimed_by uuid,claim_status text default 'unclaimed',last_verified_at timestamptz,
- field_provenance jsonb default '{}',address text,postal_code text,timezone text,latitude numeric,longitude numeric,description text,
+ field_provenance jsonb default '{}',address text,postal_code text,timezone text,latitude numeric check(latitude between -90 and 90),longitude numeric check(longitude between -180 and 180),description text,
  safety_gated boolean default false,quality_checked_at timestamptz,quality_dimensions jsonb,updated_at timestamptz default now());
 create table public.venues(id uuid primary key,organization_id uuid,name text,duplicate_of_id uuid,closed_at timestamptz,city_id uuid,country_id uuid,
  review_status text default 'approved',safety_gated boolean default false,address text,postal_code text,timezone text,latitude numeric,longitude numeric,updated_at timestamptz default now());
@@ -36,7 +36,7 @@ create trigger zz_location_org_sync after insert or update of organization_id,ad
  for each row execute function public.sync_entity_location_to_organization();
 \ir ../../migrations/99991797329499_review_canonical_business_links.sql
 create table fixture_links(n integer primary key,o uuid,d uuid,k uuid,a uuid);
-insert into fixture_links select n,gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid() from generate_series(1,50)n;
+insert into fixture_links select n,gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid() from generate_series(1,51)n;
 insert into public.countries values('00000000-0000-0000-0000-000000000002','DE');
 insert into public.cities values('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002',50,8);
 insert into public.organizations(id,name,primary_venue_id,city_id,country_id,field_provenance,address,postal_code,timezone,latitude,longitude,description)
@@ -71,6 +71,7 @@ insert into public.marketplace_brands select o from fixture_links where n=21;
 insert into public.marketplace_merchants select o from fixture_links where n=22;
 insert into public.affiliate_partners select o from fixture_links where n=23;
 insert into public.news_sources select o from fixture_links where n=24;
+update public.organizations set address='Existing headquarters' where id=(select o from fixture_links where n=2);
 update public.organizations set address=null where id=(select o from fixture_links where n=25);
 update public.organizations set postal_code=null where id=(select o from fixture_links where n=26);
 update public.organizations set timezone=null where id=(select o from fixture_links where n=27);
@@ -92,6 +93,8 @@ update public.venues set city_id=gen_random_uuid() where id=(select d from fixtu
 update public.organizations set claim_status='pending' where id=(select o from fixture_links where n=43);
 update public.organizations set field_provenance=field_provenance||'{"website":{"reviewed_by":"owner"}}' where id=(select o from fixture_links where n=44);
 update public.organizations set field_provenance=jsonb_set(field_provenance,'{identity,venue_id}',to_jsonb(gen_random_uuid())) where id=(select o from fixture_links where n=45);
+update public.organizations set latitude=null,longitude=null where id=(select o from fixture_links where n=51);
+update public.venues set latitude=999 where id=(select k from fixture_links where n=51);
 update public.organizations set status='draft' where id in(select o from fixture_links where n>=46);
 create table fixture_org_before as select id,to_jsonb(o.*) snapshot from public.organizations o;
 create table fixture_venue_before as select id,to_jsonb(v.*) snapshot from public.venues v;
@@ -102,7 +105,7 @@ begin
  assert not has_function_privilege('anon','api_private.reconcile_canonical_business_links(integer,boolean)','execute');
  assert not has_function_privilege('authenticated','api_private.reconcile_canonical_business_links(integer,boolean)','execute');
  assert has_function_privilege('service_role','api_private.reconcile_canonical_business_links(integer,boolean)','execute');
- r:=api_private.reconcile_canonical_business_links(100);assert (r->>'candidates')::int=2 and (r->>'changed')::int=0,'Candidate protection failed';
+ r:=api_private.reconcile_canonical_business_links(100);assert (r->>'candidates')::int=6 and (r->>'changed')::int=0,'Candidate protection failed';
  assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)<>b.snapshot),'Dry run changed organizations';
  assert not exists(select from public.venues v join fixture_venue_before b using(id) where to_jsonb(v.*)<>b.snapshot),'Dry run changed venues';
  assert not exists(select from public.business_brand_quality_events),'Dry run wrote audit';
@@ -118,11 +121,17 @@ begin
  r:=api_private.reconcile_canonical_business_links(100,false);assert r->>'skipped'='paused';
  update public.admin_automations set enabled=true where slug='review_automatic_resolution';
  r:=api_private.reconcile_canonical_business_links(1,false);assert(r->>'candidates')::int=1 and(r->>'changed')::int=1 and(r->>'failed')::int=0,'Bounded native apply failed';
- r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'changed')::int=1 and(r->>'failed')::int=0,'Remaining eligible link failed';
- assert(select count(*)=4 from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Paired audit missing';
- assert(select bool_and(o.primary_venue_id=f.k and v.organization_id=f.o) from fixture_links f join public.organizations o on o.id=f.o join public.venues v on v.id=f.k where f.n in(1,2));
- assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)-array['primary_venue_id','field_provenance','updated_at']<>b.snapshot-array['primary_venue_id','field_provenance','updated_at']),'Native triggers changed content';
- assert not exists(select from public.organizations o join fixture_links f on f.o=o.id join fixture_org_before b on b.id=o.id where f.n>=3 and to_jsonb(o.*)<>b.snapshot),'Protected organization changed';
+ r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'changed')::int=5 and(r->>'failed')::int=0,'Remaining eligible link failed';
+ assert(select count(*)=12 from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Paired audit missing';
+ assert(select bool_and(o.primary_venue_id=f.k and v.organization_id=f.o) from fixture_links f join public.organizations o on o.id=f.o join public.venues v on v.id=f.k where f.n in(1,2,25,26,27,28));
+ assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)-array['primary_venue_id','field_provenance','updated_at','address','postal_code','timezone','latitude','longitude']<>b.snapshot-array['primary_venue_id','field_provenance','updated_at','address','postal_code','timezone','latitude','longitude']),'Native triggers changed unrelated content';
+ assert(select address='Existing headquarters' from public.organizations where id=(select o from fixture_links where n=2)),'Existing address was overwritten';
+ assert(select address='Existing street' from public.organizations where id=(select o from fixture_links where n=25)),'Missing address did not inherit';
+ assert(select postal_code='12345' from public.organizations where id=(select o from fixture_links where n=26)),'Missing postal code did not inherit';
+ assert(select timezone='Europe/Berlin' from public.organizations where id=(select o from fixture_links where n=27)),'Missing timezone did not inherit';
+ assert(select latitude=50 and longitude=8 from public.organizations where id=(select o from fixture_links where n=28)),'Missing coordinate pair did not inherit';
+ assert(select field_provenance#>>'{location_inheritance,contract}'='canonical_business_link:v1' from public.organizations where id=(select o from fixture_links where n=25)),'Gap fill provenance missing';
+ assert not exists(select from public.organizations o join fixture_links f on f.o=o.id join fixture_org_before b on b.id=o.id where f.n>=3 and f.n not in(25,26,27,28) and to_jsonb(o.*)<>b.snapshot),'Protected organization changed';
  assert not exists(select from public.venues v join fixture_links f on f.d=v.id join fixture_venue_before b on b.id=v.id where to_jsonb(v.*)<>b.snapshot),'Retired venue changed';
  assert not exists(select from public.entity_quality_findings f join fixture_finding_before b using(entity_id) where to_jsonb(f.*)<>b.snapshot),'Repair waived or resolved a finding';
  r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'candidates')::int=0,'Repair is not idempotent';
@@ -130,7 +139,7 @@ begin
  assert command like '%statement_timeout=''110s''%' and command like '%reconcile_canonical_business_links(10,false)%';
  assert(select schedule='6-59/15 * * * *' from cron.job where jobname='business_canonical_link_repair');
  execute command;
- assert(select count(*)=4 from public.business_brand_quality_events),'Recurring pass duplicated audit';
+ assert(select count(*)=12 from public.business_brand_quality_events),'Recurring pass duplicated audit';
 end $test$;
 -- Inject native trigger and audit failures, then verify both writes roll back.
 create function fixture_break_primary() returns trigger language plpgsql set search_path='public' as $$begin
@@ -153,7 +162,7 @@ do $rollback$
 declare i integer;r jsonb;before_org jsonb;before_venue jsonb;before_duplicate jsonb;
 begin
  perform set_config('fixture.break_native','yes',true);
- for i in 46..50 loop
+ for i in 46..51 loop
   update public.organizations set status='active' where id=(select o from fixture_links where n=i);
   select to_jsonb(o.*) into before_org from public.organizations o where id=(select f.o from fixture_links f where n=i);
   select to_jsonb(v.*) into before_venue from public.venues v where id=(select k from fixture_links where n=i);
@@ -167,10 +176,10 @@ begin
   r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'candidates')::int=0,'Routine quality refresh retried failed content';
   update public.organizations set status='draft' where id=(select o from fixture_links where n=i);
  end loop;
- assert(select count(*)=5 from public.business_brand_quality_events where reason_code='canonical_business_link_failed:v1'),'Failure audit missing or duplicated';
+ assert(select count(*)=6 from public.business_brand_quality_events where reason_code='canonical_business_link_failed:v1'),'Failure audit missing or duplicated';
  perform set_config('fixture.break_native','no',true);
  update public.organizations set status='active',description='Updated upstream source' where id=(select o from fixture_links where n=46);
  r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'changed')::int=1 and(r->>'failed')::int=0,'Changed source could not retry';
- raise notice 'Canonical business links: audited merge identity, 43 refusal cases, native location triggers, content preservation, pause, bounded recurring work, paired audit, idempotence, five atomic failure/rollback paths and stable-input retry suppression passed';
+ raise notice 'Canonical business links: audited merge identity, 39 refusal cases, native location triggers, audited gap fills, existing-content preservation, pause, bounded recurring work, paired audit, idempotence, six atomic failure/rollback paths including invalid source coordinates and stable-input retry suppression passed';
 end $rollback$;
 rollback;

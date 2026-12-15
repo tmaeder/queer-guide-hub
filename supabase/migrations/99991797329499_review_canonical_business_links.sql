@@ -1,9 +1,10 @@
 -- Follow audited venue merges when the canonical venue has no business owner.
--- Repair only generated, unclaimed profiles; preserve every content field.
+-- Repair generated, unclaimed profiles; retain existing facts and native gap fills.
 set local lock_timeout='5s';
 create function api_private.reconcile_canonical_business_links(p_batch integer default 10,p_dry_run boolean default true)
 returns jsonb language plpgsql security definer set search_path='' as $fn$
-declare r record;after_org jsonb;after_venue jsonb;expected_provenance jsonb;n integer:=0;changed integer:=0;failed integer:=0;
+declare r record;after_org jsonb;after_venue jsonb;expected_org jsonb;expected_provenance jsonb;
+ old_location jsonb;expected_location jsonb;n integer:=0;changed integer:=0;failed integer:=0;
 begin
  perform public.assert_admin_or_internal();
  if auth.uid() is not null then raise exception 'Automatic business links require an internal actor';end if;
@@ -31,7 +32,7 @@ begin
    and o.field_provenance#>>'{identity,venue_id}'=d.id::text
    and coalesce(o.field_provenance#>'{identity,ambiguous_candidates}','[]'::jsonb)='[]'::jsonb
    and not(o.field_provenance?'primary_venue_id')
-   and not exists(select 1 from jsonb_each(o.field_provenance) p
+   and not exists(select 1 from jsonb_each(case when jsonb_typeof(o.field_provenance)='object' then o.field_provenance else '{}'::jsonb end) p
     where p.value->>'human_reviewed'='true' or nullif(p.value->>'reviewed_by','') is not null)
    and not exists(select 1 from public.venues other where other.organization_id=o.id and other.duplicate_of_id is null and other.id<>k.id)
    and not exists(select 1 from public.organizations other where other.primary_venue_id=k.id and other.duplicate_of_id is null and other.id<>o.id)
@@ -40,11 +41,6 @@ begin
    and not exists(select 1 from public.marketplace_merchants other where other.organization_id=o.id)
    and not exists(select 1 from public.affiliate_partners other where other.organization_id=o.id)
    and not exists(select 1 from public.news_sources other where other.organization_id=o.id)
-   -- Native location triggers must have no content to fill or overwrite.
-   and coalesce(nullif(btrim(o.address),''),k.address) is not distinct from o.address
-   and coalesce(nullif(btrim(o.postal_code),''),k.postal_code) is not distinct from o.postal_code
-   and coalesce(nullif(btrim(o.timezone),''),k.timezone) is not distinct from o.timezone
-   and not(o.latitude is null and o.longitude is null and (k.latitude is not null or k.longitude is not null))
    and not exists(select 1 from public.content_revisions cr where cr.source_table='organizations' and cr.source_id=o.id and cr.actor_kind='human')
    and not exists(select 1 from public.content_revisions cr where cr.source_table='venues' and cr.source_id=d.id and cr.actor_kind='human')
    and not exists(select 1 from public.content_revisions cr where cr.source_table='venues' and cr.source_id=k.id and cr.actor_kind='human')
@@ -64,29 +60,53 @@ begin
   n:=n+1;
   if p_dry_run is distinct from false then continue;end if;
   begin
-   -- Attach before changing primary so location synchronization cannot fill gaps.
+   -- Attach before changing primary so each gap fill is checked and audited below.
    update public.venues set organization_id=r.id,updated_at=now() where id=r.canonical_primary and organization_id is null;
    if not found then raise exception 'Canonical venue owner changed';end if;
    expected_provenance:=jsonb_set(r.old_org->'field_provenance','{identity}',
     (r.old_org#>'{field_provenance,identity}')||jsonb_build_object('venue_id',r.canonical_primary,
      'previous_venue_id',r.previous_primary,'venue_merge_audit_id',r.merge_audit_id,'canonicalized_at',now(),'human_reviewed',false));
-   update public.organizations set primary_venue_id=r.canonical_primary,field_provenance=expected_provenance,updated_at=now()
-    where id=r.id and primary_venue_id=r.previous_primary;
+   old_location:=jsonb_build_object('address',r.old_org->'address','postal_code',r.old_org->'postal_code',
+    'timezone',r.old_org->'timezone','latitude',r.old_org->'latitude','longitude',r.old_org->'longitude');
+   expected_location:=old_location;
+   -- Match inherit_primary_entity_location: a different existing address wins.
+   if nullif(btrim(r.old_org->>'address'),'') is null or lower(btrim(r.old_org->>'address')) is not distinct from lower(btrim(r.old_venue->>'address')) then
+    expected_location:=jsonb_build_object(
+     'address',coalesce(nullif(btrim(r.old_org->>'address'),''),r.old_venue->>'address'),
+     'postal_code',coalesce(nullif(btrim(r.old_org->>'postal_code'),''),r.old_venue->>'postal_code'),
+     'timezone',coalesce(nullif(btrim(r.old_org->>'timezone'),''),r.old_venue->>'timezone'),
+     'latitude',case when r.old_org->>'latitude' is null and r.old_org->>'longitude' is null then r.old_venue->'latitude' else r.old_org->'latitude' end,
+     'longitude',case when r.old_org->>'latitude' is null and r.old_org->>'longitude' is null then r.old_venue->'longitude' else r.old_org->'longitude' end);
+   end if;
+   if expected_location is distinct from old_location then
+    expected_provenance:=expected_provenance||jsonb_build_object('location_inheritance',jsonb_build_object(
+     'source_table','venues','source_id',r.canonical_primary,'at',now(),'human_reviewed',false,
+     'contract','canonical_business_link:v1','fields',(select jsonb_agg(key order by key) from jsonb_each(expected_location) where value is distinct from old_location->key)));
+   end if;
+   expected_org:=r.old_org||expected_location||jsonb_build_object('primary_venue_id',r.canonical_primary,'field_provenance',expected_provenance);
+   if expected_location is distinct from old_location then
+    -- Explicit location assignments also run the native address/coordinate guards.
+    update public.organizations set primary_venue_id=r.canonical_primary,field_provenance=expected_provenance,updated_at=now(),
+     address=expected_location->>'address',postal_code=expected_location->>'postal_code',timezone=expected_location->>'timezone',
+     latitude=(expected_location->>'latitude')::numeric,longitude=(expected_location->>'longitude')::numeric
+     where id=r.id and primary_venue_id=r.previous_primary;
+   else
+    update public.organizations set primary_venue_id=r.canonical_primary,field_provenance=expected_provenance,updated_at=now()
+     where id=r.id and primary_venue_id=r.previous_primary;
+   end if;
    if not found then raise exception 'Business primary venue changed';end if;
    select to_jsonb(o.*) into strict after_org from public.organizations o where id=r.id;
    select to_jsonb(v.*) into strict after_venue from public.venues v where id=r.canonical_primary;
-   if after_org-array['primary_venue_id','field_provenance','updated_at'] is distinct from
-     r.old_org-array['primary_venue_id','field_provenance','updated_at']
-    or after_org->'field_provenance' is distinct from expected_provenance
-    or after_org->>'primary_venue_id' is distinct from r.canonical_primary::text
+   if after_org-'updated_at' is distinct from expected_org-'updated_at'
     or after_venue-array['organization_id','updated_at'] is distinct from r.old_venue-array['organization_id','updated_at']
     or after_venue->>'organization_id' is distinct from r.id::text
     or (select to_jsonb(d.*) from public.venues d where id=r.previous_primary) is distinct from r.old_duplicate
    then raise exception 'Native business link changed unrelated content';end if;
    insert into public.business_brand_quality_events(entity_type,entity_id,dimension,previous_value,new_value,reason_code)
-    values('organization',r.id,'linkage',jsonb_build_object('primary_venue_id',r.previous_primary,'identity',r.old_org#>'{field_provenance,identity}'),
+    values('organization',r.id,'linkage',jsonb_build_object('primary_venue_id',r.previous_primary,'identity',r.old_org#>'{field_provenance,identity}',
+      'location',old_location),
      jsonb_build_object('primary_venue_id',r.canonical_primary,'identity',expected_provenance->'identity',
-      'venue_merge_audit_id',r.merge_audit_id,'human_reviewed',false),'canonical_business_link:v1'),
+      'location',expected_location,'venue_merge_audit_id',r.merge_audit_id,'human_reviewed',false),'canonical_business_link:v1'),
      ('venue',r.canonical_primary,'linkage',jsonb_build_object('organization_id',r.old_venue->'organization_id'),
       jsonb_build_object('organization_id',r.id,'venue_merge_audit_id',r.merge_audit_id,'human_reviewed',false),'canonical_business_link:v1');
    changed:=changed+1;
