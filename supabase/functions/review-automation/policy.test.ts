@@ -18,6 +18,35 @@ function translationEvaluation(fidelity = 'faithful', language = 'requested', sc
     translation_scope: answer(scope, ['descriptive', 'protected', 'unclear']),
   } }
 }
+test('venue link tasks assess the exact branch while retaining source, risk and approval gates', () => {
+  const venueId = '10000000-0000-4000-8000-000000000001'
+  const candidateId = `venue_${venueId}`
+  const venue: Context = { ...context, item: { queue_type: 'general-review', title: 'Public event', risk: 'integrity', meta: { review_type: 'venue_link_candidate' } },
+    record: { venue_name: 'Example Room', address: '12 Example Street' },
+    related: { venue_candidates: [{ id: venueId, name: 'Example Room Exampletown', address: '12 Example Street' }] },
+    candidates: [{ id: candidateId, action: 'approve', payload: { venue_id: venueId }, explanation: 'Link the exact source-supported venue' }] }
+  for (const item of [venue.item, { ...venue.item, queue_type: 'event-quality', meta: { issue_code: 'NAMED_VENUE_UNLINKED' } }]) {
+    const request = buildQuestions({ ...venue, item }, [])
+    assert.match(request.questions.decision.instructions, /specific branch, city and address/)
+    assert.match(request.questions.support.instructions, /retain unresolved identity conflicts/)
+    assert.doesNotMatch(request.questions.decision.instructions, /invariant that has actually been repaired/)
+  }
+  for (const invalid of [
+    { ...venue, item: { ...venue.item, meta: { review_type: 'date_mismatch' } } },
+    { ...venue, candidates: [{ ...venue.candidates[0], id: 'arbitrary' }] },
+    { ...venue, candidates: [{ ...venue.candidates[0], payload: { venue_id: 'invalid' } }] },
+  ]) assert.match(buildQuestions(invalid, []).questions.decision.instructions, /invariant that has actually been repaired/)
+  const e = evaluation()
+  e.answers.decision = answer(candidateId, [candidateId, 'abstain'])
+  e.answers[`support_${candidateId}`] = e.answers.support_approve
+  delete e.answers.support_approve
+  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).candidate?.id, candidateId)
+  e.answers.support.probabilities = { supported: 0.7, missing: 0.15, conflicting: 0.15 }
+  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).candidate, null)
+  e.answers.support = answer('supported', ['supported', 'missing', 'conflicting'])
+  e.answers.risk = answer('human', ['routine', 'human', 'sensitive'])
+  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).blocker, 'protected_review')
+})
 test('translation questions expose only meaning, language and content scope with minimal public text', () => {
   const q = buildQuestions(translationContext, [])
   assert.deepEqual(Object.keys(q.questions), ['translation_fidelity', 'translation_language', 'translation_scope'])
