@@ -77,7 +77,7 @@ describe('EntityPreviewCard', () => {
         entityData={{ date: '1969-06-28', description: 'Milestone summary' }}
       />,
     );
-    expect(screen.getByText('1969-06-28')).toBeVisible();
+    expect(screen.getByText('28 Jun 1969')).toBeVisible();
   });
   it('renders FallbackPreview when no entityData', () => {
     render(
