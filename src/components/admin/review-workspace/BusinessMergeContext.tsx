@@ -258,11 +258,20 @@ export function BusinessMergeContext({
                 <Input
                   id="business-identity-source"
                   type="url"
+                  required
+                  aria-describedby={
+                    !reviewHttpUrl(sourceUrl) ? 'business-identity-source-help' : undefined
+                  }
                   value={sourceUrl}
                   onChange={(event) => setSourceUrl(event.target.value)}
                   placeholder="https://…"
                 />
               </label>
+              {!reviewHttpUrl(sourceUrl) && (
+                <p id="business-identity-source-help" className="text-sm text-muted-foreground">
+                  Add a source link to save this decision.
+                </p>
+              )}
               <details>
                 <summary className="cursor-pointer text-sm text-muted-foreground">
                   Note (optional)

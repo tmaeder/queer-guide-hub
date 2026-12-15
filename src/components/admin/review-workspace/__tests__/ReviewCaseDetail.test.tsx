@@ -495,6 +495,7 @@ describe('review cases', () => {
       target: { value: 'javascript:alert(1)' },
     });
     expect(save).toBeDisabled();
+    expect(screen.getByText('Add a source link to save this decision.')).toBeVisible();
     fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
       target: { value: 'https://new-source.test/' },
     });
