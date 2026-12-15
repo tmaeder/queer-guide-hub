@@ -32,6 +32,8 @@ export interface ReviewCaseDetails {
 interface BusinessRecordEvidence {
   id?: string;
   updated_at?: string;
+  roles?: string[];
+  safety_gated?: boolean | null;
   name: string;
   city?: string | null;
   country?: string | null;
@@ -176,9 +178,9 @@ export function useBusinessIdentityDecision() {
       caseId: string;
       fingerprint: string;
       updatedAt: string;
-      targetId: string;
-      targetUpdatedAt: string;
-      outcome: 'merge' | 'separate';
+      targetId: string | null;
+      targetUpdatedAt: string | null;
+      outcome: 'merge' | 'separate' | 'link_venue' | 'independent';
       sourceUrl: string;
       notes: string;
       confirm: boolean;

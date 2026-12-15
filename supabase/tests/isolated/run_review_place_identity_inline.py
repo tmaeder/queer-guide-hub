@@ -12,6 +12,7 @@ MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inl
 GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797353238_guide_review_optional_dates.sql'
 EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797362938_review_event_confirmation_persistence.sql'
 REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797363214_review_inline_identity_decisions.sql'
+BUSINESS_LINK_MIGRATION = ROOT / 'supabase/migrations/99991797369467_review_business_link_choices.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
@@ -256,11 +257,14 @@ end$$;
 """
 business_fixture = r"""
 create role service_role;
-create table organizations(id uuid primary key,name text,city_id uuid,country_id uuid,primary_venue_id uuid,
+create table organizations(id uuid primary key,name text,city_id uuid,country_id uuid,primary_venue_id uuid,roles text[] default array['venue'],
  duplicate_of_id uuid,updated_at timestamptz,claimed_by uuid,safety_gated boolean default false,status text default 'active',
  slug text,website text,address text,email text,phone text,description text,description_i18n jsonb default '{}',social jsonb default '{}');
 alter table venues add column name text,add column organization_id uuid,add column duplicate_of_id uuid,
  add column address text,add column website text,add column safety_gated boolean default false,add column closed_at timestamptz;
+alter table venues add column if not exists country_id uuid;
+alter table venues add column updated_at timestamptz default '2026-12-01',add column status text default 'approved',
+ add column seo_indexable boolean default true,add column claimed_by uuid,add column field_provenance jsonb default '{}';
 create table hotels(id uuid,organization_id uuid);
 create table marketplace_brands(id uuid,organization_id uuid);
 create table marketplace_merchants(id uuid,organization_id uuid);
@@ -434,6 +438,122 @@ do $$begin
  then raise exception 'Separate-business decision changed relationships or widened privileges';end if;
 end$$;
 """
+business_link_checks = r"""
+create function reset_business_link() returns void language plpgsql as $$begin
+ perform reset_business();
+ update venues set organization_id=null where id=md5('canonical-venue')::uuid;
+ delete from organizations where id=md5('target')::uuid;
+ update venues set country_id='00000000-0000-0000-0000-000000000010';
+end$$;
+create function decide_business_link(outcome text,confirmed boolean default false,stamp timestamptz default '2026-12-01') returns jsonb language sql as $$
+ select public.admin_review_business_identity(md5('business-case')::uuid,'fresh','2026-12-01',md5('canonical-venue')::uuid,stamp,outcome,'https://source.test/business',null,confirmed)$$;
+select reset_business();
+select expect_error($q$select decide_business_link('independent')$q$,'Compare both business profiles');
+delete from venue_merge_audit;
+update organizations set safety_gated=true where id=md5('target')::uuid;
+select expect_error($q$select decide_business('separate',false,'2026-12-01','')$q$,'Confirm the protected business');
+select expect_error($q$select decide_business('merge',true)$q$,'Protected business');
+select decide_business('separate',true,'2026-12-01','');
+do $$begin
+ if not exists(select 1 from organizations where id=md5('target')::uuid and safety_gated=true and duplicate_of_id is null)
+ or not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id=md5('old-venue')::uuid)
+ or not exists(select 1 from venues where id=md5('canonical-venue')::uuid and organization_id=md5('target')::uuid)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null and evidence#>>'{governance_resolution,source_url}' is null)
+ or exists(select 1 from entity_quality_findings where id=102 and waived_at is not null)
+ or exists(select 1 from admin_review_cases where active) then raise exception 'Protected separate decision lost privacy, relationships or finding scope';end if;
+end$$;
+select reset_business();
+delete from venue_merge_audit;
+select decide_business('separate',false,'2026-12-01','');
+select reset_business_link();
+update admin_review_cases set review_risk='safety';
+select expect_error($q$select decide_business_link('link_venue')$q$,'Confirm the business');
+select expect_error($q$select decide_business_link('independent')$q$,'Confirm the business');
+select reset_business_link();
+set test.admin='no';select expect_error($q$select decide_business_link('independent')$q$,'Administrator access');set test.admin='yes';
+set test.source='no';select expect_error($q$select decide_business_link('independent')$q$,'Business case unavailable');set test.source='yes';
+select expect_error($q$select public.admin_review_business_identity(md5('business-case')::uuid,'old','2026-12-01',md5('canonical-venue')::uuid,'2026-12-01','independent','https://source.test/business',null,false)$q$,'Business evidence changed');
+update venues set updated_at='2026-12-02' where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('independent')$q$,'Venue changed');
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'Venue changed');
+select reset_business_link();
+update venues set safety_gated=true where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('independent')$q$,'Confirm the protected business');
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'protected or inactive');
+select decide_business_link('independent',true);
+do $$begin
+ if not exists(select 1 from venues where id=md5('canonical-venue')::uuid and safety_gated=true and organization_id is null)
+ or not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id=md5('old-venue')::uuid)
+ then raise exception 'Independent decision changed protected venue';end if;
+end$$;
+select reset_business_link();
+update venues set claimed_by=auth.uid() where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'claimed or unpublished');
+select reset_business_link();
+update venues set field_provenance='{"organization_id":{"manual_hold":true}}' where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'protected, claimed');
+select reset_business_link();
+update venues set status='pending' where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'unpublished venue');
+select reset_business_link();
+update organizations set roles=array['publisher'] where id=md5('source')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'business role');
+select reset_business_link();
+update organizations set claimed_by=auth.uid() where id=md5('source')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'claimed or unpublished');
+select reset_business_link();
+insert into organizations(id,name,primary_venue_id) values(md5('other-business')::uuid,'Other linked business',md5('canonical-venue')::uuid);
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'already has another business profile');
+select reset_business_link();
+select expect_error($q$select public.admin_review_business_identity(md5('business-case')::uuid,'fresh','2026-12-01',md5('wrong-venue')::uuid,'2026-12-01','link_venue','https://source.test/business',null,true)$q$,'Venue relationship changed');
+select expect_error($q$select public.admin_review_business_identity(md5('business-case')::uuid,'fresh','2026-12-01',md5('canonical-venue')::uuid,'2026-12-01','independent','javascript:invalid',null,false)$q$,'valid source');
+update entity_quality_findings set evidence='{"changed":true}' where id=101;
+select expect_error($q$select decide_business_link('independent')$q$,'Business finding changed');
+select reset_business_link();
+update venues set city_id=md5('different-city')::uuid where id=md5('canonical-venue')::uuid;
+select expect_error($q$select decide_business_link('link_venue',true)$q$,'different city or country');
+select decide_business_link('independent');
+do $$begin
+ if not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id=md5('old-venue')::uuid and duplicate_of_id is null)
+ or not exists(select 1 from venues where id=md5('old-venue')::uuid and organization_id=md5('source')::uuid)
+ or not exists(select 1 from venues where id=md5('canonical-venue')::uuid and organization_id is null)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null and evidence#>>'{governance_resolution,outcome}'='independent')
+ or exists(select 1 from entity_quality_findings where id=102 and waived_at is not null)
+ or exists(select 1 from admin_review_cases where active) then raise exception 'Independent decision changed relationships or scope';end if;
+end$$;
+select expect_error($q$select decide_business_link('independent')$q$,'Business case unavailable');
+select reset_business_link();
+update organizations set primary_venue_id=null where id=md5('source')::uuid;
+update organizations set roles=array['publisher'] where id=md5('source')::uuid;
+select public.admin_review_business_identity(md5('business-case')::uuid,'fresh','2026-12-01',null,null,'independent','https://source.test/business',null,false);
+do $$begin
+ if not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id is null)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null) then raise exception 'Standalone business cannot be reviewed';end if;
+end$$;
+select reset_business_link();
+create function reject_fixture_venue_link() returns trigger language plpgsql as $$begin
+ if current_setting('test.reject_link',true)='yes' then raise exception 'Injected link failure';end if;return new;end$$;
+create trigger reject_fixture_venue_link before update of organization_id on venues for each row execute function reject_fixture_venue_link();
+set test.reject_link='yes';select expect_error($q$select decide_business_link('link_venue',true)$q$,'Injected link failure');set test.reject_link='no';
+do $$begin
+ if exists(select 1 from entity_quality_findings where waived_at is not null)
+ or not exists(select 1 from admin_review_cases where active)
+ or not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id=md5('old-venue')::uuid)
+ then raise exception 'Failed link did not roll back finding and relationship changes';end if;
+end$$;
+select decide_business_link('link_venue');
+do $$begin
+ if not exists(select 1 from organizations where id=md5('source')::uuid and primary_venue_id=md5('canonical-venue')::uuid and duplicate_of_id is null)
+ or not exists(select 1 from venues where id=md5('canonical-venue')::uuid and organization_id=md5('source')::uuid)
+ or not exists(select 1 from venues where id=md5('old-venue')::uuid and organization_id=md5('source')::uuid)
+ or not exists(select 1 from entity_quality_findings where id=101 and waived_at is not null and evidence#>>'{governance_resolution,outcome}'='link_venue')
+ or exists(select 1 from entity_quality_findings where id=102 and waived_at is not null)
+ or exists(select 1 from admin_review_cases where active)
+ or has_function_privilege('authenticated','api_private.admin_review_business_link_choice(uuid,text,timestamptz,uuid,timestamptz,text,text,text,boolean)','execute')
+ or has_function_privilege('anon','api_private.admin_review_business_link_choice(uuid,text,timestamptz,uuid,timestamptz,text,text,text,boolean)','execute')
+ then raise exception 'Venue-link decision lost relationships, audit scope or private permissions';end if;
+end$$;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
     data = str(Path(tmp) / 'data')
     socket_dir = os.environ.get('PG_TEST_SOCKET_DIR', tmp)
@@ -450,9 +570,11 @@ with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
         business_schema = business_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
         business_schema = business_schema.replace('create function public.merge_entities', business_core+'\ncreate function public.merge_entities')
         business_tests = business_checks.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
-        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks+reference_schema+applicability_function+reference_trigger+business_schema+gap_functions+gap_trigger+business_context+reference_sql+reference_sql+reference_checks+business_tests, text=True, capture_output=True)
+        business_link_sql = BUSINESS_LINK_MIGRATION.read_text()
+        business_link_tests = business_link_checks.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks+reference_schema+applicability_function+reference_trigger+business_schema+gap_functions+gap_trigger+business_context+reference_sql+reference_sql+reference_checks+business_tests+business_link_sql+business_link_sql+business_link_tests, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-2500:] + result.stderr)
-        print('PASS: native business merge/separation and guarded hidden references; event freshness; optional notes/guide dates; place decisions and idempotence')
+        print('PASS: native business merge/separation, venue links and independent profiles; stale/role/source/claim/location guards and rollback; hidden references; event freshness; optional notes and guide dates; idempotence')
     finally:
         subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)
