@@ -449,6 +449,7 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   sql+="create temp table category_function_before as select oid,proowner,proacl,prosecdef,proconfig from pg_proc where oid='api_private.jev_context(uuid,boolean)'::regprocedure;"
   sql+=category_fix+category_fix+category_catalog_checks
   sql+=captured_schema+(ROOT/'supabase/migrations/99991796062706_review_captured_category_sources.sql').read_text()+captured_checks
+  sql+='\n\\ir '+str(ROOT/'supabase/tests/isolated/review_venue_evidence_candidates.sql')+'\n'
   command=[str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres']
   subprocess.run(command,input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
   subprocess.run(command,input="update events set event_type='other',field_provenance='{}'where id='10000000-0000-4000-8000-000000000001';update event_quality_issues set status='open'where id='10000000-0000-4000-8000-000000000001';",text=True,check=True,stdout=subprocess.DEVNULL)
