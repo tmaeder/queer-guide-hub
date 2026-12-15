@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -35,6 +35,13 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_review.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'native_review_functions={bootstrap}']
+                policy_source = (Path(__file__).parents[2] / 'migrations/99991797326129_review_approval_threshold_seventy.sql').read_text()
+                retry = re.search(r'do \$retry_policy\$[\s\S]*?\$retry_policy\$;', policy_source)
+                if retry is None:
+                    raise AssertionError('Native approval policy retry missing')
+                retry_file = Path(tmp) / 'threshold_retry_policy.sql'
+                retry_file.write_text(retry.group())
+                args += ['-v', f'threshold_retry_policy={retry_file}']
             if fixture == 'review_translation_timeout_recovery.sql':
                 source = (Path(__file__).parents[2] / 'migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
                 merge = re.search(r'create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;', source)
@@ -43,6 +50,25 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_translation_merge.sql'
                 bootstrap.write_text(merge.group())
                 args += ['-v', f'native_translation_merge={bootstrap}']
+            if fixture == 'review_business_quality_refresh_isolation.sql':
+                migrations = Path(__file__).parents[2] / 'migrations'
+                args += ['-v', f'quality_refresh_alias_migration={migrations / "20261215091548_review_business_quality_refresh_isolation.sql"}']
+                args += ['-v', f'quality_refresh_isolation_migration={migrations / "99991797325960_review_business_quality_refresh_isolation.sql"}']
+            if fixture == 'review_canonical_business_links.sql':
+                migrations = Path(__file__).parents[2] / 'migrations'
+                native = []
+                for filename, name in [
+                    ('99991791810002_entity_location_website_sources.sql', 'inherit_primary_entity_location'),
+                    ('99991791810004_entity_location_country_consistency.sql', 'sync_entity_location_to_organization'),
+                ]:
+                    source = (migrations / filename).read_text()
+                    match = re.search(r'create or replace function public\.' + name + r'\(\)[\s\S]*?\nend \$\$;', source)
+                    if match is None:
+                        raise AssertionError(f'Native location trigger missing: {name}')
+                    native.append(match.group())
+                bootstrap = Path(tmp) / 'native_business_location.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_business_location_functions={bootstrap}']
             result = subprocess.run(args + ['-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
             if result.returncode:
                 raise AssertionError(result.stderr)

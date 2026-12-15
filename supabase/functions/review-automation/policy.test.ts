@@ -43,7 +43,7 @@ test('translation probability gates remain strict; derived confidence is validat
     const a = e.answers[name]
     a.confidence = 0.5
     assert.equal(decide(translationContext, parseEvaluation(e, translationContext.candidates)).candidate?.id, 'approve_translation')
-    a.probabilities = Object.fromEntries(Object.keys(a.probabilities).map(k => [k, k === a.choice ? 0.96 : 0.02]))
+    a.probabilities = Object.fromEntries(Object.keys(a.probabilities).map(k => [k, k === a.choice ? 0.7 : 0.15]))
     assert.equal(decide(translationContext, parseEvaluation(e, translationContext.candidates)).candidate, null)
     a.confidence = 2
     assert.throws(() => parseEvaluation(e, translationContext.candidates))
@@ -54,6 +54,41 @@ test('translation probability gates remain strict; derived confidence is validat
   assert.equal(decide({ ...translationContext, item: { ...translationContext.item, risk: 'safety' } }, e).candidate, null)
   delete e.answers.translation_language
   assert.throws(() => parseEvaluation(e, translationContext.candidates), /translation_language/)
+})
+test('routine approvals require strictly more than 70 percent in every decision gate', () => {
+  for (const name of ['decision', 'support', 'risk', 'support_approve']) {
+    for (const score of [0.69, 0.7, 0.700001, 0.8]) {
+      const e = evaluation()
+      const a = e.answers[name]
+      a.confidence = score
+      const remaining = (1 - score) / (Object.keys(a.probabilities).length - 1)
+      a.probabilities = Object.fromEntries(Object.keys(a.probabilities).map(k => [k, k === a.choice ? score : remaining]))
+      assert.equal(decide(context, parseEvaluation(e, context.candidates)).candidate?.id, score > 0.7 ? 'approve' : undefined)
+    }
+  }
+  for (const name of ['translation_fidelity', 'translation_language', 'translation_scope']) {
+    for (const score of [0.7, 0.700001]) {
+      const e = translationEvaluation()
+      const a = e.answers[name]
+      a.probabilities = Object.fromEntries(Object.keys(a.probabilities).map(k => [k, k === a.choice ? score : (1 - score) / 2]))
+      assert.equal(decide(translationContext, parseEvaluation(e, translationContext.candidates)).candidate?.id, score > 0.7 ? 'approve_translation' : undefined)
+    }
+  }
+  const derivedConfidence = evaluation()
+  derivedConfidence.answers.decision.confidence = 0.4
+  assert.equal(decide(context, parseEvaluation(derivedConfidence, context.candidates)).candidate?.id, 'approve')
+  const recheck: Context = { ...context, candidates: [{ ...context.candidates[0], action: 'recheck' }] }
+  assert.equal(decide(recheck, parseEvaluation(derivedConfidence, recheck.candidates)).candidate?.action, 'recheck')
+})
+test('lower approval threshold does not lower rejection thresholds', () => {
+  const c: Context = { ...context, candidates: [{ ...context.candidates[0], id: 'reject', action: 'reject' }] }
+  const e = evaluation()
+  e.answers.decision = { ...answer('reject', ['reject', 'abstain']), probabilities: { reject: 0.8, abstain: 0.2 } }
+  e.answers.support_reject = e.answers.support_approve
+  assert.equal(decide(c, parseEvaluation(e, c.candidates)).candidate, null)
+  const translated = translationEvaluation('changed')
+  translated.answers.translation_fidelity.probabilities = { faithful: 0.1, changed: 0.8, unclear: 0.1 }
+  assert.equal(decide(translationContext, parseEvaluation(translated, translationContext.candidates)).candidate, null)
 })
 test('all 41 source policies have an explicit decision or refuse protected model traffic', () => {
   assert.equal(Object.keys(SOURCES).length, 41)

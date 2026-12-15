@@ -11,6 +11,7 @@ const ALLOWED_ORIGINS = new Set<string>([
 
 const baseCorsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS',
 }
 
 /**

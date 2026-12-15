@@ -5,6 +5,7 @@ import type { ReviewItem } from '@/hooks/useAdminReview';
 import {
   machineRecommendation,
   reviewAge,
+  reviewConfidence,
   reviewImage,
   reviewQuestion,
   reviewTypeLabel,
@@ -23,6 +24,7 @@ export function ReviewDecisionHeader({
 }) {
   const { openEditor } = useAdminShell();
   const recommendation = machineRecommendation(item);
+  const confidence = reviewConfidence(item.confidence_score);
   const research = item.research_recommendation;
   const image = reviewImage(item);
   const age = reviewAge(item.created_at);
@@ -77,8 +79,8 @@ export function ReviewDecisionHeader({
             <span className="font-medium text-foreground">Suggested: {recommendation}</span>
             {research
               ? ` · ${research.reason}`
-              : typeof item.confidence_score === 'number' && Number.isFinite(item.confidence_score)
-                ? ` · ${Math.round(item.confidence_score * 100)}% at detection`
+              : confidence !== null
+                ? ` · ${Math.round(confidence * 100)}% at detection`
                 : ''}
           </p>
           {!!research?.evidence.length && (

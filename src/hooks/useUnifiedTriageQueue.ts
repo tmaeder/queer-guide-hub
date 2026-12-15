@@ -22,22 +22,10 @@ export interface TriageItem {
 }
 
 /**
- * The confidence at or above which this platform decides without a human.
- *
- * ONE constant because it was two hardcoded literals in this file plus three
- * strings in `TriageView.tsx`, and a threshold spelled in five places drifts.
- * It must stay equal to the bar the engines use — `run_review_queue_autoapprove`
- * (cron `2-59/5`), `run_dedup_review_autoapprove` (cron `30 6 * * *`) and
- * `triage_bulk_approve_high_conf`'s own default — all set to 0.80 by
- * 99991791361288. A UI that offers a different bar than the cron applies is
- * two policies wearing one number.
- *
- * Note what the bar does NOT override: `review_field_registry.batchable` still
- * holds the per-field exclusions (`city.lgbt_friendly_rating`,
- * `city.best_time_to_visit`, `venue.accessibility_*` and the adult-link
- * fields), and personality dedup pairs stay out of auto-merge. Those are data,
- * one UPDATE each — see that migration's header.
+ * Routine approval requires confidence strictly above this bar.
+ * Mirrors native worker/cron defaults in 99991797326129; field, source and
+ * protected-identity checks remain part of each native decision path.
  */
-export const AUTO_DECISION_MIN_CONFIDENCE = 0.8;
+export const AUTO_DECISION_MIN_CONFIDENCE = 0.7;
 
 export type TriageActionType = 'approve' | 'reject' | 'skip' | 'reopen';

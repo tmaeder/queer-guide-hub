@@ -139,16 +139,22 @@ export function parseEvaluation(value: unknown, candidates: Candidate[]): Evalua
 export function decide(context: Context, evaluation: Evaluation) {
   const a = evaluation.answers
   const threshold = context.item.risk === 'safety' ? 0.99 : 0.97
+  const approvalStrong = (name: string) => context.item.risk === 'safety'
+    ? a[name].probabilities[a[name].choice] >= threshold
+    : a[name].probabilities[a[name].choice] > 0.7
   if (isDescriptionTranslation(context.candidates)) {
     const strong = (name: string) => a[name].probabilities[a[name].choice] >= threshold
-    if (a.translation_scope.choice !== 'descriptive' || !strong('translation_scope')) return { candidate: null, blocker: 'protected_review' }
-    const invalid = (a.translation_fidelity.choice === 'changed' && strong('translation_fidelity')) || (a.translation_language.choice === 'different' && strong('translation_language'))
-    const faithful = a.translation_fidelity.choice === 'faithful' && strong('translation_fidelity') && a.translation_language.choice === 'requested' && strong('translation_language')
+    if (a.translation_scope.choice !== 'descriptive' || !approvalStrong('translation_scope')) return { candidate: null, blocker: 'protected_review' }
+    const invalid = strong('translation_scope') && ((a.translation_fidelity.choice === 'changed' && strong('translation_fidelity')) || (a.translation_language.choice === 'different' && strong('translation_language')))
+    const faithful = a.translation_fidelity.choice === 'faithful' && approvalStrong('translation_fidelity') && a.translation_language.choice === 'requested' && approvalStrong('translation_language')
     const candidate = context.candidates.find(c => c.id === (invalid ? 'reject' : faithful ? 'approve_translation' : ''))
     return { candidate: candidate ?? null, blocker: candidate ? null : 'insufficient_confidence' }
   }
-  const strong = (name: string) => a[name].confidence >= threshold && a[name].probabilities[a[name].choice] >= threshold
   const candidate = context.candidates.find(c => c.id === a.decision.choice)
+  const approving = ['approve', 'recheck'].includes(candidate?.action ?? '') && context.item.risk !== 'safety'
+  const strong = (name: string) => approving
+    ? approvalStrong(name)
+    : a[name].confidence >= threshold && a[name].probabilities[a[name].choice] >= threshold
   const supportKey = candidate ? `support_${candidate.id}` : 'support'
   if (!candidate || a[supportKey]?.choice !== 'supported' || a.support.choice !== 'supported' || a.risk.choice !== 'routine' || !['decision', 'support', 'risk', supportKey].every(strong)) {
     return { candidate: null, blocker: a.support.choice === 'missing' ? 'missing_source' : a.support.choice === 'conflicting' ? 'conflicting_identity' : a.risk.choice !== 'routine' ? 'protected_review' : 'insufficient_confidence' }
