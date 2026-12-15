@@ -2,7 +2,8 @@ import { eventArtworkMigrationSeedSql } from './seed-event-artwork-migration.mjs
 import { cityRefreshMigrationSeedSql, geoParentSeedSql } from './seed-city-refresh-migration.mjs';
 import { reviewCronMigrationSeedSql } from './seed-review-cron-migration.mjs';
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -11,7 +12,120 @@ import {
   manifestSql,
   assertLocalDatabase,
   adminSeedSql,
+  glossaryCaptureSeedSql,
 } from './snapshot-fixtures.mjs';
+
+test('glossary capture fixtures preserve native identity checks and existing records', () => {
+  const migration = readFileSync(
+    new URL(
+      '../../supabase/migrations/20261215194930_kinktionary_explainers_10.sql',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const rows = JSON.parse(migration.match(/\$vocabulary\$([\s\S]*?)\$vocabulary\$/)[1]);
+  const guard = migration.match(/do \$guard\$[\s\S]*?end \$guard\$;/)[0];
+  for (const url of [
+    undefined,
+    'postgres://db.example.com/postgres',
+    'postgres://localhost.example.com/postgres',
+  ]) {
+    assert.throws(() => glossaryCaptureSeedSql(url, migration));
+  }
+  assert.throws(() =>
+    glossaryCaptureSeedSql('postgres://127.0.0.1/postgres', '$vocabulary${}$vocabulary$'),
+  );
+  assert.throws(() =>
+    glossaryCaptureSeedSql(
+      'postgres://127.0.0.1/postgres',
+      '$vocabulary$[{"expected_id":"invalid","slug":"test"}]$vocabulary$',
+    ),
+  );
+  const seed = glossaryCaptureSeedSql('postgres://127.0.0.1/postgres', migration);
+  assert(!seed.includes(rows[0].description));
+  const pg =
+    process.env.PG_BIN ??
+    (existsSync('/opt/homebrew/opt/postgresql@17/bin/initdb')
+      ? '/opt/homebrew/opt/postgresql@17/bin'
+      : '/usr/lib/postgresql/16/bin');
+  const directory = mkdtempSync(join(tmpdir(), 'qg-glossary-capture-'));
+  const run = (name, args, input) =>
+    execFileSync(join(pg, name), args, {
+      input,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  const sql = (input) =>
+    run(
+      'psql',
+      [
+        '-h',
+        directory,
+        '-p',
+        '55489',
+        '-U',
+        'postgres',
+        '-d',
+        'postgres',
+        '-X',
+        '-At',
+        '-v',
+        'ON_ERROR_STOP=1',
+      ],
+      input,
+    );
+  const literal = (value) => "'" + String(value).replaceAll("'", "''") + "'";
+  let started = false;
+  try {
+    run('initdb', ['-D', join(directory, 'data'), '-A', 'trust', '-U', 'postgres']);
+    run('pg_ctl', [
+      '-w',
+      '-D',
+      join(directory, 'data'),
+      '-l',
+      join(directory, 'server.log'),
+      '-o',
+      `-p 55489 -k ${directory} -h ''`,
+      'start',
+    ]);
+    started = true;
+    sql(`create table public.unified_tags(id uuid primary key,name text not null,slug text unique not null,
+      publication_role text not null,seo_indexable boolean,description text);
+      create table public.tag_categories(id uuid,slug text);
+      create table public._kink_copy as select * from jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
+        n(slug text,expected_id uuid,category_id uuid,category_slug text);
+      insert into public.tag_categories(slug) select distinct category_slug from _kink_copy where category_id is null;
+      insert into public.unified_tags values(${literal(rows[0].expected_id)},'Existing reviewed record',${literal(rows[0].slug)},'utility',true,'Preserve exact description');
+      create table original as select * from unified_tags;`);
+    assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+    sql(seed);
+    sql(seed);
+    sql(guard);
+    assert.equal(sql('select count(*) from unified_tags').trim(), String(rows.length));
+    assert.equal(
+      sql(
+        'select count(*) from (select * from original except select * from unified_tags) changed',
+      ).trim(),
+      '0',
+    );
+    assert.equal(sql('show session_replication_role').trim(), 'origin');
+    sql(
+      `update unified_tags set id='00000000-0000-4000-a000-000000000001' where slug=${literal(rows[1].slug)};`,
+    );
+    sql(seed);
+    assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+    sql(`update unified_tags set id=${literal(rows[1].expected_id)} where slug=${literal(rows[1].slug)};
+      update unified_tags set slug='ci-conflicting-slug' where id=${literal(rows[2].expected_id)};`);
+    sql(seed);
+    assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+  } finally {
+    try {
+      if (started) run('pg_ctl', ['-w', '-D', join(directory, 'data'), 'stop', '-m', 'fast']);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
 
 test('actual positive browser routes are prioritized, including regex redirects', () => {
   const slugs = collectFixtureSlugs();

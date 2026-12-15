@@ -150,6 +150,13 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Replay Review recoveries and their dependents in production dependency order.
   case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|20261215191459) continue ;; esac
   echo "applying $(basename "$f")"
+  # New glossary captures can reference identities absent from an older anon
+  # snapshot. Fill only missing local rows, then execute the original guard.
+  case "$(basename "$f")" in
+    20261215??????_kinktionary_explainers_*.sql)
+      DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-glossary-capture "$f" > /tmp/ci-glossary-capture.sql
+      psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-glossary-capture.sql ;;
+  esac
   # The capped snapshot can omit the chain logos this migration
   # must preserve. Seed local controls immediately before its checks.
   if [ "$v" = 99991796147252 ]; then

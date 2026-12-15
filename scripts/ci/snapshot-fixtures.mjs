@@ -127,6 +127,35 @@ export function assertLocalDatabase(value) {
   }
 }
 
+export function glossaryCaptureSeedSql(databaseUrl, migration) {
+  assertLocalDatabase(databaseUrl);
+  const captures = [...migration.matchAll(/\$vocabulary\$([\s\S]*?)\$vocabulary\$/g)];
+  if (captures.length !== 1) throw new Error('Expected one vocabulary capture');
+  const rows = JSON.parse(captures[0][1]);
+  if (!Array.isArray(rows)) throw new Error('Invalid vocabulary capture');
+  const identities = rows
+    .filter((row) => row.expected_id != null)
+    .map((row) => {
+      if (
+        !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(row.expected_id) ||
+        typeof row.slug !== 'string' ||
+        !/^[a-z0-9][a-z0-9-]*$/.test(row.slug)
+      ) {
+        throw new Error('Invalid captured glossary identity');
+      }
+      return { id: row.expected_id, slug: row.slug };
+    });
+  // Only fill absent identities. Existing conflicting IDs/slugs must still fail
+  // the unchanged migration guard; no captured prose or review state is seeded.
+  return `begin;
+set local session_replication_role='replica';
+insert into public.unified_tags(id,name,slug,publication_role,seo_indexable)
+select n.id,'CI synthetic glossary '||n.slug,n.slug,'utility',false
+from jsonb_to_recordset(${literal(JSON.stringify(identities))}::jsonb) n(id uuid,slug text)
+where not exists(select 1 from public.unified_tags t where t.id=n.id or t.slug=n.slug);
+commit;`;
+}
+
 export function snapshotCacheKey({
   day = new Date().toISOString().slice(0, 10),
   manifest = manifestSql(),
@@ -297,7 +326,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else if (process.argv[2] === 'seed-admin') {
     assertLocalDatabase(process.env.DB_URL);
     process.stdout.write(adminSeedSql() + '\n');
+  } else if (process.argv[2] === 'seed-glossary-capture') {
+    process.stdout.write(
+      glossaryCaptureSeedSql(process.env.DB_URL, readFileSync(process.argv[3], 'utf8')) + '\n',
+    );
   } else if (process.argv[2] === 'verify') {
     await verifyLocalFixtures();
-  } else throw new Error('Usage: snapshot-fixtures.mjs manifest|cache-key|seed-admin|verify');
+  } else
+    throw new Error(
+      'Usage: snapshot-fixtures.mjs manifest|cache-key|seed-admin|seed-glossary-capture <migration>|verify',
+    );
 }
