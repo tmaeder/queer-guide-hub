@@ -12,7 +12,9 @@ for item in manifest:
  assert not re.search(r'\s',item['image_metadata']['source_url'])
 quote=lambda s:"'"+s.replace("'","''")+"'"
 sql='begin;\n'+(root/'tests/sql/cruise_photos/fixture.sql').read_text()
+sql+="create temporary table expected_photos(id uuid,image_url text);\n"
 for item in manifest:
+ sql+="insert into expected_photos values("+quote(item['event_id'])+","+quote(item['image_url'])+");\n"
  sql+="insert into events(id,slug,title) values("+','.join(map(quote,[item['event_id'],item['event_id'],item['title']]))+");\n"
  if item.get('replace_tour_placeholder'):
   placeholder='https://example.test/Disclaimer-Icon-2.png' if 'Everything To Sea' in item['title'] else 'https://example.test/badge.svg'

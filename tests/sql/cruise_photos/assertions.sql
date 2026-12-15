@@ -1,4 +1,5 @@
 do $$begin
+ if exists(select 1 from events e join expected_photos p using(id) join before_photos b using(id) where b.record->'images'='null'::jsonb and e.images[1] is distinct from p.image_url) then raise exception 'Cruise did not receive its verified photo';end if;
  if exists(select 1 from events where coalesce(array_length(images,1),0)=0) then raise exception 'Cruise photo coverage incomplete';end if;
  if exists(select 1 from events e join before_photos b using(id) where to_jsonb(e)-array['images','field_provenance'] is distinct from b.record-array['images','field_provenance']) then raise exception 'Photo import changed sailing facts';end if;
  if exists(select 1 from events e join before_photos b using(id) where (case when jsonb_typeof(b.record->'images')='array' then jsonb_array_length(b.record->'images') else 0 end)>0 and to_jsonb(e) is distinct from b.record) then raise exception 'Existing event photo or provenance changed';end if;
