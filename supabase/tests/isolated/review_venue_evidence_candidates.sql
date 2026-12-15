@@ -39,6 +39,8 @@ insert into public.content_revisions values('events',md5('venue-event:revision')
 update public.review_queue set details='{"manual_hold":false}' where entity_id=md5('venue-event:queue-hold')::uuid;
 update public.event_quality_issues set reviewed_by=md5('editor')::uuid where event_id=md5('venue-event:issue-hold')::uuid;
 do $$begin assert api_private.jev_context(md5('venue-case:host')::uuid)->'candidates'='[]'::jsonb,'Missing-candidate defect not reproduced';end$$;
+create temp table fixture_venue_apply_before_discovery as select
+ pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure) definition;
 \ir ../../migrations/20261215172246_review_venue_evidence_candidates.sql
 do $checks$
 declare label text;ctx jsonb;before_event jsonb;after_event jsonb;c public.admin_review_cases;k jsonb;
@@ -123,21 +125,25 @@ do $$begin
  assert jsonb_array_length(api_private.jev_context(md5('venue-case:stale')::uuid)->'candidates')=1,'Exact-name visibility defect not reproduced';
 end$$;
 update public.venues set safety_gated=false where id=md5('canonical-room')::uuid;
-\if :{?legacy_venue_apply}
-do $legacy$
-declare d text;branch text:=$a$if c.family='venue' and k#>>'{payload,venue_id}' is not null then$a$;
- guard text:=$a$if not api_private.jev_venue_automation_allowed(e) then raise exception 'protected_venue_link';end if;$a$;
- start_at integer;end_at integer;
+create temp table fixture_venue_context_before_visibility as select
+ pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure) definition;
+\ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
+do $current_writer$
+declare c public.admin_review_cases;ctx jsonb;
 begin
- d:=pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure);
- start_at:=position(branch in d)+length(branch);end_at:=position(guard in d)+length(guard);
- assert end_at>start_at,'Native venue guard missing from positive fixture';
- execute overlay(d placing '' from start_at for end_at-start_at);
-end $legacy$;
-\endif
+ select * into strict c from public.admin_review_cases where id=md5('venue-case:stale')::uuid;
+ ctx:=api_private.jev_context(c.id);
+ update public.venues set safety_gated=true where id=md5('canonical-room')::uuid;
+ begin perform api_private.jev_apply(c,ctx->'candidates'->0,ctx,'Fixture current writer');raise exception 'Unsafe current writer';
+ exception when raise_exception then assert sqlerrm='canonical_venue_unavailable',sqlerrm;end;
+ update public.venues set safety_gated=false where id=md5('canonical-room')::uuid;
+ -- Replay against the genuine native writer saved before discovery existed.
+ execute (select definition from fixture_venue_apply_before_discovery);
+ execute (select definition from fixture_venue_context_before_visibility);
+end $current_writer$;
 \ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
 do $visibility$
-declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;
+declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;before_details jsonb;
 begin
  foreach label in array array['private','human-field','revision','queue-hold','issue-hold'] loop
   select * into strict c from public.admin_review_cases where id=md5('venue-case:'||label)::uuid;
@@ -151,6 +157,11 @@ begin
  assert k#>>'{payload,venue_id}'=md5('canonical-room')::uuid::text;
  select * into strict c from public.admin_review_cases where id=md5('venue-case:stale')::uuid;
  select to_jsonb(e) into before_event from public.events e where id=md5('venue-event:stale')::uuid;
+ select details into before_details from public.review_queue where id=md5('venue-row:stale')::uuid;
+ update public.review_queue set details=details||'{"manual_hold":false}' where id=md5('venue-row:stale')::uuid;
+ begin perform api_private.jev_apply(c,k,ctx,'Fixture held older writer');raise exception 'Older writer bypassed hold';
+ exception when raise_exception then assert sqlerrm='protected_venue_link',sqlerrm;end;
+ update public.review_queue set details=before_details where id=md5('venue-row:stale')::uuid;
  foreach label in array array['unlisted','gated','unapproved','closure','closed','merged'] loop
   update public.venues set seo_indexable=label<>'unlisted',safety_gated=label='gated',
    review_status=case label when 'unapproved' then 'pending_review' else 'approved' end,
@@ -175,6 +186,6 @@ begin
   raise exception 'fixture_positive_rollback';
  exception when raise_exception then assert sqlerrm='fixture_positive_rollback',sqlerrm;end;
  assert before_event=(select to_jsonb(e) from public.events e where id=md5('venue-event:stale')::uuid);
- raise notice 'Venue visibility: exact-name bypass reproduced, six candidate/hash/stale-apply refusals, native approved apply, unchanged event data and rollback passed';
+ raise notice 'Venue visibility: current and older native writers, exact-name bypass reproduced, six candidate/hash/stale-apply refusals, older-writer manual hold, native approved apply, unchanged event data and rollback passed';
 end $visibility$;
 rollback;
