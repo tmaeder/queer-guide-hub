@@ -75,5 +75,3 @@ begin
   order by held.id for update;
  if not api_private.jev_venue_automation_allowed(e) then raise exception 'protected_venue_link';end if;$a$);
 end $venue_apply$;
-
-
