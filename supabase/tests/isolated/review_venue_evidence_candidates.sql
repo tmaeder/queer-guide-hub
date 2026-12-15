@@ -127,7 +127,7 @@ end$$;
 update public.venues set safety_gated=false where id=md5('canonical-room')::uuid;
 create temp table fixture_venue_context_before_visibility as select
  pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure) definition;
-\ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
+\ir ../../migrations/20261215191459_review_venue_visibility_guards.sql
 do $current_writer$
 declare c public.admin_review_cases;ctx jsonb;
 begin
@@ -141,7 +141,7 @@ begin
  execute (select definition from fixture_venue_apply_before_discovery);
  execute (select definition from fixture_venue_context_before_visibility);
 end $current_writer$;
-\ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
+\ir ../../migrations/20261215191459_review_venue_visibility_guards.sql
 do $visibility$
 declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;before_details jsonb;
 begin
