@@ -50,7 +50,7 @@ describe('event type vocabulary', () => {
     );
     const migrationsDirectory = join(__dirname, '../../../supabase/migrations');
     const toursMigration = readdirSync(migrationsDirectory).find((file) =>
-      file.endsWith('_trips_tours.sql'),
+      file.endsWith('_trips_tours_schema.sql'),
     )!;
     expect(readFileSync(join(migrationsDirectory, toursMigration), 'utf8')).toContain(
       "values ('tour','Trip / Tour'",
