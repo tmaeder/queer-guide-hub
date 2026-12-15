@@ -2107,7 +2107,7 @@
       ],
       "meaning_uncertain": false,
       "uncertainty_reason": null,
-      "prose_words": 201,
+      "prose_words": 239,
       "independent_source_url": "https://www.polydictionary.org/dont-ask-dont-tell/"
     },
     {
@@ -3188,7 +3188,7 @@
       ],
       "meaning_uncertain": false,
       "uncertainty_reason": null,
-      "prose_words": 188,
+      "prose_words": 198,
       "independent_source_url": "https://kinkatlas.ca/roles/antagonist/"
     },
     {
@@ -22971,5 +22971,12 @@
     "correct_uncertainty_flags": 2290,
     "uncertain": 286,
     "source_page_coverage": 2339
+  },
+  "contextual_meanings_review": {
+    "entries": [
+      "don-t-ask-don-t-tell",
+      "antagonist"
+    ],
+    "method": "Preserve distinct historical or pharmacological meanings explicitly, and remove inherited off-topic warnings."
   }
 }
