@@ -56,6 +56,15 @@ if [ -f /tmp/migrations/20261025175909_complete_security_advisor_backend_contrac
   psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-backend-grants.sql
 fi
 
+# The recovered seller policy was applied after the organizer policy in prod,
+# although its MCP timestamp sorts before that dependency's version.
+if [ -f /tmp/migrations/20261215164643_review_independent_seller_links.sql ] && ! grep -qx '20261215164643' snapshot/versions.txt; then
+  if ! grep -qx '99991797336082' snapshot/versions.txt; then
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/99991797336082_review_independent_organizer_links.sql
+    echo '99991797336082' >> snapshot/versions.txt
+  fi
+fi
+
 # Only the PR's NEW migrations: versions production has not applied.
 # Private native city jobs are absent from the anonymous snapshot.
 # Synthetic local SQL commands exercise the guarded migration without
@@ -97,6 +106,15 @@ if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && 
       echo "$v" >> snapshot/versions.txt
     fi
   done
+fi
+
+# The recovered seller policy was applied after the organizer policy in prod,
+# although its MCP timestamp sorts before that dependency's version.
+if [ -f /tmp/migrations/20261215164643_review_independent_seller_links.sql ] && ! grep -qx '20261215164643' snapshot/versions.txt; then
+  if ! grep -qx '99991797336082' snapshot/versions.txt; then
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/99991797336082_review_independent_organizer_links.sql
+    echo '99991797336082' >> snapshot/versions.txt
+  fi
 fi
 
 # Only the PR's NEW migrations: versions production has not applied.
