@@ -10,6 +10,17 @@ vi.mock('@/components/admin/shell/AdminShell', () => ({
 }));
 
 describe('EntityPreviewCard', () => {
+  it('uses the stored excerpt when the quality summary is blank', () => {
+    render(
+      <EntityPreviewCard
+        item={{ queue_type: 'news-quality', entity_table: 'news_articles', meta: {} } as never}
+        entityData={{ excerpt: 'Stored article summary', quality_decision: { excerpt: '   ' } }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Article quality findings' })).toHaveTextContent(
+      'Stored article summary',
+    );
+  });
   it('shows the reviewed article summary instead of the raw byline and hides redundant confidence', () => {
     const item = {
       queue_type: 'news-quality',
