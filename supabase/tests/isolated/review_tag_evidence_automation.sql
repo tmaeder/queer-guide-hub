@@ -192,7 +192,7 @@ alter table public.countries add column duplicate_of_id uuid,add column shell_st
 alter table public.cities add column duplicate_of_id uuid,add column shell_status text default 'real';
 alter table public.unified_tags add column publication_role text,add column publication_role_reviewed_at timestamptz,
  add column canonical_entity_type text,add column canonical_entity_id uuid,add column canonical_entity_reviewed_at timestamptz,
- add column restoration_review_required boolean default false;
+ add column restoration_review_required boolean default false,add column deprecation_reason text;
 alter table public.tag_suggestions add column created_at timestamptz default now();
 alter table public.admin_review_cases add column updated_at timestamptz default now();
 create function public.admin_review_item(text,uuid) returns jsonb language sql as $$
@@ -201,27 +201,34 @@ create function api_private.run_review_automatic_resolution(p_batch integer,p_dr
 declare v_limit integer:=p_batch;begin return jsonb_build_object('dry_run',p_dry_run,'existing_resolution',0);end$$;
 \ir ../../migrations/99991797336852_review_redundant_location_tags.sql
 \ir ../../migrations/99991797338667_review_location_tag_scan_bounds.sql
-\ir ../../migrations/99991797357605_review_country_import_markers.sql
+\ir ../../migrations/20261215181044_review_country_import_markers.sql
 
 insert into public.admin_automations values('review_automatic_resolution',true);
 insert into public.countries(id,code,name) select fixture_id('marker-country:'||x),x,'Fixture country '||x
- from unnest(array['US','DE','GB','FR','CA','AA','BB'])x;
+ from unnest(array['US','DE','GB','FR','CA','AA','BB','CC','DD','EE'])x;
 update public.countries set duplicate_of_id=fixture_id('marker-country:US') where code='AA';
 update public.countries set shell_status='placeholder' where code='BB';
 insert into public.unified_tags(id,slug,name) values(fixture_id('marker-tag'),'fr-venue','Existing governed vocabulary');
+insert into public.unified_tags(id,slug,name,status,publication_role,deprecation_reason)
+ select fixture_id('retired-marker:'||x),lower(x)||'-venue','Retired import marker '||x,'deprecated','utility','Existing retirement decision'
+ from unnest(array['US','CC','DD','EE'])x;
+update public.unified_tags set restoration_review_required=true where slug='cc-venue';
+update public.unified_tags set publication_role='article' where slug='dd-venue';
+update public.unified_tags set merged_into_id=fixture_id('marker-tag') where slug='ee-venue';
 insert into public.tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
  select id,'ca-venue','ca-venue','approved' from public.unified_tags where slug='karaoke';
 insert into public.venues(id,name,country_id)
  select fixture_id('marker:'||n),'Import fixture '||n,fixture_id('marker-country:US') from unnest(array[
  'accept','de','mixed','changed','ontology-change','dry','rollback','manual','reviewer','reviewed-at','wrong-source','wrong-reason','wrong-origin',
  'raw-mismatch','resolved','tag-id','array-metadata','field-hold','field-manual','manual-added','queue-hold','queue-actor','gated','private','closed','merged','cruising',
- 'missing-country','wrong-country','uk','tag','alias','merged-country','placeholder-country',
+ 'missing-country','wrong-country','uk','tag','alias','merged-country','placeholder-country','restoration','retired-article','merged-tag',
  'manual_hold','manual_review_required','requires_confirm','force_review','human_reviewed','governance_resolution','hard_blocker'])n;
 update public.venues set country_id=fixture_id('marker-country:'||case name
  when 'Import fixture de' then 'DE' when 'Import fixture uk' then 'GB' when 'Import fixture tag' then 'FR'
  when 'Import fixture alias' then 'CA' when 'Import fixture merged-country' then 'AA' when 'Import fixture placeholder-country' then 'BB'
+ when 'Import fixture restoration' then 'CC' when 'Import fixture retired-article' then 'DD' when 'Import fixture merged-tag' then 'EE'
  else 'DE' end) where name in('Import fixture de','Import fixture uk','Import fixture tag','Import fixture alias',
- 'Import fixture merged-country','Import fixture placeholder-country','Import fixture wrong-country');
+ 'Import fixture merged-country','Import fixture placeholder-country','Import fixture wrong-country','Import fixture restoration','Import fixture retired-article','Import fixture merged-tag');
 update public.venues set safety_gated=true where id=fixture_id('marker:gated');
 update public.venues set seo_indexable=false where id=fixture_id('marker:private');
 update public.venues set category='cruising' where id=fixture_id('marker:cruising');
@@ -259,6 +266,11 @@ insert into public.admin_review_cases(id,family,item,members)
  where s.id=fixture_id('marker-suggestion:accept') or s.id=fixture_id('marker-suggestion:de') or s.id=fixture_id('marker-suggestion:mixed');
 update public.admin_review_cases set members=members||jsonb_build_array(jsonb_build_object('queue_type','general-review','id',fixture_id('other-marker-finding')))
  where item->>'id'=fixture_id('marker-suggestion:mixed')::text;
+
+do $$begin
+ assert api_private.redundant_country_import_marker('venue',fixture_id('marker:accept'),'us-venue') is null,'Pre-fix retired marker not reproduced';
+end$$;
+\ir ../../migrations/99991797358350_review_retired_country_import_markers.sql
 
 create function public.fixture_break_marker_cleanup() returns trigger language plpgsql as $$begin
  if new.id=public.fixture_id('marker-suggestion:rollback') then
@@ -317,6 +329,6 @@ begin
  begin perform api_private.reconcile_country_import_markers(1,true);raise exception 'Human actor allowed';
  exception when raise_exception then assert sqlerrm<>'Human actor allowed';end;
  perform set_config('test.uid','',true);
- raise notice 'Country markers: 7 exact retirements, 34 exclusions, immutable records/vocabulary/assignments, mixed cases, bounded preview, rollback, replay, changed geography/vocabulary, pause and ACLs passed';
+ raise notice 'Country markers: 7 exact retirements, 37 exclusions, existing retired utility terms and restoration holds, immutable records/vocabulary/assignments, mixed cases, bounded preview, rollback, replay, changed geography/vocabulary, pause and ACLs passed';
 end $markers$;
 rollback;
