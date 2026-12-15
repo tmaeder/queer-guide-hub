@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -35,6 +35,14 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_review.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'native_review_functions={bootstrap}']
+            if fixture == 'review_translation_timeout_recovery.sql':
+                source = (Path(__file__).parents[2] / 'migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
+                merge = re.search(r'create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;', source)
+                if merge is None:
+                    raise AssertionError('Native atomic locale merge missing')
+                bootstrap = Path(tmp) / 'native_translation_merge.sql'
+                bootstrap.write_text(merge.group())
+                args += ['-v', f'native_translation_merge={bootstrap}']
             result = subprocess.run(args + ['-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
             if result.returncode:
                 raise AssertionError(result.stderr)
