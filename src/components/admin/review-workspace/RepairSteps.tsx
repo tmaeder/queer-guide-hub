@@ -100,6 +100,7 @@ export function RepairSteps({
   );
   return (
     <section aria-label="What to do" className="mb-6 space-y-4">
+      {descriptionIssue && <h3 className="text-base font-bold">Fix description</h3>}
       <p className="font-medium">{guidance.problem}</p>
       {liveness && record && (
         <dl className="grid gap-4 rounded-element bg-muted p-4 text-sm sm:grid-cols-2">

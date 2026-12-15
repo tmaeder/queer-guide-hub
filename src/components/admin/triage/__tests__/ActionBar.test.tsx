@@ -56,7 +56,7 @@ describe('ActionBar', () => {
     const onAction = vi.fn();
     const onAnswersChange = vi.fn();
     render(<ActionBar {...baseProps} onAction={onAction} onAnswersChange={onAnswersChange} />);
-    expect(screen.queryByRole('textbox', { name: 'Review notes' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Review notes' })).not.toBeVisible();
     fireEvent.click(screen.getByText('Add note (optional)'));
     fireEvent.change(screen.getByRole('textbox', { name: 'Review notes' }), {
       target: { value: 'ok' },
