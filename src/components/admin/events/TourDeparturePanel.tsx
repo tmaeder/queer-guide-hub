@@ -64,7 +64,7 @@ function TourEditor({ initial }: { initial: TourDeparture }) {
     onError: (error: Error) => toast({ title: error.message, variant: 'destructive' }),
   });
   const textFields = [
-    ['title', 'Trip title'],
+    ['title', 'Tour title'],
     ['source_name', 'Operator / source'],
     ['source_url', 'Source / booking URL'],
     ['schedule_note', 'Schedule and price notes'],
@@ -72,8 +72,8 @@ function TourEditor({ initial }: { initial: TourDeparture }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Full package dates can differ from cruise sailing dates. Publishing adds this event to Trips
-        & Tours.
+        Full package dates can differ from cruise sailing dates. Publishing adds this event to
+        Tours.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         {textFields.map(([field, label]) => (
@@ -105,7 +105,7 @@ function TourEditor({ initial }: { initial: TourDeparture }) {
         </label>
         {(
           [
-            ['tour_type', 'Trip type', TOUR_TYPES],
+            ['tour_type', 'Tour type', TOUR_TYPES],
             ['audience', 'Audience', TOUR_AUDIENCES],
             ['booking_status', 'Booking status', TOUR_STATUSES],
           ] as const
