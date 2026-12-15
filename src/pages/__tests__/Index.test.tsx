@@ -7,6 +7,7 @@ vi.mock('@/hooks/usePlaces', () => ({ useOptimizedCity: () => ({ city: null }) }
 vi.mock('@/hooks/useHomeRegion', () => ({ useHomeRegion: () => ({ loading: false }) }));
 vi.mock('@/hooks/useEvents', () => ({ useEventsQuery: () => ({ events: [] }) }));
 vi.mock('@/hooks/useCityPhotos', () => ({ useCityPhotos: () => ({ data: [] }) }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock('@/components/home/RegionChip', () => ({ RegionChip: () => null }));
 vi.mock('@/components/home/subway/HeroSearch', () => ({ HeroSearch: () => null }));
 vi.mock('@/components/home/HomeContent', () => ({
@@ -41,6 +42,9 @@ describe('Index startup', () => {
     expect(screen.getByRole('link', { name: /open the map/i })).toHaveAttribute('href', '/map');
     expect(screen.getByRole('link', { name: 'Browse places' })).toHaveAttribute('href', '/venues');
     expect(screen.getByRole('link', { name: 'Find events' })).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('link', { name: 'Create free account' })).toHaveAttribute(
+      'href', '/auth?mode=signup&source=home_hero&redirect=%2Fhub%2Fsaved',
+    );
 
     for (const href of ['/travel', '/news', '/personalities', '/marketplace']) {
       expect(document.querySelector(`nav[aria-label="Browse"] a[href="${href}"]`)).toBeVisible();
