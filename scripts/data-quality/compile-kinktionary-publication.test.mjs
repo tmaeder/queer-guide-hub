@@ -73,10 +73,12 @@ test('the PostgreSQL identity guard accepts regenerated IDs but rejects a differ
 
 test('redirect sequence repair handles explicit snapshot IDs without rewinding a newer counter', { skip: !process.env.PGLITE_MODULE }, async () => {
   const { PGlite } = await import(pathToFileURL(process.env.PGLITE_MODULE).href);
+  const { aliasSql } = await compile();
+  const mergeSql = await readFile(new URL('../../supabase/migrations/20261215205500_kinktionary_merge_duplicate_equipment_concept.sql', import.meta.url), 'utf8');
+  for (const sql of [aliasSql, mergeSql]) {
   const database = new PGlite();
   try {
-    const { aliasSql } = await compile();
-    const repair = aliasSql.match(/do \$sequence\$[\s\S]*?end \$sequence\$;/)[0];
+    const repair = sql.match(/do \$sequence\$[\s\S]*?end \$sequence\$;/)[0];
     await database.exec('create table public.tag_slug_redirects(id bigserial primary key,old_slug text); insert into public.tag_slug_redirects(id) values(1),(2),(3);');
     await database.exec(repair);
     let result = await database.query("insert into public.tag_slug_redirects(old_slug) values('first') returning id");
@@ -87,5 +89,6 @@ test('redirect sequence repair handles explicit snapshot IDs without rewinding a
     assert.equal(Number(result.rows[0].id),101);
   } finally {
     await database.close();
+  }
   }
 });
