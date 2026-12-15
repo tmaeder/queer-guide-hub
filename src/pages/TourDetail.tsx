@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useTourDetail } from '@/hooks/useTours';
 import { useTourPrice } from '@/hooks/useTourPrice';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
+import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { SinglePage } from '@/components/transit/SinglePage';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { TourPhoto } from '@/components/events/TourPhoto';
@@ -89,6 +90,14 @@ export default function TourDetail() {
   const { t, i18n } = useTranslation();
   const query = useTourDetail(id);
   const tour = query.data;
+  useBreadcrumbs(
+    tour
+      ? [
+          { label: t('events.tour.title'), href: '/events/tours' },
+          { label: localizedField(tour.title, tour.title_i18n, i18n.language) },
+        ]
+      : null,
+  );
   useDetailMeta({
     status: query.isLoading ? 'loading' : tour ? 'ready' : 'notFound',
     title: tour
