@@ -3207,7 +3207,7 @@ async function tourDetail(
       description: truncate(collapseWs(description), MAX_DESC),
       ogImage: safeOgImage(stringField(row, 'image_url') || DEFAULT_OG_IMAGE),
     },
-    body: `<main data-prerendered="bot-ua"><article><h1>${escape(title)}</h1>${paragraphsHtml(description)}${source ? `<p><a href="${escape(source)}" rel="nofollow noopener">${escape(stringField(row, 'source_name') || 'Operator')}</a></p>` : ''}</article><a href="/events/tours">Trips &amp; Tours</a></main>`,
+    body: `<main data-prerendered="bot-ua"><article><h1>${escape(title)}</h1>${paragraphsHtml(description)}${source ? `<p><a href="${escape(source)}" rel="nofollow noopener">${escape(stringField(row, 'source_name') || 'Operator')}</a></p>` : ''}</article><a href="/events/tours">Tours</a></main>`,
     jsonLd: renderLd({
       '@context': 'https://schema.org',
       '@type': 'WebPage',

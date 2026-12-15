@@ -25,7 +25,7 @@
  * Usage: SUPABASE_SERVICE_ROLE_KEY=... node scripts/data-quality/match-kinktionary-to-tags.mjs
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -56,15 +56,6 @@ const URL_BASE = 'https://xqeacpakadqfxjxjcewc.supabase.co';
  * vacuously. Refusing the anon key up front is the only guard that works.
  */
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!KEY) {
-  console.error(
-    'SUPABASE_SERVICE_ROLE_KEY not set.\n' +
-      'This script must bypass RLS: unified_tags_public_gated_read hides ~650 sensitive\n' +
-      'deprecated tags from anon, and they are exactly the kink vocabulary this matcher\n' +
-      'exists to find. Running on the anon key silently under-reports the corpus.',
-  );
-  process.exit(2);
-}
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 
 /**
@@ -72,7 +63,7 @@ const H = { apikey: KEY, Authorization: `Bearer ${KEY}` };
  * anything non-alphanumeric to a single hyphen, trim hyphens. Kept deliberately
  * close to the SQL so a term that matches here matches there.
  */
-const slugify = (s) =>
+export const slugify = (s) =>
   s
     .toLowerCase()
     .normalize('NFKD')
@@ -81,8 +72,95 @@ const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-/** Looser key for the secondary arm — hyphens removed, parentheticals dropped. */
-const loose = (s) => slugify(s.replace(/\(.*?\)/g, ' ')).replace(/-/g, '');
+export function matchKinktionaryTerms(signal, tags, aliases) {
+  const byId = new Map(tags.map((tag) => [tag.id, tag]));
+  const bySlug = new Map(tags.map((tag) => [tag.slug, tag]));
+  const byName = Map.groupBy(tags, (tag) => slugify(tag.name));
+  const approvedAliases = Map.groupBy(
+    aliases.filter((alias) => alias.review_status === 'approved'),
+    (alias) => alias.alias_slug || slugify(alias.alias_name),
+  );
+  const buckets = { active: [], deprecated: [], merged: [], alias: [], absent: [], unresolved: [] };
+
+  const resolveTarget = (tag) => {
+    const seen = new Set();
+    while (tag?.status === 'merged') {
+      if (seen.has(tag.id)) return null;
+      seen.add(tag.id);
+      tag = byId.get(tag.merged_into_id);
+    }
+    return tag ?? null;
+  };
+
+  for (const term of signal.terms) {
+    const slug = slugify(term.term);
+    const names = byName.get(slug) ?? [];
+    const direct = bySlug.get(slug) ?? (names.length === 1 ? names[0] : null);
+    const directTarget = resolveTarget(direct);
+    const aliasTargets = [...new Map((approvedAliases.get(slug) ?? [])
+      .map((alias) => resolveTarget(byId.get(alias.canonical_tag_id)))
+      .filter((tag) => tag?.status === 'active')
+      .map((tag) => [tag.id, tag])).values()];
+    const row = { term: term.term, section: term.section, href: term.href, slug_candidate: slug };
+    let target = directTarget;
+    let bucket = direct?.status === 'merged' ? 'merged' : direct?.status;
+
+    // A retired duplicate must not hide an approved alias to its live concept.
+    if (target?.status !== 'active' && aliasTargets.length === 1) {
+      [target] = aliasTargets;
+      bucket = 'alias';
+    }
+    if (!target) {
+      const uncertain = direct || names.length > 1 || (approvedAliases.get(slug)?.length ?? 0) > 0;
+      buckets[uncertain ? 'unresolved' : 'absent'].push(row);
+      continue;
+    }
+    if (aliasTargets.length > 1 || (target.status !== 'active' && names.length > 1)) {
+      buckets.unresolved.push(row);
+      continue;
+    }
+    const plain = (value) => (value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const description = plain(target.description || target.short_description);
+    const body = plain(target.long_description);
+    const automatedReview = target.automatic_semantic_review?.passed === true &&
+      target.automatic_final_edit?.passed === true;
+    Object.assign(row, {
+      slug: target.slug,
+      tag_id: target.id,
+      status: target.status,
+      has_description: description.length > 20,
+      has_body: body.length > 60 && !/^For related reading[, ]/i.test(body),
+      long_description_len: body.length,
+      wikidata_id: target.wikidata_id ?? null,
+      category_id: target.category_id ?? null,
+      image_url: target.image_url ?? null,
+      verification_status: target.verification_status,
+      publication_role: target.publication_role,
+      // Report automated critique separately from source and human review.
+      semantic_review_method: automatedReview ? 'automated' : target.human_reviewed ? 'human' : 'missing',
+      needs_semantic_review: !automatedReview && (!target.human_reviewed || target.source_review_status !== 'complete'),
+      needs_human_review: !target.human_reviewed,
+      needs_source_review: target.source_review_status === 'required_missing',
+    });
+    buckets[bucket in buckets ? bucket : 'unresolved'].push(row);
+  }
+  const covered = [...buckets.active, ...buckets.merged, ...buckets.alias]
+    .filter((row) => row.status === 'active');
+  return {
+    _summary: {
+      terms: signal.terms.length,
+      ...Object.fromEntries(Object.entries(buckets).map(([key, rows]) => [key, rows.length])),
+      active_coverage: covered.length,
+      unique_active_tags: new Set(covered.map((row) => row.tag_id)).size,
+      covered_without_description: covered.filter((row) => !row.has_description).length,
+      covered_without_body: covered.filter((row) => !row.has_body).length,
+      covered_needing_semantic_review: covered.filter((row) => row.needs_semantic_review).length,
+      covered_needing_human_review: covered.filter((row) => row.needs_human_review).length,
+      covered_needing_source_review: covered.filter((row) => row.needs_source_review).length,
+    },
+    ...buckets,
+  };
+}
 
 /**
  * ORDER IS NOT OPTIONAL HERE.
@@ -122,9 +200,10 @@ async function exactCount(table) {
 }
 
 async function main() {
+  if (!KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY required: anonymous reads hide sensitive and deprecated vocabulary.');
   const signal = JSON.parse(await readFile(SIGNAL, 'utf8'));
   const tags = await pageAll(
-    'unified_tags?select=id,slug,name,status,category_id,description,short_description,long_description,wikidata_id,is_sensitive,verification_status,seo_indexable,image_url',
+    'unified_tags?select=id,slug,name,status,merged_into_id,category_id,description,short_description,long_description,wikidata_id,is_sensitive,verification_status,seo_indexable,image_url,publication_role,human_reviewed,source_review_status,automatic_semantic_review:enrichment_status->kinktionary_20261215->semantic_review,automatic_final_edit:enrichment_status->kinktionary_20261215->final_edit',
   );
   const aliases = await pageAll('tag_aliases?select=alias_name,alias_slug,canonical_tag_id,review_status');
 
@@ -152,88 +231,16 @@ async function main() {
     );
   }
 
-  const bySlug = new Map();
-  const byLoose = new Map();
-  for (const t of tags) {
-    bySlug.set(t.slug, t);
-    for (const k of [loose(t.slug), loose(t.name)]) if (!byLoose.has(k)) byLoose.set(k, t);
-  }
-  const aliasByLoose = new Map();
-  for (const a of aliases) {
-    const k = loose(a.alias_name);
-    if (!aliasByLoose.has(k)) aliasByLoose.set(k, a);
-  }
-
-  const buckets = { active: [], deprecated: [], merged: [], alias: [], absent: [] };
-
-  for (const t of signal.terms) {
-    const slug = slugify(t.term);
-    const hit = bySlug.get(slug) || byLoose.get(loose(t.term));
-    const row = {
-      term: t.term,
-      section: t.section,
-      slug_candidate: slug,
-    };
-    if (hit) {
-      row.slug = hit.slug;
-      row.status = hit.status;
-      row.has_description =
-        Boolean((hit.description || '').trim()) || Boolean((hit.short_description || '').trim());
-      row.long_description_len = (hit.long_description || '').length;
-      row.wikidata_id = hit.wikidata_id;
-      row.category_id = hit.category_id;
-      row.image_url = hit.image_url;
-      const b = hit.status === 'active' ? 'active' : hit.status === 'merged' ? 'merged' : 'deprecated';
-      buckets[b].push(row);
-      continue;
-    }
-    const al = aliasByLoose.get(loose(t.term));
-    if (al) {
-      row.alias_of = al.canonical_tag_id;
-      row.alias_review_status = al.review_status;
-      buckets.alias.push(row);
-      continue;
-    }
-    buckets.absent.push(row);
-  }
-
-  // A slug can be reached by two Kinktionary terms (e.g. a term and its
-  // parenthesised expansion). Migrations act per slug, so de-duplicate here
-  // rather than letting a migration update the same row twice.
-  const dedupeBySlug = (rows) => {
-    const seen = new Map();
-    for (const r of rows) if (!seen.has(r.slug)) seen.set(r.slug, r);
-    return [...seen.values()];
-  };
-  buckets.deprecated = dedupeBySlug(buckets.deprecated);
-  buckets.active = dedupeBySlug(buckets.active);
-
-  const revivable = buckets.deprecated.filter((r) => r.has_description);
-  const needsProse = buckets.deprecated.filter((r) => !r.has_description);
-
-  const summary = {
-    terms: signal.terms.length,
-    active: buckets.active.length,
-    deprecated: buckets.deprecated.length,
-    deprecated_revivable_now: revivable.length,
-    deprecated_needing_prose: needsProse.length,
-    merged: buckets.merged.length,
-    alias: buckets.alias.length,
-    absent: buckets.absent.length,
-    absent_roles: buckets.absent.filter((r) => r.section === 'roles').length,
-    deprecated_roles: buckets.deprecated.filter((r) => r.section === 'roles').length,
-    // Every one of these would trip a CI zero-invariant if revived blind.
-    deprecated_with_image_url: buckets.deprecated.filter((r) => r.image_url).length,
-    deprecated_without_category_id: buckets.deprecated.filter((r) => !r.category_id).length,
-  };
-
+  const disposition = matchKinktionaryTerms(signal, tags, aliases);
   await mkdir(OUT_DIR, { recursive: true });
-  await writeFile(OUT, `${JSON.stringify({ _summary: summary, ...buckets }, null, 2)}\n`);
-  console.log(JSON.stringify(summary, null, 2));
+  await writeFile(OUT, `${JSON.stringify(disposition, null, 2)}\n`);
+  console.log(JSON.stringify(disposition._summary, null, 2));
   console.log(`\nwrote ${OUT}`);
 }
 
-main().catch((e) => {
-  console.error(e.stack);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e.stack);
+    process.exitCode = 1;
+  });
+}

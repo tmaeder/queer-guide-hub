@@ -2165,9 +2165,9 @@
       "sailed": "Gefahren"
     },
     "tour": {
-      "title": "Reisen & Touren",
+      "title": "Touren",
       "opening": "LGBTQ+ Gruppenreisen, geführte Touren und Reiseführer. Vergleiche Termine, Ziele und Anbieter und buche direkt beim Anbieter.",
-      "all": "Alle Reisen & Touren",
+      "all": "Alle Touren",
       "details": "Reisedetails",
       "guide": "Reiseführer",
       "datesPending": "Genaue Termine werden noch bestätigt",
@@ -2220,7 +2220,7 @@
         "long": "15+ Tage"
       },
       "filters": "Reisefilter",
-      "search": "Reisen & Touren suchen",
+      "search": "Touren suchen",
       "searchHint": "Reiseziel, Anbieter oder Reisename",
       "any": "Alle",
       "month": "Abreisemonat",
@@ -3364,7 +3364,7 @@
         "places": "Orte"
       },
       "cruises": "Kreuzfahrten",
-      "tours": "Reisen & Touren"
+      "tours": "Touren"
     },
     "intents": {
       "knowledge": {

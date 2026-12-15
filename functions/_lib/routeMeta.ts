@@ -410,9 +410,9 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   // entirely. A route missing from this table is invisible to the sitemap and
   // duplicates the homepage title; keep new public routes in sync with it.
   '/events/tours': {
-    title: 'Trips & Tours | Queer Guide',
+    title: 'Tours | Queer Guide',
     description:
-      'LGBTQ+ group trips and tours with destinations, departure dates, operators, prices and booking links.',
+      'LGBTQ+ tours with destinations, departure dates, operators, prices and booking links.',
   },
   '/events/cruises': {
     title: 'Gay and LGBTQ+ Cruises | Queer Guide',
