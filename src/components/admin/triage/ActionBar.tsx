@@ -50,6 +50,7 @@ export function ActionBar({
         className,
       )}
     >
+      {guidance && <p className="text-xs text-muted-foreground">{guidance.approve}</p>}
       {guidance?.unsavedWarning && (
         <p role="alert" className="text-xs font-medium text-destructive">
           {guidance.unsavedWarning}

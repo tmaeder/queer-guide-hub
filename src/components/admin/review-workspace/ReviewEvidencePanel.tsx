@@ -91,7 +91,33 @@ export function ReviewEvidencePanel({
   const record = context.data?.record;
   const meta = item.meta ?? {};
   const sources = reviewCitations(meta, record);
-  const field = typeof meta.field === 'string' ? meta.field : null;
+  const proposal =
+    meta.proposed_value &&
+    typeof meta.proposed_value === 'object' &&
+    !Array.isArray(meta.proposed_value)
+      ? (meta.proposed_value as Record<string, unknown>)
+      : null;
+  const current =
+    meta.current_value &&
+    typeof meta.current_value === 'object' &&
+    !Array.isArray(meta.current_value)
+      ? (meta.current_value as Record<string, unknown>)
+      : null;
+  const field =
+    typeof meta.field === 'string'
+      ? meta.field
+      : typeof proposal?.field === 'string'
+        ? proposal.field
+        : null;
+  const proposedValue = proposal && 'value' in proposal ? proposal.value : meta.proposed_value;
+  const currentValue = current && 'value' in current ? current.value : meta.current_value;
+  const locale =
+    typeof meta.locale === 'string'
+      ? meta.locale
+      : typeof proposal?.locale === 'string'
+        ? proposal.locale
+        : null;
+  const translation = meta.suggestion_type === 'translation';
   const image =
     [
       record?.curated_image_url,
@@ -108,27 +134,37 @@ export function ReviewEvidencePanel({
           {
             field,
             reason: 'Proposed change. Approve only if a source supports it.',
-            proposed: meta.proposed_value ?? null,
+            proposed: proposedValue ?? null,
           },
         ]
       : []),
     ...(flags ?? []).filter((flag) => flag.field !== field),
   ].filter((flag) => !hideFields.includes(flag.field));
   // Without a loaded record, fall back to the proposal snapshot.
-  const change = field ? (
-    <section aria-label="What would change" className="grid gap-4 sm:grid-cols-2">
-      <div className="min-w-0 rounded-element bg-muted p-4">
-        <p className="text-xs text-muted-foreground">Value at proposal time</p>
-        <StructuredValue value={meta.current_value ?? null} field={field} />
-      </div>
-      <div className="min-w-0 rounded-element bg-muted p-4">
-        <p className="text-xs text-muted-foreground">Proposed</p>
-        <StructuredValue value={meta.proposed_value ?? null} field={field} />
-      </div>
-    </section>
-  ) : null;
+  const change =
+    'proposed_value' in meta ? (
+      <section aria-label="What would change" className="grid gap-4 sm:grid-cols-2">
+        <div className="min-w-0 rounded-element bg-muted p-4">
+          <p className="text-xs text-muted-foreground">Value at proposal time</p>
+          <StructuredValue value={currentValue ?? null} field={field ?? undefined} />
+        </div>
+        <div className="min-w-0 rounded-element bg-muted p-4">
+          <p className="text-xs text-muted-foreground">Proposed</p>
+          <StructuredValue value={proposedValue ?? null} field={field ?? undefined} />
+        </div>
+      </section>
+    ) : null;
   return (
     <div className="space-y-6">
+      {(field || translation) && (
+        <p aria-label="Proposal target" className="text-sm font-medium">
+          {field ? label(field) : 'Proposed text'}
+          {translation
+            ? ` · ${locale ? `${locale.toUpperCase()} translation` : 'Translation · target language not recorded'}`
+            : ''}
+        </p>
+      )}
+      {(!record || !field) && change}
       {item.queue_type === 'liveness' && (
         <p className="text-xs text-muted-foreground">
           A broken link or a past date does not prove closure.
@@ -164,9 +200,7 @@ export function ReviewEvidencePanel({
             ]}
           />
         </>
-      ) : (
-        change
-      )}
+      ) : null}
       {meta.evidence &&
       typeof meta.evidence === 'object' &&
       Object.keys(meta.evidence).length > 0 ? (

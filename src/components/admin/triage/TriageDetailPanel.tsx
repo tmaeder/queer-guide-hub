@@ -155,6 +155,25 @@ export function TriageDetailPanel({
   // an effect here would render the new pair once with the old pair's answers before
   // correcting itself.
   const keepId = answers.keepId ?? originalKeepId;
+  const [mergePreview, setMergePreview] = useState<{
+    itemId: string;
+    keepId: string | null;
+    ready: boolean;
+  } | null>(null);
+  const handleMergeReady = useCallback(
+    (ready: boolean) => {
+      setMergePreview((current) =>
+        current?.itemId === item.id && current.keepId === keepId && current.ready === ready
+          ? current
+          : { itemId: item.id, keepId, ready },
+      );
+    },
+    [item.id, keepId],
+  );
+  const mergeUnavailable =
+    isDedup &&
+    merging &&
+    !(mergePreview?.itemId === item.id && mergePreview.keepId === keepId && mergePreview.ready);
   const namesakeConfirmed = Boolean(answers.namesakeConfirmed);
   const safetyConfirmed = Boolean(answers.safetyConfirmed);
 
@@ -225,6 +244,7 @@ export function TriageDetailPanel({
   const previewUnavailable = previewLoading || Boolean(previewError);
   const approvalBlocked =
     previewUnavailable ||
+    mergeUnavailable ||
     unsavedCount > 0 ||
     (isDedup && namesake && !namesakeConfirmed) ||
     (requiresConfirm && !safetyConfirmed);
@@ -363,6 +383,7 @@ export function TriageDetailPanel({
                     answers={answers}
                     onChange={onAnswersChange}
                     disabled={isActionLoading}
+                    onReadyChange={handleMergeReady}
                   />
                 )}
               </div>
@@ -534,11 +555,13 @@ export function TriageDetailPanel({
           <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
             {previewUnavailable
               ? 'Load the current preview before approving this item.'
-              : unsavedCount > 0
-                ? 'Save or undo the inline corrections above before approving this item.'
-                : isDedup
-                  ? 'Confirm the namesake check above to enable approving this merge.'
-                  : 'Confirm the safety check above to enable publishing this note.'}
+              : mergeUnavailable
+                ? 'Load current merge fields before approving this merge.'
+                : unsavedCount > 0
+                  ? 'Save or undo the inline corrections above before approving this item.'
+                  : isDedup
+                    ? 'Confirm the namesake check above to enable approving this merge.'
+                    : 'Confirm the safety check above to enable publishing this note.'}
           </p>
           <ActionBar
             notes={answers.notes ?? ''}

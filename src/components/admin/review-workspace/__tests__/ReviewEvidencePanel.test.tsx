@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { ReviewEvidencePanel } from '../ReviewEvidencePanel';
 import { reviewCitations, reviewHttpUrl } from '../reviewEvidence';
+import { ReviewListRow } from '../ReviewListRow';
 const state = vi.hoisted(() => ({ context: {} as Record<string, unknown>, reload: vi.fn() }));
 vi.mock('@/hooks/useReviewContext', () => ({
   useReviewContext: () => ({ ...state.context, refetch: state.reload }),
@@ -19,6 +20,57 @@ beforeEach(() => {
   state.reload.mockReset();
 });
 describe('review evidence', () => {
+  it('distinguishes same-name proposals by field and language in the worklist', () => {
+    render(
+      <ReviewListRow
+        item={{ ...item, content_type: 'venues', meta: { field: 'editorial_hook', locale: 'fr' } }}
+        active={false}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Community centre, Venue, editorial hook · FR' }),
+    ).toHaveTextContent('editorial hook · FR');
+  });
+  it('shows nested enrichment proposals as current and proposed values, with target language', () => {
+    state.context = { data: { record: { description: 'Current live description' }, signals: [] } };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-enrichment',
+          meta: {
+            suggestion_type: 'translation',
+            locale: 'pt',
+            current_value: { value: 'Original source' },
+            proposed_value: { field: 'description', value: 'Descrição proposta' },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByLabelText('Proposal target')).toHaveTextContent(
+      'Description · PT translation',
+    );
+    expect(screen.getByText('Current').parentElement).toHaveTextContent('Current live description');
+    expect(screen.getByText('Proposed').parentElement).toHaveTextContent('Descrição proposta');
+  });
+  it('keeps a new tag proposal visible when there is no field or current record', () => {
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-enrichment',
+          meta: {
+            suggestion_type: 'tag',
+            proposed_value: { name: 'same-sex desire', slug: 'same-sex-desire' },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'What would change' })).toHaveTextContent(
+      'same-sex desire',
+    );
+  });
   it('shows the actual curated city image and coordinates when reviewing geography or media', () => {
     state.context = {
       data: {

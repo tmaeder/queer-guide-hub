@@ -33,7 +33,12 @@ vi.mock('../FieldDiffView', () => ({
   computeFieldDiffs: () => [],
 }));
 vi.mock('../DedupFieldMerge', () => ({
-  DedupFieldMerge: () => <div data-testid="merge-fields" />,
+  DedupFieldMerge: ({ onReadyChange }: { onReadyChange?: (ready: boolean) => void }) => (
+    <div data-testid="merge-fields">
+      <button onClick={() => onReadyChange?.(true)}>Load merge fields</button>
+      <button onClick={() => onReadyChange?.(false)}>Fail merge refresh</button>
+    </div>
+  ),
 }));
 vi.mock('../ActionBar', () => ({
   ActionBar: ({ disabledActions = [] }: { disabledActions?: string[] }) => (
@@ -204,5 +209,11 @@ describe('TriageDetailPanel — queues decided in an external console', () => {
       </MemoryRouter>,
     );
     expect(screen.getByTestId('actions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Load merge fields' }));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Fail merge refresh' }));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
   });
 });

@@ -189,7 +189,7 @@ describe('review cases', () => {
       'https://example.test/event',
     );
   });
-  it('requires confirmation, preserves exclusions and submits current evidence version', () => {
+  it('decides routine artwork in one click, preserves exclusions and submits current evidence version', () => {
     const save = vi.fn();
     render(
       <ReviewCaseDetail
@@ -201,12 +201,12 @@ describe('review cases', () => {
       />,
     );
     const button = screen.getByRole('button', { name: 'Accept shared artwork (2)' });
-    expect(button).toBeDisabled();
+    expect(button).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Note (optional)'), {
       target: { value: 'The organizer source identifies this series artwork.' },
     });
     fireEvent.click(screen.getByRole('checkbox', { name: /Include Event two/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked all 1 selected/ }));
+    expect(screen.queryByRole('checkbox', { name: /I checked/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept shared artwork (1)' }));
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -220,6 +220,23 @@ describe('review cases', () => {
         }),
       }),
     );
+  });
+  it('keeps safety confirmation tied to the current evidence', () => {
+    const save = vi.fn();
+    const props = {
+      item: { ...item(), risk: 'safety' as const },
+      busy: false,
+      onDecision: save,
+      onBack: vi.fn(),
+      onSkip: vi.fn(),
+    };
+    const { rerender } = render(<ReviewCaseDetail {...props} />);
+    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I checked all/ }));
+    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeEnabled();
+    state.data = { ...state.data!, fingerprint: 'new-evidence' };
+    rerender(<ReviewCaseDetail {...props} />);
+    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeDisabled();
   });
   it('shows blocked research and its reason without offering a decision', () => {
     state.data!.family = 'venue';
@@ -380,7 +397,7 @@ describe('review cases', () => {
     );
     expect(evidence.queryByRole('link', { name: 'Organization website' })).not.toBeInTheDocument();
   });
-  it('uses live comparison and requires renewed confirmation when case evidence changes', () => {
+  it('uses live comparison and clears venue selection when case evidence changes', () => {
     state.data!.family = 'venue';
     state.data!.members = [member('source-one'), member('source-two')].map((m) => ({
       ...m,
@@ -402,7 +419,7 @@ describe('review cases', () => {
     fireEvent.change(screen.getByLabelText('Note (optional)'), {
       target: { value: 'The event source identifies this exact address.' },
     });
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the current record/ }));
+    expect(screen.queryByRole('checkbox', { name: /I checked/ })).not.toBeInTheDocument();
     const link = screen.getByRole('button', { name: 'Link selected venue' });
     expect(link).toBeDisabled();
     fireEvent.click(screen.getByRole('radio'));
@@ -419,9 +436,6 @@ describe('review cases', () => {
     );
     state.data = { ...state.data!, fingerprint: 'new-current-evidence' };
     rerender(<ReviewCaseDetail {...props} />);
-    expect(
-      screen.getByRole('checkbox', { name: /I checked the current record/ }),
-    ).not.toBeChecked();
     expect(screen.getByRole('radio')).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Link selected venue' })).toBeDisabled();
   });

@@ -360,8 +360,7 @@ export type MachineRecommendation = 'approve' | 'reject' | null;
 
 /** Queue sources report either fractions or percentages. */
 export function reviewConfidence(score: number | null | undefined): number | null {
-  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100)
-    return null;
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) return null;
   return score > 1 ? score / 100 : score;
 }
 
@@ -427,8 +426,60 @@ export function reviewQuestion(item: ReviewItem): string {
     if (family === 'artwork') return 'Check shared artwork';
     if (family === 'business_link') return 'Verify business relationship';
     if (item.meta?.suggestion_type === 'translation') return 'Check translation';
+    if (item.queue_type === 'dedup-review' || item.queue_type === 'duplicates') {
+      const type = item.content_type;
+      if (type === 'personality' || type === 'personalities') return 'Same person?';
+      if (type === 'event' || type === 'events') return 'Same event or part of a festival?';
+      return 'Same place or separate businesses?';
+    }
+    if (isVenueMatchReview(item)) return 'Match event venue';
+    if (typeof item.meta?.field === 'string')
+      return `Check ${item.meta.field.replace(/[_-]+/g, ' ')}`;
+    const questions: Record<string, string> = {
+      'org-link-review': 'Verify business relationship',
+      'venue-category': 'Venue category correct?',
+      'venue-kind': 'Is this a physical venue?',
+      'event-quality': 'Repair event issue',
+      liveness: 'Has this place closed?',
+      'tag-merges': 'Same tag?',
+      'tag-enrichment': 'Suggested tags correct?',
+      tags: 'Suggested tags correct?',
+      staging: 'Import this source record?',
+      content: 'Ready to publish?',
+      editorial: 'Publish this draft?',
+      'ai-suggestions': 'Apply this proposed change?',
+      automation: 'Resolve this automation flag?',
+      'brand-ownership': 'Brand owner correct?',
+      'business-quality': 'Repair business record',
+      'cms-issues': 'Resolve content review issue',
+      'entity-links': 'Is this the entity mentioned?',
+      feedback: 'Plan work for this feedback?',
+      'general-review': 'Verify this record',
+      geography: 'Country and location correct?',
+      'group-requests': 'Accept this group member?',
+      'milestone-duplicates': 'Same milestone?',
+      'milestone-links': 'Milestone relationship correct?',
+      'milestone-review': 'Milestone field correct?',
+      moderation: 'Resolve this member report?',
+      'news-quality': 'Article meets quality requirements?',
+      'personality-publication': 'Publish this person?',
+      'quality-city': 'Proposed city fields correct?',
+      'quality-marketplace': 'Proposed product fields correct?',
+      'quality-other': 'Proposed fields correct?',
+      'quality-personality': 'Proposed person fields correct?',
+      'quality-tag': 'Proposed tag fields correct?',
+      'quality-venue': 'Proposed venue fields correct?',
+      'quality-village': 'Proposed village fields correct?',
+      'sensitive-tags': 'Make this tag searchable?',
+      submissions: 'Accept this community submission?',
+      'tag-editorial': 'Glossary content ready?',
+      'tag-restoration': 'Restore this tag?',
+      'trip-geography': 'Which destination is correct?',
+    };
+    if (questions[item.queue_type]) return questions[item.queue_type];
+    return item.source_label || 'Check the evidence';
   }
-  return item.human_reason ? HUMAN_REASON_QUESTION[item.human_reason] : item.source_label;
+  return HUMAN_REASON_QUESTION[item.human_reason];
 }
 
 /** Stable grouping by question, groups in order of first appearance, items keep their order. */

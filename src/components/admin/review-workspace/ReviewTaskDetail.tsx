@@ -220,6 +220,19 @@ export function ReviewTaskDetail({
       publicationContext.isError ||
       publicationContext.isFetching ||
       publicationMissing.length > 0);
+  const approvalBlockReason = previewUnavailable
+    ? 'Load the current record before approving.'
+    : publicationBlocked
+      ? 'Complete the profile and its source evidence before publishing.'
+      : descriptionRepair && !descriptionReady
+        ? 'Save a usable description before resolving this finding.'
+        : venueMatch && !venueSelection
+          ? 'Select a verified venue match below.'
+          : cruise && !cruiseReady
+            ? 'Choose the target event and resolve every itinerary port.'
+            : contract.approveDisabled
+              ? 'Correct the required fields using Edit before approving.'
+              : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -586,6 +599,12 @@ export function ReviewTaskDetail({
         </div>
       </div>
       <footer className="sticky bottom-0 z-10 md:static shrink-0 border-t border-border bg-muted px-4 py-2 md:px-6">
+        <p className="mb-2 text-xs text-muted-foreground">{contract.consequence}</p>
+        {approvalBlockReason && (
+          <p role="status" className="mb-2 text-xs font-medium">
+            {approvalBlockReason}
+          </p>
+        )}
         {(error || validation) && (
           <p role="alert" className="mb-2 text-sm leading-relaxed text-destructive">
             {error || validation}
@@ -628,15 +647,7 @@ export function ReviewTaskDetail({
           <Button
             data-review-action="approve"
             onClick={() => decide('approve')}
-            disabled={
-              busy ||
-              contract.approveDisabled ||
-              publicationBlocked ||
-              previewUnavailable ||
-              (descriptionRepair && !descriptionReady) ||
-              (venueMatch && !venueSelection) ||
-              (cruise && !cruiseReady)
-            }
+            disabled={busy || Boolean(approvalBlockReason)}
             className="min-h-10 min-w-0 px-2"
           >
             <Check size={16} className="mr-1.5 hidden shrink-0 sm:inline" />

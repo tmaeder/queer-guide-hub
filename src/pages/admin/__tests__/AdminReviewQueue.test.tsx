@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
+import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
 
 const state = vi.hoisted(() => ({
   empty: false,
@@ -72,7 +73,20 @@ vi.mock('@/components/admin/triage/TriageDetailPanel', () => ({
   TriageDetailPanel: () => <p>Case evidence</p>,
 }));
 vi.mock('@/components/admin/review-workspace/ReviewCaseDetail', () => ({
-  ReviewCaseDetail: () => <p>Case evidence</p>,
+  ReviewCaseDetail: ({
+    item,
+    onDecision,
+  }: {
+    item: ReviewItem;
+    onDecision: (decision: ReviewDecision) => void;
+  }) => (
+    <>
+      <p>Case evidence</p>
+      <button data-review-action="approve" onClick={() => onDecision({ item, action: 'approve' })}>
+        Save case decision
+      </button>
+    </>
+  ),
 }));
 vi.mock('@/components/admin/review-workspace/ReviewTaskDetail', () => ({
   ReviewTaskDetail: () => <p>Task evidence</p>,
@@ -130,6 +144,25 @@ it('locks selection, filters, editing and keyboard navigation while a decision s
   fireEvent.keyDown(document.body, { key: 'j' });
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Tenerife' })).not.toBeInTheDocument();
+});
+
+it('submits once for rapid clicks and permits retry after failure', () => {
+  openQueue();
+  const approve = screen.getByRole('button', { name: 'Save case decision' });
+  fireEvent.click(approve);
+  fireEvent.click(approve);
+  expect(state.mutate).toHaveBeenCalledOnce();
+  state.mutate.mock.calls[0][1].onSettled();
+  fireEvent.click(approve);
+  expect(state.mutate).toHaveBeenCalledTimes(2);
+});
+
+it('ignores held approval keys so auto-advance cannot approve unseen cases', () => {
+  openQueue();
+  fireEvent.keyDown(document.body, { key: 'a', repeat: true });
+  expect(state.mutate).not.toHaveBeenCalled();
+  fireEvent.keyDown(document.body, { key: 'a' });
+  expect(state.mutate).toHaveBeenCalledOnce();
 });
 
 it('returns to the last viewed case when leaving a phone preview', () => {
