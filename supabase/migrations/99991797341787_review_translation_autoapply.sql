@@ -139,7 +139,7 @@ grant execute on function api_private.process_automatic_translations(integer,boo
 do $maintenance$
 declare d text;anchor text:='api_private.retry_approved_translation_timeouts(5,false)';
 begin
- d:=pg_get_functiondef('api_private.run_review_local_maintenance()'::regprocedure);
+ d:=regexp_replace(pg_get_functiondef('api_private.run_review_local_maintenance()'::regprocedure),'--[^'||chr(10)||']*','','g');
  if position(anchor in d)=0 then raise exception 'Translation maintenance contract changed';end if;
  execute replace(d,anchor,'api_private.process_automatic_translations(20,false)');
 end $maintenance$;
