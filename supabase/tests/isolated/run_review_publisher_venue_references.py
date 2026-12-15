@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -43,6 +43,11 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap = Path(tmp) / 'native_translation_merge.sql'
                 bootstrap.write_text(merge.group())
                 args += ['-v', f'native_translation_merge={bootstrap}']
+            if fixture == 'review_business_quality_refresh_isolation.sql':
+                migrations = list((Path(__file__).parents[2] / 'migrations').glob('*_review_business_quality_refresh_isolation.sql'))
+                if len(migrations) != 1:
+                    raise AssertionError('Expected one business quality isolation migration')
+                args += ['-v', f'quality_refresh_isolation_migration={migrations[0]}']
             result = subprocess.run(args + ['-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
             if result.returncode:
                 raise AssertionError(result.stderr)
