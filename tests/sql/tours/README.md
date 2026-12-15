@@ -4,7 +4,7 @@ Run against an empty disposable PostgreSQL 17 database as its owner:
 
 ```sh
 psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql \
-  -f supabase/migrations/99991797335372_trips_tours.sql \
+  -f supabase/migrations/99991797336614_trips_tours.sql \
   -f tests/sql/tours/assertions.sql
 ```
 
