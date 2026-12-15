@@ -3,12 +3,9 @@ import { Link, useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useKnowledgeReviewIndex } from '@/hooks/knowledge/useKnowledgeReviewIndex';
 import { useKnowledgeEditorialActions } from '@/hooks/knowledge/useKnowledgeEditorial';
-import {
-  knowledgeEditorPath,
-  knowledgeReviewState,
-  pendingKnowledgeReview,
-} from '@/lib/knowledge/reviewIntegration';
+import { knowledgeReviewState, pendingKnowledgeReview } from '@/lib/knowledge/reviewIntegration';
 import { KnowledgeBatchReview } from '@/components/cms/editor/KnowledgeProposalEditor';
+import { KnowledgeEditorialPanel } from '@/components/cms/editor/KnowledgeEditorialPanel';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +32,8 @@ export function KnowledgeReviewQueue() {
   const mutations = useKnowledgeEditorialActions();
   const [params, setParams] = useSearchParams();
   const [message, setMessage] = useState('');
+  const [openedEntries, setOpenedEntries] = useState<Set<string>>(() => new Set());
+  const selectedEntry = params.get('selected');
   const search = params.get('q') ?? '';
   const filter = params.get('status') ?? 'pending';
   const busy = mutations.action.isPending;
@@ -65,7 +64,7 @@ export function KnowledgeReviewQueue() {
     <div className="h-full space-y-6 overflow-y-auto px-4 py-4 md:px-6">
       <AdminPageHeader
         title="Knowledge reviews"
-        subtitle="Review staged text, sources and visual rights in each record’s Editorial review tab."
+        subtitle="Review staged text, sources and visual rights here. Open a draft to compare and decide."
       />
       <Link to="/admin" className="inline-flex min-h-10 items-center underline underline-offset-4">
         All review types
@@ -128,22 +127,52 @@ export function KnowledgeReviewQueue() {
             {items.map((item) => {
               const state = knowledgeReviewState(item);
               return (
-                <li
-                  key={item.entry.id}
-                  className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-bold">{item.entry.name}</p>
-                    <p className="text-sm">{state.label}</p>
-                    {state.detail && (
-                      <p className="max-w-prose break-words text-sm text-muted-foreground">
-                        {state.detail}
-                      </p>
-                    )}
+                <li key={item.entry.id} className="flex flex-col gap-4 py-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-bold">{item.entry.name}</p>
+                      <p className="text-sm">{state.label}</p>
+                      {state.detail && (
+                        <p className="max-w-prose break-words text-sm text-muted-foreground">
+                          {state.detail}
+                        </p>
+                      )}
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="shrink-0 self-start"
+                      disabled={busy}
+                      aria-expanded={selectedEntry === item.entry.id}
+                      aria-controls={`knowledge-review-${item.entry.id}`}
+                      onClick={() => {
+                        setOpenedEntries((old) => new Set(old).add(item.entry.id));
+                        setParams(
+                          (current) => {
+                            const next = new URLSearchParams(current);
+                            if (selectedEntry === item.entry.id) next.delete('selected');
+                            else next.set('selected', item.entry.id);
+                            return next;
+                          },
+                          { replace: true },
+                        );
+                      }}
+                    >
+                      Review {item.entry.name}
+                    </Button>
                   </div>
-                  <Button asChild variant="outline" className="shrink-0 self-start">
-                    <Link to={knowledgeEditorPath(item.entry)}>Review {item.entry.name}</Link>
-                  </Button>
+                  {(openedEntries.has(item.entry.id) || selectedEntry === item.entry.id) && (
+                    <div
+                      id={`knowledge-review-${item.entry.id}`}
+                      hidden={selectedEntry !== item.entry.id}
+                      className="min-w-0 rounded-element border border-border p-4"
+                    >
+                      <KnowledgeEditorialPanel
+                        kind={item.entry.entity_type}
+                        entityId={item.entry.entity_id}
+                        embedded
+                      />
+                    </div>
+                  )}
                 </li>
               );
             })}
