@@ -181,55 +181,50 @@ export function CityIdentityReview({
       className="space-y-4 rounded-container border border-border p-4"
     >
       <div>
-        <h3 className="text-title font-bold">What needs your decision</h3>
-        <p className="mt-2 text-sm">
+        <p className="text-sm">
           {verified
-            ? 'Sources confirm this place. Decide whether to activate this placeholder.'
-            : 'Establish whether this record is a city, town or village, belongs to another city, or should stay off the guide.'}
+            ? 'Settlement identity verified. Confirm to make this place available in the guide.'
+            : `${text(city.name)} is stored as a city in ${text(city.country) || 'an unknown country'}, but its settlement identity is unverified. It stays hidden until verified.`}
         </p>
-        {!verified && (
-          <p className="mt-2 text-sm font-medium">
-            {city.latitude == null || city.longitude == null
-              ? 'Location is missing. Use the address search or map below to find this place.'
-              : 'Place identity has not been verified. Check the location and linked records before choosing an outcome.'}
-          </p>
-        )}
       </div>
       {text(city.description) && (
         <p className="whitespace-pre-wrap text-sm">{text(city.description)}</p>
       )}
       {linkedCount > 0 && (
-        <section aria-label="Linked content">
-          <h4 className="text-sm font-semibold">{linkedCount} linked records must be preserved</h4>
-          {related.isFetching && <p role="status">Loading linked content…</p>}
-          {related.error && (
-            <p role="alert">
-              Could not load linked content.{' '}
-              <button className="underline" onClick={() => void related.refetch()}>
-                Retry
-              </button>
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">
+            View {linkedCount} linked records
+          </summary>
+          <section aria-label="Linked content">
+            {related.isFetching && <p role="status">Loading linked content…</p>}
+            {related.error && (
+              <p role="alert">
+                Could not load linked content.{' '}
+                <button className="underline" onClick={() => void related.refetch()}>
+                  Retry
+                </button>
+              </p>
+            )}
+            <ul className="mt-2 divide-y divide-border">
+              {related.data?.map((record) => (
+                <li key={`${record.kind}:${record.id}`} className="py-2 text-sm">
+                  <p className="font-medium">
+                    {String(record.name ?? record.title ?? 'Unnamed record')}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {[record.kind, record.address, record.venue_name].filter(Boolean).join(' · ')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">
+              All linked records are preserved. Only accessible records appear here.
             </p>
-          )}
-          <ul className="mt-2 divide-y divide-border">
-            {related.data?.map((record) => (
-              <li key={`${record.kind}:${record.id}`} className="py-2 text-sm">
-                <p className="font-medium">
-                  {String(record.name ?? record.title ?? 'Unnamed record')}
-                </p>
-                <p className="text-muted-foreground">
-                  {[record.kind, record.address, record.venue_name].filter(Boolean).join(' · ')}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Private links are counted but their contents are not displayed. Moving to a correct city
-            keeps those links.
-          </p>
-        </section>
+          </section>
+        </details>
       )}
       <label className="block space-y-2 text-sm font-medium">
-        Choose an outcome
+        What should happen to this record?
         <select
           aria-label="Place identity outcome"
           value={outcome}
@@ -245,8 +240,8 @@ export function CityIdentityReview({
           <option value="confirm" disabled={!verified}>
             This is a verified city, town or village
           </option>
-          <option value="correct">Correct this place’s identity or location</option>
-          <option value="merge">Its records belong to another city</option>
+          <option value="correct">It is a settlement — correct its details</option>
+          <option value="merge">It duplicates another city — move its records</option>
           <option value="archive">This is not a city and has no linked records</option>
         </select>
       </label>
@@ -350,7 +345,7 @@ export function CityIdentityReview({
       {outcome === 'archive' && (
         <p className="text-sm">
           {linkedCount > 0
-            ? 'This record has linked content. Choose the correct city above and move its records first.'
+            ? 'This record has linked content and cannot be archived here. Inspect the linked records first. Merge only if every record belongs to the same destination city; a region can contain several cities.'
             : !countsKnown
               ? 'Relationship counts are unavailable. Refresh evidence before archiving.'
               : 'Archives this unused placeholder and hides it from the guide. No record is deleted.'}
@@ -368,7 +363,7 @@ export function CityIdentityReview({
           />
         </label>
       )}
-      {needsConfirmation && (
+      {outcome && needsConfirmation && (
         <label htmlFor="place-identity-confirm" className="flex items-start gap-2 text-sm">
           <Checkbox
             id="place-identity-confirm"

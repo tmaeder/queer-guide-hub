@@ -252,7 +252,7 @@ export function ReviewCaseDetail({
             : 'Review the reported issue';
   return (
     <section className="flex min-h-full flex-col bg-card md:h-full md:min-h-0" aria-label={title}>
-      {info.family !== 'venue' && (
+      {!['venue', 'city_identity', 'business_link'].includes(info.family) && (
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-sm font-semibold">Evidence</p>
@@ -298,7 +298,7 @@ export function ReviewCaseDetail({
                 </Button>
               </div>
             )}
-            {info.family !== 'venue' && (
+            {info.family === 'artwork' && (
               <div>
                 {info.family === 'artwork' && (
                   <p className="text-sm font-medium">{`${members.length} findings across ${events} events`}</p>
@@ -325,7 +325,14 @@ export function ReviewCaseDetail({
                     }}
                   />
                 )}
-                <CityIdentityContext value={data.city_context} research={outcome} />
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Identity evidence and location
+                  </summary>
+                  <div className="mt-4">
+                    <CityIdentityContext value={data.city_context} research={outcome} />
+                  </div>
+                </details>
               </>
             )}
             {members
@@ -340,56 +347,61 @@ export function ReviewCaseDetail({
               />
             )}
             {!['artwork', 'city_identity', 'venue'].includes(info.family) && (
-              <section aria-label="Research status" className="rounded-element bg-muted/40 p-2">
-                <h3 className="text-sm font-semibold">
-                  {stage === 'ready'
-                    ? 'Evidence available for review'
-                    : stage === 'blocked'
-                      ? 'Research is blocked'
-                      : data.research_enabled === false
-                        ? 'Automatic research is paused'
-                        : 'Automatic research is queued or running'}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed">
-                  {(info.family === 'city_identity' ? cityResearchExplanation(outcome) : null) ??
-                    venueReason ??
-                    researchReason ??
-                    'The worker will collect source evidence and search for corroborated candidates.'}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Attempts: {research?.attempts ?? 0} · Last attempt:{' '}
-                  {date(research?.last_attempt_at)}
-                </p>
-                {stage === 'blocked' && researchReason && (
-                  <p className="mt-2 text-sm font-medium">
-                    {reviewBlockerAction(researchReason)} Unchanged blockers do not retry
-                    automatically after escalation.
+              <details>
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  Research status
+                </summary>
+                <section aria-label="Research status" className="rounded-element bg-muted/40 p-2">
+                  <h3 className="text-sm font-semibold">
+                    {stage === 'ready'
+                      ? 'Evidence available for review'
+                      : stage === 'blocked'
+                        ? 'Research is blocked'
+                        : data.research_enabled === false
+                          ? 'Automatic research is paused'
+                          : 'Automatic research is queued or running'}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed">
+                    {(info.family === 'city_identity' ? cityResearchExplanation(outcome) : null) ??
+                      venueReason ??
+                      researchReason ??
+                      'The worker will collect source evidence and search for corroborated candidates.'}
                   </p>
-                )}
-                {research?.status === 'retry' && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Next retry: {date(research.next_attempt_at)}
+                    Attempts: {research?.attempts ?? 0} · Last attempt:{' '}
+                    {date(research?.last_attempt_at)}
                   </p>
-                )}
-                <SourceLink value={outcome.source_url} label="Open research source" />
-                {['blocked', 'retry'].includes(research?.status ?? '') && (
-                  <div className="mt-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={retry.isPending}
-                      onClick={() => retry.mutate(info.id)}
-                    >
-                      Queue another research attempt
-                    </Button>
-                  </div>
-                )}
-                {retry.error && (
-                  <p role="alert" className="mt-2 text-sm text-destructive">
-                    {retry.error.message}
-                  </p>
-                )}
-              </section>
+                  {stage === 'blocked' && researchReason && (
+                    <p className="mt-2 text-sm font-medium">
+                      {reviewBlockerAction(researchReason)} Unchanged blockers do not retry
+                      automatically after escalation.
+                    </p>
+                  )}
+                  {research?.status === 'retry' && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Next retry: {date(research.next_attempt_at)}
+                    </p>
+                  )}
+                  <SourceLink value={outcome.source_url} label="Open research source" />
+                  {['blocked', 'retry'].includes(research?.status ?? '') && (
+                    <div className="mt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={retry.isPending}
+                        onClick={() => retry.mutate(info.id)}
+                      >
+                        Queue another research attempt
+                      </Button>
+                    </div>
+                  )}
+                  {retry.error && (
+                    <p role="alert" className="mt-2 text-sm text-destructive">
+                      {retry.error.message}
+                    </p>
+                  )}
+                </section>
+              </details>
             )}
             {!!artwork.length && (
               <section aria-label="Artwork under review">
@@ -401,7 +413,7 @@ export function ReviewCaseDetail({
                 </div>
               </section>
             )}
-            {!['city_identity', 'venue'].includes(info.family) && (
+            {!['city_identity', 'venue', 'business_link'].includes(info.family) && (
               <section aria-label="Affected source records">
                 <h3 className="mb-4 text-base font-semibold">
                   {info.family === 'artwork'
@@ -661,17 +673,13 @@ export function ReviewCaseDetail({
       {/* Same order as ActionBar: Skip first, the primary action last on the
         thumb side, full width on a phone. */}
       <footer className="sticky bottom-0 z-10 md:static shrink-0 space-y-2 border-t border-border bg-muted px-4 py-2 md:px-6">
-        {data && (
+        {data && !['city_identity', 'venue', 'business_link'].includes(info.family) && (
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {info.family === 'city_identity'
-              ? 'Choose an outcome above. Review the linked records, correct details and save without leaving this queue.'
-              : info.family === 'venue'
-                ? 'Choose the venue above. Correct the event location here if needed.'
-                : stage !== 'ready'
-                  ? 'Repair the record using Edit, then refresh the evidence. This case cannot be approved yet.'
-                  : info.family === 'artwork'
-                    ? `Retains the images and closes ${selected.length} selected findings as accepted shared artwork.`
-                    : 'Review the evidence and repair the record using Edit.'}
+            {stage !== 'ready'
+              ? 'Repair the record using Edit, then refresh the evidence. This case cannot be approved yet.'
+              : info.family === 'artwork'
+                ? `Retains the images and closes ${selected.length} selected findings as accepted shared artwork.`
+                : 'Review the evidence and repair the record using Edit.'}
           </p>
         )}
         <div className="flex items-center gap-2">
@@ -683,6 +691,7 @@ export function ReviewCaseDetail({
             stage !== 'ready' &&
             info.family !== 'city_identity' &&
             info.family !== 'venue' &&
+            info.family !== 'business_link' &&
             item.entity_id &&
             item.entity_table && (
               <Button

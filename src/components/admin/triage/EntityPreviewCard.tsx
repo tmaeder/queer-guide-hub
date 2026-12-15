@@ -184,39 +184,60 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
     const decision = entityData.quality_decision;
     const findings =
       decision && typeof decision === 'object' && !Array.isArray(decision)
-        ? Object.fromEntries(Object.entries(decision).filter(([key]) => key !== 'cleaned_body'))
+        ? Object.fromEntries(
+            Object.entries(decision).filter(
+              ([key]) => !['cleaned_body', 'cleanedBody'].includes(key),
+            ),
+          )
         : (decision ?? meta);
     const articleText =
       entityData.content ||
       entityData.excerpt ||
       entityData.description ||
       'Article text unavailable';
-    const proposedText =
-      decision &&
-      typeof decision === 'object' &&
-      'cleaned_body' in decision &&
-      typeof decision.cleaned_body === 'string'
-        ? decision.cleaned_body.trim()
-        : '';
+    const quality =
+      findings && typeof findings === 'object' ? (findings as Record<string, unknown>) : {};
+    const proposed =
+      decision && typeof decision === 'object'
+        ? ((decision as Record<string, unknown>).cleaned_body ??
+          (decision as Record<string, unknown>).cleanedBody)
+        : null;
+    const proposedText = typeof proposed === 'string' ? proposed.trim() : '';
     const changedText = proposedText && proposedText !== String(articleText).trim();
     return (
       <div className="space-y-4 px-4 py-6 md:px-6">
         <section aria-label="Article quality findings" className="space-y-2">
-          <h3 className="text-base font-semibold">Article quality findings</h3>
-          <StructuredValue value={findings} />
+          <p className="text-sm">
+            Check accuracy, relevance and readable text against the original source. Passing this
+            review records quality approval.
+          </p>
+          {typeof quality.reason === 'string' && (
+            <p className="text-sm font-medium">{quality.reason}</p>
+          )}
+          {Array.isArray(quality.warnings) && quality.warnings.length > 0 && (
+            <StructuredValue value={quality.warnings} />
+          )}
+          {typeof entityData.excerpt === 'string' && (
+            <p className="text-sm leading-relaxed">{entityData.excerpt}</p>
+          )}
         </section>
-        <section aria-label="Article text" className="space-y-2">
-          <h3 className="text-base font-semibold">
-            {changedText ? 'Current article text' : 'Article text'}
-          </h3>
-          <StructuredValue value={articleText} field="content" />
-        </section>
-        {changedText && (
-          <section aria-label="Proposed article text" className="space-y-2">
-            <h3 className="text-base font-semibold">Proposed article text</h3>
-            <StructuredValue value={proposedText} field="content" />
+        <details>
+          <summary className="cursor-pointer text-sm font-medium">
+            Read article{changedText ? ' and suggested cleanup' : ''}
+          </summary>
+          <section aria-label="Article text" className="mt-4 space-y-2">
+            <h3 className="text-base font-semibold">
+              {changedText ? 'Current article text' : 'Article text'}
+            </h3>
+            <StructuredValue value={articleText} field="content" />
           </section>
-        )}
+          {changedText && (
+            <section aria-label="Proposed article text" className="space-y-2">
+              <h3 className="text-base font-semibold">Proposed article text</h3>
+              <StructuredValue value={proposedText} field="content" />
+            </section>
+          )}
+        </details>
         {articleUrl && (
           <a
             href={articleUrl}
@@ -227,6 +248,14 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
             Original article
           </a>
         )}
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">
+            Quality diagnostics
+          </summary>
+          <div className="mt-4">
+            <StructuredValue value={findings} />
+          </div>
+        </details>
       </div>
     );
   }

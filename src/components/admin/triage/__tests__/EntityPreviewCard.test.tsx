@@ -49,13 +49,13 @@ describe('EntityPreviewCard', () => {
         item={item}
         entityData={{
           content: 'Current article text.',
-          quality_decision: { reason: 'Check sourcing', cleaned_body: 'Changed article text.' },
+          quality_decision: { reason: 'Check sourcing', cleanedBody: 'Changed article text.' },
         }}
       />,
     );
-    expect(screen.getByRole('region', { name: 'Proposed article text' })).toHaveTextContent(
-      'Changed article text.',
-    );
+    expect(
+      screen.getByRole('region', { name: 'Proposed article text', hidden: true }),
+    ).toHaveTextContent('Changed article text.');
     expect(screen.getAllByText('Current article text.')).toHaveLength(1);
   });
   it('shows actual guide prose for CMS publication review', () => {
@@ -120,7 +120,8 @@ describe('EntityPreviewCard', () => {
         }}
       />,
     );
-    expect(screen.getByRole('region', { name: 'Article text' })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: 'Article text', hidden: true })).not.toBeVisible();
+    expect(screen.getByRole('region', { name: 'Article text', hidden: true })).toHaveTextContent(
       'Full article under review.',
     );
     expect(screen.getByRole('region', { name: 'Article quality findings' })).toHaveTextContent(
