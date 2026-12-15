@@ -21,6 +21,8 @@ const FIELDS = [
   'body_html',
   'dek',
   'intro_md',
+  'review_sections',
+  'review_picks',
   'route_notes_md',
   'pick_count',
   'lgbti_connection',
@@ -60,6 +62,8 @@ const LABELS: Record<string, string> = {
   body_html: 'Page text',
   dek: 'Short introduction',
   intro_md: 'Introduction',
+  review_sections: 'Guide sections',
+  review_picks: 'Picks under review',
   route_notes_md: 'Route notes',
   pick_count: 'Guide picks',
 };

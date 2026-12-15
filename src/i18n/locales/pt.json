@@ -274,7 +274,8 @@
     "community": "Comunidade",
     "fair": "Feira",
     "fetish": "Fetiche",
-    "other": "Outro"
+    "other": "Outro",
+    "tour": "Viagem em grupo / Passeio de um dia"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "Não foi possível carregar mais viagens."
       },
       "sailed": "Realizado"
+    },
+    "tour": {
+      "title": "Viagens e passeios",
+      "opening": "Viagens em grupo LGBTQ+, passeios guiados e guias de viagem. Compare datas, destinos e operadores e reserve diretamente com o operador.",
+      "all": "Todas as viagens e passeios",
+      "details": "Detalhes da viagem e do passeio",
+      "guide": "Guia de viagem",
+      "datesPending": "Datas exatas a confirmar",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "priceFrom": "A partir de {{price}}",
+      "priceOnRequest": "Preço sob consulta",
+      "readGuide": "Ler guia",
+      "opensExternal": "abre um site externo",
+      "completed": "Concluído",
+      "operator": "Operador / fonte",
+      "destinations": "Destinos",
+      "packageDates": "Datas do pacote completo",
+      "audienceLabel": "A quem se destina",
+      "booking": "Estado da reserva",
+      "priceLabel": "Preço inicial publicado",
+      "checked": "Fonte verificada em {{date}}",
+      "viewOperator": "Ver viagem com o operador",
+      "source": "Ver fonte",
+      "checkOperator": "Os preços e a disponibilidade foram verificados na importação e podem mudar. Confirme as condições, os serviços incluídos e a disponibilidade atuais com o operador. Os guias de viagem não têm partida programada.",
+      "type": {
+        "group_trip": "Viagem em grupo",
+        "cruise": "Cruzeiro e programa em terra",
+        "day_tour": "Passeio de um dia",
+        "travel_guide": "Guia de viagem",
+        "private_trip": "Viagem privada / personalizada"
+      },
+      "audience": {
+        "mixed": "Viajantes LGBTQ+",
+        "gay_men": "Homens gays",
+        "women_trans_nonbinary": "Mulheres queer e pessoas trans e não binárias",
+        "trans_nonbinary": "Viajantes trans e não binários",
+        "women": "Mulheres lésbicas e queer"
+      },
+      "status": {
+        "on_sale": "À venda",
+        "on_request": "Consultar disponibilidade",
+        "waitlist": "Lista de espera",
+        "sold_out": "Esgotado",
+        "announced": "Anunciado"
+      },
+      "when": "Quando",
+      "upcoming": "Próximas",
+      "past": "Viagens anteriores",
+      "typeLabel": "Tipo de viagem",
+      "length": "Duração",
+      "lengths": {
+        "short": "1–7 dias",
+        "week": "8–14 dias",
+        "long": "15 dias ou mais"
+      },
+      "filters": "Filtros de viagem",
+      "search": "Pesquisar viagens e passeios",
+      "searchHint": "Destino, operador ou nome da viagem",
+      "any": "Todas",
+      "month": "Mês de partida",
+      "availableOnly": "Apenas ofertas à venda",
+      "clear": "Limpar filtros",
+      "error": "Não foi possível carregar as viagens.",
+      "empty": "Ainda não há viagens.",
+      "emptyPast": "Ainda não há viagens anteriores.",
+      "emptyFiltered": "Nenhuma viagem corresponde a estes filtros.",
+      "count_one": "{{count}} viagem ou guia",
+      "count_other": "{{count}} viagens e guias",
+      "loadMore": "Carregar mais viagens",
+      "moreError": "Não foi possível carregar mais viagens.",
+      "safety": "Riscos legais no destino",
+      "safetyUnavailable": "Não foi possível carregar as informações legais do destino. Consulte as páginas de segurança dos países antes de reservar.",
+      "sources": "Fontes",
+      "onRequestSchedule": "Datas a combinar com o operador",
+      "legalRiskCountries": "Riscos legais: {{countries}}",
+      "otherSources": "Outras ofertas"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "Segurança e apoio",
         "places": "Lugares"
       },
-      "cruises": "Cruzeiros"
+      "cruises": "Cruzeiros",
+      "tours": "Viagens e passeios"
     },
     "intents": {
       "knowledge": {

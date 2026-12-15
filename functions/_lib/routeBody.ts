@@ -78,6 +78,17 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     })),
   },
 
+  '/events/tours': {
+    h1: 'Trips & Tours',
+    paragraphs: [
+      'LGBTQ+ group trips, guided tours and travel guides. Compare departure dates, destinations, operators, audiences and published prices. Book directly with the operator.',
+    ],
+    links: [
+      { href: '/travel', label: 'Travel' },
+      { href: '/events/cruises', label: 'Queer cruises' },
+      { href: '/events', label: 'Events' },
+    ],
+  },
   '/technical': {
     h1: 'Technical pages',
     paragraphs: [

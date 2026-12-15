@@ -1,0 +1,48 @@
+begin;
+do $$ begin
+ if (select count(*) from tour_departures) <> 822 then raise exception 'Expected 822 source records'; end if;
+ if (select count(*) from tour_departures where starts_on is not null) <> 470 then raise exception 'Expected 470 dated departures'; end if;
+ if exists(select 1 from tour_departures t join events e on e.id=t.event_id where t.tour_type <> 'cruise' and e.event_type <> 'tour') then raise exception 'Tour type lost at write gate'; end if;
+ if exists(select 1 from tour_departures where starts_on is not null and organization_id is null) then raise exception 'Operator organization missing'; end if;
+ if (select count(*) from events) <> 470 then raise exception 'Cruise reused, not duplicated'; end if;
+ if (select start_date::date from events where slug='existing-mekong-cruise') <> date '2027-02-20' then raise exception 'Cruise sailing dates changed'; end if;
+ if (select starts_on from tour_departures where source_key='out-adventures:48706') <> date '2027-02-17' then raise exception 'Full package dates lost'; end if;
+ if (select total from jsonb_to_record(list_tours('{}','2026-12-15')) as x(total int)) <> 822 then raise exception 'List missing tours'; end if;
+ if jsonb_array_length(list_tours('{}','2026-12-15',12,0)->'items') <> 12 then raise exception 'Pagination missing'; end if;
+ if list_tours('{}','2026-12-15',12,0)->'items'->0->>'id' = list_tours('{}','2026-12-15',12,12)->'items'->0->>'id' then raise exception 'Pages overlap'; end if;
+ if (list_tours('{"operator":"EveryQueer"}','2026-12-15')->>'total')::int <> 7 then raise exception 'Operator filter failed'; end if;
+ if (list_tours('{"month":"2028-04","operator":"EveryQueer"}','2026-12-15')->>'total')::int <> 1 then raise exception 'Month-only announcement missing'; end if;
+ if (list_tours('{"type":"travel_guide"}','2026-12-15')->'items'->0->>'event_id') is not null then raise exception 'Guide invented calendar event'; end if;
+ if (list_tours('{"available":true,"operator":"EveryQueer"}','2026-12-15')->>'total')::int <> 0 then raise exception 'Waitlists counted as on sale'; end if;
+ if (list_tours('{"when":"past"}','2026-12-15')->>'total')::int <> 0 then raise exception 'Upcoming trips in archive'; end if;
+ if (list_tours('{"q":"Lapland","operator":"Queer Connect Travel"}','2026-12-15')->>'total')::int <> 1 then raise exception 'Search failed'; end if;
+end $$;
+-- Both the satellite and list must inherit parent RLS. Hide one public record,
+-- one unreviewed event, and one safety-gated event.
+update tour_departures set published=false where source_key='pink-alpine:gayreise-nepal-und-bhutan:2027-04-30';
+update events set review_status='hold' where external_id='out-adventures:50714';
+update events set safety_gated=true where external_id='out-adventures:50716';
+set local role anon;
+do $$ begin
+ if (list_tours('{}','2026-12-15')->>'total')::int <> 819 then raise exception 'Anonymous list leaks hidden rows'; end if;
+ if (select count(*) from tour_departures) <> 819 then raise exception 'Anonymous satellite leaks hidden rows'; end if;
+ begin
+  update tour_departures set published=false;
+  raise exception 'Anonymous write succeeded';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role authenticated;
+do $$ declare touched int; begin
+ update tour_departures set published=false where source_key='out-adventures:45531';
+ get diagnostics touched=row_count;
+ if touched <> 0 then raise exception 'Non-admin write succeeded'; end if;
+end $$;
+select set_config('qg.test_admin','true',true);
+do $$ declare touched int; begin
+ update tour_departures set published=false where source_key='out-adventures:45531';
+ get diagnostics touched=row_count;
+ if touched <> 1 then raise exception 'Admin cannot maintain tour'; end if;
+end $$;
+reset role;
+rollback;

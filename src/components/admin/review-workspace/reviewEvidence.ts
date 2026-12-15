@@ -1,5 +1,25 @@
 import type { ReviewItem } from '@/hooks/useAdminReview';
 
+export function reviewEntityTable(table: string | null): string | null {
+  const aliases: Record<string, string> = {
+    venue: 'venues',
+    event: 'events',
+    organization: 'organizations',
+    personality: 'personalities',
+    city: 'cities',
+    country: 'countries',
+    village: 'queer_villages',
+    product: 'marketplace_listings',
+    brand: 'marketplace_brands',
+    tag: 'unified_tags',
+    milestone: 'milestones',
+    hotel: 'hotels',
+    group: 'community_groups',
+    news: 'news_articles',
+  };
+  return table ? (aliases[table] ?? table) : null;
+}
+
 export function reviewBlockerAction(reason: string): string {
   const actions: Record<string, string> = {
     source_not_authorized: 'Review source eligibility and publication requirements.',

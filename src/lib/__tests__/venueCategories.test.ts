@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { VENUE_CATEGORIES, VENUE_CATEGORY_OPTIONS } from '../venueCategories';
 import { EVENT_TYPES } from '../eventTypes';
@@ -48,6 +48,13 @@ describe('event type vocabulary', () => {
       '20260810120000_event_taxonomy_write_gate.sql',
       'v_valid CONSTANT text[]',
     );
-    expect([...EVENT_TYPES].sort()).toEqual([...dbValues].sort());
+    const migrationsDirectory = join(__dirname, '../../../supabase/migrations');
+    const toursMigration = readdirSync(migrationsDirectory).find((file) =>
+      file.endsWith('_trips_tours.sql'),
+    )!;
+    expect(readFileSync(join(migrationsDirectory, toursMigration), 'utf8')).toContain(
+      "values ('tour','Trip / Tour'",
+    );
+    expect([...EVENT_TYPES].sort()).toEqual([...dbValues, 'tour'].sort());
   });
 });
