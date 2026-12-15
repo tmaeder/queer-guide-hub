@@ -28,6 +28,14 @@ vi.mock('@/hooks/useTriageSourceCapabilities', () => ({
 vi.mock('../EntityPreviewCard', () => ({
   EntityPreviewCard: () => <div data-testid="entity-preview" />,
 }));
+vi.mock('../StagingPreview', () => ({
+  StagingPreview: ({ onDirtyChange }: { onDirtyChange: (count: number) => void }) => (
+    <>
+      <button onClick={() => onDirtyChange(1)}>Edit staged field</button>
+      <button onClick={() => onDirtyChange(0)}>Undo staged edit</button>
+    </>
+  ),
+}));
 vi.mock('../FieldDiffView', () => ({
   FieldDiffView: () => <div data-testid="diff" />,
   computeFieldDiffs: () => [],
@@ -71,6 +79,32 @@ beforeEach(() => {
 });
 
 describe('TriageDetailPanel', () => {
+  it('reports unsaved staging edits to keep queue selection locked and releases it on unmount', () => {
+    useEntityDataMock.mockReturnValue({ data: null, isLoading: false });
+    useStagingDataMock.mockReturnValue({
+      data: { normalized_data: { name: 'Pride Bar' } },
+      isLoading: false,
+    });
+    const editing = vi.fn();
+    const { unmount } = render(
+      <TriageDetailPanel
+        item={item}
+        answers={{}}
+        onAnswersChange={vi.fn()}
+        onAction={vi.fn()}
+        isActionLoading={false}
+        onEditingChange={editing}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit staged field' }));
+    expect(editing).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo staged edit' }));
+    expect(editing).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit staged field' }));
+    unmount();
+    expect(editing).toHaveBeenLastCalledWith(false);
+  });
   it('keeps publication disabled when the live record is missing', () => {
     useEntityDataMock.mockReturnValue({ data: null, isLoading: false, expectedRecord: true });
     useStagingDataMock.mockReturnValue({ data: null });

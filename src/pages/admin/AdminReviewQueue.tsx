@@ -750,6 +750,7 @@ function StandardReviewQueue() {
                                   }
                                   onAction={legacyAction}
                                   isActionLoading={busy}
+                                  onEditingChange={setInlineEditing}
                                   hideHeader
                                 />
                               </div>
