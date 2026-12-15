@@ -51,7 +51,7 @@ import { execFileSync } from 'node:child_process'
 import { basename, dirname } from 'node:path'
 import { allocate, versionsOf, replaceVersion } from './lib/migration-versions.mjs'
 import { fetchRemoteMigrations } from './lib/remote-migrations.mjs'
-import { parseWorktreePaths } from './lib/sibling-migrations.mjs'
+import { parseWorktreePaths, readSiblingMigrationDirectory } from './lib/sibling-migrations.mjs'
 
 const MIGRATIONS_DIR = 'supabase/migrations'
 const VERSION_RE = /^(\d{14})_(.+)\.sql$/
@@ -105,18 +105,9 @@ function siblingVersions() {
   }
   const out = []
   for (const p of parseWorktreePaths(porcelain, self)) {
-    let real
-    try {
-      real = realpathSync(p)
-    } catch {
-      continue
-    }
-    if (real === self) continue
-    try {
-      out.push(...versionsOf(readdirSync(`${real}/${MIGRATIONS_DIR}`)))
-    } catch {
-      continue
-    }
+    const sibling = readSiblingMigrationDirectory(p)
+    if (!sibling || sibling.real === self) continue
+    out.push(...versionsOf(sibling.files))
   }
   return out
 }
