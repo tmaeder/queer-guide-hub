@@ -56,4 +56,15 @@ select jsonb_build_object(
   'destinations',(select coalesce(jsonb_agg(x.name order by x.name),'[]'::jsonb) from (select distinct unnest(destinations) as name from base) x)
 );
 $function$;
+-- Extend the current guarded application path; retain source locks and editorial protections.
+do $tour_translation_application$
+declare definition text; anchor text := '(''news_articles'',''title'')';
+begin
+ definition := pg_get_functiondef('public.auto_apply_ai_translation(uuid)'::regprocedure);
+ if position('(''tour_departures'',''title'')' in definition)>0
+  and position('(''tour_departures'',''description'')' in definition)>0 then return; end if;
+ if position(anchor in definition)=0 then raise exception 'Translation application allowlist contract changed'; end if;
+ execute replace(definition,anchor,'(''tour_departures'',''title''),(''tour_departures'',''description''),' || anchor);
+end;
+$tour_translation_application$;
 commit;

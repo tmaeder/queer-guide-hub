@@ -30,6 +30,23 @@ do $$ begin
   raise exception 'Unsafe translation field accepted';
  exception when invalid_parameter_value then null; end;
 end $$;
+do $$ declare target uuid; proposal uuid; source text; outcome jsonb; before_row jsonb; begin
+ if has_function_privilege('anon','public.auto_apply_ai_translation(uuid)','execute')
+  or has_function_privilege('authenticated','public.auto_apply_ai_translation(uuid)','execute') then raise exception 'Public translation application allowed'; end if;
+ select id,title,to_jsonb(t) into target,source,before_row from public.tour_departures t where source_key='out-adventures:45531';
+ insert into public.ai_suggestions(entity_type,entity_id,proposed_value,current_value)
+ values('tour_departures',target,jsonb_build_object('field','title','value','Testreise'),jsonb_build_object('value',source)) returning id into proposal;
+ outcome:=public.auto_apply_ai_translation(proposal);
+ if outcome->>'status'<>'applied' or (select title_i18n->>'de' from public.tour_departures where id=target) is distinct from 'Testreise'
+  or (select to_jsonb(t)-'title_i18n' from public.tour_departures t where id=target) is distinct from before_row-'title_i18n'
+ then raise exception 'Guarded tour translation failed: %',outcome; end if;
+ select description into source from public.tour_departures where id=target;
+ insert into public.ai_suggestions(entity_type,entity_id,proposed_value,current_value)
+ values('tour_departures',target,'{"field":"description","value":"Stale translation"}',jsonb_build_object('value',source)) returning id into proposal;
+ update public.tour_departures set summary=summary || ' Updated.' where id=target;
+ outcome:=public.auto_apply_ai_translation(proposal);
+ if outcome->>'status'<>'superseded' then raise exception 'Stale translation replaced edited source'; end if;
+end $$;
 update public.tour_departures set title_i18n=title_i18n || '{"metadata_only_key":"Übersetzte Suchprobe"}'::jsonb
 where id=(select id from public.tour_departures limit 1);
 do $$ begin

@@ -8,7 +8,7 @@ psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql \
   -f supabase/migrations/99991797340783_trips_tours.sql \
   -f supabase/migrations/99991797344613_trips_tours_presentation_schema.sql \
   -f supabase/migrations/99991797344614_trips_tours_presentation.sql \
-  -f supabase/migrations/99991797346753_trips_tours_localized_search.sql \
+  -f supabase/migrations/99991797349539_trips_tours_localized_search.sql \
   -f tests/sql/tours/assertions.sql
 ```
 
