@@ -6,9 +6,17 @@ begin
  definition:=pg_get_functiondef('api_private.admin_review_action(text,uuid,text,text,boolean,jsonb)'::regprocedure);
  occurrences:=(length(definition)-length(replace(definition,needle,'')))/length(needle);
  if occurrences not in (0,2) then raise exception 'Routine review-note contract changed'; end if;
- if occurrences=2 then execute replace(definition,needle,''); end if;
+ definition:=replace(definition,needle,'');
+ definition:=replace(definition,$guard$if nullif(trim(p_notes),'') is null then raise exception 'Add a reason for retaining this tag as utility vocabulary'; end if;$guard$,'');
+ definition:=replace(definition,$guard$if p_action='reject' and nullif(trim(p_notes),'') is null then raise exception 'Add a reason for closing this feedback'; end if;$guard$,'');
+ execute definition;
  definition:=pg_get_functiondef('api_private.resolve_business_brand_quality_findings(bigint[],text,text)'::regprocedure);
  needle:=$guard$if p_action='waive' and nullif(btrim(coalesce(p_note,'')),'') is null then raise exception 'waiver note required' using errcode='22023'; end if;$guard$;
+ if position(needle in definition)>0 then execute replace(definition,needle,''); end if;
+ definition:=pg_get_functiondef('api_private.decide_event_quality_issue(uuid,text,text)'::regprocedure);
+ needle:=$guard$if p_decision='accepted' and nullif(btrim(coalesce(p_note,'')),'') is null then
+    raise exception 'accepted dispositions require a note';
+  end if;$guard$;
  if position(needle in definition)>0 then execute replace(definition,needle,''); end if;
  definition:=pg_get_functiondef('api_private.decide_admin_review_case(uuid,text,text,text,boolean,jsonb)'::regprocedure);
  needle:=$guard$if c.stage='research' and not exists$guard$;

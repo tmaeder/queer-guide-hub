@@ -162,8 +162,7 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         consequence:
           'Record that you have repaired this issue. Edit the event first if a correction is needed.',
         rejectConsequence:
-          'Accept the remaining issue with an audit note. Critical issues must be repaired.',
-        rejectNeedsNote: true,
+          'Accept the remaining issue and record your decision. Notes are optional. Critical issues must be repaired.',
         rejectDisabled: item.meta.severity === 'critical',
       };
     case 'liveness':
@@ -210,7 +209,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         approveDisabled: ['article_missing_primary_category', 'high_risk_missing_source'].includes(
           issue,
         ),
-        rejectNeedsNote: true,
       };
     }
     case 'tag-enrichment':
@@ -240,7 +238,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         reject: 'Waive finding',
         consequence:
           'Recheck the quality finding after correcting the record. It stays pending if the problem remains.',
-        rejectNeedsNote: true,
       };
     case 'trip-geography':
       return {
@@ -264,7 +261,6 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         reject: 'Close without action',
         consequence:
           'Move reviewed feedback to planned work. This does not send a message or publish a change.',
-        rejectNeedsNote: true,
       };
     case 'general-review':
       return {

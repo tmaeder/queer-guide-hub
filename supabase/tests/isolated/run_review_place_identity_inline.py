@@ -37,15 +37,25 @@ create function api_private.decide_admin_review_case(uuid,text,text,text,boolean
  if c.stage='research' and not exists(select 1 where false) then raise exception 'Research incomplete';end if;
  if $6->>'expected_updated_at' is distinct from 'fresh' then raise exception 'Stale event';end if;
  return '{"ok":true}';end$$;
-create function api_private.admin_review_action(text,uuid,text,p_notes text,boolean,jsonb) returns jsonb language plpgsql as $$
+create function api_private.admin_review_action(text,uuid,p_action text,p_notes text,boolean,jsonb) returns jsonb language plpgsql as $$
 begin
  if $1='general-review' then
   if nullif(trim(p_notes),'') is null then raise exception 'Add a review note explaining the outcome'; end if;
  elsif $1='cms-issues' then
   if nullif(trim(p_notes),'') is null then raise exception 'Add a review note explaining the outcome'; end if;
+ elsif $1='feedback' then
+  if p_action='reject' and nullif(trim(p_notes),'') is null then raise exception 'Add a reason for closing this feedback'; end if;
+ elsif $1='tag-editorial' then
+  if nullif(trim(p_notes),'') is null then raise exception 'Add a reason for retaining this tag as utility vocabulary'; end if;
  end if;
  return jsonb_build_object('ok',true,'notes',p_notes);
 end $$;
+create function api_private.decide_event_quality_issue(uuid,p_decision text,p_note text) returns jsonb language plpgsql as $$begin
+ if p_decision='accepted' and nullif(btrim(coalesce(p_note,'')),'') is null then
+    raise exception 'accepted dispositions require a note';
+  end if;
+ if p_decision='accepted' and current_setting('test.severity',true)='critical' then raise exception 'Critical issue must be repaired'; end if;
+ return '{"ok":true}';end$$;
 create function api_private.admin_review_city_context(p_id uuid) returns jsonb language sql as $$
  select jsonb_build_object('id',c.id,'name',c.name,'country',co.name,'country_code',co.code,
  'classification',jsonb_build_object('status',case when c.verified then 'settlement' else 'unresolved' end),
@@ -89,6 +99,12 @@ set test.admin='yes';set test.source='yes';
 """
 checks = r"""
 select api_private.resolve_business_brand_quality_findings('{}','waive',null);
+select api_private.admin_review_action('feedback',null,'reject',null,false,'{}');
+select api_private.admin_review_action('tag-editorial',null,'reject',null,false,'{}');
+set test.severity='high';
+select api_private.decide_event_quality_issue(null,'accepted',null);
+set test.severity='critical';
+select expect_error($q$select api_private.decide_event_quality_issue(null,'accepted',null)$q$,'Critical issue must be repaired');
 set test.family='venue';
 select api_private.decide_admin_review_case(null,null,null,null,true,'{"expected_updated_at":"fresh"}');
 select expect_error($q$select api_private.decide_admin_review_case(null,null,null,null,true,'{}')$q$,'Stale event');

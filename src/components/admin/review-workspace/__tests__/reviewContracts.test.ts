@@ -116,7 +116,7 @@ describe('unified review contracts', () => {
     expect(reviewContract(item('event-quality', { severity: 'critical' })).rejectDisabled).toBe(
       true,
     );
-    expect(reviewContract(item('event-quality', { severity: 'high' })).rejectNeedsNote).toBe(true);
+    expect(reviewContract(item('event-quality', { severity: 'high' })).rejectNeedsNote).toBeFalsy();
   });
   it('keeps geography verification failures actionable rather than dismissable', () => {
     expect(reviewContract(item('geography')).rejectDisabled).toBe(true);
