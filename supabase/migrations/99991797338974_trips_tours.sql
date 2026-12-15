@@ -1,5 +1,6 @@
 begin;
 set local lock_timeout = '5s';
+set local statement_timeout = '10min';
 insert into public.event_types (slug,name,description,icon,is_active)
 values ('tour','Trip / Tour','Dated LGBTQ+ group trips and guided tours','Compass',true)
 on conflict (slug) do nothing;
