@@ -3412,6 +3412,16 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:locale:%2Ftravel%2Ftours:%2Fevents%2Ftours:LocalizedRedirect:0",
+    "source": "/travel/tours",
+    "target": "/events/tours",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:locale:%2Fmarketplace%2Fmissions:%2Fme%2Fprogress:Navigate:0",
     "source": "/marketplace/missions",
     "target": "/me/progress",

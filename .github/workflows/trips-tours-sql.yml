@@ -1,0 +1,38 @@
+name: Trips and Tours SQL
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/*_trips_tours.sql'
+      - 'tests/sql/tours/**'
+      - '.github/workflows/trips-tours-sql.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*_trips_tours.sql'
+      - 'tests/sql/tours/**'
+      - '.github/workflows/trips-tours-sql.yml'
+permissions:
+  contents: read
+jobs:
+  tour-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify import, cruise reuse and access rules
+        run: |
+          migration=$(find supabase/migrations -name '*_trips_tours.sql' -print -quit)
+          test -n "$migration"
+          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql -f "$migration" -f tests/sql/tours/assertions.sql

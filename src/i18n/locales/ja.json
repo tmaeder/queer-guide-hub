@@ -274,7 +274,8 @@
     "community": "コミュニティ",
     "fair": "フェア",
     "fetish": "フェティッシュ",
-    "other": "その他"
+    "other": "その他",
+    "tour": "グループ旅行 / 日帰りツアー"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "これ以上クルーズを読み込めませんでした。"
       },
       "sailed": "終了"
+    },
+    "tour": {
+      "title": "旅行・ツアー",
+      "opening": "LGBTQ+向けのグループ旅行、ガイド付きツアー、旅行ガイド。日程、行き先、主催者を比較し、主催者に直接予約できます。",
+      "all": "すべての旅行・ツアー",
+      "details": "旅行・ツアーの詳細",
+      "guide": "旅行ガイド",
+      "datesPending": "正確な日程は確認待ちです",
+      "days_one": "{{count}}日間",
+      "days_other": "{{count}}日間",
+      "priceFrom": "{{price}}から",
+      "priceOnRequest": "料金はお問い合わせください",
+      "readGuide": "ガイドを読む",
+      "opensExternal": "外部サイトが開きます",
+      "completed": "終了",
+      "operator": "主催者・情報源",
+      "destinations": "行き先",
+      "packageDates": "パッケージ全体の日程",
+      "audienceLabel": "対象者",
+      "booking": "予約状況",
+      "priceLabel": "公表された最低料金",
+      "checked": "情報源の確認日：{{date}}",
+      "viewOperator": "主催者の旅行ページを見る",
+      "source": "情報源を見る",
+      "checkOperator": "料金と空き状況は取り込み時点で確認しており、変更される場合があります。最新の条件、含まれるサービス、空き状況は主催者にご確認ください。旅行ガイドに出発日の設定はありません。",
+      "type": {
+        "group_trip": "グループ旅行",
+        "cruise": "クルーズと陸上プログラム",
+        "day_tour": "日帰りツアー",
+        "travel_guide": "旅行ガイド",
+        "private_trip": "プライベート・オーダーメイド旅行"
+      },
+      "audience": {
+        "mixed": "LGBTQ+の旅行者",
+        "gay_men": "ゲイ男性",
+        "women_trans_nonbinary": "クィア女性、トランスジェンダー、ノンバイナリーの旅行者",
+        "trans_nonbinary": "トランスジェンダー、ノンバイナリーの旅行者",
+        "women": "レズビアン・クィア女性"
+      },
+      "status": {
+        "on_sale": "予約受付中",
+        "on_request": "空き状況を確認",
+        "waitlist": "キャンセル待ち",
+        "sold_out": "満席",
+        "announced": "告知済み"
+      },
+      "when": "時期",
+      "upcoming": "今後の予定",
+      "past": "過去の旅行",
+      "typeLabel": "旅行の種類",
+      "length": "期間",
+      "lengths": {
+        "short": "1～7日間",
+        "week": "8～14日間",
+        "long": "15日間以上"
+      },
+      "filters": "旅行の絞り込み",
+      "search": "旅行・ツアーを検索",
+      "searchHint": "行き先、主催者、旅行名",
+      "any": "すべて",
+      "month": "出発月",
+      "availableOnly": "予約受付中のみ",
+      "clear": "絞り込みを解除",
+      "error": "旅行を読み込めませんでした。",
+      "empty": "旅行はまだありません。",
+      "emptyPast": "過去の旅行はまだありません。",
+      "emptyFiltered": "条件に一致する旅行はありません。",
+      "count_one": "{{count}}件の旅行・ガイド",
+      "count_other": "{{count}}件の旅行・ガイド",
+      "loadMore": "さらに旅行を読み込む",
+      "moreError": "追加の旅行を読み込めませんでした。",
+      "safety": "渡航先の法律上のリスク",
+      "safetyUnavailable": "渡航先の法律に関する情報を読み込めませんでした。予約前に各国の安全情報をご確認ください。",
+      "sources": "情報源",
+      "onRequestSchedule": "日程は主催者と相談",
+      "legalRiskCountries": "法律上のリスク：{{countries}}",
+      "otherSources": "その他の掲載先"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "安全とサポート",
         "places": "場所"
       },
-      "cruises": "クルーズ"
+      "cruises": "クルーズ",
+      "tours": "旅行・ツアー"
     },
     "intents": {
       "knowledge": {

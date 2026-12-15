@@ -75,6 +75,7 @@ const DIRECTORY_PAGES = new Set([
   'Cities',
   'Competitions',
   'Cruises',
+  'Tours',
   'CultureSymbols',
   'Events',
   'Festivals',

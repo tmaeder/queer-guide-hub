@@ -39,6 +39,7 @@ const VenuePersonalization = lazyRetry(() => import('./pages/onboarding/VenuePer
 const Events = lazyRetry(() => import('./pages/Events'));
 const EventDetail = lazyRetry(() => import('./pages/EventDetail'));
 const Cruises = lazyRetry(() => import('./pages/Cruises'));
+const Tours = lazyRetry(() => import('./pages/Tours'));
 const Marketplace = lazyRetry(() => import('./pages/Marketplace'));
 const MarketplaceItemDetail = lazyRetry(() => import('./pages/MarketplaceItemDetail'));
 const MarketplaceCategory = lazyRetry(() => import('./pages/MarketplaceCategory'));
@@ -762,6 +763,8 @@ export const AppRoutes = () => {
           <Route path="events/guides" element={<LocalizedRedirect to="/guides?entity=event" />} />
           <Route path="events/guides/:slug" element={<SlugAliasRedirect toBase="guides" />} />
           <Route path="events/cruises" element={<Cruises />} />
+          <Route path="events/tours" element={<Tours />} />
+          <Route path="travel/tours" element={<LocalizedRedirect to="/events/tours" />} />
           <Route path="events/:slug" element={<EventDetail />} />
           <Route path="days" element={<Observances />} />
           <Route path="culture" element={<CultureSymbols />} />

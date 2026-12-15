@@ -49,6 +49,8 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { ProgrammeCoverage } from '@/components/events/ProgrammeCoverage';
 import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
+import { useTourDeparture } from '@/hooks/useTours';
+import { EventTourDetails } from '@/components/events/EventTourDetails';
 import { useCruiseSailing } from '@/hooks/useCruises';
 import { EventCruiseItinerary } from '@/components/events/EventCruiseItinerary';
 import { programmeLd } from '@/lib/eventProgrammeLd';
@@ -129,6 +131,10 @@ export default function EventDetail() {
   // the request. A cruise event with no cruise_sailings row (boat parties, and
   // the mislabelled rows the type still holds) renders no itinerary section.
   const { data: cruiseSailing } = useCruiseSailing(event?.id, event?.event_type === 'cruise');
+  const { data: tourDeparture } = useTourDeparture(
+    event?.id,
+    event?.event_type === 'tour' || event?.event_type === 'cruise',
+  );
   const programmeChildren = programme?.children ?? [];
   const isProgrammeChild = !!event?.parent_event_id;
   const siblings = isProgrammeChild
@@ -382,6 +388,16 @@ export default function EventDetail() {
   const sections: SingleSectionDef[] = event
     ? singleSections([
         ...leadSections,
+        {
+          id: 'tour',
+          title: t('events.tour.details'),
+          content: tourDeparture ? (
+            <EventTourDetails
+              tour={tourDeparture}
+              bookingOpen={!isPast && !/cancel/i.test(event.liveness_status || event.status || '')}
+            />
+          ) : null,
+        },
         {
           id: 'itinerary',
           title: t('events.detail.section.itinerary', 'Itinerary'),

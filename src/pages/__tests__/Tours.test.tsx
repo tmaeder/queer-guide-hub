@@ -1,0 +1,128 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { renderWithProviders, expectNoNestedInteractive } from '@/test/test-utils';
+import Tours from '@/pages/Tours';
+import { TourCard } from '@/components/events/TourCard';
+import type { TourDeparture } from '@/lib/tours';
+import manifest from '../../../docs/research/trips-tours-20261215.json';
+
+const hooks = vi.hoisted(() => ({ useTourList: vi.fn() }));
+vi.mock('@/hooks/useTours', () => hooks);
+vi.mock('@/hooks/useMeta', () => ({ useMeta: () => {} }));
+vi.mock('react-i18next', async () => {
+  const { default: en } = await import('@/i18n/locales/en.json');
+  const lookup = (key: string): unknown =>
+    key
+      .split('.')
+      .reduce<unknown>(
+        (value, part) =>
+          value && typeof value === 'object' ? (value as Record<string, unknown>)[part] : undefined,
+        en,
+      );
+  return {
+    useTranslation: () => ({
+      i18n: { language: 'en' },
+      t: (key: string, options?: Record<string, unknown> | string) => {
+        const args = typeof options === 'object' ? options : {};
+        const value =
+          lookup(key) ??
+          (args.count != null
+            ? lookup(`${key}_${args.count === 1 ? 'one' : 'other'}`)
+            : undefined) ??
+          (typeof options === 'string' ? options : key);
+        return String(value).replace(/\{\{(\w+)\}\}/g, (_match, field) =>
+          String(args[field] ?? ''),
+        );
+      },
+    }),
+  };
+});
+
+const item = {
+  ...manifest.items[0],
+  id: 'tour-1',
+  event_id: 'event-1',
+  event_slug: 'trip-1',
+} as TourDeparture;
+
+beforeEach(() => hooks.useTourList.mockReset());
+
+function ready(overrides = {}) {
+  hooks.useTourList.mockReturnValue({
+    data: { total: 1, items: [item], operators: ['Out Adventures'], destinations: ['Thailand'] },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+    ...overrides,
+  });
+}
+
+describe('Trips & Tours', () => {
+  it('links dated departures to native event details without nested controls', () => {
+    ready();
+    const { container } = renderWithProviders(<Tours />, { route: '/events/tours' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Trips & Tours' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: item.title })).toHaveAttribute(
+      'href',
+      '/events/trip-1',
+    );
+    expectNoNestedInteractive(container);
+  });
+
+  it('parses filters from deep links and changes operator selection', () => {
+    ready();
+    renderWithProviders(<Tours />, {
+      route: '/events/tours?audience=trans_nonbinary&month=2028-07',
+    });
+    expect(hooks.useTourList.mock.calls[0][0]).toMatchObject({
+      audience: 'trans_nonbinary',
+      month: '2028-07',
+    });
+    fireEvent.change(screen.getByLabelText('Operator / source'), {
+      target: { value: 'Out Adventures' },
+    });
+    expect(hooks.useTourList.mock.lastCall?.[0]).toMatchObject({ operator: 'Out Adventures' });
+  });
+
+  it('keeps loaded trips when loading the next page fails', () => {
+    const fetchNextPage = vi.fn();
+    ready({ isError: true, isFetchNextPageError: true, hasNextPage: true, fetchNextPage });
+    renderWithProviders(<Tours />, { route: '/events/tours' });
+    expect(screen.getByRole('link', { name: item.title })).toBeInTheDocument();
+    expect(screen.getByText('More trips could not be loaded.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more trips' }));
+    expect(fetchNextPage).toHaveBeenCalledOnce();
+  });
+
+  it('shows a source-linked guide without price or invented departure', () => {
+    const guide = {
+      ...manifest.items.find((item) => item.source_name === 'Nomadic Boys'),
+      id: 'guide',
+      event_id: null,
+      event_slug: null,
+    } as TourDeparture;
+    renderWithProviders(<TourCard tour={guide} />);
+    expect(screen.getByRole('link', { name: /Gay Zurich travel guide/ })).toHaveAttribute(
+      'href',
+      'https://nomadicboys.com/gay-zurich/',
+    );
+    expect(screen.getByText('Read guide')).toBeInTheDocument();
+    expect(screen.queryByText('Price on request')).not.toBeInTheDocument();
+  });
+
+  it('hides stale price and booking status in the archive', () => {
+    renderWithProviders(<TourCard tour={item} past />);
+    expect(screen.getByText('Completed')).toBeInTheDocument();
+    expect(screen.queryByText(/From \$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Check availability')).not.toBeInTheDocument();
+  });
+
+  it('offers retry when the initial list fails', () => {
+    const refetch = vi.fn();
+    ready({ isError: true, refetch });
+    renderWithProviders(<Tours />, { route: '/events/tours' });
+    expect(screen.getByText('Trips could not be loaded.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+});
