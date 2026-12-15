@@ -4881,6 +4881,17 @@
         "source_url": "https://commons.wikimedia.org/wiki/File:Miami,_United_States_(Unsplash_DOdp8RKBfcw).jpg",
         "location_name": "Miami"
       }
+    },
+    {
+      "event_id": "5e8167c2-20db-442e-8249-ecab1fc7d531",
+      "title": "The Cruise by La Démence 2027",
+      "image_url": "https://admin.the-cruise.eu/app/uploads/2025/02/CEL_EQ_Aerial_30web-1.jpg",
+      "image_metadata": {
+        "kind": "trip",
+        "source_url": "https://www.the-cruise.eu/destinations/2027-western-med/ship",
+        "credit": "The Cruise by La Démence",
+        "checked_at": "2026-12-15"
+      }
     }
   ]
 }

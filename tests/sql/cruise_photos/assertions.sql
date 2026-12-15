@@ -12,7 +12,7 @@ update events set is_public=false where id=(select id from events order by id li
 set role anon;
 do $$declare page jsonb;begin
  page:=list_cruises(p_limit=>200);
- if (page->>'total')::int<>445-1 then raise exception 'Hidden cruise leaked through list';end if;
+ if (page->>'total')::int<>446-1 then raise exception 'Hidden cruise leaked through list';end if;
  if exists(select 1 from jsonb_array_elements(page->'items') x where x->>'image' is null) then raise exception 'Public cruise photo missing';end if;
 end$$;
 reset role;
