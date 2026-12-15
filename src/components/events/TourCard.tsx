@@ -70,6 +70,15 @@ export function TourCard({
             {t(`events.tour.type.${tour.tour_type}`)}
             {!guide ? ` · ${t(`events.tour.audience.${tour.audience}`)}` : ''}
           </p>
+          {tour.schedule_note && (
+            <p className="whitespace-pre-line text-13 text-muted-foreground">
+              {localizedField(
+                tour.description ?? tour.schedule_note,
+                tour.description_i18n,
+                locale,
+              )}
+            </p>
+          )}
 
           {warnings.length > 0 && (
             <p className="flex items-start gap-2 text-13 font-semibold">
