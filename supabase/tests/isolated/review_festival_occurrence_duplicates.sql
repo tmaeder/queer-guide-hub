@@ -110,4 +110,59 @@ begin
  assert not has_function_privilege('authenticated','api_private.reconcile_festival_occurrence_duplicates(integer,boolean)','execute');
  raise notice 'Festival duplicates: exact identity, immutable canonical/captures, machine audit, source-case closure, 30 refusal cases including host impersonation, subdomains, credentials, ports, HTTP and mismatched captures; www/case aliases, dry run, idempotence, ACLs passed';
 end $test$;
+alter table cities add column name_i18n jsonb default '{}';
+select add_festival_fixture(n) from generate_series(36,53)n;
+insert into cities(id,country_id,name,duplicate_of_id,name_i18n)
+select fixture_id('translated-city'||n),fixture_id('country'),'Berne',null,'{"de":"Bern"}'
+from generate_series(36,53)n;
+update events e set city_id=fixture_id('translated-city'||n)
+from generate_series(36,53)n where e.id=fixture_id('event'||n);
+update ingestion_staging set reviewed_at='2026-12-15T10:16Z',review_notes='auto-autonomy:v1 approved: validation passed with warnings only'
+where id=fixture_id('stage36');
+insert into admin_review_repairs select 'ingestion_staging',id,'autonomy_staging_approved',null,to_jsonb(s)
+from ingestion_staging s where id=fixture_id('stage36');
+update cities set name_i18n='{"de":" BERN "}' where id=fixture_id('translated-city37');
+update cities set name_i18n='{"ja":"ベルン"}' where id=fixture_id('translated-city38');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','"ベルン"') where id=fixture_id('stage38');
+update cities set name_i18n='{"fr":"Berne"}' where id=fixture_id('translated-city39');
+update cities set name_i18n='{"de":{"name":"Bern"}}' where id=fixture_id('translated-city40');
+update cities set name_i18n='["Bern"]' where id=fixture_id('translated-city41');
+update cities set name_i18n='{"ja":"ベルン"}' where id=fixture_id('translated-city42');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','"東京"') where id=fixture_id('stage42');
+update cities set name_i18n='{"de":""}' where id=fixture_id('translated-city43');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,city}','""') where id=fixture_id('stage43');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{location,country}','"DE"') where id=fixture_id('stage44');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{venue_name}','"Different cinema"') where id=fixture_id('stage45');
+update ingestion_staging set reviewed_by=fixture_id('human') where id=fixture_id('stage46');
+insert into content_revisions values('ingestion_staging',fixture_id('stage47'),'human');
+insert into review_queue values(fixture_id('translated-hold'),'ingestion_staging',fixture_id('stage48'),null,'pending','{"manual_hold":true}');
+update cities set duplicate_of_id=fixture_id('canonical-city') where id=fixture_id('translated-city49');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{title}','"Another film"') where id=fixture_id('stage50');
+update ingestion_staging set normalized_data=jsonb_set(jsonb_set(normalized_data,'{website}','"https://impostor.example/film"'),'{metadata,url}','"https://impostor.example/film"') where id=fixture_id('stage51');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{start_date}','"2026-11-11T19:30Z"') where id=fixture_id('stage52');
+update ingestion_staging set reviewed_at=now(),review_notes='auto-autonomy:v1 approved: validation passed with warnings only' where id=fixture_id('stage53');
+do $before_translation$begin
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='0', 'Localized city mismatch not reproduced';
+end $before_translation$;
+\ir ../../migrations/99991797368038_review_festival_city_translations.sql
+do $translated_city$
+declare originals jsonb;captures jsonb;r jsonb;
+begin
+ select jsonb_agg(to_jsonb(e) order by id) into originals from events e;
+ select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) into captures from ingestion_staging;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='3';
+ assert api_private.reconcile_festival_occurrence_duplicates(1,true)->>'duplicate_imports'='1', 'Preview exceeded batch bound';
+ r:=api_private.reconcile_festival_occurrence_duplicates(1,false);
+ assert r->>'duplicate_imports'='1' and r->>'cases_closed'='1';
+ r:=api_private.run_review_automatic_resolution(100,false);
+ assert r#>>'{festival_occurrence_duplicates,duplicate_imports}'='2';
+ assert r#>>'{festival_occurrence_duplicates,cases_closed}'='2';
+ assert originals=(select jsonb_agg(to_jsonb(e) order by id) from events e), 'Translated match changed canonical events';
+ assert captures=(select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) from ingestion_staging), 'Translated match changed captured evidence';
+ assert (select count(*) from ingestion_staging where disposition='skipped')=8;
+ assert (select count(*) from ingestion_staging where disposition='pending')=45, 'Localized lookup discarded conflict or hold';
+ assert (select count(*) from admin_review_repairs where reason='festival_occurrence_duplicate:v1')=8;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'duplicate_imports'='0', 'Localized recovery replayed';
+ raise notice 'Translated city duplicates: three exact saved-label matches, bounded recurring recovery, immutable events/captures, 45 conflict/hold refusals, Unicode mismatch and malformed-label guards passed';
+end $translated_city$;
 rollback;
