@@ -82,7 +82,7 @@ export function ReviewDecisionHeader({
             </Button>
           )}
       </div>
-      {recommendation && (
+      {recommendation && item.queue_type !== 'news-quality' && (
         <div className="border-l-2 border-border pl-4 text-xs text-muted-foreground">
           <p>
             <span className="font-medium text-foreground">Suggested: {recommendation}</span>

@@ -1,6 +1,11 @@
+import { useEffect, useState } from 'react';
 import { ExternalLink } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import type { BusinessMergeEvidence } from '@/hooks/useReviewCase';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
+import { useBusinessIdentityDecision, type BusinessMergeEvidence } from '@/hooks/useReviewCase';
 import { reviewHttpUrl } from './reviewEvidence';
 
 const fieldLabels: Record<string, string> = {
@@ -20,10 +25,90 @@ const fieldLabels: Record<string, string> = {
 export function BusinessMergeContext({
   value,
   onOpenOrganization,
+  caseId,
+  fingerprint,
+  busy = false,
+  onSaved,
+  onEditingChange,
+  requireConfirmation = false,
 }: {
   value: BusinessMergeEvidence;
   onOpenOrganization: (id: string) => void;
+  caseId: string;
+  fingerprint: string;
+  busy?: boolean;
+  onSaved: () => void;
+  onEditingChange?: (editing: boolean) => void;
+  requireConfirmation?: boolean;
 }) {
+  const mutation = useBusinessIdentityDecision();
+  const [outcome, setOutcome] = useState<'merge' | 'separate' | ''>('');
+  const [sourceUrl, setSourceUrl] = useState(
+    () =>
+      reviewHttpUrl(value.organization.website) ??
+      reviewHttpUrl(value.surviving_organization?.website) ??
+      '',
+  );
+  const [notes, setNotes] = useState('');
+  const evidenceKey = JSON.stringify([
+    fingerprint,
+    value.organization.id,
+    value.organization.updated_at,
+    value.surviving_organization?.id,
+    value.surviving_organization?.updated_at,
+    value.venue_merge_at,
+    value.field_transfer,
+  ]);
+  const [baseline, setBaseline] = useState(evidenceKey);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
+  const confirmationKey = JSON.stringify([baseline, outcome, sourceUrl]);
+  const stale = baseline !== evidenceKey;
+  const needsConfirmation = outcome === 'merge' || requireConfirmation;
+  const source = value.organization;
+  const target = value.surviving_organization;
+  const available =
+    !!source.id &&
+    !!source.updated_at &&
+    !!target?.id &&
+    !!target.updated_at &&
+    !!value.venue_merge_at;
+  const dirty = !!outcome || !!notes.trim();
+  useEffect(() => {
+    onEditingChange?.(dirty || mutation.isPending);
+    return () => onEditingChange?.(false);
+  }, [dirty, mutation.isPending, onEditingChange]);
+  async function save() {
+    if (
+      !available ||
+      !target ||
+      !outcome ||
+      stale ||
+      busy ||
+      mutation.isPending ||
+      !reviewHttpUrl(sourceUrl) ||
+      (needsConfirmation && confirmation !== confirmationKey)
+    )
+      return;
+    try {
+      await mutation.mutateAsync({
+        caseId,
+        fingerprint,
+        updatedAt: source.updated_at!,
+        targetId: target.id!,
+        targetUpdatedAt: target.updated_at!,
+        outcome,
+        sourceUrl,
+        notes,
+        confirm: confirmation === confirmationKey,
+      });
+      setOutcome('');
+      setNotes('');
+      onEditingChange?.(false);
+      onSaved();
+    } catch {
+      /* Mutation error stays beside the action. */
+    }
+  }
   const mergeDate = value.venue_merge_at ? new Date(value.venue_merge_at) : null;
   const pendingFields = value.pending_fields.map((field) => fieldLabels[field] ?? field);
   const pendingContacts = (['email', 'phone'] as const).filter((field) =>
@@ -41,12 +126,8 @@ export function BusinessMergeContext({
     <section aria-label="Business and venue records" className="space-y-2">
       <div className="space-y-2">
         <p className="text-sm">
-          A venue was merged, but its business profiles have not been reconciled. Compare the two
-          businesses below. Matching names alone do not prove ownership.
-        </p>
-        <p className="text-sm font-medium">
-          Verify ownership or operation using a source, then correct the business linkage. Approval
-          stays blocked until that relationship is established.
+          Compare these profiles. A venue merge alone does not prove they describe the same
+          business.
         </p>
         {mergeDate && Number.isFinite(mergeDate.getTime()) && (
           <p className="text-sm text-muted-foreground">
@@ -54,7 +135,7 @@ export function BusinessMergeContext({
             <time dateTime={value.venue_merge_at ?? undefined}>
               {mergeDate.toLocaleDateString()}
             </time>
-            . Confirm that the organization records describe the same business before merging them.
+            .
           </p>
         )}
       </div>
@@ -130,16 +211,150 @@ export function BusinessMergeContext({
             ))}
         </dl>
       </details>
-      {!!pendingFields.length && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-semibold">Fields to verify before merging</h4>
-          <p className="text-sm text-muted-foreground">{pendingFields.join(', ')}</p>
+      {available && (
+        <div className="space-y-4">
+          <label
+            htmlFor="business-identity-outcome"
+            className="block space-y-2 text-sm font-medium"
+          >
+            Decision
+            <select
+              id="business-identity-outcome"
+              className="min-h-11 w-full rounded-element border border-input bg-background px-4"
+              value={outcome}
+              disabled={busy || mutation.isPending}
+              onChange={(event) => {
+                setOutcome(event.target.value as typeof outcome);
+                setConfirmation(null);
+              }}
+            >
+              <option value="">Choose outcome</option>
+              <option value="merge">Yes — merge into {target?.name}</option>
+              <option value="separate">No — keep both businesses separate</option>
+            </select>
+          </label>
+          {outcome && (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {outcome === 'merge'
+                  ? `Keeps ${target?.name}. Missing details below transfer from ${source.name}; existing details stay. The earlier profile redirects to the surviving business.`
+                  : 'Keeps both profiles and their existing links. Records your decision on this finding; no ownership relationship is verified.'}
+              </p>
+              {outcome === 'merge' && !!pendingFields.length && (
+                <section aria-label="Details transferred by merge" className="space-y-2 text-sm">
+                  <h4 className="font-medium">Missing details carried over</h4>
+                  {value.field_transfer ? (
+                    <StructuredValue value={value.field_transfer} />
+                  ) : (
+                    <p>{pendingFields.join(', ')}</p>
+                  )}
+                </section>
+              )}
+              <label
+                htmlFor="business-identity-source"
+                className="block space-y-2 text-sm font-medium"
+              >
+                Source supporting this decision
+                <Input
+                  id="business-identity-source"
+                  type="url"
+                  value={sourceUrl}
+                  onChange={(event) => setSourceUrl(event.target.value)}
+                  placeholder="https://…"
+                />
+              </label>
+              <details>
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  Note (optional)
+                </summary>
+                <label htmlFor="business-identity-note" className="sr-only">
+                  Business review note (optional)
+                </label>
+                <Textarea
+                  id="business-identity-note"
+                  className="mt-2"
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </details>
+              {needsConfirmation && (
+                <label
+                  htmlFor="business-identity-confirm"
+                  className="flex items-start gap-2 text-sm"
+                >
+                  <Checkbox
+                    id="business-identity-confirm"
+                    checked={confirmation === confirmationKey}
+                    onCheckedChange={(checked) =>
+                      setConfirmation(checked === true ? confirmationKey : null)
+                    }
+                  />
+                  {outcome === 'merge'
+                    ? 'I checked the source and transferred details. These are the same business.'
+                    : 'I checked the source and consequences. Keep these businesses separate.'}
+                </label>
+              )}
+              <Button
+                onClick={() => void save()}
+                disabled={
+                  busy ||
+                  mutation.isPending ||
+                  stale ||
+                  !reviewHttpUrl(sourceUrl) ||
+                  (needsConfirmation && confirmation !== confirmationKey)
+                }
+              >
+                {mutation.isPending
+                  ? 'Saving…'
+                  : outcome === 'merge'
+                    ? 'Merge business profiles'
+                    : 'Keep businesses separate'}
+              </Button>
+            </>
+          )}
+          {stale && (
+            <div role="alert" className="space-y-2 text-sm">
+              <p>Business evidence changed. Review the latest profiles before deciding.</p>
+              <Button
+                variant="outline"
+                disabled={mutation.isPending}
+                onClick={() => {
+                  setBaseline(evidenceKey);
+                  setOutcome('');
+                  setConfirmation(null);
+                  setNotes('');
+                }}
+              >
+                Discard decision
+              </Button>
+            </div>
+          )}
+          {mutation.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {mutation.error.message}
+            </p>
+          )}
+        </div>
+      )}
+      {!available && !!pendingFields.length && (
+        <div className="space-y-2 text-sm">
+          <h4 className="font-medium">Fields to verify</h4>
+          <p className="text-muted-foreground">{pendingFields.join(', ')}</p>
         </div>
       )}
       {survivingOrganizationId && (
-        <Button variant="outline" onClick={() => onOpenOrganization(survivingOrganizationId)}>
-          Review surviving business details
-        </Button>
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">
+            Edit business details
+          </summary>
+          <Button
+            className="mt-2"
+            variant="outline"
+            onClick={() => onOpenOrganization(survivingOrganizationId)}
+          >
+            Review surviving business details
+          </Button>
+        </details>
       )}
     </section>
   );
