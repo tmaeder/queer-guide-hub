@@ -102,6 +102,8 @@ it.each([
   'organizations',
   'hotels',
   'cms_content',
+  'cms_pages',
+  'guides',
   'unified_tags',
   'milestones',
   'community_groups',

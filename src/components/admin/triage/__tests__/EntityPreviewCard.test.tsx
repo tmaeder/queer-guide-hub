@@ -6,6 +6,22 @@ import { render, screen } from '@testing-library/react';
 import { EntityPreviewCard } from '../EntityPreviewCard';
 
 describe('EntityPreviewCard', () => {
+  it('shows actual guide prose for CMS publication review', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          { queue_type: 'content', entity_table: 'guides', title: 'Guide draft', meta: {} } as never
+        }
+        entityData={{
+          dek: 'Short guide introduction',
+          intro_md: 'Guide prose under review',
+          pick_count: 3,
+        }}
+      />,
+    );
+    expect(screen.getByText('Guide prose under review')).toBeVisible();
+    expect(screen.getByText('Guide picks')).toBeVisible();
+  });
   it('keeps tag suggestions visible alongside their current target record', () => {
     render(
       <EntityPreviewCard

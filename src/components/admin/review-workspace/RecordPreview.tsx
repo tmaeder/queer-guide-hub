@@ -18,6 +18,11 @@ const FIELDS = [
   'excerpt',
   'content',
   'body',
+  'body_html',
+  'dek',
+  'intro_md',
+  'route_notes_md',
+  'pick_count',
   'lgbti_connection',
   'lgbti_details',
   'profession',
@@ -52,6 +57,11 @@ const LABELS: Record<string, string> = {
   event_type: 'Event type',
   venue_name: 'Venue',
   postal_code: 'Postcode',
+  body_html: 'Page text',
+  dek: 'Short introduction',
+  intro_md: 'Introduction',
+  route_notes_md: 'Route notes',
+  pick_count: 'Guide picks',
 };
 const label = (key: string) =>
   LABELS[key] ?? key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());

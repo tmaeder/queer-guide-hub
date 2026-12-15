@@ -23,6 +23,8 @@ export function useEntityData(item: TriageItem) {
         'organizations',
         'hotels',
         'cms_content',
+        'cms_pages',
+        'guides',
         'unified_tags',
         'milestones',
         'community_groups',

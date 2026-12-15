@@ -168,6 +168,8 @@ const RECORD_TABLES = new Set([
   'organizations',
   'hotels',
   'cms_content',
+  'cms_pages',
+  'guides',
   'unified_tags',
   'milestones',
   'community_groups',
