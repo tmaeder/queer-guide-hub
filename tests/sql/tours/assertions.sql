@@ -36,6 +36,15 @@ do $$ begin
  if (list_tours('{"q":"metadata_only_key"}','2026-12-15')->>'total')::int <> 0 then raise exception 'Locale metadata leaked into search'; end if;
  if (list_tours('{"q":"Suchprobe"}','2026-12-15')->>'total')::int <> 1 then raise exception 'Translated title search failed'; end if;
 end $$;
+update public.tour_departures set summary='Updated tour details.' where id=(select id from public.tour_departures limit 1);
+do $$ begin
+ if not exists(select 1 from public.tour_departures where description like 'Updated tour details.%' and description_i18n='{}'::jsonb) then raise exception 'Source edit kept stale translations'; end if;
+end $$;
+update public.tour_departures set title_i18n='{"de":"Alter Titel"}'::jsonb where id=(select id from public.tour_departures limit 1);
+update public.tour_departures set title=title || ' revised' where id=(select id from public.tour_departures limit 1);
+do $$ begin
+ if exists(select 1 from public.tour_departures where title like '% revised' and title_i18n<>'{}'::jsonb) then raise exception 'Title edit kept stale translations'; end if;
+end $$;
 -- Both the satellite and list must inherit parent RLS. Hide one public record,
 -- one unreviewed event, and one safety-gated event.
 update tour_departures set published=false where source_key='pink-alpine:gayreise-nepal-und-bhutan:2027-04-30';

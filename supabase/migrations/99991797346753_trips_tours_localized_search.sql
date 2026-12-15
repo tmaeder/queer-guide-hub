@@ -1,5 +1,19 @@
 begin;
 set local lock_timeout = '5s';
+-- CMS edits to source copy must not leave the previous translation on screen.
+create function public.sync_tour_source_copy()
+returns trigger language plpgsql set search_path = '' as $copy$
+begin
+ new.description := concat_ws(E'\n\n',nullif(btrim(new.summary),''),nullif(btrim(new.schedule_note),''));
+ if tg_op='UPDATE' then
+  if new.description is distinct from old.description then new.description_i18n := '{}'::jsonb; end if;
+  if new.title is distinct from old.title then new.title_i18n := '{}'::jsonb; end if;
+ end if;
+ return new;
+end;
+$copy$;
+create trigger tour_source_copy before insert or update of title,summary,schedule_note on public.tour_departures
+for each row execute function public.sync_tour_source_copy();
 -- Search translated display text without matching JSON locale keys.
 CREATE OR REPLACE FUNCTION public.list_tours(p_filters jsonb DEFAULT '{}'::jsonb, p_today date DEFAULT CURRENT_DATE, p_limit integer DEFAULT 12, p_offset integer DEFAULT 0)
  RETURNS jsonb
