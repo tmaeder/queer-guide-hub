@@ -186,4 +186,149 @@ begin
  assert current_setting('app.entity_tag_mode',true)='';
  raise notice 'Tag evidence stale-source refusal and atomic source/record/assignment/audit rollback passed';
 end $rollback$;
+
+-- Exercise import cleanup against the same native vocabulary and tag triggers.
+alter table public.countries add column duplicate_of_id uuid,add column shell_status text default 'real';
+alter table public.cities add column duplicate_of_id uuid,add column shell_status text default 'real';
+alter table public.unified_tags add column publication_role text,add column publication_role_reviewed_at timestamptz,
+ add column canonical_entity_type text,add column canonical_entity_id uuid,add column canonical_entity_reviewed_at timestamptz,
+ add column restoration_review_required boolean default false,add column deprecation_reason text;
+alter table public.tag_suggestions add column created_at timestamptz default now();
+alter table public.admin_review_cases add column updated_at timestamptz default now();
+create function public.admin_review_item(text,uuid) returns jsonb language sql as $$
+ select to_jsonb(s) from public.tag_suggestions s where $1='tags' and s.id=$2 and s.status='pending'$$;
+create function api_private.run_review_automatic_resolution(p_batch integer,p_dry_run boolean) returns jsonb language plpgsql as $$
+declare v_limit integer:=p_batch;begin return jsonb_build_object('dry_run',p_dry_run,'existing_resolution',0);end$$;
+\ir ../../migrations/99991797336852_review_redundant_location_tags.sql
+\ir ../../migrations/99991797338667_review_location_tag_scan_bounds.sql
+\ir ../../migrations/20261215181044_review_country_import_markers.sql
+
+insert into public.admin_automations values('review_automatic_resolution',true);
+insert into public.countries(id,code,name) select fixture_id('marker-country:'||x),x,'Fixture country '||x
+ from unnest(array['US','DE','GB','FR','CA','AA','BB','CC','DD','EE'])x;
+update public.countries set duplicate_of_id=fixture_id('marker-country:US') where code='AA';
+update public.countries set shell_status='placeholder' where code='BB';
+insert into public.unified_tags(id,slug,name) values(fixture_id('marker-tag'),'fr-venue','Existing governed vocabulary');
+insert into public.unified_tags(id,slug,name,status,publication_role,deprecation_reason)
+ select fixture_id('retired-marker:'||x),lower(x)||'-venue','Retired import marker '||x,'deprecated','utility','Existing retirement decision'
+ from unnest(array['US','CC','DD','EE'])x;
+update public.unified_tags set restoration_review_required=true where slug='cc-venue';
+update public.unified_tags set publication_role='article' where slug='dd-venue';
+update public.unified_tags set merged_into_id=fixture_id('marker-tag') where slug='ee-venue';
+insert into public.tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
+ select id,'ca-venue','ca-venue','approved' from public.unified_tags where slug='karaoke';
+insert into public.venues(id,name,country_id)
+ select fixture_id('marker:'||n),'Import fixture '||n,fixture_id('marker-country:US') from unnest(array[
+ 'accept','de','mixed','changed','ontology-change','dry','rollback','manual','reviewer','reviewed-at','wrong-source','wrong-reason','wrong-origin',
+ 'raw-mismatch','resolved','tag-id','array-metadata','field-hold','field-manual','manual-added','queue-hold','queue-actor','gated','private','closed','merged','cruising',
+ 'missing-country','wrong-country','uk','tag','alias','merged-country','placeholder-country','restoration','retired-article','merged-tag',
+ 'manual_hold','manual_review_required','requires_confirm','force_review','human_reviewed','governance_resolution','hard_blocker'])n;
+update public.venues set country_id=fixture_id('marker-country:'||case name
+ when 'Import fixture de' then 'DE' when 'Import fixture uk' then 'GB' when 'Import fixture tag' then 'FR'
+ when 'Import fixture alias' then 'CA' when 'Import fixture merged-country' then 'AA' when 'Import fixture placeholder-country' then 'BB'
+ when 'Import fixture restoration' then 'CC' when 'Import fixture retired-article' then 'DD' when 'Import fixture merged-tag' then 'EE'
+ else 'DE' end) where name in('Import fixture de','Import fixture uk','Import fixture tag','Import fixture alias',
+ 'Import fixture merged-country','Import fixture placeholder-country','Import fixture wrong-country','Import fixture restoration','Import fixture retired-article','Import fixture merged-tag');
+update public.venues set safety_gated=true where id=fixture_id('marker:gated');
+update public.venues set seo_indexable=false where id=fixture_id('marker:private');
+update public.venues set category='cruising' where id=fixture_id('marker:cruising');
+update public.venues set closed_at=now() where id=fixture_id('marker:closed');
+update public.venues set duplicate_of_id=fixture_id('marker:accept') where id=fixture_id('marker:merged');
+update public.venues set country_id=null where id=fixture_id('marker:missing-country');
+update public.venues set field_provenance='{"tags":{"manual_hold":false}}' where id=fixture_id('marker:field-hold');
+update public.venues set field_provenance='{"tags":{"source":"human"}}' where id=fixture_id('marker:field-manual');
+update public.venues set enrichment_status=jsonb_set(enrichment_status,'{tagging_v1,manual_added}','["us-venue"]') where id=fixture_id('marker:manual-added');
+insert into public.tag_suggestions(id,entity_type,entity_id,suggested_tag_name,source,status,confidence,reason,metadata)
+ select fixture_id('marker-suggestion:'||substring(v.name from 16)),'venue',v.id,
+  case substring(v.name from 16) when 'uk' then 'uk-venue' when 'wrong-country' then 'us-venue' else lower(c.code)||'-venue' end,
+  'entity-tag-rules-v1','pending',0.7,'Source evidence requires review',
+  jsonb_build_object('origin','imported-tag','fingerprint','same-import','raw_label',
+   case substring(v.name from 16) when 'uk' then 'uk-venue' when 'wrong-country' then 'us-venue' else lower(c.code)||'-venue' end)
+ from public.venues v left join public.countries c on c.id=v.country_id where v.name like 'Import fixture %';
+update public.tag_suggestions set source='manual' where id=fixture_id('marker-suggestion:wrong-source');
+update public.tag_suggestions set reason='Keep for review' where id=fixture_id('marker-suggestion:wrong-reason');
+update public.tag_suggestions set reviewed_by=fixture_id('editor') where id=fixture_id('marker-suggestion:reviewer');
+update public.tag_suggestions set reviewed_at=now() where id=fixture_id('marker-suggestion:reviewed-at');
+update public.tag_suggestions set metadata=metadata||'{"origin":"manual"}' where id=fixture_id('marker-suggestion:wrong-origin');
+update public.tag_suggestions set metadata=metadata||'{"raw_label":"other"}' where id=fixture_id('marker-suggestion:raw-mismatch');
+update public.tag_suggestions set metadata=metadata||'{"review_resolution":{"policy":"editorial"}}' where id=fixture_id('marker-suggestion:resolved');
+update public.tag_suggestions set metadata='[]' where id=fixture_id('marker-suggestion:array-metadata');
+update public.tag_suggestions set tag_id=fixture_id('marker-tag') where id=fixture_id('marker-suggestion:tag-id');
+update public.tag_suggestions set metadata=metadata||'{"manual_hold":false}' where id=fixture_id('marker-suggestion:manual');
+update public.tag_suggestions s set metadata=metadata||jsonb_build_object(n,true) from unnest(array[
+ 'manual_hold','manual_review_required','requires_confirm','force_review','human_reviewed','governance_resolution','hard_blocker'])n
+ where s.id=fixture_id('marker-suggestion:'||n);
+insert into public.review_queue values('tag_suggestion',fixture_id('marker-suggestion:queue-hold'),'pending',null,'{"manual_hold":false}'),
+ ('tag_suggestions',fixture_id('marker-suggestion:queue-actor'),'pending',fixture_id('editor'),'{}');
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('marker-case:'||s.id),'record',jsonb_build_object('queue_type','tags','id',s.id),
+  jsonb_build_array(jsonb_build_object('queue_type','tags','id',s.id)) from public.tag_suggestions s
+ where s.id=fixture_id('marker-suggestion:accept') or s.id=fixture_id('marker-suggestion:de') or s.id=fixture_id('marker-suggestion:mixed');
+update public.admin_review_cases set members=members||jsonb_build_array(jsonb_build_object('queue_type','general-review','id',fixture_id('other-marker-finding')))
+ where item->>'id'=fixture_id('marker-suggestion:mixed')::text;
+
+do $$begin
+ assert api_private.redundant_country_import_marker('venue',fixture_id('marker:accept'),'us-venue') is null,'Pre-fix retired marker not reproduced';
+end$$;
+\ir ../../migrations/20261215181408_review_retired_country_import_markers.sql
+
+create function public.fixture_break_marker_cleanup() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('marker-suggestion:rollback') then
+  update public.venues set name='Unexpected mutation' where id=new.entity_id;end if;return new;end$$;
+create trigger fixture_break_marker_cleanup after update of status on public.tag_suggestions for each row execute function public.fixture_break_marker_cleanup();
+do $$begin
+ begin perform api_private.reconcile_country_import_markers(100,false);raise exception 'Expected immutable-fact guard';
+ exception when raise_exception then assert sqlerrm like 'Country import cleanup changed existing facts %',sqlerrm;end;
+ assert (select name='Import fixture rollback' from public.venues where id=fixture_id('marker:rollback'));
+ assert not exists(select 1 from public.admin_review_repairs where reason='country_import_marker:v1');
+end$$;
+drop trigger fixture_break_marker_cleanup on public.tag_suggestions;
+do $markers$
+declare result jsonb;before_entities jsonb;before_assignments jsonb;before_vocabulary jsonb;excluded jsonb;
+begin
+ select jsonb_agg(to_jsonb(v) order by id) into before_entities from public.venues v;
+ select jsonb_agg(to_jsonb(a) order by id) into before_assignments from public.unified_tag_assignments a;
+ select jsonb_agg(to_jsonb(t) order by id) into before_vocabulary from public.unified_tags t;
+ select jsonb_agg(to_jsonb(s) order by id) into excluded from public.tag_suggestions s
+  where s.entity_id in(select id from public.venues where name like 'Import fixture %')
+   and s.id not in(select fixture_id('marker-suggestion:'||n) from unnest(array['accept','de','mixed','changed','ontology-change','dry','rollback'])n);
+ assert api_private.redundant_country_import_marker('event',fixture_id('marker:accept'),'us-venue') is null;
+ assert api_private.redundant_country_import_marker('venue',fixture_id('marker:accept'),$q$us-venue';select 1;$q$) is null;
+ assert api_private.reconcile_country_import_markers(0,false)->>'redundant_proposals'='0';
+ assert api_private.reconcile_country_import_markers(100,true)->>'redundant_proposals'='7';
+ assert api_private.reconcile_country_import_markers(1,false)->>'redundant_proposals'='1';
+ result:=api_private.reconcile_country_import_markers(100,false);
+ assert result->>'redundant_proposals'='6',result::text;
+ assert (select count(*)=2 from public.admin_review_cases where not active and item->>'id' in(
+  fixture_id('marker-suggestion:accept')::text,fixture_id('marker-suggestion:de')::text));
+ assert (select active from public.admin_review_cases where item->>'id'=fixture_id('marker-suggestion:mixed')::text);
+ assert excluded=(select jsonb_agg(to_jsonb(s) order by id) from public.tag_suggestions s
+  where s.entity_id in(select id from public.venues where name like 'Import fixture %')
+   and s.id not in(select fixture_id('marker-suggestion:'||n) from unnest(array['accept','de','mixed','changed','ontology-change','dry','rollback'])n));
+ assert before_entities=(select jsonb_agg(to_jsonb(v) order by id) from public.venues v);
+ assert before_assignments=(select jsonb_agg(to_jsonb(a) order by id) from public.unified_tag_assignments a);
+ assert before_vocabulary=(select jsonb_agg(to_jsonb(t) order by id) from public.unified_tags t);
+ assert api_private.reconcile_country_import_markers(100,false)->>'redundant_proposals'='0';
+ perform api_private.queue_entity_tag('venue',fixture_id('marker:accept'),null,'us-venue','{"origin":"imported-tag","raw_label":"us-venue","fingerprint":"same-import"}');
+ assert (select status='rejected' and metadata#>>'{review_resolution,human_reviewed}'='false' from public.tag_suggestions where id=fixture_id('marker-suggestion:accept'));
+ -- Existing automatic retirement reopens on changed facts, even with same input fingerprint.
+ update public.venues set country_id=fixture_id('marker-country:DE') where id=fixture_id('marker:changed');
+ perform api_private.queue_entity_tag('venue',fixture_id('marker:changed'),null,'us-venue','{"origin":"imported-tag","raw_label":"us-venue","fingerprint":"same-import"}');
+ assert (select status='pending' and reviewed_at is null and not metadata?'review_resolution' from public.tag_suggestions where id=fixture_id('marker-suggestion:changed'));
+ insert into public.tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
+  select id,'us-venue','us-venue','approved' from public.unified_tags where slug='karaoke';
+ perform api_private.queue_entity_tag('venue',fixture_id('marker:ontology-change'),null,'us-venue','{"origin":"imported-tag","raw_label":"us-venue","fingerprint":"same-import"}');
+ assert (select status='pending' and reviewed_at is null from public.tag_suggestions where id=fixture_id('marker-suggestion:ontology-change'));
+ update public.admin_automations set enabled=false where slug='review_automatic_resolution';
+ assert api_private.reconcile_country_import_markers(100,false)->>'skipped'='paused';
+ update public.admin_automations set enabled=true where slug='review_automatic_resolution';
+ assert api_private.run_review_automatic_resolution(1,true)?'country_import_markers';
+ assert not has_function_privilege('anon','api_private.reconcile_country_import_markers(integer,boolean)','execute');
+ assert not has_function_privilege('authenticated','api_private.redundant_country_import_marker(text,uuid,text,boolean)','execute');
+ perform set_config('test.uid',fixture_id('editor')::text,true);
+ begin perform api_private.reconcile_country_import_markers(1,true);raise exception 'Human actor allowed';
+ exception when raise_exception then assert sqlerrm<>'Human actor allowed';end;
+ perform set_config('test.uid','',true);
+ raise notice 'Country markers: 7 exact retirements, 37 exclusions, existing retired utility terms and restoration holds, immutable records/vocabulary/assignments, mixed cases, bounded preview, rollback, replay, changed geography/vocabulary, pause and ACLs passed';
+end $markers$;
 rollback;
