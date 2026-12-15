@@ -98,7 +98,11 @@ describe('per-field merge', () => {
     fireEvent.click(within(description).getByRole('radio', { name: /Keeping record/ }));
     expect(within(address).getByRole('radio', { name: /Other record/ })).toBeChecked();
     expect(within(description).getByRole('radio', { name: /Keeping record/ })).toBeChecked();
-    expect(screen.getByText('Same in both records')).toBeInTheDocument();
+    const unchanged = screen
+      .getByText('1 unchanged field · same in both records')
+      .closest('details')!;
+    expect(unchanged).not.toHaveAttribute('open');
+    expect(within(unchanged).getByText('123')).toBeInTheDocument();
     // The selection already shows the outcome; no separate result line per field.
     expect(screen.queryByText(/Final value|Merged value/)).toBeNull();
     fireEvent.click(screen.getByText('Merge'));

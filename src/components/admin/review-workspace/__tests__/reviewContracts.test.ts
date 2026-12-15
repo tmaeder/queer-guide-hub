@@ -1,10 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { reviewContract, reviewKey } from '../reviewContracts';
+import { reviewContract, reviewKey, reviewQuestion } from '../reviewContracts';
 import { reviewRedirectUrl } from '../reviewRedirects';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 const item = (queue_type: string, meta: Record<string, unknown> = {}) =>
   ({ queue_type, id: 'same-id', meta }) as ReviewItem;
 describe('unified review contracts', () => {
+  it.each([
+    'ai-suggestions',
+    'automation',
+    'brand-ownership',
+    'business-quality',
+    'cms-issues',
+    'content',
+    'dedup-review',
+    'duplicates',
+    'editorial',
+    'entity-links',
+    'event-quality',
+    'feedback',
+    'general-review',
+    'geography',
+    'group-requests',
+    'liveness',
+    'milestone-duplicates',
+    'milestone-links',
+    'milestone-review',
+    'moderation',
+    'news-quality',
+    'org-link-review',
+    'personality-publication',
+    'quality-city',
+    'quality-marketplace',
+    'quality-other',
+    'quality-personality',
+    'quality-tag',
+    'quality-venue',
+    'quality-village',
+    'sensitive-tags',
+    'staging',
+    'submissions',
+    'tag-editorial',
+    'tag-enrichment',
+    'tag-merges',
+    'tag-restoration',
+    'tags',
+    'trip-geography',
+    'venue-category',
+    'venue-kind',
+  ])('%s has an explicit review question and a defined decision contract', (source) => {
+    const reviewItem = {
+      ...item(source),
+      source_label: 'Unclear source label',
+      content_type: 'venue',
+      human_reason: 'machine_failed',
+    } as ReviewItem;
+    expect(reviewQuestion(reviewItem)).not.toMatch(/Unclear source label|Check the evidence/);
+    const contract = reviewContract(reviewItem);
+    expect(contract.approve).toBeTruthy();
+    expect(contract.consequence).toBeTruthy();
+    expect(contract.rejectDisabled || contract.reject).toBeTruthy();
+  });
+  it('names the actual decision when automation fails', () => {
+    const failed = {
+      ...item('dedup-review'),
+      content_type: 'venue',
+      human_reason: 'machine_failed',
+    } as ReviewItem;
+    expect(reviewQuestion(failed)).toBe('Same place or separate businesses?');
+    expect(reviewQuestion({ ...failed, content_type: 'event' })).toBe(
+      'Same event or part of a festival?',
+    );
+    expect(reviewQuestion({ ...failed, content_type: 'personality' })).toBe('Same person?');
+    expect(
+      reviewQuestion({ ...failed, queue_type: 'quality-city', meta: { field: 'editorial_hook' } }),
+    ).toBe('Check editorial hook');
+    expect(reviewQuestion({ ...failed, human_reason: 'safety_notes' })).toBe(
+      'Safety note correct?',
+    );
+  });
   it('keeps independent decisions for one entity independently selectable', () => {
     expect(reviewKey(item('venue-category'))).not.toBe(reviewKey(item('venue-kind')));
   });

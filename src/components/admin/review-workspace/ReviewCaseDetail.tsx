@@ -189,7 +189,14 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
   const [automationOpen, setAutomationOpen] = useState(false);
   const [confirmedFingerprint, setConfirmedFingerprint] = useState<string | null>(null);
   const data = query.data;
-  const confirmed = !!data && confirmedFingerprint === data.fingerprint;
+  const needsConfirmation =
+    item.risk === 'safety' ||
+    Boolean(
+      item.risk_flags?.requires_confirm ||
+      item.risk_flags?.confirm_may_be_required ||
+      item.risk_flags?.namesake,
+    );
+  const confirmed = !!data && (!needsConfirmation || confirmedFingerprint === data.fingerprint);
   const members = data?.members ?? [];
   const research = data?.research;
   const outcome = research?.outcome ?? {};
@@ -593,14 +600,6 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
-            {item.entity_id && item.entity_table && (
-              <Button
-                variant="outline"
-                onClick={() => openEditor(item.entity_table!, item.entity_id!)}
-              >
-                Open current record editor
-              </Button>
-            )}
             {stage === 'ready' && (
               <div className="space-y-2">
                 <div>
@@ -615,18 +614,20 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
                     className="mt-2"
                   />
                 </div>
-                <label className="flex items-start gap-2 text-sm leading-relaxed">
-                  <Checkbox
-                    className="mt-0.5 size-6 shrink-0"
-                    checked={confirmed}
-                    onCheckedChange={(value) =>
-                      setConfirmedFingerprint(value === true && data ? data.fingerprint : null)
-                    }
-                  />
-                  {info.family === 'artwork'
-                    ? `I checked all ${selected.length} selected findings. Accepting shared artwork retains the images and records this note for each finding.`
-                    : 'I checked the current record, sources and consequences of this change.'}
-                </label>
+                {needsConfirmation && (
+                  <label className="flex items-start gap-2 text-sm leading-relaxed">
+                    <Checkbox
+                      className="mt-0.5 size-6 shrink-0"
+                      checked={confirmed}
+                      onCheckedChange={(value) =>
+                        setConfirmedFingerprint(value === true && data ? data.fingerprint : null)
+                      }
+                    />
+                    {info.family === 'artwork'
+                      ? `I checked all ${selected.length} selected findings. Accepting shared artwork retains the images and records this note for each finding.`
+                      : 'I checked the current record, sources and consequences of this change.'}
+                  </label>
+                )}
               </div>
             )}
             <details onToggle={(event) => setAutomationOpen(event.currentTarget.open)}>
@@ -653,70 +654,94 @@ export function ReviewCaseDetail({ item, busy, error, onDecision, onSkip }: Prop
       </div>
       {/* Same order as ActionBar: Skip first, the primary action last on the
         thumb side, full width on a phone. */}
-      <footer className="sticky bottom-0 z-10 md:static flex shrink-0 items-center gap-2 border-t border-border bg-muted px-4 py-2 md:px-6">
-        <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
-          <SkipForward size={16} className="mr-2" />
-          Skip
-        </Button>
-        {data && stage === 'ready' && info.family === 'artwork' && (
-          <Button
-            className="min-h-10 min-w-0 flex-1 sm:flex-none"
-            data-review-action="reject"
-            disabled={!canSave}
-            onClick={() =>
-              onDecision({
-                item: actionItem,
-                action: 'reject',
-                notes,
-                confirm: confirmed,
-                payload: { member_ids: selected.map((member) => member.id) },
-              })
-            }
-          >
-            Accept shared artwork ({selected.length})
-          </Button>
+      <footer className="sticky bottom-0 z-10 md:static shrink-0 space-y-2 border-t border-border bg-muted px-4 py-2 md:px-6">
+        {data && (
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {stage !== 'ready'
+              ? 'Repair the record using Edit, then refresh the evidence. This case cannot be approved yet.'
+              : info.family === 'artwork'
+                ? `Retains the images and closes ${selected.length} selected findings as accepted shared artwork.`
+                : info.family === 'venue'
+                  ? 'Links the selected venue to this event and closes its venue findings.'
+                  : info.family === 'city_identity'
+                    ? 'Rechecks the corrected place against current evidence.'
+                    : 'Review the evidence and repair the record using Edit.'}
+          </p>
         )}
-        {data && stage === 'ready' && info.family === 'venue' && (
-          <Button
-            className="min-h-10 min-w-0 flex-1 sm:flex-none"
-            data-review-action="approve"
-            disabled={
-              !canSave || !venueSelection || venueSelection.fingerprint !== data.fingerprint
-            }
-            onClick={() =>
-              onDecision({
-                item: actionItem,
-                action: 'approve',
-                notes,
-                confirm: confirmed,
-                payload: {
-                  venue_id: venueSelection?.venue_id,
-                  member_ids: members.map((member) => member.id),
-                  expected_updated_at: venueSelection?.expected_updated_at,
-                },
-              })
-            }
-          >
-            Link selected venue
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" onClick={onSkip} disabled={busy} className="min-h-10 shrink-0">
+            <SkipForward size={16} className="mr-2" />
+            Skip
           </Button>
-        )}
-        {data && stage === 'ready' && info.family === 'city_identity' && (
-          <Button
-            className="min-h-10 min-w-0 flex-1 sm:flex-none"
-            data-review-action="approve"
-            disabled={!canSave}
-            onClick={() =>
-              onDecision({
-                item: actionItem,
-                action: 'approve',
-                notes,
-                confirm: confirmed,
-              })
-            }
-          >
-            Recheck corrected record
-          </Button>
-        )}
+          {data && stage !== 'ready' && item.entity_id && item.entity_table && (
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => openEditor(item.entity_table!, item.entity_id!)}
+            >
+              Repair record
+            </Button>
+          )}
+          {data && stage === 'ready' && info.family === 'artwork' && (
+            <Button
+              className="min-h-10 min-w-0 flex-1 sm:flex-none"
+              data-review-action="reject"
+              disabled={!canSave}
+              onClick={() =>
+                onDecision({
+                  item: actionItem,
+                  action: 'reject',
+                  notes,
+                  confirm: confirmed,
+                  payload: { member_ids: selected.map((member) => member.id) },
+                })
+              }
+            >
+              Accept shared artwork ({selected.length})
+            </Button>
+          )}
+          {data && stage === 'ready' && info.family === 'venue' && (
+            <Button
+              className="min-h-10 min-w-0 flex-1 sm:flex-none"
+              data-review-action="approve"
+              disabled={
+                !canSave || !venueSelection || venueSelection.fingerprint !== data.fingerprint
+              }
+              onClick={() =>
+                onDecision({
+                  item: actionItem,
+                  action: 'approve',
+                  notes,
+                  confirm: confirmed,
+                  payload: {
+                    venue_id: venueSelection?.venue_id,
+                    member_ids: members.map((member) => member.id),
+                    expected_updated_at: venueSelection?.expected_updated_at,
+                  },
+                })
+              }
+            >
+              Link selected venue
+            </Button>
+          )}
+          {data && stage === 'ready' && info.family === 'city_identity' && (
+            <Button
+              className="min-h-10 min-w-0 flex-1 sm:flex-none"
+              data-review-action="approve"
+              disabled={!canSave}
+              onClick={() =>
+                onDecision({
+                  item: actionItem,
+                  action: 'approve',
+                  notes,
+                  confirm: confirmed,
+                })
+              }
+            >
+              Recheck corrected record
+            </Button>
+          )}
+        </div>
       </footer>
     </section>
   );

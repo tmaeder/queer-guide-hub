@@ -28,12 +28,25 @@ vi.mock('@/hooks/useTriageSourceCapabilities', () => ({
 vi.mock('../EntityPreviewCard', () => ({
   EntityPreviewCard: () => <div data-testid="entity-preview" />,
 }));
+vi.mock('../StagingPreview', () => ({
+  StagingPreview: ({ onDirtyChange }: { onDirtyChange: (count: number) => void }) => (
+    <>
+      <button onClick={() => onDirtyChange(1)}>Edit staged field</button>
+      <button onClick={() => onDirtyChange(0)}>Undo staged edit</button>
+    </>
+  ),
+}));
 vi.mock('../FieldDiffView', () => ({
   FieldDiffView: () => <div data-testid="diff" />,
   computeFieldDiffs: () => [],
 }));
 vi.mock('../DedupFieldMerge', () => ({
-  DedupFieldMerge: () => <div data-testid="merge-fields" />,
+  DedupFieldMerge: ({ onReadyChange }: { onReadyChange?: (ready: boolean) => void }) => (
+    <div data-testid="merge-fields">
+      <button onClick={() => onReadyChange?.(true)}>Load merge fields</button>
+      <button onClick={() => onReadyChange?.(false)}>Fail merge refresh</button>
+    </div>
+  ),
 }));
 vi.mock('../ActionBar', () => ({
   ActionBar: ({ disabledActions = [] }: { disabledActions?: string[] }) => (
@@ -66,6 +79,48 @@ beforeEach(() => {
 });
 
 describe('TriageDetailPanel', () => {
+  it('reports unsaved staging edits to keep queue selection locked and releases it on unmount', () => {
+    useEntityDataMock.mockReturnValue({ data: null, isLoading: false });
+    useStagingDataMock.mockReturnValue({
+      data: { normalized_data: { name: 'Pride Bar' } },
+      isLoading: false,
+    });
+    const editing = vi.fn();
+    const { unmount } = render(
+      <TriageDetailPanel
+        item={item}
+        answers={{}}
+        onAnswersChange={vi.fn()}
+        onAction={vi.fn()}
+        isActionLoading={false}
+        onEditingChange={editing}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit staged field' }));
+    expect(editing).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo staged edit' }));
+    expect(editing).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit staged field' }));
+    unmount();
+    expect(editing).toHaveBeenLastCalledWith(false);
+  });
+  it('keeps publication disabled when the live record is missing', () => {
+    useEntityDataMock.mockReturnValue({ data: null, isLoading: false, expectedRecord: true });
+    useStagingDataMock.mockReturnValue({ data: null });
+    render(
+      <TriageDetailPanel
+        item={{ ...(item as object), queue_type: 'content', entity_table: 'guides' } as never}
+        answers={{}}
+        onAnswersChange={vi.fn()}
+        onAction={vi.fn()}
+        isActionLoading={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load the current preview');
+  });
   it('renders header + actionbar + entity preview', () => {
     useEntityDataMock.mockReturnValue({ data: { name: 'X' }, isLoading: false });
     useStagingDataMock.mockReturnValue({ data: null });
@@ -204,5 +259,11 @@ describe('TriageDetailPanel — queues decided in an external console', () => {
       </MemoryRouter>,
     );
     expect(screen.getByTestId('actions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Load merge fields' }));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Fail merge refresh' }));
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
   });
 });

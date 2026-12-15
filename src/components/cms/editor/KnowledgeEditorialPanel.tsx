@@ -10,9 +10,11 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 export function KnowledgeEditorialPanel({
   kind,
   entityId,
+  embedded = false,
 }: {
   kind: KnowledgeKind;
   entityId: string;
+  embedded?: boolean;
 }) {
   const query = useKnowledgeEditorial({ kind, entityId });
   const [message, setMessage] = useState('');
@@ -66,9 +68,11 @@ export function KnowledgeEditorialPanel({
           <Link to={editorialPath(entry)} className="underline">
             View current public entry
           </Link>
-          <Link to="/admin?queue=knowledge-editorial" className="underline">
-            All knowledge reviews
-          </Link>
+          {!embedded && (
+            <Link to="/admin?queue=knowledge-editorial" className="underline">
+              All knowledge reviews
+            </Link>
+          )}
         </div>
       </header>
       {review.detail && (
