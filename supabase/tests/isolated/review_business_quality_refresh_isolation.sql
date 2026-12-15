@@ -23,6 +23,7 @@ begin
  insert into public.fixture_quality_calls values('quality');
  return jsonb_build_object('checked',true);
 end$$;
+\ir :quality_refresh_alias_migration
 set local fixture.fail_spine='yes';
 do $$begin
  begin perform public.refresh_business_brand_quality();raise exception 'Expected pre-fix timeout';exception when query_canceled then null;end;

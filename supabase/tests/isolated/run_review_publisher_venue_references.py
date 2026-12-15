@@ -51,10 +51,9 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 bootstrap.write_text(merge.group())
                 args += ['-v', f'native_translation_merge={bootstrap}']
             if fixture == 'review_business_quality_refresh_isolation.sql':
-                migrations = list((Path(__file__).parents[2] / 'migrations').glob('*_review_business_quality_refresh_isolation.sql'))
-                if len(migrations) != 1:
-                    raise AssertionError('Expected one business quality isolation migration')
-                args += ['-v', f'quality_refresh_isolation_migration={migrations[0]}']
+                migrations = Path(__file__).parents[2] / 'migrations'
+                args += ['-v', f'quality_refresh_alias_migration={migrations / "20261215091548_review_business_quality_refresh_isolation.sql"}']
+                args += ['-v', f'quality_refresh_isolation_migration={migrations / "99991797325960_review_business_quality_refresh_isolation.sql"}']
             result = subprocess.run(args + ['-f', str(Path(__file__).with_name(fixture))], capture_output=True, text=True)
             if result.returncode:
                 raise AssertionError(result.stderr)
