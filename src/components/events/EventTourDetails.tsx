@@ -6,6 +6,12 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TourDestinationSafety } from '@/components/events/TourDestinationSafety';
 import { tourSchedule, tourDestinationLabel, type TourDeparture } from '@/lib/tours';
 
+export function EventTourPrice({ tour }: { tour: TourDeparture }) {
+  const { t } = useTranslation();
+  const { price } = useTourPrice(tour);
+  return price ? t('events.tour.priceFrom', { price }) : t('events.tour.priceOnRequest');
+}
+
 export function EventTourDetails({
   tour,
   bookingOpen,

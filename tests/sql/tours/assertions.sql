@@ -30,6 +30,12 @@ do $$ begin
   raise exception 'Unsafe translation field accepted';
  exception when invalid_parameter_value then null; end;
 end $$;
+update public.tour_departures set title_i18n=title_i18n || '{"metadata_only_key":"Übersetzte Suchprobe"}'::jsonb
+where id=(select id from public.tour_departures limit 1);
+do $$ begin
+ if (list_tours('{"q":"metadata_only_key"}','2026-12-15')->>'total')::int <> 0 then raise exception 'Locale metadata leaked into search'; end if;
+ if (list_tours('{"q":"Suchprobe"}','2026-12-15')->>'total')::int <> 1 then raise exception 'Translated title search failed'; end if;
+end $$;
 -- Both the satellite and list must inherit parent RLS. Hide one public record,
 -- one unreviewed event, and one safety-gated event.
 update tour_departures set published=false where source_key='pink-alpine:gayreise-nepal-und-bhutan:2027-04-30';
