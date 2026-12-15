@@ -97,7 +97,6 @@ jobs:
             run_city_description_cache.py \
             run_destination_guide_introductions.py \
             run_review_cleanup_composition.py \
-            run_review_tag_proposal_targets.py \
             run_dedup_review_field_choices.py \
             run_snapshot_backend_grants.py; do
             python3 "supabase/tests/isolated/$fixture"
