@@ -30,6 +30,6 @@ export function buildTagProbe(id: keyof typeof FIXTURES, retrievedAt = new Date(
       { id: 'approve_tag', action: 'approve', payload: { tag_id: 'synthetic-canonical' }, explanation: 'Assign the existing canonical tag ' + fixture.tag + ' only when publisher evidence establishes this exact activity, service, facility or community theme for this public record. Incidental mentions, negation and another entity are insufficient. No private identity, ownership, safety or accessibility claims.' },
     ], urls: ['https://example.org/' + id], input_hash: 'synthetic',
   }
-  return { context, expectedApproval: fixture.approve, request: buildQuestions(context, [{ url: 'https://example.org/' + id,
+  return { context, retrievedAt, expectedApproval: fixture.approve, request: buildQuestions(context, [{ url: 'https://example.org/' + id,
     retrieved_at: retrievedAt, kind: 'public_source', text: fixture.source }]) }
 }
