@@ -66,29 +66,48 @@ insert into review_queue values(fixture_id('hold'),'ingestion_staging',fixture_i
 update events set safety_gated=true where id=fixture_id('event20');
 insert into admin_review_cases select fixture_id('mixed-case'),family,item,members||members,true,now() from admin_review_cases where id=fixture_id('case1');
 
+select add_festival_fixture(n) from generate_series(21,35)n;
+update ingestion_staging set normalized_data=jsonb_set(jsonb_set(normalized_data,'{website}',to_jsonb('https://www.festival.example/fr/film'::text)),'{metadata,url}',to_jsonb('https://www.festival.example/fr/film'::text)) where id=fixture_id('stage21');
+update events set field_provenance='{"official_source":{"url":"https://WWW.FESTIVAL.EXAMPLE/de/film"}}' where id=fixture_id('event22');
+update ingestion_staging set normalized_data=jsonb_set(jsonb_set(normalized_data,'{website}',to_jsonb('https://FESTIVAL.EXAMPLE/fr/film'::text)),'{metadata,url}',to_jsonb('https://FESTIVAL.EXAMPLE/fr/film'::text)) where id=fixture_id('stage23');
+with refused(n,url) as(values
+ (24,'https://festival.example.evil.com/fr/film'),(25,'http://festival.example/fr/film'),
+ (26,'https://festival.example:444/fr/film'),(27,'https://other.festival.example/fr/film'),
+ (28,'https://www.festival.example.evil.com/fr/film'),(29,'https://festival.example@evil.example/fr/film'),
+ (30,'https://www2.festival.example/fr/film'),(31,'https://www.www.festival.example/fr/film'))
+update ingestion_staging s set normalized_data=jsonb_set(jsonb_set(normalized_data,'{website}',to_jsonb(r.url)),'{metadata,url}',to_jsonb(r.url))
+from refused r where s.id=fixture_id('stage'||r.n);
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{website}','"https://www.festival.example/fr/film"') where id=fixture_id('stage32');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{website}','null') where id=fixture_id('stage33');
+update events set field_provenance='{}' where id=fixture_id('event34');
+update events set field_provenance='{"official_source":{"url":"http://festival.example/de/film"}}' where id=fixture_id('event35');
+do $before$begin
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='2','Host mismatch not reproduced before fix';
+end $before$;
+\ir ../../migrations/99991797333724_review_festival_host_aliases.sql
 do $test$
 declare r jsonb; originals jsonb; captures jsonb;
 begin
  select jsonb_agg(to_jsonb(e) order by id) into originals from events e;
  select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) into captures from ingestion_staging;
- assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='2';
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='5';
  assert (select count(*) from ingestion_staging where disposition<>'pending')=0, 'Dry run changed imports';
  assert api_private.reconcile_festival_occurrence_duplicates(0,false)->>'duplicate_imports'='0';
  update admin_automations set enabled=false;
  assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'skipped'='paused';
  update admin_automations set enabled=true;
  r:=api_private.run_review_automatic_resolution(100,false);
- assert r#>>'{festival_occurrence_duplicates,duplicate_imports}'='2';
- assert r#>>'{festival_occurrence_duplicates,cases_closed}'='2';
+ assert r#>>'{festival_occurrence_duplicates,duplicate_imports}'='5';
+ assert r#>>'{festival_occurrence_duplicates,cases_closed}'='5';
  assert (select active from admin_review_cases where id=fixture_id('mixed-case')), 'Mixed case hidden';
  assert originals=(select jsonb_agg(to_jsonb(e) order by id) from events e), 'Canonical content changed';
  assert captures=(select jsonb_agg(jsonb_build_object('id',id,'normalized',normalized_data,'raw',raw_data,'enriched',enriched_data) order by id) from ingestion_staging), 'Captured evidence changed';
- assert (select count(*) from ingestion_staging where disposition='skipped' and target_record_id=dedup_match_id)=2;
- assert (select count(*) from ingestion_staging where disposition='pending')=18, 'Conflict or human hold discarded';
- assert (select count(*) from admin_review_repairs where reason='festival_occurrence_duplicate:v1')=2;
+ assert (select count(*) from ingestion_staging where disposition='skipped' and target_record_id=dedup_match_id)=5;
+ assert (select count(*) from ingestion_staging where disposition='pending')=30, 'Conflict or human hold discarded';
+ assert (select count(*) from admin_review_repairs where reason='festival_occurrence_duplicate:v1')=5;
  assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'duplicate_imports'='0', 'Not idempotent';
  assert not has_function_privilege('anon','api_private.reconcile_festival_occurrence_duplicates(integer,boolean)','execute');
  assert not has_function_privilege('authenticated','api_private.reconcile_festival_occurrence_duplicates(integer,boolean)','execute');
- raise notice 'Festival duplicates: exact identity, immutable canonical/captures, machine audit, source-case closure, 18 refusal cases, dry run, idempotence, ACLs passed';
+ raise notice 'Festival duplicates: exact identity, immutable canonical/captures, machine audit, source-case closure, 30 refusal cases including host impersonation, subdomains, credentials, ports, HTTP and mismatched captures; www/case aliases, dry run, idempotence, ACLs passed';
 end $test$;
 rollback;
