@@ -1,5 +1,7 @@
 -- Consolidate the duplicate introduced by the vocabulary publication.
 -- Keep the established identity, reviewed summary, taxonomy and source hold.
+-- Source vocabulary licence is non-commercial.
+-- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 set local lock_timeout='3s';
 set local statement_timeout='60s';
 select set_config('app.actor','migration:publication_duplicate_concept',true);
