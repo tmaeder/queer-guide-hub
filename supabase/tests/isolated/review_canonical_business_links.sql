@@ -22,7 +22,7 @@ create table public.affiliate_partners(organization_id uuid);create table public
 create table public.content_revisions(source_table text,source_id uuid,actor_kind text);
 create table public.entity_quality_findings(entity_type text,entity_id uuid,dimension text,state text default 'pending',waived_at timestamptz,evidence jsonb default '{}');
 create table public.review_queue(entity_type text,entity_id uuid,status text default 'pending',resolved_by uuid,details jsonb default '{}');
-create table public.business_brand_quality_events(entity_type text,entity_id uuid,dimension text,previous_value jsonb,new_value jsonb,reason_code text);
+create table public.business_brand_quality_events(entity_type text check(entity_type in('organization','marketplace_brand')),entity_id uuid,dimension text,previous_value jsonb,new_value jsonb,reason_code text);
 create table public.cities(id uuid,country_id uuid,latitude numeric,longitude numeric);
 create table public.countries(id uuid,code text);
 -- Geometry helpers are fixture stubs; exact city/country guards are exercised below.
@@ -99,6 +99,16 @@ update public.organizations set status='draft' where id in(select o from fixture
 create table fixture_org_before as select id,to_jsonb(o.*) snapshot from public.organizations o;
 create table fixture_venue_before as select id,to_jsonb(v.*) snapshot from public.venues v;
 create table fixture_finding_before as select entity_id,to_jsonb(f.*) snapshot from public.entity_quality_findings f;
+do $old_contract$
+declare r jsonb;
+begin
+ r:=api_private.reconcile_canonical_business_links(1,false);
+ assert(r->>'failed')::int=1 and(r->>'changed')::int=0,'Legacy audit constraint failure not reproduced';
+ assert(select count(*)=1 from public.business_brand_quality_events where new_value->>'error_code'='23514');
+ assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)<>b.snapshot),'Legacy failure leaked organization changes';
+ assert not exists(select from public.venues v join fixture_venue_before b using(id) where to_jsonb(v.*)<>b.snapshot),'Legacy failure leaked venue changes';
+end $old_contract$;
+\ir ../../migrations/99991797331290_review_business_link_audit_contract.sql
 do $test$
 declare r jsonb;refused boolean;command text;
 begin
@@ -108,7 +118,7 @@ begin
  r:=api_private.reconcile_canonical_business_links(100);assert (r->>'candidates')::int=6 and (r->>'changed')::int=0,'Candidate protection failed';
  assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)<>b.snapshot),'Dry run changed organizations';
  assert not exists(select from public.venues v join fixture_venue_before b using(id) where to_jsonb(v.*)<>b.snapshot),'Dry run changed venues';
- assert not exists(select from public.business_brand_quality_events),'Dry run wrote audit';
+ assert(select count(*)=1 from public.business_brand_quality_events),'Dry run wrote audit';
  r:=api_private.reconcile_canonical_business_links(0,false);assert(r->>'candidates')::int=0;
  perform set_config('fixture.actor',gen_random_uuid()::text,true);
  refused:=false;begin perform api_private.reconcile_canonical_business_links(1,false);
@@ -122,7 +132,8 @@ begin
  update public.admin_automations set enabled=true where slug='review_automatic_resolution';
  r:=api_private.reconcile_canonical_business_links(1,false);assert(r->>'candidates')::int=1 and(r->>'changed')::int=1 and(r->>'failed')::int=0,'Bounded native apply failed';
  r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'changed')::int=5 and(r->>'failed')::int=0,'Remaining eligible link failed';
- assert(select count(*)=12 from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Paired audit missing';
+ assert(select count(*)=6 from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Organization audit missing';
+ assert(select bool_and(previous_value#>'{canonical_venue,organization_id}'='null'::jsonb and new_value#>>'{canonical_venue,organization_id}'=entity_id::text) from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Canonical ownership audit missing';
  assert(select bool_and(o.primary_venue_id=f.k and v.organization_id=f.o) from fixture_links f join public.organizations o on o.id=f.o join public.venues v on v.id=f.k where f.n in(1,2,25,26,27,28));
  assert not exists(select from public.organizations o join fixture_org_before b using(id) where to_jsonb(o.*)-array['primary_venue_id','field_provenance','updated_at','address','postal_code','timezone','latitude','longitude']<>b.snapshot-array['primary_venue_id','field_provenance','updated_at','address','postal_code','timezone','latitude','longitude']),'Native triggers changed unrelated content';
  assert(select address='Existing headquarters' from public.organizations where id=(select o from fixture_links where n=2)),'Existing address was overwritten';
@@ -139,7 +150,7 @@ begin
  assert command like '%statement_timeout=''110s''%' and command like '%reconcile_canonical_business_links(10,false)%';
  assert(select schedule='6-59/15 * * * *' from cron.job where jobname='business_canonical_link_repair');
  execute command;
- assert(select count(*)=12 from public.business_brand_quality_events),'Recurring pass duplicated audit';
+ assert(select count(*)=6 from public.business_brand_quality_events where reason_code='canonical_business_link:v1'),'Recurring pass duplicated audit';
 end $test$;
 -- Inject native trigger and audit failures, then verify both writes roll back.
 create function fixture_break_primary() returns trigger language plpgsql set search_path='public' as $$begin
@@ -176,10 +187,10 @@ begin
   r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'candidates')::int=0,'Routine quality refresh retried failed content';
   update public.organizations set status='draft' where id=(select o from fixture_links where n=i);
  end loop;
- assert(select count(*)=6 from public.business_brand_quality_events where reason_code='canonical_business_link_failed:v1'),'Failure audit missing or duplicated';
+ assert(select count(*)=7 from public.business_brand_quality_events where reason_code='canonical_business_link_failed:v1'),'Failure audit missing or duplicated';
  perform set_config('fixture.break_native','no',true);
  update public.organizations set status='active',description='Updated upstream source' where id=(select o from fixture_links where n=46);
  r:=api_private.reconcile_canonical_business_links(100,false);assert(r->>'changed')::int=1 and(r->>'failed')::int=0,'Changed source could not retry';
- raise notice 'Canonical business links: audited merge identity, 39 refusal cases, native location triggers, audited gap fills, existing-content preservation, pause, bounded recurring work, paired audit, idempotence, six atomic failure/rollback paths including invalid source coordinates and stable-input retry suppression passed';
+ raise notice 'Canonical business links: audited merge identity, 39 refusal cases, native location triggers, audited gap fills, existing-content preservation, pause, bounded recurring work, production audit constraint, preserved failure audit and retried policy version, organization audit with both link snapshots, idempotence, six atomic failure/rollback paths including invalid source coordinates and stable-input retry suppression passed';
 end $rollback$;
 rollback;
