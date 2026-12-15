@@ -79,9 +79,9 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   },
 
   '/events/tours': {
-    h1: 'Trips & Tours',
+    h1: 'Tours',
     paragraphs: [
-      'LGBTQ+ group trips, guided tours and travel guides. Compare departure dates, destinations, operators, audiences and published prices. Book directly with the operator.',
+      'LGBTQ+ group tours, guided excursions and travel guides. Compare departure dates, destinations, operators, audiences and published prices. Book directly with the operator.',
     ],
     links: [
       { href: '/travel', label: 'Travel' },

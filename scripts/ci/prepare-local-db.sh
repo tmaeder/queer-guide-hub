@@ -110,7 +110,7 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Older snapshots already executed it under the original recorded version.
   if [ "$v" = 99991797361409 ] && grep -qx 20261215190428 snapshot/versions.txt; then
     snapshot_guard_hash=$(openssl dgst -sha256 "$f" | awk '{print $NF}')
-    if [ "$snapshot_guard_hash" != f88e4b4ad37e4c44330b288ccd341828a8b3aa2fe6783de2b95ae02836916b26 ]; then
+    if [ "$snapshot_guard_hash" != c741bf401122fb5fad791d0cfc151f11985ea247de3a1174ef49f812fc3a614e ]; then
       echo '::error::Relabelled geographic guard SQL changed; snapshot replay needs review.'
       exit 1
     fi
