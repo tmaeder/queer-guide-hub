@@ -1,11 +1,60 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { EntityPreviewCard } from '../EntityPreviewCard';
+import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
+vi.mock('@/components/admin/shell/AdminShell', () => ({
+  useAdminShell: () => ({ openEditor: vi.fn() }),
+}));
 
 describe('EntityPreviewCard', () => {
+  it('uses the stored excerpt when the quality summary is blank', () => {
+    render(
+      <EntityPreviewCard
+        item={{ queue_type: 'news-quality', entity_table: 'news_articles', meta: {} } as never}
+        entityData={{ excerpt: 'Stored article summary', quality_decision: { excerpt: '   ' } }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Article quality findings' })).toHaveTextContent(
+      'Stored article summary',
+    );
+  });
+  it('shows the reviewed article summary instead of the raw byline and hides redundant confidence', () => {
+    const item = {
+      queue_type: 'news-quality',
+      entity_table: 'news_articles',
+      title: 'Inclusive school forms',
+      confidence_score: 1,
+      meta: {},
+      suggested_action: 'approve',
+    } as never;
+    render(
+      <>
+        <ReviewDecisionHeader item={item} />
+        <EntityPreviewCard
+          item={item}
+          entityData={{
+            excerpt: 'Author bio and an unfinished opening paragraph',
+            content: 'Full article text',
+            quality_decision: {
+              excerpt:
+                'An LGBTQ+ parent describes changing school forms to include diverse families.',
+              confidence: 0.88,
+            },
+          }}
+        />
+      </>,
+    );
+    const findings = screen.getByRole('region', { name: 'Article quality findings' });
+    expect(findings).toHaveTextContent(
+      'An LGBTQ+ parent describes changing school forms to include diverse families.',
+    );
+    expect(findings).not.toHaveTextContent('Author bio');
+    expect(screen.queryByText(/Suggested:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/100% at detection/)).not.toBeInTheDocument();
+  });
   it('shows the actual target of a tag suggestion using a singular source type', () => {
     render(
       <EntityPreviewCard

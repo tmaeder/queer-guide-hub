@@ -19,7 +19,7 @@ describe('unified review contracts', () => {
       }),
     ).toBe('Is this a city, town or village?');
     expect(reviewQuestion(item('review-case', { review_case: { family: 'business_link' } }))).toBe(
-      'Do these records describe the same business?',
+      'Check this business’s catalogue link',
     );
   });
   it('separates groups by source, record type, field and language and describes each group', () => {

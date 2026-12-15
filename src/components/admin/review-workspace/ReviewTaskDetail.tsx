@@ -125,6 +125,8 @@ export function ReviewTaskDetail({
     item.queue_type === 'event-quality' &&
     (/^DESCRIPTION_/.test(String(meta.issue_code)) ||
       meta.issue_code === 'description_cleanup_review');
+  const livenessConfirmation =
+    item.queue_type === 'event-quality' && meta.issue_code === 'LIVENESS_STALE';
   const baseContract = reviewContract(item);
   const contract =
     item.queue_type === 'event-quality' && meta.issue_code === 'LIVENESS_STALE'
@@ -239,15 +241,17 @@ export function ReviewTaskDetail({
         ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
         : publicationBlocked
           ? 'Complete the profile and its source evidence before publishing.'
-          : descriptionRepair && !descriptionReady
-            ? 'Save a usable description before resolving this finding.'
-            : venueMatch && !venueSelection
-              ? 'Select a verified venue match below.'
-              : cruise && !cruiseReady
-                ? 'Choose the target event and resolve every itinerary port.'
-                : contract.approveDisabled
-                  ? 'Correct the required fields using Edit before approving.'
-                  : null;
+          : livenessConfirmation && !publicationRecord?.updated_at
+            ? 'Load the current event before confirming it.'
+            : descriptionRepair && !descriptionReady
+              ? 'Save a usable description before resolving this finding.'
+              : venueMatch && !venueSelection
+                ? 'Select a verified venue match below.'
+                : cruise && !cruiseReady
+                  ? 'Choose the target event and resolve every itinerary port.'
+                  : contract.approveDisabled
+                    ? 'Correct the required fields using Edit before approving.'
+                    : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -330,6 +334,7 @@ export function ReviewTaskDetail({
       confirm:
         (action === 'approve' || Boolean(item.risk_flags?.confirm_rejection)) && requiresConfirm,
       payload: {
+        ...(livenessConfirmation ? { expected_updated_at: publicationRecord?.updated_at } : {}),
         ...(venueMatch ? venueChoice : {}),
         ...(cruise && cruiseData
           ? {

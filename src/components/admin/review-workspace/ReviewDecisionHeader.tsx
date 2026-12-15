@@ -2,6 +2,7 @@ import { ArrowLeft } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import type { ReviewItem } from '@/hooks/useAdminReview';
+import { useReviewCase } from '@/hooks/useReviewCase';
 import {
   machineRecommendation,
   reviewAge,
@@ -13,6 +14,20 @@ import {
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
 import { reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
+
+function BusinessQuestion({ id }: { id: string }) {
+  const { data } = useReviewCase(id);
+  const business = data?.business_context;
+  if (!business) return <>Check this business’s catalogue link</>;
+  const target = business.surviving_organization;
+  if (target && (!target.id || !business.organization.id || target.id !== business.organization.id))
+    return <>Do these profiles describe the same business?</>;
+  return business.surviving_venue ? (
+    <>Does this business belong to this venue?</>
+  ) : (
+    <>Does this business need a linked catalogue record?</>
+  );
+}
 
 export function ReviewDecisionHeader({
   item,
@@ -53,7 +68,13 @@ export function ReviewDecisionHeader({
         {image && <ReviewThumb src={image} name={item.title} size="md" />}
         <div className="min-w-0 flex-1">
           <h2 className="break-words font-sans text-title font-bold tracking-tight sm:text-headline">
-            {reviewQuestion(item)}
+            {item.queue_type === 'review-case' &&
+            (item.meta.review_case as { family?: string } | undefined)?.family ===
+              'business_link' ? (
+              <BusinessQuestion id={item.id} />
+            ) : (
+              reviewQuestion(item)
+            )}
           </h2>
           <h3 className="mt-2 break-words text-base font-medium">{item.title}</h3>
           <p className="mt-1 truncate text-xs text-muted-foreground">
@@ -82,7 +103,7 @@ export function ReviewDecisionHeader({
             </Button>
           )}
       </div>
-      {recommendation && (
+      {recommendation && item.queue_type !== 'news-quality' && (
         <div className="border-l-2 border-border pl-4 text-xs text-muted-foreground">
           <p>
             <span className="font-medium text-foreground">Suggested: {recommendation}</span>

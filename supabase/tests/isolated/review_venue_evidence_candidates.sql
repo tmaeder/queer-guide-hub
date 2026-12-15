@@ -145,6 +145,14 @@ end $current_writer$;
 do $visibility$
 declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;before_details jsonb;
 begin
+ foreach label in array array['private','human-field','revision','queue-hold','issue-hold'] loop
+  select * into strict c from public.admin_review_cases where id=md5('venue-case:'||label)::uuid;
+  begin
+   perform api_private.jev_apply(c,jsonb_build_object('action','approve','payload',
+    jsonb_build_object('venue_id',md5('canonical-room')::uuid)),'{}','Fixture protected venue');
+   raise exception 'Protected venue applied';
+  exception when raise_exception then assert sqlerrm='protected_venue_link',label||': '||sqlerrm;end;
+ end loop;
  ctx:=api_private.jev_context(md5('venue-case:stale')::uuid);k:=ctx->'candidates'->0;
  assert k#>>'{payload,venue_id}'=md5('canonical-room')::uuid::text;
  select * into strict c from public.admin_review_cases where id=md5('venue-case:stale')::uuid;

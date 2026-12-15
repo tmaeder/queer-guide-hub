@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
-import type { ReviewCaseDetails } from '@/hooks/useReviewCase';
+import type { BusinessMergeEvidence, ReviewCaseDetails } from '@/hooks/useReviewCase';
 
 const state = vi.hoisted(() => ({
   data: null as ReviewCaseDetails | null,
@@ -9,6 +9,8 @@ const state = vi.hoisted(() => ({
   error: null as Error | null,
   venueQuery: {} as Record<string, unknown>,
   articleRecord: null as Record<string, unknown> | null,
+  saveBusiness: vi.fn(),
+  openEditor: vi.fn(),
 }));
 vi.mock('../CityIdentityReview', () => ({
   CityIdentityReview: () => <div>Inline place decision</div>,
@@ -20,6 +22,11 @@ vi.mock('@/hooks/useReviewCase', () => ({
   reviewCaseInfo: (item: ReviewItem) => item.meta.review_case,
   useReviewCase: () => ({ ...state, isError: !!state.error, isLoading: false, refetch: vi.fn() }),
   useRetryReviewResearch: () => ({ mutate: vi.fn(), isPending: false, error: null }),
+  useBusinessIdentityDecision: () => ({
+    mutateAsync: state.saveBusiness,
+    isPending: false,
+    error: null,
+  }),
 }));
 vi.mock('@/hooks/useVenueMatchReview', () => ({ useVenueMatchReview: () => state.venueQuery }));
 vi.mock('@/hooks/useReviewContext', () => ({
@@ -27,9 +34,61 @@ vi.mock('@/hooks/useReviewContext', () => ({
 }));
 vi.mock('@/hooks/useDebounce', () => ({ useDebounce: (value: string) => value }));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
-  useAdminShell: () => ({ openEditor: vi.fn() }),
+  useAdminShell: () => ({ openEditor: state.openEditor }),
 }));
 import { ReviewCaseDetail } from '../ReviewCaseDetail';
+import { ReviewDecisionHeader } from '../ReviewDecisionHeader';
+
+const unpairedBusiness = (withVenue = true): BusinessMergeEvidence => ({
+  organization: {
+    id: 'business',
+    updated_at: '2026-12-01T12:00:00Z',
+    roles: ['venue'],
+    name: 'Community business',
+    city: 'Berlin',
+    website: 'https://source.test/business',
+  },
+  previous_venue: withVenue ? { name: 'Previous venue' } : null,
+  surviving_venue: withVenue
+    ? { id: 'venue', updated_at: '2026-12-01T12:00:00Z', name: 'Catalogue venue', city: 'Berlin' }
+    : null,
+  surviving_organization: null,
+  venue_merge_at: withVenue ? '2026-12-01T12:00:00Z' : null,
+  pending_fields: [],
+});
+
+function renderBusinessReview(onSkip = vi.fn(), flagged = false) {
+  const reviewItem = {
+    ...item('business_link', 'blocked'),
+    entity_table: 'organizations',
+    entity_id: 'business',
+    title: 'Community business',
+  };
+  state.data!.family = 'business_link';
+  if (flagged) reviewItem.risk = 'safety';
+  state.data!.members = [
+    {
+      ...member('business-finding'),
+      queue_type: 'business-quality',
+      entity_table: 'organizations',
+      entity_id: 'business',
+      meta: { finding_id: 101, evidence: { disposition: 'linked' } },
+    },
+  ];
+  return render(
+    <>
+      <ReviewDecisionHeader item={reviewItem} />
+      <ReviewCaseDetail
+        item={reviewItem}
+        busy={false}
+        decisionPending={false}
+        onDecision={vi.fn()}
+        onBack={vi.fn()}
+        onSkip={onSkip}
+      />
+    </>,
+  );
+}
 
 const member = (id: string): ReviewItem & { current_record: Record<string, unknown> } =>
   ({
@@ -53,6 +112,8 @@ const item = (family = 'artwork', stage = 'ready'): ReviewItem =>
   }) as unknown as ReviewItem;
 describe('review cases', () => {
   beforeEach(() => {
+    state.saveBusiness.mockReset().mockResolvedValue({ ok: true });
+    state.openEditor.mockReset();
     state.articleRecord = null;
     state.venueQuery = {
       data: {
@@ -390,6 +451,7 @@ describe('review cases', () => {
     expect(evidence.getByText(/Potsdam/)).toBeVisible();
     expect(evidence.getByText(/\+49 30 5550100/)).toBeVisible();
     expect(evidence.getByText(/\+49 331 5550100/)).toBeVisible();
+    fireEvent.click(screen.getByText('Edit business details'));
     expect(
       evidence.getByRole('button', { name: 'Review surviving business details' }),
     ).toBeEnabled();
@@ -398,6 +460,112 @@ describe('review cases', () => {
       'https://venue.test/',
     );
     expect(evidence.queryByRole('link', { name: 'Organization website' })).not.toBeInTheDocument();
+  });
+  it('records separate businesses inline with a source and no note', async () => {
+    state.data!.family = 'business_link';
+    state.data!.business_context = {
+      organization: {
+        id: 'source',
+        name: 'Earlier profile',
+        updated_at: 'source-stamp',
+        website: 'https://source.test/business',
+      },
+      surviving_organization: {
+        id: 'target',
+        name: 'Surviving profile',
+        updated_at: 'target-stamp',
+      },
+      previous_venue: null,
+      surviving_venue: null,
+      venue_merge_at: '2026-12-01',
+      pending_fields: [],
+      field_transfer: {},
+    };
+    const saved = vi.fn();
+    render(
+      <ReviewCaseDetail
+        item={item('business_link', 'research')}
+        busy={false}
+        onDecision={vi.fn()}
+        onSkip={saved}
+        onBack={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Keep businesses separate' }));
+    await waitFor(() => expect(saved).toHaveBeenCalled());
+    expect(state.saveBusiness).toHaveBeenCalledWith(
+      expect.objectContaining({
+        caseId: 'case',
+        fingerprint: 'current',
+        updatedAt: 'source-stamp',
+        targetId: 'target',
+        targetUpdatedAt: 'target-stamp',
+        outcome: 'separate',
+        notes: '',
+        sourceUrl: 'https://source.test/business',
+      }),
+    );
+  });
+  it('shows actual transferred details and blocks stale or unconfirmed business merges', () => {
+    state.data!.family = 'business_link';
+    state.data!.business_context = {
+      organization: {
+        id: 'source',
+        name: 'Earlier profile',
+        updated_at: 'source-stamp',
+        website: 'https://source.test/business',
+      },
+      surviving_organization: {
+        id: 'target',
+        name: 'Surviving profile',
+        updated_at: 'target-stamp',
+      },
+      previous_venue: null,
+      surviving_venue: null,
+      venue_merge_at: '2026-12-01',
+      pending_fields: ['description'],
+      field_transfer: { description: 'Description carried from earlier profile' },
+    };
+    const props = {
+      item: item('business_link', 'research'),
+      busy: false,
+      onDecision: vi.fn(),
+      onSkip: vi.fn(),
+      onBack: vi.fn(),
+    };
+    const { rerender } = render(<ReviewCaseDetail {...props} />);
+    fireEvent.click(screen.getByText('Missing details carried over by merge'));
+    const save = screen.getByRole('button', { name: 'Merge business profiles' });
+    expect(
+      within(screen.getByRole('region', { name: 'Details transferred by merge' })).getByText(
+        'Description carried from earlier profile',
+      ),
+    ).toBeVisible();
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(save).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'javascript:alert(1)' },
+    });
+    expect(save).toBeDisabled();
+    expect(screen.getByText('Enter a valid source link or clear it before saving.')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'https://new-source.test/' },
+    });
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(save).toBeEnabled();
+    state.data!.business_context = {
+      ...state.data!.business_context,
+      surviving_organization: {
+        ...state.data!.business_context.surviving_organization!,
+        updated_at: 'new-stamp',
+      },
+    };
+    rerender(<ReviewCaseDetail {...props} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Business or venue evidence changed');
+    expect(save).toBeDisabled();
+    expect(state.saveBusiness).not.toHaveBeenCalled();
   });
   it('uses live comparison and clears venue selection when case evidence changes', () => {
     state.data!.family = 'venue';
@@ -493,5 +661,255 @@ describe('review cases', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Evidence unavailable');
     expect(screen.queryByRole('button', { name: /Accept shared artwork/ })).not.toBeInTheDocument();
+  });
+  it('asks about the venue when no second business exists and links it inline', async () => {
+    state.data!.business_context = unpairedBusiness();
+    const next = vi.fn();
+    renderBusinessReview(next);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Does this business belong to this venue?' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Compare these profiles/)).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Business venue link' })).getByText(
+        'Catalogue venue',
+      ),
+    ).toBeVisible();
+    const link = screen.getByRole('button', { name: 'Link this venue' });
+    expect(link).toBeEnabled();
+    fireEvent.click(link);
+    await waitFor(() => expect(next).toHaveBeenCalledOnce());
+    expect(state.saveBusiness).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: 'link_venue',
+        targetId: 'venue',
+        targetUpdatedAt: '2026-12-01T12:00:00Z',
+        sourceUrl: 'https://source.test/business',
+        notes: '',
+        confirm: false,
+      }),
+    );
+  });
+  it('reviews an independent business in one click with an optional note', async () => {
+    state.data!.business_context = unpairedBusiness(false);
+    const next = vi.fn();
+    renderBusinessReview(next);
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Does this business need a linked catalogue record?',
+      }),
+    ).toBeVisible();
+    expect(screen.queryByText('Venue merge evidence')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Link this venue' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(state.openEditor).toHaveBeenCalledWith('organizations', 'business');
+    fireEvent.click(screen.getByRole('button', { name: 'Keep independent profile' }));
+    await waitFor(() => expect(next).toHaveBeenCalledOnce());
+    expect(state.saveBusiness).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: 'independent',
+        targetId: null,
+        targetUpdatedAt: null,
+        notes: '',
+        confirm: false,
+      }),
+    );
+  });
+  it('invalidates confirmation when the source or proposed venue changes', () => {
+    state.data!.business_context = unpairedBusiness();
+    const view = renderBusinessReview(vi.fn(), true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    const link = screen.getByRole('button', { name: 'Link this venue' });
+    expect(link).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'https://new-source.test/business' },
+    });
+    expect(link).toBeDisabled();
+    state.data!.business_context = {
+      ...state.data!.business_context,
+      surviving_venue: {
+        ...state.data!.business_context!.surviving_venue!,
+        updated_at: '2026-12-02T12:00:00Z',
+      },
+    };
+    const reviewItem = item('business_link', 'blocked');
+    reviewItem.risk = 'safety';
+    view.rerender(
+      <>
+        <ReviewDecisionHeader item={reviewItem} />
+        <ReviewCaseDetail
+          item={reviewItem}
+          busy={false}
+          decisionPending={false}
+          onDecision={vi.fn()}
+          onBack={vi.fn()}
+          onSkip={vi.fn()}
+        />
+      </>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Business or venue evidence changed');
+    expect(screen.getByRole('button', { name: 'Keep business separate' })).toBeDisabled();
+    expect(state.saveBusiness).not.toHaveBeenCalled();
+  });
+  it('keeps a profile without requiring a source URL or note', async () => {
+    state.data!.business_context = unpairedBusiness(false);
+    state.data!.business_context.organization.website = null;
+    renderBusinessReview();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep independent profile' }));
+    await waitFor(() =>
+      expect(state.saveBusiness).toHaveBeenCalledWith(
+        expect.objectContaining({
+          outcome: 'independent',
+          sourceUrl: '',
+          notes: '',
+          confirm: false,
+        }),
+      ),
+    );
+  });
+  it('confirms protected evidence while preserving the separate outcome', async () => {
+    state.data!.business_context = unpairedBusiness();
+    state.data!.business_context.organization.safety_gated = true;
+    renderBusinessReview();
+    const separate = screen.getByRole('button', { name: 'Keep business separate' });
+    expect(separate).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    expect(separate).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Link this venue' })).toBeDisabled();
+    fireEvent.click(separate);
+    await waitFor(() =>
+      expect(state.saveBusiness).toHaveBeenCalledWith(
+        expect.objectContaining({ outcome: 'independent', confirm: true }),
+      ),
+    );
+  });
+  it('uses fresh case risk even when the list row has older risk', () => {
+    state.data!.business_context = unpairedBusiness();
+    state.data!.item = { ...item('business_link'), risk: 'safety' };
+    renderBusinessReview();
+    expect(screen.getByRole('button', { name: 'Link this venue' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    expect(screen.getByRole('button', { name: 'Link this venue' })).toBeEnabled();
+  });
+  it('sends only one independent decision while the first save is pending', async () => {
+    state.data!.business_context = unpairedBusiness(false);
+    let finish = () => {};
+    state.saveBusiness.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ ok: true });
+        }),
+    );
+    const next = vi.fn();
+    renderBusinessReview(next);
+    const save = screen.getByRole('button', { name: 'Keep independent profile' });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    expect(state.saveBusiness).toHaveBeenCalledOnce();
+    finish();
+    await waitFor(() => expect(next).toHaveBeenCalledOnce());
+  });
+  it('keeps the two-profile identity question when a second business exists', () => {
+    state.data!.business_context = {
+      ...unpairedBusiness(),
+      surviving_organization: {
+        id: 'other-business',
+        name: 'Other business',
+        updated_at: '2026-12-01T12:00:00Z',
+      },
+    };
+    renderBusinessReview();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Do these profiles describe the same business?',
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Business venue link' })).not.toBeInTheDocument();
+  });
+  it('opens proposed venue editing in the queue overlay', () => {
+    state.data!.business_context = unpairedBusiness();
+    renderBusinessReview();
+    fireEvent.click(screen.getByText('Venue details'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit proposed venue' }));
+    expect(state.openEditor).toHaveBeenCalledWith('venues', 'venue');
+  });
+  it('preserves the draft when a second business appears until the admin discards it', () => {
+    state.data!.business_context = unpairedBusiness();
+    const view = renderBusinessReview();
+    fireEvent.click(screen.getByText('Note (optional)'));
+    fireEvent.change(screen.getByLabelText('Business review note (optional)'), {
+      target: { value: 'Draft for the current evidence' },
+    });
+    state.data!.business_context = {
+      ...state.data!.business_context,
+      surviving_organization: {
+        id: 'other-business',
+        name: 'Other business',
+        updated_at: '2026-12-02T12:00:00Z',
+      },
+    };
+    const reviewItem = item('business_link', 'blocked');
+    view.rerender(
+      <>
+        <ReviewDecisionHeader item={reviewItem} />
+        <ReviewCaseDetail
+          item={reviewItem}
+          busy={false}
+          decisionPending={false}
+          onDecision={vi.fn()}
+          onBack={vi.fn()}
+          onSkip={vi.fn()}
+        />
+      </>,
+    );
+    expect(screen.getByLabelText('Business review note (optional)')).toHaveValue(
+      'Draft for the current evidence',
+    );
+    expect(screen.getByRole('button', { name: 'Keep business separate' })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('evidence changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Discard decision' }));
+    expect(screen.getByRole('region', { name: 'Business and venue records' })).toBeVisible();
+    expect(screen.queryByDisplayValue('Draft for the current evidence')).not.toBeInTheDocument();
+    expect(state.saveBusiness).not.toHaveBeenCalled();
+  });
+  it('keeps an unsaved paired-review note when the second business disappears', () => {
+    state.data!.business_context = {
+      ...unpairedBusiness(),
+      surviving_organization: {
+        id: 'other-business',
+        name: 'Other business',
+        updated_at: '2026-12-01T12:00:00Z',
+      },
+    };
+    const view = renderBusinessReview();
+    fireEvent.click(screen.getByText('Note (optional)'));
+    fireEvent.change(screen.getByLabelText('Business review note (optional)'), {
+      target: { value: 'Unsaved paired decision' },
+    });
+    state.data!.business_context = unpairedBusiness();
+    const reviewItem = item('business_link', 'blocked');
+    view.rerender(
+      <>
+        <ReviewDecisionHeader item={reviewItem} />
+        <ReviewCaseDetail
+          item={reviewItem}
+          busy={false}
+          decisionPending={false}
+          onDecision={vi.fn()}
+          onBack={vi.fn()}
+          onSkip={vi.fn()}
+        />
+      </>,
+    );
+    expect(screen.getByLabelText('Business review note (optional)')).toHaveValue(
+      'Unsaved paired decision',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Discard decision' }));
+    expect(screen.getByRole('region', { name: 'Business venue link' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Keep business separate' })).toBeEnabled();
+    expect(state.saveBusiness).not.toHaveBeenCalled();
   });
 });

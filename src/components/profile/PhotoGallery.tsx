@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import {
@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Upload, X, Edit3, Trash2, Camera, ImageIcon, ZoomIn } from '@/components/icons';
 import { useUserPhotos } from '@/hooks/useUserPhotos';
+import { MAX_SOURCE_BYTES, preparePhotoFile } from '@/lib/imageCrop';
 
 interface PhotoGalleryProps {
   userId: string;
@@ -30,6 +31,9 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     useUserPhotos(userId);
   const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const preparationId = useRef(0);
   const [caption, setCaption] = useState('');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editingCaption, setEditingCaption] = useState<string | null>(null);
@@ -85,12 +89,48 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     };
   }, [photos, getSignedPhotoUrl]);
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
-      setSelectedFile(file);
-    } else {
+  const changeUploadOpen = (open: boolean) => {
+    if (!open) {
+      preparationId.current += 1;
       setSelectedFile(null);
+      setPreparingPhoto(false);
+      setFileError(null);
+      setCaption('');
+    }
+    setUploadOpen(open);
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    const currentPreparation = ++preparationId.current;
+    setSelectedFile(null);
+    setFileError(null);
+    setPreparingPhoto(false);
+    if (!file) return;
+    if (file.size > MAX_SOURCE_BYTES) {
+      setFileError(t('settings.avatar.tooLarge', { defaultValue: 'Image too large (max 15 MB).' }));
+      return;
+    }
+    setPreparingPhoto(true);
+    try {
+      const prepared = await preparePhotoFile(file);
+      if (currentPreparation !== preparationId.current) return;
+      if (ALLOWED_IMAGE_MIME_TYPES.has(prepared.type)) {
+        setSelectedFile(prepared);
+      } else {
+        setFileError(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
+      }
+    } catch {
+      if (currentPreparation === preparationId.current) {
+        setFileError(
+          t('submission.errors.unreadableFile', {
+            defaultValue: "We couldn't read this file. It may be corrupted. Try a different file.",
+          }),
+        );
+      }
+    } finally {
+      if (currentPreparation === preparationId.current) setPreparingPhoto(false);
     }
   };
 
@@ -99,9 +139,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
 
     try {
       await uploadPhoto.mutateAsync({ file: selectedFile, caption });
-      setSelectedFile(null);
-      setCaption('');
-      setUploadOpen(false);
+      changeUploadOpen(false);
     } catch (error) {
       console.error('Upload error:', error);
     }
@@ -158,7 +196,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
             {photos && photos.length > 0 && <Badge variant="secondary">{photos.length}</Badge>}
           </div>
           {isOwnProfile && (
-            <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+            <Dialog open={uploadOpen} onOpenChange={changeUploadOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" variant="outline">
                   <Plus className="h-4 w-4" />
@@ -182,9 +220,21 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                         type="file"
                         accept="image/*"
                         onChange={handleFileSelect}
+                        disabled={preparingPhoto || uploadPhoto.isPending}
                       />
                     </div>
                   </div>
+
+                  {preparingPhoto && (
+                    <p role="status">
+                      {t('settings.photos.preparing', { defaultValue: 'Preparing photo…' })}
+                    </p>
+                  )}
+                  {fileError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {fileError}
+                    </p>
+                  )}
 
                   {selectedFile && (
                     <div className="flex flex-col gap-4">
@@ -216,19 +266,12 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                   )}
 
                   <div className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setUploadOpen(false);
-                        setSelectedFile(null);
-                        setCaption('');
-                      }}
-                    >
+                    <Button variant="outline" onClick={() => changeUploadOpen(false)}>
                       {t('common.cancel', 'Cancel')}
                     </Button>
                     <Button
                       onClick={handleUpload}
-                      disabled={!selectedFile || uploadPhoto.isPending}
+                      disabled={preparingPhoto || !selectedFile || uploadPhoto.isPending}
                     >
                       {uploadPhoto.isPending ? (
                         <TrackLoader size={16} className="mr-2" />

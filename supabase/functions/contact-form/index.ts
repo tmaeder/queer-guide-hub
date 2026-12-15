@@ -1,19 +1,16 @@
-import { corsResponse, jsonResponse, errorResponse, getServiceClient } from "../_shared/supabase-client.ts";
-import { sendEmail, isEmailConfigured } from "../_shared/email.ts";
+import {
+  corsResponse,
+  errorResponse,
+  getServiceClient,
+  jsonResponse,
+} from "../_shared/supabase-client.ts";
 import { checkIpRateLimit } from "../_shared/ip-rate-limit.ts";
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return corsResponse(req);
-  if (req.method !== "POST") return errorResponse("Method not allowed", 405, req);
+  if (req.method !== "POST") {
+    return errorResponse("Method not allowed", 405, req);
+  }
 
   try {
     const { name, email, category, message } = await req.json();
@@ -31,11 +28,13 @@ Deno.serve(async (req) => {
       return errorResponse("Message must be at least 10 characters", 400, req);
     }
 
-    // The per-email limit below is keyed on a field the sender chooses, so
-    // varying it would send unlimited notification emails. Cap each client
-    // address too.
+    // Email addresses are caller-controlled; cap each client address too.
     if (!(await checkIpRateLimit(req, "contact-form", 5, 3600))) {
-      return errorResponse("Too many submissions. Please try again later.", 429, req);
+      return errorResponse(
+        "Too many submissions. Please try again later.",
+        429,
+        req,
+      );
     }
 
     const serviceClient = getServiceClient();
@@ -49,7 +48,11 @@ Deno.serve(async (req) => {
       .gte("created_at", oneHourAgo);
 
     if (count && count >= 3) {
-      return errorResponse("Too many submissions. Please try again later.", 429, req);
+      return errorResponse(
+        "Too many submissions. Please try again later.",
+        429,
+        req,
+      );
     }
 
     // Get user_id from auth header if present
@@ -68,28 +71,14 @@ Deno.serve(async (req) => {
 
     if (insertError) throw insertError;
 
-    // Send email notification
-    if (isEmailConfigured()) {
-      await sendEmail({
-        from: "Queer Guide <noreply@queer.guide>",
-        to: ["support@queer.guide"],
-        subject: `[Contact] ${category}: ${name}`.replace(/[\r\n]/g, " "),
-        html: `
-          <h2>New Contact Submission</h2>
-          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-          <p><strong>Category:</strong> ${escapeHtml(category)}</p>
-          <p><strong>Message:</strong></p>
-          <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
-        `,
-        text: `New contact submission\n\nName: ${name}\nEmail: ${email}\nCategory: ${category}\n\nMessage:\n${message}`,
-      }).catch(() => {
-        // Email failure shouldn't block the submission
-      });
-    }
-
+    // Contact-center intake is triggered by the insert. A support email would
+    // be imported again as a separate customer ticket.
     return jsonResponse({ success: true }, 200, req);
   } catch (err) {
-    return errorResponse(err.message ?? "Internal error", 500, req);
+    return errorResponse(
+      err instanceof Error ? err.message : "Internal error",
+      500,
+      req,
+    );
   }
 });

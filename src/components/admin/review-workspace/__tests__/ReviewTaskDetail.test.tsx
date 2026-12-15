@@ -125,6 +125,26 @@ describe('inline decisions', () => {
     expect(screen.getByRole('button', { name: 'Approve & index' })).toBeEnabled();
     expect(screen.queryByText(/Utility vocabulary stays unindexed/)).not.toBeInTheDocument();
   });
+  it('binds event confirmation to the current record version and allows an empty note', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { updated_at: '2026-12-15T16:00:00Z' } },
+      isError: false,
+      isFetching: false,
+    });
+    const decide = renderTask('event-quality', { meta: { issue_code: 'LIVENESS_STALE' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm event is current' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        notes: '',
+        payload: expect.objectContaining({ expected_updated_at: '2026-12-15T16:00:00Z' }),
+      }),
+    );
+  });
+  it('requires a loaded event version before confirmation', () => {
+    const decide = renderTask('event-quality', { meta: { issue_code: 'LIVENESS_STALE' } });
+    expect(screen.getByRole('button', { name: 'Confirm event is current' })).toBeDisabled();
+    expect(decide).not.toHaveBeenCalled();
+  });
   it('withholds merge approval until both live tag records are loaded', () => {
     mocks.context.mockReturnValue({
       data: { record: { name: 'Canonical tag' } },

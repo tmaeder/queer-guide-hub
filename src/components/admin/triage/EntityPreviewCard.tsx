@@ -197,6 +197,9 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
       'Article text unavailable';
     const quality =
       findings && typeof findings === 'object' ? (findings as Record<string, unknown>) : {};
+    const summary = [quality.excerpt, entityData.excerpt].find(
+      (value): value is string => typeof value === 'string' && !!value.trim(),
+    );
     const proposed =
       decision && typeof decision === 'object'
         ? ((decision as Record<string, unknown>).cleaned_body ??
@@ -217,9 +220,7 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
           {Array.isArray(quality.warnings) && quality.warnings.length > 0 && (
             <StructuredValue value={quality.warnings} />
           )}
-          {typeof entityData.excerpt === 'string' && (
-            <p className="text-sm leading-relaxed">{entityData.excerpt}</p>
-          )}
+          {summary && <p className="text-sm leading-relaxed">{summary.trim()}</p>}
         </section>
         <details>
           <summary className="cursor-pointer text-sm font-medium">
