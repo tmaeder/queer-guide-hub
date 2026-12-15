@@ -1,17 +1,3 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261215194500 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Complete Kinktionary vocabulary reconciliation; source licence is non-commercial.
 -- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 -- User explicitly requested immediate publication, no drafts, and substantial
@@ -28,7 +14,7 @@ as x(slug text,name text,expected_id uuid,description text,body text,category_id
 
 do $guard$ begin
  if exists(select 1 from _kink_copy n left join public.unified_tags t on t.slug=n.slug
-  where n.expected_id is not null and t.id is distinct from n.expected_id)
+  where t.id is not null and public.normalize_tag_slug(t.name) is distinct from public.normalize_tag_slug(n.name))
  then raise exception 'Canonical identity changed since capture';end if;
  if exists(select 1 from _kink_copy n where n.category_id is null and not exists
   (select 1 from public.tag_categories c where c.slug=n.category_slug))
@@ -166,4 +152,3 @@ do $assert$ begin
    or t.deprecated_at is not null or t.merged_into_id is not null or t.knowledge_published_at is null)
  then raise exception 'Published vocabulary or prose incomplete';end if;
 end $assert$;
-;

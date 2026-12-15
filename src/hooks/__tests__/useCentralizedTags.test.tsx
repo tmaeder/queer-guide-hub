@@ -522,6 +522,8 @@ describe('TAG_INDEX_COLUMNS — the corpus select is narrowed, and stays narrowe
       'usage_count',
       'created_at',
       'entity_kind',
+      'knowledge_published_at',
+      'verification_status',
       'status',
       'deprecation_reason',
     ]) {

@@ -84,4 +84,3 @@ grant execute on function api_private.preserve_confirmed_nonvenue() to service_r
 create trigger zzzzzzzzzzz_confirmed_nonvenue
 before insert or update on public.venues
 for each row execute function api_private.preserve_confirmed_nonvenue();
-
