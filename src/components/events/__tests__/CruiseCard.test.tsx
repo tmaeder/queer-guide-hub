@@ -57,4 +57,24 @@ describe('CruiseCard', () => {
     const { container } = render(<CruiseCard cruise={cruise} past />);
     expectNoNestedInteractive(container);
   });
+
+  it("lists the same trip's other departures as links, collapsing past six", () => {
+    const more_dates = Array.from({ length: 8 }, (_, i) => ({
+      slug: `test-sailing-${i}`,
+      start_date: `2024-0${i + 2}-01`,
+      end_date: null,
+      booking_status: 'on_sale' as const,
+    }));
+    const { container } = render(<CruiseCard cruise={{ ...cruise, more_dates }} />);
+    expect(screen.getByText('More dates: 8')).toBeInTheDocument();
+    const links = container.querySelectorAll('a[href*="test-sailing-"]');
+    expect(links).toHaveLength(6);
+    expect(screen.getByText('+2 more')).toBeInTheDocument();
+    expectNoNestedInteractive(container);
+  });
+
+  it('shows no date list for a trip with one departure or an ungrouped backend', () => {
+    render(<CruiseCard cruise={{ ...cruise, more_dates: [] }} />);
+    expect(screen.queryByText(/More dates/)).not.toBeInTheDocument();
+  });
 });

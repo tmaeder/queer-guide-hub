@@ -1816,7 +1816,8 @@
         "going": "من سيحضر",
         "programmeSiblings": "بقية البرنامج",
         "programme": "البرنامج",
-        "itinerary": "خط الرحلة"
+        "itinerary": "خط الرحلة",
+        "otherDates": "مواعيد أخرى"
       },
       "calendar": "التقويم",
       "moreOptions": "خيارات إضافية",
@@ -1985,7 +1986,10 @@
         "loadMore": "تحميل المزيد من الرحلات",
         "loadMoreError": "تعذّر تحميل المزيد من الرحلات."
       },
-      "sailed": "انتهت"
+      "sailed": "انتهت",
+      "moreDates": "مواعيد أخرى: {{n}}",
+      "moreDatesPast": "رحلات أخرى: {{n}}",
+      "moreDatesRest": "+{{n}} أخرى"
     },
     "tour": {
       "title": "الرحلات والجولات",

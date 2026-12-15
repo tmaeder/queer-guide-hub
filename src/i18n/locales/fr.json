@@ -1814,7 +1814,8 @@
         "going": "Qui vient",
         "programmeSiblings": "Reste du programme",
         "programme": "Programme",
-        "itinerary": "Itinéraire"
+        "itinerary": "Itinéraire",
+        "otherDates": "Autres dates"
       },
       "calendar": "Calendrier",
       "moreOptions": "Plus d’options",
@@ -1983,7 +1984,10 @@
         "loadMore": "Charger plus de voyages",
         "loadMoreError": "Impossible de charger plus de voyages."
       },
-      "sailed": "Terminée"
+      "sailed": "Terminée",
+      "moreDates": "Autres dates : {{n}}",
+      "moreDatesPast": "Autres départs : {{n}}",
+      "moreDatesRest": "+{{n}} de plus"
     },
     "tour": {
       "title": "Voyages et visites",
