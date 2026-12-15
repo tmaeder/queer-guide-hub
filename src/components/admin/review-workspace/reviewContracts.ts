@@ -358,6 +358,13 @@ export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
 
 export type MachineRecommendation = 'approve' | 'reject' | null;
 
+/** Queue sources report either fractions or percentages. */
+export function reviewConfidence(score: number | null | undefined): number | null {
+  if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100)
+    return null;
+  return score > 1 ? score / 100 : score;
+}
+
 /**
  * The machine's recommendation, from the same confidence bar the auto-approve crons use. Below
  * 0.5 the proposal is more likely wrong than right, so the recommendation is to reject it; in
@@ -366,9 +373,9 @@ export type MachineRecommendation = 'approve' | 'reject' | null;
 export function machineRecommendation(item: ReviewItem): MachineRecommendation {
   const researched = item.research_recommendation?.recommendation;
   if (researched === 'approve' || researched === 'reject') return researched;
-  const score = item.confidence_score;
-  if (typeof score !== 'number' || !Number.isFinite(score)) return null;
-  if (score >= AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
+  const score = reviewConfidence(item.confidence_score);
+  if (score === null) return null;
+  if (score > AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
   if (score < 0.5) return 'reject';
   return null;
 }

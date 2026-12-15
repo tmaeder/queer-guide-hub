@@ -57,11 +57,18 @@ describe('cohort bulk never includes outing or safety rows', () => {
 });
 
 describe('machine recommendation uses the auto-approve bar', () => {
-  it('approve at 0.8, reject under 0.5, none between or without a score', () => {
+  it('approves strictly above 70 percent, rejects under 50, and accepts both score scales', () => {
     expect(machineRecommendation(item({ confidence_score: 0.8 }))).toBe('approve');
+    expect(machineRecommendation(item({ confidence_score: 0.700001 }))).toBe('approve');
+    expect(machineRecommendation(item({ confidence_score: 70.0001 }))).toBe('approve');
+    expect(machineRecommendation(item({ confidence_score: 0.7 }))).toBeNull();
+    expect(machineRecommendation(item({ confidence_score: 70 }))).toBeNull();
+    expect(machineRecommendation(item({ confidence_score: 100 }))).toBe('approve');
     expect(machineRecommendation(item({ confidence_score: 0.49 }))).toBe('reject');
     expect(machineRecommendation(item({ confidence_score: 0.6 }))).toBeNull();
     expect(machineRecommendation(item({ confidence_score: null }))).toBeNull();
+    for (const confidence_score of [NaN, Infinity, -1, 101])
+      expect(machineRecommendation(item({ confidence_score }))).toBeNull();
   });
 });
 
