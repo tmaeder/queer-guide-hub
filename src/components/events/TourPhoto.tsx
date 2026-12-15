@@ -3,6 +3,7 @@ import { Image } from '@/components/ui/Image';
 import { Compass } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { TourDeparture, TourImageMetadata } from '@/lib/tours';
+import { localizedField } from '@/lib/localizeContent';
 
 export function TourPhotoCredit({
   metadata,
@@ -58,11 +59,17 @@ export function TourPhotoCredit({
 }
 
 export function TourPhoto({ tour }: { tour: TourDeparture }) {
+  const { t, i18n } = useTranslation();
+  const title = localizedField(tour.title, tour.title_i18n, i18n.language);
   return (
     <figure>
       <Image
         src={tour.image_url}
-        alt={tour.image_metadata?.alt || tour.title}
+        alt={
+          tour.image_metadata?.kind === 'destination'
+            ? `${t('events.tour.destinationPhoto')}: ${title}`
+            : title
+        }
         aspect="card"
         imageRole="cover"
         fallbackEntityType="event"

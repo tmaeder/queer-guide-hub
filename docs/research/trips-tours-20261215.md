@@ -59,7 +59,7 @@ SQL checks: tests/sql/tours/README.md. Frontend checks run in repository CI.
 ## Photos and localized detail pages
 
 All 822 listings now carry sourced photo URLs and attribution: 810 operator trip
-photos and 12 destination fallbacks. All 662 distinct selected image URLs returned
+photos and 12 destination fallbacks. All 666 distinct selected image URLs returned
 HTTP 200 with an image content type during verification on 2026-12-15. Destination
 fallbacks are explicitly labelled and retain their source credit and licence where
 applicable. Existing source pages supplied the trip photography; original source

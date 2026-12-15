@@ -20,6 +20,9 @@ describe('tour source data and filters', () => {
     expect(manifest.items.filter((item) => item.starts_on)).toHaveLength(470);
     for (const item of manifest.items) {
       expect(new URL(item.source_url).protocol).toBe('https:');
+      expect(new URL(item.image_url).protocol).toBe('https:');
+      expect(item.image_url).not.toMatch(/logo|header_image1\.png/i);
+      expect(item.image_metadata.credit).not.toBe('');
       if (item.starts_on && item.ends_on) expect(item.ends_on >= item.starts_on).toBe(true);
       if (item.price_from != null) expect(item.currency).toMatch(/^[A-Z]{3}$/);
       if (item.announced_month) expect(item.starts_on).toBeNull();
