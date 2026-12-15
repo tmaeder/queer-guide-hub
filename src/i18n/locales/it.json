@@ -1986,9 +1986,9 @@
       "moreDatesRest": "+{{n}} altre"
     },
     "tour": {
-      "title": "Viaggi e tour",
+      "title": "Tour",
       "opening": "Viaggi di gruppo LGBTQ+, visite guidate e guide di viaggio. Confronta date, destinazioni e operatori, poi prenota direttamente con l’operatore.",
-      "all": "Tutti i viaggi e tour",
+      "all": "Tutti i tour",
       "details": "Dettagli del viaggio",
       "guide": "Guida di viaggio",
       "datesPending": "Date esatte da confermare",
@@ -2041,7 +2041,7 @@
         "long": "15 giorni o più"
       },
       "filters": "Filtri di viaggio",
-      "search": "Cerca viaggi e tour",
+      "search": "Cerca tour",
       "searchHint": "Destinazione, operatore o nome del viaggio",
       "any": "Tutti",
       "month": "Mese di partenza",
@@ -3368,7 +3368,7 @@
         "places": "Luoghi"
       },
       "cruises": "Crociere",
-      "tours": "Viaggi e tour"
+      "tours": "Tour"
     },
     "intents": {
       "knowledge": {
