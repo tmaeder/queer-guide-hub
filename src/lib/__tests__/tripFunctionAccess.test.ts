@@ -73,6 +73,6 @@ describe('contact-form', () => {
     const ip = s.indexOf('checkIpRateLimit(req, "contact-form", 5, 3600)');
     expect(ip).toBeGreaterThan(-1);
     expect(s.indexOf('.insert(')).toBeGreaterThan(ip);
-    expect(s.indexOf('sendEmail(')).toBeGreaterThan(ip);
+    expect(s).not.toContain('sendEmail(');
   });
 });
