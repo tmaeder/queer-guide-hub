@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const useAdminEditModeMock = vi.fn();
+const adminEditModeMock = vi.fn();
 vi.mock('@/hooks/useAdminEditMode', () => ({
-  useAdminEditMode: () => useAdminEditModeMock(),
+  useAdminEditMode: () => adminEditModeMock(),
   AdminEditModeProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
@@ -21,7 +21,7 @@ import '../Editable.impl';
 
 async function renderEditable(element: React.ReactElement) {
   const result = render(element);
-  if (useAdminEditModeMock().isAdmin) {
+  if (adminEditModeMock().isAdmin) {
     await waitFor(() => {
       expect(document.querySelector('[data-editable-field]')).not.toBeNull();
     });
@@ -31,13 +31,13 @@ async function renderEditable(element: React.ReactElement) {
 
 describe('Editable', () => {
   beforeEach(() => {
-    useAdminEditModeMock.mockReset();
+    adminEditModeMock.mockReset();
     saveMock.mockReset();
     inlineSaveHookMock.mockReset();
   });
 
   it('renders children unchanged when user is not admin', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: false,
       altHeld: false,
       pinned: false,
@@ -55,7 +55,7 @@ describe('Editable', () => {
   });
 
   it('keeps disabled admin fields readable without loading save controls', () => {
-    useAdminEditModeMock.mockReturnValue({ isAdmin: true, editMode: true });
+    adminEditModeMock.mockReturnValue({ isAdmin: true, editMode: true });
     render(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello" disabled>
         <a href="/venues">Hello</a>
@@ -67,7 +67,7 @@ describe('Editable', () => {
   });
 
   it('does NOT activate on plain click (admin, but no Alt)', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
@@ -83,7 +83,7 @@ describe('Editable', () => {
   });
 
   it('activates editor on Alt-click for admin', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
@@ -101,7 +101,7 @@ describe('Editable', () => {
   });
 
   it('Esc cancels editing', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
@@ -123,7 +123,7 @@ describe('Editable', () => {
 
   it('Enter triggers save', async () => {
     saveMock.mockResolvedValue({ success: true });
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
@@ -145,7 +145,7 @@ describe('Editable', () => {
 
   it('keeps a failed save visible in the active cell', async () => {
     saveMock.mockResolvedValue({ success: false, error: 'Name is required' });
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
@@ -174,7 +174,7 @@ describe('Editable', () => {
   // The pin is the discoverable equivalent of holding Alt: inline editing used
   // to be reachable ONLY by a key nothing on the page advertised.
   it('activates on a PLAIN click when edit mode is pinned on', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: true,
@@ -191,7 +191,7 @@ describe('Editable', () => {
   });
 
   it('still honours Alt-click while the pin is off', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
@@ -207,7 +207,7 @@ describe('Editable', () => {
   });
 
   it('shows a quiet, keyboard-focusable edit affordance whenever edit mode is on', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: true,
@@ -228,7 +228,7 @@ describe('Editable', () => {
   });
 
   it('opens an admin-table editor with Enter or Space', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
@@ -265,7 +265,7 @@ describe('Editable', () => {
   });
 
   it('draws no affordance and ignores a plain click when edit mode is off', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
