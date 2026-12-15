@@ -1825,7 +1825,8 @@
       "usePasskey": "Passkey verwenden",
       "passkeyWhy": "Nichts zu merken, nichts, was durchsickern kann.",
       "usePassword": "Stattdessen ein Passwort verwenden",
-      "passkeyAfter": "Deinen Passkey fügst du im nächsten Schritt hinzu."
+      "passkeyAfter": "Deinen Passkey fügst du im nächsten Schritt hinzu.",
+      "benefits": "Speichere Orte und Events, plane Reisen und behalte deine Favoriten im Blick. Kostenloses Konto."
     },
     "pronouns": {
       "she/her": "sie/ihr",
@@ -3194,6 +3195,10 @@
       "eyebrow": "Glossar",
       "title": "Die Wörter kennen",
       "seeAll": "Alle Begriffe"
+    },
+    "registration": {
+      "cta": "Kostenloses Konto erstellen",
+      "benefit": "Speichere Orte und Events. Plane deine nächste Reise."
     }
   },
   "header": {

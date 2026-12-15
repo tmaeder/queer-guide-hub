@@ -1660,7 +1660,8 @@
       "usePasskey": "Utiliser une clé d’accès",
       "passkeyWhy": "Rien à retenir, rien à divulguer.",
       "usePassword": "Utiliser plutôt un mot de passe",
-      "passkeyAfter": "Tu ajoutes ta clé d’accès à l’écran suivant."
+      "passkeyAfter": "Tu ajoutes ta clé d’accès à l’écran suivant.",
+      "benefits": "Enregistrez des lieux et événements, planifiez vos voyages et retrouvez vos favoris. Compte gratuit."
     },
     "pronouns": {
       "she/her": "elle",
@@ -3198,6 +3199,10 @@
       "eyebrow": "Glossaire",
       "title": "Connaître les mots",
       "seeAll": "Tous les termes"
+    },
+    "registration": {
+      "cta": "Créer un compte gratuit",
+      "benefit": "Enregistrez des lieux et événements. Préparez votre prochain voyage."
     }
   },
   "header": {

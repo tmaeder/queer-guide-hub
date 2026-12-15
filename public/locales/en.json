@@ -887,7 +887,8 @@
       "usePasskey": "Use a passkey",
       "passkeyWhy": "Nothing to remember, nothing to leak.",
       "usePassword": "Use a password instead",
-      "passkeyAfter": "You add your passkey on the next screen."
+      "passkeyAfter": "You add your passkey on the next screen.",
+      "benefits": "Save places and events, plan trips, and keep your picks together. Free account."
     },
     "pronouns": {
       "she/her": "she/her",
@@ -3445,6 +3446,10 @@
       "eyebrow": "Glossary",
       "title": "Know the words",
       "seeAll": "All terms"
+    },
+    "registration": {
+      "cta": "Create free account",
+      "benefit": "Save places and events. Build your next trip."
     }
   },
   "header": {

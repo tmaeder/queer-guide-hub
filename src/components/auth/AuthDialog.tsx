@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -28,6 +29,10 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
   const { signIn } = useAuth();
   const { toast } = useToast();
   const navigate = useLocalizedNavigate();
+  const location = useLocation();
+  const signupUrl = `/auth?mode=signup&source=auth_dialog&redirect=${encodeURIComponent(
+    location.pathname + location.search + location.hash,
+  )}`;
   const {
     token: captchaToken,
     widget: captcha,
@@ -84,7 +89,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
 
   const goToSignUp = () => {
     onOpenChange(false);
-    navigate('/auth?mode=signup');
+    navigate(signupUrl);
   };
 
   // Dialog can't host the full Signup component cleanly (links, OAuth redirects),
@@ -93,9 +98,9 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
   useEffect(() => {
     if (open && mode === 'signup') {
       onOpenChange(false);
-      navigate('/auth?mode=signup');
+      navigate(signupUrl);
     }
-  }, [open, mode, onOpenChange, navigate]);
+  }, [open, mode, onOpenChange, navigate, signupUrl]);
 
   if (open && mode === 'signup') return null;
 

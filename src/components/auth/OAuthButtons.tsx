@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useSignupFunnel } from '@/hooks/useSignupFunnel';
 import { useTranslation } from 'react-i18next';
+import { AUTH_RETURN_PATH_KEY, sanitizeRedirect } from '@/lib/authRedirect';
 
 interface Props {
   onError?: (msg: string) => void;
@@ -21,6 +22,13 @@ export function OAuthButtons({ onError }: Props) {
 
   const handle = async () => {
     setLoading(true);
+    const redirect = sanitizeRedirect(new URLSearchParams(window.location.search).get('redirect'));
+    try {
+      if (redirect) window.sessionStorage.setItem(AUTH_RETURN_PATH_KEY, redirect);
+      else window.sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+    } catch {
+      // OAuth remains available when storage is blocked.
+    }
     emit('oauth_start', { provider: 'apple' });
     const { error } = await signInWithOAuth('apple');
     if (error) {
@@ -33,17 +41,8 @@ export function OAuthButtons({ onError }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Button
-        type="button"
-        variant="outline"
-        onClick={handle}
-        disabled={loading}
-      >
-        {loading ? (
-          <TrackLoader size={18} className="mr-2" />
-        ) : (
-          <AppleIcon />
-        )}
+      <Button type="button" variant="outline" onClick={handle} disabled={loading}>
+        {loading ? <TrackLoader size={18} className="mr-2" /> : <AppleIcon />}
         {t('auth.oauth.apple', 'Continue with Apple')}
       </Button>
     </div>

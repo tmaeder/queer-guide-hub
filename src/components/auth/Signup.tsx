@@ -268,7 +268,10 @@ export default function Signup({ onBack, redirectTo }: Props) {
     confirm: t('auth.signup.confirmTitle', 'One last thing'),
   };
   const blurbs: Record<Step, string> = {
-    email: t('auth.signup.blurb', 'Free, takes a minute.'),
+    email: t(
+      'auth.signup.benefits',
+      'Save places and events, plan trips, and keep your picks together. Free account.',
+    ),
     password:
       usePasskey === null
         ? t('auth.signup.passkeyBlurb', 'A passkey uses your face, fingerprint or device PIN.')
