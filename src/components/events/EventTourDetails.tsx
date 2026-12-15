@@ -33,6 +33,11 @@ export function EventTourDetails({
       <dl className="grid gap-4 sm:grid-cols-2">
         {[
           [t('events.tour.operator'), tour.source_name],
+          [t('events.tour.typeLabel'), t(`events.tour.type.${tour.tour_type}`)],
+          [
+            t('events.tour.length'),
+            tour.duration_days ? t('events.tour.days', { count: tour.duration_days }) : null,
+          ],
           [
             t('events.tour.destinations'),
             tour.destinations

@@ -25,7 +25,13 @@ function TourPage({ tour }: { tour: TourDeparture }) {
     !!tour.starts_on && (tour.ends_on || tour.starts_on) < new Date().toISOString().slice(0, 10);
   const schedule =
     tourSchedule(tour, i18n.language || 'en') ??
-    t(guide ? 'events.tour.guide' : 'events.tour.onRequestSchedule');
+    t(
+      guide
+        ? 'events.tour.guide'
+        : tour.tour_type === 'day_tour' || tour.tour_type === 'private_trip'
+          ? 'events.tour.onRequestSchedule'
+          : 'events.tour.datesPending',
+    );
   return (
     <SinglePage
       type="event"
