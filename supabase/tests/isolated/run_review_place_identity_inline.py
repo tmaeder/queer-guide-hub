@@ -2,6 +2,7 @@
 """Exercise queue identity decisions, optional notes and stale-record guards locally."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -10,6 +11,7 @@ PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inline.sql'
 GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797353238_guide_review_optional_dates.sql'
 EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797356470_review_event_confirmation_persistence.sql'
+REFERENCE_MIGRATION = ROOT / 'supabase/migrations/99991797357800_review_hidden_region_identity.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
@@ -252,6 +254,81 @@ do $$begin
  or has_function_privilege('anon','api_private.confirm_review_event_liveness(uuid,timestamptz)','execute') then raise exception 'Confirmation helper exposed';end if;
 end$$;
 """
+reference_fixture = r"""
+alter table cities add column seo_indexable boolean default false;
+alter table cities add column slug text default 'tmp-fixture';
+create table geo_places(id uuid primary key,place_type text);
+create table geo_cms_verifications(place_id uuid primary key,status text,checks jsonb);
+create function geo_cms_fingerprint(p_id uuid) returns text language sql stable set search_path=public as $$
+ select md5(jsonb_build_array(c.name,c.country_id,c.latitude,c.longitude,c.wikidata_qid)::text) from cities c where c.id=p_id$$;
+create function api_private.review_inactive_city_unlinked(uuid) returns boolean language sql as $$select false$$;
+create view city_quality_profile as select c.id,
+ case when (c.slug like 'tmp-%' or c.shell_status='placeholder') and c.shell_status not in ('ghost','merged') then 'unresolved_placeholder'
+ when c.shell_status='ghost' then 'archived_non_place' when c.shell_status='merged' then 'merged_redirect'
+ when c.seo_indexable then 'publishable_place' else 'internal_record' end as lifecycle_cohort
+ from cities c left join countries co on co.id=c.country_id;
+do $$begin execute 'create function public._city_quality_full_profile() returns setof city_quality_profile language sql stable set search_path=public as '
+ ||quote_literal(pg_get_viewdef('city_quality_profile'::regclass,true));end$$;
+create or replace function geo_cms_verify(p_id uuid) returns jsonb language plpgsql as $$begin
+ insert into geo_cms_verifications values(p_id,'review',jsonb_build_object('country_match',current_setting('test.country',true)='yes','identity_verified',false))
+ on conflict(place_id) do update set status=excluded.status,checks=excluded.checks;
+ return(select jsonb_build_object('verification_status',status)from geo_cms_verifications where place_id=p_id);
+end$$;
+create or replace function api_private.admin_review_city_context(p_id uuid) returns jsonb language sql as $$
+ select jsonb_build_object('id',c.id,'name',c.name,'country',co.name,'country_code',co.code,
+ 'geography',jsonb_build_object('status',v.status,'checks',v.checks),
+ 'relationship_counts',jsonb_build_object('venues',(select count(*)from venues where city_id=c.id),
+ 'saved_and_private_links',(select count(*)from private_links where city_id=c.id)))
+ from cities c left join countries co on co.id=c.country_id left join geo_cms_verifications v on v.place_id=c.id where c.id=p_id$$;
+set test.country='yes';
+"""
+applicability_source = (ROOT / 'supabase/migrations/20261022180826_review_automatic_resolution.sql').read_text()
+applicability_function = re.search(r'create function api_private\.review_geography_applicability\(\).*?end \$\$;', applicability_source, re.S).group()
+reference_trigger = r"""
+create trigger review_geography_applicability before insert or update on geo_cms_verifications
+ for each row execute function api_private.review_geography_applicability();
+"""
+reference_checks = r"""
+select reset_case();
+insert into geo_places values('00000000-0000-0000-0000-000000000020','city');
+insert into venues values('00000000-0000-0000-0000-000000000050','00000000-0000-0000-0000-000000000020');
+insert into private_links values('00000000-0000-0000-0000-000000000020');
+select expect_error($q$select decide('reference')$q$,'Confirm the affected');
+update cities set seo_indexable=true where name='Placeholder';
+select expect_error($q$select decide('reference','{}',null,true)$q$,'Only unpublished');
+update cities set seo_indexable=false where name='Placeholder';
+set test.country='no';
+select expect_error($q$select decide('reference','{}',null,true)$q$,'Correct the country');
+set test.country='yes';
+select decide('reference','{}',null,true);
+do $$begin
+ if (select active from admin_review_cases)
+ or not exists(select 1 from cities where name='Placeholder' and seo_indexable=false and shell_status='placeholder'
+  and field_provenance#>>'{city_place_audit,status}'='reference_only')
+ or not exists(select 1 from venues where city_id='00000000-0000-0000-0000-000000000020')
+ or not exists(select 1 from private_links where city_id='00000000-0000-0000-0000-000000000020')
+ or not exists(select 1 from geo_cms_verifications where status='not_applicable' and checks->>'identity_verified'='false')
+ or not exists(select 1 from city_quality_profile where id='00000000-0000-0000-0000-000000000020' and lifecycle_cohort='internal_record')
+ or not exists(select 1 from _city_quality_full_profile() where id='00000000-0000-0000-0000-000000000020' and lifecycle_cohort='internal_record')
+ or not exists(select 1 from admin_review_repairs where reason='human_city_identity_reference' and next_value#>>'{classification,status}'='reference_only')
+ then raise exception 'Hidden reference lost links, audit, lifecycle or truthful geographic status';end if;
+end$$;
+set test.country='no';select geo_cms_verify('00000000-0000-0000-0000-000000000020');
+do $$begin if exists(select 1 from geo_cms_verifications where status<>'review')then raise exception 'Reference hid a country conflict';end if;end$$;
+set test.country='yes';
+update cities set name='Changed identity' where name='Placeholder';
+select geo_cms_verify('00000000-0000-0000-0000-000000000020');
+do $$begin
+ if exists(select 1 from geo_cms_verifications where status<>'review')
+ or exists(select 1 from city_quality_profile where id='00000000-0000-0000-0000-000000000020' and lifecycle_cohort<>'unresolved_placeholder')
+ then raise exception 'Reference decision survived an identity change';end if;
+ if has_function_privilege('authenticated','api_private.review_hidden_reference_city(uuid)','execute')then raise exception 'Reference helper exposed';end if;
+end$$;
+select reset_case();
+update cities set field_provenance=jsonb_build_object('city_place_audit',jsonb_build_object('status','reference_only',
+ 'fingerprint',geo_cms_fingerprint(id))) where name='Canonical city';
+select expect_error($q$select decide('merge','{}',null,true)$q$,'cannot receive a city merge');
+"""
 with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
     data = str(Path(tmp) / 'data')
     socket_dir = os.environ.get('PG_TEST_SOCKET_DIR', tmp)
@@ -263,9 +340,11 @@ with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
         guide_sql = GUIDE_MIGRATION.read_text()
         event_sql = EVENT_MIGRATION.read_text()
         event_schema = event_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
-        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks, text=True, capture_output=True)
+        reference_schema = reference_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        reference_sql = REFERENCE_MIGRATION.read_text()
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks+reference_schema+applicability_function+reference_trigger+reference_sql+reference_sql+reference_checks, text=True, capture_output=True)
         if result.returncode:
-            raise RuntimeError(result.stderr)
-        print('PASS: event confirmation persists freshness with version/source/permission guards; optional notes and guide dates; place decisions, private links and idempotence')
+            raise RuntimeError(result.stdout[-2500:] + result.stderr)
+        print('PASS: hidden references preserve links and country/identity guards; event freshness; optional notes/guide dates; place decisions and idempotence')
     finally:
         subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)

@@ -93,3 +93,57 @@ it('prevents archiving linked records even after confirmation', () => {
   expect(screen.getByRole('button', { name: 'Archive unused placeholder' })).toBeDisabled();
   expect(mocks.save).not.toHaveBeenCalled();
 });
+it('keeps linked non-city reference hidden with explicit confirmation and optional note', async () => {
+  const saved = vi.fn();
+  render(
+    <CityIdentityReview
+      item={item}
+      city={{ ...city, shell_status: 'placeholder', seo_indexable: false }}
+      fingerprint="fp"
+      busy={false}
+      onSaved={saved}
+    />,
+  );
+  fireEvent.change(screen.getByRole('combobox', { name: 'Place identity outcome' }), {
+    target: { value: 'reference' },
+  });
+  const button = screen.getByRole('button', { name: 'Keep hidden reference' });
+  expect(button).toBeDisabled();
+  expect(screen.getByText(/All 1 linked records stay in place/)).toBeVisible();
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(button);
+  await waitFor(() => expect(saved).toHaveBeenCalledWith(true));
+  expect(mocks.save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      outcome: 'reference',
+      confirm: true,
+      notes: '',
+      fingerprint: 'fp',
+      updatedAt: 'stamp',
+    }),
+  );
+});
+it('blocks hidden reference when country mismatches and condenses long description', () => {
+  render(
+    <CityIdentityReview
+      item={item}
+      city={{
+        ...city,
+        seo_indexable: false,
+        shell_status: 'placeholder',
+        geography: { checks: { country_match: false } },
+        description: 'Queensland is a state. Longer supporting description.',
+      }}
+      fingerprint="fp"
+      busy={false}
+      onSaved={vi.fn()}
+    />,
+  );
+  expect(screen.getByText('Queensland is a state.')).toBeVisible();
+  expect(screen.getByText('Longer supporting description.')).not.toBeVisible();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Place identity outcome' }), {
+    target: { value: 'reference' },
+  });
+  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.getByRole('button', { name: 'Keep hidden reference' })).toBeDisabled();
+});

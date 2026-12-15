@@ -123,7 +123,7 @@ export interface CityIdentityDecision {
   caseId: string;
   fingerprint: string;
   updatedAt: string;
-  outcome: 'correct' | 'confirm' | 'merge' | 'archive';
+  outcome: 'correct' | 'confirm' | 'merge' | 'archive' | 'reference';
   fields?: Record<string, unknown>;
   targetId?: string;
   targetUpdatedAt?: string;
