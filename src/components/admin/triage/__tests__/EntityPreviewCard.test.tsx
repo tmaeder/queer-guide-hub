@@ -6,6 +6,58 @@ import { render, screen } from '@testing-library/react';
 import { EntityPreviewCard } from '../EntityPreviewCard';
 
 describe('EntityPreviewCard', () => {
+  it('shows the actual target of a tag suggestion using a singular source type', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          {
+            queue_type: 'tags',
+            entity_table: 'event',
+            title: 'berlin',
+            meta: { reason: 'Check source' },
+          } as never
+        }
+        entityData={{ name: 'Berlin Pride opening', description: 'Target event details' }}
+      />,
+    );
+    expect(screen.getByText('Berlin Pride opening')).toBeVisible();
+    expect(screen.getByText('Target event details')).toBeVisible();
+    expect(screen.getByText('Check source')).toBeVisible();
+  });
+  it('shows identical article prose once and keeps differing proposed prose visible', () => {
+    const item = {
+      queue_type: 'news-quality',
+      entity_table: 'news_articles',
+      title: 'Article',
+      meta: {},
+    } as never;
+    const { rerender } = render(
+      <EntityPreviewCard
+        item={item}
+        entityData={{
+          content: 'Current article text.',
+          quality_decision: { reason: 'Check sourcing', cleaned_body: 'Current article text.' },
+        }}
+      />,
+    );
+    expect(screen.getAllByText('Current article text.')).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Article quality findings' })).not.toHaveTextContent(
+      'Current article text.',
+    );
+    rerender(
+      <EntityPreviewCard
+        item={item}
+        entityData={{
+          content: 'Current article text.',
+          quality_decision: { reason: 'Check sourcing', cleaned_body: 'Changed article text.' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Proposed article text' })).toHaveTextContent(
+      'Changed article text.',
+    );
+    expect(screen.getAllByText('Current article text.')).toHaveLength(1);
+  });
   it('shows actual guide prose for CMS publication review', () => {
     render(
       <EntityPreviewCard

@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
+import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
 
 export function useEntityData(item: TriageItem) {
   const entityId = item.entity_id;
-  const entityTable = item.entity_table;
+  const entityTable = reviewEntityTable(item.entity_table);
   const validTables = [
     'venues',
     'events',

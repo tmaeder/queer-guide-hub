@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import type { ReviewItem } from './useAdminReview';
+import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
 
 const TABLES = new Set([
   'venues',
@@ -34,7 +35,7 @@ export function useReviewContext(
   enabled = true,
 ) {
   const { user } = useAuth();
-  const table = item.entity_table === 'tag' ? 'unified_tags' : item.entity_table;
+  const table = reviewEntityTable(item.entity_table);
   const proposed = item.meta?.org as { id?: string } | undefined;
   const relatedTable =
     item.queue_type === 'group-requests'

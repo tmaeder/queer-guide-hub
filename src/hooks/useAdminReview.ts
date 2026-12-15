@@ -144,6 +144,35 @@ export function useAdminReview(filters: ReviewFilters) {
       const data = rawData as ReviewPage | null;
       if (error) throw new Error(error.message);
       if (!data) throw new Error('The review queue returned no data. Please retry.');
+      const guideIds = data.items
+        .filter(
+          (item) =>
+            item.queue_type === 'content' &&
+            item.entity_table === 'guides' &&
+            item.title === 'guides content' &&
+            item.entity_id,
+        )
+        .map((item) => item.entity_id!);
+      if (guideIds.length) {
+        const result = await untypedFrom('guides')
+          .select('*')
+          .in('id', guideIds)
+          .abortSignal(signal);
+        if (result.error) throw new Error(result.error.message);
+        const guides = new Map<string, Record<string, unknown>>();
+        for (const guide of (result.data ?? []) as Record<string, unknown>[]) {
+          if (typeof guide.id !== 'string') continue;
+          guides.set(guide.id, guide);
+          qc.setQueryData(['entity-preview', 'guides', guide.id], guide);
+        }
+        data.items = data.items.map((item) => {
+          const guide =
+            item.entity_table === 'guides' && item.entity_id ? guides.get(item.entity_id) : null;
+          return item.title === 'guides content' && typeof guide?.title === 'string'
+            ? { ...item, title: guide.title }
+            : item;
+        });
+      }
       qc.setQueryData<ReviewSummary>(['admin-review-summary', user?.id], (old) =>
         old && Date.parse(old.updated_at) > Date.parse(data.updated_at)
           ? old
