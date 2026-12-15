@@ -16,7 +16,7 @@ export function isTagProbe(value: unknown): value is keyof typeof FIXTURES {
   return typeof value === 'string' && Object.hasOwn(FIXTURES, value)
 }
 
-export function buildTagProbe(id: keyof typeof FIXTURES) {
+export function buildTagProbe(id: keyof typeof FIXTURES, retrievedAt = new Date().toISOString()) {
   const fixture = FIXTURES[id]
   const context: Context = {
     item: { queue_type: 'tags', title: fixture.tag, risk: 'integrity' },
@@ -31,5 +31,5 @@ export function buildTagProbe(id: keyof typeof FIXTURES) {
     ], urls: ['https://example.org/' + id], input_hash: 'synthetic',
   }
   return { context, expectedApproval: fixture.approve, request: buildQuestions(context, [{ url: 'https://example.org/' + id,
-    retrieved_at: new Date().toISOString(), kind: 'public_source', text: fixture.source }]) }
+    retrieved_at: retrievedAt, kind: 'public_source', text: fixture.source }]) }
 }

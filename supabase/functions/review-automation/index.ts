@@ -80,7 +80,9 @@ Deno.serve(async req => {
           const decision = decide(fixture.context, evaluation)
           return jsonResponse({ success: (decision.candidate?.id === 'approve_tag') === fixture.expectedApproval,
             probe: 'tag_assignment', fixture: body.tag_probe, expected_approval: fixture.expectedApproval,
-            selected: decision.candidate?.id ?? null, blocker: decision.blocker, request: fixture.request, evaluation }, 200, req)
+            selected: decision.candidate?.id ?? null, blocker: decision.blocker, evaluation,
+            model: fixture.request.model, retrieved_at: fixture.request.state.fetched_sources[0].retrieved_at,
+            request: fixture.request }, 200, req)
         }
         if (body.translation_probe !== undefined) {
           const fixture = body.translation_probe
