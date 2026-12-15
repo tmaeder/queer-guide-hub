@@ -18,7 +18,7 @@ async function compile(overrides = {}, factOverrides = {}) {
   await writeFile(join(root,'reviewed',entry.slug+'.json'),JSON.stringify(copy));
   try {
     await execute(process.execPath,[command,'--input',join(root,'input.json'),'--reviewed',join(root,'reviewed'),'--output',join(root,'out')]);
-    return {sql:await readFile(join(root,'out','kinktionary_explainers_01.sql'),'utf8'),publication:JSON.parse(await readFile(join(root,'out','publication.json'),'utf8'))};
+    return {sql:await readFile(join(root,'out','kinktionary_explainers_01.sql'),'utf8'),aliasSql:await readFile(join(root,'out','kinktionary_canonical_aliases.sql'),'utf8'),publication:JSON.parse(await readFile(join(root,'out','publication.json'),'utf8'))};
   } finally { await rm(root,{recursive:true,force:true}); }
 }
 test('compiles valid PostgreSQL and preserves quotes, identity guard and uncertainty source gate',async()=>{
@@ -66,6 +66,25 @@ test('the PostgreSQL identity guard accepts regenerated IDs but rejects a differ
     await database.exec(guard);
     await database.query('insert into public.unified_tags values($1,$2,$3)', ['00000000-0000-0000-0000-000000000002', 'test-vocabulary', 'An unrelated concept']);
     await assert.rejects(database.exec(guard), /Canonical identity changed since capture/);
+  } finally {
+    await database.close();
+  }
+});
+
+test('redirect sequence repair handles explicit snapshot IDs without rewinding a newer counter', { skip: !process.env.PGLITE_MODULE }, async () => {
+  const { PGlite } = await import(pathToFileURL(process.env.PGLITE_MODULE).href);
+  const database = new PGlite();
+  try {
+    const { aliasSql } = await compile();
+    const repair = aliasSql.match(/do \$sequence\$[\s\S]*?end \$sequence\$;/)[0];
+    await database.exec('create table public.tag_slug_redirects(id bigserial primary key,old_slug text); insert into public.tag_slug_redirects(id) values(1),(2),(3);');
+    await database.exec(repair);
+    let result = await database.query("insert into public.tag_slug_redirects(old_slug) values('first') returning id");
+    assert.equal(Number(result.rows[0].id),4);
+    await database.exec("select setval(pg_get_serial_sequence('public.tag_slug_redirects','id'),100,true)");
+    await database.exec(repair);
+    result = await database.query("insert into public.tag_slug_redirects(old_slug) values('second') returning id");
+    assert.equal(Number(result.rows[0].id),101);
   } finally {
     await database.close();
   }

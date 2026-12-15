@@ -214,6 +214,21 @@ select t.id,n.name,n.slug,'synonym','approved' from _kink_alias n join public.un
 on conflict(alias_slug) do update set canonical_tag_id=excluded.canonical_tag_id,alias_name=excluded.alias_name,review_status='approved';
 update public.tag_aliases a set review_status='approved' from _kink_alias n,public.unified_tags t
 where a.alias_slug=n.slug and t.slug=n.target and a.canonical_tag_id=t.id;
+-- Cached snapshots can contain explicit IDs while their sequence still starts at 1.
+do $sequence$
+declare sequence_name regclass; last_id bigint; highest_id bigint; sequence_called boolean;
+begin
+ select pg_get_serial_sequence('public.tag_slug_redirects','id')::regclass into sequence_name;
+ if sequence_name is not null then
+  lock table public.tag_slug_redirects in share row exclusive mode;
+  execute format('select last_value,is_called from %s',sequence_name) into last_id,sequence_called;
+  select max(id) into highest_id from public.tag_slug_redirects;
+  if highest_id is not null and (highest_id>last_id or (highest_id=last_id and not sequence_called)) then
+   perform setval(sequence_name,highest_id,true);
+  end if;
+ end if;
+end $sequence$;
+
 insert into public.tag_slug_redirects(old_slug,new_slug,tag_id)
 select n.slug,n.target,t.id from _kink_alias n join public.unified_tags t on t.slug=n.target
 where n.slug<>n.target and not exists(select 1 from public.unified_tags d where d.slug=n.slug and d.status='active')
