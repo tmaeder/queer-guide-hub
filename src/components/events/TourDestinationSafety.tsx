@@ -45,13 +45,13 @@ export function TourDestinationSafety({ codes }: { codes: string[] }) {
               <li key={country.id} className="text-sm">
                 <span className="font-semibold">
                   {t(`events.cruise.safety.${key}`, {
-                    country: tourDestinationLabel(country.name, i18n.language || 'en'),
+                    country: tourDestinationLabel(country.name, i18n.language || 'en', t),
                   })}
                 </span>{' '}
                 {country.slug && (
                   <LocalizedLink to={`/country/${country.slug}`}>
                     {t('events.cruise.safety.countryLink', {
-                      country: tourDestinationLabel(country.name, i18n.language || 'en'),
+                      country: tourDestinationLabel(country.name, i18n.language || 'en', t),
                     })}
                   </LocalizedLink>
                 )}

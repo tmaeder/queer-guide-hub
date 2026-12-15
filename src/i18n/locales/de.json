@@ -2245,7 +2245,21 @@
       "operatorPrice": "Preis beim Anbieter: {{price}}",
       "calendarEvent": "Kalendereintrag ansehen",
       "notFound": "Reise nicht verfügbar",
-      "notFoundDescription": "Reise nicht gefunden, unveröffentlicht oder nur nach Anmeldung verfügbar."
+      "notFoundDescription": "Reise nicht gefunden, unveröffentlicht oder nur nach Anmeldung verfügbar.",
+      "destinationNames": {
+        "africa": "Afrika",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Karibik (Bezeichnung im Kalender)",
+        "shoreExcursions": "Landausflüge bei Kreuzfahrten",
+        "indochina": "Indochina",
+        "leewardWindward": "Leeward- und Windward-Inseln",
+        "mediterranean": "Mittelmeer",
+        "rhine": "Rhein",
+        "scotland": "Schottland",
+        "dalmatia": "Dalmatien",
+        "ionianSea": "Ionisches Meer",
+        "aeolianIslands": "Äolische Inseln"
+      }
     }
   },
   "venues": {

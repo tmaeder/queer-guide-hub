@@ -2098,7 +2098,21 @@
       "operatorPrice": "Цена организатора: {{price}}",
       "calendarEvent": "Посмотреть событие в календаре",
       "notFound": "Поездка недоступна",
-      "notFoundDescription": "Поездка не найдена, не опубликована или доступна только после входа."
+      "notFoundDescription": "Поездка не найдена, не опубликована или доступна только после входа.",
+      "destinationNames": {
+        "africa": "Африка",
+        "alaska": "Аляска",
+        "caribbeanCalendar": "Карибы (название в календаре)",
+        "shoreExcursions": "Береговые экскурсии в круизе",
+        "indochina": "Индокитай",
+        "leewardWindward": "Подветренные и Наветренные острова",
+        "mediterranean": "Средиземноморье",
+        "rhine": "Рейн",
+        "scotland": "Шотландия",
+        "dalmatia": "Далмация",
+        "ionianSea": "Ионическое море",
+        "aeolianIslands": "Липарские острова"
+      }
     }
   },
   "venues": {

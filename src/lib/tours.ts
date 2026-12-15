@@ -259,7 +259,28 @@ const DESTINATION_COUNTRIES: Record<string, string> = {
   Malawi: 'MW',
 };
 
-export function tourDestinationLabel(destination: string, locale: string): string {
+const DESTINATION_REGIONS: Record<string, string> = {
+  Africa: 'africa',
+  Alaska: 'alaska',
+  'Caribbean (calendar label)': 'caribbeanCalendar',
+  'Cruise shore excursions': 'shoreExcursions',
+  Indochina: 'indochina',
+  'Leeward and Windward Islands': 'leewardWindward',
+  Mediterranean: 'mediterranean',
+  'Rhine River': 'rhine',
+  Scotland: 'scotland',
+  Dalmatia: 'dalmatia',
+  'Ionian Sea': 'ionianSea',
+  Aeolian: 'aeolianIslands',
+};
+
+export function tourDestinationLabel(
+  destination: string,
+  locale: string,
+  translate?: (key: string) => string,
+): string {
+  const region = DESTINATION_REGIONS[destination];
+  if (region && translate) return translate(`events.tour.destinationNames.${region}`);
   const code = DESTINATION_COUNTRIES[destination];
   return code
     ? new Intl.DisplayNames([locale], { type: 'region' }).of(code) || destination

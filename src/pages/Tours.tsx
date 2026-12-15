@@ -52,7 +52,7 @@ export default function Tours() {
       label: t('events.tour.destinations'),
       options: (query.data?.destinations ?? []).map((value) => ({
         value,
-        label: tourDestinationLabel(value, i18n.language || 'en'),
+        label: tourDestinationLabel(value, i18n.language || 'en', t),
       })),
     },
     {

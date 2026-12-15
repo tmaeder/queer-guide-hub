@@ -2062,7 +2062,21 @@
       "operatorPrice": "운영사 가격: {{price}}",
       "calendarEvent": "캘린더 일정 보기",
       "notFound": "여행을 볼 수 없습니다",
-      "notFoundDescription": "여행을 찾을 수 없거나 미공개 상태이거나 로그인이 필요합니다."
+      "notFoundDescription": "여행을 찾을 수 없거나 미공개 상태이거나 로그인이 필요합니다.",
+      "destinationNames": {
+        "africa": "아프리카",
+        "alaska": "알래스카",
+        "caribbeanCalendar": "카리브해(달력의 표기)",
+        "shoreExcursions": "크루즈 기항지 관광",
+        "indochina": "인도차이나",
+        "leewardWindward": "리워드 제도와 윈드워드 제도",
+        "mediterranean": "지중해",
+        "rhine": "라인강",
+        "scotland": "스코틀랜드",
+        "dalmatia": "달마티아",
+        "ionianSea": "이오니아해",
+        "aeolianIslands": "에올리에 제도"
+      }
     }
   },
   "venues": {

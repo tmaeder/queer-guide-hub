@@ -2066,7 +2066,21 @@
       "operatorPrice": "Prix du prestataire : {{price}}",
       "calendarEvent": "Voir dans le calendrier",
       "notFound": "Voyage indisponible",
-      "notFoundDescription": "Voyage introuvable, non publié ou accessible uniquement après connexion."
+      "notFoundDescription": "Voyage introuvable, non publié ou accessible uniquement après connexion.",
+      "destinationNames": {
+        "africa": "Afrique",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Caraïbes (intitulé du calendrier)",
+        "shoreExcursions": "Excursions en escale",
+        "indochina": "Indochine",
+        "leewardWindward": "Îles Sous-le-Vent et du Vent",
+        "mediterranean": "Méditerranée",
+        "rhine": "Rhin",
+        "scotland": "Écosse",
+        "dalmatia": "Dalmatie",
+        "ionianSea": "Mer Ionienne",
+        "aeolianIslands": "Îles Éoliennes"
+      }
     }
   },
   "venues": {

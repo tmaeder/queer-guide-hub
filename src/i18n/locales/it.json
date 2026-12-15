@@ -2062,7 +2062,21 @@
       "operatorPrice": "Prezzo del tour operator: {{price}}",
       "calendarEvent": "Vedi evento nel calendario",
       "notFound": "Viaggio non disponibile",
-      "notFoundDescription": "Viaggio non trovato, non pubblicato o disponibile solo dopo accesso."
+      "notFoundDescription": "Viaggio non trovato, non pubblicato o disponibile solo dopo accesso.",
+      "destinationNames": {
+        "africa": "Africa",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Caraibi (dicitura sul calendario)",
+        "shoreExcursions": "Escursioni durante la crociera",
+        "indochina": "Indocina",
+        "leewardWindward": "Isole Sottovento e Sopravento",
+        "mediterranean": "Mediterraneo",
+        "rhine": "Reno",
+        "scotland": "Scozia",
+        "dalmatia": "Dalmazia",
+        "ionianSea": "Mar Ionio",
+        "aeolianIslands": "Isole Eolie"
+      }
     }
   },
   "venues": {

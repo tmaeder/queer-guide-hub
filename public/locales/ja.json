@@ -2062,7 +2062,21 @@
       "operatorPrice": "主催者の料金：{{price}}",
       "calendarEvent": "カレンダーのイベントを見る",
       "notFound": "旅行を表示できません",
-      "notFoundDescription": "旅行が見つからないか、未公開、またはログインが必要です。"
+      "notFoundDescription": "旅行が見つからないか、未公開、またはログインが必要です。",
+      "destinationNames": {
+        "africa": "アフリカ",
+        "alaska": "アラスカ",
+        "caribbeanCalendar": "カリブ海地域（カレンダー表記）",
+        "shoreExcursions": "クルーズの寄港地観光",
+        "indochina": "インドシナ",
+        "leewardWindward": "リーワード諸島とウィンドワード諸島",
+        "mediterranean": "地中海",
+        "rhine": "ライン川",
+        "scotland": "スコットランド",
+        "dalmatia": "ダルマチア",
+        "ionianSea": "イオニア海",
+        "aeolianIslands": "エオリア諸島"
+      }
     }
   },
   "venues": {

@@ -1289,7 +1289,21 @@
       "operatorPrice": "Operator price: {{price}}",
       "calendarEvent": "View calendar event",
       "notFound": "Trip unavailable",
-      "notFoundDescription": "Trip missing, unpublished, or available only after sign-in."
+      "notFoundDescription": "Trip missing, unpublished, or available only after sign-in.",
+      "destinationNames": {
+        "africa": "Africa",
+        "alaska": "Alaska",
+        "caribbeanCalendar": "Caribbean (calendar label)",
+        "shoreExcursions": "Cruise shore excursions",
+        "indochina": "Indochina",
+        "leewardWindward": "Leeward and Windward Islands",
+        "mediterranean": "Mediterranean",
+        "rhine": "Rhine River",
+        "scotland": "Scotland",
+        "dalmatia": "Dalmatia",
+        "ionianSea": "Ionian Sea",
+        "aeolianIslands": "Aeolian Islands"
+      }
     }
   },
   "venues": {

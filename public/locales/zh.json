@@ -2062,7 +2062,21 @@
       "operatorPrice": "运营商价格：{{price}}",
       "calendarEvent": "查看日历活动",
       "notFound": "行程不可用",
-      "notFoundDescription": "未找到行程、尚未发布，或仅登录后可查看。"
+      "notFoundDescription": "未找到行程、尚未发布，或仅登录后可查看。",
+      "destinationNames": {
+        "africa": "非洲",
+        "alaska": "阿拉斯加",
+        "caribbeanCalendar": "加勒比地区（日历中的名称）",
+        "shoreExcursions": "邮轮岸上观光",
+        "indochina": "印度支那",
+        "leewardWindward": "背风群岛和向风群岛",
+        "mediterranean": "地中海",
+        "rhine": "莱茵河",
+        "scotland": "苏格兰",
+        "dalmatia": "达尔马提亚",
+        "ionianSea": "爱奥尼亚海",
+        "aeolianIslands": "伊奥利亚群岛"
+      }
     }
   },
   "venues": {

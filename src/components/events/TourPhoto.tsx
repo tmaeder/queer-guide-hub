@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Image } from '@/components/ui/Image';
 import { Compass } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import type { TourDeparture, TourImageMetadata } from '@/lib/tours';
+import { tourDestinationLabel, type TourDeparture, type TourImageMetadata } from '@/lib/tours';
 import { localizedField } from '@/lib/localizeContent';
 
 export function TourPhotoCredit({
@@ -12,7 +12,7 @@ export function TourPhotoCredit({
   metadata?: TourImageMetadata | null;
   className?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!metadata?.credit) return null;
   const linkClass = 'relative z-10 underline decoration-border underline-offset-2';
   const credit = t('events.tour.photoSource', { source: metadata.credit });
@@ -21,7 +21,10 @@ export function TourPhotoCredit({
       {metadata.kind === 'destination' && (
         <>
           {t('events.tour.destinationPhoto')}
-          {metadata.location_name ? ` (${metadata.location_name})` : ''} ·{' '}
+          {metadata.location_name
+            ? ` (${tourDestinationLabel(metadata.location_name, i18n.language || 'en', t)})`
+            : ''}{' '}
+          ·{' '}
         </>
       )}
       {metadata.source_url ? (

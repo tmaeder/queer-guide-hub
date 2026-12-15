@@ -230,7 +230,7 @@ export default function EventDetail() {
   const originalCountryName = effectiveCountry?.name ?? event?.country ?? null;
   const countryName =
     tourDeparture && originalCountryName
-      ? tourDestinationLabel(originalCountryName, i18n.language || 'en')
+      ? tourDestinationLabel(originalCountryName, i18n.language || 'en', t)
       : originalCountryName;
   const cityLink = event?.cities?.id ? `/city/${event.cities.slug || event.cities.id}` : null;
   const countryLink = effectiveCountry?.id

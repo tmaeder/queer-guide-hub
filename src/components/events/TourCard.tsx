@@ -47,7 +47,7 @@ export function TourCard({
           <div>
             <p className="mb-2 text-13 text-muted-foreground">
               {tour.destinations
-                .map((value) => tourDestinationLabel(value, i18n.language || 'en'))
+                .map((value) => tourDestinationLabel(value, i18n.language || 'en', t))
                 .join(' · ')}
             </p>
             <h3 className="text-title font-bold leading-tight">{title}</h3>
@@ -85,7 +85,7 @@ export function TourCard({
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {t('events.tour.legalRiskCountries', {
                 countries: warnings
-                  .map((item) => tourDestinationLabel(item.country.name, locale))
+                  .map((item) => tourDestinationLabel(item.country.name, locale, t))
                   .join(', '),
               })}
             </p>

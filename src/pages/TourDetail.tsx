@@ -51,7 +51,7 @@ function TourPage({ tour }: { tour: TourDeparture }) {
           <p className="font-semibold">{schedule}</p>
           <p>
             {tour.destinations
-              .map((value) => tourDestinationLabel(value, i18n.language || 'en'))
+              .map((value) => tourDestinationLabel(value, i18n.language || 'en', t))
               .join(' · ')}
           </p>
           {!past && !guide && (

@@ -41,7 +41,7 @@ export function EventTourDetails({
           [
             t('events.tour.destinations'),
             tour.destinations
-              .map((value) => tourDestinationLabel(value, i18n.language || 'en'))
+              .map((value) => tourDestinationLabel(value, i18n.language || 'en', t))
               .join(' · '),
           ],
           [t('events.tour.packageDates'), tourSchedule(tour, locale)],

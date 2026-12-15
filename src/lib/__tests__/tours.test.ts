@@ -89,5 +89,10 @@ describe('tour currency and language integration', () => {
   it('localizes destination labels without changing filter values', () => {
     expect(tourDestinationLabel('Germany', 'de')).toBe('Deutschland');
     expect(tourDestinationLabel('Cape Town', 'de')).toBe('Cape Town');
+    expect(
+      tourDestinationLabel('Scotland', 'de', (key) =>
+        key === 'events.tour.destinationNames.scotland' ? 'Schottland' : key,
+      ),
+    ).toBe('Schottland');
   });
 });

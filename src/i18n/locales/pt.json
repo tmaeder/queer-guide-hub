@@ -2062,7 +2062,21 @@
       "operatorPrice": "Preço do operador: {{price}}",
       "calendarEvent": "Ver evento no calendário",
       "notFound": "Viagem indisponível",
-      "notFoundDescription": "Viagem não encontrada, não publicada ou disponível apenas após iniciar sessão."
+      "notFoundDescription": "Viagem não encontrada, não publicada ou disponível apenas após iniciar sessão.",
+      "destinationNames": {
+        "africa": "África",
+        "alaska": "Alasca",
+        "caribbeanCalendar": "Caribe (nome no calendário)",
+        "shoreExcursions": "Excursões em escala",
+        "indochina": "Indochina",
+        "leewardWindward": "Ilhas de Sotavento e de Barlavento",
+        "mediterranean": "Mediterrâneo",
+        "rhine": "Rio Reno",
+        "scotland": "Escócia",
+        "dalmatia": "Dalmácia",
+        "ionianSea": "Mar Jônico",
+        "aeolianIslands": "Ilhas Eólias"
+      }
     }
   },
   "venues": {
