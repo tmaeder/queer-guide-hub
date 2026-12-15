@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { i18nWriteProblems } from '../../../scripts/lib/i18n-write-signals.mjs';
@@ -17,9 +17,17 @@ const ts = readFileSync(
   join(process.cwd(), 'supabase/functions/_shared/ai-suggestions.ts'),
   'utf8',
 );
+const migrationsDirectory = join(process.cwd(), 'supabase/migrations');
+const tourMigration = readdirSync(migrationsDirectory).find((name) =>
+  name.endsWith('_trips_tours_presentation_schema.sql'),
+)!;
+const currentMergeSql = readFileSync(join(migrationsDirectory, tourMigration), 'utf8');
 
 const sqlPairs = (): string[] => {
-  const values = sql.slice(sql.indexOf('from (values'), sql.indexOf(') as a(tbl, fld)'));
+  const values = currentMergeSql.slice(
+    currentMergeSql.indexOf('from (values'),
+    currentMergeSql.indexOf(') as a(tbl, fld)'),
+  );
   return [...values.matchAll(/\('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => `${m[1]}.${m[2]}`).sort();
 };
 

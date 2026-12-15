@@ -308,6 +308,7 @@ const TRANSLATION_FIELDS: Record<string, Set<string>> = {
   cities: new Set(['name', 'description']),
   countries: new Set(['name', 'description']),
   events: new Set(['title', 'description']),
+  tour_departures: new Set(['title', 'description']),
   news_articles: new Set(['title']),
   marketplace_listings: new Set(['title', 'description']),
 }

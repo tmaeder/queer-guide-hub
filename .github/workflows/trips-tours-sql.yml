@@ -33,8 +33,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Verify import, cruise reuse and access rules
         run: |
-          schema=$(find supabase/migrations -name '*_trips_tours_schema.sql' -print -quit)
-          test -n "$schema"
-          migration=$(find supabase/migrations -name '*_trips_tours.sql' -print -quit)
-          test -n "$migration"
-          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql -f "$schema" -f "$migration" -f tests/sql/tours/assertions.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql
+          for migration in supabase/migrations/*_trips_tours*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/assertions.sql

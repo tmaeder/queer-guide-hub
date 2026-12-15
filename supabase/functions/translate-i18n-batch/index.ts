@@ -99,6 +99,11 @@ const TABLE_FIELDS: Record<
     sources: ['title', 'description'],
     i18n_map: { title: 'title_i18n', description: 'description_i18n' },
   },
+  tour_departures: {
+    id_field: 'id',
+    sources: ['title', 'description'],
+    i18n_map: { title: 'title_i18n', description: 'description_i18n' },
+  },
   news_articles: {
     id_field: 'id',
     sources: ['title'],
@@ -175,6 +180,11 @@ Deno.serve(async (req) => {
     const batchLimit = Math.min(body.batch_limit ?? 25, 50)
     const dryRun = body.dry_run === true
 
+    if (body.table === 'tour_departures' && !dryRun) {
+      const { error } = await supabase.rpc('reuse_tour_translations', { p_field: field, p_locale: body.locale })
+      if (error) return errorResponse(error.message, 500, req)
+    }
+
     // Optional quality gate (unified_tags only): translate good content first.
     const qualityGated = body.table === 'unified_tags' && typeof body.min_quality === 'number'
 
@@ -215,9 +225,10 @@ Deno.serve(async (req) => {
     if (body.table === 'cities') query = query.eq('seo_indexable', true)
     if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
     if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
+    if (body.table === 'tour_departures') query = query.eq('published', true)
     if (body.table === 'personalities') query = query.eq('visibility', 'public')
     if (body.table === 'unified_tags') query = query.is('merged_into_id', null)
-    else query = query.is('duplicate_of_id', null)
+    else if (body.table !== 'tour_departures') query = query.is('duplicate_of_id', null)
     query = qualityGated
       ? query.order('quality_score', { ascending: false, nullsFirst: false })
       : query.order('updated_at', { ascending: true, nullsFirst: false })
@@ -238,8 +249,10 @@ Deno.serve(async (req) => {
     // Skip translations already being applied for this locale and field
     // (also enforced at DB level by the partial unique
     // index from migration 20260429270000).
-    let pending: Row[] = candidates
-    if (candidates.length > 0) {
+    let pending: Row[] = body.table === 'tour_departures'
+      ? [...new Map(candidates.map((row) => [String(row[field]), row])).values()]
+      : candidates
+    if (pending.length > 0) {
       const ids = candidates.map((r: Row) => r[cfg.id_field] as string)
       const { data: existing } = await supabase
         .from('ai_suggestions')
@@ -269,7 +282,7 @@ Deno.serve(async (req) => {
           })
           .map((e) => e.entity_id),
       )
-      pending = candidates.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
+      pending = pending.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
     }
 
     if (pending.length === 0) {
