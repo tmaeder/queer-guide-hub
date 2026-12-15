@@ -33,7 +33,7 @@ import {
 } from '../_shared/supabase-client.ts'
 import { anthropicMessages } from '../_shared/anthropic-shim.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
-import { applySuggestion, insertSuggestion } from '../_shared/ai-suggestions.ts'
+import { insertSuggestion } from '../_shared/ai-suggestions.ts'
 import { decodeHtmlEntities } from '../_shared/news-quality/sanitize.ts'
 import { isSenseCategory } from '../_shared/tag-style.ts'
 import { TRANSLATION_LOCALES } from '../_shared/locales.ts'
@@ -200,19 +200,12 @@ Deno.serve(async (req) => {
     // that has no reliable target in another language.
     const senseGated = body.table === 'unified_tags' && field === 'name'
 
-    // A city or country description carries the destination's legal and
-    // safety picture. In a criminalizing or death-penalty country an
-    // unreviewed machine translation is not published: it is stored as a
-    // pending suggestion and the reader keeps the reviewed English.
-    const riskGated =
-      field === 'description' && (body.table === 'cities' || body.table === 'countries')
     const selectCols = [
       cfg.id_field,
       field,
       i18nCol,
       qualityGated ? 'quality_score' : null,
       senseGated ? 'category' : null,
-      riskGated && body.table === 'cities' ? 'country_id' : null,
     ]
       .filter(Boolean)
       .join(', ')
@@ -232,6 +225,9 @@ Deno.serve(async (req) => {
     if (body.table === 'cities') query = query.eq('seo_indexable', true)
     if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
     if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
+    if (body.table === 'personalities') query = query.eq('visibility', 'public')
+    if (body.table === 'unified_tags') query = query.is('merged_into_id', null)
+    else query = query.is('duplicate_of_id', null)
     query = qualityGated
       ? query.order('quality_score', { ascending: false, nullsFirst: false })
       : query.order('updated_at', { ascending: true, nullsFirst: false })
@@ -249,9 +245,8 @@ Deno.serve(async (req) => {
       return !i18n[body.locale]
     })
 
-    // Skip items that already have a non-terminal translation suggestion for
-    // this (locale, field). Avoids burning LLM tokens on items the reviewer
-    // hasn't touched yet (also enforced at DB level by the partial unique
+    // Skip translations already being applied for this locale and field
+    // (also enforced at DB level by the partial unique
     // index from migration 20260429270000).
     let pending: Row[] = body.table === 'tour_departures'
       ? [...new Map(candidates.map((row) => [String(row[field]), row])).values()]
@@ -278,9 +273,9 @@ Deno.serve(async (req) => {
         (existing ?? [])
           .filter((e) => {
             if (e.status === 'pending' || e.status === 'approved') return true
-            const sameSource =
-              (e.current_value as { value?: string } | null)?.value ===
-                decodeHtmlEntities(sourceOf.get(e.entity_id as string) ?? '')
+            const capturedSource = (e.current_value as { value?: string } | null)?.value
+            const currentSource = sourceOf.get(e.entity_id as string) ?? ''
+            const sameSource = capturedSource === currentSource || capturedSource === decodeHtmlEntities(currentSource)
             if (e.status === 'rejected') return sameSource
             return sameSource && (e.expires_at === null || (e.expires_at as string) > nowIso)
           })
@@ -361,28 +356,11 @@ Deno.serve(async (req) => {
       else recordedUntranslatable = untranslatable.length
     }
 
-    // Resolve the risk gate per row: location_is_high_risk is the one
-    // definition of "criminalizing or death penalty" (same as safety_gated).
-    const heldForReview = new Set<string>()
-    if (riskGated && !dryRun) {
-      for (const row of pending as Row[]) {
-        const id = row[cfg.id_field] as string
-        const { data: risky, error: riskErr } = await supabase.rpc('location_is_high_risk', {
-          p_country_id: body.table === 'countries' ? id : (row['country_id'] as string | null),
-          p_city_id: body.table === 'cities' ? id : null,
-        })
-        // Fail closed: an unknown risk is treated as high risk.
-        if (riskErr || risky !== false) heldForReview.add(id)
-      }
-    }
-
     let written = 0
-    let held = 0
     const errors: Array<{ id: string; error: string }> = []
     const sourceRunId = crypto.randomUUID()
     for (const [index, row] of (pending as Row[]).entries()) {
       const id = row[cfg.id_field] as string
-      const source = sources[index]
       const t = translatedAt.get(index)
       if (!t) {
         // Untranslatable and deferred rows are reported in their own counts.
@@ -396,10 +374,8 @@ Deno.serve(async (req) => {
         continue
       }
 
-      // Route through ai_suggestions (PR 7 cutover). High-confidence rows
-      // auto-apply via the shared applySuggestion helper, which performs the
-      // JSONB merge into <table>.<field>_i18n. The merge preserves locales
-      // we didn't touch — only the target locale's slot is set.
+      // Apply under a target lock against the exact captured English. The
+      // maintenance runner retries failures through the same atomic RPC.
       let inserted
       try {
         inserted = await insertSuggestion(supabase, {
@@ -407,15 +383,14 @@ Deno.serve(async (req) => {
           entity_type: body.table,
           entity_id: id,
           locale: body.locale,
-          proposed_value: { field, value: t },
-          current_value: { value: source },
+          proposed_value: { field, value: decodeHtmlEntities(t) },
+          current_value: { value: String(row[field]) },
           source: 'anthropic',
           source_model: 'claude-sonnet-4-6',
           source_run_id: sourceRunId,
           confidence: 0.9,
-          ...(heldForReview.has(id)
-            ? { status: 'pending', review_notes: 'high-risk destination: human review before publishing' }
-            : { status: 'approved', approved_at: new Date().toISOString() }),
+          status: 'approved',
+          approved_at: new Date().toISOString(),
         })
       } catch (e) {
         // 23505 from the partial unique index = a concurrent run already
@@ -426,22 +401,11 @@ Deno.serve(async (req) => {
         continue
       }
 
-      if (heldForReview.has(id)) {
-        held++
-        continue
-      }
-
       try {
-        const ok = await applySuggestion(supabase, { ...inserted, locale: inserted.locale ?? null })
-        if (ok) {
-          await supabase
-            .from('ai_suggestions')
-            .update({ status: 'applied', applied_at: new Date().toISOString() })
-            .eq('id', inserted.id)
-          written++
-        } else {
-          errors.push({ id, error: 'translation apply unsupported' })
-        }
+        const { data: applied, error: applyError } = await supabase.rpc('auto_apply_ai_translation', { p_id: inserted.id })
+        if (applyError) throw new Error(applyError.message)
+        if (applied?.status === 'applied') written++
+        else if (applied?.status !== 'superseded') errors.push({ id, error: applied?.reason ?? 'translation apply deferred' })
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'unknown apply error'
         await supabase
@@ -459,11 +423,11 @@ Deno.serve(async (req) => {
         locale: body.locale,
         field,
         translated: written,
-        held_for_review: held,
+        held_for_review: 0,
         untranslatable: recordedUntranslatable,
         deferred: deferred.length,
         model_calls: modelCalls,
-        skipped: pending.length - written - held,
+        skipped: pending.length - written,
         errors,
         dry_run: dryRun,
         sample: dryRun ? pending.slice(0, 3).map((r: Row) => ({
