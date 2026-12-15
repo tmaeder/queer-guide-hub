@@ -60,7 +60,7 @@ $function$;
 do $tour_translation_application$
 declare definition text; anchor text := '(''news_articles'',''title'')';
 begin
- definition := pg_get_functiondef('public.auto_apply_ai_translation(uuid)'::regprocedure);
+ definition := regexp_replace(pg_get_functiondef('public.auto_apply_ai_translation(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
  if position('(''tour_departures'',''title'')' in definition)>0
   and position('(''tour_departures'',''description'')' in definition)>0 then return; end if;
  if position(anchor in definition)=0 then raise exception 'Translation application allowlist contract changed'; end if;
