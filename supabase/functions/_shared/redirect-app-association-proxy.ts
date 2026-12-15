@@ -18,6 +18,7 @@ export const FIRST_PARTY_APP = {
   exclude: [
     '/city/compare',
     '/events/cruises',
+    '/events/tours',
     '/events/guides',
     '/events/guides/*',
     '/venues/events',
