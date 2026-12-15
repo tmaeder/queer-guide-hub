@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { TourPhotoCredit } from '@/components/events/TourPhoto';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { Card } from '@/components/ui/card';
 import { Image } from '@/components/ui/Image';
@@ -44,15 +45,22 @@ export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; p
   return (
     <CardHoverEffect>
       <Card hoverable="group" className="flex h-full flex-col overflow-hidden">
-        <Image
-          src={cruise.image ?? undefined}
-          alt={cruise.title}
-          aspect="card"
-          imageRole="cover"
-          fallbackEntityType="event"
-          fallbackIcon={Ship}
-          fallbackKey={cruise.event_id}
-        />
+        <figure>
+          <Image
+            src={cruise.image ?? undefined}
+            alt={cruise.title}
+            aspect="card"
+            imageRole="cover"
+            fallbackEntityType="event"
+            fallbackIcon={Ship}
+            fallbackKey={cruise.event_id}
+          />
+          {cruise.image && cruise.image_metadata && (
+            <figcaption className="px-4 pt-2">
+              <TourPhotoCredit metadata={cruise.image_metadata} />
+            </figcaption>
+          )}
+        </figure>
         <div className="flex flex-1 flex-col gap-2 p-4">
           <p className="text-2xs uppercase tracking-wide text-muted-foreground">
             {formatSailingDates(cruise.start_date, cruise.end_date, lang)}

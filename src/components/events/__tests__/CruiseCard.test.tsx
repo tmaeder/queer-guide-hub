@@ -7,8 +7,13 @@ import type { CruiseListItem } from '@/lib/cruise';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, def?: unknown, vars?: Record<string, unknown>) => {
-      const text = typeof def === 'string' ? def : key;
-      return text.replace(/\{\{(\w+)\}\}/g, (_m, k) => String(vars?.[k] ?? ''));
+      const labels: Record<string, string> = {
+        'events.tour.photoSource': 'Photo: {{source}}',
+        'events.tour.destinationPhoto': 'Destination photo',
+      };
+      const text = typeof def === 'string' ? def : (labels[key] ?? key);
+      const values = def && typeof def === 'object' ? (def as Record<string, unknown>) : vars;
+      return text.replace(/\{\{(\w+)\}\}/g, (_m, k) => String(values?.[k] ?? ''));
     },
     i18n: { language: 'en' },
   }),
@@ -76,5 +81,55 @@ describe('CruiseCard', () => {
   it('shows no date list for a trip with one departure or an ungrouped backend', () => {
     render(<CruiseCard cruise={{ ...cruise, more_dates: [] }} />);
     expect(screen.queryByText(/More dates/)).not.toBeInTheDocument();
+  });
+
+  it('credits the cruise photo while the main card opens its internal event', () => {
+    const { container } = render(
+      <CruiseCard
+        cruise={{
+          ...cruise,
+          image: 'https://example.test/ship.jpg',
+          image_metadata: {
+            kind: 'trip',
+            credit: 'Cruise operator',
+            source_url: 'https://example.test/trip',
+          },
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Photo: Cruise operator' })).toHaveAttribute(
+      'href',
+      'https://example.test/trip',
+    );
+    expect(screen.getByRole('link', { name: 'Test Sailing' })).toHaveAttribute(
+      'href',
+      '/events/test-sailing',
+    );
+    expectNoNestedInteractive(container);
+  });
+
+  it('identifies destination fallbacks and retains their license attribution', () => {
+    const { container } = render(
+      <CruiseCard
+        cruise={{
+          ...cruise,
+          image: 'https://example.test/france.jpg',
+          image_metadata: {
+            kind: 'destination',
+            location_name: 'France',
+            credit: 'Photographer',
+            source_url: 'https://example.test/photo',
+            license: 'CC BY-SA 3.0',
+            license_url: 'https://creativecommons.org/licenses/by-sa/3.0/',
+          },
+        }}
+      />,
+    );
+    expect(container.querySelector('figcaption')).toHaveTextContent('Destination photo (France)');
+    expect(screen.getByRole('link', { name: 'CC BY-SA 3.0' })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/3.0/',
+    );
+    expectNoNestedInteractive(container);
   });
 });

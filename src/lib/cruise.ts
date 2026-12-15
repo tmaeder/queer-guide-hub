@@ -1,3 +1,5 @@
+import type { TourImageMetadata } from './tours';
+
 // Cruise sailing shapes returned by get_cruise_sailing / list_cruises
 // (migration 99991796890223_cruise_sailings) and the pure helpers the
 // itinerary UI needs. No React and no Supabase here, so it is unit-testable.
@@ -343,6 +345,7 @@ export interface CruiseListItem {
   currency: string | null;
   ticket_url: string | null;
   image: string | null;
+  image_metadata?: TourImageMetadata | null;
   ship_name: string | null;
   cruise_line: string | null;
   sailing_type: CruiseSailingType;
