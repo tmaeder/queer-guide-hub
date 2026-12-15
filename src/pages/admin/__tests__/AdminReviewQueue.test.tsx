@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { ReviewDecision, ReviewItem } from '@/hooks/useAdminReview';
+import type { ReviewDecision, ReviewItem, ReviewFilters } from '@/hooks/useAdminReview';
 
 const state = vi.hoisted(() => ({
   empty: false,
@@ -11,6 +11,9 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
   reset: vi.fn(),
   mutate: vi.fn(),
+  rows: null as ReviewItem[] | null,
+  total: 2,
+  filters: vi.fn(),
 }));
 const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
   id: `case-${index}`,
@@ -33,21 +36,24 @@ const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
 }));
 vi.mock('@/hooks/useAdminReview', () => ({
   DEFAULT_REVIEW_SCOPE: 'human',
-  useAdminReview: () => ({
-    data: {
-      items: state.empty ? [] : items,
-      total: state.empty ? 0 : items.length,
-      human_total: items.length,
-      sources: [],
-      page: 1,
-      per_page: 50,
-    },
-    isError: state.failed,
-    error: new Error('Offline'),
-    isLoading: false,
-    isFetching: false,
-    refetch: state.refetch,
-  }),
+  useAdminReview: (filters: ReviewFilters) => {
+    state.filters(filters);
+    return {
+      data: {
+        items: state.empty ? [] : (state.rows ?? items),
+        total: state.empty ? 0 : state.total,
+        human_total: items.length,
+        sources: [{ key: 'event-quality', label: 'Event quality', count: 85 }],
+        page: 1,
+        per_page: 50,
+      },
+      isError: state.failed,
+      error: new Error('Offline'),
+      isLoading: false,
+      isFetching: false,
+      refetch: state.refetch,
+    };
+  },
   useReviewDecision: () => ({
     isPending: state.busy,
     error: null,
@@ -104,6 +110,8 @@ beforeEach(() => {
   state.mobile = false;
   state.busy = false;
   state.failed = false;
+  state.rows = null;
+  state.total = 2;
   vi.clearAllMocks();
 });
 const openQueue = (entry = '/admin') =>
@@ -113,15 +121,71 @@ const openQueue = (entry = '/admin') =>
     </MemoryRouter>,
   );
 
-it('lets the active group collapse without discarding the selected preview', () => {
+it('shows a flat list without page-local category headers', () => {
   openQueue();
-  const group = screen.getByRole('button', { name: /Is this a city, town or village/ });
-  fireEvent.click(group);
-  expect(group).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByRole('button', { name: 'Chang Moi, City' })).not.toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
-  fireEvent.click(group);
+  expect(screen.queryByRole('button', { name: /Is this a city, town or village/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toHaveTextContent(
+    'Is this a city, town or village?',
+  );
+  expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toHaveAccessibleDescription(
+    'Is this a city, town or village?',
+  );
+  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Tenerife, City' }));
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
+});
+
+it('filters the complete queue and resets pagination and selected evidence', () => {
+  state.total = 120;
+  openQueue('/admin?page=3&sort=age&selected=case-1');
+  fireEvent.change(screen.getByLabelText('Review type'), { target: { value: 'event-quality' } });
+  expect(state.filters).toHaveBeenLastCalledWith(
+    expect.objectContaining({ queues: ['event-quality'], sort: 'age', page: 1 }),
+  );
+  expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
+});
+
+it('sorts across pages and retains the selected type and search', () => {
+  state.total = 120;
+  openQueue('/admin?queue=event-quality&q=night&page=3&selected=case-1');
+  fireEvent.change(screen.getByLabelText('Sort reviews'), { target: { value: 'age' } });
+  expect(state.filters).toHaveBeenLastCalledWith(
+    expect.objectContaining({ queues: ['event-quality'], search: 'night', sort: 'age', page: 1 }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  expect(state.filters).toHaveBeenLastCalledWith(
+    expect.objectContaining({ queues: ['event-quality'], search: 'night', sort: 'age', page: 2 }),
+  );
+});
+
+it('preserves server ordering across types for list and keyboard navigation', () => {
+  state.rows = [
+    items[0],
+    {
+      ...items[0],
+      id: 'event',
+      entity_table: 'events',
+      title: 'Pride opening',
+      meta: { review_case: { ...items[0].meta.review_case, family: 'venue' } },
+    },
+    items[1],
+  ] as unknown as ReviewItem[];
+  state.total = 3;
+  openQueue('/admin?sort=age');
+  const rows = within(screen.getByRole('region', { name: 'Review worklist' })).getAllByRole(
+    'button',
+    { name: /, (City|Event)/ },
+  );
+  expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+    'Chang Moi, City',
+    'Pride opening, Event',
+    'Tenerife, City',
+  ]);
+  expect(screen.queryByText('Page actions')).toBeNull();
+  fireEvent.keyDown(document.body, { key: 'j' });
+  expect(screen.getByRole('heading', { name: 'Pride opening' })).toBeVisible();
 });
 
 it('keeps cached cases and preview visible when a background refresh fails', () => {
@@ -141,6 +205,7 @@ it('locks selection, filters, editing and keyboard navigation while a decision s
   expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
   expect(screen.getByLabelText('Review type')).toBeDisabled();
   expect(screen.getByLabelText('Review status')).toBeDisabled();
+  expect(screen.getByLabelText('Sort reviews')).toBeDisabled();
   fireEvent.keyDown(document.body, { key: 'j' });
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Tenerife' })).not.toBeInTheDocument();
