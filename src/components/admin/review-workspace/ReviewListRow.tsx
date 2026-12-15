@@ -56,6 +56,20 @@ export function ReviewListRow({
   }, [active]);
   const age = reviewAge(item.created_at);
   const image = reviewImage(item);
+  const proposal = item.meta?.proposed_value as Record<string, unknown> | null;
+  const field =
+    typeof item.meta?.field === 'string'
+      ? item.meta.field
+      : typeof proposal?.field === 'string'
+        ? proposal.field
+        : null;
+  const locale =
+    typeof item.meta?.locale === 'string'
+      ? item.meta.locale
+      : typeof proposal?.locale === 'string'
+        ? proposal.locale
+        : null;
+  const target = [field?.replace(/[_-]+/g, ' '), locale?.toUpperCase()].filter(Boolean).join(' · ');
   const state = item.meta?.review_case as
     { stage?: string; outcome?: { reason?: string } } | undefined;
   const blocker = state?.stage === 'blocked' ? state.outcome?.reason : undefined;
@@ -64,7 +78,7 @@ export function ReviewListRow({
       type="button"
       ref={row}
       aria-current={active ? 'true' : undefined}
-      aria-label={`${item.title}, ${reviewTypeLabel(item)}${item.overdue ? ', overdue' : ''}`}
+      aria-label={`${item.title}, ${reviewTypeLabel(item)}${target ? `, ${target}` : ''}${item.overdue ? ', overdue' : ''}`}
       onClick={onSelect}
       disabled={disabled}
       className={cn(
@@ -81,7 +95,7 @@ export function ReviewListRow({
             active ? 'text-background/80' : 'text-muted-foreground',
           )}
         >
-          {detail ?? reviewTypeLabel(item)}
+          {detail ?? (target || reviewTypeLabel(item))}
           {item.overdue && ' · overdue'}
         </span>
         {active && blocker && (

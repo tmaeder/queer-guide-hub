@@ -100,14 +100,14 @@ describe('useEntityData', () => {
     expect(state.calls).toHaveLength(0);
   });
 
-  it('returns null for non-allowlisted tables (no query)', async () => {
-    withResults({ data: { id: 'x' }, error: null });
+  it('disables unsupported record previews without querying', () => {
     const { result } = renderHook(() => useEntityData(makeItem({ entity_table: 'secret_table' })), {
       wrapper,
     });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // Query fires .from(table) but returns null before reading data.
-    expect(result.current.data).toBeNull();
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(result.current.data).toBeUndefined();
+    expect(result.current.expectedRecord).toBe(false);
+    expect(state.calls).toHaveLength(0);
   });
 
   it('queries allowlisted tables by id', async () => {

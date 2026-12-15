@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { ReviewEvidencePanel } from '../ReviewEvidencePanel';
 import { reviewCitations, reviewHttpUrl } from '../reviewEvidence';
+import { ReviewListRow } from '../ReviewListRow';
 const state = vi.hoisted(() => ({ context: {} as Record<string, unknown>, reload: vi.fn() }));
 vi.mock('@/hooks/useReviewContext', () => ({
   useReviewContext: () => ({ ...state.context, refetch: state.reload }),
@@ -19,6 +20,138 @@ beforeEach(() => {
   state.reload.mockReset();
 });
 describe('review evidence', () => {
+  it('shows group request messages and applicant identity beside the decision', () => {
+    state.context = {
+      data: {
+        record: { name: 'Hiking group' },
+        signals: [],
+        related: { label: 'Applicant', record: { display_name: 'Sam Rivera' } },
+      },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'group-requests',
+          meta: { message: 'I would like to join the weekend hikes.', group_name: 'Hiking group' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Review request' })).toHaveTextContent(
+      'I would like to join the weekend hikes.',
+    );
+    expect(screen.getByRole('region', { name: 'Applicant' })).toHaveTextContent('Sam Rivera');
+  });
+  it('shows feedback text without requiring technical details or an entity record', () => {
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'feedback',
+          meta: { description: 'The search resets my city selection.' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Review request' })).toHaveTextContent(
+      'The search resets my city selection.',
+    );
+  });
+  it('shows both tag identities and the record being merged', () => {
+    state.context = {
+      data: {
+        record: { name: 'Canonical tag' },
+        signals: [],
+        related: {
+          label: 'Tag to merge',
+          record: { name: 'Duplicate tag', description: 'A different definition' },
+        },
+      },
+    };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-merges',
+          meta: { canonical_name: 'Canonical tag', duplicate_name: 'Duplicate tag' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Tag merge direction' })).toHaveTextContent(
+      'Duplicate tag',
+    );
+    expect(screen.getByRole('region', { name: 'Tag merge direction' })).toHaveTextContent(
+      'Canonical tag',
+    );
+    expect(screen.getByRole('region', { name: 'Tag to merge' })).toHaveTextContent(
+      'A different definition',
+    );
+  });
+  it('keeps classification reasons visible with the source record', () => {
+    state.context = { data: { record: { name: 'Churchill' }, signals: [] } };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'venue-kind',
+          meta: { proposal: { reason: 'matches_city_name' } },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Classification proposal' })).toHaveTextContent(
+      'matching place name alone',
+    );
+  });
+  it('distinguishes same-name proposals by field and language in the worklist', () => {
+    render(
+      <ReviewListRow
+        item={{ ...item, content_type: 'venues', meta: { field: 'editorial_hook', locale: 'fr' } }}
+        active={false}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Community centre, Venue, editorial hook · FR' }),
+    ).toHaveTextContent('editorial hook · FR');
+  });
+  it('shows nested enrichment proposals as current and proposed values, with target language', () => {
+    state.context = { data: { record: { description: 'Current live description' }, signals: [] } };
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-enrichment',
+          meta: {
+            suggestion_type: 'translation',
+            locale: 'pt',
+            current_value: { value: 'Original source' },
+            proposed_value: { field: 'description', value: 'Descrição proposta' },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByLabelText('Proposal target')).toHaveTextContent(
+      'Description · PT translation',
+    );
+    expect(screen.getByText('Current').parentElement).toHaveTextContent('Current live description');
+    expect(screen.getByText('Proposed').parentElement).toHaveTextContent('Descrição proposta');
+  });
+  it('keeps a new tag proposal visible when there is no field or current record', () => {
+    render(
+      <ReviewEvidencePanel
+        item={{
+          ...item,
+          queue_type: 'tag-enrichment',
+          meta: {
+            suggestion_type: 'tag',
+            proposed_value: { name: 'same-sex desire', slug: 'same-sex-desire' },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'What would change' })).toHaveTextContent(
+      'same-sex desire',
+    );
+  });
   it('shows the actual curated city image and coordinates when reviewing geography or media', () => {
     state.context = {
       data: {

@@ -20,6 +20,7 @@ interface Props {
   answers: TriageAnswers;
   onChange: (patch: Partial<TriageAnswers>) => void;
   disabled?: boolean;
+  onReadyChange?: (ready: boolean) => void;
 }
 
 const empty = (value: unknown): boolean =>
@@ -30,7 +31,14 @@ const pairUnavailable = (error: unknown): boolean =>
     (error as { message?: string } | null)?.message ?? '',
   );
 
-export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled }: Props) {
+export function DedupFieldMerge({
+  reviewId,
+  keepId,
+  answers,
+  onChange,
+  disabled,
+  onReadyChange,
+}: Props) {
   const queryClient = useQueryClient();
   const preview = useQuery({
     queryKey: ['dedup-merge-preview', reviewId, keepId],
@@ -45,6 +53,10 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
     staleTime: 0,
     retry: (attempt, error) => !pairUnavailable(error) && attempt < 2,
   });
+
+  useEffect(() => {
+    onReadyChange?.(preview.isSuccess && !preview.isFetching);
+  }, [preview.isSuccess, preview.isFetching, onReadyChange]);
 
   useEffect(() => {
     if (!pairUnavailable(preview.error)) return;
@@ -84,6 +96,11 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
         (priority.indexOf(a) < 0 ? priority.length : priority.indexOf(a)) -
           (priority.indexOf(b) < 0 ? priority.length : priority.indexOf(b)) || a.localeCompare(b),
     );
+
+  const identical = fields.filter(
+    (field) => JSON.stringify(data.keep[field]) === JSON.stringify(data.drop[field]),
+  );
+  const different = fields.filter((field) => !identical.includes(field));
 
   // The record whose value the automatic merge would keep. Picking it is the
   // same as leaving the field on automatic, so it is not stored as a choice.
@@ -130,11 +147,10 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
         </p>
       )}
       <div className="space-y-4">
-        {fields.map((field) => {
+        {different.map((field) => {
           const label = field.replace(/_/g, ' ');
           const suggestion = suggested(field);
           const selected = choices[field] ?? suggestion ?? 'automatic';
-          const same = JSON.stringify(data.keep[field]) === JSON.stringify(data.drop[field]);
           return (
             <fieldset
               key={field}
@@ -142,58 +158,49 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
               className="min-w-0 rounded-container bg-muted/40 p-4"
             >
               <legend className="px-1 text-sm font-semibold capitalize">{label}</legend>
-              {same ? (
-                <div className="min-w-0 break-words text-sm">
-                  <span className="mb-1 block text-xs text-muted-foreground">
-                    Same in both records
-                  </span>
-                  <StructuredValue value={data.keep[field]} field={field} />
-                </div>
-              ) : (
-                <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-                  {(
-                    [
-                      [data.keep_id, 'Keeping record', data.keep[field]],
-                      [data.drop_id, 'Other record', data.drop[field]],
-                    ] as const
-                  ).map(([id, title, value]) => (
-                    <label
-                      key={id}
-                      className="flex min-w-0 cursor-pointer items-start gap-2 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground"
-                    >
-                      <input
-                        type="radio"
-                        name={`merge-${reviewId}-${field}`}
-                        value={id}
-                        checked={selected === id}
-                        onChange={() => choose(field, id)}
-                        className="mt-1 shrink-0 accent-foreground"
-                      />
-                      <span className="min-w-0 break-words">
-                        <span className="mb-1 block text-xs text-muted-foreground">
-                          {title}
-                          {id === suggestion && ' · Suggested'}
-                        </span>
-                        <StructuredValue value={value} field={field} />
+              <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    [data.keep_id, 'Keeping record', data.keep[field]],
+                    [data.drop_id, 'Other record', data.drop[field]],
+                  ] as const
+                ).map(([id, title, value]) => (
+                  <label
+                    key={id}
+                    className="flex min-w-0 cursor-pointer items-start gap-2 rounded-element bg-background p-4 text-sm has-[:checked]:ring-2 has-[:checked]:ring-foreground"
+                  >
+                    <input
+                      type="radio"
+                      name={`merge-${reviewId}-${field}`}
+                      value={id}
+                      checked={selected === id}
+                      onChange={() => choose(field, id)}
+                      className="mt-1 shrink-0 accent-foreground"
+                    />
+                    <span className="min-w-0 break-words">
+                      <span className="mb-1 block text-xs text-muted-foreground">
+                        {title}
+                        {id === suggestion && ' · Suggested'}
                       </span>
-                    </label>
-                  ))}
-                  {!suggestion && (
-                    <label className="flex items-center gap-2 text-xs sm:col-span-2">
-                      <input
-                        type="radio"
-                        name={`merge-${reviewId}-${field}`}
-                        value="automatic"
-                        checked={selected === 'automatic'}
-                        onChange={() => choose(field, null)}
-                        className="accent-foreground"
-                      />
-                      Automatic
-                    </label>
-                  )}
-                </div>
-              )}
-              {!same && selected === 'automatic' && (
+                      <StructuredValue value={value} field={field} />
+                    </span>
+                  </label>
+                ))}
+                {!suggestion && (
+                  <label className="flex items-center gap-2 text-xs sm:col-span-2">
+                    <input
+                      type="radio"
+                      name={`merge-${reviewId}-${field}`}
+                      value="automatic"
+                      checked={selected === 'automatic'}
+                      onChange={() => choose(field, null)}
+                      className="accent-foreground"
+                    />
+                    Automatic
+                  </label>
+                )}
+              </div>
+              {selected === 'automatic' && (
                 <div className="mt-4 min-w-0 break-words text-sm">
                   <span className="mb-1 block text-xs font-semibold text-muted-foreground">
                     Merged value
@@ -205,6 +212,26 @@ export function DedupFieldMerge({ reviewId, keepId, answers, onChange, disabled 
           );
         })}
       </div>
+      {identical.length > 0 && (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer text-muted-foreground">
+            {identical.length} unchanged field{identical.length === 1 ? '' : 's'} · same in both
+            records
+          </summary>
+          <dl className="mt-2 divide-y divide-border">
+            {identical.map((field) => (
+              <div key={field} className="py-2">
+                <dt className="text-xs capitalize text-muted-foreground">
+                  {field.replace(/_/g, ' ')}
+                </dt>
+                <dd className="mt-1 min-w-0 break-words">
+                  <StructuredValue value={data.keep[field]} field={field} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
     </section>
   );
 }
