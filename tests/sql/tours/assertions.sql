@@ -17,6 +17,19 @@ do $$ begin
  if (list_tours('{"when":"past"}','2026-12-15')->>'total')::int <> 0 then raise exception 'Upcoming trips in archive'; end if;
  if (list_tours('{"q":"Lapland","operator":"Queer Connect Travel"}','2026-12-15')->>'total')::int <> 1 then raise exception 'Search failed'; end if;
 end $$;
+do $$ begin
+ if (select count(*) from tour_departures where image_url is not null and image_metadata->>'kind' in ('trip','destination')) <> 822 then raise exception 'Photo coverage incomplete'; end if;
+ if exists(select 1 from tour_departures where nullif(image_metadata->>'credit','') is null or nullif(image_metadata->>'source_url','') is null) then raise exception 'Photo provenance missing'; end if;
+ if exists(select 1 from tour_departures where description='') then raise exception 'Localized description source missing'; end if;
+ if exists(select 1 from tour_departures where title ilike '%Plätze%') then raise exception 'German availability in English title'; end if;
+ if (select count(*) from i18n_translation_targets where table_name='tour_departures') <> 20 then raise exception 'Translation pipeline targets missing'; end if;
+ perform public.merge_i18n_translation('tour_departures',(select id from tour_departures limit 1),'description','de','Deutsche Beschreibung');
+ if not exists(select 1 from tour_departures where description_i18n->>'de'='Deutsche Beschreibung') then raise exception 'Translation write failed'; end if;
+ begin
+  perform public.merge_i18n_translation('tour_departures',(select id from tour_departures limit 1),'source_url','de','bad');
+  raise exception 'Unsafe translation field accepted';
+ exception when invalid_parameter_value then null; end;
+end $$;
 -- Both the satellite and list must inherit parent RLS. Hide one public record,
 -- one unreviewed event, and one safety-gated event.
 update tour_departures set published=false where source_key='pink-alpine:gayreise-nepal-und-bhutan:2027-04-30';

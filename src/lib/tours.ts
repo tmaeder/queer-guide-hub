@@ -23,6 +23,16 @@ export const TOUR_STATUSES = [
 ] as const;
 export const TOUR_PAGE_SIZE = 12;
 
+export interface TourImageMetadata {
+  kind?: 'trip' | 'destination';
+  alt?: string;
+  credit?: string;
+  source_url?: string;
+  license?: string | null;
+  license_url?: string | null;
+  location_name?: string;
+}
+
 export interface TourDeparture {
   id: string;
   event_id: string | null;
@@ -32,7 +42,12 @@ export interface TourDeparture {
   source_name: string;
   source_url: string;
   title: string;
+  title_i18n?: Record<string, string> | null;
   summary: string;
+  description?: string | null;
+  description_i18n?: Record<string, string> | null;
+  image_url?: string | null;
+  image_metadata?: TourImageMetadata | null;
   destinations: string[];
   country_codes: string[];
   tour_type: (typeof TOUR_TYPES)[number];
@@ -115,13 +130,33 @@ export function tourSchedule(tour: TourDeparture, locale: string): string | null
   return null;
 }
 
-export function tourPrice(tour: TourDeparture, locale: string): string | null {
+export function tourPrice(
+  tour: TourDeparture,
+  locale: string,
+  displayCurrency = tour.currency,
+  rates?: Record<string, number>,
+): string | null {
   if (tour.price_from == null || !tour.currency) return null;
-  return new Intl.NumberFormat(locale, {
+  const source = tour.currency.toUpperCase();
+  const target = displayCurrency?.toUpperCase() || source;
+  const sourceRate = source === 'USD' ? 1 : rates?.[source];
+  const targetRate = target === 'USD' ? 1 : rates?.[target];
+  const converted =
+    target !== source &&
+    Number.isFinite(sourceRate) &&
+    Number.isFinite(targetRate) &&
+    Number(sourceRate) > 0 &&
+    Number(targetRate) > 0;
+  const amount = converted
+    ? (tour.price_from * Number(sourceRate)) / Number(targetRate)
+    : tour.price_from;
+  const price = new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: tour.currency,
+    currency: converted ? target : source,
+    currencyDisplay: 'code',
     maximumFractionDigits: 0,
-  }).format(tour.price_from);
+  }).format(amount);
+  return converted ? `≈ ${price}` : price;
 }
 
 export interface TourDestinationRisk {
@@ -135,4 +170,98 @@ export interface TourList {
   items: TourDeparture[];
   operators: string[];
   destinations: string[];
+}
+
+const DESTINATION_COUNTRIES: Record<string, string> = {
+  Portugal: 'PT',
+  Switzerland: 'CH',
+  Namibia: 'NA',
+  Netherlands: 'NL',
+  Estonia: 'EE',
+  'South Africa': 'ZA',
+  Italy: 'IT',
+  Lithuania: 'LT',
+  Iceland: 'IS',
+  'Sri Lanka': 'LK',
+  Tunisia: 'TN',
+  Maldives: 'MV',
+  Austria: 'AT',
+  'Czech Republic': 'CZ',
+  Luxembourg: 'LU',
+  Albania: 'AL',
+  'French Polynesia': 'PF',
+  Egypt: 'EG',
+  'Costa Rica': 'CR',
+  Greece: 'GR',
+  Thailand: 'TH',
+  Kenya: 'KE',
+  Finland: 'FI',
+  India: 'IN',
+  Zimbabwe: 'ZW',
+  Ecuador: 'EC',
+  Zambia: 'ZM',
+  'North Macedonia': 'MK',
+  Tanzania: 'TZ',
+  Chile: 'CL',
+  Turkey: 'TR',
+  Slovakia: 'SK',
+  Mongolia: 'MN',
+  Mexico: 'MX',
+  Poland: 'PL',
+  Indonesia: 'ID',
+  Hungary: 'HU',
+  'New Zealand': 'NZ',
+  Montenegro: 'ME',
+  Laos: 'LA',
+  Belgium: 'BE',
+  Serbia: 'RS',
+  Canada: 'CA',
+  Spain: 'ES',
+  Bhutan: 'BT',
+  Denmark: 'DK',
+  Liechtenstein: 'LI',
+  Taiwan: 'TW',
+  Philippines: 'PH',
+  Australia: 'AU',
+  Bulgaria: 'BG',
+  Argentina: 'AR',
+  Croatia: 'HR',
+  Jordan: 'JO',
+  Vietnam: 'VN',
+  Slovenia: 'SI',
+  Kosovo: 'XK',
+  Germany: 'DE',
+  Colombia: 'CO',
+  Ireland: 'IE',
+  Moldova: 'MD',
+  Brazil: 'BR',
+  Botswana: 'BW',
+  China: 'CN',
+  France: 'FR',
+  'United Kingdom': 'GB',
+  Georgia: 'GE',
+  Rwanda: 'RW',
+  Cambodia: 'KH',
+  Sweden: 'SE',
+  Romania: 'RO',
+  Japan: 'JP',
+  Latvia: 'LV',
+  Israel: 'IL',
+  'South Korea': 'KR',
+  Norway: 'NO',
+  Malta: 'MT',
+  Nepal: 'NP',
+  Singapore: 'SG',
+  Morocco: 'MA',
+  Peru: 'PE',
+  'United States': 'US',
+  Antarctica: 'AQ',
+  Malawi: 'MW',
+};
+
+export function tourDestinationLabel(destination: string, locale: string): string {
+  const code = DESTINATION_COUNTRIES[destination];
+  return code
+    ? new Intl.DisplayNames([locale], { type: 'region' }).of(code) || destination
+    : destination;
 }

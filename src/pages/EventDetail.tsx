@@ -51,6 +51,7 @@ import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
 import { useTourDeparture } from '@/hooks/useTours';
 import { EventTourDetails } from '@/components/events/EventTourDetails';
+import { TourPhotoCredit } from '@/components/events/TourPhoto';
 import { useCruiseSailing } from '@/hooks/useCruises';
 import { EventCruiseItinerary } from '@/components/events/EventCruiseItinerary';
 import { programmeLd } from '@/lib/eventProgrammeLd';
@@ -112,7 +113,6 @@ export default function EventDetail() {
   });
 
   const cityForMeta = event?.cities?.name ?? event?.city ?? null;
-  const eventOgImage = event ? resolveEntityImage('event', event).url : undefined;
 
   // The programme is loaded for BOTH shapes: on an umbrella it is the day-part
   // list, on a child it is the siblings, because `event_programme` resolves either
@@ -131,10 +131,9 @@ export default function EventDetail() {
   // the request. A cruise event with no cruise_sailings row (boat parties, and
   // the mislabelled rows the type still holds) renders no itinerary section.
   const { data: cruiseSailing } = useCruiseSailing(event?.id, event?.event_type === 'cruise');
-  const { data: tourDeparture } = useTourDeparture(
-    event?.id,
-    event?.event_type === 'tour' || event?.event_type === 'cruise',
-  );
+  const { data: tourDeparture } = useTourDeparture(event?.id);
+  const eventOgImage =
+    (event ? resolveEntityImage('event', event).url : undefined) || tourDeparture?.image_url;
   const programmeChildren = programme?.children ?? [];
   const isProgrammeChild = !!event?.parent_event_id;
   const siblings = isProgrammeChild
@@ -147,7 +146,9 @@ export default function EventDetail() {
     // canonical with no robots tag (the indexable-soft-404 shape).
     status: isLoading ? 'loading' : error || !event ? 'notFound' : 'ready',
     notFoundTitle: t('pages.eventDetail.notFoundTitle', 'Event not found'),
-    title: event?.title ?? undefined,
+    title: tourDeparture
+      ? localizedField(tourDeparture.title, tourDeparture.title_i18n, i18n.language)
+      : (event?.title ?? undefined),
     description: event
       ? (event.description?.slice(0, 160) ??
         `Queer Guide event${cityForMeta ? ` in ${cityForMeta}` : ''}.`)
@@ -328,9 +329,10 @@ export default function EventDetail() {
     ? {
         id: 'about',
         title: t('events.detail.section.about', 'About'),
-        content: hasEventAboutContent(event) ? (
-          <EventAbout event={event} onContentUpdated={refetch} />
-        ) : null,
+        content:
+          hasEventAboutContent(event) && !(tourDeparture && event.data_source === 'trips-tours') ? (
+            <EventAbout event={event} onContentUpdated={refetch} />
+          ) : null,
       }
     : null;
   const programmeSection = {
@@ -511,7 +513,11 @@ export default function EventDetail() {
         ]
           .filter(Boolean)
           .join(' · ')}
-        title={localizedField(event.title, event.title_i18n as I18nMap, i18n.language)}
+        title={
+          tourDeparture
+            ? localizedField(tourDeparture.title, tourDeparture.title_i18n, i18n.language)
+            : localizedField(event.title, event.title_i18n as I18nMap, i18n.language)
+        }
         status={eventStatusLabel(event)}
         tags={
           <EventMasthead
@@ -570,6 +576,12 @@ export default function EventDetail() {
                   frameClassName="bg-transparent"
                   className="p-0"
                 />
+                {tourDeparture?.image_url === eventOgImage && (
+                  <TourPhotoCredit
+                    metadata={tourDeparture.image_metadata}
+                    className="bg-card p-4"
+                  />
+                )}
               </div>
             )}
             {event.tags && event.tags.length > 0 && (

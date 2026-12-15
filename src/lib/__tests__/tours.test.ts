@@ -5,6 +5,7 @@ import {
   tourFiltersToParams,
   tourSchedule,
   tourPrice,
+  tourDestinationLabel,
   type TourDeparture,
 } from '@/lib/tours';
 import manifest from '../../../docs/research/trips-tours-20261215.json';
@@ -67,5 +68,23 @@ describe('tour source data and filters', () => {
     ).toBeNull();
     expect(tourSchedule(trip, 'en')).toContain('2026');
     expect(tourPrice(trip, 'en')).toContain('7,195');
+  });
+});
+
+describe('tour currency and language integration', () => {
+  const priced = { ...trip, price_from: 100, currency: 'EUR' };
+  it('converts source currency through USD using selected currency', () => {
+    expect(tourPrice(priced, 'en', 'CHF', { EUR: 1.2, CHF: 1.5 })).toBe('≈ CHF 80');
+    expect(tourPrice(priced, 'en', 'USD', { EUR: 1.2 })).toBe('≈ USD 120');
+    expect(tourPrice(priced, 'de', 'EUR')).toBe('100 EUR');
+  });
+  it('keeps operator currency when an exchange rate is absent or invalid', () => {
+    expect(tourPrice(priced, 'en', 'CHF', { EUR: 1.2 })).toBe('EUR 100');
+    expect(tourPrice(priced, 'en', 'CHF', { EUR: 0, CHF: 1 })).toBe('EUR 100');
+    expect(tourPrice({ ...priced, price_from: null }, 'en', 'CHF')).toBeNull();
+  });
+  it('localizes destination labels without changing filter values', () => {
+    expect(tourDestinationLabel('Germany', 'de')).toBe('Deutschland');
+    expect(tourDestinationLabel('Cape Town', 'de')).toBe('Cape Town');
   });
 });

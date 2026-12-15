@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { useTourPrice } from '@/hooks/useTourPrice';
+import { localizedField } from '@/lib/localizeContent';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TourDestinationSafety } from '@/components/events/TourDestinationSafety';
-import { tourPrice, tourSchedule, type TourDeparture } from '@/lib/tours';
+import { tourSchedule, tourDestinationLabel, type TourDeparture } from '@/lib/tours';
 
 export function EventTourDetails({
   tour,
@@ -13,14 +15,24 @@ export function EventTourDetails({
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language || 'en';
-  const price = tourPrice(tour, locale);
+  const { price, original } = useTourPrice(tour);
+  const description = localizedField(
+    tour.description ?? [tour.summary, tour.schedule_note].filter(Boolean).join('\n\n'),
+    tour.description_i18n,
+    locale,
+  );
   return (
     <div className="space-y-4">
       <TourDestinationSafety codes={tour.country_codes} />
       <dl className="grid gap-4 sm:grid-cols-2">
         {[
           [t('events.tour.operator'), tour.source_name],
-          [t('events.tour.destinations'), tour.destinations.join(' · ')],
+          [
+            t('events.tour.destinations'),
+            tour.destinations
+              .map((value) => tourDestinationLabel(value, i18n.language || 'en'))
+              .join(' · '),
+          ],
           [t('events.tour.packageDates'), tourSchedule(tour, locale)],
           [t('events.tour.audienceLabel'), t(`events.tour.audience.${tour.audience}`)],
           ...(bookingOpen
@@ -38,7 +50,12 @@ export function EventTourDetails({
           ) : null,
         )}
       </dl>
-      {tour.schedule_note && <p className="text-13 text-muted-foreground">{tour.schedule_note}</p>}
+      {bookingOpen && price !== original && original && (
+        <p className="text-13 text-muted-foreground">
+          {t('events.tour.operatorPrice', { price: original })}
+        </p>
+      )}
+      {description && <p className="whitespace-pre-line text-15">{description}</p>}
       <p className="text-13 text-muted-foreground">
         {t('events.tour.checked', {
           date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(

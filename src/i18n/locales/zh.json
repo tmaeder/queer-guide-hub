@@ -1985,7 +1985,7 @@
       "title": "旅行与游览",
       "opening": "LGBTQ+团体旅行、导览游及旅行指南。比较日期、目的地和运营商，再直接向运营商预订。",
       "all": "所有旅行与游览",
-      "details": "旅行与游览详情",
+      "details": "行程详情",
       "guide": "旅行指南",
       "datesPending": "具体日期待确认",
       "days_one": "{{count}}天",
@@ -2056,7 +2056,13 @@
       "sources": "来源",
       "onRequestSchedule": "日期与运营商协商",
       "legalRiskCountries": "法律风险：{{countries}}",
-      "otherSources": "其他销售页面"
+      "otherSources": "其他销售页面",
+      "photoSource": "照片：{{source}}",
+      "destinationPhoto": "目的地照片",
+      "operatorPrice": "运营商价格：{{price}}",
+      "calendarEvent": "查看日历活动",
+      "notFound": "行程不可用",
+      "notFoundDescription": "未找到行程、尚未发布，或仅登录后可查看。"
     }
   },
   "venues": {

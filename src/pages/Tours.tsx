@@ -13,6 +13,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   EMPTY_TOUR_FILTERS,
+  tourDestinationLabel,
   TOUR_TYPES,
   TOUR_AUDIENCES,
   parseTourFilters,
@@ -21,7 +22,7 @@ import {
 } from '@/lib/tours';
 
 export default function Tours() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const filters = parseTourFilters(params);
   const query = useTourList(filters);
@@ -49,7 +50,10 @@ export default function Tours() {
     {
       field: 'destination',
       label: t('events.tour.destinations'),
-      options: (query.data?.destinations ?? []).map((value) => ({ value, label: value })),
+      options: (query.data?.destinations ?? []).map((value) => ({
+        value,
+        label: tourDestinationLabel(value, i18n.language || 'en'),
+      })),
     },
     {
       field: 'operator',

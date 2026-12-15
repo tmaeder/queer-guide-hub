@@ -1,3 +1,4 @@
+import { tourDestinationLabel } from '@/lib/tours';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -10,7 +11,7 @@ interface DestinationRisk {
 }
 
 export function TourDestinationSafety({ codes }: { codes: string[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const query = useQuery({
     queryKey: ['tour-destination-risks', codes],
     enabled: codes.length > 0,
@@ -43,11 +44,15 @@ export function TourDestinationSafety({ codes }: { codes: string[] }) {
             return (
               <li key={country.id} className="text-sm">
                 <span className="font-semibold">
-                  {t(`events.cruise.safety.${key}`, { country: country.name })}
+                  {t(`events.cruise.safety.${key}`, {
+                    country: tourDestinationLabel(country.name, i18n.language || 'en'),
+                  })}
                 </span>{' '}
                 {country.slug && (
                   <LocalizedLink to={`/country/${country.slug}`}>
-                    {t('events.cruise.safety.countryLink', { country: country.name })}
+                    {t('events.cruise.safety.countryLink', {
+                      country: tourDestinationLabel(country.name, i18n.language || 'en'),
+                    })}
                   </LocalizedLink>
                 )}
               </li>

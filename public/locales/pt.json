@@ -1985,7 +1985,7 @@
       "title": "Viagens e passeios",
       "opening": "Viagens em grupo LGBTQ+, passeios guiados e guias de viagem. Compare datas, destinos e operadores e reserve diretamente com o operador.",
       "all": "Todas as viagens e passeios",
-      "details": "Detalhes da viagem e do passeio",
+      "details": "Detalhes da viagem",
       "guide": "Guia de viagem",
       "datesPending": "Datas exatas a confirmar",
       "days_one": "{{count}} dia",
@@ -2056,7 +2056,13 @@
       "sources": "Fontes",
       "onRequestSchedule": "Datas a combinar com o operador",
       "legalRiskCountries": "Riscos legais: {{countries}}",
-      "otherSources": "Outras ofertas"
+      "otherSources": "Outras ofertas",
+      "photoSource": "Foto: {{source}}",
+      "destinationPhoto": "Foto do destino",
+      "operatorPrice": "Preço do operador: {{price}}",
+      "calendarEvent": "Ver evento no calendário",
+      "notFound": "Viagem indisponível",
+      "notFoundDescription": "Viagem não encontrada, não publicada ou disponível apenas após iniciar sessão."
     }
   },
   "venues": {

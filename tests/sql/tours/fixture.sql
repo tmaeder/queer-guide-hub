@@ -36,3 +36,6 @@ begin
 end $$;
 create trigger trg_events_taxonomy before insert or update on public.events for each row execute function public.normalize_event_taxonomy();
 insert into public.event_types(slug) values ('cruise'),('other');
+
+create table public.i18n_translation_targets (id uuid primary key default gen_random_uuid(), table_name text, field text, locale text, batch_limit integer, enabled boolean, priority integer, unique(table_name,field,locale));
+create function public.translation_locales() returns text[] language sql immutable as $$select array['de','fr','es','it','pt','ru','zh','ja','ko','ar']::text[]$$;

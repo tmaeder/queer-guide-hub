@@ -99,6 +99,11 @@ const TABLE_FIELDS: Record<
     sources: ['title', 'description'],
     i18n_map: { title: 'title_i18n', description: 'description_i18n' },
   },
+  tour_departures: {
+    id_field: 'id',
+    sources: ['title', 'description'],
+    i18n_map: { title: 'title_i18n', description: 'description_i18n' },
+  },
   news_articles: {
     id_field: 'id',
     sources: ['title'],
@@ -175,6 +180,11 @@ Deno.serve(async (req) => {
     const batchLimit = Math.min(body.batch_limit ?? 25, 50)
     const dryRun = body.dry_run === true
 
+    if (body.table === 'tour_departures' && !dryRun) {
+      const { error } = await supabase.rpc('reuse_tour_translations', { p_field: field, p_locale: body.locale })
+      if (error) return errorResponse(error.message, 500, req)
+    }
+
     // Optional quality gate (unified_tags only): translate good content first.
     const qualityGated = body.table === 'unified_tags' && typeof body.min_quality === 'number'
 
@@ -243,8 +253,10 @@ Deno.serve(async (req) => {
     // this (locale, field). Avoids burning LLM tokens on items the reviewer
     // hasn't touched yet (also enforced at DB level by the partial unique
     // index from migration 20260429270000).
-    let pending: Row[] = candidates
-    if (candidates.length > 0) {
+    let pending: Row[] = body.table === 'tour_departures'
+      ? [...new Map(candidates.map((row) => [String(row[field]), row])).values()]
+      : candidates
+    if (pending.length > 0) {
       const ids = candidates.map((r: Row) => r[cfg.id_field] as string)
       const { data: existing } = await supabase
         .from('ai_suggestions')
@@ -274,7 +286,7 @@ Deno.serve(async (req) => {
           })
           .map((e) => e.entity_id),
       )
-      pending = candidates.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
+      pending = pending.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
     }
 
     if (pending.length === 0) {

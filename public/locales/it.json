@@ -1985,7 +1985,7 @@
       "title": "Viaggi e tour",
       "opening": "Viaggi di gruppo LGBTQ+, visite guidate e guide di viaggio. Confronta date, destinazioni e operatori, poi prenota direttamente con l’operatore.",
       "all": "Tutti i viaggi e tour",
-      "details": "Dettagli del viaggio e del tour",
+      "details": "Dettagli del viaggio",
       "guide": "Guida di viaggio",
       "datesPending": "Date esatte da confermare",
       "days_one": "{{count}} giorno",
@@ -2056,7 +2056,13 @@
       "sources": "Fonti",
       "onRequestSchedule": "Date da concordare con l’operatore",
       "legalRiskCountries": "Rischi legali: {{countries}}",
-      "otherSources": "Altre offerte"
+      "otherSources": "Altre offerte",
+      "photoSource": "Foto: {{source}}",
+      "destinationPhoto": "Foto della destinazione",
+      "operatorPrice": "Prezzo del tour operator: {{price}}",
+      "calendarEvent": "Vedi evento nel calendario",
+      "notFound": "Viaggio non disponibile",
+      "notFoundDescription": "Viaggio non trovato, non pubblicato o disponibile solo dopo accesso."
     }
   },
   "venues": {

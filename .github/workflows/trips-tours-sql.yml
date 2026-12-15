@@ -37,4 +37,8 @@ jobs:
           test -n "$schema"
           migration=$(find supabase/migrations -name '*_trips_tours.sql' -print -quit)
           test -n "$migration"
-          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql -f "$schema" -f "$migration" -f tests/sql/tours/assertions.sql
+          presentation_schema=$(find supabase/migrations -name '*_trips_tours_presentation_schema.sql' -print -quit)
+          presentation=$(find supabase/migrations -name '*_trips_tours_presentation.sql' -print -quit)
+          test -n "$presentation_schema"
+          test -n "$presentation"
+          psql -v ON_ERROR_STOP=1 -f tests/sql/tours/fixture.sql -f "$schema" -f "$migration" -f "$presentation_schema" -f "$presentation" -f tests/sql/tours/assertions.sql
