@@ -82,4 +82,35 @@ begin
  assert not has_function_privilege('anon','api_private.jev_venue_automation_allowed(uuid)','execute');
  raise notice 'Venue discovery: exact publisher hosts, merged aliases, protected fields/holds, stale candidates/holds, geography, closed/unlisted venues, native apply, unchanged event facts and ACLs passed';
 end $checks$;
+create function api_private.run_review_autonomy(p_batch integer,p_dry_run boolean) returns jsonb language plpgsql as $$
+declare v_limit integer:=p_batch;begin return jsonb_build_object('optional_brand_links','{}'::jsonb);end$$;
+insert into public.admin_automations(slug,enabled) values('review_autonomy',true);
+update public.admin_review_cases set active=false where id=md5('venue-case:host')::uuid;
+insert into public.admin_review_automation_jobs(case_id,fingerprint,status,outcome)
+ select md5('venue-case:'||label)::uuid,label,'blocked','{"reason":"missing_action_candidate"}' from venue_fixtures;
+\ir ../../migrations/20261215173051_review_venue_candidate_rechecks.sql
+do $rechecks$
+declare result jsonb;
+begin
+ result:=api_private.recheck_review_venue_candidates(10,true);
+ assert result->>'checked'='8' and result->>'candidates_available'='2';
+ assert not exists(select 1 from public.admin_review_automation_jobs where outcome?'venue_candidates'),'Preview changed backoff';
+ update public.admin_automations set enabled=false where slug='review_autonomy';
+ assert api_private.recheck_review_venue_candidates(10,false)->>'skipped'='paused';
+ update public.admin_automations set enabled=true where slug='review_autonomy';
+ result:=api_private.recheck_review_venue_candidates(10,false);
+ assert result->>'checked'='8' and result->>'candidates_available'='2';
+ assert (select count(*) from public.admin_review_repairs where reason='venue_evidence_retry:v1')=2;
+ assert (select status='blocked' and outcome->>'reason'='missing_action_candidate' from public.admin_review_automation_jobs where case_id=md5('venue-case:none')::uuid),'Negative check hidden';
+ assert api_private.recheck_review_venue_candidates(10,false)->>'checked'='0','Negative backoff ignored';
+ insert into public.venues(id,name,website,city_id,country_id) values(md5('later-venue')::uuid,'Later catalogue venue','https://elsewhere.example/',md5('city')::uuid,md5('country')::uuid);
+ update public.admin_review_automation_jobs set outcome=jsonb_set(outcome,'{venue_candidates,checked_at}',to_jsonb(now()-interval '2 days')) where case_id=md5('venue-case:none')::uuid;
+ result:=api_private.run_review_autonomy(5,false);
+ assert result#>>'{venue_candidate_recovery,checked}'='1' and result#>>'{venue_candidate_recovery,candidates_available}'='1','Recurring recovery missed new catalogue evidence';
+ assert (select status='queued' from public.admin_review_automation_jobs where case_id=md5('venue-case:none')::uuid);
+ assert not has_function_privilege('authenticated','api_private.recheck_review_venue_candidates(integer,boolean)','execute');
+ begin perform api_private.recheck_review_venue_candidates(11,false);raise exception 'Invalid batch accepted';
+ exception when raise_exception then assert sqlerrm='Invalid venue recheck batch';end;
+ raise notice 'Venue rechecks: bounded preview, pauses, held cases, visible negatives, daily backoff, audited retries, recurring catalogue-change recovery and ACLs passed';
+end $rechecks$;
 rollback;
