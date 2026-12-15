@@ -1991,7 +1991,7 @@
       "title": "الرحلات والجولات",
       "opening": "رحلات جماعية لمجتمع الميم وجولات بصحبة مرشد وأدلة سفر. قارن المواعيد والوجهات والمنظمين، ثم احجز مباشرة مع المنظم.",
       "all": "جميع الرحلات والجولات",
-      "details": "تفاصيل الرحلة والجولة",
+      "details": "تفاصيل الرحلة",
       "guide": "دليل سفر",
       "datesPending": "المواعيد الدقيقة بانتظار التأكيد",
       "days_one": "{{count}} يوم",
@@ -2062,7 +2062,27 @@
       "sources": "المصادر",
       "onRequestSchedule": "المواعيد بالاتفاق مع المنظم",
       "legalRiskCountries": "مخاطر قانونية: {{countries}}",
-      "otherSources": "عروض أخرى"
+      "otherSources": "عروض أخرى",
+      "photoSource": "الصورة: {{source}}",
+      "destinationPhoto": "صورة الوجهة",
+      "operatorPrice": "سعر المنظم: {{price}}",
+      "calendarEvent": "عرض الفعالية في التقويم",
+      "notFound": "الرحلة غير متاحة",
+      "notFoundDescription": "الرحلة غير موجودة أو غير منشورة أو متاحة بعد تسجيل الدخول فقط.",
+      "destinationNames": {
+        "africa": "أفريقيا",
+        "alaska": "ألاسكا",
+        "caribbeanCalendar": "منطقة البحر الكاريبي (تسمية التقويم)",
+        "shoreExcursions": "جولات شاطئية أثناء الرحلات البحرية",
+        "indochina": "الهند الصينية",
+        "leewardWindward": "جزر ليوارد وويندوارد",
+        "mediterranean": "البحر الأبيض المتوسط",
+        "rhine": "نهر الراين",
+        "scotland": "اسكتلندا",
+        "dalmatia": "دالماسيا",
+        "ionianSea": "البحر الأيوني",
+        "aeolianIslands": "الجزر الإيولية"
+      }
     }
   },
   "venues": {

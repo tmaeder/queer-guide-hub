@@ -170,6 +170,7 @@
     "/events/guides",
     "/events/guides/:slug",
     "/events/tours",
+    "/events/tours/:id",
     "/explore/connections",
     "/extension",
     "/favorites",
