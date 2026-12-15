@@ -18,6 +18,14 @@ for each row execute function api_private.preserve_confirmed_nonvenue();
 do $tests$
 declare r record; result boolean; test_id integer;
 begin
+ if not api_private.source_record_is_geographic_area('nude-places',
+  '{"name":"Japan","country":"Japan","wiki_title":"Japan","description":"Some public hot spring baths in Japan allow mixed gender nudity."}') then
+  raise exception 'National overview allowed as venue';
+ end if;
+ if api_private.source_record_is_geographic_area('nude-places',
+  '{"name":"Palestine","country":"United States","wiki_title":"Palestine, Texas","description":"Purple Peacock Resort in Palestine"}') then
+  raise exception 'Named resort misclassified as country summary';
+ end if;
  for r in select * from (values
   ('Soho','London''s historic gay village, with bars and clubs.',true),
   ('Fitzroy','Melbourne''s inner-northern suburb, home to queer venues.',true),
