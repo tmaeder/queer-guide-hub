@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { ReviewTaskDetail } from '../ReviewTaskDetail';
 import type { ReviewItem } from '@/hooks/useAdminReview';
+import { SPECIAL_REVIEW_SOURCES, reviewContract } from '../reviewContracts';
 const mocks = vi.hoisted(() => ({ context: vi.fn(), openEditor: vi.fn(), save: vi.fn() }));
 vi.mock('@/hooks/useReviewContext', () => ({
   useReviewContext: mocks.context,
@@ -69,6 +70,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
 const base = {
   id: 'id',
   title: 'Example',
+  content_type: 'venues',
   source_label: 'Review',
   meta: {},
   risk: 'safety',
@@ -90,6 +92,46 @@ function renderTask(queue_type: string, overrides: Partial<ReviewItem> = {}) {
   return onDecision;
 }
 describe('inline decisions', () => {
+  it('withholds merge approval until both live tag records are loaded', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { name: 'Canonical tag' } },
+      isLoading: false,
+      isError: false,
+    });
+    const decide = renderTask('tag-merges', {
+      meta: { canonical_name: 'Canonical tag', duplicate_name: 'Duplicate tag' },
+    });
+    const approve = screen.getByRole('button', { name: 'Merge tags' });
+    expect(approve).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Load both sides');
+    fireEvent.click(approve);
+    expect(decide).not.toHaveBeenCalled();
+  });
+  it.each([...SPECIAL_REVIEW_SOURCES])(
+    '%s renders evidence and locks decisions while saving',
+    (queue_type) => {
+      const reviewItem = { ...base, queue_type };
+      const onDecision = vi.fn();
+      const onSkip = vi.fn();
+      render(
+        <ReviewTaskDetail
+          item={reviewItem}
+          busy
+          decisionPending
+          onDecision={onDecision}
+          onSkip={onSkip}
+          onBack={vi.fn()}
+        />,
+      );
+      const contract = reviewContract(reviewItem);
+      expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+      if (!contract.rejectDisabled)
+        expect(screen.getByRole('button', { name: contract.reject })).toBeDisabled();
+      expect(onDecision).not.toHaveBeenCalled();
+      expect(onSkip).not.toHaveBeenCalled();
+    },
+  );
   it('shows missing publication fields before any publish attempt and opens their editor', () => {
     mocks.context.mockReturnValue({
       data: { record: { description: 'American composer' } },

@@ -6,6 +6,79 @@ import { render, screen } from '@testing-library/react';
 import { EntityPreviewCard } from '../EntityPreviewCard';
 
 describe('EntityPreviewCard', () => {
+  it('shows actual guide prose for CMS publication review', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          { queue_type: 'content', entity_table: 'guides', title: 'Guide draft', meta: {} } as never
+        }
+        entityData={{
+          dek: 'Short guide introduction',
+          intro_md: 'Guide prose under review',
+          pick_count: 3,
+        }}
+      />,
+    );
+    expect(screen.getByText('Guide prose under review')).toBeVisible();
+    expect(screen.getByText('Guide picks')).toBeVisible();
+  });
+  it('keeps tag suggestions visible alongside their current target record', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          {
+            queue_type: 'tags',
+            entity_table: 'venues',
+            title: 'Local bar',
+            meta: { suggested_tags: ['Live music'] },
+          } as never
+        }
+        entityData={{ name: 'Local bar', description: 'Venue description' }}
+      />,
+    );
+    expect(screen.getByText('Live music')).toBeVisible();
+    expect(screen.getByText('Venue description')).toBeVisible();
+  });
+  it('shows the full article and quality findings before a news decision', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          {
+            queue_type: 'news-quality',
+            entity_table: 'news_articles',
+            title: 'Article',
+            meta: {},
+          } as never
+        }
+        entityData={{
+          content: 'Full article under review.',
+          quality_decision: { reason: 'Missing source attribution' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Article text' })).toHaveTextContent(
+      'Full article under review.',
+    );
+    expect(screen.getByRole('region', { name: 'Article quality findings' })).toHaveTextContent(
+      'Missing source attribution',
+    );
+  });
+  it('shows milestone dates from the live record', () => {
+    render(
+      <EntityPreviewCard
+        item={
+          {
+            queue_type: 'milestone-review',
+            entity_table: 'milestones',
+            title: 'Milestone',
+            meta: {},
+          } as never
+        }
+        entityData={{ date: '1969-06-28', description: 'Milestone summary' }}
+      />,
+    );
+    expect(screen.getByText('28 Jun 1969')).toBeVisible();
+  });
   it('renders FallbackPreview when no entityData', () => {
     render(
       <EntityPreviewCard

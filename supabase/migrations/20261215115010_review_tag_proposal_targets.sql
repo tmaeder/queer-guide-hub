@@ -32,4 +32,3 @@ where (s.entity_type = 'unified_tags' or (s.suggestion_type = 'tag' and s.entity
   and s.status in ('pending', 'approved')
   and s.applied_at is null
   and (s.status = 'approved' or s.expires_at is null or s.expires_at > now());
-

@@ -122,6 +122,7 @@ function StandardReviewQueue() {
   const [inlineEditing, setInlineEditing] = useState(false);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
   const detailRef = useRef<HTMLDivElement>(null);
+  const decisionInFlight = useRef(false);
   const mutation = useReviewDecision();
   const cohortBulk = useReviewCohortBulk();
   const machine = useReviewMachineActivity();
@@ -224,7 +225,8 @@ function StandardReviewQueue() {
   const skip = () => navigateItem(1);
   const decide = useCallback(
     (decision: ReviewDecision) => {
-      if (busy) return;
+      if (busy || decisionInFlight.current) return;
+      decisionInFlight.current = true;
       const index = items.findIndex((item) => reviewKey(item) === reviewKey(decision.item));
       const next = items[index + 1] ?? items[index - 1];
       mutation.mutate(decision, {
@@ -234,6 +236,9 @@ function StandardReviewQueue() {
           changeParams({ selected: next ? reviewKey(next) : null }, false);
         },
         onError: (err) => toast.error(err.message),
+        onSettled: () => {
+          decisionInFlight.current = false;
+        },
       });
     },
     [mutation, busy, items, changeParams],
@@ -325,6 +330,7 @@ function StandardReviewQueue() {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
       if (
+        event.repeat ||
         view !== 'review' ||
         target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]') ||
         event.metaKey ||
@@ -744,6 +750,7 @@ function StandardReviewQueue() {
                                   }
                                   onAction={legacyAction}
                                   isActionLoading={busy}
+                                  onEditingChange={setInlineEditing}
                                   hideHeader
                                 />
                               </div>

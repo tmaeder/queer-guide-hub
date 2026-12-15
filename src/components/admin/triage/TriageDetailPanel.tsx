@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +44,7 @@ interface TriageDetailPanelProps {
   isActionLoading: boolean;
   /** The review page renders its own compact header; hide the duplicate one here. */
   hideHeader?: boolean;
+  onEditingChange?: (editing: boolean) => void;
 }
 
 function formatDate(dateStr: string): string {
@@ -103,6 +104,7 @@ export function TriageDetailPanel({
   onAction,
   isActionLoading,
   hideHeader = false,
+  onEditingChange,
 }: TriageDetailPanelProps) {
   const entityQuery = useEntityData(item);
   const { data: entityData, isLoading: entityLoading } = entityQuery;
@@ -155,6 +157,25 @@ export function TriageDetailPanel({
   // an effect here would render the new pair once with the old pair's answers before
   // correcting itself.
   const keepId = answers.keepId ?? originalKeepId;
+  const [mergePreview, setMergePreview] = useState<{
+    itemId: string;
+    keepId: string | null;
+    ready: boolean;
+  } | null>(null);
+  const handleMergeReady = useCallback(
+    (ready: boolean) => {
+      setMergePreview((current) =>
+        current?.itemId === item.id && current.keepId === keepId && current.ready === ready
+          ? current
+          : { itemId: item.id, keepId, ready },
+      );
+    },
+    [item.id, keepId],
+  );
+  const mergeUnavailable =
+    isDedup &&
+    merging &&
+    !(mergePreview?.itemId === item.id && mergePreview.keepId === keepId && mergePreview.ready);
   const namesakeConfirmed = Boolean(answers.namesakeConfirmed);
   const safetyConfirmed = Boolean(answers.safetyConfirmed);
 
@@ -168,6 +189,10 @@ export function TriageDetailPanel({
   }
   const unsavedCount = reviewEdits.id === item.id ? reviewEdits.unsavedCount : 0;
   const savedFields = reviewEdits.id === item.id ? reviewEdits.savedFields : [];
+  useEffect(() => {
+    onEditingChange?.(unsavedCount > 0 || updateStagingFields.isPending);
+    return () => onEditingChange?.(false);
+  }, [onEditingChange, unsavedCount, updateStagingFields.isPending]);
   const handleDirtyChange = useCallback(
     (count: number) => {
       setReviewEdits((current) =>
@@ -222,9 +247,16 @@ export function TriageDetailPanel({
   const previewLoading =
     !isDedup && Boolean(item.queue_type === 'staging' ? stagingQuery.isLoading : entityLoading);
   const previewError = !isDedup ? previewQuery.error : null;
-  const previewUnavailable = previewLoading || Boolean(previewError);
+  const previewMissing =
+    !isDedup &&
+    !previewLoading &&
+    (item.queue_type === 'staging'
+      ? !stagingData
+      : Boolean(entityQuery.expectedRecord && !entityData));
+  const previewUnavailable = previewLoading || Boolean(previewError) || previewMissing;
   const approvalBlocked =
     previewUnavailable ||
+    mergeUnavailable ||
     unsavedCount > 0 ||
     (isDedup && namesake && !namesakeConfirmed) ||
     (requiresConfirm && !safetyConfirmed);
@@ -281,7 +313,7 @@ export function TriageDetailPanel({
         aria-label="Item details"
         className="flex-1 bg-card md:overflow-y-auto md:overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {previewError && (
+        {(previewError || previewMissing) && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-4 text-sm md:px-6"
@@ -363,6 +395,7 @@ export function TriageDetailPanel({
                     answers={answers}
                     onChange={onAnswersChange}
                     disabled={isActionLoading}
+                    onReadyChange={handleMergeReady}
                   />
                 )}
               </div>
@@ -531,15 +564,19 @@ export function TriageDetailPanel({
         // which is the outcome this flag exists to make easy. The same holds for a
         // safety note: "this claim should not publish" must be the easy answer.
         <div className="sticky bottom-0 z-10 md:static border-t bg-card">
-          <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
-            {previewUnavailable
-              ? 'Load the current preview before approving this item.'
-              : unsavedCount > 0
-                ? 'Save or undo the inline corrections above before approving this item.'
-                : isDedup
-                  ? 'Confirm the namesake check above to enable approving this merge.'
-                  : 'Confirm the safety check above to enable publishing this note.'}
-          </p>
+          {!decisionGuidance.unsavedWarning && (
+            <p className="px-4 md:px-6 pt-4 text-13 text-muted-foreground">
+              {previewUnavailable
+                ? 'Load the current preview before approving this item.'
+                : mergeUnavailable
+                  ? 'Load current merge fields before approving this merge.'
+                  : unsavedCount > 0
+                    ? 'Save or undo the inline corrections above before approving this item.'
+                    : isDedup
+                      ? 'Confirm the namesake check above to enable approving this merge.'
+                      : 'Confirm the safety check above to enable publishing this note.'}
+            </p>
+          )}
           <ActionBar
             notes={answers.notes ?? ''}
             cannedSlug={answers.cannedSlug ?? ''}

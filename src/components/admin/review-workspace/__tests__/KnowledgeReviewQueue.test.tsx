@@ -12,6 +12,14 @@ vi.mock('@/hooks/knowledge/useKnowledgeReviewIndex', () => ({ useKnowledgeReview
 vi.mock('@/hooks/knowledge/useKnowledgeEditorial', () => ({
   useKnowledgeEditorialActions: () => ({ action: { mutateAsync: action, isPending: false } }),
 }));
+vi.mock('@/components/cms/editor/KnowledgeEditorialPanel', () => ({
+  KnowledgeEditorialPanel: ({ entityId }: { entityId: string }) => (
+    <label>
+      Draft {entityId}
+      <input aria-label={`Draft ${entityId}`} />
+    </label>
+  ),
+}));
 import { KnowledgeReviewQueue } from '../KnowledgeReviewQueue';
 const entry = {
   id: 'e',
@@ -73,15 +81,14 @@ function show() {
   );
 }
 describe('central knowledge review decisions', () => {
-  it('lists pending blocked and specialist decisions with canonical CMS links', () => {
+  it('reviews blocked and specialist drafts inside the queue without editor navigation', () => {
     show();
     expect(screen.getByText('Validation blocked')).toBeInTheDocument();
     expect(screen.getByText('Specialist review pending')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Review Term' })).toHaveAttribute(
-      'href',
-      '/admin/content/unified_tags?edit=tag&editorTab=editorial',
-    );
-    expect(screen.queryByRole('link', { name: 'Review Approved term' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Review Term' }));
+    expect(screen.getByRole('textbox', { name: 'Draft tag' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Review Term' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review Approved term' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Approve draft' })).not.toBeInTheDocument();
   });
   it('keeps approved drafts discoverable without publishing or changing automation', () => {
@@ -89,9 +96,20 @@ describe('central knowledge review decisions', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Show drafts' }), {
       target: { value: 'approved' },
     });
-    expect(screen.getByRole('link', { name: 'Review Approved term' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review Approved term' })).toBeInTheDocument();
     expect(screen.getByText(/Automatic publication off/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enable automation' })).toBeDisabled();
     expect(action).not.toHaveBeenCalled();
+  });
+  it('preserves an unsaved draft when moving between inline reviews', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Review Term' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Draft tag' }), {
+      target: { value: 'Unsaved correction' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Review Medical term' }));
+    expect(screen.getByRole('textbox', { name: 'Draft medical-tag' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Review Term' }));
+    expect(screen.getByRole('textbox', { name: 'Draft tag' })).toHaveValue('Unsaved correction');
   });
 });
