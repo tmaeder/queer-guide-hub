@@ -13,6 +13,20 @@ import type { RepairGuidance } from './repairGuidance';
 import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
 import { reviewDescriptionProblem } from './repairGuidance';
 
+function eventStart(record: Record<string, unknown>) {
+  if (typeof record.start_date !== 'string' || !Number.isFinite(Date.parse(record.start_date)))
+    return 'Not recorded';
+  const date = new Date(record.start_date);
+  try {
+    return date.toLocaleString(undefined, {
+      timeZone: typeof record.timezone === 'string' ? record.timezone : 'UTC',
+      timeZoneName: 'short',
+    });
+  } catch {
+    return date.toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' });
+  }
+}
+
 export function RepairSteps({
   item,
   guidance,
@@ -53,6 +67,7 @@ export function RepairSteps({
   );
   const sources = reviewCitations(item.meta ?? {}, record);
   const descriptionIssue = guidance.fields.some((flag) => flag.field === 'description');
+  const liveness = item.meta.issue_code === 'LIVENESS_STALE';
   const handleDirtyChange = useCallback(
     (count: number) => {
       if (!dirtyCount && count) {
@@ -85,14 +100,33 @@ export function RepairSteps({
   );
   return (
     <section aria-label="What to do" className="mb-6 space-y-4">
-      <h3 className="text-base font-bold sm:text-title">
-        {descriptionIssue ? 'Fix description' : 'What to check'}
-      </h3>
+      {descriptionIssue && <h3 className="text-base font-bold">Fix description</h3>}
       <p className="font-medium">{guidance.problem}</p>
+      {liveness && record && (
+        <dl className="grid gap-4 rounded-element bg-muted p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-muted-foreground">Listed start</dt>
+            <dd>{eventStart(record)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Listed location</dt>
+            <dd>
+              {[record.venue_name, record.address, record.city, record.country]
+                .filter(Boolean)
+                .join(' · ') || 'Not recorded'}
+            </dd>
+          </div>
+        </dl>
+      )}
       {descriptionIssue ? (
         <p className="text-sm leading-relaxed">
           Match the source’s event name, date and venue. Write at least 80 characters describing
           this event using verified details.
+        </p>
+      ) : liveness ? (
+        <p className="text-sm">
+          Compare date, time and location with the official source. Confirm only if this occurrence
+          is still scheduled.
         </p>
       ) : (
         <ol className="list-decimal space-y-2 pl-6 text-sm leading-relaxed">
@@ -126,19 +160,22 @@ export function RepairSteps({
       {context.isLoading && fieldsKey ? (
         <p role="status">Loading current event fields…</p>
       ) : record && fieldsKey ? (
-        <StructuredFieldEditor
-          data={editable}
-          entityType="event"
-          includeEmpty
-          inferLocation={false}
-          preserveDraftsOnRefresh
-          heading="Edit reported fields"
-          saveLabel="Save changes"
-          description="Saves changes to the live event. Resolve the finding separately after checking the source."
-          saving={save.isPending}
-          onDirtyChange={handleDirtyChange}
-          onSave={saveFields}
-        />
+        <details open={descriptionIssue || undefined}>
+          <summary className="cursor-pointer text-sm font-medium">Correct event details</summary>
+          <StructuredFieldEditor
+            data={editable}
+            entityType="event"
+            includeEmpty
+            inferLocation={false}
+            preserveDraftsOnRefresh
+            heading="Edit reported fields"
+            saveLabel="Save changes"
+            description="Saves changes to the live event. Resolve the finding separately after checking the source."
+            saving={save.isPending}
+            onDirtyChange={handleDirtyChange}
+            onSave={saveFields}
+          />
+        </details>
       ) : (
         <div className="flex flex-wrap gap-2">
           {item.entity_id && item.entity_table && (
@@ -173,7 +210,6 @@ export function RepairSteps({
         </p>
       )}
       {guidance.link && <OpenItemButton link={guidance.link} />}
-      <p className="text-sm text-muted-foreground">{guidance.done}</p>
     </section>
   );
 }

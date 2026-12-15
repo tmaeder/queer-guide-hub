@@ -115,7 +115,7 @@ const openQueue = (entry = '/admin') =>
 
 it('lets the active group collapse without discarding the selected preview', () => {
   openQueue();
-  const group = screen.getByRole('button', { name: /Confirm place identity/ });
+  const group = screen.getByRole('button', { name: /Is this a city, town or village/ });
   fireEvent.click(group);
   expect(group).toHaveAttribute('aria-expanded', 'false');
   expect(screen.queryByRole('button', { name: 'Chang Moi, City' })).not.toBeInTheDocument();
