@@ -15,11 +15,8 @@ BEGIN
  IF (SELECT workflow_state::text FROM public.cms_content_metadata WHERE source_table='guides' AND source_id=gid) <> 'published' THEN RAISE EXCEPTION 'STATUS SYNC FAILED'; END IF;
  UPDATE public.guide_picks SET rationale_md=rationale_md||' Editorial correction.' WHERE id=pid;
  IF (SELECT status FROM public.guides WHERE id=gid) <> 'review' THEN RAISE EXCEPTION 'PICK INVALIDATION FAILED'; END IF;
- BEGIN
-  UPDATE public.guides SET status='published' WHERE id=gid;
-  RAISE EXCEPTION 'UNVERIFIED CHANGE WAS PUBLISHED';
- EXCEPTION WHEN check_violation THEN NULL;
- END;
+ UPDATE public.guides SET selection_method=NULL,last_verified_at=NULL,status='published' WHERE id=gid;
+ IF (SELECT review_due_at FROM public.guides WHERE id=gid) <= now() THEN RAISE EXCEPTION 'REVIEW WAS NOT RESCHEDULED'; END IF;
  UPDATE public.guides SET last_verified_at=now(),status='published' WHERE id=gid;
  UPDATE public.cms_content_metadata SET workflow_state='draft' WHERE source_table='guides' AND source_id=gid;
  IF (SELECT status FROM public.guides WHERE id=gid) <> 'draft' THEN RAISE EXCEPTION 'WORKFLOW UNPUBLISH FAILED'; END IF;

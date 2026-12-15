@@ -56,19 +56,26 @@ export function ActionBar({
           {guidance.unsavedWarning}
         </p>
       )}
-      <div className="flex items-center gap-2">
-        <div className="shrink-0 empty:hidden">
-          <CannedResponsePicker value={cannedSlug} onSelect={handleCannedSelect} />
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">
+          Add note (optional)
+        </summary>
+        <div className="mt-2 flex items-center gap-2">
+          <div className="shrink-0 empty:hidden">
+            <CannedResponsePicker value={cannedSlug} onSelect={handleCannedSelect} />
+          </div>
+          <Textarea
+            value={notes}
+            onChange={(e) => {
+              onAnswersChange({ notes: e.target.value, cannedSlug: '' });
+            }}
+            placeholder="Note (optional)"
+            aria-label="Review notes"
+            className="h-10 min-h-10 resize-none py-2 text-sm "
+          />
         </div>
-        <Textarea
-          value={notes}
-          onChange={(e) => {
-            onAnswersChange({ notes: e.target.value, cannedSlug: '' });
-          }}
-          placeholder="Note (optional)"
-          aria-label="Review notes"
-          className="h-10 min-h-10 resize-none py-2 text-sm "
-        />
+      </details>
+      <div className="flex items-center gap-2">
         <Button
           variant="ghost"
           size="sm"
@@ -80,32 +87,32 @@ export function ActionBar({
           <SkipForward className="mr-1 size-3.5" />
           Skip
         </Button>
-      </div>
-      {/* Reject, then the primary action last: the thumb-side slot on a phone.
+        {/* Reject, then the primary action last: the thumb-side slot on a phone.
         No Flag button: triage_action implemented 'flag' in none of its queue branches
         (99991791361273 makes the RPC refuse the string). */}
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          variant="outline"
-          data-triage-action="reject"
-          data-review-action="reject"
-          onClick={() => handleAction('reject')}
-          disabled={isLoading || blocked('reject')}
-          className="min-h-10 min-w-0 px-2"
-        >
-          <X className="mr-1 size-4" />
-          {guidance?.rejectLabel ?? 'Reject'}
-        </Button>
-        <Button
-          data-triage-action="approve"
-          data-review-action="approve"
-          onClick={() => handleAction('approve')}
-          disabled={isLoading || blocked('approve')}
-          className="min-h-10 min-w-0 px-2"
-        >
-          <Check className="mr-1 hidden size-4 sm:inline" />
-          {guidance?.approveLabel ?? 'Approve'}
-        </Button>
+        <div className="grid flex-1 grid-cols-2 gap-2">
+          <Button
+            variant="outline"
+            data-triage-action="reject"
+            data-review-action="reject"
+            onClick={() => handleAction('reject')}
+            disabled={isLoading || blocked('reject')}
+            className="min-h-10 min-w-0 whitespace-normal px-2"
+          >
+            <X className="mr-1 size-4" />
+            {guidance?.rejectLabel ?? 'Reject'}
+          </Button>
+          <Button
+            data-triage-action="approve"
+            data-review-action="approve"
+            onClick={() => handleAction('approve')}
+            disabled={isLoading || blocked('approve')}
+            className="min-h-10 min-w-0 whitespace-normal px-2"
+          >
+            <Check className="mr-1 hidden size-4 sm:inline" />
+            {guidance?.approveLabel ?? 'Approve'}
+          </Button>
+        </div>
       </div>
     </div>
   );

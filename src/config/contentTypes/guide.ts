@@ -118,14 +118,15 @@ export const guideFields: FieldConfig[] = [
     group: 'details',
     colSpan: 2,
     helpText:
-      'Who this is for, how picks were researched, and the limits of the comparison. Do not imply hands-on testing without evidence.',
+      'Optional. Who this is for, how picks were researched, and the limits of the comparison. Do not imply hands-on testing without evidence.',
   },
   {
     name: 'last_verified_at',
     label: 'Sources last checked',
     type: 'date',
     group: 'details',
-    helpText: 'Set after checking the primary sources and every pick. Required for publication.',
+    helpText:
+      'Optional. Record when sources were checked. Older or missing dates do not block publication.',
   },
   // Media
   { name: 'hero_image_path', label: 'Hero image', type: 'image', group: 'media' },
