@@ -53,9 +53,9 @@ export function ReviewDecisionHeader({
         {image && <ReviewThumb src={image} name={item.title} size="md" />}
         <div className="min-w-0 flex-1">
           <h2 className="break-words font-sans text-title font-bold tracking-tight sm:text-headline">
-            {item.title}
+            {reviewQuestion(item)}
           </h2>
-          <p className="mt-2 text-base font-medium">{reviewQuestion(item)}</p>
+          <h3 className="mt-2 break-words text-base font-medium">{item.title}</h3>
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {[...new Set(metadata)].join(' · ')}
             {item.overdue && ' · overdue'}

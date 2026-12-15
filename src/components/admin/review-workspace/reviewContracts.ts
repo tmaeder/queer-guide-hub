@@ -431,12 +431,22 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
 };
 
 export function reviewQuestion(item: ReviewItem): string {
+  const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
+  if (family === 'city_identity') return 'Is this a city, town or village?';
+  if (family === 'business_link') return 'Do these records describe the same business?';
+  if (item.queue_type === 'event-quality') {
+    const issue = String(item.meta?.issue_code ?? '');
+    if (issue === 'LIVENESS_STALE') return 'Is this event still happening as listed?';
+    if (issue.startsWith('DESCRIPTION_') || issue === 'description_cleanup_review')
+      return 'Does this description accurately explain the event?';
+    if (issue === 'CATEGORY_UNRESOLVED' || issue === 'STALE_CATEGORY_TAG')
+      return 'Which event category matches the source?';
+    if (issue === 'WEBSITE_INVALID' || issue === 'TICKET_URL_INVALID')
+      return 'What is the correct event source link?';
+  }
   if (!item.human_reason || item.human_reason === 'machine_failed') {
-    const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
-    if (family === 'city_identity') return 'Confirm place identity';
     if (family === 'venue') return 'Match event venue';
     if (family === 'artwork') return 'Check shared artwork';
-    if (family === 'business_link') return 'Verify business relationship';
     if (item.meta?.suggestion_type === 'translation') return 'Check translation';
     if (item.queue_type === 'dedup-review' || item.queue_type === 'duplicates') {
       const type = item.content_type;
