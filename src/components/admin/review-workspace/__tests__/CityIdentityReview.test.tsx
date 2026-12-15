@@ -65,6 +65,9 @@ it('keeps correction inside queue and blocks stale evidence', () => {
   expect(screen.getByLabelText('Place name')).toHaveValue('Corrected city');
   expect(screen.getByRole('button', { name: 'Save corrections & recheck' })).toBeDisabled();
   expect(mocks.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+  expect(screen.queryByText('Inline location')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Confirm place' })).toBeEnabled();
 });
 it('prevents archiving linked records even after confirmation', () => {
   render(

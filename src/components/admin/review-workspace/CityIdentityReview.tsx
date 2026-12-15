@@ -111,6 +111,7 @@ export function CityIdentityReview({
     return () => onEditingChange?.(false);
   }, [dirty, mutation.isPending, onEditingChange]);
   function reset() {
+    setOutcome(verified ? 'confirm' : '');
     setDraft(draftFor(city));
     setBaseline({ fingerprint, updatedAt: text(city.updated_at), draft: draftFor(city) });
     setNotes('');
