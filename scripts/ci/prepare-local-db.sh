@@ -50,24 +50,9 @@ PY
 scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
 eval "$(supabase status -o env)"
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
-# COPY restores explicit IDs without advancing their serial/identity sequences.
-psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 <<'SQL'
-do $reset_sequences$
-declare sequence_row record; highest_id bigint;
-begin
- for sequence_row in
-  select s.oid, q.seqstart, t.oid::regclass as table_name, a.attname
-  from pg_class s join pg_sequence q on q.seqrelid=s.oid
-  join pg_depend d on d.objid=s.oid and d.classid='pg_class'::regclass and d.deptype in ('a','i')
-  join pg_class t on t.oid=d.refobjid
-  join pg_attribute a on a.attrelid=t.oid and a.attnum=d.refobjsubid
-  where t.relnamespace='public'::regnamespace and q.seqincrement>0
- loop
-  execute format('select max(%I) from %s',sequence_row.attname,sequence_row.table_name) into highest_id;
-  perform pg_catalog.setval(sequence_row.oid,greatest(coalesce(highest_id,sequence_row.seqstart),sequence_row.seqstart),highest_id is not null);
- end loop;
-end $reset_sequences$;
-SQL
+# Explicit copied IDs leave schema-only serial/identity counters behind.
+DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs reset-snapshot-sequences > /tmp/ci-snapshot-sequences.sql
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-snapshot-sequences.sql
 DB_URL="$DB_URL" node scripts/ci/seed-city-refresh-migration.mjs geo-parents > /tmp/ci-geo-parents.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-geo-parents.sql
 
