@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797351493_review_place_identity_inline.sql'
 GUIDE_MIGRATION = ROOT / 'supabase/migrations/99991797353238_guide_review_optional_dates.sql'
+EVENT_MIGRATION = ROOT / 'supabase/migrations/99991797356470_review_event_confirmation_persistence.sql'
 schema = r"""
 create schema api_private; create schema auth;
 create role anon; create role authenticated;
@@ -199,6 +200,58 @@ do $$begin
  if has_function_privilege('anon','api_private.guide_publication_guard()','execute') then raise exception 'Guide guard exposed';end if;
 end$$;
 """
+event_fixture = r"""
+create table events(id uuid primary key,duplicate_of_id uuid,status text,start_date timestamptz,end_date timestamptz,
+ website text,ticket_url text,liveness_status text,last_verified_at timestamptz,updated_at timestamptz);
+create table event_quality_issues(id uuid primary key,event_id uuid,issue_code text,status text);
+create function public.assert_admin_or_internal() returns void language plpgsql as $$begin
+ if current_setting('test.admin',true)<>'yes' then raise exception 'Administrator access required';end if;end$$;
+create function public.decide_event_quality_issue(p_id uuid,p_decision text,p_note text) returns void language plpgsql as $$begin
+ perform api_private.decide_event_quality_issue(p_id,p_decision,p_note);
+ update event_quality_issues set status=p_decision where id=p_id and status='open';end$$;
+create or replace function api_private.admin_review_action(p_queue text,p_item_id uuid,p_action text,p_notes text,p_confirm boolean,p_payload jsonb)
+returns jsonb language plpgsql as $$begin
+ perform public.decide_event_quality_issue(p_item_id,case when p_action='approve' then 'resolved' else 'accepted' end,p_notes);
+ return '{"ok":true}';end$$;
+insert into events values('00000000-0000-0000-0000-000000000090',null,'active',now()+interval '1 day',null,
+ 'https://source.test/event',null,'unknown',null,'2026-12-01');
+insert into event_quality_issues values
+ ('00000000-0000-0000-0000-000000000091','00000000-0000-0000-0000-000000000090','LIVENESS_STALE','open'),
+ ('00000000-0000-0000-0000-000000000092','00000000-0000-0000-0000-000000000090','DESCRIPTION_MISSING','open');
+create function decide_liveness(p_stamp timestamptz,p_action text default 'approve') returns jsonb language sql as $$
+ select api_private.admin_review_action('event-quality','00000000-0000-0000-0000-000000000091',p_action,null,true,jsonb_build_object('expected_updated_at',p_stamp))$$;
+set test.severity='high';
+"""
+event_checks = r"""
+select expect_error($q$select decide_liveness(null)$q$,'Event changed');
+select expect_error($q$select decide_liveness('2026-11-01')$q$,'Event changed');
+set test.admin='no';select expect_error($q$select decide_liveness('2026-12-01')$q$,'Administrator access required');set test.admin='yes';
+select decide_liveness('2026-12-01');
+do $$begin
+ if exists(select 1 from events where liveness_status<>'live' or last_verified_at is null or last_verified_at<now()-interval '7 days')
+ or not exists(select 1 from event_quality_issues where issue_code='LIVENESS_STALE' and status='resolved')
+ or not exists(select 1 from admin_review_repairs where reason='human_event_liveness_confirmed' and next_value->>'actor_id'=auth.uid()::text)
+ then raise exception 'Event confirmation did not persist verification and resolution';end if;
+end$$;
+update events set liveness_status='unknown',last_verified_at=null,updated_at='2026-12-01';
+update event_quality_issues set status='open' where issue_code='LIVENESS_STALE';
+select decide_liveness(null,'reject');
+do $$begin if exists(select 1 from events where last_verified_at is not null) then raise exception 'Exception falsely verified event';end if;end$$;
+update event_quality_issues set status='open' where issue_code='LIVENESS_STALE';
+update events set website='javascript:alert(1)';
+select expect_error($q$select decide_liveness('2026-12-01')$q$,'valid event source');
+update events set website='https://source.test/event',status='cancelled';
+select expect_error($q$select decide_liveness('2026-12-01')$q$,'upcoming active');
+update events set status='active',start_date=now()-interval '1 day';
+select expect_error($q$select decide_liveness('2026-12-01')$q$,'upcoming active');
+select api_private.admin_review_action('event-quality','00000000-0000-0000-0000-000000000092','approve',null,true,'{}');
+do $$begin
+ if exists(select 1 from events where last_verified_at is not null or updated_at<>'2026-12-01'::timestamptz)
+ then raise exception 'Unrelated decision changed event verification';end if;
+ if has_function_privilege('authenticated','api_private.confirm_review_event_liveness(uuid,timestamptz)','execute')
+ or has_function_privilege('anon','api_private.confirm_review_event_liveness(uuid,timestamptz)','execute') then raise exception 'Confirmation helper exposed';end if;
+end$$;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
     data = str(Path(tmp) / 'data')
     socket_dir = os.environ.get('PG_TEST_SOCKET_DIR', tmp)
@@ -208,9 +261,11 @@ with tempfile.TemporaryDirectory(prefix='qg-place-review-') as tmp:
         sql = MIGRATION.read_text()
         fixture = schema.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
         guide_sql = GUIDE_MIGRATION.read_text()
-        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks, text=True, capture_output=True)
+        event_sql = EVENT_MIGRATION.read_text()
+        event_schema = event_fixture.replace('language sql as', 'language sql set search_path=public as').replace('language plpgsql as', 'language plpgsql set search_path=public as')
+        result = subprocess.run([str(PG/'psql'), '-X', '-h', socket_dir, '-p', '55497', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=fixture+sql+sql+checks+guide_fixture+guide_sql+guide_sql+guide_checks+event_schema+event_sql+event_sql+event_checks, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
-        print('PASS: optional notes and guide dates; publication source/visibility guards; place decisions; stale evidence, permissions, private links and idempotence')
+        print('PASS: event confirmation persists freshness with version/source/permission guards; optional notes and guide dates; place decisions, private links and idempotence')
     finally:
         subprocess.run([str(PG/'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], stdout=subprocess.DEVNULL)
