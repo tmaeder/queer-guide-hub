@@ -12,9 +12,8 @@ import {
   manifestSql,
   assertLocalDatabase,
   adminSeedSql,
-  glossaryCaptureSeedSql,
-  snapshotSequenceResetSql,
 } from './snapshot-fixtures.mjs';
+import { glossaryCaptureSeedSql, snapshotSequenceResetSql } from './seed-glossary-migration.mjs';
 
 test('glossary capture fixtures preserve native identity checks and existing records', () => {
   const migration = readFileSync(

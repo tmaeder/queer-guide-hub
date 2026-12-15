@@ -51,7 +51,7 @@ scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mail
 eval "$(supabase status -o env)"
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
 # Explicit copied IDs leave schema-only serial/identity counters behind.
-DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs reset-snapshot-sequences > /tmp/ci-snapshot-sequences.sql
+DB_URL="$DB_URL" node scripts/ci/seed-glossary-migration.mjs reset-sequences > /tmp/ci-snapshot-sequences.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-snapshot-sequences.sql
 DB_URL="$DB_URL" node scripts/ci/seed-city-refresh-migration.mjs geo-parents > /tmp/ci-geo-parents.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-geo-parents.sql
@@ -136,7 +136,7 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # snapshot. Fill only missing local rows, then execute the original guard.
   case "$(basename "$f")" in
     20261215??????_kinktionary_explainers_*.sql)
-      DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-glossary-capture "$f" > /tmp/ci-glossary-capture.sql
+      DB_URL="$DB_URL" node scripts/ci/seed-glossary-migration.mjs "$f" > /tmp/ci-glossary-capture.sql
       psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-glossary-capture.sql ;;
   esac
   # The capped snapshot can omit the chain logos this migration
