@@ -1,3 +1,5 @@
+export const AUTH_RETURN_PATH_KEY = 'qg:auth:return_path';
+
 /**
  * Sanitize a post-auth redirect target taken from a URL param or router state.
  *

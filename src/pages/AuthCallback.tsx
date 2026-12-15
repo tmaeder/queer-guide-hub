@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTH_RETURN_PATH_KEY, sanitizeRedirect } from '@/lib/authRedirect';
 
 /**
  * Magic-link / OAuth redirect target. Supports both Supabase auth flows:
@@ -100,7 +101,14 @@ export default function AuthCallback() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      let destination = '/';
+      let returnPath: string | null = null;
+      try {
+        returnPath = sanitizeRedirect(window.sessionStorage.getItem(AUTH_RETURN_PATH_KEY));
+        window.sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+      } catch {
+        // Storage is optional; the default destination still works.
+      }
+      let destination = returnPath ?? '/';
       if (user) {
         // Imperative one-shot lookup inside the OAuth callback flow — can't
         // be expressed as a useQuery without delaying navigation behind a
@@ -112,7 +120,7 @@ export default function AuthCallback() {
           .eq('user_id', user.id)
           .maybeSingle();
         if (!profileRow?.onboarding_completed_at) {
-          destination = '/onboarding/welcome';
+          destination = `/onboarding/welcome${returnPath ? `?redirect=${encodeURIComponent(returnPath)}` : ''}`;
         }
       }
       setTimeout(() => {

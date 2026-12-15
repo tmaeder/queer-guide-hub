@@ -72,7 +72,8 @@ const LOCALE_EXEMPT_ROOTS = ['/admin', '/auth', '/onboarding', '/claim-username'
 
 export function isLocaleExemptPath(to: string): boolean {
   if (to.startsWith('http')) return true;
-  return LOCALE_EXEMPT_ROOTS.some((root) => to === root || to.startsWith(`${root}/`));
+  const pathname = to.split(/[?#]/, 1)[0];
+  return LOCALE_EXEMPT_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`));
 }
 
 /**

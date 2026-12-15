@@ -1656,7 +1656,8 @@
       "usePasskey": "패스키 사용",
       "passkeyWhy": "기억할 것도, 유출될 것도 없습니다.",
       "usePassword": "대신 비밀번호 사용",
-      "passkeyAfter": "패스키는 다음 화면에서 추가합니다."
+      "passkeyAfter": "패스키는 다음 화면에서 추가합니다.",
+      "benefits": "장소와 이벤트를 저장하고 여행을 계획하며 즐겨찾기를 한곳에 모으세요. 무료 계정입니다."
     },
     "pronouns": {
       "she/her": "she/her",
@@ -3194,6 +3195,10 @@
       "eyebrow": "용어집",
       "title": "단어를 알아보기",
       "seeAll": "모든 용어"
+    },
+    "registration": {
+      "cta": "무료 계정 만들기",
+      "benefit": "장소와 이벤트를 저장하고 다음 여행을 계획하세요."
     }
   },
   "header": {

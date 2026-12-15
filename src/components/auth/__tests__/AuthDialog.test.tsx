@@ -20,6 +20,9 @@ vi.mock('@/hooks/use-toast', () => ({ useToast: useToastMock }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({
   useLocalizedNavigate: () => navigateMock,
 }));
+vi.mock('react-router', () => ({
+  useLocation: () => ({ pathname: '/de/events', search: '?city=Berlin', hash: '#weekend' }),
+}));
 
 import { AuthDialog } from '../AuthDialog';
 
@@ -126,7 +129,11 @@ describe('AuthDialog — signup mode', () => {
     const onOpenChange = vi.fn();
     render(<AuthDialog open onOpenChange={onOpenChange} defaultMode="signup" />);
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/auth?mode=signup'));
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith(
+        '/auth?mode=signup&source=auth_dialog&redirect=%2Fde%2Fevents%3Fcity%3DBerlin%23weekend',
+      ),
+    );
     expect(onOpenChange).toHaveBeenCalledWith(false);
     // Form is not rendered.
     expect(screen.queryByLabelText(/Email Address/i)).not.toBeInTheDocument();
@@ -138,7 +145,9 @@ describe('AuthDialog — signup mode', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(navigateMock).toHaveBeenCalledWith('/auth?mode=signup');
+    expect(navigateMock).toHaveBeenCalledWith(
+      '/auth?mode=signup&source=auth_dialog&redirect=%2Fde%2Fevents%3Fcity%3DBerlin%23weekend',
+    );
   });
 });
 

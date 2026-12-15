@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -28,6 +30,7 @@ const discoveryLinks = [
 
 export function SubwayHero() {
   const { t } = useTranslation();
+  const { user, loading } = useAuth();
 
   return (
     <header className="subway-hero">
@@ -66,6 +69,18 @@ export function SubwayHero() {
               ))}
             </ul>
           </nav>
+          {!loading && !user && (
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Button asChild>
+                <LocalizedLink to="/auth?mode=signup&source=home_hero&redirect=%2Fhub%2Fsaved">
+                  {t('home.registration.cta', 'Create free account')}
+                </LocalizedLink>
+              </Button>
+              <p className="max-w-[32ch] text-13 text-muted-foreground">
+                {t('home.registration.benefit', 'Save places and events. Build your next trip.')}
+              </p>
+            </div>
+          )}
         </div>
         <HomeCityFeature />
       </PageContainer>

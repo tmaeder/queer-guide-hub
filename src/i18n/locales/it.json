@@ -1656,7 +1656,8 @@
       "usePasskey": "Usa una passkey",
       "passkeyWhy": "Niente da ricordare, niente da far trapelare.",
       "usePassword": "Usa invece una password",
-      "passkeyAfter": "Aggiungi la passkey nella schermata successiva."
+      "passkeyAfter": "Aggiungi la passkey nella schermata successiva.",
+      "benefits": "Salva luoghi ed eventi, pianifica viaggi e ritrova i tuoi preferiti. Account gratuito."
     },
     "pronouns": {
       "she/her": "lei",
@@ -3194,6 +3195,10 @@
       "eyebrow": "Glossario",
       "title": "Conosci le parole",
       "seeAll": "Tutti i termini"
+    },
+    "registration": {
+      "cta": "Crea un account gratuito",
+      "benefit": "Salva luoghi ed eventi. Organizza il tuo prossimo viaggio."
     }
   },
   "header": {
