@@ -5415,7 +5415,8 @@
       "emptyOwn": "还没有照片。照片会显示在你个人资料中的头像旁边。",
       "empty": "还没有照片。",
       "open": "打开照片",
-      "photoAlt": "成员照片"
+      "photoAlt": "成员照片",
+      "preparing": "正在处理照片…"
     },
     "travelPrefs": {
       "interests": {

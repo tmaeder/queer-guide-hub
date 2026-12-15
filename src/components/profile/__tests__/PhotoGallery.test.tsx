@@ -1,21 +1,123 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-vi.mock('@/hooks/useUserPhotos', () => ({
-  useUserPhotos: () => ({
-    photos: [], loading: false,
-    uploadPhoto: vi.fn(), deletePhoto: vi.fn(), updateCaption: vi.fn(),
+const state = vi.hoisted(() => ({ upload: vi.fn(), convert: vi.fn() }));
+vi.mock('heic-to/csp', () => ({ heicTo: state.convert }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: string | { defaultValue?: string }) =>
+      typeof options === 'string' ? options : (options?.defaultValue ?? key),
   }),
 }));
+
+vi.mock('@/hooks/useUserPhotos', () => {
+  const photos: unknown[] = [];
+  const getSignedPhotoUrl = async () => null;
+  return {
+    useUserPhotos: () => ({
+      photos,
+      isLoading: false,
+      uploadPhoto: { mutateAsync: state.upload, isPending: false },
+      deletePhoto: {},
+      updateCaption: {},
+      getSignedPhotoUrl,
+    }),
+  };
+});
 
 import { PhotoGallery } from '../PhotoGallery';
 
 describe('PhotoGallery', () => {
-  it('renders', () => {
-    const { container } = render(<PhotoGallery userId="u1" isOwnProfile={false} />);
-    expect(container).toBeTruthy();
+  beforeEach(() => {
+    state.upload.mockReset().mockResolvedValue({});
+    state.convert.mockReset().mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    URL.createObjectURL = vi.fn(() => 'blob:photo-preview');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  async function openUpload() {
+    render(<PhotoGallery userId="u1" isOwnProfile />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add photo' }));
+    return screen.getByLabelText('Choose Photo');
+  }
+
+  it('renders', async () => {
+    await act(async () => {
+      render(<PhotoGallery userId="u1" isOwnProfile={false} />);
+    });
+    expect(screen.queryByRole('button', { name: 'Add photo' })).not.toBeInTheDocument();
+  });
+
+  it.each(['image/heic', 'image/heif', ''])(
+    'prepares iPhone photos (%s) before preview and upload',
+    async (type) => {
+      const input = await openUpload();
+      const file = new File(['heic'], 'camera.HEIC', { type });
+      fireEvent.change(input, { target: { files: [file] } });
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled(),
+      );
+      expect(screen.getByAltText('Preview')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Upload', exact: true }));
+      expect(state.upload).toHaveBeenCalledWith({
+        file: expect.objectContaining({ name: 'camera.jpg', type: 'image/jpeg' }),
+        caption: '',
+      });
+    },
+  );
+
+  it('keeps ordinary JPEG photos unchanged', async () => {
+    const input = await openUpload();
+    const file = new File(['jpeg'], 'photo.jpg', { type: 'image/jpeg' });
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeEnabled(),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Upload', exact: true }));
+    expect(state.convert).not.toHaveBeenCalled();
+    expect(state.upload).toHaveBeenCalledWith({ file, caption: '' });
+  });
+
+  it('shows a readable error when conversion fails instead of silently ignoring the photo', async () => {
+    state.convert.mockRejectedValue(new Error('Invalid HEIC'));
+    const input = await openUpload();
+    fireEvent.change(input, { target: { files: [new File(['bad'], 'photo.heic')] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't read this file/i);
+    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
+    expect(state.upload).not.toHaveBeenCalled();
+  });
+
+  it('blocks oversized photos before decoding', async () => {
+    const input = await openUpload();
+    const file = new File(['heic'], 'large.heic', { type: 'image/heic' });
+    Object.defineProperty(file, 'size', { value: 16 * 1024 * 1024 });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent(/max 15 MB/i);
+    expect(state.convert).not.toHaveBeenCalled();
+    expect(state.upload).not.toHaveBeenCalled();
+  });
+
+  it('does not restore a photo whose preparation finishes after Cancel', async () => {
+    let complete!: (blob: Blob) => void;
+    state.convert.mockImplementation(
+      () =>
+        new Promise<Blob>((resolve) => {
+          complete = resolve;
+        }),
+    );
+    const input = await openUpload();
+    fireEvent.change(input, { target: { files: [new File(['heic'], 'photo.heic')] } });
+    expect(await screen.findByRole('status')).toHaveTextContent('Preparing photo');
+    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
+    await waitFor(() => expect(state.convert).toHaveBeenCalled());
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel', exact: true }));
+    await act(async () => complete(new Blob(['jpeg'], { type: 'image/jpeg' })));
+    await userEvent.click(screen.getByRole('button', { name: 'Add photo', exact: true }));
+    expect(screen.queryByAltText('Preview')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled();
   });
 });

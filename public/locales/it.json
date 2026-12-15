@@ -5415,7 +5415,8 @@
       "emptyOwn": "Ancora nessuna foto. Appaiono sul tuo profilo accanto al tuo avatar.",
       "empty": "Ancora nessuna foto.",
       "open": "Apri foto",
-      "photoAlt": "Foto del membro"
+      "photoAlt": "Foto del membro",
+      "preparing": "Preparazione della foto…"
     },
     "travelPrefs": {
       "interests": {
