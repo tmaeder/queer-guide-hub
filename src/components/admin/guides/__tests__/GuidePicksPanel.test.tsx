@@ -56,7 +56,7 @@ describe('source verification dates', () => {
     open();
     // Picks are compact until opened; the details editor is per pick.
     fireEvent.click(await screen.findByRole('button', { name: /^A venue/ }));
-    const field = await screen.findByLabelText('Sources checked on');
+    const field = await screen.findByLabelText('Sources checked on (optional)');
     expect(field).toHaveValue('2026-10-30');
     fireEvent.blur(field);
     expect(update).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe('source verification dates', () => {
   it('persists a deliberately changed verification date', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: /^A venue/ }));
-    const field = await screen.findByLabelText('Sources checked on');
+    const field = await screen.findByLabelText('Sources checked on (optional)');
     fireEvent.change(field, { target: { value: '2026-10-29' } });
     fireEvent.blur(field);
     // Saving is explicit now, never a side effect of losing focus.
