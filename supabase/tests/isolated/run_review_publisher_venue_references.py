@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 retry_file = Path(tmp) / 'threshold_retry_policy.sql'
                 retry_file.write_text(retry.group())
                 args += ['-v', f'threshold_retry_policy={retry_file}']
-            if fixture == 'review_translation_timeout_recovery.sql':
+            if fixture in ['review_translation_timeout_recovery.sql', 'review_translation_autoapply.sql']:
                 source = (Path(__file__).parents[2] / 'migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
                 merge = re.search(r'create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;', source)
                 if merge is None:
