@@ -35,6 +35,9 @@ create or replace view public.admin_review_src_sensitive_tags with(security_invo
   from public.admin_review_cases c
   where c.active and c.review_queue_type='sensitive-tags' and c.case_key='sensitive-tags:'||s.id::text
    and api_private.review_tag_visibility_hold_flags(c.item,c.members)<>'{}'::jsonb
+  -- case_key is unique; keep this bounded lookup from flattening into a full
+  -- cached-description scan when the planner overestimates held cases.
+  limit 1
  ) holds on true
  where s.status='active' and (s.is_sensitive or s.is_adult) and not coalesce(s.human_reviewed,false)
  and not coalesce(

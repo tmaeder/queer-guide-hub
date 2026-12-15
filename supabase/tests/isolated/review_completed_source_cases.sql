@@ -160,4 +160,25 @@ begin
   'Cleared canonical hold left non-indexable utility vocabulary stuck';
  raise notice 'Utility visibility: native source eligibility, source/restoration/canonical/cached hold preservation, false/malformed/unknown states, immutable tags/holds, private/grouped refusal, bounded audited closure, replay, role promotion and ACLs passed';
 end $visibility$;
+-- Match a real backlog shape: large cached descriptions, few explicit holds.
+-- Commit first: HOT-updated rows make a new index unusable until its creating
+-- transaction ends. The isolated runner discards this cluster afterward.
+commit;
+begin;
+insert into public.unified_tags(id,name)
+ select fixture_id('visibility-perf-tag'||n),'Synthetic utility '||n from generate_series(1,1708)n;
+insert into public.admin_review_cases(id,family,review_queue_type,case_key,item,members)
+ select fixture_id('visibility-perf-case'||n),'record','sensitive-tags','sensitive-tags:'||fixture_id('visibility-perf-tag'||n),j,jsonb_build_array(j)
+ from generate_series(1,1708)n cross join lateral(select jsonb_build_object('queue_type','sensitive-tags',
+  'id',fixture_id('visibility-perf-tag'||n),'meta',jsonb_build_object('description',repeat(md5(n::text),180)),
+  'risk_flags',jsonb_build_object('requires_confirm',true))j) fixture;
+analyze public.admin_review_cases;analyze public.unified_tags;analyze public.review_queue;
+do $visibility_plan$
+declare plan json;
+begin
+ execute 'explain(analyze,buffers,format json) select count(*) from public.admin_review_src_sensitive_tags' into plan;
+ assert plan::text like '%admin_review_sensitive_tag_holds%', 'Visibility count decoded ordinary cached descriptions instead of using held-case index';
+ assert (select count(*)=16 from public.admin_review_src_sensitive_tags), 'Synthetic utility backlog changed held-source eligibility';
+ raise notice 'Utility visibility: 1708-row cached-description backlog uses held-case index, plan execution % ms',plan->0->>'Execution Time';
+end $visibility_plan$;
 rollback;
