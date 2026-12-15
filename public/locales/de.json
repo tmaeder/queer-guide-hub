@@ -274,7 +274,8 @@
     "community": "Community",
     "fair": "Messe",
     "fetish": "Fetisch",
-    "other": "Sonstiges"
+    "other": "Sonstiges",
+    "tour": "Gruppenreise / Tagestour"
   },
   "submission": {
     "errors": {
@@ -2162,6 +2163,83 @@
         "loadMoreError": "Weitere Reisen konnten nicht geladen werden."
       },
       "sailed": "Gefahren"
+    },
+    "tour": {
+      "title": "Reisen & Touren",
+      "opening": "LGBTQ+ Gruppenreisen, geführte Touren und Reiseführer. Vergleiche Termine, Ziele und Anbieter und buche direkt beim Anbieter.",
+      "all": "Alle Reisen & Touren",
+      "details": "Details zu Reise und Tour",
+      "guide": "Reiseführer",
+      "datesPending": "Genaue Termine werden noch bestätigt",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "priceFrom": "Ab {{price}}",
+      "priceOnRequest": "Preis auf Anfrage",
+      "readGuide": "Reiseführer lesen",
+      "opensExternal": "öffnet externe Website",
+      "completed": "Abgeschlossen",
+      "operator": "Anbieter / Quelle",
+      "destinations": "Reiseziele",
+      "packageDates": "Gesamter Reisezeitraum",
+      "audienceLabel": "Für wen geeignet",
+      "booking": "Buchungsstatus",
+      "priceLabel": "Veröffentlichter Einstiegspreis",
+      "checked": "Quelle geprüft am {{date}}",
+      "viewOperator": "Reise beim Anbieter ansehen",
+      "source": "Quelle ansehen",
+      "checkOperator": "Preise und Verfügbarkeit wurden beim Import geprüft und können sich ändern. Bestätige aktuelle Bedingungen, Leistungen und Verfügbarkeit beim Anbieter. Reiseführer haben keinen festen Abreisetermin.",
+      "type": {
+        "group_trip": "Gruppenreise",
+        "cruise": "Kreuzfahrt mit Landprogramm",
+        "day_tour": "Tagestour",
+        "travel_guide": "Reiseführer",
+        "private_trip": "Private Reise / Reise nach Mass"
+      },
+      "audience": {
+        "mixed": "LGBTQ+ Reisende",
+        "gay_men": "Schwule Männer",
+        "women_trans_nonbinary": "Queere Frauen, trans und nichtbinäre Reisende",
+        "trans_nonbinary": "Trans und nichtbinäre Reisende",
+        "women": "Lesbische und queere Frauen"
+      },
+      "status": {
+        "on_sale": "Buchbar",
+        "on_request": "Verfügbarkeit prüfen",
+        "waitlist": "Warteliste",
+        "sold_out": "Ausgebucht",
+        "announced": "Angekündigt"
+      },
+      "when": "Wann",
+      "upcoming": "Bevorstehend",
+      "past": "Vergangene Reisen",
+      "typeLabel": "Reiseart",
+      "length": "Dauer",
+      "lengths": {
+        "short": "1–7 Tage",
+        "week": "8–14 Tage",
+        "long": "15+ Tage"
+      },
+      "filters": "Reisefilter",
+      "search": "Reisen & Touren suchen",
+      "searchHint": "Reiseziel, Anbieter oder Reisename",
+      "any": "Alle",
+      "month": "Abreisemonat",
+      "availableOnly": "Nur buchbare Angebote",
+      "clear": "Filter zurücksetzen",
+      "error": "Reisen konnten nicht geladen werden.",
+      "empty": "Noch keine Reisen.",
+      "emptyPast": "Noch keine vergangenen Reisen.",
+      "emptyFiltered": "Keine Reise entspricht diesen Filtern.",
+      "count_one": "{{count}} Reise oder Reiseführer",
+      "count_other": "{{count}} Reisen und Reiseführer",
+      "loadMore": "Weitere Reisen laden",
+      "moreError": "Weitere Reisen konnten nicht geladen werden.",
+      "safety": "Rechtliche Risiken am Reiseziel",
+      "safetyUnavailable": "Rechtliche Informationen zum Reiseziel konnten nicht geladen werden. Prüfe vor der Buchung die Sicherheitsseiten der Länder.",
+      "sources": "Quellen",
+      "onRequestSchedule": "Termine nach Absprache mit dem Anbieter",
+      "legalRiskCountries": "Rechtliche Risiken: {{countries}}",
+      "otherSources": "Weitere Angebote"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "Sicherheit & Unterstützung",
         "places": "Orte"
       },
-      "cruises": "Kreuzfahrten"
+      "cruises": "Kreuzfahrten",
+      "tours": "Reisen & Touren"
     },
     "intents": {
       "knowledge": {

@@ -274,7 +274,8 @@
     "community": "Comunidad",
     "fair": "Feria",
     "fetish": "Fetiche",
-    "other": "Otro"
+    "other": "Otro",
+    "tour": "Viaje en grupo / Excursión de un día"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "No se pudieron cargar más viajes."
       },
       "sailed": "Realizado"
+    },
+    "tour": {
+      "title": "Viajes y excursiones",
+      "opening": "Viajes en grupo LGBTQ+, visitas guiadas y guías de viaje. Compara fechas, destinos y operadores y reserva directamente con el operador.",
+      "all": "Todos los viajes y excursiones",
+      "details": "Detalles del viaje y la excursión",
+      "guide": "Guía de viaje",
+      "datesPending": "Fechas exactas pendientes de confirmación",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "priceFrom": "Desde {{price}}",
+      "priceOnRequest": "Precio a consultar",
+      "readGuide": "Leer guía",
+      "opensExternal": "abre un sitio web externo",
+      "completed": "Finalizado",
+      "operator": "Operador / fuente",
+      "destinations": "Destinos",
+      "packageDates": "Fechas del paquete completo",
+      "audienceLabel": "A quién va dirigido",
+      "booking": "Estado de la reserva",
+      "priceLabel": "Precio inicial publicado",
+      "checked": "Fuente comprobada el {{date}}",
+      "viewOperator": "Ver viaje con el operador",
+      "source": "Ver fuente",
+      "checkOperator": "Los precios y la disponibilidad se comprobaron al importar y pueden cambiar. Confirma las condiciones, los servicios incluidos y la disponibilidad actuales con el operador. Las guías de viaje no tienen salida programada.",
+      "type": {
+        "group_trip": "Viaje en grupo",
+        "cruise": "Crucero y programa terrestre",
+        "day_tour": "Excursión de un día",
+        "travel_guide": "Guía de viaje",
+        "private_trip": "Viaje privado / a medida"
+      },
+      "audience": {
+        "mixed": "Personas viajeras LGBTQ+",
+        "gay_men": "Hombres gais",
+        "women_trans_nonbinary": "Mujeres queer y personas trans y no binarias",
+        "trans_nonbinary": "Personas viajeras trans y no binarias",
+        "women": "Mujeres lesbianas y queer"
+      },
+      "status": {
+        "on_sale": "A la venta",
+        "on_request": "Consultar disponibilidad",
+        "waitlist": "Lista de espera",
+        "sold_out": "Agotado",
+        "announced": "Anunciado"
+      },
+      "when": "Cuándo",
+      "upcoming": "Próximos",
+      "past": "Viajes anteriores",
+      "typeLabel": "Tipo de viaje",
+      "length": "Duración",
+      "lengths": {
+        "short": "1–7 días",
+        "week": "8–14 días",
+        "long": "15 días o más"
+      },
+      "filters": "Filtros de viajes",
+      "search": "Buscar viajes y excursiones",
+      "searchHint": "Destino, operador o nombre del viaje",
+      "any": "Todos",
+      "month": "Mes de salida",
+      "availableOnly": "Solo ofertas a la venta",
+      "clear": "Borrar filtros",
+      "error": "No se pudieron cargar los viajes.",
+      "empty": "Todavía no hay viajes.",
+      "emptyPast": "Todavía no hay viajes anteriores.",
+      "emptyFiltered": "Ningún viaje coincide con estos filtros.",
+      "count_one": "{{count}} viaje o guía",
+      "count_other": "{{count}} viajes y guías",
+      "loadMore": "Cargar más viajes",
+      "moreError": "No se pudieron cargar más viajes.",
+      "safety": "Riesgos legales en el destino",
+      "safetyUnavailable": "No se pudo cargar la información legal del destino. Consulta las páginas de seguridad de los países antes de reservar.",
+      "sources": "Fuentes",
+      "onRequestSchedule": "Fechas a convenir con el operador",
+      "legalRiskCountries": "Riesgos legales: {{countries}}",
+      "otherSources": "Otras ofertas"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "Seguridad y apoyo",
         "places": "Lugares"
       },
-      "cruises": "Cruceros"
+      "cruises": "Cruceros",
+      "tours": "Viajes y excursiones"
     },
     "intents": {
       "knowledge": {

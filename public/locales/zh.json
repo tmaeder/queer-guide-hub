@@ -274,7 +274,8 @@
     "community": "社区",
     "fair": "市集",
     "fetish": "恋物",
-    "other": "其他"
+    "other": "其他",
+    "tour": "团体旅行 / 一日游"
   },
   "submission": {
     "errors": {
@@ -1979,6 +1980,83 @@
         "loadMoreError": "无法加载更多行程。"
       },
       "sailed": "已航行"
+    },
+    "tour": {
+      "title": "旅行与游览",
+      "opening": "LGBTQ+团体旅行、导览游及旅行指南。比较日期、目的地和运营商，再直接向运营商预订。",
+      "all": "所有旅行与游览",
+      "details": "旅行与游览详情",
+      "guide": "旅行指南",
+      "datesPending": "具体日期待确认",
+      "days_one": "{{count}}天",
+      "days_other": "{{count}}天",
+      "priceFrom": "{{price}}起",
+      "priceOnRequest": "价格请咨询",
+      "readGuide": "阅读指南",
+      "opensExternal": "打开外部网站",
+      "completed": "已结束",
+      "operator": "运营商／来源",
+      "destinations": "目的地",
+      "packageDates": "完整套餐日期",
+      "audienceLabel": "适合人群",
+      "booking": "预订状态",
+      "priceLabel": "公布的起价",
+      "checked": "来源核查日期：{{date}}",
+      "viewOperator": "查看运营商的旅行页面",
+      "source": "查看来源",
+      "checkOperator": "价格和余位在导入时已核查，但可能变化。请向运营商确认最新条款、包含项目和余位。旅行指南不设固定出发日期。",
+      "type": {
+        "group_trip": "团体旅行",
+        "cruise": "邮轮及陆地行程",
+        "day_tour": "一日游",
+        "travel_guide": "旅行指南",
+        "private_trip": "私人／定制旅行"
+      },
+      "audience": {
+        "mixed": "LGBTQ+旅行者",
+        "gay_men": "男同性恋者",
+        "women_trans_nonbinary": "酷儿女性、跨性别及非二元性别旅行者",
+        "trans_nonbinary": "跨性别及非二元性别旅行者",
+        "women": "女同性恋及酷儿女性"
+      },
+      "status": {
+        "on_sale": "可预订",
+        "on_request": "查询余位",
+        "waitlist": "候补名单",
+        "sold_out": "已售罄",
+        "announced": "已公布"
+      },
+      "when": "时间",
+      "upcoming": "即将出发",
+      "past": "过往旅行",
+      "typeLabel": "旅行类型",
+      "length": "时长",
+      "lengths": {
+        "short": "1至7天",
+        "week": "8至14天",
+        "long": "15天以上"
+      },
+      "filters": "旅行筛选",
+      "search": "搜索旅行与游览",
+      "searchHint": "目的地、运营商或旅行名称",
+      "any": "全部",
+      "month": "出发月份",
+      "availableOnly": "仅显示可预订项目",
+      "clear": "清除筛选",
+      "error": "无法加载旅行。",
+      "empty": "暂无旅行。",
+      "emptyPast": "暂无过往旅行。",
+      "emptyFiltered": "没有符合筛选条件的旅行。",
+      "count_one": "{{count}}个旅行或指南",
+      "count_other": "{{count}}个旅行与指南",
+      "loadMore": "加载更多旅行",
+      "moreError": "无法加载更多旅行。",
+      "safety": "目的地法律风险",
+      "safetyUnavailable": "无法加载目的地法律信息。预订前请查看各国安全信息页面。",
+      "sources": "来源",
+      "onRequestSchedule": "日期与运营商协商",
+      "legalRiskCountries": "法律风险：{{countries}}",
+      "otherSources": "其他销售页面"
     }
   },
   "venues": {
@@ -3265,7 +3343,8 @@
         "safety": "安全与支持",
         "places": "地点"
       },
-      "cruises": "邮轮"
+      "cruises": "邮轮",
+      "tours": "旅行与游览"
     },
     "intents": {
       "knowledge": {

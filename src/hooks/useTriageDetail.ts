@@ -4,7 +4,9 @@ import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
 import { fetchPickEntities, type GuideEntityType } from '@/lib/guidePickAdapters';
 
-export async function hydrateReviewGuides(guides: Record<string, unknown>[]) {
+export async function hydrateReviewGuides(
+  guides: Record<string, unknown>[],
+): Promise<Record<string, unknown>[]> {
   const picksFor = (guide: Record<string, unknown>) =>
     (Array.isArray(guide.guide_picks)
       ? (guide.guide_picks as Record<string, unknown>[])
@@ -81,7 +83,7 @@ export function useEntityData(item: TriageItem) {
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (data && entityTable === 'guides')
-        return (await hydrateReviewGuides([data as Record<string, unknown>]))[0];
+        return (await hydrateReviewGuides([data as unknown as Record<string, unknown>]))[0];
       return data as Record<string, unknown> | null;
     },
     enabled: expectedRecord && item.queue_type !== 'dedup-review',

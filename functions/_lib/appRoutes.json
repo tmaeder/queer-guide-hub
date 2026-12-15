@@ -169,6 +169,7 @@
     "/events/cruises",
     "/events/guides",
     "/events/guides/:slug",
+    "/events/tours",
     "/explore/connections",
     "/extension",
     "/favorites",
@@ -381,6 +382,7 @@
     "/travel",
     "/travel/book",
     "/travel/plan",
+    "/travel/tours",
     "/trips",
     "/trips/:tripId",
     "/trips/:tripId/*",
@@ -474,6 +476,11 @@
     },
     "/events/guides": {
       "to": "/guides?entity=event",
+      "localized": true,
+      "preserveQuery": true
+    },
+    "/travel/tours": {
+      "to": "/events/tours",
       "localized": true,
       "preserveQuery": true
     },
