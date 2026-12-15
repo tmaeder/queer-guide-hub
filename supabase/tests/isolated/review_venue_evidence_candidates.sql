@@ -1,0 +1,85 @@
+\set ON_ERROR_STOP on
+begin;
+create extension if not exists unaccent with schema extensions;
+create function public.dedup_despace(p text) returns text language sql immutable parallel safe as $$
+ select pg_catalog.regexp_replace(pg_catalog.lower(extensions.unaccent(coalesce(p,''))),'[^a-z0-9]','','g')$$;
+create function public.extract_website_domain(url text) returns text language sql immutable as $$
+ select lower(regexp_replace(regexp_replace(btrim(url),'^https?://(www\.)?',''),'[/?#].*$',''))$$;
+alter table public.events add column is_public boolean default true,add column review_status text default 'approved',
+ add column status text default 'active',add column website text,add column address text;
+alter table public.event_quality_issues add column resolved_at timestamptz;
+create table public.review_queue(id uuid primary key,entity_type text,entity_id uuid,review_type text,status text default 'pending',
+ resolved_by uuid,resolved_at timestamptz,details jsonb default '{}');
+create table public.venues(id uuid primary key,name text,address text,website text,city_id uuid,country_id uuid,
+ duplicate_of_id uuid,closed_at timestamptz,review_status text default 'approved',seo_indexable boolean default true,closure_status text default 'open',safety_gated boolean default false);
+insert into public.admin_review_sources values('general-review','source_venue_reviews','review_queue',true);
+create view source_venue_reviews as select * from public.review_queue where status='pending';
+create temp table venue_fixtures(label text);
+insert into venue_fixtures select unnest(array['host','alias','none','private','human-field','revision','queue-hold','issue-hold','stale']);
+insert into public.events(id,title,venue_name,city_id,country_id,website,start_date)
+ select md5('venue-event:'||label)::uuid,label,'Short Room',md5('city')::uuid,md5('country')::uuid,
+ 'https://WWW.room.example/programme','2027-01-01' from venue_fixtures;
+insert into public.review_queue(id,entity_type,entity_id,review_type,details)
+ select md5('venue-row:'||label)::uuid,'event',md5('venue-event:'||label)::uuid,'venue_link_candidate','{"source":"venue_quality_v2"}' from venue_fixtures;
+insert into public.event_quality_issues(id,event_id,issue_code)
+ select md5('venue-issue:'||label)::uuid,md5('venue-event:'||label)::uuid,'NAMED_VENUE_UNLINKED' from venue_fixtures;
+insert into public.admin_review_cases(id,fingerprint,active,item,members,family)
+ select md5('venue-case:'||label)::uuid,label,true,jsonb_build_object('queue_type','general-review','id',md5('venue-row:'||label)::uuid,
+  'entity_table','events','entity_id',md5('venue-event:'||label)::uuid,'title',label),
+ jsonb_build_array(jsonb_build_object('queue_type','general-review','id',md5('venue-row:'||label)::uuid)),'venue' from venue_fixtures;
+insert into public.venues(id,name,website,city_id,country_id,address) values
+ (md5('canonical-room')::uuid,'Long Canonical Room','https://room.example/',md5('city')::uuid,md5('country')::uuid,'12 Example Street');
+insert into public.venues(id,name,city_id,country_id,duplicate_of_id) values
+ (md5('merged-alias')::uuid,'Approved Alias',md5('city')::uuid,md5('country')::uuid,md5('canonical-room')::uuid);
+update public.events set website=null,venue_name='Approved Alias' where title='alias';
+update public.events set website='https://elsewhere.example/' where title='none';
+update public.events set is_public=false where title='private';
+update public.events set field_provenance='{"venue_id":{"human_reviewed":true}}' where title='human-field';
+insert into public.content_revisions values('events',md5('venue-event:revision')::uuid,'human',array['venue_id']);
+update public.review_queue set details='{"manual_hold":false}' where entity_id=md5('venue-event:queue-hold')::uuid;
+update public.event_quality_issues set reviewed_by=md5('editor')::uuid where event_id=md5('venue-event:issue-hold')::uuid;
+do $$begin assert api_private.jev_context(md5('venue-case:host')::uuid)->'candidates'='[]'::jsonb,'Missing-candidate defect not reproduced';end$$;
+\ir ../../migrations/20261215172246_review_venue_evidence_candidates.sql
+do $checks$
+declare label text;ctx jsonb;before_event jsonb;after_event jsonb;c public.admin_review_cases;k jsonb;
+begin
+ foreach label in array array['host','alias'] loop
+  ctx:=api_private.jev_context(md5('venue-case:'||label)::uuid);
+  assert jsonb_array_length(ctx->'candidates')=1,'Expected source-backed venue candidate: '||label;
+  assert ctx#>>'{candidates,0,payload,venue_id}'=md5('canonical-room')::uuid::text;
+ end loop;
+ foreach label in array array['private','human-field','revision','queue-hold','issue-hold'] loop
+  assert api_private.jev_context(md5('venue-case:'||label)::uuid)->>'blocker'='protected_review','Hold lost: '||label;
+ end loop;
+ assert api_private.jev_context(md5('venue-case:none')::uuid)->'candidates'='[]'::jsonb;
+ ctx:=api_private.jev_context(md5('venue-case:stale')::uuid);
+ update public.venues set city_id=md5('other-city')::uuid where id=md5('canonical-room')::uuid;
+ assert api_private.jev_context(md5('venue-case:stale')::uuid)->>'input_hash'<>ctx->>'input_hash','Candidate geography not fingerprinted';
+ assert api_private.jev_context(md5('venue-case:host')::uuid)->'candidates'='[]'::jsonb,'Cross-city match';
+ update public.venues set city_id=md5('city')::uuid,closed_at=now() where id=md5('canonical-room')::uuid;
+ assert not exists(select 1 from api_private.jev_venue_candidate_ids(md5('venue-event:host')::uuid)),'Closed venue offered';
+ update public.venues set closed_at=null,seo_indexable=false where id=md5('canonical-room')::uuid;
+ assert not exists(select 1 from api_private.jev_venue_candidate_ids(md5('venue-event:host')::uuid)),'Unlisted venue offered';
+ update public.venues set seo_indexable=true where id=md5('canonical-room')::uuid;
+ update public.venues set safety_gated=true where id=md5('canonical-room')::uuid;
+ assert not exists(select 1 from api_private.jev_venue_candidate_ids(md5('venue-event:host')::uuid)),'Safety-gated venue offered';
+ update public.venues set safety_gated=false,country_id=md5('other-country')::uuid where id=md5('canonical-room')::uuid;
+ assert not exists(select 1 from api_private.jev_venue_candidate_ids(md5('venue-event:host')::uuid)),'Cross-country match';
+ update public.venues set country_id=md5('country')::uuid where id=md5('canonical-room')::uuid;
+ ctx:=api_private.jev_context(md5('venue-case:host')::uuid);k:=ctx->'candidates'->0;
+ select * into c from public.admin_review_cases where id=md5('venue-case:host')::uuid;
+ update public.review_queue set details='{"manual_hold":true}' where entity_id=md5('venue-event:host')::uuid;
+ begin perform api_private.jev_apply(c,k,ctx,'Fixture');raise exception 'Stale hold applied';
+ exception when raise_exception then assert sqlerrm='protected_venue_link';end;
+ update public.review_queue set details='{}' where entity_id=md5('venue-event:host')::uuid;
+ select to_jsonb(e) into before_event from public.events e where id=md5('venue-event:host')::uuid;
+ perform api_private.jev_apply(c,k,ctx,'Fixture: publisher evidence verified exact venue');
+ select to_jsonb(e) into after_event from public.events e where id=md5('venue-event:host')::uuid;
+ assert before_event-array['venue_id','field_provenance']=after_event-array['venue_id','field_provenance'],'Unrelated event facts changed';
+ assert after_event->>'venue_id'=md5('canonical-room')::uuid::text;
+ assert (select status='resolved' and resolved_by is null from public.review_queue where entity_id=md5('venue-event:host')::uuid);
+ assert not has_function_privilege('authenticated','api_private.jev_venue_candidate_ids(uuid)','execute');
+ assert not has_function_privilege('anon','api_private.jev_venue_automation_allowed(uuid)','execute');
+ raise notice 'Venue discovery: exact publisher hosts, merged aliases, protected fields/holds, stale candidates/holds, geography, closed/unlisted venues, native apply, unchanged event facts and ACLs passed';
+end $checks$;
+rollback;
