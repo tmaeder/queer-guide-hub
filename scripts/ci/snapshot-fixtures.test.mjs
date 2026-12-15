@@ -25,6 +25,9 @@ test('glossary capture fixtures preserve native identity checks and existing rec
   );
   const rows = JSON.parse(migration.match(/\$vocabulary\$([\s\S]*?)\$vocabulary\$/)[1]);
   const guard = migration.match(/do \$guard\$[\s\S]*?end \$guard\$;/)[0];
+  const normalization = readFileSync(new URL(
+    '../../supabase/migrations/20260802104650_tag_slug_unaccent.sql', import.meta.url,
+  ), 'utf8').split('create or replace function public.normalize_tag_input()')[0];
   for (const url of [
     undefined,
     'postgres://db.example.com/postgres',
@@ -90,16 +93,20 @@ test('glossary capture fixtures preserve native identity checks and existing rec
       'start',
     ]);
     started = true;
+    sql(normalization);
     sql(`create table public.unified_tags(id uuid primary key,name text not null,slug text unique not null,
       publication_role text not null,seo_indexable boolean,description text);
       create table public.tag_categories(id uuid,slug text);
       create table public._kink_copy as select * from jsonb_to_recordset(${literal(JSON.stringify(rows))}::jsonb)
-        n(slug text,expected_id uuid,category_id uuid,category_slug text);
+        n(slug text,name text,expected_id uuid,category_id uuid,category_slug text);
       insert into public.tag_categories(slug) select distinct category_slug from _kink_copy where category_id is null;
       insert into public.unified_tags values(${literal(rows[0].expected_id)},'Existing reviewed record',${literal(rows[0].slug)},'utility',true,'Preserve exact description');
-      create table original as select * from unified_tags;`);
+      `);
     assert.throws(() => sql(guard), /Canonical identity changed since capture/);
     sql(seed);
+    assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+    sql(`update unified_tags set name=${literal(rows[0].name)} where id=${literal(rows[0].expected_id)};
+      create table original as select * from unified_tags;`);
     sql(seed);
     sql(guard);
     assert.equal(sql('select count(*) from unified_tags').trim(), String(rows.length));
@@ -114,9 +121,16 @@ test('glossary capture fixtures preserve native identity checks and existing rec
       `update unified_tags set id='00000000-0000-4000-a000-000000000001' where slug=${literal(rows[1].slug)};`,
     );
     sql(seed);
-    assert.throws(() => sql(guard), /Canonical identity changed since capture/);
+    assert.equal(sql(`select id from unified_tags where slug=${literal(rows[1].slug)}`).trim(),
+      '00000000-0000-4000-a000-000000000001');
+    sql(guard);
     sql(`update unified_tags set id=${literal(rows[1].expected_id)} where slug=${literal(rows[1].slug)};
       update unified_tags set slug='ci-conflicting-slug' where id=${literal(rows[2].expected_id)};`);
+    sql(seed);
+    assert.equal(sql(`select slug from unified_tags where id=${literal(rows[2].expected_id)}`).trim(),
+      'ci-conflicting-slug');
+    sql(`update unified_tags set slug=${literal(rows[2].slug)},name='CI conflicting concept'
+      where id=${literal(rows[2].expected_id)};`);
     sql(seed);
     assert.throws(() => sql(guard), /Canonical identity changed since capture/);
     sql(`create table public.tag_slug_redirects(id bigserial primary key,old_slug text unique);

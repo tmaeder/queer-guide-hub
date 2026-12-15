@@ -36,4 +36,3 @@ begin
  $a$||apply_anchor||visibility_guard);
  else raise exception 'Venue apply visibility contract changed';end if;
 end $venue_visibility$;
-

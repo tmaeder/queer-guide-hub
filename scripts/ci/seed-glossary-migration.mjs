@@ -21,15 +21,18 @@ export function glossaryCaptureSeedSql(databaseUrl, migration) {
       ) {
         throw new Error('Invalid captured glossary identity');
       }
-      return { id: row.expected_id, slug: row.slug };
+      if (row.name != null && (typeof row.name !== 'string' || !row.name.trim() || row.name.length > 200)) {
+        throw new Error('Invalid captured glossary name');
+      }
+      return { id: row.expected_id, slug: row.slug, name: row.name ?? 'CI synthetic glossary ' + row.slug };
     });
-  // Only fill absent identities. Existing conflicting IDs/slugs must still fail
-  // the unchanged migration guard; no captured prose or review state is seeded.
+  // Only fill absent identities with vocabulary labels. Existing records stay
+  // intact for the native guard; no captured prose or review state is seeded.
   return `begin;
 set local session_replication_role='replica';
 insert into public.unified_tags(id,name,slug,publication_role,seo_indexable)
-select n.id,'CI synthetic glossary '||n.slug,n.slug,'utility',false
-from jsonb_to_recordset(${literal(JSON.stringify(identities))}::jsonb) n(id uuid,slug text)
+select n.id,n.name,n.slug,'utility',false
+from jsonb_to_recordset(${literal(JSON.stringify(identities))}::jsonb) n(id uuid,slug text,name text)
 where not exists(select 1 from public.unified_tags t where t.id=n.id or t.slug=n.slug);
 commit;`;
 }
