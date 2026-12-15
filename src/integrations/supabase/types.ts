@@ -23677,6 +23677,7 @@ export type Database = {
           image_url: string | null
           is_adult: boolean
           is_sensitive: boolean | null
+          knowledge_published_at: string | null
           last_quality_at: string | null
           last_verified_at: string | null
           long_description: string | null
@@ -23724,6 +23725,7 @@ export type Database = {
           image_url?: string | null
           is_adult?: boolean
           is_sensitive?: boolean | null
+          knowledge_published_at?: string | null
           last_quality_at?: string | null
           last_verified_at?: string | null
           long_description?: string | null
@@ -23771,6 +23773,7 @@ export type Database = {
           image_url?: string | null
           is_adult?: boolean
           is_sensitive?: boolean | null
+          knowledge_published_at?: string | null
           last_quality_at?: string | null
           last_verified_at?: string | null
           long_description?: string | null

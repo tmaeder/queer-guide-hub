@@ -170,12 +170,17 @@ export function knowledgeSectionForTag(tag: {
 
 export function isKnowledgeArticle(tag: {
   publication_role?: string | null;
+  knowledge_published_at?: string | null;
+  verification_status?: string | null;
   status?: string;
   restoration_review_required?: boolean;
   entity_kind?: string | null;
 }) {
   return (
-    tag.publication_role === 'article' &&
+    (tag.publication_role === 'article' ||
+      (tag.publication_role === 'utility' &&
+        Boolean(tag.knowledge_published_at) &&
+        ['reviewed', 'locked'].includes(tag.verification_status ?? ''))) &&
     (!tag.status || tag.status === 'active') &&
     !tag.restoration_review_required &&
     tag.entity_kind !== 'person' &&
