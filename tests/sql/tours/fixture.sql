@@ -36,3 +36,24 @@ begin
 end $$;
 create trigger trg_events_taxonomy before insert or update on public.events for each row execute function public.normalize_event_taxonomy();
 insert into public.event_types(slug) values ('cruise'),('other');
+
+create table public.i18n_translation_targets (id uuid primary key default gen_random_uuid(), table_name text, field text, locale text, batch_limit integer, enabled boolean, priority integer, unique(table_name,field,locale));
+create function public.translation_locales() returns text[] language sql immutable as $$select array['de','fr','es','it','pt','ru','zh','ja','ko','ar']::text[]$$;
+
+-- Actual translation-application policy, with minimal review infrastructure.
+create schema auth;
+create schema api_private;
+create function auth.uid() returns uuid language sql stable as $$select null::uuid$$;
+create function public.assert_admin_or_internal() returns void language plpgsql as $$begin
+ if current_user<>'service_role' and not exists(select 1 from pg_roles where rolname=current_user and rolsuper) then raise insufficient_privilege; end if;
+end$$;
+create table public.ai_suggestions(id uuid primary key default gen_random_uuid(),suggestion_type text default 'translation',status text default 'approved',
+ entity_type text,entity_id uuid,locale text default 'de',proposed_value jsonb,current_value jsonb,source text default 'anthropic',confidence numeric default 0.9,
+ reviewer_id uuid,approved_at timestamptz,applied_at timestamptz,expires_at timestamptz,review_notes text,created_at timestamptz default now(),updated_at timestamptz default now());
+create table public.admin_automations(slug text,enabled boolean);
+create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb,created_at timestamptz default now());
+create table public.admin_review_cases(id uuid primary key,family text,active boolean,item jsonb,members jsonb,updated_at timestamptz);
+create table public.content_translations(table_name text,record_id uuid,field_name text,language text,value text,translated_by uuid,editorial_reviewed_by text);
+create function api_private.retry_approved_translation_timeouts(integer,boolean) returns jsonb language sql as $$select '{}'::jsonb$$;
+create function api_private.run_review_local_maintenance() returns jsonb language plpgsql as $$begin return api_private.retry_approved_translation_timeouts(5,false);end$$;
+\ir ../../../supabase/migrations/99991797346919_review_translation_autoapply.sql
