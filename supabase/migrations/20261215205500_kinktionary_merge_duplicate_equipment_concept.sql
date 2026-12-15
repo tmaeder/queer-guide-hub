@@ -1,3 +1,5 @@
+-- Kinktionary licence is non-commercial; this repair imports no source text.
+-- NOT ONE WORD OF THEIR PROSE IS COPIED. Only existing catalogue records merge.
 -- Consolidate the duplicate introduced by the vocabulary publication.
 -- Keep the established identity, reviewed summary, taxonomy and source hold.
 set local lock_timeout='3s';
