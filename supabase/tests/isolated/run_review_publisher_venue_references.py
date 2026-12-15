@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -19,6 +19,17 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     try:
         for fixture in FIXTURES:
             args = [str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+            if fixture == 'review_redundant_location_tags.sql':
+                source = (Path(__file__).parents[2] / 'migrations/20261214092351_evidence_backed_entity_tagging.sql').read_text()
+                native = []
+                for name in ['queue_entity_tag', 'entity_tag_review_changed']:
+                    match = re.search(r'CREATE OR REPLACE FUNCTION api_private\.' + name + r'\([\s\S]*?\nEND \$\$;', source)
+                    if match is None:
+                        raise AssertionError(f'Native tag function missing: {name}')
+                    native.append(match.group())
+                bootstrap = Path(tmp) / 'native_entity_tag_functions.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_entity_tag_functions={bootstrap}']
             if fixture == 'review_description_translation_fidelity.sql':
                 source = (Path(__file__).parents[2] / 'migrations/99991793212707_jev_review_automation.sql').read_text()
                 native = []

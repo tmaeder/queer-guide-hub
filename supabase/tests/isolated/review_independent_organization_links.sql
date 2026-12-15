@@ -71,11 +71,36 @@ update public.organizations set roles=array['publisher'] where id=fixture_id('19
 update public.organizations set linkage_disposition='linked' where id=fixture_id('20');
 update public.organizations set website=null where id=fixture_id('21');
 
+-- Exercise the same human, proposal, role and relationship exclusions for organizers.
+insert into public.organizations
+select fixture_id('organizer:'||n),'Organizer '||n,
+ case when n in(1,21) then array['organizer'] when cardinality(o.roles)=0 then o.roles
+ else array_prepend('organizer',o.roles) end,
+ o.linkage_disposition,o.primary_venue_id,o.duplicate_of_id,o.field_provenance,o.quality_dimensions,o.website,o.updated_at
+from generate_series(1,21)n join public.organizations o on o.id=fixture_id(n::text);
+insert into public.entity_quality_findings
+select f.id+50,f.entity_type,fixture_id('organizer:'||n),f.dimension,f.state,f.reason_code,f.evidence,f.waived_at,f.checked_at
+from generate_series(1,21)n join public.entity_quality_findings f on f.entity_id=fixture_id(n::text);
+insert into public.admin_review_cases
+select fixture_id('organizer-case'||n),'business_link',jsonb_build_object('entity_table','organizations',
+ 'entity_id',fixture_id('organizer:'||n),'queue_type','business-quality','id',fixture_id('finding:'||(50+n))),
+ jsonb_build_array(jsonb_build_object('queue_type','business-quality','id',fixture_id('finding:'||(50+n)))),true,now()
+from generate_series(1,21)n;
+insert into public.org_link_suggestions values(fixture_id('organizer:12'),'pending');
+insert into public.content_revisions values('organizations',fixture_id('organizer:14'),'human',array['linkage_disposition']);
+insert into public.venues values(fixture_id('organizer-venue15'),fixture_id('organizer:15'),null);
+do $$begin
+ assert not api_private.organization_link_is_optional(fixture_id('organizer:1'));
+ assert api_private.reconcile_optional_organization_links(200,true)->>'optional_links'='5';
+end$$;
+\ir ../../migrations/99991797336082_review_independent_organizer_links.sql
+
 do $test$
 declare r jsonb;before_orgs jsonb;after_orgs jsonb;
 begin
  assert not api_private.organization_link_is_optional(fixture_id('missing'));
- assert api_private.reconcile_optional_organization_links(200,true)->>'optional_links'='5';
+ assert api_private.organization_link_is_optional(fixture_id('organizer:1'));
+ assert api_private.reconcile_optional_organization_links(200,true)->>'optional_links'='10';
  assert (select count(*) from public.entity_quality_findings where dimension='linkage' and state='not_applicable')=0;
  assert api_private.reconcile_optional_organization_links(0,false)->>'optional_links'='0';
  update public.admin_automations set enabled=false;
@@ -86,22 +111,26 @@ begin
  perform public.refresh_business_brand_quality();
  assert (select evidence->>'manual_hold'='true' from public.entity_quality_findings where id=17), 'Producer erased manual hold';
  assert (select waived_at is not null from public.entity_quality_findings where id=16), 'Producer erased waiver';
- assert (select count(*) from public.entity_quality_findings where dimension='linkage' and state='not_applicable')=5;
+ assert (select count(*) from public.entity_quality_findings where dimension='linkage' and state='not_applicable')=10;
  select jsonb_agg(to_jsonb(o)-array['quality_dimensions','updated_at'] order by id) into before_orgs from public.organizations o;
  r:=api_private.run_review_autonomy(200,false);
- assert r#>>'{optional_organization_links,optional_links}'='5' and r#>>'{optional_organization_links,cases_closed}'='5';
+ assert r#>>'{optional_organization_links,optional_links}'='10' and r#>>'{optional_organization_links,cases_closed}'='10';
  select jsonb_agg(to_jsonb(o)-array['quality_dimensions','updated_at'] order by id) into after_orgs from public.organizations o;
  assert before_orgs=after_orgs, 'Organization facts or linkage disposition changed';
- assert (select count(*) from public.admin_review_cases where not active)=5;
- assert (select count(*) from public.entity_quality_findings where dimension='contact' and state='fail')=21, 'Unrelated defects cleared';
+ assert (select count(*) from public.admin_review_cases where not active)=10;
+ assert (select count(*) from public.entity_quality_findings where dimension='contact' and state='fail')=42, 'Unrelated defects cleared';
  assert (select bool_and(quality_dimensions#>>'{contact,state}'='fail') from public.organizations), 'Other quality dimensions changed';
- assert (select count(*) from public.admin_review_repairs where reason='organization_link_optional:v1')=5;
+ assert (select count(*) from public.admin_review_repairs where reason='organization_link_optional:v1')=10;
+ assert (select bool_and(next_value#>>'{finding,evidence,link_policy,version}'='independent_organization:v2')
+  from public.admin_review_repairs where reason='organization_link_optional:v1'), 'Current policy not audited';
  assert api_private.reconcile_optional_organization_links(200,false)->>'optional_links'='0', 'Rule not idempotent';
  update public.organizations set roles=array['seller'] where id=fixture_id('1');
+ update public.organizations set roles=array['organizer','seller'] where id=fixture_id('organizer:1');
  perform public.refresh_business_brand_quality();
  assert (select state='pending' and reason_code='linkage_unresolved' from public.entity_quality_findings where id=1), 'Required link did not reopen after role change';
+ assert (select state='pending' and reason_code='linkage_unresolved' from public.entity_quality_findings where id=51), 'Organizer business-role requirement did not reopen';
  assert not has_function_privilege('anon','api_private.organization_link_is_optional(uuid)','execute');
  assert not has_function_privilege('authenticated','api_private.reconcile_optional_organization_links(integer,boolean)','execute');
- raise notice 'Independent organization links: 5 eligible types, 16 exclusions, immutable facts, manual holds/waivers, recurring producer and recovery, role-change reopening, idempotence and ACLs passed';
+ raise notice 'Independent organization links: 10 eligible, 32 exclusions, immutable facts, manual holds/waivers, recurring producer and recovery, role-change reopening, policy audit, idempotence and ACLs passed';
 end $test$;
 rollback;
