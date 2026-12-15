@@ -11,7 +11,7 @@ import {
   reviewTypeLabel,
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
-import { reviewHttpUrl } from './reviewEvidence';
+import { reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
 
 export function ReviewDecisionHeader({
   item,
@@ -67,7 +67,7 @@ export function ReviewDecisionHeader({
             className="min-h-10 shrink-0"
             data-review-action="edit"
             disabled={busy}
-            onClick={() => openEditor(item.entity_table!, item.entity_id!)}
+            onClick={() => openEditor(reviewEntityTable(item.entity_table)!, item.entity_id!)}
           >
             Edit
           </Button>

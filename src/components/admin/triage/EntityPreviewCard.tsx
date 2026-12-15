@@ -4,6 +4,7 @@ import { RecordPreview } from '@/components/admin/review-workspace/RecordPreview
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { StructuredValue } from './StructuredDataView';
+import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
 
 interface EntityPreviewCardProps {
   item: TriageItem;
@@ -176,28 +177,46 @@ const RECORD_TABLES = new Set([
 ]);
 
 export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) {
-  const table = item.entity_table ?? item.content_type;
+  const table = reviewEntityTable(item.entity_table ?? item.content_type);
   const meta = (item.meta ?? {}) as Record<string, unknown>;
   if (entityData && item.queue_type === 'news-quality') {
     const articleUrl = httpUrl(entityData.url) ?? httpUrl(entityData.website);
+    const decision = entityData.quality_decision;
+    const findings =
+      decision && typeof decision === 'object' && !Array.isArray(decision)
+        ? Object.fromEntries(Object.entries(decision).filter(([key]) => key !== 'cleaned_body'))
+        : (decision ?? meta);
+    const articleText =
+      entityData.content ||
+      entityData.excerpt ||
+      entityData.description ||
+      'Article text unavailable';
+    const proposedText =
+      decision &&
+      typeof decision === 'object' &&
+      'cleaned_body' in decision &&
+      typeof decision.cleaned_body === 'string'
+        ? decision.cleaned_body.trim()
+        : '';
+    const changedText = proposedText && proposedText !== String(articleText).trim();
     return (
       <div className="space-y-4 px-4 py-6 md:px-6">
         <section aria-label="Article quality findings" className="space-y-2">
           <h3 className="text-base font-semibold">Article quality findings</h3>
-          <StructuredValue value={entityData.quality_decision ?? meta} />
+          <StructuredValue value={findings} />
         </section>
         <section aria-label="Article text" className="space-y-2">
-          <h3 className="text-base font-semibold">Article text</h3>
-          <StructuredValue
-            value={
-              entityData.content ||
-              entityData.excerpt ||
-              entityData.description ||
-              'Article text unavailable'
-            }
-            field="content"
-          />
+          <h3 className="text-base font-semibold">
+            {changedText ? 'Current article text' : 'Article text'}
+          </h3>
+          <StructuredValue value={articleText} field="content" />
         </section>
+        {changedText && (
+          <section aria-label="Proposed article text" className="space-y-2">
+            <h3 className="text-base font-semibold">Proposed article text</h3>
+            <StructuredValue value={proposedText} field="content" />
+          </section>
+        )}
         {articleUrl && (
           <a
             href={articleUrl}

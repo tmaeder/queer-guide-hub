@@ -3,14 +3,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), mutateRpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  mutateRpc: vi.fn(),
+  from: vi.fn(),
+  pickEntities: vi.fn(),
+}));
+vi.mock('@/lib/guidePickAdapters', () => ({ fetchPickEntities: mocks.pickEntities }));
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'staff' } }),
 }));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedSupabase: { rpc: mocks.rpc },
   untypedRpc: mocks.mutateRpc,
-  untypedFrom: vi.fn(),
+  untypedFrom: mocks.from,
 }));
 vi.mock('@/hooks/useSearchIntelligence', () => ({
   callSearchIntelligence: vi.fn(),
@@ -32,6 +38,89 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('names queued guides and shares their batched records with the preview cache', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const guides = [
+      {
+        id: 'one',
+        title: 'Berlin Pride route',
+        intro_md: 'Route evidence',
+        guide_sections: [
+          { position: 1, body_md: 'Later section' },
+          { position: 0, body_md: 'First section' },
+        ],
+        guide_picks: [
+          {
+            entity_type: 'event',
+            entity_id: 'target',
+            position: 0,
+            rationale_md: 'Why this event',
+            safety_note: 'Check access',
+          },
+          { entity_type: 'event', entity_id: 'orphan', is_orphaned: true },
+        ],
+      },
+      { id: 'two', title: 'Clothing guide' },
+    ];
+    mocks.pickEntities.mockResolvedValue(
+      new Map([['event:target', { name: 'Berlin Pride opening' }]]),
+    );
+    const page = {
+      items: guides.map((guide) => ({
+        id: guide.id,
+        queue_type: 'content',
+        entity_table: 'guides',
+        entity_id: guide.id,
+        title: 'guides content',
+      })),
+      sources: [],
+      updated_at: '2026-12-15T00:00:00Z',
+    };
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: page, error: null }),
+    });
+    const inIds = vi
+      .fn()
+      .mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: guides, error: null }) });
+    mocks.from.mockReturnValue({ select: vi.fn().mockReturnValue({ in: inIds }) });
+    const { result } = renderHook(
+      () =>
+        useAdminReview({
+          queues: ['content'],
+          search: '',
+          scope: 'all',
+          sort: 'priority',
+          page: 1,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    await waitFor(() =>
+      expect(result.current.data?.items.map((item) => item.title)).toEqual([
+        'Berlin Pride route',
+        'Clothing guide',
+      ]),
+    );
+    expect(mocks.from).toHaveBeenCalledExactlyOnceWith('guides');
+    expect(inIds).toHaveBeenCalledWith('id', ['one', 'two']);
+    expect(client.getQueryData(['entity-preview', 'guides', 'one'])).toMatchObject({
+      ...guides[0],
+      review_sections: ['First section', 'Later section'],
+      review_picks: [
+        {
+          name: 'Berlin Pride opening',
+          rationale: 'Why this event',
+          safety_note: 'Check access',
+        },
+      ],
+    });
+    expect(mocks.pickEntities).toHaveBeenCalledExactlyOnceWith([
+      { entity_id: 'target', entity_type: 'event' },
+    ]);
+  });
   it('removes a saved decision immediately while preserving other queues and failed decisions', async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },

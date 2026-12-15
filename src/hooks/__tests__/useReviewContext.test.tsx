@@ -97,6 +97,9 @@ it('reports a failed counterpart read instead of returning an incomplete compari
   expect(result.current.error?.message).toBe('Could not load counterpart');
 });
 it.each([
+  'venue',
+  'event',
+  'organization',
   'queer_villages',
   'marketplace_brands',
   'organizations',
@@ -116,5 +119,11 @@ it.each([
     () => useEntityData({ entity_table, entity_id: 'current' } as ReviewItem),
     { wrapper },
   );
-  await waitFor(() => expect(result.current.data?.name).toBe(`${entity_table} current`));
+  const aliases: Record<string, string> = {
+    venue: 'venues',
+    event: 'events',
+    organization: 'organizations',
+  };
+  const actualTable = aliases[entity_table] ?? entity_table;
+  await waitFor(() => expect(result.current.data?.name).toBe(`${actualTable} current`));
 });
