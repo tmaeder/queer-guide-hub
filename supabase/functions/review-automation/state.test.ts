@@ -75,3 +75,26 @@ test('proposed replacements and values are never excerpted as source captures', 
     } }, evidence), /Review public text exceeds bounds/)
   }
 })
+
+test('tag assignment retains exact canonical meaning and saved publisher evidence through the actual question builder', () => {
+  const request = buildQuestions({
+    ...context, item: { queue_type: 'tags', title: 'Karaoke', risk: 'integrity' },
+    proposal: { field: 'tags', source_url: 'https://example.org/venue',
+      proposed_value: { canonical_id: 'canonical-tag', name: 'Karaoke', quote: 'Karaoke every Thursday.',
+        source: 'Unverified proposal; verify fetched evidence', reporter_email: 'PRIVATE_REPORTER' },
+      metadata: { account_id: 'PRIVATE_ACCOUNT' } },
+    related: { canonical: { id: 'canonical-tag', name: 'Karaoke', description: 'Singing with recorded accompaniment.',
+      editorial_reviewer: 'PRIVATE_REVIEWER' } },
+    candidates: [{ id: 'approve_tag', action: 'approve', explanation: 'Assign existing Karaoke tag with explicit publisher evidence.',
+      payload: { tag_id: 'canonical-tag' } }],
+  }, [{ url: 'https://example.org/venue', retrieved_at: '2026-12-15T00:00:00Z', text: 'Example venue hosts karaoke every Thursday.' }])
+  const state = publicState(request)
+  assert.equal(state.proposal?.field, 'tags')
+  assert.equal(state.proposal?.source_url, 'https://example.org/venue')
+  assert.deepEqual(state.proposal?.proposed_value, { canonical_id: 'canonical-tag', name: 'Karaoke',
+    quote: 'Karaoke every Thursday.', source: 'Unverified proposal; verify fetched evidence' })
+  assert.deepEqual((state.related as { canonical: unknown }).canonical,
+    { id: 'canonical-tag', name: 'Karaoke', description: 'Singing with recorded accompaniment.' })
+  assert.doesNotMatch(JSON.stringify(request), /PRIVATE_|reporter_email|editorial_reviewer/)
+  assert.match(request.questions.support_approve_tag.instructions, /explicit publisher evidence/)
+})
