@@ -18,6 +18,8 @@ const qrCount = (html: string) => html.match(/id="qr"/g)?.length ?? 0;
 describe('print documents', () => {
   it('lays out each sheet with the promised number of pieces', () => {
     expect(qrCount(doc({ kind: 'flyer-a6', output: 'sheet' }))).toBe(4);
+    expect(qrCount(doc({ kind: 'flyer-a5', output: 'sheet' }))).toBe(2);
+    expect(qrCount(doc({ kind: 'sticker-a8', output: 'sheet' }))).toBe(9);
     expect(qrCount(doc({ kind: 'flyer-dl', output: 'sheet' }))).toBe(3);
     expect(qrCount(doc({ kind: 'sticker-round', output: 'sheet' }))).toBe(12);
     expect(qrCount(doc({ kind: 'sticker-square', output: 'sheet' }))).toBe(15);
@@ -27,12 +29,15 @@ describe('print documents', () => {
   });
 
   it('names the page size each output prints on, bleed included', () => {
-    expect(printPageSize('flyer-a6', 'single')).toEqual({ w: 111, h: 154 });
+    expect(printPageSize('flyer-a6', 'single')).toEqual({ w: 107, h: 150 });
+    expect(printPageSize('flyer-a5', 'single')).toEqual({ w: 150, h: 212 });
+    expect(printPageSize('sticker-a8', 'single')).toEqual({ w: 54, h: 76 });
+    expect(printPageSize('poster', 'a1')).toEqual({ w: 596, h: 842 });
     expect(printPageSize('flyer-dl', 'sheet')).toEqual({ w: 297, h: 210 });
-    expect(printPageSize('sticker-round', 'single')).toEqual({ w: 64, h: 64 });
-    expect(printPageSize('poster', 'a3')).toEqual({ w: 297, h: 420 });
-    expect(printPageSize('poster', 'a2')).toEqual({ w: 420, h: 594 });
-    expect(doc({ kind: 'poster', output: 'a2' })).toContain('size:420mm 594mm');
+    expect(printPageSize('sticker-round', 'single')).toEqual({ w: 76, h: 76 });
+    expect(printPageSize('poster', 'a3')).toEqual({ w: 299, h: 422 });
+    expect(printPageSize('poster', 'a2')).toEqual({ w: 422, h: 596 });
+    expect(doc({ kind: 'poster', output: 'a2' })).toContain('size:422mm 596mm');
   });
 
   it('every sheet label matches the pieces it really prints', () => {

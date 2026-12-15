@@ -23,6 +23,13 @@ vi.mock('@/components/admin/redirects/RedirectFlyerBuilder', () => ({
     );
   },
 }));
+vi.mock('@/components/admin/redirects/ReferenceStickerBuilder', () => ({
+  ReferenceStickerBuilder: (props: { collection: string }) => (
+    <div role="dialog" aria-label="Sticker builder">
+      {props.collection}
+    </div>
+  ),
+}));
 vi.mock('@/components/admin/redirects/RedirectLinkBuilder', () => ({
   RedirectLinkBuilder: () => <div role="dialog" aria-label="Link builder" />,
 }));
@@ -87,15 +94,29 @@ beforeEach(() => {
 describe('AdminMarketing hub', () => {
   it('opens the flyer and link builders right on the hub', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Print flyers' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print templates' }));
     expect(screen.getByRole('dialog', { name: 'Flyer builder' })).toHaveTextContent('new');
     fireEvent.click(screen.getByRole('button', { name: 'New tracked link' }));
     expect(screen.getByRole('dialog', { name: 'Link builder' })).toBeInTheDocument();
   });
 
+  it('opens branded flag and hanky sticker catalogs', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Flag stickers' }));
+    expect(screen.getByRole('dialog', { name: 'Sticker builder' })).toHaveTextContent('flags');
+    fireEvent.click(screen.getByRole('button', { name: 'Hanky code stickers' }));
+    expect(screen.getByRole('dialog', { name: 'Sticker builder' })).toHaveTextContent('hanky');
+  });
+
+  it('opens format-specific templates directly', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Square sticker' }));
+    expect(mocks.flyerProps.at(-1)).toMatchObject({ initialKind: 'sticker-square' });
+  });
+
   it('lists every flyer campaign with where it was handed out and its scans', () => {
     show();
-    const section = screen.getByRole('heading', { name: 'Flyer campaigns' }).closest('section')!;
+    const section = screen.getByRole('heading', { name: 'Print campaigns' }).closest('section')!;
     const rows = within(section).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent(/Zurich.*Events · Flyer A6 · Deutsch.*12.*scans/);
@@ -126,8 +147,8 @@ describe('AdminMarketing hub', () => {
   it('shows a purposeful empty state with the primary action', () => {
     mocks.campaigns = { isPending: false, isError: false, data: [] };
     show();
-    expect(screen.getByText('No flyers yet.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Print your first flyer' })).toBeInTheDocument();
+    expect(screen.getByText('No print campaigns yet.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print your first template' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Where people scan' })).toBeNull();
   });
 
@@ -135,7 +156,7 @@ describe('AdminMarketing hub', () => {
     const refetch = vi.fn();
     mocks.campaigns = { isPending: false, isError: true, error: new Error('boom'), refetch };
     show();
-    expect(screen.getByRole('alert')).toHaveTextContent('Flyer campaigns could not be loaded.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Print campaigns could not be loaded.');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalled();
   });

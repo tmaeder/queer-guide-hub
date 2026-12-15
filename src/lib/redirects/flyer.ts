@@ -20,8 +20,10 @@ export type FlyerLang = 'de' | 'en';
 export const FLYER_KINDS = [
   'flyer-a6',
   'flyer-dl',
+  'flyer-a5',
   'sticker-round',
   'sticker-square',
+  'sticker-a8',
   'poster',
 ] as const;
 export type FlyerKind = (typeof FLYER_KINDS)[number];
@@ -29,8 +31,10 @@ export type FlyerKind = (typeof FLYER_KINDS)[number];
 export const FLYER_KIND_LABEL: Record<FlyerKind, string> = {
   'flyer-a6': 'Flyer A6',
   'flyer-dl': 'Flyer DL',
+  'flyer-a5': 'Flyer A5',
   'sticker-round': 'Round sticker',
   'sticker-square': 'Square sticker',
+  'sticker-a8': 'Sticker A8',
   poster: 'Poster',
 };
 
@@ -38,8 +42,10 @@ export const FLYER_KIND_LABEL: Record<FlyerKind, string> = {
 const KIND_SLUG: Record<FlyerKind, string> = {
   'flyer-a6': '',
   'flyer-dl': 'dl',
+  'flyer-a5': 'a5',
   'sticker-round': 'sticker',
   'sticker-square': 'square',
+  'sticker-a8': 'a8-sticker',
   poster: 'poster',
 };
 
