@@ -34,6 +34,24 @@ describe('unified review contracts', () => {
     expect(new Set(groups.map((group) => group.key)).size).toBe(5);
   });
   it.each([
+    ['name', 'fr'],
+    ['name', 'en'],
+    ['description', 'de'],
+  ])('keeps %s/%s separate when proposals share one detector issue', (field, locale) => {
+    const first = item('ai-suggestions', {
+      issue_code: 'needs_review',
+      proposed_value: { field: 'description', locale: 'fr' },
+    });
+    const second = item('ai-suggestions', {
+      issue_code: 'needs_review',
+      proposed_value: { field, locale },
+    });
+    const groups = groupByQuestion([first, second]);
+    expect(groups).toHaveLength(2);
+    expect(groups[1].description).toContain(field);
+    expect(groups[0].description).toContain('French');
+  });
+  it.each([
     'ai-suggestions',
     'automation',
     'brand-ownership',

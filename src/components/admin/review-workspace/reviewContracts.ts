@@ -341,13 +341,17 @@ export const cohortKey = (item: ReviewItem) =>
   [
     item.queue_type,
     item.content_type || item.entity_table,
-    String(
-      (item.meta?.issue_code ?? item.meta?.review_type ?? proposalField(item)) ||
-        item.meta?.reason_code ||
-        '',
-    ),
-    String(item.meta?.locale ?? '').toLowerCase(),
+    String(item.meta?.issue_code ?? item.meta?.review_type ?? item.meta?.reason_code ?? ''),
+    String(proposalField(item)),
+    proposalLocale(item).toLowerCase(),
   ].join('|');
+const proposalLocale = (item: ReviewItem) => {
+  const proposal = item.meta?.proposed_value;
+  return String(
+    item.meta?.locale ??
+      (proposal && typeof proposal === 'object' && 'locale' in proposal ? proposal.locale : ''),
+  );
+};
 
 /** Plain-language reason a person is asked. Keys come from api_private.admin_review_human_reason. */
 export const HUMAN_REASON_LABEL: Record<HumanReason, string> = {
@@ -503,8 +507,8 @@ export function reviewQuestion(item: ReviewItem): string {
 
 export const reviewGroupKey = (item: ReviewItem) => `${reviewQuestion(item)}|${cohortKey(item)}`;
 export function reviewGroupDescription(item: ReviewItem) {
-  const issue = proposalField(item) || item.meta?.issue_code || item.meta?.reason_code;
-  let language = String(item.meta?.locale ?? '');
+  const issue = item.meta?.issue_code || item.meta?.review_type || item.meta?.reason_code;
+  let language = proposalLocale(item);
   if (language)
     try {
       language = new Intl.DisplayNames(['en'], { type: 'language' }).of(language) || language;
@@ -516,7 +520,9 @@ export function reviewGroupDescription(item: ReviewItem) {
       [
         item.source_label,
         reviewTypeLabel(item),
-        typeof issue === 'string' ? issue.replace(/_/g, ' ').toLowerCase() : null,
+        ...[proposalField(item), issue]
+          .filter((value): value is string => typeof value === 'string')
+          .map((value) => value.replace(/_/g, ' ').toLowerCase()),
         language,
       ].filter(Boolean),
     ),
