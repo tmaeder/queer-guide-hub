@@ -51,7 +51,7 @@ import { EventProgramme } from '@/components/events/EventProgramme';
 import { useEventProgramme } from '@/hooks/useEventProgramme';
 import { useTourDeparture } from '@/hooks/useTours';
 import { EventTourDetails, EventTourPrice } from '@/components/events/EventTourDetails';
-import { tourSchedule, tourDestinationLabel } from '@/lib/tours';
+import { tourSchedule, tourDestinationLabel, type TourImageMetadata } from '@/lib/tours';
 import { TourPhotoCredit } from '@/components/events/TourPhoto';
 import { useCruiseSailing } from '@/hooks/useCruises';
 import { CruiseOtherDepartures } from '@/components/events/CruiseOtherDepartures';
@@ -136,6 +136,14 @@ export default function EventDetail() {
   const { data: tourDeparture } = useTourDeparture(event?.id);
   const eventOgImage =
     (event ? resolveEntityImage('event', event).url : undefined) || tourDeparture?.image_url;
+  const cruisePhoto = (event?.field_provenance as { cruise_photo?: TourImageMetadata } | null)
+    ?.cruise_photo;
+  const coverCredit =
+    tourDeparture?.image_url === eventOgImage
+      ? tourDeparture?.image_metadata
+      : event?.images?.[0] === eventOgImage
+        ? cruisePhoto
+        : undefined;
   const programmeChildren = programme?.children ?? [];
   const isProgrammeChild = !!event?.parent_event_id;
   const siblings = isProgrammeChild
@@ -606,12 +614,7 @@ export default function EventDetail() {
                   frameClassName="bg-transparent"
                   className="p-0"
                 />
-                {tourDeparture?.image_url === eventOgImage && (
-                  <TourPhotoCredit
-                    metadata={tourDeparture.image_metadata}
-                    className="bg-card p-4"
-                  />
-                )}
+                {coverCredit && <TourPhotoCredit metadata={coverCredit} className="bg-card p-4" />}
               </div>
             )}
             {event.tags && event.tags.length > 0 && (
