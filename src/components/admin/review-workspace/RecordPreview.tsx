@@ -97,8 +97,21 @@ export function RecordPreview({
   flags: ReviewFlag[];
 }) {
   const flagged = new Set(flags.map((flag) => flag.field));
+  const sameSummary =
+    typeof record.short_description === 'string' &&
+    typeof record.description === 'string' &&
+    record.short_description.trim().replace(/\s+/g, ' ') ===
+      record.description.trim().replace(/\s+/g, ' ');
+  const redundantSummary = sameSummary
+    ? flagged.has('short_description')
+      ? 'description'
+      : !hide.includes('description')
+        ? 'short_description'
+        : null
+    : null;
   const rest = FIELDS.filter(
-    (key) => !flagged.has(key) && !hide.includes(key) && !empty(record[key]),
+    (key) =>
+      !flagged.has(key) && !hide.includes(key) && key !== redundantSummary && !empty(record[key]),
   );
   return (
     <section aria-label="Record preview" className="space-y-4">
