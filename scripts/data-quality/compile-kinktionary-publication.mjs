@@ -125,7 +125,7 @@ as x(slug text,name text,expected_id uuid,description text,body text,category_id
 
 do $guard$ begin
  if exists(select 1 from _kink_copy n left join public.unified_tags t on t.slug=n.slug
-  where n.expected_id is not null and t.id is distinct from n.expected_id)
+  where t.id is not null and public.normalize_tag_slug(t.name) is distinct from public.normalize_tag_slug(n.name))
  then raise exception 'Canonical identity changed since capture';end if;
  if exists(select 1 from _kink_copy n where n.category_id is null and not exists
   (select 1 from public.tag_categories c where c.slug=n.category_slug))
