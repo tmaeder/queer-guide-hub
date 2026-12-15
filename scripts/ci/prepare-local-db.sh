@@ -38,6 +38,9 @@ mkdir -p /tmp/migrations && mv supabase/migrations/*.sql /tmp/migrations/
 scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
 eval "$(supabase status -o env)"
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
+# Explicit copied IDs leave schema-only serial/identity counters behind.
+DB_URL="$DB_URL" node scripts/ci/seed-glossary-migration.mjs reset-sequences > /tmp/ci-snapshot-sequences.sql
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-snapshot-sequences.sql
 DB_URL="$DB_URL" node scripts/ci/seed-city-refresh-migration.mjs geo-parents > /tmp/ci-geo-parents.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-geo-parents.sql
 
@@ -99,21 +102,31 @@ if [ -f /tmp/migrations/20261213184010_automation_worker_query_budgets.sql ] && 
   done
 fi
 
-# The recovered seller policy was applied after these higher-numbered definitions.
-if [ -f /tmp/migrations/20261215164643_review_independent_seller_links.sql ] && ! grep -qx '20261215164643' snapshot/versions.txt; then
-  for v in 99991797263100 99991797336082; do
-    if ! grep -qx "$v" snapshot/versions.txt; then
-      psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f /tmp/migrations/${v}_*.sql
-      echo "$v" >> snapshot/versions.txt
-    fi
-  done
-fi
-
 # Only the PR's NEW migrations: versions production has not applied.
 for f in $(ls /tmp/migrations/*.sql | sort); do
   v=$(basename "$f" | cut -d_ -f1)
   grep -qx "$v" snapshot/versions.txt && continue
+  # This guard was relabelled in the live ledger without changing its SQL.
+  # Older snapshots already executed it under the original recorded version.
+  if [ "$v" = 99991797361409 ] && grep -qx 20261215190428 snapshot/versions.txt; then
+    snapshot_guard_hash=$(openssl dgst -sha256 "$f" | awk '{print $NF}')
+    if [ "$snapshot_guard_hash" != f88e4b4ad37e4c44330b288ccd341828a8b3aa2fe6783de2b95ae02836916b26 ]; then
+      echo '::error::Relabelled geographic guard SQL changed; snapshot replay needs review.'
+      exit 1
+    fi
+    echo 'Geographic guard already applied in snapshot as 20261215190428'
+    continue
+  fi
+  # Replay Review recoveries and their dependents in production dependency order.
+  case "$v" in 20261215164634|20261215164643|20261215164719|20261215170859|20261215170920|20261215172246|20261215173051|20261215181044|20261215181408|20261215182146|20261215191459) continue ;; esac
   echo "applying $(basename "$f")"
+  # New glossary captures can reference identities absent from an older anon
+  # snapshot. Fill only missing local rows, then execute the original guard.
+  case "$(basename "$f")" in
+    20261215??????_kinktionary_explainers_*.sql)
+      DB_URL="$DB_URL" node scripts/ci/seed-glossary-migration.mjs "$f" > /tmp/ci-glossary-capture.sql
+      psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-glossary-capture.sql ;;
+  esac
   # The capped snapshot can omit the chain logos this migration
   # must preserve. Seed local controls immediately before its checks.
   if [ "$v" = 99991796147252 ]; then
@@ -131,6 +144,13 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
       psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f" ;;
     *) psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f" ;;
   esac
+done
+for v in 20261215164634 20261215164643 20261215164719 20261215170859 20261215170920 20261215172246 20261215173051 20261215181044 20261215181408 20261215182146 20261215191459; do
+  grep -qx "$v" snapshot/versions.txt && continue
+  for f in /tmp/migrations/${v}_*.sql; do
+    [ -f "$f" ] || continue
+    psql "$DB_URL" -X -q -1 -v ON_ERROR_STOP=1 -f "$f"
+  done
 done
 DB_URL="$DB_URL" node scripts/ci/check-geo-sweep.mjs
 psql "$DB_URL" -X -q -c "notify pgrst, 'reload schema'"

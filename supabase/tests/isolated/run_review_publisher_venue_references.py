@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql', 'review_independent_brand_links.sql', 'review_tag_evidence_automation.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -19,6 +19,38 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     try:
         for fixture in FIXTURES:
             args = [str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+            if fixture == 'review_tag_evidence_automation.sql':
+                tests = Path(__file__).parents[1]
+                baseline = (tests / 'entity_tagging_evidence.sql').read_text()
+                if baseline.count('ROLLBACK;') != 1:
+                    raise AssertionError('Native tag fixture transaction changed')
+                baseline = baseline.replace('ROLLBACK;', '')
+                baseline = re.sub(r'^\\ir (.+)$', lambda m: '\\ir ' + str((tests / m.group(1)).resolve()), baseline, flags=re.M)
+                bootstrap = Path(tmp) / 'native_tagging_fixture.sql'
+                bootstrap.write_text(baseline)
+                args += ['-v', f'native_tagging_fixture={bootstrap}']
+                migrations = tests.parent / 'migrations'
+                source = (migrations / '99991793212707_jev_review_automation.sql').read_text()
+                native = []
+                for name in ['api_private.assert_jev_internal', 'api_private.jev_public_record', 'api_private.jev_record',
+                             'api_private.jev_context', 'api_private.jev_apply', 'api_private.jev_reconcile', 'public.finish_jev_review_job']:
+                    if name == 'api_private.jev_context':
+                        current_context = (migrations / '99991793212905_jev_review_runtime_guards.sql').read_text()
+                        start = current_context.index('create or replace function ' + name + '(')
+                        native.append(current_context[start:current_context.index('$$;', start) + 3])
+                        continue
+                    start = source.index('create function ' + name + '(')
+                    native.append(source[start:source.index('$$;', start) + 3])
+                policy = (migrations / '99991797326129_review_approval_threshold_seventy.sql').read_text()
+                start = policy.index('do $finish$')
+                native.append(policy[start:policy.index('end $finish$;', start) + len('end $finish$;')])
+                bootstrap = Path(tmp) / 'native_tag_review.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_tag_review_functions={bootstrap}']
+                source = (migrations / '20261215170859_review_tag_evidence_automation.sql').read_text()
+                retry = Path(tmp) / 'tag_evidence_retry.sql'
+                retry.write_text(source[source.index('with eligible as ('):])
+                args += ['-v', f'tag_evidence_retry_policy={retry}']
             if fixture == 'review_redundant_location_tags.sql':
                 source = (Path(__file__).parents[2] / 'migrations/20261214092351_evidence_backed_entity_tagging.sql').read_text()
                 native = []
