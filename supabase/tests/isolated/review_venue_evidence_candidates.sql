@@ -113,4 +113,48 @@ begin
  exception when raise_exception then assert sqlerrm='Invalid venue recheck batch';end;
  raise notice 'Venue rechecks: bounded preview, pauses, held cases, visible negatives, daily backoff, audited retries, recurring catalogue-change recovery and ACLs passed';
 end $rechecks$;
+
+-- Exact-name matching previously bypassed the discovery helper's visibility
+-- guards. Existing context also omitted those flags from its candidate hash.
+update public.events set venue_name=(select name from public.venues where id=md5('canonical-room')::uuid)
+ where id=md5('venue-event:stale')::uuid;
+update public.venues set safety_gated=true where id=md5('canonical-room')::uuid;
+do $$begin
+ assert jsonb_array_length(api_private.jev_context(md5('venue-case:stale')::uuid)->'candidates')=1,'Exact-name visibility defect not reproduced';
+end$$;
+update public.venues set safety_gated=false where id=md5('canonical-room')::uuid;
+\ir ../../migrations/99991797359529_review_venue_visibility_guards.sql
+do $visibility$
+declare label text;ctx jsonb;changed jsonb;c public.admin_review_cases;k jsonb;before_event jsonb;
+begin
+ ctx:=api_private.jev_context(md5('venue-case:stale')::uuid);k:=ctx->'candidates'->0;
+ assert k#>>'{payload,venue_id}'=md5('canonical-room')::uuid::text;
+ select * into strict c from public.admin_review_cases where id=md5('venue-case:stale')::uuid;
+ select to_jsonb(e) into before_event from public.events e where id=md5('venue-event:stale')::uuid;
+ foreach label in array array['unlisted','gated','unapproved','closure','closed','merged'] loop
+  update public.venues set seo_indexable=label<>'unlisted',safety_gated=label='gated',
+   review_status=case label when 'unapproved' then 'pending_review' else 'approved' end,
+   closure_status=case label when 'closure' then 'closed' else 'open' end,
+   closed_at=case label when 'closed' then now() end,
+   duplicate_of_id=case label when 'merged' then md5('other-room')::uuid end
+   where id=md5('canonical-room')::uuid;
+  changed:=api_private.jev_context(c.id);
+  assert changed->'candidates'='[]'::jsonb,'Exact-name guard missing: '||label;
+  assert changed->>'input_hash'<>ctx->>'input_hash','Visibility change not fingerprinted: '||label;
+  begin perform api_private.jev_apply(c,k,ctx,'Fixture stale venue');raise exception 'Stale venue applied';
+  exception when raise_exception then assert sqlerrm='canonical_venue_unavailable',label||': '||sqlerrm;end;
+  assert before_event=(select to_jsonb(e) from public.events e where id=md5('venue-event:stale')::uuid);
+ end loop;
+ update public.venues set seo_indexable=true,safety_gated=false,review_status='approved',closure_status='open',closed_at=null,duplicate_of_id=null
+  where id=md5('canonical-room')::uuid;
+ assert api_private.jev_context(c.id)->>'input_hash'=ctx->>'input_hash';
+ -- Exercise the native positive path, then roll back this fixture-only link.
+ begin
+  perform api_private.jev_apply(c,k,ctx,'Fixture approved venue');
+  assert (select venue_id=md5('canonical-room')::uuid from public.events where id=md5('venue-event:stale')::uuid);
+  raise exception 'fixture_positive_rollback';
+ exception when raise_exception then assert sqlerrm='fixture_positive_rollback',sqlerrm;end;
+ assert before_event=(select to_jsonb(e) from public.events e where id=md5('venue-event:stale')::uuid);
+ raise notice 'Venue visibility: exact-name bypass reproduced, six candidate/hash/stale-apply refusals, native approved apply, unchanged event data and rollback passed';
+end $visibility$;
 rollback;
