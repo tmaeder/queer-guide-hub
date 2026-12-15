@@ -4,6 +4,8 @@
 
 Each intake creates one ticket referencing its original source, plus an automation event. Routing checks category, recipient mailbox and subject in order: safety, legal/privacy, technical, partnerships, general. Rules configure priority and first-response hours for future tickets; disabled queues fall back to general. Targets start at receipt, not import time. Backfill preserves completed reports and archived contacts. Source records are not rewritten during import.
 
+The contact form writes only to `contact_submissions`; its insert trigger creates the ticket directly. It does not send a notification to `support@queer.guide`, because public-role email ingestion would import that notification as a second customer ticket. Genuine inbound email continues through the existing email intake.
+
 Agents can assign tickets to admins, change queue/priority, mark open/waiting/resolved, leave private notes, use reply templates, and inspect delivery history. Resolving/restoring also updates the existing archive. Legacy archive/report decisions synchronize back into tickets. Accepted outbound delivery fulfills the first-response target and moves open tickets to waiting; queued/failed replies do not. The existing idempotent reply/outbox pipeline continues to determine recipient and sender server-side. No messages are sent by intake automation.
 
 Views, search, channel, queue, page and ticket links live in URL parameters. Filtering and pagination happen on the server; counts describe the complete source population. Selected ticket links load independently so resolved tickets remain readable outside active views. Replies are queried by ticket rather than a global recent-history cap.
