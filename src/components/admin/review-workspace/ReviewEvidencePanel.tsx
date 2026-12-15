@@ -280,6 +280,15 @@ export function ReviewEvidencePanel({
           )}
         </section>
       )}
+      {related && (!related.record || !record) && !context.isError && (
+        <button
+          type="button"
+          className="min-h-8 text-sm underline underline-offset-4"
+          onClick={() => void context.refetch()}
+        >
+          Reload evidence
+        </button>
+      )}
       {item.queue_type === 'liveness' && (
         <p className="text-xs text-muted-foreground">
           A broken link or a past date does not prove closure.

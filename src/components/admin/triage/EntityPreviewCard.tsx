@@ -177,6 +177,7 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
   const table = item.entity_table ?? item.content_type;
   const meta = (item.meta ?? {}) as Record<string, unknown>;
   if (entityData && item.queue_type === 'news-quality') {
+    const articleUrl = httpUrl(entityData.url) ?? httpUrl(entityData.website);
     return (
       <div className="space-y-4 px-4 py-6 md:px-6">
         <section aria-label="Article quality findings" className="space-y-2">
@@ -187,14 +188,24 @@ export function EntityPreviewCard({ item, entityData }: EntityPreviewCardProps) 
           <h3 className="text-base font-semibold">Article text</h3>
           <StructuredValue
             value={
-              entityData.content ??
-              entityData.excerpt ??
-              entityData.description ??
+              entityData.content ||
+              entityData.excerpt ||
+              entityData.description ||
               'Article text unavailable'
             }
             field="content"
           />
         </section>
+        {articleUrl && (
+          <a
+            href={articleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-8 items-center text-xs underline underline-offset-4"
+          >
+            Original article
+          </a>
+        )}
       </div>
     );
   }
