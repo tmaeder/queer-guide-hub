@@ -200,13 +200,15 @@ export function ReviewCaseDetail({
   const [automationOpen, setAutomationOpen] = useState(false);
   const [confirmedFingerprint, setConfirmedFingerprint] = useState<string | null>(null);
   const data = query.data;
-  const needsConfirmation =
-    item.risk === 'safety' ||
-    Boolean(
-      item.risk_flags?.requires_confirm ||
-      item.risk_flags?.confirm_may_be_required ||
-      item.risk_flags?.namesake,
-    );
+  const needsConfirmation = [item, data?.item].some(
+    (current) =>
+      current?.risk === 'safety' ||
+      Boolean(
+        current?.risk_flags?.requires_confirm ||
+        current?.risk_flags?.confirm_may_be_required ||
+        current?.risk_flags?.namesake,
+      ),
+  );
   const confirmed = !!data && (!needsConfirmation || confirmedFingerprint === data.fingerprint);
   const members = data?.members ?? [];
   const research = data?.research;
@@ -350,6 +352,7 @@ export function ReviewCaseDetail({
                 onEditingChange={onEditingChange}
                 requireConfirmation={needsConfirmation}
                 onOpenOrganization={(id) => openEditor('organizations', id)}
+                onOpenVenue={(id) => openEditor('venues', id)}
               />
             )}
             {!['artwork', 'city_identity', 'venue'].includes(info.family) && (
