@@ -1810,7 +1810,8 @@
         "going": "참석자",
         "programmeSiblings": "나머지 프로그램",
         "programme": "프로그램",
-        "itinerary": "일정"
+        "itinerary": "일정",
+        "otherDates": "다른 일정"
       },
       "calendar": "달력",
       "moreOptions": "더 보기",
@@ -1979,7 +1980,10 @@
         "loadMore": "여행 더 보기",
         "loadMoreError": "여행을 더 불러오지 못했습니다."
       },
-      "sailed": "운항 완료"
+      "sailed": "운항 완료",
+      "moreDates": "다른 일정: {{n}}",
+      "moreDatesPast": "다른 출항: {{n}}",
+      "moreDatesRest": "외 {{n}}개"
     },
     "tour": {
       "title": "투어",
@@ -5415,7 +5419,8 @@
       "emptyOwn": "아직 사진이 없어요. 프로필에서 아바타 옆에 보여요.",
       "empty": "아직 사진이 없어요.",
       "open": "사진 열기",
-      "photoAlt": "멤버 사진"
+      "photoAlt": "멤버 사진",
+      "preparing": "사진 준비 중…"
     },
     "travelPrefs": {
       "interests": {

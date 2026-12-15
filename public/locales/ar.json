@@ -1816,7 +1816,8 @@
         "going": "من سيحضر",
         "programmeSiblings": "بقية البرنامج",
         "programme": "البرنامج",
-        "itinerary": "خط الرحلة"
+        "itinerary": "خط الرحلة",
+        "otherDates": "مواعيد أخرى"
       },
       "calendar": "التقويم",
       "moreOptions": "خيارات إضافية",
@@ -1985,7 +1986,10 @@
         "loadMore": "تحميل المزيد من الرحلات",
         "loadMoreError": "تعذّر تحميل المزيد من الرحلات."
       },
-      "sailed": "انتهت"
+      "sailed": "انتهت",
+      "moreDates": "مواعيد أخرى: {{n}}",
+      "moreDatesPast": "رحلات أخرى: {{n}}",
+      "moreDatesRest": "+{{n}} أخرى"
     },
     "tour": {
       "title": "جولات",
@@ -5457,7 +5461,8 @@
       "emptyOwn": "لا توجد صور بعد. تظهر في ملفك الشخصي بجانب صورتك الرمزية.",
       "empty": "لا توجد صور بعد.",
       "open": "فتح الصورة",
-      "photoAlt": "صورة العضو"
+      "photoAlt": "صورة العضو",
+      "preparing": "جارٍ تجهيز الصورة…"
     },
     "travelPrefs": {
       "interests": {

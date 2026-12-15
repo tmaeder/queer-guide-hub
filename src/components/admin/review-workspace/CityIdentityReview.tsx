@@ -56,6 +56,12 @@ export function CityIdentityReview({
     checks.coordinates_verified === true &&
     checks.country_match === true &&
     classification.status === 'settlement';
+  const description = text(city.description).trim();
+  const firstSentence = description.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() ?? description;
+  const canKeepReference =
+    city.seo_indexable === false &&
+    checks.country_match === true &&
+    (city.shell_status === 'placeholder' || text(city.slug).startsWith('tmp-'));
   const [outcome, setOutcome] = useState<CityIdentityDecision['outcome'] | ''>(
     verified ? 'confirm' : '',
   );
@@ -104,6 +110,7 @@ export function CityIdentityReview({
   const needsConfirmation =
     outcome === 'merge' ||
     outcome === 'archive' ||
+    outcome === 'reference' ||
     item.risk === 'safety' ||
     Boolean(item.risk_flags?.requires_confirm || item.risk_flags?.confirm_may_be_required);
   useEffect(() => {
@@ -123,6 +130,7 @@ export function CityIdentityReview({
     correct: 'Save corrections & recheck',
     merge: 'Move records & merge',
     archive: 'Archive unused placeholder',
+    reference: 'Keep hidden reference',
   };
   const disabled =
     busy ||
@@ -136,6 +144,7 @@ export function CityIdentityReview({
     (outcome === 'merge' &&
       (!target.data?.record || target.isFetching || target.isError || targetId === city.id)) ||
     (outcome === 'archive' && (!countsKnown || linkedCount > 0)) ||
+    (outcome === 'reference' && !canKeepReference) ||
     (outcome === 'correct' && !text(draft.name).trim());
   async function save() {
     if (disabled || !outcome) return;
@@ -187,8 +196,18 @@ export function CityIdentityReview({
             : `${text(city.name)} is stored as a city in ${text(city.country) || 'an unknown country'}, but its settlement identity is unverified. It stays hidden until verified.`}
         </p>
       </div>
-      {text(city.description) && (
-        <p className="whitespace-pre-wrap text-sm">{text(city.description)}</p>
+      {description && (
+        <div className="space-y-2 text-sm">
+          <p>{firstSentence}</p>
+          {description.length > firstSentence.length && (
+            <details>
+              <summary className="cursor-pointer text-muted-foreground">Full description</summary>
+              <p className="mt-2 whitespace-pre-wrap">
+                {description.slice(firstSentence.length).trim()}
+              </p>
+            </details>
+          )}
+        </div>
       )}
       {linkedCount > 0 && (
         <details>
@@ -241,6 +260,7 @@ export function CityIdentityReview({
             This is a verified city, town or village
           </option>
           <option value="correct">It is a settlement — correct its details</option>
+          <option value="reference">Not a city — keep as hidden reference</option>
           <option value="merge">It duplicates another city — move its records</option>
           <option value="archive">This is not a city and has no linked records</option>
         </select>
@@ -351,17 +371,30 @@ export function CityIdentityReview({
               : 'Archives this unused placeholder and hides it from the guide. No record is deleted.'}
         </p>
       )}
+      {outcome === 'reference' && (
+        <p className="text-sm">
+          {canKeepReference
+            ? `Keeps this region or other non-city record hidden. All ${linkedCount} linked records stay in place. No records move or disappear, and this place is not verified as a settlement.`
+            : 'This option requires an unpublished place with a matching country. Correct its country or publication status first.'}
+        </p>
+      )}
       {outcome && (
-        <label htmlFor="place-identity-note" className="block text-sm font-medium">
-          Note (optional)
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">
+            Note (optional)
+          </summary>
+          <label htmlFor="place-identity-note" className="sr-only">
+            Place review note (optional)
+          </label>
           <Textarea
             id="place-identity-note"
             aria-label="Place review note (optional)"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="Anything worth recording (optional)"
+            className="mt-2"
           />
-        </label>
+        </details>
       )}
       {outcome && needsConfirmation && (
         <label htmlFor="place-identity-confirm" className="flex items-start gap-2 text-sm">
@@ -377,7 +410,9 @@ export function CityIdentityReview({
               ? 'I checked the destination city. All linked records should move there.'
               : outcome === 'archive'
                 ? 'I checked that this placeholder is unused and should be archived.'
-                : 'I checked the safety-sensitive place evidence.'}
+                : outcome === 'reference'
+                  ? 'This is not a city, town or village. Keep it hidden and preserve its links.'
+                  : 'I checked the safety-sensitive place evidence.'}
           </span>
         </label>
       )}

@@ -135,3 +135,4 @@ begin
  raise notice 'Geographic venue repair: % archived, % prior archives restored, % false event links detached',
   changed,drift,detached;
 end $verify$;
+

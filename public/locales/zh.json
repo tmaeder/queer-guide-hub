@@ -1810,7 +1810,8 @@
         "going": "参加者",
         "programmeSiblings": "其余日程",
         "programme": "日程",
-        "itinerary": "行程"
+        "itinerary": "行程",
+        "otherDates": "其他日期"
       },
       "calendar": "日历",
       "moreOptions": "更多选项",
@@ -1979,7 +1980,10 @@
         "loadMore": "加载更多行程",
         "loadMoreError": "无法加载更多行程。"
       },
-      "sailed": "已航行"
+      "sailed": "已航行",
+      "moreDates": "其他日期：{{n}}",
+      "moreDatesPast": "其他航次：{{n}}",
+      "moreDatesRest": "另有 {{n}} 个"
     },
     "tour": {
       "title": "游览",
@@ -5415,7 +5419,8 @@
       "emptyOwn": "还没有照片。照片会显示在你个人资料中的头像旁边。",
       "empty": "还没有照片。",
       "open": "打开照片",
-      "photoAlt": "成员照片"
+      "photoAlt": "成员照片",
+      "preparing": "正在处理照片…"
     },
     "travelPrefs": {
       "interests": {

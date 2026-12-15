@@ -1037,7 +1037,8 @@
         "going": "Who's going",
         "programmeSiblings": "Rest of the programme",
         "programme": "Programme",
-        "itinerary": "Itinerary"
+        "itinerary": "Itinerary",
+        "otherDates": "Other dates"
       },
       "calendar": "Calendar",
       "moreOptions": "More options",
@@ -1206,7 +1207,10 @@
         "loadMore": "Load more trips",
         "loadMoreError": "More trips could not be loaded."
       },
-      "sailed": "Sailed"
+      "sailed": "Sailed",
+      "moreDates": "More dates: {{n}}",
+      "moreDatesPast": "Also sailed: {{n}}",
+      "moreDatesRest": "+{{n}} more"
     },
     "tour": {
       "title": "Tours",
@@ -5666,7 +5670,8 @@
       "emptyOwn": "No photos yet. They show on your profile beside your avatar.",
       "empty": "No photos yet.",
       "open": "Open photo",
-      "photoAlt": "User photo"
+      "photoAlt": "User photo",
+      "preparing": "Preparing photo…"
     },
     "travelPrefs": {
       "interests": {

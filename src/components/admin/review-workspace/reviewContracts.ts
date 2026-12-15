@@ -433,7 +433,7 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
 export function reviewQuestion(item: ReviewItem): string {
   const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
   if (family === 'city_identity') return 'Is this a city, town or village?';
-  if (family === 'business_link') return 'Do these records describe the same business?';
+  if (family === 'business_link') return 'Check this business’s catalogue link';
   if (item.queue_type === 'event-quality') {
     const issue = String(item.meta?.issue_code ?? '');
     if (issue === 'LIVENESS_STALE') return 'Is this event still happening as listed?';

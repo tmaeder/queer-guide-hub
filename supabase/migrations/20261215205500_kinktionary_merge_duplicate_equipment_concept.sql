@@ -1,24 +1,10 @@
--- Kinktionary vocabulary reconciliation; source licence is non-commercial.
--- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 -- Consolidate the duplicate introduced by the vocabulary publication.
 -- Keep the established identity, reviewed summary, taxonomy and source hold.
+-- Source vocabulary licence is non-commercial.
+-- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 set local lock_timeout='3s';
 set local statement_timeout='60s';
 select set_config('app.actor','migration:publication_duplicate_concept',true);
--- Cached snapshots can contain explicit IDs while their sequence still starts at 1.
-do $sequence$
-declare sequence_name regclass; last_id bigint; highest_id bigint; sequence_called boolean;
-begin
- select pg_get_serial_sequence('public.tag_slug_redirects','id')::regclass into sequence_name;
- if sequence_name is not null then
-  lock table public.tag_slug_redirects in share row exclusive mode;
-  execute format('select last_value,is_called from %s',sequence_name) into last_id,sequence_called;
-  select max(id) into highest_id from public.tag_slug_redirects;
-  if highest_id is not null and (highest_id>last_id or (highest_id=last_id and not sequence_called)) then
-   perform setval(sequence_name,highest_id,true);
-  end if;
- end if;
-end $sequence$;
 do $repair$
 declare canonical public.unified_tags; duplicate public.unified_tags;
  canonical_before jsonb; duplicate_categories jsonb; merge_audit uuid;
@@ -96,3 +82,4 @@ begin
   raise exception 'Duplicate active concept name remains';
  end if;
 end $repair$;
+

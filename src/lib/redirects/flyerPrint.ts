@@ -7,31 +7,65 @@ import { FLYER_COPY, FLYER_TRACK, type FlyerDesign, type FlyerKind, type FlyerLa
 export interface PrintOutput {
   id: string;
   label: string;
+  trim?: { w: number; h: number };
+  sheet?: string;
+  bleed?: number;
 }
 
 /** What each kind can be printed as: a sheet for home printers and a print-shop file. */
+const shop = (
+  id: string,
+  label: string,
+  w: number,
+  h: number,
+  sheet: string,
+  bleed = 1,
+): PrintOutput => ({
+  bleed,
+  id,
+  label,
+  trim: { w, h },
+  sheet: `https://www.flyeralarm.com/sheets/de/${sheet}.pdf`,
+});
+
+// Bleed follows each linked product sheet; other materials/finishes can differ.
 export const PRINT_OUTPUTS: Record<FlyerKind, PrintOutput[]> = {
   'flyer-a6': [
     { id: 'sheet', label: 'A4 sheet, 4 per page' },
-    { id: 'single', label: 'A6 with bleed' },
+    shop('single', 'A6 · FLYERALARM', 105, 148, 'flyer_a6_mass'),
   ],
   'flyer-dl': [
     { id: 'sheet', label: 'A4 landscape, 3 per page' },
-    { id: 'single', label: 'DL with bleed' },
+    shop('single', 'DL · FLYERALARM', 99, 210, 'flyer_dl_mass'),
+  ],
+  'flyer-a5': [
+    { id: 'sheet', label: 'A4 landscape, 2 per page' },
+    shop('single', 'A5 · FLYERALARM', 148, 210, 'flyer_a5_mass'),
   ],
   'sticker-round': [
     { id: 'sheet', label: 'A4 sheet, 12 per page' },
-    { id: 'single', label: 'Single with bleed' },
+    shop('single', 'Ø 70 mm · FLYERALARM', 70, 70, 'aufkleber_rund_70_mass', 3),
   ],
   'sticker-square': [
     { id: 'sheet', label: 'A4 sheet, 15 per page' },
-    { id: 'single', label: 'Single with bleed' },
+    shop('single', '50 × 50 mm · FLYERALARM', 50, 50, 'aufkleber_qxs_mass'),
+  ],
+  'sticker-a8': [
+    { id: 'sheet', label: 'A4 sheet, 9 per page' },
+    shop('single', 'A8 · FLYERALARM', 52, 74, 'aufkleber_a8_mass'),
   ],
   poster: [
-    { id: 'a3', label: 'A3 poster' },
-    { id: 'a2', label: 'A2 poster' },
+    shop('a3', 'A3 · FLYERALARM', 297, 420, 'plakat_a3_mass'),
+    shop('a2', 'A2 · FLYERALARM', 420, 594, 'plakat_a2_mass'),
+    shop('a1', 'A1 · FLYERALARM', 594, 840, 'plakat_a1_mass'),
   ],
 };
+
+export function printOutput(kind: FlyerKind, output: string): PrintOutput {
+  const result = PRINT_OUTPUTS[kind].find((item) => item.id === output);
+  if (!result) throw new Error('Choose an available print format.');
+  return result;
+}
 
 interface PieceInput {
   design: FlyerDesign;
@@ -144,37 +178,62 @@ ${trackLine(design, { w: 297, h: 170 }, 'M-10 86 C 100 86, 136 80, 182 42 S 262 
 const PIECE: Record<FlyerKind, (input: PieceInput) => string> = {
   'flyer-a6': flyerA6,
   'flyer-dl': flyerDl,
+  'flyer-a5': flyerA6,
   'sticker-round': stickerRound,
   'sticker-square': stickerSquare,
+  'sticker-a8': (input) => stickerSquare(input).replace('class="square"', 'class="square a8"'),
   poster,
 };
 
 /** Page size and the arrangement of pieces on it, per kind and output. */
 function layout(kind: FlyerKind, output: string, piece: string, design: FlyerDesign) {
+  const spec = printOutput(kind, output);
+  if (spec.trim) {
+    const { w, h } = spec.trim;
+    const bleed = spec.bleed ?? 1;
+    const [baseW, baseH] =
+      kind === 'poster'
+        ? [297, 420]
+        : kind === 'flyer-a5'
+          ? [105, 148]
+          : kind === 'sticker-round'
+            ? [60, 60]
+            : kind === 'sticker-a8'
+              ? [52, 74]
+              : [w, h];
+    const background = kind === 'sticker-round' ? ringBackground(design) : PRINT.paper;
+    return {
+      page: `${w + 2 * bleed}mm ${h + 2 * bleed}mm`,
+      body: `<div class="single ${kind}" style="width:${w + 2 * bleed}mm;height:${h + 2 * bleed}mm;padding:${bleed}mm;background:${background}"><div class="trim" style="width:${w}mm;height:${h}mm"><div class="scaled" style="width:${baseW}mm;height:${baseH}mm;transform:scale(${Math.min(w / baseW, h / baseH)})">${piece}</div></div></div>`,
+    };
+  }
   switch (kind) {
     case 'flyer-a6':
-      return output === 'sheet'
-        ? { page: '210mm 297mm', body: `<div class="sheet sheet-a6">${piece.repeat(4)}</div>` }
-        : { page: '111mm 154mm', body: `<div class="bleed">${piece}</div>` };
+      return { page: '210mm 297mm', body: `<div class="sheet sheet-a6">${piece.repeat(4)}</div>` };
     case 'flyer-dl':
-      return output === 'sheet'
-        ? { page: '297mm 210mm', body: `<div class="sheet sheet-dl">${piece.repeat(3)}</div>` }
-        : { page: '105mm 216mm', body: `<div class="bleed">${piece}</div>` };
+      return { page: '297mm 210mm', body: `<div class="sheet sheet-dl">${piece.repeat(3)}</div>` };
+    case 'flyer-a5':
+      return {
+        page: '297mm 210mm',
+        body: `<div class="sheet sheet-a5">${Array.from({ length: 2 }, () => `<div class="a5-piece">${piece}</div>`).join('')}</div>`,
+      };
     case 'sticker-round':
-      return output === 'sheet'
-        ? { page: '210mm 297mm', body: `<div class="stickers rounds">${piece.repeat(12)}</div>` }
-        : {
-            page: '64mm 64mm',
-            body: `<div class="bleed bleed-round" style="background:${ringBackground(design)}">${piece}</div>`,
-          };
+      return {
+        page: '210mm 297mm',
+        body: `<div class="stickers rounds">${piece.repeat(12)}</div>`,
+      };
     case 'sticker-square':
-      return output === 'sheet'
-        ? { page: '210mm 297mm', body: `<div class="stickers squares">${piece.repeat(15)}</div>` }
-        : { page: '54mm 54mm', body: `<div class="bleed bleed-square">${piece}</div>` };
-    case 'poster':
-      return output === 'a2'
-        ? { page: '420mm 594mm', body: `<div class="a2">${piece}</div>` }
-        : { page: '297mm 420mm', body: piece };
+      return {
+        page: '210mm 297mm',
+        body: `<div class="stickers squares">${piece.repeat(15)}</div>`,
+      };
+    case 'sticker-a8':
+      return {
+        page: '210mm 297mm',
+        body: `<div class="stickers a8-stickers">${Array.from({ length: 9 }, () => `<div class="a8-piece">${piece}</div>`).join('')}</div>`,
+      };
+    default:
+      throw new Error('Choose an available print format.');
   }
 }
 
@@ -196,17 +255,33 @@ h1{font-family:Anton;font-weight:400;line-height:.92}
 .qr svg,.qr-bare svg{display:block;width:100%;height:100%}
 .qrrow{margin-top:auto;display:flex;align-items:flex-end}
 .cta{min-width:0;display:flex;flex-direction:column}
-.bleed{padding:3mm;background:${PRINT.paper}}
+.single{padding:1mm;overflow:hidden}
+.trim{position:relative}
+.scaled{transform-origin:0 0}
+.single .track{left:-1mm;width:calc(100% + 2mm)}
+.single .square{border:0;overflow:visible}
+.single .square .band{position:relative}
+.single .square .band::before{content:"";position:absolute;inset:-1mm -1mm 0;background:inherit;z-index:0}
+.single .square .band span{position:relative}
+.sheet-a5{width:297mm;height:210mm;grid-template-columns:148mm 148mm;justify-content:center}
+.a5-piece{width:148mm;height:210mm;overflow:hidden}
+.a5-piece .a6{transform:scale(1.4095238,1.4189189);transform-origin:0 0}
+.a8-stickers{width:210mm;height:297mm;display:grid;grid-template-columns:repeat(3,52mm);grid-auto-rows:74mm;gap:8mm;justify-content:center;align-content:center}
+.a8-piece{width:52mm;height:74mm;overflow:hidden}
+.square.a8{width:52mm;height:74mm;padding-bottom:4mm}
+.square.a8 .band{height:12mm}
+.square.a8 .qr-bare{width:38mm;height:38mm;margin-top:5mm}
+.square.a8 .head{margin-top:4mm;max-width:44mm;font-size:10pt}
 .sheet{position:relative;display:grid}
 .sheet::before,.sheet::after{content:"";position:absolute;z-index:1;border:0 dashed ${PRINT.cutLine}}
 
-/* A6 flyer, 105 x 148.5 */
-.a6{position:relative;width:105mm;height:148.5mm;background:${PRINT.paper};padding:9mm 9mm 8mm;display:flex;flex-direction:column;overflow:hidden}
+/* A6 flyer, 105 x 148 */
+.a6{position:relative;width:105mm;height:148mm;background:${PRINT.paper};padding:9mm 9mm 8mm;display:flex;flex-direction:column;overflow:hidden}
 .a6 .track{width:105mm;height:60mm}
 .a6 .wordmark{font-size:20pt}
-.a6 .kicker{margin-top:22mm;font-size:8pt}
-.a6 h1{font-size:44pt;margin-top:2mm}
-.a6 p{font-size:11.5pt;line-height:1.35;margin-top:5mm;max-width:84mm}
+.a6 .kicker{margin-top:16mm;font-size:8pt}
+.a6 h1{font-size:34pt;margin-top:2mm}
+.a6 p{font-size:10pt;line-height:1.35;margin-top:5mm;max-width:84mm}
 .a6 .qrrow{gap:5mm}
 .a6 .qr{width:38mm;height:38mm;padding:2mm;border-width:1.5mm;border-radius:3mm}
 .a6 .cta{gap:1mm;padding-bottom:1mm}
@@ -232,38 +307,33 @@ h1{font-family:Anton;font-weight:400;line-height:.92}
 .sheet-dl::after{display:none}
 
 /* Round sticker, 60 mm; the ring's outer edge is the cut line */
-.round{width:60mm;height:60mm;border-radius:50%;padding:3.2mm;overflow:hidden}
+.round{width:60mm;height:60mm;border-radius:50%;padding:5mm;overflow:hidden}
 .round .inner{width:100%;height:100%;border-radius:50%;background:${PRINT.paper};border:.35mm solid ${PRINT.ink};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm}
 .round .wordmark{font-size:11pt}
-.round .qr-bare{width:28mm;height:28mm;background:${PRINT.qrPlate}}
+.round .qr-bare{width:26mm;height:26mm;background:${PRINT.qrPlate}}
 .round .head{font-family:Anton;font-size:8.5pt;line-height:1;text-align:center;max-width:40mm}
 .rounds{width:210mm;height:297mm;display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:60mm;gap:8mm 9mm;justify-content:center;align-content:center}
-.bleed-round{width:64mm;height:64mm;padding:2mm}
 
 /* Square sticker, 50 mm */
 .square{width:50mm;height:50mm;background:${PRINT.paper};display:flex;flex-direction:column;align-items:center;overflow:hidden;border:.3mm solid ${PRINT.cutLine}}
-.square .band{align-self:stretch;height:9mm;display:flex;align-items:center;justify-content:center;border-bottom:.35mm solid ${PRINT.ink}}
+.square .band{align-self:stretch;height:12mm;display:flex;align-items:center;justify-content:center;border-bottom:.35mm solid ${PRINT.ink}}
 .square .band span{font-family:Anton;font-size:11pt;line-height:1;color:${PRINT.ink}}
-.square .qr-bare{width:31mm;height:31mm;margin-top:1.8mm;background:${PRINT.qrPlate}}
+.square .qr-bare{width:27mm;height:27mm;margin-top:1.8mm;background:${PRINT.qrPlate}}
 .square .head{font-family:Anton;font-size:8pt;line-height:1;margin-top:1.2mm;text-align:center}
 .squares{width:210mm;height:297mm;display:grid;grid-template-columns:repeat(3,50mm);grid-auto-rows:50mm;gap:6mm 10mm;justify-content:center;align-content:center}
-.bleed-square{width:54mm;height:54mm;padding:2mm}
-.bleed-square .square{border:0}
 
 /* Poster, A3 297 x 420; A2 is the same page scaled by the A-series ratio */
 .poster{position:relative;width:297mm;height:420mm;background:${PRINT.paper};padding:22mm 22mm 20mm;display:flex;flex-direction:column;overflow:hidden}
 .poster .track{width:297mm;height:170mm}
 .poster .wordmark{font-size:44pt}
-.poster .kicker{margin-top:66mm;font-size:18pt}
-.poster h1{font-size:140pt;margin-top:6mm}
-.poster p{font-size:28pt;line-height:1.3;margin-top:12mm;max-width:235mm}
+.poster .kicker{margin-top:50mm;font-size:18pt}
+.poster h1{font-size:110pt;margin-top:6mm}
+.poster p{font-size:24pt;line-height:1.3;margin-top:12mm;max-width:235mm}
 .poster .qrrow{gap:12mm}
 .poster .qr{width:110mm;height:110mm;padding:6mm;border-width:4mm;border-radius:9mm}
 .poster .cta{gap:3mm;padding-bottom:3mm}
 .poster .scan{font-size:18pt}
 .poster .link{font-size:34pt}
-.a2{width:420mm;height:594mm;overflow:hidden}
-.a2 .poster{transform:scale(1.41414);transform-origin:0 0}
 `;
 
 /**

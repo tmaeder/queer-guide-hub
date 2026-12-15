@@ -34,6 +34,7 @@ import {
   PRINT_OUTPUTS,
   printFlyerDocument,
   printPageSize,
+  printOutput,
 } from '@/lib/redirects/flyerPrint';
 import { getCspNonce } from '@/lib/cspNonce';
 import { RedirectDomainSelect } from './RedirectDomainSelect';
@@ -57,13 +58,14 @@ function FlyerPreview({
   kind,
   lang,
   url,
+  output,
 }: {
   design: FlyerDesign;
   kind: FlyerKind;
   lang: FlyerLang;
   url: string;
+  output: string;
 }) {
-  const output = PRINT_OUTPUTS[kind][kind === 'poster' ? 0 : 1].id;
   const html = useMemo(
     () =>
       buildFlyerDocument({
@@ -104,12 +106,16 @@ function FlyerPreview({
 export function RedirectFlyerBuilder({
   onClose,
   reprint,
+  initialKind,
 }: {
   onClose: () => void;
   reprint?: FlyerReprint;
+  initialKind?: FlyerKind;
 }) {
   const [design, setDesign] = useState<FlyerDesign>(reprint?.design ?? 'main');
-  const [kind, setKind] = useState<FlyerKind>(reprint?.kind ?? 'flyer-a6');
+  const [kind, setKind] = useState<FlyerKind>(reprint?.kind ?? initialKind ?? 'flyer-a6');
+  const [outputId, setOutputId] = useState<string | null>(null);
+  const output = printOutput(kind, outputId ?? (kind === 'poster' ? 'a3' : 'single'));
   const [lang, setLang] = useState<FlyerLang>(reprint?.lang ?? 'de');
   const [city, setCity] = useState('');
   const [spot, setSpot] = useState('');
@@ -137,7 +143,7 @@ export function RedirectFlyerBuilder({
     setError('');
     const valid = validateSlug(slug);
     if (!slugPart(city))
-      return setError('Enter the city where the flyers will be distributed, in Latin letters.');
+      return setError('Enter the city where the prints will be distributed, in Latin letters.');
     if (!valid.valid) return setError(valid.error ?? 'Invalid slug');
     if (!domain.valid) return setError('Choose an available domain before creating a link.');
     setBusy(true);
@@ -164,7 +170,7 @@ export function RedirectFlyerBuilder({
       await client.invalidateQueries({ queryKey: ['cms-content-list'] });
       await client.invalidateQueries({ queryKey: ['flyer-campaigns'] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create the flyer link');
+      setError(err instanceof Error ? err.message : 'Could not create the print link');
     } finally {
       setBusy(false);
     }
@@ -192,7 +198,7 @@ export function RedirectFlyerBuilder({
         }),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not print the flyer');
+      setError(err instanceof Error ? err.message : 'Could not print this template');
     }
   };
 
@@ -222,27 +228,52 @@ export function RedirectFlyerBuilder({
         </DialogHeader>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
+            <div className="mb-4 space-y-2">
+              <Label htmlFor="print-output">Print output</Label>
+              <select
+                id="print-output"
+                className={selectClass}
+                value={output.id}
+                onChange={(event) => setOutputId(event.target.value)}
+              >
+                {PRINT_OUTPUTS[kind].map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              {output.trim && (
+                <p className="text-xs text-muted-foreground">
+                  Finished: {output.trim.w} × {output.trim.h} mm. File:{' '}
+                  {output.trim.w + 2 * (output.bleed ?? 1)} ×{' '}
+                  {output.trim.h + 2 * (output.bleed ?? 1)} mm, including {output.bleed ?? 1} mm
+                  bleed per edge. No crop marks.
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Save as PDF at 100% scale, no margins or headers, background graphics on. A4 sheets
+                are for home printing.
+              </p>
+              {output.sheet && (
+                <p className="text-xs text-muted-foreground">
+                  <a href={output.sheet} target="_blank" rel="noreferrer" className="underline">
+                    FLYERALARM product sheet
+                  </a>{' '}
+                  · Check chosen material and finish before ordering.
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Browser PDFs use RGB. Before FLYERALARM upload, convert to CMYK with ISO Coated v2
+                and export PDF/X-4 in a prepress tool. Embed fonts and check the QR at actual size.
+              </p>
+            </div>
             {link ? (
               <div className="space-y-4">
                 <div className="rounded-element bg-muted p-4">
                   <p className="mb-2 text-xs font-medium">Tracked link</p>
                   <p className="break-all font-mono text-xs">{link.shortUrl}</p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {PRINT_OUTPUTS[kind].map((output, index) => (
-                    <Button
-                      key={output.id}
-                      variant={index === 0 ? 'default' : 'outline'}
-                      onClick={() => void print(output.id)}
-                    >
-                      Print {output.label}
-                    </Button>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Choose “Save as PDF” in the print dialog for a print shop file. Turn on background
-                  graphics if the colours are missing.
-                </p>
+                <Button onClick={() => void print(output.id)}>Print {output.label}</Button>
                 {error && (
                   <p role="alert" className="text-destructive">
                     {error}
@@ -264,7 +295,10 @@ export function RedirectFlyerBuilder({
                       id="flyer-kind"
                       className={selectClass}
                       value={kind}
-                      onChange={(e) => change(setKind)(e.target.value as FlyerKind)}
+                      onChange={(e) => {
+                        change(setKind)(e.target.value as FlyerKind);
+                        setOutputId(null);
+                      }}
                     >
                       {FLYER_KINDS.map((key) => (
                         <option key={key} value={key}>
@@ -344,7 +378,13 @@ export function RedirectFlyerBuilder({
               </form>
             )}
           </div>
-          <FlyerPreview design={design} kind={kind} lang={lang} url={previewUrl} />
+          <FlyerPreview
+            design={design}
+            kind={kind}
+            lang={lang}
+            url={previewUrl}
+            output={output.id}
+          />
         </div>
       </DialogContent>
     </Dialog>

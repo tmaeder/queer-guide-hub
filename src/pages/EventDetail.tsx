@@ -54,6 +54,7 @@ import { EventTourDetails, EventTourPrice } from '@/components/events/EventTourD
 import { tourSchedule, tourDestinationLabel, type TourImageMetadata } from '@/lib/tours';
 import { TourPhotoCredit } from '@/components/events/TourPhoto';
 import { useCruiseSailing } from '@/hooks/useCruises';
+import { CruiseOtherDepartures } from '@/components/events/CruiseOtherDepartures';
 import { EventCruiseItinerary } from '@/components/events/EventCruiseItinerary';
 import { programmeLd } from '@/lib/eventProgrammeLd';
 import { ProvenanceLine } from '@/components/transit/ProvenanceLine';
@@ -426,6 +427,14 @@ export default function EventDetail() {
               bookingOpen={!isPast && !/cancel/i.test(event.liveness_status || event.status || '')}
             />
           ) : null,
+        },
+        {
+          id: 'other-dates',
+          title: t('events.detail.section.otherDates', 'Other dates'),
+          content:
+            cruiseSailing && (cruiseSailing.other_departures?.length ?? 0) > 0 ? (
+              <CruiseOtherDepartures departures={cruiseSailing.other_departures ?? []} />
+            ) : null,
         },
         {
           id: 'where',
