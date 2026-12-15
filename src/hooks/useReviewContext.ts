@@ -70,12 +70,18 @@ export function useReviewContext(
     ],
     enabled: enabled && !!user?.id && !!item.entity_id && !!table && TABLES.has(table),
     queryFn: async ({ signal }): Promise<ReviewContext> => {
-      const { data, error } = await untypedFrom(table!)
-        .select('*')
-        .eq('id', item.entity_id!)
-        .abortSignal(signal)
-        .maybeSingle();
+      const [{ data, error }, relatedResult] = await Promise.all([
+        untypedFrom(table!).select('*').eq('id', item.entity_id!).abortSignal(signal).maybeSingle(),
+        relatedTable && typeof relatedId === 'string'
+          ? untypedFrom(relatedTable)
+              .select(relatedTable === 'profiles' ? 'display_name,avatar_url' : '*')
+              .eq(relatedTable === 'profiles' ? 'user_id' : 'id', relatedId)
+              .abortSignal(signal)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
       if (error) throw new Error(error.message);
+      if (relatedResult.error) throw new Error(relatedResult.error.message);
       const record = data as Record<string, unknown> | null;
       const names = await Promise.all(
         (['cities', 'countries'] as const).map(async (lookup) => {
@@ -115,16 +121,6 @@ export function useReviewContext(
       let claims: Record<string, unknown>[] | undefined;
       let related: ReviewContext['related'];
       if (relatedTable) {
-        let relatedRecord: Record<string, unknown> | null = null;
-        if (typeof relatedId === 'string') {
-          const result = await untypedFrom(relatedTable)
-            .select(relatedTable === 'profiles' ? 'display_name,avatar_url' : '*')
-            .eq(relatedTable === 'profiles' ? 'user_id' : 'id', relatedId)
-            .abortSignal(signal)
-            .maybeSingle();
-          if (result.error) throw new Error(result.error.message);
-          relatedRecord = result.data as Record<string, unknown> | null;
-        }
         related = {
           label:
             relatedTable === 'profiles'
@@ -132,7 +128,7 @@ export function useReviewContext(
               : relatedTable === 'unified_tags'
                 ? 'Tag to merge'
                 : 'Other milestone',
-          record: relatedRecord,
+          record: relatedResult.data as Record<string, unknown> | null,
         };
       }
       if (item.queue_type === 'personality-publication') {
