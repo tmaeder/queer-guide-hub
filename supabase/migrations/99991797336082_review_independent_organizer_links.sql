@@ -23,5 +23,3 @@ begin
   execute definition;
  end loop;
 end $policy$;
-
-
