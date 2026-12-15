@@ -270,7 +270,7 @@ update public.admin_review_cases set members=members||jsonb_build_array(jsonb_bu
 do $$begin
  assert api_private.redundant_country_import_marker('venue',fixture_id('marker:accept'),'us-venue') is null,'Pre-fix retired marker not reproduced';
 end$$;
-\ir ../../migrations/99991797358350_review_retired_country_import_markers.sql
+\ir ../../migrations/20261215181408_review_retired_country_import_markers.sql
 
 create function public.fixture_break_marker_cleanup() returns trigger language plpgsql as $$begin
  if new.id=public.fixture_id('marker-suggestion:rollback') then
