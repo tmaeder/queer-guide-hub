@@ -16,7 +16,9 @@ begin
  and (lower(btrim(v.name))$a$);
  d:=regexp_replace(pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure),'--[^'||chr(10)||']*','','g');
  if (length(d)-length(replace(d,apply_anchor,'')))/length(apply_anchor)<>1
- then raise exception 'Venue apply visibility contract changed';end if;
+ then raise exception 'Venue apply visibility contract changed: % guards; branch: %',
+  (length(d)-length(replace(d,apply_anchor,'')))/length(apply_anchor),
+  substring(d from greatest(position('c.family=''venue''' in d),1) for 1800);end if;
  execute replace(d,apply_anchor,apply_anchor||$a$
  if not exists(select 1 from public.venues target where target.id=(k#>>'{payload,venue_id}')::uuid
   and target.duplicate_of_id is null and target.closed_at is null and target.review_status='approved'
