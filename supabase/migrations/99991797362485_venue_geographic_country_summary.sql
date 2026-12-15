@@ -1,0 +1,33 @@
+set local lock_timeout='5s';
+do $classifier$
+declare definition text; anchor text := $a$when p_source = 'wikipedia' then$a$;
+begin
+ definition := pg_get_functiondef('api_private.source_record_is_geographic_area(text,jsonb)'::regprocedure);
+ if (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1 then
+  raise exception 'Geographic source classifier changed';
+ end if;
+ execute replace(definition,anchor,$a$when p_source = 'nude-places' then
+  p_raw->>'name'=p_raw->>'country' and p_raw->>'wiki_title'=p_raw->>'country'
+  and coalesce(p_raw->>'description','') ~* '^(some|many|public|in|there|naturism|nudity)\M'
+ when p_source = 'wikipedia' then$a$);
+end $classifier$;
+
+do $archive$
+declare r record; result jsonb;
+begin
+ for r in select distinct v.id from public.venues v join public.venue_sources s on s.venue_id=v.id
+  where s.source_slug='nude-places' and v.duplicate_of_id is null and v.review_status<>'archived'
+   and api_private.source_record_is_geographic_area(s.source_slug,s.payload->'raw')
+   and v.name_normalized=public.normalize_name(s.payload#>>'{raw,name}')
+ loop
+  result := public.decide_venue_nonvenue(r.id,true,
+   'National bathing overview, not a named physical venue. Wikipedia source identifies the entire country. Source and country records preserved. Batch: venue_geographic_country_summary.',
+   false);
+  if result->>'ok' is distinct from 'true' then raise exception 'Country summary archive refused: %',result;end if;
+  update public.venues set enrichment_status=enrichment_status ||
+   jsonb_build_object('geographic_venue_repair',jsonb_build_object('at',now(),
+    'reason','national_bathing_overview','event_links','[]'::jsonb))
+  where id=r.id;
+ end loop;
+end $archive$;
+
