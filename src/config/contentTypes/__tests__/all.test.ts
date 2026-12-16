@@ -21,8 +21,16 @@ import {
   fieldGroupLabels,
 } from '../index';
 import { getEditorForFieldType } from '@/components/admin/inline/editors';
+import { zodFromFields } from '@/lib/cms/zodFromFields';
 
 describe('contentType modules', () => {
+  it('rejects a new country without its required continent before saving', () => {
+    const schema = zodFromFields(countryContentType);
+    const country = { name: 'Test country', code: 'QZ' };
+    expect(schema.safeParse(country).success).toBe(false);
+    expect(schema.safeParse({ ...country, continent_id: 'europe' }).success).toBe(true);
+  });
+
   it.each([
     ['city', cityContentType, cityFields],
     ['country', countryContentType, countryFields],

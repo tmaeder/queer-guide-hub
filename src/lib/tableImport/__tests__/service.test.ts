@@ -203,60 +203,73 @@ describe('import execution', () => {
     });
     expect(writes).toBe(0);
   });
-  it('uses the creation resolver without the interactive admin evidence waiver and applies remaining fields', async () => {
-    records = [];
-    const city = {
-      ...config,
-      fields: [
-        ...config.fields,
-        { name: 'country_id', label: 'Country ID', type: 'text' as const, group: 'basic' as const },
-        { name: 'latitude', label: 'Latitude', type: 'number' as const, group: 'basic' as const },
-        { name: 'longitude', label: 'Longitude', type: 'number' as const, group: 'basic' as const },
-      ],
-      createRpc: {
-        fn: 'city_resolve_or_create',
-        args: (data: RecordData) => ({ p_name: data.name, p_actor: 'admin' }),
-      },
-    };
-    vi.mocked(untypedRpc).mockImplementation(async () => {
-      records.push({
-        id: 'created-city',
-        name: 'New City',
-        country_id: 'country',
-        latitude: 12,
-        longitude: 34,
-        description: '',
-        updated_at: 'v1',
+  it.each(['city_resolve_or_create', 'admin_city_resolve_or_create'])(
+    'uses %s without the interactive admin evidence waiver and applies remaining fields',
+    async (resolver) => {
+      records = [];
+      const city = {
+        ...config,
+        fields: [
+          ...config.fields,
+          {
+            name: 'country_id',
+            label: 'Country ID',
+            type: 'text' as const,
+            group: 'basic' as const,
+          },
+          { name: 'latitude', label: 'Latitude', type: 'number' as const, group: 'basic' as const },
+          {
+            name: 'longitude',
+            label: 'Longitude',
+            type: 'number' as const,
+            group: 'basic' as const,
+          },
+        ],
+        createRpc: {
+          fn: resolver,
+          args: (data: RecordData) => ({ p_name: data.name, p_actor: 'admin' }),
+        },
+      };
+      vi.mocked(untypedRpc).mockImplementation(async () => {
+        records.push({
+          id: 'created-city',
+          name: 'New City',
+          country_id: 'country',
+          latitude: 12,
+          longitude: 34,
+          description: '',
+          updated_at: 'v1',
+        });
+        return { data: [{ city_id: 'created-city', action: 'created' }], error: null } as never;
       });
-      return { data: [{ city_id: 'created-city', action: 'created' }], error: null } as never;
-    });
-    const preview = await previewImport(
-      city,
-      {
-        name: 'Cities',
-        headers: ['ID', 'name', 'country_id', 'latitude', 'longitude', 'description'],
-        rows: [['', 'New City', 'country', '12', '34', 'Enriched city']],
-      },
-      {
-        mode: 'create',
-        matchField: 'id',
-        clearBlanks: false,
-        mapping: ['id', 'name', 'country_id', 'latitude', 'longitude', 'description'],
-      },
-    );
-    const result = await applyImport(
-      city,
-      preview,
-      new Set(),
-      new AbortController().signal,
-      vi.fn(),
-    );
-    expect(result[0].status).toBe('created');
-    expect(records[0].description).toBe('Enriched city');
-    expect(untypedRpc).toHaveBeenCalledWith('city_resolve_or_create', {
-      p_name: 'New City',
-      p_actor: 'table-import',
-      p_source_slug: 'admin-table-import',
-    });
-  });
+      const preview = await previewImport(
+        city,
+        {
+          name: 'Cities',
+          headers: ['ID', 'name', 'country_id', 'latitude', 'longitude', 'description'],
+          rows: [['', 'New City', 'country', '12', '34', 'Enriched city']],
+        },
+        {
+          mode: 'create',
+          matchField: 'id',
+          clearBlanks: false,
+          mapping: ['id', 'name', 'country_id', 'latitude', 'longitude', 'description'],
+        },
+      );
+      const result = await applyImport(
+        city,
+        preview,
+        new Set(),
+        new AbortController().signal,
+        vi.fn(),
+      );
+      expect(result[0].status).toBe('created');
+      expect(records[0].description).toBe('Enriched city');
+      expect(untypedRpc).toHaveBeenCalledWith(resolver, {
+        p_name: 'New City',
+        p_actor: 'table-import',
+        p_source_slug: 'admin-table-import',
+      });
+    },
+  );
 });
