@@ -30,7 +30,7 @@ export function validateResearch(entry) {
   if ((entry.resolution === 'clarified') === entry.meaning_uncertain) throw Error(`Contradictory uncertainty: ${entry.slug}`);
   if (entry.meaning_uncertain && !entry.uncertainty_reason) throw Error(`Missing uncertainty explanation: ${entry.slug}`);
   if (typeof entry.description !== 'string' || entry.description.length < 35 || entry.description.length > 320 || typeof entry.long_description !== 'string' || entry.long_description.length < 250) throw Error(`Incomplete copy: ${entry.slug}`);
-  if (/<(?!\/?(?:p|h2)\b)[^>]*>|<(?:p|h2)\s+|javascript:|data:/i.test(entry.long_description)) throw Error(`Unsafe markup: ${entry.slug}`);
+  if (/<(?!\/?(?:p|h2)>)[^>]*>|javascript:|data:/i.test(entry.long_description)) throw Error(`Unsafe markup: ${entry.slug}`);
   if (!Array.isArray(entry.sources)) throw Error(`Missing sources: ${entry.slug}`);
   for (const source of entry.sources) {
     const url = new URL(source.url);
