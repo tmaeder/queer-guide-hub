@@ -140,4 +140,45 @@ describe('review decision adapters', () => {
       expect.objectContaining({ body: expect.objectContaining({ status: 'applied' }) }),
     );
   });
+  it('saves glossary descriptions through authenticated atomic RPC with exact preview values', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: true, status: 'applied' }, error: null });
+    const proposed = { field: 'description', value: 'Reviewed description' };
+    const current = { value: 'Original description' };
+    await decideReview({
+      item: {
+        ...item('tag-enrichment', {
+          suggestion_type: 'description',
+          proposed_value: proposed,
+          current_value: current,
+          review_notes: 'Previous review',
+          review_case: { id: 'case', fingerprint: 'fingerprint' },
+        }),
+        entity_table: 'unified_tags',
+      },
+      action: 'approve',
+      notes: 'Checked source',
+    });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('admin_review_apply_tag_description', {
+      p_id: 'source-id',
+      p_expected_entity_id: 'entity-id',
+      p_expected_proposal: proposed,
+      p_expected_current: current,
+      p_expected_notes: 'Previous review',
+      p_notes: 'Checked source',
+    });
+    expect(mocks.search).not.toHaveBeenCalled();
+  });
+  it('surfaces stale glossary approval without falling back to nontransactional writes', async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: 'Description changed; refresh' } });
+    await expect(
+      decideReview({
+        item: {
+          ...item('tag-enrichment', { suggestion_type: 'description' }),
+          entity_table: 'unified_tags',
+        },
+        action: 'approve',
+      }),
+    ).rejects.toThrow('Description changed; refresh');
+    expect(mocks.search).not.toHaveBeenCalled();
+  });
 });

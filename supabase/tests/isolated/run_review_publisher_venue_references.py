@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 if baseline.count('ROLLBACK;') != 1:
                     raise AssertionError('Native tag fixture transaction changed')
                 baseline = baseline.replace('ROLLBACK;', '')
+                baseline = baseline.replace("ENUM('admin','moderator')", "ENUM('admin','moderator','editor')")
                 baseline = re.sub(r'^\\ir (.+)$', lambda m: '\\ir ' + str((tests / m.group(1)).resolve()), baseline, flags=re.M)
                 bootstrap = Path(tmp) / 'native_tagging_fixture.sql'
                 bootstrap.write_text(baseline)
@@ -84,6 +85,24 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 retry = Path(tmp) / 'tag_evidence_retry.sql'
                 retry.write_text(source[source.index('with eligible as ('):])
                 args += ['-v', f'tag_evidence_retry_policy={retry}']
+                copy_functions = []
+                for filename, name in [
+                    ('20261012090200_tag_prose_pass.sql', 'public.log_unified_tag_change'),
+                    ('20261021175220_review_ready_cases_and_research.sql', 'public.reconcile_admin_review_cases'),
+                ]:
+                    source = (migrations / filename).read_text()
+                    match = re.search(r'create(?: or replace)? function ' + re.escape(name) + r'\(.*?\bas\s+(\$\w*\$).*?\1\s*;', source, re.I | re.S)
+                    if match is None:
+                        raise AssertionError('Native copy approval fixture function missing: ' + name)
+                    copy_functions.append(match.group())
+                source = (migrations / '99991791728981_tag_image_apply_rpc.sql').read_text()
+                start = source.index('do $patch$')
+                copy_functions.append(source[start:source.index('$patch$;', start) + len('$patch$;')])
+                source = (migrations / '99991796065256_review_autonomy_translations.sql').read_text()
+                copy_functions.append(source[source.index('create or replace function public.tag_curated_change'):source.index('do $apply$')])
+                bootstrap = Path(tmp) / 'native_tag_copy_functions.sql'
+                bootstrap.write_text('\n'.join(copy_functions))
+                args += ['-v', f'native_tag_copy_functions={bootstrap}']
             if fixture == 'review_redundant_location_tags.sql':
                 source = (Path(__file__).parents[2] / 'migrations/20261214092351_evidence_backed_entity_tagging.sql').read_text()
                 native = []
