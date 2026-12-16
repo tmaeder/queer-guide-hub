@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TOUR_SOURCES } from '@/lib/tourSources';
-import { Compass } from '@/components/icons';
+import { Compass, Search, SlidersHorizontal, ChevronDown, ArrowUpRight } from '@/components/icons';
 import { useMeta } from '@/hooks/useMeta';
 import { useTourList } from '@/hooks/useTours';
 import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
@@ -27,6 +27,14 @@ export default function Tours() {
   const filters = parseTourFilters(params);
   const query = useTourList(filters);
   const past = filters.when === 'past';
+  const advancedFilterCount = [
+    'operator',
+    'type',
+    'audience',
+    'length',
+    'month',
+    'available',
+  ].filter((key) => Boolean(filters[key as keyof TourFilters])).length;
   const filtered = Object.entries(filters).some(([key, value]) => key !== 'when' && Boolean(value));
   const update = (patch: Partial<TourFilters>) =>
     setParams(tourFiltersToParams({ ...filters, ...patch }), { replace: true });
@@ -36,7 +44,7 @@ export default function Tours() {
     canonicalPath: '/events/tours',
   });
   const selectClass =
-    'min-h-11 w-full rounded-element border border-input bg-background px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'min-h-12 w-full rounded-element border border-border-hairline bg-background px-3 text-base md:text-sm transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   const selects: {
     field: keyof TourFilters;
     label: string;
@@ -84,75 +92,152 @@ export default function Tours() {
   ];
   return (
     <PageContainer className="pb-12">
-      <header className="space-y-4 py-4 md:py-8">
+      <div className="mb-8">
         <EventsDirectoryNav active="tours" />
-        <h1 className="font-display text-headline leading-tight md:text-display">
-          {t('events.tour.title')}
-        </h1>
-        <p className="max-w-reading text-muted-foreground">{t('events.tour.opening')}</p>
+      </div>
+      <header className="mb-8 grid items-end gap-6 border-b border-border-hairline pb-8 md:grid-cols-[1fr_auto] md:gap-12 md:pb-10">
+        <div>
+          <p className="mb-3 flex items-center gap-2 text-13 font-semibold text-muted-foreground">
+            <Compass className="h-4 w-4" aria-hidden />
+            {t('events.tour.eyebrow', 'Good company. New horizons.')}
+          </p>
+          <h1 className="font-display text-6xl leading-none tracking-tight md:text-8xl">
+            {t('events.tour.title')}
+          </h1>
+          <p className="mt-5 max-w-reading text-base leading-relaxed text-muted-foreground">
+            {t('events.tour.opening')}
+          </p>
+        </div>
+        <a
+          href="#tour-results"
+          className="group inline-flex min-h-12 items-center justify-between gap-8 rounded-element bg-card px-5 py-4 text-sm font-semibold no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span>
+            <span className="block">{t('events.tour.explore', 'Find your next journey')}</span>
+            <span className="mt-1 block text-13 font-normal text-muted-foreground">
+              {t('events.tour.sourceCount', { count: TOUR_SOURCES.length })}
+            </span>
+          </span>
+          <ArrowUpRight
+            className="h-5 w-5 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </a>
       </header>
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="mb-8 space-y-4 rounded-container border border-border-hairline bg-card p-4"
+        className="mb-8 rounded-container bg-card p-4 shadow-soft sm:p-6"
         aria-label={t('events.tour.filters')}
       >
-        <label className="block text-13 font-semibold" htmlFor="tour-search">
-          {t('events.tour.search')}
-        </label>
-        <Input
-          id="tour-search"
-          type="search"
-          value={filters.q}
-          onChange={(event) => update({ q: event.target.value })}
-          placeholder={t('events.tour.searchHint')}
-          maxLength={160}
-        />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {selects.map(({ field, label, options }) => (
-            <label key={field} className="space-y-1 text-13 font-semibold">
-              <span>{label}</span>
-              <select
-                className={selectClass}
-                value={String(filters[field])}
-                onChange={(event) =>
-                  update({
-                    [field]: event.target.value,
-                    ...(field === 'when' && event.target.value === 'past'
-                      ? { available: false }
-                      : {}),
-                  })
-                }
-              >
-                {field !== 'when' && <option value="">{t('events.tour.any')}</option>}
-                {options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+        <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="space-y-2">
+            <label className="block text-13 font-semibold" htmlFor="tour-search">
+              {t('events.tour.search')}
             </label>
-          ))}
-          <label className="space-y-1 text-13 font-semibold">
-            <span>{t('events.tour.month')}</span>
-            <Input
-              type="month"
-              value={filters.month}
-              onChange={(event) => update({ month: event.target.value })}
-            />
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {!past && (
-            <label className="inline-flex min-h-11 items-center gap-2 text-13">
-              <input
-                type="checkbox"
-                checked={filters.available}
-                onChange={(event) => update({ available: event.target.checked })}
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute start-4 top-4 h-4 w-4 text-muted-foreground"
+                aria-hidden
               />
-              {t('events.tour.availableOnly')}
+              <Input
+                id="tour-search"
+                type="search"
+                className="h-12 border-border-hairline bg-background ps-11 shadow-none"
+                value={filters.q}
+                onChange={(event) => update({ q: event.target.value })}
+                placeholder={t('events.tour.searchHint')}
+                maxLength={160}
+              />
+            </div>
+          </div>
+          {selects
+            .filter(({ field }) => field === 'destination' || field === 'when')
+            .map(({ field, label, options }) => (
+              <label key={field} className="space-y-2 text-13 font-semibold">
+                <span className="block">{label}</span>
+                <select
+                  className={selectClass}
+                  value={String(filters[field])}
+                  onChange={(event) =>
+                    update({
+                      [field]: event.target.value,
+                      ...(field === 'when' && event.target.value === 'past'
+                        ? { available: false }
+                        : {}),
+                    })
+                  }
+                >
+                  {field !== 'when' && <option value="">{t('events.tour.any')}</option>}
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+        </div>
+        <details
+          className="group/filters mt-5 border-t border-border-hairline pt-3"
+          open={advancedFilterCount > 0 || undefined}
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-element text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+            {t('events.tour.moreFilters', 'More filters')}
+            {advancedFilterCount > 0 && (
+              <span className="rounded-full bg-foreground px-2 py-0.5 text-xs tabular-nums text-background">
+                {advancedFilterCount}
+              </span>
+            )}
+            <ChevronDown
+              className="ms-auto h-4 w-4 transition-transform group-open/filters:rotate-180"
+              aria-hidden
+            />
+          </summary>
+          <div className="grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+            {selects
+              .filter(({ field }) => field !== 'destination' && field !== 'when')
+              .map(({ field, label, options }) => (
+                <label key={field} className="space-y-2 text-13 font-semibold">
+                  <span className="block">{label}</span>
+                  <select
+                    className={selectClass}
+                    value={String(filters[field])}
+                    onChange={(event) => update({ [field]: event.target.value })}
+                  >
+                    <option value="">{t('events.tour.any')}</option>
+                    {options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            <label className="space-y-2 text-13 font-semibold">
+              <span className="block">{t('events.tour.month')}</span>
+              <Input
+                type="month"
+                className="h-12 border-border-hairline bg-background shadow-none"
+                value={filters.month}
+                onChange={(event) => update({ month: event.target.value })}
+              />
             </label>
-          )}
-          {filtered && (
+            {!past && (
+              <label className="inline-flex min-h-12 items-center gap-3 self-end text-sm">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-foreground"
+                  checked={filters.available}
+                  onChange={(event) => update({ available: event.target.checked })}
+                />
+                {t('events.tour.availableOnly')}
+              </label>
+            )}
+          </div>
+        </details>
+        {filtered && (
+          <div className="mt-3 flex justify-end">
             <Button
               variant="ghost"
               size="sm"
@@ -160,59 +245,73 @@ export default function Tours() {
             >
               {t('events.tour.clear')}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </form>
-      {query.isError && !query.isFetchNextPageError ? (
-        <ErrorState title={t('events.tour.error')} onRetry={() => void query.refetch()} />
-      ) : query.isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="h-72 rounded-container" />
-          ))}
-        </div>
-      ) : !query.data?.items.length ? (
-        <EmptyState
-          icon={Compass}
-          title={t(past ? 'events.tour.emptyPast' : 'events.tour.empty')}
-          description={t(filtered ? 'events.tour.emptyFiltered' : 'events.tour.checkOperator')}
-          variant={filtered ? 'filtered' : 'empty'}
-          onResetFilters={
-            filtered ? () => update({ ...EMPTY_TOUR_FILTERS, when: filters.when }) : undefined
-          }
-          resetFiltersLabel={t('events.tour.clear')}
-        />
-      ) : (
-        <>
-          <p className="mb-4 text-13 text-muted-foreground" aria-live="polite">
-            {t('events.tour.count', { count: query.data.total })}
-          </p>
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {query.data.items.map((tour) => (
-              <li key={tour.id}>
-                <TourCard tour={tour} past={past} risks={query.data?.destination_risks} />
-              </li>
-            ))}
-          </ul>
-          {query.hasNextPage && (
-            <div className="mt-8 flex flex-col items-center gap-2">
-              <Button
-                variant="outline"
-                loading={query.isFetchingNextPage}
-                onClick={() => void query.fetchNextPage()}
+      <section id="tour-results" aria-label={t('events.tour.title')} className="scroll-mt-32">
+        {query.isError && !query.isFetchNextPageError ? (
+          <ErrorState title={t('events.tour.error')} onRetry={() => void query.refetch()} />
+        ) : query.isLoading ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div
+                key={index}
+                className="overflow-hidden rounded-container bg-card"
+                aria-hidden="true"
               >
-                {t('events.tour.loadMore')}
-              </Button>
-              {query.isFetchNextPageError && (
-                <p role="status" className="text-13 text-muted-foreground">
-                  {t('events.tour.moreError')}
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      )}
-      <details className="mt-8 rounded-element border border-border-hairline p-4">
+                <Skeleton className="aspect-video w-full rounded-none" />
+                <div className="space-y-4 p-6">
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-6 w-4/5" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="mt-6 h-5 w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : !query.data?.items.length ? (
+          <EmptyState
+            icon={Compass}
+            title={t(past ? 'events.tour.emptyPast' : 'events.tour.empty')}
+            description={t(filtered ? 'events.tour.emptyFiltered' : 'events.tour.checkOperator')}
+            variant={filtered ? 'filtered' : 'empty'}
+            onResetFilters={
+              filtered ? () => update({ ...EMPTY_TOUR_FILTERS, when: filters.when }) : undefined
+            }
+            resetFiltersLabel={t('events.tour.clear')}
+          />
+        ) : (
+          <>
+            <p className="mb-5 text-sm font-semibold" role="status" aria-live="polite">
+              {t('events.tour.count', { count: query.data.total })}
+            </p>
+            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {query.data.items.map((tour) => (
+                <li key={tour.id} className="h-full">
+                  <TourCard tour={tour} past={past} risks={query.data?.destination_risks} />
+                </li>
+              ))}
+            </ul>
+            {query.hasNextPage && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <Button
+                  variant="outline"
+                  loading={query.isFetchingNextPage}
+                  onClick={() => void query.fetchNextPage()}
+                >
+                  {t('events.tour.loadMore')}
+                </Button>
+                {query.isFetchNextPageError && (
+                  <p role="status" className="text-13 text-muted-foreground">
+                    {t('events.tour.moreError')}
+                  </p>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+      <details className="mt-10 bg-card rounded-element border border-border-hairline p-4">
         <summary className="cursor-pointer text-sm font-semibold">
           {t('events.tour.sources')} ({TOUR_SOURCES.length})
         </summary>

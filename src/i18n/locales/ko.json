@@ -1986,6 +1986,10 @@
       "moreDatesRest": "외 {{n}}개"
     },
     "tour": {
+      "eyebrow": "좋은 동행. 새로운 세상.",
+      "explore": "다음 여행 찾기",
+      "moreFilters": "필터 더 보기",
+      "sourceCount": "전문 정보 출처 {{count}}개",
       "title": "투어",
       "opening": "LGBTQ+ 단체 여행, 가이드 투어, 여행 안내서를 확인하세요. 일정, 여행지, 운영사를 비교하고 운영사에 직접 예약할 수 있습니다.",
       "all": "모든 투어",

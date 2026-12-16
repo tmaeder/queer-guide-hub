@@ -1986,6 +1986,10 @@
       "moreDatesRest": "+{{n}} más"
     },
     "tour": {
+      "eyebrow": "Buena compañía. Nuevos horizontes.",
+      "explore": "Encuentra tu próximo viaje",
+      "moreFilters": "Más filtros",
+      "sourceCount": "{{count}} fuentes especializadas",
       "title": "Tours",
       "opening": "Viajes en grupo LGBTQ+, visitas guiadas y guías de viaje. Compara fechas, destinos y operadores y reserva directamente con el operador.",
       "all": "Todos los tours",

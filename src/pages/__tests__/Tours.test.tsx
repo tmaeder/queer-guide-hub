@@ -86,6 +86,34 @@ describe('Tours', () => {
     expect(hooks.useTourList.mock.lastCall?.[0]).toMatchObject({ operator: 'Out Adventures' });
   });
 
+  it('starts with compact filters and expands advanced filters for deep links', () => {
+    ready();
+    const { container, unmount } = renderWithProviders(<Tours />, { route: '/events/tours' });
+    expect(container.querySelector('details')).not.toHaveAttribute('open');
+    expect(screen.getByRole('searchbox', { name: 'Search tours' })).toBeVisible();
+    expect(screen.getByRole('combobox', { name: 'Destinations' })).toBeVisible();
+    unmount();
+    const linked = renderWithProviders(<Tours />, {
+      route: '/events/tours?audience=trans_nonbinary',
+    });
+    expect(linked.container.querySelector('details')).toHaveAttribute('open');
+    expect(screen.getByRole('combobox', { name: 'Who it is for' })).toHaveValue('trans_nonbinary');
+  });
+
+  it('clears advanced filters while preserving the archive', () => {
+    ready();
+    renderWithProviders(<Tours />, {
+      route: '/events/tours?when=past&audience=trans_nonbinary&month=2028-07',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(hooks.useTourList.mock.lastCall?.[0]).toMatchObject({
+      when: 'past',
+      audience: '',
+      month: '',
+    });
+    expect(screen.queryByLabelText('On sale only')).not.toBeInTheDocument();
+  });
+
   it('keeps loaded tours when loading the next page fails', () => {
     const fetchNextPage = vi.fn();
     ready({ isError: true, isFetchNextPageError: true, hasNextPage: true, fetchNextPage });

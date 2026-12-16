@@ -1213,6 +1213,10 @@
       "moreDatesRest": "+{{n}} more"
     },
     "tour": {
+      "eyebrow": "Good company. New horizons.",
+      "explore": "Find your next journey",
+      "moreFilters": "More filters",
+      "sourceCount": "{{count}} specialist sources",
       "title": "Tours",
       "opening": "LGBTQ+ group tours, guided tours and travel guides. Compare dates, destinations and operators, then book directly with the operator.",
       "all": "All tours",

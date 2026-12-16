@@ -2169,6 +2169,10 @@
       "moreDatesRest": "+{{n}} weitere"
     },
     "tour": {
+      "eyebrow": "Gute Gesellschaft. Neue Horizonte.",
+      "explore": "Finde deine nächste Reise",
+      "moreFilters": "Weitere Filter",
+      "sourceCount": "{{count}} spezialisierte Quellen",
       "title": "Touren",
       "opening": "LGBTQ+ Gruppenreisen, geführte Touren und Reiseführer. Vergleiche Termine, Ziele und Anbieter und buche direkt beim Anbieter.",
       "all": "Alle Touren",
