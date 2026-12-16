@@ -88,8 +88,12 @@ insert into public.admin_review_automation_jobs(case_id,status,review_block_reas
  select id,'blocked','missing_source_url' from public.admin_review_cases;
 update public.admin_review_automation_jobs set fingerprint='old' where case_id=fixture_id('case:'||fixture_id('bad-fingerprint'));
 \ir :tag_evidence_retry_policy
+create table fixture_before_support_contract as select jsonb_build_object('owner',proowner,'acl',proacl,
+ 'config',proconfig,'definer',prosecdef) value from pg_proc
+ where oid='public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure;
+\ir ../../migrations/99991797410220_review_selected_action_support.sql
 
-create function public.fixture_finish(p_label text,p_probability numeric,p_dry_run boolean default false)
+create function public.fixture_finish(p_label text,p_probability numeric,p_dry_run boolean default false,p_broad_support jsonb default null)
 returns jsonb language plpgsql as $$
 declare c public.admin_review_cases;ctx jsonb;lease uuid:=gen_random_uuid();answers jsonb;
 begin
@@ -101,6 +105,7 @@ begin
  answers:=answers||(select jsonb_object_agg(n,jsonb_build_object('type','choice','choice','supported','confidence',0.2,
   'probabilities',jsonb_build_object('supported',p_probability,'missing',(1-p_probability)/2,'conflicting',(1-p_probability)/2)))
   from unnest(array['support','support_approve_tag'])n);
+ if p_broad_support is not null then answers:=jsonb_set(answers,'{support}',p_broad_support);end if;
  answers:=answers||jsonb_build_object('risk',jsonb_build_object('type','choice','choice','routine','confidence',0.2,
   'probabilities',jsonb_build_object('routine',p_probability,'human',(1-p_probability)/2,'sensitive',(1-p_probability)/2)));
  return public.finish_jev_review_job(c.id,lease,ctx->>'input_hash',jsonb_build_object('evaluation',jsonb_build_object('model','fixture','answers',answers)),
@@ -260,6 +265,41 @@ do $test$declare previous_assignment jsonb;begin
   where a.entity_id=fixture_id('reviewed-assignment') and a.tag_id=(select id from unified_tags where slug='karaoke')),
   'Native rebuild changed reviewed human provenance';
  raise notice 'Sequential tag approvals: native pre-fix guard failure and rollback reproduced for venue/event/organization; prior machine evidence and both graphs preserved; fresh checked retry applies; held/private/stale jobs unchanged';
+end $test$;
+
+do $test$
+declare broad jsonb;bad jsonb;failed boolean;before_record jsonb;r jsonb;
+begin
+ broad:='{"type":"choice","choice":"supported","confidence":0.42,"probabilities":{"supported":0.61,"missing":0.13,"conflicting":0.26}}';
+ assert fixture_finish('dry',0.8,true,broad)->>'status'='preview',
+  'Duplicate broad certainty still blocks exact-action evidence';
+ assert fixture_finish('dry',0.8,true,jsonb_set(broad,'{probabilities}','{"supported":0.7,"missing":0.15,"conflicting":0.15}'))->>'status'='preview';
+ for bad in select value from jsonb_array_elements(jsonb_build_array(
+  jsonb_set(broad,'{choice}','"missing"'),jsonb_set(broad,'{choice}','"conflicting"'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.4,"missing":0.5,"conflicting":0.1}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.1,"conflicting":0.1}'),
+  jsonb_set(broad,'{probabilities}','{"supported":1.1,"missing":-0.1,"conflicting":0}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.2,"conflicting":0.2,"extra":0}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.4}'),
+  jsonb_set(broad,'{probabilities}','{"supported":"0.6","missing":0.2,"conflicting":0.2}'),
+  jsonb_set(broad,'{probabilities}','[]'),jsonb_set(broad,'{probabilities}','null'),
+  jsonb_set(broad,'{confidence}','-0.1'),jsonb_set(broad,'{confidence}','1.1')))
+ loop
+  failed:=false;
+  begin perform fixture_finish('dry',0.8,true,bad);
+  exception when others then failed:=true;end;
+  assert failed,'Invalid or contradictory broad evidence accepted: '||bad;
+ end loop;
+ select to_jsonb(v) into before_record from venues v where id=fixture_id('dry');
+ r:=fixture_finish('dry',0.8,false,broad);
+ assert r->>'status'='applied',r::text;
+ assert(select status='auto_approved' and reviewed_by is null from tag_suggestions where id=fixture_id('suggestion:dry'));
+ assert not(select active from admin_review_cases where id=fixture_id('case:'||fixture_id('dry')));
+ assert before_record-array['tags','enrichment_status','updated_at']=(select to_jsonb(v)-array['tags','enrichment_status','updated_at'] from venues v where id=fixture_id('dry'));
+ assert (select jsonb_build_object('owner',proowner,'acl',proacl,'config',proconfig,'definer',prosecdef) from pg_proc
+  where oid='public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure)=(select value from fixture_before_support_contract),
+  'Finisher owner, grants or security settings changed';
+ raise notice 'Selected-action support: real native finisher applies with exact-action evidence, broad missing/conflict veto and malformed/range/distribution/choice rejection, unchanged unrelated facts, machine provenance and ACLs passed';
 end $test$;
 
 -- Exercise import cleanup against the same native vocabulary and tag triggers.

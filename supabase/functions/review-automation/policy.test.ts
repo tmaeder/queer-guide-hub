@@ -42,7 +42,9 @@ test('venue link tasks assess the exact branch while retaining source, risk and 
   delete e.answers.support_approve
   assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).candidate?.id, candidateId)
   e.answers.support.probabilities = { supported: 0.7, missing: 0.15, conflicting: 0.15 }
-  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).candidate, null)
+  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).candidate?.id, candidateId)
+  e.answers.support = answer('conflicting', ['supported', 'missing', 'conflicting'])
+  assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).blocker, 'conflicting_identity')
   e.answers.support = answer('supported', ['supported', 'missing', 'conflicting'])
   e.answers.risk = answer('human', ['routine', 'human', 'sensitive'])
   assert.equal(decide(venue, parseEvaluation(e, venue.candidates)).blocker, 'protected_review')
@@ -84,8 +86,8 @@ test('translation probability gates remain strict; derived confidence is validat
   delete e.answers.translation_language
   assert.throws(() => parseEvaluation(e, translationContext.candidates), /translation_language/)
 })
-test('routine approvals require strictly more than 70 percent in every decision gate', () => {
-  for (const name of ['decision', 'support', 'risk', 'support_approve']) {
+test('routine approvals require strictly more than 70 percent in action, exact evidence and risk gates', () => {
+  for (const name of ['decision', 'risk', 'support_approve']) {
     for (const score of [0.69, 0.7, 0.700001, 0.8]) {
       const e = evaluation()
       const a = e.answers[name]
@@ -108,6 +110,37 @@ test('routine approvals require strictly more than 70 percent in every decision 
   assert.equal(decide(context, parseEvaluation(derivedConfidence, context.candidates)).candidate?.id, 'approve')
   const recheck: Context = { ...context, candidates: [{ ...context.candidates[0], action: 'recheck' }] }
   assert.equal(decide(recheck, parseEvaluation(derivedConfidence, recheck.candidates)).candidate?.action, 'recheck')
+})
+test('routine approvals use exact-action evidence certainty while retaining broad source consistency', () => {
+  for (const supported of [0.34, 0.61, 0.7, 0.71]) {
+    const e = evaluation()
+    e.answers.support = { type: 'choice', choice: 'supported', confidence: 0.1,
+      probabilities: { supported, missing: (1 - supported) / 2, conflicting: (1 - supported) / 2 } }
+    e.answers.decision.probabilities = { approve: 0.9, abstain: 0.1 }
+    e.answers.support_approve.probabilities = { supported: 0.81, missing: 0.09, conflicting: 0.1 }
+    e.answers.risk.probabilities = { routine: 0.85, human: 0.14, sensitive: 0.01 }
+    assert.equal(decide(context, parseEvaluation(e, context.candidates)).candidate?.id, 'approve')
+    const recheck: Context = { ...context, candidates: [{ ...context.candidates[0], action: 'recheck' }] }
+    assert.equal(decide(recheck, parseEvaluation(e, recheck.candidates)).candidate?.action, 'recheck')
+    const safety = { ...context, item: { ...context.item, risk: 'safety' } }
+    const safetyEvaluation = evaluation()
+    safetyEvaluation.answers.support = e.answers.support
+    assert.equal(decide(safety, parseEvaluation(safetyEvaluation, safety.candidates)).candidate, null)
+    const rejecting: Context = { ...context, candidates: [{ ...context.candidates[0], id: 'reject', action: 'reject' }] }
+    const rejection = evaluation()
+    rejection.answers.decision = answer('reject', ['reject', 'abstain'])
+    rejection.answers.support_reject = rejection.answers.support_approve
+    rejection.answers.support = e.answers.support
+    assert.equal(decide(rejecting, parseEvaluation(rejection, rejecting.candidates)).candidate, null)
+    for (const choice of ['missing', 'conflicting']) {
+      const held = structuredClone(e)
+      held.answers.support = answer(choice, ['supported', 'missing', 'conflicting'])
+      assert.equal(decide(context, parseEvaluation(held, context.candidates)).candidate, null)
+    }
+  }
+  const malformed = evaluation()
+  malformed.answers.support.probabilities = { supported: 0.4, missing: 0.5, conflicting: 0.1 }
+  assert.throws(() => parseEvaluation(malformed, context.candidates), /disagrees/)
 })
 test('lower approval threshold does not lower rejection thresholds', () => {
   const c: Context = { ...context, candidates: [{ ...context.candidates[0], id: 'reject', action: 'reject' }] }
