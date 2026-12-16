@@ -6,6 +6,9 @@ import {
   applyCruiseReviewChoice,
   blankCruisePort,
   buildCruiseSubmissionData,
+  changeRequestTarget,
+  draftFromManagedCruise,
+  effectiveCruiseChoice,
   cruiseNights,
   cruiseReviewReady,
   unresolvedPorts,
@@ -208,5 +211,85 @@ describe('review choice', () => {
       resolved: { 1: { city_id: 'nope', city_name: 'Nope', country_name: 'Nowhere' } },
     };
     expect(applyCruiseReviewChoice(data, choice).cruise.ports[1].city_id).toBeNull();
+  });
+});
+
+describe('operator change requests', () => {
+  const managed = {
+    event_id: 'ev',
+    claim_id: 'cl',
+    organization_id: 'org',
+    organization_name: 'Atlantis Events',
+    title: 'Atlantis Caribbean',
+    slug: 'atl',
+    start_date: '2027-02-01T05:00:00+00:00',
+    end_date: '2027-02-08T17:00:00+00:00',
+    description: null,
+    ticket_url: 'https://a.example',
+    price_min: 1999,
+    currency: 'USD',
+    updated_at: '2026-12-16T10:00:00+00:00',
+    ship_name: 'Resilient Lady',
+    booking_status: 'limited' as const,
+    status_checked_at: null,
+    price_includes: ['taxes'],
+    change_pending: false,
+  };
+
+  it('prefills the draft with the published cruise, organiser fixed', () => {
+    const d = draftFromManagedCruise(
+      managed,
+      {
+        ship_name: 'Resilient Lady',
+        cruise_line: 'Virgin Voyages',
+        sailing_type: 'full_charter',
+        crowd: 'mostly_men',
+        region: 'caribbean',
+        booking_status: 'limited',
+        price_includes: ['taxes'],
+        ports: [
+          {
+            day_number: 1,
+            port_date: '2027-02-01',
+            is_sea_day: false,
+            arrive_time: null,
+            depart_time: '16:30:00',
+            is_overnight: false,
+            status: 'scheduled',
+            note: null,
+            city: { id: 'miami', name: 'Miami' },
+            country: { name: 'United States' },
+          },
+        ],
+      },
+      'ops@atlantis.example',
+    );
+    expect(d).toMatchObject({
+      organizer_id: 'org',
+      organizer_name: 'Atlantis Events',
+      start_date: '2027-02-01',
+      end_date: '2027-02-08',
+      price_min: '1999',
+      works_for_operator: true,
+    });
+    expect(d.ports[0]).toMatchObject({ city_id: 'miami', depart_time: '16:30' });
+    // A complete published cruise validates as-is, so an operator can change one thing.
+    expect(validateCruiseSubmission(d)).toEqual({});
+  });
+
+  it('targets its own event until the reviewer chooses otherwise', () => {
+    const data = {
+      ...buildCruiseSubmissionData({ title: 'x' }, valid()),
+      change_request: true,
+      target_event_id: 'ev',
+    };
+    expect(changeRequestTarget(data)).toBe('ev');
+    expect(effectiveCruiseChoice(data, EMPTY_CRUISE_REVIEW_CHOICE).eventId).toBe('ev');
+    expect(
+      effectiveCruiseChoice(data, { eventId: null, resolved: {}, touched: true }).eventId,
+    ).toBeNull();
+    const plain = buildCruiseSubmissionData({ title: 'x' }, valid());
+    expect(changeRequestTarget(plain)).toBeNull();
+    expect(effectiveCruiseChoice(plain, EMPTY_CRUISE_REVIEW_CHOICE).eventId).toBeNull();
   });
 });

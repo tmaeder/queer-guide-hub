@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CopyableSnippet } from '@/components/ui/copyable-snippet';
 import { ClaimOutreachPanel } from '@/components/hub/modules/ClaimOutreachPanel';
+import { OrgCruisesPanel } from '@/components/hub/modules/OrgCruisesPanel';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -431,6 +432,7 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
   const { t } = useTranslation();
   const { user } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [showCruises, setShowCruises] = useState(false);
   const [notes, setNotes] = useState('');
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const action = useListingOwnershipAction();
@@ -520,6 +522,18 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
           )}
           {editing && claim.status === 'verified' && (
             <OwnedListingEditor claim={claim} onClose={() => setEditing(false)} />
+          )}
+          {claim.status === 'verified' && claim.entity_type === 'organizations' && (
+            <>
+              <Button
+                variant="outline"
+                aria-expanded={showCruises}
+                onClick={() => setShowCruises(!showCruises)}
+              >
+                {t('ownership.cruises.toggle')}
+              </Button>
+              {showCruises && <OrgCruisesPanel organizationId={claim.entity_id} />}
+            </>
           )}
           {['pending', 'verified'].includes(claim.status) && (
             <div className="flex flex-wrap items-center gap-2">

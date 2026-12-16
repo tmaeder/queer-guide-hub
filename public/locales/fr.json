@@ -10365,6 +10365,24 @@
       "poolUpdated": "Liste des candidats mise à jour {{time}}.",
       "poolHelp": "Elle est mise à jour toutes les 6 heures ; les fiches déjà contactées ou revendiquées en sortent aussitôt.",
       "poolBuilding": "La liste des candidats est en cours de création. Elle sera prête d’ici 6 heures."
+    },
+    "cruises": {
+      "toggle": "Nos croisières",
+      "title": "Nos croisières",
+      "intro": "Le statut, le prix, les inclusions, le lien de réservation et la description sont publiés dès l’enregistrement. Les changements de titre, de dates, de navire et d’itinéraire sont vérifiés d’abord.",
+      "empty": "Aucune croisière à venir pour cet organisateur.",
+      "addNew": "Ajouter un nouveau départ",
+      "loading": "Chargement des croisières…",
+      "checked": "statut vérifié le {{date}}",
+      "changePending": "Une demande de modification attend la vérification.",
+      "update": "Mettre à jour le statut et le prix",
+      "requestChange": "Demander d’autres modifications",
+      "liveNote": "L’enregistrement confirme aussi le statut de réservation à la date du jour.",
+      "description": "Description",
+      "save": "Enregistrer",
+      "changeNote": "Modifier le titre, les dates, le navire ou l’itinéraire. Nous vérifions la demande avant publication.",
+      "cruiseTitle": "Titre de la croisière",
+      "titleRequired": "Indiquez un titre."
     }
   },
   "claimInvitation": {

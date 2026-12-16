@@ -10361,6 +10361,24 @@
       "poolUpdated": "候选列表更新于 {{time}}。",
       "poolHelp": "每 6 小时更新一次；已发送邮件或已认领的条目会立即移出。",
       "poolBuilding": "候选列表正在生成，将在 6 小时内就绪。"
+    },
+    "cruises": {
+      "toggle": "我们的邮轮",
+      "title": "我们的邮轮",
+      "intro": "保存后，预订状态、价格、包含项目、预订链接和描述会立即发布。标题、日期、船只和航线的更改需先审核。",
+      "empty": "该主办方暂无即将出发的邮轮。",
+      "addNew": "添加新的航次",
+      "loading": "正在加载邮轮…",
+      "checked": "状态核实于 {{date}}",
+      "changePending": "有一项更改请求正在等待审核。",
+      "update": "更新状态和价格",
+      "requestChange": "申请其他更改",
+      "liveNote": "保存即表示你也确认了截至今天的预订状态。",
+      "description": "描述",
+      "save": "保存",
+      "changeNote": "更改标题、日期、船只或航线。我们会在发布前审核此请求。",
+      "cruiseTitle": "邮轮标题",
+      "titleRequired": "请输入标题。"
     }
   },
   "claimInvitation": {

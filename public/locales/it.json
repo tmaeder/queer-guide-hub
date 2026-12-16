@@ -10361,6 +10361,24 @@
       "poolUpdated": "Elenco dei candidati aggiornato {{time}}.",
       "poolHelp": "Si aggiorna ogni 6 ore; le schede già contattate o rivendicate escono subito.",
       "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore."
+    },
+    "cruises": {
+      "toggle": "Le nostre crociere",
+      "title": "Le nostre crociere",
+      "intro": "Stato, prezzo, servizi inclusi, link di prenotazione e descrizione vanno online al salvataggio. Le modifiche a titolo, date, nave e itinerario vengono prima verificate.",
+      "empty": "Ancora nessuna crociera in programma per questo organizzatore.",
+      "addNew": "Aggiungi una nuova partenza",
+      "loading": "Caricamento delle crociere…",
+      "checked": "stato verificato il {{date}}",
+      "changePending": "Una richiesta di modifica è in attesa di verifica.",
+      "update": "Aggiorna stato e prezzo",
+      "requestChange": "Richiedi altre modifiche",
+      "liveNote": "Salvando confermi anche lo stato della prenotazione alla data di oggi.",
+      "description": "Descrizione",
+      "save": "Salva",
+      "changeNote": "Modifica titolo, date, nave o itinerario. Verifichiamo la richiesta prima della pubblicazione.",
+      "cruiseTitle": "Titolo della crociera",
+      "titleRequired": "Inserisci un titolo."
     }
   },
   "claimInvitation": {
