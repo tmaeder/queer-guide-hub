@@ -6944,6 +6944,10 @@ export type Database = {
       }
       festivals: {
         Row: {
+          brand_key: string | null
+          listed: boolean
+          unlisted_reason: string | null
+          merged_into_id: string | null
           city: string | null
           city_id: string | null
           country: string | null
@@ -6972,6 +6976,10 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          brand_key?: string | null
+          listed?: boolean
+          unlisted_reason?: string | null
+          merged_into_id?: string | null
           city?: string | null
           city_id?: string | null
           country?: string | null
@@ -7000,6 +7008,10 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          brand_key?: string | null
+          listed?: boolean
+          unlisted_reason?: string | null
+          merged_into_id?: string | null
           city?: string | null
           city_id?: string | null
           country?: string | null

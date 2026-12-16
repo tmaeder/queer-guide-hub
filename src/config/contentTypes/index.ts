@@ -4,7 +4,8 @@ import { additionalVocabularies } from './additionalVocabularies';
 import { CLASSIFICATION_FIELDS } from '@/config/taxonomyCatalog';
 import type { ContentTypeConfig, FieldConfig, FieldGroup } from '@/types/cms';
 import { venueContentType } from './venue';
-import { eventContentType } from './event';
+import { eventContentType, eventCollectionContentTypes } from './event';
+import { festivalContentType } from './festival';
 import { personalityContentType } from './personality';
 import { newsArticleContentType } from './news';
 import { cityContentType } from './city';
@@ -62,6 +63,8 @@ export const contentTypeRegistry: Record<string, ContentTypeConfig> = {
   ...referenceContentTypes,
   competitions: competitionContentType,
   events: eventContentType,
+  ...eventCollectionContentTypes,
+  festivals: festivalContentType,
   personalities: personalityContentType,
   news_articles: newsArticleContentType,
   cities: cityContentType,

@@ -101,7 +101,7 @@ export function toListItem(row: Record<string, unknown>, ct: ContentTypeConfig):
     title: (row[ct.titleField] as string) || '(Untitled)',
     description: ct.descriptionField ? (row[ct.descriptionField] as string | undefined) : undefined,
     updatedAt: row.updated_at as string | undefined,
-    contentType: ct.id,
+    contentType: ct.editorContentType ?? ct.id,
     contentTypeLabel: ct.label.singular,
     contentTypeColor: ct.color,
     status: ct.listStatus?.(row) ?? extractStatus(row, ct),

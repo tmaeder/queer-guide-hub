@@ -6,7 +6,12 @@ import { contentTypeRegistry } from '../index';
 const migration = readdirSync('supabase/migrations').find((name) =>
   name.endsWith('_all_content_delete_controls.sql'),
 )!;
-const sql = readFileSync(join('supabase/migrations', migration), 'utf8');
+const sql =
+  readFileSync(join('supabase/migrations', migration), 'utf8') +
+  readdirSync('supabase/migrations')
+    .filter((name) => name.endsWith('_festival_backend_content.sql'))
+    .map((name) => readFileSync(join('supabase/migrations', name), 'utf8'))
+    .join('\n');
 
 describe('all content deletion', () => {
   it('exposes deletion for every managed content type with a supported dispatcher', () => {
