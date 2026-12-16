@@ -21,6 +21,7 @@
     "/admin/cloudflare",
     "/admin/cms",
     "/admin/content",
+    "/admin/content-map",
     "/admin/content/:type",
     "/admin/content/city-quality",
     "/admin/content/community_groups/requests",

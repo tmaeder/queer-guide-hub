@@ -89,6 +89,7 @@ export const marketplaceBrandContentType: ContentTypeConfig = {
   id: 'marketplace_brands',
   tableName: 'marketplace_brands',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'display_name',
   descriptionField: 'story',
   imageField: 'logo_url',
