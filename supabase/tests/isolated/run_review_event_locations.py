@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
@@ -178,9 +179,24 @@ with tempfile.TemporaryDirectory(prefix='qg-event-location-') as tmp:
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p 55499 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
-        result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55499', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=SCHEMA + 'begin;' + MIGRATION.read_text() + 'commit;' + CHECKS, text=True, capture_output=True)
+        command = [str(PG / 'psql'), '-X', '-h', tmp, '-p', '55499', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+        subprocess.run(command, input=SCHEMA, text=True, check=True, capture_output=True)
+        # Emulate an in-flight reader and a short connection default. The
+        # migration must set its own lock timeout in its own transaction.
+        blocker = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        blocker.stdin.write("set application_name='event-location-migration-blocker';begin;lock table events in access share mode;select pg_sleep(2);commit;")
+        blocker.stdin.close()
+        for _ in range(40):
+            ready = subprocess.run(command + ['-Atc', "select exists(select 1 from pg_locks l join pg_stat_activity a using(pid) where l.relation='public.events'::regclass and l.granted and a.application_name='event-location-migration-blocker')"], text=True, capture_output=True, check=True)
+            if ready.stdout.strip() == 't':
+                break
+            time.sleep(0.025)
+        else:
+            raise RuntimeError('Fixture reader did not acquire its lock')
+        result = subprocess.run(command, input="set lock_timeout='100ms';" + MIGRATION.read_text() + "do $$begin if current_setting('lock_timeout')<>'100ms' then raise exception 'Migration timeout leaked outside transaction';end if;end$$;" + CHECKS, text=True, capture_output=True)
+        blocker.wait(timeout=5)
         if result.returncode:
             raise RuntimeError(result.stdout[-2000:] + result.stderr)
-        print('PASS: venue/landmark/outdoor matches, readonly draft search, inline creation, atomic rollback, duplicate/role/source/version guards, detector and linker exclusions')
+        print('PASS: migration-owned transaction and bounded reader lock wait; venue/landmark/outdoor matches, readonly draft search, inline creation, atomic rollback, duplicate/role/source/version guards, detector and linker exclusions')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], check=True, stdout=subprocess.DEVNULL)
