@@ -1,13 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { adminNavSections, getRouteMinRole, resolveItemMinRole } from '../adminNavigation';
 import { CONFIGURED_NAVIGATION_COUNTS } from '@/hooks/useAdminNavigationCounts';
 import { getContentTypeIds, getContentType } from '../contentTypes';
 import { SLUG_SOURCES } from '@/lib/redirects/inventory';
 
-const migration =
+let migration =
   readFileSync('supabase/migrations/99991797087053_admin_navigation_counts.sql', 'utf8') +
   readFileSync('supabase/migrations/99991797087852_admin_navigation_ownership_count.sql', 'utf8');
+const countExtension = readFileSync(
+  `supabase/migrations/${readdirSync('supabase/migrations').find((name) => name.endsWith('_festival_navigation_counts.sql'))!}`,
+  'utf8',
+);
+const anchor = countExtension.match(/v_anchor text := \$tables\$([\s\S]*?)\$tables\$/)![1];
+const replacement = countExtension.match(
+  /v_replacement text := \$tables\$([\s\S]*?)\$tables\$/,
+)![1];
+if (!migration.includes(anchor)) throw new Error('Content count patch does not apply');
+migration = migration.replace(anchor, replacement);
 const sourceRows = [...migration.matchAll(/\('([^']+)', '([^']+)', '[^']+', ([123])\)/g)];
 const backendIds = new Set([
   'all-content',
