@@ -24,8 +24,14 @@ for name in ('delete_entity', 'restore_deleted_entity'):
     base += function('20261216115424_unused_taxonomy_delete.sql',
                      'api_private.' + name, '$function$')
 patches = ''.join(path.read_text() for suffix in
-                  ('_festival_backend_content.sql', '_festival_redirect_recovery.sql')
+                  ('_festival_backend_content.sql', '_festival_redirect_recovery.sql',
+                   '_festival_revision_registry.sql', '_festival_revision_capture.sql')
                   for path in MIGRATIONS.glob('*' + suffix))
+revision_source = (MIGRATIONS / '50010101100000_content_revisions.sql').read_text()
+revisions = ''.join(re.search(r'CREATE TABLE IF NOT EXISTS public\.' + name
+                             + r'\b[\s\S]+?\n\);', revision_source).group()
+                    for name in ('content_versioned_tables', 'content_revisions'))
+revisions += function('50010101100000_content_revisions.sql', 'public.log_content_revision', '$$')
 schema = """
 create schema api_private; create schema auth;
 create role anon; create role authenticated; create role service_role;
@@ -70,10 +76,13 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
         return "set qg.test_admin='yes';" + sql
 
     try:
-        run(schema + base + patches + patches)
+        run(schema + revisions + base + patches + patches)
         run(f"insert into festivals(id,name) values('{FESTIVAL}','Test Festival');"
             f"insert into festival_slug_redirects values('old-name','{FESTIVAL}');")
         assert run('select brand_key from festivals') == 'test festival'
+        assert run("select op from content_revisions where source_table='festivals'") == 'I'
+        run("update festivals set name='Edited Festival';")
+        assert run("select after->>'name' from content_revisions where op='U'") == 'Edited Festival'
         delete = f"select api_private.delete_entity('festivals','{FESTIVAL}','test')"
         run(delete, '42501')
         run(f"insert into events values(gen_random_uuid(),'{FESTIVAL}');")
@@ -82,12 +91,14 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
         run('delete from events;')
         assert json.loads(run(admin(delete)))['deleted']
         assert run('select count(*) from festival_slug_redirects') == '0'
+        assert run("select count(*) from content_revisions where op='D'") == '1'
         audit = run("select id from admin_lifecycle_audit where action='delete'")
         restore = f'select api_private.restore_deleted_entity({audit})'
         run(restore, '42501')
         assert json.loads(run(admin(restore)))['restored']
         assert run('select slug from festival_slug_redirects') == 'old-name'
         assert run('select count(*) from festivals') == '1'
+        assert run("select count(*) from content_revisions where op='I'") == '2'
         run(admin(restore), '22023')
         # A conflicting redirect must roll back the restored parent and audit marker.
         run(admin(delete))
@@ -97,6 +108,6 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
         run(admin(f'select api_private.restore_deleted_entity({audit})'), '23505')
         assert run(f"select count(*) from festivals where id='{FESTIVAL}'") == '0'
         assert run(f'select restored_at is null from admin_lifecycle_audit where id={audit}') == 't'
-        print('PASS: festival usage guards, authorization, atomic delete/restore, redirect recovery and replay')
+        print('PASS: festival usage guards, authorization, atomic delete/restore, redirect recovery, revisions and replay')
     finally:
         subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.sql'
 CONCURRENCY_MIGRATION = ROOT / 'supabase/migrations/99991797426638_review_group_concurrency.sql'
-PAGING_MIGRATION = ROOT / 'supabase/migrations/99991797434546_review_group_paging.sql'
+PAGING_MIGRATION = ROOT / 'supabase/migrations/99991797438635_review_group_paging.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
