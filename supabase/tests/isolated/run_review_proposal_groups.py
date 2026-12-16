@@ -323,6 +323,26 @@ do $$begin if not exists(select 1 from public.event_quality_issues where id=publ
  or has_function_privilege('authenticated','api_private.review_proposal_group_spec(jsonb)','execute')
  then raise exception 'Unrelated finding or helper privileges changed';end if;end$$;
 """
+SNAPSHOT_BEFORE = r"""
+set test.role='admin';
+select public.reset_groups();
+insert into public.admin_review_cases
+ select public.id('passthrough-'||family_name),case_key,family_name,stage,required_role,
+  '{}'::jsonb,members,fingerprint,active,created_at,updated_at,research_status,attempts,
+  last_attempt_at,next_attempt_at,outcome,work_stage,source_keys,member_count,read_risk,read_confidence,read_escalated
+ from public.admin_review_cases cross join (values('record'),('artwork'),('venue_link')) kinds(family_name)
+ where id=public.id('tags:'||public.id('a'));
+create temporary table before_snapshot as
+ select jsonb_agg(to_jsonb(w) order by id) rows from api_private.admin_review_grouped_worklist w;
+"""
+SNAPSHOT_AFTER = r"""
+do $$begin
+ if (select rows from before_snapshot) is distinct from
+  (select jsonb_agg(to_jsonb(w) order by id) from api_private.admin_review_grouped_worklist w) then
+  raise exception 'Grouped snapshot changed case rows';
+ end if;
+end$$;
+"""
 SNAPSHOT_CHECKS = r"""
 select public.reset_groups();
 insert into public.events
@@ -366,9 +386,9 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p 55503 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
-          input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text()
+          input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + SNAPSHOT_BEFORE
           + (ROOT / 'supabase/migrations/99991797427080_review_grouped_worklist_snapshot.sql').read_text()
-          + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
+          + SNAPSHOT_AFTER + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-1800:] + result.stderr)
         print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts and language isolation')
