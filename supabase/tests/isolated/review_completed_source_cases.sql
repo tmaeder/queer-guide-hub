@@ -119,7 +119,15 @@ update public.unified_tags set publication_role='entity_redirect' where id=fixtu
 do $before_visibility$begin
  assert (select count(*)=20 from public.admin_review_src_sensitive_tags),'Ineligible utility visibility backlog not reproduced';
 end $before_visibility$;
+\ir ../../migrations/20261216091429_kinktionary_queue_replay_prerequisite.sql
+create temp table hold_contract_before as select proowner,proacl,proconfig,prosrc
+ from pg_proc where oid='api_private.review_tag_visibility_hold_flags(jsonb,jsonb)'::regprocedure;
 \ir ../../migrations/99991797383866_review_utility_tag_visibility.sql
+do $$begin
+ assert(select row(p.proowner,p.proacl,p.proconfig,p.prosrc)=row(b.proowner,b.proacl,b.proconfig,b.prosrc)
+  from pg_proc p cross join hold_contract_before b
+  where p.oid='api_private.review_tag_visibility_hold_flags(jsonb,jsonb)'::regprocedure),'Replay changed hold contract';
+end$$;
 do $visibility$
 declare before_tags jsonb;before_holds jsonb;r jsonb;
 begin
