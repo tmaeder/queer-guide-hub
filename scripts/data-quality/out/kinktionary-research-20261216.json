@@ -2,15 +2,16 @@
   "scope": "Additional-source research of all 286 previously uncertain meanings. Original prose; no Kinktionary definition prose copied or adapted.",
   "review": "Automated source and prose checks. No human or specialist review asserted.",
   "counts": {
-    "clarified": 52,
+    "clarified": 53,
     "attributed_usage": 188,
-    "unresolved": 46
+    "unresolved": 45
   },
   "migrations": [
     "20261216004455_kinktionary_independent_research_01",
     "20261216004523_kinktionary_independent_research_02",
     "20261216004543_kinktionary_independent_research_03",
-    "20261216004605_kinktionary_independent_research_04"
+    "20261216004605_kinktionary_independent_research_04",
+    "20261216005947_kinktionary_hammer_equipment_scope"
   ],
   "entries": [
     {
@@ -39854,19 +39855,19 @@
       "source_pages": [
         "https://fetlife.com/kinktionary/toys-equipment/impact-tools/hammer-panpr"
       ],
-      "before_hash": "f843e28a7b61a7c11162b0f87c498bcc",
-      "after_hash": "6b642eba95086a39ba49b1f786600287",
-      "resolution": "unresolved",
-      "meaning_uncertain": true,
-      "uncertainty_reason": "Ordinary tool references do not establish the specific intended kink meaning.",
-      "definition": "The ordinary word names a striking tool; its specific kink meaning in this vocabulary remains unresolved.",
+      "before_hash": "6b642eba95086a39ba49b1f786600287",
+      "after_hash": "284d4d547459af88d388f26f6f3acb1a",
+      "resolution": "clarified",
+      "meaning_uncertain": false,
+      "uncertainty_reason": null,
+      "definition": "A hand-held striking tool with a weighted head and handle, listed here as impact equipment.",
       "factual_points": [
-        "The ordinary word names a striking tool; its specific kink meaning in this vocabulary remains unresolved."
+        "A hand-held striking tool with a weighted head and handle, listed here as impact equipment."
       ],
       "sources": [
         {
           "url": "https://lexkite.com/en/words/hammer",
-          "claim": "Contextual reference; not treated as confirmation of a settled kink meaning.",
+          "claim": "Reference for the scoped explanation in the revised entry.",
           "publisher": "lexkite.com",
           "quality": "reference_or_primary_candidate",
           "access": "retrieved_page",
@@ -39878,7 +39879,7 @@
         },
         {
           "url": "https://en.wikipedia.org/wiki/Hammer",
-          "claim": "Contextual reference; not treated as confirmation of a settled kink meaning.",
+          "claim": "Reference for the scoped explanation in the revised entry.",
           "publisher": "en.wikipedia.org",
           "quality": "reference_or_primary_candidate",
           "access": "retrieved_page",
@@ -39898,11 +39899,11 @@
         "automated": true,
         "human_reviewed": false,
         "root_scope_review": {
-          "at": "2026-12-16T00:43:38.198Z",
+          "at": "2026-12-16T00:58:22.989Z",
           "automated": true,
           "human_reviewed": false,
           "changes": [
-            "Corrected factual scope, conceptual distinctions and unnecessary procedural or stereotype material."
+            "Resolved the object meaning using the verified impact-tool category and dictionary definition, without inferring an operating technique."
           ]
         }
       },
@@ -39912,8 +39913,8 @@
         "issues": [],
         "corrected_description": null,
         "corrected_long_description": null,
-        "copy_hash": "9757fee3b023745b7e7d0a4ba248e805c79f5b185c69bce4519329bed2e317b8",
-        "at": "2026-12-16T00:34:56.334Z",
+        "copy_hash": "5e248430ea7bca3d3ae79e719dd19db9b1502a7628405fcca23f6b99e1cdd513",
+        "at": "2026-12-16T00:58:26.203Z",
         "model": "@cf/openai/gpt-oss-120b",
         "automated": true,
         "human_reviewed": false
@@ -39992,7 +39993,8 @@
         "s",
         ".",
         "Corrected factual scope, conceptual distinctions and unnecessary procedural or stereotype material."
-      ]
+      ],
+      "initial_before_hash": "f843e28a7b61a7c11162b0f87c498bcc"
     },
     {
       "slug": "cryptidgender",
