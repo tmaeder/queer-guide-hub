@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
-import { exportContentRecord, exportContentType } from '../exportContentList';
+import { exportContentRecord, exportContentType, fetchContentRows } from '../exportContentList';
+import { eventCollectionContentTypes } from '@/config/contentTypes/event';
 import { fetchAllRows, exportToExcel } from '@/utils/excelExport';
 import { exportToCsv } from '@/utils/csvExport';
 import { unifiedTagsContentType } from '@/config/contentTypes/tag';
@@ -42,6 +43,17 @@ function recorder() {
 }
 
 describe('content exports', () => {
+  it.each(Object.keys(eventCollectionContentTypes))(
+    'keeps %s exports inside their collection',
+    async (id) => {
+      const collection = eventCollectionContentTypes[id];
+      await fetchContentRows(collection);
+      const refine = vi.mocked(fetchAllRows).mock.lastCall![4]!;
+      const { q, calls } = recorder();
+      refine(q);
+      expect(calls).toContainEqual(['or', collection.listScope]);
+    },
+  );
   it.each(['Excel', 'CSV'] as const)(
     'exports configured tag fields as %s when no list columns are declared',
     async (format) => {

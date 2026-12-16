@@ -6,9 +6,8 @@
  * also journals backend-only records whose editors are not registered yet;
  * those extra entries do not remove revision coverage from an editor.
  *
- * Following the styleguideScopes precedent rather than the venueCategories
- * one: find the LATEST migration that defines the set instead of pinning a
- * filename, or this test rots the next time the seed is altered.
+ * Read all registry seeds, including incremental additions. Scoped collections
+ * use their canonical editor's history and never register a duplicate table.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -18,18 +17,15 @@ import { contentTypeRegistry, internalContentTypeRegistry } from '@/config/conte
 
 const MIGRATIONS = join(process.cwd(), 'supabase/migrations');
 
-/** The newest migration that seeds `content_versioned_tables`. */
-function latestSeedMigration(): { file: string; sql: string } {
-  const files = readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
-    .sort();
-  for (let i = files.length - 1; i >= 0; i--) {
-    const sql = readFileSync(join(MIGRATIONS, files[i]), 'utf8');
-    if (/INSERT INTO public\.content_versioned_tables\s*\(registry_key, table_name\)/i.test(sql)) {
-      return { file: files[i], sql };
-    }
-  }
-  throw new Error('no migration seeds content_versioned_tables');
+/** Registry seeds accumulate; later migrations may add a single physical type. */
+function seedMigrations(): { file: string; sql: string }[] {
+  return readdirSync(MIGRATIONS)
+    .filter((file) => file.endsWith('.sql'))
+    .sort()
+    .map((file) => ({ file, sql: readFileSync(join(MIGRATIONS, file), 'utf8') }))
+    .filter(({ sql }) =>
+      /INSERT INTO public\.content_versioned_tables\s*\(registry_key, table_name\)/i.test(sql),
+    );
 }
 
 /** `('registry_key', 'table_name'),` pairs from the VALUES list. */
@@ -50,18 +46,21 @@ function seededPairs(sql: string): Map<string, string> {
 }
 
 describe('content_versioned_tables covers the content type registry', () => {
-  const { file, sql } = latestSeedMigration();
-  const seeded = seededPairs(sql);
+  const seeds = seedMigrations();
+  const file = seeds.map((seed) => seed.file).join(', ');
+  const seeded = new Map(seeds.flatMap(({ sql }) => [...seededPairs(sql)]));
 
   it('found a real seed block', () => {
     expect(seeded.size, `no pairs parsed out of ${file}`).toBeGreaterThan(20);
   });
 
   it('versions registered content and internal location details', () => {
-    const inRegistry = Object.keys({
+    const inRegistry = Object.values({
       ...contentTypeRegistry,
       ...internalContentTypeRegistry,
-    }).sort();
+    })
+      .map((config) => config.editorContentType ?? config.id)
+      .sort();
     const inDb = [...seeded.keys()].sort();
     expect(
       inDb,
@@ -78,15 +77,20 @@ describe('content_versioned_tables covers the content type registry', () => {
       ...contentTypeRegistry,
       ...internalContentTypeRegistry,
     })) {
-      expect(seeded.get(key), `${key} is not seeded in ${file}`).toBe(config.tableName);
+      const revisionKey = config.editorContentType ?? key;
+      expect(seeded.get(revisionKey), `${key} has no canonical history in ${file}`).toBe(
+        config.tableName,
+      );
     }
   });
 
   it('arms nothing — every row ships disabled', () => {
     // Turning 26 triggers on in one migration skips the measured, table-by-table
     // rollout the disk budget depends on.
-    const statements = sql.split(/^DO \$verify\$/m)[0];
-    expect(statements).not.toMatch(/enabled\s*\)\s*VALUES/i);
-    expect(statements).not.toMatch(/SET\s+enabled\s*=\s*true/i);
+    for (const { sql } of seeds) {
+      const statements = sql.split(/^DO \$verify\$/m)[0];
+      expect(statements).not.toMatch(/enabled\s*\)\s*VALUES/i);
+      expect(statements).not.toMatch(/SET\s+enabled\s*=\s*true/i);
+    }
   });
 });

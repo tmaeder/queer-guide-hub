@@ -60,7 +60,9 @@ describe('vocabulary registry entries', () => {
     // rather than a total count. The count version broke the moment an
     // unrelated content type was registered, which is noise, not a defect.
     const ids = Object.keys(contentTypeRegistry);
-    const tables = ids.map((id) => contentTypeRegistry[id].tableName);
+    const tables = ids
+      .filter((id) => !contentTypeRegistry[id].editorContentType)
+      .map((id) => contentTypeRegistry[id].tableName);
     expect(new Set(tables).size).toBe(tables.length);
     for (const id of VOCABULARIES) expect(ids).toContain(id);
   });

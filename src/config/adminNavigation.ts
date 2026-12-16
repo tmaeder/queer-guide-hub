@@ -602,7 +602,7 @@ const marketingSection = adminNavSections.find((section) => section.id === 'mark
 const contentRoleFloors = Object.fromEntries(
   Object.values(contentTypeRegistry).map((config) => [
     config.id,
-    getRouteMinRole(`/admin/content/${config.id}`),
+    getRouteMinRole(`/admin/content/${config.editorContentType ?? config.id}`),
   ]),
 );
 const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
