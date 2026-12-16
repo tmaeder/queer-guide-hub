@@ -1990,6 +1990,10 @@
       "moreDatesRest": "+{{n}} de plus"
     },
     "tour": {
+      "eyebrow": "Bonne compagnie. Nouveaux horizons.",
+      "explore": "Voir les circuits",
+      "moreFilters": "Plus de filtres",
+      "sourceCount": "{{count}} sources spécialisées",
       "title": "Circuits",
       "opening": "Voyages de groupe LGBTQ+, visites guidées et guides de voyage. Comparez les dates, les destinations et les organisateurs, puis réservez directement auprès de l’organisateur.",
       "all": "Tous les circuits",
