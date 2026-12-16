@@ -52,6 +52,20 @@ Deno.test('reads an ICS programme, reports unsupported recurrence and gives simu
   assertEquals(programmeReject(e,scan),null)
   assertEquals(programmeSourceId(e,scan)===programmeSourceId({...e,title:'Another workshop'},scan),false)
 })
+Deno.test('calendar display and export variants retain canonical event URL and occurrence identity',()=>{
+  const body='BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:opening\nSUMMARY:Workshop\nDTSTART:20270118T110000Z\nLOCATION:Town Hall\nURL:https://festival.example/events/workshop/?a=1&b=2\nEND:VEVENT\nEND:VCALENDAR'
+  const urls=['/calendar/list/?ical=1','/calendar/photo/?outlook-ical=1','/calendar/map/page/2/?ical=1']
+  const events=urls.map(path=>programmeEvents(body,scan.website+path).events[0])
+  assertEquals(events.map(e=>e.url),Array(3).fill('https://festival.example/events/workshop/?a=1&b=2'))
+  assertEquals(new Set(events.map(e=>programmeSourceId(e,scan))).size,1)
+  assertEquals(events.map(e=>programmeReject(e,scan)),[null,null,null])
+  assertEquals(programmeEvents(body.replace(/\nURL:[^\n]+/,''),scan.website+'/calendar.ics').events[0].url,scan.website+'/calendar.ics')
+  for(const url of ['https://other.example/event','https://127.0.0.1/event','https://user:secret@festival.example/event','javascript:alert(1)','http://festival.example/event']) {
+    const e=programmeEvents(body.replace('https://festival.example/events/workshop/?a=1&b=2',url),scan.website+'/calendar.ics').events[0]
+    assertEquals(e.url,scan.website+'/calendar.ics')
+    assertEquals(programmeReject(e,scan),null)
+  }
+})
 Deno.test('prose extraction accepts only literal title and complete source date evidence',()=>{
   const text="Midsumma Carnival Melbourne's biggest queer day out. Sunday 17 January 2027 | 11am–9pm | Alexandra Gardens | FREE"
   const rows=[{title:'Midsumma Carnival',date_text:'Sunday 17 January 2027',venue:'Alexandra Gardens'},
