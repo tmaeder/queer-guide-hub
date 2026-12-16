@@ -79,7 +79,7 @@ begin
 end $test$;
 
 alter table public.admin_review_cases add column case_key text unique;
-create table public.unified_tags(id uuid primary key,name text,description text,category text,usage_count integer default 0,
+create table public.unified_tags(id uuid primary key,name text,description text,long_description text,knowledge_published_at timestamptz,category text,usage_count integer default 0,
  is_sensitive boolean default true,is_adult boolean default true,human_reviewed boolean default false,
  status text default 'active',created_at timestamptz default now(),publication_role text default 'utility',
  seo_indexable boolean default false,source_review_status text default 'general_reference',
@@ -169,6 +169,21 @@ begin
   'Cleared canonical hold left non-indexable utility vocabulary stuck';
  raise notice 'Utility visibility: native source eligibility, source/restoration/canonical/cached hold preservation, false/malformed/unknown states, immutable tags/holds, private/grouped refusal, bounded audited closure, replay, role promotion and ACLs passed';
 end $visibility$;
+do $publication$
+begin
+ update public.unified_tags set description='Published summary',long_description='Published body',knowledge_published_at=now(),source_review_status='required_missing',
+ enrichment_status=jsonb_build_object('kinktionary_direct_publication',jsonb_build_object('copy_hash',md5(E'Published summary\nPublished body'),'authorization','direct_user_authorization'),
+ 'kinktionary_research_20261216','{"final_evidence_check":{"passed":true}}'::jsonb) where id=fixture_id('visibility-tag3');
+ assert not exists(select 1 from public.admin_review_src_sensitive_tags where id=fixture_id('visibility-tag3')),'Explicit publication still queued';
+ assert (select not human_reviewed and source_review_status='required_missing' from public.unified_tags where id=fixture_id('visibility-tag3')),'Publication cleared uncertainty or claimed human review';
+ update public.unified_tags set long_description='Changed body' where id=fixture_id('visibility-tag3');
+ assert exists(select 1 from public.admin_review_src_sensitive_tags where id=fixture_id('visibility-tag3')),'Changed copy bypassed queue';
+ update public.unified_tags set long_description='Published body',enrichment_status=enrichment_status||'{"manual_hold":true}'::jsonb where id=fixture_id('visibility-tag3');
+ assert exists(select 1 from public.admin_review_src_sensitive_tags where id=fixture_id('visibility-tag3')),'Manual hold bypassed queue';
+ update public.unified_tags set description=null,long_description=null,knowledge_published_at=null,enrichment_status='{}',source_review_status='general_reference' where id=fixture_id('visibility-tag3');
+ raise notice 'Direct publication: exact copy exclusion, changed-copy requeue, manual holds and honest uncertainty/human-review flags passed';
+end $publication$;
+
 -- Match a real backlog shape: large cached descriptions, few explicit holds.
 -- Commit first: HOT-updated rows make a new index unusable until its creating
 -- transaction ends. The isolated runner discards this cluster afterward.
