@@ -229,6 +229,41 @@ export async function decideReview({
   confirm,
   payload: rawPayload,
 }: ReviewDecision) {
+  if (rawPayload?.event_location) {
+    const reviewCase = item.meta?.review_case as
+      { id?: string; fingerprint?: string; family?: string } | undefined;
+    if (action !== 'approve' || !(isVenueMatchReview(item) || reviewCase?.family === 'venue'))
+      throw new Error('This review cannot match an event location.');
+    const location = rawPayload.event_location as {
+      kind?: string;
+      location_id?: string;
+      fields?: Record<string, unknown>;
+      new_location?: Record<string, unknown>;
+    };
+    const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+      'admin_review_match_event_location',
+      {
+        p_queue_type: reviewCase?.id ? 'review-case' : item.queue_type,
+        p_item_id: reviewCase?.id ?? item.id,
+        p_expected_updated_at: rawPayload.expected_updated_at,
+        p_kind: location.kind,
+        p_location_id: location.location_id ?? null,
+        p_fields: location.fields ?? {},
+        p_new_location: location.new_location ?? null,
+        p_case_id: reviewCase?.id ?? null,
+        p_fingerprint: reviewCase?.fingerprint ?? null,
+        p_member_ids: rawPayload.member_ids ?? null,
+      },
+    );
+    if (error) throw new Error(error.message);
+    if (!data?.ok || data.error) throw new Error(data?.error || 'Location approval was not saved.');
+    if (!reviewCase?.id)
+      await untypedRpc('reconcile_admin_review_cases', {
+        p_queue_type: item.queue_type,
+        p_item_ids: [item.id],
+      }).catch(() => undefined);
+    return;
+  }
   // "Neither is a venue" (dedup venue pair): archive both rows through the audited,
   // reversible non-venue path BEFORE the pair is closed, so a failure leaves the
   // pair open rather than closed with live fake venues behind it.

@@ -213,7 +213,13 @@ function StandardReviewQueue() {
   const skip = () => navigateItem(1);
   const decide = useCallback(
     (decision: ReviewDecision) => {
-      if (busy || decisionInFlight.current) return;
+      if (
+        mutation.isPending ||
+        cohortBulk.isPending ||
+        decisionInFlight.current ||
+        (inlineEditing && !decision.payload?.event_location)
+      )
+        return;
       decisionInFlight.current = true;
       const index = items.findIndex((item) => reviewKey(item) === reviewKey(decision.item));
       const next = items[index + 1] ?? items[index - 1];
@@ -229,7 +235,7 @@ function StandardReviewQueue() {
         },
       });
     },
-    [mutation, busy, items, changeParams],
+    [mutation, cohortBulk.isPending, inlineEditing, items, changeParams],
   );
   const legacyAction = useCallback(
     (action: TriageAction) => {

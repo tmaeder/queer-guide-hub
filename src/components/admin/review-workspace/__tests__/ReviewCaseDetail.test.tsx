@@ -601,6 +601,7 @@ describe('review cases', () => {
           venue_id: 'venue-live',
           member_ids: ['source-one', 'source-two'],
           expected_updated_at: '2026-10-21T12:00:00Z',
+          event_location: { kind: 'venue', location_id: 'venue-live', fields: {} },
         },
       }),
     );

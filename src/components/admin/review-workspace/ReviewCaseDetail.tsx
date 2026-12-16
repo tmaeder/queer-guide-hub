@@ -579,12 +579,15 @@ export function ReviewCaseDetail({
                   entity_id: members[0]?.entity_id ?? item.entity_id,
                 }}
                 busy={busy || query.isFetching || query.isError}
-                linkingBlocked={!canSave}
+                linkingBlocked={
+                  decisionPending || query.isFetching || query.isError || members.length === 0
+                }
                 decisionPending={decisionPending}
                 onEditingChange={onEditingChange}
                 onReload={() => void query.refetch()}
                 onConfirm={(selection) => {
-                  if (!canSave) return;
+                  if (decisionPending || query.isFetching || query.isError || members.length === 0)
+                    return;
                   onDecision({
                     item: actionItem,
                     action: 'approve',
@@ -604,7 +607,7 @@ export function ReviewCaseDetail({
             {info.family === 'venue' && stage !== 'ready' && !venueSelection && (
               <p role="status" className="text-sm text-muted-foreground">
                 {venueReason ??
-                  'Choose a matching catalogue venue, or correct the event location to find it.'}
+                  'Choose a venue or landmark, add a missing place, or use an outdoor meeting point.'}
               </p>
             )}
             {info.family !== 'venue' && Boolean(outcome.source_evidence) && (

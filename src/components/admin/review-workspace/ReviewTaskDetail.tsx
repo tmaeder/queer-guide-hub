@@ -297,7 +297,7 @@ export function ReviewTaskDetail({
     );
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
-    if (busy) return;
+    if (decisionPending || (busy && !venueChoice?.event_location)) return;
     if (action === 'approve' && (publicationBlocked || utilityTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
