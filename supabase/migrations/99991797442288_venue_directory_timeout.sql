@@ -8,7 +8,10 @@
 -- functiondef-assert-ok: patch the live function at exactly-once anchors;
 -- preserve existing comments, grants, owner, volatility and security settings.
 
+begin;
 set local lock_timeout = '5s';
+-- Index builds need a DDL budget; restore session limits at commit.
+set local statement_timeout = '10min';
 
 create index if not exists venues_browse_order_idx
   on public.venues (is_featured desc, created_at desc)
@@ -81,3 +84,5 @@ $patch$;
 -- generic plan cannot discard inactive branches or use their ordered indexes.
 alter function api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)
   set plan_cache_mode = force_custom_plan;
+
+commit;
