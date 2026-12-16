@@ -6,6 +6,13 @@ import { pathToFileURL } from 'node:url';
 
 export const copyHash = (description, body) => createHash('md5').update(`${description || ''}\n${body || ''}`).digest('hex');
 export const reviewHash = entry => createHash('sha256').update(JSON.stringify([entry.description,entry.long_description,entry.meaning_uncertain,entry.sources])).digest('hex');
+const proseWords = text => text.replace(/<[^>]*>/g, ' ').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+function sharesExtendedPassage(prose, source) {
+  const words = proseWords(prose), evidence = proseWords(source), windows = new Set();
+  for (let i = 0; i + 26 <= words.length; i++) windows.add(words.slice(i, i + 26).join(' '));
+  for (let i = 0; i + 26 <= evidence.length; i++) if (windows.has(evidence.slice(i, i + 26).join(' '))) return true;
+  return false;
+}
 const weakSources = /(?:kinkatlas\.ca|gayfetishgoth\.com|houseofkink\.pl|kinkfactor\.eu|kinkmind\.com|sak\.red|getcloser\.nz|consentculture\.community|lexeros\.com|slanglane\.com|properslang\.com|streetslang\.com|strafbuch\.de|urbandictionary\.com|legalclarity\.org|grokipedia\.com|jarofkinks\.com|cuffplay\.com|knowyourkinkcode\.com)$/i;
 const unrelatedOntology = {
   alpha:['https://en.wikipedia.org/wiki/Alpha_TV','Q1971112','Television channel, unrelated to kink-role usage.'],
@@ -31,6 +38,7 @@ export function validateResearch(entry) {
     if (!source.claim || !source.evidence_ids?.length || !source.accessed_at) throw Error(`Missing evidence provenance: ${entry.slug}`);
     const evidence = entry.evidence?.find(e => e.url === source.url);
     if (!evidence || source.evidence_ids.some(id => !evidence.units.some(unit => unit.id === id))) throw Error(`Unknown source evidence: ${entry.slug}`);
+    if (evidence.units.some(unit => sharesExtendedPassage(`${entry.description} ${entry.long_description}`, unit.text))) throw Error(`Extended verbatim source passage: ${entry.slug}`);
     if (source.access === 'search_excerpt' && evidence.units.some(unit => /-{20,}|^.+ \(https?:\/\/.+\)\n/m.test(unit.text))) throw Error(`Joined search results are not source evidence: ${entry.slug}`);
   }
   if (entry.resolution === 'clarified' && !entry.sources.some(s => s.quality === 'reference_or_primary_candidate' && !weakSources.test(new URL(s.url).hostname))) throw Error(`Working glossaries cannot clear uncertainty: ${entry.slug}`);

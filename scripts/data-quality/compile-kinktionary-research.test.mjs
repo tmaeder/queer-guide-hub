@@ -89,3 +89,11 @@ test('transaction publishes sourced copy, keeps uncertainty holds and rejects co
 });
 
 test('any prose change invalidates the final source check',()=>{const entry=fixture();entry.description+=' Changed after review.';assert.throws(()=>validateResearch(entry),/stale final evidence check/);});
+
+test('extended source passages cannot be published as original prose',()=>{
+  const entry=fixture();
+  entry.evidence[0].units[0].text=entry.long_description.replace(/<[^>]+>/g,'');
+  assert.throws(()=>validateResearch(entry),/Extended verbatim source passage/);
+  entry.evidence[0].units[0].text='A precise explanation of this community label.';
+  validateResearch(entry);
+});
