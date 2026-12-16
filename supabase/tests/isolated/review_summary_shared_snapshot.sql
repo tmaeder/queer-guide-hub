@@ -14,7 +14,8 @@ insert into public.admin_automations values('review_research',true);
 create table public.admin_review_cases(id uuid primary key,active boolean,fingerprint text,source_keys text[],item jsonb,read_risk text,work_stage text,
  created_at timestamptz default now()-interval '10 days',updated_at timestamptz default now(),next_attempt_at timestamptz default now()+interval '1 hour',
  outcome jsonb default '{}',member_count integer default 1, family text default 'record',members jsonb default '[]',read_confidence numeric default 0.8,research_status text,attempts integer default 1,last_attempt_at timestamptz);
-create table public.admin_review_automation_jobs(case_id uuid,fingerprint text,policy_version text,status text,attempts integer,outcome jsonb);
+create table public.admin_review_automation_jobs(case_id uuid,fingerprint text,policy_version text,status text,attempts integer,outcome jsonb,
+ review_block_reason text generated always as (outcome->>'reason') stored);
 create table public.admin_review_research_jobs(case_id uuid,fingerprint text,status text,attempts integer);
 create function api_private.review_job_needs_input(p_status text,p_attempts integer,p_outcome jsonb) returns boolean language sql immutable as $$
  select coalesce(p_status='blocked' and(p_outcome->>'reason'=any(array['source_not_authorized','missing_action_candidate','missing_source_url','missing_source',
@@ -133,4 +134,51 @@ begin
  begin perform api_private.get_admin_review_worklist(null,null,'human','priority',1,50);raise exception 'Nonstaff page accepted';exception when insufficient_privilege then null;end;
  raise notice 'Worklist: 36 role/scope/page comparisons, mixed-source filters, literal and member search, current-job escalation, planner settings and nonstaff refusal passed';
 end $pages$;
+
+create function public.get_admin_review_worklist(text[],text,text,text,integer,integer) returns jsonb
+ language sql stable as $$select api_private.get_admin_review_worklist($1,$2,$3,$4,$5,$6)$$;
+create function public.get_admin_review_work_summary() returns jsonb
+ language sql stable as $$select api_private.get_admin_review_work_summary()$$;
+do $roles$
+declare role_name text;
+begin
+ foreach role_name in array array['anon','authenticated','service_role'] loop
+  if not exists(select 1 from pg_roles where rolname=role_name) then execute format('create role %I',role_name);end if;
+ end loop;
+end $roles$;
+create temp table native_pages_before(role_name text,scope text,ordering text,page int,queues text[],search text,result jsonb);
+create temp table native_summary_before(role_name text,result jsonb);
+do $reference$
+declare role_name text;
+begin
+ foreach role_name in array array['admin','moderator','editor'] loop
+  perform set_config('fixture.role',role_name,true);
+  insert into native_summary_before values(role_name,public.get_admin_review_work_summary());
+  insert into native_pages_before
+  select role_name,scope,ordering,page,queues,search,public.get_admin_review_worklist(queues,search,scope,ordering,page,2)
+  from unnest(array['human','ready','research','blocked']) s(scope)
+  cross join unnest(array['priority','age','confidence']) o(ordering)
+  cross join generate_series(1,3) p(page)
+  cross join (values (null::text[],null::text),(array['e'],'C'),(null,'Case %'),(null,'Case')) f(queues,search);
+ end loop;
+end $reference$;
+\ir ../../migrations/99991797459685_review_native_snapshot_cost.sql
+do $compare$
+declare b record;
+begin
+ for b in select * from native_summary_before loop
+  perform set_config('fixture.role',b.role_name,true);
+  assert b.result=public.get_admin_review_work_summary(),format('Summary changed for %s',b.role_name);
+ end loop;
+ for b in select * from native_pages_before loop
+  perform set_config('fixture.role',b.role_name,true);
+  assert b.result=public.get_admin_review_worklist(b.queues,b.search,b.scope,b.ordering,b.page,2),
+   format('Full payload changed for %s/%s/%s/page %s',b.role_name,b.scope,b.ordering,b.page);
+ end loop;
+ assert not exists(select 1 from public.policy_expected e where e.expected is distinct from
+  api_private.review_job_reason_needs_input(e.status,e.attempts,e.outcome->>'reason')), 'Stored reason changed escalation';
+ assert not has_function_privilege('authenticated','api_private.review_job_reason_needs_input(text,integer,text)','execute')
+  and has_function_privilege('service_role','api_private.review_job_reason_needs_input(text,integer,text)','execute'), 'Private policy grant changed';
+ raise notice 'Native snapshot: 432 complete responses, three summaries and 260 stored-reason cases match original';
+end $compare$;
 rollback;
