@@ -84,16 +84,18 @@ export function EventTourDetails({
           ),
         })}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline">
-          <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
-            {t(bookingOpen ? 'events.tour.viewOperator' : 'events.tour.source')}
-          </a>
-        </Button>
-        <Button asChild variant="ghost">
-          <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
-        </Button>
-      </div>
+      {presentation !== 'editorial' && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
+              {t(bookingOpen ? 'events.tour.viewOperator' : 'events.tour.source')}
+            </a>
+          </Button>
+          <Button asChild variant="ghost">
+            <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
+          </Button>
+        </div>
+      )}
       {!!tour.alternate_urls?.length && (
         <div className="space-y-2">
           <p className="text-13 font-semibold">{t('events.tour.otherSources')}</p>
@@ -108,7 +110,9 @@ export function EventTourDetails({
           </ul>
         </div>
       )}
-      <p className="text-13 text-muted-foreground">{t('events.tour.checkOperator')}</p>
+      {presentation !== 'editorial' && (
+        <p className="text-13 text-muted-foreground">{t('events.tour.checkOperator')}</p>
+      )}
     </div>
   );
 }
