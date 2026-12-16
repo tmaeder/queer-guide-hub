@@ -96,12 +96,21 @@ export function programmeEvents(body: string, pageUrl: string): { events: JsonLd
   const parsed = parseIcs(body)
   return {
     unsupported: parsed.unsupported.length,
-    events: parsed.events.filter((e) => e.status !== 'CANCELLED').map((e) => ({
-      title: e.summary, start: e.start.iso, end: e.end?.iso ?? null,
-      description: e.description ?? null, url: pageUrl, image: null,
-      venueName: e.location ?? null, street: null, city: null, country: null,
-      region: null, postal: null, lat: null, lng: null, online: false,
-    })),
+    events: parsed.events.filter((e) => e.status !== 'CANCELLED').map((e) => {
+      let url = pageUrl
+      if (e.url) {
+        try {
+          const published = festivalUrl(e.url, pageUrl)
+          if (published.protocol === 'https:') url = published.href
+        } catch { /* The captured calendar remains the source outside its publisher scope. */ }
+      }
+      return {
+        title: e.summary, start: e.start.iso, end: e.end?.iso ?? null,
+        description: e.description ?? null, url, image: null,
+        venueName: e.location ?? null, street: null, city: null, country: null,
+        region: null, postal: null, lat: null, lng: null, online: false,
+      }
+    }),
   }
 }
 
