@@ -314,6 +314,7 @@ function ProfileSettingsContent({
     }
     onClose?.();
     toast({ title: t('settings.editor.avatarUpdated', 'Avatar updated') });
+    return true;
   };
 
   const handleSave = useCallback(
