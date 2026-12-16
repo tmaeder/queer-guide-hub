@@ -20,7 +20,7 @@ const MIGRATIONS = join(process.cwd(), 'supabase/migrations');
 
 // Reference auditing is deployed independently of its CMS editor rollout.
 const referenceAuditTables = [
-  'competitions', 'competition_editions', 'competition_entrants',
+  'news_sources', 'competition_editions', 'competition_entrants',
   'competition_episodes', 'competition_episode_results',
   'cultural_nodes', 'cultural_claims', 'cultural_sources',
   'cultural_variants', 'cultural_edges', 'cultural_assignments',
