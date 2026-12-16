@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { GovernanceLocationField } from '@/components/admin/triage/GovernanceFieldControls';
 import {
   useCityIdentityDecision,
@@ -71,10 +69,9 @@ export function CityIdentityReview({
     updatedAt: text(city.updated_at),
     draft: draftFor(city),
   }));
-  const [notes, setNotes] = useState('');
+  const notes = '';
   const [search, setSearch] = useState('');
   const [targetId, setTargetId] = useState('');
-  const [confirmedEvidence, setConfirmedEvidence] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [resolving, setResolving] = useState(false);
   const mutation = useCityIdentityDecision();
@@ -84,15 +81,6 @@ export function CityIdentityReview({
     null,
     !!targetId,
   );
-  const confirmationEvidence = JSON.stringify([
-    fingerprint,
-    city.updated_at,
-    outcome,
-    draft,
-    targetId,
-    target.data?.record?.updated_at,
-  ]);
-  const confirmed = confirmedEvidence === confirmationEvidence;
   const counts = object(city.relationship_counts);
   const related = useCityIdentityRelated(text(city.id) || item.entity_id || '', counts);
   const linkedCount = Object.values(counts).reduce<number>(
@@ -104,15 +92,7 @@ export function CityIdentityReview({
     Object.values(counts).every((value) => typeof value === 'number' && value >= 0);
   const stale =
     baseline.fingerprint !== fingerprint || baseline.updatedAt !== text(city.updated_at);
-  const dirty =
-    (outcome === 'correct' && JSON.stringify(draft) !== JSON.stringify(baseline.draft)) ||
-    !!notes.trim();
-  const needsConfirmation =
-    outcome === 'merge' ||
-    outcome === 'archive' ||
-    outcome === 'reference' ||
-    item.risk === 'safety' ||
-    Boolean(item.risk_flags?.requires_confirm || item.risk_flags?.confirm_may_be_required);
+  const dirty = outcome === 'correct' && JSON.stringify(draft) !== JSON.stringify(baseline.draft);
   useEffect(() => {
     onEditingChange?.(dirty || mutation.isPending);
     return () => onEditingChange?.(false);
@@ -121,8 +101,6 @@ export function CityIdentityReview({
     setOutcome(verified ? 'confirm' : '');
     setDraft(draftFor(city));
     setBaseline({ fingerprint, updatedAt: text(city.updated_at), draft: draftFor(city) });
-    setNotes('');
-    setConfirmedEvidence(null);
     setMessage('');
   }
   const labels = {
@@ -139,7 +117,6 @@ export function CityIdentityReview({
     stale ||
     !baseline.updatedAt ||
     !outcome ||
-    (needsConfirmation && !confirmed) ||
     (outcome === 'confirm' && !verified) ||
     (outcome === 'merge' &&
       (!target.data?.record || target.isFetching || target.isError || targetId === city.id)) ||
@@ -158,7 +135,7 @@ export function CityIdentityReview({
         updatedAt: baseline.updatedAt,
         outcome,
         notes,
-        confirm: confirmed,
+        confirm: true,
         fields:
           outcome === 'correct'
             ? {
@@ -178,7 +155,6 @@ export function CityIdentityReview({
       setMessage(result.message);
       if (result.updated_at)
         setBaseline({ fingerprint, updatedAt: result.updated_at, draft: { ...draft } });
-      setNotes('');
       onSaved(result.closed);
     } catch {
       /* Mutation error stays alongside the action. */
@@ -249,7 +225,6 @@ export function CityIdentityReview({
           value={outcome}
           onChange={(event) => {
             setOutcome(event.target.value as typeof outcome);
-            setConfirmedEvidence(null);
             setMessage('');
           }}
           className="min-h-11 w-full rounded-element border border-input bg-background px-4"
@@ -334,7 +309,6 @@ export function CityIdentityReview({
             value={targetId}
             onChange={(event) => {
               setTargetId(event.target.value);
-              setConfirmedEvidence(null);
             }}
           >
             <option value="">Choose matching city</option>
@@ -377,44 +351,6 @@ export function CityIdentityReview({
             ? `Keeps this region or other non-city record hidden. All ${linkedCount} linked records stay in place. No records move or disappear, and this place is not verified as a settlement.`
             : 'This option requires an unpublished place with a matching country. Correct its country or publication status first.'}
         </p>
-      )}
-      {outcome && (
-        <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground">
-            Note (optional)
-          </summary>
-          <label htmlFor="place-identity-note" className="sr-only">
-            Place review note (optional)
-          </label>
-          <Textarea
-            id="place-identity-note"
-            aria-label="Place review note (optional)"
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder="Anything worth recording (optional)"
-            className="mt-2"
-          />
-        </details>
-      )}
-      {outcome && needsConfirmation && (
-        <label htmlFor="place-identity-confirm" className="flex items-start gap-2 text-sm">
-          <Checkbox
-            id="place-identity-confirm"
-            checked={confirmed}
-            onCheckedChange={(value) =>
-              setConfirmedEvidence(value === true ? confirmationEvidence : null)
-            }
-          />
-          <span>
-            {outcome === 'merge'
-              ? 'I checked the destination city. All linked records should move there.'
-              : outcome === 'archive'
-                ? 'I checked that this placeholder is unused and should be archived.'
-                : outcome === 'reference'
-                  ? 'This is not a city, town or village. Keep it hidden and preserve its links.'
-                  : 'I checked the safety-sensitive place evidence.'}
-          </span>
-        </label>
       )}
       {stale && (
         <p role="alert">

@@ -84,11 +84,11 @@ export interface ReviewContract {
 export function reviewContract(item: ReviewItem): ReviewContract {
   if (isVenueMatchReview(item))
     return {
-      approve: 'Link selected venue',
+      approve: 'Use location & approve',
       reject: '',
       rejectDisabled: true,
       consequence:
-        'Link this event to the selected catalogue venue and resolve both venue-link findings. Its source venue name is preserved. If there is no supported match, skip and investigate the record.',
+        'Match a venue or landmark, add a missing place, or use an outdoor meeting point. The location and any corrections are saved with this review decision.',
     };
   if (isCruiseSubmissionReview(item))
     return {
@@ -425,6 +425,8 @@ export function reviewQuestion(item: ReviewItem): string {
   const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
   if (family === 'city_identity') return 'Is this a city, town or village?';
   if (family === 'business_link') return 'Check this business’s catalogue link';
+  if (family === 'venue' || isVenueMatchReview(item))
+    return 'Where does this event take place or start?';
   if (item.queue_type === 'event-quality') {
     const issue = String(item.meta?.issue_code ?? '');
     if (issue === 'LIVENESS_STALE') return 'Is this event still happening as listed?';
@@ -436,7 +438,6 @@ export function reviewQuestion(item: ReviewItem): string {
       return 'What is the correct event source link?';
   }
   if (!item.human_reason || item.human_reason === 'machine_failed') {
-    if (family === 'venue') return 'Match event venue';
     if (family === 'artwork') return 'Check shared artwork';
     if (item.meta?.suggestion_type === 'translation') return 'Check translation';
     if (item.queue_type === 'dedup-review' || item.queue_type === 'duplicates') {
@@ -456,7 +457,6 @@ export function reviewQuestion(item: ReviewItem): string {
       if (['milestone', 'milestones'].includes(type)) return 'Same milestone?';
       return 'Same record?';
     }
-    if (isVenueMatchReview(item)) return 'Match event venue';
     if (typeof item.meta?.field === 'string')
       return `Check ${item.meta.field.replace(/[_-]+/g, ' ')}`;
     const questions: Record<string, string> = {

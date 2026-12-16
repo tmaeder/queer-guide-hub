@@ -46,7 +46,7 @@ export function SinglePage({
   readingTail,
 }: {
   type: string;
-  layout?: 'default' | 'knowledge' | 'editorial' | 'product' | 'destination';
+  layout?: 'default' | 'knowledge' | 'editorial' | 'product' | 'destination' | 'experience';
   reading?: React.ReactNode;
   readingTail?: React.ReactNode;
   eyebrow?: React.ReactNode;
@@ -105,13 +105,15 @@ export function SinglePage({
           lead={lead}
           compact={density !== 'default'}
           size={
-            layout === 'product'
-              ? 'product'
-              : isDestinationLayout
-                ? 'destination'
-                : density === 'dense'
-                  ? 'compact'
-                  : 'default'
+            layout === 'experience'
+              ? 'destination'
+              : layout === 'product'
+                ? 'product'
+                : isDestinationLayout
+                  ? 'destination'
+                  : density === 'dense'
+                    ? 'compact'
+                    : 'default'
           }
         />
       )}
@@ -158,7 +160,13 @@ export function SinglePage({
               : 'border-b border-border-hairline',
         layout !== 'product' &&
           !isDestinationLayout &&
-          (density === 'dense' ? 'py-4' : density === 'compact' ? 'py-6' : 'py-8'),
+          (layout === 'experience'
+            ? 'py-8'
+            : density === 'dense'
+              ? 'py-4'
+              : density === 'compact'
+                ? 'py-6'
+                : 'py-8'),
         // `isolate` gives the backdrop's -z-10 a stacking context of its
         // own, so it sits under the masthead text without dropping below
         // the page ground.
@@ -174,7 +182,12 @@ export function SinglePage({
           {backdrop}
         </div>
       )}
-      {headerMedia && layout === 'default' ? (
+      {headerMedia && layout === 'experience' ? (
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0 overflow-hidden rounded-container bg-card">{headerMedia}</div>
+          <div className="min-w-0">{masthead}</div>
+        </div>
+      ) : headerMedia && layout === 'default' ? (
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">{masthead}</div>
           <div className="min-w-0">{headerMedia}</div>
@@ -227,7 +240,7 @@ export function SinglePage({
               )}
             </div>
           </div>
-        ) : layout === 'default' ? (
+        ) : layout === 'default' || layout === 'experience' ? (
           opening
         ) : null}
 

@@ -65,7 +65,7 @@ export function repairGuidance(item: ReviewItem): RepairGuidance | null {
         checks: [
           'Open the organiser or ticket source below. Check that its event name, date and location match this record.',
           'Write at least 80 characters explaining what happens at this event, using only details supported by that source.',
-          'Do not copy cookie notices, navigation or unrelated editions. If the source gives no usable details, accept an exception with a note instead of inventing a description.',
+          'Do not copy cookie notices, navigation or unrelated editions. If the source gives no usable details, accept an exception instead of inventing a description.',
         ],
         fields: [
           {
@@ -215,7 +215,7 @@ export function repairGuidance(item: ReviewItem): RepairGuidance | null {
       return {
         problem: code ? `${humanize(code)}.` : 'A data problem was reported on this event.',
         checks: [
-          'Compare the reported evidence with the current event fields. Identify the exact discrepancy before editing. If no correction is supported, leave the finding open or accept a permitted exception with a note.',
+          'Compare the reported evidence with the current event fields. Identify the exact discrepancy before editing. If no correction is supported, leave the finding open or accept a permitted exception.',
         ],
         fields: [],
         done: 'Mark repaired once the event is corrected.',

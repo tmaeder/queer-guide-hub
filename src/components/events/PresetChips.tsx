@@ -52,6 +52,7 @@ interface PresetChipsProps {
    * this row instead of spending a whole extra line on it.
    */
   trailing?: React.ReactNode;
+  compact?: boolean;
 }
 
 export function PresetChips({
@@ -60,6 +61,7 @@ export function PresetChips({
   disabled = [],
   counts,
   trailing,
+  compact = false,
 }: PresetChipsProps) {
   const { t } = useTranslation();
 
@@ -93,7 +95,12 @@ export function PresetChips({
     // one line. The chips are `h-8` square-cornered ink boxes (FilterChip's DNA)
     // rather than the pre-rebrand `rounded-full py-2` pills, which stood 44px
     // tall and carried a radius the subway-map system had already retired.
-    <div className="-mx-4 -my-2 flex items-center gap-2 overflow-x-auto px-4 py-4 snap-x scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-2 overflow-x-auto snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        compact ? '' : '-mx-4 -my-2 px-4 py-4 scroll-px-4',
+      )}
+    >
       <div
         className="flex shrink-0 gap-2"
         role="tablist"

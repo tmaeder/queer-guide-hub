@@ -10,6 +10,8 @@ vi.mock('@/hooks/knowledge/useKnowledgeEditorial', () => ({
   usePublicKnowledgeEditorial: () => ({ data: [] }),
 }));
 import { KnowledgeEditorialPanel } from '../KnowledgeEditorialPanel';
+import { KnowledgeBatchReview } from '../KnowledgeProposalEditor';
+import { REQUIRED_CHECKS, EDITORIAL_DIMENSIONS } from '@/lib/knowledge/editorial';
 const entry = {
   id: 'entry-1',
   batch_id: 'batch-1',
@@ -59,6 +61,66 @@ beforeEach(() => {
   });
 });
 describe('knowledge review publication controls', () => {
+  it('approves specialist review on decision click without a checkbox or note', async () => {
+    useQueue.mockReturnValueOnce({
+      ...useQueue(),
+      data: {
+        entries: [entry],
+        proposals: [
+          {
+            ...proposal,
+            status: 'review',
+            checked_at: new Date().toISOString(),
+            checks: Object.fromEntries(REQUIRED_CHECKS.map((key) => [key, true])),
+            rubric: Object.fromEntries(EDITORIAL_DIMENSIONS.map((key) => [key, 4])),
+          },
+        ],
+        batches: [],
+        events: [],
+      },
+    });
+    show();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Review note')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Specialist review for health and safety'));
+    fireEvent.change(screen.getByLabelText('Reviewer name'), { target: { value: 'Dr Example' } });
+    fireEvent.change(screen.getByLabelText('Relevant qualification or role'), {
+      target: { value: 'Clinician' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve draft' }));
+    await waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith({
+        action: 'approve',
+        id: 'proposal-1',
+        payload: {
+          specialist_name: 'Dr Example',
+          specialist_qualification: 'Clinician',
+          specialist_attested: true,
+        },
+      }),
+    );
+  });
+
+  it('records batch review confirmations through explicit actions', () => {
+    const run = vi.fn().mockResolvedValue(undefined);
+    render(
+      <KnowledgeBatchReview
+        batch={{ id: 'batch', name: 'Pilot', automatic_enabled: false, reader_test: {} }}
+        busy={false}
+        run={run}
+      />,
+    );
+    fireEvent.click(screen.getByText('Pilot acceptance and automation review'));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept completed pilot' }));
+    expect(run).toHaveBeenCalledWith('accept_batch', 'batch', {
+      figures_reviewed: true,
+      mobile_accessibility_passed: true,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record audit' }));
+    expect(run).toHaveBeenCalledWith('audit_first_twenty', 'batch', { all_twenty_reviewed: true });
+  });
+
   it('prevents publication of an unchecked draft', () => {
     show();
     expect(screen.getByRole('button', { name: 'Approve draft' })).toBeDisabled();

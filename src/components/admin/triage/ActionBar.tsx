@@ -1,8 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Textarea } from '@/components/ui/textarea';
 import { Check, X, SkipForward } from '@/components/icons';
-import { CannedResponsePicker } from './CannedResponsePicker';
 import type { TriageDecisionGuidance } from './triageDecisionGuidance';
 import type { TriageAction, TriageAnswers } from './resolveDecision';
 
@@ -12,21 +10,13 @@ interface ActionBarProps {
   onAnswersChange: (patch: Partial<TriageAnswers>) => void;
   onAction: (action: TriageAction) => void;
   isLoading: boolean;
-  /**
-   * Actions to render but refuse. Used by dedup-review's namesake gate: approve is
-   * withheld until the reviewer confirms, while reject and skip stay live — the
-   * whole point of the flag is that "these are two different people" should be the
-   * easy answer, and disabling the entire bar would make it the hardest.
-   */
+  /** Block approval while required records or pending edits are unavailable. */
   disabledActions?: ReadonlyArray<TriageAction>;
   guidance?: TriageDecisionGuidance;
   className?: string;
 }
 
 export function ActionBar({
-  notes,
-  cannedSlug,
-  onAnswersChange,
   onAction,
   isLoading,
   disabledActions = [],
@@ -34,10 +24,6 @@ export function ActionBar({
   className,
 }: ActionBarProps) {
   const blocked = (a: TriageAction) => disabledActions.includes(a);
-
-  function handleCannedSelect(slug: string, template: string) {
-    onAnswersChange({ cannedSlug: slug, notes: template });
-  }
 
   function handleAction(action: TriageAction) {
     onAction(action);
@@ -56,25 +42,6 @@ export function ActionBar({
           {guidance.unsavedWarning}
         </p>
       )}
-      <details>
-        <summary className="cursor-pointer text-xs text-muted-foreground">
-          Add note (optional)
-        </summary>
-        <div className="mt-2 flex items-center gap-2">
-          <div className="shrink-0 empty:hidden">
-            <CannedResponsePicker value={cannedSlug} onSelect={handleCannedSelect} />
-          </div>
-          <Textarea
-            value={notes}
-            onChange={(e) => {
-              onAnswersChange({ notes: e.target.value, cannedSlug: '' });
-            }}
-            placeholder="Note (optional)"
-            aria-label="Review notes"
-            className="h-10 min-h-10 resize-none py-2 text-sm "
-          />
-        </div>
-      </details>
       <div className="flex items-center gap-2">
         <Button
           variant="ghost"

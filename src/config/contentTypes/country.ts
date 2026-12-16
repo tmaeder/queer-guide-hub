@@ -250,6 +250,7 @@ export const countryContentType: ContentTypeConfig = {
   id: 'countries',
   tableName: 'countries',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'name',
   descriptionField: 'description',
   imageField: 'image_url',

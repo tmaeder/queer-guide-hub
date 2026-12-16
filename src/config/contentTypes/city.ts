@@ -210,6 +210,7 @@ export const cityContentType: ContentTypeConfig = {
   id: 'cities',
   tableName: 'cities',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'name',
   descriptionField: 'description',
   imageField: 'image_url',

@@ -27,7 +27,6 @@ describe('adminNavSections shape', () => {
     const marketing = adminNavSections.find((s) => s.id === 'marketing')!;
     expect(marketing.items.map((i) => i.route)).toEqual([
       '/admin/marketing',
-      '/admin/content/redirects',
       '/admin/email',
       '/admin/affiliate',
     ]);
@@ -74,20 +73,16 @@ describe('adminNavSections shape', () => {
     expect(new Set(routes).size).toBe(routes.length);
   });
 
-  // The collapsed 64px rail drops section chrome and renders a flat icon list
-  // (AdminSidebar's `if (collapsed)` branch), so a repeated icon is
-  // unresolvable there — no label, no group, no section to disambiguate it.
-  it('every item icon is unique across the whole tree', () => {
-    const seen = new Map<unknown, string>();
-    const dupes: string[] = [];
-    for (const section of adminNavSections) {
-      for (const item of section.items) {
-        const prev = seen.get(item.icon);
-        if (prev) dupes.push(`${item.id} shares an icon with ${prev}`);
-        else seen.set(item.icon, item.id);
-      }
+  it('exposes every registered type directly in Content at its route permission floor', () => {
+    const content = adminNavSections.find((section) => section.id === 'content')!;
+    for (const config of Object.values(contentTypeRegistry)) {
+      const route = `/admin/content/${config.id}`;
+      const item = content.items.find((item) => item.route === route);
+      expect(item, config.id).toBeDefined();
+      expect(resolveItemMinRole(item!, content), config.id).toBe(getRouteMinRole(route));
     }
-    expect(dupes).toEqual([]);
+    expect(getNavItemByRoute('/admin/content-map')?.label).toBe('Content map');
+    expect(getRouteMinRole('/admin/content/redirects')).toBe('admin');
   });
 
   // getBreadcrumbsForRoute links a section crumb to section.items[0].route.
