@@ -367,7 +367,7 @@ const Venues = () => {
       <PageContainer className="min-w-0 space-y-4 pt-4 md:space-y-4 md:pt-6">
         <header className="grid items-center gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8">
           <div className="min-w-0">
-            <h1 className="break-words font-display text-display leading-none md:text-hero rtl:font-sans rtl:font-bold">
+            <h1 className="break-words font-display text-6xl leading-none tracking-tight md:text-8xl rtl:font-sans rtl:font-bold">
               {t('venues.title', 'Venues')}
             </h1>
           </div>
@@ -417,7 +417,8 @@ const Venues = () => {
         {/* Toolbar */}
         <div
           className={cn(
-            `sticky ${STICKY_UNDER_HEADER} z-20 mb-4 rounded-container bg-card/90 px-4 py-2 shadow-soft backdrop-blur-md md:px-6`,
+            'sticky z-20 mb-4 rounded-container px-2 py-2 sticky-glass',
+            STICKY_UNDER_HEADER,
             'flex flex-wrap items-center justify-between gap-4',
           )}
         >

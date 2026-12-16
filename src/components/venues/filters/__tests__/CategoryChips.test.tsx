@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 
 /**
  * Since 20261110100000 every `cruising` venue is `safety_gated`, so RLS returns
@@ -39,5 +39,26 @@ describe('CategoryChips — auth-gated categories', () => {
     // would leave the results filtered while the control vanished.
     const { getByText } = render(<CategoryChips category="cruising" onCategoryClick={() => {}} />);
     expect(getByText('Cruising')).toBeTruthy();
+  });
+});
+
+describe('compact venue categories', () => {
+  it('keeps a selected category visible beyond the primary types', () => {
+    mockUser = null;
+    const { getByRole } = render(
+      <CategoryChips compact category="cruising" onCategoryClick={() => {}} />,
+    );
+    expect(getByRole('button', { name: 'Cruising' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('lets the reader reveal the remaining venue types', () => {
+    mockUser = { id: 'u1' };
+    const { getByRole, getAllByRole } = render(
+      <CategoryChips compact category="" onCategoryClick={() => {}} />,
+    );
+    const before = getAllByRole('button').length;
+    fireEvent.click(getByRole('button', { name: /more/i }));
+    expect(getAllByRole('button').length).toBeGreaterThan(before);
+    expect(getByRole('button', { name: /fewer/i }).getAttribute('aria-expanded')).toBe('true');
   });
 });
