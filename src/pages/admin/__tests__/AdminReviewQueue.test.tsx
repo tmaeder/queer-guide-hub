@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   reset: vi.fn(),
   mutate: vi.fn(),
   rows: null as ReviewItem[] | null,
+  resolvedGroup: null as ReviewItem | null,
+  groupMembers: [] as ReviewItem[],
   total: 2,
   filters: vi.fn(),
   newsLoaded: false,
@@ -68,7 +70,11 @@ vi.mock('@/hooks/useAdminReview', () => ({
     isFetching: false,
     refetch: vi.fn(),
   }),
-  useSelectedReviewItem: () => ({ data: null, isLoading: false }),
+  useSelectedReviewItem: () => ({
+    data: state.resolvedGroup,
+    members: state.groupMembers,
+    isLoading: false,
+  }),
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => state.mobile }));
 vi.mock('@/hooks/useNewsStagingSummaries', () => ({
@@ -113,13 +119,16 @@ vi.mock('@/components/admin/review-workspace/ProposalGroupDetail', () => ({
     item,
     onDecision,
     onEditingChange,
+    onSkip,
   }: {
     item: ReviewItem;
     onDecision: (decision: ReviewDecision) => void;
     onEditingChange: (editing: boolean) => void;
+    onSkip: () => void;
   }) => (
     <>
       <button onClick={() => onEditingChange(true)}>Remove unsuitable tag</button>
+      <button onClick={onSkip}>Skip grouped question</button>
       <button
         onClick={() =>
           onDecision({
@@ -154,6 +163,8 @@ beforeEach(() => {
   state.busy = false;
   state.failed = false;
   state.rows = null;
+  state.resolvedGroup = null;
+  state.groupMembers = [];
   state.total = 2;
   state.newsLoaded = false;
   state.automationPaused = false;
@@ -165,6 +176,36 @@ const openQueue = (entry = '/admin') =>
       <AdminReviewQueue />
     </MemoryRouter>,
   );
+
+it('keeps a fallback group on its selected row and skips its sibling suggestions', () => {
+  const first = {
+    ...items[0],
+    id: 'one',
+    title: 'First suggestion',
+    queue_type: 'tags',
+    meta: { review_case: { family: 'record' } },
+  } as ReviewItem;
+  const sibling = { ...first, id: 'two', title: 'Second suggestion' };
+  state.rows = [first, sibling, items[1] as ReviewItem];
+  state.groupMembers = [first, sibling];
+  state.resolvedGroup = {
+    ...first,
+    id: 'group',
+    queue_type: 'review-group',
+    meta: { review_group: { kind: 'tags' } },
+  };
+  openQueue();
+  expect(screen.getByRole('heading', { name: 'Which tags fit this content?' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'First suggestion, City' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Skip grouped question' }));
+  expect(screen.getByRole('button', { name: 'Tenerife, City' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+});
 
 it('saves grouped selection while navigation is locked for local edits', () => {
   state.rows = [
