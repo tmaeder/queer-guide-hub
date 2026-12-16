@@ -1,5 +1,3 @@
--- Kinktionary vocabulary reconciliation; source licence is non-commercial.
--- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 -- Explicit user-authorised live publication does not attest human review.
 set local statement_timeout='120s';
 select set_config('app.actor','editorial:kinktionary-queue-reconciliation-20261216',true);
@@ -8,10 +6,6 @@ from jsonb_to_recordset($copies$[{"slug":"faunetflux","hash":"cc3bd0008a700baf7e
 where t.slug=n.slug and t.status='active' and t.knowledge_published_at is not null
 and md5(coalesce(t.description,'')||E'\n'||coalesce(t.long_description,''))=n.hash
 and t.enrichment_status->'kinktionary_research_20261216'->'final_evidence_check'->>'passed'='true';
--- Older snapshots acquire the hold helper in the later utility migration.
-do $replay$ begin
- if to_regprocedure('api_private.review_tag_visibility_hold_flags(jsonb,jsonb)') is not null then
- execute $view$
 create or replace view public.admin_review_src_sensitive_tags as
  SELECT s.id,
     'sensitive-tags'::text AS queue_type,
@@ -37,7 +31,3 @@ create or replace view public.admin_review_src_sensitive_tags as
   WHERE s.status = 'active'::text AND (s.is_sensitive OR s.is_adult) AND NOT COALESCE(s.human_reviewed, false) AND NOT COALESCE(((s.publication_role = 'utility'::text AND s.seo_indexable = false AND (s.source_review_status = ANY (ARRAY['complete'::text, 'general_reference'::text]))) OR (s.enrichment_status->'kinktionary_direct_publication'->>'copy_hash' = md5(coalesce(s.description,'')||E'\n'||coalesce(s.long_description,'')) AND s.enrichment_status->'kinktionary_direct_publication'->>'authorization' = 'direct_user_authorization' AND s.knowledge_published_at IS NOT NULL AND s.enrichment_status->'kinktionary_research_20261216'->'final_evidence_check'->>'passed' = 'true')) AND s.restoration_review_required = false AND (s.enrichment_status IS NULL OR jsonb_typeof(s.enrichment_status) = 'object'::text) AND NOT COALESCE(s.enrichment_status, '{}'::jsonb) ?| ARRAY['manual_hold'::text, 'manual_review_required'::text, 'requires_confirm'::text, 'force_review'::text, 'human_reviewed'::text, 'hard_blocker'::text] AND COALESCE(holds.flags, '{}'::jsonb) = '{}'::jsonb AND NOT (EXISTS ( SELECT 1
            FROM review_queue q
           WHERE (q.entity_type = ANY (ARRAY['unified_tags'::text, 'tag'::text, 'tags'::text])) AND q.entity_id = s.id AND (q.resolved_by IS NOT NULL OR q.status = 'pending'::text AND (COALESCE(q.details, '{}'::jsonb) ?| ARRAY['manual_hold'::text, 'manual_review_required'::text, 'requires_confirm'::text, 'force_review'::text, 'human_reviewed'::text] OR (q.details ->> 'hard_blocker'::text) = 'true'::text)))), false);
-
-$view$;
- end if;
-end $replay$;
