@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ data: {} as Record<string, unknown> }));
@@ -11,6 +11,52 @@ import { JevReviewStatus } from '../JevReviewStatus';
 
 beforeEach(() => {
   state.data = { enabled: true, counts: { applied: 10, blocked: 100 }, jobs: [] };
+});
+it('surfaces provider payment failure separately from available application budget', () => {
+  state.data = {
+    enabled: false,
+    counts: {},
+    jobs: [],
+    pause_reason: { code: 'provider_payment_required' },
+    production_budget: {
+      charged_nano_usd: 3e9,
+      reserved_nano_usd: 0,
+      cap_nano_usd: 25e9,
+      deferred: false,
+    },
+  };
+  const inspect = vi.fn();
+  render(<JevReviewStatus alertOnly onInspectAutomation={inspect} />);
+  expect(screen.getByRole('status')).toHaveTextContent('provider payment required');
+  expect(screen.getByRole('status')).toHaveTextContent('Application budget is separate');
+  expect(screen.queryByText(/budget limit/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'View automation' }));
+  expect(inspect).toHaveBeenCalledOnce();
+});
+it.each([
+  { enabled: true, pause_reason: { code: 'provider_payment_required' } },
+  { enabled: false, pause_reason: { code: 'manual_pause' } },
+  { enabled: false },
+])('keeps healthy, manually paused and older backends uncluttered: %j', (status) => {
+  Object.assign(state.data, status);
+  const { container } = render(<JevReviewStatus alertOnly />);
+  expect(container).toBeEmptyDOMElement();
+});
+it('shows automatic failure without inventing a billing cause', () => {
+  Object.assign(state.data, { enabled: false, pause_reason: { code: 'automatic_failure' } });
+  render(<JevReviewStatus alertOnly />);
+  expect(screen.getByRole('status')).toHaveTextContent('Check automation errors');
+  expect(screen.queryByText(/TypeSafe billing/)).not.toBeInTheDocument();
+});
+it('keeps inspection disabled while a review write is pending', () => {
+  Object.assign(state.data, {
+    enabled: false,
+    pause_reason: { code: 'provider_payment_required' },
+  });
+  const inspect = vi.fn();
+  render(<JevReviewStatus alertOnly onInspectAutomation={inspect} inspectionDisabled />);
+  fireEvent.click(screen.getByRole('button', { name: 'View automation' }));
+  expect(inspect).not.toHaveBeenCalled();
 });
 it('shows charged plus reserved production usage and distinguishes budget deferral', () => {
   state.data.production_budget = {

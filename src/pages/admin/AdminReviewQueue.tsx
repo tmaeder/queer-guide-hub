@@ -27,6 +27,7 @@ import { ReviewTaskDetail } from '@/components/admin/review-workspace/ReviewTask
 import { ReviewCaseDetail } from '@/components/admin/review-workspace/ReviewCaseDetail';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
 import { ReviewAutomationPanel } from '@/components/admin/review-workspace/ReviewAutomationPanel';
+import { JevReviewStatus } from '@/components/admin/review-workspace/JevReviewStatus';
 import {
   MERGE_REVIEW_SOURCES,
   TAG_REVIEW_SOURCES,
@@ -425,6 +426,17 @@ function StandardReviewQueue() {
           </Button>
         </div>
       </header>
+      {view === 'review' && !detailOpen && (
+        <div className="shrink-0 px-4 md:px-6">
+          <JevReviewStatus
+            alertOnly
+            inspectionDisabled={busy}
+            onInspectAutomation={() =>
+              changeParams({ view: 'automation', scope: null, selected: null })
+            }
+          />
+        </div>
+      )}
       {view === 'automation' ? (
         <ReviewAutomationPanel
           summary={summary}

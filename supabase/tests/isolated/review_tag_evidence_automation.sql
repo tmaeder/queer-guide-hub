@@ -1135,4 +1135,43 @@ do $$declare before_record jsonb;before_source jsonb;result jsonb;begin
  assert api_private.reconcile_unmapped_import_tags(100,false)->>'superseded_proposals'='0';
  raise notice 'Whitespace-normalized import retirement preserves exact source metadata, record and assignments; different labels remain protected';
 end$$;
+-- Operational causes stay behind the existing admin status boundary.
+create table public.admin_automation_runs(id bigint primary key,automation_slug text,status text,started_at timestamptz,summary jsonb);
+alter table public.admin_automations add column consecutive_failures integer default 0;
+revoke all on function public.get_jev_review_status(uuid) from public,anon,service_role;
+grant execute on function public.get_jev_review_status(uuid) to authenticated;
+create temp table pause_contract_before as select proowner,proacl,proconfig,prosecdef
+ from pg_proc where oid='public.get_jev_review_status(uuid)'::regprocedure;
+\ir ../../migrations/99991797417613_review_provider_pause_status.sql
+insert into public.admin_automation_runs values
+ (1,'review_jev','error',now()-interval '10 minutes','{"reason":"Jev HTTP 402","response_body":"SECRET_SENTINEL"}'),
+ (2,'review_jev','error',now()-interval '5 minutes','{"reason":"Jev HTTP 402"}'),
+ (3,'review_jev','error',now(),'{"reason":"consecutive_failures >= 3","auto_paused":true}');
+do $$declare result jsonb;begin
+ update public.admin_automations set enabled=false,lifecycle_state='auto_paused',consecutive_failures=3 where slug='review_jev';
+ begin perform public.get_jev_review_status();raise exception 'Nonadmin accepted';
+ exception when insufficient_privilege then null;end;
+ perform set_config('test.admin','true',true);
+ result:=public.get_jev_review_status();
+ assert result#>>'{pause_reason,code}'='provider_payment_required' and result->>'enabled'='false';
+ assert result::text not like '%SECRET_SENTINEL%';
+ assert result->'counts' is not null and result->'jobs'='[]'::jsonb;
+ update public.admin_automations set enabled=true where slug='review_jev';
+ assert public.get_jev_review_status()->'pause_reason'='null'::jsonb,'Recovered automation kept stale failure';
+ update public.admin_automations set enabled=false,lifecycle_state='paused' where slug='review_jev';
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='manual_pause','Manual pause misidentified';
+ update public.admin_automations set lifecycle_state='auto_paused',consecutive_failures=0 where slug='review_jev';
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='manual_pause','Cleared failure counter kept stale automatic cause';
+ update public.admin_automations set consecutive_failures=3 where slug='review_jev';
+ update public.admin_automations set lifecycle_state='auto_paused' where slug='review_jev';
+ insert into public.admin_automation_runs values(4,'review_jev','error',now()+interval '1 minute','{"reason":"Jev HTTP 503"}');
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='automatic_failure','Old 402 overrode newer failure';
+ delete from public.admin_automation_runs;
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='automatic_failure','Missing history invented billing error';
+ assert (select row(p.proowner,p.proacl,p.proconfig,p.prosecdef)=row(b.proowner,b.proacl,b.proconfig,b.prosecdef)
+  from pg_proc p cross join pause_contract_before b where p.oid='public.get_jev_review_status(uuid)'::regprocedure);
+ assert not has_function_privilege('authenticated','api_private.jev_review_pause_reason()','execute');
+ assert not has_function_privilege('service_role','api_private.jev_review_pause_reason()','execute');
+ raise notice 'Review pause: native admin status preserves owner/ACL/config, billing versus app budget/manual/recovered/newer failures, bounded history and no provider-body disclosure';
+end$$;
 rollback;

@@ -11,6 +11,9 @@ type Job = {
 };
 type Status = {
   enabled: boolean;
+  pause_reason?: {
+    code: 'manual_pause' | 'automatic_failure' | 'provider_payment_required';
+  } | null;
   counts: Record<string, number> | null;
   jobs: Job[];
   production_budget?: {
@@ -20,7 +23,17 @@ type Status = {
     deferred: boolean;
   } | null;
 };
-export function JevReviewStatus({ caseId }: { caseId?: string }) {
+export function JevReviewStatus({
+  caseId,
+  alertOnly = false,
+  onInspectAutomation,
+  inspectionDisabled = false,
+}: {
+  caseId?: string;
+  alertOnly?: boolean;
+  onInspectAutomation?: () => void;
+  inspectionDisabled?: boolean;
+}) {
   const client = useQueryClient();
   const query = useQuery({
     queryKey: ['jev-review-status', caseId ?? 'summary'],
@@ -45,6 +58,39 @@ export function JevReviewStatus({ caseId }: { caseId?: string }) {
   });
   if (!query.data) return null;
   const { enabled, counts, jobs, production_budget: budget } = query.data;
+  const pauseCode = !enabled && query.data.pause_reason?.code;
+  const automaticPause =
+    pauseCode === 'provider_payment_required' || pauseCode === 'automatic_failure';
+  const pauseNotice = automaticPause ? (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-element border border-border bg-muted/40 px-4 py-4 text-sm text-foreground"
+    >
+      <div>
+        <p className="font-semibold">
+          {pauseCode === 'provider_payment_required'
+            ? 'AI reviews paused: provider payment required'
+            : 'AI reviews paused after repeated failures'}
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          {pauseCode === 'provider_payment_required'
+            ? 'Check TypeSafe billing or credits, then resume reviews. Application budget is separate.'
+            : 'Check automation errors and repair the cause before resuming reviews.'}
+        </p>
+      </div>
+      {onInspectAutomation && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onInspectAutomation}
+          disabled={inspectionDisabled}
+        >
+          View automation
+        </Button>
+      )}
+    </div>
+  ) : null;
+  if (alertOnly) return pauseNotice;
   const job = jobs[0];
   const reason = job?.outcome.blocker || job?.outcome.reason || job?.outcome.retry;
   const requiresHumanDecision =
@@ -60,6 +106,7 @@ export function JevReviewStatus({ caseId }: { caseId?: string }) {
   if (caseId && !job) return null;
   return (
     <div className="mt-2 text-sm text-muted-foreground" aria-label="Jev automation status">
+      {pauseNotice}
       {caseId && job ? (
         <>
           <p>
