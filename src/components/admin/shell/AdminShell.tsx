@@ -41,7 +41,7 @@ import { OPEN_COMMAND_PALETTE_EVENT } from '@/components/admin/command-palette/c
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { getBreadcrumbsForRoute, getRouteMinRole } from '@/config/adminNavigation';
 import { hasAdoptedFrame } from '@/config/adminArchetypes';
-import { roleAtLeast } from '@/config/adminRoles';
+import { roleAtLeast, type EffectiveRole } from '@/config/adminRoles';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { Lock } from '@/components/icons';
 import { AdminCommandPaletteHost } from '@/components/admin/command-palette/AdminCommandPalette';
@@ -70,6 +70,7 @@ interface EditorContext {
 }
 
 interface AdminShellContextValue {
+  effectiveRole?: EffectiveRole;
   /** Open the editor for one record, or — when `queue` is passed — over an ordered
    *  queue starting at `queue.index` (cockpit mode: N/M nav + auto-advance). */
   openEditor: (contentType: string, itemId: string | null, queue?: EditorQueue) => void;
@@ -223,7 +224,7 @@ export function AdminShell() {
   const sidebar = <AdminSidebar />;
 
   return (
-    <AdminShellContext.Provider value={{ openEditor, closeEditor }}>
+    <AdminShellContext.Provider value={{ openEditor, closeEditor, effectiveRole }}>
       <AdminCommandActionsProvider>
         <AdminCommandPaletteHost />
         <GlobalAdminActions />

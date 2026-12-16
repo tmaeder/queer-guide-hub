@@ -171,6 +171,8 @@ export const newsArticleFields: FieldConfig[] = [
     helpText: 'Country geo-tags',
   },
   { name: 'city_ids', label: 'Cities', type: 'tags', group: 'details', helpText: 'City geo-tags' },
+  { name: 'audio_url', label: 'Audio URL', type: 'url', group: 'media' },
+  { name: 'duration_seconds', label: 'Duration (seconds)', type: 'number', min: 0, group: 'media' },
   { name: 'image_url', label: 'Image', type: 'image', group: 'media' },
   {
     name: 'is_featured',

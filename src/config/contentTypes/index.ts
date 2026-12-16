@@ -1,3 +1,4 @@
+import { referenceContentTypes } from './referenceContent';
 import { competitionContentType } from './competition';
 import { additionalVocabularies } from './additionalVocabularies';
 import { CLASSIFICATION_FIELDS } from '@/config/taxonomyCatalog';
@@ -58,6 +59,7 @@ const ACCESSIBILITY_CATEGORIES = [
 
 export const contentTypeRegistry: Record<string, ContentTypeConfig> = {
   ...additionalVocabularies,
+  ...referenceContentTypes,
   competitions: competitionContentType,
   events: eventContentType,
   personalities: personalityContentType,
@@ -283,7 +285,9 @@ export function getFieldGroups(contentTypeId: string): FieldGroup[] {
 
 /** The tab name for a group, honouring the type's own task names. */
 export function getFieldGroupLabel(contentTypeId: string, group: FieldGroup): string {
-  return getContentType(contentTypeId)?.fieldGroupLabels?.[group] ?? fieldGroupLabels[group] ?? group;
+  return (
+    getContentType(contentTypeId)?.fieldGroupLabels?.[group] ?? fieldGroupLabels[group] ?? group
+  );
 }
 
 /** Field group labels */
