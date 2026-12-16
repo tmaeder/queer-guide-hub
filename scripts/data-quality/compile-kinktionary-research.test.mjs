@@ -100,7 +100,7 @@ test('malformed allowed tags cannot carry HTML event attributes',()=>{
 
 test('extended source passages cannot be published as original prose',()=>{
   const entry=fixture();
-  entry.evidence[0].units[0].text=entry.long_description.replace(/<[^>]+>/g,'');
+  entry.evidence[0].units[0].text=entry.long_description;
   assert.throws(()=>validateResearch(entry),/Extended verbatim source passage/);
   entry.evidence[0].units[0].text='A precise explanation of this community label.';
   validateResearch(entry);
