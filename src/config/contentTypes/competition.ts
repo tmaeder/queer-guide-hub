@@ -62,6 +62,13 @@ export const competitionContentType: ContentTypeConfig = {
         filters: { taxonomy: 'competition_category' },
       },
     },
+    {
+      name: 'parent_competition_id',
+      label: 'Parent competition',
+      type: 'select',
+      group: 'details',
+      dynamicOptions: { table: 'competitions', valueColumn: 'id', labelColumn: 'name' },
+    },
     { name: 'network', label: 'Network', type: 'text', group: 'details' },
     { name: 'organizer', label: 'Organizer', type: 'text', group: 'details' },
     {

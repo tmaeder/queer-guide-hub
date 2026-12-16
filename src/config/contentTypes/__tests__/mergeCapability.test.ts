@@ -81,9 +81,9 @@ describe('merge capability matches the schema', () => {
     expect(undeclared).toEqual([]);
   });
 
-  it('covers the twelve mergeable content types (venues listed again since spots P2)', () => {
+  it('covers the registered mergeable content types', () => {
     // A count, not a hardcoded list: the assertion above owns membership, and
     // this only catches the registry silently losing a type.
-    expect(types.filter((ct) => ct.merge).length).toBe(12);
+    expect(types.filter((ct) => ct.merge).length).toBe(13);
   });
 });
