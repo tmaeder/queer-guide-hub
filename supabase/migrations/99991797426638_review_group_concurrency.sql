@@ -3,20 +3,56 @@
 begin;
 set local lock_timeout='5s';
 
+-- Keep native rows typed. Serializing every case and then decoding every
+-- column made grouping exceed the authenticated request budget.
+create or replace view api_private.admin_review_grouped_worklist as
+with authorized as materialized (
+ select c.*,case when c.family='record' then api_private.review_proposal_group_spec(c.item) end spec
+ from public.admin_review_case_worklist c
+ where c.source_keys <@ (select public.admin_review_authorized_source_keys())
+), keyed as (
+ select a.*,api_private.admin_review_needs_human(source_keys,item,read_risk,work_stage,read_escalated) needs_human
+ from authorized a where spec is not null
+), bundles as materialized (
+ select spec,count(*)::integer n,
+  (array_agg(id order by needs_human desc,created_at,id))[1] representative_id,
+  jsonb_agg(item order by created_at,id) grouped_members,
+  min(created_at) first_at,max(updated_at) latest_at,min(read_confidence) confidence,
+  bool_or(read_risk='safety') safety,bool_or(read_risk='integrity') integrity,
+  bool_or(read_escalated) escalated,bool_or(needs_human) needs_human,
+  bool_or(required_role='admin') admin_role,bool_or(required_role='moderator') moderator_role
+ from keyed group by spec having spec->>'kind'<>'findings' or count(*)>1
+)
+select a.id,a.case_key,a.family,a.stage,a.required_role,a.item,a.members,a.fingerprint,a.active,a.created_at,a.updated_at,
+ a.research_status,a.attempts,a.last_attempt_at,a.next_attempt_at,a.outcome,a.work_stage,a.source_keys,a.member_count,
+ a.read_risk,a.read_confidence,a.read_escalated
+from authorized a where spec is null or not exists(select 1 from bundles b where b.spec=a.spec)
+union all
+select md5('review-group:'||(b.spec->>'key'))::uuid id,b.spec->>'key' case_key,'proposal_group' family,
+ r.stage,
+ case when admin_role then 'admin' when moderator_role then 'moderator' else 'editor' end required_role,
+ r.item||jsonb_build_object(
+  'entity_table',b.spec->>'table','risk',case when safety then 'safety' when integrity then 'integrity' else 'routine' end,
+  'confidence_score',confidence,
+  'source_label',case b.spec->>'kind' when 'tags' then 'Tag suggestions' when 'fields' then 'Field corrections'
+   when 'translations' then 'Translations' else 'Repeated findings' end,
+  'subtitle',n||case b.spec->>'kind' when 'tags' then ' suggested tags' when 'fields' then ' proposed corrections'
+   when 'translations' then ' translations · '||(b.spec->>'locale') else ' matching findings' end,
+  'meta',coalesce(r.item->'meta','{}')||jsonb_build_object('review_group',b.spec)) item,
+ grouped_members members,r.fingerprint,r.active,first_at created_at,latest_at updated_at,
+ r.research_status,r.attempts,r.last_attempt_at,r.next_attempt_at,r.outcome,
+ case when needs_human then 'ready' else r.work_stage end work_stage,
+ array(select distinct m->>'queue_type' from jsonb_array_elements(grouped_members) m) source_keys,n member_count,
+ case when safety then 'safety' when integrity then 'integrity' else 'routine' end read_risk,
+ confidence read_confidence,escalated read_escalated
+from bundles b join authorized r on r.id=b.representative_id;
+
 do $patch$
 declare d text;
  case_anchor text:=$a$ target_id:=(spec->>'entity_id')::uuid;$a$;
  fingerprint_anchor text:=$a$ fp:=md5(jsonb_build_array(spec,members,target-'updated_at')::text);$a$;
  worklist_anchor text:='WITH search_candidates AS MATERIALIZED (';
- projection_anchor text:=E'\n SELECT (jsonb_populate_record(';
 begin
- -- A FROM function expands the composite once; a SELECT .* expansion calls
- -- jsonb_populate_record separately for every column in the worklist snapshot.
- d:=pg_get_viewdef('api_private.admin_review_grouped_worklist'::regclass,true);
- if position(projection_anchor in d)=0 then raise exception 'Grouped projection contract changed';end if;
- execute 'create or replace view api_private.admin_review_grouped_worklist as '||
-  left(d,position(projection_anchor in d)-1)||
-  ' SELECT record.* FROM projected CROSS JOIN LATERAL jsonb_populate_record(NULL::public.admin_review_case_worklist,row_data) record';
  d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.decide_admin_review_group(uuid,text,text[],text,jsonb,jsonb)'::regprocedure),
   '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position(case_anchor in d)=0 then raise exception 'Grouped decision lock contract changed';end if;
