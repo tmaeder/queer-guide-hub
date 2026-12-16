@@ -262,7 +262,7 @@ describe('AvatarChooser photo editor', () => {
       expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '0'),
     );
     expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1');
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:first');
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:first'));
     expect(screen.getByRole('button', { name: 'Save photo' })).toBeDisabled();
   });
 
