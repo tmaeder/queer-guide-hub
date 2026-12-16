@@ -12,4 +12,3 @@ returns jsonb language sql immutable parallel safe set search_path='' as $flags$
 $flags$;
 revoke all on function api_private.review_tag_visibility_hold_flags(jsonb,jsonb) from public,anon,authenticated;
 grant execute on function api_private.review_tag_visibility_hold_flags(jsonb,jsonb) to service_role;
-

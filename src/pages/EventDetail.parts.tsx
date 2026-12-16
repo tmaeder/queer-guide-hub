@@ -858,7 +858,7 @@ export function EventDecisionSummary({
     <section
       aria-label={t('events.detail.summary', 'Event summary')}
       data-testid="event-decision-summary"
-      className="flex w-full flex-col gap-4"
+      className="flex w-full flex-col gap-4 rounded-container bg-card p-6"
     >
       <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
         <div className="min-w-0 flex-[1_1_36rem]">

@@ -138,11 +138,11 @@ export function EventCruiseItinerary({
 
   return (
     <div className="flex flex-col gap-6" data-testid="cruise-itinerary">
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-8 gap-y-6 rounded-container bg-card p-6 sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="flex flex-col">
-            <dt className="text-2xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-            <dd className="text-15">{value}</dd>
+            <dt className="text-13 text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-15 font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
