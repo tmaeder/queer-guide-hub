@@ -57,10 +57,11 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
         sql((MIGRATIONS / '99991796676082_venues_ranked_topn_shortcut.sql').read_text())
         baseline = sql(f"select pg_get_functiondef('api_private.rpc_venues_ranked{signature}'::regprocedure)")
         sql(baseline.replace('api_private.rpc_venues_ranked(', 'api_private.venues_ranked_before(', 1))
-        security_query = f"select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure"
+        security_query = f"select prosecdef,array_remove(proconfig,'plan_cache_mode=force_custom_plan'),proacl,provolatile,proowner from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure"
         security = sql(security_query)
         sql('begin;'+patch.read_text()+'commit;')
         assert sql(security_query) == security, 'Function security changed'
+        assert sql(f"select 'plan_cache_mode=force_custom_plan'=any(proconfig) from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure") == 't'
         sql('begin;'+patch.read_text()+'commit;')  # idempotent
         checks = """
         do $$declare person uuid; sort text; filters jsonb; geo numeric; page int; n int; totals boolean; expected jsonb; actual jsonb;
@@ -105,5 +106,18 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
         plan = json.loads(sql("explain(analyze,buffers,format json) select id from venues where duplicate_of_id is null and closed_at is null and (name ilike '%Venue 121%' or coalesce(description,'') ilike '%Venue 121%' or coalesce(address,'') ilike '%Venue 121%')"))[0]
         assert 'venues_browse_search_idx' in json.dumps(plan), plan
         print('PASS: 120k-row anonymous text/featured sorts and substring search use matching indexes')
+        tuned = sql(f"select pg_get_functiondef('api_private.rpc_venues_ranked{signature}'::regprocedure)")
+        sql(tuned.replace('api_private.rpc_venues_ranked(', 'api_private.venues_ranked_generic(', 1))
+        sql(f'alter function api_private.venues_ranked_generic{signature} reset plan_cache_mode;')
+        plans = []
+        for name in ['venues_ranked_generic', 'rpc_venues_ranked']:
+            plan = json.loads(sql(f"set plan_cache_mode=force_generic_plan; explain(analyze,buffers,format json) select * from api_private.{name}()"))[0]
+            plans.append(plan['Plan'].get('Shared Hit Blocks',0)+plan['Plan'].get('Shared Read Blocks',0))
+        assert plans[1] < plans[0] * 0.8, plans
+        assert sql("""set plan_cache_mode=force_generic_plan;
+          select (select jsonb_agg(to_jsonb(x)) from api_private.venues_ranked_generic() with ordinality x)
+            = (select jsonb_agg(to_jsonb(x)) from api_private.rpc_venues_ranked() with ordinality x);
+        """) == 't'
+        print('PASS: generic caller retains exact results with fewer block accesses:', plans)
     finally:
         subprocess.run(control+['-m', 'immediate', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
