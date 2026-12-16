@@ -1,3 +1,17 @@
+-- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+--
+-- Applied to prod as version 20261216115816 with no repo file — the signature of
+-- MCP `apply_migration`, which stamps a version and commits nothing. An applied
+-- version with no file fails migration-versions on every PR in the repo and
+-- makes `db push` refuse to run.
+--
+-- Reconstructed from `schema_migrations.statements`, which holds the PARSED
+-- statements: trailing semicolons are stripped (re-added here) and any original
+-- comment header is NOT recorded, so the reasoning that accompanied this
+-- migration is lost. Verified by md5 against a server-computed digest.
+--
+-- Never re-run: `db push` matches on version and skips an applied one. The file
+-- exists so history is complete and a rebuild from zero works.
 -- Validate unused geography without treating its own mirror as a child.
 create or replace function api_private.assert_content_delete_unused(p_type text,v_table text,v_row jsonb)
 returns void language plpgsql security definer set search_path='public','pg_temp' as $guard$
@@ -82,3 +96,4 @@ with check (api_private.has_any_role_jwt(array['admin','moderator']::public.app_
 create policy "Staff refresh venue quality" on public.venue_quality_recompute_queue for update to authenticated
 using (api_private.has_any_role_jwt(array['admin','moderator']::public.app_role[]))
 with check (api_private.has_any_role_jwt(array['admin','moderator']::public.app_role[]));
+;

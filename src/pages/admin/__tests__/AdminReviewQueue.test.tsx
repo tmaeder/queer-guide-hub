@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   total: 2,
   filters: vi.fn(),
   newsLoaded: false,
+  automationPaused: false,
 }));
 const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
   id: `case-${index}`,
@@ -110,6 +111,12 @@ vi.mock('@/components/admin/review-workspace/ReviewTaskDetail', () => ({
 vi.mock('@/components/admin/review-workspace/ReviewAutomationPanel', () => ({
   ReviewAutomationPanel: () => <p>Automation</p>,
 }));
+vi.mock('@/components/admin/review-workspace/JevReviewStatus', () => ({
+  JevReviewStatus: ({ onInspectAutomation }: { onInspectAutomation: () => void }) =>
+    state.automationPaused ? (
+      <button onClick={onInspectAutomation}>Inspect paused automation</button>
+    ) : null,
+}));
 vi.mock('@/components/admin/review-workspace/KnowledgeReviewQueue', () => ({
   KnowledgeReviewQueue: () => <p>Knowledge</p>,
 }));
@@ -123,6 +130,7 @@ beforeEach(() => {
   state.rows = null;
   state.total = 2;
   state.newsLoaded = false;
+  state.automationPaused = false;
   vi.clearAllMocks();
 });
 const openQueue = (entry = '/admin') =>
@@ -131,6 +139,19 @@ const openQueue = (entry = '/admin') =>
       <AdminReviewQueue />
     </MemoryRouter>,
   );
+
+it('opens automation diagnostics directly from a pause notice', () => {
+  state.automationPaused = true;
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect paused automation' }));
+  expect(
+    screen.queryByRole('button', { name: 'Inspect paused automation' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Automation' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
 
 it.each(['approve', 'reject'] as const)('confirms legacy safety only on %s action', (action) => {
   state.rows = [
