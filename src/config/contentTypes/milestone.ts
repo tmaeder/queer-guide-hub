@@ -219,6 +219,7 @@ export const milestoneContentType: ContentTypeConfig = {
   id: 'milestones',
   tableName: 'milestones',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'title',
   descriptionField: 'description',
   imageField: 'image_url',

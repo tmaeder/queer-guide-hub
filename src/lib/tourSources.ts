@@ -1,5 +1,9 @@
 export const TOUR_SOURCES = [
   {
+    name: 'Gay-Aktivreisen',
+    url: 'https://www.gay-aktivreisen.de/',
+  },
+  {
     name: 'Queer Connect Travel',
     url: 'https://queer-connect.travel/trips/',
   },

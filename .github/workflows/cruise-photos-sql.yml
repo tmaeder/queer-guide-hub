@@ -6,6 +6,9 @@ on:
       - 'supabase/migrations/*_cruise_grouped_list_performance.sql'
       - 'docs/research/cruise-photos-*.json'
       - 'tests/sql/cruise_photos/**'
+      - 'tests/sql/gay_aktivreisen/**'
+      - 'docs/research/gay-aktivreisen-*.json'
+      - 'supabase/migrations/*_gay_aktivreisen_tours.sql'
       - '.github/workflows/cruise-photos-sql.yml'
   push:
     branches: [main]
@@ -14,6 +17,9 @@ on:
       - 'supabase/migrations/*_cruise_grouped_list_performance.sql'
       - 'docs/research/cruise-photos-*.json'
       - 'tests/sql/cruise_photos/**'
+      - 'tests/sql/gay_aktivreisen/**'
+      - 'docs/research/gay-aktivreisen-*.json'
+      - 'supabase/migrations/*_gay_aktivreisen_tours.sql'
       - '.github/workflows/cruise-photos-sql.yml'
 permissions:
   contents: read
@@ -36,3 +42,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: python3 tests/sql/cruise_photos/run.py
+      - run: python3 tests/sql/gay_aktivreisen/run.py

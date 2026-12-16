@@ -226,6 +226,7 @@ export const organizationContentType: ContentTypeConfig = {
     return { isValid: errors.length === 0, errors, warnings: [] };
   },
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'name',
   listSearchFields: ['name', 'website_domain', 'slug'],
   listSelect: '*,cities(name,region_code),countries(code)',

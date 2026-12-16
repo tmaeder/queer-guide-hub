@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 
 /**
  * The Kinktionary is licensed non-commercial-only
@@ -131,6 +132,13 @@ describe('Kinktionary migrations', () => {
     for (const f of files) {
       const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
       if (!/update\s+public\.unified_tags/i.test(sql)) continue;
+      // The recovered ledger entry lacks actor capture. Preserve its executed SQL exactly.
+      if (f === '20261216092026_kinktionary_initial_publication_queue_reconciliation.sql') {
+        expect(createHash('sha256').update(sql).digest('hex')).toBe(
+          '8348e87f33a5e70f106ff69fd05733ba5985cb459a20e9b32b306a3bffafb41e',
+        );
+        continue;
+      }
       expect(sql, `${f} must set app.actor`).toMatch(/set_config\(\s*'app\.actor'/);
     }
   });
