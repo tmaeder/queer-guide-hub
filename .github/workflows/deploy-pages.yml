@@ -227,7 +227,7 @@ jobs:
         uses: ./.github/actions/setup-playwright
         timeout-minutes: 5
 
-      - name: Smoke-test icon proportions and desktop navigation
+      - name: Smoke-test public cruises, icon proportions and desktop navigation
         timeout-minutes: 5
         env:
           E2E_BASE_URL: ${{ env.SITE_URL }}
@@ -247,7 +247,7 @@ jobs:
           # Failure screenshots (playwright.config: screenshot only-on-failure)
           # land in smoke-reports/ so the next step can upload them; without
           # them a one-off failure here cannot be explained after the fact.
-          npx --no-install playwright test e2e/icon-proportions.spec.ts \
+          npx --no-install playwright test e2e/icon-proportions.spec.ts e2e/cruise-list-budget.spec.ts \
             --project=chromium --no-deps --workers=1 --retries=0 --reporter=list \
             --output=smoke-reports/test-results
           verify_build after
