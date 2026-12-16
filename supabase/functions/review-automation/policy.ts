@@ -162,7 +162,9 @@ export function decide(context: Context, evaluation: Evaluation) {
     ? approvalStrong(name)
     : a[name].confidence >= threshold && a[name].probabilities[a[name].choice] >= threshold
   const supportKey = candidate ? `support_${candidate.id}` : 'support'
-  if (!candidate || a[supportKey]?.choice !== 'supported' || a.support.choice !== 'supported' || a.risk.choice !== 'routine' || !['decision', 'support', 'risk', supportKey].every(strong)) {
+  // Broad support catches contradictions; exact-action support supplies approval certainty.
+  const certaintyChecks = approving ? ['decision', 'risk', supportKey] : ['decision', 'support', 'risk', supportKey]
+  if (!candidate || a[supportKey]?.choice !== 'supported' || a.support.choice !== 'supported' || a.risk.choice !== 'routine' || !certaintyChecks.every(strong)) {
     return { candidate: null, blocker: a.support.choice === 'missing' ? 'missing_source' : a.support.choice === 'conflicting' ? 'conflicting_identity' : a.risk.choice !== 'routine' ? 'protected_review' : 'insufficient_confidence' }
   }
   return { candidate, blocker: null }
