@@ -288,6 +288,12 @@ Entity-type resolution does not certify current opening hours or move/close a bu
 | Werk Room (`1d9e2bd7-9489-465a-a525-d77a8ab6477b`) | Retain physical facility | [Source](https://www.werkroom.pt/) | Operator publishes public film, workshop and cabaret events within exact saved Werk Room premises. |
 | Yorkshire MESMAC (`556bdefb-daa0-4504-8974-fc436bc3a168`) | Retain physical facility | [Source](https://www.nhs.uk/services/service-directory/mesmac-leeds/N10507602) | NHS explicitly identifies free drop-in sexual-health testing facility at exact saved Blayds Yard premises. |
 
+## Additional related copy
+
+The primary-location check found another HOSI office copy outside the 375-case cohort: `69343fb0-f6c1-41ee-87a3-9b0997032021`, “Homosexuelle Initiative (HOSI) Wien”. Its saved description explicitly identifies an organization; the [operator identifies the office within Gugg](https://hosiwien.at/kontakt/). It still serves as the canonical organization's primary venue. Retire this copy too, reuse the existing organization and let its surviving owned Gugg facility remain a physical location. This adds one organization retirement without changing the 268/375 cohort result.
+
+This one manifest entry explicitly opts into an absent entity-review flag. Its complete venue/source and canonical-organization fingerprints must match, and it cannot override an existing review decision. Unflagged records remain untouched by default.
+
 ## Cases held for further review
 
 Missing independent evidence or unresolved identity/address conflicts prevent a safe decision. These records keep existing publication and review state. Panteres Grogues illustrates why a sports-club name or registration office alone cannot override independent community-centre source evidence.

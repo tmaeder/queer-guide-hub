@@ -231,13 +231,16 @@ do $restore$begin assert (select primary_venue_id=(select v from fixture where n
 -- SETUP REMAINING REVIEW HERE --
 -- Follow-up review: explicit canonical identities, aliases and a geographic label.
 insert into fixture select n,md5('remaining-v'||n)::uuid,md5('remaining-o'||n)::uuid,null,null
-from generate_series(26,39)n;
+from generate_series(26,43)n;
 insert into venues(id,name,category,address,city_id,country_id,organization_id,enrichment_status,needs_attention)
 select v,'Remaining case '||n,'community_center','12 Shared Street',md5(case when n=38 then 'Other city' else 'Berlin' end)::uuid,
  md5(case when n=37 then 'FR' else 'DE' end)::uuid,
  case when n=36 then o when n=39 then (select identity.o from fixture identity where identity.n=29) end,
  '{"entity_type_review":{"status":"review"},"other_question":{"status":"review"}}',true
 from fixture where n>=26;
+update venues set enrichment_status=enrichment_status-'entity_type_review'where id in(select v from fixture where n in(40,41,43));
+update venues set enrichment_status=jsonb_set(enrichment_status,'{entity_type_review,status}','"resolved"')where id=(select v from fixture where n=42);
+update venues set enrichment_status=enrichment_status||'{"nonvenue_candidate":{"status":"rejected"}}'where id=(select v from fixture where n=43);
 insert into organizations(id,name,roles,country_id,city_id)
 select o,'Reviewed national identity '||n,array['support'],case when n=30 then md5('FR')::uuid else md5('DE')::uuid end,
  case when n=36 then md5('Berlin')::uuid end from fixture where n in(29,30,31,36);
@@ -259,11 +262,12 @@ select jsonb_build_object('id',v.id,'name',v.name,'decision',case when f.n in(27
  'reason','Operator source proof','evidence_url',s.source_url,'source_url',s.source_url,
  'organization_alias_of',case when f.n in(28,37,38,39)then (select anchor.v from fixture anchor where anchor.n=26)
   when f.n=34 then (select anchor.v from fixture anchor where anchor.n=35) end,
- 'canonical_organization_id',case when f.n=36 then (select identity.o from fixture identity where identity.n=29)
+ 'allow_unflagged',f.n in(40,42,43),
+ 'canonical_organization_id',case when f.n in(36,40)then (select identity.o from fixture identity where identity.n=29)
   when f.n in(29,30,31)then f.o end,
  'organization_fingerprint',(select md5(jsonb_build_object('name',o.name,'city_id',o.city_id,'country_id',o.country_id,
   'website',o.website,'duplicate_of_id',o.duplicate_of_id)::text) from organizations o
-  where o.id=case when f.n=36 then (select identity.o from fixture identity where identity.n=29) else f.o end),
+  where o.id=case when f.n in(36,40)then (select identity.o from fixture identity where identity.n=29) else f.o end),
  'fingerprint',md5(jsonb_build_object('name',v.name,'category',v.category,'address',v.address,'description',v.description,'website',v.website,
  'organization_id',v.organization_id,'city_id',v.city_id,'country_id',v.country_id,
  'sources',(select jsonb_agg(jsonb_build_object('source',x.source_slug,'source_id',x.source_entity_id,'url',x.source_url,'payload',x.payload)order by x.id)
@@ -276,9 +280,9 @@ create table remaining_before as select id,to_jsonb(v) before_row from venues v 
 do $remaining$
 declare fixture_number integer;r venues;
 begin
- for fixture_number in 26..39 loop
+ for fixture_number in 26..43 loop
   select * into r from venues where id=(select v from fixture where n=fixture_number);
-  if fixture_number in(26,28,29,32)then
+  if fixture_number in(26,28,29,32,40)then
    assert r.review_status='archived'and not r.seo_indexable,'Remaining false venue published';
    assert r.enrichment_status#>>'{entity_type_review,resolution}'='remaining_directory_listing_repair','Follow-up decision missing';
    assert r.enrichment_status#>'{directory_entity_repair,before}'=(select before_row from remaining_before where id=r.id),'Follow-up snapshot missing';

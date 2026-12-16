@@ -1,5 +1,6 @@
 -- Follow-up source review of the remaining 375 directory-identity cases.
 -- 268 supported decisions; 107 unresolved/source-conflicting records remain in review.
+-- One separately fingerprinted HOSI office copy outside that cohort is also retired.
 -- Existing guard DDL stays untouched, avoiding long AccessExclusive locks on import/organization tables.
 -- Source, venue and explicitly reused organization fingerprints must still match.
 set local lock_timeout='5s';
@@ -275,14 +276,16 @@ select * from jsonb_to_recordset($reviewed$[
 {"id":"4a10193f-b1d9-4344-a634-3820a4a49391","name":"We Are Family","decision":"physical_venue","kind":"venue","reason":"Operator confirms physical community center and Closet Case public thrift shop on saved Reynolds Avenue.","evidence_url":"https://waf.org/contact-us","source_url":"https://www.gayout.com/usa-canada/united-states/charleston/organizations/we-are-family-charleston","fingerprint":"461cfe9f5a968ecaae95fb3bac1363ce"},
 {"id":"abfd5aea-4cf4-4c85-885c-713c4b8aed82","name":"WearProud – Sunderland LGBT+ Network","decision":"physical_venue","kind":"venue","reason":"Operator publishes regular onsite social activity sessions at exact saved Moor Terrace suite.","evidence_url":"https://wearproud.org/","source_url":"https://www.gayout.com/europe/united-kingdom/sunderland/organizations/wearproud-sunderland-lgbt-network","fingerprint":"8c5a4b37811a61264490b47ec22567c2"},
 {"id":"1d9e2bd7-9489-465a-a525-d77a8ab6477b","name":"Werk Room","decision":"physical_venue","kind":"venue","reason":"Operator publishes public film, workshop and cabaret events within exact saved Werk Room premises.","evidence_url":"https://www.werkroom.pt/","source_url":"https://www.gayout.com/europe/portugal/algarve/organizations/werk-room-faro","fingerprint":"541e9a2176ca3e3c802fb04e8277f5bc"},
-{"id":"556bdefb-daa0-4504-8974-fc436bc3a168","name":"Yorkshire MESMAC","decision":"physical_venue","kind":"venue","reason":"NHS explicitly identifies free drop-in sexual-health testing facility at exact saved Blayds Yard premises.","evidence_url":"https://www.nhs.uk/services/service-directory/mesmac-leeds/N10507602","source_url":"https://www.gayout.com/europe/united-kingdom/leeds/organizations/yorkshire-mesmac-leeds","fingerprint":"086bd1868c6477575fe0a457f2d49b4d"}
+{"id":"556bdefb-daa0-4504-8974-fc436bc3a168","name":"Yorkshire MESMAC","decision":"physical_venue","kind":"venue","reason":"NHS explicitly identifies free drop-in sexual-health testing facility at exact saved Blayds Yard premises.","evidence_url":"https://www.nhs.uk/services/service-directory/mesmac-leeds/N10507602","source_url":"https://www.gayout.com/europe/united-kingdom/leeds/organizations/yorkshire-mesmac-leeds","fingerprint":"086bd1868c6477575fe0a457f2d49b4d"},
+{"id":"69343fb0-f6c1-41ee-87a3-9b0997032021","name":"Homosexuelle Initiative (HOSI) Wien","decision":"nonvenue","kind":"organization","reason":"Official operator identifies office within separately named Gugg cafe. This additional organization copy is still its owner's primary venue; preserve the proper Gugg facility records.","evidence_url":"https://hosiwien.at/kontakt/","source_url":"https://www.gayout.com/europe/austria/vienna/gay-heritage/hosi-wien","fingerprint":"b12da6ab540ca17f66f772d996d60f73","canonical_organization_id":"3d1cd3d8-4f99-4cd2-a63b-ab1a16a82a43","organization_fingerprint":"cd7e3a3b587b5e01e915ac23cc2e7336","allow_unflagged":true}
 ]$reviewed$::jsonb)
- as d(id uuid,name text,decision text,kind text,reason text,evidence_url text,source_url text,fingerprint text,evidence_address text,canonical_organization_id uuid,organization_fingerprint text,organization_alias_of uuid);
+ as d(id uuid,name text,decision text,kind text,reason text,evidence_url text,source_url text,fingerprint text,evidence_address text,canonical_organization_id uuid,organization_fingerprint text,organization_alias_of uuid,allow_unflagged boolean);
 create unique index on _reviewed_directory_decisions(id);
 create temp table _reviewed_directory_current on commit drop as
 select d.* from _reviewed_directory_decisions d join public.venues v on v.id=d.id
 where v.duplicate_of_id is null and v.review_status<>'archived'
- and v.enrichment_status#>>'{entity_type_review,status}'='review'
+ and (v.enrichment_status#>>'{entity_type_review,status}'='review'
+  or (d.allow_unflagged and not coalesce(v.enrichment_status,'{}')?'entity_type_review'))
  and coalesce(v.enrichment_status#>>'{nonvenue_candidate,status}','')<>'rejected'
  and exists(select 1 from public.venue_sources s where s.venue_id=v.id and s.source_url=d.source_url)
  and (d.canonical_organization_id is null or exists(
