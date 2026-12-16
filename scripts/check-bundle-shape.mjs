@@ -172,7 +172,10 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 // UI strings grows it (809KB / 216KB Brotli after the profile pages moved onto
 // t()). That is string data, not code; the Brotli budget, which is what the
 // visitor downloads, is unchanged.
-const STARTUP_RAW_KB = 840;
+// Raised 840 -> 860KB on 2026-12-16 for the same reason: the cruise owner
+// strings (ownership.cruises.*) took the chunk to 841KB raw while Brotli stayed
+// at 225KB of its 230KB. The Brotli budget is unchanged again.
+const STARTUP_RAW_KB = 860;
 const STARTUP_BROTLI_KB = 230;
 for (const file of files.filter((name) => /^app-startup-.*\.js$/.test(name))) {
   const source = readFileSync(join(dist, file));
