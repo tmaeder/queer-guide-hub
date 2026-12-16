@@ -313,6 +313,28 @@ describe('editing the current profile photo', () => {
     expect(screen.queryByRole('button', { name: 'Edit current photo' })).not.toBeInTheDocument();
   });
 
+  it('loads archived storage photos from their displayed R2 mirror', async () => {
+    const legacyUrl = 'https://project.supabase.co/storage/v1/object/public/avatars/old.webp';
+    const mirroredUrl =
+      'https://img.queer.guide/r/aHR0cHM6Ly9wcm9qZWN0LnN1cGFiYXNlLmNvL3N0b3JhZ2UvdjEvb2JqZWN0L3B1YmxpYy9hdmF0YXJzL29sZC53ZWJw';
+    vi.mocked(fetch).mockImplementation(
+      async (input) =>
+        ({
+          ok: input === mirroredUrl,
+          blob: async () => currentPhoto,
+        }) as Response,
+    );
+    render(<AvatarChooser email="a@b.c" currentUrl={legacyUrl} onSave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit current photo' }));
+    await screen.findByTestId('cropper');
+    expect(fetch).toHaveBeenCalledWith(mirroredUrl, {
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: expect.any(AbortSignal),
+    });
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it('loads, crops and saves the current picture without selecting a file', async () => {
     const onSave = vi.fn();
     render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={onSave} />);
