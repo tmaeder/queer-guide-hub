@@ -50,13 +50,12 @@ test.describe('unified admin review queue', () => {
     expect(data.decisions_total).toBeGreaterThan(0);
     await expect(page.getByText('The review queue could not be loaded')).toHaveCount(0);
     if (data.total > 0) {
-      await expect(
-        page
-          .getByRole('region', { name: 'Review worklist' })
-          .getByRole('button')
-          .filter({ hasText: data.items[0].title })
-          .first(),
-      ).toBeVisible();
+      const firstRow = page
+        .getByRole('region', { name: 'Review worklist' })
+        .locator('button[aria-label]')
+        .first();
+      await expect(firstRow).toBeVisible();
+      await expect(firstRow).toContainText(data.items[0].title);
       await expect(page.getByRole('navigation', { name: 'Review queue pages' })).toBeInViewport();
       await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeInViewport();
       expect(
