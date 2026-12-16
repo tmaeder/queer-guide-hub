@@ -13,6 +13,13 @@ const text = (v: unknown) => typeof v === 'string' && v.trim() ? v.trim() : unde
 const number = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : undefined
 const website = (v: unknown) => { try { const u = new URL(String(v)); return ['http:', 'https:'].includes(u.protocol) ? String(v).trim() : undefined } catch { return undefined } }
 
+export function isEventSeries(categories: string[], description = ''): boolean {
+  if (!categories.some(c => ['clubs-parties', 'pride'].includes(c)) || categories.some(c => ['bars', 'hotels-resorts', 'cafes', 'saunas'].includes(c))) return false
+  const subject = /\b(nonprofit|organization|association|centre|center|party bar|bar|pub|nightclub|club venue|venue|club night|club|restaurant|cafe|café|party series|event series|party collective|party|festival|celebration|parade|street fair|competition|communal dinner)\b/i.exec(description.slice(0, 240))?.[1].toLowerCase()
+  return !!subject && ['party series', 'event series', 'party collective', 'party', 'club night', 'festival', 'celebration', 'parade', 'street fair', 'competition', 'communal dinner'].includes(subject)
+    && (categories.includes('pride') || /\b(series|recurring|annual|monthly|weekly|roving|rotating|collective)\b|\b(party|night)[^.!?]{0,65}\b(held at|at)\b/i.test(description.slice(0, 240)))
+}
+
 export function eventTimestamp(day: unknown, time: unknown, timezone: string | undefined): string | undefined {
   if (!text(day)) return undefined
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day)) || new Date(String(day)).toISOString().slice(0, 10) !== day) throw new Error('Invalid event date')
@@ -43,8 +50,8 @@ export function normalize(raw: SourceRecord): StagedRecord | null {
   if (!name) throw new Error('Source record is missing its name')
   const categories = Array.isArray(raw.categories) ? raw.categories.map(String) : []
   const desc = text(raw.description) ?? text(raw.tagline)
-  const series = categories.includes('clubs-parties') && /^(?:annual\b|an annual\b|a popular recurring\b|a long-running .*party|long-running .*party|monthly queer party)/i.test(desc ?? '')
-  const event = dated || categories.includes('pride') || series
+  const series = isEventSeries(categories, desc)
+  const event = dated || series
   const location: SourceRecord = { city: text(city.name), country: text(city.country_code), state: text(city.state_province), address: text(raw.address) }
   if (GEO_CORRECTIONS[id]) Object.assign(location, GEO_CORRECTIONS[id])
   const lat = number(raw.lat), lng = number(raw.lng)
