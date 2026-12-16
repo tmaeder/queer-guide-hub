@@ -233,6 +233,7 @@ export default function FestivalDetail() {
     <SinglePage
       type="event"
       density="compact"
+      layout="experience"
       eyebrow={[t('festivals.eyebrow', 'Festivals'), typeLabel].join(' · ')}
       title={festival.name}
       status={status}
@@ -241,7 +242,7 @@ export default function FestivalDetail() {
         image ? (
           <PhotoInset
             src={image}
-            alt=""
+            alt={festival.name}
             fallbackKey={festival.id}
             fallbackEntityType="event"
             priority

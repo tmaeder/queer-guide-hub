@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search } from '@/components/icons';
+import { Search, SlidersHorizontal, ChevronDown } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -78,7 +78,10 @@ export function CruisesFilterBar({
       value={(filters[key] as string | null) ?? ALL}
       onValueChange={(v) => onChange({ ...filters, [key]: v === ALL ? null : v })}
     >
-      <SelectTrigger className="h-10 w-auto min-w-36" aria-label={label}>
+      <SelectTrigger
+        className="h-11 w-full min-w-0 border-border-hairline bg-background shadow-none"
+        aria-label={label}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -94,10 +97,25 @@ export function CruisesFilterBar({
 
   return (
     <div
-      className="flex flex-wrap items-center gap-2"
+      className="grid grid-cols-2 items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(9rem,auto)_auto]"
       role="group"
       aria-label={t('events.cruise.filters.label', 'Filter cruises')}
     >
+      <div className="relative col-span-2 lg:col-span-1">
+        <Search
+          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          type="search"
+          value={text}
+          maxLength={CRUISE_QUERY_MAX}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('events.cruise.filters.searchPlaceholder', 'Ship, operator or port')}
+          aria-label={t('events.cruise.filters.search', 'Search cruises')}
+          className="h-11 w-full border-transparent bg-transparent pl-8 shadow-none focus:bg-background"
+        />
+      </div>
       <div
         className="flex gap-1"
         role="group"
@@ -110,58 +128,62 @@ export function CruisesFilterBar({
           {t('events.cruise.filters.past', 'Past')}
         </ToggleChip>
       </div>
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          type="search"
-          value={text}
-          maxLength={CRUISE_QUERY_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t('events.cruise.filters.searchPlaceholder', 'Ship, operator or port')}
-          aria-label={t('events.cruise.filters.search', 'Search cruises')}
-          className="h-10 w-56 pl-8"
-        />
-      </div>
-      {field(
-        'month',
-        t('events.cruise.filters.anyMonth', 'Any month'),
-        (past ? pastMonths(now) : upcomingMonths(now)).map((m) => [
-          m,
-          monthFmt.format(new Date(`${m}-01T00:00:00Z`)),
-        ]),
-      )}
       {field(
         'region',
         t('events.cruise.filters.anyRegion', 'Any region'),
         CRUISE_REGIONS.map((r) => [r, t(`events.cruise.region.${r}`)]),
       )}
-      {field(
-        'type',
-        t('events.cruise.filters.anyType', 'Any type'),
-        CRUISE_SAILING_TYPES.map((s) => [s, t(`events.cruise.sailingType.${s}`)]),
-      )}
-      {field(
-        'crowd',
-        t('events.cruise.filters.anyCrowd', 'Any crowd'),
-        CRUISE_CROWDS.map((c) => [c, t(`events.cruise.crowd.${c}`)]),
-      )}
-      {field(
-        'length',
-        t('events.cruise.filters.anyLength', 'Any length'),
-        CRUISE_LENGTHS.map((l) => [l, t(`events.cruise.length.${l}`)]),
-      )}
-      {!past && (
-        <label className="inline-flex min-h-10 items-center gap-2 px-2 text-13">
-          <Switch
-            checked={filters.hideSoldOut}
-            onCheckedChange={(v) => onChange({ ...filters, hideSoldOut: v })}
+      <details
+        className="group/cruise col-span-2 lg:contents"
+        open={
+          Boolean(
+            filters.month || filters.type || filters.crowd || filters.length || filters.hideSoldOut,
+          ) || undefined
+        }
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-element px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden />
+          {t('pages.events.filters', 'Filters')}
+          <ChevronDown
+            className="h-4 w-4 transition-transform group-open/cruise:rotate-180"
+            aria-hidden
           />
-          {t('events.cruise.filters.hideSoldOut', 'Hide sold out')}
-        </label>
-      )}
+        </summary>
+        <div className="col-span-full grid gap-4 border-t border-border-hairline p-4 sm:grid-cols-2 lg:grid-cols-3">
+          {field(
+            'month',
+            t('events.cruise.filters.anyMonth', 'Any month'),
+            (past ? pastMonths(now) : upcomingMonths(now)).map((m) => [
+              m,
+              monthFmt.format(new Date(`${m}-01T00:00:00Z`)),
+            ]),
+          )}
+          {field(
+            'type',
+            t('events.cruise.filters.anyType', 'Any type'),
+            CRUISE_SAILING_TYPES.map((s) => [s, t(`events.cruise.sailingType.${s}`)]),
+          )}
+          {field(
+            'crowd',
+            t('events.cruise.filters.anyCrowd', 'Any crowd'),
+            CRUISE_CROWDS.map((c) => [c, t(`events.cruise.crowd.${c}`)]),
+          )}
+          {field(
+            'length',
+            t('events.cruise.filters.anyLength', 'Any length'),
+            CRUISE_LENGTHS.map((l) => [l, t(`events.cruise.length.${l}`)]),
+          )}
+          {!past && (
+            <label className="inline-flex min-h-10 items-center gap-2 px-2 text-13">
+              <Switch
+                checked={filters.hideSoldOut}
+                onCheckedChange={(v) => onChange({ ...filters, hideSoldOut: v })}
+              />
+              {t('events.cruise.filters.hideSoldOut', 'Hide sold out')}
+            </label>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

@@ -9,11 +9,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
 import { CruiseCard } from '@/components/events/CruiseCard';
 import { CruisesFilterBar } from '@/components/events/CruisesFilterBar';
-import {
-  PageContainer,
-  PAGE_BLEED_MOBILE,
-  STICKY_UNDER_HEADER,
-} from '@/components/layout/PageContainer';
+import { PageContainer, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import {
   EMPTY_CRUISE_FILTERS,
   cruiseFiltersToParams,
@@ -76,7 +72,7 @@ const Cruises = () => {
         <header className="flex flex-col gap-4 py-4 md:py-8">
           <EventsDirectoryNav active="cruises" />
           <div>
-            <h1 className="font-display text-headline leading-tight md:text-display">
+            <h1 className="font-display text-6xl leading-none tracking-tight md:text-8xl">
               {t('events.cruise.page.title', 'Queer cruises')}
             </h1>
             <p className="mt-2 max-w-reading text-muted-foreground">
@@ -94,7 +90,7 @@ const Cruises = () => {
         </header>
 
         <div
-          className={`sticky ${STICKY_UNDER_HEADER} z-20 ${PAGE_BLEED_MOBILE} mb-8 rounded-container border-b border-border-hairline sticky-glass py-2`}
+          className={`sticky ${STICKY_UNDER_HEADER} z-20 mb-8 rounded-container border border-border-hairline bg-card p-2`}
         >
           <CruisesFilterBar filters={filters} onChange={setFilters} />
         </div>

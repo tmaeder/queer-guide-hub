@@ -6,7 +6,15 @@ import { format } from 'date-fns';
 import { PageContainer, STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import { FestivalCard } from '@/components/festivals/FestivalCard';
 import { useFestivalTypeLabels } from '@/components/festivals/useFestivalTypeLabel';
-import { ArrowRight, Calendar, MapPin, Search, X } from '@/components/icons';
+import {
+  ArrowRight,
+  Calendar,
+  MapPin,
+  Search,
+  X,
+  SlidersHorizontal,
+  ChevronDown,
+} from '@/components/icons';
 import { FilterChip } from '@/components/transit/FilterChip';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
@@ -161,7 +169,7 @@ export default function Festivals() {
         <EventsDirectoryNav active="festivals" />
         <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-end md:gap-12">
           <div className="min-w-0">
-            <h1 className="text-balance break-words font-display text-headline leading-none sm:text-display md:text-hero rtl:font-sans rtl:font-bold">
+            <h1 className="text-balance break-words font-display text-6xl leading-none tracking-tight md:text-8xl rtl:font-sans rtl:font-bold">
               {t('festivals.title', 'Festivals and Prides')}
             </h1>
             <p className="mt-4 max-w-reading text-base text-muted-foreground md:text-body-lg">
@@ -193,75 +201,10 @@ export default function Festivals() {
       </PageContainer>
 
       {/* ---- Control band: search, type, month strip ----------------------- */}
-      <div
-        className={cn(
-          'sticky z-20 overflow-hidden rounded-container border-b border-border-hairline sticky-glass',
-          STICKY_UNDER_HEADER,
-        )}
-      >
-        <PageContainer flush className="flex flex-col gap-4 py-4 md:py-4">
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label={t('festivals.editionStatus', 'Edition dates')}
-          >
-            <FilterChip
-              active={!unannounced}
-              onClick={() => setParam('status', null)}
-              label={t('festivals.upcoming', 'Upcoming')}
-            />
-            <FilterChip
-              active={unannounced}
-              onClick={() => setParam('status', 'unannounced')}
-              label={t('festivals.datesUnannounced', 'Dates unannounced')}
-            />
-          </div>
-          <details>
-            <summary className="cursor-pointer text-13 font-bold">
-              {t('festivals.locationDates', 'Location and dates')}
-              {cities.length > 0 && ` · ${params.get('cities') ?? params.get('city')}`}
-              {from && ` · ${from}`}
-              {to && ` – ${to}`}
-            </summary>
-            <div className="mt-2 flex flex-wrap items-end gap-4">
-              <label className="text-13 font-bold">
-                {t('festivals.cityFilter', 'City')}
-                <Input
-                  value={params.get('cities') ?? params.get('city') ?? ''}
-                  onChange={(e) => {
-                    setParam('cities', e.target.value || null);
-                  }}
-                  placeholder={t(
-                    'festivals.cityPlaceholder',
-                    'City, or cities separated by commas',
-                  )}
-                />
-              </label>
-              {!unannounced && (
-                <>
-                  <label className="text-13 font-bold">
-                    {t('festivals.from', 'From')}
-                    <Input
-                      type="date"
-                      value={from ?? ''}
-                      onChange={(e) => setParam('from', e.target.value || null)}
-                    />
-                  </label>
-                  <label className="text-13 font-bold">
-                    {t('festivals.to', 'To')}
-                    <Input
-                      type="date"
-                      value={to ?? ''}
-                      min={from ?? undefined}
-                      onChange={(e) => setParam('to', e.target.value || null)}
-                    />
-                  </label>
-                </>
-              )}
-            </div>
-          </details>
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-            <div className="relative md:w-80 md:shrink-0">
+      <div className={cn('sticky z-20 bg-background/95 backdrop-blur', STICKY_UNDER_HEADER)}>
+        <PageContainer flush className="flex flex-col gap-2 py-2">
+          <div className="grid gap-2 rounded-container border border-border-hairline bg-card p-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <div className="relative min-w-0">
               <Search
                 size={16}
                 aria-hidden
@@ -273,37 +216,104 @@ export default function Festivals() {
                 onChange={(e) => setParam('q', e.target.value || null)}
                 placeholder={t('festivals.searchPlaceholder', 'Festival, city or country')}
                 aria-label={t('festivals.searchLabel', 'Search festivals')}
-                className="pl-10"
+                className="h-11 border-transparent bg-transparent pl-10 shadow-none focus:bg-background"
               />
             </div>
             <div
+              className="flex flex-wrap gap-2"
               role="group"
-              aria-label={t('festivals.filterLabel', 'Type')}
-              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:pb-0"
+              aria-label={t('festivals.editionStatus', 'Edition dates')}
             >
-              {(['all', ...FESTIVAL_TYPES] as TypeFilter[]).map((v) => (
-                <FilterChip
-                  key={v}
-                  active={type === v}
-                  disabled={v !== 'all' && counts[v] === 0 && type !== v}
-                  onClick={() => setParam('type', v === 'all' ? null : v)}
-                  label={
-                    <>
-                      {typeLabel(v)}
-                      <span
-                        className={cn(
-                          'tabular-nums font-normal',
-                          type === v ? 'text-background/70' : 'text-muted-foreground',
-                        )}
-                      >
-                        {counts[v]}
-                      </span>
-                    </>
-                  }
-                  className="disabled:opacity-40"
-                />
-              ))}
+              <FilterChip
+                active={!unannounced}
+                onClick={() => setParam('status', null)}
+                label={t('festivals.upcoming', 'Upcoming')}
+              />
+              <FilterChip
+                active={unannounced}
+                onClick={() => setParam('status', 'unannounced')}
+                label={t('festivals.datesUnannounced', 'Dates unannounced')}
+              />
             </div>
+            <details
+              className="group/festivals lg:contents"
+              open={Boolean(type !== 'all' || cities.length || from || to) || undefined}
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-element px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                {t('pages.events.filters', 'Filters')}
+                <ChevronDown
+                  className="h-4 w-4 transition-transform group-open/festivals:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <div className="col-span-full space-y-4 border-t border-border-hairline p-4">
+                <div className="mt-2 flex flex-wrap items-end gap-4">
+                  <label className="text-13 font-bold">
+                    {t('festivals.cityFilter', 'City')}
+                    <Input
+                      value={params.get('cities') ?? params.get('city') ?? ''}
+                      onChange={(e) => {
+                        setParam('cities', e.target.value || null);
+                      }}
+                      placeholder={t(
+                        'festivals.cityPlaceholder',
+                        'City, or cities separated by commas',
+                      )}
+                    />
+                  </label>
+                  {!unannounced && (
+                    <>
+                      <label className="text-13 font-bold">
+                        {t('festivals.from', 'From')}
+                        <Input
+                          type="date"
+                          value={from ?? ''}
+                          onChange={(e) => setParam('from', e.target.value || null)}
+                        />
+                      </label>
+                      <label className="text-13 font-bold">
+                        {t('festivals.to', 'To')}
+                        <Input
+                          type="date"
+                          value={to ?? ''}
+                          min={from ?? undefined}
+                          onChange={(e) => setParam('to', e.target.value || null)}
+                        />
+                      </label>
+                    </>
+                  )}
+                </div>
+                <div
+                  role="group"
+                  aria-label={t('festivals.filterLabel', 'Type')}
+                  className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:pb-0"
+                >
+                  {(['all', ...FESTIVAL_TYPES] as TypeFilter[]).map((v) => (
+                    <FilterChip
+                      key={v}
+                      active={type === v}
+                      disabled={v !== 'all' && counts[v] === 0 && type !== v}
+                      onClick={() => setParam('type', v === 'all' ? null : v)}
+                      label={
+                        <>
+                          {typeLabel(v)}
+                          <span
+                            className={cn(
+                              'tabular-nums font-normal',
+                              type === v ? 'text-background/70' : 'text-muted-foreground',
+                            )}
+                          >
+                            {counts[v]}
+                          </span>
+                        </>
+                      }
+                      className="disabled:opacity-40"
+                    />
+                  ))}
+                </div>
+              </div>
+            </details>
           </div>
 
           {months.length > 1 && (
