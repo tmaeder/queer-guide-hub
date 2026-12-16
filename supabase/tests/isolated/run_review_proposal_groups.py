@@ -394,6 +394,15 @@ do $$declare result jsonb; search text; calls bigint;begin
 end$$;
 """
 PAGING_BEFORE = r"""
+create temporary table before_policy as
+ select s.status,n.attempts,o.outcome,api_private.review_job_needs_input(s.status,n.attempts,o.outcome) expected
+ from unnest(array['blocked','queued','completed',null]) s(status)
+ cross join unnest(array[null,0,2,3,4]) n(attempts)
+ cross join(select jsonb_build_object('reason',r) outcome from unnest(array[
+  'source_not_authorized','missing_action_candidate','missing_source_url','missing_source',
+  'conflicting_identity','protected_review','mandatory_human_publication_review',
+  'private_consent_or_moderation','visual_evidence_requires_human_review','city_lifecycle_requires_human_review','unknown',null]) r
+  union all select null::jsonb) o;
 create temporary table before_paging(role_name text,search text,scope text,sort text,page integer,result jsonb);
 do $$declare v_role text;begin
  foreach v_role in array array['admin','moderator','editor'] loop
@@ -410,6 +419,13 @@ do $$declare v_role text;begin
 end$$;
 """
 PAGING_CHECKS = r"""
+do $$begin
+ if exists(select 1 from before_policy where expected is distinct from api_private.review_job_needs_input(status,attempts,outcome))
+ then raise exception 'Human escalation policy changed';end if;
+ if has_function_privilege('authenticated','api_private.review_job_needs_input(text,integer,jsonb)','execute')
+ or not has_function_privilege('service_role','api_private.review_job_needs_input(text,integer,jsonb)','execute')
+ then raise exception 'Escalation helper privileges changed';end if;
+end$$;
 do $$declare expected record;begin
  for expected in select * from before_paging loop
   perform set_config('test.role',expected.role_name,false);
@@ -461,6 +477,9 @@ set test.role='admin';
 """
 translation = (ROOT / 'supabase/migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
 translation = re.search(r'create or replace function public.merge_i18n_translation\([\s\S]*?\$fn\$;', translation).group()
+job_policy = (ROOT / 'supabase/migrations/99991797263300_review_summary_shared_snapshot.sql').read_text()
+job_policy = re.search(r'create or replace function api_private.review_job_needs_input\([\s\S]*?\$fn\$;', job_policy).group()
+job_policy += "revoke all on function api_private.review_job_needs_input(text,integer,jsonb) from public,anon,authenticated;grant execute on function api_private.review_job_needs_input(text,integer,jsonb) to service_role;"
 with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
     data = str(Path(tmp) / 'data')
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
@@ -469,7 +488,7 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
           input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + SNAPSHOT_BEFORE
           + CONCURRENCY_MIGRATION.read_text()
-          + PAGING_BEFORE
+          + job_policy + PAGING_BEFORE
           + PAGING_MIGRATION.read_text()
           + SNAPSHOT_AFTER + PAGING_CHECKS + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
         if result.returncode:

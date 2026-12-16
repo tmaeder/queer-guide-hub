@@ -39,6 +39,111 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('loads only the visible workspace and fetches missing automation data after a queue page', async () => {
+    const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: vi.fn().mockResolvedValue({
+        data:
+          name === 'get_admin_review_grouped_summary'
+            ? { ...page, machine_decided_24h: 23, source_health: [] }
+            : page,
+        error: null,
+      }),
+    }));
+    const { result, rerender } = renderHook(
+      ({ automation }) => ({
+        queue: useAdminReview(
+          { queues: null, search: '', scope: 'human', sort: 'age', page: 1 },
+          !automation,
+        ),
+        machine: useReviewMachineActivity(automation),
+      }),
+      { wrapper: Wrapper, initialProps: { automation: false } },
+    );
+    await waitFor(() => expect(result.current.queue.isSuccess).toBe(true));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+    ]);
+    rerender({ automation: true });
+    await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(23));
+    rerender({ automation: false });
+    await waitFor(() => expect(result.current.queue.isSuccess).toBe(true));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+      'get_admin_review_grouped_summary',
+    ]);
+  });
+  it('does not load queue rows on an initial automation visit', async () => {
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: { updated_at: '2026-12-16T00:00:00Z', machine_decided_24h: 3, source_health: [] },
+        error: null,
+      }),
+    });
+    const { result } = renderHook(
+      () => ({
+        queue: useAdminReview(
+          { queues: null, search: '', scope: 'human', sort: 'age', page: 1 },
+          false,
+        ),
+        machine: useReviewMachineActivity(true),
+      }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(3));
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_grouped_summary');
+  });
+  it('recovers summary timeouts and shares the read cooldown with the worklist', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const summary = {
+      updated_at: '2026-12-16T00:00:00Z',
+      machine_decided_24h: 3,
+      source_health: [],
+    };
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: vi
+        .fn()
+        .mockResolvedValue(
+          name === 'get_admin_review_grouped_summary'
+            ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
+            : { data: summary, error: null },
+        ),
+    }));
+    const { result } = renderHook(() => useReviewMachineActivity(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.data?.decided24h).toBe(3));
+    expect(
+      client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
+    ).toBeGreaterThan(Date.now() + 4 * 60_000);
+    await act(async () => {
+      await result.current.refetch();
+    });
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_summary',
+      'get_admin_review_work_summary',
+      'get_admin_review_work_summary',
+    ]);
+  });
+  it('cancels an unfinished queue request when switching to automation', async () => {
+    let captured: AbortSignal | undefined;
+    mocks.rpc.mockReturnValue({
+      abortSignal: (signal: AbortSignal) => {
+        captured = signal;
+        return new Promise(() => {});
+      },
+    });
+    const { rerender } = renderHook(
+      ({ enabled }) =>
+        useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 }, enabled),
+      { wrapper: Wrapper, initialProps: { enabled: true } },
+    );
+    await waitFor(() => expect(captured).toBeDefined());
+    rerender({ enabled: false });
+    await waitFor(() => expect(captured?.aborted).toBe(true));
+  });
   it('opens the full content group from an old suggestion bookmark', async () => {
     const group = { id: 'group', queue_type: 'review-group', meta: {} };
     mocks.mutateRpc.mockImplementation(async (name: string) => ({

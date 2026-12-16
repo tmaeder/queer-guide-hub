@@ -2,6 +2,16 @@
 begin;
 set local lock_timeout='5s';
 
+-- Bind names at creation so the pure policy can inline into worklist scans.
+create or replace function api_private.review_job_needs_input(p_status text,p_attempts integer,p_outcome jsonb)
+returns boolean language sql immutable
+return coalesce(p_status='blocked' and (
+ p_outcome->>'reason'=any(array[
+  'source_not_authorized','missing_action_candidate','missing_source_url','missing_source',
+  'conflicting_identity','protected_review','mandatory_human_publication_review',
+  'private_consent_or_moderation','visual_evidence_requires_human_review',
+  'city_lifecycle_requires_human_review']) or p_attempts>=3),false);
+
 create or replace function api_private.review_proposal_group_title(p_spec jsonb,p_fallback text)
 returns text language plpgsql stable set search_path='' as $fn$
 declare v_title text;v_target_id uuid;

@@ -121,12 +121,12 @@ export interface ReviewFilters {
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
-export function useAdminReview(filters: ReviewFilters) {
+export function useAdminReview(filters: ReviewFilters, enabled = true) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ['admin-review', user?.id, filters],
-    enabled: !!user?.id,
+    enabled: enabled && !!user?.id,
     queryFn: async ({ signal }): Promise<ReviewPage> => {
       const args = {
         p_queue_types: filters.queues,
@@ -232,6 +232,14 @@ export function useAdminReview(filters: ReviewFilters) {
     enabled: false,
     staleTime: Infinity,
   });
+  useEffect(() => {
+    if (!enabled) {
+      const queryKey = ['admin-review', user?.id, filters];
+      const request = qc.getQueryCache().find({ queryKey, exact: true });
+      if (request?.state.fetchStatus === 'fetching' && !request.isActive())
+        void qc.cancelQueries({ queryKey, exact: true });
+    }
+  }, [enabled, user?.id, filters, qc]);
   return { ...query, summary: summary.data ?? query.data };
 }
 export interface ReviewDecision {
@@ -571,8 +579,13 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  let response = await untypedSupabase.rpc('get_admin_review_grouped_summary').abortSignal(signal);
-  if (response.error?.code === 'PGRST202') {
+  const groupedRetryKey = ['admin-review-grouped-read-retry-at', queryKey[1]];
+  const useGrouped = Date.now() >= (client.getQueryData<number>(groupedRetryKey) ?? 0);
+  let response = await untypedSupabase
+    .rpc(useGrouped ? 'get_admin_review_grouped_summary' : 'get_admin_review_work_summary')
+    .abortSignal(signal);
+  if (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? '')) {
+    client.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
     response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
   }
   const { data, error } = response;
@@ -597,7 +610,7 @@ export function useAdminReviewSummary(enabled = true) {
     queryKey: ['admin-review-summary', user?.id],
     enabled: enabled && !!user?.id,
     queryFn: fetchReviewSummary,
-    staleTime: 30_000,
+    staleTime: (query) => (query.state.data?.source_health === undefined ? 0 : 30_000),
     refetchInterval: 5 * 60_000,
   });
   useEffect(() => {
@@ -669,8 +682,8 @@ export function useSelectedReviewItem(
 }
 
 /** Queue counts and machine activity share one authorized summary request. */
-export function useReviewMachineActivity() {
-  const query = useAdminReviewSummary();
+export function useReviewMachineActivity(enabled = true) {
+  const query = useAdminReviewSummary(enabled);
   const summary = query.data;
   return {
     ...query,
