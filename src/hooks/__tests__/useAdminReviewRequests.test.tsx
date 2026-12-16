@@ -144,6 +144,38 @@ describe('review requests', () => {
     rerender({ enabled: false });
     await waitFor(() => expect(captured?.aborted).toBe(true));
   });
+  it('does not repeat summary timeouts through the global retry policy', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 3, retryDelay: 0 } } });
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: null,
+        error: { code: '57014', message: 'Statement timeout' },
+      }),
+    });
+    const { result } = renderHook(() => useReviewMachineActivity(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ code: '57014' });
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_summary',
+      'get_admin_review_work_summary',
+    ]);
+  });
+  it('does not fall back after a summary permission refusal', async () => {
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: null,
+        error: { code: '42501', message: 'Staff access required' },
+      }),
+    });
+    const { result } = renderHook(() => useReviewMachineActivity(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ code: '42501' });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_grouped_summary');
+  });
   it('opens the full content group from an old suggestion bookmark', async () => {
     const group = { id: 'group', queue_type: 'review-group', meta: {} };
     mocks.mutateRpc.mockImplementation(async (name: string) => ({
