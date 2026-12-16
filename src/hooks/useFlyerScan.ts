@@ -61,6 +61,19 @@ async function enrichFnError(fnError: unknown): Promise<Error & { status?: numbe
 }
 
 /** Keep scanned URLs only when they validate; otherwise drop to avoid pre-filling garbage. */
+/** A readable reason for a failed `community_submissions` insert. */
+export function submissionErrorMessage(error: {
+  message?: string;
+  code?: string;
+  details?: string | null;
+}): string {
+  const message = error.message?.trim() ?? '';
+  const badUrl = message.match(/invalid_url:([a-z_]+)/i);
+  if (badUrl) return `The link in "${badUrl[1]}" is not a valid public web address.`;
+  if (message) return error.code ? `${message} (${error.code})` : message;
+  return error.code ? `Submission rejected (${error.code})` : 'Submission rejected';
+}
+
 function safeScannedUrl(value: unknown): string | undefined {
   if (typeof value !== 'string' || !value.trim()) return undefined;
   const result = normalizeAndValidateUrl(value);
@@ -1023,7 +1036,10 @@ export function useFlyerScan(options: UseFlyerScanOptions = {}) {
         .from('community_submissions' as 'venues')
         .insert(payload as never)
         .select('id, content_type, data');
-      if (error) throw error;
+      // PostgREST returns its error as a plain object, not an Error, so a
+      // caller testing `instanceof Error` would show a generic "try again"
+      // and the real reason (a rejected URL, a policy, a trigger) is lost.
+      if (error) throw new Error(submissionErrorMessage(error));
       const insertedRows = (
         (data ?? []) as unknown as {
           id: string;
