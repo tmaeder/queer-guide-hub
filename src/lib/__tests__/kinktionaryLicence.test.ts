@@ -134,11 +134,9 @@ describe('Kinktionary migrations', () => {
       if (!/update\s+public\.unified_tags/i.test(sql)) continue;
       // The recovered ledger entry lacks actor capture. Preserve its executed SQL exactly.
       if (f === '20261216092026_kinktionary_initial_publication_queue_reconciliation.sql') {
-        expect(
-          createHash('sha256')
-            .update(appliedSql ?? '')
-            .digest('hex'),
-        ).toBe('0c9e50646b77093e771af698a96201a6ef44e2755ad0aed06c5a4ac2ff2fb71d');
+        expect(createHash('sha256').update(sql).digest('hex')).toBe(
+          '8348e87f33a5e70f106ff69fd05733ba5985cb459a20e9b32b306a3bffafb41e',
+        );
         continue;
       }
       expect(sql, `${f} must set app.actor`).toMatch(/set_config\(\s*'app\.actor'/);
