@@ -91,7 +91,81 @@ describe('review requests', () => {
       { wrapper: Wrapper },
     );
     await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ code: '42501' });
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+  it('keeps filters and cancellation on timeout fallback, then probes grouping after cooldown', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    const signals: AbortSignal[] = [];
+    let groupedTimeout = true;
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: vi.fn((signal: AbortSignal) => {
+        signals.push(signal);
+        return Promise.resolve(
+          name === 'get_admin_review_grouped_worklist' && groupedTimeout
+            ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
+            : { data: page, error: null },
+        );
+      }),
+    }));
+    const { result, rerender } = renderHook(
+      ({ search }) =>
+        useAdminReview({ queues: ['tags'], search, scope: 'human', sort: 'age', page: 2 }),
+      {
+        initialProps: { search: 'first' },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    await waitFor(() => expect(result.current.data).toEqual(page));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+      'get_admin_review_worklist',
+    ]);
+    expect(mocks.rpc.mock.calls[1][1]).toEqual({
+      p_queue_types: ['tags'],
+      p_search: 'first',
+      p_scope: 'human',
+      p_sort: 'age',
+      p_page: 2,
+      p_per_page: 50,
+    });
+    expect(signals[1]).toBe(signals[0]);
+    expect(
+      client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
+    ).toBeGreaterThan(Date.now() + 4 * 60_000);
+    groupedTimeout = false;
+    rerender({ search: 'second' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+      'get_admin_review_worklist',
+      'get_admin_review_worklist',
+    ]);
+    client.setQueryData(['admin-review-grouped-read-retry-at', 'staff'], Date.now() - 1);
+    rerender({ search: 'third' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.rpc.mock.lastCall?.[0]).toBe('get_admin_review_grouped_worklist');
+  });
+  it('surfaces native fallback timeouts without repeating expensive reads', async () => {
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: null,
+        error: { code: '57014', message: 'Statement timeout' },
+      }),
+    });
+    const { result } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toMatchObject({ code: '57014' });
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+      'get_admin_review_worklist',
+    ]);
   });
   it('names queued guides and shares their batched records with the preview cache', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
