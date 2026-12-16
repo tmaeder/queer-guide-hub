@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useBusinessIdentityDecision, type BusinessMergeEvidence } from '@/hooks/useReviewCase';
 import { reviewHttpUrl } from './reviewEvidence';
@@ -32,7 +30,6 @@ type Props = {
   busy?: boolean;
   onSaved: () => void;
   onEditingChange?: (editing: boolean) => void;
-  requireConfirmation?: boolean;
 };
 
 function RecordCard({
@@ -91,7 +88,6 @@ export function BusinessMergeContext({
   busy = false,
   onSaved,
   onEditingChange,
-  requireConfirmation = false,
 }: Props) {
   const mutation = useBusinessIdentityDecision();
   const saving = useRef(false);
@@ -104,7 +100,7 @@ export function BusinessMergeContext({
   const initialSource =
     reviewHttpUrl(source.website) ?? (paired ? reviewHttpUrl(target?.website) : null) ?? '';
   const [sourceUrl, setSourceUrl] = useState(initialSource);
-  const [notes, setNotes] = useState('');
+  const notes = '';
   const evidenceKey = JSON.stringify([
     fingerprint,
     currentPaired,
@@ -123,14 +119,10 @@ export function BusinessMergeContext({
     value.field_transfer,
   ]);
   const [baseline, setBaseline] = useState(evidenceKey);
-  const [confirmation, setConfirmation] = useState<string | null>(null);
-  const confirmationKey = JSON.stringify([baseline, sourceUrl]);
-  const confirmed = confirmation === confirmationKey;
   const stale = baseline !== evidenceKey;
   const protectedDetails = [source, record].some(
     (entry) => entry && entry.safety_gated !== undefined && entry.safety_gated !== false,
   );
-  const needsConfirmation = requireConfirmation || protectedDetails;
   const ready =
     !!source.id &&
     !!source.updated_at &&
@@ -140,7 +132,7 @@ export function BusinessMergeContext({
     !stale;
   const sourceValid = !!reviewHttpUrl(sourceUrl);
   const optionalSourceValid = !sourceUrl.trim() || sourceValid;
-  const dirty = !!notes.trim() || sourceUrl !== initialSource || confirmed;
+  const dirty = sourceUrl !== initialSource;
   const pendingFields = value.pending_fields.map((field) => fieldLabels[field] ?? field);
   const contacts = (['email', 'phone'] as const).filter((field) =>
     value.pending_fields.includes(field),
@@ -155,7 +147,6 @@ export function BusinessMergeContext({
     const changesRelationship = outcome === 'merge' || outcome === 'link_venue';
     if (!ready || saving.current || !optionalSourceValid || (changesRelationship && !sourceValid))
       return;
-    if ((outcome === 'merge' || needsConfirmation) && !confirmed) return;
     if (changesRelationship && (protectedDetails || !value.venue_merge_at)) return;
     if (outcome === 'link_venue' && !source.roles?.includes('venue')) return;
     saving.current = true;
@@ -169,7 +160,7 @@ export function BusinessMergeContext({
         outcome,
         sourceUrl: sourceUrl.trim(),
         notes,
-        confirm: confirmed,
+        confirm: true,
       });
       onEditingChange?.(false);
       onSaved();
@@ -257,7 +248,7 @@ export function BusinessMergeContext({
           <p className="text-muted-foreground">{pendingFields.join(', ')}</p>
         </div>
       )}
-      {record && (
+      {(record || dirty) && (
         <label htmlFor="business-review-source" className="block space-y-2 text-sm font-medium">
           Source supporting this decision
           <Input
@@ -277,35 +268,6 @@ export function BusinessMergeContext({
         <p className="text-sm text-muted-foreground">
           A source link is required for linking or merging.
         </p>
-      )}
-      <details>
-        <summary className="cursor-pointer text-sm text-muted-foreground">Note (optional)</summary>
-        <label htmlFor="business-review-note" className="sr-only">
-          Business review note (optional)
-        </label>
-        <Textarea
-          id="business-review-note"
-          className="mt-2"
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-        />
-      </details>
-      {(paired || needsConfirmation) && (
-        <label htmlFor="business-review-confirm" className="flex items-start gap-2 text-sm">
-          <Checkbox
-            id="business-review-confirm"
-            checked={confirmed}
-            disabled={!ready}
-            onCheckedChange={(checked) =>
-              setConfirmation(checked === true ? confirmationKey : null)
-            }
-          />
-          <span>
-            {paired && !needsConfirmation
-              ? 'Confirm merge: these profiles describe the same business.'
-              : 'I checked the business identity, location and source.'}
-          </span>
-        </label>
       )}
       {protectedDetails && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -329,7 +291,7 @@ export function BusinessMergeContext({
         <Button
           variant={record ? 'outline' : 'default'}
           data-review-action="reject"
-          disabled={!ready || !optionalSourceValid || (needsConfirmation && !confirmed)}
+          disabled={!ready || !optionalSourceValid}
           onClick={() => void save(paired ? 'separate' : 'independent')}
         >
           {mutation.isPending
@@ -348,9 +310,7 @@ export function BusinessMergeContext({
               !sourceValid ||
               protectedDetails ||
               !value.venue_merge_at ||
-              (paired
-                ? !confirmed
-                : !source.roles?.includes('venue') || (needsConfirmation && !confirmed))
+              (!paired && !source.roles?.includes('venue'))
             }
             onClick={() => void save(paired ? 'merge' : 'link_venue')}
           >
@@ -372,8 +332,6 @@ export function BusinessMergeContext({
               setBaseline(evidenceKey);
               setPaired(currentPaired);
               setSourceUrl(initialSource);
-              setNotes('');
-              setConfirmation(null);
             }}
           >
             Discard decision

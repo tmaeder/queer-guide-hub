@@ -154,7 +154,7 @@ export function RepairSteps({
       {!sources.length && record && !context.isLoading && !context.isError && (
         <p className="text-sm text-muted-foreground">
           No organiser or ticket link is recorded. Find an official source before adding details;
-          otherwise leave this open or accept a permitted exception with a note.
+          otherwise leave this open or accept a permitted exception.
         </p>
       )}
       {context.isLoading && fieldsKey ? (

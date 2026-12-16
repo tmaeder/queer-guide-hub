@@ -49,6 +49,7 @@ it('confirms verified place with one click and no note', async () => {
   render(
     <CityIdentityReview item={item} city={city} fingerprint="fp" busy={false} onSaved={saved} />,
   );
+  expect(screen.queryByRole('textbox', { name: /note/i })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Confirm place' }));
   await waitFor(() => expect(saved).toHaveBeenCalledWith(true));
   expect(mocks.save).toHaveBeenCalledWith(
@@ -82,18 +83,18 @@ it('keeps correction inside queue and blocks stale evidence', () => {
   expect(screen.queryByText('Inline location')).toBeNull();
   expect(screen.getByRole('button', { name: 'Confirm place' })).toBeEnabled();
 });
-it('prevents archiving linked records even after confirmation', () => {
+it('prevents archiving linked records without a confirmation checkbox', () => {
   render(
     <CityIdentityReview item={item} city={city} fingerprint="fp" busy={false} onSaved={vi.fn()} />,
   );
   fireEvent.change(screen.getByRole('combobox', { name: 'Place identity outcome' }), {
     target: { value: 'archive' },
   });
-  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Archive unused placeholder' })).toBeDisabled();
   expect(mocks.save).not.toHaveBeenCalled();
 });
-it('keeps linked non-city reference hidden with explicit confirmation and optional note', async () => {
+it('keeps linked non-city reference hidden with one decision click', async () => {
   const saved = vi.fn();
   render(
     <CityIdentityReview
@@ -108,9 +109,9 @@ it('keeps linked non-city reference hidden with explicit confirmation and option
     target: { value: 'reference' },
   });
   const button = screen.getByRole('button', { name: 'Keep hidden reference' });
-  expect(button).toBeDisabled();
+  expect(button).toBeEnabled();
   expect(screen.getByText(/All 1 linked records stay in place/)).toBeVisible();
-  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   fireEvent.click(button);
   await waitFor(() => expect(saved).toHaveBeenCalledWith(true));
   expect(mocks.save).toHaveBeenCalledWith(
@@ -144,6 +145,6 @@ it('blocks hidden reference when country mismatches and condenses long descripti
   fireEvent.change(screen.getByRole('combobox', { name: 'Place identity outcome' }), {
     target: { value: 'reference' },
   });
-  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Keep hidden reference' })).toBeDisabled();
 });

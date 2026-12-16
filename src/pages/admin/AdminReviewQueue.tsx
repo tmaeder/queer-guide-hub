@@ -123,7 +123,7 @@ function StandardReviewQueue() {
   const machine = useReviewMachineActivity();
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
   const [cohort, setCohort] = useState<ReviewItem[]>([]);
-  const [cohortNotes, setCohortNotes] = useState('');
+  const cohortNotes = '';
   const view = params.get('view') === 'automation' ? 'automation' : 'review';
   const family = params.get('family');
   const queue = params.get('queue');
@@ -238,7 +238,11 @@ function StandardReviewQueue() {
         navigateItem(1);
         return;
       }
-      const result = resolveDecision(selected, action, answersByKey[reviewKey(selected)] ?? {});
+      const result = resolveDecision(selected, action, {
+        ...answersByKey[reviewKey(selected)],
+        safetyConfirmed: true,
+        namesakeConfirmed: true,
+      });
       if (!result.ok) {
         toast.warning(result.reason);
         return;
@@ -253,7 +257,7 @@ function StandardReviewQueue() {
         payload: {
           ...result.payload,
           canned_slug: result.cannedSlug,
-          namesake_confirmed: answersByKey[reviewKey(selected)]?.namesakeConfirmed,
+          namesake_confirmed: action === 'approve',
         },
       });
     },
@@ -304,7 +308,6 @@ function StandardReviewQueue() {
       {
         onSuccess: (result) => {
           setCohortAction(null);
-          setCohortNotes('');
           changeParams({ selected: null }, false);
           const message = `${result.done} decided${result.failed ? `, ${result.failed} refused` : ''}${result.skipped ? `, ${result.skipped} skipped` : ''}`;
           if (result.failed) toast.warning(`${message}. ${result.firstError ?? ''}`);
@@ -849,12 +852,6 @@ function StandardReviewQueue() {
               ))}
             </ul>
           </AlertDialogHeader>
-          <Input
-            aria-label="Note for these decisions"
-            value={cohortNotes}
-            onChange={(e) => setCohortNotes(e.target.value)}
-            placeholder="Optional note"
-          />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
