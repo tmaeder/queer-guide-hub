@@ -33,7 +33,9 @@ declare v_limit integer:=p_batch;begin return jsonb_build_object('dry_run',p_dry
 create function add_festival_fixture(n integer) returns void language plpgsql as $$
 declare eid uuid:=fixture_id('event'||n);sid uuid:=fixture_id('stage'||n);
 begin
- insert into events values(eid,'Film '||n,'2026-11-10T19:30Z',null,'Kino REX',fixture_id('edition'),fixture_id('city'),fixture_id('country'),
+ insert into events(id,title,start_date,end_date,venue_name,parent_event_id,city_id,country_id,duplicate_of_id,
+  programme_official,review_status,is_public,safety_gated,field_provenance)
+ values(eid,'Film '||n,'2026-11-10T19:30Z',null,'Kino REX',fixture_id('edition'),fixture_id('city'),fixture_id('country'),
   null,true,'approved',true,false,'{"official_source":{"url":"https://festival.example/de/film"}}');
  insert into ingestion_staging values(sid,'festival-programme','festival-programme','source'||n,'event','events','pending','pending_review',null,null,null,null,
   'duplicate','events',eid,'{}',jsonb_build_object('sourceName','festival-programme','entityType','event','sourceId','source'||n,
@@ -165,4 +167,92 @@ begin
  assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'duplicate_imports'='0', 'Localized recovery replayed';
  raise notice 'Translated city duplicates: three exact saved-label matches, bounded recurring recovery, immutable events/captures, 45 conflict/hold refusals, Unicode mismatch and malformed-label guards passed';
 end $translated_city$;
+alter table events add column data_source text default 'festival-programme';
+create table event_sources(id uuid primary key,event_id uuid references events(id),source_slug text,source_entity_id text,
+ source_url text,payload jsonb,is_primary boolean);
+select add_festival_fixture(n) from generate_series(54,83)n;
+update events set field_provenance='{}' where id in(select fixture_id('event'||n) from generate_series(54,83)n);
+insert into event_sources select fixture_id('primary-source'||n),fixture_id('event'||n),'festival-programme',
+ fixture_id('edition')::text||'|https://festival.example/film|'||n,'https://festival.example/film',
+ '{"normalized":{"metadata":{"source":"festival-programme"}},"raw":{"capture":"preserve"}}',true from generate_series(54,83)n;
+update event_sources set source_url='https://WWW.FESTIVAL.EXAMPLE/film' where id=fixture_id('primary-source55');
+update ingestion_staging set normalized_data=normalized_data||'{"manual_hold":false}' where id=fixture_id('stage56');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{metadata,editorial_review}','{"decision":"hold"}') where id=fixture_id('stage57');
+update ingestion_staging set enriched_data='{"metadata":{"manual_hold":true}}' where id=fixture_id('stage58');
+update event_sources set payload=payload||'{"metadata":{"manual_hold":false}}' where id=fixture_id('primary-source59');
+update event_sources set is_primary=false where id=fixture_id('primary-source60');
+update event_sources set source_slug='other' where id=fixture_id('primary-source61');
+update event_sources set source_entity_id=fixture_id('other-edition')::text||'|source' where id=fixture_id('primary-source62');
+update events set field_provenance='{"official_source":{"url":"https://other.example/film"}}' where id=fixture_id('event63');
+with refused(n,url) as(values(64,'https://other.example/film'),(65,'http://festival.example/film'),
+ (66,'https://user:secret@festival.example/film'),(67,'https://festival.example:444/film'))
+update event_sources x set source_url=r.url from refused r where x.id=fixture_id('primary-source'||r.n);
+insert into event_sources values(fixture_id('ambiguous-primary'),fixture_id('event68'),'other','other','https://festival.example/film','{}',true);
+update events set safety_gated=true where id=fixture_id('event69');
+update events set safety_gated=null where id=fixture_id('event70');
+update events set data_source='other' where id=fixture_id('event71');
+update event_sources set payload=payload||'{"metadata":{"requires_confirm":false}}' where id=fixture_id('primary-source72');
+update ingestion_staging set enriched_data=enriched_data||'{"human_reviewed":false}' where id=fixture_id('stage73');
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{metadata,force_review}','true') where id=fixture_id('stage74');
+update ingestion_staging set pipeline_run_id=fixture_id('live-run') where id=fixture_id('stage75');
+insert into content_revisions values('ingestion_staging',fixture_id('stage76'),'human');
+update ingestion_staging set reviewed_by=fixture_id('human') where id=fixture_id('stage77');
+update admin_review_cases set members='{}' where id=fixture_id('case78');
+update admin_review_cases set members=jsonb_build_array(jsonb_build_object('queue_type','staging','id',fixture_id('other-stage'))) where id=fixture_id('case79');
+update event_sources set payload=jsonb_set(payload,'{normalized,metadata,editorial_review}','{"decision":"hold"}') where id=fixture_id('primary-source80');
+update event_sources set payload=payload||'{"enriched":{"metadata":{"manual_review_required":true}}}' where id=fixture_id('primary-source81');
+update ingestion_staging set dedup_details='[]' where id=fixture_id('stage82');
+do $$begin assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='0','Missing ledger proof was not reproduced';end$$;
+\ir ../../migrations/99991797405325_review_festival_primary_sources.sql
+create temp table ledger_records_before as select * from events;
+create temp table ledger_sources_before as select * from event_sources;
+create temp table ledger_staging_before as select * from ingestion_staging;
+create temp table ledger_cases_before as select * from admin_review_cases;
+create function fixture_break_primary_reconciliation() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('stage83') and new.disposition='skipped' then
+  case current_setting('fixture.primary_failure',true)
+   when 'source' then update public.ingestion_staging set raw_data='{"injected":true}' where id=new.id;
+   when 'details' then update public.ingestion_staging set dedup_details=dedup_details||'{"injected":true}' where id=new.id;
+   when 'event' then update public.events set title='Unexpected canonical mutation' where id=new.dedup_match_id;
+   when 'ledger' then update public.event_sources set payload='{"injected":true}' where event_id=new.dedup_match_id;
+   else null;
+  end case;
+ end if;return new;end$$;
+create trigger fixture_break_primary_reconciliation after update of disposition on ingestion_staging
+ for each row execute function fixture_break_primary_reconciliation();
+do $primary_sources$
+declare mode text;r jsonb;
+begin
+ assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='5';
+ foreach mode in array array['source','details','event','ledger'] loop
+  perform set_config('fixture.primary_failure',mode,true);
+  begin perform api_private.reconcile_festival_occurrence_duplicates(100,false);raise exception 'Expected primary-source rollback';
+  exception when raise_exception then assert sqlerrm like 'Duplicate reconciliation changed %',sqlerrm;end;
+  assert not exists(select 1 from ledger_records_before b full join events a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+  assert not exists(select 1 from ledger_sources_before b full join event_sources a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+  assert not exists(select 1 from ledger_staging_before b full join ingestion_staging a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+  assert not exists(select 1 from ledger_cases_before b full join admin_review_cases a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+  assert (select count(*)=8 from admin_review_repairs where reason='festival_occurrence_duplicate:v1');
+ end loop;
+ perform set_config('fixture.primary_failure','',true);
+ update admin_automations set enabled=false;
+ assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'skipped'='paused';
+ update admin_automations set enabled=true;
+ r:=api_private.reconcile_festival_occurrence_duplicates(100,false);
+ assert r->>'duplicate_imports'='5' and r->>'cases_closed'='3',r::text;
+ assert not exists(select 1 from ledger_records_before b full join events a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from ledger_sources_before b full join event_sources a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from ledger_staging_before b join ingestion_staging a using(id)
+  where to_jsonb(b)-array['disposition','target_record_id','processed_at','updated_at','dedup_details','review_notes']
+   is distinct from to_jsonb(a)-array['disposition','target_record_id','processed_at','updated_at','dedup_details','review_notes']);
+ assert (select count(*)=25 from ingestion_staging where id in(select fixture_id('stage'||n) from generate_series(54,83)n) and disposition='pending');
+ assert (select bool_and(active) from admin_review_cases where id in(fixture_id('case78'),fixture_id('case79')));
+ assert not exists(select 1 from ingestion_staging where id in(fixture_id('stage54'),fixture_id('stage55'),fixture_id('stage78'),fixture_id('stage79'),fixture_id('stage83'))
+  and (dedup_details#>>'{exact_occurrence,publisher_source,policy}' is distinct from 'festival_primary_source:v1'
+   or dedup_details#>>'{exact_occurrence,human_reviewed}' is distinct from 'false'));
+ assert api_private.reconcile_festival_occurrence_duplicates(100,false)->>'duplicate_imports'='0';
+ assert not has_function_privilege('authenticated','api_private.festival_primary_source_proof(uuid,text,boolean)','execute');
+ assert not has_function_privilege('anon','api_private.festival_primary_source_proof(uuid,text,boolean)','execute');
+ raise notice 'Primary-source duplicates: exact occurrence plus unique same-edition primary ledger, immutable events/ledger/captures, 25 source/privacy/manual/conflict refusals, four post-trigger rollback paths, malformed/mismatched cases retained, pause/replay and ACLs passed';
+end $primary_sources$;
 rollback;

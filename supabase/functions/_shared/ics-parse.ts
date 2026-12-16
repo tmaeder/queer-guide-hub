@@ -20,6 +20,7 @@ export interface IcsComponent {
   summary: string
   description?: string
   location?: string
+  url?: string
   status?: string
   /** Raw DTSTART value plus the parameters it carried. */
   start: IcsMoment
@@ -55,6 +56,7 @@ export interface IcsEvent {
   summary: string
   description?: string
   location?: string
+  url?: string
   status?: string
   start: IcsMoment
   end?: IcsMoment
@@ -374,6 +376,7 @@ export function parseComponents(text: string): IcsComponent[] {
       case 'SUMMARY': cur.summary = unescapeText(cl.value).trim(); break
       case 'DESCRIPTION': cur.description = unescapeText(cl.value); break
       case 'LOCATION': cur.location = unescapeText(cl.value).trim(); break
+      case 'URL': cur.url = cl.value.trim(); break
       case 'STATUS': cur.status = cl.value.trim().toUpperCase(); break
       case 'SEQUENCE': cur.sequence = Number(cl.value) || 0; break
       case 'RRULE': cur.rrule = cl.value.trim(); break
@@ -483,6 +486,7 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
         events.push({
           uid, instanceKey: `${uid}::${dayKey(c.recurrenceId!)}`,
           summary: c.summary, description: c.description, location: c.location, status: c.status,
+          ...(c.url ? { url: c.url } : {}),
           start: c.start, end: endInclusive(c.start, c.end), origin: 'override',
         })
       }
@@ -493,6 +497,7 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
       events.push({
         uid, instanceKey: uid,
         summary: master.summary, description: master.description, location: master.location,
+        ...(master.url ? { url: master.url } : {}),
         status: master.status, start: master.start,
         end: endInclusive(master.start, master.end), origin: 'single',
       })
@@ -539,6 +544,7 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
       events.push({
         uid, instanceKey: uid,
         summary: master.summary, description: master.description, location: master.location,
+        ...(master.url ? { url: master.url } : {}),
         status: master.status,
         start: first.start,
         end: endInclusive(first.start, last.end ?? last.start),
@@ -553,6 +559,7 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
       events.push({
         uid, instanceKey: `${uid}::${r.key}`,
         summary: r.from.summary, description: r.from.description, location: r.from.location,
+        ...((r.from.url ?? master.url) ? { url: r.from.url ?? master.url } : {}),
         status: r.from.status, start: r.start, end: endInclusive(r.start, r.end),
         origin: r.overridden ? 'override' : 'instance',
         rrule: master.rrule,
