@@ -58,6 +58,18 @@ describe('contentType modules', () => {
     ).toBe(true);
   });
 
+  it('validates feedback triage values and allows clearing its resolution', () => {
+    const schema = zodFromFields(feedbackContentType);
+    const feedback = { ...feedbackContentType.defaults, content_type: 'feedback' };
+    expect(schema.safeParse(feedback).success).toBe(true);
+    expect(schema.safeParse({ ...feedback, feedback_status: 'Done' }).success).toBe(false);
+    expect(schema.safeParse({ ...feedback, resolution: 'free text' }).success).toBe(false);
+    expect(
+      schema.safeParse({ ...feedback, feedback_status: 'done', resolution: 'invalid' }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ ...feedback, resolution: null }).success).toBe(true);
+  });
+
   it('village fields exported', () => {
     expect(Array.isArray(queerVillageFields)).toBe(true);
   });
