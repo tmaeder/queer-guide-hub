@@ -35,7 +35,8 @@ create table public.event_quality_current(event_id uuid primary key,open_issue_c
 create table public.admin_review_cases(id uuid primary key,case_key text unique,family text default 'record',item jsonb,members jsonb,active boolean default true);
 create table public.content_revisions(source_table text,source_id uuid,actor_kind text,changed_fields text[]);
 create table public.content_translations(table_name text,record_id uuid,field_name text,locale text,text_value text,status text);
-create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb,created_at timestamptz default now());
+create table api_private.event_quality_cluster_rescan(event_id uuid primary key,queued_at timestamptz default now());
 create function api_private.run_review_automatic_resolution(p_batch integer,p_dry_run boolean) returns jsonb language plpgsql as $fn$
 declare v_limit integer:=p_batch;
 begin
@@ -48,10 +49,10 @@ declare eid uuid:=fixture_id('event'||n);iid uuid:=fixture_id('issue'||n);tid uu
  url text:='https://operator.example/tours/'||n;summary text:='LGBTQ+ travel offering listed by Fixture Listings. See source for programme and booking.';
  checked timestamptz:='2026-12-15T11:00Z';item jsonb;
 begin
- insert into events(id,title,description,data_source,external_id,website,ticket_url,field_provenance,start_date,end_date)
+ insert into events(id,title,description,data_source,external_id,website,ticket_url,field_provenance,start_date,end_date,updated_at)
  values(eid,'Canonical name '||n,summary,'trips-tours','tour:'||n,url,url,
   jsonb_build_object('tour_import',jsonb_build_object('source_url',url,'checked_at',checked,'date_precision','day')),
-  date '2027-05-01'+n,date '2027-05-07'+n);
+  date '2027-05-01'+n,date '2027-05-07'+n,'2026-12-15T00:00Z');
  insert into tour_departures(id,event_id,source_key,source_url,source_name,title,summary,destinations,tour_type,starts_on,ends_on,duration_days,checked_at)
  values(tid,eid,'tour:'||n,url,'Fixture Listings','Programme '||n,summary,array['Italy','France'],'group_trip',date '2027-05-01'+n,date '2027-05-07'+n,7,checked);
  insert into event_quality_issues(id,event_id,evidence) values(iid,eid,jsonb_build_object('fingerprint',event_quality_description_fingerprint(summary),'cluster_size',110,'original','preserve'));
@@ -60,7 +61,8 @@ begin
   'meta',jsonb_build_object('issue_code','DESCRIPTION_REUSED'),'risk_flags',jsonb_build_object('risk','integrity','severity','medium'));
  insert into admin_review_cases values(fixture_id('case'||n),'event-quality:'||iid,'record',item,jsonb_build_array(item),true);
 end $fn$;
-select fixture_tour(n) from generate_series(1,115) n;
+select fixture_tour(n) from generate_series(1,116) n;
+update admin_review_cases set active=false where id=fixture_id('case116');
 -- Package dates intentionally differ from the canonical cruise sailing.
 update tour_departures set tour_type='cruise' where id=fixture_id('tour2');
 update events set event_type='cruise',start_date=start_date+interval '2 days',end_date=end_date-interval '1 day' where id=fixture_id('event2');
@@ -136,6 +138,7 @@ create table before_translations as select to_jsonb(t) value from content_transl
 -- Native description updates recompute tags and only the tagging_v1 metadata.
 create function public.fixture_native_tagging() returns trigger language plpgsql as $fn$
 begin
+ if new.description is not distinct from old.description then return new;end if;
  new.tags:=array['source-derived'];
  new.enrichment_status:=new.enrichment_status||jsonb_build_object('tagging_v1',jsonb_build_object('version',1,'processed_at',now()));
  return new;
@@ -146,10 +149,13 @@ begin
  if to_jsonb(new)-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
    <>to_jsonb(old)-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
   or new.enrichment_status-'tagging_v1'<>old.enrichment_status-'tagging_v1'
-  or new.field_provenance-'tour_description_repair'<>old.field_provenance
+  or (new.field_provenance is distinct from old.field_provenance and new.field_provenance-'tour_description_repair'<>old.field_provenance)
  then raise exception 'Unrelated event facts changed';end if;
- if current_setting('app.actor',true)<>'system:tour-source-description:v1' then raise exception 'Machine actor missing';end if;
- insert into public.content_revisions values('events',new.id,'machine',array['description']);
+ if current_setting('app.actor',true) not in('system:tour-source-description:v1','system:tour-source-description-freshness:v1')
+ then raise exception 'Machine actor missing';end if;
+ if new.description is distinct from old.description then
+  insert into public.content_revisions values('events',new.id,'machine',array['description']);
+ end if;
  return new;
 end $fn$;
 create trigger fixture_event_guard before update on events for each row execute function fixture_event_write_guard();
@@ -264,5 +270,25 @@ do $test$declare result jsonb;begin
  result:=api_private.reconcile_tour_source_descriptions(50,false);
  if result->>'examined'<>'0' then raise exception 'Repair replayed: %',result;end if;
  raise notice 'Tour descriptions: 60 source-backed repairs, 55 refusal boundaries, 59 native resolutions, retained duplicate warning, native tagging, immutable sources/translations/schedules, bounded read-only preview, trigger/audit rollback, pause, actor/ACLs and recurring replay passed';
+end $test$;
+-- The original writer left old timestamps, so a concurrent scan could retain stale findings.
+insert into content_revisions values('events',fixture_id('event1'),'human',array['images']);
+\ir ../../migrations/99991797393319_review_tour_description_freshness.sql
+do $test$declare result jsonb;begin
+ assert (select count(*)=59 from admin_review_repairs where reason='tour_source_description_freshness:v1');
+ assert (select count(*)=59 from api_private.event_quality_cluster_rescan);
+ assert (select updated_at='2026-12-15T00:00Z'::timestamptz from events where id=fixture_id('event1')),
+  'Human-touched record freshness changed';
+ assert not exists(select 1 from admin_review_repairs where reason='tour_source_description_freshness:v1'
+  and (previous_value-'updated_at'<>next_value-'updated_at' or (next_value->>'updated_at')::timestamptz<>created_at)),
+  'Backfill changed facts or fabricated repair time';
+ assert current_setting('app.actor')='system:prior','Freshness backfill actor leaked';
+ update admin_review_cases set active=true where id=fixture_id('case116');
+ result:=api_private.reconcile_tour_source_descriptions(1,false);
+ assert result->>'descriptions_updated'='1',result::text;
+ assert (select updated_at=now() from events where id=fixture_id('event116')),'Future repair did not advance freshness';
+ assert not exists(select 1 from before_tours b join tour_departures t using(id) where b.value<>to_jsonb(t)),
+  'Freshness repair changed source or translations';
+ raise notice 'Tour freshness: actual prior repair times, timestamp-only audits, human-history preservation, queued native reassessment, actor restoration and future updated_at writes passed';
 end $test$;
 rollback;
