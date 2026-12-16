@@ -1,0 +1,254 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  Handle,
+  Position,
+  MarkerType,
+  type Node,
+  type NodeProps,
+  type Edge,
+  type ReactFlowInstance,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { contentTypeRegistry } from '@/config/contentTypes';
+import { getContentTypeGroup, getContentTypeRelationships } from '@/config/contentTypeMap';
+import { getRouteMinRole } from '@/config/adminNavigation';
+import { roleAtLeast } from '@/config/adminRoles';
+import { useAdminShell } from '@/components/admin/shell/AdminShell';
+import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
+import { Input } from '@/components/ui/input';
+import { GRAPH_STROKE } from '@/components/admin/content-graph/contentGraphMeta';
+import { cn } from '@/lib/utils';
+
+type TypeNode = Node<
+  { label: string; group: string; selected: boolean; dimmed: boolean },
+  'contentType'
+>;
+
+function ContentNode({ data }: NodeProps<TypeNode>) {
+  return (
+    <div
+      className={cn(
+        'w-60 rounded-container border bg-background px-4 py-3 text-foreground shadow-sm',
+        data.selected ? 'border-foreground ring-2 ring-foreground' : 'border-border',
+        data.dimmed && 'opacity-30',
+      )}
+    >
+      <Handle type="target" position={Position.Left} />
+      <p className="m-0 text-2xs text-muted-foreground">{data.group}</p>
+      <p className="m-0 text-13 font-bold">{data.label}</p>
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+}
+const nodeTypes = { contentType: ContentNode };
+
+export default function ContentTypeMap() {
+  const { effectiveRole = 'none' } = useAdminShell();
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [flow, setFlow] = useState<ReactFlowInstance<TypeNode, Edge> | null>(null);
+  const types = useMemo(
+    () =>
+      Object.values(contentTypeRegistry)
+        .filter((type) => roleAtLeast(effectiveRole, getRouteMinRole(`/admin/content/${type.id}`)))
+        .sort((a, b) => a.label.plural.localeCompare(b.label.plural)),
+    [effectiveRole],
+  );
+  const relationships = useMemo(() => getContentTypeRelationships(types), [types]);
+  const groups = [...new Set(types.map((type) => getContentTypeGroup(type.id)))].sort();
+  const matches = types.filter((type) =>
+    `${type.label.plural} ${getContentTypeGroup(type.id)}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+  const focused = new Set(
+    selected
+      ? [
+          selected,
+          ...relationships
+            .filter((edge) => edge.source === selected || edge.target === selected)
+            .flatMap((edge) => [edge.source, edge.target]),
+        ]
+      : matches.map((type) => type.id),
+  );
+  const nodes: TypeNode[] = groups.flatMap((group, column) =>
+    types
+      .filter((type) => getContentTypeGroup(type.id) === group)
+      .map((type, row) => ({
+        id: type.id,
+        type: 'contentType',
+        position: { x: column * 300, y: row * 110 },
+        draggable: false,
+        ariaLabel: type.label.plural,
+        data: {
+          label: type.label.plural,
+          group,
+          selected: selected === type.id,
+          dimmed: !focused.has(type.id),
+        },
+      })),
+  );
+  const edges: Edge[] = relationships.map((edge) => ({
+    ...edge,
+    type: 'smoothstep',
+    label:
+      selected && (edge.source === selected || edge.target === selected) ? edge.label : undefined,
+    markerEnd: { type: MarkerType.ArrowClosed, color: GRAPH_STROKE },
+    style: {
+      stroke: GRAPH_STROKE,
+      strokeWidth: 1.5,
+      opacity: selected ? (edge.source === selected || edge.target === selected ? 1 : 0.06) : 0.18,
+    },
+  }));
+  const focusKey = [...focused].sort().join(',');
+  useEffect(() => {
+    if (!flow) return;
+    const ids = focusKey ? focusKey.split(',').map((id) => ({ id })) : undefined;
+    void flow.fitView({ nodes: ids, padding: 0.15, duration: 250 });
+  }, [flow, focusKey]);
+  const current = types.find((type) => type.id === selected);
+  const connections = relationships.filter(
+    (edge) => edge.source === selected || edge.target === selected,
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <AdminArchetypeHeader title="Content map" />
+      <p className="m-0 text-13 text-muted-foreground">
+        {types.length} content types · {relationships.length} editor relationships. Select type to
+        trace its connections. Arrows point from an editor to its selectable reference types.
+      </p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Input
+          aria-label="Find content type"
+          placeholder="Find content type…"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setSelected(null);
+          }}
+          className="max-w-sm"
+        />
+        <Link to="/admin/content" className="text-sm underline">
+          All content records
+        </Link>
+        {selected && (
+          <button type="button" className="text-sm underline" onClick={() => setSelected(null)}>
+            Clear selection
+          </button>
+        )}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div
+          className="h-[640px] min-w-0 overflow-hidden rounded-container border border-border bg-muted/20"
+          role="region"
+          aria-label="Content type relationships"
+        >
+          <ReactFlow
+            onInit={setFlow}
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            onNodeClick={(_, node) => setSelected(node.id)}
+            onPaneClick={() => setSelected(null)}
+            nodesConnectable={false}
+            deleteKeyCode={null}
+            fitView
+            minZoom={0.15}
+            maxZoom={1.8}
+            fitViewOptions={{ padding: 0.08 }}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background gap={20} size={1} />
+            <Controls showInteractive={false} orientation="horizontal" />
+          </ReactFlow>
+        </div>
+        <aside
+          className="rounded-container border border-border p-4"
+          aria-label="Content type details"
+        >
+          {current ? (
+            <>
+              <h2 className="mt-0 text-15 font-bold">{current.label.plural}</h2>
+              <p className="text-13 text-muted-foreground">
+                {getContentTypeGroup(current.id)} ·{' '}
+                {current.fields.filter((field) => !field.hidden && !field.virtual).length} editor
+                fields
+              </p>
+              <Link to={`/admin/content/${current.id}`} className="text-sm font-semibold underline">
+                Manage {current.label.plural}
+              </Link>
+              <h3 className="mt-6 text-13 font-bold">Editor relationships</h3>
+              {connections.length ? (
+                <ul className="space-y-2 pl-4 text-13">
+                  {connections.map((edge) => {
+                    const other = types.find(
+                      (type) =>
+                        type.id === (edge.source === current.id ? edge.target : edge.source),
+                    )!;
+                    return (
+                      <li key={edge.id}>
+                        <button
+                          type="button"
+                          className="text-left underline"
+                          onClick={() => setSelected(other.id)}
+                        >
+                          {edge.source === current.id ? 'References' : 'Referenced by'}{' '}
+                          {other.label.plural}
+                        </button>
+                        <span className="block text-2xs text-muted-foreground">{edge.label}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-13 text-muted-foreground">
+                  No selectable references configured.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <h2 className="mt-0 text-15 font-bold">Explore content types</h2>
+              <p className="text-13 text-muted-foreground">
+                Pan or zoom map. Select type to highlight related types, or use directory below to
+                open its records.
+              </p>
+              <p className="text-13 text-muted-foreground">
+                Map follows current editor configuration and your access permissions.
+              </p>
+            </>
+          )}
+        </aside>
+      </div>
+      <section
+        aria-label="Content type directory"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {groups.map((group) => (
+          <div key={group}>
+            <h2 className="text-13 font-bold">{group}</h2>
+            <ul className="space-y-2 pl-4 text-13">
+              {matches
+                .filter((type) => getContentTypeGroup(type.id) === group)
+                .map((type) => (
+                  <li key={type.id}>
+                    <Link to={`/admin/content/${type.id}`} className="underline">
+                      {type.label.plural}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+        {matches.length === 0 && (
+          <p className="text-sm text-muted-foreground">No matching content types.</p>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ import { ContentTypeSelect } from './ContentTypeSelect';
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { Plus, Search, RefreshCw, X } from '@/components/icons';
+import { Plus, Search, RefreshCw, X, Waypoints } from '@/components/icons';
 import { contentTypeRegistry } from '@/config/contentTypes';
 import { AdminToolsPopover } from '@/components/admin/primitives/AdminToolsPopover';
 import { ContentEntityTabs } from '@/components/admin/ContentEntityTabs';
@@ -436,6 +436,15 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       )}
 
       {!props.hideHeader && <ContentTypeSelect contentTypeId={type ?? props.contentTypeId} />}
+      {!props.hideHeader && (
+        <Link
+          to="/admin/content-map"
+          className="mb-4 inline-flex items-center gap-2 text-sm underline"
+        >
+          <Waypoints size={16} aria-hidden />
+          Content map
+        </Link>
+      )}
       {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
 
       {((config?.lifecycle?.archive && c.archivedView && c.archivedView !== 'live') ||
