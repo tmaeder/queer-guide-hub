@@ -96,6 +96,8 @@ interface CMSEditorLayoutProps {
 
 export function CMSEditorLayout(props: CMSEditorLayoutProps) {
   const legacy = props.contentType === 'venues';
+  const collection = getContentType(props.contentType);
+  const editorContentType = collection?.editorContentType ?? props.contentType;
   const resolved = useVenueOrganisation(legacy ? props.itemId : null);
   if (legacy && props.itemId && !resolved.data) {
     return (
@@ -119,7 +121,7 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
     <CMSEditorBody
       {...props}
       key={`${legacy ? 'organizations' : props.contentType}:${resolved.data ?? props.itemId ?? 'new'}:${legacy ? (props.itemId ?? 'new') : ''}`}
-      contentType={legacy ? 'organizations' : props.contentType}
+      contentType={legacy ? 'organizations' : editorContentType}
       itemId={legacy ? (resolved.data ?? null) : props.itemId}
       legacyLocationId={legacy ? (props.itemId ?? undefined) : undefined}
       initialValues={
@@ -139,7 +141,9 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
                 },
               ],
             }
-          : props.initialValues
+          : !props.itemId && collection?.editorContentType
+            ? { ...collection.defaults, ...props.initialValues }
+            : props.initialValues
       }
     />
   );

@@ -84,6 +84,6 @@ describe('merge capability matches the schema', () => {
   it('covers the registered mergeable content types', () => {
     // A count, not a hardcoded list: the assertion above owns membership, and
     // this only catches the registry silently losing a type.
-    expect(types.filter((ct) => ct.merge).length).toBe(13);
+    expect(types.filter((ct) => ct.merge && !ct.editorContentType).length).toBe(14);
   });
 });

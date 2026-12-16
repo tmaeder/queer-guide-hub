@@ -1,13 +1,15 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { ReactNode } from 'react';
 
 const fixtures = vi.hoisted(() => ({
   rows: [] as Record<string, unknown>[],
+  scope: undefined as string | undefined,
+  scopedQueries: [] as { head: boolean; scope: string }[],
   venueConfig: {
     id: 'venues',
     tableName: 'venues',
@@ -25,7 +27,15 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => {
       let allTypes = false;
       const chain: Record<string, unknown> = {};
-      chain.select = () => chain;
+      let head = false;
+      chain.select = (_fields: string, options?: { head?: boolean }) => {
+        head = Boolean(options?.head);
+        return chain;
+      };
+      chain.or = (scope: string) => {
+        fixtures.scopedQueries.push({ head, scope });
+        return chain;
+      };
       chain.eq = () => chain;
       chain.order = () => chain;
       chain.range = () => chain;
@@ -44,7 +54,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 vi.mock('@/config/contentTypeRegistry', () => ({
-  getContentType: (id: string) => (id === 'venues' ? fixtures.venueConfig : null),
+  getContentType: (id: string) =>
+    id === 'venues' ? { ...fixtures.venueConfig, listScope: fixtures.scope } : null,
   getContentTypeIds: () => ['venues'],
 }));
 
@@ -55,6 +66,25 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('useContentListController', () => {
+  beforeEach(() => {
+    fixtures.rows = [];
+    fixtures.scope = undefined;
+    fixtures.scopedQueries = [];
+  });
+
+  it('restricts both displayed records and total count to the collection', async () => {
+    fixtures.scope = 'event_type.eq.tour';
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fixtures.scopedQueries).toEqual(
+      expect.arrayContaining([
+        { head: false, scope: 'event_type.eq.tour' },
+        { head: true, scope: 'event_type.eq.tour' },
+      ]),
+    );
+  });
   it('loads initial state without a query error', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
       wrapper,

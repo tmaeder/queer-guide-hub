@@ -262,7 +262,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
     (Object.values(contentTypeRegistry).find((type) => type.tableName === config.tableName) ??
       config);
   const importButton =
-    importConfig && writableFields(importConfig).length > 0 ? (
+    !config?.editorContentType && importConfig && writableFields(importConfig).length > 0 ? (
       <TableImportDialog
         config={importConfig}
         onComplete={() => {

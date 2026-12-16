@@ -35,12 +35,17 @@ describe.each(configs)('$id export contract', (config) => {
       }));
       const orders: string[][] = [];
       const ranges: number[] = [];
+      const scopes: string[] = [];
       vi.mocked(supabase.from).mockImplementation((table) => {
         expect(table).toBe(config.tableName);
         let start = 0;
         const sort: string[] = [];
         const query = {
           select: vi.fn(() => query),
+          or: vi.fn((scope: string) => {
+            scopes.push(scope);
+            return query;
+          }),
           range: vi.fn((from: number) => {
             start = from;
             ranges.push(from);
@@ -72,6 +77,7 @@ describe.each(configs)('$id export contract', (config) => {
         new Set(call[0].map((row) => (row as Record<string, unknown>)[config.primaryKey])).size,
       ).toBe(1007);
       expect(ranges).toEqual([0, 200, 400, 600, 800, 1000]);
+      expect(scopes).toEqual(config.listScope ? Array(6).fill(config.listScope) : []);
       expect(
         orders.every((order) => order.join() === [config.titleField, config.primaryKey].join()),
       ).toBe(true);
