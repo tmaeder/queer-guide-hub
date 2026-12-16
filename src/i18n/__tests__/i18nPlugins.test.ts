@@ -2,16 +2,108 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { languageDetector, localeBackend } from '@/i18n';
+import i18n, { languageDetector, localeBackend, loadInitialLocale } from '@/i18n';
 
 const detect = () => languageDetector.detect!() as string[];
+const initialLanguage = i18n.language;
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  i18n.language = initialLanguage;
   localStorage.clear();
   window.history.replaceState(null, '', '/');
   document.documentElement.lang = '';
+});
+
+describe('initial locale readiness', () => {
+  it('does not delay bundled English', async () => {
+    vi.useFakeTimers();
+    const load = vi.spyOn(i18n, 'loadLanguages');
+    const change = vi.spyOn(i18n, 'changeLanguage');
+    await loadInitialLocale('en');
+    expect(load).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('waits for a fast translation and clears the deadline', async () => {
+    vi.useFakeTimers();
+    i18n.language = 'en';
+    const load = vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
+    const change = vi.spyOn(i18n, 'changeLanguage').mockResolvedValue(i18n.t);
+    await loadInitialLocale('fr');
+    expect(load).toHaveBeenCalledWith('fr');
+    expect(change).toHaveBeenCalledWith('fr');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not change an already active locale', async () => {
+    vi.useFakeTimers();
+    i18n.language = 'de-DE';
+    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
+    const change = vi.spyOn(i18n, 'changeLanguage');
+    await loadInitialLocale('de');
+    expect(change).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('releases startup after 1500 ms when loading never settles', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(i18n, 'loadLanguages').mockReturnValue(new Promise<never>(() => {}));
+    const change = vi.spyOn(i18n, 'changeLanguage');
+    const finished = vi.fn();
+    const ready = loadInitialLocale('de').then(finished);
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(finished).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await ready;
+    expect(finished).toHaveBeenCalledOnce();
+    expect(change).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('also bounds a stalled language change', async () => {
+    vi.useFakeTimers();
+    i18n.language = 'en';
+    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
+    vi.spyOn(i18n, 'changeLanguage').mockReturnValue(new Promise<never>(() => {}));
+    const ready = loadInitialLocale('fr');
+    await vi.advanceTimersByTimeAsync(1500);
+    await expect(ready).resolves.toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('keeps a newer language choice when a preload finishes late', async () => {
+    vi.useFakeTimers();
+    i18n.language = 'en';
+    let finishLoad!: () => void;
+    vi.spyOn(i18n, 'loadLanguages').mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishLoad = resolve;
+      }),
+    );
+    const change = vi.spyOn(i18n, 'changeLanguage');
+    const ready = loadInitialLocale('de');
+    await vi.advanceTimersByTimeAsync(1500);
+    await ready;
+    i18n.language = 'es';
+    finishLoad();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(change).not.toHaveBeenCalled();
+    expect(i18n.language).toBe('es');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('uses fallback after a failed preload without leaving a timer', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(i18n, 'loadLanguages').mockRejectedValue(new Error('offline'));
+    const change = vi.spyOn(i18n, 'changeLanguage');
+    await expect(loadInitialLocale('fr')).resolves.toBeUndefined();
+    expect(change).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe('languageDetector', () => {
