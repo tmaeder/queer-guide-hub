@@ -15,9 +15,11 @@ export function EventTourPrice({ tour }: { tour: TourDeparture }) {
 export function EventTourDetails({
   tour,
   bookingOpen,
+  presentation = 'default',
 }: {
   tour: TourDeparture;
   bookingOpen: boolean;
+  presentation?: 'default' | 'editorial';
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language || 'en';
@@ -28,9 +30,15 @@ export function EventTourDetails({
     locale,
   );
   return (
-    <div className="space-y-4">
+    <div className={presentation === 'editorial' ? 'space-y-8' : 'space-y-4'}>
       <TourDestinationSafety codes={tour.country_codes} />
-      <dl className="grid gap-4 sm:grid-cols-2">
+      <dl
+        className={
+          presentation === 'editorial'
+            ? 'grid gap-x-8 gap-y-6 rounded-container bg-card p-6 sm:grid-cols-2'
+            : 'grid gap-4 sm:grid-cols-2'
+        }
+      >
         {[
           [t('events.tour.operator'), tour.source_name],
           [t('events.tour.typeLabel'), t(`events.tour.type.${tour.tour_type}`)],
@@ -66,7 +74,9 @@ export function EventTourDetails({
           {t('events.tour.operatorPrice', { price: original })}
         </p>
       )}
-      {description && <p className="whitespace-pre-line text-15">{description}</p>}
+      {description && (
+        <p className="max-w-reading whitespace-pre-line text-base leading-relaxed">{description}</p>
+      )}
       <p className="text-13 text-muted-foreground">
         {t('events.tour.checked', {
           date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -74,16 +84,18 @@ export function EventTourDetails({
           ),
         })}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline">
-          <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
-            {t(bookingOpen ? 'events.tour.viewOperator' : 'events.tour.source')}
-          </a>
-        </Button>
-        <Button asChild variant="ghost">
-          <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
-        </Button>
-      </div>
+      {presentation !== 'editorial' && (
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
+              {t(bookingOpen ? 'events.tour.viewOperator' : 'events.tour.source')}
+            </a>
+          </Button>
+          <Button asChild variant="ghost">
+            <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
+          </Button>
+        </div>
+      )}
       {!!tour.alternate_urls?.length && (
         <div className="space-y-2">
           <p className="text-13 font-semibold">{t('events.tour.otherSources')}</p>
@@ -98,7 +110,9 @@ export function EventTourDetails({
           </ul>
         </div>
       )}
-      <p className="text-13 text-muted-foreground">{t('events.tour.checkOperator')}</p>
+      {presentation !== 'editorial' && (
+        <p className="text-13 text-muted-foreground">{t('events.tour.checkOperator')}</p>
+      )}
     </div>
   );
 }
