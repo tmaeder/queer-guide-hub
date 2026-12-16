@@ -45,8 +45,8 @@ describe('machineRecommendation prefers research', () => {
       machineRecommendation(item({ confidence_score: 0.6, research_recommendation: rec() })),
     ).toBe('approve');
   });
-  it('falls back to confidence without research', () => {
-    expect(machineRecommendation(item({ research_recommendation: null }))).toBe('approve');
+  it('does not infer an action from detector confidence without research', () => {
+    expect(machineRecommendation(item({ research_recommendation: null }))).toBeNull();
   });
 });
 

@@ -1,5 +1,4 @@
 import type { HumanReason, ReviewItem } from '@/hooks/useAdminReview';
-import { AUTO_DECISION_MIN_CONFIDENCE } from '@/hooks/useUnifiedTriageQueue';
 import { getTriageDecisionGuidance } from '@/components/admin/triage/triageDecisionGuidance';
 import { isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
 import { suggestNotVenue, suggestProgrammeParent } from '@/components/admin/triage/pairSuggestions';
@@ -376,18 +375,10 @@ export function reviewConfidence(score: number | null | undefined): number | nul
   return score > 1 ? score / 100 : score;
 }
 
-/**
- * The machine's recommendation, from the same confidence bar the auto-approve crons use. Below
- * 0.5 the proposal is more likely wrong than right, so the recommendation is to reject it; in
- * between there is no recommendation. A recommendation is a pre-selection, never a decision.
- */
+/** Detector certainty alone does not establish which action repairs a record. */
 export function machineRecommendation(item: ReviewItem): MachineRecommendation {
   const researched = item.research_recommendation?.recommendation;
   if (researched === 'approve' || researched === 'reject') return researched;
-  const score = reviewConfidence(item.confidence_score);
-  if (score === null) return null;
-  if (score > AUTO_DECISION_MIN_CONFIDENCE) return 'approve';
-  if (score < 0.5) return 'reject';
   return null;
 }
 

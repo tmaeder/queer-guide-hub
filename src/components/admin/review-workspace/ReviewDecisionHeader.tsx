@@ -42,11 +42,16 @@ export function ReviewDecisionHeader({
   const recommendation = machineRecommendation(item);
   const confidence = reviewConfidence(item.confidence_score);
   const research = item.research_recommendation;
+  const hasResearchSuggestion = Boolean(recommendation && item.queue_type !== 'news-quality');
   const image = reviewImage(item);
   const age = reviewAge(item.created_at);
-  const metadata = [reviewTypeLabel(item), item.source_label, age && `${age} waiting`].filter(
-    Boolean,
-  );
+  const metadata = [
+    reviewTypeLabel(item),
+    item.source_label,
+    age && `${age} waiting`,
+    !hasResearchSuggestion && confidence !== null &&
+      `Detection confidence: ${Math.round(confidence * 100)}%`,
+  ].filter(Boolean);
   return (
     <section
       aria-label="Decision summary"
@@ -77,7 +82,7 @@ export function ReviewDecisionHeader({
             )}
           </h2>
           <h3 className="mt-2 break-words text-base font-medium">{item.title}</h3>
-          <p className="mt-1 truncate text-xs text-muted-foreground">
+          <p className="mt-1 break-words text-xs text-muted-foreground">
             {[...new Set(metadata)].join(' · ')}
             {item.overdue && ' · overdue'}
           </p>
@@ -103,15 +108,11 @@ export function ReviewDecisionHeader({
             </Button>
           )}
       </div>
-      {recommendation && item.queue_type !== 'news-quality' && (
+      {hasResearchSuggestion && (
         <div className="border-l-2 border-border pl-4 text-xs text-muted-foreground">
           <p>
-            <span className="font-medium text-foreground">Suggested: {recommendation}</span>
-            {research
-              ? ` · ${research.reason}`
-              : confidence !== null
-                ? ` · ${Math.round(confidence * 100)}% at detection`
-                : ''}
+            <span className="font-medium text-foreground">Research suggests: {recommendation}</span>
+            {research?.reason && ` · ${research.reason}`}
           </p>
           {!!research?.evidence.length && (
             <details className="mt-2">

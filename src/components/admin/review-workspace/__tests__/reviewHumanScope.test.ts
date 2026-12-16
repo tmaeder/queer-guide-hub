@@ -56,18 +56,11 @@ describe('cohort bulk never includes outing or safety rows', () => {
   });
 });
 
-describe('machine recommendation uses the auto-approve bar', () => {
-  it('approves strictly above 70 percent, rejects under 50, and accepts both score scales', () => {
-    expect(machineRecommendation(item({ confidence_score: 0.8 }))).toBe('approve');
-    expect(machineRecommendation(item({ confidence_score: 0.700001 }))).toBe('approve');
-    expect(machineRecommendation(item({ confidence_score: 70.0001 }))).toBe('approve');
-    expect(machineRecommendation(item({ confidence_score: 0.7 }))).toBeNull();
-    expect(machineRecommendation(item({ confidence_score: 70 }))).toBeNull();
-    expect(machineRecommendation(item({ confidence_score: 100 }))).toBe('approve');
-    expect(machineRecommendation(item({ confidence_score: 0.49 }))).toBe('reject');
-    expect(machineRecommendation(item({ confidence_score: 0.6 }))).toBeNull();
-    expect(machineRecommendation(item({ confidence_score: null }))).toBeNull();
-    for (const confidence_score of [NaN, Infinity, -1, 101])
+describe('machine recommendation requires an actual researched action', () => {
+  it('never treats a detector score as approval or rejection of its repair', () => {
+    for (const confidence_score of [
+      0, 0.49, 0.6, 0.7, 0.700001, 0.8, 1, 70, 70.0001, 100, null, NaN, Infinity, -1, 101,
+    ])
       expect(machineRecommendation(item({ confidence_score }))).toBeNull();
   });
 });
