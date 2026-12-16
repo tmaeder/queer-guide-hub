@@ -237,8 +237,8 @@ describe('check-pipeline-health wiring', () => {
 /*
  * The e2e guard above the database: e2e/admin-inbox-renders.spec.ts asserts the
  * inbox actually RENDERS its queue. It addresses the page by three string
- * literals it does not own — the error-banner sentence, the row overlay's
- * accessible name, and the empty state — so a rename in any of the three would
+ * contracts it does not own — the error-banner sentence, the row's displayed
+ * title, and the empty state — so a rename in any of the three would
  * leave the spec green while guarding nothing. That is the vacuous-assertion
  * class this repo keeps re-learning, so the coupling is pinned here.
  *
@@ -258,7 +258,7 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
   const spec = specRaw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const view = readFileSync(join(process.cwd(), 'src/pages/admin/AdminReviewQueue.tsx'), 'utf8');
   const row = readFileSync(
-    join(process.cwd(), 'src/components/admin/triage/TriageItemRow.tsx'),
+    join(process.cwd(), 'src/components/admin/review-workspace/ReviewListRow.tsx'),
     'utf8',
   );
 
@@ -267,12 +267,12 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
     expect(spec).toContain("getByText('The review queue could not be loaded')");
   });
 
-  it('matches the accessible name the row overlay actually carries', () => {
-    // The spec finds rows by `button[aria-label^="Open "]`. That prefix is the
-    // row's a11y contract, not a class name, which is why it is the handle -
-    // but it is still a string, so it is pinned to its producer.
-    expect(row).toContain('aria-label={`Open ${item.title}`}');
-    expect(spec).toContain('button[aria-label^="Open "]');
+  it('finds a real response item in the row component the page renders', () => {
+    expect(view).toContain('<ReviewListRow');
+    expect(row).toContain('<button');
+    expect(row).toContain('{item.title}</span>');
+    expect(spec).toContain("getByRole('button')");
+    expect(spec).toContain('filter({ hasText: data.items[0].title })');
   });
 
   it('matches the empty state, which is a different DOM state from the error', () => {

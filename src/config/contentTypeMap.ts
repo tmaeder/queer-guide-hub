@@ -2,15 +2,42 @@ import { contentTypeRegistry } from './contentTypes';
 import type { ContentTypeConfig } from '@/types/cms';
 
 const GROUPS: Record<string, string[]> = {
-  'Places & events': [
+  'Places & geography': [
     'countries',
     'cities',
     'queer_villages',
     'landmarks',
     'venues',
-    'events',
     'hotels',
+    'amenities',
+    'venue_services',
+    'accessibility_attributes',
+  ],
+  Events: ['events', 'event_types', 'event_categories', 'event_amenities', 'event_services'],
+  'People & community': [
+    'personalities',
     'organizations',
+    'community_groups',
+    'feedback',
+    'professions',
+    'target_groups',
+  ],
+  'Editorial & news': [
+    'news_articles',
+    'news_sources',
+    'guides',
+    'cms_pages',
+    'redirects',
+    'news_categories',
+  ],
+  'Culture & history': [
+    'milestones',
+    'cultural_nodes',
+    'cultural_sources',
+    'cultural_variants',
+    'cultural_claims',
+    'cultural_edges',
+    'cultural_assignments',
   ],
   Competitions: [
     'competitions',
@@ -19,37 +46,22 @@ const GROUPS: Record<string, string[]> = {
     'competition_episodes',
     'competition_episode_results',
   ],
-  Culture: [
-    'cultural_nodes',
-    'cultural_sources',
-    'cultural_variants',
-    'cultural_claims',
-    'cultural_edges',
-    'cultural_assignments',
-  ],
-  News: ['news_articles', 'news_sources'],
-  Editorial: ['cms_pages', 'guides', 'redirects'],
-  Community: ['personalities', 'milestones', 'community_groups', 'feedback'],
-  Marketplace: ['marketplace_listings', 'marketplace_brands'],
-  'Tags & vocabularies': [
+  Marketplace: ['marketplace_listings', 'marketplace_brands', 'marketplace_categories'],
+  'Tags & classifications': [
     'unified_tags',
-    'taxonomy_terms',
-    'amenities',
-    'venue_services',
-    'event_types',
-    'event_amenities',
-    'event_services',
-    'accessibility_attributes',
-    'target_groups',
-    'professions',
-    'event_categories',
-    'news_categories',
-    'marketplace_categories',
     'tag_categories',
+    'taxonomy_terms',
     'kink_categories',
     'kink_items',
   ],
 };
+
+const typeOrder = Object.values(GROUPS).flat();
+
+export function getContentTypeOrder(id: string): number {
+  const index = typeOrder.indexOf(id);
+  return index < 0 ? typeOrder.length : index;
+}
 
 export function getContentTypeGroup(id: string): string {
   return Object.entries(GROUPS).find(([, ids]) => ids.includes(id))?.[0] ?? 'Other content';

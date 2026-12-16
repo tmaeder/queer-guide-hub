@@ -165,6 +165,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
     initial.cockpit = true;
     return initial;
   });
+  const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
 
   const canSee = (item: AdminNavItem, section: AdminNavSection) =>
     isAdmin || roleAtLeast(effectiveRole, resolveItemMinRole(item, section));
@@ -378,22 +379,78 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
   }
 
   // ── Render a section's items, with optional group subheaders ─────
-  function SectionItems({ items }: { items: AdminNavItem[] }) {
+  function renderSectionItems({
+    items,
+    collapsibleGroups = false,
+  }: {
+    items: AdminNavItem[];
+    collapsibleGroups?: boolean;
+  }) {
+    const groups: Array<{ label?: string; items: AdminNavItem[] }> = [];
+    for (const item of items) {
+      const previous = groups.at(-1);
+      if (previous && previous.label === item.group) previous.items.push(item);
+      else groups.push({ label: item.group, items: [item] });
+    }
     return (
       <div className="flex flex-col">
-        {items.map((item, index) => (
-          <div key={item.id}>
-            {!collapsed && item.group && item.group !== items[index - 1]?.group && (
-              <div className="mx-4 mt-2 mb-0.5 text-xs2 font-medium text-muted-foreground">
-                {item.group}
-              </div>
-            )}
-            {!item.group && index > 0 && items[index - 1]?.group && (
-              <div className="my-1.5 mx-4 border-t border-border" />
-            )}
-            <NavRow item={item} />
-          </div>
-        ))}
+        {groups.map(({ label, items: groupItems }, index) => {
+          const isCurrentGroup = groupItems.some((item) => item.route === currentRoute);
+          const isOpen = label ? (groupOpen[label] ?? isCurrentGroup) : true;
+          if (collapsibleGroups && label) {
+            return (
+              <Collapsible
+                key={label}
+                open={isOpen}
+                onOpenChange={(open) =>
+                  setGroupOpen((previous) => ({ ...previous, [label]: open }))
+                }
+              >
+                <CollapsibleTrigger asChild>
+                  <button
+                    type="button"
+                    className="mx-4 flex min-h-10 w-[calc(100%-32px)] items-center gap-2 rounded-element px-2 text-left text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ChevronDown
+                      size={12}
+                      aria-hidden
+                      className={cn('shrink-0 transition-transform', !isOpen && '-rotate-90')}
+                    />
+                    <span className="flex-1">{label}</span>
+                    <span aria-hidden className="text-2xs tabular-nums">
+                      {groupItems.length}
+                    </span>
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className="ml-4 border-l border-border">
+                    {groupItems.map((item) => (
+                      <NavRow key={item.id} item={item} />
+                    ))}
+                  </div>
+                </CollapsibleContent>
+                {!isOpen &&
+                  isCurrentGroup &&
+                  groupItems
+                    .filter((item) => item.route === currentRoute)
+                    .map((item) => <NavRow key={item.id} item={item} />)}
+              </Collapsible>
+            );
+          }
+          return (
+            <div key={label ?? index}>
+              {!collapsed && label && (
+                <div className="mx-4 mt-2 mb-0.5 text-xs2 font-medium text-muted-foreground">
+                  {label}
+                </div>
+              )}
+              {!label && index > 0 && <div className="my-1.5 mx-4 border-t border-border" />}
+              {groupItems.map((item) => (
+                <NavRow key={item.id} item={item} />
+              ))}
+            </div>
+          );
+        })}
       </div>
     );
   }
@@ -586,7 +643,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <SectionItems items={items} />
+                        {renderSectionItems({ items, collapsibleGroups: section.id === 'content' })}
                       </CollapsibleContent>
                     </Collapsible>
                     {!isOpen &&
