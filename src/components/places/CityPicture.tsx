@@ -1,8 +1,15 @@
+import { Suspense } from 'react';
 import { Image } from '@/components/ui/Image';
 import { StationPlate } from '@/components/ui/StationPlate';
-import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
+import { lazyRetry } from '@/utils/lazyRetry';
 import type { TransitIconName } from '@/components/transit/transitIconPaths';
+
+const CityNetwork = lazyRetry(() =>
+  import('@/components/home/subway/CityNetwork').then((module) => ({
+    default: module.CityNetwork,
+  })),
+);
 
 /**
  * The top of every city card: a real photo when we hold one, else the city's
@@ -51,7 +58,9 @@ export function CityPicture({
       {hasCityNetwork(slug) ? (
         // Decorative: the card already carries the city's name as its label.
         <div className="absolute inset-0 flex items-center justify-center px-6 pt-4 pb-8">
-          <CityNetwork slug={slug} variant="thumb" className="h-full" />
+          <Suspense fallback={null}>
+            <CityNetwork slug={slug} variant="thumb" className="h-full" />
+          </Suspense>
         </div>
       ) : (
         <div className="absolute inset-0">

@@ -1,33 +1,49 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const useAdminEditModeMock = vi.fn();
+const adminEditModeMock = vi.fn();
 vi.mock('@/hooks/useAdminEditMode', () => ({
-  useAdminEditMode: () => useAdminEditModeMock(),
+  useAdminEditMode: () => adminEditModeMock(),
   AdminEditModeProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 const saveMock = vi.fn();
+const inlineSaveHookMock = vi.fn();
 vi.mock('@/hooks/useInlineSave', () => ({
-  useInlineSave: () => ({ save: saveMock, saving: false }),
+  useInlineSave: () => {
+    inlineSaveHookMock();
+    return { save: saveMock, saving: false };
+  },
 }));
 
 import { Editable } from '../Editable';
+import '../Editable.impl';
+
+async function renderEditable(element: React.ReactElement) {
+  const result = render(element);
+  if (adminEditModeMock().isAdmin) {
+    await waitFor(() => {
+      expect(document.querySelector('[data-editable-field]')).not.toBeNull();
+    });
+  }
+  return result;
+}
 
 describe('Editable', () => {
   beforeEach(() => {
-    useAdminEditModeMock.mockReset();
+    adminEditModeMock.mockReset();
     saveMock.mockReset();
+    inlineSaveHookMock.mockReset();
   });
 
-  it('renders children unchanged when user is not admin', () => {
-    useAdminEditModeMock.mockReturnValue({
+  it('renders children unchanged when user is not admin', async () => {
+    adminEditModeMock.mockReturnValue({
       isAdmin: false,
       altHeld: false,
       pinned: false,
       editMode: false,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -35,16 +51,29 @@ describe('Editable', () => {
     expect(screen.getByText('Hello')).toBeInTheDocument();
     // No editor wrapper attribute on the rendered child
     expect(document.querySelector('[data-editable-field]')).toBeNull();
+    expect(inlineSaveHookMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps disabled admin fields readable without loading save controls', () => {
+    adminEditModeMock.mockReturnValue({ isAdmin: true, editMode: true });
+    render(
+      <Editable contentType="venues" recordId="v1" field="name" value="Hello" disabled>
+        <a href="/venues">Hello</a>
+      </Editable>,
+    );
+    expect(screen.getByRole('link', { name: 'Hello' })).toHaveAttribute('href', '/venues');
+    expect(document.querySelector('[data-editable-field]')).toBeNull();
+    expect(inlineSaveHookMock).not.toHaveBeenCalled();
   });
 
   it('does NOT activate on plain click (admin, but no Alt)', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
       editMode: false,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -54,13 +83,13 @@ describe('Editable', () => {
   });
 
   it('activates editor on Alt-click for admin', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -72,13 +101,13 @@ describe('Editable', () => {
   });
 
   it('Esc cancels editing', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -94,13 +123,13 @@ describe('Editable', () => {
 
   it('Enter triggers save', async () => {
     saveMock.mockResolvedValue({ success: true });
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -116,13 +145,13 @@ describe('Editable', () => {
 
   it('keeps a failed save visible in the active cell', async () => {
     saveMock.mockResolvedValue({ success: false, error: 'Name is required' });
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
       editMode: false,
     });
-    render(
+    await renderEditable(
       <Editable
         contentType="venues"
         recordId="v1"
@@ -145,13 +174,13 @@ describe('Editable', () => {
   // The pin is the discoverable equivalent of holding Alt: inline editing used
   // to be reachable ONLY by a key nothing on the page advertised.
   it('activates on a PLAIN click when edit mode is pinned on', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: true,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -162,13 +191,13 @@ describe('Editable', () => {
   });
 
   it('still honours Alt-click while the pin is off', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: true,
       pinned: false,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -177,14 +206,14 @@ describe('Editable', () => {
     expect(await screen.findByRole('textbox', { name: 'Name' })).toBeInTheDocument();
   });
 
-  it('shows a quiet, keyboard-focusable edit affordance whenever edit mode is on', () => {
-    useAdminEditModeMock.mockReturnValue({
+  it('shows a quiet, keyboard-focusable edit affordance whenever edit mode is on', async () => {
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: true,
       editMode: true,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
@@ -199,13 +228,13 @@ describe('Editable', () => {
   });
 
   it('opens an admin-table editor with Enter or Space', async () => {
-    useAdminEditModeMock.mockReturnValue({
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
       editMode: false,
     });
-    const { unmount } = render(
+    const { unmount } = await renderEditable(
       <Editable
         contentType="venues"
         recordId="v1"
@@ -220,7 +249,7 @@ describe('Editable', () => {
     expect(await screen.findByRole('textbox', { name: 'Name' })).toBeInTheDocument();
 
     unmount();
-    render(
+    await renderEditable(
       <Editable
         contentType="venues"
         recordId="v1"
@@ -235,14 +264,14 @@ describe('Editable', () => {
     expect(await screen.findByRole('textbox', { name: 'Name' })).toBeInTheDocument();
   });
 
-  it('draws no affordance and ignores a plain click when edit mode is off', () => {
-    useAdminEditModeMock.mockReturnValue({
+  it('draws no affordance and ignores a plain click when edit mode is off', async () => {
+    adminEditModeMock.mockReturnValue({
       isAdmin: true,
       altHeld: false,
       pinned: false,
       editMode: false,
     });
-    render(
+    await renderEditable(
       <Editable contentType="venues" recordId="v1" field="name" value="Hello">
         <span>Hello</span>
       </Editable>,
