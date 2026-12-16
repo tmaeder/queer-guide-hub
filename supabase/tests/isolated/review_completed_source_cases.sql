@@ -128,6 +128,7 @@ do $$begin
   from pg_proc p cross join hold_contract_before b
   where p.oid='api_private.review_tag_visibility_hold_flags(jsonb,jsonb)'::regprocedure),'Replay changed hold contract';
 end$$;
+\ir ../../migrations/99991797413990_kinktionary_direct_publication_final_view.sql
 do $visibility$
 declare before_tags jsonb;before_holds jsonb;r jsonb;
 begin

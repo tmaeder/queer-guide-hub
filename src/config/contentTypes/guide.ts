@@ -193,6 +193,7 @@ export const guideContentType: ContentTypeConfig = {
   id: 'guides',
   tableName: 'guides',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'title',
   descriptionField: 'dek',
   imageField: 'hero_image_path',

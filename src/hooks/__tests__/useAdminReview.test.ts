@@ -13,6 +13,92 @@ describe('review decision adapters', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  it.each(['venue', 'landmark', 'outdoor'])(
+    'matches %s locations through the transactional location adapter',
+    async (kind) => {
+      mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+      const location = {
+        kind,
+        location_id: kind === 'outdoor' ? undefined : 'place',
+        fields: { latitude: 47.37, longitude: 8.54 },
+      };
+      await decideReview({
+        item: {
+          ...item('event-quality', { issue_code: 'NAMED_VENUE_UNLINKED' }),
+          entity_table: 'events',
+        },
+        action: 'approve',
+        payload: { expected_updated_at: 'stamp', event_location: location },
+      });
+      expect(mocks.rpc).toHaveBeenNthCalledWith(1, 'admin_review_match_event_location', {
+        p_queue_type: 'event-quality',
+        p_item_id: 'source-id',
+        p_expected_updated_at: 'stamp',
+        p_kind: kind,
+        p_location_id: location.location_id ?? null,
+        p_fields: location.fields,
+        p_new_location: null,
+        p_case_id: null,
+        p_fingerprint: null,
+        p_member_ids: null,
+      });
+    },
+  );
+  it('creates and matches a missing landmark with current grouped case evidence', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const location = {
+      kind: 'landmark',
+      fields: { address: 'Park entrance' },
+      new_location: { name: 'New Park', landmark_kind: 'park' },
+    };
+    await decideReview({
+      item: item('review-case', {
+        review_case: { id: 'case', family: 'venue', fingerprint: 'current' },
+      }),
+      action: 'approve',
+      payload: {
+        expected_updated_at: 'stamp',
+        member_ids: ['one', 'two'],
+        event_location: location,
+      },
+    });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
+      'admin_review_match_event_location',
+      expect.objectContaining({
+        p_item_id: 'case',
+        p_case_id: 'case',
+        p_fingerprint: 'current',
+        p_member_ids: ['one', 'two'],
+        p_kind: 'landmark',
+        p_new_location: location.new_location,
+        p_fields: location.fields,
+      }),
+    );
+  });
+  it('propagates location approval failure without falling back to generic approval', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: false, error: 'Event changed' }, error: null });
+    await expect(
+      decideReview({
+        item: {
+          ...item('event-quality', { issue_code: 'NAMED_VENUE_UNLINKED' }),
+          entity_table: 'events',
+        },
+        action: 'approve',
+        payload: { event_location: { kind: 'outdoor' }, expected_updated_at: 'old' },
+      }),
+    ).rejects.toThrow('Event changed');
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+  it('refuses location payloads on unrelated reviews', async () => {
+    await expect(
+      decideReview({
+        item: item('brand-ownership'),
+        action: 'approve',
+        payload: { event_location: { kind: 'outdoor' } },
+      }),
+    ).rejects.toThrow('cannot match an event location');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
   it('uses the authenticated server dispatcher with the original source ID, not a UI selection key', async () => {
     mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await decideReview({

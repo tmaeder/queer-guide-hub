@@ -529,7 +529,38 @@ export default function EventDetail() {
     <>
       <SinglePage
         type="event"
-        density="dense"
+        density="compact"
+        layout="experience"
+        headerMedia={
+          eventOgImage && (
+            /* A poster is rarely the box's shape. The same image, blurred and
+                 cropped to fill, is the ground the contained poster sits on —
+                 no small poster floating in an empty grey box. */
+            <div
+              data-testid="event-cover"
+              className="relative isolate max-w-reading overflow-hidden rounded-container bg-surface-container"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-90 blur-2xl"
+                style={{
+                  backgroundImage: `url(${JSON.stringify(buildCfImageUrl(eventOgImage, { width: 80, quality: 50 }))})`,
+                }}
+              />
+              <Image
+                src={eventOgImage}
+                alt={event.title}
+                heightPx={360}
+                imageRole="cover"
+                fit="contain"
+                rounded="none"
+                frameClassName="bg-transparent"
+                className="p-0"
+              />
+              {coverCredit && <TourPhotoCredit metadata={coverCredit} className="bg-card p-4" />}
+            </div>
+          )
+        }
         eyebrow={[
           t('events.detail.eyebrow', 'Event'),
           event.event_type && event.event_type !== 'other'
@@ -588,34 +619,6 @@ export default function EventDetail() {
                 criminalization={effectiveCountry.lgbti_criminalization as Record<string, unknown>}
                 countryName={effectiveCountry.name}
               />
-            )}
-            {eventOgImage && (
-              /* A poster is rarely the box's shape. The same image, blurred and
-                 cropped to fill, is the ground the contained poster sits on —
-                 no small poster floating in an empty grey box. */
-              <div
-                data-testid="event-cover"
-                className="relative isolate max-w-reading overflow-hidden rounded-container bg-surface-container"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-90 blur-2xl"
-                  style={{
-                    backgroundImage: `url(${JSON.stringify(buildCfImageUrl(eventOgImage, { width: 80, quality: 50 }))})`,
-                  }}
-                />
-                <Image
-                  src={eventOgImage}
-                  alt=""
-                  heightPx={360}
-                  imageRole="cover"
-                  fit="contain"
-                  rounded="none"
-                  frameClassName="bg-transparent"
-                  className="p-0"
-                />
-                {coverCredit && <TourPhotoCredit metadata={coverCredit} className="bg-card p-4" />}
-              </div>
             )}
             {event.tags && event.tags.length > 0 && (
               <EntityTagGroups type="event" id={event.id} fallbackTags={event.tags} />

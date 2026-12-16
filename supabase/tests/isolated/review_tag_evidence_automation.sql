@@ -1115,7 +1115,7 @@ select api_private.queue_entity_tag('venue',fixture_id('unmapped:whitespace'),nu
 do $$begin
  assert api_private.reconcile_unmapped_import_tags(100,true)->>'superseded_proposals'='0','Original mismatch no longer reproduced';
 end$$;
-\ir ../../migrations/99991797416716_review_import_label_whitespace.sql
+\ir ../../migrations/99991797420984_review_import_label_whitespace.sql
 update api_private.unmapped_import_tag_checks set next_check_at=now()
  where suggestion_id in(fixture_id('unmapped-source:bad-label'),
   (select id from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace')));

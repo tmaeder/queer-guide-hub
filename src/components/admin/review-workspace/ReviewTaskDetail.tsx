@@ -150,7 +150,7 @@ export function ReviewTaskDetail({
       ? (cruiseRow.data.data as CruiseSubmissionData)
       : null;
   const cruiseReady = !!cruiseData && cruiseReviewReady(cruiseData, cruiseChoice);
-  const [notes, setNotes] = useState('');
+  const notes = '';
   const [description, setDescription] = useState(String(meta.draft_long ?? meta.description ?? ''));
   const [draftHook, setDraftHook] = useState(String(meta.draft_hook ?? ''));
   const [category, setCategory] = useState(
@@ -297,7 +297,7 @@ export function ReviewTaskDetail({
     );
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
-    if (busy) return;
+    if (decisionPending || (busy && !venueChoice?.event_location)) return;
     if (action === 'approve' && (publicationBlocked || utilityTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
@@ -646,23 +646,6 @@ export function ReviewTaskDetail({
             {error || validation}
           </p>
         )}
-        <details className="mb-2">
-          <summary className="cursor-pointer text-xs text-muted-foreground">
-            Add note (optional)
-          </summary>
-          <div className="mt-2 flex items-center gap-2">
-            <label htmlFor="review-note" className="sr-only">
-              Note
-            </label>
-            <Textarea
-              id="review-note"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Note (optional)"
-              className="h-10 min-h-10 resize-none py-2 text-sm "
-            />
-          </div>
-        </details>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"

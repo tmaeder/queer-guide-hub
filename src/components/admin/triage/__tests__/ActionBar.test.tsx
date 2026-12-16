@@ -52,17 +52,14 @@ describe('ActionBar', () => {
     expect(screen.getByRole('button', { name: /Reject/ })).toBeDisabled();
   });
 
-  it('fires onAction with approve + notes', () => {
+  it('approves with one click and no review note input', () => {
     const onAction = vi.fn();
     const onAnswersChange = vi.fn();
     render(<ActionBar {...baseProps} onAction={onAction} onAnswersChange={onAnswersChange} />);
-    expect(screen.getByRole('textbox', { name: 'Review notes' })).not.toBeVisible();
-    fireEvent.click(screen.getByText('Add note (optional)'));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Review notes' }), {
-      target: { value: 'ok' },
-    });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add note (optional)')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Approve/ }));
-    expect(onAnswersChange).toHaveBeenCalledWith({ notes: 'ok', cannedSlug: '' });
+    expect(onAnswersChange).not.toHaveBeenCalled();
     expect(onAction).toHaveBeenCalledWith('approve');
   });
 

@@ -278,7 +278,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         // name drop the visible count (axe label-content-name-mismatch, WCAG
         // 2.5.3). Collapsed, the row shows only an icon, so it needs one.
         aria-label={collapsed ? item.label : undefined}
-        aria-describedby={!collapsed ? countId : undefined}
+        aria-describedby={!collapsed && item.showCount !== false ? countId : undefined}
         // Screen readers announce the current page from `aria-current`, where
         // sighted users read the fill. Keyed on `currentRoute`, NOT on
         // `active` — see the comment there; `active` is true for every
@@ -297,23 +297,24 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
         {!collapsed && (
           <>
             <span className="flex-1 text-left text-sm truncate">{item.label}</span>
-            {countsLoading && count === undefined ? (
-              <Skeleton
-                id={countId}
-                aria-label="Loading count"
-                className="w-7 h-[18px] rounded-full"
-              />
-            ) : (
-              <CountBadge
-                count={count}
-                overdue={overdue}
-                unit={unit}
-                approximate={approximate}
-                asOf={asOf}
-                active={active}
-                id={countId}
-              />
-            )}
+            {item.showCount !== false &&
+              (countsLoading && count === undefined ? (
+                <Skeleton
+                  id={countId}
+                  aria-label="Loading count"
+                  className="w-7 h-[18px] rounded-full"
+                />
+              ) : (
+                <CountBadge
+                  count={count}
+                  overdue={overdue}
+                  unit={unit}
+                  approximate={approximate}
+                  asOf={asOf}
+                  active={active}
+                  id={countId}
+                />
+              ))}
           </>
         )}
       </Link>

@@ -81,7 +81,13 @@ vi.mock('@/components/admin/shell/AdminShell', () => ({
   useAdminShell: () => ({ openEditor: vi.fn() }),
 }));
 vi.mock('@/components/admin/triage/TriageDetailPanel', () => ({
-  TriageDetailPanel: () => <p>Case evidence</p>,
+  TriageDetailPanel: ({ onAction }: { onAction: (action: 'approve' | 'reject') => void }) => (
+    <>
+      <p>Case evidence</p>
+      <button onClick={() => onAction('approve')}>Approve legacy review</button>
+      <button onClick={() => onAction('reject')}>Reject legacy review</button>
+    </>
+  ),
 }));
 vi.mock('@/components/admin/review-workspace/ReviewCaseDetail', () => ({
   ReviewCaseDetail: ({
@@ -144,6 +150,32 @@ it('opens automation diagnostics directly from a pause notice', () => {
   expect(screen.getByRole('button', { name: 'Automation' })).toHaveAttribute(
     'aria-pressed',
     'true',
+  );
+});
+
+it.each(['approve', 'reject'] as const)('confirms legacy safety only on %s action', (action) => {
+  state.rows = [
+    {
+      ...items[0],
+      queue_type: 'quality-city',
+      meta: { field: 'safety_notes' },
+      risk_flags: { confirm_may_be_required: true },
+    } as unknown as ReviewItem,
+  ];
+  openQueue();
+  expect(screen.queryByRole('textbox', { name: /note/i })).not.toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: action === 'approve' ? 'Approve legacy review' : 'Reject legacy review',
+    }),
+  );
+  expect(state.mutate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      action,
+      confirm: action === 'approve' ? true : undefined,
+      payload: expect.objectContaining({ namesake_confirmed: action === 'approve' }),
+    }),
+    expect.any(Object),
   );
 });
 
