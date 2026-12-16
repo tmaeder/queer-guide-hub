@@ -1151,11 +1151,15 @@ do $$declare result jsonb;begin
  update public.admin_automations set enabled=false,lifecycle_state='auto_paused',consecutive_failures=3 where slug='review_jev';
  begin perform public.get_jev_review_status();raise exception 'Nonadmin accepted';
  exception when insufficient_privilege then null;end;
+ begin perform public.get_jev_review_health();raise exception 'Nonadmin health accepted';
+ exception when insufficient_privilege then null;end;
  perform set_config('test.admin','true',true);
  result:=public.get_jev_review_status();
  assert result#>>'{pause_reason,code}'='provider_payment_required' and result->>'enabled'='false';
  assert result::text not like '%SECRET_SENTINEL%';
  assert result->'counts' is not null and result->'jobs'='[]'::jsonb;
+ assert public.get_jev_review_health()=jsonb_build_object('enabled',false,'pause_reason',result->'pause_reason'),
+  'Lightweight health changed status or returned detailed jobs';
  update public.admin_automations set enabled=true where slug='review_jev';
  assert public.get_jev_review_status()->'pause_reason'='null'::jsonb,'Recovered automation kept stale failure';
  update public.admin_automations set enabled=false,lifecycle_state='paused' where slug='review_jev';
@@ -1172,6 +1176,9 @@ do $$declare result jsonb;begin
   from pg_proc p cross join pause_contract_before b where p.oid='public.get_jev_review_status(uuid)'::regprocedure);
  assert not has_function_privilege('authenticated','api_private.jev_review_pause_reason()','execute');
  assert not has_function_privilege('service_role','api_private.jev_review_pause_reason()','execute');
+ assert not has_function_privilege('anon','public.get_jev_review_health()','execute');
+ assert not has_function_privilege('service_role','public.get_jev_review_health()','execute');
+ assert has_function_privilege('authenticated','public.get_jev_review_health()','execute');
  raise notice 'Review pause: native admin status preserves owner/ACL/config, billing versus app budget/manual/recovered/newer failures, bounded history and no provider-body disclosure';
 end$$;
 rollback;

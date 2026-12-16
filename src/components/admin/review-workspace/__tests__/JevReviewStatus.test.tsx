@@ -1,9 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ data: {} as Record<string, unknown> }));
+const state = vi.hoisted(() => ({
+  data: {} as Record<string, unknown>,
+  queryFn: undefined as (() => Promise<unknown>) | undefined,
+  rpc: vi.fn().mockResolvedValue({ data: { enabled: true }, error: null }),
+}));
+vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: state.rpc }));
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: state.data }),
+  useQuery: (options: { queryFn: () => Promise<unknown> }) => {
+    state.queryFn = options.queryFn;
+    return { data: state.data };
+  },
   useMutation: () => ({ isPending: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
@@ -11,6 +19,18 @@ import { JevReviewStatus } from '../JevReviewStatus';
 
 beforeEach(() => {
   state.data = { enabled: true, counts: { applied: 10, blocked: 100 }, jobs: [] };
+  state.rpc.mockClear();
+});
+it('uses lightweight health instead of detailed status counters for the queue notice', async () => {
+  state.data = { enabled: true };
+  render(<JevReviewStatus alertOnly />);
+  await state.queryFn?.();
+  expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_health', {});
+});
+it('retains detailed status for an individual case', async () => {
+  render(<JevReviewStatus caseId="case" />);
+  await state.queryFn?.();
+  expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_status', { p_case_id: 'case' });
 });
 it('surfaces provider payment failure separately from available application budget', () => {
   state.data = {

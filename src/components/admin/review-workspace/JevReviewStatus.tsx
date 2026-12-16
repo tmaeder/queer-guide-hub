@@ -14,8 +14,8 @@ type Status = {
   pause_reason?: {
     code: 'manual_pause' | 'automatic_failure' | 'provider_payment_required';
   } | null;
-  counts: Record<string, number> | null;
-  jobs: Job[];
+  counts?: Record<string, number> | null;
+  jobs?: Job[];
   production_budget?: {
     cap_nano_usd: number;
     charged_nano_usd: number;
@@ -36,11 +36,12 @@ export function JevReviewStatus({
 }) {
   const client = useQueryClient();
   const query = useQuery({
-    queryKey: ['jev-review-status', caseId ?? 'summary'],
+    queryKey: alertOnly ? ['jev-review-health'] : ['jev-review-status', caseId ?? 'summary'],
     queryFn: async () => {
-      const { data, error } = await untypedRpc<Status>('get_jev_review_status', {
-        p_case_id: caseId ?? null,
-      });
+      const { data, error } = await untypedRpc<Status>(
+        alertOnly ? 'get_jev_review_health' : 'get_jev_review_status',
+        alertOnly ? {} : { p_case_id: caseId ?? null },
+      );
       if (error) throw new Error(error.message);
       return data;
     },
@@ -54,10 +55,11 @@ export function JevReviewStatus({
     },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['jev-review-status'] });
+      void client.invalidateQueries({ queryKey: ['jev-review-health'] });
     },
   });
   if (!query.data) return null;
-  const { enabled, counts, jobs, production_budget: budget } = query.data;
+  const { enabled, counts, jobs = [], production_budget: budget } = query.data;
   const pauseCode = !enabled && query.data.pause_reason?.code;
   const automaticPause =
     pauseCode === 'provider_payment_required' || pauseCode === 'automatic_failure';
