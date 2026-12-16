@@ -200,7 +200,7 @@ end $tag_lifecycle$;
 -- Due retries must advance even while new proposals keep arriving.
 create temp table claim_security_before as
  select proowner,proacl,proconfig,prosecdef from pg_proc where oid='public.claim_jev_review_jobs(integer)'::regprocedure;
-\ir ../../migrations/99991797438599_review_oldest_due_retries.sql
+\ir ../../migrations/99991797442290_review_oldest_due_retries.sql
 do $claim_security$
 begin
  assert (select row(p.proowner,p.proacl,p.proconfig,p.prosecdef) is not distinct from row(b.proowner,b.proacl,b.proconfig,b.prosecdef)
