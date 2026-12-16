@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TOUR_SOURCES } from '@/lib/tourSources';
-import { Compass, Search, SlidersHorizontal, ChevronDown, ArrowUpRight } from '@/components/icons';
+import { Compass, Search, SlidersHorizontal, ChevronDown } from '@/components/icons';
 import { useMeta } from '@/hooks/useMeta';
 import { useTourList } from '@/hooks/useTours';
 import { EventsDirectoryNav } from '@/components/events/EventsDirectoryNav';
@@ -44,7 +44,7 @@ export default function Tours() {
     canonicalPath: '/events/tours',
   });
   const selectClass =
-    'min-h-12 w-full rounded-element border border-border-hairline bg-background px-3 text-base md:text-sm transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'min-h-12 w-full rounded-element border border-border-hairline bg-background px-4 text-base md:text-sm transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   const selects: {
     field: keyof TourFilters;
     label: string;
@@ -97,20 +97,20 @@ export default function Tours() {
       </div>
       <header className="mb-8 grid items-end gap-6 border-b border-border-hairline pb-8 md:grid-cols-[1fr_auto] md:gap-12 md:pb-10">
         <div>
-          <p className="mb-3 flex items-center gap-2 text-13 font-semibold text-muted-foreground">
+          <p className="mb-4 flex items-center gap-2 text-13 font-semibold text-muted-foreground">
             <Compass className="h-4 w-4" aria-hidden />
             {t('events.tour.eyebrow', 'Good company. New horizons.')}
           </p>
           <h1 className="font-display text-6xl leading-none tracking-tight md:text-8xl">
             {t('events.tour.title')}
           </h1>
-          <p className="mt-5 max-w-reading text-base leading-relaxed text-muted-foreground">
+          <p className="mt-6 max-w-reading text-base leading-relaxed text-muted-foreground">
             {t('events.tour.opening')}
           </p>
         </div>
         <a
           href="#tour-results"
-          className="group inline-flex min-h-12 items-center justify-between gap-8 rounded-element bg-card px-5 py-4 text-sm font-semibold no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group inline-flex min-h-12 items-center justify-between gap-8 rounded-element bg-card px-6 py-4 text-sm font-semibold no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>
             <span className="block">{t('events.tour.explore', 'Browse tours')}</span>
@@ -118,8 +118,8 @@ export default function Tours() {
               {t('events.tour.sourceCount', { count: TOUR_SOURCES.length })}
             </span>
           </span>
-          <ArrowUpRight
-            className="h-5 w-5 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+          <ChevronDown
+            className="h-5 w-5 transition-transform motion-safe:group-hover:translate-y-0.5"
             aria-hidden
           />
         </a>
@@ -178,7 +178,7 @@ export default function Tours() {
             ))}
         </div>
         <details
-          className="group/filters mt-5 border-t border-border-hairline pt-3"
+          className="group/filters mt-6 border-t border-border-hairline pt-4"
           open={advancedFilterCount > 0 || undefined}
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-element text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
@@ -224,7 +224,7 @@ export default function Tours() {
               />
             </label>
             {!past && (
-              <label className="inline-flex min-h-12 items-center gap-3 self-end text-sm">
+              <label className="inline-flex min-h-12 items-center gap-4 self-end text-sm">
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-foreground"
@@ -237,7 +237,7 @@ export default function Tours() {
           </div>
         </details>
         {filtered && (
-          <div className="mt-3 flex justify-end">
+          <div className="mt-4 flex justify-end">
             <Button
               variant="ghost"
               size="sm"
@@ -248,7 +248,7 @@ export default function Tours() {
           </div>
         )}
       </form>
-      <section id="tour-results" aria-label={t('events.tour.title')} className="scroll-mt-32">
+      <section id="tour-results" aria-label={t('events.tour.title')} className="scroll-mt-42">
         {query.isError && !query.isFetchNextPageError ? (
           <ErrorState title={t('events.tour.error')} onRetry={() => void query.refetch()} />
         ) : query.isLoading ? (
@@ -282,7 +282,7 @@ export default function Tours() {
           />
         ) : (
           <>
-            <p className="mb-5 text-sm font-semibold" role="status" aria-live="polite">
+            <p className="mb-6 text-sm font-semibold" role="status" aria-live="polite">
               {t('events.tour.count', { count: query.data.total })}
             </p>
             <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
