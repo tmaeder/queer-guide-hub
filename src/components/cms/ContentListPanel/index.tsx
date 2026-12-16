@@ -1,3 +1,4 @@
+import { ContentTypeSelect } from './ContentTypeSelect';
 /**
  * ContentListPanel — Paginated list view for a single content type.
  * Server-side pagination, debounced search, column sorting, bulk selection,
@@ -434,6 +435,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         />
       )}
 
+      {!props.hideHeader && <ContentTypeSelect contentTypeId={type ?? props.contentTypeId} />}
       {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
 
       {((config?.lifecycle?.archive && c.archivedView && c.archivedView !== 'live') ||

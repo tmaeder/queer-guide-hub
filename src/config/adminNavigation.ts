@@ -566,6 +566,17 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/content/kink_items': 'moderator',
   '/admin/content/taxonomy_terms': 'moderator',
   '/admin/content/competitions': 'moderator',
+  '/admin/content/competition_editions': 'moderator',
+  '/admin/content/competition_entrants': 'moderator',
+  '/admin/content/competition_episodes': 'moderator',
+  '/admin/content/competition_episode_results': 'moderator',
+  '/admin/content/cultural_nodes': 'admin',
+  '/admin/content/cultural_sources': 'admin',
+  '/admin/content/cultural_variants': 'admin',
+  '/admin/content/cultural_claims': 'admin',
+  '/admin/content/cultural_edges': 'admin',
+  '/admin/content/cultural_assignments': 'admin',
+  '/admin/content/news_sources': 'admin',
 
   // Business-console tables — the tier /admin/business already carries.
   '/admin/content/hotels': 'admin',

@@ -45,6 +45,14 @@ export const pageFields: FieldConfig[] = [
   },
   { name: 'category', label: 'Category', type: 'text', group: 'basic', filterable: true },
   { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'basic' },
+  {
+    name: 'body_json',
+    label: 'Structured page data',
+    type: 'json',
+    group: 'basic',
+    colSpan: 2,
+    helpText: 'Page-specific data, including hotline entries on the help page.',
+  },
   // SEO
   {
     name: 'meta_title',
