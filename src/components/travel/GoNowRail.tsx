@@ -8,7 +8,7 @@ import { getFallbackImage } from '@/utils/fallbackImages';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useGoNowDestinations, type GoNowReason } from '@/hooks/useGoNowDestinations';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 const REASON_ICON: Record<GoNowReason['kind'], typeof CalendarDays> = {
   event: CalendarDays,
