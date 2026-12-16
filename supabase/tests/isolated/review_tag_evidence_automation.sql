@@ -91,7 +91,7 @@ update public.admin_review_automation_jobs set fingerprint='old' where case_id=f
 create table fixture_before_support_contract as select jsonb_build_object('owner',proowner,'acl',proacl,
  'config',proconfig,'definer',prosecdef) value from pg_proc
  where oid='public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure;
-\ir ../../migrations/99991797410220_review_selected_action_support.sql
+\ir ../../migrations/99991797411248_review_selected_action_support.sql
 
 create function public.fixture_finish(p_label text,p_probability numeric,p_dry_run boolean default false,p_broad_support jsonb default null)
 returns jsonb language plpgsql as $$

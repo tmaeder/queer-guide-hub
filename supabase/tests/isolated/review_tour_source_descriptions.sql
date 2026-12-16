@@ -294,7 +294,7 @@ end $test$;
 -- Tour-writer-only assertions above do not apply to normal series maintenance.
 drop trigger fixture_event_guard on events;
 drop trigger aa_fixture_native_tagging on events;
-\ir ../../migrations/99991797408418_review_series_quality_rescan.sql
+\ir ../../migrations/99991797411189_review_series_quality_rescan.sql
 do $test$
 declare eid uuid:=fixture_id('decoy1'); before_event jsonb;
 begin
