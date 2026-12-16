@@ -120,6 +120,7 @@ do $before_visibility$begin
  assert (select count(*)=20 from public.admin_review_src_sensitive_tags),'Ineligible utility visibility backlog not reproduced';
 end $before_visibility$;
 \ir ../../migrations/99991797383866_review_utility_tag_visibility.sql
+\ir ../../migrations/99991797413990_kinktionary_direct_publication_final_view.sql
 do $visibility$
 declare before_tags jsonb;before_holds jsonb;r jsonb;
 begin
