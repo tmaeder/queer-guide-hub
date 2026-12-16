@@ -76,6 +76,8 @@ export interface EntityRelatedSource {
  * When those two follow, the old shell and this flag both go.
  */
 export interface EntitySingleShape {
+  layout?: 'default' | 'experience';
+  headerMedia?: ReactNode;
   /** Uppercase line above the title, e.g. "Venue · Berlin". */
   eyebrow?: ReactNode;
   /** Bordered ink chip — a STATE ("Open now", "Permanently closed"). */
