@@ -119,6 +119,7 @@ jobs:
           python3 supabase/tests/isolated/run_review_tag_proposal_targets.py
           python3 supabase/tests/isolated/run_review_place_identity_inline.py
           python3 supabase/tests/isolated/run_review_event_locations.py
+          python3 supabase/tests/isolated/run_review_proposal_groups.py
           python3 supabase/tests/isolated/run_venue_geographic_identity_guard.py
           python3 supabase/tests/isolated/run_venue_event_organization_repair.py
           python3 supabase/tests/isolated/run_neutral_category_evidence.py

@@ -127,21 +127,28 @@ export function useAdminReview(filters: ReviewFilters) {
     queryKey: ['admin-review', user?.id, filters],
     enabled: !!user?.id,
     queryFn: async ({ signal }): Promise<ReviewPage> => {
-      const { data: rawData, error } = await untypedSupabase
+      const args = {
+        p_queue_types: filters.queues,
+        p_search: filters.search || null,
+        p_scope: filters.scope,
+        p_sort: filters.sort,
+        p_page: filters.page,
+        p_per_page: 50,
+      };
+      let response = await untypedSupabase
         .rpc(
           WORKLIST_SCOPES.includes(filters.scope)
-            ? 'get_admin_review_worklist'
+            ? 'get_admin_review_grouped_worklist'
             : 'get_admin_review_queue',
-          {
-            p_queue_types: filters.queues,
-            p_search: filters.search || null,
-            p_scope: filters.scope,
-            p_sort: filters.sort,
-            p_page: filters.page,
-            p_per_page: 50,
-          },
+          args,
         )
         .abortSignal(signal);
+      // Frontend and database deploy separately. Keep the existing queue usable
+      // until PostgREST exposes the new read RPC; never mask decision failures.
+      if (WORKLIST_SCOPES.includes(filters.scope) && response.error?.code === 'PGRST202') {
+        response = await untypedSupabase.rpc('get_admin_review_worklist', args).abortSignal(signal);
+      }
+      const { data: rawData, error } = response;
       const data = rawData as ReviewPage | null;
       if (error) throw new Error(error.message);
       if (!data) throw new Error('The review queue returned no data. Please retry.');
@@ -229,6 +236,28 @@ export async function decideReview({
   confirm,
   payload: rawPayload,
 }: ReviewDecision) {
+  if (item.queue_type === 'review-group') {
+    const group = rawPayload?.proposal_group as
+      | { fingerprint?: string; selected?: string[]; reviewed_values?: Record<string, string> }
+      | undefined;
+    if (!group?.fingerprint || !Array.isArray(group.selected) || action === 'reopen')
+      throw new Error('Review the current suggestions before saving.');
+    const { proposal_group: _group, ...payload } = rawPayload ?? {};
+    const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+      'decide_admin_review_group',
+      {
+        p_group_id: item.id,
+        p_fingerprint: group.fingerprint,
+        p_selected: group.selected,
+        p_action: action,
+        p_payload: payload,
+        p_reviewed_values: group.reviewed_values ?? {},
+      },
+    );
+    if (error) throw new Error(error.message);
+    if (!data?.ok || data.error) throw new Error(data?.error || 'Grouped decision was not saved.');
+    return;
+  }
   if (rawPayload?.event_location) {
     const reviewCase = item.meta?.review_case as
       { id?: string; fingerprint?: string; family?: string } | undefined;
@@ -457,6 +486,7 @@ export function useReviewDecision() {
       void qc.invalidateQueries({ queryKey: ['review-context'] });
       void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
       void qc.invalidateQueries({ queryKey: ['review-case-details'] });
+      void qc.invalidateQueries({ queryKey: ['review-proposal-group'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-summary'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-machine'] });
       void qc.invalidateQueries({ queryKey: ['admin-counts'] });
@@ -529,9 +559,11 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  const { data, error } = await untypedSupabase
-    .rpc('get_admin_review_work_summary')
-    .abortSignal(signal);
+  let response = await untypedSupabase.rpc('get_admin_review_grouped_summary').abortSignal(signal);
+  if (response.error?.code === 'PGRST202') {
+    response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
+  }
+  const { data, error } = response;
   if (error) throw new Error(error.message);
   if (!data) throw new Error('The review summary returned no data.');
   const incoming = data as ReviewSummary;
@@ -580,20 +612,44 @@ export function useSelectedReviewItem(
     queryKey: ['admin-review-item', user?.id, source, id],
     enabled: enabled && !!user?.id && !!source && valid,
     queryFn: async (): Promise<ReviewItem | null> => {
+      const withGroup = async (item: ReviewItem | null): Promise<ReviewItem | null> => {
+        if (
+          !item ||
+          (!['tags', 'ai-suggestions', 'tag-enrichment', 'event-quality'].includes(
+            item.queue_type,
+          ) &&
+            !item.queue_type.startsWith('quality-'))
+        )
+          return item;
+        const { data, error } = await untypedRpc<{ item: ReviewItem }>(
+          'get_admin_review_group_for_item',
+          { p_queue_type: item.queue_type, p_item_id: item.id },
+        );
+        if (error && (!('code' in error) || error.code !== 'PGRST202')) throw new Error(error.message);
+        return data?.item ?? item;
+      };
+      if (source === 'review-group') {
+        const { data, error } = await untypedRpc<{ item: ReviewItem }>(
+          'get_admin_review_group_details',
+          { p_group_id: id },
+        );
+        if (error) throw new Error(error.message);
+        return data?.item ?? null;
+      }
       if (source === 'review-case') {
         const { data, error } = await untypedRpc<{ item: ReviewItem }>(
           'get_admin_review_case_details',
           { p_case_id: id },
         );
         if (error) throw new Error(error.message);
-        return data?.item ?? null;
+        return withGroup(data?.item ?? null);
       }
       const { data, error } = await untypedRpc<ReviewItem>('get_admin_review_item', {
         p_queue_type: source,
         p_item_id: id,
       });
       if (error) throw new Error(error.message);
-      return data;
+      return withGroup(data);
     },
     staleTime: 30_000,
   });

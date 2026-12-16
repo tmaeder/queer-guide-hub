@@ -66,6 +66,7 @@ export function ReviewListRow({
   const age = reviewAge(item.created_at);
   const image = reviewImage(item);
   const proposal = item.meta?.proposed_value as Record<string, unknown> | null;
+  const isGroup = item.queue_type === 'review-group';
   const field =
     typeof item.meta?.field === 'string'
       ? item.meta.field
@@ -78,7 +79,9 @@ export function ReviewListRow({
       : typeof proposal?.locale === 'string'
         ? proposal.locale
         : null;
-  const target = [field?.replace(/[_-]+/g, ' '), locale?.toUpperCase()].filter(Boolean).join(' · ');
+  const target = isGroup
+    ? ''
+    : [field?.replace(/[_-]+/g, ' '), locale?.toUpperCase()].filter(Boolean).join(' · ');
   const descriptionId = `review-question-${item.queue_type}-${item.id}`;
   const state = item.meta?.review_case as
     { stage?: string; outcome?: { reason?: string } } | undefined;
@@ -106,7 +109,11 @@ export function ReviewListRow({
             active ? 'text-background/80' : 'text-muted-foreground',
           )}
         >
-          <span id={descriptionId}>{detail ?? (target || reviewQuestion(item))}</span>
+          <span id={descriptionId}>
+            {isGroup
+              ? `${reviewQuestion(item)} · ${item.subtitle}`
+              : (detail ?? (target || reviewQuestion(item)))}
+          </span>
           {item.overdue && ' · overdue'}
         </span>
         {active && blocker && (

@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Test global proposal grouping and atomic native decisions in real PostgreSQL."""
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
+MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.sql'
+SCHEMA = r"""
+create schema api_private;create schema auth;
+create role anon;create role authenticated;create role service_role;
+create type public.app_role as enum('admin','moderator','editor');
+create function public.id(text) returns uuid language sql immutable as $$select md5($1)::uuid$$;
+create function auth.uid() returns uuid language sql stable as $$select public.id('reviewer')$$;
+create function public.has_role_jwt(app_role) returns boolean language sql stable as $$select current_setting('test.role',true)=$1::text$$;
+create function public.has_any_role_jwt(app_role[]) returns boolean language sql stable as $$select current_setting('test.role',true)=any($1::text[])$$;
+create function api_private.is_admin(uuid) returns boolean language sql stable as $$select public.has_role_jwt('admin')$$;
+create table public.organizations(id uuid primary key,name text,status text);
+create table public.events(id uuid primary key,title text,description text,tags text[],title_i18n jsonb,description_i18n jsonb,updated_at timestamptz);
+create table public.venues(id uuid primary key,name text,description text,tags text[],description_i18n jsonb,updated_at timestamptz);
+create table public.unified_tags(id uuid primary key,name text,status text,merged_into_id uuid,entity_kind text);
+create table public.tag_suggestions(id uuid primary key,entity_id uuid,entity_type text,tag_id uuid,suggested_tag_name text,status text,created_at timestamptz,metadata jsonb);
+create table public.ai_suggestions(id uuid primary key,suggestion_type text,entity_type text,entity_id uuid,locale text,proposed_value jsonb,current_value jsonb,status text,review_notes text,
+ reviewer_id uuid,approved_at timestamptz,applied_at timestamptz,rejected_at timestamptz,expires_at timestamptz,created_at timestamptz,updated_at timestamptz);
+create table public.entity_review_queue(id uuid primary key,entity_type text,entity_id uuid,field text,proposed_value jsonb,status text,created_at timestamptz);
+create table public.event_quality_issues(id uuid primary key,event_id uuid,issue_code text,status text,created_at timestamptz);
+create table public.admin_review_sources(queue_key text primary key,view_name text,active boolean default true,min_role text);
+create function public.admin_review_authorized_source_keys() returns text[] language sql stable as $$
+ select coalesce(array_agg(queue_key),'{}') from public.admin_review_sources where active and
+ (public.has_role_jwt('admin') or min_role=current_setting('test.role',true))$$;
+create view public.test_tags as
+ select id,'tags'::text queue_type,'events'::text content_type,suggested_tag_name title,''::text subtitle,status,0.9::numeric confidence_score,created_at,
+ entity_id,entity_type entity_table,jsonb_build_object('tag_id',tag_id) meta from public.tag_suggestions where status='pending';
+create view public.test_ai as
+ select id,case when entity_type='unified_tags' then 'tag-enrichment' else 'ai-suggestions' end queue_type,entity_type content_type,'Translation'::text title,''::text subtitle,status,0.9::numeric confidence_score,created_at,
+ entity_id,entity_type entity_table,jsonb_build_object('suggestion_type',suggestion_type,'locale',locale,'field',proposed_value->>'field',
+ 'proposed_value',case when suggestion_type='translation' then proposed_value->'value' else proposed_value end,'current_value',current_value,'review_notes',review_notes) meta
+ from public.ai_suggestions where status in('pending','approved') and applied_at is null and (expires_at is null or expires_at>now() or status='approved');
+create view public.test_fields as
+ select id,'quality-other'::text queue_type,entity_type content_type,'Correction'::text title,''::text subtitle,status,0.9::numeric confidence_score,created_at,
+ entity_id,entity_type entity_table,jsonb_build_object('field',field,'proposed_value',proposed_value) meta from public.entity_review_queue where status='open';
+create view public.test_findings as
+ select id,'event-quality'::text queue_type,'events'::text content_type,'Event finding'::text title,''::text subtitle,status,0.9::numeric confidence_score,created_at,
+ event_id entity_id,'events'::text entity_table,jsonb_build_object('issue_code',issue_code) meta from public.event_quality_issues where status='open';
+create view public.test_items as select * from public.test_tags union all select * from public.test_ai union all select * from public.test_fields union all select * from public.test_findings;
+insert into public.admin_review_sources values('tags','test_tags',true,'moderator'),('ai-suggestions','test_ai',true,'admin'),
+ ('tag-enrichment','test_ai',true,'admin'),('quality-other','test_fields',true,'admin'),('event-quality','test_findings',true,'admin');
+create function public.admin_review_item(text,uuid) returns jsonb language sql stable as $$
+ select to_jsonb(t)||jsonb_build_object('risk','routine','source_label',t.queue_type)
+ from public.test_items t where queue_type=$1 and id=$2 and queue_type=any(public.admin_review_authorized_source_keys())$$;
+create table public.admin_review_cases(id uuid primary key,case_key text,family text,stage text,required_role text,item jsonb,members jsonb,fingerprint text,active boolean,
+ created_at timestamptz,updated_at timestamptz,research_status text,attempts integer,last_attempt_at timestamptz,next_attempt_at timestamptz,outcome jsonb,work_stage text,
+ source_keys text[],member_count integer,read_risk text,read_confidence numeric,read_escalated boolean);
+create view public.admin_review_case_worklist as select * from public.admin_review_cases where active;
+create table public.admin_automations(slug text,enabled boolean);
+create table public.admin_review_recommendations(queue_type text,item_id text,recommendation text,reason text,evidence jsonb,payload jsonb);
+create table public.admin_review_decisions(queue_key text,item_id uuid,actor_id uuid,decision text,notes text);
+create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
+create function public.get_admin_review_summary() returns jsonb language sql stable as $$select '{}'::jsonb$$;
+create function api_private.review_member_search_text(jsonb) returns text language sql immutable as $$select lower($1::text)$$;
+create function api_private.admin_review_needs_human(text[],jsonb,text,text,boolean) returns boolean language sql immutable as $$select $5 or $3='safety'$$;
+create function api_private.admin_review_human_reason(text[],jsonb,text,text,boolean) returns text language sql immutable as $$select case when $5 then 'machine_failed' end$$;
+create function api_private.get_admin_review_work_summary() returns jsonb language sql stable security definer as $$
+ select jsonb_build_object('case_total',count(*)) from public.admin_review_case_worklist$$;
+create function public.reconcile_admin_review_cases(text,uuid[]) returns integer language plpgsql as $$begin
+ if cardinality($2)>100 then raise exception 'At most 100';end if;
+ update public.admin_review_cases set active=false where family='record' and item->>'queue_type'=$1 and (item->>'id')::uuid=any($2)
+ and public.admin_review_item($1,(item->>'id')::uuid) is null;return 1;end$$;
+-- These native boundaries have their own source-policy tests. Here they enforce
+-- refusal/audit failures so the new batch must roll every prior member back.
+create function public.admin_review_action(text,uuid,text,text,boolean,jsonb) returns jsonb language plpgsql as $$begin
+ if current_setting('test.fail_member',true)=$2::text then raise exception 'Native source refused';end if;
+ if $1='tags' then
+  if $3='approve' and not public.has_role_jwt('admin') then raise exception 'Native tag approval requires admin';end if;
+  if $3='approve' then
+   update public.events e set tags=coalesce(tags,'{}')||t.name from public.tag_suggestions s join public.unified_tags t on t.id=s.tag_id where s.id=$2 and e.id=s.entity_id;
+  end if;
+  update public.tag_suggestions set status=case when $3='approve' then 'approved' else 'rejected' end where id=$2;
+ elsif $1='quality-other' then
+  if $3='approve' then update public.events e set description=s.proposed_value#>>'{}' from public.entity_review_queue s where s.id=$2 and e.id=s.entity_id;end if;
+  update public.entity_review_queue set status=case when $3='approve' then 'approved' else 'rejected' end where id=$2;
+ elsif $1='event-quality' then
+  if $3='reject' and $6->>'critical'='true' then raise exception 'Critical issue cannot be accepted';end if;
+  update public.event_quality_issues set status='resolved' where id=$2;
+ end if;
+ insert into public.admin_review_decisions values($1,$2,auth.uid(),$3,$4);
+ return '{"ok":true}';end$$;
+create function public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text) returns jsonb language sql as $$select '{"ok":false}'::jsonb$$;
+create function public.fail_audit() returns trigger language plpgsql as $$begin
+ if current_setting('test.fail_audit',true)='yes' then raise exception 'Audit failed';end if;return new;end$$;
+create trigger fail_audit before insert on public.admin_review_decisions for each row execute function public.fail_audit();
+create function public.expect_error(command text,expected text) returns void language plpgsql as $$begin
+ begin execute command;exception when others then if position(expected in sqlerrm)=0 then raise exception 'Wrong failure: %',sqlerrm;end if;return;end;
+ raise exception 'Expected rejection: %',expected;end$$;
+create function public.refresh_cases() returns void language plpgsql as $$begin
+ truncate public.admin_review_cases;
+ insert into public.admin_review_cases
+ select public.id(queue_type||':'||id),queue_type||':'||id,'record','ready',case when queue_type='tags' then 'moderator' else 'admin' end,
+ public.admin_review_item(queue_type,id),jsonb_build_array(public.admin_review_item(queue_type,id)),'cached',true,created_at,now(),
+ null,0,null,null,null,'ready',array[queue_type],1,'routine',confidence_score,true from public.test_items;
+end$$;
+create function public.reset_groups() returns void language plpgsql as $$begin
+ truncate public.tag_suggestions,public.ai_suggestions,public.entity_review_queue,public.event_quality_issues,public.admin_review_cases,public.admin_review_decisions,public.admin_review_repairs;
+ update public.events set description='Original',tags='{}',title_i18n='{}',description_i18n='{}';
+ insert into public.tag_suggestions values(public.id('a'),public.id('event'),'events',public.id('tag-a'),'Dance','pending','2026-01-01','{}'),
+ (public.id('b'),public.id('event'),'event',public.id('tag-b'),'Community','pending','2026-02-01','{}');
+ perform public.refresh_cases();end$$;
+insert into public.events values(public.id('event'),'Berlin Pride','Original','{}','{}','{}',now()),(public.id('other'),'Other event','Original','{}','{}','{}',now());
+insert into public.unified_tags values(public.id('tag-a'),'Dance','active',null,'concept'),(public.id('tag-b'),'Community','active',null,'concept');
+"""
+# Snapshot of the existing read contract: grouping must preserve its global
+# filters, search and pagination rather than group the 50 hydrated browser rows.
+WORKLIST = r"""CREATE OR REPLACE FUNCTION api_private.get_admin_review_worklist(p_queue_types text[] DEFAULT NULL::text[], p_search text DEFAULT NULL::text, p_scope text DEFAULT 'ready'::text, p_sort text DEFAULT 'priority'::text, p_page integer DEFAULT 1, p_per_page integer DEFAULT 50)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+ SET plan_cache_mode TO 'force_custom_plan'
+AS $function$
+DECLARE
+ v_summary jsonb := public.get_admin_review_summary();
+ v_sources text[] := public.admin_review_authorized_source_keys();
+
+ v_result jsonb;
+ v_size integer := greatest(1,least(100,coalesce(p_per_page,50)));
+ v_page integer := greatest(1,least(21474836,coalesce(p_page,1)));
+BEGIN
+ IF p_scope NOT IN ('ready','research','blocked','human') OR p_sort NOT IN ('priority','age','confidence') THEN
+  RAISE EXCEPTION 'Invalid case filter';
+ END IF;
+ WITH search_candidates AS MATERIALIZED (
+  SELECT c.id FROM public.admin_review_cases c
+  WHERE char_length(btrim(p_search))>=3 AND c.active
+   AND api_private.review_member_search_text(c.members) LIKE '%'||replace(replace(replace(lower(btrim(p_search)),E'\\',E'\\\\'),'%',E'\\%'),'_',E'\\_')||'%' ESCAPE E'\\'
+   -- The indexed document may match across members; retain exact legacy matching.
+   AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.members) m WHERE strpos(lower(coalesce(m->>'title','')||' '||coalesce(m->>'subtitle','')),lower(btrim(p_search)))>0)
+ ), authorized AS MATERIALIZED (
+  SELECT c.id,c.work_stage,c.created_at,c.updated_at,
+   c.member_count,
+   CASE WHEN p_sort='priority' AND c.read_risk='safety' THEN 1 ELSE 0 END AS safety_order,
+   CASE WHEN p_sort='confidence' THEN c.read_confidence END AS confidence_order,
+   c.source_keys,
+   api_private.admin_review_needs_human(c.source_keys,c.item,c.read_risk,c.work_stage,c.read_escalated) AS needs_human
+  FROM public.admin_review_case_worklist c WHERE c.source_keys <@ v_sources
+ ), filtered AS MATERIALIZED (
+  SELECT a.id,a.created_at,a.safety_order,a.confidence_order FROM authorized a
+  -- Filter lightweight keys first; only selected cases need their member payload.
+  WHERE (CASE WHEN p_scope='human' THEN a.needs_human ELSE a.work_stage=p_scope END)
+   AND (p_queue_types IS NULL OR a.source_keys && p_queue_types)
+   AND CASE
+    WHEN nullif(btrim(p_search),'') IS NULL THEN true
+    WHEN char_length(btrim(p_search))>=3 THEN a.id IN (SELECT id FROM search_candidates)
+    ELSE EXISTS (
+     SELECT 1 FROM public.admin_review_cases source
+     WHERE source.id=a.id AND EXISTS (
+      SELECT 1 FROM jsonb_array_elements(source.members) m WHERE strpos(lower(coalesce(m->>'title','')||' '||coalesce(m->>'subtitle','')),lower(btrim(p_search)))>0
+     )
+    )
+   END
+ ), paged AS MATERIALIZED (
+  SELECT * FROM filtered ORDER BY safety_order DESC,confidence_order ASC NULLS LAST,created_at,id
+  LIMIT v_size OFFSET (v_page-1)*v_size
+ ), hydrated AS (
+  SELECT c.*,p.safety_order,p.confidence_order FROM paged p
+  CROSS JOIN LATERAL (
+   -- Keep the primary-key lookup correlated with the already limited IDs.
+   -- OFFSET 0 prevents flattening it back into a full active-case hash scan.
+   SELECT * FROM public.admin_review_case_worklist c WHERE c.id=p.id OFFSET 0
+  ) c
+ )
+ SELECT jsonb_build_object(
+  'worklist_available',EXISTS(SELECT 1 FROM public.admin_review_cases),
+  'ready_total',(SELECT count(*) FROM authorized WHERE work_stage='ready'),
+  'research_total',(SELECT count(*) FROM authorized WHERE work_stage='research'),
+  'blocked_total',(SELECT count(*) FROM authorized WHERE work_stage='blocked'),
+  'human_total',(SELECT count(*) FROM authorized WHERE needs_human),
+  'case_total',(SELECT count(*) FROM authorized),
+  'grouped_rows',(SELECT coalesce(sum(member_count),0) FROM authorized),
+  'worklist_as_of',(SELECT max(updated_at) FROM authorized),
+  'research_enabled',(SELECT enabled FROM public.admin_automations WHERE slug='review_research'),
+  'total',(SELECT count(*) FROM filtered),
+  'page',v_page,'per_page',v_size,'updated_at',now(),
+  'items',coalesce((SELECT jsonb_agg(item||jsonb_build_object(
+   'id',CASE WHEN family='record' THEN item->>'id' ELSE id::text END,
+   'queue_type',CASE WHEN family='record' THEN item->>'queue_type' ELSE 'review-case' END,
+   'can_reopen',family='record' AND coalesce((item->>'can_reopen')::boolean,false),
+   'research_recommendation',(SELECT jsonb_build_object('recommendation',r.recommendation,'reason',r.reason,'evidence',r.evidence,'payload',r.payload) FROM public.admin_review_recommendations r WHERE r.queue_type=(CASE WHEN family='record' THEN item->>'queue_type' ELSE 'review-case' END) AND r.item_id=(CASE WHEN family='record' THEN item->>'id' ELSE id::text END)),
+   'human_reason',api_private.admin_review_human_reason(source_keys,item,read_risk,work_stage,read_escalated),
+   'created_at',created_at,
+   'overdue',coalesce((item->>'sla_hours')::int IS NOT NULL AND created_at<now()-make_interval(hours=>(item->>'sla_hours')::int),false),
+   'title',CASE WHEN family='artwork' THEN 'Shared artwork · '||jsonb_array_length(members)||' findings' ELSE item->>'title' END,
+   'meta',coalesce(item->'meta','{}'::jsonb)||jsonb_build_object(
+    'review_case',jsonb_build_object('id',id,'family',family,'stage',work_stage,'fingerprint',fingerprint,
+     'member_count',jsonb_array_length(members),'research_status',research_status,'attempts',attempts,
+     'last_attempt_at',last_attempt_at,'next_attempt_at',next_attempt_at,'outcome',outcome),
+    'original_queue_type',item->>'queue_type','original_item_id',item->>'id')
+   ) ORDER BY safety_order DESC,confidence_order ASC NULLS LAST,created_at,id)
+   FROM hydrated),'[]'::jsonb)
+ ) INTO v_result;
+ RETURN v_summary||v_result;
+END $function$
+"""
+CHECKS = r"""
+set test.role='admin';set test.fail_member='';set test.fail_audit='no';
+create function public.group_id(kind text,locale text default null) returns uuid language sql as $$
+ select id from api_private.admin_review_grouped_worklist where item#>>'{meta,review_group,kind}'=$1 and item->>'entity_id'=public.id('event')::text and ($2 is null or item#>>'{meta,review_group,locale}'=$2) limit 1$$;
+create function public.decide_group(kind text,selected text[],action text default 'approve',payload jsonb default '{}',reviewed jsonb default '{}') returns jsonb language sql as $$
+ select public.decide_admin_review_group(public.group_id($1),public.get_admin_review_group_details(public.group_id($1))->>'fingerprint',$2,$3,$4,$5)$$;
+select public.reset_groups();
+do $$declare page jsonb;begin
+ page:=public.get_admin_review_grouped_worklist(null,null,'human','age',1,1);
+ if page->>'total'<>'1' or page#>>'{items,0,queue_type}'<>'review-group'
+ or page#>>'{items,0,meta,review_case,member_count}'<>'2' or page#>>'{items,0,title}'<>'Berlin Pride'
+ then raise exception 'Grouping not global or identity missing: %',page;end if;
+ if (public.get_admin_review_grouped_worklist(null,'Berlin','human','age',1,1))->>'total'<>'1'
+ or (public.get_admin_review_grouped_worklist(null,'Pr','human','age',1,1))->>'total'<>'1'
+ or (public.get_admin_review_grouped_worklist(array['quality-other'],null,'human','age',1,1))->>'total'<>'0'
+ then raise exception 'Search/filter changed';end if;
+ if (select count(*) from public.admin_review_cases)<>2 then raise exception 'Automation cases grouped';end if;
+ if (api_private.get_admin_review_worklist(null,null,'human','age',1,50))->>'total'<>'2'
+ then raise exception 'Original machine worklist changed';end if;
+ if jsonb_array_length(public.get_admin_review_group_for_item('tags',public.id('a'))->'members')<>2
+ then raise exception 'Old bookmark did not open whole group';end if;
+end$$;
+select public.decide_group('tags',array['tags:'||public.id('a')]);
+do $$begin
+ if not exists(select 1 from public.tag_suggestions where id=public.id('a') and status='approved')
+ or not exists(select 1 from public.tag_suggestions where id=public.id('b') and status='rejected')
+ or (select tags from public.events where id=public.id('event'))<>array['Dance']
+ or exists(select 1 from public.admin_review_cases where active) then raise exception 'Selected/rejected tags not atomic';end if;end$$;
+select public.reset_groups();
+select set_config('test.fail_member',public.id('b')::text,false);
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a'),'tags:'||public.id('b')])$q$,'Native source refused');
+do $$begin if exists(select 1 from public.tag_suggestions where status<>'pending') or exists(select 1 from public.admin_review_decisions) then raise exception 'Partial batch committed';end if;end$$;
+set test.fail_member='';
+set test.fail_audit='yes';
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a')])$q$,'Audit failed');
+set test.fail_audit='no';
+create temporary table stale as select public.group_id('tags') id,public.get_admin_review_group_details(public.group_id('tags'))->>'fingerprint' fp;
+update public.events set title='Changed Pride' where id=public.id('event');
+select public.expect_error($q$select public.decide_admin_review_group(id,fp,array['tags:'||public.id('a')],'approve') from stale$q$,'Suggestions or content changed');
+update public.events set title='Berlin Pride' where id=public.id('event');
+update public.unified_tags set name='Renamed' where id=public.id('tag-a');
+select public.expect_error($q$select public.decide_admin_review_group(id,fp,array['tags:'||public.id('a')],'approve') from stale$q$,'Suggestions or content changed');
+select public.reset_groups();
+insert into public.tag_suggestions values(public.id('other-item'),public.id('other'),'events',public.id('tag-a'),'Dance','pending',now(),'{}');
+select public.refresh_cases();
+do $$begin if (public.get_admin_review_grouped_worklist(null,null,'human','age',1,1))->>'total'<>'2'
+ or jsonb_array_length(public.get_admin_review_group_details(public.group_id('tags'))->'members')<>2
+ then raise exception 'Different content mixed';end if;end$$;
+select public.reset_groups();
+truncate stale;
+insert into stale select public.group_id('tags'),public.get_admin_review_group_details(public.group_id('tags'))->>'fingerprint';
+insert into public.tag_suggestions values(public.id('unseen'),public.id('event'),'events',public.id('tag-a'),'Dance','pending',now(),'{}');
+select public.expect_error($q$select public.decide_admin_review_group(id,fp,array['tags:'||public.id('a')],'approve') from stale$q$,'Suggestions or content changed');
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('foreign')])$q$,'Selection does not belong');
+set test.role='editor';
+select public.expect_error($q$select public.decide_admin_review_group(id,fp,'{}','reject') from stale$q$,'no longer pending');
+do $$begin if public.get_admin_review_group_details((select id from stale)) is not null then raise exception 'Unauthorized group visible';end if;end$$;
+set test.role='admin';
+select public.reset_groups();
+set test.role='moderator';
+insert into public.organizations values(public.id('private-org'),'Private draft business','draft');
+do $$begin if api_private.review_proposal_group_title(jsonb_build_object('table','organizations','entity_id',public.id('private-org')),'Tag suggestion')<>'Tag suggestion'
+ then raise exception 'Private organization title exposed';end if;end$$;
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a')])$q$,'Native tag approval requires admin');
+select public.decide_group('tags','{}','reject');
+do $$begin if exists(select 1 from public.tag_suggestions where status<>'rejected') then raise exception 'Moderator rejection regressed';end if;end$$;
+set test.role='admin';
+select public.reset_groups();
+insert into public.tag_suggestions select public.id('bulk-'||n),public.id('event'),'events',public.id('tag-a'),'Dance','pending',now(),'{}' from generate_series(1,110) n;
+select public.refresh_cases();
+select public.decide_group('tags','{}','reject');
+do $$begin if exists(select 1 from public.admin_review_cases where active) then raise exception 'Large group reconciliation incomplete';end if;end$$;
+select public.reset_groups();
+truncate public.tag_suggestions;
+insert into public.entity_review_queue values(public.id('field-a'),'events',public.id('event'),'description','"Version A"','open',now()),
+ (public.id('field-b'),'events',public.id('event'),'description','"Version B"','open',now());
+select public.refresh_cases();
+select public.expect_error($q$select public.decide_group('fields',array['quality-other:'||public.id('field-a'),'quality-other:'||public.id('field-b')])$q$,'Choose one proposed value');
+select public.decide_group('fields',array['quality-other:'||public.id('field-b')]);
+do $$begin if (select description from public.events where id=public.id('event'))<>'Version B'
+ or not exists(select 1 from public.entity_review_queue where id=public.id('field-a') and status='rejected') then raise exception 'Conflict choice not applied';end if;end$$;
+insert into public.ai_suggestions(id,suggestion_type,entity_type,entity_id,locale,proposed_value,current_value,status,created_at,updated_at) values
+ (public.id('translation-title'),'translation','events',public.id('event'),'de','{"field":"title","value":"Berliner Pride"}','{"value":"Berlin Pride"}','pending',now(),now()),
+ (public.id('translation-description'),'translation','events',public.id('event'),'de','{"field":"description","value":"Musik &amp; Tanz"}','{"value":"Version B"}','pending',now(),now()),
+ (public.id('translation-other-language'),'translation','events',public.id('event'),'fr','{"field":"title","value":"Fierté"}','{"value":"Berlin Pride"}','pending',now(),now());
+select public.refresh_cases();
+do $$begin if (select count(*) from api_private.admin_review_grouped_worklist where item#>>'{meta,review_group,kind}'='translations')<>2
+ then raise exception 'Languages mixed';end if;end$$;
+select public.decide_admin_review_group(public.group_id('translations','de'),
+ public.get_admin_review_group_details(public.group_id('translations','de'))->>'fingerprint',
+ array['ai-suggestions:'||public.id('translation-title'),'ai-suggestions:'||public.id('translation-description')],'approve','{}',
+ jsonb_build_object('ai-suggestions:'||public.id('translation-description'),'Musik & Tanz'));
+do $$begin if (select title_i18n->>'de' from public.events where id=public.id('event'))<>'Berliner Pride'
+ or (select description_i18n->>'de' from public.events where id=public.id('event'))<>'Musik & Tanz'
+ or not exists(select 1 from public.ai_suggestions where id=public.id('translation-other-language') and status='pending')
+ or (select count(*) from public.admin_review_repairs where reason='review_group_translation:v1')<>2 then raise exception 'Translation batch failed';end if;end$$;
+insert into public.event_quality_issues values(public.id('finding-a'),public.id('event'),'DESCRIPTION_TEST','open',now()),
+ (public.id('finding-b'),public.id('event'),'DESCRIPTION_TEST','open',now()),(public.id('finding-c'),public.id('event'),'OTHER','open',now());
+select public.refresh_cases();
+do $$begin if (select member_count from api_private.admin_review_grouped_worklist where id=public.group_id('findings'))<>2 then raise exception 'Different causes bundled';end if;end$$;
+select public.expect_error($q$select public.decide_group('findings','{}','reject','{"critical":true}')$q$,'Critical issue cannot be accepted');
+do $$begin if exists(select 1 from public.event_quality_issues where status<>'open') then raise exception 'Finding guards bypassed';end if;end$$;
+select public.decide_group('findings',array['event-quality:'||public.id('finding-a'),'event-quality:'||public.id('finding-b')]);
+do $$begin if not exists(select 1 from public.event_quality_issues where id=public.id('finding-c') and status='open')
+ or has_function_privilege('anon','public.decide_admin_review_group(uuid,text,text[],text,jsonb,jsonb)','execute')
+ or has_function_privilege('authenticated','api_private.review_proposal_group_spec(jsonb)','execute')
+ then raise exception 'Unrelated finding or helper privileges changed';end if;end$$;
+"""
+translation = (ROOT / 'supabase/migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
+translation = re.search(r'create or replace function public.merge_i18n_translation\([\s\S]*?\$fn\$;', translation).group()
+with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
+    data = str(Path(tmp) / 'data')
+    subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p 55503 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
+    try:
+        result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
+          input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + CHECKS, text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stdout[-1800:] + result.stderr)
+        print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts and language isolation')
+    finally:
+        subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], check=True, stdout=subprocess.DEVNULL)
+

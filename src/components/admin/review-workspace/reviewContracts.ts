@@ -325,7 +325,7 @@ export function isBulkSafe(item: ReviewItem) {
       item.queue_type === 'dedup-review' &&
       (suggestProgrammeParent(item.meta) || suggestNotVenue(item.meta))
     ) &&
-    item.queue_type !== 'review-case'
+    !['review-case', 'review-group'].includes(item.queue_type)
   );
 }
 /** Rows "like this": same source, same kind of record, same reason the detector raised. */
@@ -422,6 +422,12 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
 };
 
 export function reviewQuestion(item: ReviewItem): string {
+  if (item.queue_type === 'review-group') {
+    const group = item.meta.review_group as { kind?: string; locale?: string } | undefined;
+    if (group?.kind === 'tags') return 'Which tags fit this content?';
+    if (group?.kind === 'fields') return 'Which corrections should be applied?';
+    if (group?.kind === 'translations') return `Are these translations correct (${group.locale})?`;
+  }
   const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
   if (family === 'city_identity') return 'Is this a city, town or village?';
   if (family === 'business_link') return 'Check this business’s catalogue link';

@@ -25,6 +25,7 @@ import {
 } from '@/components/admin/triage/resolveDecision';
 import { ReviewTaskDetail } from '@/components/admin/review-workspace/ReviewTaskDetail';
 import { ReviewCaseDetail } from '@/components/admin/review-workspace/ReviewCaseDetail';
+import { ProposalGroupDetail } from '@/components/admin/review-workspace/ProposalGroupDetail';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
 import { ReviewAutomationPanel } from '@/components/admin/review-workspace/ReviewAutomationPanel';
 import {
@@ -217,7 +218,7 @@ function StandardReviewQueue() {
         mutation.isPending ||
         cohortBulk.isPending ||
         decisionInFlight.current ||
-        (inlineEditing && !decision.payload?.event_location)
+        (inlineEditing && !decision.payload?.event_location && !decision.payload?.proposal_group)
       )
         return;
       decisionInFlight.current = true;
@@ -735,7 +736,18 @@ function StandardReviewQueue() {
                           onBack={mobile ? () => choose() : undefined}
                         />
                         <div className="flex-1 md:min-h-0">
-                          {selected.queue_type === 'review-case' ? (
+                          {selected.queue_type === 'review-group' ? (
+                            <ProposalGroupDetail
+                              key={reviewKey(selected)}
+                              item={selected}
+                              busy={mutation.isPending || cohortBulk.isPending}
+                              error={error}
+                              onDecision={decide}
+                              onSkip={skip}
+                              onBack={() => choose()}
+                              onEditingChange={setInlineEditing}
+                            />
+                          ) : selected.queue_type === 'review-case' ? (
                             <ReviewCaseDetail
                               key={reviewKey(selected)}
                               item={selected}

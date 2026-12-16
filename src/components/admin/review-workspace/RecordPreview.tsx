@@ -87,9 +87,11 @@ export function RecordPreview({
   image,
   flags,
   hide = [],
+  collapsed = false,
 }: {
   /** Fields already shown elsewhere on the case (e.g. coordinates behind a map link). */
   hide?: string[];
+  collapsed?: boolean;
   record: Record<string, unknown>;
   title: string;
   location?: string | null;
@@ -154,7 +156,10 @@ export function RecordPreview({
         </div>
       ))}
       {(image || rest.length > 0) && (
-        <details open={flags.length ? undefined : true} className="border-t border-border pt-4">
+        <details
+          open={flags.length || collapsed ? undefined : true}
+          className="border-t border-border pt-4"
+        >
           <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
             Record details{location ? ` · ${location}` : ''}
           </summary>
