@@ -84,6 +84,7 @@ export function VenueMatchPanel({
     linkingBlocked ||
     loading ||
     query.isError ||
+    !!context?.location_error ||
     !event ||
     !!event.venue_id ||
     !!event.landmark_id ||
@@ -229,6 +230,11 @@ export function VenueMatchPanel({
       {stale && (
         <p role="alert" className="text-sm">
           Event changed. Discard this draft and review the current location.
+        </p>
+      )}
+      {context?.location_error && (
+        <p role="alert" className="text-sm text-destructive">
+          {context.location_error}
         </p>
       )}
       {event && (event.venue_id || event.landmark_id || event.location_kind === 'outdoor') && (
@@ -468,10 +474,16 @@ export function VenueMatchPanel({
           </Button>
         </section>
       )}
-      {(editing || kind !== null || (event && !event.city_id)) && (
+      {(editing || kind !== null || context?.location_error || (event && !event.city_id)) && (
         <details
           aria-label="Event address and map"
-          open={editing || kind === 'outdoor' || !validCoordinates || !event?.city_id}
+          open={
+            editing ||
+            kind === 'outdoor' ||
+            !!context?.location_error ||
+            !validCoordinates ||
+            !event?.city_id
+          }
           className="space-y-2 rounded-element border border-border p-4"
         >
           <summary className="cursor-pointer font-semibold">Address and map</summary>

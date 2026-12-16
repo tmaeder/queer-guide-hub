@@ -99,6 +99,31 @@ beforeEach(() => {
   };
 });
 describe('event location matching', () => {
+  it('keeps invalid existing location data repairable inside the queue', () => {
+    data().location_error = 'Choose a valid map point';
+    data().candidates = [];
+    const view = show();
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a valid map point');
+    expect(screen.getByRole('button', { name: 'Fill location' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Fill location' }));
+    expect(state.preview).toHaveBeenLastCalledWith(
+      'event',
+      '',
+      expect.objectContaining({ latitude: 47.37, longitude: 8.54 }),
+    );
+    data().location_error = null;
+    view.rerender(<VenueMatchPanel {...view.props} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(view.confirm).not.toHaveBeenCalled();
+  });
+  it('searches the entered name without discarding location corrections or creating a record', () => {
+    const view = show();
+    add('landmark');
+    fireEvent.change(screen.getByLabelText('Place name'), { target: { value: 'Existing Park' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search this name instead' }));
+    expect(state.preview).toHaveBeenLastCalledWith('event', 'Existing Park', {});
+    expect(view.confirm).not.toHaveBeenCalled();
+  });
   it('approves a venue in one click with the current event version', () => {
     const { confirm } = show();
     expect(screen.queryByRole('radio')).toBeNull();

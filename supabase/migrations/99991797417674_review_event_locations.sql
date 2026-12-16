@@ -47,7 +47,7 @@ revoke all on function api_private.review_event_location_draft(public.events,jso
 
 create function api_private.get_event_location_review_context(p_event_id uuid,p_search text default null,p_location jsonb default '{}')
 returns jsonb language plpgsql stable security definer set search_path='' as $fn$
-declare e public.events; context jsonb; candidates jsonb; event_street text;
+declare e public.events; context jsonb; candidates jsonb; event_street text; location_error text;
 begin
  if auth.uid() is null or not public.has_role_jwt('admin'::public.app_role) then
   raise exception 'Admin account required' using errcode='42501';end if;
@@ -61,7 +61,10 @@ begin
    from public.event_sources s where s.event_id=e.id and s.source_slug=e.data_source and s.source_entity_id=e.external_id
     and s.payload_hash~'^[0-9a-f]{64}$' and (nullif(btrim(s.payload#>>'{normalized,venue_name}'),'') is not null
      or nullif(btrim(s.payload#>>'{normalized,location,address}'),'') is not null)));
- e:=api_private.review_event_location_draft(e,p_location);
+ begin
+  e:=api_private.review_event_location_draft(e,p_location);
+ exception when raise_exception or data_exception then location_error:=sqlerrm;
+ end;
  if e.address ~ '^[[:space:]]*[0-9]+[[:alnum:]-]*[[:space:]]+[[:alpha:]]' then
   event_street:=btrim(regexp_replace(public.city_canonical_key(e.address),'[^[:alnum:]]+',' ','g'));end if;
  with locations as (
@@ -84,6 +87,7 @@ begin
      power(sin(radians((x.longitude-e.longitude)::float8)/2),2)))))::numeric,1) end distance_m
   from locations x cross join lateral (
    select btrim(regexp_replace(public.city_canonical_key(x.address),'[^[:alnum:]]+',' ','g')) key) address_key
+  where location_error is null
  ), ranked as (
   select * from matches where case when nullif(btrim(p_search),'') is not null then
    position(lower(btrim(p_search)) in lower(name))>0 else
@@ -94,7 +98,8 @@ begin
   'venue_name',e.venue_name,'address',e.address,'city_id',e.city_id,'country_id',e.country_id,
   'postal_code',e.postal_code,'timezone',e.timezone,'latitude',e.latitude,'longitude',e.longitude,
   'landmark_id',e.landmark_id,'location_kind',e.location_kind),
-  'city',e.city,'country',(select name from public.countries where id=e.country_id),'candidates',candidates);
+  'city',e.city,'country',coalesce((select name from public.countries where id=e.country_id),e.country),
+  'location_error',location_error,'candidates',candidates);
 end $fn$;
 revoke all on function api_private.get_event_location_review_context(uuid,text,jsonb) from public,anon,authenticated;
 create function public.get_event_location_review_context(p_event_id uuid,p_search text default null,p_location jsonb default '{}')

@@ -107,6 +107,14 @@ do $$declare context jsonb;begin
  context:=public.get_event_location_review_context(public.id('event'),null,jsonb_build_object('city_id',public.id('other-city'),'country_id',public.id('other-country')));
  if jsonb_array_length(context->'candidates')<>0 or not exists(select 1 from public.events where city_id=public.id('city')) then raise exception 'Draft search wrote to event or leaked another city';end if;
 end$$;
+update public.events set latitude=0,longitude=0;
+do $$declare context jsonb;begin
+ context:=public.get_event_location_review_context(public.id('event'));
+ if context->>'location_error' is null or context#>>'{event,id}' is null then raise exception 'Invalid location cannot be repaired inline';end if;
+ context:=public.get_event_location_review_context(public.id('event'),null,'{"latitude":47.37,"longitude":8.54}');
+ if context->>'location_error' is not null or (select latitude from public.events)<>0 then raise exception 'Draft correction failed or was saved early';end if;
+end$$;
+select public.reset_review();
 set test.admin='no';
 select public.expect_error($q$select public.decide('landmark')$q$,'Admin account required');
 select public.expect_error($q$select public.get_event_location_review_context(public.id('event'))$q$,'Admin account required');

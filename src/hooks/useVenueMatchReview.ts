@@ -14,6 +14,7 @@ export interface VenueMatchCandidate {
   distance_m: number | null;
 }
 export interface VenueMatchContext {
+  location_error?: string | null;
   event: {
     id: string;
     venue_name: string | null;
@@ -62,6 +63,8 @@ export function useVenueMatchReview(
     },
     staleTime: 30_000,
     placeholderData: (previous, query) =>
-      query?.queryKey[1] === user?.id && query.queryKey[2] === eventId ? previous : undefined,
+      query && query.queryKey[1] === user?.id && query.queryKey[2] === eventId
+        ? previous
+        : undefined,
   });
 }
