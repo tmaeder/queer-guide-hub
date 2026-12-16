@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = 'supabase/migrations/99991797435386_cruise_owner_editing.sql';
+const MIGRATION = 'supabase/migrations/99991797438363_cruise_owner_editing.sql';
 // Comments quote the rules being asserted, so assertions run on code only.
 const sql = readFileSync(MIGRATION, 'utf8').replace(/--[^\n]*/g, '');
 
