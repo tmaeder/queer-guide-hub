@@ -91,7 +91,8 @@ describe('GayOut venue import', () => {
     expect(parseVenueUrl(
       'https://www.gayout.com/asia-aus/nepal/kathmandu/organizations/blue-diamond-society-kathmandu',
     )).toBeNull();
-    expect(() => toNormalizedVenue({ section: 'organizations' })).toThrow('organizations pipeline');
-    expect(() => toNormalizedVenue({ source_id: '/europe/uk/bristol/organizations/pride' })).toThrow('organizations pipeline');
+    const staleVenue = parseVenueUrl('https://www.gayout.com/europe/uk/bristol/bars/legacy')!;
+    expect(() => toNormalizedVenue({ ...staleVenue, section: 'organizations' })).toThrow('organizations pipeline');
+    expect(() => toNormalizedVenue({ ...staleVenue, source_id: '/europe/uk/bristol/organizations/pride' })).toThrow('organizations pipeline');
   });
 });
