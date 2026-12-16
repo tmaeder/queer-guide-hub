@@ -77,6 +77,7 @@ test('transaction publishes sourced copy, keeps uncertainty holds and rejects co
     const result=(await db.query('select slug,source_review_status,publication_role,is_adult,source_required,human_reviewed from public.unified_tags order by slug')).rows;
     assert.deepEqual(result.map(r=>r.source_review_status),['complete','required_missing']);
     assert.ok(result.every(r=>r.publication_role==='article'&&r.is_adult&&r.source_required&&!r.human_reviewed));
+    assert.equal((await db.query("select count(*)::int as n from public.unified_tags where enrichment_status->'kinktionary_direct_publication'->>'copy_hash'=md5(coalesce(description,'')||E'\\n'||coalesce(long_description,'')) and enrichment_status->'kinktionary_direct_publication'->>'authorization'='direct_user_authorization'")).rows[0].n,2);
     assert.equal((await db.query("select count(*)::int as n from public.knowledge_editorial_proposals where status='published' and publication_mode='direct_user_authorization'")).rows[0].n,1);
     assert.equal((await db.query("select count(*)::int as n from public.tag_sources where source_type='editorial:kinktionary-independent-research-20261216' and not is_public")).rows[0].n,2);
     assert.equal((await db.query('select count(*)::int as n from public.tag_sources where is_public')).rows[0].n,1);
@@ -89,6 +90,14 @@ test('transaction publishes sourced copy, keeps uncertainty holds and rejects co
 });
 
 test('any prose change invalidates the final source check',()=>{const entry=fixture();entry.description+=' Changed after review.';assert.throws(()=>validateResearch(entry),/stale final evidence check/);});
+
+test('second research round records the current authorization and keeps a separate audit key',async()=>{
+  const sql=researchSql([], 'second');await parse(sql);
+  assert.match(sql,/editorial:kinktionary-research-233-20261216/);
+  assert.match(sql,/'kinktionary_research_round2_20261216'/);
+  assert.match(sql,/'kinktionary_direct_publication'/);
+  assert.throws(()=>researchSql([], 'untrusted'),/Unknown research round/);
+});
 
 test('malformed allowed tags cannot carry HTML event attributes',()=>{
   for (const tag of ['<p/onmouseover="bad()">','<h2/onmouseover="bad()">']) {
