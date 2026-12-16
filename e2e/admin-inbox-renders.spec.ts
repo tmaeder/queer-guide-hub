@@ -24,7 +24,7 @@ test.describe('unified admin review queue', () => {
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
@@ -50,12 +50,12 @@ test.describe('unified admin review queue', () => {
     expect(data.decisions_total).toBeGreaterThan(0);
     await expect(page.getByText('The review queue could not be loaded')).toHaveCount(0);
     if (data.total > 0) {
-      await expect(
-        page
-          .getByRole('region', { name: 'Review worklist' })
-          .locator('button[aria-label^="Open "]')
-          .first(),
-      ).toBeVisible();
+      const firstRow = page
+        .getByRole('region', { name: 'Review worklist' })
+        .locator('button[aria-label]')
+        .first();
+      await expect(firstRow).toBeVisible();
+      await expect(firstRow).toContainText(data.items[0].title);
       await expect(page.getByRole('navigation', { name: 'Review queue pages' })).toBeInViewport();
       await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeInViewport();
       expect(
@@ -72,7 +72,7 @@ test.describe('unified admin review queue', () => {
     // Finish the initial load before issuing another expensive scope query.
     const initialResponse = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
@@ -115,7 +115,7 @@ test.describe('unified admin review queue', () => {
   test('overdue is a row predicate with matching counts', async ({ page }) => {
     const initialResponse = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
