@@ -1142,7 +1142,7 @@ revoke all on function public.get_jev_review_status(uuid) from public,anon,servi
 grant execute on function public.get_jev_review_status(uuid) to authenticated;
 create temp table pause_contract_before as select proowner,proacl,proconfig,prosecdef
  from pg_proc where oid='public.get_jev_review_status(uuid)'::regprocedure;
-\ir ../../migrations/99991797417613_review_provider_pause_status.sql
+\ir ../../migrations/99991797421189_review_provider_pause_status.sql
 insert into public.admin_automation_runs values
  (1,'review_jev','error',now()-interval '10 minutes','{"reason":"Jev HTTP 402","response_body":"SECRET_SENTINEL"}'),
  (2,'review_jev','error',now()-interval '5 minutes','{"reason":"Jev HTTP 402"}'),
