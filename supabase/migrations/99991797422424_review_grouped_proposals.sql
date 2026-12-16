@@ -90,7 +90,8 @@ revoke all on api_private.admin_review_grouped_worklist from public,anon,authent
 do $clone$
 declare d text;
 begin
- d:=pg_get_functiondef('api_private.get_admin_review_worklist(text[],text,text,text,integer,integer)'::regprocedure);
+ d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.get_admin_review_worklist(text[],text,text,text,integer,integer)'::regprocedure),
+  '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position('FROM public.admin_review_case_worklist' in d)=0 or position('FROM public.admin_review_cases c' in d)=0
  then raise exception 'Review worklist contract changed';end if;
  d:=replace(d,'api_private.get_admin_review_worklist(','api_private.get_admin_review_grouped_worklist(');
@@ -113,7 +114,8 @@ begin
   '     ))'||chr(10)||'    )'||chr(10)||'   END');
  d:=replace(d,'ELSE ''review-case'' END','WHEN family=''proposal_group'' THEN ''review-group'' ELSE ''review-case'' END');
  execute d;
- d:=pg_get_functiondef('api_private.get_admin_review_work_summary()'::regprocedure);
+ d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.get_admin_review_work_summary()'::regprocedure),
+  '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position('public.admin_review_case_worklist' in d)=0 then raise exception 'Review summary contract changed';end if;
  d:=replace(d,'api_private.get_admin_review_work_summary()','api_private.get_admin_review_grouped_summary()');
  execute replace(d,'public.admin_review_case_worklist','api_private.admin_review_grouped_worklist');
