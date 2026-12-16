@@ -62,7 +62,7 @@ import {
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
 import { contentTypeRegistry } from '@/config/contentTypes';
-import { getContentTypeGroup } from '@/config/contentTypeMap';
+import { getContentTypeGroup, getContentTypeOrder } from '@/config/contentTypeMap';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -608,21 +608,23 @@ const contentRoleFloors = Object.fromEntries(
 const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
 marketingSection.items = marketingSection.items.filter((item) => item !== redirects);
 const existingContentItems = [...contentSection.items, redirects];
-const contentTypes = Object.values(contentTypeRegistry).map((config) => {
-  const route = `/admin/content/${config.id}`;
-  const existing = existingContentItems.find((item) => item.route === route);
-  return {
-    ...(existing ?? {
-      id: `content-${config.id}`,
-      label: config.label.plural,
-      icon: config.icon,
-      route,
-      showCount: false,
-    }),
-    minRole: contentRoleFloors[config.id],
-    group: getContentTypeGroup(config.id),
-  };
-});
+const contentTypes = Object.values(contentTypeRegistry)
+  .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id))
+  .map((config) => {
+    const route = `/admin/content/${config.id}`;
+    const existing = existingContentItems.find((item) => item.route === route);
+    return {
+      ...(existing ?? {
+        id: `content-${config.id}`,
+        label: config.label.plural,
+        icon: config.icon,
+        route,
+        showCount: false,
+      }),
+      minRole: contentRoleFloors[config.id],
+      group: getContentTypeGroup(config.id),
+    };
+  });
 contentSection.items = [
   existingContentItems[0],
   {
@@ -632,7 +634,7 @@ contentSection.items = [
     route: '/admin/content-map',
     showCount: false,
   },
-  ...contentTypes.sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label)),
+  ...contentTypes,
   ...existingContentItems
     .filter(
       (item) =>
