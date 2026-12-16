@@ -19,9 +19,19 @@ const state = vi.hoisted(() => ({
   newsLoaded: false,
   automationPaused: false,
 }));
-const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
+const items = ['Chang Moi', 'Tenerife'].map((title, index): ReviewItem => ({
   id: `case-${index}`,
   queue_type: 'review-case',
+  content_type: 'city',
+  subtitle: '',
+  status: 'open',
+  confidence_score: null,
+  source: '',
+  has_diff: false,
+  reporter_id: null,
+  overdue: false,
+  public_impact: false,
+  can_reopen: false,
   title,
   source_label: 'Record correctness',
   entity_table: 'cities',
@@ -178,15 +188,15 @@ const openQueue = (entry = '/admin') =>
   );
 
 it('keeps a fallback group on its selected row and skips its sibling suggestions', () => {
-  const first = {
+  const first: ReviewItem = {
     ...items[0],
     id: 'one',
     title: 'First suggestion',
     queue_type: 'tags',
     meta: { review_case: { family: 'record' } },
-  } as ReviewItem;
+  };
   const sibling = { ...first, id: 'two', title: 'Second suggestion' };
-  state.rows = [first, sibling, items[1] as ReviewItem];
+  state.rows = [first, sibling, items[1]];
   state.groupMembers = [first, sibling];
   state.resolvedGroup = {
     ...first,
