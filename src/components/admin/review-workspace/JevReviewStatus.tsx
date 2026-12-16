@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { Button } from '@/components/ui/button';
 import { Pause, Play } from '@/components/icons';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
 
 type Job = {
   status: string;
@@ -11,8 +12,11 @@ type Job = {
 };
 type Status = {
   enabled: boolean;
-  counts: Record<string, number> | null;
-  jobs: Job[];
+  pause_reason?: {
+    code: 'manual_pause' | 'automatic_failure' | 'provider_payment_required';
+  } | null;
+  counts?: Record<string, number> | null;
+  jobs?: Job[];
   production_budget?: {
     cap_nano_usd: number;
     charged_nano_usd: number;
@@ -20,14 +24,31 @@ type Status = {
     deferred: boolean;
   } | null;
 };
-export function JevReviewStatus({ caseId }: { caseId?: string }) {
+export function JevReviewStatus({
+  caseId,
+  alertOnly = false,
+  onInspectAutomation,
+  inspectionDisabled = false,
+}: {
+  caseId?: string;
+  alertOnly?: boolean;
+  onInspectAutomation?: () => void;
+  inspectionDisabled?: boolean;
+}) {
   const client = useQueryClient();
+  const { isAdmin, loading } = useAdminRoles();
+  const canReadStatus = isAdmin && !loading;
   const query = useQuery({
-    queryKey: ['jev-review-status', caseId ?? 'summary'],
+    enabled: canReadStatus,
+    queryKey:
+      alertOnly || caseId
+        ? ['jev-review-health', caseId ?? 'summary']
+        : ['jev-review-status', 'summary'],
     queryFn: async () => {
-      const { data, error } = await untypedRpc<Status>('get_jev_review_status', {
-        p_case_id: caseId ?? null,
-      });
+      const { data, error } = await untypedRpc<Status>(
+        alertOnly || caseId ? 'get_jev_review_health' : 'get_jev_review_status',
+        caseId ? { p_case_id: caseId } : alertOnly ? {} : { p_case_id: null },
+      );
       if (error) throw new Error(error.message);
       return data;
     },
@@ -41,10 +62,44 @@ export function JevReviewStatus({ caseId }: { caseId?: string }) {
     },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['jev-review-status'] });
+      void client.invalidateQueries({ queryKey: ['jev-review-health'] });
     },
   });
-  if (!query.data) return null;
-  const { enabled, counts, jobs, production_budget: budget } = query.data;
+  if (!canReadStatus || !query.data) return null;
+  const { enabled, counts, jobs = [], production_budget: budget } = query.data;
+  const pauseCode = !enabled && query.data.pause_reason?.code;
+  const automaticPause =
+    pauseCode === 'provider_payment_required' || pauseCode === 'automatic_failure';
+  const pauseNotice = automaticPause ? (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-4 rounded-element border border-border bg-muted/40 px-4 py-4 text-sm text-foreground"
+    >
+      <div>
+        <p className="font-semibold">
+          {pauseCode === 'provider_payment_required'
+            ? 'AI reviews paused: provider payment required'
+            : 'AI reviews paused after repeated failures'}
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          {pauseCode === 'provider_payment_required'
+            ? 'Check TypeSafe billing or credits, then resume reviews. Application budget is separate.'
+            : 'Check automation errors and repair the cause before resuming reviews.'}
+        </p>
+      </div>
+      {onInspectAutomation && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onInspectAutomation}
+          disabled={inspectionDisabled}
+        >
+          View automation
+        </Button>
+      )}
+    </div>
+  ) : null;
+  if (alertOnly) return pauseNotice;
   const job = jobs[0];
   const reason = job?.outcome.blocker || job?.outcome.reason || job?.outcome.retry;
   const requiresHumanDecision =
@@ -60,6 +115,7 @@ export function JevReviewStatus({ caseId }: { caseId?: string }) {
   if (caseId && !job) return null;
   return (
     <div className="mt-2 text-sm text-muted-foreground" aria-label="Jev automation status">
+      {pauseNotice}
       {caseId && job ? (
         <>
           <p>
