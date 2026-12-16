@@ -175,6 +175,73 @@ begin
  assert not exists(select 1 from jsonb_array_elements(api_private.process_automatic_translations(50,true)->'results') r
   where r->>'id' in(fixture_id('translationprivate')::text,fixture_id('translationdraft')::text)), 'Private profiles entered retry queue';
 end $private_profiles$;
+
+-- An obsolete locale must not run a retired tag through unrelated write gates.
+alter table public.unified_tags add status text default 'active',
+ add restoration_review_required boolean default false,add enrichment_status jsonb default '{}';
+insert into public.unified_tags(id,status)
+ select fixture_id('retired-tag-'||n),'deprecated' from generate_series(1,9)n;
+insert into public.ai_suggestions(id,entity_type,entity_id,status,current_value,proposed_value,review_notes)
+ select fixture_id('retired-translation-'||n),'unified_tags',fixture_id('retired-tag-'||n),
+ case when n=1 then 'pending' else 'approved' end,'{"value":"Exampletown"}',
+ '{"field":"name","value":"Beispielstadt"}','' from generate_series(1,9)n;
+insert into public.admin_review_cases(id,item,members)
+ select fixture_id('retired-case-'||n),jsonb_build_object('id',fixture_id('retired-translation-'||n),'queue_type','tag-enrichment'),
+ jsonb_build_array(jsonb_build_object('id',fixture_id('retired-translation-'||n),'queue_type','tag-enrichment'))
+ from generate_series(1,9)n;
+update public.admin_review_cases set members=members||jsonb_build_array(jsonb_build_object('id',fixture_id('other'),'queue_type','tags'))
+ where id=fixture_id('retired-case-2');
+update public.unified_tags set restoration_review_required=true where id=fixture_id('retired-tag-3');
+update public.unified_tags set human_reviewed=true where id=fixture_id('retired-tag-4');
+update public.unified_tags set enrichment_status='{"manual_hold":false}' where id=fixture_id('retired-tag-5');
+update public.unified_tags set field_provenance='{"name_i18n":{"de":{"source":"Human"}}}'
+ where id=fixture_id('retired-tag-6');
+update public.unified_tags set restoration_review_required=null where id=fixture_id('retired-tag-7');
+update public.ai_suggestions set review_notes='Manual hold' where id=fixture_id('retired-translation-8');
+update public.ai_suggestions set confidence=0.70 where id=fixture_id('retired-translation-9');
+create temp table retired_tags_before as select * from public.unified_tags;
+create function public.fixture_retired_tag_write() returns trigger language plpgsql as $$begin
+ if old.status='deprecated' then raise exception 'Retired dictionary write attempted';end if;
+ return new;end$$;
+create trigger retired_write_guard before update on public.unified_tags for each row execute function public.fixture_retired_tag_write();
+do $$begin
+ begin
+  perform public.auto_apply_ai_translation(fixture_id('retired-translation-2'));
+  raise exception 'Pre-fix retired translation unexpectedly handled';
+ exception when raise_exception then assert sqlerrm='Retired dictionary write attempted';end;
+ assert (select status='approved' and applied_at is null from public.ai_suggestions where id=fixture_id('retired-translation-2'));
+end$$;
+\ir ../../migrations/99991797395908_review_retired_tag_translations.sql
+do $retired_translations$
+declare n integer;result jsonb;audit_count integer;
+begin
+ foreach n in array array[1,2,4] loop
+  result:=public.auto_apply_ai_translation(fixture_id('retired-translation-'||n));
+  assert result->>'status'='superseded',format('Obsolete translation not retired: %s',result);
+  assert (select applied_at is null and reviewer_id is null from public.ai_suggestions where id=fixture_id('retired-translation-'||n));
+ end loop;
+ foreach n in array array[3,5,6,7,8,9] loop
+  result:=public.auto_apply_ai_translation(fixture_id('retired-translation-'||n));
+  assert result->>'status'='skipped',format('Protected retired translation changed: %s: %s',n,result);
+  assert (select status='approved' and applied_at is null from public.ai_suggestions where id=fixture_id('retired-translation-'||n));
+  assert (select active from public.admin_review_cases where id=fixture_id('retired-case-'||n));
+ end loop;
+ assert not (select active from public.admin_review_cases where id=fixture_id('retired-case-1'));
+ assert not (select active from public.admin_review_cases where id=fixture_id('retired-case-4'));
+ assert (select human_reviewed and name_i18n='{}'::jsonb from public.unified_tags where id=fixture_id('retired-tag-4')),
+  'Reviewed dictionary changed while retiring its obsolete translation';
+ assert (select active from public.admin_review_cases where id=fixture_id('retired-case-2')),'Mixed case closed';
+ assert not exists(select 1 from public.unified_tags t full join retired_tags_before b using(id) where to_jsonb(t) is distinct from to_jsonb(b)),
+  'Retired translation changed dictionary or other locales';
+ select count(*) into audit_count from public.admin_review_repairs where reason='translation_autoapply:v1';
+ assert public.auto_apply_ai_translation(fixture_id('retired-translation-1'))->>'status'='superseded';
+ assert audit_count=(select count(*) from public.admin_review_repairs where reason='translation_autoapply:v1'),'Replay added audit';
+ assert not has_function_privilege('authenticated','public.auto_apply_ai_translation(uuid)','execute');
+ update public.admin_automations set enabled=false;
+ assert public.auto_apply_ai_translation(fixture_id('retired-translation-3'))->>'reason'='paused';
+ update public.admin_automations set enabled=true;
+ raise notice 'Retired translations: pre-fix writer failure, audited supersession, immutable reviewed dictionary/locales, restoration/unknown/manual holds, strict >70, mixed cases, replay, pause and ACLs passed';
+end $retired_translations$;
 set local role service_role;
 do $$begin assert public.auto_apply_ai_translation(fixture_id('suggestion1'))->>'status'='applied','Service role failed';end$$;
 reset role;
