@@ -88,12 +88,12 @@ describe('AdminSidebar', () => {
       at('/admin/x/deep');
       expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
       expect(screen.queryByRole('link', { name: 'Other type' })).not.toBeInTheDocument();
-      const otherGroup = screen.getByRole('button', { name: 'Other domain', exact: true });
+      const otherGroup = screen.getByRole('button', { name: 'Other domain' });
       otherGroup.focus();
       fireEvent.click(otherGroup);
       expect(otherGroup).toHaveFocus();
       expect(screen.getByRole('link', { name: 'Other type' })).toBeVisible();
-      fireEvent.click(screen.getByRole('button', { name: 'Content', exact: true }));
+      fireEvent.click(screen.getByRole('button', { name: 'Content' }));
       expect(screen.getByRole('link', { name: 'Deep' })).toHaveAttribute('aria-current', 'page');
       fireEvent.change(screen.getByRole('textbox', { name: 'Search navigation' }), {
         target: { value: 'Other type' },
