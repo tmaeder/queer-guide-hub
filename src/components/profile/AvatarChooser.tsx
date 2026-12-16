@@ -29,6 +29,7 @@ import {
   type PixelCrop,
 } from '@/lib/imageCrop';
 import { cn } from '@/lib/utils';
+import { toR2ImageUrl } from '@/utils/imageHost';
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
 
@@ -259,7 +260,11 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]);
     setBusy(true);
     try {
-      const response = await fetch(currentUrl, { signal, credentials: 'omit', cache: 'no-store' });
+      const response = await fetch(toR2ImageUrl(currentUrl), {
+        signal,
+        credentials: 'omit',
+        cache: 'no-store',
+      });
       if (!response.ok) throw new Error('Image unavailable');
       const blob = await response.blob();
       if (signal.aborted) return;

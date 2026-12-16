@@ -44,6 +44,7 @@ export const countryFields: FieldConfig[] = [
     name: 'continent_id',
     label: 'Continent',
     type: 'select',
+    required: true,
     group: 'details',
     filterable: true,
     dynamicOptions: { table: 'continents', valueColumn: 'id', labelColumn: 'name' },

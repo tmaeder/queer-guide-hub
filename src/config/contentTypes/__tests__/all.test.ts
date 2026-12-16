@@ -21,8 +21,33 @@ import {
   fieldGroupLabels,
 } from '../index';
 import { getEditorForFieldType } from '@/components/admin/inline/editors';
+import { zodFromFields } from '@/lib/cms/zodFromFields';
 
 describe('contentType modules', () => {
+  it('rejects a new country without its required continent before saving', () => {
+    const schema = zodFromFields(countryContentType);
+    const country = { name: 'Test country', code: 'QZ' };
+    expect(schema.safeParse(country).success).toBe(false);
+    expect(schema.safeParse({ ...country, continent_id: 'europe' }).success).toBe(true);
+  });
+
+  it('accepts inactive listings and blocks unsupported marketplace values before saving', () => {
+    const schema = zodFromFields(marketplaceContentType);
+    const listing = {
+      ...marketplaceContentType.defaults,
+      title: 'Verification listing',
+      business_name: 'Verification seller',
+      category: 'products',
+      status: 'inactive',
+      price_type: 'starting_at',
+    };
+    expect(schema.safeParse(listing).success).toBe(true);
+    expect(schema.safeParse({ ...listing, category: 'services' }).success).toBe(true);
+    expect(schema.safeParse({ ...listing, category: 'Books' }).success).toBe(false);
+    expect(schema.safeParse({ ...listing, status: 'draft' }).success).toBe(false);
+    expect(schema.safeParse({ ...listing, price_type: 'contact' }).success).toBe(false);
+  });
+
   it.each([
     ['city', cityContentType, cityFields],
     ['country', countryContentType, countryFields],
@@ -48,6 +73,18 @@ describe('contentType modules', () => {
     expect(
       feedbackContentType.fields.find((field) => field.name === 'content_type')?.required,
     ).toBe(true);
+  });
+
+  it('validates feedback triage values and allows clearing its resolution', () => {
+    const schema = zodFromFields(feedbackContentType);
+    const feedback = { ...feedbackContentType.defaults, content_type: 'feedback' };
+    expect(schema.safeParse(feedback).success).toBe(true);
+    expect(schema.safeParse({ ...feedback, feedback_status: 'Done' }).success).toBe(false);
+    expect(schema.safeParse({ ...feedback, resolution: 'free text' }).success).toBe(false);
+    expect(
+      schema.safeParse({ ...feedback, feedback_status: 'done', resolution: 'invalid' }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ ...feedback, resolution: null }).success).toBe(true);
   });
 
   it('village fields exported', () => {

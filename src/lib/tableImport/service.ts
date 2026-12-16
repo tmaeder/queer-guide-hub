@@ -120,7 +120,7 @@ export async function previewImport(
       );
     }
   }
-  if (config.createRpc?.fn === 'city_resolve_or_create')
+  if (config.createRpc?.fn.endsWith('city_resolve_or_create'))
     for (const row of rows) {
       if (row.action === 'create' && !row.patch.country_id) {
         row.action = 'error';
@@ -220,7 +220,7 @@ async function saveRow(
   if (!id && config.createRpc) {
     const args = config.createRpc.args(data);
     // Bulk uploads must not use the interactive city's evidence waiver.
-    if (config.createRpc.fn === 'city_resolve_or_create') {
+    if (config.createRpc.fn.endsWith('city_resolve_or_create')) {
       args.p_actor = 'table-import';
       args.p_source_slug = 'admin-table-import';
     }

@@ -139,8 +139,12 @@ describe('marketplace editor conditional fields', () => {
     }
   });
 
-  it('separates imported feed mappings from the browse classification', () => {
-    expect(field('category').group).toBe('external');
+  it('separates the required listing kind from feed mappings and browse classification', () => {
+    expect(field('category')).toMatchObject({
+      label: 'Listing kind',
+      group: 'basic',
+      required: true,
+    });
     expect(field('subcategory').group).toBe('external');
     expect(field('category_id').group).toBe('external');
     expect(field('subcategory_group').group).toBe('relationships');

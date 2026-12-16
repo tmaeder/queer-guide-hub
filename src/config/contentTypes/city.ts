@@ -234,7 +234,7 @@ export const cityContentType: ContentTypeConfig = {
   // and only here — a person is looking at the form and can vouch for a city
   // that has no coordinates yet. Automated callers must not pass it.
   createRpc: {
-    fn: 'city_resolve_or_create',
+    fn: 'admin_city_resolve_or_create',
     args: (saveData) => ({
       p_name: saveData.name,
       p_country_id: saveData.country_id ?? null,

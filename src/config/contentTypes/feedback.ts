@@ -41,13 +41,32 @@ export const feedbackContentType: ContentTypeConfig = {
     {
       name: 'feedback_status',
       label: 'Feedback Status',
-      type: 'text',
+      type: 'select',
       group: 'settings',
       filterable: true,
+      required: true,
+      options: [
+        { value: 'new', label: 'New' },
+        { value: 'under_review', label: 'Under review' },
+        { value: 'planned', label: 'Planned' },
+        { value: 'in_progress', label: 'In progress' },
+        { value: 'done', label: 'Done' },
+      ],
     },
     { name: 'priority', label: 'Priority', type: 'number', group: 'settings', min: 0, max: 3 },
     { name: 'labels', label: 'Labels', type: 'tags', group: 'settings' },
-    { name: 'resolution', label: 'Resolution', type: 'text', group: 'settings' },
+    {
+      name: 'resolution',
+      label: 'Resolution',
+      type: 'select',
+      group: 'settings',
+      options: [
+        { value: 'fixed', label: 'Fixed' },
+        { value: 'wontfix', label: 'Won’t fix' },
+        { value: 'duplicate', label: 'Duplicate' },
+        { value: 'invalid', label: 'Invalid' },
+      ],
+    },
     {
       name: 'reviewer_notes',
       label: 'Reviewer Notes',
@@ -56,7 +75,7 @@ export const feedbackContentType: ContentTypeConfig = {
       colSpan: 2,
     },
   ],
-  defaults: {},
+  defaults: { feedback_status: 'new' },
   fieldGroupOrder: ['basic', 'settings'],
   // Feedback is worked on the feedback board, not the All-content list.
   admin: { includeInAllContent: false },

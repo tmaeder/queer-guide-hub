@@ -19,7 +19,12 @@ vi.mock('@/integrations/supabase/client', () => ({
           return chain;
         },
         single: async () => ({
-          data: { id: 'feedback-id', content_type: 'feedback', submitted_by: 'submitter' },
+          data: {
+            id: 'feedback-id',
+            content_type: 'feedback',
+            feedback_status: 'new',
+            submitted_by: 'submitter',
+          },
           error: null,
         }),
         maybeSingle: async () => ({ data: null, error: null }),
@@ -47,5 +52,9 @@ it('creates feedback with ownership and no phantom timestamps', async () => {
   });
   expect(result.current.state.errors).toEqual({});
   expect(saved).toBe(true);
-  expect(insert).toHaveBeenCalledWith({ content_type: 'feedback', submitted_by: 'submitter' });
+  expect(insert).toHaveBeenCalledWith({
+    content_type: 'feedback',
+    feedback_status: 'new',
+    submitted_by: 'submitter',
+  });
 });
