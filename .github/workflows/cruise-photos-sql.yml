@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'supabase/migrations/*_cruise_photos.sql'
+      - 'supabase/migrations/*_cruise_grouped_list_performance.sql'
       - 'docs/research/cruise-photos-*.json'
       - 'tests/sql/cruise_photos/**'
       - '.github/workflows/cruise-photos-sql.yml'
@@ -10,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/migrations/*_cruise_photos.sql'
+      - 'supabase/migrations/*_cruise_grouped_list_performance.sql'
       - 'docs/research/cruise-photos-*.json'
       - 'tests/sql/cruise_photos/**'
       - '.github/workflows/cruise-photos-sql.yml'
