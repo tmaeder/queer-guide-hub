@@ -36,6 +36,27 @@ Deno.test('a colon inside a quoted parameter is not the value separator', () => 
   assertEquals(c.summary, 'Real Title')
 })
 
+Deno.test('publisher URLs survive single, recurring, overridden and orphan occurrences', () => {
+  const component=(uid: string,extra: string)=>`BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:Workshop\r\nDTSTART:20270118T110000Z\r\n${extra}\r\nEND:VEVENT`
+  const master=component('monthly','RRULE:FREQ=MONTHLY;COUNT=2\r\nURL:https://festival.example/event?a=1&b=2')
+  const override=component('monthly','RECURRENCE-ID:20270218T110000Z\r\nURL:https://festival.example/override')
+  const result=parseIcs(ics([
+    component('single','URL:https://festival.example/single'),
+    component('daily','RRULE:FREQ=DAILY;COUNT=2\r\nURL:https://festival.example/daily'),
+    component('inherited','RRULE:FREQ=MONTHLY;COUNT=1\r\nURL:https://festival.example/inherited'),
+    component('inherited','RECURRENCE-ID:20270118T110000Z'),
+    master,override,
+    component('orphan','RECURRENCE-ID:20270118T110000Z\r\nURL:https://festival.example/orphan'),
+  ].join('\r\n')))
+  assertEquals(result.events.filter(e=>e.uid==='single')[0].url,'https://festival.example/single')
+  assertEquals(result.events.filter(e=>e.uid==='daily')[0].url,'https://festival.example/daily')
+  assertEquals(result.events.filter(e=>e.uid==='orphan')[0].url,'https://festival.example/orphan')
+  assertEquals(result.events.filter(e=>e.uid==='inherited')[0].url,'https://festival.example/inherited')
+  assertEquals(result.events.filter(e=>e.uid==='monthly').map(e=>e.url).sort(),[
+    'https://festival.example/event?a=1&b=2','https://festival.example/override',
+  ])
+})
+
 // ------------------------------------------------------------
 // Time
 // ------------------------------------------------------------
