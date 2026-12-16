@@ -410,6 +410,8 @@ Missing independent evidence or unresolved identity/address conflicts prevent a 
 
 ## Validation
 
+Live reader verification found a necessary consumer repair: `api_private.rpc_venues_ranked` omitted archive state from its count, newest/featured shortcuts and candidate set. All four paths now exclude archived rows. A selective CasArcobaleno search scanned 121,197 rows and took 9.2 seconds before rollout, exceeding the anonymous API's three-second statement deadline. A partial multicolumn trigram index supports the existing name/description/address predicates; a partial covering index and per-function custom planning preserve narrow default browse reads. Ranking weights, filters, pagination, privacy rules, public wrapper and ACLs remain unchanged. Native tests compare results across 160 role/filter/sort/pagination/total combinations, inject newer featured archived rows, and verify selective/index-only plans on a production-sized catalog.
+
 Disposable PostgreSQL executes the exact migration body with fixture evidence. Coverage includes existing national identities with no city, organization fingerprint drift, conflicting owners, reviewed aliases, stale alias anchors, physical facilities at shared addresses, geographic-label import blocking, complete snapshots, unchanged event dates/locality, unrelated attention flags, and deterministic replay. Production fingerprints were rechecked with zero changed captures before authoring.
 
 CI, merge and deployment receipts will be recorded after rollout.

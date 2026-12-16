@@ -91,7 +91,8 @@ def default_venue_query(definition):
                      p_sort="'relevance'", p_limit='24', p_offset='0', v_total='0::bigint',
                      v_q='null::text', v_category='null::text', v_city='null::text',
                      v_city_id='null::uuid', v_country_id='null::uuid', v_radius_km='null::numeric',
-                     v_price='null::int', v_show_gated='false', v_w_distance='0.55',
+                     v_price='null::int', v_show_gated='false', v_cut_created='null::timestamptz',
+                     v_only_featured='false', v_w_distance='0.55',
                      v_w_interest='0.0', v_w_behavior='0.0', v_w_quality='0.30', v_w_recency='0.10')
     for variable in ['v_prefs_categories','v_prefs_tags','v_prefs_groups','v_behavior_cats',
                      'v_tags','v_amenities','v_services','v_access','v_groups']:
@@ -434,6 +435,73 @@ end$$;
         assert json.loads(sql('set role service_role;select public.web_performance_summary(-1)'))['days']==1
         sql(summary_patch.read_text())
         print(json.dumps({'performanceSummaryServiceOnly':True,'performanceSummaryMalformedValuesIgnored':True,'performanceSummaryP75':metric['p75']}))
+        # Exercise the deployed eight-argument reader and both top-N shortcuts.
+        # Earlier parity assertions remain against the historical seven-argument body.
+        sql("""
+          create schema if not exists extensions;
+          create extension if not exists pg_trgm with schema extensions;
+          alter table venues add column review_status text default 'approved';
+          delete from venues where id not in(select id from venues order by id limit 400);
+          create function public.rpc_venues_ranked(p_user_id uuid default null,p_lat numeric default null,p_lng numeric default null,
+           p_filters jsonb default '{}',p_sort text default 'relevance',p_limit integer default 24,p_offset integer default 0)
+           returns table(venue jsonb,score numeric,distance_m numeric,total_count bigint)language sql stable set search_path='' as
+           $$select * from api_private.rpc_venues_ranked($1,$2,$3,$4,$5,$6,$7)$$;
+        """)
+        optional, = (ROOT/'supabase/migrations').glob('*_venues_ranked_optional_total.sql')
+        shortcut, = (ROOT/'supabase/migrations').glob('*_venues_ranked_topn_shortcut.sql')
+        sql('begin;'+optional.read_text()+shortcut.read_text()+'commit;')
+        signature = 'api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)'
+        security_query = ("select prosecdef,proowner,proacl,provolatile,array_remove(proconfig,'plan_cache_mode=force_custom_plan') "
+                          "from pg_proc where oid='"+signature+"'::regprocedure")
+        live_security = sql(security_query)
+        public_wrapper = sql("select pg_get_functiondef('public.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)'::regprocedure)")
+        cases = []
+        expected = []
+        for person in [None, 'user']:
+            for sort in ['relevance','created_at','featured','name','nearest']:
+                for filters in [{}, {'search':'Venue 12'}, {'category':'bar','tags':['unrelated']}, {'city':'Berlin'}]:
+                    for offset in [0,7]:
+                        for total in [True,False]:
+                            uid = "md5('user')::uuid" if person else 'null::uuid'
+                            claim = "md5('user')::uuid::text" if person else "''"
+                            role = 'authenticated' if person else 'anon'
+                            query = (f"set role {role};select set_config('request.jwt.claim.sub',{claim},false);"
+                                     f"select coalesce(jsonb_agg(to_jsonb(x)),'[]') from public.rpc_venues_ranked({uid},52.01,13,"
+                                     f"'{json.dumps(filters)}'::jsonb,'{sort}',24,{offset},{str(total).lower()})x;")
+                            cases.append(query)
+                            expected.append(sql(query).splitlines()[-1])
+        # Enough newest/featured archived rows to break an unfiltered cutoff.
+        sql("""insert into venues(id,name,description,address,created_at,is_featured,verified,safety_gated,review_status)
+          select md5('archived-'||i)::uuid,'Archived sentinel '||i,'Archived support office','Old address',
+           now()+interval '1 year',true,true,false,'archived' from generate_series(1,80)i;""")
+        assert sql("select count(*)>0 from public.rpc_venues_ranked(p_filters=>'{\"search\":\"Archived sentinel\"}')")=='t', 'Missing positive archive-leak control'
+        live_patch, = (ROOT/'supabase/migrations').glob('*_venues_ranked_live_identity.sql')
+        sql('begin;'+live_patch.read_text()+'commit;')
+        assert live_security == sql(security_query), 'Ranking identity/security attributes changed'
+        assert public_wrapper == sql("select pg_get_functiondef('public.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)'::regprocedure)"), 'Public wrapper changed'
+        assert expected == [sql(query).splitlines()[-1] for query in cases], 'Archive exclusion changed live ranking, totals, privacy or pagination'
+        assert sql("select count(*)=0 from public.rpc_venues_ranked(p_filters=>'{\"search\":\"Archived sentinel\"}')")=='t'
+        sql('begin;'+live_patch.read_text()+'commit;')
+        assert expected[0] == sql(cases[0]).splitlines()[-1], 'Reader patch replay changed results'
+        # Production-sized catalog: selective search must use the multicolumn
+        # trigram index, and anonymous default ranking must stay index-only.
+        sql("""insert into venues(id,name,description,address,created_at,is_featured,verified,safety_gated,review_status)
+          select md5('rank-scale-'||i)::uuid,'Unrelated venue '||i,repeat('Ordinary description ',20),'Other street',
+           now()-interval '30 days',false,false,false,'approved' from generate_series(1,120000)i;
+          insert into venues(id,name,description,address,created_at,safety_gated,review_status)
+          values(md5('rank-needle-name')::uuid,'rankedneedle','Public desk','Street',now(),false,'approved'),
+           (md5('rank-needle-description')::uuid,'Other','rankedneedle','Street',now(),false,'approved'),
+           (md5('rank-needle-address')::uuid,'Other','Public desk','rankedneedle',now(),false,'approved');
+          vacuum analyze venues;""")
+        live_definition = sql("select pg_get_functiondef('"+signature+"'::regprocedure)")
+        live_default_plan = plan(default_venue_query(live_definition))
+        assert live_default_plan['indexOnly'] and 'venues_public_live_rank_inputs_idx' in live_default_plan['indexes'],live_default_plan
+        eligibility = "duplicate_of_id is null and closed_at is null and review_status is distinct from 'archived' and data_source is distinct from 'refuge-restrooms' and safety_gated is not true"
+        search_plan = plan("select id from venues where "+eligibility+" and (name ilike '%rankedneedle%' or coalesce(description,'')ilike '%rankedneedle%' or coalesce(address,'')ilike '%rankedneedle%')")
+        assert 'venues_public_live_search_idx' in search_plan['indexes'],search_plan
+        assert sql("select count(*)=3 from public.rpc_venues_ranked(p_filters=>'{\"search\":\"rankedneedle\"}')")=='t'
+        assert sql("select 'plan_cache_mode=force_custom_plan'=any(proconfig)from pg_proc where oid='"+signature+"'::regprocedure")=='t'
+        print(json.dumps({'liveVenueArchiveParityCases':len(cases),'liveVenueSearchPlan':search_plan,'liveVenueDefaultPlan':live_default_plan}))
         print(json.dumps({'venueParityCases':2*9*7*2*2,'treeRoleCases':8,'eventsBefore':event_before,'eventsAfter':event_after,'venueBefore':venue_before,'venueAfter':venue_after}))
     finally:
         subprocess.run(control+['-m','immediate','-w','stop'],check=False,stdout=subprocess.DEVNULL)
