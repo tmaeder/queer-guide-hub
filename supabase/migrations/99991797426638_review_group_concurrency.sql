@@ -8,7 +8,15 @@ declare d text;
  case_anchor text:=$a$ target_id:=(spec->>'entity_id')::uuid;$a$;
  fingerprint_anchor text:=$a$ fp:=md5(jsonb_build_array(spec,members,target-'updated_at')::text);$a$;
  worklist_anchor text:='WITH search_candidates AS MATERIALIZED (';
+ projection_anchor text:=E'\n SELECT (jsonb_populate_record(';
 begin
+ -- A FROM function expands the composite once; a SELECT .* expansion calls
+ -- jsonb_populate_record separately for every column in the worklist snapshot.
+ d:=pg_get_viewdef('api_private.admin_review_grouped_worklist'::regclass,true);
+ if position(projection_anchor in d)=0 then raise exception 'Grouped projection contract changed';end if;
+ execute 'create or replace view api_private.admin_review_grouped_worklist as '||
+  left(d,position(projection_anchor in d)-1)||
+  ' SELECT record.* FROM projected CROSS JOIN LATERAL jsonb_populate_record(NULL::public.admin_review_case_worklist,row_data) record';
  d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.decide_admin_review_group(uuid,text,text[],text,jsonb,jsonb)'::regprocedure),
   '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position(case_anchor in d)=0 then raise exception 'Grouped decision lock contract changed';end if;
