@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   newsLoaded: false,
   automationPaused: false,
 }));
-const items = ['Chang Moi', 'Tenerife'].map((title, index): ReviewItem => ({
+const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
   id: `case-${index}`,
   queue_type: 'review-case',
   content_type: 'city',
@@ -36,9 +36,9 @@ const items = ['Chang Moi', 'Tenerife'].map((title, index): ReviewItem => ({
   source_label: 'Record correctness',
   entity_table: 'cities',
   entity_id: `city-${index}`,
-  risk: 'integrity',
+  risk: 'integrity' as const,
   created_at: '2026-12-01',
-  human_reason: 'machine_failed',
+  human_reason: 'machine_failed' as const,
   meta: {
     review_case: {
       id: `case-${index}`,
