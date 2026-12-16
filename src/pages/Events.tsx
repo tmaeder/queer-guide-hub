@@ -168,7 +168,12 @@ const Events = () => {
        *  It renders unconditionally — the old result bar was gated on
        *  `!loading && !error`, so the search field and every control vanished
        *  during a refetch and the page jumped by the bar's height each time. */}
-      <div className={cn('sticky z-20 bg-background/95 backdrop-blur', STICKY_UNDER_HEADER)}>
+      <div
+        className={cn(
+          'sticky z-20 overflow-hidden rounded-container sticky-glass',
+          STICKY_UNDER_HEADER,
+        )}
+      >
         <PageContainer flush className="py-2">
           <EventsControlBar
             search={f.search}
