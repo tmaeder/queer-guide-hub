@@ -90,7 +90,11 @@ describe('registry fields name real columns', () => {
     const invalid = Object.values(contentTypeRegistry)
       .filter((config) => {
         const columns = schema.get(config.tableName);
-        return columns && config.writeCreatedBy !== false && !columns.has('created_by');
+        return (
+          columns &&
+          config.writeCreatedBy !== false &&
+          !columns.has(config.createdByColumn ?? 'created_by')
+        );
       })
       .map((config) => config.id);
     expect(invalid).toEqual([]);

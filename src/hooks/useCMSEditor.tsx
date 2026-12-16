@@ -333,7 +333,7 @@ export function useCMSEditor({
       }
 
       // Add updated_at
-      saveData.updated_at = new Date().toISOString();
+      if (config.writeUpdatedAt !== false) saveData.updated_at = new Date().toISOString();
 
       const effectiveId = state.itemId ?? itemId;
       let savedId = effectiveId;
@@ -392,7 +392,7 @@ export function useCMSEditor({
       } else {
         // INSERT
         if (user && config.writeCreatedBy !== false) {
-          saveData.created_by = user.id;
+          saveData[config.createdByColumn ?? 'created_by'] = user.id;
         }
 
         if (config.createRpc) {

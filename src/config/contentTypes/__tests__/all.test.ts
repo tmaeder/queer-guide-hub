@@ -43,7 +43,8 @@ describe('contentType modules', () => {
 
   it('uses feedback submission timestamp and omits nonexistent actor columns', () => {
     expect(feedbackContentType.defaultSort).toEqual({ field: 'submitted_at', dir: 'desc' });
-    expect(feedbackContentType.writeCreatedBy).toBe(false);
+    expect(feedbackContentType.createdByColumn).toBe('submitted_by');
+    expect(feedbackContentType.writeUpdatedAt).toBe(false);
     expect(
       feedbackContentType.fields.find((field) => field.name === 'content_type')?.required,
     ).toBe(true);

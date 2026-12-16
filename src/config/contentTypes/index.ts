@@ -247,6 +247,13 @@ if (eventClassification)
     activeColumn: 'is_active',
   };
 
+// Every managed type uses the audited, dependency-checked delete dispatcher.
+for (const config of Object.values(contentTypeRegistry)) {
+  config.lifecycle ??= {
+    type: config.id === 'unified_tags' ? 'tag' : config.id === 'landmarks' ? 'landmark' : config.id,
+  };
+}
+
 /** Get all content type IDs */
 export function getContentTypeIds(): string[] {
   return Object.keys(contentTypeRegistry);
