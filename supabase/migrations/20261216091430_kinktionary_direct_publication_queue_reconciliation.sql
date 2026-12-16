@@ -1,3 +1,5 @@
+-- Kinktionary vocabulary reconciliation; source licence is non-commercial.
+-- NOT ONE WORD OF THEIR PROSE IS COPIED OR ADAPTED.
 -- Explicit user-authorised live publication does not attest human review.
 set local statement_timeout='120s';
 select set_config('app.actor','editorial:kinktionary-queue-reconciliation-20261216',true);
@@ -6,6 +8,10 @@ from jsonb_to_recordset($copies$[{"slug":"faunetflux","hash":"cc3bd0008a700baf7e
 where t.slug=n.slug and t.status='active' and t.knowledge_published_at is not null
 and md5(coalesce(t.description,'')||E'\n'||coalesce(t.long_description,''))=n.hash
 and t.enrichment_status->'kinktionary_research_20261216'->'final_evidence_check'->>'passed'='true';
+-- Older snapshots acquire the hold helper in the later utility migration.
+do $replay$ begin
+ if to_regprocedure('api_private.review_tag_visibility_hold_flags(jsonb,jsonb)') is not null then
+ execute $view$
 create or replace view public.admin_review_src_sensitive_tags as
  SELECT s.id,
     'sensitive-tags'::text AS queue_type,
@@ -32,3 +38,6 @@ create or replace view public.admin_review_src_sensitive_tags as
            FROM review_queue q
           WHERE (q.entity_type = ANY (ARRAY['unified_tags'::text, 'tag'::text, 'tags'::text])) AND q.entity_id = s.id AND (q.resolved_by IS NOT NULL OR q.status = 'pending'::text AND (COALESCE(q.details, '{}'::jsonb) ?| ARRAY['manual_hold'::text, 'manual_review_required'::text, 'requires_confirm'::text, 'force_review'::text, 'human_reviewed'::text] OR (q.details ->> 'hard_blocker'::text) = 'true'::text)))), false);
 
+$view$;
+ end if;
+end $replay$;
