@@ -8,6 +8,8 @@ create table api_private.unmapped_import_tag_checks(
 create index on api_private.unmapped_import_tag_checks(next_check_at,suggestion_id);
 alter table api_private.unmapped_import_tag_checks enable row level security;
 revoke all on api_private.unmapped_import_tag_checks from public,anon,authenticated,service_role;
+create index admin_review_active_tag_members on public.admin_review_cases
+ using gin((jsonb_path_query_array(members,'$[*] ? (@.queue_type == "tags").id','{}'::jsonb,false)) jsonb_path_ops) where active;
 
 create function api_private.enqueue_unmapped_import_tag() returns trigger
 language plpgsql security definer set search_path='' as $fn$
@@ -88,10 +90,10 @@ begin
   if s.id is null then continue;end if;
   if not p_dry_run then
    perform 1 from public.admin_review_cases held where held.active and(held.case_key='tags:'||s.id
-    or held.members @> jsonb_build_array(jsonb_build_object('queue_type','tags','id',s.id))) for update skip locked;
+    or jsonb_path_query_array(held.members,'$[*] ? (@.queue_type == "tags").id') @> to_jsonb(array[s.id::text])) for update skip locked;
    get diagnostics locked_cases=row_count;
    if locked_cases<>(select count(*) from public.admin_review_cases held where held.active and(held.case_key='tags:'||s.id
-    or held.members @> jsonb_build_array(jsonb_build_object('queue_type','tags','id',s.id)))) then continue;end if;
+    or jsonb_path_query_array(held.members,'$[*] ? (@.queue_type == "tags").id') @> to_jsonb(array[s.id::text]))) then continue;end if;
   end if;
   own_retirement:=s.status='superseded' and s.metadata#>>'{review_resolution,policy}'='unmapped_import_tag:v1'
    and s.metadata#>>'{review_resolution,human_reviewed}'='false' and s.reviewed_at is not null
@@ -110,7 +112,7 @@ begin
    or exists(select 1 from public.admin_review_automation_jobs j join public.admin_review_cases held on held.id=j.case_id
     where held.active and held.case_key='tags:'||s.id and j.status='running' and j.lease_expires_at>now())
    or exists(select 1 from public.admin_review_cases held where held.active
-    and(held.case_key='tags:'||s.id or held.members @> jsonb_build_array(jsonb_build_object('queue_type','tags','id',s.id)))
+    and(held.case_key='tags:'||s.id or jsonb_path_query_array(held.members,'$[*] ? (@.queue_type == "tags").id') @> to_jsonb(array[s.id::text]))
     and(held.family<>'record' or held.item->>'id' is distinct from s.id::text
      or held.item->>'queue_type' is distinct from 'tags' or jsonb_typeof(held.members) is distinct from 'array'
      or case when jsonb_typeof(held.members)='array' then jsonb_array_length(held.members)<>1 else true end

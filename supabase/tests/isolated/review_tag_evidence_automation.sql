@@ -977,6 +977,7 @@ end$$;
 -- Unmappable hints retire without removing native/historical assignments.
 select set_config('test.uid','',true),set_config('test.admin','false',true);
 alter table public.admin_review_cases add column case_key text;
+create unique index on public.admin_review_cases(case_key);
 alter table public.admin_automations add column name text,add column description text,add column managed_by text,
  add column trigger jsonb,add column schedule text,add column action jsonb,add column lifecycle_state text,
  add column updated_at timestamptz;
@@ -987,24 +988,27 @@ truncate api_private.unmapped_import_tag_checks;
 insert into public.venues(id,name,description,website)
  select fixture_id('unmapped:'||n),'Fixture '||n,'Public room.','https://example.org/'||n from unnest(array[
  'accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held','reviewer','reviewed-at',
- 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','producer'])n;
+ 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','producer','grouped','leased'])n;
 insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
  select fixture_id('unmapped-source:'||n),'venue',fixture_id('unmapped:'||n),null,'unmapped-fixture-'||n,
  'entity-tag-rules-v1','pending','Source evidence requires review',
  jsonb_build_object('origin','imported-tag','raw_label','unmapped-fixture-'||n,'fingerprint','original') from unnest(array[
  'accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held','reviewer','reviewed-at',
- 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected'])n;
+ 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','grouped','leased'])n;
 insert into public.admin_review_cases(id,case_key,family,item,members)
  select fixture_id('unmapped-case:'||n),'tags:'||fixture_id('unmapped-source:'||n),'record',
  jsonb_build_object('queue_type','tags','id',fixture_id('unmapped-source:'||n),'meta','{}'::jsonb,'risk_flags','{}'::jsonb),
  jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('unmapped-source:'||n),'meta','{}'::jsonb,'title','Full native projection'))
  from unnest(array['accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held',
- 'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected'])n;
+ 'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','grouped','leased'])n;
 update public.tag_suggestions set metadata=metadata||'{"manual_hold":false}' where id=fixture_id('unmapped-source:source-held');
 update public.admin_review_cases set item=item||'{"risk_flags":{"manual_hold":false}}' where id=fixture_id('unmapped-case:case-held');
 update public.admin_review_cases set members=jsonb_set(members,'{0,meta}','{"force_review":false}') where id=fixture_id('unmapped-case:member-held');
 update public.admin_review_cases set members=members||members where id=fixture_id('unmapped-case:mixed');
 update public.admin_review_cases set members='{}' where id=fixture_id('unmapped-case:malformed');
+update public.admin_review_cases set case_key='grouped:elsewhere',family='venue' where id=fixture_id('unmapped-case:grouped');
+insert into public.admin_review_automation_jobs(case_id,status,lease_expires_at)
+ values(fixture_id('unmapped-case:leased'),'running',now()+interval '5 minutes');
 update public.venues set safety_gated=true where id=fixture_id('unmapped:private');
 update public.venues set field_provenance='{"tags":{"human_reviewed":false}}' where id=fixture_id('unmapped:record-held');
 update public.venues set enrichment_status=jsonb_set(enrichment_status,'{tagging_v1,manual_added}','["unmapped-fixture-manual-added"]') where id=fixture_id('unmapped:manual-added');
@@ -1053,7 +1057,7 @@ begin
   assert not(select active from public.admin_review_cases where id=fixture_id('unmapped-case:'||n)),n;
  end loop;
  foreach n in array array['source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held',
-  'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped'] loop
+  'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped','grouped','leased'] loop
   assert (select status='pending' from public.tag_suggestions where id=fixture_id('unmapped-source:'||n)),n;
   assert (select active from public.admin_review_cases where id=fixture_id('unmapped-case:'||n)),n;
  end loop;
@@ -1071,13 +1075,15 @@ begin
  assert api_private.reconcile_unmapped_import_tags(1,false)->>'superseded_proposals'='1','Future producer hint not retired';
  -- Approved aliases use the native resolver and existing governed rule; no glossary creation by cleanup.
  insert into public.tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
-  select id,'unmapped-fixture-'||label,'unmapped-fixture-'||label,'approved' from public.unified_tags
+  select id,'unmapped-fixture-'||label,'unmapped-fixture-'||label,'pending' from public.unified_tags
   cross join unnest(array['accept','rollback','represented','rejected','producer'])label where slug='karaoke';
  insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source)
   select id,fixture_id('unmapped:represented'),'venues','manual' from public.unified_tags where slug='karaoke';
  insert into public.tag_suggestions(entity_type,entity_id,tag_id,suggested_tag_name,source,status,reviewed_by)
   select 'venue',fixture_id('unmapped:rejected'),id,'Prior human removal','manual','rejected',fixture_id('human') from public.unified_tags where slug='karaoke';
  update api_private.unmapped_import_tag_checks set next_check_at=now();
+ assert api_private.reconcile_unmapped_import_tags(100,true)->>'reopened_proposals'='0','Unapproved alias reopened hint';
+ update public.tag_aliases set review_status='approved' where alias_slug like 'unmapped-fixture-%';
  result:=api_private.reconcile_unmapped_import_tags(100,false);
  assert result->>'reopened_proposals'='2',result::text; -- rollback + producer; accept already assigned.
  foreach n in array array['accept','represented','rejected'] loop
