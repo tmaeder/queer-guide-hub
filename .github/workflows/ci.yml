@@ -91,6 +91,7 @@ jobs:
             run_marketplace_department_index.py \
             run_retired_maker_reader.py \
             run_public_browse_timeouts.py \
+            run_venue_directory_timeout.py \
             run_spots_p3.py \
             run_city_refresh.py \
             run_profiles_social_grants.py \

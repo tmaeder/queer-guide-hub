@@ -12,9 +12,6 @@ const { auth, rpcMock, fromResult, fromCalls } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
-vi.mock('@/utils/fetchWithRetry', () => ({
-  queryWithRetry: (fn: () => Promise<unknown>) => fn(),
-}));
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedRpc: (name: string, args: Record<string, unknown>) => rpcMock(name, args),
 }));
@@ -150,12 +147,14 @@ describe('useVenuesFeed', () => {
     await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(2));
   });
 
-  it('falls back to the direct query when the ranked RPC fails', async () => {
+  it('falls back immediately after one database timeout, preserving filters and total', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    rpcMock.mockResolvedValue({ data: null, error: new Error('rpc down') });
+    rpcMock.mockResolvedValue({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } });
     fromResult.mockReturnValue({ data: [{ id: 'direct-1' }], error: null, count: 1 });
     const { result } = renderFeed(req({ category: 'bar' }));
     await waitFor(() => expect(result.current.venues.map((v) => v.id)).toEqual(['direct-1']));
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(result.current.filteredTotal).toBe(1);
     expect(fromCalls).toContainEqual(['eq', ['category', 'bar']]);
     warn.mockRestore();
   });
