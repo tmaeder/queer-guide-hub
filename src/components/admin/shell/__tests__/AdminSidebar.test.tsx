@@ -73,6 +73,37 @@ const at = (path: string) => {
 };
 
 describe('AdminSidebar', () => {
+  it('collapses unrelated Content groups and keeps current destination visible', () => {
+    const section = adminNavSections[0];
+    const previousId = section.id;
+    section.id = 'content';
+    section.items.push({
+      id: 'i4',
+      label: 'Other type',
+      route: '/admin/other',
+      icon: Box,
+      group: 'Other domain',
+    });
+    try {
+      at('/admin/x/deep');
+      expect(screen.getByRole('link', { name: 'Deep' })).toBeVisible();
+      expect(screen.queryByRole('link', { name: 'Other type' })).not.toBeInTheDocument();
+      const otherGroup = screen.getByRole('button', { name: 'Other domain', exact: true });
+      otherGroup.focus();
+      fireEvent.click(otherGroup);
+      expect(otherGroup).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'Other type' })).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Content', exact: true }));
+      expect(screen.getByRole('link', { name: 'Deep' })).toHaveAttribute('aria-current', 'page');
+      fireEvent.change(screen.getByRole('textbox', { name: 'Search navigation' }), {
+        target: { value: 'Other type' },
+      });
+      expect(screen.getByRole('link', { name: 'Other type' })).toBeVisible();
+    } finally {
+      section.id = previousId;
+      section.items.pop();
+    }
+  });
   it('does not label human reviews with unscoped automation overdue totals', () => {
     const items = adminNavSections[0].items;
     items.push({ id: 'overview', label: 'Review queue', route: '/admin', icon: Box });
