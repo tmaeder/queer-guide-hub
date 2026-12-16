@@ -46,7 +46,10 @@ export function validateResearch(entry) {
   if (!entry.final_evidence_check?.passed || entry.final_evidence_check.copy_hash !== reviewHash(entry)) throw Error(`Missing or stale final evidence check: ${entry.slug}`);
 }
 
-export function researchSql(records) {
+export function researchSql(records, round = 'first') {
+  if (!['first', 'second'].includes(round)) throw Error('Unknown research round');
+  const scopeCount = round === 'second' ? 233 : 286;
+  const roundKey = round === 'second' ? 'kinktionary_research_round2_20261216' : 'kinktionary_research_20261216';
   const payload = JSON.stringify(records);
   if (payload.includes('$research$')) throw Error('Unexpected SQL delimiter');
   return `-- Kinktionary vocabulary reconciliation; source licence is non-commercial.
@@ -54,7 +57,7 @@ export function researchSql(records) {
 -- Further independent-source research explicitly authorised for direct live publication.
 -- All reviews are automated; human/specialist review is not asserted.
 set local statement_timeout='600s';
-select set_config('app.actor','editorial:kinktionary-research-286-20261216',true);
+select set_config('app.actor','editorial:kinktionary-research-${scopeCount}-20261216',true);
 create temp table _kink_research on commit drop as
 select * from jsonb_to_recordset($research$${payload}$research$::jsonb)
 as x(slug text,name text,description text,body text,before_hash text,after_hash text,
@@ -86,7 +89,7 @@ for n in select * from _kink_research loop
    checks,sources,reviewed_at,review_note,provenance)
   values(v_entry,api_private.knowledge_hash(v_base),v_base,v_proposed,'approved',n.metadata,n.sources,
    now(),'Direct publication explicitly requested. Evidence and prose reviews automated; no human or expert attestation.',
-   jsonb_build_object('actor','editorial:kinktionary-research-286-20261216','authorization','Explicit user instruction to research all 286 and update live'))
+   jsonb_build_object('actor','editorial:kinktionary-research-${scopeCount}-20261216','authorization','Explicit user instruction to research all ${scopeCount} and update live'))
   returning id into v_proposal;
   perform set_config('app.knowledge_proposal',v_proposal::text,true);
  end if;
@@ -97,12 +100,14 @@ for n in select * from _kink_research loop
   wikipedia_url=case when t.wikipedia_url=n.metadata->'unrelated_ontology'->>'wikipedia_url' then null else t.wikipedia_url end,
   wikidata_id=case when t.wikidata_id=n.metadata->'unrelated_ontology'->>'wikidata_id' then null else t.wikidata_id end,
   source_review_status=case when n.uncertain then 'required_missing' else 'complete' end,
-  source_review_note='Additional independent-source research and two-model prose checks, 2026-12-16. Working glossary usages remain attributed and uncertain; no human or specialist review asserted.',
+  source_review_note='Additional-source research and separately executed prose/evidence checks, 2026-12-16. Limited usages retain uncertainty; no human or specialist review asserted.',
   enrichment_status=coalesce(t.enrichment_status,'{}'::jsonb)||
    jsonb_build_object('kinktionary_20261215',coalesce(t.enrichment_status->'kinktionary_20261215','{}'::jsonb)||
     jsonb_build_object('meaning_uncertain',n.uncertain,'uncertainty_reason',n.metadata->'uncertainty_reason',
      'semantic_review',n.metadata->'review','additional_research','kinktionary_research_20261216'),
-    'kinktionary_research_20261216',n.metadata),updated_at=now()
+    'kinktionary_research_20261216',n.metadata,'${roundKey}',n.metadata,
+    'kinktionary_direct_publication',jsonb_build_object('copy_hash',n.after_hash,
+     'authorization','direct_user_authorization','review','automated; human review not asserted')),updated_at=now()
  where t.slug=n.slug;
  if v_proposal is not null then
   update public.knowledge_editorial_proposals set status='published',published_at=now(),
@@ -122,7 +127,8 @@ cross join lateral jsonb_array_elements(n.sources) source
 where not exists(select 1 from public.tag_sources s where s.tag_id=t.id
  and s.source_type='editorial:kinktionary-independent-research-20261216' and s.source_url=source->>'url');
 
-update public.tag_sources s set is_public=false,verified_at=now()
+update public.tag_sources s set is_public=false,verified_at=now(),
+ claim_summary=source->>'claim',official_title=source->>'publisher'
 from _kink_research n join public.unified_tags t on t.slug=n.slug
 cross join lateral jsonb_array_elements(n.sources) source
 where s.tag_id=t.id and s.source_type='editorial:kinktionary-independent-research-20261216' and s.source_url=source->>'url';
@@ -131,6 +137,7 @@ do $assert$ begin
  if exists(select 1 from _kink_research n join public.unified_tags t on t.slug=n.slug
   where md5(coalesce(t.description,'')||E'\\n'||coalesce(t.long_description,''))<>n.after_hash
    or t.status<>'active' or t.knowledge_published_at is null or t.human_reviewed
+   or t.enrichment_status->'kinktionary_direct_publication'->>'copy_hash' is distinct from n.after_hash
    or (t.enrichment_status->'kinktionary_20261215'->>'meaning_uncertain')::boolean is distinct from n.uncertain
    or (n.uncertain and t.source_review_status<>'required_missing')
    or (not n.uncertain and t.source_review_status<>'complete'))
@@ -143,6 +150,8 @@ async function main() {
   const value = flag => process.argv[process.argv.indexOf(flag) + 1];
   for (const flag of ['--input', '--reviewed', '--output']) if (!process.argv.includes(flag)) throw Error(`${flag} required`);
   const input = JSON.parse(await readFile(value('--input'), 'utf8'));
+  const round = process.argv.includes('--round') ? value('--round') : 'first';
+  if (!['first', 'second'].includes(round)) throw Error('Unknown research round');
   const output = value('--output');
   await mkdir(output, { recursive: true });
   const records = [], audit = [];
@@ -155,7 +164,8 @@ async function main() {
       publisher,quality,access,sha256,accessed_at,evidence_ids}));
     const metadata = {resolution:entry.resolution,meaning_uncertain:entry.meaning_uncertain,uncertainty_reason:entry.uncertainty_reason || null,
       definition:entry.description,factual_points:[entry.description],sources,review:entry.review,final_evidence_check:entry.final_evidence_check,
-      publication_authorization:'User explicitly requested additional-source research of all 286 and direct live updates, 2026-12-16',
+      publication_authorization:`User explicitly requested additional-source research of all ${input.length} and direct live updates, 2026-12-16`,
+      research_round:round,
       licence:'Original prose; no FetLife definitions copied or adapted.',checked_at:entry.review.at};
     if (unrelatedOntology[entry.slug]) {
       const [wikipedia_url,wikidata_id,reason]=unrelatedOntology[entry.slug];
@@ -171,8 +181,8 @@ async function main() {
   await writeFile(join(output,'publication.json'),JSON.stringify(records,null,2)+'\n');
   const batches=[];
   for (let start=0;start<records.length;start+=80) {
-    const batch=records.slice(start,start+80),name=`kinktionary_independent_research_${String(batches.length+1).padStart(2,'0')}`;
-    const sql=researchSql(batch);
+    const batch=records.slice(start,start+80),name=`kinktionary_${round === 'second' ? 'round2_' : ''}independent_research_${String(batches.length+1).padStart(2,'0')}`;
+    const sql=researchSql(batch, round);
     if (Buffer.byteLength(sql)>900000) throw Error('Research SQL exceeds API limit');
     await writeFile(join(output,name+'.sql'),sql);
     batches.push({name,count:batch.length,bytes:Buffer.byteLength(sql),slugs:batch.map(r=>r.slug)});

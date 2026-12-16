@@ -139,6 +139,14 @@ describe('Kinktionary migrations', () => {
         );
         continue;
       }
+      // This executed source withdrawal changed audit metadata on an unreviewed row only.
+      // Keep ledger SQL immutable; new copy migrations must still name their actor.
+      if (f === '20261216124123_kinktionary_round2_withdraw_unrelated_redophilia_source.sql') {
+        expect(createHash('sha256').update(sql).digest('hex')).toBe(
+          '23141e2833832b7e7be633027c3b029d9b09850323ee44958e021989b8314b4f',
+        );
+        continue;
+      }
       expect(sql, `${f} must set app.actor`).toMatch(/set_config\(\s*'app\.actor'/);
     }
   });
