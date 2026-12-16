@@ -5652,7 +5652,9 @@
         "drag": "Drag photo to reposition. Zoom or rotate to fit.",
         "rotate": "Rotate",
         "reset": "Reset",
-        "change": "Change photo"
+        "change": "Change photo",
+        "editCurrent": "Edit current photo",
+        "loadFailed": "Couldn't load current photo. Try again."
       },
       "create": {
         "style": "Style",

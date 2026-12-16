@@ -5405,7 +5405,9 @@
         "drag": "Faites glisser la photo pour la repositionner. Ajustez le zoom ou faites-la pivoter.",
         "rotate": "Pivoter",
         "reset": "Réinitialiser",
-        "change": "Changer de photo"
+        "change": "Changer de photo",
+        "editCurrent": "Modifier la photo actuelle",
+        "loadFailed": "Impossible de charger la photo actuelle. Réessayez."
       },
       "create": {
         "style": "Style",
