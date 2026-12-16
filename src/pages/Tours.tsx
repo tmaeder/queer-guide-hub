@@ -153,7 +153,7 @@ export default function Tours() {
           {selects
             .filter(({ field }) => field === 'destination' || field === 'when')
             .map(({ field, label, options }) => (
-              <label key={field} className="text-13 font-semibold">
+              <label key={field} className="min-w-0 text-13 font-semibold">
                 <span className="sr-only">{label}</span>
                 <select
                   className={selectClass}
@@ -167,7 +167,7 @@ export default function Tours() {
                     })
                   }
                 >
-                  {field !== 'when' && <option value="">{t('events.tour.any')}</option>}
+                  {field !== 'when' && <option value="">{label}</option>}
                   {options.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
