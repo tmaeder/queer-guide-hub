@@ -589,7 +589,7 @@ async function fetchReviewSummary({
     response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
   }
   const { data, error } = response;
-  if (error) throw new Error(error.message);
+  if (error) throw Object.assign(new Error(error.message), { code: error.code });
   if (!data) throw new Error('The review summary returned no data.');
   const incoming = data as ReviewSummary;
   const cached = client.getQueryData<ReviewSummary>(queryKey);
@@ -610,6 +610,10 @@ export function useAdminReviewSummary(enabled = true) {
     queryKey: ['admin-review-summary', user?.id],
     enabled: enabled && !!user?.id,
     queryFn: fetchReviewSummary,
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      (error as Error & { code?: string }).code !== '57014' &&
+      !isNonRetryableError(error),
     staleTime: (query) => (query.state.data?.source_health === undefined ? 0 : 30_000),
     refetchInterval: 5 * 60_000,
   });
