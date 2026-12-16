@@ -9,12 +9,6 @@ declare d text;
  fingerprint_anchor text:=$a$ fp:=md5(jsonb_build_array(spec,members,target-'updated_at')::text);$a$;
  worklist_anchor text:='WITH search_candidates AS MATERIALIZED (';
 begin
- -- Expanding a JSON record into columns otherwise repeats the group projection
- -- for every column selected by a caller.
- d:=pg_get_viewdef('api_private.admin_review_grouped_worklist'::regclass,true);
- if position('projected AS (' in d)=0 then raise exception 'Grouped projection contract changed';end if;
- execute 'create or replace view api_private.admin_review_grouped_worklist as '||
-  replace(d,'projected AS (','projected AS MATERIALIZED (');
  d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.decide_admin_review_group(uuid,text,text[],text,jsonb,jsonb)'::regprocedure),
   '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position(case_anchor in d)=0 then raise exception 'Grouped decision lock contract changed';end if;
