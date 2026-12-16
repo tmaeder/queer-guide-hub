@@ -309,6 +309,8 @@ export interface MergeCapability {
 export interface ContentTypeConfig {
   /** Omit actor columns on vocabularies without created_by. */
   writeCreatedBy?: boolean;
+  createdByColumn?: string;
+  writeUpdatedAt?: boolean;
   /** Unique ID matching the source table (e.g., 'venues', 'events') */
   id: string;
   /** Database table name */

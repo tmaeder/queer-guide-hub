@@ -6,7 +6,8 @@ export const feedbackContentType: ContentTypeConfig = {
   tableName: 'community_submissions',
   primaryKey: 'id',
   defaultSort: { field: 'submitted_at', dir: 'desc' },
-  writeCreatedBy: false,
+  createdByColumn: 'submitted_by',
+  writeUpdatedAt: false,
   // `community_submissions` keeps the submitted payload in a `data` jsonb — it
   // has no title / description / category / contact_email columns. All four were
   // declared here as required writable fields, so this config could not read or
@@ -44,7 +45,7 @@ export const feedbackContentType: ContentTypeConfig = {
       group: 'settings',
       filterable: true,
     },
-    { name: 'priority', label: 'Priority', type: 'number', group: 'settings', min: 0, max: 5 },
+    { name: 'priority', label: 'Priority', type: 'number', group: 'settings', min: 0, max: 3 },
     { name: 'labels', label: 'Labels', type: 'tags', group: 'settings' },
     { name: 'resolution', label: 'Resolution', type: 'text', group: 'settings' },
     {

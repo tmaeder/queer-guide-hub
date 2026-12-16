@@ -32,7 +32,11 @@ export interface TrashRow {
  * true.
  */
 export function trashRowTitle(row: TrashRow): string {
-  const s = row.row_snapshot;
+  const snapshot = row.row_snapshot;
+  const s = (snapshot?.geo_places ?? snapshot?.unified_tags ?? snapshot) as Record<
+    string,
+    unknown
+  > | null;
   if (!s) return row.entity_id;
   for (const k of ['title', 'name', 'headline', 'slug']) {
     const v = s[k];
@@ -89,5 +93,12 @@ export function useAdminTrash() {
     [restoreDeleted, queryClient],
   );
 
-  return { rows: query.data ?? [], byType, isLoading: query.isLoading, error: query.error, restore, busy };
+  return {
+    rows: query.data ?? [],
+    byType,
+    isLoading: query.isLoading,
+    error: query.error,
+    restore,
+    busy,
+  };
 }
