@@ -64,7 +64,7 @@ describe('Content type map', () => {
   it('shows selected references and filters directory by search', () => {
     staff.effectiveRole = 'admin';
     open();
-    fireEvent.click(screen.getByRole('button', { name: 'Competition results', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Competition results' }));
     expect(screen.getByRole('link', { name: 'Manage Competition results' })).toHaveAttribute(
       'href',
       '/admin/content/competition_episode_results',
