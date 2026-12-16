@@ -216,6 +216,7 @@ export const newsArticleContentType: ContentTypeConfig = {
   id: 'news_articles',
   tableName: 'news_articles',
   primaryKey: 'id',
+  writeCreatedBy: false,
   titleField: 'title',
   descriptionField: 'excerpt',
   imageField: 'image_url',
