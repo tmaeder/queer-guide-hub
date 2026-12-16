@@ -4,7 +4,7 @@ import type { TopHotelCity } from '@/hooks/useHotelDiscovery';
 import { getFallbackImage } from '@/utils/fallbackImages';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 interface DestinationTilesProps {
   cities: TopHotelCity[];

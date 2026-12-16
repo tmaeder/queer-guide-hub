@@ -12,7 +12,7 @@ import {
 } from '@/lib/recentlyViewed';
 import { type FallbackTheme } from '@/utils/fallbackImages';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 const MAX_CARDS = 8;
 const MAX_RECENT_CARDS = 4;
