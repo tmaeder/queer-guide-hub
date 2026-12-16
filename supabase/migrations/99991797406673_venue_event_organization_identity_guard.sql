@@ -77,6 +77,9 @@ begin
  return new;
 end $fn$;
 revoke all on function api_private.guard_event_nonvenue_link() from public,anon,authenticated;
+drop trigger if exists a00_event_nonvenue_link on public.events;
+create trigger a00_event_nonvenue_link before insert or update
+ on public.events for each row execute function api_private.guard_event_nonvenue_link();
 drop trigger if exists zzzzzzzzzz_event_nonvenue_link on public.events;
-create trigger zzzzzzzzzz_event_nonvenue_link before insert or update of venue_id
+create trigger zzzzzzzzzz_event_nonvenue_link before insert or update
  on public.events for each row execute function api_private.guard_event_nonvenue_link();

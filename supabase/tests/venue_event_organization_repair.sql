@@ -108,6 +108,18 @@ begin
 end $test$;
 update events set venue_id=(select v from fixture where n=1);
 do $test$begin if exists(select 1 from events where venue_id is not null)then raise exception 'Nonvenue reattached';end if;end $test$;
+-- Location derivation sees the sanitized link, and late writers cannot bypass
+-- protection by attaching a venue during an update to an unrelated field.
+create function fixture_event_derivation()returns trigger language plpgsql as $$begin
+ if new.venue_id is not null then new.city:='Wrong derived city';end if;
+ if new.title='Attach from title' then new.venue_id:=(select v from fixture where n=1);end if;
+ return new;end$$;
+create trigger trg_fixture_event_derivation before update on events for each row execute function fixture_event_derivation();
+update events set city='Paris',venue_id=(select v from fixture where n=1);
+do $test$begin if exists(select 1 from events where city<>'Paris'or venue_id is not null)then raise exception 'Nonvenue corrupted event locality';end if;end $test$;
+update events set title='Attach from title';
+do $test$begin if exists(select 1 from events where venue_id is not null)then raise exception 'Unrelated update bypassed link guard';end if;end $test$;
+drop trigger trg_fixture_event_derivation on events;
 -- Explicit restoration remains possible, and restored real venues can host events.
 update venues set enrichment_status=jsonb_set(enrichment_status,'{nonvenue_candidate,status}','"rejected"'),review_status='approved'where id=(select v from fixture where n=1);
 update events set venue_id=(select v from fixture where n=1);
