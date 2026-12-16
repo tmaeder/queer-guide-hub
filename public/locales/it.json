@@ -5401,7 +5401,9 @@
         "drag": "Trascina la foto per riposizionarla. Regola lo zoom o ruotala.",
         "rotate": "Ruota",
         "reset": "Reimposta",
-        "change": "Cambia foto"
+        "change": "Cambia foto",
+        "editCurrent": "Modifica foto attuale",
+        "loadFailed": "Impossibile caricare la foto attuale. Riprova."
       },
       "create": {
         "style": "Stile",
