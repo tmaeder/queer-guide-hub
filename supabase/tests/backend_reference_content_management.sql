@@ -86,4 +86,23 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","user_role":"moderator","sub":"00000000-0000-0000-0000-000000000002"}';
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM public.content_revisions WHERE source_id IN ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa8')) THEN
+    RAISE EXCEPTION 'Moderator can read admin-only cultural or publisher history';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.content_revisions WHERE source_table='competition_entrants' AND source_id='22222222-2222-4222-8222-222222222222') THEN
+    RAISE EXCEPTION 'Moderator lost competition history access';
+  END IF;
+END $$;
+SET LOCAL request.jwt.claims = '{"role":"authenticated","user_role":"admin","sub":"00000000-0000-0000-0000-000000000001"}';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.content_revisions WHERE source_table='cultural_nodes' AND source_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2') <> 2 THEN
+    RAISE EXCEPTION 'Admin cannot read cultural revision history';
+  END IF;
+END $$;
+RESET ROLE;
+
 ROLLBACK;
