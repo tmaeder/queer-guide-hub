@@ -201,7 +201,7 @@ describe('ContentListTable', () => {
     expect(onEdit).toHaveBeenCalledWith('venues', '2');
   });
 
-  it('exposes the configured title and writable status as the same inline interaction', () => {
+  it('exposes the configured title and writable status as the same inline interaction', async () => {
     const eventConfig = getContentType('events')!;
     render(
       <TooltipProvider>
@@ -224,12 +224,12 @@ describe('ContentListTable', () => {
       </TooltipProvider>,
     );
 
-    expect(screen.getByRole('button', { name: /^Edit Title/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Edit Title/ })).toBeInTheDocument();
     // Events name it "Event status" — the event's lifecycle, not publication.
-    expect(screen.getByRole('button', { name: /^Edit Event status/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Edit Event status/ })).toBeInTheDocument();
   });
 
-  it('renders computed properties without a false editing affordance', () => {
+  it('renders computed properties without a false editing affordance', async () => {
     const venueConfig = getContentType('venues')!;
     const needsAttention = venueConfig.fields.find((field) => field.name === 'needs_attention')!;
     render(
@@ -248,6 +248,7 @@ describe('ContentListTable', () => {
       </TooltipProvider>,
     );
 
+    expect(await screen.findByRole('button', { name: /^Edit Name/ })).toBeInTheDocument();
     expect(screen.getByText('Yes')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Edit Needs Attention/ })).toBeNull();
   });
