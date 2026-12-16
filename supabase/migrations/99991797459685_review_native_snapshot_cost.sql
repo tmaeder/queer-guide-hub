@@ -34,7 +34,9 @@ BEGIN
   'api_private.review_job_needs_input(a.status, a.attempts, a.outcome)',
   'api_private.review_job_reason_needs_input(a.status, a.attempts, a.review_block_reason)');
 
- definition:=pg_get_functiondef('api_private.get_admin_review_worklist(text[],text,text,text,integer,integer)'::regprocedure);
+ definition:=regexp_replace(
+  pg_get_functiondef('api_private.get_admin_review_worklist(text[],text,text,text,integer,integer)'::regprocedure),
+  '--[^\n]*','','g');
  counts_begin:=strpos(definition,$begin$  'ready_total',(SELECT count(*) FROM authorized WHERE work_stage='ready'),$begin$);
  counts_end:=strpos(definition,$end$  'research_enabled',$end$);
  IF counts_begin=0 OR counts_end<=counts_begin OR strpos(definition,') INTO v_result;')=0 THEN
