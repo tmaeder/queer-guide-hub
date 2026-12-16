@@ -2,7 +2,7 @@
 -- Retire only that ineligible visibility task, without reviewing or publishing
 -- the tag. Source, restoration and explicit manual holds remain actionable.
 set local lock_timeout='5s';
-create function api_private.review_tag_visibility_hold_flags(p_item jsonb,p_members jsonb)
+create or replace function api_private.review_tag_visibility_hold_flags(p_item jsonb,p_members jsonb)
 returns jsonb language sql immutable parallel safe set search_path='' as $flags$
  select coalesce(jsonb_object_agg(f.key,f.value),'{}'::jsonb)
  from jsonb_each(
