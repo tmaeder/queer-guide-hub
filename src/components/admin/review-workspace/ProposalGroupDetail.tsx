@@ -83,7 +83,7 @@ export function ProposalGroupDetail(props: Props) {
       )}
       <div className="flex-1 md:min-h-0">
         <GroupSelection
-          key={query.data.fingerprint}
+          key={props.item.id}
           {...props}
           readFailed={query.isError}
           data={query.data}
@@ -96,7 +96,7 @@ export function ProposalGroupDetail(props: Props) {
 
 function GroupSelection({
   item,
-  data,
+  data: latestData,
   busy,
   error,
   onDecision,
@@ -106,12 +106,31 @@ function GroupSelection({
   refreshing,
   readFailed,
 }: Props & { data: ReviewProposalGroup; refreshing: boolean; readFailed: boolean }) {
-  const context = useReviewContext(data.item);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [values, setValues] = useState<Record<string, string>>({});
+  const [draftSource, setDraftSource] = useState<ReviewProposalGroup | null>(null);
   const dirty =
     removed.size > 0 || Object.keys(choices).length > 0 || Object.keys(values).length > 0;
+  const data = dirty ? (draftSource ?? latestData) : latestData;
+  const stale = dirty && data.fingerprint !== latestData.fingerprint;
+  const context = useReviewContext(data.item);
+  const beginChange = () => {
+    if (!dirty) setDraftSource(latestData);
+  };
+  const toggleProposal = (key: string) => {
+    beginChange();
+    setRemoved((old) => {
+      const next = new Set(old);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+  const chooseVersion = (name: string, value: string) => {
+    beginChange();
+    setChoices((old) => ({ ...old, [name]: value }));
+  };
   useEffect(() => {
     onEditingChange?.(dirty);
     return () => onEditingChange?.(false);
@@ -124,7 +143,7 @@ function GroupSelection({
   const uniqueOptions = (members: ReviewItem[]) => [
     ...new Map(members.map((m) => [optionKey(m), m])).values(),
   ];
-  const disabled = busy || refreshing || readFailed;
+  const disabled = busy || refreshing || readFailed || stale;
   const fields = new Map<string, ReviewItem[]>();
   for (const member of data.members) {
     const key = field(member);
@@ -219,9 +238,12 @@ function GroupSelection({
         )}
         {context.data?.record && (
           <div className="space-y-2">
-            <p className="font-medium">
-              {String(context.data.record.title ?? context.data.record.name ?? item.title)}
-            </p>
+            {String(context.data.record.title ?? context.data.record.name ?? item.title) !==
+              item.title && (
+              <p className="font-medium">
+                Current title: {String(context.data.record.title ?? context.data.record.name)}
+              </p>
+            )}
             {typeof context.data.record.description === 'string' &&
               (kind === 'tags' || !fields.has('description')) && (
                 <p className="line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">
@@ -265,14 +287,7 @@ function GroupSelection({
                       variant="ghost"
                       disabled={disabled}
                       aria-label={`${excluded ? 'Restore' : 'Remove'} ${name}`}
-                      onClick={() =>
-                        setRemoved((old) => {
-                          const next = new Set(old);
-                          if (excluded) next.delete(key);
-                          else next.add(key);
-                          return next;
-                        })
-                      }
+                      onClick={() => toggleProposal(key)}
                     >
                       {excluded ? 'Restore' : 'Remove'}
                     </Button>
@@ -317,11 +332,13 @@ function GroupSelection({
                         {kind === 'translations' ? (
                           <Textarea
                             aria-label={`Proposed ${label(name)} (${locale})`}
-                            disabled={disabled || excluded}
+                            disabled={busy || refreshing || excluded}
+                            readOnly={readFailed || stale}
                             value={values[key] ?? translationText(proposed(member))}
-                            onChange={(e) =>
-                              setValues((old) => ({ ...old, [key]: e.target.value }))
-                            }
+                            onChange={(e) => {
+                              beginChange();
+                              setValues((old) => ({ ...old, [key]: e.target.value }));
+                            }}
                           />
                         ) : (
                           <div
@@ -336,7 +353,7 @@ function GroupSelection({
                               variant={choices[name] === version ? 'default' : 'outline'}
                               disabled={disabled || excluded}
                               aria-pressed={choices[name] === version}
-                              onClick={() => setChoices((old) => ({ ...old, [name]: version }))}
+                              onClick={() => chooseVersion(name, version)}
                             >
                               Use this version
                             </Button>
@@ -345,14 +362,7 @@ function GroupSelection({
                             variant="ghost"
                             disabled={disabled}
                             aria-label={`${excluded ? 'Restore' : 'Remove'} ${label(name)} proposal ${members.indexOf(member) + 1}`}
-                            onClick={() =>
-                              setRemoved((old) => {
-                                const next = new Set(old);
-                                if (excluded) next.delete(key);
-                                else next.add(key);
-                                return next;
-                              })
-                            }
+                            onClick={() => toggleProposal(key)}
                           >
                             {excluded ? 'Restore' : 'Remove'}
                           </Button>
@@ -365,7 +375,7 @@ function GroupSelection({
                       variant="outline"
                       disabled={disabled}
                       aria-pressed={choices[name] === 'keep-current'}
-                      onClick={() => setChoices((old) => ({ ...old, [name]: 'keep-current' }))}
+                      onClick={() => chooseVersion(name, 'keep-current')}
                     >
                       Keep current value
                     </Button>
@@ -385,6 +395,12 @@ function GroupSelection({
         )}
       </div>
       <div className="sticky bottom-0 space-y-2 border-t border-border bg-card p-4 md:px-6">
+        {stale && (
+          <p role="alert" className="text-sm">
+            Suggestions or content changed. Your draft is kept. Discard changes to load the latest
+            review.
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
@@ -423,7 +439,21 @@ function GroupSelection({
               Reject all
             </Button>
           )}
-          <Button variant="ghost" disabled={disabled} onClick={onSkip}>
+          {dirty && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setRemoved(new Set());
+                setChoices({});
+                setValues({});
+                setDraftSource(null);
+              }}
+            >
+              Discard changes
+            </Button>
+          )}
+          <Button variant="ghost" disabled={busy || dirty} onClick={onSkip}>
             Skip
           </Button>
         </div>

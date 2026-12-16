@@ -207,6 +207,68 @@ describe('grouped proposals', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Native source refused');
     expect(screen.getByRole('button', { name: 'Restore Dance' })).toBeInTheDocument();
   });
+  it('discards local choices before moving on without saving', () => {
+    const { decide, editing } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Dance' }));
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeEnabled();
+    expect(editing).toHaveBeenLastCalledWith(false);
+    expect(decide).not.toHaveBeenCalled();
+  });
+  it('can discard local choices and skip even when refreshing failed', () => {
+    const { rerender, decide, editing } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Dance' }));
+    state.queryError = true;
+    rerender(
+      <ProposalGroupDetail
+        item={item}
+        busy={false}
+        onDecision={decide}
+        onEditingChange={editing}
+        onSkip={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeEnabled();
+    expect(editing).toHaveBeenLastCalledWith(false);
+  });
+  it('keeps edited translation text when the source changes and requires an explicit reload', () => {
+    state.data!.spec = { kind: 'translations', locale: 'de' };
+    state.data!.members = [correction('one', 'title', 'Original proposal', true)];
+    const { rerender, decide, editing } = setup();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Proposed Title (de)' }), {
+      target: { value: 'Reviewed draft' },
+    });
+    state.data = {
+      ...state.data!,
+      fingerprint: 'changed',
+      members: [correction('one', 'title', 'New source proposal', true)],
+    };
+    rerender(
+      <ProposalGroupDetail
+        item={item}
+        busy={false}
+        onDecision={decide}
+        onEditingChange={editing}
+        onSkip={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('textbox', { name: 'Proposed Title (de)' })).toHaveValue(
+      'Reviewed draft',
+    );
+    expect(screen.getByRole('button', { name: 'Save & approve 1 change' })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Your draft is kept');
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByRole('textbox', { name: 'Proposed Title (de)' })).toHaveValue(
+      'New source proposal',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save & approve 1 change' }));
+    expect(decide.mock.calls[0][0].payload.proposal_group.fingerprint).toBe('changed');
+  });
   it('blocks approval while refreshing or without readable target', () => {
     state.fetching = true;
     setup();

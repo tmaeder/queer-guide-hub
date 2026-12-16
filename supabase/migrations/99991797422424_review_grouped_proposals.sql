@@ -159,7 +159,7 @@ begin
  if jsonb_array_length(members)=0 then return null;end if;
  -- Only hash target here. Client preview retains target RLS.
  execute format('select to_jsonb(t) from public.%I t where id=$1',spec->>'table') into target using (spec->>'entity_id')::uuid;
- fp:=md5(jsonb_build_array(spec,members,target)::text);
+ fp:=md5(jsonb_build_array(spec,members,target-'updated_at')::text);
  item:=c.item||jsonb_build_object('id',p_group_id,'queue_type','review-group','entity_table',spec->>'table',
   'title',api_private.review_proposal_group_title(spec,c.item->>'title'),'can_reopen',false,
   'meta',c.item->'meta'||jsonb_build_object('review_group',spec||jsonb_build_object('fingerprint',fp,'member_count',jsonb_array_length(members))));
@@ -170,7 +170,7 @@ create function api_private.decide_admin_review_group(p_group_id uuid,p_fingerpr
  p_payload jsonb default '{}',p_reviewed_values jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $fn$
 declare details jsonb;spec jsonb;m jsonb;source_key text;ids text[];chosen boolean;result jsonb;
- s public.ai_suggestions;field text;value text;merge_result text;lock_table text;target_id uuid;chunk record;
+ s public.ai_suggestions;field text;value text;merge_result text;lock_table text;target_id uuid;chunk record;locked_count integer;
 begin
  if auth.uid() is null or not coalesce(public.has_any_role_jwt(array['admin','moderator','editor']::public.app_role[]),false)
  then raise exception 'Staff access required' using errcode='42501';end if;
@@ -191,6 +191,9 @@ begin
   execute format('select id from public.%I where id=$1 for update',lock_table) using (m->>'id')::uuid;
  end loop;
  execute format('select id from public.%I where id=$1 for update',spec->>'table') using target_id;
+ get diagnostics locked_count=row_count;
+ if p_action='approve' and cardinality(p_selected)>0 and locked_count<>1
+ then raise exception 'Content is no longer available; proposals were not applied' using errcode='40001';end if;
  details:=api_private.get_admin_review_group_details(p_group_id);
  if details is null or details->>'fingerprint' is distinct from p_fingerprint
  then raise exception 'Suggestions or content changed. Refresh and review the current group.' using errcode='40001';end if;

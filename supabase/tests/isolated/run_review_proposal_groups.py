@@ -233,6 +233,10 @@ do $$begin
  or (select tags from public.events where id=public.id('event'))<>array['Dance']
  or exists(select 1 from public.admin_review_cases where active) then raise exception 'Selected/rejected tags not atomic';end if;end$$;
 select public.reset_groups();
+begin;
+delete from public.events where id=public.id('event');
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a')])$q$,'Content is no longer available');
+rollback;
 select set_config('test.fail_member',public.id('b')::text,false);
 select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a'),'tags:'||public.id('b')])$q$,'Native source refused');
 do $$begin if exists(select 1 from public.tag_suggestions where status<>'pending') or exists(select 1 from public.admin_review_decisions) then raise exception 'Partial batch committed';end if;end$$;
@@ -245,6 +249,9 @@ set test.fail_audit='yes';
 select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a')])$q$,'Audit failed');
 set test.fail_audit='no';
 create temporary table stale as select public.group_id('tags') id,public.get_admin_review_group_details(public.group_id('tags'))->>'fingerprint' fp;
+update public.events set updated_at=now()+interval '1 minute' where id=public.id('event');
+do $$begin if (select fp from stale) is distinct from public.get_admin_review_group_details(public.group_id('tags'))->>'fingerprint'
+ then raise exception 'Timestamp-only update invalidated reviewed content';end if;end$$;
 update public.events set title='Changed Pride' where id=public.id('event');
 select public.expect_error($q$select public.decide_admin_review_group(id,fp,array['tags:'||public.id('a')],'approve') from stale$q$,'Suggestions or content changed');
 update public.events set title='Berlin Pride' where id=public.id('event');
