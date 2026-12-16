@@ -5397,7 +5397,11 @@
         "choose": "Escolha uma foto",
         "hint": "Recortada no seu dispositivo, enviada como um pequeno quadrado",
         "zoom": "Zoom",
-        "save": "Salvar foto"
+        "save": "Salvar foto",
+        "drag": "Arrasta a foto para a reposicionar. Ajusta o zoom ou roda-a.",
+        "rotate": "Rodar",
+        "reset": "Repor",
+        "change": "Alterar foto"
       },
       "create": {
         "style": "Estilo",

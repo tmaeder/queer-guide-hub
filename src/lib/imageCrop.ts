@@ -40,7 +40,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * Crops `src` (an object URL) to `crop` (pixel coords from react-easy-crop)
  * and resizes to a 512×512 webp blob.
  */
-export async function cropToAvatarBlob(src: string, crop: PixelCrop): Promise<Blob> {
+export async function cropToAvatarBlob(src: string, crop: PixelCrop, rotation = 0): Promise<Blob> {
   const img = await loadImage(src);
   const canvas = document.createElement('canvas');
   canvas.width = AVATAR_SIZE;
@@ -48,8 +48,26 @@ export async function cropToAvatarBlob(src: string, crop: PixelCrop): Promise<Bl
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas not supported');
 
+  let source: HTMLImageElement | HTMLCanvasElement = img;
+  if (rotation % 360 !== 0) {
+    const radians = (rotation * Math.PI) / 180;
+    const rotated = document.createElement('canvas');
+    rotated.width = Math.round(
+      Math.abs(Math.cos(radians) * img.width) + Math.abs(Math.sin(radians) * img.height),
+    );
+    rotated.height = Math.round(
+      Math.abs(Math.sin(radians) * img.width) + Math.abs(Math.cos(radians) * img.height),
+    );
+    const rotatedContext = rotated.getContext('2d');
+    if (!rotatedContext) throw new Error('Canvas not supported');
+    rotatedContext.translate(rotated.width / 2, rotated.height / 2);
+    rotatedContext.rotate(radians);
+    rotatedContext.drawImage(img, -img.width / 2, -img.height / 2);
+    source = rotated;
+  }
+
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, crop.x, crop.y, crop.width, crop.height, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+  ctx.drawImage(source, crop.x, crop.y, crop.width, crop.height, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

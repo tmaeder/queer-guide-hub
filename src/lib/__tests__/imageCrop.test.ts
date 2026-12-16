@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { preparePhotoFile } from '../imageCrop';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AVATAR_SIZE, cropToAvatarBlob, preparePhotoFile } from '../imageCrop';
 
 const convert = vi.hoisted(() => vi.fn());
 vi.mock('heic-to/csp', () => ({ heicTo: convert }));
@@ -40,5 +40,77 @@ describe('preparePhotoFile', () => {
     await expect(preparePhotoFile(new File(['bad'], 'photo.heic'))).rejects.toThrow(
       'Invalid HEIC data',
     );
+  });
+});
+
+describe('cropToAvatarBlob', () => {
+  const drawImage = vi.fn();
+  const translate = vi.fn();
+  const rotate = vi.fn();
+  let canvases: HTMLCanvasElement[];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    canvases = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        width = 800;
+        height = 600;
+        onload: (() => void) | null = null;
+        set src(_value: string) {
+          this.onload?.();
+        }
+      },
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      if (!canvases.includes(this)) canvases.push(this);
+      return { drawImage, translate, rotate } as unknown as CanvasRenderingContext2D;
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      callback(new Blob(['crop'], { type: 'image/webp' }));
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('exports a 512px WebP with the selected crop', async () => {
+    const result = await cropToAvatarBlob('blob:photo', { x: 20, y: 30, width: 400, height: 400 });
+    expect(result.type).toBe('image/webp');
+    expect(canvases[0].width).toBe(AVATAR_SIZE);
+    expect(canvases[0].height).toBe(AVATAR_SIZE);
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 20, 30, 400, 400, 0, 0, 512, 512);
+    expect(HTMLCanvasElement.prototype.toBlob).toHaveBeenCalledWith(
+      expect.any(Function),
+      'image/webp',
+      0.85,
+    );
+    expect(rotate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [90, 600, 800],
+    [180, 800, 600],
+    [270, 600, 800],
+  ])('crops from the rotated image at %s degrees', async (angle, width, height) => {
+    await cropToAvatarBlob('blob:photo', { x: 10, y: 20, width: 300, height: 300 }, angle);
+    const rotatedCanvas = canvases[1];
+    expect(rotatedCanvas.width).toBe(width);
+    expect(rotatedCanvas.height).toBe(height);
+    expect(translate).toHaveBeenCalledWith(width / 2, height / 2);
+    expect(rotate).toHaveBeenCalledWith((angle * Math.PI) / 180);
+    expect(drawImage).toHaveBeenLastCalledWith(rotatedCanvas, 10, 20, 300, 300, 0, 0, 512, 512);
+  });
+
+  it('reports encoding failure', async () => {
+    vi.mocked(HTMLCanvasElement.prototype.toBlob).mockImplementation((callback) => callback(null));
+    await expect(
+      cropToAvatarBlob('blob:photo', { x: 0, y: 0, width: 100, height: 100 }),
+    ).rejects.toThrow('Could not encode image');
   });
 });
