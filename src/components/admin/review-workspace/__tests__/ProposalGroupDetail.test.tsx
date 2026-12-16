@@ -11,17 +11,25 @@ const state = vi.hoisted(() => ({
     tags: ['Pride'],
   } as Record<string, unknown> | null,
   fetching: false,
+  queryError: false,
+  retrySuggestions: vi.fn(),
+  retryContent: vi.fn(),
 }));
 vi.mock('@/hooks/useReviewProposalGroup', () => ({
   proposalKey: (item: ReviewItem) => `${item.queue_type}:${item.id}`,
   useReviewProposalGroup: () => ({
     data: state.data,
     isFetching: state.fetching,
-    refetch: vi.fn(),
+    isError: state.queryError,
+    refetch: state.retrySuggestions,
   }),
 }));
 vi.mock('@/hooks/useReviewContext', () => ({
-  useReviewContext: () => ({ data: { record: state.record }, isFetching: false }),
+  useReviewContext: () => ({
+    data: { record: state.record },
+    isFetching: false,
+    refetch: state.retryContent,
+  }),
 }));
 vi.mock('../ReviewTaskDetail', () => ({
   ReviewTaskDetail: ({ onDecision }: { onDecision: (d: unknown) => void }) => (
@@ -84,6 +92,8 @@ describe('grouped proposals', () => {
       members: [tag('one', 'Dance'), tag('two', 'Community')],
     };
     state.fetching = false;
+    state.queryError = false;
+    vi.clearAllMocks();
     state.record = {
       title: 'Berlin Pride',
       description: 'March and community festival',
@@ -201,6 +211,54 @@ describe('grouped proposals', () => {
     state.fetching = true;
     setup();
     expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeDisabled();
+  });
+  it('blocks cached suggestions after a refresh failure and offers an inline retry', () => {
+    state.queryError = true;
+    setup();
+    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry suggestions' }));
+    expect(state.retrySuggestions).toHaveBeenCalledOnce();
+  });
+  it('explains an unavailable target and offers an inline retry', () => {
+    state.record = null;
+    setup();
+    expect(screen.getByRole('alert')).toHaveTextContent('Content preview is unavailable');
+    expect(screen.getByRole('button', { name: 'Save & approve 2 tags' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry content preview' }));
+    expect(state.retryContent).toHaveBeenCalledOnce();
+  });
+  it('keeps malformed numeric HTML entities editable instead of crashing the review', () => {
+    state.data!.spec = { kind: 'translations', locale: 'de' };
+    state.data!.members = [correction('one', 'title', '&#999999999999;', true)];
+    setup();
+    expect(screen.getByRole('textbox', { name: 'Proposed Title (de)' })).toHaveValue(
+      '&#999999999999;',
+    );
+  });
+  it('requires actual translation text instead of approving a malformed object value', () => {
+    state.data!.spec = { kind: 'translations', locale: 'de' };
+    state.data!.members = [
+      {
+        ...correction('one', 'title', '', true),
+        meta: {
+          field: 'title',
+          group_source: { proposed_value: { field: 'title', value: { invalid: 'translation' } } },
+        },
+      },
+    ];
+    setup();
+    expect(screen.getByRole('textbox', { name: 'Proposed Title (de)' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Save & approve 1 change' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Enter a translation, or remove this proposal.',
+    );
+  });
+  it('moves directly to the next review when another reviewer already closed this group', () => {
+    state.data = null;
+    const skip = vi.fn();
+    setup({ onSkip: skip });
+    fireEvent.click(screen.getByRole('button', { name: 'Next review' }));
+    expect(skip).toHaveBeenCalledOnce();
   });
   it('reuses native repair flow once for repeated findings', () => {
     state.data!.spec.kind = 'findings';

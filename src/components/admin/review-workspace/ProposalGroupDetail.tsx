@@ -36,6 +36,14 @@ const proposed = (item: ReviewItem): unknown => {
     : value;
 };
 const label = (value: string) => value.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
+const translationText = (value: unknown) => {
+  const text = typeof value === 'string' ? value : '';
+  try {
+    return decodeHtmlEntities(text);
+  } catch {
+    return text;
+  }
+};
 
 export function ProposalGroupDetail(props: Props) {
   const query = useReviewProposalGroup(props.item.id);
@@ -52,15 +60,37 @@ export function ProposalGroupDetail(props: Props) {
         <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
           Refresh
         </Button>
+        {!query.isLoading && (
+          <Button variant="ghost" disabled={props.busy} onClick={props.onSkip}>
+            Next review
+          </Button>
+        )}
       </div>
     );
   return (
-    <GroupSelection
-      key={query.data.fingerprint}
-      {...props}
-      data={query.data}
-      refreshing={query.isFetching}
-    />
+    <div className="flex min-h-full flex-col md:h-full md:min-h-0">
+      {query.isError && (
+        <div className="shrink-0 space-y-2 border-b border-border p-4">
+          <p role="alert">Could not refresh suggestions. Retry before deciding.</p>
+          <Button
+            variant="outline"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            Retry suggestions
+          </Button>
+        </div>
+      )}
+      <div className="flex-1 md:min-h-0">
+        <GroupSelection
+          key={query.data.fingerprint}
+          {...props}
+          readFailed={query.isError}
+          data={query.data}
+          refreshing={query.isFetching}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -74,7 +104,8 @@ function GroupSelection({
   onBack,
   onEditingChange,
   refreshing,
-}: Props & { data: ReviewProposalGroup; refreshing: boolean }) {
+  readFailed,
+}: Props & { data: ReviewProposalGroup; refreshing: boolean; readFailed: boolean }) {
   const context = useReviewContext(data.item);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -93,7 +124,7 @@ function GroupSelection({
   const uniqueOptions = (members: ReviewItem[]) => [
     ...new Map(members.map((m) => [optionKey(m), m])).values(),
   ];
-  const disabled = busy || refreshing;
+  const disabled = busy || refreshing || readFailed;
   const fields = new Map<string, ReviewItem[]>();
   for (const member of data.members) {
     const key = field(member);
@@ -119,7 +150,7 @@ function GroupSelection({
         ? Object.fromEntries(
             members.map((m) => [
               proposalKey(m),
-              values[optionKey(m)] ?? decodeHtmlEntities(String(proposed(m) ?? '')),
+              values[optionKey(m)] ?? translationText(proposed(m)),
             ]),
           )
         : {};
@@ -145,7 +176,7 @@ function GroupSelection({
         </p>
         <ReviewTaskDetail
           item={data.members[0]}
-          busy={busy}
+          busy={disabled}
           decisionPending={busy}
           error={error}
           onSkip={onSkip}
@@ -159,7 +190,7 @@ function GroupSelection({
     );
   const emptyTranslation =
     kind === 'translations' &&
-    selected.some((m) => !(values[optionKey(m)] ?? String(proposed(m) ?? '')).trim());
+    selected.some((m) => !(values[optionKey(m)] ?? translationText(proposed(m))).trim());
   return (
     <div className="flex min-h-full flex-col md:h-full md:min-h-0">
       <div className="flex-1 space-y-6 overflow-y-auto p-4 md:p-6">
@@ -171,8 +202,20 @@ function GroupSelection({
               : 'Review these corrections together. Remove any you do not want to apply.'}{' '}
           One decision saves the selection and rejects removed proposals.
         </p>
-        {context.isError && (
-          <p role="alert">Content preview could not load. Refresh before approving.</p>
+        {(context.isError ||
+          (!context.isLoading && !context.isFetching && !context.data?.record)) && (
+          <div className="space-y-2">
+            <p role="alert">
+              Content preview is unavailable. Retry before approving, or reject the proposals.
+            </p>
+            <Button
+              variant="outline"
+              disabled={context.isFetching || busy}
+              onClick={() => void context.refetch()}
+            >
+              Retry content preview
+            </Button>
+          </div>
         )}
         {context.data?.record && (
           <div className="space-y-2">
@@ -275,9 +318,7 @@ function GroupSelection({
                           <Textarea
                             aria-label={`Proposed ${label(name)} (${locale})`}
                             disabled={disabled || excluded}
-                            value={
-                              values[key] ?? decodeHtmlEntities(String(proposed(member) ?? ''))
-                            }
+                            value={values[key] ?? translationText(proposed(member))}
                             onChange={(e) =>
                               setValues((old) => ({ ...old, [key]: e.target.value }))
                             }
@@ -352,6 +393,11 @@ function GroupSelection({
         {unresolved && (
           <p role="status" className="text-sm">
             Choose one version or keep the current value for each conflicting field.
+          </p>
+        )}
+        {emptyTranslation && (
+          <p role="status" className="text-sm">
+            Enter a translation, or remove this proposal.
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
