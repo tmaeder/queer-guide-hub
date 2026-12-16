@@ -102,6 +102,8 @@ export async function fetchVenuesPage(
           p_limit: pageSize,
           p_offset: offset,
         }),
+        // The indexed fallback is cheaper than repeating a timed-out ranking.
+        { maxRetries: 1 },
       );
 
       if (rpcErr) throw rpcErr;

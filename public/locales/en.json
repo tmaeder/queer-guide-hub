@@ -10327,6 +10327,24 @@
       "poolUpdated": "Candidate list updated {{time}}.",
       "poolHelp": "It updates every 6 hours; listings already emailed or claimed drop out at once.",
       "poolBuilding": "The candidate list is being built. It is ready within 6 hours."
+    },
+    "cruises": {
+      "toggle": "Our cruises",
+      "title": "Our cruises",
+      "intro": "Status, price, inclusions, booking link and description go live when you save. Title, dates, ship and route changes are reviewed first.",
+      "empty": "No upcoming cruises for this operator yet.",
+      "addNew": "Add a new sailing",
+      "loading": "Loading cruises…",
+      "checked": "status checked {{date}}",
+      "changePending": "A change request is waiting for review.",
+      "update": "Update status and price",
+      "requestChange": "Request other changes",
+      "liveNote": "Saving also confirms the booking status as of today.",
+      "description": "Description",
+      "save": "Save",
+      "changeNote": "Change title, dates, ship or route. We review the request before it is published.",
+      "cruiseTitle": "Title of the cruise",
+      "titleRequired": "Enter a title."
     }
   },
   "claimInvitation": {

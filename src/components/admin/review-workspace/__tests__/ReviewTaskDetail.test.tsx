@@ -366,6 +366,28 @@ describe('inline decisions', () => {
     );
     cruiseRow.current = null;
   });
+  it("an operator's change request goes to its own event without the reviewer picking it", () => {
+    cruiseRow.current = {
+      id: 'sub-2',
+      status: 'pending',
+      submitted_at: '2026-12-16T00:00:00Z',
+      promoted_to_id: null,
+      data: {
+        title: 'Atlantis Caribbean 2027',
+        change_request: true,
+        target_event_id: 'operator-event',
+        cruise: { ports: [{ is_sea_day: false, city_id: 'miami', city_name: 'Miami' }] },
+      },
+    };
+    const decide = renderTask('submissions', { id: 'sub-2', content_type: 'cruise' });
+    fireEvent.click(screen.getByRole('button', { name: 'Take over cruise' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({ cruise_event_id: 'operator-event' }),
+      }),
+    );
+    cruiseRow.current = null;
+  });
   it('preserves the full editorial prose when approving a corrected draft', () => {
     const prose = 'A complete source-grounded description. '.repeat(100);
     const decide = renderTask('editorial', {
