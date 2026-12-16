@@ -1,32 +1,58 @@
 /** @vitest-environment jsdom */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
-import { ContentTypeSelect, manageableContentTypes } from '../ContentTypeSelect';
+import { ContentTypeSelect } from '../ContentTypeSelect';
 import { contentTypeRegistry } from '@/config/contentTypes';
+import type { EffectiveRole } from '@/config/adminRoles';
+const state = vi.hoisted(() => ({ role: 'admin' as EffectiveRole }));
 vi.mock('@/components/admin/shell/AdminShell', () => ({
-  useAdminShell: () => ({ effectiveRole: 'admin' }),
+  useAdminShell: () => ({ effectiveRole: state.role }),
 }));
 function Location() {
   return <output>{useLocation().pathname}</output>;
 }
+const optionValues = () =>
+  screen
+    .getAllByRole('option')
+    .map((option) => option.getAttribute('value'))
+    .filter(Boolean);
 describe('content type navigation', () => {
+  beforeEach(() => {
+    state.role = 'admin';
+  });
   it('offers every registered type to admins', () => {
-    expect(
-      manageableContentTypes('admin')
-        .map((config) => config.id)
-        .sort(),
-    ).toEqual(Object.keys(contentTypeRegistry).sort());
+    render(
+      <MemoryRouter>
+        <ContentTypeSelect />
+      </MemoryRouter>,
+    );
+    expect(optionValues().sort()).toEqual(Object.keys(contentTypeRegistry).sort());
   });
   it('excludes restricted tables for lower roles', () => {
-    const moderator = manageableContentTypes('moderator').map((config) => config.id);
-    expect(moderator).toContain('competition_editions');
-    expect(moderator).not.toContain('cultural_nodes');
-    expect(moderator).not.toContain('news_sources');
-    expect(
-      manageableContentTypes('editor').some((config) => config.id === 'competition_editions'),
-    ).toBe(false);
-    expect(manageableContentTypes('none')).toEqual([]);
+    state.role = 'moderator';
+    const { rerender } = render(
+      <MemoryRouter>
+        <ContentTypeSelect />
+      </MemoryRouter>,
+    );
+    expect(optionValues()).toContain('competition_editions');
+    expect(optionValues()).not.toContain('cultural_nodes');
+    expect(optionValues()).not.toContain('news_sources');
+    state.role = 'editor';
+    rerender(
+      <MemoryRouter>
+        <ContentTypeSelect />
+      </MemoryRouter>,
+    );
+    expect(optionValues()).not.toContain('competition_editions');
+    state.role = 'none';
+    rerender(
+      <MemoryRouter>
+        <ContentTypeSelect />
+      </MemoryRouter>,
+    );
+    expect(optionValues()).toEqual([]);
   });
   it('navigates to a type without retaining the previous record edit link', () => {
     render(
