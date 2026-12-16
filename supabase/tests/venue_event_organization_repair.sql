@@ -126,7 +126,7 @@ update events set venue_id=(select v from fixture where n=1);
 do $test$begin if exists(select 1 from events where venue_id is null)then raise exception 'Restored venue cannot host events';end if;end $test$;
 
 -- Reviewed fixed offices, real facilities, source conflicts and stale decisions.
-insert into fixture select n,md5('v'||n)::uuid,md5('o'||n)::uuid,null,null from generate_series(15,23)n;
+insert into fixture select n,md5('v'||n)::uuid,md5('o'||n)::uuid,null,null from generate_series(15,25)n;
 insert into venues(id,name,category,city,country,city_id,country_id,address,description,organization_id,enrichment_status)
 select v,'Reviewed identity '||n,case when n=17 then 'club' else 'community_center' end,'Berlin','DE',
  md5('Berlin')::uuid,md5('DE')::uuid,'12 Main Street',
@@ -165,15 +165,18 @@ create trigger trg_fixture_reviewed_implicit_primary before update on organizati
 create function fixture_primary_derivation()returns trigger language plpgsql as $$begin
  if new.primary_venue_id is not null then new.city_id:=md5('wrong city')::uuid;end if;return new;end$$;
 create trigger aa_fixture_primary_derivation before update on organizations for each row execute function fixture_primary_derivation();
+update venue_sources set source_entity_id='/europe/germany/berlin/organizations/shared-reviewed-source',
+ source_url='https://www.gayout.com/europe/germany/berlin/organizations/shared-reviewed-source'
+where venue_id in(select v from fixture where n in(24,25));
 create table reviewed_fixture_manifest as
 select jsonb_build_object('id',v.id,'name',v.name,'decision',case when f.n in(16,22)then 'physical_venue' else 'nonvenue' end,
- 'kind',case when f.n=17 then 'event_series' else 'organization' end,'reason','Reviewed source proof',
+ 'kind',case when f.n=17 then 'event_series' when f.n in(16,22)then 'venue' else 'organization' end,'reason','Reviewed source proof',
  'evidence_url',s.source_url,'source_url',s.source_url,
  'fingerprint',md5(jsonb_build_object('name',v.name,'category',v.category,'address',v.address,'description',v.description,'website',v.website,
  'organization_id',v.organization_id,'city_id',v.city_id,'country_id',v.country_id,
  'sources',(select jsonb_agg(jsonb_build_object('source',x.source_slug,'source_id',x.source_entity_id,'url',x.source_url,'payload',x.payload)order by x.id)
  from venue_sources x where x.venue_id=v.id))::text)) manifest
-from fixture f join venues v on v.id=f.v join venue_sources s on s.venue_id=v.id and s.source_slug='gayout' where f.n between 15 and 22;
+from fixture f join venues v on v.id=f.v join venue_sources s on s.venue_id=v.id and s.source_slug='gayout' where f.n between 15 and 22 or f.n>=24;
 -- All relevant identity/source changes invalidate the captured decision.
 update venues set address='Changed premises'where id=(select v from fixture where n=18);
 update venues set enrichment_status=enrichment_status||'{"nonvenue_candidate":{"status":"rejected"}}'where id=(select v from fixture where n=19);
@@ -182,7 +185,7 @@ create table reviewed_before as select id,to_jsonb(v) before_row from venues v w
 do $reviewed$
 declare fixture_number integer;r venues;o organizations;
 begin
- for fixture_number in 15..22 loop
+ for fixture_number in 15..25 loop
   select * into r from venues where id=(select f.v from fixture f where f.n=fixture_number);
   if fixture_number in(15,17)then
    assert r.review_status='archived'and not r.seo_indexable,'Reviewed nonvenue still published';
