@@ -314,6 +314,8 @@ export interface CruiseReviewChoice {
   eventId: string | null;
   /** Port index -> city picked for an unresolved port. */
   resolved: Record<number, ResolvedPortCity>;
+  /** The reviewer chose the target; a change request's default no longer applies. */
+  touched?: boolean;
 }
 
 export const EMPTY_CRUISE_REVIEW_CHOICE: CruiseReviewChoice = { eventId: null, resolved: {} };
@@ -344,4 +346,128 @@ export function applyCruiseReviewChoice(
 /** True when every port call has a city, i.e. accept_cruise_submission will not refuse it. */
 export function cruiseReviewReady(data: CruiseSubmissionData, choice: CruiseReviewChoice): boolean {
   return unresolvedPorts(applyCruiseReviewChoice(data, choice)).length === 0;
+}
+
+/** A cruise an operator manages, as my_managed_cruises returns it. */
+export interface ManagedCruise {
+  event_id: string;
+  claim_id: string;
+  organization_id: string;
+  organization_name: string;
+  title: string;
+  slug: string | null;
+  start_date: string;
+  end_date: string | null;
+  description: string | null;
+  ticket_url: string | null;
+  price_min: number | null;
+  currency: string | null;
+  updated_at: string;
+  ship_name: string | null;
+  booking_status: CruiseBookingStatus;
+  status_checked_at: string | null;
+  price_includes: string[];
+  change_pending: boolean;
+}
+
+/** Minimal shape of get_cruise_sailing that a change request starts from. */
+export interface SailingForDraft {
+  ship_name: string | null;
+  cruise_line: string | null;
+  sailing_type: CruiseSailingType;
+  crowd: CruiseCrowd;
+  region: string;
+  booking_status: CruiseBookingStatus;
+  price_includes: string[];
+  ports: Array<{
+    day_number: number;
+    port_date: string | null;
+    is_sea_day: boolean;
+    arrive_time: string | null;
+    depart_time: string | null;
+    is_overnight: boolean;
+    status: CruisePortStatus;
+    note: string | null;
+    city: { id: string; name: string } | null;
+    country: { name: string } | null;
+  }>;
+}
+
+/**
+ * The submission draft for an operator's change request, prefilled with the
+ * cruise as it is published now, so the operator only edits what changed.
+ * Dates are the calendar day of the stored timestamps (the departure port's
+ * day is what the form asks for).
+ */
+export function draftFromManagedCruise(
+  cruise: ManagedCruise,
+  sailing: SailingForDraft | null,
+  contactEmail = '',
+): CruiseSubmissionDraft {
+  const day = (v: string | null) => (v ? v.slice(0, 10) : '');
+  const time = (v: string | null) => (v ? v.slice(0, 5) : '');
+  return {
+    ...EMPTY_CRUISE_SUBMISSION,
+    organizer_id: cruise.organization_id,
+    organizer_name: cruise.organization_name,
+    ship_name: sailing?.ship_name ?? cruise.ship_name ?? '',
+    cruise_line: sailing?.cruise_line ?? '',
+    sailing_type: sailing?.sailing_type ?? '',
+    crowd: sailing?.crowd ?? '',
+    region: ((CRUISE_REGIONS as readonly string[]).includes(sailing?.region ?? '')
+      ? sailing?.region
+      : '') as CruiseSubmissionDraft['region'],
+    start_date: day(cruise.start_date),
+    end_date: day(cruise.end_date),
+    ports: (sailing?.ports ?? []).map((p) => ({
+      key: newCruisePortKey(),
+      day_number: String(p.day_number),
+      port_date: p.port_date ?? '',
+      is_sea_day: p.is_sea_day,
+      city_id: p.city?.id ?? null,
+      city_name: p.city?.name ?? '',
+      country_name: p.country?.name ?? '',
+      unresolved: false,
+      arrive_time: time(p.arrive_time),
+      depart_time: time(p.depart_time),
+      is_overnight: p.is_overnight,
+      status: p.status,
+      note: p.note ?? '',
+    })),
+    price_min: cruise.price_min == null ? '' : String(cruise.price_min),
+    currency: cruise.currency ?? 'USD',
+    price_includes: sailing?.price_includes ?? cruise.price_includes,
+    booking_status: sailing?.booking_status ?? cruise.booking_status,
+    ticket_url: cruise.ticket_url ?? '',
+    works_for_operator: true,
+    contact_email: contactEmail,
+  };
+}
+
+/** Keys request_cruise_change adds to an operator's change request. */
+export interface CruiseChangeRequestMarks {
+  change_request?: boolean;
+  target_event_id?: string;
+  owner_claim_id?: string;
+}
+
+/** The event a change request targets, or null for an ordinary submission. */
+export function changeRequestTarget(data: CruiseSubmissionData | null): string | null {
+  const marks = data as (CruiseSubmissionData & CruiseChangeRequestMarks) | null;
+  return marks?.change_request === true && typeof marks.target_event_id === 'string'
+    ? marks.target_event_id
+    : null;
+}
+
+/**
+ * A change request targets its own event until the reviewer picks something
+ * else; an ordinary submission starts at "create new".
+ */
+export function effectiveCruiseChoice(
+  data: CruiseSubmissionData | null,
+  choice: CruiseReviewChoice,
+): CruiseReviewChoice {
+  if (choice.touched) return choice;
+  const target = changeRequestTarget(data);
+  return target ? { ...choice, eventId: target } : choice;
 }

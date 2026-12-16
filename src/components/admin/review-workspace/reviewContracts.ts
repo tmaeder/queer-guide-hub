@@ -26,6 +26,10 @@ export function cruiseSubmissionId(item: ReviewItem): string {
   const original = item.meta?.original_item_id;
   return typeof original === 'string' && original ? original : item.id;
 }
+export const isGroupedProposalSource = (item: ReviewItem) =>
+  ['tags', 'ai-suggestions', 'tag-enrichment', 'event-quality'].includes(item.queue_type) ||
+  item.queue_type.startsWith('quality-');
+
 export const reviewKey = (item: Pick<ReviewItem, 'queue_type' | 'id'>) =>
   `${item.queue_type}:${item.id}`;
 export const TAG_REVIEW_SOURCES = [

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
@@ -51,6 +52,15 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'CHF', 'AUD', 'CAD'] as const;
 interface Props {
   basics: CruiseBasics;
   userId: string;
+  /** Prefill, e.g. the current state of a cruise an operator asks to change. */
+  initialDraft?: CruiseSubmissionDraft;
+  /** The organiser is fixed (an operator changing its own cruise). */
+  lockOrganizer?: boolean;
+  /**
+   * Replaces the default store (a community submission). Used by the operator
+   * change request, which goes through request_cruise_change.
+   */
+  onSubmitDraft?: (draft: CruiseSubmissionDraft) => Promise<void>;
   /** Back from the first cruise step returns to the shared Basics step. */
   onBackToBasics: () => void;
   onSubmitted: () => void;
@@ -61,12 +71,27 @@ interface Props {
  * the generic When & Where / Details steps once the event type is Cruise; the
  * Basics step (title, description, type) stays shared with every event.
  */
-export function CruiseSubmissionSteps({ basics, userId, onBackToBasics, onSubmitted }: Props) {
+export function CruiseSubmissionSteps({
+  basics,
+  userId,
+  initialDraft,
+  lockOrganizer = false,
+  onSubmitDraft,
+  onBackToBasics,
+  onSubmitted,
+}: Props) {
   const { t } = useTranslation();
   const [stepIndex, setStepIndex] = useState(0);
-  const [draft, setDraft] = useState<CruiseSubmissionDraft>(EMPTY_CRUISE_SUBMISSION);
+  const [draft, setDraft] = useState<CruiseSubmissionDraft>(
+    initialDraft ?? EMPTY_CRUISE_SUBMISSION,
+  );
   const [errors, setErrors] = useState<CruiseErrors>({});
-  const submitCruise = useSubmitCruise();
+  const defaultSubmit = useSubmitCruise();
+  const customSubmit = useMutation({
+    mutationFn: (d: CruiseSubmissionDraft) =>
+      onSubmitDraft ? onSubmitDraft(d) : Promise.resolve(),
+  });
+  const submitCruise = onSubmitDraft ? customSubmit : defaultSubmit;
   const step: CruiseStep = CRUISE_STEPS[stepIndex];
   const isLast = stepIndex === CRUISE_STEPS.length - 1;
 
@@ -115,7 +140,8 @@ export function CruiseSubmissionSteps({ basics, userId, onBackToBasics, onSubmit
         return;
       }
     }
-    submitCruise.mutate({ userId, basics, draft }, { onSuccess: onSubmitted });
+    if (onSubmitDraft) customSubmit.mutate(draft, { onSuccess: onSubmitted });
+    else defaultSubmit.mutate({ userId, basics, draft }, { onSuccess: onSubmitted });
   };
 
   const stepLabels = [
@@ -199,7 +225,12 @@ export function CruiseSubmissionSteps({ basics, userId, onBackToBasics, onSubmit
             )}
 
             {step === 'cruise-sailing' && (
-              <SailingStep draft={draft} patch={patch} errorText={errorText} />
+              <SailingStep
+                draft={draft}
+                patch={patch}
+                errorText={errorText}
+                lockOrganizer={lockOrganizer}
+              />
             )}
             {step === 'cruise-route' && (
               <RouteStep draft={draft} patch={patch} errorText={errorText} />
@@ -260,6 +291,7 @@ interface StepProps {
   draft: CruiseSubmissionDraft;
   patch: (p: Partial<CruiseSubmissionDraft>) => void;
   errorText: (id: string) => string | undefined;
+  lockOrganizer?: boolean;
 }
 
 function Field({
@@ -339,7 +371,7 @@ function Choice({
 
 // ── Step: sailing ───────────────────────────────────────────────
 
-function OrganizerField({ draft, patch, errorText }: StepProps) {
+function OrganizerField({ draft, patch, errorText, lockOrganizer }: StepProps) {
   const { t } = useTranslation();
   const [term, setTerm] = useState('');
   const { data: hits = [] } = useOrganizationSearch(term);
@@ -352,14 +384,16 @@ function OrganizerField({ draft, patch, errorText }: StepProps) {
           <span id="cruise-organizer" tabIndex={-1} className="text-15">
             {draft.organizer_name}
           </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => patch({ organizer_id: null, organizer_name: '' })}
-          >
-            {t('contributeForm.cruise.change')}
-          </Button>
+          {!lockOrganizer && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => patch({ organizer_id: null, organizer_name: '' })}
+            >
+              {t('contributeForm.cruise.change')}
+            </Button>
+          )}
         </div>
       </Field>
     );
@@ -408,7 +442,7 @@ function OrganizerField({ draft, patch, errorText }: StepProps) {
   );
 }
 
-function SailingStep({ draft, patch, errorText }: StepProps) {
+function SailingStep({ draft, patch, errorText, lockOrganizer }: StepProps) {
   const { t } = useTranslation();
   const nights = cruiseNights(draft.start_date, draft.end_date);
   const opt = (group: string, values: readonly string[]) =>
@@ -416,7 +450,12 @@ function SailingStep({ draft, patch, errorText }: StepProps) {
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      <OrganizerField draft={draft} patch={patch} errorText={errorText} />
+      <OrganizerField
+        draft={draft}
+        patch={patch}
+        errorText={errorText}
+        lockOrganizer={lockOrganizer}
+      />
       {!draft.organizer_id && (
         <Field
           id="cruise-organizer-website"

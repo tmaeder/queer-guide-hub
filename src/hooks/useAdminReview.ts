@@ -8,10 +8,12 @@ import {
   cruiseSubmissionId,
   isCruiseSubmissionReview,
   isVenueMatchReview,
+  isGroupedProposalSource,
 } from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 import { hydrateReviewGuides } from '@/hooks/useTriageDetail';
 import { isNonRetryableError } from '@/utils/queryOptimizations';
+import type { ReviewProposalGroup } from '@/hooks/useReviewProposalGroup';
 
 export interface ReviewItem extends TriageItem {
   source_label: string;
@@ -121,12 +123,12 @@ export interface ReviewFilters {
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
-export function useAdminReview(filters: ReviewFilters) {
+export function useAdminReview(filters: ReviewFilters, enabled = true) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ['admin-review', user?.id, filters],
-    enabled: !!user?.id,
+    enabled: enabled && !!user?.id,
     queryFn: async ({ signal }): Promise<ReviewPage> => {
       const args = {
         p_queue_types: filters.queues,
@@ -232,6 +234,14 @@ export function useAdminReview(filters: ReviewFilters) {
     enabled: false,
     staleTime: Infinity,
   });
+  useEffect(() => {
+    if (!enabled) {
+      const queryKey = ['admin-review', user?.id, filters];
+      const request = qc.getQueryCache().find({ queryKey, exact: true });
+      if (request?.state.fetchStatus === 'fetching' && !request.isActive())
+        void qc.cancelQueries({ queryKey, exact: true });
+    }
+  }, [enabled, user?.id, filters, qc]);
   return { ...query, summary: summary.data ?? query.data };
 }
 export interface ReviewDecision {
@@ -472,6 +482,7 @@ export async function decideReview({
 }
 export function useReviewDecision() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   return useMutation({
     mutationFn: decideReview,
     onSuccess: async (_, { item, action }) => {
@@ -479,11 +490,16 @@ export function useReviewDecision() {
       if (action === 'reopen' || reviewCase?.family === 'artwork') return;
       // Stop an older response from putting the saved decision back in the list.
       await qc.cancelQueries({ queryKey: ['admin-review'] });
+      const group =
+        item.queue_type === 'review-group'
+          ? qc.getQueryData<ReviewProposalGroup>(['review-proposal-group', user?.id, item.id])
+          : undefined;
+      const resolved = new Set(
+        [item, ...(group?.members ?? [])].map((row) => `${row.queue_type}:${row.id}`),
+      );
       qc.setQueriesData<ReviewPage>({ queryKey: ['admin-review'] }, (page) => {
         if (!page) return page;
-        const items = page.items.filter(
-          (row) => !(row.id === item.id && row.queue_type === item.queue_type),
-        );
+        const items = page.items.filter((row) => !resolved.has(`${row.queue_type}:${row.id}`));
         if (items.length === page.items.length) return page;
         return {
           ...page,
@@ -571,12 +587,17 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  let response = await untypedSupabase.rpc('get_admin_review_grouped_summary').abortSignal(signal);
-  if (response.error?.code === 'PGRST202') {
+  const groupedRetryKey = ['admin-review-grouped-read-retry-at', queryKey[1]];
+  const useGrouped = Date.now() >= (client.getQueryData<number>(groupedRetryKey) ?? 0);
+  let response = await untypedSupabase
+    .rpc(useGrouped ? 'get_admin_review_grouped_summary' : 'get_admin_review_work_summary')
+    .abortSignal(signal);
+  if (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? '')) {
+    client.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
     response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
   }
   const { data, error } = response;
-  if (error) throw new Error(error.message);
+  if (error) throw Object.assign(new Error(error.message), { code: error.code });
   if (!data) throw new Error('The review summary returned no data.');
   const incoming = data as ReviewSummary;
   const cached = client.getQueryData<ReviewSummary>(queryKey);
@@ -597,7 +618,11 @@ export function useAdminReviewSummary(enabled = true) {
     queryKey: ['admin-review-summary', user?.id],
     enabled: enabled && !!user?.id,
     queryFn: fetchReviewSummary,
-    staleTime: 30_000,
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      (error as Error & { code?: string }).code !== '57014' &&
+      !isNonRetryableError(error),
+    staleTime: (query) => (query.state.data?.source_health === undefined ? 0 : 30_000),
     refetchInterval: 5 * 60_000,
   });
   useEffect(() => {
@@ -614,39 +639,39 @@ export function useSelectedReviewItem(
   selected: string | null,
   queue: string | null,
   enabled: boolean,
+  knownItem?: ReviewItem,
 ) {
   const { user } = useAuth();
+  const qc = useQueryClient();
   const split = selected?.indexOf(':') ?? -1;
   const source = split > 0 ? selected!.slice(0, split) : queue;
   const id = split > 0 ? selected!.slice(split + 1) : selected;
   const valid = !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  return useQuery({
+  const query = useQuery({
     queryKey: ['admin-review-item', user?.id, source, id],
     enabled: enabled && !!user?.id && !!source && valid,
     queryFn: async (): Promise<ReviewItem | null> => {
       const withGroup = async (item: ReviewItem | null): Promise<ReviewItem | null> => {
-        if (
-          !item ||
-          (!['tags', 'ai-suggestions', 'tag-enrichment', 'event-quality'].includes(
-            item.queue_type,
-          ) &&
-            !item.queue_type.startsWith('quality-'))
-        )
-          return item;
-        const { data, error } = await untypedRpc<{ item: ReviewItem }>(
+        if (!item || !isGroupedProposalSource(item)) return item;
+        const { data, error } = await untypedRpc<ReviewProposalGroup>(
           'get_admin_review_group_for_item',
           { p_queue_type: item.queue_type, p_item_id: item.id },
         );
         if (error && (!('code' in error) || error.code !== 'PGRST202'))
           throw new Error(error.message);
+        if (data?.fingerprint && data.members)
+          qc.setQueryData(['review-proposal-group', user?.id, data.item.id], data);
         return data?.item ?? item;
       };
+      if (knownItem?.id === id && knownItem.queue_type === source) return withGroup(knownItem);
       if (source === 'review-group') {
-        const { data, error } = await untypedRpc<{ item: ReviewItem }>(
+        const { data, error } = await untypedRpc<ReviewProposalGroup>(
           'get_admin_review_group_details',
           { p_group_id: id },
         );
         if (error) throw new Error(error.message);
+        if (data?.fingerprint && data.members)
+          qc.setQueryData(['review-proposal-group', user?.id, data.item.id], data);
         return data?.item ?? null;
       }
       if (source === 'review-case') {
@@ -666,11 +691,19 @@ export function useSelectedReviewItem(
     },
     staleTime: 30_000,
   });
+  return {
+    ...query,
+    members:
+      query.data?.queue_type === 'review-group'
+        ? qc.getQueryData<ReviewProposalGroup>(['review-proposal-group', user?.id, query.data.id])
+            ?.members
+        : undefined,
+  };
 }
 
 /** Queue counts and machine activity share one authorized summary request. */
-export function useReviewMachineActivity() {
-  const query = useAdminReviewSummary();
+export function useReviewMachineActivity(enabled = true) {
+  const query = useAdminReviewSummary(enabled);
   const summary = query.data;
   return {
     ...query,

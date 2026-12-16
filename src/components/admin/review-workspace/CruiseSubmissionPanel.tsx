@@ -10,8 +10,10 @@ import {
   useCruiseSubmissionCandidates,
   type CruiseSubmissionRow,
 } from '@/hooks/useCruiseSubmission';
+import { useCruiseAdmin } from '@/hooks/useCruiseAdmin';
 import {
   applyCruiseReviewChoice,
+  changeRequestTarget,
   type CruiseReviewChoice,
   type CruiseSubmissionData,
 } from '@/lib/cruiseSubmission';
@@ -59,6 +61,8 @@ export function CruiseSubmissionPanel({
       : null;
   const cityIds = (data?.cruise.ports ?? []).map((p) => p.city_id).filter((x): x is string => !!x);
   const portCities = useCruisePortCities(cityIds);
+  const target = changeRequestTarget(data);
+  const current = useCruiseAdmin(target ?? '');
 
   if (loading) return <p className="mb-4 text-sm text-muted-foreground">Loading submission…</p>;
   if (error)
@@ -151,6 +155,32 @@ export function CruiseSubmissionPanel({
         </p>
       )}
 
+      {target && (
+        <section
+          aria-labelledby="cruise-sub-change"
+          className="rounded-element bg-muted p-4 text-sm"
+          data-testid="cruise-change-request"
+        >
+          <h3 id="cruise-sub-change" className="mb-1 text-15 font-bold">
+            Change request from the verified operator
+          </h3>
+          <p className="mb-2">
+            The operator asks to replace this cruise&apos;s title, dates, ship or route. Taking over
+            overwrites title and dates of the target event and replaces its itinerary.
+          </p>
+          {current.data?.exists ? (
+            <p className="text-13">
+              Published now: {current.data.sailing.ship_name || 'no ship'} ·{' '}
+              {current.data.ports
+                .map((p) => (p.is_sea_day ? 'at sea' : (p.city_name ?? '?')))
+                .join(' → ')}
+            </p>
+          ) : (
+            current.isLoading && <p className="text-13">Loading the published version…</p>
+          )}
+        </section>
+      )}
+
       <section aria-labelledby="cruise-sub-facts">
         <h3 id="cruise-sub-facts" className="mb-2 text-15 font-bold">
           Submitted sailing
@@ -192,7 +222,7 @@ export function CruiseSubmissionPanel({
               type="radio"
               name={`cruise-target-${submissionId}`}
               checked={choice.eventId === null}
-              onChange={() => onChange({ ...choice, eventId: null })}
+              onChange={() => onChange({ ...choice, eventId: null, touched: true })}
               className="mt-1"
             />
             <span>Create a new event</span>
@@ -205,13 +235,25 @@ export function CruiseSubmissionPanel({
               Could not search existing events: {candidates.error.message}
             </p>
           )}
+          {target && !(candidates.data ?? []).some((c) => c.id === target) && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="radio"
+                name={`cruise-target-${submissionId}`}
+                checked={choice.eventId === target}
+                onChange={() => onChange({ ...choice, eventId: target, touched: true })}
+                className="mt-1"
+              />
+              <span>The operator&apos;s cruise this change request is for</span>
+            </label>
+          )}
           {(candidates.data ?? []).map((c) => (
             <label key={c.id} className="flex items-start gap-2 text-sm">
               <input
                 type="radio"
                 name={`cruise-target-${submissionId}`}
                 checked={choice.eventId === c.id}
-                onChange={() => onChange({ ...choice, eventId: c.id })}
+                onChange={() => onChange({ ...choice, eventId: c.id, touched: true })}
                 className="mt-1"
               />
               <span className="min-w-0">
