@@ -427,6 +427,7 @@ export function reviewQuestion(item: ReviewItem): string {
     if (group?.kind === 'tags') return 'Which tags fit this content?';
     if (group?.kind === 'fields') return 'Which corrections should be applied?';
     if (group?.kind === 'translations') return `Are these translations correct (${group.locale})?`;
+    if (group?.kind === 'findings') return reviewQuestion({ ...item, queue_type: 'event-quality' });
   }
   const family = (item.meta?.review_case as { family?: string } | undefined)?.family;
   if (family === 'city_identity') return 'Is this a city, town or village?';
