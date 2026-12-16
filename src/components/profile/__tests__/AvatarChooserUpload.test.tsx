@@ -34,19 +34,19 @@ vi.mock('react-easy-crop', () => ({
   default: ({
     rotation,
     zoom,
-    onCropComplete,
+    onCropAreaChange,
     mediaProps,
   }: {
     rotation: number;
     zoom: number;
-    onCropComplete: (
+    onCropAreaChange: (
       area: unknown,
       pixels: { x: number; y: number; width: number; height: number },
     ) => void;
     mediaProps: { onError: () => void };
   }) => (
     <div data-testid="cropper" data-rotation={rotation} data-zoom={zoom}>
-      <button onClick={() => onCropComplete({}, { x: 10, y: 20, width: 200, height: 200 })}>
+      <button onClick={() => onCropAreaChange({}, { x: 10, y: 20, width: 200, height: 200 })}>
         Finish crop
       </button>
       <button onClick={mediaProps.onError}>Image error</button>

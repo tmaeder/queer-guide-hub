@@ -454,6 +454,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 aria-busy={busy}
               >
                 <Cropper
+                  key={cropSrc}
                   image={cropSrc}
                   rotation={rotation}
                   maxZoom={4}
@@ -479,7 +480,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                       );
                     },
                   }}
-                  onCropComplete={(_area, pixels) => setCropPixels(pixels)}
+                  onCropAreaChange={(_area, pixels) => setCropPixels(pixels)}
                 />
               </div>
               <p className="text-xs text-muted-foreground">
@@ -528,7 +529,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                 >
                   {t('settings.avatar.upload.reset', { defaultValue: 'Reset' })}
                 </Button>
-                <label className="relative inline-flex items-center px-3 text-sm font-medium rounded-element border border-input cursor-pointer hover:bg-muted">
+                <label className="relative inline-flex items-center px-4 text-sm font-medium rounded-element border border-input cursor-pointer hover:bg-muted">
                   {t('settings.avatar.upload.change', { defaultValue: 'Change photo' })}
                   <input
                     type="file"
