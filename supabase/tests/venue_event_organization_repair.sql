@@ -227,3 +227,79 @@ end $guard$;
 update venues set enrichment_status=jsonb_set(enrichment_status,'{nonvenue_candidate,status}','"rejected"'),review_status='approved'where id=(select v from fixture where n=15);
 update organizations set name='restored-primary',primary_venue_id=(select v from fixture where n=15)where id=(select o from fixture where n=23);
 do $restore$begin assert (select primary_venue_id=(select v from fixture where n=15)from organizations where id=(select o from fixture where n=23)),'Explicit restoration blocked';end $restore$;
+
+-- SETUP REMAINING REVIEW HERE --
+-- Follow-up review: explicit canonical identities, aliases and a geographic label.
+insert into fixture select n,md5('remaining-v'||n)::uuid,md5('remaining-o'||n)::uuid,null,null
+from generate_series(26,43)n;
+insert into venues(id,name,category,address,city_id,country_id,organization_id,enrichment_status,needs_attention)
+select v,'Remaining case '||n,'community_center','12 Shared Street',md5(case when n=38 then 'Other city' else 'Berlin' end)::uuid,
+ md5(case when n=37 then 'FR' else 'DE' end)::uuid,
+ case when n=36 then o when n=39 then (select identity.o from fixture identity where identity.n=29) end,
+ '{"entity_type_review":{"status":"review"},"other_question":{"status":"review"}}',true
+from fixture where n>=26;
+update venues set enrichment_status=enrichment_status-'entity_type_review'where id in(select v from fixture where n in(40,41,43));
+update venues set enrichment_status=jsonb_set(enrichment_status,'{entity_type_review,status}','"resolved"')where id=(select v from fixture where n=42);
+update venues set enrichment_status=enrichment_status||'{"nonvenue_candidate":{"status":"rejected"}}'where id=(select v from fixture where n=43);
+insert into organizations(id,name,roles,country_id,city_id)
+select o,'Reviewed national identity '||n,array['support'],case when n=30 then md5('FR')::uuid else md5('DE')::uuid end,
+ case when n=36 then md5('Berlin')::uuid end from fixture where n in(29,30,31,36);
+insert into venue_sources
+select md5('remaining-source'||n)::uuid,v,'manual','remaining-'||n,'https://operator.example/remaining-'||n,
+ '{"raw":{},"normalized":{"entityType":"venue"}}' from fixture where n>=26;
+insert into ingestion_staging(id,source_name,source_entity_id,target_table,entity_type,raw_data,normalized_data,payload_hash,target_record_id,
+ disposition,review_status,ai_validation_status)
+select md5('remaining-stage'||n)::uuid,'manual','remaining-'||n,'venues','venue','{}','{"entityType":"venue"}',
+ md5('remaining-hash'||n),v,'inserted','auto','approved' from fixture where n>=26;
+insert into ingestion_staging(id,source_name,source_entity_id,target_table,normalized_data,disposition,review_status,ai_validation_status)
+values(md5('remaining-geo-pending')::uuid,'manual','remaining-32','venues','{"entityType":"venue"}','approved','approved','approved');
+insert into events select md5('remaining-event')::uuid,'Geographic occurrence',v,'Actual destination','Berlin','DE',
+ '2027-05-01T20:00:00Z','2027-05-02T03:00:00Z',null,'{}' from fixture where n=32;
+create table remaining_event_before as select id,to_jsonb(e) before_row from events e where id=md5('remaining-event')::uuid;
+create table remaining_fixture_manifest as
+select jsonb_build_object('id',v.id,'name',v.name,'decision',case when f.n in(27,33)then 'physical_venue' else 'nonvenue' end,
+ 'kind',case when f.n=32 then 'geographic_area' when f.n in(27,33)then 'venue' else 'organization' end,
+ 'reason','Operator source proof','evidence_url',s.source_url,'source_url',s.source_url,
+ 'organization_alias_of',case when f.n in(28,37,38,39)then (select anchor.v from fixture anchor where anchor.n=26)
+  when f.n=34 then (select anchor.v from fixture anchor where anchor.n=35) end,
+ 'allow_unflagged',f.n in(40,42,43),
+ 'canonical_organization_id',case when f.n in(36,40)then (select identity.o from fixture identity where identity.n=29)
+  when f.n in(29,30,31)then f.o end,
+ 'organization_fingerprint',(select md5(jsonb_build_object('name',o.name,'city_id',o.city_id,'country_id',o.country_id,
+  'website',o.website,'duplicate_of_id',o.duplicate_of_id)::text) from organizations o
+  where o.id=case when f.n in(36,40)then (select identity.o from fixture identity where identity.n=29) else f.o end),
+ 'fingerprint',md5(jsonb_build_object('name',v.name,'category',v.category,'address',v.address,'description',v.description,'website',v.website,
+ 'organization_id',v.organization_id,'city_id',v.city_id,'country_id',v.country_id,
+ 'sources',(select jsonb_agg(jsonb_build_object('source',x.source_slug,'source_id',x.source_entity_id,'url',x.source_url,'payload',x.payload)order by x.id)
+ from venue_sources x where x.venue_id=v.id))::text)) manifest
+from fixture f join venues v on v.id=f.v join venue_sources s on s.venue_id=v.id where f.n>=26;
+update organizations set name='Changed since canonical review'where id=(select o from fixture where n=31);
+update venues set address='Changed since anchor review'where id=(select v from fixture where n=35);
+create table remaining_before as select id,to_jsonb(v) before_row from venues v where id in(select v from fixture where n>=26);
+-- APPLY REMAINING MIGRATION HERE --
+do $remaining$
+declare fixture_number integer;r venues;
+begin
+ for fixture_number in 26..43 loop
+  select * into r from venues where id=(select v from fixture where n=fixture_number);
+  if fixture_number in(26,28,29,32,40)then
+   assert r.review_status='archived'and not r.seo_indexable,'Remaining false venue published';
+   assert r.enrichment_status#>>'{entity_type_review,resolution}'='remaining_directory_listing_repair','Follow-up decision missing';
+   assert r.enrichment_status#>'{directory_entity_repair,before}'=(select before_row from remaining_before where id=r.id),'Follow-up snapshot missing';
+  elsif fixture_number in(27,33)then
+   assert r.review_status='approved'and r.needs_attention,'Physical facility publication or unrelated attention changed';
+   assert r.enrichment_status#>>'{other_question,status}'='review','Unrelated review lost';
+   assert (to_jsonb(r)-'enrichment_status')=(select before_row-'enrichment_status'from remaining_before where id=r.id),'Physical facility fields changed';
+  else
+   assert to_jsonb(r)=(select before_row from remaining_before where id=r.id),'Stale/conflicting identity or alias changed';
+  end if;
+ end loop;
+ assert (select count(distinct organization_id)=1 and count(*)=2 from venues where id in(select v from fixture where n in(26,28))),'Alias identity duplicated';
+ assert (select count(*)=1 from organizations where field_provenance#>>'{identity,venue_id}' in(select v::text from fixture where n in(26,28))),'Alias inserted multiple organizations';
+ assert (select organization_id=(select o from fixture where n=29)from venues where id=(select v from fixture where n=29)),'Reviewed national identity not reused';
+ assert (select target_table='organizations'and target_record_id=(select o from fixture where n=29)from ingestion_staging where id=md5('remaining-stage29')::uuid),'National source routing lost';
+ assert (select organization_id is null from venues where id=(select v from fixture where n=32)),'Geographic organization invented';
+ assert (select target_table='venues'and entity_type='venue'and disposition='inserted'from ingestion_staging where id=md5('remaining-stage32')::uuid),'Historical geographic receipt rewritten into event';
+ assert (select disposition='rejected'and ai_validation_status='needs_review'from ingestion_staging where id=md5('remaining-geo-pending')::uuid),'Geographic label can reimport as venue';
+ assert (select venue_id is null and (to_jsonb(e)-'venue_id'-'enrichment_status')=(b.before_row-'venue_id'-'enrichment_status') from events e join remaining_event_before b using(id)),'Geographic event locality/date changed';
+end $remaining$;
