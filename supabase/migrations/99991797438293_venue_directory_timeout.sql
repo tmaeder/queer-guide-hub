@@ -76,3 +76,8 @@ begin
   execute replace(definition, anchor, shortcut || anchor);
 end
 $patch$;
+
+-- Optional filters and sort keys need parameter-specific plans: a cached
+-- generic plan cannot discard inactive branches or use their ordered indexes.
+alter function api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)
+  set plan_cache_mode = force_custom_plan;
