@@ -196,4 +196,74 @@ begin
  assert not has_function_privilege('anon','api_private.tag_proposal_lifecycle_context(uuid)','execute');
  raise notice 'Archived source lifecycle: real worklist and scheduled claim preserve unchanged blockers, reset restored fingerprints/outcomes/attempts, keep stable live leases and refuse stale leases after repeated restoration';
 end $tag_lifecycle$;
+
+-- Due retries must advance even while new proposals keep arriving.
+create temp table claim_security_before as
+ select proowner,proacl,proconfig,prosecdef from pg_proc where oid='public.claim_jev_review_jobs(integer)'::regprocedure;
+\ir ../../migrations/99991797438599_review_oldest_due_retries.sql
+do $claim_security$
+begin
+ assert (select row(p.proowner,p.proacl,p.proconfig,p.prosecdef) is not distinct from row(b.proowner,b.proacl,b.proconfig,b.prosecdef)
+  from pg_proc p cross join claim_security_before b where p.oid='public.claim_jev_review_jobs(integer)'::regprocedure),
+  'Claim function security changed';
+end $claim_security$;
+update public.admin_review_cases set active=false;
+insert into public.admin_review_cases(id,case_key,family,stage,item,members,fingerprint,active,created_at)
+ select fixture_id('due-'||name),'due-'||name,'record','research',
+  jsonb_build_object('queue_type','tags','id',fixture_id('due-'||name)),
+  '[]','due-'||name,true,now()
+ from unnest(array['old-retry','new-first','new-second','source-leased','research-leased','future']) name;
+insert into public.admin_review_automation_jobs(case_id,fingerprint,status,attempts,next_attempt_at)
+ select id,fingerprint,case when case_key='due-old-retry' then 'retry' else 'queued' end,
+  case when case_key='due-old-retry' then 1 else 0 end,
+  now()+case case_key when 'due-old-retry' then interval '-1 day'
+   when 'due-new-first' then interval '-1 hour' when 'due-new-second' then interval '-30 minutes'
+   when 'due-future' then interval '1 hour' else interval '-2 days' end
+ from public.admin_review_cases where active;
+insert into api_private.review_source_verification_leases
+ select id,fingerprint,now()+interval '1 hour' from public.admin_review_cases where case_key='due-source-leased';
+insert into public.admin_review_research_jobs(case_id,fingerprint,status,lease_expires_at)
+ select id,fingerprint,'running',now()+interval '1 hour' from public.admin_review_cases where case_key='due-research-leased'
+ on conflict(case_id)do update set status='running',lease_expires_at=excluded.lease_expires_at;
+do $within_source$
+declare claimed jsonb;
+begin
+ claimed:=public.claim_jev_review_jobs(1);
+ assert jsonb_array_length(claimed)=1 and (claimed->0->>'case_id')::uuid=fixture_id('due-old-retry'),
+  'New proposals overtook an older due retry in the same source';
+end $within_source$;
+
+insert into public.admin_review_cases(id,case_key,family,stage,item,members,fingerprint,active,created_at)
+ values(fixture_id('due-other-retry'),'due-other-retry','record','research',
+  jsonb_build_object('queue_type','staging','id',fixture_id('due-other-retry')),'[]','due-other-retry',true,now());
+insert into public.admin_review_automation_jobs(case_id,fingerprint,status,attempts,next_attempt_at)
+ values(fixture_id('due-other-retry'),'due-other-retry','retry',1,now()-interval '12 hours');
+do $across_sources$
+declare claimed jsonb;
+begin
+ claimed:=public.claim_jev_review_jobs(1);
+ assert jsonb_array_length(claimed)=1 and (claimed->0->>'case_id')::uuid=fixture_id('due-other-retry'),
+  'New proposals overtook an older due retry from another source';
+end $across_sources$;
+
+insert into public.admin_review_cases(id,case_key,family,stage,item,members,fingerprint,active,created_at)
+ values(fixture_id('due-other-fresh'),'due-other-fresh','record','research',
+  jsonb_build_object('queue_type','business-quality','id',fixture_id('due-other-fresh')),'[]','due-other-fresh',true,now());
+do $fairness_and_guards$
+declare claimed jsonb;before_count integer;
+begin
+ claimed:=public.claim_jev_review_jobs(2);
+ assert jsonb_array_length(claimed)=2 and claimed @> jsonb_build_array(jsonb_build_object('case_id',fixture_id('due-new-first')))
+  and claimed @> jsonb_build_array(jsonb_build_object('case_id',fixture_id('due-other-fresh'))),
+  'A busy source crowded out another source';
+ assert (select status='queued' from public.admin_review_automation_jobs where case_id=fixture_id('due-new-second'));
+ assert not exists(select 1 from public.admin_review_automation_jobs where case_id in(
+  fixture_id('due-source-leased'),fixture_id('due-research-leased'),fixture_id('due-future')) and status='running'),
+  'Future work or a shared live lease was claimed';
+ select count(*) into before_count from public.admin_review_automation_jobs where status='running';
+ update public.admin_automations set enabled=false where slug='review_jev';
+ assert public.claim_jev_review_jobs(16)='[]'::jsonb, 'Paused automation claimed work';
+ assert before_count=(select count(*)from public.admin_review_automation_jobs where status='running');
+ raise notice 'Due review order: older retries advance within and across sources; source fairness, shared leases, future backoff and pause preserved';
+end $fairness_and_guards$;
 rollback;
