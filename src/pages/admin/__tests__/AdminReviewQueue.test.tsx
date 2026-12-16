@@ -19,35 +19,38 @@ const state = vi.hoisted(() => ({
   newsLoaded: false,
   automationPaused: false,
 }));
-const items = ['Chang Moi', 'Tenerife'].map((title, index): ReviewItem => ({
-  id: `case-${index}`,
-  queue_type: 'review-case',
-  content_type: 'city',
-  subtitle: '',
-  status: 'open',
-  confidence_score: null,
-  source: '',
-  has_diff: false,
-  reporter_id: null,
-  overdue: false,
-  public_impact: false,
-  can_reopen: false,
-  title,
-  source_label: 'Record correctness',
-  entity_table: 'cities',
-  entity_id: `city-${index}`,
-  risk: 'integrity',
-  created_at: '2026-12-01',
-  human_reason: 'machine_failed',
-  meta: {
-    review_case: {
+const items = ['Chang Moi', 'Tenerife'].map(
+  (title, index) =>
+    ({
       id: `case-${index}`,
-      family: 'city_identity',
-      stage: 'blocked',
-      fingerprint: 'current',
-    },
-  },
-}));
+      queue_type: 'review-case',
+      content_type: 'city',
+      subtitle: '',
+      status: 'open',
+      confidence_score: null,
+      source: '',
+      has_diff: false,
+      reporter_id: null,
+      overdue: false,
+      public_impact: false,
+      can_reopen: false,
+      title,
+      source_label: 'Record correctness',
+      entity_table: 'cities',
+      entity_id: `city-${index}`,
+      risk: 'integrity',
+      created_at: '2026-12-01',
+      human_reason: 'machine_failed',
+      meta: {
+        review_case: {
+          id: `case-${index}`,
+          family: 'city_identity',
+          stage: 'blocked',
+          fingerprint: 'current',
+        },
+      },
+    }) satisfies ReviewItem,
+);
 vi.mock('@/hooks/useAdminReview', () => ({
   DEFAULT_REVIEW_SCOPE: 'human',
   useAdminReview: (filters: ReviewFilters) => {
