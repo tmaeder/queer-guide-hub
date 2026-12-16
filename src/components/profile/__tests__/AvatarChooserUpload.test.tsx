@@ -21,7 +21,7 @@
  * Asserted behaviourally where possible: a source-text check cannot tell a live
  * affordance from a dead one.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
@@ -32,11 +32,13 @@ vi.mock('@bigheads/core', () => ({
 }));
 vi.mock('react-easy-crop', () => ({
   default: ({
+    image,
     rotation,
     zoom,
     onCropAreaChange,
     mediaProps,
   }: {
+    image: string;
     rotation: number;
     zoom: number;
     onCropAreaChange: (
@@ -45,7 +47,7 @@ vi.mock('react-easy-crop', () => ({
     ) => void;
     mediaProps: { onError: () => void };
   }) => (
-    <div data-testid="cropper" data-rotation={rotation} data-zoom={zoom}>
+    <div data-testid="cropper" data-image={image} data-rotation={rotation} data-zoom={zoom}>
       <button onClick={() => onCropAreaChange({}, { x: 10, y: 20, width: 200, height: 200 })}>
         Finish crop
       </button>
@@ -293,5 +295,112 @@ describe('AvatarChooser photo editor', () => {
     expect(screen.queryByTestId('cropper')).not.toBeInTheDocument();
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' }));
     expect(uploadImageToR2).not.toHaveBeenCalled();
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('editing the current profile photo', () => {
+  const currentUrl = 'https://img.queer.guide/avatars/current.webp';
+  const currentPhoto = new Blob(['current photo'], { type: 'image/webp' });
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => currentPhoto }));
+  });
+
+  it('only offers editing when a current picture exists', () => {
+    render(<AvatarChooser email="a@b.c" onSave={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Edit current photo' })).not.toBeInTheDocument();
+  });
+
+  it('loads, crops and saves the current picture without selecting a file', async () => {
+    const onSave = vi.fn();
+    render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit current photo' }));
+    await screen.findByTestId('cropper');
+    expect(fetch).toHaveBeenCalledWith(currentUrl, {
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: expect.any(AbortSignal),
+    });
+    expect(URL.createObjectURL).toHaveBeenCalledWith(currentPhoto);
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-image', 'blob:x');
+    expect(uploadImageToR2).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({
+        avatarUrl: 'https://img.queer.guide/avatars/x.webp',
+        avatarConfig: null,
+        avatarType: 'upload',
+      }),
+    );
+    expect(cropToAvatarBlob).toHaveBeenCalledWith(
+      'blob:x',
+      { x: 10, y: 20, width: 200, height: 200 },
+      90,
+    );
+  });
+
+  it('cancels current-photo edits without saving or uploading', async () => {
+    const onSave = vi.fn();
+    render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit current photo' }));
+    await screen.findByTestId('cropper');
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(screen.getByRole('button', { name: 'Edit current photo' })).toBeEnabled();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(uploadImageToR2).not.toHaveBeenCalled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it.each(['HTTP error', 'non-image response', 'network error'])(
+    'keeps the current picture and allows retry after %s',
+    async (failure) => {
+      if (failure === 'HTTP error')
+        vi.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response);
+      if (failure === 'non-image response')
+        vi.mocked(fetch).mockResolvedValueOnce({
+          ok: true,
+          blob: async () => new Blob(['html'], { type: 'text/html' }),
+        } as Response);
+      if (failure === 'network error') vi.mocked(fetch).mockRejectedValueOnce(new Error('Offline'));
+      const onSave = vi.fn();
+      render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={onSave} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit current photo' }));
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            description: "Couldn't load current photo. Try again.",
+            variant: 'destructive',
+          }),
+        ),
+      );
+      expect(screen.queryByTestId('cropper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Edit current photo' })).toBeEnabled();
+      expect(onSave).not.toHaveBeenCalled();
+      expect(uploadImageToR2).not.toHaveBeenCalled();
+    },
+  );
+
+  it('aborts loading when the editor closes without creating a leaked image URL', async () => {
+    let requestSignal: AbortSignal | undefined;
+    vi.mocked(fetch).mockImplementationOnce((_input, options) => {
+      requestSignal = options?.signal as AbortSignal;
+      return new Promise((_resolve, reject) =>
+        requestSignal!.addEventListener('abort', () =>
+          reject(new DOMException('Aborted', 'AbortError')),
+        ),
+      );
+    });
+    const view = render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit current photo' }));
+    expect(screen.getByRole('button', { name: 'Edit current photo' })).toBeDisabled();
+    view.unmount();
+    expect(requestSignal?.aborted).toBe(true);
+    await waitFor(() => expect(URL.createObjectURL).not.toHaveBeenCalled());
+    expect(toast).not.toHaveBeenCalled();
   });
 });
