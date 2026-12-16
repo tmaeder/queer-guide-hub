@@ -104,8 +104,9 @@ grant execute on function api_private.reconcile_tour_source_descriptions(integer
 do $hook$
 declare original text;clean text;needle text:=$needle$jsonb_build_object('dry_run',p_dry_run,'stale_liveness_findings'$needle$;
 begin
- select pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure) into original;
- clean:=regexp_replace(regexp_replace(original,'/\*.*?\*/','','gs'),'--[^\n]*','','g');
+ select pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure),
+  regexp_replace(regexp_replace(pg_get_functiondef('api_private.run_review_automatic_resolution(integer,boolean)'::regprocedure),
+   '/\*.*?\*/','','gs'),'--[^\n]*','','g') into original,clean;
  if (length(clean)-length(replace(clean,needle,'')))/length(needle)<>1
   or position('reconcile_tour_source_descriptions(' in clean)>0 then
   raise exception 'Review resolution hook changed; inspect before installing tour repair';
