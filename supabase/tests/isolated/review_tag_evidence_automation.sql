@@ -1107,4 +1107,88 @@ begin
  assert not has_function_privilege('authenticated','api_private.reconcile_unmapped_import_tags(integer,boolean)','execute');
  raise notice 'Unmapped import hints: native assignments preserved, source corruption rollback, full projected members, holds, caps, pause, replay, producer suppression, approved mapping reopening and ACLs passed';
 end $unmapped$;
+-- Native label trimming must not require rewriting captured import evidence.
+insert into public.venues(id,name,description,website)
+ values(fixture_id('unmapped:whitespace'),'Fixture whitespace','Public room.','https://example.org/whitespace');
+select api_private.queue_entity_tag('venue',fixture_id('unmapped:whitespace'),null,'unmapped-whitespace',
+ '{"origin":"imported-tag","raw_label":"  unmapped-whitespace  ","fingerprint":"captured"}');
+do $$begin
+ assert api_private.reconcile_unmapped_import_tags(100,true)->>'superseded_proposals'='0','Original mismatch no longer reproduced';
+end$$;
+\ir ../../migrations/99991797420984_review_import_label_whitespace.sql
+update api_private.unmapped_import_tag_checks set next_check_at=now()
+ where suggestion_id in(fixture_id('unmapped-source:bad-label'),
+  (select id from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace')));
+do $$declare before_record jsonb;before_source jsonb;result jsonb;begin
+ select to_jsonb(v) into before_record from public.venues v where id=fixture_id('unmapped:whitespace');
+ select to_jsonb(s) into before_source from public.tag_suggestions s where entity_id=fixture_id('unmapped:whitespace');
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'superseded_proposals'='1',result::text;
+ assert (select status='superseded' and metadata->>'raw_label'='  unmapped-whitespace  ' and reviewed_by is null
+  from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace'));
+ assert (select to_jsonb(v) from public.venues v where id=fixture_id('unmapped:whitespace'))=before_record;
+ assert (select to_jsonb(s)-array['status','reason','reviewed_at','metadata'] from public.tag_suggestions s
+  where entity_id=fixture_id('unmapped:whitespace'))=before_source-array['status','reason','reviewed_at','metadata'];
+ assert (select metadata-'review_resolution' from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace'))=before_source->'metadata';
+ assert (select status='pending' from public.tag_suggestions where id=fixture_id('unmapped-source:bad-label')),'Different label accepted';
+ assert not exists(select 1 from public.unified_tag_assignments where entity_id=fixture_id('unmapped:whitespace'));
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'superseded_proposals'='0';
+ raise notice 'Whitespace-normalized import retirement preserves exact source metadata, record and assignments; different labels remain protected';
+end$$;
+-- Operational causes stay behind the existing admin status boundary.
+create table public.admin_automation_runs(id bigint primary key,automation_slug text,status text,started_at timestamptz,summary jsonb);
+alter table public.admin_automations add column consecutive_failures integer default 0;
+revoke all on function public.get_jev_review_status(uuid) from public,anon,service_role;
+grant execute on function public.get_jev_review_status(uuid) to authenticated;
+create temp table pause_contract_before as select proowner,proacl,proconfig,prosecdef
+ from pg_proc where oid='public.get_jev_review_status(uuid)'::regprocedure;
+\ir ../../migrations/99991797421189_review_provider_pause_status.sql
+insert into public.admin_automation_runs values
+ (1,'review_jev','error',now()-interval '10 minutes','{"reason":"Jev HTTP 402","response_body":"SECRET_SENTINEL"}'),
+ (2,'review_jev','error',now()-interval '5 minutes','{"reason":"Jev HTTP 402"}'),
+ (3,'review_jev','error',now(),'{"reason":"consecutive_failures >= 3","auto_paused":true}');
+do $$declare result jsonb;begin
+ update public.admin_automations set enabled=false,lifecycle_state='auto_paused',consecutive_failures=3 where slug='review_jev';
+ begin perform public.get_jev_review_status();raise exception 'Nonadmin accepted';
+ exception when insufficient_privilege then null;end;
+ begin perform public.get_jev_review_health();raise exception 'Nonadmin health accepted';
+ exception when insufficient_privilege then null;end;
+ perform set_config('test.admin','true',true);
+ result:=public.get_jev_review_status();
+ assert result#>>'{pause_reason,code}'='provider_payment_required' and result->>'enabled'='false';
+ assert result::text not like '%SECRET_SENTINEL%';
+ assert result->'counts' is not null and result->'jobs'='[]'::jsonb;
+ assert public.get_jev_review_health()=jsonb_build_object('enabled',false,'pause_reason',result->'pause_reason','jobs','[]'::jsonb),
+  'Lightweight health changed status or returned detailed jobs';
+ update public.admin_automations set enabled=true where slug='review_jev';
+ assert public.get_jev_review_status()->'pause_reason'='null'::jsonb,'Recovered automation kept stale failure';
+ update public.admin_automations set enabled=false,lifecycle_state='paused' where slug='review_jev';
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='manual_pause','Manual pause misidentified';
+ update public.admin_automations set lifecycle_state='auto_paused',consecutive_failures=0 where slug='review_jev';
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='manual_pause','Cleared failure counter kept stale automatic cause';
+ update public.admin_automations set consecutive_failures=3 where slug='review_jev';
+ update public.admin_automations set lifecycle_state='auto_paused' where slug='review_jev';
+ insert into public.admin_automation_runs values(4,'review_jev','error',now()+interval '1 minute','{"reason":"Jev HTTP 503"}');
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='automatic_failure','Old 402 overrode newer failure';
+ delete from public.admin_automation_runs;
+ assert public.get_jev_review_status()#>>'{pause_reason,code}'='automatic_failure','Missing history invented billing error';
+ assert (select row(p.proowner,p.proacl,p.proconfig,p.prosecdef)=row(b.proowner,b.proacl,b.proconfig,b.prosecdef)
+  from pg_proc p cross join pause_contract_before b where p.oid='public.get_jev_review_status(uuid)'::regprocedure);
+ assert not has_function_privilege('authenticated','api_private.jev_review_pause_reason()','execute');
+ assert not has_function_privilege('service_role','api_private.jev_review_pause_reason()','execute');
+ assert not has_function_privilege('anon','public.get_jev_review_health(uuid)','execute');
+ assert not has_function_privilege('service_role','public.get_jev_review_health(uuid)','execute');
+ assert has_function_privilege('authenticated','public.get_jev_review_health(uuid)','execute');
+ insert into public.admin_review_cases(id,family,item,members,fingerprint)
+  values(fixture_id('health-case'),'record','{}','[]','current');
+ insert into public.admin_review_automation_jobs(case_id,fingerprint,status)
+  values(fixture_id('health-case'),'current','blocked');
+ assert jsonb_array_length(public.get_jev_review_health(fixture_id('health-case'))->'jobs')=1;
+ update public.admin_review_cases set fingerprint='changed' where id=fixture_id('health-case');
+ assert public.get_jev_review_health(fixture_id('health-case'))->'jobs'='[]'::jsonb,'Stale case job surfaced';
+ update public.admin_review_cases set active=false where id=fixture_id('health-case');
+ update public.admin_review_automation_jobs set status='applied' where case_id=fixture_id('health-case');
+ assert jsonb_array_length(public.get_jev_review_health(fixture_id('health-case'))->'jobs')=1,'Applied history disappeared';
+ raise notice 'Review pause: native admin status preserves owner/ACL/config, billing versus app budget/manual/recovered/newer failures, bounded history and no provider-body disclosure';
+end$$;
 rollback;

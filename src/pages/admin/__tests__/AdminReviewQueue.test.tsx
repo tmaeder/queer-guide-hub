@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   total: 2,
   filters: vi.fn(),
   newsLoaded: false,
+  automationPaused: false,
 }));
 const items = ['Chang Moi', 'Tenerife'].map((title, index) => ({
   id: `case-${index}`,
@@ -136,6 +137,12 @@ vi.mock('@/components/admin/review-workspace/ProposalGroupDetail', () => ({
 vi.mock('@/components/admin/review-workspace/ReviewAutomationPanel', () => ({
   ReviewAutomationPanel: () => <p>Automation</p>,
 }));
+vi.mock('@/components/admin/review-workspace/JevReviewStatus', () => ({
+  JevReviewStatus: ({ onInspectAutomation }: { onInspectAutomation: () => void }) =>
+    state.automationPaused ? (
+      <button onClick={onInspectAutomation}>Inspect paused automation</button>
+    ) : null,
+}));
 vi.mock('@/components/admin/review-workspace/KnowledgeReviewQueue', () => ({
   KnowledgeReviewQueue: () => <p>Knowledge</p>,
 }));
@@ -149,6 +156,7 @@ beforeEach(() => {
   state.rows = null;
   state.total = 2;
   state.newsLoaded = false;
+  state.automationPaused = false;
   vi.clearAllMocks();
 });
 const openQueue = (entry = '/admin') =>
@@ -178,6 +186,19 @@ it('saves grouped selection while navigation is locked for local edits', () => {
       payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
     }),
     expect.any(Object),
+  );
+});
+
+it('opens automation diagnostics directly from a pause notice', () => {
+  state.automationPaused = true;
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Inspect paused automation' }));
+  expect(
+    screen.queryByRole('button', { name: 'Inspect paused automation' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Automation' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
   );
 });
 
