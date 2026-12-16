@@ -674,14 +674,25 @@ create function public.refresh_admin_review_worklist() returns jsonb language pl
   else null end context from classified raw) source_context;
  return result;end$$;
 \ir ../../migrations/99991797398016_review_archived_tag_proposals.sql
+\ir ../../migrations/99991797402449_review_owned_tag_source_closure.sql
+create or replace function public.admin_review_item(text,uuid) returns jsonb language plpgsql as $$begin
+ raise exception 'Owned source cleanup must not rebuild general review projection';end$$;
 create function public.fixture_break_archived_cleanup() returns trigger language plpgsql as $$begin
  if new.id=public.fixture_id('archived-suggestion:rollback') and new.status='superseded' then
-  update public.unified_tag_assignments set assignment_context='Unexpected graph mutation' where entity_id=new.entity_id;
+  if current_setting('fixture.archived_source_injection',true)='true' then
+   update public.tag_suggestions set metadata=metadata||'{"injected":true}' where id=new.id;
+  else
+   update public.unified_tag_assignments set assignment_context='Unexpected graph mutation' where entity_id=new.entity_id;
+  end if;
  end if;return new;end$$;
 create trigger fixture_break_archived_cleanup after update of status on public.tag_suggestions for each row execute function public.fixture_break_archived_cleanup();
 do $$begin
  begin perform api_private.reconcile_archived_tag_proposals(100,false);raise exception 'Expected archived graph guard';
  exception when raise_exception then assert sqlerrm like 'Archived proposal cleanup changed historical facts %',sqlerrm;end;
+ perform set_config('fixture.archived_source_injection','true',true);
+ begin perform api_private.reconcile_archived_tag_proposals(100,false);raise exception 'Expected archived source guard';
+ exception when raise_exception then assert sqlerrm like 'Archived proposal cleanup changed historical facts %',sqlerrm;end;
+ perform set_config('fixture.archived_source_injection','false',true);
  assert not exists(select 1 from public.admin_review_repairs where reason='archived_tag_proposal:v1');
  assert not exists(select 1 from archived_sources_before b full join public.tag_suggestions a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
  assert not exists(select 1 from archived_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
@@ -746,4 +757,40 @@ begin
  exception when raise_exception then assert sqlerrm='Invalid archived proposal batch';end;
  raise notice 'Archived proposals: native rejection contrast, supersession with unchanged historical records/reviewed assignments/both graphs/dictionary, graph-mutation rollback, 17 preservation cases, mixed/malformed membership, bounded preview/replay, pause, producer suppression, restoration and ACLs passed';
 end $archived_proposals$;
+-- Exercise all three rejection paths after the optimization too. The source
+-- projection above deliberately throws, while native source triggers still run.
+insert into public.unified_tags(id,slug,name,status,publication_role,publication_role_reviewed_at,
+ canonical_entity_type,canonical_entity_id,canonical_entity_reviewed_at,restoration_review_required)
+ values(fixture_id('owned-location-tag'),'owned-location','Known location','active','entity_redirect',now(),
+ 'country',fixture_id('unindexed:country'),now(),false);
+insert into public.tag_suggestions(id,entity_type,entity_id,suggested_tag_name,source,status,reason,metadata)
+ values(fixture_id('owned-location-source'),'venue',fixture_id('unindexed:accept'),'owned-location','entity-tag-rules-v1','pending',
+ 'Source evidence requires review','{"origin":"imported-tag","raw_label":"owned-location"}');
+create temp table owned_source_replay as
+ select 'country' policy,fixture_id('unindexed-suggestion:accept:nz-venue') id
+ union all select 'retired',fixture_id('unindexed-suggestion:accept:unindexed-retired-utility')
+ union all select 'location',fixture_id('owned-location-source')
+ order by policy,id;
+update public.tag_suggestions s set status='pending',reviewed_at=null,
+ reason='Source evidence requires review',metadata=s.metadata-'review_resolution'
+ from owned_source_replay r where s.id=r.id;
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('owned-source-case:'||r.id),'record',jsonb_build_object('queue_type','tags','id',r.id),
+ jsonb_build_array(jsonb_build_object('queue_type','tags','id',r.id)) from owned_source_replay r;
+create temp table owned_records_before as select id,md5(to_jsonb(v)::text) hash from public.venues v;
+create temp table owned_tags_before as select * from public.unified_tags;
+create temp table owned_unified_before as select * from public.unified_tag_assignments;
+create temp table owned_venue_graph_before as select * from public.venue_tag_assignments;
+do $$begin
+ perform api_private.reconcile_redundant_location_tags(100,false);
+ perform api_private.reconcile_country_import_markers(100,false);
+ perform api_private.reconcile_retired_import_tags(100,false);
+ assert not exists(select 1 from owned_source_replay r join public.tag_suggestions s using(id) where s.status<>'rejected');
+ assert not exists(select 1 from owned_source_replay r join public.admin_review_cases c on c.id=fixture_id('owned-source-case:'||r.id) where c.active);
+ assert not exists(select 1 from owned_records_before b join public.venues v using(id) where b.hash<>md5(to_jsonb(v)::text));
+ assert not exists(select 1 from owned_tags_before b full join public.unified_tags a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from owned_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from owned_venue_graph_before b full join public.venue_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ raise notice 'Owned-source closures: all four native paths avoid general projection; post-trigger source corruption and graph corruption roll back; records, dictionary and graphs preserved';
+end$$;
 rollback;
