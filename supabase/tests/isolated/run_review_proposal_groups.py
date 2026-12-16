@@ -72,6 +72,7 @@ create function public.reconcile_admin_review_cases(text,uuid[]) returns integer
 -- These native boundaries have their own source-policy tests. Here they enforce
 -- refusal/audit failures so the new batch must roll every prior member back.
 create function public.admin_review_action(text,uuid,text,text,boolean,jsonb) returns jsonb language plpgsql as $$begin
+ if current_setting('test.noop_member',true)=$2::text then return '{"ok":true}';end if;
  if current_setting('test.fail_member',true)=$2::text then raise exception 'Native source refused';end if;
  if $1='tags' then
   if $3='approve' and not public.has_role_jwt('admin') then raise exception 'Native tag approval requires admin';end if;
@@ -236,6 +237,10 @@ select set_config('test.fail_member',public.id('b')::text,false);
 select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a'),'tags:'||public.id('b')])$q$,'Native source refused');
 do $$begin if exists(select 1 from public.tag_suggestions where status<>'pending') or exists(select 1 from public.admin_review_decisions) then raise exception 'Partial batch committed';end if;end$$;
 set test.fail_member='';
+select set_config('test.noop_member',public.id('b')::text,false);
+select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a'),'tags:'||public.id('b')])$q$,'source decision is still pending');
+do $$begin if exists(select 1 from public.tag_suggestions where status<>'pending') or exists(select 1 from public.admin_review_decisions) then raise exception 'Silent source refusal left a partial batch';end if;end$$;
+set test.noop_member='';
 set test.fail_audit='yes';
 select public.expect_error($q$select public.decide_group('tags',array['tags:'||public.id('a')])$q$,'Audit failed');
 set test.fail_audit='no';

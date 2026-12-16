@@ -245,6 +245,9 @@ begin
    end if;
   end if;
  end loop;
+ if exists(select 1 from jsonb_array_elements(details->'members') x
+  where public.admin_review_item(x->>'queue_type',(x->>'id')::uuid) is not null)
+ then raise exception 'A source decision is still pending; nothing was saved';end if;
  for source_key in select distinct x->>'queue_type' from jsonb_array_elements(details->'members') x loop
   for chunk in select array_agg(id) ids from (
    select (x->>'id')::uuid id,(row_number() over(order by x->>'id')-1)/100 batch
