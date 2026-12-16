@@ -144,6 +144,10 @@ export const referenceContentTypes: Record<string, ContentTypeConfig> = {
     titleField: 'name',
     descriptionField: 'description',
     label: { singular: 'Cultural record', plural: 'Cultural records' },
+    publicPath: (row) =>
+      row.status === 'published' && row.slug
+        ? `/culture#${encodeURIComponent(String(row.slug))}`
+        : null,
     fields: [
       text('name', 'Name', true),
       text('slug', 'Slug', true),
@@ -331,6 +335,13 @@ export const referenceContentTypes: Record<string, ContentTypeConfig> = {
     imageField: 'artwork_url',
     icon: Newspaper,
     label: { singular: 'Publisher / podcast show', plural: 'Publishers & podcast shows' },
+    publicPath: (row) =>
+      row.feed_type === 'podcast' &&
+      row.is_active === true &&
+      Number(row.episode_count) > 0 &&
+      row.slug
+        ? `/podcasts/${row.slug}`
+        : null,
     fields: [
       text('name', 'Name', true),
       text('slug', 'Slug'),

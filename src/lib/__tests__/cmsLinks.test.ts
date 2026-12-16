@@ -53,6 +53,16 @@ const PAGELESS = [
   // is NO `/competitions/:slug`, so a single competition row has nowhere to
   // link to and `livePath` must return null rather than fabricate one.
   'competitions',
+  // Detail records are embedded in competition and culture pages.
+  'competition_editions',
+  'competition_entrants',
+  'competition_episodes',
+  'competition_episode_results',
+  'cultural_sources',
+  'cultural_variants',
+  'cultural_claims',
+  'cultural_edges',
+  'cultural_assignments',
 ];
 
 describe('cmsEditPath', () => {
@@ -116,6 +126,18 @@ describe('livePath', () => {
     // the lookup lowercases; groups are id-keyed, not slug-keyed.
     expect(livePath('unified_tags', { slug: 'Bear-Bar', status: 'active' })).toBe('/tags/bear-bar');
     expect(livePath('community_groups', { id: 'g-1', slug: 'ignored' })).toBe('/meet/groups/g-1');
+  });
+
+  it('links published cultural records and active podcast shows to their real pages', () => {
+    expect(livePath('cultural_nodes', { slug: 'rainbow-flag', status: 'published' })).toBe(
+      '/culture#rainbow-flag',
+    );
+    expect(livePath('cultural_nodes', { slug: 'rainbow-flag', status: 'draft' })).toBeNull();
+    const show = { slug: 'sample-show', feed_type: 'podcast', is_active: true, episode_count: 1 };
+    expect(livePath('news_sources', show)).toBe('/podcasts/sample-show');
+    expect(livePath('news_sources', { ...show, is_active: false })).toBeNull();
+    expect(livePath('news_sources', { ...show, feed_type: 'news' })).toBeNull();
+    expect(livePath('news_sources', { ...show, episode_count: 0 })).toBeNull();
   });
 
   it('typesWithPublicPath and PAGELESS partition the registry', () => {

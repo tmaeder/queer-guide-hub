@@ -45,7 +45,6 @@ export const pageFields: FieldConfig[] = [
   },
   { name: 'category', label: 'Category', type: 'text', group: 'basic', filterable: true },
   { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'basic' },
-  { name: 'body_html', label: 'Body', type: 'richtext', group: 'basic', colSpan: 2 },
   {
     name: 'body_json',
     label: 'Structured page data',

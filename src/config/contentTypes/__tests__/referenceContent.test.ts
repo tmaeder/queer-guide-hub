@@ -33,6 +33,7 @@ describe('reference content management', () => {
       expect(field?.readOnly || field?.virtual).toBeFalsy();
     }
     expect(pageFields.find((field) => field.name === 'body_html')?.type).toBe('richtext');
+    expect(pageFields.filter((field) => field.name === 'body_html')).toHaveLength(1);
     expect(pageFields.find((field) => field.name === 'body_json')?.type).toBe('json');
   });
 
