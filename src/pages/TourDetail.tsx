@@ -4,7 +4,6 @@ import { useTourDetail } from '@/hooks/useTours';
 import { useTourPrice } from '@/hooks/useTourPrice';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
-import { SinglePage } from '@/components/transit/SinglePage';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { TourPhoto } from '@/components/events/TourPhoto';
 import { EventTourDetails } from '@/components/events/EventTourDetails';
@@ -12,7 +11,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { ErrorState, EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Compass } from '@/components/icons';
+import { Compass, ArrowLeft, ArrowUpRight, Calendar, MapPin, Clock } from '@/components/icons';
 import { localizedField } from '@/lib/localizeContent';
 import { tourSchedule, tourDestinationLabel, type TourDeparture } from '@/lib/tours';
 
@@ -33,51 +32,102 @@ function TourPage({ tour }: { tour: TourDeparture }) {
           : 'events.tour.datesPending',
     );
   return (
-    <SinglePage
-      type="event"
-      title={title}
-      eyebrow={<LocalizedLink to="/events/tours">{t('events.tour.title')}</LocalizedLink>}
-      lead={tour.source_name}
-      status={
-        past
-          ? t('events.tour.completed')
-          : !guide
-            ? t(`events.tour.status.${tour.booking_status}`)
-            : undefined
-      }
-      headerMedia={<TourPhoto tour={tour} />}
-      summary={
-        <div className="space-y-2">
-          <p className="font-semibold">{schedule}</p>
-          <p>
-            {tour.destinations
-              .map((value) => tourDestinationLabel(value, i18n.language || 'en', t))
-              .join(' · ')}
-          </p>
-          {!past && !guide && (
-            <p className="font-bold">
-              {price ? t('events.tour.priceFrom', { price }) : t('events.tour.priceOnRequest')}
-            </p>
-          )}
+    <PageContainer className="pb-16">
+      <LocalizedLink
+        to="/events/tours"
+        className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold no-underline hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden />
+        {t('events.tour.all')}
+      </LocalizedLink>
+      <header className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="overflow-hidden rounded-container bg-card pb-4">
+          <TourPhoto tour={tour} />
         </div>
-      }
-      action={
-        <Button asChild>
-          <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
-            {t(
-              guide
-                ? 'events.tour.readGuide'
-                : past
-                  ? 'events.tour.source'
-                  : 'events.tour.viewOperator',
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center gap-2 text-13 font-semibold">
+            <span className="rounded-element bg-card px-4 py-2">
+              {t(`events.tour.type.${tour.tour_type}`)}
+            </span>
+            <span className="text-muted-foreground">{tour.source_name}</span>
+          </div>
+          <h1 className="font-display text-4xl leading-tight tracking-tight text-balance md:text-6xl">
+            {title}
+          </h1>
+          <dl className="space-y-4 border-t border-border-hairline pt-6">
+            <div className="flex items-start gap-4">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+              <div>
+                <dt className="text-13 text-muted-foreground">{t('events.tour.destinations')}</dt>
+                <dd className="mt-1 font-semibold">
+                  {tour.destinations
+                    .map((value) => tourDestinationLabel(value, i18n.language || 'en', t))
+                    .join(' · ')}
+                </dd>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+              <div>
+                <dt className="text-13 text-muted-foreground">{t('events.tour.packageDates')}</dt>
+                <dd className="mt-1 font-semibold">{schedule}</dd>
+              </div>
+            </div>
+            {!!tour.duration_days && (
+              <div className="flex items-start gap-4">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+                <div>
+                  <dt className="text-13 text-muted-foreground">{t('events.tour.length')}</dt>
+                  <dd className="mt-1 font-semibold">
+                    {t('events.tour.days', { count: tour.duration_days })}
+                  </dd>
+                </div>
+              </div>
             )}
-          </a>
-        </Button>
-      }
-      body={
-        <section className="space-y-6">
-          <h2 className="text-title font-bold">{t('events.tour.details')}</h2>
-          <EventTourDetails tour={tour} bookingOpen={!past && !guide} />
+          </dl>
+        </div>
+      </header>
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <aside
+          className="space-y-6 rounded-container bg-card p-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-[calc(var(--header-pinned-bottom)+1rem)]"
+          aria-label={t('events.tour.booking')}
+        >
+          <div className="space-y-2">
+            <p className="text-13 font-semibold text-muted-foreground">{tour.source_name}</p>
+            <p className="text-2xl font-bold tracking-tight">
+              {past
+                ? t('events.tour.completed')
+                : guide
+                  ? t('events.tour.readGuide')
+                  : price
+                    ? t('events.tour.priceFrom', { price })
+                    : t('events.tour.priceOnRequest')}
+            </p>
+            {!past && !guide && (
+              <p className="text-sm text-muted-foreground">
+                {t(`events.tour.status.${tour.booking_status}`)}
+              </p>
+            )}
+          </div>
+          <Button asChild className="w-full">
+            <a href={tour.source_url} target="_blank" rel="noopener noreferrer">
+              {t(
+                guide
+                  ? 'events.tour.readGuide'
+                  : past
+                    ? 'events.tour.source'
+                    : 'events.tour.viewOperator',
+              )}
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+          </Button>
+          <p className="text-13 leading-relaxed text-muted-foreground">
+            {t('events.tour.checkOperator')}
+          </p>
+        </aside>
+        <section className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+          <h2 className="font-display text-3xl tracking-tight">{t('events.tour.details')}</h2>
+          <EventTourDetails tour={tour} bookingOpen={!past && !guide} presentation="editorial" />
           {tour.event_slug && (
             <Button asChild variant="outline">
               <LocalizedLink to={`/events/${tour.event_slug}`}>
@@ -86,8 +136,8 @@ function TourPage({ tour }: { tour: TourDeparture }) {
             </Button>
           )}
         </section>
-      }
-    />
+      </div>
+    </PageContainer>
   );
 }
 
@@ -119,7 +169,14 @@ export default function TourDetail() {
   if (query.isLoading)
     return (
       <PageContainer>
-        <Skeleton className="my-8 h-64" />
+        <div className="grid gap-8 lg:grid-cols-2" aria-busy="true">
+          <Skeleton className="aspect-video rounded-container" />
+          <div className="space-y-6">
+            <Skeleton className="h-8 w-1/3" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-8 w-2/3" />
+          </div>
+        </div>
       </PageContainer>
     );
   if (query.isError)
