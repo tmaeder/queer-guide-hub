@@ -2,6 +2,7 @@
 -- lock order. Locale reviews must not go stale when another locale is written.
 begin;
 set local lock_timeout='5s';
+set local search_path='';
 
 -- Keep native rows typed. Serializing every case and then decoding every
 -- column made grouping exceed the authenticated request budget.
@@ -52,7 +53,17 @@ declare d text;
  case_anchor text:=$a$ target_id:=(spec->>'entity_id')::uuid;$a$;
  fingerprint_anchor text:=$a$ fp:=md5(jsonb_build_array(spec,members,target-'updated_at')::text);$a$;
  worklist_anchor text:='WITH search_candidates AS MATERIALIZED (';
+ detail_anchor text:='from api_private.admin_review_grouped_worklist where id=p_group_id';
 begin
+ -- The same projection with its group predicate pushed before job hydration.
+ -- Decisions re-read this snapshot twice; rebuilding every group exceeds the
+ -- authenticated statement budget even for a small batch.
+ d:=pg_get_viewdef('api_private.admin_review_grouped_worklist'::regclass,true);
+ if position('WHERE c.source_keys <@' in d)=0 then raise exception 'Grouped source filter changed';end if;
+ d:=replace(d,'WHERE c.source_keys <@',
+  $a$WHERE c.family='record' and md5('review-group:'||(api_private.review_proposal_group_spec(c.item)->>'key'))::uuid=p_group_id AND c.source_keys <@$a$);
+ execute format($a$create function api_private.review_proposal_group_worklist(p_group_id uuid)
+  returns setof public.admin_review_case_worklist language sql stable set search_path='' as %L$a$,d);
  d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.decide_admin_review_group(uuid,text,text[],text,jsonb,jsonb)'::regprocedure),
   '/\*.*?\*/','','gs'),'--[^\n]*','','g');
  if position(case_anchor in d)=0 then raise exception 'Grouped decision lock contract changed';end if;
@@ -68,7 +79,9 @@ begin
 $a$);
  d:=regexp_replace(regexp_replace(pg_get_functiondef('api_private.get_admin_review_group_details(uuid)'::regprocedure),
   '/\*.*?\*/','','gs'),'--[^\n]*','','g');
- if position(fingerprint_anchor in d)=0 then raise exception 'Grouped review fingerprint contract changed';end if;
+ if position(fingerprint_anchor in d)=0 or position(detail_anchor in d)=0
+ then raise exception 'Grouped review fingerprint contract changed';end if;
+ d:=replace(d,detail_anchor,'from api_private.review_proposal_group_worklist(p_group_id) where id=p_group_id');
  execute replace(d,fingerprint_anchor,$a$
  if spec->>'kind'='translations' and jsonb_typeof(target)='object' then
   select jsonb_object_agg(entry.key,case
@@ -88,5 +101,6 @@ $a$||fingerprint_anchor);
  execute replace(d,worklist_anchor,
   'WITH grouped_snapshot AS MATERIALIZED (SELECT * FROM api_private.admin_review_grouped_worklist), search_candidates AS MATERIALIZED (');
 end $patch$;
+revoke all on function api_private.review_proposal_group_worklist(uuid) from public,anon,authenticated;
 notify pgrst,'reload schema';
 commit;
