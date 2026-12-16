@@ -25,7 +25,7 @@ from public.venues v join _entity_sources s on s.venue_id=v.id
 where s.kind is not null
  and coalesce(v.enrichment_status#>>'{nonvenue_candidate,status}','')<>'rejected'
  and (s.kind in ('event','event_series') or (
-  v.category in ('community_center','other')
+  (v.category in ('community_center','other') or s.source_slug='lavenderatlas')
   and (public.normalize_name(v.address)=public.normalize_name(v.city)
    or nullif(btrim(v.address),'') is null
    or v.address ~* 'no public (office|address)|no (fixed|public) (premises|location|office)|operates remotely|online platform|rotating venues|various venues'
@@ -82,7 +82,7 @@ where kind='organization' and organization_id is null;
 insert into public.organizations(id,name,slug,roles,status,website,website_domain,city_id,country_id,
  description,email,phone,logo_url,images,tags,target_groups,safety_gated,primary_venue_id,field_provenance)
 select n.organization_id,v.name,public.generate_slug(v.name)||'-identity-'||v.id,
- array['community'],case when v.review_status='approved' then 'active' else 'draft' end,
+ array[case when v.description ~* '\mevents? production company\M' then 'organizer' else 'community' end],case when v.review_status='approved' then 'active' else 'draft' end,
  v.website,public.org_normalize_domain(v.website),v.city_id,v.country_id,v.description,v.email,v.phone,
  v.logo_url,coalesce(v.images,'{}'),coalesce(v.tags,'{}'),coalesce(v.target_groups,'{}'),v.safety_gated,null,
  jsonb_build_object('identity',jsonb_build_object('source','directory_entity_repair','venue_id',v.id,'at',now()))
@@ -95,7 +95,7 @@ select distinct on(st.source_name,st.source_entity_id) st.id,n.id venue_id,
  n.kind,n.organization_id,to_jsonb(st) before_row,
  (st.normalized_data-'category')||jsonb_build_object('entityType',case when n.kind='organization' then 'organization' else 'event' end,
  'metadata',coalesce(st.normalized_data->'metadata','{}')||jsonb_build_object('entity_type_repair','directory_entity_repair')||
-  case when n.kind='organization' then jsonb_build_object('roles',jsonb_build_array('community'))
+  case when n.kind='organization' then jsonb_build_object('roles',jsonb_build_array(case when n.before_row->>'description' ~* '\mevents? production company\M' then 'organizer' else 'community' end))
   else jsonb_build_object('import_note','Undated event series requires occurrence review; no dates inferred.') end) normalized,
  (select (array_agg(distinct es.event_id))[1] from public.event_sources es where es.source_slug=st.source_name and es.source_entity_id=st.source_entity_id
   having count(distinct es.event_id)=1) event_id
@@ -153,7 +153,7 @@ update public.venues v set review_status='archived',seo_indexable=false,needs_at
 from _entity_nonvenues n where n.id=v.id;
 
 update public.organizations o set
- roles=(select array_agg(distinct role order by role) from unnest(coalesce(o.roles,'{}')||(select array_agg(distinct case when n.kind='organization' then 'community' else 'organizer' end) from _entity_nonvenues n where n.organization_id=o.id)) role
+ roles=(select array_agg(distinct role order by role) from unnest(coalesce(o.roles,'{}')||(select array_agg(distinct case when n.kind='organization' and coalesce(n.before_row->>'description','') !~* '\mevents? production company\M' then 'community' else 'organizer' end) from _entity_nonvenues n where n.organization_id=o.id)) role
   where role<>'venue' or exists(select 1 from public.venues v where v.organization_id=o.id and v.duplicate_of_id is null and v.review_status<>'archived')),
  primary_venue_id=case when exists(select 1 from public.venues v where v.id=o.primary_venue_id and v.duplicate_of_id is null and v.review_status<>'archived') then o.primary_venue_id
   else (select v.id from public.venues v where v.organization_id=o.id and v.duplicate_of_id is null and v.review_status='approved' and v.closed_at is null order by v.created_at,v.id limit 1) end,

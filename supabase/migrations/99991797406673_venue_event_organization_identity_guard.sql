@@ -23,6 +23,11 @@ begin
   return 'event_series';
  end if;
  if source<>'lavenderatlas' then return null; end if;
+ subject := lower((regexp_match(left(description,180),
+  '\m(party collective|events? production company|nonprofit|organization|association|collective|bar|pub|nightclub|venue|club|party)\M','i'))[1]);
+ if subject in ('event production company','events production company','nonprofit','organization','association','collective') then
+  return 'organization';
+ end if;
  if r->>'_kind'='event' or nullif(r->>'start_date','') is not null then return 'event'; end if;
  -- A bar hosting parties stays a bar. Only classify a listing whose subject
  -- is an event, with recurrence or an explicitly named host in its source.

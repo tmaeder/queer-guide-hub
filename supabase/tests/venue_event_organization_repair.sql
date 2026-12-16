@@ -27,14 +27,14 @@ create table ingestion_staging(id uuid primary key,source_name text,source_entit
  disposition text,review_status text,ai_validation_status text,enriched_data jsonb,updated_at timestamptz default now(),error_message text);
 create unique index staging_source_payload on ingestion_staging(source_name,source_entity_id,payload_hash);
 create table fixture(n int,v uuid,o uuid,old_venue jsonb,old_org jsonb);
-insert into fixture select n,md5('v'||n)::uuid,md5('o'||n)::uuid,null,null from generate_series(1,13)n;
+insert into fixture select n,md5('v'||n)::uuid,md5('o'||n)::uuid,null,null from generate_series(1,14)n;
 insert into venues(id,name,category,city,country,city_id,country_id,address,description,organization_id)
  select v,case n when 3 then 'Rainbow Community Centre' when 4 then 'Foundation Room' when 5 then 'Buttons'
- when 6 then 'Real Club' else 'Rainbow Association '||n end,
- case when n in(4,5,6)then 'club' else 'community_center' end,'Berlin','DE',md5('Berlin')::uuid,md5('DE')::uuid,
+ when 6 then 'Real Club' when 14 then 'Party Producer' else 'Rainbow Association '||n end,
+ case when n in(4,5,6,14)then 'club' else 'community_center' end,'Berlin','DE',md5('Berlin')::uuid,md5('DE')::uuid,
  case when n in(3,4,6,8)then '12 Main Street' else 'Berlin' end,
  case when n=5 then 'Beloved queer techno party series at about blank.'
- when n=6 then 'Busy gay club with a recurring monthly party.' end,
+ when n=6 then 'Busy gay club with a recurring monthly party.' when n=14 then 'Berlin-based LGBTQ+ events production company running parties at rotating venues.' end,
  case when n in(1,5,10)then o end from fixture;
 update venues set safety_gated=true,email='private@example.org' where id=(select v from fixture where n=2);
 update venues set enrichment_status='{"nonvenue_candidate":{"status":"rejected"}}' where id=(select v from fixture where n=12);
@@ -48,10 +48,10 @@ insert into organizations(id,name,roles,city_id,country_id,field_provenance)
  select md5('other-owner')::uuid,'Conflicting identity',array['community'],md5('Berlin')::uuid,md5('DE')::uuid,
  jsonb_build_object('gayout',jsonb_build_object('source_id','/europe/germany/berlin/organizations/org-10'));
 insert into venue_sources
- select md5('s'||f.n)::uuid,v,case when n in(5,6)then 'lavenderatlas' else 'gayout' end,
- case when n in(5,6)then md5('s'||f.n)::text else '/europe/germany/berlin/'||case when n=4 then 'bars/bar-' else 'organizations/org-' end||n end,
- case when n in(5,6)then 'https://www.lavenderatlas.com/berlin/record-'||n else 'https://www.gayout.com/europe/germany/berlin/'||case when n=4 then 'bars/bar-' else 'organizations/org-' end||n end,
- jsonb_build_object('raw',case when n in(5,6)then jsonb_build_object('description',v.description,'categories',jsonb_build_array('clubs-parties'))else '{}'::jsonb end,
+ select md5('s'||f.n)::uuid,v,case when n in(5,6,14)then 'lavenderatlas' else 'gayout' end,
+ case when n in(5,6,14)then md5('s'||f.n)::text else '/europe/germany/berlin/'||case when n=4 then 'bars/bar-' else 'organizations/org-' end||n end,
+ case when n in(5,6,14)then 'https://www.lavenderatlas.com/berlin/record-'||n else 'https://www.gayout.com/europe/germany/berlin/'||case when n=4 then 'bars/bar-' else 'organizations/org-' end||n end,
+ jsonb_build_object('raw',case when n in(5,6,14)then jsonb_build_object('description',v.description,'categories',jsonb_build_array('clubs-parties'))else '{}'::jsonb end,
  'normalized',jsonb_build_object('entityType','venue'))
  from fixture f join venues v on v.id=f.v where n<>13;
 insert into venue_sources values(md5('independent')::uuid,(select v from fixture where n=7),'google','google-place','https://maps.example/real-centre','{}');
@@ -73,13 +73,13 @@ declare f record;venue_record venues;org_record organizations;st ingestion_stagi
 begin
  for f in select * from fixture loop
   select * into venue_record from venues where id=f.v;
-  if f.n in(1,2,5,9) then
+  if f.n in(1,2,5,9,14) then
    if venue_record.review_status<>'archived' or venue_record.seo_indexable then raise exception 'False venue still published: %',f.n; end if;
    if venue_record.enrichment_status#>'{directory_entity_repair,before}' is distinct from f.old_venue then raise exception 'Venue snapshot missing: %',f.n;end if;
   elsif f.n<>13 and venue_record.review_status<>'approved' then raise exception 'Real or ambiguous venue altered: %',f.n;end if;
-  if f.n in(1,2,9)then
+  if f.n in(1,2,9,14)then
    select * into strict org_record from organizations where id=venue_record.organization_id;
-   if not org_record.roles@>array['community']or org_record.roles@>array['venue']or org_record.primary_venue_id is not null then raise exception 'False location still on identity: %',f.n;end if;
+   if not org_record.roles@>array[case when f.n=14 then 'organizer' else 'community' end]or org_record.roles@>array['venue']or org_record.primary_venue_id is not null then raise exception 'False location still on identity: %',f.n;end if;
    if f.n in(1,9)and org_record.id<>f.o then raise exception 'Existing identity replaced';end if;
    if f.n=2 and (not org_record.safety_gated or org_record.email<>'private@example.org')then raise exception 'Safety/contact lost';end if;
   end if;
