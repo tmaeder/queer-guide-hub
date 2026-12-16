@@ -1,5 +1,5 @@
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
@@ -202,6 +202,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
   };
 
   // ---- Upload state
+  const photoRequest = useRef<AbortController | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -213,6 +214,8 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       if (cropSrc) URL.revokeObjectURL(cropSrc);
     };
   }, [cropSrc]);
+
+  useEffect(() => () => photoRequest.current?.abort(), []);
 
   const resetCrop = () => {
     setCropPixels(null);
@@ -249,6 +252,38 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
     });
 
   // ---------- Upload path ----------
+  const editCurrentPhoto = async () => {
+    if (!currentUrl || busy) return;
+    const controller = new AbortController();
+    photoRequest.current = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]);
+    setBusy(true);
+    try {
+      const response = await fetch(currentUrl, { signal, credentials: 'omit', cache: 'no-store' });
+      if (!response.ok) throw new Error('Image unavailable');
+      const blob = await response.blob();
+      if (signal.aborted) return;
+      if (!blob.type.startsWith('image/')) throw new Error('Not an image');
+      if (blob.size > MAX_SOURCE_BYTES) {
+        fail(t('settings.avatar.tooLarge', { defaultValue: 'Image too large (max 15 MB).' }));
+        return;
+      }
+      setCropSrc(URL.createObjectURL(blob));
+      resetCrop();
+    } catch {
+      if (!controller.signal.aborted) {
+        fail(
+          t('settings.avatar.upload.loadFailed', {
+            defaultValue: "Couldn't load current photo. Try again.",
+          }),
+        );
+      }
+    } finally {
+      photoRequest.current = null;
+      setBusy(false);
+    }
+  };
+
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -410,6 +445,12 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
 
         {/* ---------- Upload ---------- */}
         <TabsContent value="upload" className="mt-4 flex flex-col gap-4">
+          {currentUrl && !cropSrc && (
+            <Button type="button" variant="outline" onClick={editCurrentPhoto} disabled={busy}>
+              {busy && <TrackLoader size={16} className="mr-2" />}
+              {t('settings.avatar.upload.editCurrent', { defaultValue: 'Edit current photo' })}
+            </Button>
+          )}
           {/* The dropzone takes `border-input`, NOT `border-muted-foreground`: an
               UNLAYERED de-caging rule in index.css forces
               `border-color: transparent !important` on everything carrying

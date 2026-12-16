@@ -5401,7 +5401,9 @@
         "drag": "Arrasta a foto para a reposicionar. Ajusta o zoom ou roda-a.",
         "rotate": "Rodar",
         "reset": "Repor",
-        "change": "Alterar foto"
+        "change": "Alterar foto",
+        "editCurrent": "Editar foto atual",
+        "loadFailed": "Não foi possível carregar a foto atual. Tenta novamente."
       },
       "create": {
         "style": "Estilo",
