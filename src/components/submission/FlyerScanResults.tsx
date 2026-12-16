@@ -6,6 +6,7 @@
  * The whole selection is submitted in one action.
  */
 
+import { dateInputProps } from '@/lib/scanDateInput';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { AlertTriangle, Check, ChevronDown, ChevronUp, FileText, Link2, X } from '@/components/icons';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Link2,
+  X,
+} from '@/components/icons';
 import { WatchSiteControl } from '@/components/submission/WatchSiteControl';
 import {
   corroboratedVenueId,
@@ -53,6 +62,7 @@ const EDITABLE: Record<DetectedType, Array<{ key: string; label: string }>> = {
   event: [
     { key: 'title', label: 'Title' },
     { key: 'start_date', label: 'Start' },
+    { key: 'end_date', label: 'End' },
     { key: 'venue_name', label: 'Venue' },
     { key: 'city', label: 'City' },
   ],
@@ -96,6 +106,8 @@ interface ItemDraft {
   enrich: { id: string; table: string } | null;
   edits: Record<string, string>;
 }
+
+const DATE_KEYS = new Set(['start_date', 'end_date']);
 
 function fieldString(item: FlyerScanItem, key: string, type?: DetectedType): string {
   const v = scanField(item, key, !!type && type !== item.detected_type)?.value;
@@ -324,7 +336,9 @@ function ItemRow({
                   {label}
                 </span>
                 <Input
-                  value={draft.edits[key] ?? fieldString(item, key, draft.type)}
+                  {...(DATE_KEYS.has(key)
+                    ? dateInputProps(draft.edits[key] ?? fieldString(item, key, draft.type))
+                    : { value: draft.edits[key] ?? fieldString(item, key, draft.type) })}
                   onChange={(e) => update({ edits: { ...draft.edits, [key]: e.target.value } })}
                   className="h-8 text-sm"
                 />
@@ -438,7 +452,8 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
   const multipleFiles = results.length > 1;
   const includedCount = Object.values(drafts).filter((d) => d.included).length;
   const noLocationCount = allItems.filter(
-    (a) => drafts[a.key]?.included && eventLacksLocation(buildRowFor(a.item, a.result, drafts[a.key])),
+    (a) =>
+      drafts[a.key]?.included && eventLacksLocation(buildRowFor(a.item, a.result, drafts[a.key])),
   ).length;
   // A pasted-link scan stores the URL in source_file — offer to watch it.
   const watchUrl = results.find((r) => /^https?:\/\//i.test(r.source_file))?.source_file;
@@ -509,7 +524,10 @@ export function FlyerScanResults({ results, onSubmitBatch, onDismiss }: FlyerSca
 
         <div className="sticky bottom-0 mt-4 pt-4 bg-background">
           {noLocationCount > 0 && (
-            <p className="text-xs mb-2 flex items-center gap-1.5" data-testid="scan-no-location-summary">
+            <p
+              className="text-xs mb-2 flex items-center gap-1.5"
+              data-testid="scan-no-location-summary"
+            >
               <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
               {noLocationCount === 1
                 ? '1 event has no location and will be rejected. Add a city or choose a venue.'
