@@ -666,12 +666,56 @@ export function directionsHref(venue: Pick<VenueWithRelations, 'latitude' | 'lon
   return `https://www.google.com/maps/dir/?api=1&destination=${venue.latitude},${venue.longitude}`;
 }
 
+export function VenueCover({ venue }: { venue: VenueWithRelations }) {
+  const photo = venue.images?.find(isValidImageUrl);
+  const { data: cover } = useVenueCoverCredit(photo ? venue.id : null);
+  // Credit only the photo it belongs to.
+  const credit = cover && cover.url === photo ? cover : null;
+  if (!photo) return null;
+  return (
+    <figure className="m-0 min-w-0 overflow-hidden rounded-panel">
+      <Image
+        src={photo}
+        alt={venue.name}
+        aspect="card"
+        rounded="none"
+        priority
+        fallbackEntityType="venue"
+        fallbackKey={venue.id}
+        fallbackArtwork={
+          venue.logo_url ? (
+            <div className="flex h-full items-center justify-center">
+              <BrandMark
+                name={venue.name}
+                logoUrl={venue.logo_url}
+                onInk={Boolean(venue.logo_on_ink)}
+                className="size-24"
+              />
+            </div>
+          ) : undefined
+        }
+        sizes="(min-width: 1024px) 46vw, (min-width: 768px) 45vw, 92vw"
+      />
+      {credit && (
+        <figcaption className="bg-card p-4">
+          <ImageCredit
+            attribution={credit.attribution}
+            license={credit.license}
+            source={credit.source}
+          />
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 /** The story and visit links share the opening with real venue imagery. */
 export function VenueBodyLead({
   venue,
   hasLocation,
   hasHours,
   nextEvent,
+  showMedia = true,
   children,
 }: {
   venue: VenueWithRelations;
@@ -679,12 +723,10 @@ export function VenueBodyLead({
   hasHours?: boolean;
   nextEvent?: Database['public']['Tables']['events']['Row'];
   children?: ReactNode;
+  showMedia?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const photo = venue.images?.find(isValidImageUrl);
-  const { data: cover } = useVenueCoverCredit(photo ? venue.id : null);
-  // Credit only the photo it belongs to.
-  const credit = cover && cover.url === photo ? cover : null;
   if (!photo && !venue.logo_url && !hasLocation && !hasHours && !nextEvent && !children)
     return null;
 
@@ -702,7 +744,9 @@ export function VenueBodyLead({
 
   return (
     <div
-      className={photo ? 'grid min-w-0 gap-4 md:grid-cols-2 md:items-start md:gap-6' : 'min-w-0'}
+      className={
+        showMedia && photo ? 'grid min-w-0 gap-8 md:grid-cols-2 md:items-start' : 'min-w-0'
+      }
     >
       <div className="min-w-0 space-y-4">
         {!photo && venue.logo_url && (
@@ -731,41 +775,7 @@ export function VenueBodyLead({
           </LocalizedLink>
         )}
       </div>
-      {photo && (
-        <figure className="m-0 min-w-0 overflow-hidden rounded-panel">
-          <Image
-            src={photo}
-            alt={venue.name}
-            aspect="card"
-            rounded="none"
-            priority
-            fallbackEntityType="venue"
-            fallbackKey={venue.id}
-            fallbackArtwork={
-              venue.logo_url ? (
-                <div className="flex h-full items-center justify-center">
-                  <BrandMark
-                    name={venue.name}
-                    logoUrl={venue.logo_url}
-                    onInk={Boolean(venue.logo_on_ink)}
-                    className="size-24"
-                  />
-                </div>
-              ) : undefined
-            }
-            sizes="(min-width: 1024px) 32vw, (min-width: 768px) 45vw, 92vw"
-          />
-          {credit && (
-            <figcaption className="px-1 pt-1">
-              <ImageCredit
-                attribution={credit.attribution}
-                license={credit.license}
-                source={credit.source}
-              />
-            </figcaption>
-          )}
-        </figure>
-      )}
+      {showMedia && photo && <VenueCover venue={venue} />}
     </div>
   );
 }

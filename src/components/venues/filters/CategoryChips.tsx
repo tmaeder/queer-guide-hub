@@ -11,6 +11,7 @@ const PRIMARY_COUNT = 8;
 
 interface CategoryChipsProps {
   category: string;
+  compact?: boolean;
   onCategoryClick: (cat: string) => void;
 }
 
@@ -19,7 +20,7 @@ interface CategoryChipsProps {
  * presets): icon + sentence-case label, an "All" chip first. Wraps at every
  * width: a scrolling row clipped chips mid-label at the card edges.
  */
-export function CategoryChips({ category, onCategoryClick }: CategoryChipsProps) {
+export function CategoryChips({ category, onCategoryClick, compact = false }: CategoryChipsProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
 
@@ -38,7 +39,7 @@ export function CategoryChips({ category, onCategoryClick }: CategoryChipsProps)
   // behind "More" so 17 chips do not cost two rows above every result.
   const shown = expanded
     ? visible
-    : visible.filter((o, i) => i < PRIMARY_COUNT || o.value === category);
+    : visible.filter((o, i) => i < (compact ? 3 : PRIMARY_COUNT) || o.value === category);
   const hidden = visible.length - shown.length;
 
   return (
