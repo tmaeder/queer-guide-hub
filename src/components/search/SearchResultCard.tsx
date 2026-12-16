@@ -26,7 +26,7 @@ import { BoostReasonBadge } from './BoostReasonBadge';
 import { SearchFeedbackButtons } from './SearchFeedbackButtons';
 import { QuietAddToTripButton } from '@/components/trips/QuietAddToTripButton';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   venue: Building2,

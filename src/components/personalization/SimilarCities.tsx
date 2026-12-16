@@ -5,7 +5,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Card, CardContent } from '@/components/ui/card';
 import { fetchSimilarCitiesPool, fetchSameCountryCities } from '@/hooks/useSimilarCities';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 interface SimilarCitiesProps {
   cityId: string;
