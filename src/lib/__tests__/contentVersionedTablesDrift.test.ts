@@ -2,9 +2,9 @@
  * The DB has to know which tables are versioned — the trigger reads its own
  * configuration from `content_versioned_tables`, the revert RPC refuses any
  * table absent from it, and the sentinel fails when a registered table has no
- * trigger. That set is a mirror of `src/config/contentTypes`, and a mirror
- * that drifts silently is how a content type stops being versioned without
- * anyone noticing — which is the failure this whole feature exists to fix.
+ * trigger. Every `src/config/contentTypes` entry must be covered. The database
+ * also journals backend-only records whose editors are not registered yet;
+ * those extra entries do not remove revision coverage from an editor.
  *
  * Following the styleguideScopes precedent rather than the venueCategories
  * one: find the LATEST migration that defines the set instead of pinning a
@@ -49,7 +49,7 @@ function seededPairs(sql: string): Map<string, string> {
   return pairs;
 }
 
-describe('content_versioned_tables mirrors the content type registry', () => {
+describe('content_versioned_tables covers the content type registry', () => {
   const { file, sql } = latestSeedMigration();
   const seeded = seededPairs(sql);
 
@@ -67,7 +67,7 @@ describe('content_versioned_tables mirrors the content type registry', () => {
       inDb,
       `drift between src/config/contentTypes and ${file}. ` +
         `A registry key missing here is a content type whose edits are never recorded.`,
-    ).toEqual(inRegistry);
+    ).toEqual(expect.arrayContaining(inRegistry));
   });
 
   it('maps each key to the table the registry says it writes', () => {
