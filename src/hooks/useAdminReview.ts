@@ -11,6 +11,7 @@ import {
 } from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 import { hydrateReviewGuides } from '@/hooks/useTriageDetail';
+import { isNonRetryableError } from '@/utils/queryOptimizations';
 
 export interface ReviewItem extends TriageItem {
   source_label: string;
@@ -135,22 +136,29 @@ export function useAdminReview(filters: ReviewFilters) {
         p_page: filters.page,
         p_per_page: 50,
       };
+      const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
+      const groupedRetryKey = ['admin-review-grouped-read-retry-at', user?.id];
+      const useGrouped =
+        isWorklist && Date.now() >= (qc.getQueryData<number>(groupedRetryKey) ?? 0);
       let response = await untypedSupabase
         .rpc(
-          WORKLIST_SCOPES.includes(filters.scope)
-            ? 'get_admin_review_grouped_worklist'
+          isWorklist
+            ? useGrouped
+              ? 'get_admin_review_grouped_worklist'
+              : 'get_admin_review_worklist'
             : 'get_admin_review_queue',
           args,
         )
         .abortSignal(signal);
-      // Frontend and database deploy separately. Keep the existing queue usable
-      // until PostgREST exposes the new read RPC; never mask decision failures.
-      if (WORKLIST_SCOPES.includes(filters.scope) && response.error?.code === 'PGRST202') {
+      // Keep cases usable during deployment or grouped-read timeouts. Selected
+      // suggestions still open their full group; retry grouping after five minutes.
+      if (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? '')) {
+        qc.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
         response = await untypedSupabase.rpc('get_admin_review_worklist', args).abortSignal(signal);
       }
       const { data: rawData, error } = response;
       const data = rawData as ReviewPage | null;
-      if (error) throw new Error(error.message);
+      if (error) throw Object.assign(new Error(error.message), { code: error.code });
       if (!data) throw new Error('The review queue returned no data. Please retry.');
       const guideIds = data.items
         .filter(
@@ -210,6 +218,10 @@ export function useAdminReview(filters: ReviewFilters) {
       return data;
     },
     staleTime: 30_000,
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      (error as Error & { code?: string }).code !== '57014' &&
+      !isNonRetryableError(error),
     // The review worklist and queue snapshots are rebuilt every 10-15 min by cron;
     // polling every minute mostly re-read unchanged data on a CPU-bound database.
     refetchInterval: 5 * 60_000,
@@ -625,7 +637,8 @@ export function useSelectedReviewItem(
           'get_admin_review_group_for_item',
           { p_queue_type: item.queue_type, p_item_id: item.id },
         );
-        if (error && (!('code' in error) || error.code !== 'PGRST202')) throw new Error(error.message);
+        if (error && (!('code' in error) || error.code !== 'PGRST202'))
+          throw new Error(error.message);
         return data?.item ?? item;
       };
       if (source === 'review-group') {

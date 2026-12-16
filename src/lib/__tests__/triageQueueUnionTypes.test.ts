@@ -267,12 +267,13 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
     expect(spec).toContain("getByText('The review queue could not be loaded')");
   });
 
-  it('finds a real response item in the row component the page renders', () => {
+  it('matches the first response item in the accessible rendered review row', () => {
     expect(view).toContain('<ReviewListRow');
     expect(row).toContain('<button');
     expect(row).toContain('{item.title}</span>');
-    expect(spec).toContain("getByRole('button')");
-    expect(spec).toContain('filter({ hasText: data.items[0].title })');
+    expect(row).toContain('aria-label={`${item.title},');
+    expect(spec).toContain(".locator('button[aria-label]')");
+    expect(spec).toContain('expect(firstRow).toContainText(data.items[0].title)');
   });
 
   it('matches the empty state, which is a different DOM state from the error', () => {

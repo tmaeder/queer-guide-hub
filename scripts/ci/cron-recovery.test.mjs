@@ -4,6 +4,63 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dedupDecisionEntityType } from '../../supabase/functions/_shared/content-registry.ts';
 import { latestFunctionDefinition, withIsolatedPostgres } from './isolated-postgres.mjs';
 
+test('Resume restores only its schedule atomically, preserving role, terminal and queue ownership guards', () => withIsolatedPostgres((sql) => {
+  sql(`create schema api_private;create schema cron;create role anon;create role authenticated;
+    create type app_role as enum('admin','moderator','editor');
+    create table test_role_allowed(allowed boolean);insert into test_role_allowed values(true);
+    create function has_any_role_jwt(app_role[])returns boolean language sql stable as $$select allowed from public.test_role_allowed$$;
+    create table admin_automations(id uuid default gen_random_uuid(),slug text primary key,action jsonb,schedule text,
+      enabled boolean not null,lifecycle_state text,consecutive_failures int,updated_at timestamptz);
+    create table admin_automation_tracked_callers(fn_name text);
+    create table cron.job(jobid bigserial,jobname text unique,schedule text,command text,active boolean default true);
+    create function cron.schedule(text,text,text)returns bigint language plpgsql as $$declare result bigint;begin
+      if $2='invalid' then raise exception 'invalid schedule';end if;
+      insert into cron.job(jobname,schedule,command)values($1,$2,$3)on conflict(jobname)
+        do update set schedule=$2,command=$3,active=true returning jobid into result;return result;end$$;
+    create function cron.unschedule(text)returns boolean language sql as $$with removed as(delete from cron.job where jobname=$1 returning 1)select exists(select 1 from removed)$$;
+    `);
+  sql(latestFunctionDefinition('public.admin_automation_effective_command'));
+  sql(latestFunctionDefinition('public.admin_automation_set_enabled','20261021174528')
+    .replace('public.admin_automation_set_enabled(', 'api_private.admin_automation_set_enabled('));
+  sql(latestFunctionDefinition('public.set_jev_review_enabled','99991797429275'));
+  sql(`revoke all on function public.set_jev_review_enabled(boolean) from public;
+    grant execute on function public.set_jev_review_enabled(boolean) to authenticated;`);
+  sql(`create function public.admin_automation_set_enabled(text,boolean)returns jsonb language sql as $$select api_private.admin_automation_set_enabled($1,$2)$$;
+    insert into admin_automations(slug,action,schedule,enabled,lifecycle_state,consecutive_failures)values
+      ('review_jev','{"type":"cron","jobname":"review_jev","command":"select public.job_enqueue_automation(''review_jev'')"}','4-59/5 * * * *',false,'auto_paused',3),
+      ('unrelated','{"type":"cron","command":"select 1"}','* * * * *',false,'paused',7),
+      ('queue-child','{"type":"queue_stage"}',null,false,'paused',2);`);
+  sql(`select public.admin_automation_set_enabled('review_jev',true)`);
+  assert.equal(sql(`select count(*)from cron.job`),'0','negative control: enabled registry row has no schedule');
+  sql(`update admin_automations set enabled=false,lifecycle_state='auto_paused',consecutive_failures=3 where slug='review_jev'`);
+  const name=readdirSync('supabase/migrations').find(f=>f.endsWith('_automation_resume_cron.sql'));
+  sql(readFileSync('supabase/migrations/'+name,'utf8'));
+  assert.equal(sql(`select not has_function_privilege('anon','public.set_jev_review_enabled(boolean)','execute')
+    and has_function_privilege('authenticated','public.set_jev_review_enabled(boolean)','execute')`),'t');
+  sql(`select public.set_jev_review_enabled(true)`);
+  assert.equal(sql(`select enabled and lifecycle_state='active' and consecutive_failures=0 from admin_automations where slug='review_jev'`),'t');
+  assert.equal(sql(`select schedule||':'||active from cron.job where jobname='review_jev'`),'4-59/5 * * * *:true');
+  assert.equal(sql(`select not enabled and consecutive_failures=7 from admin_automations where slug='unrelated'`),'t');
+  const job=sql(`select jobid from cron.job`);
+  sql(`select public.set_jev_review_enabled(true);select public.admin_automation_set_enabled('queue-child',true)`);
+  assert.equal(sql(`select jobid from cron.job`),job,'repeated resume must not add schedules; queue child keeps parent ownership');
+  sql(`select public.set_jev_review_enabled(false)`);
+  assert.equal(sql(`select count(*)from cron.job`),'0');
+  assert.equal(sql(`select not enabled and lifecycle_state='paused' from admin_automations where slug='review_jev'`),'t');
+  sql(`update test_role_allowed set allowed=false`);
+  assert.throws(()=>sql(`select public.set_jev_review_enabled(true)`),/unauthorized/);
+  sql(`update test_role_allowed set allowed=true`);
+  assert.throws(()=>sql(`select public.admin_automation_set_enabled('unknown',true)`),/unknown automation/);
+  for(const state of ['completed','retired','consolidated']){
+    sql(`update admin_automations set lifecycle_state='${state}' where slug='review_jev'`);
+    assert.throws(()=>sql(`select public.set_jev_review_enabled(true)`),/terminal automation/);
+  }
+  sql(`update admin_automations set lifecycle_state='paused',schedule='invalid',consecutive_failures=5 where slug='review_jev'`);
+  assert.throws(()=>sql(`select public.set_jev_review_enabled(true)`),/invalid schedule/);
+  assert.equal(sql(`select not enabled and lifecycle_state='paused' and consecutive_failures=5 from admin_automations where slug='review_jev'`),'t','failed scheduling must roll back registry update');
+  assert.equal(sql(`select count(*)from cron.job`),'0');
+}));
+
 test('reaper has bounded progress and retains response verdicts; Lavender preserves leases and source errors', () => withIsolatedPostgres((sql) => {
   sql(`create schema private;create schema net;create schema cron;
     create table admin_automation_runs(id bigint primary key,started_at timestamptz,status text,finished_at timestamptz,error text,summary jsonb);
