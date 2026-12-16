@@ -105,11 +105,6 @@ export function FlagSwatch({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const weights = flag.stripes.map((s) => s.weight ?? 1);
-  const totalWeight = weights.reduce((a, b) => a + b, 0);
-  // Pure prefix-sum so render mutates nothing: stripe i starts where the
-  // weights before it end.
-  const offsets = weights.map((_, i) => weights.slice(0, i).reduce((a, b) => a + b, 0));
 
   return (
     <svg
@@ -119,6 +114,21 @@ export function FlagSwatch({
       aria-label={decorative ? undefined : t(flag.nameKey, flag.nameEn)}
       aria-hidden={decorative || undefined}
     >
+      <FlagArtwork flag={flag} />
+    </svg>
+  );
+}
+
+/** Shared vector artwork for screen and printed stickers. */
+export function FlagArtwork({ flag }: { flag: PrideFlag }) {
+  const weights = flag.stripes.map((s) => s.weight ?? 1);
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  // Pure prefix-sum so render mutates nothing: stripe i starts where the
+  // weights before it end.
+  const offsets = weights.map((_, i) => weights.slice(0, i).reduce((a, b) => a + b, 0));
+
+  return (
+    <>
       {flag.stripes.map((stripe, i) => (
         <rect
           key={i}
@@ -130,6 +140,6 @@ export function FlagSwatch({
         />
       ))}
       <FlagOverlayShape flag={flag} />
-    </svg>
+    </>
   );
 }

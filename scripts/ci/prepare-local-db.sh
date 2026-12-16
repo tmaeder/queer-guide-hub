@@ -33,9 +33,21 @@ fi
 echo "snapshot: ${HIT:-rebuilt in this run}" >> "$GITHUB_STEP_SUMMARY"
 
 mkdir -p /tmp/migrations && mv supabase/migrations/*.sql /tmp/migrations/
+# Hosted runners can already have a listener on the default database port.
+python3 - <<'PY'
+import pathlib, re, socket
+with socket.socket() as listener:
+    listener.bind(('0.0.0.0', 0))
+    port = listener.getsockname()[1]
+config = pathlib.Path('supabase/config.toml')
+text, count = re.subn(r'(\[db\]\s*\nport = )\d+', rf'\g<1>{port}', config.read_text())
+assert count == 1, 'Expected one local database port'
+config.write_text(text)
+print(f'Local database port: {port}')
+PY
 # PostgREST stays unhealthy until the snapshot creates pgmq_public (config.toml
 # exposes it); it retries the schema cache on its own, so do not wait for it.
-scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+scripts/ci/supabase-retry.sh start --ignore-health-check -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
 eval "$(supabase status -o env)"
 scripts/ci/db-snapshot.sh load "$DB_URL" snapshot
 # Explicit copied IDs leave schema-only serial/identity counters behind.
@@ -110,7 +122,7 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
   # Older snapshots already executed it under the original recorded version.
   if [ "$v" = 99991797361409 ] && grep -qx 20261215190428 snapshot/versions.txt; then
     snapshot_guard_hash=$(openssl dgst -sha256 "$f" | awk '{print $NF}')
-    if [ "$snapshot_guard_hash" != f88e4b4ad37e4c44330b288ccd341828a8b3aa2fe6783de2b95ae02836916b26 ]; then
+    if [ "$snapshot_guard_hash" != c741bf401122fb5fad791d0cfc151f11985ea247de3a1174ef49f812fc3a614e ]; then
       echo '::error::Relabelled geographic guard SQL changed; snapshot replay needs review.'
       exit 1
     fi

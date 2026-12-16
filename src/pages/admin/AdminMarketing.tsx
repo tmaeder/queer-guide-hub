@@ -12,7 +12,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BarChart3, Handshake, Link2, QrCode, Search, Send, StickyNote } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { useFlyerCampaigns, useFlyerScanReport } from '@/hooks/useFlyerCampaigns';
-import { FLYER_KIND_LABEL, type FlyerCampaign, type FlyerDesign } from '@/lib/redirects/flyer';
+import {
+  FLYER_KIND_LABEL,
+  type FlyerCampaign,
+  type FlyerDesign,
+  type FlyerKind,
+  FLYER_KINDS,
+} from '@/lib/redirects/flyer';
+import { ReferenceStickerBuilder } from '@/components/admin/redirects/ReferenceStickerBuilder';
 import { cn } from '@/lib/utils';
 
 const DESIGN: Record<FlyerDesign, { label: string; dot: string }> = {
@@ -70,7 +77,10 @@ export default function AdminMarketing() {
   const rows = useMemo(() => campaigns.data ?? [], [campaigns.data]);
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
   const report = useFlyerScanReport(ids);
-  const [flyer, setFlyer] = useState<{ reprint?: FlyerReprint } | null>(null);
+  const [flyer, setFlyer] = useState<{ reprint?: FlyerReprint; initialKind?: FlyerKind } | null>(
+    null,
+  );
+  const [stickers, setStickers] = useState<'flags' | 'hanky' | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
 
   const cities = new Set(rows.map((row) => row.city).filter(Boolean)).size;
@@ -86,7 +96,7 @@ export default function AdminMarketing() {
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setFlyer({})}>
               <StickyNote size={16} aria-hidden />
-              Print flyers
+              Print templates
             </Button>
             <Button variant="outline" onClick={() => setLinkOpen(true)}>
               <Link2 size={16} aria-hidden />
@@ -96,11 +106,34 @@ export default function AdminMarketing() {
         }
       />
 
+      <section aria-labelledby="print-templates" className="mt-4 mb-8">
+        <h2 id="print-templates" className="font-sans text-title font-bold">
+          Print templates
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Flyers, stickers and posters with tracked QR codes. Standard FLYERALARM formats with
+          bleed.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {FLYER_KINDS.map((kind) => (
+            <Button key={kind} variant="outline" onClick={() => setFlyer({ initialKind: kind })}>
+              {FLYER_KIND_LABEL[kind]}
+            </Button>
+          ))}
+          <Button variant="outline" onClick={() => setStickers('flags')}>
+            Flag stickers
+          </Button>
+          <Button variant="outline" onClick={() => setStickers('hanky')}>
+            Hanky code stickers
+          </Button>
+        </div>
+      </section>
+
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="flyer-campaigns" className="min-w-0">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 id="flyer-campaigns" className="font-sans text-title font-bold">
-              Flyer campaigns
+              Print campaigns
             </h2>
             {rows.length > 0 && (
               <p className="text-sm tabular-nums text-muted-foreground">
@@ -113,14 +146,14 @@ export default function AdminMarketing() {
 
           {campaigns.isPending ? (
             <div className="space-y-2" aria-busy="true">
-              <span className="sr-only">Loading flyer campaigns</span>
+              <span className="sr-only">Loading print campaigns</span>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
           ) : campaigns.isError ? (
             <div role="alert" className="rounded-container bg-card p-6">
-              <p className="font-semibold">Flyer campaigns could not be loaded.</p>
+              <p className="font-semibold">Print campaigns could not be loaded.</p>
               <p className="mt-1 text-sm text-muted-foreground">{campaigns.error.message}</p>
               <Button variant="outline" className="mt-4" onClick={() => void campaigns.refetch()}>
                 Try again
@@ -128,14 +161,14 @@ export default function AdminMarketing() {
             </div>
           ) : rows.length === 0 ? (
             <AdminEmpty
-              noun="flyers"
+              noun="print campaigns"
               icon={StickyNote}
               className="rounded-container bg-card"
               description="Each print run gets its own tracked link for the city where it is handed out, so you can see which city scans."
               action={
                 <Button onClick={() => setFlyer({})}>
                   <StickyNote size={16} aria-hidden />
-                  Print your first flyer
+                  Print your first template
                 </Button>
               }
             />
@@ -224,7 +257,16 @@ export default function AdminMarketing() {
         </aside>
       </div>
 
-      {flyer && <RedirectFlyerBuilder reprint={flyer.reprint} onClose={() => setFlyer(null)} />}
+      {flyer && (
+        <RedirectFlyerBuilder
+          reprint={flyer.reprint}
+          initialKind={flyer.initialKind}
+          onClose={() => setFlyer(null)}
+        />
+      )}
+      {stickers && (
+        <ReferenceStickerBuilder collection={stickers} onClose={() => setStickers(null)} />
+      )}
       {linkOpen && <RedirectLinkBuilder seed={null} onClose={() => setLinkOpen(false)} />}
     </div>
   );

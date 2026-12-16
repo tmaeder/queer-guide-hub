@@ -57,6 +57,11 @@ export interface CruiseSailing {
   organization: { id: string; name: string; slug: string | null } | null;
   return_city: { id: string; name: string; slug: string | null } | null;
   ports: CruisePort[];
+  /**
+   * The same trip's other upcoming departures, oldest first. Absent on a
+   * backend that does not return it yet, which reads as none.
+   */
+  other_departures?: CruiseDeparture[];
 }
 
 export type PortRiskKind = 'death_confirmed' | 'death_possible' | 'criminalized';
@@ -354,6 +359,20 @@ export interface CruiseListItem {
   return_city: string | null;
   route: string[];
   high_risk_ports: number;
+  /**
+   * The same trip's other departures that pass the same filters, oldest
+   * first. list_cruises returns one item per trip; absent on a backend that
+   * does not group yet, which reads as none.
+   */
+  more_dates?: CruiseDeparture[];
+}
+
+/** Another departure of a listed trip. */
+export interface CruiseDeparture {
+  slug: string;
+  start_date: string;
+  end_date: string | null;
+  booking_status: CruiseBookingStatus;
 }
 
 export interface CruiseList {

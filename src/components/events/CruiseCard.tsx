@@ -15,6 +15,9 @@ import { formatSailingDates, type CruiseListItem } from '@/lib/cruise';
  * `past`: the sailing has ended (the archive). Price and booking status
  * describe nothing a reader can act on, so the card says "Sailed" instead.
  */
+/** Other departures shown as links before the rest collapse into "+N". */
+const MAX_DATE_LINKS = 6;
+
 export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; past?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language || 'en';
@@ -31,6 +34,13 @@ export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; p
         }).format(cruise.price_min)
       : null;
   const soldOut = cruise.booking_status === 'sold_out' || cruise.booking_status === 'waitlist';
+  const moreDates = cruise.more_dates ?? [];
+  const dateFmt = new Intl.DateTimeFormat(lang, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
   return (
     <CardHoverEffect>
@@ -69,6 +79,35 @@ export function CruiseCard({ cruise, past = false }: { cruise: CruiseListItem; p
             {t(`events.cruise.sailingType.${cruise.sailing_type}`)} ·{' '}
             {t(`events.cruise.crowd.${cruise.crowd}`)}
           </p>
+          {moreDates.length > 0 && (
+            // Links sit above the card's overlay link (z-10) so each date
+            // opens its own departure.
+            <div className="relative z-10 text-13">
+              <p className="text-muted-foreground">
+                {past
+                  ? t('events.cruise.moreDatesPast', 'Also sailed: {{n}}', {
+                      n: moreDates.length,
+                    })
+                  : t('events.cruise.moreDates', 'More dates: {{n}}', { n: moreDates.length })}
+              </p>
+              <ul className="flex flex-wrap gap-x-2">
+                {moreDates.slice(0, MAX_DATE_LINKS).map((d) => (
+                  <li key={d.slug}>
+                    <LocalizedLink to={`/events/${d.slug}`}>
+                      {dateFmt.format(new Date(d.start_date))}
+                    </LocalizedLink>
+                  </li>
+                ))}
+                {moreDates.length > MAX_DATE_LINKS && (
+                  <li className="text-muted-foreground">
+                    {t('events.cruise.moreDatesRest', '+{{n}} more', {
+                      n: moreDates.length - MAX_DATE_LINKS,
+                    })}
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
           {cruise.high_risk_ports > 0 && (
             <p className="inline-flex items-center gap-1 text-13 font-semibold">
               <ShieldAlert className="h-3.5 w-3.5 flex-shrink-0" aria-hidden />

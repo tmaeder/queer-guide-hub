@@ -1810,7 +1810,8 @@
         "going": "Chi partecipa",
         "programmeSiblings": "Resto del programma",
         "programme": "Programma",
-        "itinerary": "Itinerario"
+        "itinerary": "Itinerario",
+        "otherDates": "Altre date"
       },
       "calendar": "Calendario",
       "moreOptions": "Altre opzioni",
@@ -1979,7 +1980,10 @@
         "loadMore": "Carica altri viaggi",
         "loadMoreError": "Impossibile caricare altri viaggi."
       },
-      "sailed": "Conclusa"
+      "sailed": "Conclusa",
+      "moreDates": "Altre date: {{n}}",
+      "moreDatesPast": "Altre partenze: {{n}}",
+      "moreDatesRest": "+{{n}} altre"
     },
     "tour": {
       "title": "Tour",
@@ -5415,7 +5419,8 @@
       "emptyOwn": "Ancora nessuna foto. Appaiono sul tuo profilo accanto al tuo avatar.",
       "empty": "Ancora nessuna foto.",
       "open": "Apri foto",
-      "photoAlt": "Foto del membro"
+      "photoAlt": "Foto del membro",
+      "preparing": "Preparazione della foto…"
     },
     "travelPrefs": {
       "interests": {
