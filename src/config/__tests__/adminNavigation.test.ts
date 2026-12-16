@@ -294,8 +294,11 @@ describe('getRouteMinRole', () => {
       'cms_pages',
       'community_groups',
       'countries',
+      'cruises',
       'events',
       'feedback',
+      'festival_events',
+      'festivals',
       'guides',
       // Same tier as /admin/geography, where landmarks are created, and as the
       // RLS on geo_places / geo_landmark_profiles (admin, moderator, editor).
@@ -305,6 +308,7 @@ describe('getRouteMinRole', () => {
       'news_articles',
       'personalities',
       'queer_villages',
+      'tours',
       'unified_tags',
     ]);
   });

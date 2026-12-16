@@ -4,7 +4,8 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
-const { setField, transition, roles } = vi.hoisted(() => ({
+const { setField, transition, roles, editorInputs } = vi.hoisted(() => ({
+  editorInputs: vi.fn(),
   setField: vi.fn(),
   transition: vi.fn(),
   roles: { isAdmin: true, isModerator: false, loading: false },
@@ -82,37 +83,65 @@ vi.mock('@/hooks/useContentRevisions', () => ({
 vi.mock('@/components/cms/media/MediaPickerDialog', () => ({ default: () => null }));
 vi.mock('../EditorSidebar', () => ({ EditorSidebar: () => null }));
 vi.mock('@/hooks/useCMSEditor', () => ({
-  useCMSEditor: ({ itemId }: { itemId: string | null }) => ({
-    state: {
-      data: { body_html: '<p>Existing page text</p>' },
-      originalData: {},
-      isDirty: false,
-      itemId,
-      errors: {},
-      isSaving: false,
-      isLoading: false,
-      activeGroup: 'basic',
-    },
-    setField,
-    setFields: vi.fn(),
-    save: vi.fn(),
-    reset: vi.fn(),
-    refresh: vi.fn(),
-    setActiveGroup: vi.fn(),
-    updateMetadata: vi.fn(),
-    contentType: null,
-    loading: false,
-    onChange: vi.fn(),
-    onSave: vi.fn(),
-    onReset: vi.fn(),
-    metadata: null,
-    onUpdateMetadata: vi.fn(),
-  }),
+  useCMSEditor: (input: {
+    contentType: string;
+    itemId: string | null;
+    initialValues?: Record<string, unknown>;
+  }) => {
+    editorInputs(input);
+    const { itemId } = input;
+    return {
+      state: {
+        data: { body_html: '<p>Existing page text</p>' },
+        originalData: {},
+        isDirty: false,
+        itemId,
+        errors: {},
+        isSaving: false,
+        isLoading: false,
+        activeGroup: 'basic',
+      },
+      setField,
+      setFields: vi.fn(),
+      save: vi.fn(),
+      reset: vi.fn(),
+      refresh: vi.fn(),
+      setActiveGroup: vi.fn(),
+      updateMetadata: vi.fn(),
+      contentType: null,
+      loading: false,
+      onChange: vi.fn(),
+      onSave: vi.fn(),
+      onReset: vi.fn(),
+      metadata: null,
+      onUpdateMetadata: vi.fn(),
+    };
+  },
 }));
 
 import { CMSEditorLayout } from '../CMSEditorLayout';
 
 describe('CMSEditorLayout', () => {
+  it.each([
+    ['tours', 'tour'],
+    ['cruises', 'cruise'],
+    ['festival_events', 'festival'],
+  ])(
+    'creates %s through the Events editor with the correct default type',
+    (collection, eventType) => {
+      editorInputs.mockClear();
+      render(
+        <CMSEditorLayout contentType={collection} itemId={null} onClose={vi.fn()} />,
+        `/admin/content/${collection}`,
+      );
+      expect(editorInputs).toHaveBeenCalledWith(
+        expect.objectContaining({
+          contentType: 'events',
+          initialValues: expect.objectContaining({ event_type: eventType }),
+        }),
+      );
+    },
+  );
   beforeEach(() => {
     Object.assign(roles, { isAdmin: true, isModerator: false, loading: false });
     transition.mockClear();

@@ -36,6 +36,13 @@ export interface QueryBuilderLike<T = unknown> {
   or(filters: string, opts?: { referencedTable?: string }): T;
 }
 
+export function applyContentScope<T extends Pick<QueryBuilderLike<T>, 'or'>>(
+  query: T,
+  config: ContentTypeConfig,
+): T {
+  return config.listScope ? query.or(config.listScope) : query;
+}
+
 /** PostgREST treats `%` and `_` as wildcards; a user typing them means them literally. */
 function escapeLike(raw: string): string {
   return raw.replace(/[\\%_]/g, (m) => `\\${m}`);

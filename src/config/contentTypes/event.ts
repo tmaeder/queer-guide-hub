@@ -9,6 +9,15 @@ import { EVENT_TYPE_OPTIONS } from '@/lib/eventTypes';
 
 export const eventFields: FieldConfig[] = [
   {
+    name: 'festival_id',
+    label: 'Festival brand',
+    type: 'select',
+    group: 'basic',
+    filterable: true,
+    dynamicOptions: { table: 'festivals', valueColumn: 'id', labelColumn: 'name' },
+    helpText: 'Connect this edition to its recurring festival or Pride.',
+  },
+  {
     name: 'title',
     label: 'Title',
     type: 'text',
@@ -436,3 +445,34 @@ export const eventContentType: ContentTypeConfig = {
     },
   ],
 };
+
+export const eventCollectionContentTypes: Record<string, ContentTypeConfig> = Object.fromEntries(
+  [
+    { id: 'tours', singular: 'Tour', plural: 'Tours', type: 'tour', scope: 'event_type.eq.tour' },
+    {
+      id: 'cruises',
+      singular: 'Cruise',
+      plural: 'Cruises',
+      type: 'cruise',
+      scope: 'event_type.eq.cruise',
+    },
+    {
+      id: 'festival_events',
+      singular: 'Festival edition',
+      plural: 'Festivals',
+      type: 'festival',
+      scope: 'event_type.in.(festival,pride),festival_id.not.is.null',
+    },
+  ].map((collection) => [
+    collection.id,
+    {
+      ...eventContentType,
+      id: collection.id,
+      editorContentType: 'events',
+      label: { singular: collection.singular, plural: collection.plural },
+      listScope: collection.scope,
+      defaults: { ...eventContentType.defaults, event_type: collection.type },
+      admin: { ...eventContentType.admin, includeInAllContent: false },
+    },
+  ]),
+);

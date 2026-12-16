@@ -11,6 +11,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import {
   applyFilters,
+  applyContentScope,
   applyContentSearch,
   applySorts,
   applyArchivedView,
@@ -288,6 +289,7 @@ export function useContentListController({
       let query = supabase
         .from(ct.tableName as 'events')
         .select(embedded.select, countOnly ? { count: 'exact', head: true } : {});
+      query = applyContentScope(query, ct);
       if (!countOnly) {
         query = query.range(from, to);
         query = applySorts(query as never, sorts, resolveSortField) as typeof query;

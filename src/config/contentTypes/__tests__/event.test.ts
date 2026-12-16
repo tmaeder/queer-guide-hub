@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { eventContentType, eventFields } from '../event';
+import { eventContentType, eventFields, eventCollectionContentTypes } from '../event';
+import { toListItem } from '@/components/cms/ContentListPanel/types';
 import { getFieldGroups, getFieldGroupLabel } from '../index';
 
 const field = (name: string) => eventFields.find((f) => f.name === name)!;
 
 describe('event editor tasks', () => {
+  it.each([
+    ['tours', 'tour'],
+    ['cruises', 'cruise'],
+    ['festival_events', 'festival'],
+  ])('creates %s with the correct event type and canonical identity', (id, eventType) => {
+    const config = eventCollectionContentTypes[id];
+    expect(config.defaults?.event_type).toBe(eventType);
+    expect(config.editorContentType).toBe('events');
+    expect(config.admin?.includeInAllContent).toBe(false);
+    expect(config.lifecycle?.type).toBe('event');
+    expect(toListItem({ id: 'record', title: 'Title' }, config).contentType).toBe('events');
+  });
+  it('includes linked festival editions even when their event type is more specific', () => {
+    expect(eventCollectionContentTypes.festival_events.listScope).toContain(
+      'festival_id.not.is.null',
+    );
+    expect(field('festival_id').dynamicOptions?.table).toBe('festivals');
+  });
   it('names its tabs by task, in task order', () => {
     expect(getFieldGroups('events').map((g) => getFieldGroupLabel('events', g))).toEqual([
       'When & programme',

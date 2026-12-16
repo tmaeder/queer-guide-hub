@@ -307,6 +307,10 @@ export interface MergeCapability {
 }
 
 export interface ContentTypeConfig {
+  /** Canonical editor identity for a collection sharing another type's records. */
+  editorContentType?: string;
+  /** Fixed PostgREST OR predicate; combined with every user filter and export. */
+  listScope?: string;
   /** Omit actor columns on vocabularies without created_by. */
   writeCreatedBy?: boolean;
   createdByColumn?: string;

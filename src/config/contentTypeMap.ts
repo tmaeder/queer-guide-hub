@@ -13,7 +13,17 @@ const GROUPS: Record<string, string[]> = {
     'venue_services',
     'accessibility_attributes',
   ],
-  Events: ['events', 'event_types', 'event_categories', 'event_amenities', 'event_services'],
+  Events: [
+    'events',
+    'tours',
+    'cruises',
+    'festival_events',
+    'festivals',
+    'event_types',
+    'event_categories',
+    'event_amenities',
+    'event_services',
+  ],
   'People & community': [
     'personalities',
     'organizations',
@@ -78,7 +88,9 @@ export interface ContentTypeRelationship {
 export function getContentTypeRelationships(
   types: ContentTypeConfig[] = Object.values(contentTypeRegistry),
 ): ContentTypeRelationship[] {
-  const byTable = new Map(types.map((type) => [type.tableName, type.id]));
+  const byTable = new Map(
+    types.filter((type) => !type.editorContentType).map((type) => [type.tableName, type.id]),
+  );
   const aliases: Record<string, string> = {
     cms_competition_entrants: 'competition_entrants',
     cms_competition_episodes: 'competition_episodes',

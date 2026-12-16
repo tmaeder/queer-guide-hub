@@ -20,6 +20,7 @@ import {
 } from '@/utils/excelExport';
 import { exportToCsv } from '@/utils/csvExport';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { applyContentScope } from './filterOps';
 
 type Row = Record<string, unknown>;
 
@@ -100,10 +101,11 @@ export async function fetchContentRows(config: ContentTypeConfig) {
     { column: config.titleField, ascending: true },
     1000,
     <Q>(query: Q): Q =>
-      (query as unknown as { order: (column: string, options: object) => Q }).order(
-        config.primaryKey,
-        { ascending: true },
-      ),
+      (
+        applyContentScope(query as never, config) as unknown as {
+          order: (column: string, options: object) => Q;
+        }
+      ).order(config.primaryKey, { ascending: true }),
   );
   const ids = rows.map((row) => row[config.primaryKey]);
   if (ids.some((id) => id == null) || new Set(ids).size !== rows.length) {
@@ -154,7 +156,7 @@ export async function exportContentRecord(
     1000,
     <Q>(query: Q): Q =>
       (
-        query as unknown as {
+        applyContentScope(query as never, config) as unknown as {
           eq: (
             column: string,
             value: string,
