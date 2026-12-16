@@ -203,7 +203,7 @@ update event_sources set payload=jsonb_set(payload,'{normalized,metadata,editori
 update event_sources set payload=payload||'{"enriched":{"metadata":{"manual_review_required":true}}}' where id=fixture_id('primary-source81');
 update ingestion_staging set dedup_details='[]' where id=fixture_id('stage82');
 do $$begin assert api_private.reconcile_festival_occurrence_duplicates(100,true)->>'duplicate_imports'='0','Missing ledger proof was not reproduced';end$$;
-\ir ../../migrations/99991797405325_review_festival_primary_sources.sql
+\ir ../../migrations/99991797411184_review_festival_primary_sources.sql
 create temp table ledger_records_before as select * from events;
 create temp table ledger_sources_before as select * from event_sources;
 create temp table ledger_staging_before as select * from ingestion_staging;
