@@ -166,6 +166,29 @@ do $test$declare result jsonb;begin
   or not has_function_privilege('service_role','api_private.reconcile_tour_source_descriptions(integer,boolean)','execute')
  then raise exception 'Wrong repair ACL';end if;
 end $test$;
+create function public.fixture_alter_event() returns trigger language plpgsql as $$begin new.title_i18n='{"fr":"Unexpected change"}';return new;end$$;
+create trigger zz_fixture_alter_event before update on events for each row execute function fixture_alter_event();
+do $test$begin
+ begin
+  perform api_private.reconcile_tour_source_descriptions(10,false);
+  raise exception 'Unexpected event trigger change accepted';
+ exception when raise_exception then if sqlerrm<>'Tour repair changed unrelated event fields' then raise;end if;end;
+ if exists(select 1 from before_events b join events e using(id) where b.value<>to_jsonb(e))
+  or exists(select 1 from admin_review_repairs) then raise exception 'Event postcondition failed to roll back';end if;
+end $test$;
+drop trigger zz_fixture_alter_event on events;
+create function public.fixture_alter_issue() returns trigger language plpgsql as $$begin new.reviewed_at=now();return new;end$$;
+create trigger fixture_alter_issue before update on event_quality_issues for each row execute function fixture_alter_issue();
+do $test$begin
+ begin
+  perform api_private.reconcile_tour_source_descriptions(50,false);
+  raise exception 'Unexpected human review attribution accepted';
+ exception when raise_exception then if sqlerrm<>'Tour repair changed unrelated finding fields' then raise;end if;end;
+ if exists(select 1 from before_events b join events e using(id) where b.value<>to_jsonb(e))
+  or exists(select 1 from before_issues b join event_quality_issues i using(id) where b.value<>to_jsonb(i))
+  or exists(select 1 from admin_review_repairs) then raise exception 'Finding postcondition failed to roll back';end if;
+end $test$;
+drop trigger fixture_alter_issue on event_quality_issues;
 create function public.fixture_fail_audit() returns trigger language plpgsql as $$begin raise exception 'Fixture audit failure';end$$;
 create trigger fixture_audit_failure before insert on admin_review_repairs for each row execute function fixture_fail_audit();
 do $test$begin
@@ -205,6 +228,6 @@ do $test$declare result jsonb;begin
  then raise exception 'Package facts confused with sailing dates';end if;
  result:=api_private.reconcile_tour_source_descriptions(50,false);
  if result->>'examined'<>'0' then raise exception 'Repair replayed: %',result;end if;
- raise notice 'Tour descriptions: 60 source-backed repairs, 51 refusal boundaries, 59 native resolutions, retained duplicate warning, immutable sources/translations/schedules, bounded read-only preview, audit rollback, pause, actor/ACLs and recurring replay passed';
+ raise notice 'Tour descriptions: 60 source-backed repairs, 51 refusal boundaries, 59 native resolutions, retained duplicate warning, immutable sources/translations/schedules, bounded read-only preview, trigger/audit rollback, pause, actor/ACLs and recurring replay passed';
 end $test$;
 rollback;

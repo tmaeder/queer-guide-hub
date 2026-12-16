@@ -2,7 +2,7 @@
 -- facts. Tour prose/translations, sailing dates and human changes stay intact.
 create function api_private.reconcile_tour_source_descriptions(p_batch integer default 20,p_dry_run boolean default true)
 returns jsonb language plpgsql security definer set search_path='' as $repair$
-declare r record;v_description text;v_after jsonb;v_issue_after jsonb;
+declare r record;v_description text;v_provenance jsonb;v_after jsonb;v_issue_after jsonb;
  v_limit integer:=greatest(0,least(coalesce(p_batch,0),50));v_dry boolean:=p_dry_run is distinct from false;
  v_examined integer:=0;v_changed integer:=0;v_resolved integer:=0;v_samples jsonb:='[]';
  v_actor text:=current_setting('app.actor',true);
@@ -70,13 +70,16 @@ begin
    continue;
   end if;
   perform set_config('app.actor','system:tour-source-description:v1',true);
-  update public.events e set description=v_description,
-   field_provenance=e.field_provenance||jsonb_build_object('tour_description_repair',jsonb_build_object(
+  v_provenance:=(r.event_before->'field_provenance')||jsonb_build_object('tour_description_repair',jsonb_build_object(
     'source','tour_departures','source_id',r.tour_id,'source_key',r.source_key,'source_url',r.source_url,
-    'source_hash',r.source_hash,'checked_at',r.checked_at,'policy','tour-source-description:v1'))
+    'source_hash',r.source_hash,'checked_at',r.checked_at,'policy','tour-source-description:v1'));
+  update public.events e set description=v_description,field_provenance=v_provenance
    where e.id=r.event_id and to_jsonb(e)=r.event_before
    returning to_jsonb(e) into v_after;
   if v_after is null then raise exception 'Tour event changed during repair' using errcode='40001';end if;
+  if v_after->>'description' is distinct from v_description or v_after->'field_provenance' is distinct from v_provenance
+   or v_after-'description'-'field_provenance'-'updated_at'<>r.event_before-'description'-'field_provenance'-'updated_at'
+  then raise exception 'Tour repair changed unrelated event fields';end if;
   insert into public.admin_review_repairs(entity_type,entity_id,reason,previous_value,next_value)
    values('event',r.event_id,'tour_source_description:v1',r.event_before,v_after);
   v_changed:=v_changed+1;
@@ -87,6 +90,8 @@ begin
      'source_id',r.tour_id,'source_hash',r.source_hash,'checked_at',r.checked_at)::text
     where i.id=r.issue_id and to_jsonb(i)=r.issue_before returning to_jsonb(i) into v_issue_after;
    if v_issue_after is null then raise exception 'Tour finding changed during repair' using errcode='40001';end if;
+   if v_issue_after-'status'-'resolved_at'-'resolution'-'updated_at'<>r.issue_before-'status'-'resolved_at'-'resolution'-'updated_at'
+   then raise exception 'Tour repair changed unrelated finding fields';end if;
    update public.event_quality_current set open_issue_codes=array_remove(open_issue_codes,'DESCRIPTION_REUSED'),
     issue_codes=array_remove(issue_codes,'DESCRIPTION_REUSED') where event_id=r.event_id;
    insert into public.admin_review_repairs(entity_type,entity_id,reason,previous_value,next_value)
