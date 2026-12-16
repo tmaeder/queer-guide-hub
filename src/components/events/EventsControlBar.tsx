@@ -58,7 +58,7 @@ export function EventsControlBar({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit()}
-            className="h-11 border-transparent bg-transparent pl-10 shadow-none focus:bg-background"
+            className="h-11 border-transparent bg-transparent text-foreground placeholder:text-muted-foreground pl-10 shadow-none focus:bg-background"
           />
         </div>
         <Button

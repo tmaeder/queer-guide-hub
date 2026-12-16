@@ -142,7 +142,7 @@ export default function Tours() {
               <Input
                 id="tour-search"
                 type="search"
-                className="h-11 border-transparent bg-transparent ps-11 shadow-none focus:bg-background"
+                className="h-11 border-transparent bg-transparent text-foreground placeholder:text-muted-foreground ps-11 shadow-none focus:bg-background"
                 value={filters.q}
                 onChange={(event) => update({ q: event.target.value })}
                 placeholder={t('events.tour.searchHint')}

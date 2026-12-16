@@ -216,7 +216,7 @@ export default function Festivals() {
                 onChange={(e) => setParam('q', e.target.value || null)}
                 placeholder={t('festivals.searchPlaceholder', 'Festival, city or country')}
                 aria-label={t('festivals.searchLabel', 'Search festivals')}
-                className="h-11 border-transparent bg-transparent pl-10 shadow-none focus:bg-background"
+                className="h-11 border-transparent bg-transparent text-foreground placeholder:text-muted-foreground pl-10 shadow-none focus:bg-background"
               />
             </div>
             <div

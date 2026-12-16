@@ -113,7 +113,7 @@ export function CruisesFilterBar({
           onChange={(e) => setText(e.target.value)}
           placeholder={t('events.cruise.filters.searchPlaceholder', 'Ship, operator or port')}
           aria-label={t('events.cruise.filters.search', 'Search cruises')}
-          className="h-11 w-full border-transparent bg-transparent pl-8 shadow-none focus:bg-background"
+          className="h-11 w-full border-transparent bg-transparent text-foreground placeholder:text-muted-foreground pl-8 shadow-none focus:bg-background"
         />
       </div>
       <div
