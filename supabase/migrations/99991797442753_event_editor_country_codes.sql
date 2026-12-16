@@ -1,6 +1,7 @@
 -- CMS country and city pickers supply the selected country's display name.
 -- Events stores ISO2; convert only the name belonging to the explicit FK.
 -- Other text and conflicting codes still reach existing geography guards/constraints.
+BEGIN;
 SET LOCAL lock_timeout = '5s';
 CREATE OR REPLACE FUNCTION api_private.normalize_event_country_code()
 RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $function$
@@ -46,3 +47,4 @@ BEGIN
   UPDATE event_country_code_probe SET country_id = NULL, country = reference.name RETURNING country INTO actual;
   IF actual IS DISTINCT FROM reference.name THEN RAISE EXCEPTION 'Country without reference silently changed'; END IF;
 END $verify$;
+COMMIT;

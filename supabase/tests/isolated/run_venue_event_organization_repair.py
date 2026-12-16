@@ -38,6 +38,26 @@ sql += (remaining_setup + '\nbegin;\n' + remaining + '\ncommit;\n' + remaining_a
         + remaining + '\ncommit;\n'
         + "do $replay$begin assert not exists(select 1 from venues v join remaining_replay_before b using(id) "
           "where to_jsonb(v) is distinct from b.row_data),'Follow-up replay changed venue decisions';end $replay$;")
+geo_fixture = (ROOT / 'supabase/tests/directory_organization_geography.sql').read_text()
+geo_schema, geo_fixture = geo_fixture.split('-- APPLY LOCATION FUNCTIONS HERE --')
+geo_setup, geo_assertions = geo_fixture.split('-- APPLY GEOGRAPHY RECOVERY HERE --')
+location_functions = ''
+for name, source in (
+    ('sync_entity_location_to_organization', '99991791810004_entity_location_country_consistency.sql'),
+    ('inherit_primary_entity_location', '99991791810002_entity_location_website_sources.sql'),
+):
+    location_functions += re.search(
+        rf'create or replace function public\.{name}\(\)[\s\S]+?end \$\$;',
+        (MIGRATIONS / source).read_text(), re.I).group() + '\n'
+recovery = next(MIGRATIONS.glob('*_retired_venue_organization_geography.sql')).read_text()
+recovery, replacements = re.subn(r'\$recovery\$.*?\$recovery\$::jsonb',
+    '(select jsonb_agg(manifest) from geography_fixture_manifest)', recovery, flags=re.S)
+assert replacements == 1
+geo_sql = (geo_schema + location_functions + geo_setup + recovery + geo_assertions
+    + '\ncreate table geography_replay_before as select id,to_jsonb(o) row_data from organizations o;\n'
+    + recovery
+    + "do $$begin assert not exists(select 1 from organizations o join geography_replay_before b using(id) "
+      "where to_jsonb(o) is distinct from b.row_data),'Geography replay changed records';end$$;")
 with tempfile.TemporaryDirectory(prefix='qg-entity-repair-') as tmp:
     data = str(Path(tmp) / 'data')
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'],
@@ -49,7 +69,11 @@ with tempfile.TemporaryDirectory(prefix='qg-entity-repair-') as tmp:
         subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55492', '-d', 'postgres',
                         '-v', 'ON_ERROR_STOP=1'], input=sql, text=True, check=True,
                        stdout=subprocess.DEVNULL)
-        print('PASS: reviewed identities, aliases, geography, physical facilities, stale/conflicting captures, dated events, primary/link guards, restoration and replay')
+        subprocess.run([str(PG / 'createdb'), '-h', tmp, '-p', '55492', 'geography'], check=True)
+        subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55492', '-d', 'geography',
+                        '-v', 'ON_ERROR_STOP=1'], input=geo_sql, text=True, check=True,
+                       stdout=subprocess.DEVNULL)
+        print('PASS: reviewed identities, aliases, physical/source preservation, stale/conflicting captures, dated events, primary/link guards, actual location sync, guarded geography recovery and replay')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'fast', '-w', 'stop'],
                        check=True, stdout=subprocess.DEVNULL)

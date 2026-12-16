@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
     try:
         run(schema + revisions + base + patches + patches)
         for _ in range(2):
-            run('begin;' + country_migration.read_text() + 'commit;')
+            run(country_migration.read_text())
         assert run("select has_function_privilege('authenticated','api_private.normalize_event_country_code()','execute')") == 'f'
         assert run("set role authenticated;insert into events(id,country_id,country) values"
                    "(gen_random_uuid(),'00000000-0000-0000-0000-000000000002','Switzerland') returning country") == 'CH'

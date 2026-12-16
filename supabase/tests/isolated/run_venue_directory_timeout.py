@@ -63,10 +63,20 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
         sql(baseline.replace('api_private.rpc_venues_ranked(', 'api_private.venues_ranked_before(', 1))
         security_query = f"select prosecdef,array_remove(proconfig,'plan_cache_mode=force_custom_plan'),proacl,provolatile,proowner from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure"
         security = sql(security_query)
-        sql('begin;'+patch.read_text()+'commit;')
+        sql("""create table fixture_ddl_budgets(statement_budget text,lock_budget text);
+          create function fixture_record_ddl_budget() returns event_trigger language plpgsql as $$begin
+            insert into fixture_ddl_budgets values(current_setting('statement_timeout'),current_setting('lock_timeout'));
+          end$$;
+          create event trigger fixture_ddl_budget on ddl_command_start when tag in ('CREATE INDEX')
+            execute function fixture_record_ddl_budget();
+        """)
+        restored_budget = sql("set statement_timeout='2min'; set lock_timeout='0';" + patch.read_text()
+                              + "select current_setting('statement_timeout'),current_setting('lock_timeout')")
+        assert restored_budget == '2min|0', 'DDL budget leaked into session'
+        assert sql("select count(*)=5 and bool_and(statement_budget='10min' and lock_budget='5s') from fixture_ddl_budgets") == 't', 'Index builds did not receive transaction-local DDL limits'
         assert sql(security_query) == security, 'Function security changed'
         assert sql(f"select 'plan_cache_mode=force_custom_plan'=any(proconfig) from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure") == 't'
-        sql('begin;'+patch.read_text()+'commit;')  # idempotent
+        sql(patch.read_text())  # idempotent
         checks = """
         do $$declare person uuid; sort text; filters jsonb; geo numeric; page int; n int; totals boolean; expected jsonb; actual jsonb;
         begin
