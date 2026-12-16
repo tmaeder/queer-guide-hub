@@ -10361,6 +10361,24 @@
       "poolUpdated": "Lista de candidatos actualizada {{time}}.",
       "poolHelp": "Se actualiza cada 6 horas; los listados ya contactados o reclamados desaparecen al instante.",
       "poolBuilding": "La lista de candidatos se está creando. Estará lista en un plazo de 6 horas."
+    },
+    "cruises": {
+      "toggle": "Nuestros cruceros",
+      "title": "Nuestros cruceros",
+      "intro": "El estado, el precio, lo incluido, el enlace de reserva y la descripción se publican al guardar. Los cambios de título, fechas, barco y ruta se revisan antes.",
+      "empty": "Aún no hay cruceros próximos de este organizador.",
+      "addNew": "Añadir una nueva salida",
+      "loading": "Cargando cruceros…",
+      "checked": "estado revisado el {{date}}",
+      "changePending": "Hay una solicitud de cambio pendiente de revisión.",
+      "update": "Actualizar estado y precio",
+      "requestChange": "Solicitar otros cambios",
+      "liveNote": "Al guardar también confirmas el estado de la reserva con fecha de hoy.",
+      "description": "Descripción",
+      "save": "Guardar",
+      "changeNote": "Cambia el título, las fechas, el barco o la ruta. Revisamos la solicitud antes de publicarla.",
+      "cruiseTitle": "Título del crucero",
+      "titleRequired": "Indica un título."
     }
   },
   "claimInvitation": {

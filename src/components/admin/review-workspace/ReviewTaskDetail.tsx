@@ -31,6 +31,7 @@ import {
   EMPTY_CRUISE_REVIEW_CHOICE,
   applyCruiseReviewChoice,
   cruiseReviewReady,
+  effectiveCruiseChoice,
   type CruiseSubmissionData,
 } from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
@@ -142,13 +143,14 @@ export function ReviewTaskDetail({
   const [venueSelection, setVenueSelection] = useState<VenueMatchSelection | null>(null);
   const cruise = isCruiseSubmissionReview(item);
   const cruiseRow = useCruiseSubmission(cruise ? cruiseSubmissionId(item) : null);
-  const [cruiseChoice, setCruiseChoice] = useState(EMPTY_CRUISE_REVIEW_CHOICE);
+  const [rawCruiseChoice, setCruiseChoice] = useState(EMPTY_CRUISE_REVIEW_CHOICE);
   const cruiseData =
     cruiseRow.data?.data &&
     typeof cruiseRow.data.data === 'object' &&
     'cruise' in cruiseRow.data.data
       ? (cruiseRow.data.data as CruiseSubmissionData)
       : null;
+  const cruiseChoice = effectiveCruiseChoice(cruiseData, rawCruiseChoice);
   const cruiseReady = !!cruiseData && cruiseReviewReady(cruiseData, cruiseChoice);
   const notes = '';
   const [description, setDescription] = useState(String(meta.draft_long ?? meta.description ?? ''));

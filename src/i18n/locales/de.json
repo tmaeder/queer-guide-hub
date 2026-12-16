@@ -10361,6 +10361,24 @@
       "poolUpdated": "Kandidatenliste aktualisiert {{time}}.",
       "poolHelp": "Sie wird alle 6 Stunden aktualisiert; bereits angeschriebene oder übernommene Einträge fallen sofort heraus.",
       "poolBuilding": "Die Kandidatenliste wird gerade erstellt. Sie ist innerhalb von 6 Stunden fertig."
+    },
+    "cruises": {
+      "toggle": "Unsere Kreuzfahrten",
+      "title": "Unsere Kreuzfahrten",
+      "intro": "Status, Preis, Inklusivleistungen, Buchungslink und Beschreibung sind nach dem Speichern sofort live. Änderungen an Titel, Daten, Schiff und Route prüfen wir zuerst.",
+      "empty": "Noch keine kommenden Kreuzfahrten für diesen Veranstalter.",
+      "addNew": "Neue Abfahrt melden",
+      "loading": "Kreuzfahrten werden geladen…",
+      "checked": "Status geprüft am {{date}}",
+      "changePending": "Ein Änderungsantrag wartet auf Prüfung.",
+      "update": "Status und Preis aktualisieren",
+      "requestChange": "Weitere Änderungen beantragen",
+      "liveNote": "Mit dem Speichern bestätigst du auch den Buchungsstatus mit heutigem Datum.",
+      "description": "Beschreibung",
+      "save": "Speichern",
+      "changeNote": "Titel, Daten, Schiff oder Route ändern. Wir prüfen den Antrag vor der Veröffentlichung.",
+      "cruiseTitle": "Titel der Kreuzfahrt",
+      "titleRequired": "Titel eingeben."
     }
   },
   "claimInvitation": {
