@@ -122,7 +122,6 @@ function StandardReviewQueue() {
   const decisionInFlight = useRef(false);
   const mutation = useReviewDecision();
   const cohortBulk = useReviewCohortBulk();
-  const machine = useReviewMachineActivity();
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
   const [cohort, setCohort] = useState<ReviewItem[]>([]);
   const cohortNotes = '';
@@ -149,7 +148,8 @@ function StandardReviewQueue() {
       ? Math.min(21474836, Math.max(1, Math.floor(Number(params.get('page')) || 1)))
       : 1,
   };
-  const query = useAdminReview(filters);
+  const query = useAdminReview(filters, view === 'review');
+  const machine = useReviewMachineActivity(view === 'automation');
   const refreshing = query.isFetching || machine.isFetching;
   const summary = query.summary ?? query.data;
   const items = query.data?.items ?? EMPTY_ITEMS;
@@ -421,8 +421,8 @@ function StandardReviewQueue() {
             variant="ghost"
             size="sm"
             onClick={() => {
-              void query.refetch();
-              void machine.refetch();
+              if (view === 'automation') void machine.refetch();
+              else void query.refetch();
             }}
             disabled={refreshing || busy}
             aria-label="Refresh review queue"
