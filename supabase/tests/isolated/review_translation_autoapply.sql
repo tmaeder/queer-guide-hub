@@ -215,18 +215,21 @@ end$$;
 do $retired_translations$
 declare n integer;result jsonb;audit_count integer;
 begin
- for n in 1..2 loop
+ foreach n in array array[1,2,4] loop
   result:=public.auto_apply_ai_translation(fixture_id('retired-translation-'||n));
   assert result->>'status'='superseded',format('Obsolete translation not retired: %s',result);
   assert (select applied_at is null and reviewer_id is null from public.ai_suggestions where id=fixture_id('retired-translation-'||n));
  end loop;
- for n in 3..9 loop
+ foreach n in array array[3,5,6,7,8,9] loop
   result:=public.auto_apply_ai_translation(fixture_id('retired-translation-'||n));
   assert result->>'status'='skipped',format('Protected retired translation changed: %s: %s',n,result);
   assert (select status='approved' and applied_at is null from public.ai_suggestions where id=fixture_id('retired-translation-'||n));
   assert (select active from public.admin_review_cases where id=fixture_id('retired-case-'||n));
  end loop;
  assert not (select active from public.admin_review_cases where id=fixture_id('retired-case-1'));
+ assert not (select active from public.admin_review_cases where id=fixture_id('retired-case-4'));
+ assert (select human_reviewed and name_i18n='{}'::jsonb from public.unified_tags where id=fixture_id('retired-tag-4')),
+  'Reviewed dictionary changed while retiring its obsolete translation';
  assert (select active from public.admin_review_cases where id=fixture_id('retired-case-2')),'Mixed case closed';
  assert not exists(select 1 from public.unified_tags t full join retired_tags_before b using(id) where to_jsonb(t) is distinct from to_jsonb(b)),
   'Retired translation changed dictionary or other locales';
@@ -237,7 +240,7 @@ begin
  update public.admin_automations set enabled=false;
  assert public.auto_apply_ai_translation(fixture_id('retired-translation-3'))->>'reason'='paused';
  update public.admin_automations set enabled=true;
- raise notice 'Retired translations: pre-fix writer failure, audited supersession, immutable dictionary/locales, restoration/unknown/human/manual holds, strict >70, mixed cases, replay, pause and ACLs passed';
+ raise notice 'Retired translations: pre-fix writer failure, audited supersession, immutable reviewed dictionary/locales, restoration/unknown/manual holds, strict >70, mixed cases, replay, pause and ACLs passed';
 end $retired_translations$;
 set local role service_role;
 do $$begin assert public.auto_apply_ai_translation(fixture_id('suggestion1'))->>'status'='applied','Service role failed';end$$;
