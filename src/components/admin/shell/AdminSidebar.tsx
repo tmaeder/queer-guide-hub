@@ -242,7 +242,7 @@ export function AdminSidebar({ inDrawer = false }: { inDrawer?: boolean } = {}) 
     const row = current.getBoundingClientRect();
     if (row.top < viewport.top) navigation.scrollTop += row.top - viewport.top;
     else if (row.bottom > viewport.bottom) navigation.scrollTop += row.bottom - viewport.bottom;
-  }, [currentRoute, collapsed, sectionOpen, groupOpen]);
+  }, [currentRoute, collapsed, sectionOpen]);
 
   const userEmail = user?.email ?? '';
   const userDisplayName =
