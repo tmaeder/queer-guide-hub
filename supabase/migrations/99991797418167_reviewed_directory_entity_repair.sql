@@ -5,6 +5,35 @@ set local lock_timeout='5s';
 set local statement_timeout='180s';
 select set_config('app.actor','migration:reviewed_directory_entity_repair',true);
 
+-- Sparse directory imports can omit the description that established the
+-- entity kind. A confirmed source identity must not recreate a fresh copy.
+create or replace function api_private.guard_nonvenue_entity_staging()
+returns trigger language plpgsql security definer set search_path='' as $fn$
+declare kind text;
+begin
+ if new.target_table is distinct from 'venues'
+  or new.disposition in('inserted','updated','committed','archived') then return new; end if;
+ kind:=api_private.directory_nonvenue_kind(new.source_name,new.raw_data,new.normalized_data);
+ if kind is null then
+  select coalesce(v.enrichment_status#>>'{directory_entity_repair,kind}','confirmed_nonvenue') into kind
+  from public.venue_sources s join public.venues v on v.id=s.venue_id
+  where s.source_slug=new.source_name and s.source_entity_id=new.source_entity_id
+   and v.enrichment_status#>>'{nonvenue_candidate,status}'='confirmed'
+  limit 1;
+ end if;
+ if kind is null then return new; end if;
+ new.ai_validation_status:='needs_review';
+ new.review_status:='pending_review';
+ new.disposition:='rejected';
+ new.error_message:='E_NONVENUE_ENTITY: route '||kind||' through its own pipeline';
+ return new;
+end $fn$;
+revoke all on function api_private.guard_nonvenue_entity_staging() from public,anon,authenticated;
+drop trigger if exists zzz_nonvenue_entity_staging on public.ingestion_staging;
+create trigger zzz_nonvenue_entity_staging before insert or update of
+ raw_data,normalized_data,target_table,source_name,source_entity_id,disposition,ai_validation_status,review_status
+ on public.ingestion_staging for each row execute function api_private.guard_nonvenue_entity_staging();
+
 create or replace function api_private.guard_organization_nonvenue_primary()
 returns trigger language plpgsql security definer set search_path='' as $fn$
 begin

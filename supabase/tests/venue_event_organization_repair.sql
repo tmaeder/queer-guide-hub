@@ -206,6 +206,18 @@ begin
  assert (select target_table='events'and target_record_id=md5('reviewed-event')::uuid from ingestion_staging where id=md5('reviewed-stage17')::uuid),'Existing dated occurrence identity lost';
  assert (select venue_id is null and (to_jsonb(e)-'venue_id'-'enrichment_status')=(b.before_row-'venue_id'-'enrichment_status') from events e join event_before b using(id)where e.id=md5('reviewed-event')::uuid),'Event locality/date or late link guard failed';
 end $reviewed$;
+-- A sparse import cannot recreate a retired source under a fresh UUID.
+insert into ingestion_staging(id,source_name,source_entity_id,target_table,raw_data,normalized_data,disposition,review_status,ai_validation_status)
+values(md5('reviewed-reimport')::uuid,'independent','party-at-real-host','venues','{}','{"entityType":"venue"}','pending','approved','approved');
+do $source_guard$begin
+ assert (select disposition='rejected'and review_status='pending_review'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Sparse source recreated nonvenue';
+ assert not has_function_privilege('authenticated','api_private.guard_nonvenue_entity_staging()','execute'),'Staging guard publicly executable';
+ assert not has_function_privilege('authenticated','api_private.guard_organization_nonvenue_primary()','execute'),'Primary guard publicly executable';
+end $source_guard$;
+update ingestion_staging set source_entity_id='fresh-physical-source',disposition='pending',review_status='approved',ai_validation_status='approved'where id=md5('reviewed-reimport')::uuid;
+do $physical_source$begin assert (select disposition='pending'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Unrelated physical source blocked';end $physical_source$;
+update ingestion_staging set source_entity_id='party-at-real-host'where id=md5('reviewed-reimport')::uuid;
+do $source_id$begin assert (select disposition='rejected'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Source-ID-only mutation bypassed guard';end $source_id$;
 update organizations set primary_venue_id=(select v from fixture where n=15)where id=(select o from fixture where n=23);
 update organizations set name='implicit-primary'where id=(select o from fixture where n=23);
 do $guard$begin
