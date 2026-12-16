@@ -4,7 +4,7 @@ import { getCspNonce } from '@/lib/cspNonce';
 import { installSentry } from './sentry';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import i18n from './i18n';
+import { loadInitialLocale } from './i18n';
 import { initCloudflareOptimizations } from './utils/cloudflareOptimizations';
 import { installErrorBuffer, installNetworkBuffer } from '@/utils/feedbackContext';
 import { installGlobalErrorSurfacing } from '@/utils/globalErrorSurfacing';
@@ -166,9 +166,8 @@ if (document.readyState === 'complete') markAppBooted();
 else window.addEventListener('load', markAppBooted, { once: true });
 
 // Non-English locales lazy-load from /locales/<lang>.json via the http
-// backend wired in src/i18n. Wait for the active locale before first
-// render so non-English visitors don't see an English flash. English
-// bundles inline and resolves synchronously.
+// backend wired in src/i18n. Briefly wait for the active locale before
+// rendering, with bundled English available when a request stalls.
 const SUPPORTED = new Set(['en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'zh', 'ja', 'ko', 'ar']);
 function activeLocale(): string {
   const seg = window.location.pathname.split('/')[1];
@@ -186,15 +185,7 @@ function activeLocale(): string {
 }
 
 async function bootstrap() {
-  const lang = activeLocale();
-  if (lang !== 'en') {
-    try {
-      await i18n.loadLanguages(lang);
-      if (i18n.language?.split('-')[0] !== lang) await i18n.changeLanguage(lang);
-    } catch {
-      // network blip — fall through to render with English fallback.
-    }
-  }
+  await loadInitialLocale(activeLocale());
   createRoot(document.getElementById('root')!).render(<App />);
 }
 

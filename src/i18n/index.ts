@@ -107,8 +107,7 @@ i18n
 
     // English bundles inline so the common case still inits synchronously
     // and avoids the t()-returns-key flash. Non-English locales arrive
-    // via the backend; main.tsx awaits loadLanguages() before render so
-    // those visitors don't see English content briefly.
+    // via the backend; bootstrap briefly waits before using English fallback.
     initImmediate: false,
 
     interpolation: {
@@ -133,5 +132,30 @@ function syncHtmlLangDir(lang: string) {
 }
 syncHtmlLangDir(i18n.language || DEFAULT_LOCALE);
 i18n.on('languageChanged', syncHtmlLangDir);
+
+/** A stalled locale request must not keep the entire application blank. */
+export async function loadInitialLocale(lang: string, timeoutMs = 1500): Promise<void> {
+  if (lang === DEFAULT_LOCALE) return;
+  let expired = false;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const ready = (async () => {
+    await i18n.loadLanguages(lang);
+    // A late preload must not overwrite a language selected after first render.
+    if (!expired && i18n.language?.split('-')[0] !== lang) await i18n.changeLanguage(lang);
+  })().catch(() => {});
+  try {
+    await Promise.race([
+      ready,
+      new Promise<void>((resolve) => {
+        deadline = setTimeout(() => {
+          expired = true;
+          resolve();
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(deadline);
+  }
+}
 
 export default i18n;
