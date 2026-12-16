@@ -686,28 +686,7 @@ select
 }
 
 async function phaseRecoverCommitFailures() {
-  const result = await sql(`
-with recovered as materialized (
-  update public.ingestion_staging s set
-    normalized_data=jsonb_set(s.normalized_data,'{category}','"community_center"'::jsonb,true),
-    disposition='pending',error_message=null,
-    review_status=case when s.dedup_status='merge_candidate' then 'approved' else 'auto' end,
-    processed_at=null,updated_at=now()
-  where s.source_name='gayout' and s.target_table='venues'
-    and s.disposition='rejected'
-    and s.error_message='commit_fn: new row for relation "venues" violates check constraint "venues_category_check"'
-    and s.source_entity_id like '%/organizations/%'
-    and s.ai_validation_status='approved'
-    and s.dedup_status in ('unique','duplicate','merge_candidate')
-  returning s.id,s.dedup_match_id
-), events as (
-  insert into public.ingestion_events(staging_id,venue_id,stage,new_status,actor,payload)
-  select id,dedup_match_id,'repair','pending','gayout-import',
-    jsonb_build_object('reason','restore_organization_as_community_center')
-  from recovered returning staging_id
-)
-select count(*)::int recovered from recovered;`);
-  console.log(JSON.stringify((result.result || result || [])[0] || {}, null, 2));
+  throw new Error('Legacy organization-to-community-center recovery retired; use source-gayout organizations pipeline');
 }
 
 async function phaseDrain() {
