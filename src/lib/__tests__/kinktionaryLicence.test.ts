@@ -134,7 +134,6 @@ describe('Kinktionary migrations', () => {
       if (!/update\s+public\.unified_tags/i.test(sql)) continue;
       // The recovered ledger entry lacks actor capture. Preserve its executed SQL exactly.
       if (f === '20261216092026_kinktionary_initial_publication_queue_reconciliation.sql') {
-        const appliedSql = sql.split('-- Applied SQL follows verbatim.\n')[1];
         expect(
           createHash('sha256')
             .update(appliedSql ?? '')
