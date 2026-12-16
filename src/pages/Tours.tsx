@@ -248,7 +248,7 @@ export default function Tours() {
           </div>
         )}
       </form>
-      <section id="tour-results" aria-label={t('events.tour.title')} className="scroll-mt-42">
+      <section id="tour-results" aria-label={t('events.tour.title')} className="scroll-mt-32">
         {query.isError && !query.isFetchNextPageError ? (
           <ErrorState title={t('events.tour.error')} onRetry={() => void query.refetch()} />
         ) : query.isLoading ? (
