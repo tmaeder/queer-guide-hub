@@ -20,6 +20,27 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     try:
         for fixture in FIXTURES:
             args = [str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+            if fixture == 'review_worklist_refresh_isolation.sql':
+                migrations = Path(__file__).parents[2] / 'migrations'
+                source = (migrations / '99991797398016_review_archived_tag_proposals.sql').read_text()
+                native = [source[source.index('-- Reopened archive proposals need fresh jobs'):]]
+                for filename, names in [
+                    ('99991793212707_jev_review_automation.sql', ['api_private.assert_jev_internal']),
+                    ('99991794067507_share_review_case_leases.sql', ['api_private.try_lock_review_case', 'api_private.try_claim_review_case', 'public.claim_jev_review_jobs']),
+                    ('99991797251404_review_backlog_flow.sql', ['api_private.review_job_needs_input']),
+                ]:
+                    source = (migrations / filename).read_text()
+                    for name in names:
+                        match = re.search(r'create(?: or replace)? function ' + re.escape(name) + r'\(.*?\bas\s+(\$\w*\$).*?\1\s*;', source, re.I | re.S)
+                        if match is None:
+                            raise AssertionError('Native lifecycle fixture function missing: ' + name)
+                        native.append(match.group())
+                source = (migrations / '99991797251404_review_backlog_flow.sql').read_text()
+                start = source.index('do $patch$')
+                native.append(source[start:source.index('end $patch$;', start) + len('end $patch$;')])
+                bootstrap = Path(tmp) / 'native_archived_tag_context.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'archived_tag_context_policy={bootstrap}']
             if fixture == 'review_tour_source_descriptions.sql':
                 source = (Path(__file__).parents[2] / 'migrations/99991790271091_event_data_quality_programme.sql').read_text()
                 native = []
