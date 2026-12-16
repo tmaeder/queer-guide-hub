@@ -103,6 +103,7 @@ export const newsArticleFields: FieldConfig[] = [
     label: 'Source published on',
     type: 'datetime',
     group: 'basic',
+    required: true,
     helpText:
       'When the publisher released it. This is not Queer Guide publication. Whether readers can see it here is the publication status in the editor header.',
     sortable: true,
@@ -156,9 +157,11 @@ export const newsArticleFields: FieldConfig[] = [
   {
     name: 'source_id',
     label: 'Source feed',
-    helpText: 'The feed this item was imported from. Edit feeds under News Sources.',
+    helpText:
+      'The feed for this article or episode. Manage feeds under Publishers & podcast shows.',
     type: 'select',
-    group: 'details',
+    group: 'basic',
+    required: true,
     filterable: true,
     dynamicOptions: { table: 'news_sources', valueColumn: 'id', labelColumn: 'name' },
   },

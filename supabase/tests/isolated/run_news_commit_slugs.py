@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the native news committer against multilingual slugs and unchanged gates."""
+"""Run native news ingestion and manual creation against disposable PostgreSQL."""
 import os
 from pathlib import Path
 import re
@@ -14,6 +14,9 @@ native = re.search(r'CREATE OR REPLACE FUNCTION public.news_commit_staging_batch
 patches = list((ROOT/'supabase/migrations').glob('*_news_commit_valid_nonlatin_slugs.sql'))
 assert len(patches) == 1
 patch = patches[0].read_text()
+fingerprint_migration, = (ROOT/'supabase/migrations').glob('*_news_article_create_fingerprint.sql')
+baseline = (ROOT/'supabase/migrations/00000000000000_baseline.sql').read_text()
+fingerprint = re.search(r'CREATE OR REPLACE FUNCTION "public"\."news_compute_fingerprint"[\s\S]*?\$\$;', baseline).group()
 schema = r"""
 create schema extensions;create extension pgcrypto with schema extensions;
 create role anon;create role authenticated;create role service_role;
@@ -70,12 +73,69 @@ do $$declare r record;begin
  if r.inserted<>0 or r.updated<>0 or r.errors<>0 or(select count(*)from news_articles)<>8 then raise exception 'Repeated commit changed data';end if;
 end$$;
 """
+manual_schema = """
+create schema api_private;
+grant usage on schema api_private, extensions to authenticated;
+alter table news_articles alter column fingerprint set not null, add unique(fingerprint);
+alter table news_articles enable row level security;
+grant select, insert, update on news_articles to authenticated;
+create policy fixture_admin on news_articles for all to authenticated
+ using (current_setting('qg.test_admin', true) = 'yes')
+ with check (current_setting('qg.test_admin', true) = 'yes');
+"""
+manual_checks = """
+set role authenticated;
+set qg.test_admin = 'yes';
+set timezone = 'UTC';
+do $test$
+declare expected text; actual text; article_id uuid;
+begin
+  expected := public.news_compute_fingerprint(
+    'Manual News Record', '2026-12-16T12:00:00Z', md5('manual-source')::uuid,
+    'https://publisher.test/manual');
+  insert into news_articles(title,published_at,source_id,url)
+  values('Manual News Record','2026-12-16T12:00:00Z',md5('manual-source')::uuid,'https://publisher.test/manual')
+  returning id,fingerprint into article_id,actual;
+  if actual is distinct from expected or length(actual) <> 64 then
+    raise exception 'Manual create did not use ingestion fingerprint';
+  end if;
+  begin
+    insert into news_articles(title,published_at,source_id,url)
+    values('Manual news record','2026-12-16T13:00:00Z',md5('manual-source')::uuid,'https://publisher.test/duplicate');
+    raise exception 'Duplicate fingerprint accepted';
+  exception when unique_violation then null;
+  end;
+  update news_articles set title='Edited Manual News Record' where id=article_id returning fingerprint into actual;
+  if actual is distinct from expected then raise exception 'Editing changed article identity'; end if;
+  insert into news_articles(title,published_at,source_id,url,fingerprint)
+  values('Feed supplied identity','2026-12-16T12:00:00Z',md5('manual-source')::uuid,'https://publisher.test/feed',repeat('b',64))
+  returning fingerprint into actual;
+  if actual is distinct from repeat('b',64) then raise exception 'Feed fingerprint changed'; end if;
+  if has_function_privilege('authenticated','api_private.fill_news_article_fingerprint()','execute') then
+    raise exception 'Trigger function exposed to authenticated callers';
+  end if;
+end;
+$test$;
+set qg.test_admin = 'no';
+do $test$
+begin
+  insert into news_articles(title,published_at,source_id,url)
+  values('Unauthorized insert','2026-12-16T12:00:00Z',md5('manual-source')::uuid,'https://publisher.test/rejected');
+  raise exception 'Non-admin insert accepted';
+exception when insufficient_privilege then null;
+end;
+$test$;
+reset role;
+"""
 with tempfile.TemporaryDirectory(prefix='qg-news-slugs-') as tmp:
     data = str(Path(tmp)/'data')
     subprocess.run([str(PG/'initdb'),'-D',data,'-A','trust','--no-locale','--encoding=UTF8'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([str(PG/'pg_ctl'),'-D',data,'-l',str(Path(tmp)/'postgres.log'),'-o',f'-k {tmp} -p 55491 -c listen_addresses=','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
-        subprocess.run([str(PG/'psql'),'-X','-h',tmp,'-p','55491','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+native+before+patch+patch+checks,text=True,check=True)
+        sql = schema+native+before+patch+patch+checks+manual_schema+fingerprint
+        sql += fingerprint_migration.read_text()*2+manual_checks
+        subprocess.run([str(PG/'psql'),'-X','-h',tmp,'-p','55491','-d','postgres','-v','ON_ERROR_STOP=1'],input=sql,text=True,check=True)
         print('PASS: six original slug failures reproduced; eight native commits pass; valid/ASCII slugs and source content preserved; review/verdict gates and security unchanged; idempotent')
+        print('PASS: manual creates use canonical fingerprints; duplicate and non-admin writes refused; feed and edited identities preserved; migration replayed')
     finally:
         subprocess.run([str(PG/'pg_ctl'),'-D',data,'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)

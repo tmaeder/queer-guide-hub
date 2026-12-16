@@ -99,16 +99,17 @@ export const marketplaceFields: FieldConfig[] = [
       extraColumns: ['id', 'parent_id'],
     },
   },
-  // Imported data: what the merchant feed sent. Kept editable because the feed
-  // category still drives the page breadcrumb and the "Category" fact.
   {
     name: 'category',
-    label: 'Feed category',
-    type: 'text',
+    label: 'Listing kind',
+    type: 'select',
     required: true,
-    group: 'external',
+    group: 'basic',
     filterable: true,
-    helpText: 'As the merchant feed names it. Shown as the breadcrumb on the listing page.',
+    options: [
+      { value: 'products', label: 'Product' },
+      { value: 'services', label: 'Service' },
+    ],
   },
   {
     name: 'subcategory',
@@ -140,9 +141,9 @@ export const marketplaceFields: FieldConfig[] = [
     group: 'details',
     options: [
       { value: 'fixed', label: 'Fixed' },
+      { value: 'starting_at', label: 'Starting at' },
       { value: 'negotiable', label: 'Negotiable' },
       { value: 'free', label: 'Free' },
-      { value: 'contact', label: 'Contact for Price' },
     ],
   },
   { name: 'currency', label: 'Currency', type: 'text', group: 'details' },
@@ -228,9 +229,9 @@ export const marketplaceFields: FieldConfig[] = [
     filterable: true,
     options: [
       { value: 'active', label: 'Active' },
-      { value: 'sold', label: 'Sold' },
-      { value: 'expired', label: 'Expired' },
-      { value: 'draft', label: 'Draft' },
+      { value: 'inactive', label: 'Inactive' },
+      { value: 'sold_out', label: 'Sold out' },
+      { value: 'archived', label: 'Archived' },
     ],
   },
 ];
