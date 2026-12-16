@@ -1,5 +1,5 @@
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Upload, Globe, Palette, RefreshCw } from '@/components/icons';
+import { Upload, Globe, Palette, RefreshCw, RotateCw } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -161,7 +161,7 @@ interface AvatarChooserProps {
   currentUrl?: string | null;
   currentConfig?: AvatarConfig | null;
   /** Persist the chosen avatar (parent owns the profile write). */
-  onSave: (data: AvatarSaveData) => Promise<void> | void;
+  onSave: (data: AvatarSaveData) => Promise<void | boolean> | void | boolean;
 }
 
 export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: AvatarChooserProps) {
@@ -205,7 +205,21 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
   const [cropPixels, setCropPixels] = useState<PixelCrop | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (cropSrc) URL.revokeObjectURL(cropSrc);
+    };
+  }, [cropSrc]);
+
+  const resetCrop = () => {
+    setCropPixels(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setRotation(0);
+  };
 
   // ---- Import state
   const [source, setSource] = useState<string>('github');
@@ -247,8 +261,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       if (!imageFile.type.startsWith('image/'))
         return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
       setCropSrc(URL.createObjectURL(imageFile));
-      setCrop({ x: 0, y: 0 });
-      setZoom(1);
+      resetCrop();
     } catch {
       fail(
         t('submission.errors.unreadableFile', {
@@ -264,10 +277,14 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
     if (!cropSrc || !cropPixels || !user) return;
     setBusy(true);
     try {
-      const blob = await cropToAvatarBlob(cropSrc, cropPixels);
+      const blob = await cropToAvatarBlob(cropSrc, cropPixels, rotation);
       const publicUrl = await uploadImageToR2(blob, 'avatars');
-      await onSave({ avatarUrl: publicUrl, avatarConfig: null, avatarType: 'upload' });
-      URL.revokeObjectURL(cropSrc);
+      const saved = await onSave({
+        avatarUrl: publicUrl,
+        avatarConfig: null,
+        avatarType: 'upload',
+      });
+      if (saved === false) return;
       setCropSrc(null);
     } catch (err) {
       fail(
@@ -369,7 +386,7 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
         />
       </div>
 
-      <Tabs defaultValue="create" className="@container w-full">
+      <Tabs defaultValue="upload" className="@container w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="upload" className="min-w-0 gap-1.5 px-2">
             <Upload size={16} className="hidden shrink-0 @[18rem]:block" />
@@ -429,18 +446,48 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
             </label>
           ) : (
             <div className="flex flex-col gap-4">
-              <div className="relative w-full h-64 bg-muted rounded-element overflow-hidden">
+              <div
+                className={cn(
+                  'relative w-full h-64 bg-muted rounded-element overflow-hidden',
+                  busy && 'pointer-events-none',
+                )}
+                aria-busy={busy}
+              >
                 <Cropper
+                  key={cropSrc}
                   image={cropSrc}
+                  rotation={rotation}
+                  maxZoom={4}
+                  showGrid={false}
                   crop={crop}
                   zoom={zoom}
                   aspect={1}
                   cropShape="round"
                   onCropChange={setCrop}
-                  onZoomChange={setZoom}
-                  onCropComplete={(_area, pixels) => setCropPixels(pixels)}
+                  onZoomChange={(value) => {
+                    if (value === zoom) return;
+                    setCropPixels(null);
+                    setZoom(value);
+                  }}
+                  mediaProps={{
+                    onError: () => {
+                      setCropSrc(null);
+                      fail(
+                        t('submission.errors.unreadableFile', {
+                          defaultValue:
+                            "We couldn't read this file. It may be corrupted. Try a different file.",
+                        }),
+                      );
+                    },
+                  }}
+                  onCropAreaChange={(_area, pixels) => setCropPixels(pixels)}
                 />
               </div>
+              <p className="text-xs text-muted-foreground">
+                {t('settings.avatar.upload.drag', {
+                  defaultValue: 'Drag photo to reposition. Zoom or rotate to fit.',
+                })}
+              </p>
               <div className="flex items-center gap-4">
                 <Label htmlFor="avatar-zoom" className="text-xs text-muted-foreground shrink-0">
                   {t('settings.avatar.upload.zoom', { defaultValue: 'Zoom' })}
@@ -452,12 +499,49 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                   max={4}
                   step={0.05}
                   value={zoom}
-                  onChange={(e) => setZoom(Number(e.target.value))}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setCropPixels(null);
+                    setZoom(Number(e.target.value));
+                  }}
                   className="w-full accent-foreground"
                 />
               </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setCropPixels(null);
+                    setCrop({ x: 0, y: 0 });
+                    setRotation((value) => (value + 90) % 360);
+                  }}
+                >
+                  <RotateCw size={16} className="mr-2" />
+                  {t('settings.avatar.upload.rotate', { defaultValue: 'Rotate' })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy || (crop.x === 0 && crop.y === 0 && zoom === 1 && rotation === 0)}
+                  onClick={resetCrop}
+                >
+                  {t('settings.avatar.upload.reset', { defaultValue: 'Reset' })}
+                </Button>
+                <label className="relative inline-flex items-center px-4 text-sm font-medium rounded-element border border-input cursor-pointer hover:bg-muted">
+                  {t('settings.avatar.upload.change', { defaultValue: 'Change photo' })}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    disabled={busy}
+                    onChange={handleFileSelect}
+                  />
+                </label>
+              </div>
               <div className="flex gap-2">
-                <Button onClick={saveCrop} disabled={busy} className="flex-1">
+                <Button onClick={saveCrop} disabled={busy || !cropPixels} className="flex-1">
                   {busy && <TrackLoader size={16} className="mr-2" />}
                   {t('settings.avatar.upload.save', { defaultValue: 'Save photo' })}
                 </Button>
@@ -465,7 +549,6 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
                   variant="outline"
                   disabled={busy}
                   onClick={() => {
-                    URL.revokeObjectURL(cropSrc);
                     setCropSrc(null);
                   }}
                 >

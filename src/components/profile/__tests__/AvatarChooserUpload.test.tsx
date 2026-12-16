@@ -31,7 +31,27 @@ vi.mock('@bigheads/core', () => ({
   BigHead: (_p: unknown) => <div data-testid="bighead" />,
 }));
 vi.mock('react-easy-crop', () => ({
-  default: (_p: unknown) => <div data-testid="cropper" />,
+  default: ({
+    rotation,
+    zoom,
+    onCropAreaChange,
+    mediaProps,
+  }: {
+    rotation: number;
+    zoom: number;
+    onCropAreaChange: (
+      area: unknown,
+      pixels: { x: number; y: number; width: number; height: number },
+    ) => void;
+    mediaProps: { onError: () => void };
+  }) => (
+    <div data-testid="cropper" data-rotation={rotation} data-zoom={zoom}>
+      <button onClick={() => onCropAreaChange({}, { x: 10, y: 20, width: 200, height: 200 })}>
+        Finish crop
+      </button>
+      <button onClick={mediaProps.onError}>Image error</button>
+    </div>
+  ),
 }));
 vi.mock('@/lib/uploadImageToR2', () => ({
   uploadImageToR2: vi.fn(async () => 'https://img.queer.guide/avatars/x.webp'),
@@ -55,6 +75,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+import { cropToAvatarBlob } from '@/lib/imageCrop';
+import { uploadImageToR2 } from '@/lib/uploadImageToR2';
 import { AvatarChooser } from '../AvatarChooser';
 
 const SRC = readFileSync(path.resolve(__dirname, '../AvatarChooser.tsx'), 'utf8');
@@ -78,7 +100,9 @@ async function fileInput() {
 }
 
 beforeEach(() => {
-  toast.mockClear();
+  vi.clearAllMocks();
+  Object.defineProperty(URL, 'createObjectURL', { value: vi.fn(() => 'blob:x'), writable: true });
+  Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), writable: true });
   // jsdom has no object-URL support.
   if (!URL.createObjectURL) {
     Object.defineProperty(URL, 'createObjectURL', { value: () => 'blob:x', writable: true });
@@ -151,5 +175,123 @@ describe('AvatarChooser upload affordance', () => {
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(screen.getByTestId('cropper')).toBeTruthy());
     expect(toast).not.toHaveBeenCalled();
+  });
+});
+
+describe('AvatarChooser photo editor', () => {
+  async function choosePhoto(onSave = vi.fn()) {
+    const view = render(<AvatarChooser email="a@b.c" onSave={onSave} />);
+    const input = await fileInput();
+    fireEvent.change(input, {
+      target: { files: [new File(['img'], 'photo.jpg', { type: 'image/jpeg' })] },
+    });
+    await screen.findByTestId('cropper');
+    return view;
+  }
+
+  it('opens photo upload by default', () => {
+    render(<AvatarChooser email="a@b.c" onSave={vi.fn()} />);
+    expect(screen.getByRole('tab', { name: /upload/i })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('rotates and zooms the preview, then resets both', async () => {
+    await choosePhoto();
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
+    fireEvent.change(screen.getByRole('slider', { name: 'Zoom' }), { target: { value: '2' } });
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '90');
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '2');
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '0');
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1');
+  });
+
+  it('waits for crop coordinates and uploads the rotated crop on save', async () => {
+    const onSave = vi.fn();
+    await choosePhoto(onSave);
+    expect(screen.getByRole('button', { name: 'Save photo' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({
+        avatarUrl: 'https://img.queer.guide/avatars/x.webp',
+        avatarConfig: null,
+        avatarType: 'upload',
+      }),
+    );
+    expect(cropToAvatarBlob).toHaveBeenCalledWith(
+      'blob:x',
+      { x: 10, y: 20, width: 200, height: 200 },
+      90,
+    );
+    expect(uploadImageToR2).toHaveBeenCalledWith(expect.any(Blob), 'avatars');
+    await waitFor(() => expect(screen.queryByTestId('cropper')).not.toBeInTheDocument());
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it('keeps the crop available when profile persistence fails', async () => {
+    await choosePhoto(vi.fn().mockResolvedValue(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save photo' })).toBeEnabled());
+    expect(screen.getByTestId('cropper')).toBeInTheDocument();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('cancels without uploading and releases the source image', async () => {
+    const onSave = vi.fn();
+    await choosePhoto(onSave);
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(uploadImageToR2).not.toHaveBeenCalled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it('replaces a photo, resets edits and releases the previous source', async () => {
+    vi.mocked(URL.createObjectURL)
+      .mockReturnValueOnce('blob:first')
+      .mockReturnValueOnce('blob:second');
+    await choosePhoto();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
+    fireEvent.change(screen.getByRole('slider', { name: 'Zoom' }), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Change photo'), {
+      target: { files: [new File(['next'], 'next.png', { type: 'image/png' })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '0'),
+    );
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:first');
+    expect(screen.getByRole('button', { name: 'Save photo' })).toBeDisabled();
+  });
+
+  it('keeps edits when the upload fails', async () => {
+    vi.mocked(uploadImageToR2).mockRejectedValueOnce(new Error('Upload unavailable'));
+    const onSave = vi.fn();
+    await choosePhoto(onSave);
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'Upload unavailable' }),
+      ),
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByTestId('cropper')).toBeInTheDocument();
+  });
+
+  it('releases the source image when the editor closes', async () => {
+    const view = await choosePhoto();
+    view.unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it('recovers from unreadable images without uploading', async () => {
+    await choosePhoto();
+    fireEvent.click(screen.getByRole('button', { name: 'Image error' }));
+    expect(screen.queryByTestId('cropper')).not.toBeInTheDocument();
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' }));
+    expect(uploadImageToR2).not.toHaveBeenCalled();
   });
 });

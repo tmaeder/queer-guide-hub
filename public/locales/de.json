@@ -5397,7 +5397,11 @@
         "choose": "Foto auswählen",
         "hint": "Auf deinem Gerät zugeschnitten, als kleines Quadrat hochgeladen",
         "zoom": "Zoom",
-        "save": "Foto speichern"
+        "save": "Foto speichern",
+        "drag": "Foto zum Verschieben ziehen. Mit Zoom und Drehen anpassen.",
+        "rotate": "Drehen",
+        "reset": "Zurücksetzen",
+        "change": "Foto wechseln"
       },
       "create": {
         "style": "Stil",
