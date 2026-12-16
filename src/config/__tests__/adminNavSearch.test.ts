@@ -26,9 +26,9 @@ describe('admin navigation search', () => {
 
   it('matches section and group names and requires every query word', () => {
     const { item, section } = find('events');
-    expect(matchesAdminNavSearch(item, section, 'content places')).toBe(true);
+    expect(matchesAdminNavSearch(item, section, 'content events')).toBe(true);
     expect(matchesAdminNavSearch(item, section, 'events security')).toBe(false);
-    expect(getAdminNavSearchText(item, section)).toContain('Places & events');
+    expect(getAdminNavSearchText(item, section)).toContain('Events');
   });
 
   it('keeps join decisions moderator-only in the canonical Groups workspace', () => {

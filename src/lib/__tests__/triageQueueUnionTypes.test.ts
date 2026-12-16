@@ -237,8 +237,8 @@ describe('check-pipeline-health wiring', () => {
 /*
  * The e2e guard above the database: e2e/admin-inbox-renders.spec.ts asserts the
  * inbox actually RENDERS its queue. It addresses the page by three string
- * literals it does not own — the error-banner sentence, the row overlay's
- * accessible name, and the empty state — so a rename in any of the three would
+ * contracts it does not own — the error-banner sentence, the row's displayed
+ * title, and the empty state — so a rename in any of the three would
  * leave the spec green while guarding nothing. That is the vacuous-assertion
  * class this repo keeps re-learning, so the coupling is pinned here.
  *
@@ -267,8 +267,10 @@ describe('the unified review e2e spec stays coupled to what it asserts about', (
     expect(spec).toContain("getByText('The review queue could not be loaded')");
   });
 
-  it('matches the accessible title the rendered review row carries', () => {
+  it('matches the first response item in the accessible rendered review row', () => {
     expect(view).toContain('<ReviewListRow');
+    expect(row).toContain('<button');
+    expect(row).toContain('{item.title}</span>');
     expect(row).toContain('aria-label={`${item.title},');
     expect(spec).toContain(".locator('button[aria-label]')");
     expect(spec).toContain('expect(firstRow).toContainText(data.items[0].title)');
