@@ -8,6 +8,7 @@ insert into public.admin_automations values('review_automatic_resolution',true);
 create table public.events(
  id uuid primary key,title text,description text,description_i18n jsonb default '{}',title_i18n jsonb default '{}',
  data_source text,external_id text,website text,ticket_url text,field_provenance jsonb,
+ enrichment_status jsonb default '{"other_pipeline":{"status":"complete"}}',
  is_public boolean default true,review_status text default 'approved',status text default 'active',duplicate_of_id uuid,
  start_date timestamptz,end_date timestamptz,city_id uuid,country_id uuid,venue_id uuid,venue_name text,
  latitude numeric,longitude numeric,geo_linked_at timestamptz,images text[] default '{}',logo_url text,
@@ -33,6 +34,7 @@ create table public.event_quality_issues(
 create table public.event_quality_current(event_id uuid primary key,open_issue_codes text[],issue_codes text[]);
 create table public.admin_review_cases(id uuid primary key,case_key text unique,family text default 'record',item jsonb,members jsonb,active boolean default true);
 create table public.content_revisions(source_table text,source_id uuid,actor_kind text,changed_fields text[]);
+create table public.content_translations(table_name text,record_id uuid,field_name text,locale text,text_value text,status text);
 create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
 create function api_private.run_review_automatic_resolution(p_batch integer,p_dry_run boolean) returns jsonb language plpgsql as $fn$
 declare v_limit integer:=p_batch;
@@ -58,7 +60,7 @@ begin
   'meta',jsonb_build_object('issue_code','DESCRIPTION_REUSED'),'risk_flags',jsonb_build_object('risk','integrity','severity','medium'));
  insert into admin_review_cases values(fixture_id('case'||n),'event-quality:'||iid,'record',item,jsonb_build_array(item),true);
 end $fn$;
-select fixture_tour(n) from generate_series(1,111) n;
+select fixture_tour(n) from generate_series(1,115) n;
 -- Package dates intentionally differ from the canonical cruise sailing.
 update tour_departures set tour_type='cruise' where id=fixture_id('tour2');
 update events set event_type='cruise',start_date=start_date+interval '2 days',end_date=end_date-interval '1 day' where id=fixture_id('event2');
@@ -114,6 +116,10 @@ update tour_departures set starts_on='-infinity',ends_on='infinity' where id=fix
 update tour_departures set ends_on=starts_on+365,duration_days=366 where id=fixture_id('tour109');
 update tour_departures set event_id=fixture_id('other') where id=fixture_id('tour110');
 update tour_departures set title='<strong>Programme</strong>' where id=fixture_id('tour111');
+update events set enrichment_status=enrichment_status||'{"review":{"manual_hold":false}}' where id=fixture_id('event112');
+update events set enrichment_status='[]' where id=fixture_id('event113');
+update events set enrichment_status=null where id=fixture_id('event114');
+insert into content_translations values('events',fixture_id('event115'),'description','fr','Texte humain dans le registre','approved');
 -- A real duplicate cluster keeps one repaired record's warning open.
 insert into events(id,title,description,data_source,external_id,start_date,end_date)
  select fixture_id('decoy'||n),'Another record',
@@ -126,9 +132,20 @@ create table before_events as select id,to_jsonb(e) value from events e;
 create table before_tours as select id,to_jsonb(t) value from tour_departures t;
 create table before_issues as select id,to_jsonb(i) value from event_quality_issues i;
 create table before_cases as select id,to_jsonb(c) value from admin_review_cases c;
+create table before_translations as select to_jsonb(t) value from content_translations t;
+-- Native description updates recompute tags and only the tagging_v1 metadata.
+create function public.fixture_native_tagging() returns trigger language plpgsql as $fn$
+begin
+ new.tags:=array['source-derived'];
+ new.enrichment_status:=new.enrichment_status||jsonb_build_object('tagging_v1',jsonb_build_object('version',1,'processed_at',now()));
+ return new;
+end $fn$;
+create trigger aa_fixture_native_tagging before update on events for each row execute function fixture_native_tagging();
 create function public.fixture_event_write_guard() returns trigger language plpgsql as $fn$
 begin
- if to_jsonb(new)-'description'-'field_provenance'-'updated_at'<>to_jsonb(old)-'description'-'field_provenance'-'updated_at'
+ if to_jsonb(new)-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
+   <>to_jsonb(old)-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
+  or new.enrichment_status-'tagging_v1'<>old.enrichment_status-'tagging_v1'
   or new.field_provenance-'tour_description_repair'<>old.field_provenance
  then raise exception 'Unrelated event facts changed';end if;
  if current_setting('app.actor',true)<>'system:tour-source-description:v1' then raise exception 'Machine actor missing';end if;
@@ -177,6 +194,17 @@ do $test$begin
   or exists(select 1 from admin_review_repairs) then raise exception 'Event postcondition failed to roll back';end if;
 end $test$;
 drop trigger zz_fixture_alter_event on events;
+create function public.fixture_alter_metadata() returns trigger language plpgsql as $$begin new.enrichment_status=new.enrichment_status||'{"other_pipeline":{"status":"changed"}}';return new;end$$;
+create trigger zz_fixture_alter_metadata before update on events for each row execute function fixture_alter_metadata();
+do $test$begin
+ begin
+  perform api_private.reconcile_tour_source_descriptions(10,false);
+  raise exception 'Unexpected metadata change accepted';
+ exception when raise_exception then if sqlerrm<>'Tour repair changed unrelated event fields' then raise;end if;end;
+ if exists(select 1 from before_events b join events e using(id) where b.value<>to_jsonb(e))
+  or exists(select 1 from admin_review_repairs) then raise exception 'Metadata postcondition failed to roll back';end if;
+end $test$;
+drop trigger zz_fixture_alter_metadata on events;
 create function public.fixture_alter_issue() returns trigger language plpgsql as $$begin new.reviewed_at=now();return new;end$$;
 create trigger fixture_alter_issue before update on event_quality_issues for each row execute function fixture_alter_issue();
 do $test$begin
@@ -215,7 +243,14 @@ do $test$declare result jsonb;begin
  if exists(select 1 from before_events b join events e using(id) where e.id not in(select fixture_id('event'||n) from generate_series(1,60)n) and b.value<>to_jsonb(e))
   or exists(select 1 from before_tours b join tour_departures t using(id) where b.value<>to_jsonb(t))
   or exists(select 1 from before_cases b join admin_review_cases c using(id) where b.value<>to_jsonb(c))
+  or exists((select to_jsonb(t) from content_translations t) except (select value from before_translations))
+  or exists((select value from before_translations) except (select to_jsonb(t) from content_translations t))
  then raise exception 'Protected record, source, translation or case changed';end if;
+ if exists(select 1 from events e join before_events b using(id)
+  where e.id in(select fixture_id('event'||n) from generate_series(1,60)n)
+   and (e.tags<>array['source-derived'] or e.enrichment_status#>>'{tagging_v1,version}'<>'1'
+    or e.enrichment_status-'tagging_v1'<>b.value->'enrichment_status'))
+ then raise exception 'Native tagging or unrelated metadata preservation failed';end if;
  if exists(select 1 from before_issues b join event_quality_issues i using(id)
   where i.event_id not in(select fixture_id('event'||n) from generate_series(1,59)n) and b.value<>to_jsonb(i))
  then raise exception 'Held/native-refused issue changed';end if;
@@ -228,6 +263,6 @@ do $test$declare result jsonb;begin
  then raise exception 'Package facts confused with sailing dates';end if;
  result:=api_private.reconcile_tour_source_descriptions(50,false);
  if result->>'examined'<>'0' then raise exception 'Repair replayed: %',result;end if;
- raise notice 'Tour descriptions: 60 source-backed repairs, 51 refusal boundaries, 59 native resolutions, retained duplicate warning, immutable sources/translations/schedules, bounded read-only preview, trigger/audit rollback, pause, actor/ACLs and recurring replay passed';
+ raise notice 'Tour descriptions: 60 source-backed repairs, 55 refusal boundaries, 59 native resolutions, retained duplicate warning, native tagging, immutable sources/translations/schedules, bounded read-only preview, trigger/audit rollback, pause, actor/ACLs and recurring replay passed';
 end $test$;
 rollback;

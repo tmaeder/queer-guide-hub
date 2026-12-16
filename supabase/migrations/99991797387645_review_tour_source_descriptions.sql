@@ -36,6 +36,9 @@ begin
     then (e.field_provenance#>>'{tour_import,checked_at}')::timestamptz=t.checked_at else false end
    and not(e.field_provenance ? 'description')
    and coalesce(e.description_i18n,'{}'::jsonb)='{}'::jsonb
+   and jsonb_typeof(e.enrichment_status)='object'
+   and not exists(select 1 from public.content_translations x where x.table_name='events'
+    and x.record_id=e.id and x.field_name='description')
    and length(btrim(t.title)) between 1 and 240 and length(btrim(t.source_name)) between 1 and 120
    and concat_ws(' ',t.title,t.source_name,array_to_string(t.destinations,', '))!~'[<>]'
    and t.tour_type in ('group_trip','cruise','day_tour','private_trip')
@@ -50,7 +53,7 @@ begin
    and c.item#>>'{meta,issue_code}'='DESCRIPTION_REUSED'
    and case when jsonb_typeof(c.members)='array' then jsonb_array_length(c.members)=1 else false end
    and c.members->0->>'queue_type'='event-quality' and c.members->0->>'id'=i.id::text
-   and not jsonb_path_exists(jsonb_build_array(c.item,c.members,e.field_provenance,i.evidence),
+   and not jsonb_path_exists(jsonb_build_array(c.item,c.members,e.field_provenance,e.enrichment_status,i.evidence),
     '$.** ? (exists(@.manual_hold) || exists(@.manual_review_required) || exists(@.requires_confirm) || exists(@.force_review) || exists(@.human_reviewed) || exists(@.hard_blocker))')
    and not exists(select 1 from public.content_revisions h where h.source_table='events' and h.source_id=e.id
     and h.actor_kind='human')
@@ -77,8 +80,12 @@ begin
    where e.id=r.event_id and to_jsonb(e)=r.event_before
    returning to_jsonb(e) into v_after;
   if v_after is null then raise exception 'Tour event changed during repair' using errcode='40001';end if;
+  select to_jsonb(e) into v_after from public.events e where e.id=r.event_id;
   if v_after->>'description' is distinct from v_description or v_after->'field_provenance' is distinct from v_provenance
-   or v_after-'description'-'field_provenance'-'updated_at'<>r.event_before-'description'-'field_provenance'-'updated_at'
+   or v_after-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
+    is distinct from r.event_before-'description'-'field_provenance'-'updated_at'-'tags'-'enrichment_status'
+   or (v_after->'enrichment_status')-'tagging_v1'
+    is distinct from (r.event_before->'enrichment_status')-'tagging_v1'
   then raise exception 'Tour repair changed unrelated event fields';end if;
   insert into public.admin_review_repairs(entity_type,entity_id,reason,previous_value,next_value)
    values('event',r.event_id,'tour_source_description:v1',r.event_before,v_after);
