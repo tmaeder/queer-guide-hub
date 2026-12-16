@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 export const GAYOUT_SECTIONS = new Set([
   'bars',
   'restaurants',
-  'organizations',
   'saunas',
   'cruising',
   'shops',
@@ -18,7 +17,6 @@ export const GAYOUT_SECTIONS = new Set([
 const CATEGORY_BY_SECTION = {
   bars: 'bar',
   restaurants: 'restaurant',
-  organizations: 'community_center',
   saunas: 'sauna',
   cruising: 'cruising',
   shops: 'shop',
@@ -173,6 +171,9 @@ export function parseVenueHtml(html, seed) {
 }
 
 export function toNormalizedVenue(record) {
+  if (record.section === 'organizations' || /\/organizations\//.test(record.source_id || '')) {
+    throw new Error('Organization listing requires source-gayout organizations pipeline');
+  }
   const location = {
     city: record.city || titleCaseSlug(record.city_slug) || undefined,
     country: /^[A-Z]{2}$/.test(record.country || '') ? record.country : undefined,

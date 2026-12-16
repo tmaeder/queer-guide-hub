@@ -87,11 +87,11 @@ describe('GayOut venue import', () => {
     });
   });
 
-  it('retains the legacy CLI venue category mapping for organization listings', () => {
-    const seed = parseVenueUrl(
+  it('excludes organizations from venue recovery, including stale cached records', () => {
+    expect(parseVenueUrl(
       'https://www.gayout.com/asia-aus/nepal/kathmandu/organizations/blue-diamond-society-kathmandu',
-    )!;
-    expect(seed.category).toBe('community_center');
-    expect(toNormalizedVenue(seed).category).toBe('community_center');
+    )).toBeNull();
+    expect(() => toNormalizedVenue({ section: 'organizations' })).toThrow('organizations pipeline');
+    expect(() => toNormalizedVenue({ source_id: '/europe/uk/bristol/organizations/pride' })).toThrow('organizations pipeline');
   });
 });
