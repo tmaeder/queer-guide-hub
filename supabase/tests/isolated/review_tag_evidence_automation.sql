@@ -603,4 +603,147 @@ begin
   fixture_id('unindexed-suggestion:accept:nz-venue'),fixture_id('unindexed-suggestion:accept:unindexed-retired-utility'))),'Indexing toggle reopened technical imports';
  raise notice 'Unindexed imports: four exact technical retirements, semantic article/unknown-index/privacy/archival/manual/restoration holds preserved, unchanged records/indexing/vocabulary/both graphs, mixed-case preservation, bounded replay and producer suppression passed';
 end $test$;
+
+-- Expire archived-target proposals without using native semantic rejection.
+alter table public.tag_suggestions add constraint tag_suggestions_status_check
+ check(status in('pending','approved','rejected','auto_approved'));
+select set_config('app.entity_tag_mode','legacy',true);
+insert into public.venues(id,name,description,website,review_status,tags)
+ select fixture_id('archived:'||n),'Historical room '||n,'Historical venue.','https://example.org/'||n,'archived',array['karaoke']
+ from unnest(array['accept-import','accept-canonical','mixed','malformed','rollback','active','closed-active','private','cruising',
+ 'record-held','root-held','manual-added','source-held','queue-held','reviewer','reviewed-at','unknown-safety','wrong-origin','wrong-source','wrong-reason',
+ 'merged-record','metadata-unknown','new-source'])n;
+select set_config('app.entity_tag_mode','',true);
+update public.venues set review_status='approved' where id in(fixture_id('archived:active'),fixture_id('archived:closed-active'));
+update public.venues set closed_at=now() where id=fixture_id('archived:closed-active');
+update public.venues set safety_gated=true where id=fixture_id('archived:private');
+update public.venues set safety_gated=null where id=fixture_id('archived:unknown-safety');
+update public.venues set category='cruising' where id=fixture_id('archived:cruising');
+update public.venues set duplicate_of_id=fixture_id('canonical') where id=fixture_id('archived:merged-record');
+update public.venues set field_provenance='{"tags":{"manual_hold":false}}' where id=fixture_id('archived:record-held');
+update public.venues set enrichment_status=enrichment_status||'{"manual_hold":true}' where id=fixture_id('archived:root-held');
+update public.venues set enrichment_status=jsonb_set(enrichment_status,'{tagging_v1,manual_added}','["archived-import"]')
+ where id=fixture_id('archived:manual-added');
+update public.venues set enrichment_status=null where id=fixture_id('archived:metadata-unknown');
+update public.unified_tag_assignments set assignment_source='manual',reviewed_at=now(),evidence='{"reviewer":"historical"}'
+ where entity_id=fixture_id('archived:accept-canonical');
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,confidence,reason,metadata)
+ select fixture_id('archived-suggestion:'||n),'venue',fixture_id('archived:'||n),
+ case when n in('accept-canonical','mixed','rollback') then (select id from public.unified_tags where slug='karaoke') end,
+ case when n in('accept-canonical','mixed','rollback') then 'karaoke' else 'archived-import' end,
+ 'entity-tag-rules-v1','pending',0.7,'Source evidence requires review',
+ jsonb_build_object('origin',case when n in('accept-canonical','mixed','rollback') then 'catalogue-source-copy' else 'imported-tag' end,
+ 'raw_label','archived-import','fingerprint','unchanged-archive-input')
+ from unnest(array['accept-import','accept-canonical','mixed','malformed','rollback','active','closed-active','private','cruising',
+ 'record-held','root-held','manual-added','source-held','queue-held','reviewer','reviewed-at','unknown-safety','wrong-origin','wrong-source','wrong-reason',
+ 'merged-record','metadata-unknown'])n;
+update public.tag_suggestions set metadata=metadata||'{"manual_review_required":false}' where id=fixture_id('archived-suggestion:source-held');
+update public.tag_suggestions set reviewed_by=fixture_id('human') where id=fixture_id('archived-suggestion:reviewer');
+update public.tag_suggestions set reviewed_at=now() where id=fixture_id('archived-suggestion:reviewed-at');
+update public.tag_suggestions set metadata=metadata||'{"origin":"other"}' where id=fixture_id('archived-suggestion:wrong-origin');
+update public.tag_suggestions set source='editor' where id=fixture_id('archived-suggestion:wrong-source');
+update public.tag_suggestions set reason='Human request' where id=fixture_id('archived-suggestion:wrong-reason');
+insert into public.review_queue values('tag_suggestion',fixture_id('archived-suggestion:queue-held'),'pending',null,'{"manual_hold":true}');
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('archived-case:'||n),'record',jsonb_build_object('queue_type','tags','id',fixture_id('archived-suggestion:'||n)),
+ jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('archived-suggestion:'||n)))
+ from unnest(array['accept-import','accept-canonical','mixed','malformed','rollback','active','closed-active','private','cruising',
+ 'record-held','root-held','manual-added','source-held','queue-held','reviewer','reviewed-at','unknown-safety','wrong-origin','wrong-source','wrong-reason',
+ 'merged-record','metadata-unknown'])n;
+update public.admin_review_cases set members=members||jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('other-held')))
+ where id=fixture_id('archived-case:mixed');
+update public.admin_review_cases set members='{}' where id=fixture_id('archived-case:malformed');
+create temp table archived_records_before as select id,md5(to_jsonb(v)::text) hash from public.venues v;
+create temp table archived_unified_before as select * from public.unified_tag_assignments;
+create temp table archived_venue_graph_before as select * from public.venue_tag_assignments;
+create temp table archived_dictionary_before as select * from public.unified_tags;
+create temp table archived_sources_before as select * from public.tag_suggestions;
+do $$begin
+ begin
+  update public.tag_suggestions set status='rejected' where id=fixture_id('archived-suggestion:accept-canonical');
+  assert not exists(select 1 from public.unified_tag_assignments where entity_id=fixture_id('archived:accept-canonical') and tag_id=(select id from public.unified_tags where slug='karaoke')),
+   'Native semantic rejection did not remove historical assignment';
+  raise exception 'Rollback native rejection demonstration';
+ exception when raise_exception then assert sqlerrm='Rollback native rejection demonstration';end;
+ assert not exists(select 1 from archived_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+end$$;
+-- The real worklist/claim integration is exercised in the worklist fixture.
+create function public.refresh_admin_review_worklist() returns jsonb language plpgsql as $$declare result jsonb;begin
+ with classified as(select family,item from public.admin_review_cases)
+ select jsonb_agg(context) into result from(select case when false then null::jsonb
+  else null end context from classified raw) source_context;
+ return result;end$$;
+\ir ../../migrations/99991797398016_review_archived_tag_proposals.sql
+create function public.fixture_break_archived_cleanup() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('archived-suggestion:rollback') and new.status='superseded' then
+  update public.unified_tag_assignments set assignment_context='Unexpected graph mutation' where entity_id=new.entity_id;
+ end if;return new;end$$;
+create trigger fixture_break_archived_cleanup after update of status on public.tag_suggestions for each row execute function public.fixture_break_archived_cleanup();
+do $$begin
+ begin perform api_private.reconcile_archived_tag_proposals(100,false);raise exception 'Expected archived graph guard';
+ exception when raise_exception then assert sqlerrm like 'Archived proposal cleanup changed historical facts %',sqlerrm;end;
+ assert not exists(select 1 from public.admin_review_repairs where reason='archived_tag_proposal:v1');
+ assert not exists(select 1 from archived_sources_before b full join public.tag_suggestions a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from archived_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+end$$;
+drop trigger fixture_break_archived_cleanup on public.tag_suggestions;
+do $archived_proposals$
+declare result jsonb;n text;preview_count integer;restoration_context jsonb;
+begin
+ result:=api_private.reconcile_archived_tag_proposals(100,true);preview_count:=(result->>'superseded_proposals')::integer;
+ assert preview_count>=5;
+ assert not exists(select 1 from archived_sources_before b full join public.tag_suggestions a using(id) where to_jsonb(b) is distinct from to_jsonb(a)), 'Preview changed sources';
+ update public.admin_automations set enabled=false where slug='review_automatic_resolution';
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'skipped'='paused';
+ update public.admin_automations set enabled=true where slug='review_automatic_resolution';
+ result:=api_private.reconcile_archived_tag_proposals(100,false);
+ assert (result->>'superseded_proposals')::integer=preview_count;
+ foreach n in array array['accept-import','accept-canonical','mixed','malformed','rollback'] loop
+  assert (select status='superseded' and reviewed_by is null and metadata#>>'{review_resolution,human_reviewed}'='false'
+   from public.tag_suggestions where id=fixture_id('archived-suggestion:'||n)),format('Archived proposal not superseded: %s',n);
+ end loop;
+ foreach n in array array['active','closed-active','private','cruising','record-held','root-held','manual-added','source-held','queue-held','reviewer','reviewed-at',
+  'unknown-safety','wrong-origin','wrong-source','wrong-reason','merged-record','metadata-unknown'] loop
+  assert (select status='pending' from public.tag_suggestions where id=fixture_id('archived-suggestion:'||n)),format('Protected archive source changed: %s',n);
+  assert (select active from public.admin_review_cases where id=fixture_id('archived-case:'||n));
+ end loop;
+ assert (select active from public.admin_review_cases where id=fixture_id('archived-case:mixed'));
+ assert (select active from public.admin_review_cases where id=fixture_id('archived-case:malformed'));
+ assert not exists(select 1 from public.admin_review_cases where id in(fixture_id('archived-case:accept-import'),fixture_id('archived-case:accept-canonical'),fixture_id('archived-case:rollback')) and active);
+ assert not exists(select 1 from archived_records_before b join public.venues v using(id) where b.hash<>md5(to_jsonb(v)::text)), 'Historical record changed';
+ assert not exists(select 1 from archived_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a)), 'Historical reviewed assignment changed';
+ assert not exists(select 1 from archived_venue_graph_before b full join public.venue_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from archived_dictionary_before b full join public.unified_tags a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'superseded_proposals'='0';
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:new-source'),null,'new-archived-label','{"origin":"imported-tag","fingerprint":"new"}');
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:new-source'),(select id from public.unified_tags where slug='karaoke'),'karaoke','{"origin":"catalogue-source-copy","fingerprint":"new"}');
+ assert not exists(select 1 from public.tag_suggestions where entity_id=fixture_id('archived:new-source')), 'New obsolete source created';
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:new-source'),null,'held-archived-label',
+  '{"origin":"imported-tag","manual_hold":true,"fingerprint":"new"}');
+ assert (select status='pending' from public.tag_suggestions where entity_id=fixture_id('archived:new-source') and suggested_tag_name='held-archived-label'),
+  'Producer suppressed explicit review hold';
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'superseded_proposals'='0';
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:accept-canonical'),(select id from public.unified_tags where slug='karaoke'),'karaoke','{"origin":"catalogue-source-copy","fingerprint":"unchanged-archive-input"}');
+ assert (select status='superseded' from public.tag_suggestions where id=fixture_id('archived-suggestion:accept-canonical'));
+ assert api_private.tag_proposal_lifecycle_context(fixture_id('archived-suggestion:accept-canonical')) is null;
+ update public.venues set review_status='approved' where id=fixture_id('archived:accept-canonical');
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:accept-canonical'),(select id from public.unified_tags where slug='karaoke'),'karaoke','{"origin":"catalogue-source-copy","fingerprint":"unchanged-archive-input"}');
+ assert (select status='pending' and reviewed_at is null from public.tag_suggestions where id=fixture_id('archived-suggestion:accept-canonical')), 'Restoration failed to reopen for fresh checks';
+ restoration_context:=api_private.tag_proposal_lifecycle_context(fixture_id('archived-suggestion:accept-canonical'));
+ assert restoration_context is not null;
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:accept-canonical'),(select id from public.unified_tags where slug='karaoke'),'karaoke','{"origin":"catalogue-source-copy","fingerprint":"unchanged-archive-input"}');
+ assert restoration_context=api_private.tag_proposal_lifecycle_context(fixture_id('archived-suggestion:accept-canonical')), 'Producer replay churned lifecycle context';
+ update public.venues set review_status='archived' where id=fixture_id('archived:accept-canonical');
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'superseded_proposals'='1';
+ update public.venues set review_status='approved' where id=fixture_id('archived:accept-canonical');
+ perform api_private.queue_entity_tag('venue',fixture_id('archived:accept-canonical'),(select id from public.unified_tags where slug='karaoke'),'karaoke','{"origin":"catalogue-source-copy","fingerprint":"unchanged-archive-input"}');
+ assert restoration_context<>api_private.tag_proposal_lifecycle_context(fixture_id('archived-suggestion:accept-canonical')), 'Second restoration reused blocked-job context';
+ assert not exists(select 1 from archived_unified_before b full join public.unified_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a)), 'Reopening changed historical assignments';
+ assert api_private.run_review_automatic_resolution(0,true)?'archived_tag_proposals';
+ assert not has_function_privilege('authenticated','api_private.reconcile_archived_tag_proposals(integer,boolean)','execute');
+ assert not has_function_privilege('anon','api_private.archived_tag_target(text,uuid,text,boolean)','execute');
+ begin perform api_private.reconcile_archived_tag_proposals(101,false);raise exception 'Invalid batch accepted';
+ exception when raise_exception then assert sqlerrm='Invalid archived proposal batch';end;
+ raise notice 'Archived proposals: native rejection contrast, supersession with unchanged historical records/reviewed assignments/both graphs/dictionary, graph-mutation rollback, 17 preservation cases, mixed/malformed membership, bounded preview/replay, pause, producer suppression, restoration and ACLs passed';
+end $archived_proposals$;
 rollback;

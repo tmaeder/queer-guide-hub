@@ -145,4 +145,55 @@ do $pause$ begin assert not exists(select 1 from cron.job where jobname='review_
 update public.admin_automations set enabled=true where slug='review_worklist_refresh';
 \ir ../../migrations/99991797263205_review_refresh_schedule_rearm.sql
 do $resume$ begin assert (select schedule='12 * * * *' from cron.job where jobname='review_worklist_refresh'), 'Enabled verified refresh not armed';end $resume$;
+
+create table public.tag_suggestions(id uuid primary key,source text,status text,metadata jsonb);
+insert into public.tag_suggestions values(fixture_id('restored-tag-proposal'),'entity-tag-rules-v1','pending','{}');
+insert into public.fixture_source(id,queue_type,entity_table,entity_id,meta)
+ values(fixture_id('restored-tag-proposal'),'tags','venues',fixture_id('restored-venue'),'{"family":"record","case_key":"restored-tag-proposal"}');
+select public.refresh_admin_review_worklist();
+create temp table tag_lifecycle_before as select id,fingerprint from public.admin_review_cases where case_key='restored-tag-proposal';
+create table public.admin_review_automation_jobs(case_id uuid primary key,fingerprint text,policy_version text default 'jev-review-v1',
+ status text default 'queued',attempts integer default 0,next_attempt_at timestamptz default now(),
+ lease_token uuid,lease_expires_at timestamptz,outcome jsonb default '{}',updated_at timestamptz default now());
+create table api_private.review_source_verification_leases(case_id uuid,fingerprint text,lease_expires_at timestamptz);
+insert into public.admin_review_automation_jobs(case_id,fingerprint,status,attempts,outcome)
+ select id,fingerprint,'blocked',3,'{"reason":"protected_review","cached_decision":"must_not_replay"}' from tag_lifecycle_before;
+insert into public.admin_automations(slug,enabled) values('review_jev',true);
+\ir :archived_tag_context_policy
+do $tag_lifecycle$
+declare original text;first_context text;first_lease uuid;claimed jsonb;
+begin
+ select fingerprint into original from tag_lifecycle_before;
+ perform public.refresh_admin_review_worklist();
+ assert original=(select fingerprint from public.admin_review_cases where case_key='restored-tag-proposal'), 'Unmarked source churned fingerprint';
+ update public.admin_review_cases set active=false where case_key<>'restored-tag-proposal';
+ assert public.claim_jev_review_jobs(1)='[]'::jsonb, 'Unchanged protected job was retried';
+ update public.tag_suggestions set metadata=jsonb_build_object('review_lifecycle',jsonb_build_object(
+  'policy','archived_tag_proposal:v1','reopened_at',clock_timestamp(),'human_reviewed',false))
+  where id=fixture_id('restored-tag-proposal');
+ perform public.refresh_admin_review_worklist();
+ select fingerprint into first_context from public.admin_review_cases where case_key='restored-tag-proposal';
+ assert first_context<>original, 'Restored source retained blocked fingerprint';
+ update public.admin_review_cases set active=false where case_key<>'restored-tag-proposal';
+ claimed:=public.claim_jev_review_jobs(1);
+ assert jsonb_array_length(claimed)=1;
+ first_lease:=(claimed->0->>'lease_token')::uuid;
+ assert (select status='running' and attempts=1 and outcome='{}'::jsonb and fingerprint=first_context
+  from public.admin_review_automation_jobs where case_id=(select id from tag_lifecycle_before)), 'Fresh claim reused stale outcome or attempt count';
+ perform public.refresh_admin_review_worklist();
+ assert first_context=(select fingerprint from public.admin_review_cases where case_key='restored-tag-proposal');
+ assert (select status='running' and attempts=1 and lease_token=first_lease from public.admin_review_automation_jobs where case_id=(select id from tag_lifecycle_before)),
+  'Unchanged refresh disturbed live lease';
+ update public.tag_suggestions set metadata=jsonb_build_object('review_lifecycle',jsonb_build_object(
+  'policy','archived_tag_proposal:v1','reopened_at',clock_timestamp(),'human_reviewed',false))
+  where id=fixture_id('restored-tag-proposal');
+ perform public.refresh_admin_review_worklist();
+ assert first_context<>(select fingerprint from public.admin_review_cases where case_key='restored-tag-proposal'), 'Second restoration reused old fingerprint';
+ update public.admin_review_cases set active=false where case_key<>'restored-tag-proposal';
+ claimed:=public.claim_jev_review_jobs(1);
+ assert jsonb_array_length(claimed)=1 and (claimed->0->>'lease_token')::uuid<>first_lease, 'Restoration kept stale execution lease';
+ assert not has_function_privilege('authenticated','api_private.tag_proposal_lifecycle_context(uuid)','execute');
+ assert not has_function_privilege('anon','api_private.tag_proposal_lifecycle_context(uuid)','execute');
+ raise notice 'Archived source lifecycle: real worklist and scheduled claim preserve unchanged blockers, reset restored fingerprints/outcomes/attempts, keep stable live leases and refuse stale leases after repeated restoration';
+end $tag_lifecycle$;
 rollback;
