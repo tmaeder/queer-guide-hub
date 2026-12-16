@@ -21,6 +21,11 @@ DO $$ BEGIN
     OR NOT EXISTS (SELECT 1 FROM public.competition_episodes WHERE id = '33333333-3333-4333-8333-333333333333' AND title = 'CMS updated')
   THEN RAISE EXCEPTION 'Staff CMS write failed'; END IF;
 END $$;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.cms_competition_entrants WHERE id='22222222-2222-4222-8222-222222222222' AND display_label LIKE '%CMS updated%')
+    OR NOT EXISTS (SELECT 1 FROM public.cms_competition_episodes WHERE id='33333333-3333-4333-8333-333333333333' AND display_label LIKE '%Episode 1%')
+  THEN RAISE EXCEPTION 'Competition choices lack season or episode labels'; END IF;
+END $$;
 SET LOCAL request.jwt.claims = '{"role":"authenticated","user_role":"editor","sub":"00000000-0000-0000-0000-000000000002"}';
 DO $$
 DECLARE changed integer;

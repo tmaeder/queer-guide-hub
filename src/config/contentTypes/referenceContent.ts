@@ -134,8 +134,8 @@ export const referenceContentTypes: Record<string, ContentTypeConfig> = {
     label: { singular: 'Competition result', plural: 'Competition results' },
     fields: [
       choice('outcome', 'Outcome', ['win', 'high', 'safe', 'low', 'bottom', 'elim', 'guest'], true),
-      relation('entrant_id', 'Entrant', 'competition_entrants', 'stage_name', true),
-      relation('episode_id', 'Episode', 'competition_episodes', 'title', true),
+      relation('entrant_id', 'Entrant', 'cms_competition_entrants', 'display_label', true),
+      relation('episode_id', 'Episode', 'cms_competition_episodes', 'display_label', true),
       text('outcome_raw', 'Original outcome'),
     ],
   }),
