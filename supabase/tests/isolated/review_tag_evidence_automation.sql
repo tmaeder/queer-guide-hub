@@ -513,4 +513,94 @@ begin
  assert not has_function_privilege('anon','api_private.reconcile_retired_import_tags(integer,boolean)','execute');
  raise notice 'Retired import vocabulary: all three public entity types, 27 source/record/vocabulary refusals, unchanged facts/graphs/dictionary, stale visibility, atomic rollback, mixed cases, bounded recurring cleanup, producer suppression, restoration replay, manual preservation, pause and ACLs passed';
 end $retired$;
+
+insert into public.countries(id,code,name) values(fixture_id('unindexed:country'),'NZ','New Zealand');
+insert into public.unified_tags(id,slug,name,status,publication_role,deprecation_reason,restoration_review_required,enrichment_status)
+ select fixture_id('unindexed-tag:'||n),n,n,'deprecated',case when n='unindexed-retired-article' then 'article' else 'utility' end,
+ 'Existing retirement decision',n='unindexed-restoration',case when n='unindexed-dictionary-hold' then '{"manual_hold":false}'::jsonb else '{}'::jsonb end
+ from unnest(array['unindexed-retired-utility','unindexed-retired-article','unindexed-restoration','unindexed-dictionary-hold'])n;
+insert into public.venues(id,name,country_id,seo_indexable,review_status)
+ select fixture_id('unindexed:'||n),'Unindexed fixture '||n,fixture_id('unindexed:country'),false,'approved'
+ from unnest(array['accept','mixed','unknown-index','gated','cruising','archived','closed','merged','pending','held','human',
+  'manual-added','manual','reviewed','queue-held','raw-mismatch','new-source'])n;
+update public.venues set seo_indexable=null where id=fixture_id('unindexed:unknown-index');
+update public.venues set safety_gated=true where id=fixture_id('unindexed:gated');
+update public.venues set category='cruising' where id=fixture_id('unindexed:cruising');
+update public.venues set review_status='archived' where id=fixture_id('unindexed:archived');
+update public.venues set review_status='pending' where id=fixture_id('unindexed:pending');
+update public.venues set closed_at=now() where id=fixture_id('unindexed:closed');
+update public.venues set duplicate_of_id=fixture_id('unindexed:accept') where id=fixture_id('unindexed:merged');
+update public.venues set field_provenance='{"tags":{"manual_hold":false}}' where id=fixture_id('unindexed:held');
+update public.venues set field_provenance='{"tags":{"source":"human"}}' where id=fixture_id('unindexed:human');
+update public.venues set enrichment_status=jsonb_set(enrichment_status,'{tagging_v1,manual_added}','["nz-venue","unindexed-retired-utility"]')
+ where id=fixture_id('unindexed:manual-added');
+insert into public.tag_suggestions(id,entity_type,entity_id,suggested_tag_name,source,status,reason,metadata,reviewed_by)
+ select fixture_id('unindexed-suggestion:'||n||':'||label),'venue',v.id,label,'entity-tag-rules-v1','pending','Source evidence requires review',
+ jsonb_build_object('origin','imported-tag','raw_label',case when n='raw-mismatch' then 'different' else label end,'fingerprint','unchanged-import')||
+  case when n='manual' then '{"manual_hold":false}'::jsonb else '{}'::jsonb end,
+ case when n='reviewed' then fixture_id('editor') end
+ from public.venues v cross join lateral(select substring(v.name from 19) n)x
+ cross join unnest(array['nz-venue','unindexed-retired-utility'])label
+ where v.name like 'Unindexed fixture %' and n<>'new-source';
+insert into public.tag_suggestions(id,entity_type,entity_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('unindexed-extra:'||label),'venue',fixture_id('unindexed:accept'),label,'entity-tag-rules-v1','pending','Source evidence requires review',
+ jsonb_build_object('origin','imported-tag','raw_label',label,'fingerprint','unchanged-import')
+ from unnest(array['unindexed-retired-article','unindexed-restoration','unindexed-dictionary-hold'])label;
+insert into public.review_queue(entity_type,entity_id,status,details)
+ select 'tag_suggestion',id,'pending','{"manual_hold":false}'::jsonb from public.tag_suggestions
+ where entity_id=fixture_id('unindexed:queue-held');
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('unindexed-case:'||s.id),'record',jsonb_build_object('queue_type','tags','id',s.id),
+ jsonb_build_array(jsonb_build_object('queue_type','tags','id',s.id))||
+ case when s.entity_id=fixture_id('unindexed:mixed') then jsonb_build_array(jsonb_build_object('queue_type','general-review','id',fixture_id('unindexed-other'))) else '[]'::jsonb end
+ from public.tag_suggestions s join public.venues v on v.id=s.entity_id where v.name like 'Unindexed fixture %';
+do $test$begin
+ assert api_private.redundant_country_import_marker('venue',fixture_id('unindexed:accept'),'nz-venue') is null;
+ assert api_private.retired_import_tag('venue',fixture_id('unindexed:accept'),'unindexed-retired-utility') is null;
+end $test$;
+\ir ../../migrations/99991797394151_review_unindexed_import_cleanup.sql
+do $test$
+declare before_records jsonb;before_tags jsonb;before_graph jsonb;before_venue_graph jsonb;excluded jsonb;r jsonb;
+begin
+ assert (select not enabled from public.admin_automations where slug='review_automatic_resolution');
+ assert api_private.reconcile_country_import_markers(100,false)->>'skipped'='paused';
+ assert api_private.reconcile_retired_import_tags(100,false)->>'skipped'='paused';
+ update public.admin_automations set enabled=true where slug='review_automatic_resolution';
+ select jsonb_agg(to_jsonb(v) order by id) into before_records from public.venues v;
+ select jsonb_agg(to_jsonb(t) order by id) into before_tags from public.unified_tags t;
+ select jsonb_agg(to_jsonb(a) order by id) into before_graph from public.unified_tag_assignments a;
+ select jsonb_agg(to_jsonb(a) order by id) into before_venue_graph from public.venue_tag_assignments a;
+ select jsonb_agg(to_jsonb(s) order by id) into excluded from public.tag_suggestions s
+ where s.id not in(select fixture_id('unindexed-suggestion:'||n||':'||label)
+  from unnest(array['accept','mixed'])n cross join unnest(array['nz-venue','unindexed-retired-utility'])label);
+ assert api_private.reconcile_country_import_markers(100,true)->>'redundant_proposals'='2';
+ assert api_private.reconcile_retired_import_tags(100,true)->>'redundant_proposals'='2';
+ r:=api_private.reconcile_country_import_markers(100,false);
+ assert r->>'redundant_proposals'='2' and r->>'cases_closed'='1',r::text;
+ r:=api_private.reconcile_retired_import_tags(100,false);
+ assert r->>'redundant_proposals'='2' and r->>'cases_closed'='1',r::text;
+ assert excluded=(select jsonb_agg(to_jsonb(s) order by id) from public.tag_suggestions s
+  where s.id not in(select fixture_id('unindexed-suggestion:'||n||':'||label)
+   from unnest(array['accept','mixed'])n cross join unnest(array['nz-venue','unindexed-retired-utility'])label));
+ assert before_records=(select jsonb_agg(to_jsonb(v) order by id) from public.venues v);
+ assert before_tags=(select jsonb_agg(to_jsonb(t) order by id) from public.unified_tags t);
+ assert before_graph=(select jsonb_agg(to_jsonb(a) order by id) from public.unified_tag_assignments a);
+ assert before_venue_graph=(select jsonb_agg(to_jsonb(a) order by id) from public.venue_tag_assignments a);
+ assert (select bool_and(active) from public.admin_review_cases where item->>'id' in(
+  fixture_id('unindexed-suggestion:mixed:nz-venue')::text,fixture_id('unindexed-suggestion:mixed:unindexed-retired-utility')::text));
+ assert api_private.reconcile_country_import_markers(100,false)->>'redundant_proposals'='0';
+ assert api_private.reconcile_retired_import_tags(100,false)->>'redundant_proposals'='0';
+ perform api_private.queue_entity_tag('venue',fixture_id('unindexed:new-source'),null,'nz-venue','{"origin":"imported-tag","raw_label":"nz-venue"}');
+ perform api_private.queue_entity_tag('venue',fixture_id('unindexed:new-source'),null,'unindexed-retired-utility','{"origin":"imported-tag","raw_label":"unindexed-retired-utility"}');
+ assert not exists(select 1 from public.tag_suggestions where entity_id=fixture_id('unindexed:new-source'));
+ update public.venues set seo_indexable=true where id=fixture_id('unindexed:accept');
+ perform api_private.queue_entity_tag('venue',fixture_id('unindexed:accept'),null,'nz-venue','{"origin":"imported-tag","raw_label":"nz-venue","fingerprint":"unchanged-import"}');
+ assert (select status='rejected' from public.tag_suggestions where id=fixture_id('unindexed-suggestion:accept:nz-venue'));
+ update public.venues set seo_indexable=false where id=fixture_id('unindexed:accept');
+ perform api_private.queue_entity_tag('venue',fixture_id('unindexed:accept'),null,'nz-venue','{"origin":"imported-tag","raw_label":"nz-venue","fingerprint":"unchanged-import"}');
+ perform api_private.queue_entity_tag('venue',fixture_id('unindexed:accept'),null,'unindexed-retired-utility','{"origin":"imported-tag","raw_label":"unindexed-retired-utility","fingerprint":"unchanged-import"}');
+ assert (select bool_and(status='rejected') from public.tag_suggestions where id in(
+  fixture_id('unindexed-suggestion:accept:nz-venue'),fixture_id('unindexed-suggestion:accept:unindexed-retired-utility'))),'Indexing toggle reopened technical imports';
+ raise notice 'Unindexed imports: four exact technical retirements, semantic article/unknown-index/privacy/archival/manual/restoration holds preserved, unchanged records/indexing/vocabulary/both graphs, mixed-case preservation, bounded replay and producer suppression passed';
+end $test$;
 rollback;
