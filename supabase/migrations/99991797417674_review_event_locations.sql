@@ -1,6 +1,7 @@
 -- An event can meet at a venue, a landmark, or an outdoor point. Matching and
 -- optional creation resolve the existing review in the same transaction.
-set local lock_timeout='5s';
+begin;
+set local lock_timeout='30s';
 
 alter table public.events
  add column landmark_id uuid references public.geo_landmark_profiles(place_id),
@@ -262,3 +263,5 @@ begin
 end $patch$;
 notify pgrst,'reload schema';
 
+
+commit;
