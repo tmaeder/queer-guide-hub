@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -40,6 +40,113 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.useRealTimers());
+  it.each([
+    ['worklist', false],
+    ['worklist', true],
+    ['summary', false],
+    ['summary', true],
+  ] as const)(
+    'bounds a slow grouped %s read before falling back (fetch rejects: %s)',
+    async (mode, rejects) => {
+      vi.useFakeTimers();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+      const grouped = `get_admin_review_grouped_${mode}`;
+      const native =
+        mode === 'worklist' ? 'get_admin_review_worklist' : 'get_admin_review_work_summary';
+      let groupedSignal: AbortSignal | undefined;
+      let nativeSignal: AbortSignal | undefined;
+      mocks.rpc.mockImplementation((name: string) => ({
+        abortSignal: (signal: AbortSignal) => {
+          if (name !== grouped) {
+            nativeSignal = signal;
+            return Promise.resolve({ data: page, error: null });
+          }
+          groupedSignal = signal;
+          return new Promise((resolve, reject) =>
+            signal.addEventListener(
+              'abort',
+              () =>
+                rejects
+                  ? reject(new DOMException('Aborted', 'AbortError'))
+                  : resolve({
+                      data: null,
+                      error: { code: '', message: 'AbortError' },
+                    }),
+              { once: true },
+            ),
+          );
+        },
+      }));
+      const { result } = renderHook(
+        () =>
+          mode === 'worklist'
+            ? useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 })
+            : useAdminReviewSummary(),
+        {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_999);
+      });
+      expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped]);
+      expect(groupedSignal?.aborted).toBe(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2);
+      });
+      expect(result.current.isSuccess).toBe(true);
+      expect(groupedSignal?.aborted).toBe(true);
+      expect(nativeSignal?.aborted).toBe(false);
+      expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped, native]);
+      expect(
+        client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
+      ).toBeGreaterThan(Date.now() + 4 * 60_000);
+    },
+  );
+  it.each(['worklist', 'summary'] as const)(
+    'does not fall back or start cooldown when a grouped %s read is cancelled',
+    async (mode) => {
+      vi.useFakeTimers();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      let captured: AbortSignal | undefined;
+      mocks.rpc.mockReturnValue({
+        abortSignal: (signal: AbortSignal) => {
+          captured = signal;
+          return new Promise((_resolve, reject) =>
+            signal.addEventListener(
+              'abort',
+              () => reject(new DOMException('Aborted', 'AbortError')),
+              { once: true },
+            ),
+          );
+        },
+      });
+      renderHook(
+        () =>
+          mode === 'worklist'
+            ? useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 })
+            : useAdminReviewSummary(),
+        {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      await act(async () => {
+        await client.cancelQueries();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_001);
+      });
+      expect(captured?.aborted).toBe(true);
+      expect(mocks.rpc).toHaveBeenCalledTimes(1);
+      expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
+    },
+  );
   it('opens a fallback row as its full group and reuses the loaded details', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const row = {
@@ -286,14 +393,64 @@ describe('review requests', () => {
     expect(result.current.error).toMatchObject({ code: '42501' });
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
-  it('keeps filters and cancellation on timeout fallback, then probes grouping after cooldown', async () => {
+  it.each(['worklist', 'summary'] as const)(
+    'cancels a native %s fallback with its parent request',
+    async (mode) => {
+      vi.useFakeTimers();
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      let nativeSignal: AbortSignal | undefined;
+      mocks.rpc.mockImplementation((name: string) => ({
+        abortSignal: (signal: AbortSignal) => {
+          if (name.includes('grouped'))
+            return Promise.resolve({
+              data: null,
+              error: { code: '57014', message: 'Statement timeout' },
+            });
+          nativeSignal = signal;
+          return new Promise((resolve) =>
+            signal.addEventListener(
+              'abort',
+              () =>
+                resolve({
+                  data: null,
+                  error: { code: '', message: 'AbortError' },
+                }),
+              { once: true },
+            ),
+          );
+        },
+      }));
+      renderHook(
+        () =>
+          mode === 'worklist'
+            ? useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 })
+            : useAdminReviewSummary(),
+        {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(nativeSignal?.aborted).toBe(false);
+      await act(async () => {
+        await client.cancelQueries();
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_001);
+      });
+      expect(nativeSignal?.aborted).toBe(true);
+      expect(mocks.rpc).toHaveBeenCalledTimes(2);
+    },
+  );
+  it('keeps filters on timeout fallback, then probes grouping after cooldown', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
-    const signals: AbortSignal[] = [];
     let groupedTimeout = true;
     mocks.rpc.mockImplementation((name: string) => ({
-      abortSignal: vi.fn((signal: AbortSignal) => {
-        signals.push(signal);
+      abortSignal: vi.fn(() => {
         return Promise.resolve(
           name === 'get_admin_review_grouped_worklist' && groupedTimeout
             ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
@@ -324,7 +481,6 @@ describe('review requests', () => {
       p_page: 2,
       p_per_page: 50,
     });
-    expect(signals[1]).toBe(signals[0]);
     expect(
       client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
     ).toBeGreaterThan(Date.now() + 4 * 60_000);
