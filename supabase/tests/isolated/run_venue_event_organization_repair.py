@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise deployed entity guards and data repair in disposable PostgreSQL."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -15,6 +16,17 @@ sql = schema + '\nbegin;\n' + '\n'.join(
         'venue_event_organization_identity_guard', 'venue_event_organization_records_repair',
     )
 ) + '\ncommit;\n' + assertions
+setup, reviewed_assertions = sql.split('-- APPLY REVIEWED MIGRATION HERE --')
+reviewed = next(MIGRATIONS.glob('*_reviewed_directory_entity_repair.sql')).read_text()
+# Replace only the production evidence manifest; execute the exact repair body.
+reviewed, replacements = re.subn(r'\$reviewed\$.*?\$reviewed\$::jsonb',
+    '(select jsonb_agg(manifest) from reviewed_fixture_manifest)', reviewed, flags=re.S)
+assert replacements == 1
+sql = (setup + '\nbegin;\n' + reviewed + '\ncommit;\n' + reviewed_assertions
+       + '\ncreate table reviewed_replay_before as select id,to_jsonb(v) row_data from venues v;\nbegin;\n'
+       + reviewed + '\ncommit;\n'
+       + "do $replay$begin assert not exists(select 1 from venues v join reviewed_replay_before b using(id) "
+         "where to_jsonb(v) is distinct from b.row_data),'Replay changed venue decisions';end $replay$;")
 with tempfile.TemporaryDirectory(prefix='qg-entity-repair-') as tmp:
     data = str(Path(tmp) / 'data')
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'],
@@ -26,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='qg-entity-repair-') as tmp:
         subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55492', '-d', 'postgres',
                         '-v', 'ON_ERROR_STOP=1'], input=sql, text=True, check=True,
                        stdout=subprocess.DEVNULL)
-        print('PASS: organization identity preservation, party routing, real facilities, conflicting sources, staging bypasses and event link drift')
+        print('PASS: reviewed identities, physical facilities, stale/conflicting captures, dated events, primary/link guards, restoration and replay')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'fast', '-w', 'stop'],
                        check=True, stdout=subprocess.DEVNULL)
