@@ -5,10 +5,12 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.sql'
+CONCURRENCY_MIGRATION = ROOT / 'supabase/migrations/99991797426638_review_group_concurrency.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -303,12 +305,17 @@ insert into public.ai_suggestions(id,suggestion_type,entity_type,entity_id,local
 select public.refresh_cases();
 do $$begin if (select count(*) from api_private.admin_review_grouped_worklist where item#>>'{meta,review_group,kind}'='translations')<>2
  then raise exception 'Languages mixed';end if;end$$;
+create temporary table german_snapshot as select public.get_admin_review_group_details(public.group_id('translations','de'))->>'fingerprint' fp;
+select public.merge_i18n_translation('events',public.id('event'),'title','fr','Fierté existante');
+do $$begin if (select fp from german_snapshot) is distinct from public.get_admin_review_group_details(public.group_id('translations','de'))->>'fingerprint'
+ then raise exception 'Another locale invalidated the German review';end if;end$$;
 select public.decide_admin_review_group(public.group_id('translations','de'),
  public.get_admin_review_group_details(public.group_id('translations','de'))->>'fingerprint',
  array['ai-suggestions:'||public.id('translation-title'),'ai-suggestions:'||public.id('translation-description')],'approve','{}',
  jsonb_build_object('ai-suggestions:'||public.id('translation-description'),'Musik & Tanz'));
 do $$begin if (select title_i18n->>'de' from public.events where id=public.id('event'))<>'Berliner Pride'
  or (select description_i18n->>'de' from public.events where id=public.id('event'))<>'Musik & Tanz'
+ or (select title_i18n->>'fr' from public.events where id=public.id('event'))<>'Fierté existante'
  or not exists(select 1 from public.ai_suggestions where id=public.id('translation-other-language') and status='pending')
  or (select count(*) from public.admin_review_repairs where reason='review_group_translation:v1')<>2 then raise exception 'Translation batch failed';end if;end$$;
 insert into public.event_quality_issues values(public.id('finding-a'),public.id('event'),'DESCRIPTION_TEST','open',now()),
@@ -387,10 +394,26 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
     try:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
           input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + SNAPSHOT_BEFORE
-          + (ROOT / 'supabase/migrations/99991797427080_review_grouped_worklist_snapshot.sql').read_text()
+          + CONCURRENCY_MIGRATION.read_text()
           + SNAPSHOT_AFTER + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-1800:] + result.stderr)
+        command = [str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+        subprocess.run(command, input="set test.role='admin';select public.reset_groups();create table public.concurrent_snapshot as select public.group_id('tags') id,public.get_admin_review_group_details(public.group_id('tags'))->>'fingerprint' fp;", text=True, check=True, capture_output=True)
+        worker = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        worker.stdin.write("set application_name='native-review-race';set test.role='admin';set deadlock_timeout='100ms';begin;select id from public.admin_review_cases where item->>'id'=public.id('a')::text for update;select pg_sleep(1);select public.admin_review_action('tags',public.id('a'),'approve',null,true,'{}');select public.reconcile_admin_review_cases('tags',array[public.id('a')]);commit;")
+        worker.stdin.close()
+        for _ in range(80):
+            ready = subprocess.run(command + ['-Atc', "select exists(select 1 from pg_stat_activity where application_name='native-review-race' and wait_event='PgSleep')"], text=True, capture_output=True, check=True)
+            if ready.stdout.strip() == 't':
+                break
+            time.sleep(0.025)
+        else:
+            raise RuntimeError('Native case worker did not acquire its lock')
+        race = subprocess.run(command, input="set test.role='admin';set deadlock_timeout='100ms';set statement_timeout='5s';select public.expect_error($q$select public.decide_admin_review_group(id,fp,array['tags:'||public.id('a'),'tags:'||public.id('b')],'approve') from public.concurrent_snapshot$q$,'Suggestions or content changed');", text=True, capture_output=True)
+        worker.wait(timeout=6)
+        if race.returncode or worker.returncode:
+            raise RuntimeError('Concurrent native/group decision failed: ' + race.stderr + worker.stderr.read())
         print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts and language isolation')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], check=True, stdout=subprocess.DEVNULL)
