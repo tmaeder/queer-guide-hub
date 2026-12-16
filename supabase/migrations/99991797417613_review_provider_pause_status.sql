@@ -18,15 +18,20 @@ language sql stable set search_path='' as $fn$
  where a.slug='review_jev'
 $fn$;
 revoke all on function api_private.jev_review_pause_reason() from public,anon,authenticated,service_role;
-create function public.get_jev_review_health() returns jsonb
+create function public.get_jev_review_health(p_case_id uuid default null) returns jsonb
 language plpgsql stable security definer set search_path='' as $fn$
 begin
  if not public.has_role_jwt('admin'::public.app_role) then raise exception 'Admin required' using errcode='42501';end if;
  return jsonb_build_object('enabled',(select enabled from public.admin_automations where slug='review_jev'),
-  'pause_reason',api_private.jev_review_pause_reason());
+  'pause_reason',api_private.jev_review_pause_reason(),
+  'jobs',case when p_case_id is null then '[]'::jsonb else (
+   select coalesce(jsonb_agg(to_jsonb(j)),'[]') from public.admin_review_automation_jobs j
+   join public.admin_review_cases c on c.id=j.case_id where j.case_id=p_case_id
+    and(j.status='applied' or c.active and c.fingerprint=j.fingerprint)
+  ) end);
 end $fn$;
-revoke all on function public.get_jev_review_health() from public,anon,service_role;
-grant execute on function public.get_jev_review_health() to authenticated;
+revoke all on function public.get_jev_review_health(uuid) from public,anon,service_role;
+grant execute on function public.get_jev_review_health(uuid) to authenticated;
 do $status$
 declare original text;clean text;anchor text:='return jsonb_build_object(''enabled'',';
 begin

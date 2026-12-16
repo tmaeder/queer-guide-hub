@@ -1158,7 +1158,7 @@ do $$declare result jsonb;begin
  assert result#>>'{pause_reason,code}'='provider_payment_required' and result->>'enabled'='false';
  assert result::text not like '%SECRET_SENTINEL%';
  assert result->'counts' is not null and result->'jobs'='[]'::jsonb;
- assert public.get_jev_review_health()=jsonb_build_object('enabled',false,'pause_reason',result->'pause_reason'),
+ assert public.get_jev_review_health()=jsonb_build_object('enabled',false,'pause_reason',result->'pause_reason','jobs','[]'::jsonb),
   'Lightweight health changed status or returned detailed jobs';
  update public.admin_automations set enabled=true where slug='review_jev';
  assert public.get_jev_review_status()->'pause_reason'='null'::jsonb,'Recovered automation kept stale failure';
@@ -1176,9 +1176,19 @@ do $$declare result jsonb;begin
   from pg_proc p cross join pause_contract_before b where p.oid='public.get_jev_review_status(uuid)'::regprocedure);
  assert not has_function_privilege('authenticated','api_private.jev_review_pause_reason()','execute');
  assert not has_function_privilege('service_role','api_private.jev_review_pause_reason()','execute');
- assert not has_function_privilege('anon','public.get_jev_review_health()','execute');
- assert not has_function_privilege('service_role','public.get_jev_review_health()','execute');
- assert has_function_privilege('authenticated','public.get_jev_review_health()','execute');
+ assert not has_function_privilege('anon','public.get_jev_review_health(uuid)','execute');
+ assert not has_function_privilege('service_role','public.get_jev_review_health(uuid)','execute');
+ assert has_function_privilege('authenticated','public.get_jev_review_health(uuid)','execute');
+ insert into public.admin_review_cases(id,family,item,members,fingerprint)
+  values(fixture_id('health-case'),'record','{}','[]','current');
+ insert into public.admin_review_automation_jobs(case_id,fingerprint,status)
+  values(fixture_id('health-case'),'current','blocked');
+ assert jsonb_array_length(public.get_jev_review_health(fixture_id('health-case'))->'jobs')=1;
+ update public.admin_review_cases set fingerprint='changed' where id=fixture_id('health-case');
+ assert public.get_jev_review_health(fixture_id('health-case'))->'jobs'='[]'::jsonb,'Stale case job surfaced';
+ update public.admin_review_cases set active=false where id=fixture_id('health-case');
+ update public.admin_review_automation_jobs set status='applied' where case_id=fixture_id('health-case');
+ assert jsonb_array_length(public.get_jev_review_health(fixture_id('health-case'))->'jobs')=1,'Applied history disappeared';
  raise notice 'Review pause: native admin status preserves owner/ACL/config, billing versus app budget/manual/recovered/newer failures, bounded history and no provider-body disclosure';
 end$$;
 rollback;

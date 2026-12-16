@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { Button } from '@/components/ui/button';
 import { Pause, Play } from '@/components/icons';
+import { useAdminRoles } from '@/hooks/useAdminRoles';
 
 type Job = {
   status: string;
@@ -35,12 +36,18 @@ export function JevReviewStatus({
   inspectionDisabled?: boolean;
 }) {
   const client = useQueryClient();
+  const { isAdmin, loading } = useAdminRoles();
+  const canReadStatus = isAdmin && !loading;
   const query = useQuery({
-    queryKey: alertOnly ? ['jev-review-health'] : ['jev-review-status', caseId ?? 'summary'],
+    enabled: canReadStatus,
+    queryKey:
+      alertOnly || caseId
+        ? ['jev-review-health', caseId ?? 'summary']
+        : ['jev-review-status', 'summary'],
     queryFn: async () => {
       const { data, error } = await untypedRpc<Status>(
-        alertOnly ? 'get_jev_review_health' : 'get_jev_review_status',
-        alertOnly ? {} : { p_case_id: caseId ?? null },
+        alertOnly || caseId ? 'get_jev_review_health' : 'get_jev_review_status',
+        caseId ? { p_case_id: caseId } : alertOnly ? {} : { p_case_id: null },
       );
       if (error) throw new Error(error.message);
       return data;
@@ -58,7 +65,7 @@ export function JevReviewStatus({
       void client.invalidateQueries({ queryKey: ['jev-review-health'] });
     },
   });
-  if (!query.data) return null;
+  if (!canReadStatus || !query.data) return null;
   const { enabled, counts, jobs = [], production_budget: budget } = query.data;
   const pauseCode = !enabled && query.data.pause_reason?.code;
   const automaticPause =

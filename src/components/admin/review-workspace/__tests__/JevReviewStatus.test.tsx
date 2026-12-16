@@ -4,12 +4,19 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   data: {} as Record<string, unknown>,
   queryFn: undefined as (() => Promise<unknown>) | undefined,
+  admin: true,
+  rolesLoading: false,
+  queryEnabled: undefined as boolean | undefined,
   rpc: vi.fn().mockResolvedValue({ data: { enabled: true }, error: null }),
 }));
 vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: state.rpc }));
+vi.mock('@/hooks/useAdminRoles', () => ({
+  useAdminRoles: () => ({ isAdmin: state.admin, loading: state.rolesLoading }),
+}));
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: (options: { queryFn: () => Promise<unknown> }) => {
+  useQuery: (options: { queryFn: () => Promise<unknown>; enabled: boolean }) => {
     state.queryFn = options.queryFn;
+    state.queryEnabled = options.enabled;
     return { data: state.data };
   },
   useMutation: () => ({ isPending: false }),
@@ -20,6 +27,23 @@ import { JevReviewStatus } from '../JevReviewStatus';
 beforeEach(() => {
   state.data = { enabled: true, counts: { applied: 10, blocked: 100 }, jobs: [] };
   state.rpc.mockClear();
+  state.admin = true;
+  state.rolesLoading = false;
+});
+it('waits for role resolution before fetching or displaying cached status', () => {
+  state.rolesLoading = true;
+  state.data = { enabled: false, pause_reason: { code: 'provider_payment_required' } };
+  const { container } = render(<JevReviewStatus alertOnly />);
+  expect(state.queryEnabled).toBe(false);
+  expect(container).toBeEmptyDOMElement();
+});
+it('avoids admin-only requests and cached status for non-admin reviewers', () => {
+  state.admin = false;
+  state.data = { enabled: false, pause_reason: { code: 'provider_payment_required' } };
+  const { container } = render(<JevReviewStatus alertOnly />);
+  expect(state.queryEnabled).toBe(false);
+  expect(state.rpc).not.toHaveBeenCalled();
+  expect(container).toBeEmptyDOMElement();
 });
 it('uses lightweight health instead of detailed status counters for the queue notice', async () => {
   state.data = { enabled: true };
@@ -27,10 +51,15 @@ it('uses lightweight health instead of detailed status counters for the queue no
   await state.queryFn?.();
   expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_health', {});
 });
-it('retains detailed status for an individual case', async () => {
+it('loads individual case status without global counter scans', async () => {
   render(<JevReviewStatus caseId="case" />);
   await state.queryFn?.();
-  expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_status', { p_case_id: 'case' });
+  expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_health', { p_case_id: 'case' });
+});
+it('loads full counters only for the explicit automation summary', async () => {
+  render(<JevReviewStatus />);
+  await state.queryFn?.();
+  expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_status', { p_case_id: null });
 });
 it('surfaces provider payment failure separately from available application budget', () => {
   state.data = {
