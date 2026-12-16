@@ -32,6 +32,7 @@ revisions = ''.join(re.search(r'CREATE TABLE IF NOT EXISTS public\.' + name
                              + r'\b[\s\S]+?\n\);', revision_source).group()
                     for name in ('content_versioned_tables', 'content_revisions'))
 revisions += function('50010101100000_content_revisions.sql', 'public.log_content_revision', '$$')
+country_migration, = MIGRATIONS.glob('*_event_editor_country_codes.sql')
 schema = """
 create schema api_private; create schema auth;
 create role anon; create role authenticated; create role service_role;
@@ -46,7 +47,13 @@ end$$;
 create table festivals(id uuid primary key,name text,brand_key text);
 create table festival_slug_redirects(slug text primary key,
  festival_id uuid references festivals(id) on delete cascade);
-create table events(id uuid primary key,festival_id uuid references festivals(id) on delete set null);
+create table countries(id uuid primary key,name text,code text);
+insert into countries values('00000000-0000-0000-0000-000000000002','Switzerland','CH');
+create table events(id uuid primary key,festival_id uuid references festivals(id) on delete set null,
+ country_id uuid references countries(id),country text check(country ~ '^[A-Z]{2}$'));
+grant usage on schema public to authenticated;
+grant select on countries to authenticated;
+grant select,insert,update on events to authenticated;
 create table admin_lifecycle_audit(id bigserial primary key,entity_type text,entity_id uuid,
  action text,actor uuid,reason text,row_snapshot jsonb,details jsonb,restored_at timestamptz);
 create function public.festival_brand_name(text) returns text language sql immutable as $$select lower($1)$$;
@@ -77,6 +84,15 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
 
     try:
         run(schema + revisions + base + patches + patches)
+        for _ in range(2):
+            run('begin;' + country_migration.read_text() + 'commit;')
+        assert run("select has_function_privilege('authenticated','api_private.normalize_event_country_code()','execute')") == 'f'
+        assert run("set role authenticated;insert into events(id,country_id,country) values"
+                   "(gen_random_uuid(),'00000000-0000-0000-0000-000000000002','Switzerland') returning country") == 'CH'
+        assert run("set role authenticated;update events set country='  SWITZERLAND  ' returning country") == 'CH'
+        run("set role authenticated;update events set country='UNKNOWN-COUNTRY'", '23514')
+        run("set role authenticated;insert into events(id,country) values(gen_random_uuid(),'Switzerland')", '23514')
+        run('delete from events;')
         run(f"insert into festivals(id,name) values('{FESTIVAL}','Test Festival');"
             f"insert into festival_slug_redirects values('old-name','{FESTIVAL}');")
         assert run('select brand_key from festivals') == 'test festival'
@@ -85,7 +101,7 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
         assert run("select after->>'name' from content_revisions where op='U'") == 'Edited Festival'
         delete = f"select api_private.delete_entity('festivals','{FESTIVAL}','test')"
         run(delete, '42501')
-        run(f"insert into events values(gen_random_uuid(),'{FESTIVAL}');")
+        run(f"insert into events(id,festival_id) values(gen_random_uuid(),'{FESTIVAL}');")
         run(admin(delete), '23503')
         assert run('select count(*) from admin_lifecycle_audit') == '0'
         run('delete from events;')
@@ -109,5 +125,6 @@ with tempfile.TemporaryDirectory(prefix='qg-festival-content-') as directory:
         assert run(f"select count(*) from festivals where id='{FESTIVAL}'") == '0'
         assert run(f'select restored_at is null from admin_lifecycle_audit where id={audit}') == 't'
         print('PASS: festival usage guards, authorization, atomic delete/restore, redirect recovery, revisions and replay')
+        print('PASS: actual Event country trigger normalizes authenticated writes, preserves ISO checks and replays without helper access')
     finally:
         subprocess.run(control+['-m', 'fast', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
