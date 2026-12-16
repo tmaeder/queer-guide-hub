@@ -1986,6 +1986,10 @@
       "moreDatesRest": "另有 {{n}} 个"
     },
     "tour": {
+      "eyebrow": "与好友同行，探索新天地。",
+      "explore": "浏览行程",
+      "moreFilters": "更多筛选",
+      "sourceCount": "{{count}} 个专业来源",
       "title": "游览",
       "opening": "LGBTQ+团体旅行、导览游及旅行指南。比较日期、目的地和运营商，再直接向运营商预订。",
       "all": "所有游览",
