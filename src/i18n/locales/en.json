@@ -5648,7 +5648,11 @@
         "choose": "Choose a photo",
         "hint": "Cropped on your device, uploaded as a small square",
         "zoom": "Zoom",
-        "save": "Save photo"
+        "save": "Save photo",
+        "drag": "Drag photo to reposition. Zoom or rotate to fit.",
+        "rotate": "Rotate",
+        "reset": "Reset",
+        "change": "Change photo"
       },
       "create": {
         "style": "Style",

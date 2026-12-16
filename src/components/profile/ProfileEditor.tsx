@@ -297,7 +297,7 @@ function ProfileSettingsContent({
   };
 
   const handleAvatarSave = async (data: AvatarSaveData) => {
-    if (hasUnsavedChanges && !(await handleSave(false))) return;
+    if (hasUnsavedChanges && !(await handleSave(false))) return false;
     const { error } = await updateProfile({
       avatar_url: data.avatarUrl,
       avatar_config: data.avatarConfig,
@@ -310,7 +310,7 @@ function ProfileSettingsContent({
         description: error,
         variant: 'destructive',
       });
-      return;
+      return false;
     }
     onClose?.();
     toast({ title: t('settings.editor.avatarUpdated', 'Avatar updated') });

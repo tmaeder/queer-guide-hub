@@ -5401,7 +5401,11 @@
         "choose": "Choisis une photo",
         "hint": "Recadrée sur ton appareil, envoyée en petit carré",
         "zoom": "Zoom",
-        "save": "Enregistrer la photo"
+        "save": "Enregistrer la photo",
+        "drag": "Faites glisser la photo pour la repositionner. Ajustez le zoom ou faites-la pivoter.",
+        "rotate": "Pivoter",
+        "reset": "Réinitialiser",
+        "change": "Changer de photo"
       },
       "create": {
         "style": "Style",
