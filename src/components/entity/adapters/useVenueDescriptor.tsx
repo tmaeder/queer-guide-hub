@@ -1,3 +1,4 @@
+import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { VenueRatingForm } from '@/components/venues/VenueRatingForm';
 import { useEffect, useMemo, useState } from 'react';
 import { OnBluesky } from '@/components/social/OnBluesky';
@@ -20,6 +21,7 @@ import {
   fetchVenue,
   VenueActions,
   VenueBodyLead,
+  VenueCover,
   VenueFacts,
   VenueAbout,
   VenueRunBy,
@@ -161,6 +163,7 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
     const opening = (
       <VenueBodyLead
         venue={venue}
+        showMedia={false}
         hasLocation={hasLocation}
         hasHours={hasHours}
         nextEvent={nextEvent}
@@ -267,6 +270,8 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
         },
       ],
       single: {
+        layout: 'experience',
+        headerMedia: venue.images?.some(isValidImageUrl) ? <VenueCover venue={venue} /> : undefined,
         // The city is a link: the eyebrow is where the page first says where
         // the venue is.
         eyebrow: (
