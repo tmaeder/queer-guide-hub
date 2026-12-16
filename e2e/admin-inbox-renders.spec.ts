@@ -24,7 +24,7 @@ test.describe('unified admin review queue', () => {
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
@@ -53,7 +53,8 @@ test.describe('unified admin review queue', () => {
       await expect(
         page
           .getByRole('region', { name: 'Review worklist' })
-          .locator('button[aria-label^="Open "]')
+          .getByRole('button')
+          .filter({ hasText: data.items[0].title })
           .first(),
       ).toBeVisible();
       await expect(page.getByRole('navigation', { name: 'Review queue pages' })).toBeInViewport();
@@ -72,7 +73,7 @@ test.describe('unified admin review queue', () => {
     // Finish the initial load before issuing another expensive scope query.
     const initialResponse = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
@@ -115,7 +116,7 @@ test.describe('unified admin review queue', () => {
   test('overdue is a row predicate with matching counts', async ({ page }) => {
     const initialResponse = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_worklist') &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
