@@ -1107,4 +1107,32 @@ begin
  assert not has_function_privilege('authenticated','api_private.reconcile_unmapped_import_tags(integer,boolean)','execute');
  raise notice 'Unmapped import hints: native assignments preserved, source corruption rollback, full projected members, holds, caps, pause, replay, producer suppression, approved mapping reopening and ACLs passed';
 end $unmapped$;
+-- Native label trimming must not require rewriting captured import evidence.
+insert into public.venues(id,name,description,website)
+ values(fixture_id('unmapped:whitespace'),'Fixture whitespace','Public room.','https://example.org/whitespace');
+select api_private.queue_entity_tag('venue',fixture_id('unmapped:whitespace'),null,'unmapped-whitespace',
+ '{"origin":"imported-tag","raw_label":"  unmapped-whitespace  ","fingerprint":"captured"}');
+do $$begin
+ assert api_private.reconcile_unmapped_import_tags(100,true)->>'superseded_proposals'='0','Original mismatch no longer reproduced';
+end$$;
+\ir ../../migrations/99991797416716_review_import_label_whitespace.sql
+update api_private.unmapped_import_tag_checks set next_check_at=now()
+ where suggestion_id in(fixture_id('unmapped-source:bad-label'),
+  (select id from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace')));
+do $$declare before_record jsonb;before_source jsonb;result jsonb;begin
+ select to_jsonb(v) into before_record from public.venues v where id=fixture_id('unmapped:whitespace');
+ select to_jsonb(s) into before_source from public.tag_suggestions s where entity_id=fixture_id('unmapped:whitespace');
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'superseded_proposals'='1',result::text;
+ assert (select status='superseded' and metadata->>'raw_label'='  unmapped-whitespace  ' and reviewed_by is null
+  from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace'));
+ assert (select to_jsonb(v) from public.venues v where id=fixture_id('unmapped:whitespace'))=before_record;
+ assert (select to_jsonb(s)-array['status','reason','reviewed_at','metadata'] from public.tag_suggestions s
+  where entity_id=fixture_id('unmapped:whitespace'))=before_source-array['status','reason','reviewed_at','metadata'];
+ assert (select metadata-'review_resolution' from public.tag_suggestions where entity_id=fixture_id('unmapped:whitespace'))=before_source->'metadata';
+ assert (select status='pending' from public.tag_suggestions where id=fixture_id('unmapped-source:bad-label')),'Different label accepted';
+ assert not exists(select 1 from public.unified_tag_assignments where entity_id=fixture_id('unmapped:whitespace'));
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'superseded_proposals'='0';
+ raise notice 'Whitespace-normalized import retirement preserves exact source metadata, record and assignments; different labels remain protected';
+end$$;
 rollback;
