@@ -124,3 +124,106 @@ drop trigger trg_fixture_event_derivation on events;
 update venues set enrichment_status=jsonb_set(enrichment_status,'{nonvenue_candidate,status}','"rejected"'),review_status='approved'where id=(select v from fixture where n=1);
 update events set venue_id=(select v from fixture where n=1);
 do $test$begin if exists(select 1 from events where venue_id is null)then raise exception 'Restored venue cannot host events';end if;end $test$;
+
+-- Reviewed fixed offices, real facilities, source conflicts and stale decisions.
+insert into fixture select n,md5('v'||n)::uuid,md5('o'||n)::uuid,null,null from generate_series(15,25)n;
+insert into venues(id,name,category,city,country,city_id,country_id,address,description,organization_id,enrichment_status)
+select v,'Reviewed identity '||n,case when n=17 then 'club' else 'community_center' end,'Berlin','DE',
+ md5('Berlin')::uuid,md5('DE')::uuid,'12 Main Street',
+ case when n=16 then 'Physical testing clinic with walk-in services.' when n=17 then 'Recurring party held at Real Host.' else 'Organization office.' end,
+ case when n in(15,20)then o end,'{"entity_type_review":{"status":"review","reason":"requires_physical_location_evidence"}}'
+from fixture where n>=15;
+insert into organizations(id,name,roles,primary_venue_id,city_id,country_id)
+select o,'Reviewed owner '||n,array['venue','support'],case when n=23 then (select v from fixture where n=15)else v end,
+ md5('Berlin')::uuid,case when n=20 then md5('FR')::uuid else md5('DE')::uuid end
+from fixture where n in(15,20,23);
+insert into venue_sources
+select md5('reviewed-source'||n)::uuid,v,'gayout','/europe/germany/berlin/organizations/reviewed-'||n,
+ 'https://www.gayout.com/europe/germany/berlin/organizations/reviewed-'||n,'{"raw":{},"normalized":{"entityType":"venue"}}'
+from fixture where n>=15;
+insert into venue_sources values(md5('reviewed-party-other-source')::uuid,(select v from fixture where n=17),
+ 'independent','party-at-real-host','https://host.example/parties','{"raw":{"description":"Monthly party at Real Host"}}');
+insert into organizations(id,name,roles,country_id,field_provenance)
+select md5('reviewed-conflict'||n)::uuid,'Conflicting owner '||n,array['community'],md5('DE')::uuid,
+ jsonb_build_object('gayout',jsonb_build_object('source_id','/europe/germany/berlin/organizations/reviewed-21')) from generate_series(1,2)n;
+insert into ingestion_staging(id,source_name,source_entity_id,target_table,entity_type,raw_data,normalized_data,payload_hash,target_record_id,
+ disposition,review_status,ai_validation_status)
+select md5('reviewed-stage'||f.n)::uuid,'gayout',s.source_entity_id,'venues','venue','{}',
+ jsonb_build_object('entityType','venue','name',v.name,'sourceId',s.source_entity_id),md5('reviewed-hash'||f.n),v.id,'inserted','auto','approved'
+from fixture f join venues v on v.id=f.v join venue_sources s on s.venue_id=f.v and s.source_slug='gayout' where f.n>=15;
+insert into events select md5('reviewed-event')::uuid,'Reviewed occurrence',v,'Real published locality','Berlin','DE',
+ '2027-04-01T20:00:00Z','2027-04-02T03:00:00Z',null,'{}'from fixture where n=17;
+insert into event_before select id,to_jsonb(e) from events e where id=md5('reviewed-event')::uuid;
+insert into event_sources select md5('reviewed-event')::uuid,'gayout',source_entity_id from venue_sources where venue_id=(select v from fixture where n=17)and source_slug='gayout';
+create function fixture_reviewed_implicit_links()returns trigger language plpgsql as $$begin
+ if tg_table_name='events' then
+  if new.title='Reviewed occurrence' then new.venue_id:=(select v from fixture where n=17);end if;
+ elsif new.name='implicit-primary' then new.primary_venue_id:=(select v from fixture where n=15);end if;
+ return new;end$$;
+create trigger trg_fixture_reviewed_implicit_event before update on events for each row execute function fixture_reviewed_implicit_links();
+create trigger trg_fixture_reviewed_implicit_primary before update on organizations for each row execute function fixture_reviewed_implicit_links();
+create function fixture_primary_derivation()returns trigger language plpgsql as $$begin
+ if new.primary_venue_id is not null then new.city_id:=md5('wrong city')::uuid;end if;return new;end$$;
+create trigger aa_fixture_primary_derivation before update on organizations for each row execute function fixture_primary_derivation();
+update venue_sources set source_entity_id='/europe/germany/berlin/organizations/shared-reviewed-source',
+ source_url='https://www.gayout.com/europe/germany/berlin/organizations/shared-reviewed-source'
+where venue_id in(select v from fixture where n in(24,25));
+create table reviewed_fixture_manifest as
+select jsonb_build_object('id',v.id,'name',v.name,'decision',case when f.n in(16,22)then 'physical_venue' else 'nonvenue' end,
+ 'kind',case when f.n=17 then 'event_series' when f.n in(16,22)then 'venue' else 'organization' end,'reason','Reviewed source proof',
+ 'evidence_url',s.source_url,'source_url',s.source_url,
+ 'fingerprint',md5(jsonb_build_object('name',v.name,'category',v.category,'address',v.address,'description',v.description,'website',v.website,
+ 'organization_id',v.organization_id,'city_id',v.city_id,'country_id',v.country_id,
+ 'sources',(select jsonb_agg(jsonb_build_object('source',x.source_slug,'source_id',x.source_entity_id,'url',x.source_url,'payload',x.payload)order by x.id)
+ from venue_sources x where x.venue_id=v.id))::text)) manifest
+from fixture f join venues v on v.id=f.v join venue_sources s on s.venue_id=v.id and s.source_slug='gayout' where f.n between 15 and 22 or f.n>=24;
+-- All relevant identity/source changes invalidate the captured decision.
+update venues set address='Changed premises'where id=(select v from fixture where n=18);
+update venues set enrichment_status=enrichment_status||'{"nonvenue_candidate":{"status":"rejected"}}'where id=(select v from fixture where n=19);
+create table reviewed_before as select id,to_jsonb(v) before_row from venues v where id in(select f.v from fixture f where n>=15);
+-- APPLY REVIEWED MIGRATION HERE --
+do $reviewed$
+declare fixture_number integer;r venues;o organizations;
+begin
+ for fixture_number in 15..25 loop
+  select * into r from venues where id=(select f.v from fixture f where f.n=fixture_number);
+  if fixture_number in(15,17)then
+   assert r.review_status='archived'and not r.seo_indexable,'Reviewed nonvenue still published';
+   assert r.enrichment_status#>>'{entity_type_review,status}'='resolved','Retired case still ambiguous';
+   assert r.enrichment_status#>'{directory_entity_repair,before}'=(select before_row from reviewed_before where id=r.id),'Before snapshot lost';
+  elsif fixture_number in(16,22)then
+   assert r.review_status='approved','Physical client facility archived';
+   assert r.enrichment_status#>>'{entity_type_review,decision}'='physical_venue','Physical case not resolved';
+  else
+   assert r.review_status='approved'and r.enrichment_status#>>'{entity_type_review,status}'='review','Stale/rejected/conflicting identity changed';
+  end if;
+ end loop;
+ select * into o from organizations where id=(select f.o from fixture f where f.n=15);
+ assert o.id=(select f.o from fixture f where f.n=15)and o.roles@>array['community','support']and not o.roles@>array['venue'],'Identity/roles lost';
+ assert o.primary_venue_id is null,'Owner primary location survived';
+ assert (select primary_venue_id is null from organizations where id=(select f.o from fixture f where f.n=23)),'Non-owner primary location survived';
+ assert (select field_provenance#>>'{reviewed_nonvenue_primary,before,primary_venue_id}'=(select v::text from fixture where n=15)from organizations where id=(select f.o from fixture f where f.n=23)),'Foreign primary snapshot lost';
+ assert (select target_table='events'and target_record_id=md5('reviewed-event')::uuid from ingestion_staging where id=md5('reviewed-stage17')::uuid),'Existing dated occurrence identity lost';
+ assert (select venue_id is null and (to_jsonb(e)-'venue_id'-'enrichment_status')=(b.before_row-'venue_id'-'enrichment_status') from events e join event_before b using(id)where e.id=md5('reviewed-event')::uuid),'Event locality/date or late link guard failed';
+end $reviewed$;
+-- A sparse import cannot recreate a retired source under a fresh UUID.
+insert into ingestion_staging(id,source_name,source_entity_id,target_table,raw_data,normalized_data,disposition,review_status,ai_validation_status)
+values(md5('reviewed-reimport')::uuid,'independent','party-at-real-host','venues','{}','{"entityType":"venue"}','pending','approved','approved');
+do $source_guard$begin
+ assert (select disposition='rejected'and review_status='pending_review'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Sparse source recreated nonvenue';
+ assert not has_function_privilege('authenticated','api_private.guard_nonvenue_entity_staging()','execute'),'Staging guard publicly executable';
+ assert not has_function_privilege('authenticated','api_private.guard_organization_nonvenue_primary()','execute'),'Primary guard publicly executable';
+end $source_guard$;
+update ingestion_staging set source_entity_id='fresh-physical-source',disposition='pending',review_status='approved',ai_validation_status='approved'where id=md5('reviewed-reimport')::uuid;
+do $physical_source$begin assert (select disposition='pending'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Unrelated physical source blocked';end $physical_source$;
+update ingestion_staging set source_entity_id='party-at-real-host'where id=md5('reviewed-reimport')::uuid;
+do $source_id$begin assert (select disposition='rejected'from ingestion_staging where id=md5('reviewed-reimport')::uuid),'Source-ID-only mutation bypassed guard';end $source_id$;
+update organizations set primary_venue_id=(select v from fixture where n=15)where id=(select o from fixture where n=23);
+update organizations set name='implicit-primary'where id=(select o from fixture where n=23);
+do $guard$begin
+ assert (select primary_venue_id is null and city_id=md5('Berlin')::uuid from organizations where id=(select o from fixture where n=23)),'Primary guard missed explicit/implicit writer or allowed geography drift';
+end $guard$;
+-- Explicit restoration continues to permit real physical primary locations.
+update venues set enrichment_status=jsonb_set(enrichment_status,'{nonvenue_candidate,status}','"rejected"'),review_status='approved'where id=(select v from fixture where n=15);
+update organizations set name='restored-primary',primary_venue_id=(select v from fixture where n=15)where id=(select o from fixture where n=23);
+do $restore$begin assert (select primary_venue_id=(select v from fixture where n=15)from organizations where id=(select o from fixture where n=23)),'Explicit restoration blocked';end $restore$;
