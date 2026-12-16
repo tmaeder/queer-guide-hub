@@ -201,7 +201,7 @@ export default function Festivals() {
       </PageContainer>
 
       {/* ---- Control band: search, type, month strip ----------------------- */}
-      <div className={cn('sticky z-20 bg-background/95 backdrop-blur', STICKY_UNDER_HEADER)}>
+      <div className={cn('sticky z-20 rounded-container sticky-glass', STICKY_UNDER_HEADER)}>
         <PageContainer flush className="flex flex-col gap-2 py-2">
           <div className="grid gap-2 rounded-container border border-border-hairline bg-card p-2 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
             <div className="relative min-w-0">
