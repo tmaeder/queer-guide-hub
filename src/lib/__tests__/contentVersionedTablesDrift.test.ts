@@ -2,8 +2,8 @@
  * The DB has to know which tables are versioned — the trigger reads its own
  * configuration from `content_versioned_tables`, the revert RPC refuses any
  * table absent from it, and the sentinel fails when a registered table has no
- * trigger. That set is a mirror of `src/config/contentTypes`, and a mirror
- * that drifts silently is how a content type stops being versioned without
+ * trigger. That set covers `src/config/contentTypes` and explicit internal
+ * reference tables. Silent drift is how a content type stops being versioned without
  * anyone noticing — which is the failure this whole feature exists to fix.
  *
  * Following the styleguideScopes precedent rather than the venueCategories
@@ -17,6 +17,14 @@ import { join } from 'node:path';
 import { contentTypeRegistry, internalContentTypeRegistry } from '@/config/contentTypes';
 
 const MIGRATIONS = join(process.cwd(), 'supabase/migrations');
+
+// Reference auditing is deployed independently of its CMS editor rollout.
+const referenceAuditTables = [
+  'competitions', 'competition_editions', 'competition_entrants',
+  'competition_episodes', 'competition_episode_results',
+  'cultural_nodes', 'cultural_claims', 'cultural_sources',
+  'cultural_variants', 'cultural_edges', 'cultural_assignments',
+];
 
 /** The newest migration that seeds `content_versioned_tables`. */
 function latestSeedMigration(): { file: string; sql: string } {
@@ -49,7 +57,7 @@ function seededPairs(sql: string): Map<string, string> {
   return pairs;
 }
 
-describe('content_versioned_tables mirrors the content type registry', () => {
+describe('content_versioned_tables covers CMS and internal reference tables', () => {
   const { file, sql } = latestSeedMigration();
   const seeded = seededPairs(sql);
 
@@ -57,11 +65,11 @@ describe('content_versioned_tables mirrors the content type registry', () => {
     expect(seeded.size, `no pairs parsed out of ${file}`).toBeGreaterThan(20);
   });
 
-  it('versions registered content and internal location details', () => {
-    const inRegistry = Object.keys({
+  it('versions registered content, locations and reference audit tables', () => {
+    const inRegistry = [...new Set([...Object.keys({
       ...contentTypeRegistry,
       ...internalContentTypeRegistry,
-    }).sort();
+    }), ...referenceAuditTables])].sort();
     const inDb = [...seeded.keys()].sort();
     expect(
       inDb,
@@ -79,6 +87,9 @@ describe('content_versioned_tables mirrors the content type registry', () => {
       ...internalContentTypeRegistry,
     })) {
       expect(seeded.get(key), `${key} is not seeded in ${file}`).toBe(config.tableName);
+    }
+    for (const table of referenceAuditTables) {
+      expect(seeded.get(table), `${table} reference audit maps to the wrong table`).toBe(table);
     }
   });
 
