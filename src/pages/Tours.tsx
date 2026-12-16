@@ -113,7 +113,7 @@ export default function Tours() {
           className="group inline-flex min-h-12 items-center justify-between gap-8 rounded-element bg-card px-5 py-4 text-sm font-semibold no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>
-            <span className="block">{t('events.tour.explore', 'Find your next journey')}</span>
+            <span className="block">{t('events.tour.explore', 'Browse tours')}</span>
             <span className="mt-1 block text-13 font-normal text-muted-foreground">
               {t('events.tour.sourceCount', { count: TOUR_SOURCES.length })}
             </span>
