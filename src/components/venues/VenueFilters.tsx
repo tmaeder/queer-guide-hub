@@ -48,22 +48,23 @@ export function VenueFilters({
   });
 
   return (
-    <div className="flex flex-col gap-4 w-full min-w-0 overflow-hidden p-4 rounded-container bg-card/60">
-      {/* Search Row */}
-      <SearchFilterBar
-        search={f.search}
-        onSearchInput={f.handleSearchInput}
-        onSearch={f.handleSearch}
-        nearMe={f.nearMe}
-        isDetectingLocation={f.isDetectingLocation}
-        onNearMeToggle={f.handleNearMeToggle}
-        showAdvanced={f.showAdvanced}
-        onToggleAdvanced={() => f.setShowAdvanced(!f.showAdvanced)}
-        activeFilterCount={f.activeFilterCount}
-      />
+    <div className="flex w-full min-w-0 flex-col gap-2 rounded-container border border-border-hairline bg-card p-2">
+      <div className="grid min-w-0 items-center gap-2 lg:grid-cols-[minmax(18rem,1fr)_minmax(0,2fr)]">
+        <SearchFilterBar
+          search={f.search}
+          onSearchInput={f.handleSearchInput}
+          onSearch={f.handleSearch}
+          nearMe={f.nearMe}
+          isDetectingLocation={f.isDetectingLocation}
+          onNearMeToggle={f.handleNearMeToggle}
+          showAdvanced={f.showAdvanced}
+          onToggleAdvanced={() => f.setShowAdvanced(!f.showAdvanced)}
+          activeFilterCount={f.activeFilterCount}
+        />
 
-      {/* Category Chips */}
-      <CategoryChips category={f.category} onCategoryClick={f.handleCategoryClick} />
+        {/* Category Chips */}
+        <CategoryChips compact category={f.category} onCategoryClick={f.handleCategoryClick} />
+      </div>
 
       {/* Traveling preference chips (host-provided) + first-use save prompt */}
       {preferenceChips}

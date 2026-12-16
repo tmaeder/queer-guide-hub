@@ -104,7 +104,11 @@ export function ActiveFilterBadges({
   return (
     <div className="flex flex-wrap gap-1.5 items-center pt-1 px-1">
       {chips.map((chip) => (
-        <Badge key={chip.key} variant="secondary">
+        <Badge
+          key={chip.key}
+          variant="secondary"
+          className="min-w-0 max-w-full break-all [&>button]:shrink-0"
+        >
           {chip.label}
           <RemoveFilterButton
             label={chip.label}

@@ -312,6 +312,19 @@ describe('VenueBodyLead', () => {
     expect(html).toContain('room.jpg');
   });
 
+  it('keeps the story without repeating a cover moved to the masthead', () => {
+    const html = renderToStaticMarkup(
+      <VenueBodyLead
+        showMedia={false}
+        venue={{ ...base, images: ['https://img.example/room.jpg'] }}
+      >
+        <p>About this venue</p>
+      </VenueBodyLead>,
+    );
+    expect(html).toContain('About this venue');
+    expect(html).not.toContain('<figure');
+  });
+
   it('credits the cover photo it belongs to, and no other', () => {
     coverCredit.data = {
       url: 'https://img.queer.guide/venue-images/a.jpg',
