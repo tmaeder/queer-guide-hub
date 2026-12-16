@@ -15,6 +15,29 @@ create index if not exists venues_browse_order_idx
   include (verified, safety_gated, review_status, data_source, category)
   where duplicate_of_id is null and closed_at is null;
 
+-- Every public text-sort fallback otherwise sorts wide rows from a full scan.
+create index if not exists venues_browse_name_idx
+  on public.venues (name)
+  include (safety_gated, review_status, data_source)
+  where duplicate_of_id is null and closed_at is null;
+create index if not exists venues_browse_category_name_idx
+  on public.venues (category, name)
+  include (safety_gated, review_status, data_source)
+  where duplicate_of_id is null and closed_at is null;
+create index if not exists venues_browse_city_name_idx
+  on public.venues (city, name)
+  include (safety_gated, review_status, data_source)
+  where duplicate_of_id is null and closed_at is null;
+
+-- Match the ranked RPC's existing substring predicates exactly, including
+-- COALESCE's behavior for nullable descriptions/addresses and wildcard input.
+create index if not exists venues_browse_search_idx
+  on public.venues using gin (
+    name extensions.gin_trgm_ops,
+    (coalesce(description, '')) extensions.gin_trgm_ops,
+    (coalesce(address, '')) extensions.gin_trgm_ops
+  ) where duplicate_of_id is null and closed_at is null;
+
 do $patch$
 declare
   signature regprocedure := 'api_private.rpc_venues_ranked(uuid,numeric,numeric,jsonb,text,integer,integer,boolean)'::regprocedure;

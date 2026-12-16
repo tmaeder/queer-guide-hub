@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
         return result.stdout.strip()
 
     try:
-        sql(schema + """
+        sql('create schema extensions; create extension pg_trgm with schema extensions;' + schema + """
           alter table venues add column review_status text default 'approved';
           update venues set data_source='fixture' where data_source is null;
           update venues set is_featured=true,verified=true,created_at=now()-interval '600 days'
@@ -96,10 +96,14 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
             v.closed_at,v.safety_gated,v.payload,v.review_status from venues v cross join generate_series(1,99)g;
           vacuum analyze venues;
         """)
-        plan = json.loads(sql("set role anon; explain(analyze,buffers,format json) select * from venues where data_source<>'refuge-restrooms' and review_status<>'archived' and duplicate_of_id is null and closed_at is null order by is_featured desc,created_at desc limit 24"))[0]
-        assert 'venues_browse_order_idx' in json.dumps(plan), plan
-        assert '"Node Type": "Sort"' not in json.dumps(plan), plan
-        assert plan['Plan']['Actual Rows'] == 24, plan
-        print('PASS: 120k-row anonymous fallback uses ordered index; no full sort')
+        for order, index in [('is_featured desc,created_at desc', 'order'), ('name', 'name'),
+                             ('category,name', 'category_name'), ('city,name', 'city_name')]:
+            plan = json.loads(sql(f"set role anon; explain(analyze,buffers,format json) select * from venues where data_source<>'refuge-restrooms' and review_status<>'archived' and duplicate_of_id is null and closed_at is null order by {order} limit 24"))[0]
+            assert f'venues_browse_{index}_idx' in json.dumps(plan), plan
+            assert '"Node Type": "Sort"' not in json.dumps(plan), plan
+            assert plan['Plan']['Actual Rows'] == 24, plan
+        plan = json.loads(sql("explain(analyze,buffers,format json) select id from venues where duplicate_of_id is null and closed_at is null and (name ilike '%Venue 121%' or coalesce(description,'') ilike '%Venue 121%' or coalesce(address,'') ilike '%Venue 121%')"))[0]
+        assert 'venues_browse_search_idx' in json.dumps(plan), plan
+        print('PASS: 120k-row anonymous text/featured sorts and substring search use matching indexes')
     finally:
         subprocess.run(control+['-m', 'immediate', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
