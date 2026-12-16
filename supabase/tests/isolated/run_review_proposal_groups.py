@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.sql'
 CONCURRENCY_MIGRATION = ROOT / 'supabase/migrations/99991797426638_review_group_concurrency.sql'
+PAGING_MIGRATION = ROOT / 'supabase/migrations/99991797434546_review_group_paging.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -21,6 +22,13 @@ create function public.has_role_jwt(app_role) returns boolean language sql stabl
 create function public.has_any_role_jwt(app_role[]) returns boolean language sql stable as $$select current_setting('test.role',true)=any($1::text[])$$;
 create function api_private.is_admin(uuid) returns boolean language sql stable as $$select public.has_role_jwt('admin')$$;
 create table public.organizations(id uuid primary key,name text,status text);
+create table public.cities(id uuid primary key,name text);
+create table public.countries(id uuid primary key,name text);
+create table public.personalities(id uuid primary key,name text);
+create table public.hotels(id uuid primary key,name text);
+create table public.queer_villages(id uuid primary key,name text);
+create table public.news_articles(id uuid primary key,title text);
+create table public.marketplace_listings(id uuid primary key,title text);
 create table public.events(id uuid primary key,title text,description text,tags text[],title_i18n jsonb,description_i18n jsonb,updated_at timestamptz);
 create table public.venues(id uuid primary key,name text,description text,tags text[],description_i18n jsonb,updated_at timestamptz);
 create table public.unified_tags(id uuid primary key,name text,status text,merged_into_id uuid,entity_kind text);
@@ -385,6 +393,72 @@ do $$declare result jsonb; search text; calls bigint;begin
  end loop;
 end$$;
 """
+PAGING_BEFORE = r"""
+create temporary table before_paging(role_name text,search text,scope text,sort text,page integer,result jsonb);
+do $$declare v_role text;begin
+ foreach v_role in array array['admin','moderator','editor'] loop
+  perform set_config('test.role',v_role,false);
+  insert into before_paging
+  select v_role,search,scope,sort,page,
+   public.get_admin_review_grouped_worklist(null,search,scope,sort,page,1)-'updated_at'
+  from unnest(array[null::text,'Pr','Berlin','Dance','%_','no-match']) search
+  cross join unnest(array['human','ready']) scope
+  cross join unnest(array['priority','age','confidence']) sort
+  cross join generate_series(1,2) page;
+ end loop;
+ perform set_config('test.role','admin',false);
+end$$;
+"""
+PAGING_CHECKS = r"""
+do $$declare expected record;begin
+ for expected in select * from before_paging loop
+  perform set_config('test.role',expected.role_name,false);
+  if expected.result is distinct from
+   public.get_admin_review_grouped_worklist(null,expected.search,expected.scope,expected.sort,expected.page,1)-'updated_at'
+  then raise exception 'Paging/search changed for %, %, %, %, %',
+   expected.role_name,expected.search,expected.scope,expected.sort,expected.page;end if;
+ end loop;
+ perform set_config('test.role','admin',false);
+end$$;
+do $$declare table_name text;display_column text;target_id uuid;spec jsonb;begin
+ foreach table_name in array array['events','venues','organizations','cities','countries','personalities',
+  'hotels','queer_villages','news_articles','marketplace_listings','unified_tags'] loop
+  display_column:=case when table_name in('events','news_articles','marketplace_listings') then 'title' else 'name' end;
+  target_id:=public.id('lookup-'||table_name);
+  execute format('insert into public.%I(id,%I) values($1,$2)',table_name,display_column)
+   using target_id,'Lookup '||table_name||' %_';
+  spec:=jsonb_build_object('table',table_name,'entity_id',target_id);
+  if api_private.review_proposal_group_title(spec,'fallback')<>'Lookup '||table_name||' %_'
+   or api_private.review_proposal_group_title(spec||jsonb_build_object('entity_id',public.id('missing')),'fallback')<>'fallback'
+  then raise exception 'Content identity lookup changed for %',table_name;end if;
+ end loop;
+ if api_private.review_proposal_group_title(null,'fallback')<>'fallback' then raise exception 'Native title changed';end if;
+end$$;
+select public.reset_groups();
+insert into public.tag_suggestions values
+ (public.id('secret-tag'),public.id('lookup-organizations'),'organizations',public.id('tag-a'),'Dance','pending',now(),'{}');
+select public.refresh_cases();
+set test.role='moderator';
+do $$begin
+ if api_private.review_proposal_group_title(jsonb_build_object('table','organizations','entity_id',public.id('lookup-organizations')),'fallback')<>'fallback'
+ or (public.get_admin_review_grouped_worklist(null,'Lookup organizations','human','age',1,50))->>'total'<>'0'
+ then raise exception 'Inactive organization title leaked';end if;
+end$$;
+set test.role='admin';
+do $$begin
+ if (public.get_admin_review_grouped_worklist(null,'Lookup organizations','human','age',1,50))->>'total'<>'1'
+ or (public.get_admin_review_grouped_worklist(null,'%_','human','age',1,50))->>'total'<>'1'
+ or (public.get_admin_review_grouped_worklist(null,'Loo','human','age',1,50))->>'total'<>'1'
+ then raise exception 'Title search or literal wildcard matching changed';end if;
+end$$;
+set test.role='moderator';
+update public.organizations set status='active';
+do $$begin
+ if (public.get_admin_review_grouped_worklist(null,'Lookup organizations','human','age',1,50))->>'total'<>'1'
+ then raise exception 'Active organization title hidden';end if;
+end$$;
+set test.role='admin';
+"""
 translation = (ROOT / 'supabase/migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
 translation = re.search(r'create or replace function public.merge_i18n_translation\([\s\S]*?\$fn\$;', translation).group()
 with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
@@ -395,7 +469,9 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
           input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + SNAPSHOT_BEFORE
           + CONCURRENCY_MIGRATION.read_text()
-          + SNAPSHOT_AFTER + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
+          + PAGING_BEFORE
+          + PAGING_MIGRATION.read_text()
+          + SNAPSHOT_AFTER + PAGING_CHECKS + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-1800:] + result.stderr)
         command = [str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
