@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Test global proposal grouping and atomic native decisions in real PostgreSQL."""
+"""Test global groups/decisions in PostgreSQL; set POSTGREST_BIN for real HTTP read-budget checks."""
 import os
+import json
 from pathlib import Path
 import re
+import socket
 import subprocess
 import tempfile
 import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.sql'
 CONCURRENCY_MIGRATION = ROOT / 'supabase/migrations/99991797426638_review_group_concurrency.sql'
 PAGING_MIGRATION = ROOT / 'supabase/migrations/99991797442291_review_group_paging.sql'
+BUDGET_MIGRATION = ROOT / 'supabase/migrations/99991797454232_review_grouped_read_budgets.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -475,6 +481,150 @@ do $$begin
 end$$;
 set test.role='admin';
 """
+BUDGET_BEFORE = r"""
+create temp table budget_before_functions as
+ select oid,to_jsonb(p)-'proconfig' definition,proconfig from pg_proc p
+ where pronamespace in('public'::regnamespace,'api_private'::regnamespace);
+create temp table budget_before_roles as select oid,rolconfig from pg_roles;
+create temp table budget_before_settings as select current_setting('statement_timeout') statement_timeout,current_setting('lock_timeout') lock_timeout;
+"""
+BUDGET_CHECKS = r"""
+do $$begin
+ if exists(select 1 from budget_before_functions b join pg_proc p using(oid)
+  where b.definition is distinct from to_jsonb(p)-'proconfig'
+   or b.proconfig is distinct from case when p.oid in(
+    'public.get_admin_review_grouped_worklist(text[],text,text,text,integer,integer)'::regprocedure,
+    'public.get_admin_review_grouped_summary()'::regprocedure)
+    then array_remove(p.proconfig,'statement_timeout=1500ms') else p.proconfig end)
+ then raise exception 'Read budget changed a function body, ACL, owner or unrelated setting';end if;
+ if (select count(*) from pg_proc where oid in(
+  'public.get_admin_review_grouped_worklist(text[],text,text,text,integer,integer)'::regprocedure,
+  'public.get_admin_review_grouped_summary()'::regprocedure)
+  and 'statement_timeout=1500ms'=any(proconfig))<>2
+ then raise exception 'Grouped public RPC budget missing';end if;
+ if exists(select 1 from budget_before_roles b join pg_roles r using(oid) where b.rolconfig is distinct from r.rolconfig)
+  or exists(select 1 from budget_before_settings where statement_timeout<>current_setting('statement_timeout') or lock_timeout<>current_setting('lock_timeout'))
+ then raise exception 'Read budget leaked into role or session settings';end if;
+end$$;
+"""
+
+def check_http_read_budgets(command, directory):
+    """POSTGREST_BIN enables the real HTTP cancellation regression, not just SQL metadata checks."""
+    binary = os.environ.get('POSTGREST_BIN')
+    if not binary:
+        print('HTTP budget check not run: set POSTGREST_BIN to a PostgREST executable')
+        return
+
+    def sql(query):
+        result = subprocess.run(command + ['-qAt'], input=query, text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        return result.stdout.strip()
+
+    signatures = "array['public.get_admin_review_grouped_worklist(text[],text,text,text,integer,integer)','public.get_admin_review_grouped_summary()']"
+    sql(r"""
+    -- Remove the sequence counter used by the earlier grouping-pass assertion.
+    do $$begin
+     execute replace(pg_get_functiondef('api_private.unmeasured_group_spec(jsonb)'::regprocedure),
+      'api_private.unmeasured_group_spec(', 'api_private.review_proposal_group_spec(');
+    end$$;
+    set test.role='admin';
+    select public.reset_groups();
+    create role review_budget_authenticator login noinherit;
+    grant authenticated to review_budget_authenticator;
+    alter role review_budget_authenticator set statement_timeout='30s';
+    alter role authenticated set statement_timeout='8s';
+    grant usage on schema public,api_private to authenticated;
+    create function public.review_budget_test_setup() returns void language sql as $$select set_config('test.role','admin',true)$$;
+    create function public.get_admin_review_worklist(p_queue_types text[] default null,p_search text default null,p_scope text default 'ready',p_sort text default 'priority',p_page integer default 1,p_per_page integer default 50)
+    returns jsonb language sql stable set search_path='' as $$
+     select api_private.get_admin_review_worklist(p_queue_types,p_search,p_scope,p_sort,p_page,p_per_page)
+      ||jsonb_build_object('request_timeout',current_setting('statement_timeout'))$$;
+    create function public.get_admin_review_work_summary() returns jsonb language sql stable set search_path='' as $$
+     select api_private.get_admin_review_work_summary()||jsonb_build_object('request_timeout',current_setting('statement_timeout'))$$;
+    grant execute on function public.get_admin_review_worklist(text[],text,text,text,integer,integer),public.get_admin_review_work_summary() to authenticated;
+    """ + f"""
+    do $test$declare signature text;begin
+     foreach signature in array {signatures} loop
+      execute replace(pg_get_functiondef(signature::regprocedure),'AS $function$','AS $function$SELECT pg_sleep(3); ');
+      execute 'alter function '||signature||' reset statement_timeout';
+     end loop;
+    end $test$;
+    """)
+    with socket.socket() as port_socket:
+        port_socket.bind(('127.0.0.1', 0))
+        port = port_socket.getsockname()[1]
+    env = dict(os.environ, PGRST_DB_URI='postgresql:///postgres?' + urlencode({
+        'host': directory, 'port': '55503', 'user': 'review_budget_authenticator',
+    }), PGRST_DB_SCHEMAS='public', PGRST_DB_ANON_ROLE='authenticated',
+        PGRST_DB_PRE_REQUEST='public.review_budget_test_setup', PGRST_DB_POOL='1',
+        PGRST_SERVER_HOST='127.0.0.1', PGRST_SERVER_PORT=str(port), PGRST_LOG_LEVEL='info',
+        PGRST_DB_CHANNEL_ENABLED='true', PGRST_DB_CHANNEL='pgrst', PGRST_DB_CONFIG='true',
+        PGRST_DB_HOISTED_TX_SETTINGS='statement_timeout,plan_filter.statement_cost_limit,default_transaction_isolation')
+    base = f'http://127.0.0.1:{port}'
+    log_path = Path(directory) / 'postgrest.log'
+    with log_path.open('w') as log:
+        rest = subprocess.Popen([binary], env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(100):
+                if rest.poll() is not None:
+                    raise RuntimeError(log_path.read_text())
+                try:
+                    with urlopen(base, timeout=0.2):
+                        break
+                except (URLError, TimeoutError):
+                    time.sleep(0.05)
+            else:
+                raise RuntimeError('PostgREST did not start: ' + log_path.read_text())
+
+            def rpc(name, args):
+                started = time.monotonic()
+                request = Request(base + '/rpc/' + name, data=json.dumps(args).encode(), headers={'Content-Type': 'application/json'})
+                try:
+                    with urlopen(request, timeout=6) as response:
+                        status, body = response.status, json.load(response)
+                except HTTPError as response:
+                    status, body = response.code, json.load(response)
+                return status, body, time.monotonic() - started
+
+            status, body, elapsed = rpc('get_admin_review_grouped_worklist', {'p_scope': 'human'})
+            assert status == 200 and elapsed >= 2.5, (status, body, elapsed)
+            sql(BUDGET_MIGRATION.read_text())
+            timings = {}
+            for grouped, native, args in [
+                ('get_admin_review_grouped_worklist', 'get_admin_review_worklist', {'p_scope': 'human'}),
+                ('get_admin_review_grouped_summary', 'get_admin_review_work_summary', {}),
+            ]:
+                for _ in range(4):
+                    status, body, elapsed = rpc(grouped, args)
+                    if status != 200:
+                        break
+                assert status == 500 and body.get('code') == '57014' and 1 <= elapsed < 2.5, (grouped, status, body, elapsed)
+                timings[grouped] = round(elapsed, 3)
+                assert sql("select count(*) from pg_stat_activity where pid<>pg_backend_pid() and state='active' and query like '%get_admin_review_grouped_%'") == '0'
+                status, body, elapsed = rpc(native, args)
+                assert status == 200 and body['request_timeout'] == '8s' and elapsed < 1.5, (native, status, body, elapsed)
+            sql(f"""
+            do $test$declare signature text;begin
+             foreach signature in array {signatures} loop
+              execute replace(pg_get_functiondef(signature::regprocedure),'SELECT pg_sleep(3); ','');
+             end loop;
+            end $test$;
+            """)
+            status, body, elapsed = rpc('get_admin_review_grouped_worklist', {'p_scope': 'human'})
+            assert status == 200 and any(item['queue_type'] == 'review-group' for item in body['items']), (status, body)
+            print('PASS: real PostgREST grouped read deadlines, terminated SQL, same-pool native fallback at 8s and fast grouped results', timings)
+        except Exception:
+            print(log_path.read_text()[-3500:])
+            raise
+        finally:
+            rest.terminate()
+            try:
+                rest.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                rest.kill()
+                rest.wait()
+
 translation = (ROOT / 'supabase/migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
 translation = re.search(r'create or replace function public.merge_i18n_translation\([\s\S]*?\$fn\$;', translation).group()
 job_policy = (ROOT / 'supabase/migrations/99991797263300_review_summary_shared_snapshot.sql').read_text()
@@ -490,7 +640,8 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
           + CONCURRENCY_MIGRATION.read_text()
           + job_policy + PAGING_BEFORE
           + PAGING_MIGRATION.read_text()
-          + SNAPSHOT_AFTER + PAGING_CHECKS + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
+          + SNAPSHOT_AFTER + PAGING_CHECKS + CHECKS + SNAPSHOT_CHECKS
+          + BUDGET_BEFORE + BUDGET_MIGRATION.read_text() * 2 + BUDGET_CHECKS, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-1800:] + result.stderr)
         command = [str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
@@ -509,7 +660,8 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         worker.wait(timeout=6)
         if race.returncode or worker.returncode:
             raise RuntimeError('Concurrent native/group decision failed: ' + race.stderr + worker.stderr.read())
-        print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts and language isolation')
+        check_http_read_budgets(command, tmp)
+        print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts, language isolation and scoped read budget replay')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], check=True, stdout=subprocess.DEVNULL)
 
