@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get('PG_BINDIR', '/opt/homebrew/opt/postgresql@17/bin'))
 MIGRATIONS = ROOT / 'supabase/migrations'
 patch, = MIGRATIONS.glob('*_venue_directory_timeout.sql')
+identity_patch, = MIGRATIONS.glob('*_venues_ranked_live_identity.sql')
 # Reuse the established null/tie/filter fixture without starting its test cluster.
 fixture = ast.parse((Path(__file__).with_name('run_public_browse_timeouts.py')).read_text())
 schema = next(ast.literal_eval(n.value) for n in fixture.body
@@ -55,6 +56,9 @@ with tempfile.TemporaryDirectory(prefix='qg-venue-timeout-') as directory:
           language sql stable set search_path='' as $$select * from api_private.rpc_venues_ranked($1,$2,$3,$4,$5,$6,$7,$8)$$;
         """)
         sql((MIGRATIONS / '99991796676082_venues_ranked_topn_shortcut.sql').read_text())
+        sql('begin;'+identity_patch.read_text()+'commit;')
+        # Archived featured rows must not activate a shortcut that drops live alternatives.
+        sql("update venues set review_status='archived' where is_featured and verified")
         baseline = sql(f"select pg_get_functiondef('api_private.rpc_venues_ranked{signature}'::regprocedure)")
         sql(baseline.replace('api_private.rpc_venues_ranked(', 'api_private.venues_ranked_before(', 1))
         security_query = f"select prosecdef,proconfig,proacl,provolatile,proowner from pg_proc where oid='api_private.rpc_venues_ranked{signature}'::regprocedure"

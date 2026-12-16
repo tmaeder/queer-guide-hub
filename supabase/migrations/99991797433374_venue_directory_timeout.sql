@@ -55,6 +55,7 @@ declare
     v_only_featured := (select count(*) from (
       select 1 from public.venues v
       where v.is_featured and v.verified
+        and v.review_status is distinct from 'archived'
         and v.data_source is distinct from 'refuge-restrooms'
         and v.duplicate_of_id is null and v.closed_at is null
         and (v_show_gated or v.safety_gated is not true)

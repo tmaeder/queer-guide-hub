@@ -155,6 +155,17 @@ begin
 
   select e.updated_at into v_updated from public.events e where e.id = p_event_id for update;
   perform 1 from public.cruise_sailings where event_id = p_event_id for update;
+  -- A claim may be withdrawn or the operator reassigned while row locks wait.
+  select c.id into v_claim
+  from public.cruise_sailings s
+  join public.listing_owner_claims c on c.entity_type = 'organizations'
+    and c.entity_id = s.organization_id and c.status = 'verified' and c.user_id = auth.uid()
+  where s.event_id = p_event_id
+  limit 1 for share of c;
+  if v_claim is null then
+    raise exception 'Only a verified owner of the operator can change this cruise'
+      using errcode = '42501';
+  end if;
   if p_expected_updated_at is null or v_updated is distinct from p_expected_updated_at then
     raise exception 'This cruise changed. Reload before saving to keep the latest edits.'
       using errcode = '40001';
@@ -207,8 +218,9 @@ begin
 
   v_url := case when p_changes ? 'ticket_url' then nullif(btrim(p_changes->>'ticket_url'), '')
                 else v_before->>'ticket_url' end;
-  if v_url is null or v_url !~ '^https?://[^[:space:]]+$' then
-    raise exception 'Use an http or https booking link' using errcode = '22023';
+  if v_url is null or v_url !~ '^https?://[^[:space:]]+$'
+     or public.event_quality_url_is_safe(v_url) is not true then
+    raise exception 'Use a public http or https booking link' using errcode = '22023';
   end if;
 
   v_desc := case when p_changes ? 'description' then nullif(btrim(p_changes->>'description'), '')
@@ -286,6 +298,16 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended('cruise-change:' || p_event_id::text, 0));
+  select organization_id into v_org from public.cruise_sailings
+    where event_id = p_event_id for share;
+  select c.id into v_claim from public.listing_owner_claims c
+  where c.entity_type = 'organizations' and c.entity_id = v_org
+    and c.status = 'verified' and c.user_id = auth.uid()
+  limit 1 for share;
+  if v_claim is null then
+    raise exception 'Only a verified owner of the operator can request changes to this cruise'
+      using errcode = '42501';
+  end if;
   if exists (
     select 1 from public.community_submissions
     where content_type = 'cruise' and status = 'pending'
@@ -294,8 +316,6 @@ begin
     raise exception 'A change request for this cruise is already waiting for review'
       using errcode = '23505';
   end if;
-
-  select organization_id into v_org from public.cruise_sailings where event_id = p_event_id;
 
   insert into public.community_submissions (content_type, data, submitted_by)
   values (
@@ -354,7 +374,8 @@ begin
     '    and v_data->>''target_event_id'' = p_event_id::text;');
   v_src := replace(v_src, a3, a3 || chr(10) ||
     '      title       = case when v_change then v_title else e.title end,' || chr(10) ||
-    '      start_date  = case when v_change then (v_start::timestamp at time zone v_tz) else e.start_date end,');
+    '      start_date  = case when v_change then (v_start::timestamp at time zone v_tz) else e.start_date end,' || chr(10) ||
+    '      updated_at  = clock_timestamp(),');
   v_src := replace(v_src, a4,
     '      end_date    = case when v_change then ((v_end::timestamp + interval ''12 hours'') at time zone v_tz)' || chr(10) ||
     '                         else coalesce(e.end_date, ((v_end::timestamp + interval ''12 hours'') at time zone v_tz)) end,');
@@ -384,6 +405,9 @@ begin
   end if;
   if has_function_privilege('authenticated', 'public.cruise_owner_claim(uuid)', 'EXECUTE') then
     raise exception 'P4 failed: cruise_owner_claim is callable by clients';
+  end if;
+  if position('updated_at  = clock_timestamp(),' in v_code) = 0 then
+    raise exception 'P5 failed: reviewed changes do not invalidate stale owner forms';
   end if;
 end;
 $verify$;
