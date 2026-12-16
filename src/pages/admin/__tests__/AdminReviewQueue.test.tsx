@@ -108,6 +108,32 @@ vi.mock('@/components/admin/review-workspace/ReviewCaseDetail', () => ({
 vi.mock('@/components/admin/review-workspace/ReviewTaskDetail', () => ({
   ReviewTaskDetail: () => <p>Task evidence</p>,
 }));
+vi.mock('@/components/admin/review-workspace/ProposalGroupDetail', () => ({
+  ProposalGroupDetail: ({
+    item,
+    onDecision,
+    onEditingChange,
+  }: {
+    item: ReviewItem;
+    onDecision: (decision: ReviewDecision) => void;
+    onEditingChange: (editing: boolean) => void;
+  }) => (
+    <>
+      <button onClick={() => onEditingChange(true)}>Remove unsuitable tag</button>
+      <button
+        onClick={() =>
+          onDecision({
+            item,
+            action: 'approve',
+            payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
+          })
+        }
+      >
+        Save & approve selected tags
+      </button>
+    </>
+  ),
+}));
 vi.mock('@/components/admin/review-workspace/ReviewAutomationPanel', () => ({
   ReviewAutomationPanel: () => <p>Automation</p>,
 }));
@@ -139,6 +165,29 @@ const openQueue = (entry = '/admin') =>
       <AdminReviewQueue />
     </MemoryRouter>,
   );
+
+it('saves grouped selection while navigation is locked for local edits', () => {
+  state.rows = [
+    {
+      ...items[0],
+      queue_type: 'review-group',
+      subtitle: '2 suggested tags',
+      meta: { review_group: { kind: 'tags' } },
+    } as unknown as ReviewItem,
+  ];
+  openQueue();
+  expect(screen.getByRole('button', { name: 'Chang Moi, City' })).toHaveTextContent(
+    'Which tags fit this content? · 2 suggested tags',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Remove unsuitable tag' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save & approve selected tags' }));
+  expect(state.mutate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
+    }),
+    expect.any(Object),
+  );
+});
 
 it('opens automation diagnostics directly from a pause notice', () => {
   state.automationPaused = true;

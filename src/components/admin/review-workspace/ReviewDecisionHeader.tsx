@@ -89,6 +89,7 @@ export function ReviewDecisionHeader({
         </div>
         {item.entity_id &&
           item.entity_table &&
+          item.queue_type !== 'review-group' &&
           !isVenueMatchReview(item) &&
           !(
             item.queue_type === 'review-case' &&

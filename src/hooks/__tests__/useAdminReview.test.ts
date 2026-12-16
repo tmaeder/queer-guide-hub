@@ -13,6 +13,37 @@ describe('review decision adapters', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+  it('saves a grouped selection with its source-qualified keys and current fingerprint', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await decideReview({
+      item: item('review-group'),
+      action: 'approve',
+      payload: {
+        proposal_group: { fingerprint: 'fresh', selected: ['tags:a'], reviewed_values: {} },
+      },
+    });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('decide_admin_review_group', {
+      p_group_id: 'source-id',
+      p_fingerprint: 'fresh',
+      p_selected: ['tags:a'],
+      p_action: 'approve',
+      p_payload: {},
+      p_reviewed_values: {},
+    });
+  });
+  it('never falls back to individual approval when grouped decision fails', async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: 'Suggestions changed' } });
+    await expect(
+      decideReview({
+        item: item('review-group'),
+        action: 'approve',
+        payload: {
+          proposal_group: { fingerprint: 'old', selected: ['tags:a'] },
+        },
+      }),
+    ).rejects.toThrow('Suggestions changed');
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
   it.each(['venue', 'landmark', 'outdoor'])(
     'matches %s locations through the transactional location adapter',
     async (kind) => {

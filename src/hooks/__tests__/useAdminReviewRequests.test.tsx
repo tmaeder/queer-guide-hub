@@ -27,6 +27,7 @@ import {
   useAdminReviewSummary,
   useReviewMachineActivity,
   useReviewDecision,
+  useSelectedReviewItem,
   type ReviewItem,
 } from '../useAdminReview';
 
@@ -38,6 +39,60 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('opens the full content group from an old suggestion bookmark', async () => {
+    const group = { id: 'group', queue_type: 'review-group', meta: {} };
+    mocks.mutateRpc.mockImplementation(async (name: string) => ({
+      data:
+        name === 'get_admin_review_item'
+          ? { id: '00000000-0000-0000-0000-000000000001', queue_type: 'tags', meta: {} }
+          : { item: group },
+      error: null,
+    }));
+    const { result } = renderHook(
+      () => useSelectedReviewItem('tags:00000000-0000-0000-0000-000000000001', null, true),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.data).toEqual(group));
+    expect(mocks.mutateRpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_item',
+      'get_admin_review_group_for_item',
+    ]);
+  });
+  it('keeps queue readable while the grouping migration is still deploying', async () => {
+    const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: vi
+        .fn()
+        .mockResolvedValue(
+          name === 'get_admin_review_grouped_worklist'
+            ? { data: null, error: { code: 'PGRST202', message: 'New RPC not in schema cache' } }
+            : { data: page, error: null },
+        ),
+    }));
+    const { result } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.data).toEqual(page));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+      'get_admin_review_worklist',
+    ]);
+  });
+  it('does not fall back after a real grouping read failure', async () => {
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: null,
+        error: { code: '42501', message: 'Staff access required' },
+      }),
+    });
+    const { result } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
   it('names queued guides and shares their batched records with the preview cache', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const guides = [
@@ -171,7 +226,7 @@ describe('review requests', () => {
       wrapper: Wrapper,
     });
     await waitFor(() => expect(result.current.data).toEqual(summary));
-    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_work_summary');
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_grouped_summary');
     expect(abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
   });
   it('cancels a queue request when its workspace unmounts', async () => {
@@ -280,7 +335,7 @@ describe('review requests', () => {
       }),
     );
     await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(23));
-    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_work_summary');
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_grouped_summary');
   });
   it('keeps machine evidence when an older summary finishes after a newer queue page', async () => {
     let resolve: (value: unknown) => void = () => {};
@@ -300,7 +355,7 @@ describe('review requests', () => {
     };
     mocks.rpc.mockImplementation((name: string) => ({
       abortSignal: () =>
-        name === 'get_admin_review_work_summary'
+        name === 'get_admin_review_grouped_summary'
           ? new Promise((done) => {
               resolve = done;
             })

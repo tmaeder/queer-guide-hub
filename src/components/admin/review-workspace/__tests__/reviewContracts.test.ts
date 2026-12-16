@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { groupByQuestion, reviewContract, reviewKey, reviewQuestion } from '../reviewContracts';
+import {
+  groupByQuestion,
+  isBulkSafe,
+  reviewContract,
+  reviewKey,
+  reviewQuestion,
+} from '../reviewContracts';
 import { reviewRedirectUrl } from '../reviewRedirects';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 const item = (queue_type: string, meta: Record<string, unknown> = {}) =>
   ({ queue_type, id: 'same-id', meta }) as ReviewItem;
 describe('unified review contracts', () => {
+  it('keeps the actual question for repeated findings and requires a group selection before approval', () => {
+    const group = item('review-group', {
+      issue_code: 'DESCRIPTION_MISSING',
+      review_group: { kind: 'findings' },
+    });
+    expect(reviewQuestion(group)).toBe('Does this description accurately explain the event?');
+    expect(isBulkSafe(group)).toBe(false);
+  });
   it('asks the actual event and place questions even when safety confirmation is required', () => {
     expect(
       reviewQuestion({
