@@ -8,6 +8,12 @@ describe('unified review contracts', () => {
   it('asks the actual event and place questions even when safety confirmation is required', () => {
     expect(
       reviewQuestion({
+        ...item('review-case', { review_case: { family: 'venue' } }),
+        human_reason: 'safety',
+      }),
+    ).toBe('Where does this event take place or start?');
+    expect(
+      reviewQuestion({
         ...item('event-quality', { issue_code: 'LIVENESS_STALE' }),
         human_reason: 'safety',
       }),

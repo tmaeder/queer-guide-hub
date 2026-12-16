@@ -44,7 +44,7 @@ export default function Tours() {
     canonicalPath: '/events/tours',
   });
   const selectClass =
-    'min-h-12 w-full rounded-element border border-border-hairline bg-background px-4 text-base md:text-sm transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'min-h-11 w-full rounded-element border border-border-hairline bg-background px-4 text-base md:text-sm transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   const selects: {
     field: keyof TourFilters;
     label: string;
@@ -126,23 +126,23 @@ export default function Tours() {
       </header>
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="mb-8 rounded-container bg-card p-4 shadow-soft sm:p-6"
+        className="mb-8 grid items-start gap-2 rounded-container border border-border-hairline bg-card p-2 md:grid-cols-[1fr_auto]"
         aria-label={t('events.tour.filters')}
       >
-        <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="space-y-2">
-            <label className="block text-13 font-semibold" htmlFor="tour-search">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
+            <label className="sr-only" htmlFor="tour-search">
               {t('events.tour.search')}
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute start-4 top-4 h-4 w-4 text-muted-foreground"
+                className="pointer-events-none absolute start-4 top-3.5 h-4 w-4 text-muted-foreground"
                 aria-hidden
               />
               <Input
                 id="tour-search"
                 type="search"
-                className="h-12 border-border-hairline bg-background ps-11 shadow-none"
+                className="h-11 border-transparent bg-transparent text-foreground placeholder:text-muted-foreground ps-11 shadow-none focus:bg-background"
                 value={filters.q}
                 onChange={(event) => update({ q: event.target.value })}
                 placeholder={t('events.tour.searchHint')}
@@ -153,8 +153,8 @@ export default function Tours() {
           {selects
             .filter(({ field }) => field === 'destination' || field === 'when')
             .map(({ field, label, options }) => (
-              <label key={field} className="space-y-2 text-13 font-semibold">
-                <span className="block">{label}</span>
+              <label key={field} className="min-w-0 text-13 font-semibold">
+                <span className="sr-only">{label}</span>
                 <select
                   className={selectClass}
                   value={String(filters[field])}
@@ -167,7 +167,7 @@ export default function Tours() {
                     })
                   }
                 >
-                  {field !== 'when' && <option value="">{t('events.tour.any')}</option>}
+                  {field !== 'when' && <option value="">{label}</option>}
                   {options.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
@@ -177,11 +177,8 @@ export default function Tours() {
               </label>
             ))}
         </div>
-        <details
-          className="group/filters mt-6 border-t border-border-hairline pt-4"
-          open={advancedFilterCount > 0 || undefined}
-        >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-element text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <details className="group/filters md:contents" open={advancedFilterCount > 0 || undefined}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-element px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
             {t('events.tour.moreFilters', 'More filters')}
             {advancedFilterCount > 0 && (
@@ -190,11 +187,11 @@ export default function Tours() {
               </span>
             )}
             <ChevronDown
-              className="ms-auto h-4 w-4 transition-transform group-open/filters:rotate-180"
+              className="h-4 w-4 transition-transform group-open/filters:rotate-180"
               aria-hidden
             />
           </summary>
-          <div className="grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="col-span-full grid gap-4 border-t border-border-hairline p-4 sm:grid-cols-2 lg:grid-cols-3">
             {selects
               .filter(({ field }) => field !== 'destination' && field !== 'when')
               .map(({ field, label, options }) => (
@@ -237,7 +234,7 @@ export default function Tours() {
           </div>
         </details>
         {filtered && (
-          <div className="mt-4 flex justify-end">
+          <div className="col-span-full flex justify-end">
             <Button
               variant="ghost"
               size="sm"

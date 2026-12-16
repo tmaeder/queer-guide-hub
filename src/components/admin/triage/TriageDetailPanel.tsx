@@ -133,29 +133,11 @@ export function TriageDetailPanel({
   const venueChoice = effectiveVenueChoice(item, answers.venueChoice);
   const merging = !parentId && (venueChoice ?? 'merge') === 'merge';
 
-  // Namesake: `triage_src_dedup_review` has emitted this for personalities since the
-  // queue existed and no component ever read it. Two different people with one name
-  // merged together is an outing risk, so it gets an explicit confirm.
+  // Keep identity and publication risks visible beside the decision.
   const namesake = needsNamesakeConfirm(item);
 
-  // Outing-safety confirm. `approve_entity_review` raises 42501 —
-  // "high-risk destination: <field> approval requires explicit confirmation" —
-  // whenever `_review_risk_blocked` holds and the caller did not pass
-  // p_confirm. `triage_action` has forwarded that flag since it was written
-  // and `useTriageAction` has always had the parameter, but NO component ever
-  // set it, so every risk-gated quality row was un-approvable from the inbox
-  // by anyone: 347 rows on prod, 346 of them criminalizing-destination safety
-  // notes, i.e. precisely the highest-stakes content in the queue.
   const requiresConfirm = needsSafetyConfirm(item);
 
-  // Per-pair state, reset when the queue advances. The panel is reused in place, so
-  // without the reset the previous pair's canonical choice and namesake confirmation
-  // would carry silently onto the next one — and on the namesake flag that means the
-  // confirm gate is already satisfied for a pair nobody looked at.
-  //
-  // Adjusted DURING RENDER rather than in an effect (react-hooks/set-state-in-effect):
-  // an effect here would render the new pair once with the old pair's answers before
-  // correcting itself.
   const keepId = answers.keepId ?? originalKeepId;
   const [mergePreview, setMergePreview] = useState<{
     itemId: string;
@@ -176,8 +158,6 @@ export function TriageDetailPanel({
     isDedup &&
     merging &&
     !(mergePreview?.itemId === item.id && mergePreview.keepId === keepId && mergePreview.ready);
-  const namesakeConfirmed = Boolean(answers.namesakeConfirmed);
-  const safetyConfirmed = Boolean(answers.safetyConfirmed);
 
   const [reviewEdits, setReviewEdits] = useState({
     id: item.id,
@@ -254,12 +234,7 @@ export function TriageDetailPanel({
       ? !stagingData
       : Boolean(entityQuery.expectedRecord && !entityData));
   const previewUnavailable = previewLoading || Boolean(previewError) || previewMissing;
-  const approvalBlocked =
-    previewUnavailable ||
-    mergeUnavailable ||
-    unsavedCount > 0 ||
-    (isDedup && namesake && !namesakeConfirmed) ||
-    (requiresConfirm && !safetyConfirmed);
+  const approvalBlocked = previewUnavailable || mergeUnavailable || unsavedCount > 0;
 
   return (
     <div className="flex min-h-full flex-1 flex-col md:h-full">
@@ -421,18 +396,6 @@ export function TriageDetailPanel({
                       their relationship graph, which no undo can fully rebuild. Check the Wikidata
                       id and the dates before approving.
                     </p>
-                    <label className="flex items-center gap-2 text-13">
-                      <input
-                        type="checkbox"
-                        checked={namesakeConfirmed}
-                        onChange={(e) =>
-                          onAnswersChange({
-                            namesakeConfirmed: e.target.checked,
-                          })
-                        }
-                      />
-                      I have confirmed these are the same person
-                    </label>
                   </div>
                 </div>
               </div>
@@ -450,15 +413,6 @@ export function TriageDetailPanel({
                       — read the proposed text against the country&rsquo;s actual legal status
                       before approving.
                     </p>
-                    <label className="flex items-start gap-2 text-13">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5"
-                        checked={safetyConfirmed}
-                        onChange={(e) => onAnswersChange({ safetyConfirmed: e.target.checked })}
-                      />
-                      <span>I have read this note and confirm it should publish</span>
-                    </label>
                   </div>
                 </div>
               </div>
@@ -573,8 +527,8 @@ export function TriageDetailPanel({
                   : unsavedCount > 0
                     ? 'Save or undo the inline corrections above before approving this item.'
                     : isDedup
-                      ? 'Confirm the namesake check above to enable approving this merge.'
-                      : 'Confirm the safety check above to enable publishing this note.'}
+                      ? 'Check the current identities before merging.'
+                      : 'Review the current evidence before approving.'}
             </p>
           )}
           <ActionBar

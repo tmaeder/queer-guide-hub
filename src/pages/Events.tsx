@@ -149,7 +149,7 @@ const Events = () => {
         flush
         className="grid items-center gap-4 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8 md:py-8"
       >
-        <h1 className="min-w-0 break-words font-display text-display leading-none md:text-hero rtl:font-sans rtl:font-bold">
+        <h1 className="min-w-0 break-words font-display text-6xl leading-none tracking-tight md:text-8xl rtl:font-sans rtl:font-bold">
           {t('pages.events.title', 'Events.')}
         </h1>
         {/* Beside the title from md up. On a phone the header is a single column, so
@@ -168,13 +168,8 @@ const Events = () => {
        *  It renders unconditionally — the old result bar was gated on
        *  `!loading && !error`, so the search field and every control vanished
        *  during a refetch and the page jumped by the bar's height each time. */}
-      <div
-        className={cn(
-          'sticky z-20 overflow-hidden rounded-container border-b border-border-hairline sticky-glass',
-          STICKY_UNDER_HEADER,
-        )}
-      >
-        <PageContainer flush className="py-2 md:py-4">
+      <div className={cn('sticky z-20 bg-background/95 backdrop-blur', STICKY_UNDER_HEADER)}>
+        <PageContainer flush className="py-2">
           <EventsControlBar
             search={f.search}
             onSearchChange={f.setSearch}
