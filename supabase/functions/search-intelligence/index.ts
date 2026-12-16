@@ -562,6 +562,13 @@ async function updateSuggestion(ctx: RouteContext): Promise<Response> {
     .maybeSingle()
   if (!before) return errorResponse('suggestion not found', 404, ctx.req)
 
+  if (
+    ['approved', 'applied'].includes(body.status ?? '') &&
+    before.suggestion_type === 'description' && before.entity_type === 'unified_tags'
+  ) {
+    return errorResponse('Refresh Review to approve this description transactionally.', 409, ctx.req)
+  }
+
   const update: Record<string, unknown> = {}
   if (body.status) update.status = body.status
   if (body.proposed_value != null) update.proposed_value = body.proposed_value
