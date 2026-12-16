@@ -14193,6 +14193,11 @@ export type Database = {
       }
       news_sources: {
         Row: {
+          slug: string | null
+          description: string | null
+          website_url: string | null
+          artwork_url: string | null
+          episode_count: number
           apple_podcasts_url: string | null
           spotify_url: string | null
           youtube_url: string | null
@@ -14226,6 +14231,11 @@ export type Database = {
           url: string
         }
         Insert: {
+          slug?: string | null
+          description?: string | null
+          website_url?: string | null
+          artwork_url?: string | null
+          episode_count?: number
           apple_podcasts_url?: string | null
           spotify_url?: string | null
           youtube_url?: string | null
@@ -14259,6 +14269,11 @@ export type Database = {
           url: string
         }
         Update: {
+          slug?: string | null
+          description?: string | null
+          website_url?: string | null
+          artwork_url?: string | null
+          episode_count?: number
           apple_podcasts_url?: string | null
           spotify_url?: string | null
           youtube_url?: string | null
