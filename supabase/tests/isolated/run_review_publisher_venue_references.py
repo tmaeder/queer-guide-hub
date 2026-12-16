@@ -9,7 +9,7 @@ import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
 # Committed-index plan check runs last; this temporary cluster is then discarded.
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql', 'review_independent_brand_links.sql', 'review_tag_evidence_automation.sql', 'review_completed_source_cases.sql']
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql', 'review_independent_brand_links.sql', 'review_tag_evidence_automation.sql', 'review_tour_source_descriptions.sql', 'review_completed_source_cases.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
@@ -20,6 +20,17 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     try:
         for fixture in FIXTURES:
             args = [str(PG / 'psql'), '-X', '-q', '-h', tmp, '-p', str(port), '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
+            if fixture == 'review_tour_source_descriptions.sql':
+                source = (Path(__file__).parents[2] / 'migrations/99991790271091_event_data_quality_programme.sql').read_text()
+                native = []
+                for name in ['event_quality_description_fingerprint', 'event_quality_url_is_safe', 'event_quality_findings']:
+                    match = re.search(r'create or replace function public\.' + name + r'\([\s\S]*?\n\$\$;', source)
+                    if match is None:
+                        raise AssertionError(f'Native description detector missing: {name}')
+                    native.append(match.group())
+                bootstrap = Path(tmp) / 'native_tour_quality.sql'
+                bootstrap.write_text('\n'.join(native))
+                args += ['-v', f'native_tour_quality={bootstrap}']
             if fixture == 'review_tag_evidence_automation.sql':
                 tests = Path(__file__).parents[1]
                 baseline = (tests / 'entity_tagging_evidence.sql').read_text()
