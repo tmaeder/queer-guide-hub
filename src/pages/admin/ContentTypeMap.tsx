@@ -32,7 +32,7 @@ function ContentNode({ data }: NodeProps<TypeNode>) {
   return (
     <div
       className={cn(
-        'w-60 rounded-container border bg-background px-4 py-3 text-foreground shadow-sm',
+        'w-60 rounded-container border bg-background px-4 py-4 text-foreground shadow-sm',
         data.selected ? 'border-foreground ring-2 ring-foreground' : 'border-border',
         data.dimmed && 'opacity-30',
       )}

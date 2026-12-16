@@ -391,7 +391,15 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         </div>
       )}
       {props.hideHeader && !props.workspace && (
-        <div className="mb-4 flex justify-end">{contentTools}</div>
+        <div className="mb-4 flex justify-end gap-2">
+          {contentTools}
+          {c.config && c.config.canCreate !== false && (
+            <Button size="sm" onClick={() => c.onCreate(c.config!.id)}>
+              <Plus size={16} className="mr-1" />
+              New {c.config.label.singular}
+            </Button>
+          )}
+        </div>
       )}
       {!props.hideHeader && (
         <AdminArchetypeHeader
