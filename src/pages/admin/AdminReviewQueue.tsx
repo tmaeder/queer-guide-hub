@@ -37,6 +37,7 @@ import {
   hasSpecialReview,
   isBulkSafe,
   reviewKey,
+  isGroupedProposalSource,
 } from '@/components/admin/review-workspace/reviewContracts';
 import {
   useAdminReview,
@@ -160,12 +161,19 @@ function StandardReviewQueue() {
   const { newsOf, reasonTitleFor } = useNewsReviewList(items, undefined);
   const selectedKey = params.get('selected');
   const onPage = items.find((item) => reviewKey(item) === selectedKey || item.id === selectedKey);
+  const selectedRow = onPage ?? (!selectedKey && !mobile ? items[0] : undefined);
+  const needsGroup =
+    !!selectedRow &&
+    isGroupedProposalSource(selectedRow) &&
+    (selectedRow.meta.review_case as { family?: string } | undefined)?.family === 'record';
   const bookmarked = useSelectedReviewItem(
-    selectedKey,
+    needsGroup ? reviewKey(selectedRow) : selectedKey,
     queue,
-    view === 'review' && !!selectedKey && !onPage && !query.isLoading,
+    view === 'review' && !query.isLoading && (needsGroup || (!!selectedKey && !onPage)),
+    needsGroup ? selectedRow : undefined,
   );
-  const selected = onPage ?? bookmarked.data ?? (!selectedKey && !mobile ? items[0] : undefined);
+  const selected = needsGroup ? bookmarked.data : (selectedRow ?? bookmarked.data);
+  const activeRow = selectedRow ?? selected;
   const activeAnswers = selected ? (answersByKey[reviewKey(selected)] ?? {}) : {};
   const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
 
@@ -204,13 +212,26 @@ function StandardReviewQueue() {
   );
   const navigateItem = useCallback(
     (delta: number) => {
-      const index = selected ? items.indexOf(selected) : -1;
-      const next = items[index + delta];
+      const current = selectedRow ?? selected;
+      const index = current ? items.indexOf(current) : -1;
+      const members = new Set((bookmarked.members ?? []).map(reviewKey));
+      let nextIndex = index + delta;
+      while (items[nextIndex] && members.has(reviewKey(items[nextIndex]))) nextIndex += delta;
+      const next = items[nextIndex];
       if (next) choose(next);
       else if (delta > 0 && query.data && filters.page * 50 < query.data.total)
         changeParams({ page: String(filters.page + 1), selected: null }, false);
     },
-    [selected, items, choose, query.data, filters.page, changeParams],
+    [
+      selected,
+      selectedRow,
+      bookmarked.members,
+      items,
+      choose,
+      query.data,
+      filters.page,
+      changeParams,
+    ],
   );
   const skip = () => navigateItem(1);
   const decide = useCallback(
@@ -224,7 +245,10 @@ function StandardReviewQueue() {
         return;
       decisionInFlight.current = true;
       const index = items.findIndex((item) => reviewKey(item) === reviewKey(decision.item));
-      const next = items[index + 1] ?? items[index - 1];
+      const next =
+        index < 0 && decision.item.queue_type === 'review-group'
+          ? undefined
+          : (items[index + 1] ?? items[index - 1]);
       mutation.mutate(decision, {
         onSuccess: () => {
           toast.success(`Decision saved: ${decision.item.title}`);
@@ -688,8 +712,8 @@ function StandardReviewQueue() {
                                 : undefined
                             }
                             active={
-                              selected
-                                ? reviewKey(selected) === reviewKey(item)
+                              activeRow
+                                ? reviewKey(activeRow) === reviewKey(item)
                                 : mobile && lastViewedKey === reviewKey(item)
                             }
                             disabled={busy}
@@ -824,7 +848,7 @@ function StandardReviewQueue() {
                           {bookmarked.isError
                             ? 'Could not load selected case'
                             : bookmarked.isLoading
-                              ? 'Loading bookmarked case'
+                              ? 'Loading review'
                               : selectedKey
                                 ? 'This case is no longer pending'
                                 : 'Choose a case to review'}

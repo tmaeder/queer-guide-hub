@@ -77,7 +77,7 @@ vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/components/admin/triage/TriageItemRow', () => ({ TriageItemRow: () => null }));
 import AdminDashboard from '../AdminDashboard';
 describe('admin landing review workspace', () => {
-  it('refreshes category counts together with the worklist', () => {
+  it('refreshes the visible worklist without starting an automation summary', () => {
     render(
       <MemoryRouter>
         <AdminDashboard />
@@ -85,7 +85,7 @@ describe('admin landing review workspace', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Refresh review queue' }));
     expect(state.queueRefetch).toHaveBeenCalled();
-    expect(state.machineRefetch).toHaveBeenCalled();
+    expect(state.machineRefetch).not.toHaveBeenCalled();
   });
   it('opens on the cases that need a person, with machine activity one click away', () => {
     render(

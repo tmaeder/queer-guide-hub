@@ -30,6 +30,7 @@ import {
   useSelectedReviewItem,
   type ReviewItem,
 } from '../useAdminReview';
+import { useReviewProposalGroup } from '../useReviewProposalGroup';
 
 function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -39,6 +40,60 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 describe('review requests', () => {
   beforeEach(() => vi.clearAllMocks());
+  it('opens a fallback row as its full group and reuses the loaded details', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const row = {
+      id: '00000000-0000-0000-0000-000000000001',
+      queue_type: 'tags',
+      meta: {},
+    } as ReviewItem;
+    const group = {
+      item: { ...row, id: 'group', queue_type: 'review-group' },
+      spec: { kind: 'tags' },
+      fingerprint: 'current',
+      members: [row],
+    };
+    mocks.mutateRpc.mockResolvedValue({ data: group, error: null });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const selection = renderHook(() => useSelectedReviewItem(`tags:${row.id}`, null, true, row), {
+      wrapper,
+    });
+    await waitFor(() => expect(selection.result.current.data).toEqual(group.item));
+    expect(selection.result.current.members).toEqual(group.members);
+    const detail = renderHook(() => useReviewProposalGroup('group'), { wrapper });
+    await waitFor(() => expect(detail.result.current.data).toEqual(group));
+    expect(mocks.mutateRpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_group_for_item', {
+      p_queue_type: 'tags',
+      p_item_id: row.id,
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('removes all resolved fallback siblings after a grouped decision', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const first = { id: 'one', queue_type: 'tags', meta: {} } as ReviewItem;
+    const second = { id: 'two', queue_type: 'tags', meta: {} } as ReviewItem;
+    const other = { id: 'other', queue_type: 'tags', meta: {} } as ReviewItem;
+    const item = { ...first, id: 'group', queue_type: 'review-group' };
+    client.setQueryData(['review-proposal-group', 'staff', 'group'], { members: [first, second] });
+    const pageKey = ['admin-review', 'staff', { page: 1 }];
+    client.setQueryData(pageKey, { items: [first, second, other], total: 3 });
+    mocks.mutateRpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const { result } = renderHook(() => useReviewDecision(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({
+        item,
+        action: 'approve',
+        payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
+      });
+    });
+    expect(client.getQueryData(pageKey)).toMatchObject({ items: [other], total: 1 });
+  });
   it('loads only the visible workspace and fetches missing automation data after a queue page', async () => {
     const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
     mocks.rpc.mockImplementation((name: string) => ({
