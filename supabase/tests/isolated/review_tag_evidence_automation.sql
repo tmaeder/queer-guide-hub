@@ -88,8 +88,12 @@ insert into public.admin_review_automation_jobs(case_id,status,review_block_reas
  select id,'blocked','missing_source_url' from public.admin_review_cases;
 update public.admin_review_automation_jobs set fingerprint='old' where case_id=fixture_id('case:'||fixture_id('bad-fingerprint'));
 \ir :tag_evidence_retry_policy
+create table fixture_before_support_contract as select jsonb_build_object('owner',proowner,'acl',proacl,
+ 'config',proconfig,'definer',prosecdef) value from pg_proc
+ where oid='public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure;
+\ir ../../migrations/99991797411248_review_selected_action_support.sql
 
-create function public.fixture_finish(p_label text,p_probability numeric,p_dry_run boolean default false)
+create function public.fixture_finish(p_label text,p_probability numeric,p_dry_run boolean default false,p_broad_support jsonb default null)
 returns jsonb language plpgsql as $$
 declare c public.admin_review_cases;ctx jsonb;lease uuid:=gen_random_uuid();answers jsonb;
 begin
@@ -101,6 +105,7 @@ begin
  answers:=answers||(select jsonb_object_agg(n,jsonb_build_object('type','choice','choice','supported','confidence',0.2,
   'probabilities',jsonb_build_object('supported',p_probability,'missing',(1-p_probability)/2,'conflicting',(1-p_probability)/2)))
   from unnest(array['support','support_approve_tag'])n);
+ if p_broad_support is not null then answers:=jsonb_set(answers,'{support}',p_broad_support);end if;
  answers:=answers||jsonb_build_object('risk',jsonb_build_object('type','choice','choice','routine','confidence',0.2,
   'probabilities',jsonb_build_object('routine',p_probability,'human',(1-p_probability)/2,'sensitive',(1-p_probability)/2)));
  return public.finish_jev_review_job(c.id,lease,ctx->>'input_hash',jsonb_build_object('evaluation',jsonb_build_object('model','fixture','answers',answers)),
@@ -260,6 +265,41 @@ do $test$declare previous_assignment jsonb;begin
   where a.entity_id=fixture_id('reviewed-assignment') and a.tag_id=(select id from unified_tags where slug='karaoke')),
   'Native rebuild changed reviewed human provenance';
  raise notice 'Sequential tag approvals: native pre-fix guard failure and rollback reproduced for venue/event/organization; prior machine evidence and both graphs preserved; fresh checked retry applies; held/private/stale jobs unchanged';
+end $test$;
+
+do $test$
+declare broad jsonb;bad jsonb;failed boolean;before_record jsonb;r jsonb;
+begin
+ broad:='{"type":"choice","choice":"supported","confidence":0.42,"probabilities":{"supported":0.61,"missing":0.13,"conflicting":0.26}}';
+ assert fixture_finish('dry',0.8,true,broad)->>'status'='preview',
+  'Duplicate broad certainty still blocks exact-action evidence';
+ assert fixture_finish('dry',0.8,true,jsonb_set(broad,'{probabilities}','{"supported":0.7,"missing":0.15,"conflicting":0.15}'))->>'status'='preview';
+ for bad in select value from jsonb_array_elements(jsonb_build_array(
+  jsonb_set(broad,'{choice}','"missing"'),jsonb_set(broad,'{choice}','"conflicting"'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.4,"missing":0.5,"conflicting":0.1}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.1,"conflicting":0.1}'),
+  jsonb_set(broad,'{probabilities}','{"supported":1.1,"missing":-0.1,"conflicting":0}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.2,"conflicting":0.2,"extra":0}'),
+  jsonb_set(broad,'{probabilities}','{"supported":0.6,"missing":0.4}'),
+  jsonb_set(broad,'{probabilities}','{"supported":"0.6","missing":0.2,"conflicting":0.2}'),
+  jsonb_set(broad,'{probabilities}','[]'),jsonb_set(broad,'{probabilities}','null'),
+  jsonb_set(broad,'{confidence}','-0.1'),jsonb_set(broad,'{confidence}','1.1')))
+ loop
+  failed:=false;
+  begin perform fixture_finish('dry',0.8,true,bad);
+  exception when others then failed:=true;end;
+  assert failed,'Invalid or contradictory broad evidence accepted: '||bad;
+ end loop;
+ select to_jsonb(v) into before_record from venues v where id=fixture_id('dry');
+ r:=fixture_finish('dry',0.8,false,broad);
+ assert r->>'status'='applied',r::text;
+ assert(select status='auto_approved' and reviewed_by is null from tag_suggestions where id=fixture_id('suggestion:dry'));
+ assert not(select active from admin_review_cases where id=fixture_id('case:'||fixture_id('dry')));
+ assert before_record-array['tags','enrichment_status','updated_at']=(select to_jsonb(v)-array['tags','enrichment_status','updated_at'] from venues v where id=fixture_id('dry'));
+ assert (select jsonb_build_object('owner',proowner,'acl',proacl,'config',proconfig,'definer',prosecdef) from pg_proc
+  where oid='public.finish_jev_review_job(uuid,uuid,text,jsonb,jsonb,boolean)'::regprocedure)=(select value from fixture_before_support_contract),
+  'Finisher owner, grants or security settings changed';
+ raise notice 'Selected-action support: real native finisher applies with exact-action evidence, broad missing/conflict veto and malformed/range/distribution/choice rejection, unchanged unrelated facts, machine provenance and ACLs passed';
 end $test$;
 
 -- Exercise import cleanup against the same native vocabulary and tag triggers.
@@ -934,4 +974,137 @@ do $$begin
  assert current_setting('app.actor')='system:fixture';
  raise notice 'Authenticated invoker wrapper reaches guarded private transaction without table grants';
 end$$;
+-- Unmappable hints retire without removing native/historical assignments.
+select set_config('test.uid','',true),set_config('test.admin','false',true);
+alter table public.admin_review_cases add column case_key text;
+create unique index on public.admin_review_cases(case_key);
+alter table public.admin_automations add column name text,add column description text,add column managed_by text,
+ add column trigger jsonb,add column schedule text,add column action jsonb,add column lifecycle_state text,
+ add column updated_at timestamptz;
+create unique index on public.admin_automations(slug);
+create function public.admin_automation_effective_command(text,text) returns text language sql as $$select $2$$;
+\ir ../../migrations/99991797413989_review_unmapped_import_hints.sql
+truncate api_private.unmapped_import_tag_checks;
+insert into public.venues(id,name,description,website)
+ select fixture_id('unmapped:'||n),'Fixture '||n,'Public room.','https://example.org/'||n from unnest(array[
+ 'accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held','reviewer','reviewed-at',
+ 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','producer','grouped','leased'])n;
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('unmapped-source:'||n),'venue',fixture_id('unmapped:'||n),null,'unmapped-fixture-'||n,
+ 'entity-tag-rules-v1','pending','Source evidence requires review',
+ jsonb_build_object('origin','imported-tag','raw_label','unmapped-fixture-'||n,'fingerprint','original') from unnest(array[
+ 'accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held','reviewer','reviewed-at',
+ 'wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','grouped','leased'])n;
+insert into public.admin_review_cases(id,case_key,family,item,members)
+ select fixture_id('unmapped-case:'||n),'tags:'||fixture_id('unmapped-source:'||n),'record',
+ jsonb_build_object('queue_type','tags','id',fixture_id('unmapped-source:'||n),'meta','{}'::jsonb,'risk_flags','{}'::jsonb),
+ jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('unmapped-source:'||n),'meta','{}'::jsonb,'title','Full native projection'))
+ from unnest(array['accept','source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held',
+ 'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped','rollback','represented','rejected','grouped','leased'])n;
+update public.tag_suggestions set metadata=metadata||'{"manual_hold":false}' where id=fixture_id('unmapped-source:source-held');
+update public.admin_review_cases set item=item||'{"risk_flags":{"manual_hold":false}}' where id=fixture_id('unmapped-case:case-held');
+update public.admin_review_cases set members=jsonb_set(members,'{0,meta}','{"force_review":false}') where id=fixture_id('unmapped-case:member-held');
+update public.admin_review_cases set members=members||members where id=fixture_id('unmapped-case:mixed');
+update public.admin_review_cases set members='{}' where id=fixture_id('unmapped-case:malformed');
+update public.admin_review_cases set case_key='grouped:elsewhere',family='venue' where id=fixture_id('unmapped-case:grouped');
+insert into public.admin_review_automation_jobs(case_id,status,lease_expires_at)
+ values(fixture_id('unmapped-case:leased'),'running',now()+interval '5 minutes');
+update public.venues set safety_gated=true where id=fixture_id('unmapped:private');
+update public.venues set field_provenance='{"tags":{"human_reviewed":false}}' where id=fixture_id('unmapped:record-held');
+update public.venues set enrichment_status=jsonb_set(enrichment_status,'{tagging_v1,manual_added}','["unmapped-fixture-manual-added"]') where id=fixture_id('unmapped:manual-added');
+insert into public.review_queue values('tag_suggestion',fixture_id('unmapped-source:queue-held'),'pending',null,'{"manual_hold":false}');
+update public.tag_suggestions set reviewed_by=fixture_id('human') where id=fixture_id('unmapped-source:reviewer');
+update public.tag_suggestions set reviewed_at=now() where id=fixture_id('unmapped-source:reviewed-at');
+update public.tag_suggestions set metadata=metadata||'{"origin":"human"}' where id=fixture_id('unmapped-source:wrong-origin');
+update public.tag_suggestions set source='human' where id=fixture_id('unmapped-source:wrong-source');
+update public.tag_suggestions set reason='Check this' where id=fixture_id('unmapped-source:wrong-reason');
+update public.tag_suggestions set metadata=metadata||'{"raw_label":"Different label"}' where id=fixture_id('unmapped-source:bad-label');
+update public.tag_suggestions set tag_id=(select id from public.unified_tags where slug='karaoke') where id=fixture_id('unmapped-source:mapped');
+insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source,reviewed_at,evidence)
+ select id,fixture_id('unmapped:accept'),'venues','manual',now(),'{"reviewer":"historical"}' from public.unified_tags where slug='karaoke';
+create temp table unmapped_records_before as select id,md5(to_jsonb(v)::text) hash from public.venues v;
+create temp table unmapped_sources_before as select * from public.tag_suggestions;
+create temp table unmapped_graph_before as select * from public.unified_tag_assignments;
+create temp table unmapped_venue_graph_before as select * from public.venue_tag_assignments;
+create temp table unmapped_dictionary_before as select * from public.unified_tags;
+create function public.fixture_break_unmapped_cleanup() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('unmapped-source:rollback') and new.status='superseded' then
+  update public.tag_suggestions set metadata=metadata||'{"injected":true}' where id=new.id;
+ end if;return null;end$$;
+create trigger fixture_break_unmapped_cleanup after update of status on public.tag_suggestions for each row execute function public.fixture_break_unmapped_cleanup();
+do $$begin
+ begin perform api_private.reconcile_unmapped_import_tags(100,false);raise exception 'Expected source guard';
+ exception when raise_exception then assert sqlerrm like 'Unmapped hint cleanup changed protected facts %',sqlerrm;end;
+ assert not exists(select 1 from public.admin_review_repairs where reason='unmapped_import_tag:v1');
+ assert not exists(select 1 from unmapped_sources_before b full join public.tag_suggestions a using(id) where to_jsonb(a) is distinct from to_jsonb(b));
+end$$;
+drop trigger fixture_break_unmapped_cleanup on public.tag_suggestions;
+do $unmapped$
+declare result jsonb;n text;preview integer;source_before jsonb;marker jsonb;
+begin
+ result:=api_private.reconcile_unmapped_import_tags(100,true);preview:=(result->>'superseded_proposals')::integer;
+ assert preview=4,result::text;
+ assert not exists(select 1 from unmapped_sources_before b full join public.tag_suggestions a using(id) where to_jsonb(a) is distinct from to_jsonb(b));
+ update public.admin_automations set enabled=false where slug='review_unmapped_import_tags';
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'skipped'='paused';
+ update public.admin_automations set enabled=true where slug='review_unmapped_import_tags';
+ assert api_private.reconcile_unmapped_import_tags(0,false)->>'items_examined'='0';
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'superseded_proposals'='4' and result->>'cases_closed'='4',result::text;
+ foreach n in array array['accept','rollback','represented','rejected'] loop
+  assert (select status='superseded' and tag_id is null and reviewed_by is null
+   and metadata#>>'{review_resolution,human_reviewed}'='false' from public.tag_suggestions where id=fixture_id('unmapped-source:'||n)),n;
+  assert not(select active from public.admin_review_cases where id=fixture_id('unmapped-case:'||n)),n;
+ end loop;
+ foreach n in array array['source-held','case-held','member-held','mixed','malformed','private','record-held','manual-added','queue-held',
+  'reviewer','reviewed-at','wrong-origin','wrong-source','wrong-reason','bad-label','mapped','grouped','leased'] loop
+  assert (select status='pending' from public.tag_suggestions where id=fixture_id('unmapped-source:'||n)),n;
+  assert (select active from public.admin_review_cases where id=fixture_id('unmapped-case:'||n)),n;
+ end loop;
+ assert not exists(select 1 from unmapped_records_before b join public.venues v using(id) where b.hash<>md5(to_jsonb(v)::text));
+ assert not exists(select 1 from unmapped_graph_before b full join public.unified_tag_assignments a using(id) where to_jsonb(a) is distinct from to_jsonb(b));
+ assert not exists(select 1 from unmapped_venue_graph_before b full join public.venue_tag_assignments a using(id) where to_jsonb(a) is distinct from to_jsonb(b));
+ assert not exists(select 1 from unmapped_dictionary_before b full join public.unified_tags a using(id) where to_jsonb(a) is distinct from to_jsonb(b));
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'items_examined'='0';
+ select to_jsonb(s) into source_before from public.tag_suggestions s where id=fixture_id('unmapped-source:accept');
+ perform api_private.queue_entity_tag('venue',fixture_id('unmapped:accept'),null,'unmapped-fixture-accept',
+  '{"origin":"imported-tag","raw_label":"unmapped-fixture-accept","fingerprint":"updated"}');
+ assert source_before=(select to_jsonb(s) from public.tag_suggestions s where id=fixture_id('unmapped-source:accept')),'Producer revived retired hint';
+ perform api_private.queue_entity_tag('venue',fixture_id('unmapped:producer'),null,'unmapped-fixture-producer',
+  '{"origin":"imported-tag","raw_label":"unmapped-fixture-producer","fingerprint":"original"}');
+ assert api_private.reconcile_unmapped_import_tags(1,false)->>'superseded_proposals'='1','Future producer hint not retired';
+ -- Approved aliases use the native resolver and existing governed rule; no glossary creation by cleanup.
+ insert into public.tag_aliases(canonical_tag_id,alias_name,alias_slug,review_status)
+  select id,'unmapped-fixture-'||label,'unmapped-fixture-'||label,'pending' from public.unified_tags
+  cross join unnest(array['accept','rollback','represented','rejected','producer'])label where slug='karaoke';
+ insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source)
+  select id,fixture_id('unmapped:represented'),'venues','manual' from public.unified_tags where slug='karaoke';
+ insert into public.tag_suggestions(entity_type,entity_id,tag_id,suggested_tag_name,source,status,reviewed_by)
+  select 'venue',fixture_id('unmapped:rejected'),id,'Prior human removal','manual','rejected',fixture_id('human') from public.unified_tags where slug='karaoke';
+ update api_private.unmapped_import_tag_checks set next_check_at=now();
+ assert api_private.reconcile_unmapped_import_tags(100,true)->>'reopened_proposals'='0','Unapproved alias reopened hint';
+ update public.tag_aliases set review_status='approved' where alias_slug like 'unmapped-fixture-%';
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'reopened_proposals'='2',result::text; -- rollback + producer; accept already assigned.
+ foreach n in array array['accept','represented','rejected'] loop
+  assert (select status='superseded' from public.tag_suggestions where id=fixture_id('unmapped-source:'||n)),n;
+ end loop;
+ assert (select status='pending' and tag_id=(select id from public.unified_tags where slug='karaoke') and reviewed_at is null and reviewed_by is null
+  from public.tag_suggestions where id=fixture_id('unmapped-source:rollback'));
+ marker:=api_private.tag_proposal_lifecycle_context(fixture_id('unmapped-source:rollback'));
+ assert marker#>>'{tag_target_lifecycle,policy}'='unmapped_import_tag:v1';
+ perform api_private.queue_entity_tag('venue',fixture_id('unmapped:rollback'),null,'unmapped-fixture-rollback',
+  '{"origin":"imported-tag","raw_label":"unmapped-fixture-rollback","fingerprint":"updated"}');
+ assert marker=api_private.tag_proposal_lifecycle_context(fixture_id('unmapped-source:rollback')),'Producer changed lifecycle on no-op';
+ assert (select tag_id=(select id from public.unified_tags where slug='karaoke') from public.tag_suggestions where id=fixture_id('unmapped-source:rollback'));
+ assert not exists(select 1 from public.unified_tag_assignments where entity_id in(fixture_id('unmapped:rollback'),fixture_id('unmapped:producer'))),'Mapping assigned tag without review';
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'reopened_proposals'='0';
+ perform set_config('test.uid',fixture_id('human')::text,true);
+ begin perform api_private.reconcile_unmapped_import_tags(1,false);raise exception 'Actor accepted';
+ exception when raise_exception then assert sqlerrm='Internal actor required';end;
+ perform set_config('test.uid','',true);
+ assert not has_table_privilege('service_role','api_private.unmapped_import_tag_checks','select');
+ assert not has_function_privilege('authenticated','api_private.reconcile_unmapped_import_tags(integer,boolean)','execute');
+ raise notice 'Unmapped import hints: native assignments preserved, source corruption rollback, full projected members, holds, caps, pause, replay, producer suppression, approved mapping reopening and ACLs passed';
+end $unmapped$;
 rollback;

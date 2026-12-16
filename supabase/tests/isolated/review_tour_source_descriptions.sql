@@ -291,4 +291,57 @@ do $test$declare result jsonb;begin
   'Freshness repair changed source or translations';
  raise notice 'Tour freshness: actual prior repair times, timestamp-only audits, human-history preservation, queued native reassessment, actor restoration and future updated_at writes passed';
 end $test$;
+-- Tour-writer-only assertions above do not apply to normal series maintenance.
+drop trigger fixture_event_guard on events;
+drop trigger aa_fixture_native_tagging on events;
+\ir ../../migrations/99991797411189_review_series_quality_rescan.sql
+do $test$
+declare eid uuid:=fixture_id('decoy1'); before_event jsonb;
+begin
+ select to_jsonb(e) into before_event from events e where id=eid;
+ assert exists(select 1 from event_quality_findings(eid) where issue_code='DESCRIPTION_REUSED'),
+  'Fixture must start with a real native reuse finding';
+ update events set series_key=series_key,is_recurring=is_recurring where id=eid;
+ update events set title=title where id=eid;
+ assert not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=eid),
+  'Unchanged classification or unrelated update queued work';
+ update events set series_key='publisher:fixture-series' where id=eid;
+ assert (select count(*)=1 from api_private.event_quality_cluster_rescan where event_id=eid);
+ assert not exists(select 1 from event_quality_findings(eid) where issue_code='DESCRIPTION_REUSED'),
+  'Native detector must reassess existing series metadata';
+ update api_private.event_quality_cluster_rescan set queued_at='2000-01-01Z' where event_id=eid;
+ update events set series_key='publisher:another-series',is_recurring=true where id=eid;
+ assert (select queued_at='2000-01-01Z'::timestamptz from api_private.event_quality_cluster_rescan where event_id=eid),
+  'Repeated classification changes postponed existing queue entry';
+ delete from api_private.event_quality_cluster_rescan where event_id=eid;
+ update events set series_key=null where id=eid;
+ assert exists(select 1 from api_private.event_quality_cluster_rescan where event_id=eid),
+  'Removing series classification must also queue reassessment';
+ assert not exists(select 1 from event_quality_findings(eid) where issue_code='DESCRIPTION_REUSED'),
+  'Recurring events still use native exemption';
+ delete from api_private.event_quality_cluster_rescan where event_id=eid;
+ update events set is_recurring=false where id=eid;
+ assert exists(select 1 from api_private.event_quality_cluster_rescan where event_id=eid);
+ assert exists(select 1 from event_quality_findings(eid) where issue_code='DESCRIPTION_REUSED'),
+  'Removing recurrence must restore genuine native warning';
+ delete from api_private.event_quality_cluster_rescan where event_id=eid;
+ update events set is_recurring=null where id=eid;
+ assert exists(select 1 from api_private.event_quality_cluster_rescan where event_id=eid),
+  'Nullable recurrence transition not invalidated';
+ update events set is_recurring=false where id=eid;
+ delete from api_private.event_quality_cluster_rescan where event_id=eid;
+ begin
+  update events set series_key='rollback-series' where id=eid;
+  raise exception using errcode='P0002',message='fixture rollback';
+ exception when no_data_found then null;
+ end;
+ assert not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=eid),
+  'Rolled-back classification left queue work';
+ assert before_event=(select to_jsonb(e) from events e where id=eid),
+  'Reassessment changed event content, dates, provenance or timestamps';
+ assert current_setting('app.actor')='system:prior','Queue trigger changed actor';
+ assert not has_function_privilege('anon','api_private.enqueue_event_series_quality_rescan()','execute');
+ assert not has_function_privilege('authenticated','api_private.enqueue_event_series_quality_rescan()','execute');
+ raise notice 'Series quality: native findings before/after classification, both directions, nulls, idempotent queue age, unrelated/no-op updates, transactional rollback, immutable content and ACLs passed';
+end $test$;
 rollback;
