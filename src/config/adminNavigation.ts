@@ -10,9 +10,7 @@
  *  1. Each section's FIRST item is what `getBreadcrumbsForRoute` links the
  *     section crumb to — so it must be reachable at the section's own minRole.
  *     Never lead a section with an `adminOnly` item.
- *  2. Item icons must be unique across the whole tree: the collapsed 64px rail
- *     drops section chrome and renders a flat icon list, where a repeated icon
- *     is unresolvable.
+ *  2. Compact navigation shows section icons; content rows always have labels.
  *
  * Deliberately NOT in the nav (deep-link only, reached from their own hub):
  *   /admin/content/event-quality  — linked from QualityHub
@@ -63,6 +61,8 @@ import {
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
+import { contentTypeRegistry } from '@/config/contentTypes';
+import { getContentTypeGroup } from '@/config/contentTypeMap';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -91,6 +91,8 @@ export interface AdminNavItem {
   group?: string;
   /** Familiar terms and previous labels used by navigation search. */
   keywords?: string[];
+  /** Hide counts for registry links without a navigation count source. */
+  showCount?: boolean;
 }
 
 export interface AdminNavSection {
@@ -593,6 +595,51 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/content/liveness': 'moderator',
   '/admin/content/event-quality': 'moderator',
 };
+
+// Every registered type belongs in Content, including types excluded from the mixed list.
+const contentSection = adminNavSections.find((section) => section.id === 'content')!;
+const marketingSection = adminNavSections.find((section) => section.id === 'marketing')!;
+const contentRoleFloors = Object.fromEntries(
+  Object.values(contentTypeRegistry).map((config) => [
+    config.id,
+    getRouteMinRole(`/admin/content/${config.id}`),
+  ]),
+);
+const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
+marketingSection.items = marketingSection.items.filter((item) => item !== redirects);
+const existingContentItems = [...contentSection.items, redirects];
+const contentTypes = Object.values(contentTypeRegistry).map((config) => {
+  const route = `/admin/content/${config.id}`;
+  const existing = existingContentItems.find((item) => item.route === route);
+  return {
+    ...(existing ?? {
+      id: `content-${config.id}`,
+      label: config.label.plural,
+      icon: config.icon,
+      route,
+      showCount: false,
+    }),
+    minRole: contentRoleFloors[config.id],
+    group: getContentTypeGroup(config.id),
+  };
+});
+contentSection.items = [
+  existingContentItems[0],
+  {
+    id: 'content-map',
+    label: 'Content map',
+    icon: Waypoints,
+    route: '/admin/content-map',
+    showCount: false,
+  },
+  ...contentTypes.sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label)),
+  ...existingContentItems
+    .filter(
+      (item) =>
+        item !== existingContentItems[0] && !contentTypes.some((type) => type.route === item.route),
+    )
+    .map((item) => ({ ...item, group: 'Tools & assets' })),
+];
 
 /**
  * Minimum role to access a pathname, for AdminShell's per-route enforcement.

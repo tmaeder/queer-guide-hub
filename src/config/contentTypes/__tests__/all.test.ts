@@ -41,8 +41,12 @@ describe('contentType modules', () => {
     expect(fields.length).toBeGreaterThan(0);
   });
 
-  it('feedback has id', () => {
-    expect(feedbackContentType.id).toBeTruthy();
+  it('uses feedback submission timestamp and omits nonexistent actor columns', () => {
+    expect(feedbackContentType.defaultSort).toEqual({ field: 'submitted_at', dir: 'desc' });
+    expect(feedbackContentType.writeCreatedBy).toBe(false);
+    expect(
+      feedbackContentType.fields.find((field) => field.name === 'content_type')?.required,
+    ).toBe(true);
   });
 
   it('village fields exported', () => {

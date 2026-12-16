@@ -20,7 +20,8 @@ describe('Admin navigation counts', () => {
     for (const section of adminNavSections) {
       for (const item of section.items) {
         expect(
-          item.id === 'overview' ||
+          item.showCount === false ||
+            item.id === 'overview' ||
             item.id in CONFIGURED_NAVIGATION_COUNTS ||
             backendIds.has(item.id),
           `${item.label} has no count source`,

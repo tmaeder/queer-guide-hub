@@ -202,6 +202,18 @@ describe('ContentListPanel toolbarActions', () => {
     },
   );
 
+  it('keeps creation reachable when a page owns the heading', () => {
+    controller.onCreate.mockClear();
+    renderPanel(baseConfig(), { hideHeader: true });
+    fireEvent.click(screen.getByRole('button', { name: 'New Redirect' }));
+    expect(controller.onCreate).toHaveBeenCalledWith('redirects');
+  });
+
+  it('keeps source-managed creation disabled with a hidden heading', () => {
+    renderPanel(baseConfig({ canCreate: false }), { hideHeader: true });
+    expect(screen.queryByRole('button', { name: 'New Redirect' })).not.toBeInTheDocument();
+  });
+
   it('keeps Excel and CSV when a page hides the header to own its title (Milestones)', () => {
     renderPanel(baseConfig(), { hideHeader: true });
     expect(screen.queryByRole('button', { name: 'List tools' })).not.toBeInTheDocument();
