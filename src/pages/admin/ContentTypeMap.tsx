@@ -14,7 +14,11 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { contentTypeRegistry } from '@/config/contentTypes';
-import { getContentTypeGroup, getContentTypeRelationships } from '@/config/contentTypeMap';
+import {
+  getContentTypeGroup,
+  getContentTypeOrder,
+  getContentTypeRelationships,
+} from '@/config/contentTypeMap';
 import { getRouteMinRole } from '@/config/adminNavigation';
 import { roleAtLeast } from '@/config/adminRoles';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
@@ -55,11 +59,11 @@ export default function ContentTypeMap() {
     () =>
       Object.values(contentTypeRegistry)
         .filter((type) => roleAtLeast(effectiveRole, getRouteMinRole(`/admin/content/${type.id}`)))
-        .sort((a, b) => a.label.plural.localeCompare(b.label.plural)),
+        .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id)),
     [effectiveRole],
   );
   const relationships = useMemo(() => getContentTypeRelationships(types), [types]);
-  const groups = [...new Set(types.map((type) => getContentTypeGroup(type.id)))].sort();
+  const groups = [...new Set(types.map((type) => getContentTypeGroup(type.id)))];
   const matches = types.filter((type) =>
     `${type.label.plural} ${getContentTypeGroup(type.id)}`
       .toLowerCase()

@@ -53,7 +53,8 @@ test.describe('unified admin review queue', () => {
       await expect(
         page
           .getByRole('region', { name: 'Review worklist' })
-          .locator('button[aria-label^="Open "]')
+          .getByRole('button')
+          .filter({ hasText: data.items[0].title })
           .first(),
       ).toBeVisible();
       await expect(page.getByRole('navigation', { name: 'Review queue pages' })).toBeInViewport();
