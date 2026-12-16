@@ -304,6 +304,27 @@ export async function decideReview({
   }
   if (['ai-suggestions', 'tag-enrichment'].includes(item.queue_type)) {
     if (action === 'reopen') throw new Error('This decision cannot be undone.');
+    if (
+      action === 'approve' &&
+      item.entity_table === 'unified_tags' &&
+      item.meta.suggestion_type === 'description'
+    ) {
+      const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+        'admin_review_apply_tag_description',
+        {
+          p_id: item.id,
+          p_expected_entity_id: item.entity_id,
+          p_expected_proposal: item.meta.proposed_value,
+          p_expected_current: item.meta.current_value ?? null,
+          p_expected_notes: item.meta.review_notes ?? null,
+          p_notes: notes || null,
+        },
+      );
+      if (error) throw new Error(error.message);
+      if (!data?.ok || data.error)
+        throw new Error(data?.error || 'Description approval was not saved.');
+      return;
+    }
     const proposal = parseTagProposal({
       suggestion_type: String(item.meta.suggestion_type ?? ''),
       entity_id: item.entity_id,

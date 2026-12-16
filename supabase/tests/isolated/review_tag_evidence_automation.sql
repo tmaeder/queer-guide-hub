@@ -793,4 +793,129 @@ do $$begin
  assert not exists(select 1 from owned_venue_graph_before b full join public.venue_tag_assignments a using(id) where to_jsonb(b) is distinct from to_jsonb(a));
  raise notice 'Owned-source closures: all four native paths avoid general projection; post-trigger source corruption and graph corruption roll back; records, dictionary and graphs preserved';
 end$$;
+
+-- Real dictionary guard and case reconciler exercise the authenticated copy path.
+alter table public.unified_tags add column short_description text,add column long_description text,
+ add column human_reviewed boolean default false,add column updated_at timestamptz default now();
+alter table public.admin_review_cases add column required_role public.app_role default 'admin';
+create table public.tag_change_log(tag_id uuid,action_type text,before_data jsonb,after_data jsonb,actor text);
+create table public.ai_suggestions(id uuid primary key,suggestion_type text,entity_type text,entity_id uuid,locale text,
+ proposed_value jsonb,current_value jsonb,status text,review_notes text,expires_at timestamptz,
+ applied_at timestamptz,approved_at timestamptz,reviewer_id uuid);
+create function public.has_any_role_jwt(public.app_role[]) returns boolean language sql as $$select public.has_role_jwt('admin')$$;
+create function public.review_case_can_read(public.app_role) returns boolean language sql as $$select public.has_role_jwt('admin')$$;
+create or replace function public.admin_review_item(text,uuid) returns jsonb language plpgsql as $$begin
+ if $2=public.fixture_id('copy-source:case-failure') then raise exception 'Injected case failure';end if;
+ return (select to_jsonb(s) from public.ai_suggestions s where s.id=$2 and s.status in('pending','approved') and s.applied_at is null);
+end$$;
+\ir :native_tag_copy_functions
+create trigger fixture_native_dictionary_guard after update on public.unified_tags for each row execute function public.log_unified_tag_change();
+insert into public.unified_tags(id,name,slug,description,human_reviewed)
+ values(fixture_id('blank-actor-probe'),'Blank actor probe','blank-actor-probe','Original',true);
+do $$begin
+ begin
+  perform set_config('app.actor','',true);
+  update public.unified_tags set description='Unattributed edit' where id=fixture_id('blank-actor-probe');
+  assert (select description='Unattributed edit' from public.unified_tags where id=fixture_id('blank-actor-probe'));
+  raise exception 'Rollback empty actor guard demonstration';
+ exception when raise_exception then assert sqlerrm='Rollback empty actor guard demonstration';end;
+end$$;
+\ir ../../migrations/99991797402902_review_atomic_tag_description.sql
+do $$declare actor text;begin
+ foreach actor in array array['','   ','system:fixture'] loop
+  begin
+   perform set_config('app.actor',actor,true);
+   update public.unified_tags set description='Unattributed edit' where id=fixture_id('blank-actor-probe');
+   raise exception 'Unattributed reviewed dictionary write accepted';
+  exception when raise_exception then assert sqlerrm like 'human_reviewed tag % cannot be modified by system:%',sqlerrm;end;
+ end loop;
+ assert (select description='Original' from public.unified_tags where id=fixture_id('blank-actor-probe'));
+end$$;
+insert into public.admin_review_sources values('tag-enrichment',true,null,null);
+insert into public.unified_tags(id,name,slug,description,short_description,long_description,human_reviewed)
+ select fixture_id('copy-tag:'||n),n,'copy-'||n,'Original','Original','Original',true
+ from unnest(array['description','short_description','long_description','stale','rejected','superseded','expired','proposal-changed',
+ 'notes-changed','missing-capture','merged','retired','source-failure','case-failure','already-current'])n;
+insert into public.ai_suggestions(id,suggestion_type,entity_type,entity_id,proposed_value,current_value,status)
+ select fixture_id('copy-source:'||n),'description','unified_tags',fixture_id('copy-tag:'||n),
+ jsonb_build_object('field',case when n in('short_description','long_description') then n else 'description' end,'value','Reviewed'),
+ '{"value":"Original"}','pending'
+ from unnest(array['description','short_description','long_description','stale','rejected','superseded','expired','proposal-changed',
+ 'notes-changed','missing-capture','merged','retired','source-failure','case-failure','already-current'])n;
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('copy-case:'||s.id),'record',jsonb_build_object('queue_type','tag-enrichment','id',s.id),
+ jsonb_build_array(jsonb_build_object('queue_type','tag-enrichment','id',s.id)) from public.ai_suggestions s;
+select set_config('app.actor','user:fixture-setup',true);
+update public.unified_tags set description='Newer text' where id=fixture_id('copy-tag:stale');
+update public.unified_tags set description='Reviewed' where id=fixture_id('copy-tag:already-current');
+update public.unified_tags set merged_into_id=fixture_id('canonical') where id=fixture_id('copy-tag:merged');
+update public.unified_tags set status='deprecated' where id=fixture_id('copy-tag:retired');
+update public.unified_tags set long_description=null where id=fixture_id('copy-tag:long_description');
+update public.ai_suggestions set current_value='{"value":null}' where id=fixture_id('copy-source:long_description');
+update public.ai_suggestions set status='approved' where id=fixture_id('copy-source:short_description');
+update public.ai_suggestions set status='rejected' where id=fixture_id('copy-source:rejected');
+update public.ai_suggestions set status='superseded' where id=fixture_id('copy-source:superseded');
+update public.ai_suggestions set expires_at=now()-interval '1 day' where id=fixture_id('copy-source:expired');
+update public.ai_suggestions set current_value=null where id=fixture_id('copy-source:missing-capture');
+update public.ai_suggestions set review_notes='New hold' where id=fixture_id('copy-source:notes-changed');
+create function public.fixture_fail_copy_source() returns trigger language plpgsql as $$begin
+ if new.id=public.fixture_id('copy-source:source-failure') then raise exception 'Injected source failure';end if;return new;end$$;
+create trigger fixture_fail_copy_source after update on public.ai_suggestions for each row execute function public.fixture_fail_copy_source();
+select set_config('app.actor','system:fixture',true);
+create temp table copy_records_before as select * from public.unified_tags;
+create temp table copy_sources_before as select * from public.ai_suggestions;
+create temp table copy_cases_before as select * from public.admin_review_cases;
+do $copy$
+declare n text;s public.ai_suggestions;result jsonb;log_count integer;record_before jsonb;
+begin
+ begin update public.unified_tags set description='Unattributed machine edit' where id=fixture_id('copy-tag:description');
+  raise exception 'Native reviewed dictionary guard missing';
+ exception when raise_exception then assert sqlerrm like 'human_reviewed tag % cannot be modified by system:fixture';end;
+ begin perform public.admin_review_apply_tag_description(fixture_id('copy-source:description'),fixture_id('copy-tag:description'),'{}','{}',null);
+  raise exception 'Internal actor accepted';exception when insufficient_privilege then null;end;
+ perform set_config('test.uid',fixture_id('copy-human')::text,true);
+ begin perform public.admin_review_apply_tag_description(fixture_id('copy-source:description'),fixture_id('copy-tag:description'),'{}','{}',null);
+  raise exception 'Nonadmin accepted';exception when insufficient_privilege then null;end;
+ perform set_config('test.admin','true',true);
+ foreach n in array array['stale','rejected','superseded','expired','proposal-changed','notes-changed','missing-capture','merged','retired','source-failure','case-failure'] loop
+  select * into s from public.ai_suggestions where id=fixture_id('copy-source:'||n);
+  begin
+   perform public.admin_review_apply_tag_description(s.id,s.entity_id,case when n='proposal-changed' then '{"field":"description","value":"Old preview"}'::jsonb else s.proposed_value end,s.current_value,null);
+   raise exception 'Unsafe copy accepted: %',n;
+  exception when serialization_failure then assert n not in('missing-capture','source-failure','case-failure');
+   when raise_exception then
+    assert (n='missing-capture' and sqlerrm='Description proposal needs valid text and a captured original value')
+     or (n='source-failure' and sqlerrm='Injected source failure') or(n='case-failure' and sqlerrm='Injected case failure'),sqlerrm;
+  end;
+  assert (select to_jsonb(t) from public.unified_tags t where id=s.entity_id)=(select to_jsonb(t) from copy_records_before t where id=s.entity_id),n;
+  assert (select to_jsonb(v) from public.ai_suggestions v where id=s.id)=(select to_jsonb(v) from copy_sources_before v where id=s.id),n;
+  assert (select to_jsonb(c) from public.admin_review_cases c where id=fixture_id('copy-case:'||s.id))=(select to_jsonb(c) from copy_cases_before c where id=fixture_id('copy-case:'||s.id)),n;
+  assert not exists(select 1 from public.admin_review_repairs where reason='review_tag_description:v1' and entity_id=s.id);
+  assert not exists(select 1 from public.tag_change_log where tag_id=s.entity_id and actor='user:'||fixture_id('copy-human')::text);
+  assert current_setting('app.actor')='system:fixture';
+ end loop;
+ foreach n in array array['description','short_description','long_description','already-current'] loop
+  select * into s from public.ai_suggestions where id=fixture_id('copy-source:'||n);
+  select to_jsonb(t) into record_before from public.unified_tags t where id=s.entity_id;
+  result:=public.admin_review_apply_tag_description(s.id,s.entity_id,s.proposed_value,s.current_value,null,'Checked source');
+  assert result->>'ok'='true' and result->>'status'='applied';
+  assert (select status='applied' and reviewer_id=fixture_id('copy-human') and applied_at is not null from public.ai_suggestions where id=s.id);
+  assert (select to_jsonb(t)-array[s.proposed_value->>'field','updated_at','human_reviewed'] from public.unified_tags t where id=s.entity_id)=record_before-array[s.proposed_value->>'field','updated_at','human_reviewed'];
+  assert not(select active from public.admin_review_cases where id=fixture_id('copy-case:'||s.id));
+  assert (select count(*)=1 from public.admin_review_repairs where reason='review_tag_description:v1' and entity_id=s.id);
+  select count(*) into log_count from public.tag_change_log;
+  result:=public.admin_review_apply_tag_description(s.id,s.entity_id,s.proposed_value,s.current_value,null,'Checked source');
+  assert result->>'already_applied'='true';
+  assert log_count=(select count(*) from public.tag_change_log),'Retry wrote dictionary again';
+  assert current_setting('app.actor')='system:fixture';
+ end loop;
+ select * into s from public.ai_suggestions where id=fixture_id('copy-source:source-failure');
+ begin
+  perform public.admin_review_apply_tag_description(s.id,fixture_id('different-target'),s.proposed_value,s.current_value,null);
+  raise exception 'Changed target accepted';exception when serialization_failure then null;end;
+ assert not exists(select 1 from public.tag_change_log where after_data->>'description'='Reviewed' and actor<>'user:'||fixture_id('copy-human')::text and actor<>'user:fixture-setup');
+ assert not has_function_privilege('anon','public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
+ assert not has_function_privilege('service_role','public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
+ raise notice 'Atomic glossary copy: real reviewed-record guard and case reconciler, three text fields, exact preview/current/notes/terminal/expiry/merged guards, human identity, source/case failure rollback, preserved fields, actor restoration, idempotent retry and ACLs passed';
+end $copy$;
 rollback;
