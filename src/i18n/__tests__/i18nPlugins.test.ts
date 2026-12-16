@@ -31,7 +31,7 @@ describe('initial locale readiness', () => {
   it('waits for a fast translation and clears the deadline', async () => {
     vi.useFakeTimers();
     i18n.language = 'en';
-    const load = vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(i18n.t);
+    const load = vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
     const change = vi.spyOn(i18n, 'changeLanguage').mockResolvedValue(i18n.t);
     await loadInitialLocale('fr');
     expect(load).toHaveBeenCalledWith('fr');
@@ -42,7 +42,7 @@ describe('initial locale readiness', () => {
   it('does not change an already active locale', async () => {
     vi.useFakeTimers();
     i18n.language = 'de-DE';
-    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(i18n.t);
+    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
     const change = vi.spyOn(i18n, 'changeLanguage');
     await loadInitialLocale('de');
     expect(change).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('initial locale readiness', () => {
   it('also bounds a stalled language change', async () => {
     vi.useFakeTimers();
     i18n.language = 'en';
-    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(i18n.t);
+    vi.spyOn(i18n, 'loadLanguages').mockResolvedValue(undefined);
     vi.spyOn(i18n, 'changeLanguage').mockReturnValue(new Promise<never>(() => {}));
     const ready = loadInitialLocale('fr');
     await vi.advanceTimersByTimeAsync(1500);
@@ -78,9 +78,9 @@ describe('initial locale readiness', () => {
   it('keeps a newer language choice when a preload finishes late', async () => {
     vi.useFakeTimers();
     i18n.language = 'en';
-    let finishLoad!: (value: typeof i18n.t) => void;
+    let finishLoad!: () => void;
     vi.spyOn(i18n, 'loadLanguages').mockReturnValue(
-      new Promise<typeof i18n.t>((resolve) => {
+      new Promise<void>((resolve) => {
         finishLoad = resolve;
       }),
     );
@@ -89,7 +89,7 @@ describe('initial locale readiness', () => {
     await vi.advanceTimersByTimeAsync(1500);
     await ready;
     i18n.language = 'es';
-    finishLoad(i18n.t);
+    finishLoad();
     await vi.advanceTimersByTimeAsync(0);
     expect(change).not.toHaveBeenCalled();
     expect(i18n.language).toBe('es');
