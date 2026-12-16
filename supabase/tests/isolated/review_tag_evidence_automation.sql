@@ -187,6 +187,81 @@ begin
  raise notice 'Tag evidence stale-source refusal and atomic source/record/assignment/audit rollback passed';
 end $rollback$;
 
+create function public.fixture_sequential_tag_approval(p_fixed boolean) returns void language plpgsql as $fn$
+declare kind text;label text;entity uuid;proposal uuid;prior_tag uuid:=(select id from unified_tags where slug='sauna');
+ previous_assignment jsonb;previous_venue_assignment jsonb;result jsonb;tbl text;storage_type text;
+begin
+ foreach kind in array array['venue','event','organization'] loop
+  label:='provenance-'||kind;entity:=fixture_id(label);proposal:=fixture_id('suggestion:'||label);
+  tbl:=case kind when 'venue' then 'venues' when 'event' then 'events' else 'organizations' end;
+  storage_type:=case kind when 'venue' then 'venues' else kind end;
+  if not p_fixed then
+   perform set_config('app.entity_tag_mode','legacy',true);
+   execute format('insert into public.%I(id,%I,description,website,tags) values($1,$2,$3,$4,$5)',
+    tbl,case kind when 'event' then 'title' else 'name' end)
+    using entity,'Sequential fixture','Public record.','https://example.org/'||label,array['sauna'];
+   perform set_config('app.entity_tag_mode','',true);
+   update unified_tag_assignments set assignment_source='jev-review-v1',assignment_context='Previous publisher approval',
+    evidence='{"source_url":"https://example.org/previous","human_reviewed":false}'
+    where entity_id=entity and tag_id=prior_tag and entity_type=storage_type;
+   insert into tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+    values(proposal,kind,entity,(select id from unified_tags where slug='karaoke'),'karaoke','entity-tag-rules-v1','pending',
+     'Source evidence requires review',jsonb_build_object('source_url','https://example.org/'||label));
+   insert into admin_review_cases(id,family,item,members)
+    values(fixture_id('case:'||entity),'record',jsonb_build_object('queue_type','tags','id',proposal,'title','karaoke',
+     'entity_table',kind,'entity_id',entity,'risk','integrity'),jsonb_build_array(jsonb_build_object('queue_type','tags','id',proposal)));
+   insert into admin_review_automation_jobs(case_id) values(fixture_id('case:'||entity));
+  end if;
+  select to_jsonb(a) into strict previous_assignment from unified_tag_assignments a
+   where a.entity_id=entity and a.tag_id=prior_tag and a.entity_type=storage_type;
+  select to_jsonb(a) into previous_venue_assignment from venue_tag_assignments a where a.venue_id=entity and a.tag_id=prior_tag;
+  result:=fixture_finish(label,0.98);
+  if not p_fixed then
+   assert result->>'status'='blocked',result::text;
+   assert result->>'reason'='application_guard: Native tag writer changed unrelated assignments',result::text;
+   -- The minimal fixture stores the production job classifier's cached field.
+   update admin_review_automation_jobs set review_block_reason=result->>'reason' where case_id=fixture_id('case:'||entity);
+   assert (select status='pending' from tag_suggestions where id=proposal);
+  else
+   assert result->>'status'='applied',result::text;
+   assert (select status='auto_approved' and reviewed_by is null from tag_suggestions where id=proposal);
+   assert exists(select 1 from unified_tag_assignments where entity_id=entity and entity_type=storage_type
+    and tag_id=(select id from unified_tags where slug='karaoke') and assignment_source='jev-review-v1' and reviewed_at is null);
+  end if;
+  assert previous_assignment=(select to_jsonb(a) from unified_tag_assignments a
+   where a.entity_id=entity and a.tag_id=prior_tag and a.entity_type=storage_type),'Prior machine provenance changed';
+  if kind='venue' then
+   assert previous_venue_assignment=(select to_jsonb(a) from venue_tag_assignments a where a.venue_id=entity and a.tag_id=prior_tag),
+    'Existing venue assignment changed';
+  end if;
+ end loop;
+end $fn$;
+select fixture_sequential_tag_approval(false);
+update admin_review_automation_jobs set status='blocked',
+ review_block_reason='application_guard: Native tag writer changed unrelated assignments'
+ where case_id in(select fixture_id('case:'||fixture_id(n)) from unnest(array['manual','private','bad-fingerprint'])n);
+create table before_provenance_held_jobs as select case_id,to_jsonb(j) value from admin_review_automation_jobs j
+ where case_id in(select fixture_id('case:'||fixture_id(n)) from unnest(array['manual','private','bad-fingerprint'])n);
+\ir ../../migrations/99991797391546_review_tag_assignment_provenance.sql
+do $test$begin
+ assert (select count(*)=3 from admin_review_automation_jobs where status='queued' and outcome->>'retry_policy'='tag_assignment_provenance:v1');
+ assert (select count(*)=3 from admin_review_repairs where reason='tag_assignment_provenance_retry:v1');
+ assert not exists(select 1 from before_provenance_held_jobs b join admin_review_automation_jobs j using(case_id) where b.value<>to_jsonb(j)),
+  'Held, private or stale job requeued';
+end $test$;
+select fixture_sequential_tag_approval(true);
+do $test$declare previous_assignment jsonb;begin
+ select to_jsonb(a) into strict previous_assignment from unified_tag_assignments a
+  where a.entity_id=fixture_id('reviewed-assignment') and a.tag_id=(select id from unified_tags where slug='karaoke');
+ perform set_config('app.entity_tag_mode','legacy',true);
+ update venues set tags=array['karaoke','sauna'] where id=fixture_id('reviewed-assignment');
+ perform set_config('app.entity_tag_mode','',true);
+ assert previous_assignment=(select to_jsonb(a) from unified_tag_assignments a
+  where a.entity_id=fixture_id('reviewed-assignment') and a.tag_id=(select id from unified_tags where slug='karaoke')),
+  'Native rebuild changed reviewed human provenance';
+ raise notice 'Sequential tag approvals: native pre-fix guard failure and rollback reproduced for venue/event/organization; prior machine evidence and both graphs preserved; fresh checked retry applies; held/private/stale jobs unchanged';
+end $test$;
+
 -- Exercise import cleanup against the same native vocabulary and tag triggers.
 alter table public.countries add column duplicate_of_id uuid,add column shell_status text default 'real';
 alter table public.cities add column duplicate_of_id uuid,add column shell_status text default 'real';
