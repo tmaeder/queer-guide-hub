@@ -323,6 +323,41 @@ do $$begin if not exists(select 1 from public.event_quality_issues where id=publ
  or has_function_privilege('authenticated','api_private.review_proposal_group_spec(jsonb)','execute')
  then raise exception 'Unrelated finding or helper privileges changed';end if;end$$;
 """
+SNAPSHOT_CHECKS = r"""
+select public.reset_groups();
+insert into public.events
+ select public.id('page-event-'||n),'Page event '||n,'Original','{}','{}','{}',now()
+ from generate_series(1,80) n;
+insert into public.tag_suggestions
+ select public.id('page-tag-'||n||'-'||tag),public.id('page-event-'||n),'events',
+ public.id('tag-'||tag),'Dance','pending',now(),'{}'
+ from generate_series(1,80) n cross join (values('a'),('b')) tags(tag);
+select public.refresh_cases();
+create sequence public.group_spec_calls;
+do $$begin
+ execute replace(pg_get_functiondef('api_private.review_proposal_group_spec(jsonb)'::regprocedure),
+  'api_private.review_proposal_group_spec(', 'api_private.unmeasured_group_spec(');
+end$$;
+create or replace function api_private.review_proposal_group_spec(p_item jsonb)
+returns jsonb language plpgsql volatile set search_path='' as $$begin
+ perform nextval('public.group_spec_calls');
+ return api_private.unmeasured_group_spec(p_item);
+end$$;
+do $$declare result jsonb; search text; calls bigint;begin
+ foreach search in array array[null::text,'Pa','Page event','no-match'] loop
+  perform setval('public.group_spec_calls',1,false);
+  result:=public.get_admin_review_grouped_worklist(null,search,'human','age',1,50);
+  select last_value into calls from public.group_spec_calls;
+  if calls<>(select count(*) from public.admin_review_cases where active) then
+   raise exception 'Grouping repeated across page rows/search: % calls for search %',calls,search;
+  end if;
+  if search is null and (result->>'total'<>'81' or jsonb_array_length(result->'items')<>50) then
+   raise exception 'Snapshot changed page totals: %',result;
+  end if;
+  if search='no-match' and result->>'total'<>'0' then raise exception 'Search filter lost';end if;
+ end loop;
+end$$;
+"""
 translation = (ROOT / 'supabase/migrations/99991797071187_i18n_translation_atomic_merge.sql').read_text()
 translation = re.search(r'create or replace function public.merge_i18n_translation\([\s\S]*?\$fn\$;', translation).group()
 with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
@@ -331,7 +366,9 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p 55503 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
         result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55503', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
-          input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text() + CHECKS, text=True, capture_output=True)
+          input=SCHEMA + WORKLIST + ';' + translation + MIGRATION.read_text()
+          + (ROOT / 'supabase/migrations/99991797427080_review_grouped_worklist_snapshot.sql').read_text()
+          + CHECKS + SNAPSHOT_CHECKS, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stdout[-1800:] + result.stderr)
         print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts and language isolation')
