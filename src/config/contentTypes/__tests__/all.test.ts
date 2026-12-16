@@ -31,6 +31,23 @@ describe('contentType modules', () => {
     expect(schema.safeParse({ ...country, continent_id: 'europe' }).success).toBe(true);
   });
 
+  it('accepts inactive listings and blocks unsupported marketplace values before saving', () => {
+    const schema = zodFromFields(marketplaceContentType);
+    const listing = {
+      ...marketplaceContentType.defaults,
+      title: 'Verification listing',
+      business_name: 'Verification seller',
+      category: 'products',
+      status: 'inactive',
+      price_type: 'starting_at',
+    };
+    expect(schema.safeParse(listing).success).toBe(true);
+    expect(schema.safeParse({ ...listing, category: 'services' }).success).toBe(true);
+    expect(schema.safeParse({ ...listing, category: 'Books' }).success).toBe(false);
+    expect(schema.safeParse({ ...listing, status: 'draft' }).success).toBe(false);
+    expect(schema.safeParse({ ...listing, price_type: 'contact' }).success).toBe(false);
+  });
+
   it.each([
     ['city', cityContentType, cityFields],
     ['country', countryContentType, countryFields],
