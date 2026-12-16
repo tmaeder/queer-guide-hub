@@ -74,6 +74,8 @@ export function EntitySingle({
     <>
       <SinglePage
         type={descriptor.source}
+        layout={single.layout}
+        headerMedia={single.headerMedia}
         eyebrow={single.eyebrow}
         title={descriptor.title}
         status={single.status}
