@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 
 PG = Path(os.environ.get('PG_BIN', '/opt/homebrew/opt/postgresql@17/bin'))
-FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_completed_source_cases.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql', 'review_independent_brand_links.sql', 'review_tag_evidence_automation.sql']
+# Committed-index plan check runs last; this temporary cluster is then discarded.
+FIXTURES = ['review_publisher_venue_references.sql', 'review_festival_occurrence_duplicates.sql', 'review_independent_organization_links.sql', 'review_worklist_refresh_isolation.sql', 'review_summary_shared_snapshot.sql', 'review_description_translation_fidelity.sql', 'review_inline_description_access.sql', 'review_translation_timeout_recovery.sql', 'review_business_quality_refresh_isolation.sql', 'review_canonical_business_links.sql', 'review_redundant_location_tags.sql', 'review_translation_autoapply.sql', 'review_nonfixed_venue_reconciliation.sql', 'review_independent_brand_links.sql', 'review_tag_evidence_automation.sql', 'review_completed_source_cases.sql']
 with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))

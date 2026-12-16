@@ -220,6 +220,69 @@ end $check$;
 """
 recurring_migration = next((ROOT/'supabase/migrations').glob('*_review_recurring_publisher_copy.sql'))
 sql += recurring_copy_fixture + recurring_migration.read_text() + recurring_copy_checks
+source_filter_fixture = """
+-- Reopen native positive cohorts; retain every existing negative boundary.
+update event_quality_issues i set status='open',resolved_at=null,resolution=null
+ where exists(select 1 from events e where e.id=i.event_id and
+  (e.title='Program 15' or e.title='Production 1' or e.id=md5('haz:4:3')::uuid));
+insert into events(id,title,description,data_source)
+ select md5('unsupported:'||g)::uuid,'Unverified tour '||g,repeat('Publisher tour text ',1000),'trips-tours'
+ from generate_series(1,300) g;
+insert into event_quality_issues(id,event_id)
+ select id,id from events where data_source='trips-tours';
+create table filter_expected as select i.id from event_quality_issues i join events e on e.id=i.event_id
+ where i.status='open' and i.detector='event-quality-scan' and i.reviewed_by is null
+ and i.reviewed_at is null and i.resolution is null
+ and not coalesce(i.evidence,'{}') ?| array['manual_hold','manual_review_required']
+ and api_private.event_description_reuse_expected(e.id);
+create table filter_original_events as select id,to_jsonb(e) value from events e;
+create table filter_original_sources as select id,to_jsonb(s) value from event_sources s;
+create table filter_original_issues as select id,to_jsonb(i) value from event_quality_issues i;
+create table filter_original_audits as select count(*) n from admin_review_repairs;
+alter function api_private.event_description_reuse_expected(uuid) rename to fixture_native_reuse_expected;
+create function api_private.event_description_reuse_expected(p_id uuid) returns boolean language plpgsql as $body$
+begin
+ if exists(select 1 from public.events where id=p_id and data_source='trips-tours') then
+  raise exception 'Unsupported publisher contract evaluated';
+ end if;
+ return api_private.fixture_native_reuse_expected(p_id);
+end $body$;
+do $check$begin
+ begin
+  perform api_private.reconcile_publisher_event_copy(200,true);
+  raise exception 'Old resolver did not reproduce unsupported-source evaluation';
+ exception when raise_exception then
+  if sqlerrm<>'Unsupported publisher contract evaluated' then raise;end if;
+ end;
+end $check$;
+"""
+source_filter_checks = """
+do $check$
+declare result jsonb;expected integer;
+begin
+ select count(*) into expected from filter_expected;
+ if expected<>7 then raise exception 'Native positive cohorts changed: %',expected;end if;
+ result:=api_private.reconcile_publisher_event_copy(200,true);
+ if (result->>'publisher_description_findings')::integer<>expected
+  or exists(select 1 from filter_original_issues o join event_quality_issues i using(id) where o.value<>to_jsonb(i))
+ then raise exception 'Filtered preview changed eligibility or issues: %',result;end if;
+ result:=api_private.reconcile_publisher_event_copy(200,false);
+ if (result->>'publisher_description_findings')::integer<>expected then raise exception 'Filtered apply: %',result;end if;
+ if exists(select 1 from filter_original_issues o join event_quality_issues i using(id)
+  where not exists(select 1 from filter_expected x where x.id=i.id) and o.value<>to_jsonb(i))
+ then raise exception 'Unsupported or held issue changed';end if;
+ if exists(select 1 from filter_expected x join event_quality_issues i using(id) where i.status<>'resolved')
+  or (select count(*) from admin_review_repairs)-(select n from filter_original_audits)<>expected
+ then raise exception 'Filtered resolution or journal missing';end if;
+ if exists(select 1 from filter_original_events o join events e using(id) where o.value<>to_jsonb(e))
+  or exists(select 1 from filter_original_sources o join event_sources s using(id) where o.value<>to_jsonb(s))
+ then raise exception 'Filtered resolver changed canonical data';end if;
+ result:=api_private.reconcile_publisher_event_copy(200,false);
+ if result->>'publisher_description_findings'<>'0' then raise exception 'Filtered replay: %',result;end if;
+end $check$;
+"""
+source_filter_migration = ROOT/'supabase/migrations/99991797384686_review_publisher_copy_source_filter.sql'
+sql += source_filter_fixture + source_filter_migration.read_text() + source_filter_checks
 with tempfile.TemporaryDirectory(prefix='qg-publisher-copy-') as tmp:
  data=Path(tmp)/'data'
  subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
@@ -228,4 +291,4 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-copy-') as tmp:
   subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55492','-d','postgres','-v','ON_ERROR_STOP=1'],input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
  finally:
   subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-print('PASS: 15 source cohorts, DST, detector integration, pause, ownership, evidence, audit, idempotency and source-change reopening')
+print('PASS: 15 source cohorts, DST, detector integration, pause, ownership, evidence, audit, replay, source-change reopening and 300 unsupported-source exclusions')
