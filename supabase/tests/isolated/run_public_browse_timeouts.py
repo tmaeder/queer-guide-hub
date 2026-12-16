@@ -494,10 +494,12 @@ end$$;
            (md5('rank-needle-address')::uuid,'Other','Public desk','rankedneedle',now(),false,'approved');
           vacuum analyze venues;""")
         live_definition = sql("select pg_get_functiondef('"+signature+"'::regprocedure)")
-        live_default_plan = plan(default_venue_query(live_definition))
+        # SECURITY DEFINER runs the body as owner; anon RLS would prevent
+        # non-leakproof ILIKE predicates from reaching the search index.
+        live_default_plan = plan(default_venue_query(live_definition), role=None)
         assert live_default_plan['indexOnly'] and 'venues_public_live_rank_inputs_idx' in live_default_plan['indexes'],live_default_plan
         eligibility = "duplicate_of_id is null and closed_at is null and review_status is distinct from 'archived' and data_source is distinct from 'refuge-restrooms' and safety_gated is not true"
-        search_plan = plan("select id from venues where "+eligibility+" and (name ilike '%rankedneedle%' or coalesce(description,'')ilike '%rankedneedle%' or coalesce(address,'')ilike '%rankedneedle%')")
+        search_plan = plan("select id from venues where "+eligibility+" and (name ilike '%rankedneedle%' or coalesce(description,'')ilike '%rankedneedle%' or coalesce(address,'')ilike '%rankedneedle%')", role=None)
         assert 'venues_public_live_search_idx' in search_plan['indexes'],search_plan
         assert sql("select count(*)=3 from public.rpc_venues_ranked(p_filters=>'{\"search\":\"rankedneedle\"}')")=='t'
         assert sql("select 'plan_cache_mode=force_custom_plan'=any(proconfig)from pg_proc where oid='"+signature+"'::regprocedure")=='t'
