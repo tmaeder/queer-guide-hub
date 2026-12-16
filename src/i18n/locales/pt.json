@@ -1986,6 +1986,10 @@
       "moreDatesRest": "+{{n}} mais"
     },
     "tour": {
+      "eyebrow": "Boa companhia. Novos horizontes.",
+      "explore": "Ver excursões",
+      "moreFilters": "Mais filtros",
+      "sourceCount": "{{count}} fontes especializadas",
       "title": "Passeios",
       "opening": "Viagens em grupo LGBTQ+, passeios guiados e guias de viagem. Compare datas, destinos e operadores e reserve diretamente com o operador.",
       "all": "Todos os passeios",

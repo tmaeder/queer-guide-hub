@@ -1,3 +1,7 @@
+-- Non-commercial Kinktionary source supplies vocabulary signal only.
+-- NOT ONE WORD OF THEIR PROSE IS COPIED.
+-- This recovery updates review metadata only and preserves existing article text.
+-- Applied SQL follows verbatim.
 -- Explicit user-authorised live publication does not attest human review.
 set local statement_timeout='120s';
 select set_config('app.actor','editorial:kinktionary-queue-reconciliation-20261216',true);
