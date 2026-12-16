@@ -894,7 +894,7 @@ begin
   assert not exists(select 1 from public.tag_change_log where tag_id=s.entity_id and actor='user:'||fixture_id('copy-human')::text);
   assert current_setting('app.actor')='system:fixture';
  end loop;
- foreach n in array array['description','short_description','long_description','already-current'] loop
+ foreach n in array array['short_description','long_description','already-current'] loop
   select * into s from public.ai_suggestions where id=fixture_id('copy-source:'||n);
   select to_jsonb(t) into record_before from public.unified_tags t where id=s.entity_id;
   result:=public.admin_review_apply_tag_description(s.id,s.entity_id,s.proposed_value,s.current_value,null,'Checked source');
@@ -916,6 +916,22 @@ begin
  assert not exists(select 1 from public.tag_change_log where after_data->>'description'='Reviewed' and actor<>'user:'||fixture_id('copy-human')::text and actor<>'user:fixture-setup');
  assert not has_function_privilege('anon','public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
  assert not has_function_privilege('service_role','public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
+ assert not has_function_privilege('anon','api_private.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
+ assert not has_function_privilege('service_role','api_private.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)','execute');
+ assert not(select prosecdef from pg_proc where oid='public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text)'::regprocedure);
  raise notice 'Atomic glossary copy: real reviewed-record guard and case reconciler, three text fields, exact preview/current/notes/terminal/expiry/merged guards, human identity, source/case failure rollback, preserved fields, actor restoration, idempotent retry and ACLs passed';
 end $copy$;
+grant usage on schema api_private to authenticated;
+set local role authenticated;
+select public.admin_review_apply_tag_description(public.fixture_id('copy-source:description'),public.fixture_id('copy-tag:description'),
+ '{"field":"description","value":"Reviewed"}','{"value":"Original"}',null,'Checked through authenticated wrapper');
+reset role;
+do $$begin
+ assert (select description='Reviewed' from public.unified_tags where id=fixture_id('copy-tag:description'));
+ assert (select status='applied' and reviewer_id=fixture_id('copy-human') from public.ai_suggestions where id=fixture_id('copy-source:description'));
+ assert not(select active from public.admin_review_cases where id=fixture_id('copy-case:'||fixture_id('copy-source:description')));
+ assert exists(select 1 from public.tag_change_log where tag_id=fixture_id('copy-tag:description') and actor='user:'||fixture_id('copy-human')::text);
+ assert current_setting('app.actor')='system:fixture';
+ raise notice 'Authenticated invoker wrapper reaches guarded private transaction without table grants';
+end$$;
 rollback;

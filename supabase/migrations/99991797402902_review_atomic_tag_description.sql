@@ -13,7 +13,7 @@ begin
  execute replace(original,anchor,$new$COALESCE(NULLIF(btrim(current_setting('app.actor', true)), ''), 'system:trigger')$new$);
 end $actor$;
 
-create function public.admin_review_apply_tag_description(
+create function api_private.admin_review_apply_tag_description(
  p_id uuid,p_expected_entity_id uuid,p_expected_proposal jsonb,p_expected_current jsonb,p_expected_notes text,p_notes text default null)
 returns jsonb language plpgsql security definer set search_path='' as $fn$
 declare s public.ai_suggestions;t public.unified_tags;field_name text;new_value text;
@@ -70,5 +70,12 @@ begin
  perform set_config('app.actor',coalesce(previous_actor,''),true);
  return jsonb_build_object('ok',true,'status','applied');
 end $fn$;
+revoke all on function api_private.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text) from public,anon,service_role;
+grant execute on function api_private.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text) to authenticated;
+create function public.admin_review_apply_tag_description(
+ p_id uuid,p_expected_entity_id uuid,p_expected_proposal jsonb,p_expected_current jsonb,p_expected_notes text,p_notes text default null)
+returns jsonb language sql set search_path='' as $fn$
+ select api_private.admin_review_apply_tag_description($1,$2,$3,$4,$5,$6)
+$fn$;
 revoke all on function public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text) from public,anon,service_role;
 grant execute on function public.admin_review_apply_tag_description(uuid,uuid,jsonb,jsonb,text,text) to authenticated;
