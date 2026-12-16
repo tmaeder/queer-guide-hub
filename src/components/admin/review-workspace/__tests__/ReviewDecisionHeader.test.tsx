@@ -32,7 +32,12 @@ const base: ReviewItem = {
 };
 
 describe('decision recommendation provenance', () => {
-  it.each([[0.99, 99], [99, 99], [1, 100], [0.7, 70]])(
+  it.each([
+    [0.99, 99],
+    [99, 99],
+    [1, 100],
+    [0.7, 70],
+  ])(
     'shows detector score %s without recommending a decision',
     (score, percent) => {
       render(<ReviewDecisionHeader item={{ ...base, confidence_score: score }} />);
@@ -42,15 +47,19 @@ describe('decision recommendation provenance', () => {
   );
 
   it.each(['approve', 'reject'] as const)('identifies researched %s separately', (recommendation) => {
-    render(<ReviewDecisionHeader item={{
-      ...base,
-      research_recommendation: {
-        recommendation,
-        reason: 'Publisher confirms proposed value.',
-        evidence: [{ url: 'https://example.org/event', quote: 'Public source statement.' }],
-        payload: {},
-      },
-    }} />);
+    render(
+      <ReviewDecisionHeader
+        item={{
+          ...base,
+          research_recommendation: {
+            recommendation,
+            reason: 'Publisher confirms proposed value.',
+            evidence: [{ url: 'https://example.org/event', quote: 'Public source statement.' }],
+            payload: {},
+          },
+        }}
+      />,
+    );
     expect(screen.getByText(`Research suggests: ${recommendation}`)).toBeInTheDocument();
     expect(screen.getByText(/Publisher confirms proposed value/)).toBeInTheDocument();
     expect(screen.queryByText(/Detection confidence/)).not.toBeInTheDocument();
