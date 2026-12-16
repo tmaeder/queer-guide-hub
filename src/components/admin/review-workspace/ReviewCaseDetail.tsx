@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { ExternalLink, RefreshCw, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Textarea } from '@/components/ui/textarea';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 import { useReviewCase, useRetryReviewResearch, reviewCaseInfo } from '@/hooks/useReviewCase';
@@ -196,20 +195,9 @@ export function ReviewCaseDetail({
   const [venueSelection, setVenueSelection] = useState<
     (VenueMatchSelection & { fingerprint: string }) | null
   >(null);
-  const [notes, setNotes] = useState('');
+  const notes = '';
   const [automationOpen, setAutomationOpen] = useState(false);
-  const [confirmedFingerprint, setConfirmedFingerprint] = useState<string | null>(null);
   const data = query.data;
-  const needsConfirmation = [item, data?.item].some(
-    (current) =>
-      current?.risk === 'safety' ||
-      Boolean(
-        current?.risk_flags?.requires_confirm ||
-        current?.risk_flags?.confirm_may_be_required ||
-        current?.risk_flags?.namesake,
-      ),
-  );
-  const confirmed = !!data && (!needsConfirmation || confirmedFingerprint === data.fingerprint);
   const members = data?.members ?? [];
   const research = data?.research;
   const outcome = research?.outcome ?? {};
@@ -229,8 +217,7 @@ export function ReviewCaseDetail({
   const selected = members.filter((member) => !excluded.has(member.id));
   const events = new Set(members.map((member) => member.entity_id)).size;
   const artwork = [...new Set(members.flatMap(flaggedArtwork))];
-  const canSave =
-    !!data && !query.isError && !busy && !query.isFetching && confirmed && selected.length > 0;
+  const canSave = !!data && !query.isError && !busy && !query.isFetching && selected.length > 0;
   const actionItem =
     liveItem ??
     (data
@@ -350,7 +337,6 @@ export function ReviewCaseDetail({
                 busy={decisionPending || query.isFetching || query.isError}
                 onSaved={onSkip}
                 onEditingChange={onEditingChange}
-                requireConfirmation={needsConfirmation}
                 onOpenOrganization={(id) => openEditor('organizations', id)}
                 onOpenVenue={(id) => openEditor('venues', id)}
               />
@@ -593,17 +579,20 @@ export function ReviewCaseDetail({
                   entity_id: members[0]?.entity_id ?? item.entity_id,
                 }}
                 busy={busy || query.isFetching || query.isError}
-                linkingBlocked={!canSave}
+                linkingBlocked={
+                  decisionPending || query.isFetching || query.isError || members.length === 0
+                }
                 decisionPending={decisionPending}
                 onEditingChange={onEditingChange}
                 onReload={() => void query.refetch()}
                 onConfirm={(selection) => {
-                  if (!canSave) return;
+                  if (decisionPending || query.isFetching || query.isError || members.length === 0)
+                    return;
                   onDecision({
                     item: actionItem,
                     action: 'approve',
                     notes,
-                    confirm: confirmed,
+                    confirm: true,
                     payload: { ...selection, member_ids: members.map((member) => member.id) },
                   });
                 }}
@@ -618,7 +607,7 @@ export function ReviewCaseDetail({
             {info.family === 'venue' && stage !== 'ready' && !venueSelection && (
               <p role="status" className="text-sm text-muted-foreground">
                 {venueReason ??
-                  'Choose a matching catalogue venue, or correct the event location to find it.'}
+                  'Choose a venue or landmark, add a missing place, or use an outdoor meeting point.'}
               </p>
             )}
             {info.family !== 'venue' && Boolean(outcome.source_evidence) && (
@@ -627,37 +616,6 @@ export function ReviewCaseDetail({
                 <StructuredValue value={outcome.source_evidence} />
               </section>
             )}
-            {(stage === 'ready' || info.family === 'venue') &&
-              !['city_identity', 'business_link'].includes(info.family) && (
-                <div className="space-y-2">
-                  <div>
-                    <label htmlFor="case-evidence-note" className="text-sm font-medium">
-                      Note (optional)
-                    </label>
-                    <Textarea
-                      id="case-evidence-note"
-                      value={notes}
-                      onChange={(event) => setNotes(event.target.value)}
-                      placeholder="Anything worth recording (optional)"
-                      className="mt-2"
-                    />
-                  </div>
-                  {needsConfirmation && (
-                    <label className="flex items-start gap-2 text-sm leading-relaxed">
-                      <Checkbox
-                        className="mt-0.5 size-6 shrink-0"
-                        checked={confirmed}
-                        onCheckedChange={(value) =>
-                          setConfirmedFingerprint(value === true && data ? data.fingerprint : null)
-                        }
-                      />
-                      {info.family === 'artwork'
-                        ? `I checked all ${selected.length} selected findings. Accepting shared artwork retains the images and records this note for each finding.`
-                        : 'I checked the current record, sources and consequences of this change.'}
-                    </label>
-                  )}
-                </div>
-              )}
             <details onToggle={(event) => setAutomationOpen(event.currentTarget.open)}>
               <summary className="cursor-pointer text-sm text-muted-foreground">
                 Automation details
@@ -722,7 +680,7 @@ export function ReviewCaseDetail({
                   item: actionItem,
                   action: 'reject',
                   notes,
-                  confirm: confirmed,
+                  confirm: true,
                   payload: { member_ids: selected.map((member) => member.id) },
                 })
               }
@@ -740,7 +698,7 @@ export function ReviewCaseDetail({
                   item: actionItem,
                   action: 'approve',
                   notes,
-                  confirm: confirmed,
+                  confirm: true,
                 })
               }
             >

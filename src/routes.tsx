@@ -80,6 +80,7 @@ const Personalities = lazyRetry(() => import('./pages/Personalities'));
 const PersonalityDetail = lazyRetry(() => import('./pages/PersonalityDetail'));
 // CMS-managed pages (content from cms_pages table)
 const CMSRoutePage = lazyRetry(() => import('./pages/CMSRoutePage'));
+const ContentTypeMap = lazyRetry(() => import('./pages/admin/ContentTypeMap'));
 const ClaimOrRegister = lazyRetry(() => import('./pages/ClaimOrRegister'));
 const About = lazyRetry(() => import('./pages/About'));
 const AppInstall = lazyRetry(() => import('./pages/AppInstall'));
@@ -468,6 +469,7 @@ export const AppRoutes = () => {
 
           {/* Content section -- unified list + per-type views */}
           <Route path="content" element={<ContentListPanel />} />
+          <Route path="content-map" element={<ContentTypeMap />} />
           <Route path="content/organizations" element={<OrganisationsWorkspace />} />
           {/* Personalities gets a Personencheck dashboard header above the
             generic list; static path wins over content/:type. */}

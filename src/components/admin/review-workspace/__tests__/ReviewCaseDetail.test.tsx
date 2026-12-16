@@ -267,9 +267,7 @@ describe('review cases', () => {
     );
     const button = screen.getByRole('button', { name: 'Accept shared artwork (2)' });
     expect(button).toBeEnabled();
-    fireEvent.change(screen.getByLabelText('Note (optional)'), {
-      target: { value: 'The organizer source identifies this series artwork.' },
-    });
+    expect(screen.queryByRole('textbox', { name: /note/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /Include Event two/ }));
     expect(screen.queryByRole('checkbox', { name: /I checked/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept shared artwork (1)' }));
@@ -286,7 +284,7 @@ describe('review cases', () => {
       }),
     );
   });
-  it('keeps safety confirmation tied to the current evidence', () => {
+  it('confirms safety decisions on click using the current evidence fingerprint', () => {
     const save = vi.fn();
     const props = {
       item: { ...item(), risk: 'safety' as const },
@@ -296,12 +294,21 @@ describe('review cases', () => {
       onSkip: vi.fn(),
     };
     const { rerender } = render(<ReviewCaseDetail {...props} />);
-    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked all/ }));
+    expect(screen.queryByRole('checkbox', { name: /I checked all/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeEnabled();
     state.data = { ...state.data!, fingerprint: 'new-evidence' };
     rerender(<ReviewCaseDetail {...props} />);
-    expect(screen.getByRole('button', { name: 'Accept shared artwork (2)' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept shared artwork (2)' }));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        confirm: true,
+        item: expect.objectContaining({
+          meta: expect.objectContaining({
+            review_case: expect.objectContaining({ fingerprint: 'new-evidence' }),
+          }),
+        }),
+      }),
+    );
   });
   it('shows blocked research and its reason without offering a decision', () => {
     state.data!.family = 'venue';
@@ -506,7 +513,7 @@ describe('review cases', () => {
       }),
     );
   });
-  it('shows actual transferred details and blocks stale or unconfirmed business merges', () => {
+  it('shows transferred details and blocks invalid sources or stale business merges', () => {
     state.data!.family = 'business_link';
     state.data!.business_context = {
       organization: {
@@ -541,8 +548,7 @@ describe('review cases', () => {
         'Description carried from earlier profile',
       ),
     ).toBeVisible();
-    expect(save).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox'));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(save).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
       target: { value: 'javascript:alert(1)' },
@@ -552,8 +558,6 @@ describe('review cases', () => {
     fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
       target: { value: 'https://new-source.test/' },
     });
-    expect(save).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox'));
     expect(save).toBeEnabled();
     state.data!.business_context = {
       ...state.data!.business_context,
@@ -586,9 +590,7 @@ describe('review cases', () => {
     expect(screen.getByText('42 Source Street')).toBeVisible();
     expect(screen.getByText(/Exact name/)).toHaveTextContent('40 m');
     expect(screen.queryByLabelText('Search venues in this city')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Note (optional)'), {
-      target: { value: 'The event source identifies this exact address.' },
-    });
+    expect(screen.queryByRole('textbox', { name: /note/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /I checked/ })).not.toBeInTheDocument();
     const link = screen.getByRole('button', { name: 'Link Live catalogue venue' });
     expect(link).toBeEnabled();
@@ -599,6 +601,7 @@ describe('review cases', () => {
           venue_id: 'venue-live',
           member_ids: ['source-one', 'source-two'],
           expected_updated_at: '2026-10-21T12:00:00Z',
+          event_location: { kind: 'venue', location_id: 'venue-live', fields: {} },
         },
       }),
     );
@@ -686,11 +689,11 @@ describe('review cases', () => {
         targetUpdatedAt: '2026-12-01T12:00:00Z',
         sourceUrl: 'https://source.test/business',
         notes: '',
-        confirm: false,
+        confirm: true,
       }),
     );
   });
-  it('reviews an independent business in one click with an optional note', async () => {
+  it('reviews an independent business in one click without a note field', async () => {
     state.data!.business_context = unpairedBusiness(false);
     const next = vi.fn();
     renderBusinessReview(next);
@@ -713,20 +716,20 @@ describe('review cases', () => {
         targetId: null,
         targetUpdatedAt: null,
         notes: '',
-        confirm: false,
+        confirm: true,
       }),
     );
   });
-  it('invalidates confirmation when the source or proposed venue changes', () => {
+  it('accepts valid source edits but blocks stale proposed venue evidence', () => {
     state.data!.business_context = unpairedBusiness();
     const view = renderBusinessReview(vi.fn(), true);
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     const link = screen.getByRole('button', { name: 'Link this venue' });
     expect(link).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
       target: { value: 'https://new-source.test/business' },
     });
-    expect(link).toBeDisabled();
+    expect(link).toBeEnabled();
     state.data!.business_context = {
       ...state.data!.business_context,
       surviving_venue: {
@@ -764,7 +767,7 @@ describe('review cases', () => {
           outcome: 'independent',
           sourceUrl: '',
           notes: '',
-          confirm: false,
+          confirm: true,
         }),
       ),
     );
@@ -774,8 +777,8 @@ describe('review cases', () => {
     state.data!.business_context.organization.safety_gated = true;
     renderBusinessReview();
     const separate = screen.getByRole('button', { name: 'Keep business separate' });
-    expect(separate).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    expect(separate).toBeEnabled();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(separate).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Link this venue' })).toBeDisabled();
     fireEvent.click(separate);
@@ -785,12 +788,12 @@ describe('review cases', () => {
       ),
     );
   });
-  it('uses fresh case risk even when the list row has older risk', () => {
+  it('confirms fresh case risk on decision click without another checkbox', () => {
     state.data!.business_context = unpairedBusiness();
     state.data!.item = { ...item('business_link'), risk: 'safety' };
     renderBusinessReview();
-    expect(screen.getByRole('button', { name: 'Link this venue' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /I checked the business identity/ }));
+    expect(screen.getByRole('button', { name: 'Link this venue' })).toBeEnabled();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Link this venue' })).toBeEnabled();
   });
   it('sends only one independent decision while the first save is pending', async () => {
@@ -839,9 +842,8 @@ describe('review cases', () => {
   it('preserves the draft when a second business appears until the admin discards it', () => {
     state.data!.business_context = unpairedBusiness();
     const view = renderBusinessReview();
-    fireEvent.click(screen.getByText('Note (optional)'));
-    fireEvent.change(screen.getByLabelText('Business review note (optional)'), {
-      target: { value: 'Draft for the current evidence' },
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'https://draft.test/current-evidence' },
     });
     state.data!.business_context = {
       ...state.data!.business_context,
@@ -865,17 +867,19 @@ describe('review cases', () => {
         />
       </>,
     );
-    expect(screen.getByLabelText('Business review note (optional)')).toHaveValue(
-      'Draft for the current evidence',
+    expect(screen.getByLabelText('Source supporting this decision')).toHaveValue(
+      'https://draft.test/current-evidence',
     );
     expect(screen.getByRole('button', { name: 'Keep business separate' })).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent('evidence changed');
     fireEvent.click(screen.getByRole('button', { name: 'Discard decision' }));
     expect(screen.getByRole('region', { name: 'Business and venue records' })).toBeVisible();
-    expect(screen.queryByDisplayValue('Draft for the current evidence')).not.toBeInTheDocument();
+    expect(
+      screen.queryByDisplayValue('https://draft.test/current-evidence'),
+    ).not.toBeInTheDocument();
     expect(state.saveBusiness).not.toHaveBeenCalled();
   });
-  it('keeps an unsaved paired-review note when the second business disappears', () => {
+  it('keeps an unsaved source URL when the second business disappears', () => {
     state.data!.business_context = {
       ...unpairedBusiness(),
       surviving_organization: {
@@ -885,9 +889,8 @@ describe('review cases', () => {
       },
     };
     const view = renderBusinessReview();
-    fireEvent.click(screen.getByText('Note (optional)'));
-    fireEvent.change(screen.getByLabelText('Business review note (optional)'), {
-      target: { value: 'Unsaved paired decision' },
+    fireEvent.change(screen.getByLabelText('Source supporting this decision'), {
+      target: { value: 'https://draft.test/paired-decision' },
     });
     state.data!.business_context = unpairedBusiness();
     const reviewItem = item('business_link', 'blocked');
@@ -904,8 +907,8 @@ describe('review cases', () => {
         />
       </>,
     );
-    expect(screen.getByLabelText('Business review note (optional)')).toHaveValue(
-      'Unsaved paired decision',
+    expect(screen.getByLabelText('Source supporting this decision')).toHaveValue(
+      'https://draft.test/paired-decision',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Discard decision' }));
     expect(screen.getByRole('region', { name: 'Business venue link' })).toBeVisible();

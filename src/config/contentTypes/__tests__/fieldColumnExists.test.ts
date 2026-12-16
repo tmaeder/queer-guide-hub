@@ -86,6 +86,26 @@ describe('registry fields name real columns', () => {
     }
   }
 
+  it('never injects created_by into a table without that column', () => {
+    const invalid = Object.values(contentTypeRegistry)
+      .filter((config) => {
+        const columns = schema.get(config.tableName);
+        return columns && config.writeCreatedBy !== false && !columns.has('created_by');
+      })
+      .map((config) => config.id);
+    expect(invalid).toEqual([]);
+  });
+
+  it('sorts lists using an existing column by default', () => {
+    const invalid = Object.values(contentTypeRegistry)
+      .filter((config) => {
+        const columns = schema.get(config.tableName);
+        return columns && !columns.has(config.defaultSort?.field ?? 'updated_at');
+      })
+      .map((config) => config.id);
+    expect(invalid).toEqual([]);
+  });
+
   it('has no field writing to a column that does not exist', () => {
     expect(phantoms).toEqual([]);
   });
@@ -102,7 +122,9 @@ describe('registry fields name real columns', () => {
       for (const field of config.fields) {
         for (const target of Object.values(field.relatedFields ?? {})) {
           if (typeof target === 'string' && !columns.has(target)) {
-            bad.push(`${config.id}.${field.name} relatedFields -> ${config.tableName}.${target} does not exist`);
+            bad.push(
+              `${config.id}.${field.name} relatedFields -> ${config.tableName}.${target} does not exist`,
+            );
           }
         }
       }

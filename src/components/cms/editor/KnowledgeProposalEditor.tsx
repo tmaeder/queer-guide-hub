@@ -37,10 +37,8 @@ export function KnowledgeProposalEditor({
   const [body, setBody] = useState(
     proposal.patch[bodyField] ?? proposal.base_snapshot[bodyField] ?? '',
   );
-  const [note, setNote] = useState('');
   const [specialist, setSpecialist] = useState('');
   const [qualification, setQualification] = useState('');
-  const [attested, setAttested] = useState(false);
   const [preview, setPreview] = useState(false);
   const [comparison, setComparison] = useState('draft');
   const [sourceText, setSourceText] = useState(JSON.stringify(proposal.sources, null, 2));
@@ -227,7 +225,6 @@ export function KnowledgeProposalEditor({
             ' · ',
           )}
         </p>
-        {proposal.review_note && <p className="mt-4 text-13">{proposal.review_note}</p>}
       </section>
       {entry.portrait && (
         <section className="border-t border-border-hairline pt-6">
@@ -262,14 +259,6 @@ export function KnowledgeProposalEditor({
       )}
       {!closed && (
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="knowledge-review-note">Review note</Label>
-            <Textarea
-              id="knowledge-review-note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-            />
-          </div>
           <details>
             <summary className="cursor-pointer py-4 font-bold">
               Specialist review for health and safety
@@ -286,24 +275,18 @@ export function KnowledgeProposalEditor({
               value={qualification}
               onChange={(event) => setQualification(event.target.value)}
             />
-            <label className="mt-4 flex min-h-11 items-center gap-4">
-              <input
-                type="checkbox"
-                checked={attested}
-                onChange={(event) => setAttested(event.target.checked)}
-              />
-              I confirm this specialist reviewed the complete draft and sources.
-            </label>
+            <p className="mt-4 text-sm">
+              Approving confirms this specialist reviewed the complete draft and sources.
+            </p>
           </details>
           <div className="flex flex-wrap gap-4">
             <Button
               disabled={busy || dirty || proposal.status !== 'review' || problems.length > 0}
               onClick={() =>
                 run('approve', proposal.id, {
-                  note,
                   specialist_name: specialist,
                   specialist_qualification: qualification,
-                  specialist_attested: attested,
+                  specialist_attested: !!specialist.trim() && !!qualification.trim(),
                 })
               }
             >
@@ -318,7 +301,7 @@ export function KnowledgeProposalEditor({
             <Button
               variant="outline"
               disabled={busy || dirty}
-              onClick={() => run('reject', proposal.id, { note })}
+              onClick={() => run('reject', proposal.id)}
             >
               Reject draft
             </Button>
@@ -351,12 +334,9 @@ export function KnowledgeBatchReview({
   const diagramApproval = useKnowledgeDiagramApproval(batch.id);
   const [readers, setReaders] = useState('');
   const [accuracy, setAccuracy] = useState('');
-  const [figures, setFigures] = useState(false);
-  const [accessibility, setAccessibility] = useState(false);
   const [reason, setReason] = useState('');
   const [correction, setCorrection] = useState('');
   const [regression, setRegression] = useState('');
-  const [audit, setAudit] = useState(false);
   return (
     <details className="border-b border-border-hairline pb-4">
       <summary className="cursor-pointer py-4 font-bold">
@@ -406,28 +386,16 @@ export function KnowledgeBatchReview({
           >
             Record reader results
           </Button>
-          <label className="flex min-h-11 items-center gap-4">
-            <input
-              type="checkbox"
-              checked={figures}
-              onChange={(event) => setFigures(event.target.checked)}
-            />
-            All six figures have been reviewed.
-          </label>
-          <label className="flex min-h-11 items-center gap-4">
-            <input
-              type="checkbox"
-              checked={accessibility}
-              onChange={(event) => setAccessibility(event.target.checked)}
-            />
-            Desktop, mobile and accessibility checks passed.
-          </label>
+          <p className="text-sm">
+            Acceptance confirms all six figures were reviewed and desktop, mobile and accessibility
+            checks passed.
+          </p>
           <Button
-            disabled={busy || !figures || !accessibility}
+            disabled={busy}
             onClick={() =>
               run('accept_batch', batch.id, {
-                figures_reviewed: figures,
-                mobile_accessibility_passed: accessibility,
+                figures_reviewed: true,
+                mobile_accessibility_passed: true,
               })
             }
           >
@@ -436,18 +404,13 @@ export function KnowledgeBatchReview({
         </section>
         <section className="space-y-4">
           <h2 className="font-bold">Automatic publication audit</h2>
-          <label className="flex min-h-11 items-center gap-4">
-            <input
-              type="checkbox"
-              checked={audit}
-              onChange={(event) => setAudit(event.target.checked)}
-            />
-            I reviewed the first twenty automatic publications.
-          </label>
+          <p className="text-sm">
+            Recording this audit confirms review of the first twenty automatic publications.
+          </p>
           <Button
             variant="outline"
-            disabled={busy || !audit}
-            onClick={() => run('audit_first_twenty', batch.id, { all_twenty_reviewed: audit })}
+            disabled={busy}
+            onClick={() => run('audit_first_twenty', batch.id, { all_twenty_reviewed: true })}
           >
             Record audit
           </Button>
