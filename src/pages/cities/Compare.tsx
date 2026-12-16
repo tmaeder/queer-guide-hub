@@ -12,7 +12,7 @@ import { useCityCompareData, type CityComparison } from '@/hooks/useCityCompareD
 import { cityAirportCell } from '@/pages/city-detail/cityAirports';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 /**
  * Two-picker city comparison. URL ?a=<cityId>&b=<cityId> deep-links so users

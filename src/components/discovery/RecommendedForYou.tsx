@@ -19,7 +19,7 @@ import type { FallbackTheme } from '@/utils/fallbackImages';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { CityNetwork } from '@/components/home/subway/CityNetwork';
-import { hasCityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+import { hasCityNetwork } from '@/components/home/subway/cityNetworkAvailability';
 
 const SEARCH_URL =
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
