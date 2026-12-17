@@ -1,7 +1,8 @@
 import { localizedRedirectTarget } from '@/lib/localizedRedirectTarget';
 import { RedirectWithSearch } from '@/components/admin/RedirectWithSearch';
 import { GovernanceRedirect } from '@/components/admin/GovernanceRedirect';
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Route, Navigate, useLocation, useParams } from 'react-router';
 import { RoutesWithLeafSuspense as Routes } from '@/components/routing/RoutesWithLeafSuspense';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +22,41 @@ import { legacySettingsDestination } from '@/lib/profileEditing';
 
 function CrmLegacyRedirect({ section }: { section: 'claims' | 'affiliate' | 'marketing' }) {
   return <RedirectWithSearch to="/admin/postfach" query={{ view: 'crm', section }} />;
+}
+
+function AdminConsoleRoute() {
+  const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
+  const queryClient = useQueryClient();
+  const userId = user?.id;
+  const params = new URLSearchParams(search);
+  const landing =
+    (pathname === '/admin' || pathname === '/admin/') &&
+    params.get('view') !== 'automation' &&
+    !['queue', 'family', 'q', 'scope', 'sort', 'page'].some((key) => params.has(key));
+
+  useEffect(() => {
+    if (!landing) return;
+    if (userId && !loading) void Promise.allSettled([loadAdminShell(), loadAdminDashboard()]);
+    let active = true;
+    // The server authorizes the read while the route guard checks access independently.
+    void import('@/hooks/useAdminReview')
+      .then(async ({ prefetchAdminReviewLanding }) => {
+        if (active && userId && !loading) await prefetchAdminReviewLanding(queryClient, userId);
+      })
+      .catch(() => {
+        // The mounted queue can still load normally.
+      });
+    return () => {
+      active = false;
+    };
+  }, [landing, loading, queryClient, userId]);
+
+  return (
+    <AdminRouteGuard>
+      <AdminShell />
+    </AdminRouteGuard>
+  );
 }
 
 const TripInvitationsPage = lazyRetry(() => import('./pages/trips/TripInvitationsPage'));
@@ -101,12 +137,13 @@ const SearchPersonalization = lazyRetry(() => import('./pages/onboarding/SearchP
 const PatternLibrary = lazyRetry(() => import('./pages/PatternLibrary'));
 
 // Unified Admin Shell (wraps all /admin/* routes)
-const AdminShell = lazyRetry(() =>
-  import('./components/admin/shell/AdminShell').then((m) => ({ default: m.AdminShell })),
-);
+const loadAdminShell = () =>
+  import('./components/admin/shell/AdminShell').then((m) => ({ default: m.AdminShell }));
+const AdminShell = lazyRetry(loadAdminShell);
 
 // Admin page components (rendered inside AdminShell via Outlet)
-const AdminDashboard = lazyRetry(() => import('./pages/admin/AdminDashboard'));
+const loadAdminDashboard = () => import('./pages/admin/AdminDashboard');
+const AdminDashboard = lazyRetry(loadAdminDashboard);
 const AdminAnalytics = lazyRetry(() => import('./pages/admin/AdminAnalytics'));
 const AdminUsers = lazyRetry(() => import('./pages/admin/AdminUsers'));
 const AdminTrust = lazyRetry(() => import('./pages/admin/AdminTrust'));
@@ -434,14 +471,7 @@ export const AppRoutes = () => {
         <Route path="/brand" element={<BrandGuidelines />} />
         {/* ── Unified Admin Console ── */}
         {/* All /admin/* routes wrapped in AdminShell layout with sidebar */}
-        <Route
-          path="/admin"
-          element={
-            <AdminRouteGuard>
-              <AdminShell />
-            </AdminRouteGuard>
-          }
-        >
+        <Route path="/admin" element={<AdminConsoleRoute />}>
           {/* Dashboard section */}
           <Route index element={<AdminDashboard />} />
           <Route path="ownership" element={<CrmLegacyRedirect section="claims" />} />
