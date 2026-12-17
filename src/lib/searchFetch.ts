@@ -97,14 +97,14 @@ export function applySearchPilot(url: URL): void {
   const choice = new URLSearchParams(window.location.search).get('search_engine');
   let engine = choice;
   try {
-    if (choice === 'algolia' || choice === 'typesense')
+    if (choice === 'algolia' || choice === 'typesense' || choice === 'postgres')
       sessionStorage.setItem('search_engine', choice);
-    if (choice === 'postgres') sessionStorage.removeItem('search_engine');
+    if (choice === 'default') sessionStorage.removeItem('search_engine');
     if (!choice) engine = sessionStorage.getItem('search_engine');
   } catch {
     // Storage can be unavailable in privacy mode.
   }
-  if (engine === 'algolia' || engine === 'typesense') url.searchParams.set('search_engine', engine);
+  if (engine === 'algolia' || engine === 'typesense' || engine === 'postgres') url.searchParams.set('search_engine', engine);
 }
 
 export async function searchReadFetch(

@@ -1,6 +1,7 @@
 import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
-import { typesenseAutocomplete, typesensePilotKey, typesenseSearch } from "./typesense";
+import { typesenseAutocomplete, typesenseSearch, typesenseTarget } from "./typesense";
+import { syncTypesense } from "./typesenseSync";
 /**
  * queer-guide-search-proxy v2
  * Personalized, multilingual hybrid search.
@@ -83,6 +84,9 @@ import { quotaHeaders } from "./quota";
 export interface Env {
 	TYPESENSE_NAS?: Fetcher;
 	TYPESENSE_PILOT?: string;
+	TYPESENSE_PUBLIC_KEY?: string;
+	TYPESENSE_SYNC_KEY?: string;
+	TYPESENSE_RANKING_MODE?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -196,6 +200,9 @@ export function embedTextFor(base: string, synonyms: string[]): string {
 }
 
 export default {
+	async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+		await syncTypesense(env);
+	},
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
 		const credentialedCors = getCorsHeadersOriginLocked(request, env);
@@ -430,17 +437,18 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const countable = page === 0 && !facetsOnly && request.headers.get("X-Search-Analytics") === "1" &&
 		new Headers(cors).get("X-Search-Session") === "v2";
 
-	const nasKey = typesensePilotKey(request, env);
-	const key = nasKey ?? pilotKey(request, env);
-	const backend = nasKey ? "typesense" : "algolia";
-	if (key && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
+	const typesense = typesenseTarget(request, env, authed);
+	const algolia = pilotKey(request, env);
+	const backend = typesense ? "typesense" : "algolia";
+	if ((typesense || algolia) && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
 		const pilotCity = await detectedCityP;
 		const pilotFilters = pilotCity ? { ...filters, city: pilotCity } : filters;
 		const types = [...new Set([filters.type, ...(filters.types ?? [])]
 			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
 			.filter(Boolean))];
-		const search = nasKey ? typesenseSearch : algoliaSearch;
-		const result = await search(env, key, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
+		const result = await (typesense
+			? typesenseSearch(env, typesense, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
+			: algoliaSearch(env, algolia!, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType))
 			.catch((error: Error) => {
 				console.warn(`${backend} pilot search`, error.message);
 				return null;
@@ -1446,18 +1454,19 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 
 	const pgTypes = indexes.map((i) => INDEX_TO_PG_TYPE[i]).filter(Boolean) as string[];
 	// Safety layer: surface gated suggestions only to verified-authenticated callers.
-	const nasKey = typesensePilotKey(request, env);
-	const key = nasKey ?? pilotKey(request, env);
-	const backend = nasKey ? "typesense" : "algolia";
-	if (key) {
-		const autocomplete = nasKey ? typesenseAutocomplete : algoliaAutocomplete;
-		const suggestions = await autocomplete(env, key, q, pgTypes, limit).catch((error: Error) => {
+	const autocompleteAuthed = await isAuthenticatedRequest(request, env);
+	const typesense = typesenseTarget(request, env, autocompleteAuthed);
+	const algolia = pilotKey(request, env);
+	const backend = typesense ? "typesense" : "algolia";
+	if (typesense || algolia) {
+		const suggestions = await (typesense
+			? typesenseAutocomplete(env, typesense, q, pgTypes, limit)
+			: algoliaAutocomplete(env, algolia!, q, pgTypes, limit)).catch((error: Error) => {
 			console.warn(`${backend} pilot autocomplete`, error.message);
 			return [];
 		});
 		if (suggestions.length) return json({ suggestions }, 200, { ...cors, "X-Search-Backend": backend });
 	}
-	const autocompleteAuthed = await isAuthenticatedRequest(request, env);
 	const started = Date.now();
 	try {
 		const suggestions = await pgAutocomplete(env, q, pgTypes.length ? pgTypes : null, limit, autocompleteAuthed);

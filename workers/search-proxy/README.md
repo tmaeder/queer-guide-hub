@@ -135,3 +135,24 @@ private administration connection, `TYPESENSE_ADMIN_KEY` set to its admin key,
 and `ALGOLIA_BROWSE_KEY` set to a key with browse access to the Algolia pilot.
 Set `TYPESENSE_SEARCH_KEY_FILE` to create a search-only key in a new local file.
 The seeder copies the exact Algolia snapshot and upserts its stable record IDs.
+
+## Default public search on Typesense
+
+Set the collection-scoped `TYPESENSE_PUBLIC_KEY` Worker secret after loading and
+verifying the complete `queer_guide_public_v1` collection. Anonymous text
+search and autocomplete then use the NAS by default. Authenticated default
+search, unsupported searches, and unavailable or stale Typesense results use
+Postgres. Explicit `search_engine=postgres` pins Postgres in the current tab.
+Use `search_engine=default` to clear that preference, or remove
+`TYPESENSE_PUBLIC_KEY` to restore the previous default globally.
+
+Set `TYPESENSE_SYNC_KEY` separately with document import and delete permissions
+for that same collection. The Worker cron claims changes to
+`search_documents`, imports public rows or removes other IDs, and acknowledges
+the exact applied revisions. The sync retains public historical events, while
+ordinary search uses the event's end time to exclude expired results.
+
+Set `TYPESENSE_RANKING_MODE=tuned` to use city population for short
+autocomplete prefixes and favor venue results for searches such as
+`lesbian bar` and `queer bookshop`. Title and query matching still limit the
+candidate set.
