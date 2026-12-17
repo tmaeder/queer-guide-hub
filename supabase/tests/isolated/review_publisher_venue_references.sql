@@ -201,7 +201,7 @@ end $municipality$;
 alter table public.admin_automations add column name text,add column description text,add column managed_by text,
  add column trigger jsonb,add column schedule text,add column action jsonb,add column lifecycle_state text;
 alter table public.events add column location_kind text default 'venue',add column landmark_id uuid,
- add column seo_indexable boolean default true,add column parent_event_id uuid,add column website text;
+ add column seo_indexable boolean default true,add column parent_event_id uuid,add column website text,add column geo_linked_at timestamptz;
 alter table public.cities add column shell_status text default 'real';
 alter table public.venues add column closure_status text default 'open',add column review_status text default 'approved',
  add column seo_indexable boolean default true,add column safety_gated boolean default false;
@@ -277,6 +277,10 @@ begin
  raise notice 'Publisher-confirmed addresses resolve only exact unheld cases, preserve event facts, and reopen on changed evidence';
 end $publisher_address$;
 
+create function api_private.fixture_venue_geo_timestamp() returns trigger language plpgsql as $$
+begin new.geo_linked_at:=now();return new;end$$;
+create trigger fixture_venue_geo_timestamp before update of venue_id on public.events
+ for each row when(old.venue_id is distinct from new.venue_id) execute function api_private.fixture_venue_geo_timestamp();
 select add_venue_fixture(50);
 insert into public.venues(id,name,address,city_id,country_id) values
  ('3fcf0e80-008e-4255-97cb-e24b029ec833','Hamburger Mary''s','8288 Santa Monica Boulevard',fixture_id('city'),fixture_id('country'));
@@ -303,8 +307,8 @@ begin
  update public.venues set safety_gated=false where id='3fcf0e80-008e-4255-97cb-e24b029ec833';
  result:=api_private.reconcile_publisher_confirmed_venue_cases(12,false);
  assert result->>'confirmed_links'='1' and result->>'cases_closed'='1',result::text;
- assert (select venue_id='3fcf0e80-008e-4255-97cb-e24b029ec833' and
-  to_jsonb(e)-array['venue_id','updated_at','field_provenance']=original-array['venue_id','updated_at','field_provenance']
+ assert (select venue_id='3fcf0e80-008e-4255-97cb-e24b029ec833' and geo_linked_at=now() and
+  to_jsonb(e)-array['venue_id','updated_at','field_provenance','geo_linked_at']=original-array['venue_id','updated_at','field_provenance','geo_linked_at']
   from public.events e where e.id=fixture_id('event50'));
  raise notice 'Publisher venue aliases require the original dated capture and a currently eligible canonical venue';
 end $venue_alias$;

@@ -189,7 +189,12 @@ begin
     jsonb_build_object('venue_id',proof||jsonb_build_object('source','publisher_confirmed_venue:v1','source_ref',link_id,'at',now(),'human_reviewed',false))
    where e.id=r.event_id returning to_jsonb(e) into after_event;
    if after_event->>'venue_id' is distinct from link_id::text or
-    after_event-array['venue_id','updated_at','field_provenance'] is distinct from r.before_event-array['venue_id','updated_at','field_provenance']
+    after_event-array['venue_id','updated_at','field_provenance','geo_linked_at'] is distinct from
+     r.before_event-array['venue_id','updated_at','field_provenance','geo_linked_at']
+    or (after_event->'geo_linked_at' is distinct from r.before_event->'geo_linked_at'
+     and (after_event->>'geo_linked_at')::timestamptz is distinct from now())
+    or (after_event->'field_provenance')-'venue_id' is distinct from
+     coalesce(nullif(r.before_event->'field_provenance','null'::jsonb),'{}')-'venue_id'
    then raise exception 'Venue link changed unrelated event fields';end if;
    insert into public.admin_review_repairs(entity_type,entity_id,reason,previous_value,next_value)
    values('event',r.event_id,'publisher_confirmed_venue:v1',r.before_event,after_event);
