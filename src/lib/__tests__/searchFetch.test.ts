@@ -1,6 +1,7 @@
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from '../analyticsConsent';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
+  applySearchPilot,
   SearchFetchException,
   isSearchUnavailable,
   SEARCH_UNAVAILABLE_MESSAGE,
@@ -13,6 +14,28 @@ import {
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: null } }) } },
 }));
+
+it('keeps the Typesense opt-in across requests until explicitly switched back', () => {
+  const originalUrl = window.location.href;
+  try {
+    history.replaceState(null, '', '/search?search_engine=typesense');
+    const searchUrl = new URL('https://search.queer.guide/search');
+    applySearchPilot(searchUrl);
+    expect(searchUrl.searchParams.get('search_engine')).toBe('typesense');
+
+    history.replaceState(null, '', '/search?q=zurich');
+    const autocompleteUrl = new URL('https://search.queer.guide/autocomplete');
+    applySearchPilot(autocompleteUrl);
+    expect(autocompleteUrl.searchParams.get('search_engine')).toBe('typesense');
+
+    history.replaceState(null, '', '/search?search_engine=postgres');
+    applySearchPilot(new URL('https://search.queer.guide/search'));
+    expect(sessionStorage.getItem('search_engine')).toBeNull();
+  } finally {
+    sessionStorage.removeItem('search_engine');
+    history.replaceState(null, '', originalUrl);
+  }
+});
 
 describe('searchFetch', () => {
   afterEach(() => vi.unstubAllGlobals());

@@ -37,6 +37,34 @@ async function typesense(path, method = 'GET', body, contentType = 'application/
   throw lastError;
 }
 
+async function browseSnapshot(cursor) {
+  const hosts = [`${app}-dsn.algolia.net`, `${app}.algolia.net`, `${app}-1.algolianet.com`];
+  let lastError;
+  for (const host of [...hosts, ...hosts]) {
+    let response;
+    try {
+      response = await fetch(`https://${host}/1/indexes/${source}/browse`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-algolia-application-id': app,
+          'x-algolia-api-key': ALGOLIA_BROWSE_KEY,
+        },
+        body: JSON.stringify(cursor ? { cursor } : { hitsPerPage: 1000 }),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch (error) {
+      lastError = error;
+    }
+    if (response?.ok) return response.json();
+    if (response) {
+      lastError = new Error(`Algolia browse failed with HTTP ${response.status}`);
+      if (response.status < 500 && response.status !== 429) throw lastError;
+    }
+  }
+  throw lastError;
+}
+
 const existing = await (await typesense('/collections')).json();
 if (!existing.some(({ name }) => name === collection)) {
   await typesense(
@@ -76,18 +104,7 @@ let cursor;
 let total = 0;
 const types = {};
 do {
-  const page = await fetch(`https://${app}.algolia.net/1/indexes/${source}/browse`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-algolia-application-id': app,
-      'x-algolia-api-key': ALGOLIA_BROWSE_KEY,
-    },
-    body: JSON.stringify(cursor ? { cursor } : { hitsPerPage: 1000 }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!page.ok) throw new Error(`Algolia browse failed with HTTP ${page.status}`);
-  const { hits, cursor: next } = await page.json();
+  const { hits, cursor: next } = await browseSnapshot(cursor);
   const records = hits.map((hit) => {
     const { objectID, _highlightResult, _snippetResult, ...fields } = hit;
     if (
@@ -110,7 +127,14 @@ do {
     const imported = await typesense(
       `/collections/${collection}/documents/import?action=upsert`,
       'POST',
-      records.map((record) => JSON.stringify(record)).join('\n'),
+      records
+        .map((record) =>
+          JSON.stringify(record).replace(
+            /[^\x20-\x7e]/g,
+            (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
+          ),
+        )
+        .join('\n') + '\n',
       'text/plain',
     );
     const lines = (await imported.text())
