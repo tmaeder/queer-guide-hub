@@ -88,7 +88,9 @@ create trigger invalidate_review_grouped_snapshot
 -- Reuse the deployed row classifier for both the projector and the live changes.
 do $patch$
 declare
- routine text:=pg_get_functiondef('api_private.get_admin_review_grouped_worklist(text[],text,text,text,integer,integer)'::regprocedure);
+ routine text:=regexp_replace(
+  pg_get_functiondef('api_private.get_admin_review_grouped_worklist(text[],text,text,text,integer,integer)'::regprocedure),
+  '--[^'||chr(10)||']*','','g');
  live_start int:=strpos(routine,'WITH live AS MATERIALIZED');
  scoped_start int:=strpos(routine,'scoped AS MATERIALIZED');
  classifier text;
