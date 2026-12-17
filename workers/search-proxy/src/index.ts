@@ -2,6 +2,7 @@ import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
 import { typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
+import { syncTypesenseSemantic } from "./typesenseSemanticSync";
 import { supportsStructuredFilters } from "./typesenseStructured";
 /**
  * queer-guide-search-proxy v2
@@ -90,6 +91,7 @@ export interface Env {
 	TYPESENSE_RANKING_MODE?: string;
 	TYPESENSE_STRUCTURED_SEARCH?: string;
 	TYPESENSE_SEMANTIC_KEY?: string;
+	TYPESENSE_VECTOR_SYNC_KEY?: string;
 	TYPESENSE_CONVERSATION_MODEL?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
@@ -206,6 +208,7 @@ export function embedTextFor(base: string, synonyms: string[]): string {
 export default {
 	async scheduled(_event: ScheduledController, env: Env): Promise<void> {
 		await syncTypesense(env);
+		if (env.TYPESENSE_SYNC_KEY) await syncTypesenseSemantic(env);
 	},
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);

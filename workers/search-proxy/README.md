@@ -184,6 +184,11 @@ stores 1,024-dimensional BGE-M3 vectors and references public documents
 through `document_id`. IDs in the vector collection replace the colon in the
 public ID with a hyphen so Typesense can query a saved vector by ID.
 
+Set `TYPESENSE_VECTOR_SYNC_KEY` to a separate import and delete key for the
+semantic collection after applying the semantic queue migration. The cron
+processes public document changes first, then copies current vectors or
+embeds public records without one. It acknowledges only applied revisions.
+
 Use `search_mode=hybrid` on a first-page flat search to fetch keyword and
 semantic matches in one NAS request. `relatedHits` contains distinct semantic
 matches outside the keyword results. `POST /similar?search_engine=typesense`

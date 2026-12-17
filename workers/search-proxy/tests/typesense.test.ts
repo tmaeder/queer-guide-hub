@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
 import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSimilar, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
+import { syncTypesenseSemantic } from "../src/typesenseSemanticSync";
 import { advancedDocument } from "../src/typesenseStructured";
 
 const entityId = "00000000-0000-0000-0000-000000000001";
@@ -249,5 +250,34 @@ describe("NAS Typesense pilot", () => {
 		expect(JSON.parse(fetchNas.mock.calls[0][1].body.split("\n")[0])).toMatchObject({ id, city_key: "zurich" });
 		expect(new URL(fetchNas.mock.calls[1][0]).searchParams.get("filter_by")).toContain(removed);
 		expect((fetchSource.mock.calls[1][0] as URL).searchParams.get("revision")).toBe("in.(1,2)");
+	});
+
+	it("copies compatible vectors, embeds missing public text, and leaves rejected revisions pending", async () => {
+		const vector = Array<number>(1024).fill(0.01);
+		const incomplete = "venue:00000000-0000-0000-0000-000000000002";
+		const removed = "venue:00000000-0000-0000-0000-000000000003";
+		const fetchSource = vi.fn()
+			.mockResolvedValueOnce(Response.json([
+				{ revision: "1", doc_id: id, title: "Zurich", embedding: JSON.stringify(vector), embedding_text: null },
+				{ revision: "2", doc_id: incomplete, title: "Venue", embedding: null, embedding_text: "Public venue" },
+				{ revision: "3", doc_id: removed, title: null, embedding: null, embedding_text: null },
+			]))
+			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		const fetchNas = vi.fn()
+			.mockResolvedValueOnce(new Response('{"success":true}\n{"success":false}'))
+			.mockResolvedValueOnce(Response.json({ num_deleted: 1 }));
+		const run = vi.fn(async () => ({ data: [vector] }));
+		vi.stubGlobal("fetch", fetchSource);
+		await expect(syncTypesenseSemantic({ ...env, AI: { run } as unknown as Ai,
+			TYPESENSE_VECTOR_SYNC_KEY: "vectors-write", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher,
+		})).rejects.toThrow("Some Typesense semantic changes were rejected");
+		expect(run).toHaveBeenCalledWith("@cf/baai/bge-m3", { text: ["Public venue"] });
+		const imported = fetchNas.mock.calls[0][1].body.trim().split("\n").map(JSON.parse);
+		expect(imported).toMatchObject([
+			{ id: id.replace(":", "-"), document_id: id, embedding: vector },
+			{ id: incomplete.replace(":", "-"), document_id: incomplete, embedding: vector },
+		]);
+		expect(new URL(fetchNas.mock.calls[1][0]).searchParams.get("filter_by")).toBe("id:=[" + removed.replace(":", "-") + "]");
+		expect((fetchSource.mock.calls[1][0] as URL).searchParams.get("revision")).toBe("in.(1,3)");
 	});
 });
