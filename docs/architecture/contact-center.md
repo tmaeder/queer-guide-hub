@@ -10,6 +10,8 @@ Agents can assign tickets to admins, change queue/priority, mark open/waiting/re
 
 Set a ticket’s status to **Spam** to archive its source and remove it from active queues. The **Spam** view lists marked tickets. Choose another status to clear the mark. The ticket and its activity history remain available.
 
+Intake automatically marks new public mailbox emails as spam when the subject and body match the shared-spreadsheet phishing template. The intake activity records the decision. Staff can review these tickets in **Spam** and change their status. Reprocessed intake preserves the current status.
+
 Views, search, channel, queue, page and ticket links live in URL parameters. Filtering and pagination happen on the server; counts describe the complete source population. Selected ticket links load independently so resolved tickets remain readable outside active views. Replies are queried by ticket rather than a global recent-history cap.
 
 Tickets, rules, activity and RPCs require a current admin role from `user_roles`. Direct writes and trigger entry points are not exposed to authenticated clients. Ticket changes carry a version to reject stale writes. Source erasure cascades into its ticket and notes. Original customer bodies remain in source tables and render as literal text.
