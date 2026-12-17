@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // Guard for the glossary description audit. Comment lines are stripped so the
 // header's own counts and examples cannot satisfy an assertion.
-const MIGRATION = '99991797550008_glossary_description_audit.sql';
+const MIGRATION = '99991797550010_glossary_description_audit.sql';
 
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 const sql = raw
@@ -44,7 +44,7 @@ describe('glossary description audit', () => {
 
   it('declares the migration actor for human-reviewed rows', () => {
     expect(sql).toMatch(
-      /set_config\('app\.actor', 'migration:99991797550008_glossary_description_audit', true\)/,
+      /set_config\('app\.actor', 'migration:99991797550010_glossary_description_audit', true\)/,
     );
   });
 

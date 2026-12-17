@@ -46,7 +46,7 @@
 --     sexually-transmitted-infection-sti-testing / sti-testing,
 --     breeding-practices / breeding, refugee / refugee-status.
 
-select set_config('app.actor', 'migration:99991797550008_glossary_description_audit', true);
+select set_config('app.actor', 'migration:99991797550010_glossary_description_audit', true);
 
 -- ---------------------------------------------------------------------------
 -- PART A -- summaries that say nothing or give an instruction.
