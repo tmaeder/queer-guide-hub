@@ -19,6 +19,10 @@ import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/languages';
 import { useAuth } from '@/hooks/useAuth';
 import { legacySettingsDestination } from '@/lib/profileEditing';
 
+function CrmLegacyRedirect({ section }: { section: 'claims' | 'affiliate' | 'marketing' }) {
+  return <RedirectWithSearch to="/admin/postfach" query={{ view: 'crm', section }} />;
+}
+
 const TripInvitationsPage = lazyRetry(() => import('./pages/trips/TripInvitationsPage'));
 // The homepage hero is critical content; its below-fold bands split separately.
 const Index = lazyRetry(() => import('./pages/Index'));
@@ -126,7 +130,6 @@ const AdminDiagnostics = lazyRetry(() => import('./pages/admin/QualityHub'));
 const AdminTrash = lazyRetry(() => import('./pages/admin/AdminTrash'));
 const ContentGraph = lazyRetry(() => import('./pages/admin/ContentGraph'));
 const EmailUpdates = lazyRetry(() => import('./pages/EmailUpdates'));
-const EmailPlatform = lazyRetry(() => import('./pages/admin/EmailPlatform'));
 
 const AdminSearchIntelligence = lazyRetry(() => import('./pages/admin/AdminSearchIntelligence'));
 const AdminDesignSystem = lazyRetry(() => import('./pages/admin/DesignSystem'));
@@ -151,7 +154,6 @@ const AdminGovernance = lazyRetry(() => import('./pages/admin/AdminGovernance'))
 const AdminAutomation = lazyRetry(() => import('./pages/admin/AdminAutomation'));
 const AdminFeedback = lazyRetry(() => import('./pages/admin/feedback'));
 const AdminNotFound = lazyRetry(() => import('./pages/admin/AdminNotFound'));
-const AdminAffiliate = lazyRetry(() => import('./pages/admin/AdminAffiliate'));
 const AdminMarketing = lazyRetry(() => import('./pages/admin/AdminMarketing'));
 const AdminBusiness = lazyRetry(() => import('./pages/admin/AdminBusiness'));
 const AdminVerein = lazyRetry(() => import('./pages/admin/AdminVerein'));
@@ -207,11 +209,6 @@ const TravelMeet = lazyRetry(() => import('./pages/people/TravelMeet'));
 const Community = lazyRetry(() => import('./pages/Community'));
 
 const HubPage = lazyRetry(() => import('./pages/hub/HubPage'));
-const OwnershipReview = lazyRetry(() =>
-  import('./components/hub/modules/ListingsModule').then((module) => ({
-    default: module.ListingsModule,
-  })),
-);
 const Messages = lazyRetry(() => import('./pages/Messages'));
 const GroupDetail = lazyRetry(() => import('./pages/GroupDetail'));
 const GroupInviteAccept = lazyRetry(() => import('./pages/GroupInviteAccept'));
@@ -447,9 +444,9 @@ export const AppRoutes = () => {
         >
           {/* Dashboard section */}
           <Route index element={<AdminDashboard />} />
-          <Route path="ownership" element={<OwnershipReview review />} />
+          <Route path="ownership" element={<CrmLegacyRedirect section="claims" />} />
           <Route path="analytics" element={<AdminAnalytics />} />
-          <Route path="affiliate" element={<AdminAffiliate />} />
+          <Route path="affiliate" element={<CrmLegacyRedirect section="affiliate" />} />
           <Route path="marketing" element={<AdminMarketing />} />
           {/* Vendors and brands were absorbed by the Business console. */}
           <Route
@@ -613,10 +610,15 @@ export const AppRoutes = () => {
           <Route path="users" element={<AdminUsers />} />
           <Route path="trust" element={<AdminTrust />} />
           <Route path="redirects" element={<Navigate to="/admin/content/redirects" replace />} />
-          <Route path="email" element={<EmailPlatform />} />
+          <Route path="email" element={<CrmLegacyRedirect section="marketing" />} />
           <Route
             path="email-templates"
-            element={<Navigate to="/admin/email?tab=templates" replace />}
+            element={
+              <RedirectWithSearch
+                to="/admin/postfach"
+                query={{ view: 'crm', section: 'marketing', tab: 'templates' }}
+              />
+            }
           />
 
           {/* Settings -- taxonomy management pages */}

@@ -31,13 +31,14 @@ const detail = () => ({
   audiences: [],
 });
 const refresh = vi.fn(async () => {});
-function mount() {
+function mount(deliveryEnabled = false) {
   return render(
     <EmailCampaigns
       campaigns={[campaign]}
       templates={[{ template_key: 'welcome', name: 'Welcome', is_active: true }]}
       refresh={refresh}
       audienceRevision={0}
+      deliveryEnabled={deliveryEnabled}
     />,
   );
 }
@@ -150,6 +151,59 @@ describe('campaign preparation and governance', () => {
       }),
     );
   });
+  it('confirms delivery of the approved version with a ready audience', async () => {
+    let launched = false;
+    api.invoke.mockImplementation(async (url, options) => {
+      if (url.includes('resource=segments')) return { data: { segments: [] }, error: null };
+      if (options?.body?.action === 'campaign-send') {
+        launched = true;
+        return { data: { delivery: { queued_count: 2 } }, error: null };
+      }
+      return {
+        data: {
+          ...detail(),
+          campaign: {
+            ...campaign,
+            review_state: 'approved',
+            status: launched ? 'queued' : 'draft',
+          },
+          audiences: [
+            {
+              id: 'snapshot',
+              version: 3,
+              status: 'ready',
+              scanned: 2,
+              matched: 2,
+              eligible_at_capture: 2,
+              started_at: '2026-10-21T00:00:00Z',
+              completed_at: '2026-10-21T00:00:00Z',
+              excluded: {},
+              sample: [],
+            },
+          ],
+          delivery: launched
+            ? { queued_count: 2, send_at: '2026-10-21T00:00:00Z', outcomes: { queued: 2 } }
+            : null,
+        },
+        error: null,
+      };
+    });
+    mount(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Review October update' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send campaign' }));
+    expect(launched).toBe(false);
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('up to 2 subscribers');
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm send' }));
+    await waitFor(() =>
+      expect(api.invoke).toHaveBeenCalledWith('email-admin', {
+        body: { action: 'campaign-send', id: campaign.id, expected_version: 3, confirm: true },
+      }),
+    );
+    expect(await screen.findByRole('region', { name: 'Delivery summary' })).toHaveTextContent(
+      '2 queued',
+    );
+  });
+
   it('serializes a pending edit with audience counts and releases the editor after loading', async () => {
     let resolve!: (value: unknown) => void;
     api.invoke.mockImplementation(async (url) =>
@@ -161,8 +215,8 @@ describe('campaign preparation and governance', () => {
     );
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Edit draft October update' }));
-    expect(screen.getByRole('button', { name: 'Preview audience count' })).toBeDisabled();
-    expect(screen.getByLabelText('Campaign name')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Edit draft October update' })).toBeDisabled();
+    expect(screen.queryByLabelText('Campaign name')).toBeNull();
     resolve({ data: detail(), error: null });
     await screen.findByDisplayValue('October update');
     await waitFor(() =>
@@ -171,6 +225,7 @@ describe('campaign preparation and governance', () => {
   });
   it('reports a failed detail request without discarding the editor', async () => {
     mount();
+    fireEvent.click(screen.getByRole('button', { name: 'New campaign' }));
     fireEvent.change(screen.getByLabelText('Campaign name'), { target: { value: 'Keep me' } });
     api.invoke.mockRejectedValue(new Error('offline'));
     fireEvent.click(screen.getByRole('button', { name: 'Review October update' }));

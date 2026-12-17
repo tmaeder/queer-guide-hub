@@ -12,7 +12,12 @@ import {
   loadEmailTemplate,
   publicCatalogBlocks,
 } from "../_shared/email-content.ts";
-const BLOCK = "cloudflare_transactional_only";
+import {
+  marketingSender,
+  renderCampaign,
+  sendMarketing,
+} from "../_shared/email-marketing.ts";
+const BLOCK = "marketing_provider_unavailable";
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -22,6 +27,7 @@ Deno.serve(async (req: Request) => {
   if (actor instanceof Response) return actor;
   const result = (data: unknown, status = 200) =>
     jsonResponse(data, status, req);
+  const sender = marketingSender();
   try {
     if (req.method === "GET") {
       const url = new URL(req.url);
@@ -29,7 +35,7 @@ Deno.serve(async (req: Request) => {
       if (resource === "overview") {
         const queries = await Promise.all([
           db.from("email_outbox").select(
-            "id,status,recipient_email,attempts,template_key,last_error,provider_id,created_at",
+            "id,status,category,recipient_email,attempts,template_key,last_error,provider_id,created_at",
           ).order("created_at", { ascending: false }).limit(50),
           db.from("email_campaigns").select(
             "id,name,status,topic,template_key,locale,scheduled_at,version,review_state,segment_id,created_at,updated_at",
@@ -55,9 +61,11 @@ Deno.serve(async (req: Request) => {
           configured: isEmailConfigured(),
           capabilities: {
             transactional: true,
-            marketing: false,
-            newsletter: false,
-            reason: BLOCK,
+            marketing: !!sender,
+            newsletter: !!sender,
+            ...(sender
+              ? { marketingProvider: "Resend", sender }
+              : { reason: BLOCK }),
           },
           messages: queries[0].data,
           campaigns: queries[1].data,
@@ -161,20 +169,26 @@ Deno.serve(async (req: Request) => {
         ) {
           return result({ error: "Campaign required" }, 400);
         }
-        const [campaign, versions, reviews, audiences] = await Promise.all([
-          db.from("email_campaigns").select("*").eq("id", id).maybeSingle(),
-          db.from("email_campaign_versions").select(
-            "campaign_id,version,created_at,created_by",
-          ).eq("campaign_id", id).order("version", { ascending: false }).limit(
-            100,
-          ),
-          db.from("email_campaign_reviews").select(
-            "version,action,created_at,actor_id",
-          ).eq("campaign_id", id).order("created_at", { ascending: false })
-            .limit(100),
-          db.rpc("email_campaign_audience_report", { p_campaign: id }),
-        ]);
-        if ([campaign, versions, reviews, audiences].some((q) => q.error)) {
+        const [campaign, versions, reviews, audiences, delivery] = await Promise
+          .all([
+            db.from("email_campaigns").select("*").eq("id", id).maybeSingle(),
+            db.from("email_campaign_versions").select(
+              "campaign_id,version,created_at,created_by",
+            ).eq("campaign_id", id).order("version", { ascending: false })
+              .limit(
+                100,
+              ),
+            db.from("email_campaign_reviews").select(
+              "version,action,created_at,actor_id",
+            ).eq("campaign_id", id).order("created_at", { ascending: false })
+              .limit(100),
+            db.rpc("email_campaign_audience_report", { p_campaign: id }),
+            db.rpc("email_campaign_delivery_report", { p_id: id }),
+          ]);
+        if (
+          [campaign, versions, reviews, audiences].some((q) => q.error) ||
+          (delivery.error && delivery.error.code !== "PGRST202")
+        ) {
           throw new Error("Campaign overview unavailable");
         }
         if (!campaign.data) return result({ error: "Campaign not found" }, 404);
@@ -189,6 +203,7 @@ Deno.serve(async (req: Request) => {
           versions: versions.data,
           reviews: reviews.data,
           audiences: audiences.data,
+          delivery: delivery.data,
           catalog: version.data?.content?.catalog_references?.length
             ? await publicCatalogBlocks(
               getAnonClient(),
@@ -384,6 +399,7 @@ Deno.serve(async (req: Request) => {
         "campaign-cancel",
         "campaign-review",
         "campaign-snapshot",
+        "campaign-send",
       ].includes(body.action) &&
       (body.action !== "campaign-save" || body.id !== undefined)
     ) {
@@ -486,8 +502,8 @@ Deno.serve(async (req: Request) => {
       return result({
         preview: data,
         version,
-        dispatchAvailable: false,
-        reason: BLOCK,
+        dispatchAvailable: !!sender,
+        ...(!sender ? { reason: BLOCK } : {}),
       });
     }
     if (body.action === "campaign-save") {
@@ -556,15 +572,98 @@ Deno.serve(async (req: Request) => {
       }
       return result({
         campaign: saved.data,
-        dispatchAvailable: false,
-        reason: BLOCK,
+        dispatchAvailable: !!sender,
+        ...(!sender ? { reason: BLOCK } : {}),
       });
     }
+    if (body.action === "campaign-provider-test") {
+      if (actor.isServiceRole) {
+        return result({ error: "Administrator required." }, 403);
+      }
+      const key = Deno.env.get("RESEND_API_KEY")?.trim();
+      if (!sender || !key) {
+        return result({ error: "Resend credentials are unavailable." }, 503);
+      }
+      const receipt = await sendMarketing(crypto.randomUUID(), {
+        from: `Queer Guide <${sender}>`,
+        to: "delivered+queer-guide-crm@resend.dev",
+        subject: "Queer Guide CRM provider verification",
+        html: "<p>Simulated marketing transport check.</p>",
+        text: "Simulated marketing transport check.",
+      }, key);
+      return receipt.status === "accepted"
+        ? result({ verified: true, sender })
+        : result({
+          error: "Resend did not accept the simulated delivery.",
+          reason: receipt.error,
+        }, 503);
+    }
     if (body.action === "campaign-send") {
-      return result({
-        error: BLOCK,
-        message: "Cloudflare Email Service supports transactional email only.",
-      }, 409);
+      if (!sender) {
+        return result({ error: "Marketing provider is unavailable." }, 503);
+      }
+      if (actor.isServiceRole || body.confirm !== true) {
+        return result({ error: "Administrator confirmation required." }, 403);
+      }
+      const version = await db.from("email_campaign_versions").select("content")
+        .eq("campaign_id", body.id).eq("version", body.expected_version)
+        .maybeSingle();
+      if (version.error) throw version.error;
+      if (!version.data?.content) {
+        return result({ error: "Campaign version not found." }, 404);
+      }
+      const content = version.data.content;
+      let message;
+      try {
+        const blocks = content.catalog_references?.length
+          ? (await publicCatalogBlocks(
+            getAnonClient(),
+            content.catalog_references,
+          )).blocks
+          : [];
+        if (blocks.some((block) => !block.available)) {
+          return result({
+            error: "Remove unavailable public content before sending.",
+          }, 400);
+        }
+        message = renderCampaign(
+          content,
+          blocks.flatMap((block) =>
+            "html" in block ? [{ html: block.html, text: block.text }] : []
+          ),
+        );
+      } catch {
+        return result({
+          error:
+            "Campaign content could not be rendered. Check template variables.",
+        }, 400);
+      }
+      const launch = await db.rpc("email_campaign_launch", {
+        p_id: body.id,
+        p_version: body.expected_version,
+        p_actor: actor.userId,
+        p_subject: message.subject,
+        p_html: message.html,
+        p_text: message.text,
+        p_from: `Queer Guide <${sender}>`,
+        p_unsubscribe_base: new URL(
+          "/functions/v1/email-subscriptions",
+          Deno.env.get("SUPABASE_URL"),
+        ).href,
+      });
+      if (launch.error?.code === "40001") {
+        return result({
+          error: "Refresh and approve the current campaign version.",
+        }, 409);
+      }
+      if (launch.error?.code === "22023") {
+        return result({
+          error:
+            "Collect an audience with eligible subscribers before sending.",
+        }, 409);
+      }
+      if (launch.error) throw launch.error;
+      return result({ delivery: launch.data });
     }
     if (body.action === "campaign-cancel") {
       const { error } = await db.rpc("email_campaign_cancel", {
@@ -606,8 +705,8 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       return result({
         campaign: data,
-        dispatchAvailable: false,
-        reason: BLOCK,
+        dispatchAvailable: !!sender,
+        ...(!sender ? { reason: BLOCK } : {}),
       });
     }
     if (body.action === "campaign-snapshot") {
@@ -624,8 +723,8 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       return result({
         audience_id: data,
-        dispatchAvailable: false,
-        reason: BLOCK,
+        dispatchAvailable: !!sender,
+        ...(!sender ? { reason: BLOCK } : {}),
       });
     }
     if (body.action === "audience-count") {

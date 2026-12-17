@@ -39,7 +39,15 @@ function reading(v: unknown): QueueReading | null {
 export async function readEmailQueueMetrics(options: {
   url?: string;
   secret?: string;
-  request?: typeof fetch;
+  request?: (
+    url: URL,
+    init: {
+      method: "GET";
+      redirect: "error";
+      signal: AbortSignal;
+      headers: Record<string, string>;
+    },
+  ) => Promise<Response>;
 } = {}): Promise<EmailQueueMetrics | null> {
   const base = options.url ?? Deno.env.get("EMAIL_GATEWAY_URL");
   const secret = options.secret ?? Deno.env.get("EMAIL_GATEWAY_SECRET");

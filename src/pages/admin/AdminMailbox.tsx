@@ -7,7 +7,19 @@ import RelationshipWorkspace, {
 } from '@/components/admin/contact-center/RelationshipWorkspace';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Mail, Send, Trash2, Plus } from '@/components/icons';
+import {
+  Building2,
+  Handshake,
+  Inbox,
+  KeyRound,
+  Mail,
+  Megaphone,
+  Plus,
+  Send,
+  Trash2,
+  UsersRound,
+} from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import {
@@ -56,15 +68,103 @@ const CrmClaims = lazyRetry(() =>
   import('@/components/hub/modules/ListingsModule').then((m) => ({ default: m.ListingsModule })),
 );
 
-const crmSections = [
-  { id: 'relationships', label: 'Relationships', to: '/admin/postfach?view=crm' },
-  { id: 'members', label: 'Members', to: '/admin/postfach?view=crm&section=members' },
-  { id: 'businesses', label: 'Businesses', to: '/admin/postfach?view=crm&section=businesses' },
-  { id: 'tickets', label: 'Contact center', to: '/admin/postfach' },
-  { id: 'claims', label: 'Ownership claims', to: '/admin/postfach?view=crm&section=claims' },
-  { id: 'marketing', label: 'Email marketing', to: '/admin/postfach?view=crm&section=marketing' },
-  { id: 'affiliate', label: 'Affiliate', to: '/admin/postfach?view=crm&section=affiliate' },
+const crmNavigation = [
+  {
+    label: 'Records',
+    items: [
+      {
+        id: 'relationships',
+        label: 'Relationships',
+        icon: Handshake,
+        to: '/admin/postfach?view=crm',
+      },
+      {
+        id: 'members',
+        label: 'Members',
+        icon: UsersRound,
+        to: '/admin/postfach?view=crm&section=members',
+      },
+      {
+        id: 'businesses',
+        label: 'Businesses',
+        icon: Building2,
+        to: '/admin/postfach?view=crm&section=businesses',
+      },
+    ],
+  },
+  {
+    label: 'Support',
+    items: [
+      { id: 'tickets', label: 'Inbox', icon: Inbox, to: '/admin/postfach' },
+      {
+        id: 'claims',
+        label: 'Ownership claims',
+        icon: KeyRound,
+        to: '/admin/postfach?view=crm&section=claims',
+      },
+    ],
+  },
+  {
+    label: 'Growth',
+    items: [
+      {
+        id: 'marketing',
+        label: 'Email campaigns',
+        icon: Megaphone,
+        to: '/admin/postfach?view=crm&section=marketing',
+      },
+      {
+        id: 'affiliate',
+        label: 'Affiliate',
+        icon: Handshake,
+        to: '/admin/postfach?view=crm&section=affiliate',
+      },
+    ],
+  },
 ] as const;
+
+function CrmNavigation({ section }: { section: string }) {
+  const active = section === 'staff' ? 'tickets' : section;
+  return (
+    <nav
+      aria-label="CRM workspace"
+      className="mb-4 rounded-container border border-border-hairline bg-muted/40 p-2"
+    >
+      <div className="flex min-w-0 gap-2 overflow-x-auto">
+        {crmNavigation.map((group) => (
+          <div
+            key={group.label}
+            role="group"
+            aria-label={group.label}
+            className="shrink-0 border-r border-border-hairline px-2 last:border-r-0"
+          >
+            <div className="px-2 text-xs font-medium text-muted-foreground" aria-hidden="true">
+              {group.label}
+            </div>
+            <div className="mt-2 flex gap-1">
+              {group.items.map(({ id, label, to, icon: Icon }) => (
+                <Link
+                  key={id}
+                  to={to}
+                  aria-current={active === id ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-10 items-center gap-2 rounded-element px-2 text-13 font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                    active === id
+                      ? 'bg-foreground text-background'
+                      : 'text-muted-foreground hover:bg-background hover:text-foreground',
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}
 
 /**
  * Staff inbox for public contact emails and internal admin-to-admin messages.
@@ -158,37 +258,37 @@ export default function AdminMailbox() {
         : 'tickets';
   return (
     <>
-      <nav
-        aria-label="CRM workspace"
-        className="mb-4 flex flex-wrap gap-1 border-b border-border pb-2"
-      >
-        {crmSections.map((item) => (
-          <Button
-            key={item.id}
-            asChild
-            size="sm"
-            variant={section === item.id ? 'secondary' : 'ghost'}
-          >
-            <Link to={item.to} aria-current={section === item.id ? 'page' : undefined}>
-              {item.label}
-            </Link>
-          </Button>
-        ))}
-      </nav>
+      <CrmNavigation section={section} />
       {section === 'staff' ? (
         <StaffMailbox internalOnly />
       ) : section === 'members' ? (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link to="/admin/postfach?view=crm&section=members">Guide accounts</Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/admin/postfach?view=crm&section=members&association=1">
-                Verein membership
+          <nav aria-label="Membership" className="flex flex-wrap gap-2">
+            <Button
+              asChild
+              size="sm"
+              variant={params.get('association') === '1' ? 'ghost' : 'secondary'}
+            >
+              <Link
+                to="/admin/postfach?view=crm&section=members"
+                aria-current={params.get('association') === '1' ? undefined : 'page'}
+              >
+                Guide accounts
               </Link>
             </Button>
-          </div>
+            <Button
+              asChild
+              size="sm"
+              variant={params.get('association') === '1' ? 'secondary' : 'ghost'}
+            >
+              <Link
+                to="/admin/postfach?view=crm&section=members&association=1"
+                aria-current={params.get('association') === '1' ? 'page' : undefined}
+              >
+                Verein register
+              </Link>
+            </Button>
+          </nav>
           {params.get('association') === '1' ? (
             <CrmAssociation />
           ) : params.has('member') || params.has('accounts') ? (

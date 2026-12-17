@@ -27,13 +27,10 @@ Deno.test("queue health reads only the authenticated gateway and distinguishes u
     request: async (url, options) => {
       calls++;
       assert(String(url) === "https://gateway/queues/metrics");
-      assert(options?.method === "GET");
+      assert(options.method === "GET");
       assert(options.redirect === "error");
       assert(options.signal instanceof AbortSignal);
-      assert(
-        (options.headers as Record<string, string>).Authorization ===
-          "Bearer fixture",
-      );
+      assert(options.headers.Authorization === "Bearer fixture");
       return Response.json(data);
     },
   });
