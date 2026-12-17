@@ -205,4 +205,64 @@ begin
  assert (select count(*)=16 from public.admin_review_src_sensitive_tags), 'Synthetic utility backlog changed held-source eligibility';
  raise notice 'Utility visibility: 1708-row cached-description backlog uses held-case index, plan execution % ms',plan->0->>'Execution Time';
 end $visibility_plan$;
+
+create table public.ingestion_staging(id uuid primary key,source_name text,source_type text,entity_type text,target_table text,
+ raw_data jsonb,normalized_data jsonb,enriched_data jsonb,classification_result jsonb,ai_validation_status text default 'needs_review',
+ review_status text default 'pending_review',disposition text default 'pending',target_record_id uuid,dedup_match_id uuid,
+ reviewed_by uuid,reviewed_at timestamptz,review_notes text default 'No independently verified event identity and date',
+ created_at timestamptz default now(),updated_at timestamptz default now());
+create table public.admin_review_automation_jobs(case_id uuid,fingerprint text,status text,lease_expires_at timestamptz);
+create table api_private.review_grouped_snapshot_rows(source_id uuid,needs_human boolean,queue_type text);
+create view public.source_staging as select id from public.ingestion_staging where review_status='pending_review' and disposition='pending';
+insert into public.admin_review_sources values('staging','source_staging',true);
+\ir ../../migrations/99991797528465_review_europlus_city_placeholders.sql
+
+insert into public.ingestion_staging(id,source_name,source_type,entity_type,target_table,raw_data,normalized_data,created_at)
+ select fixture_id('europlus-'||n),'europlus-fetish-calendar','europlus-fetish-calendar','event','events',
+  '{"city":"Berlin","kind":"event","review_reasons":["Event title absent; source cell contains city only"]}',
+  '{"location":{"city":"Berlin"},"dates":{"start":"2027-01-01"},"urls":["https://example.org/calendar"]}',
+  case when n='visible' then now() else now()-interval '2 days' end
+ from unnest(array['future','visible','named','other-feed','verified','reviewed','held','case-held','mixed','claimed','note']) n;
+update public.ingestion_staging set normalized_data=normalized_data||'{"title":"Named event"}' where id=fixture_id('europlus-named');
+update public.ingestion_staging set source_name='another-publisher' where id=fixture_id('europlus-other-feed');
+update public.ingestion_staging set normalized_data=normalized_data||'{"linked_source_verification":{"status":"confirmed"}}'
+ where id=fixture_id('europlus-verified');
+update public.ingestion_staging set reviewed_at=now() where id=fixture_id('europlus-reviewed');
+update public.ingestion_staging set enriched_data='{"metadata":{"manual_hold":true}}' where id=fixture_id('europlus-held');
+update public.ingestion_staging set review_notes='Check organizer before disposition' where id=fixture_id('europlus-note');
+insert into public.admin_review_cases(id,family,review_queue_type,case_key,item,members)
+ select fixture_id('case-europlus-'||n),'record','staging','staging:'||fixture_id('europlus-'||n),item,
+  case when n='mixed' then jsonb_build_array(item,'{"queue_type":"other"}'::jsonb) else jsonb_build_array(item) end
+ from unnest(array['visible','case-held','mixed','claimed']) n
+ cross join lateral (select jsonb_build_object('id',fixture_id('europlus-'||n),'queue_type','staging','risk','integrity',
+  'meta',case when n='case-held' then '{"manual_hold":true}'::jsonb else '{}'::jsonb end) item) cases;
+insert into public.admin_review_automation_jobs values(fixture_id('case-europlus-claimed'),'current','running',now()+interval '2 minutes');
+insert into api_private.review_grouped_snapshot_rows values(fixture_id('europlus-visible'),true,'staging');
+do $placeholders$
+declare result jsonb;
+begin
+ result:=api_private.retire_europlus_city_placeholders(100,true);
+ assert result->>'eligible'='2' and result->>'previously_visible'='1' and result->>'items_changed'='0',result::text;
+ assert not exists(select 1 from public.ingestion_staging where review_status<>'pending_review');
+ result:=api_private.retire_europlus_city_placeholders(1,false);
+ assert result->>'items_changed'='1' and result->>'previously_visible'='1',result::text;
+ assert (select disposition='rejected' and reviewed_by is null from public.ingestion_staging where id=fixture_id('europlus-visible'));
+ assert (select previous_value->'raw_data'=next_value->'raw_data' and previous_value->'normalized_data'=next_value->'normalized_data'
+  from public.admin_review_repairs where reason='europlus_city_only_capture:v1' and entity_id=fixture_id('europlus-visible'));
+ assert (select not active from public.admin_review_cases where id=fixture_id('case-europlus-visible'));
+ assert exists(select 1 from public.admin_review_repairs where entity_id=fixture_id('case-europlus-visible')
+  and reason='europlus_city_only_case:v1' and next_value->>'active'='false');
+ assert api_private.retire_europlus_city_placeholders(100,false)->>'items_changed'='1';
+ assert api_private.retire_europlus_city_placeholders(100,false)->>'items_changed'='0';
+ update public.ingestion_staging set normalized_data=normalized_data||'{"title":"New title only"}' where id=fixture_id('europlus-visible');
+ assert (select disposition='rejected' from public.ingestion_staging where id=fixture_id('europlus-visible'));
+ update public.ingestion_staging set raw_data=(raw_data-'review_reasons')||'{"name":"Confirmed title"}' where id=fixture_id('europlus-visible');
+ assert (select review_status='pending_review' and disposition='pending' and reviewed_at is null and target_record_id is null
+  and ai_validation_status='needs_review' from public.ingestion_staging where id=fixture_id('europlus-visible'));
+ assert (select bool_and(review_status='pending_review') from public.ingestion_staging where id in
+  (select fixture_id('europlus-'||n) from unnest(array['named','other-feed','verified','reviewed','held','case-held','mixed','claimed','note']) n));
+ assert not has_function_privilege('authenticated','api_private.retire_europlus_city_placeholders(integer,boolean)','execute');
+ assert (select schedule='*/5 * * * *' from cron.job where jobname='review_europlus_city_placeholders');
+ raise notice 'Europlus city-only captures: visible cases first, reviewed and sourced rows protected, raw data retained, new named evidence reopens';
+end $placeholders$;
 rollback;
