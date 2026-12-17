@@ -76,19 +76,19 @@ export const SEARCH_TYPE_CONFIG: Record<string, SearchTypeConfig> = {
     views: ['list', 'grid', 'map'],
     defaultView: 'list',
     sorts: ['relevance', 'distance'],
-    filters: ['category', 'targetGroups', 'geo', 'featured'],
+    filters: ['category', 'geo', 'featured'],
   },
   event: {
     views: ['list', 'grid', 'calendar', 'map'],
     defaultView: 'calendar',
     sorts: ['relevance', 'date_asc', 'date_desc', 'distance'],
-    filters: ['date', 'price', 'free', 'targetGroups', 'category', 'geo'],
+    filters: ['date', 'free', 'targetGroups', 'category', 'geo'],
   },
   marketplace: {
     views: ['grid', 'list'],
     defaultView: 'grid',
     sorts: ['relevance', 'price_asc', 'price_desc'],
-    filters: ['price', 'free', 'category'],
+    filters: ['price'],
   },
   news: {
     views: ['list', 'grid'],
@@ -100,7 +100,7 @@ export const SEARCH_TYPE_CONFIG: Record<string, SearchTypeConfig> = {
     views: ['list', 'grid'],
     defaultView: 'list',
     sorts: ['relevance'],
-    filters: ['category'],
+    filters: [],
   },
   city: {
     views: ['list', 'map'],
@@ -133,16 +133,46 @@ export const SEARCH_TYPE_CONFIG: Record<string, SearchTypeConfig> = {
     filters: ['category', 'geo', 'featured'],
   },
   festival: {
-    views: ['list', 'grid', 'calendar', 'map'],
+    views: ['list', 'grid', 'calendar'],
     defaultView: 'list',
-    sorts: ['relevance', 'date_asc', 'date_desc', 'distance'],
-    filters: ['category', 'date', 'geo', 'featured'],
+    sorts: ['relevance', 'date_asc', 'date_desc'],
+    filters: ['category', 'date', 'geo'],
   },
   queer_village: {
     views: ['list', 'grid', 'map'],
     defaultView: 'list',
     sorts: ['relevance', 'distance'],
-    filters: ['category', 'targetGroups', 'geo'],
+    filters: ['geo'],
+  },
+  milestone: {
+    views: ['list', 'grid'],
+    defaultView: 'list',
+    sorts: ['relevance', 'date_desc', 'date_asc'],
+    filters: ['category', 'date', 'geo'],
+  },
+  organization: {
+    views: ['list', 'grid', 'map'],
+    defaultView: 'list',
+    sorts: ['relevance', 'distance'],
+    filters: ['geo'],
+  },
+  guide: {
+    views: ['list', 'grid'],
+    defaultView: 'list',
+    sorts: ['relevance'],
+    filters: ['category'],
+  },
+  landmark: {
+    views: ['list', 'map'],
+    defaultView: 'list',
+    sorts: ['relevance', 'distance'],
+    filters: ['geo'],
+  },
+  group: {
+    views: ['list'],
+    defaultView: 'list',
+    sorts: ['relevance'],
+    filters: [],
   },
 };
 

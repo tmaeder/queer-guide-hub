@@ -540,7 +540,7 @@ export default function SearchResults() {
             {/* Controls bar */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-y border-border-hairline py-2">
               <div className="flex items-center gap-2">
-                {!showOverview && (
+                {!showOverview && availableSorts.length > 1 && (
                   <Select value={effectiveSort} onValueChange={handleSortChange}>
                     <SelectTrigger className="w-[170px]" aria-label={t('search.sortBy', 'Sort')}>
                       <SelectValue />
@@ -548,12 +548,18 @@ export default function SearchResults() {
                     <SelectContent className="z-50">
                       {availableSorts.map((s) => {
                         const meta = SORT_META[s];
+                        const publicationOrder = activeScope === 'news' || activeScope === 'milestone';
+                        const label = publicationOrder && s === 'date_asc'
+                          ? t('search.sort.oldestFirst', 'Oldest first')
+                          : publicationOrder && s === 'date_desc'
+                            ? t('search.sort.newestFirst', 'Newest first')
+                            : t(meta.labelKey, meta.label);
                         const Icon = meta.Icon;
                         return (
                           <SelectItem key={s} value={s}>
                             <span className="inline-flex items-center gap-2">
                               <Icon className="h-3.5 w-3.5" />
-                              {t(meta.labelKey, meta.label)}
+                              {label}
                             </span>
                           </SelectItem>
                         );
