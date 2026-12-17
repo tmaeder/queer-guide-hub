@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +17,69 @@ interface Contact {
   source: string;
   confirmed_at: string | null;
 }
-export function EmailContacts() {
+interface TimelineEvent {
+  id?: string;
+  kind?: string;
+  action?: string;
+  occurred_at?: string;
+  created_at?: string;
+  source?: string;
+}
+
+async function loadHistory(id: string): Promise<TimelineEvent[]> {
+  const { data, error } = await supabase.functions.invoke(
+    `email-admin?resource=timeline&id=${encodeURIComponent(id)}`,
+    { method: 'GET' },
+  );
+  if (error || !Array.isArray(data?.events)) throw new Error('Contact history could not load.');
+  return data.events;
+}
+
+function ContactHistory({ label, events }: { label: string; events: TimelineEvent[] }) {
+  return (
+    <section className="space-y-4 border-t border-border pt-6" aria-label="Contact history">
+      <h3 className="break-all font-semibold">{label}</h3>
+      {!events.length ? (
+        <p className="text-sm">No retained events for this contact.</p>
+      ) : (
+        <ul className="space-y-2 text-sm">
+          {events.map((event, index) => (
+            <li key={event.id ?? String(index)}>
+              {event.occurred_at || event.created_at
+                ? new Date(event.occurred_at ?? event.created_at!).toLocaleString()
+                : 'Time unavailable'}{' '}
+              · {event.kind ?? event.action ?? 'Recorded event'}
+              {event.source ? ` · ${event.source}` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function EmailContacts({ subscriberId }: { subscriberId?: string } = {}) {
+  return subscriberId ? <LinkedSubscriberHistory id={subscriberId} /> : <EmailContactsDirectory />;
+}
+
+function LinkedSubscriberHistory({ id }: { id: string }) {
+  const { user } = useAuth();
+  const query = useQuery({
+    queryKey: ['admin-email', user?.id, 'subscriber-history', id],
+    enabled: !!user,
+    queryFn: () => loadHistory(id),
+  });
+  if (query.isPending) return <p role="status">Loading subscriber history…</p>;
+  if (query.isError)
+    return (
+      <Button variant="outline" onClick={() => void query.refetch()}>
+        Retry subscriber history
+      </Button>
+    );
+  return <ContactHistory label="Linked subscriber history" events={query.data} />;
+}
+
+function EmailContactsDirectory() {
   const [contacts, setContacts] = useState<Contact[]>([]),
     [after, setAfter] = useState<string | null>(null),
     [next, setNext] = useState<string | null>(null),
@@ -30,14 +94,7 @@ export function EmailContacts() {
     [notice, setNotice] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<{
     email: string;
-    events: {
-      id?: string;
-      kind?: string;
-      action?: string;
-      occurred_at?: string;
-      created_at?: string;
-      source?: string;
-    }[];
+    events: TimelineEvent[];
   } | null>(null);
   const request = useRef(0),
     trace = useRef(0),
@@ -141,12 +198,9 @@ export function EmailContacts() {
     setTimeline(null);
     setError(null);
     try {
-      const r = await supabase.functions.invoke(`email-admin?resource=timeline&id=${contact.id}`, {
-        method: 'GET',
-      });
+      const events = await loadHistory(contact.id);
       if (sequence !== trace.current) return;
-      if (r.error || !Array.isArray(r.data?.events)) throw new Error('timeline');
-      setTimeline({ email: contact.email, events: r.data.events });
+      setTimeline({ email: contact.email, events });
     } catch {
       if (sequence === trace.current) setError('Contact history could not load.');
     }
@@ -239,24 +293,7 @@ export function EmailContacts() {
         </Button>
       </div>
       {timeline && (
-        <section className="space-y-4 border-t border-border pt-6" aria-label="Contact history">
-          <h3 className="break-all font-semibold">History for {timeline.email}</h3>
-          {!timeline.events.length ? (
-            <p className="text-sm">No retained events for this contact.</p>
-          ) : (
-            <ul className="space-y-2 text-sm">
-              {timeline.events.map((e, i) => (
-                <li key={e.id ?? String(i)}>
-                  {e.occurred_at || e.created_at
-                    ? new Date(e.occurred_at ?? e.created_at!).toLocaleString()
-                    : 'Time unavailable'}{' '}
-                  · {e.kind ?? e.action ?? 'Recorded event'}
-                  {e.source ? ` · ${e.source}` : ''}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <ContactHistory label={`History for ${timeline.email}`} events={timeline.events} />
       )}
       <details className="border-t border-border pt-6">
         <summary className="cursor-pointer font-semibold">Import pending contacts from CSV</summary>
