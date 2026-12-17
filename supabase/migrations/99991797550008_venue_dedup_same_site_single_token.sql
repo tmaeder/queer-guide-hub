@@ -75,6 +75,7 @@ do $patch$
 declare
   v_fn   constant regprocedure := 'api_private.venue_pair_auto_eligible(uuid,uuid,text)'::regprocedure;
   v_src  text;
+  v_code text;
   v_new  text;
   v_n    int;
   v_name_from constant text := $a$if public.dedup_despace(a->>'name')<>public.dedup_despace(b->>'name') and not ($a$;
@@ -82,18 +83,21 @@ declare
   v_ret_from  constant text := $a$return api_private.same_venue_premises(a,b) or$a$;
   v_ret_to    constant text := $a$return api_private.venue_same_site_corroborated(keep_id,drop_id) or api_private.same_venue_premises(a,b) or$a$;
 begin
-  v_src := pg_get_functiondef(v_fn);
-  if position('venue_same_site_corroborated' in v_src) > 0 then
+  v_src  := pg_get_functiondef(v_fn);
+  -- Assertions read the body with comments stripped; the replacements run on the raw
+  -- body, so each anchor must occur exactly once in BOTH.
+  v_code := regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g');
+  if position('venue_same_site_corroborated' in v_code) > 0 then
     raise notice 'venue_pair_auto_eligible already carries the same-site rule; skipping patch';
     return;
   end if;
 
-  v_n := (length(v_src) - length(replace(v_src, v_name_from, ''))) / length(v_name_from);
-  if v_n <> 1 then
+  v_n := (length(v_code) - length(replace(v_code, v_name_from, ''))) / length(v_name_from);
+  if v_n <> 1 or (length(v_src) - length(replace(v_src, v_name_from, ''))) / length(v_name_from) <> 1 then
     raise exception 'venue_pair_auto_eligible name-gate anchor found % times, expected 1', v_n;
   end if;
-  v_n := (length(v_src) - length(replace(v_src, v_ret_from, ''))) / length(v_ret_from);
-  if v_n <> 1 then
+  v_n := (length(v_code) - length(replace(v_code, v_ret_from, ''))) / length(v_ret_from);
+  if v_n <> 1 or (length(v_src) - length(replace(v_src, v_ret_from, ''))) / length(v_ret_from) <> 1 then
     raise exception 'venue_pair_auto_eligible premises anchor found % times, expected 1', v_n;
   end if;
 
@@ -128,7 +132,9 @@ end $merge$;
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('api_private.venue_pair_auto_eligible(uuid,uuid,text)'::regprocedure);
+  v_src text := regexp_replace(
+    pg_get_functiondef('api_private.venue_pair_auto_eligible(uuid,uuid,text)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('and not api_private.venue_same_site_corroborated(keep_id,drop_id) and not (' in v_src) = 0 then
     raise exception 'P1 failed: the name gate does not accept a same-site pair';
