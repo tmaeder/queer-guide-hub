@@ -55,6 +55,7 @@ as $function$
       'id', d.doc_id, 'entityId', d.entity_id, 'type', d.entity_type,
       'title', left(d.title, 400), 'description', left(d.description, 350),
       'city', d.city, 'country', d.country, 'slug', d.slug, 'imageUrl', d.image_url,
+      'city_population', city.population,
       'category', d.facets->>'category', 'tags', d.facets->'tags',
       'target_groups', d.facets->'target_groups', 'is_featured', d.is_featured,
       'featured', d.is_featured, 'is_free', d.is_free, 'price_min', d.price_min, 'price_max', d.price_max,
@@ -69,7 +70,8 @@ as $function$
     )) end
   from claimed c left join public.search_documents d on d.doc_id = c.doc_id
     and d.entity_type <> 'probe' and d.safety_gated is false and d.closed_at is null and d.title <> ''
-    and coalesce(d.liveness_status, '') not in ('dead', 'cancelled', 'dead_link', 'sold_out');
+    and coalesce(d.liveness_status, '') not in ('dead', 'cancelled', 'dead_link', 'sold_out')
+  left join public.cities city on d.entity_type = 'city' and city.id = d.entity_id;
 $function$;
 
 revoke all on function public.claim_typesense_search_changes() from public, anon, authenticated;
