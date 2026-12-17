@@ -1,6 +1,6 @@
 import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
-import { typesenseAutocomplete, typesenseSearch, typesenseTarget } from "./typesense";
+import { typesenseAutocomplete, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
 import { supportsStructuredFilters } from "./typesenseStructured";
 /**
@@ -89,6 +89,7 @@ export interface Env {
 	TYPESENSE_SYNC_KEY?: string;
 	TYPESENSE_RANKING_MODE?: string;
 	TYPESENSE_STRUCTURED_SEARCH?: string;
+	TYPESENSE_SEMANTIC_KEY?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -462,7 +463,17 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		const types = [...new Set([filters.type, ...(filters.types ?? [])]
 			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
 			.filter(Boolean))];
-		const result = await (typesense
+		const useHybrid = typesense?.structured && env.TYPESENSE_SEMANTIC_KEY && page === 0
+			&& !facetsOnly && !filters.distinct && (!filters.sort || filters.sort === "relevance") && groupBy !== "type"
+			&& new URL(request.url).searchParams.get("search_mode") === "hybrid";
+		const hybrid = useHybrid ? await (async () => {
+			const vector = await withBudget(
+				embed(env, q, { model: DEFAULT_EMBED_MODEL, waitUntil: (task) => ctx.waitUntil(task) }).catch(() => null),
+				900,
+			);
+			return vector && typesense ? typesenseHybrid(env, typesense, q, types, pilotFilters, hitsPerPage, vector) : null;
+		})().catch(() => null) : null;
+		const result = hybrid ?? await (typesense
 			? typesenseSearch(env, typesense, q, types, pilotFilters,
 				facetsOnly ? 1 : hitsPerPage, facetsOnly ? 0 : page, !facetsOnly && groupBy === "type", perType)
 			: algoliaSearch(env, algolia!, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType))
@@ -1295,19 +1306,24 @@ async function handleSimilar(request: Request, env: Env, cors: HeadersInit): Pro
 		content_types = r.value;
 	}
 
+	const includeGated = await isAuthenticatedRequest(request, env);
+	const typesense = includeGated ? null : typesenseTarget(request, env, false);
+	const neighbours = typesense
+		? await typesenseSimilar(env, typesense, entity_type, entity_id, content_types, limit).catch(() => [])
+		: [];
 	// Related neighbours via the unified search_documents knn (related_entities RPC):
 	// the seed lookup + liveness filtering happen server-side, and display fields
 	// are already on search_documents — so no separate seed fetch or display
 	// enrichment hop is needed. Mapped back to the legacy /similar shape
 	// ({ content_type, content_id, score, metadata }) so existing consumers
 	// (SimilarItems, SimilarCities) are unaffected.
-	const related = await relatedEntities(env, {
+	const related = neighbours.length ? neighbours : await relatedEntities(env, {
 		entityType: entity_type,
 		entityId: entity_id,
 		contentTypes: content_types,
 		limit,
 		// Safety layer: gated neighbours only for verified-authenticated callers.
-		includeGated: await isAuthenticatedRequest(request, env),
+		includeGated,
 	});
 	const results = related.map((r) => ({
 		content_type: r.type as string,
@@ -1327,7 +1343,7 @@ async function handleSimilar(request: Request, env: Env, cors: HeadersInit): Pro
 			thumbnail_url: (r.thumbnailUrl as string) ?? undefined,
 		},
 	}));
-	return json({ results }, 200, cors);
+	return json({ results }, 200, neighbours.length ? { ...cors, "X-Search-Backend": "typesense" } : cors);
 }
 
 // ─────────────────────────────────────────────

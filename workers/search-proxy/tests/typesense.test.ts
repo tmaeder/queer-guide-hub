@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
-import { PUBLIC_COLLECTION, typesenseAutocomplete, typesenseTarget, typesenseSearch } from "../src/typesense";
+import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseHybrid, typesenseSimilar, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
 import { advancedDocument } from "../src/typesenseStructured";
 
@@ -158,6 +158,53 @@ describe("NAS Typesense pilot", () => {
 		expect(response.status).toBe(200);
 		expect(response.headers.has("X-Search-Backend")).toBe(false);
 		await expect(response.json()).resolves.toMatchObject({ suggestions: [{ title: "Zurich" }] });
+	});
+
+	it("federates keyword and native hybrid search with an authoritative record join", async () => {
+		const relatedEntity = "00000000-0000-0000-0000-000000000002";
+		const relatedId = `city:${relatedEntity}`;
+		const related = { id: relatedId, entityId: relatedEntity, title: "Winterthur", type: "city" };
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) => Response.json({ results: [
+			{ hits: [{ document }], found: 1 },
+			{ hits: [
+				{ document: { [PUBLIC_COLLECTION]: document }, vector_distance: 0.03 },
+				{ document: { [PUBLIC_COLLECTION]: related }, vector_distance: 0.1 },
+			], found: 2 },
+		] }));
+		const validation = vi.fn(async () => Response.json([{ doc_id: id }, { doc_id: relatedId }]));
+		vi.stubGlobal("fetch", validation);
+		const configured = { ...env, TYPESENSE_SEMANTIC_KEY: "semantic", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const result = await typesenseHybrid(configured, { key: "lexical", collection: PUBLIC_COLLECTION, structured: true },
+			"Swiss city", ["city"], { country: "CH" }, 5, Array<number>(1024).fill(0.01));
+		expect(fetchNas).toHaveBeenCalledOnce();
+		const { headers, body } = fetchNas.mock.calls[0][1];
+		const { searches } = JSON.parse(String(body));
+		expect(headers).toMatchObject({ "x-typesense-api-key": "semantic" });
+		expect(searches.map((search: { collection: string }) => search.collection)).toEqual([PUBLIC_COLLECTION, SEMANTIC_COLLECTION]);
+		expect(searches[1].filter_by).toContain("$" + PUBLIC_COLLECTION + "(type:=[`city`] && country:=[`CH`,`ch`,`Switzerland`]");
+		expect(searches[1].exclude_fields).toBe("embedding");
+		expect(result).toMatchObject({ searchMode: "hybrid", totalHits: 1, relatedHits: [{ title: "Winterthur" }] });
+		expect(result?.relatedHits).toHaveLength(1);
+	});
+
+	it("uses the saved vector for similar records and rejects stale seed records before querying NAS", async () => {
+		const relatedId = "city:00000000-0000-0000-0000-000000000002";
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) => Response.json({ results: [{
+			hits: [{ document: { [PUBLIC_COLLECTION]: { ...document, id: relatedId, entityId: relatedId.slice(5) } } }],
+			found: 1,
+		}] }));
+		vi.stubGlobal("fetch", vi.fn()
+			.mockResolvedValueOnce(Response.json([{ doc_id: id }]))
+			.mockResolvedValueOnce(Response.json([{ doc_id: relatedId }]))
+			.mockResolvedValueOnce(Response.json([])));
+		const configured = { ...env, TYPESENSE_SEMANTIC_KEY: "semantic", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const target = { key: "lexical", collection: PUBLIC_COLLECTION };
+		await expect(typesenseSimilar(configured, target, "city", entityId, ["city"], 5))
+			.resolves.toMatchObject([{ objectID: relatedId.slice(5) }]);
+		const { searches } = JSON.parse(String(fetchNas.mock.calls[0][1].body));
+		expect(searches[0].vector_query).toBe(`embedding:([],id:city-${entityId},k:5,ef:64)`);
+		await expect(typesenseSimilar(configured, target, "city", entityId, ["city"], 5)).rejects.toThrow("unavailable");
+		expect(fetchNas).toHaveBeenCalledOnce();
 	});
 
 	it("syncs public upserts and removals and only acknowledges committed revisions", async () => {
