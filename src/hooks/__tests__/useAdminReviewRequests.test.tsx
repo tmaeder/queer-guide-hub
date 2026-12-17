@@ -39,7 +39,10 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 describe('review requests', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
   afterEach(() => vi.useRealTimers());
   it.each([
     ['worklist', false],
@@ -514,6 +517,44 @@ describe('review requests', () => {
       'get_admin_review_grouped_worklist',
       'get_admin_review_worklist',
     ]);
+  });
+  it('reuses the grouped read cooldown after a reload with a new query cache', async () => {
+    const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    let groupedTimeout = true;
+    mocks.rpc.mockImplementation((name: string) => ({
+      abortSignal: vi
+        .fn()
+        .mockResolvedValue(
+          name === 'get_admin_review_grouped_worklist' && groupedTimeout
+            ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
+            : { data: page, error: null },
+        ),
+    }));
+    const useWorklist = () =>
+      useAdminReview({ queues: null, search: '', scope: 'human', sort: 'priority', page: 1 });
+    const first = renderHook(useWorklist, { wrapper: Wrapper });
+    await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+    first.unmount();
+
+    groupedTimeout = false;
+    mocks.rpc.mockClear();
+    const reloaded = renderHook(useWorklist, { wrapper: Wrapper });
+    const summary = renderHook(() => useAdminReviewSummary(), { wrapper: Wrapper });
+    await waitFor(() => {
+      expect(reloaded.result.current.isSuccess).toBe(true);
+      expect(summary.result.current.isSuccess).toBe(true);
+    });
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_worklist',
+      'get_admin_review_work_summary',
+    ]);
+    reloaded.unmount();
+    summary.unmount();
+
+    sessionStorage.setItem('admin-review-grouped-read-retry-at:staff', String(Date.now() - 1));
+    const expired = renderHook(useWorklist, { wrapper: Wrapper });
+    await waitFor(() => expect(expired.result.current.isSuccess).toBe(true));
+    expect(mocks.rpc.mock.lastCall?.[0]).toBe('get_admin_review_grouped_worklist');
   });
   it('names queued guides and shares their batched records with the preview cache', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

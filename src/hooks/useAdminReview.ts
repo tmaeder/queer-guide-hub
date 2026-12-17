@@ -123,6 +123,36 @@ export interface ReviewFilters {
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
+
+const groupedReviewRetryKey = 'admin-review-grouped-read-retry-at';
+const groupedReviewCooldown = 5 * 60_000;
+
+function canReadGroupedReview(client: QueryClient, userId: string | undefined): boolean {
+  const now = Date.now();
+  const retryAt = client.getQueryData<number>([groupedReviewRetryKey, userId]);
+  if (retryAt !== undefined) return now >= retryAt;
+  if (!userId) return true;
+
+  try {
+    const stored = Number(sessionStorage.getItem(`${groupedReviewRetryKey}:${userId}`));
+    return !(stored > now && stored <= now + groupedReviewCooldown);
+  } catch {
+    return true;
+  }
+}
+
+function deferGroupedReview(client: QueryClient, userId: string | undefined) {
+  const retryAt = Date.now() + groupedReviewCooldown;
+  client.setQueryData([groupedReviewRetryKey, userId], retryAt);
+  if (!userId) return;
+
+  try {
+    sessionStorage.setItem(`${groupedReviewRetryKey}:${userId}`, String(retryAt));
+  } catch {
+    // The query cache still covers this page when session storage is unavailable.
+  }
+}
+
 // Leave time for the native read when grouped reads exceed the interactive budget.
 async function readGroupedReview<T>(
   read: (signal: AbortSignal) => PromiseLike<T>,
@@ -163,9 +193,7 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
         p_per_page: 50,
       };
       const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
-      const groupedRetryKey = ['admin-review-grouped-read-retry-at', user?.id];
-      const useGrouped =
-        isWorklist && Date.now() >= (qc.getQueryData<number>(groupedRetryKey) ?? 0);
+      const useGrouped = isWorklist && canReadGroupedReview(qc, user?.id);
       const read = (readSignal: AbortSignal) =>
         untypedSupabase
           .rpc(
@@ -181,7 +209,7 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
       // Keep cases usable during deployment or grouped-read timeouts. Selected
       // suggestions still open their full group; retry grouping after five minutes.
       if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
-        qc.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
+        deferGroupedReview(qc, user?.id);
         response = await untypedSupabase.rpc('get_admin_review_worklist', args).abortSignal(signal);
       }
       const { data: rawData, error } = response;
@@ -613,15 +641,15 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  const groupedRetryKey = ['admin-review-grouped-read-retry-at', queryKey[1]];
-  const useGrouped = Date.now() >= (client.getQueryData<number>(groupedRetryKey) ?? 0);
+  const userId = typeof queryKey[1] === 'string' ? queryKey[1] : undefined;
+  const useGrouped = canReadGroupedReview(client, userId);
   const read = (readSignal: AbortSignal) =>
     untypedSupabase
       .rpc(useGrouped ? 'get_admin_review_grouped_summary' : 'get_admin_review_work_summary')
       .abortSignal(readSignal);
   let response = useGrouped ? await readGroupedReview(read, signal) : await read(signal);
   if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
-    client.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
+    deferGroupedReview(client, userId);
     response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
   }
   const { data, error } = response;
