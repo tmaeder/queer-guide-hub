@@ -118,3 +118,20 @@ entity types as arguments to resume only unfinished types. Set
 `ALGOLIA_SUPABASE_WORKDIR` if the linked checkout is elsewhere. The seeder is
 for an initial snapshot and interrupted retries. It does not prune an existing
 index.
+
+## NAS Typesense pilot
+
+Open `https://queer.guide/search?q=zurich&search_engine=typesense` to opt in for
+the current tab. Open the same URL with `search_engine=postgres` to switch back.
+Postgres also handles empty, unavailable, unsupported, and stale pilot results.
+
+The Worker uses the `TYPESENSE_NAS` VPC Service binding over a dedicated
+Cloudflare Tunnel to the Typesense container. `TYPESENSE_PILOT` contains the
+collection-scoped search key and an ISO expiration in JSON. Delete the secret to
+disable the pilot for everyone. The NAS serves no public Typesense endpoint.
+
+Run `node workers/search-proxy/seed-typesense.mjs` with `TYPESENSE_URL` set to a
+private administration connection, `TYPESENSE_ADMIN_KEY` set to its admin key,
+and `ALGOLIA_BROWSE_KEY` set to a key with browse access to the Algolia pilot.
+Set `TYPESENSE_SEARCH_KEY_FILE` to create a search-only key in a new local file.
+The seeder copies the exact Algolia snapshot and upserts its stable record IDs.
