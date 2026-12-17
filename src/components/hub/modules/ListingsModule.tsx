@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
@@ -428,7 +428,15 @@ function OwnedListingEditor({ claim, onClose }: { claim: ListingOwnerClaim; onCl
   );
 }
 
-function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review?: boolean }) {
+function ClaimCard({
+  claim,
+  review = false,
+  crm = false,
+}: {
+  claim: ListingOwnerClaim;
+  review?: boolean;
+  crm?: boolean;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -446,6 +454,18 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
       {claim.review_notes && <p>{claim.review_notes}</p>}
       {review ? (
         <>
+          {crm && (
+            <div className="flex flex-wrap gap-4">
+              <Link className="underline" to={`/admin/postfach?view=crm&member=${claim.user_id}`}>
+                Claimant relationship
+              </Link>
+              {claim.entity_type === 'organizations' && (
+                <Link className="underline" to={`/admin/postfach?view=crm&org=${claim.entity_id}`}>
+                  Business relationship
+                </Link>
+              )}
+            </div>
+          )}
           {claim.listing_slug ? (
             <LocalizedLink
               className="underline"
@@ -473,45 +493,51 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
             {t('ownership.evidence', 'Review official evidence')}
           </a>
           <p className="whitespace-pre-wrap break-words">{claim.evidence_notes}</p>
-          <label className="grid gap-2">
-            {t('ownership.reviewNotes', 'Verification findings / reason')}
-            <Textarea
-              minLength={10}
-              maxLength={4000}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-            />
-          </label>
-          <p className="text-sm text-muted-foreground">
-            {t(
-              'ownership.reviewHelp',
-              'Independently confirm the claimant controls the listing using its official contact details. Record what you verified. Never approve your own claim.',
-            )}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {(claim.status === 'pending'
-              ? (['verified', 'rejected'] as const)
-              : (['revoked'] as const)
-            ).map((decision) => (
-              <Button
-                key={decision}
-                variant={decision === 'verified' ? 'default' : 'outline'}
-                disabled={
-                  action.isPending || notes.trim().length < 10 || claim.user_id === user?.id
-                }
-                onClick={() =>
-                  action.mutate({ kind: 'review', claimId: claim.id, decision, notes })
-                }
-              >
+          {(claim.status === 'pending' || claim.status === 'verified') && (
+            <>
+              <label className="grid gap-2">
+                {t('ownership.reviewNotes', 'Verification findings / reason')}
+                <Textarea
+                  minLength={10}
+                  maxLength={4000}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
+              <p className="text-sm text-muted-foreground">
                 {t(
-                  `ownership.decisions.${decision}`,
-                  { verified: 'Verify owner', rejected: 'Decline claim', revoked: 'Revoke access' }[
-                    decision
-                  ],
+                  'ownership.reviewHelp',
+                  'Independently confirm the claimant controls the listing using its official contact details. Record what you verified. Never approve your own claim.',
                 )}
-              </Button>
-            ))}
-          </div>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(claim.status === 'pending'
+                  ? (['verified', 'rejected'] as const)
+                  : (['revoked'] as const)
+                ).map((decision) => (
+                  <Button
+                    key={decision}
+                    variant={decision === 'verified' ? 'default' : 'outline'}
+                    disabled={
+                      action.isPending || notes.trim().length < 10 || claim.user_id === user?.id
+                    }
+                    onClick={() =>
+                      action.mutate({ kind: 'review', claimId: claim.id, decision, notes })
+                    }
+                  >
+                    {t(
+                      `ownership.decisions.${decision}`,
+                      {
+                        verified: 'Verify owner',
+                        rejected: 'Decline claim',
+                        revoked: 'Revoke access',
+                      }[decision],
+                    )}
+                  </Button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -567,12 +593,17 @@ function ClaimCard({ claim, review = false }: { claim: ListingOwnerClaim; review
   );
 }
 
-export function ListingsModule({ review = false }: { review?: boolean }) {
+export function ListingsModule({
+  review = false,
+  crm = false,
+}: {
+  review?: boolean;
+  crm?: boolean;
+}) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { isAdmin, loading: rolesLoading } = useAdminRoles();
   const [page, setPage] = useState(0);
-  const query = useListingOwnership(review && isAdmin, page);
   const type = params.get('type');
   const id = params.get('id');
   const name = params.get('name') ?? t('ownership.selected', 'Selected listing');
@@ -582,6 +613,13 @@ export function ListingsModule({ review = false }: { review?: boolean }) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
       ? { type, id }
       : null;
+  const status = params.get('status') ?? 'all';
+  const query = useListingOwnership(
+    review && isAdmin,
+    page,
+    crm ? { status, target } : undefined,
+    !review || isAdmin,
+  );
   const targetClaim = query.data?.find(
     (claim) => claim.entity_type === type && claim.entity_id === id,
   );
@@ -606,7 +644,37 @@ export function ListingsModule({ review = false }: { review?: boolean }) {
         </LocalizedLink>
       )}
       {review && !rolesLoading && isAdmin && <ClaimOutreachPanel />}
-      {query.isPending && <p role="status">{t('ownership.loading', 'Loading listings…')}</p>}
+      {crm && isAdmin && (
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="text-sm">
+            Claim status{' '}
+            <select
+              value={status}
+              className="rounded-element border border-input bg-background p-2"
+              onChange={(event) => {
+                const next = new URLSearchParams(params);
+                next.set('status', event.target.value);
+                setPage(0);
+                setParams(next);
+              }}
+            >
+              {['all', 'pending', 'verified', 'rejected', 'revoked', 'withdrawn'].map((value) => (
+                <option key={value} value={value}>
+                  {value === 'all' ? 'All statuses' : value}
+                </option>
+              ))}
+            </select>
+          </label>
+          {target && (
+            <Link to="/admin/postfach?view=crm&section=claims" className="text-sm underline">
+              All ownership claims
+            </Link>
+          )}
+        </div>
+      )}
+      {query.isPending && (!review || rolesLoading || isAdmin) && (
+        <p role="status">{t('ownership.loading', 'Loading listings…')}</p>
+      )}
       {query.error && (
         <div role="alert">
           {query.error.message}{' '}
@@ -629,14 +697,16 @@ export function ListingsModule({ review = false }: { review?: boolean }) {
         <p>
           {t(
             review ? 'ownership.reviewEmpty' : 'ownership.empty',
-            review
+            review && !crm
               ? 'No claims awaiting review or currently verified.'
               : 'No ownership claims yet.',
           )}
         </p>
       )}
       {(!review || (!rolesLoading && isAdmin)) &&
-        query.data?.map((claim) => <ClaimCard key={claim.id} claim={claim} review={review} />)}
+        query.data?.map((claim) => (
+          <ClaimCard key={claim.id} claim={claim} review={review} crm={crm} />
+        ))}
       {(page > 0 || query.data?.length === 50) && (
         <nav aria-label={t('ownership.pages', 'Listing pages')} className="flex gap-2">
           <Button

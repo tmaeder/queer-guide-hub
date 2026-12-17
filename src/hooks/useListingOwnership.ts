@@ -4,16 +4,30 @@ import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import type { ListingOwnerClaim, OwnedListing, OwnerListingType } from '@/lib/listingOwnership';
 
-export function useListingOwnership(review = false, page = 0) {
+export function useListingOwnership(
+  review = false,
+  page = 0,
+  filters?: {
+    status: string;
+    target: { type: OwnerListingType; id: string } | null;
+  },
+  enabled = true,
+) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ['listing-ownership', user?.id, review, page],
-    enabled: Boolean(user),
+    queryKey: ['listing-ownership', user?.id, review, page, filters],
+    enabled: Boolean(user) && enabled,
     queryFn: async () => {
       let query = untypedFrom('listing_owner_claims').select('*');
-      query = review ? query.in('status', ['pending', 'verified']) : query.eq('user_id', user!.id);
+      if (!review) query = query.eq('user_id', user!.id);
+      else if (!filters) query = query.in('status', ['pending', 'verified']);
+      else {
+        if (filters.status !== 'all') query = query.eq('status', filters.status);
+        if (filters.target)
+          query = query.eq('entity_type', filters.target.type).eq('entity_id', filters.target.id);
+      }
       if (review) query = query.order('status', { ascending: true });
-      query = query.order('created_at', { ascending: false });
+      query = query.order('created_at', { ascending: false }).order('id');
       const { data, error } = await query.range(page * 50, page * 50 + 49);
       if (error) throw new Error(error.message);
       const claims = (data ?? []) as unknown as ListingOwnerClaim[];

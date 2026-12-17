@@ -50,7 +50,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { KnowledgeEditorialPanel } from './KnowledgeEditorialPanel';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -437,6 +437,16 @@ function CMSEditorBody({
           onRequestChanges={handleRequestChanges}
           isTransitioning={isTransitioning}
         />
+
+        {isAdmin && contentType === 'organizations' && itemId && (
+          <div className="flex justify-end border-b border-border bg-background px-4 py-1">
+            <Button asChild variant="ghost" size="sm">
+              <Link to={`/admin/postfach?view=crm&org=${encodeURIComponent(itemId)}`}>
+                CRM relationship
+              </Link>
+            </Button>
+          </div>
+        )}
 
         {/* ── Progress bar ─────────────────────────────────────── */}
         <div className="relative h-[3px] bg-border">
