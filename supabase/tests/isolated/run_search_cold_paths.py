@@ -126,6 +126,40 @@ with tempfile.TemporaryDirectory(prefix='qg-cold-search-') as tmp:
         hybrid_checks = (ROOT/'supabase/tests/isolated/search_keyword_reuse_assertions.sql').read_text()
         sql(reuse+hybrid_checks+reuse+hybrid_checks)
         print('PASS: 92 actual hybrid SQL result cases, FTS/fuzzy/vector admission, filters, browse, ranking, paging and unchanged security')
+        broad = next((ROOT/'supabase/migrations').glob('*_search_rank_broad_phrases.sql')).read_text()
+        sql('begin;' + broad + hybrid_checks + 'rollback;')
+        sql("""
+insert into search_documents(entity_id, doc_id, entity_type, title, search_tsv, quality_score,
+    safety_gated, closed_at)
+select md5('broad-' || i)::uuid, 'venue:' || md5('broad-' || i), 'venue',
+       case i when 1 then 'Orchid Gathering' when 2 then 'Orchid Gathering Tonight'
+         when 3 then 'Orchid Gathering gated' when 4 then 'Orchid Gathering closed'
+         else 'Other venue ' || i end,
+       to_tsvector('simple', case when i > 4 then repeat('orchid gathering ', 8)
+         else 'orchid gathering' end),
+       i, i = 3, case when i = 4 then now() end
+from generate_series(1, 2100) i;
+create table broad_control as select
+  api_private.search_hybrid('orchid gathering', p_content_types => array['venue'], p_limit => 3) scoped,
+  api_private.search_hybrid('orchid gathering', p_sort => 'trust', p_limit => 3) sorted;
+""")
+        sql(broad + broad + """
+do $$declare result jsonb; paged jsonb; begin
+  result := api_private.search_hybrid('orchid gathering', p_limit => 3);
+  paged := api_private.search_hybrid('orchid gathering', p_limit => 1, p_offset => 1);
+  if (result->>'total')::int <> 2098 or (result->'hits'->0->>'title') <> 'Orchid Gathering'
+     or (result->'hits'->1->>'title') <> 'Orchid Gathering Tonight'
+     or paged->'hits'->0 is distinct from result->'hits'->1 then
+    raise exception 'Broad phrase ranking changed visibility, total, or paging: %', result;
+  end if;
+  if exists(select 1 from broad_control where scoped is distinct from
+      api_private.search_hybrid('orchid gathering', p_content_types => array['venue'], p_limit => 3)
+    or sorted is distinct from api_private.search_hybrid('orchid gathering', p_sort => 'trust', p_limit => 3)) then
+    raise exception 'Broad phrase ranking changed scoped or explicit-sort results';
+  end if;
+end$$;
+""")
+        print('PASS: broad phrase ranking, visible count, paging, and unchanged scoped and sorted search')
     finally:
         subprocess.run(control+['-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 print('PASS: cold-buffer pruning, unchanged production autocomplete results/security, gated filtering and migration idempotency')
