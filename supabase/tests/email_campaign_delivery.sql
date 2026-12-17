@@ -9,7 +9,7 @@ declare admin constant uuid:='a1688100-0000-4000-8000-000000000001';
   html constant text:='<html><body><p>Newsletter</p></body></html>';
   content constant text:='Newsletter';
   base constant text:='https://example.invalid/functions/v1/email-subscriptions';
-  c uuid; a uuid; result jsonb; row public.email_outbox; other public.email_outbox; token text;
+  c uuid; a uuid; result jsonb; audience jsonb; row public.email_outbox; other public.email_outbox; token text;
 begin
   insert into public.email_subscribers(email,status,topics,source,consent_version,confirmed_at) values
     ('campaign-first@example.invalid','subscribed',array['newsletter'],'fixture','v1',now()),
@@ -18,6 +18,9 @@ begin
     ('campaign-pending@example.invalid','pending',array['newsletter'],'fixture','v1',null),
     ('campaign-different-topic@example.invalid','subscribed',array['events'],'fixture','v1',now()),
     ('campaign-no-confirmation@example.invalid','subscribed',array['newsletter'],'fixture','v1',null);
+  assert public.email_audience_count('newsletter',null)=3,'Unconfirmed address counted in campaign preview';
+  assert (public.email_segment_preview('{"field":"status","op":"eq","value":"subscribed"}','newsletter')->>'eligible')::int=3,
+    'Unconfirmed address counted in saved audience preview';
   c:=(public.email_campaign_save('{"name":"Campaign","template_key":"campaign-fixture","topic":"newsletter"}',admin)->>'id')::uuid;
   begin
     perform public.email_campaign_launch(c,1,admin,'Newsletter',html,content,'newsletter@queer.guide',base);
@@ -33,6 +36,12 @@ begin
   end;
   a:=public.email_campaign_snapshot_begin(c,1,admin);
   perform public.email_campaign_snapshot_batch(a);
+  audience:=public.email_campaign_audience_report(c)->0;
+  assert (audience->>'eligible_at_capture')::int=3,'Unconfirmed address counted in campaign snapshot';
+  assert (audience->'excluded'->>'pending_confirmation')::int=1,'Unconfirmed address missing its exclusion reason';
+  assert exists(select 1 from jsonb_array_elements(audience->'sample') member
+    where member->>'email'='campaign-no-confirmation@example.invalid'
+      and member->>'captured_reason'='pending_confirmation' and member->>'current_reason'='pending_confirmation');
   insert into public.email_suppressions(email,reason) values ('campaign-third@example.invalid','hard_bounce');
   result:=public.email_campaign_launch(c,1,admin,'Newsletter',html,content,'newsletter@queer.guide',base);
   assert (result->>'queued_count')::int=2,'Only current confirmed and unsuppressed subscribers may queue';
