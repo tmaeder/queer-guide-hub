@@ -99,7 +99,7 @@ grant execute on function public.search_detect_city(text) to service_role;
 
 comment on function public.search_detect_city(text) is
   'City named in a search query that the results should be restricted to, or NULL. '
-  'See migration 99991797493321. Called by workers/search-proxy.';
+  'See migration 99991797505761. Called by workers/search-proxy.';
 
 do $verify$
 declare v text;

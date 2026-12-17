@@ -117,7 +117,7 @@ async function callRpc<T>(env: Env, fn: string, args: Record<string, unknown>, t
 
 /**
  * The city a search should be restricted to, from `search_detect_city`
- * (migration 99991797493321): a city title that ends the query or follows
+ * (migration 99991797505761): a city title that ends the query or follows
  * "in", with >= 10 venues and some other word left over. NULL otherwise.
  * Deterministic and LLM-free, so it fires on the first search of a query.
  * Fail-open: any error or a slow answer means "no city", never a failed search.
