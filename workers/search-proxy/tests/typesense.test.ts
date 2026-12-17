@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
 import { PUBLIC_COLLECTION, typesenseAutocomplete, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
+import { advancedDocument } from "../src/typesenseStructured";
 
 const entityId = "00000000-0000-0000-0000-000000000001";
 const id = `city:${entityId}`;
@@ -70,11 +71,77 @@ describe("NAS Typesense pilot", () => {
 		await typesenseSearch(configured, target, "lesbian bar", [], {}, 5, 0, false, 3);
 		await typesenseSearch(configured, target, "lesbian bar project", [], {}, 5, 0, false, 3);
 		await typesenseAutocomplete(configured, { ...target, tuned: false }, "zür", [], 5);
+		await typesenseSearch(configured, target, "Berlin", ["city"], {}, 5, 0, false, 3);
 		const queries = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
 		expect(queries[0]).toMatchObject({ max_candidates: 32, sort_by: expect.stringContaining("city_population:>=100000") });
 		expect(queries[1].sort_by).toContain("_eval(type:=venue)");
 		expect(queries[2].sort_by).not.toContain("_eval(type:=venue)");
 		expect(queries[3]).not.toHaveProperty("max_candidates");
+		expect(queries[4].sort_by).toContain("city_key:=`berlin` && city_population:>=1000000");
+	});
+
+	it("sorts and facets marketplace prices, event dates, and nearby venue hits", async () => {
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) =>
+			Response.json({ results: [{ hits: [], found: 0 }] }));
+		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const target = { key: "public-scope", collection: PUBLIC_COLLECTION, structured: true };
+		await typesenseSearch(configured, target, "*", ["marketplace"], { price_min: 5, price_max: 20, sort: "price_asc" }, 10, 0, false, 3);
+		await typesenseSearch(configured, target, "*", ["event"], { date_from: "2026-12-17", sort: "date_asc" }, 10, 0, false, 3);
+		await typesenseSearch(configured, target, "*", ["venue"], { lat: 52.52, lng: 13.4, radius: 5, sort: "distance" }, 10, 0, false, 3);
+		const [marketplace, event, nearby] = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
+		expect(marketplace.sort_by).toBe("search_price_min(missing_values:last):asc,_text_match:desc");
+		expect(marketplace.filter_by).toContain("search_price_high:>=5 && search_price_low:<=20");
+		expect(marketplace.facet_by).toBe("type,tags");
+		expect(event.filter_by).toContain(`search_end:>=${Date.parse("2026-12-17") / 1000}`);
+		expect(event.sort_by).toContain("search_start(missing_values:last):asc");
+		expect(nearby.filter_by).toContain("search_geo:(52.52,13.4,5 km)");
+		expect(nearby.sort_by).toContain("search_geo(52.52,13.4):asc");
+	});
+
+	it("handles bounding boxes across the date line and preserves zero distinct matches", async () => {
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) =>
+			Response.json({ results: [{ grouped_hits: [], found: 0 }] }));
+		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const result = await typesenseSearch(configured, { key: "public-scope", collection: PUBLIC_COLLECTION, structured: true },
+			"landmark", ["landmark"], { bounds: { south: -22, west: 178, north: -16, east: -178 }, distinct: true }, 10, 0, false, 3);
+		const { searches: [search] } = JSON.parse(String(fetchNas.mock.calls[0][1].body));
+		expect(search).toMatchObject({ group_by: "search_distinct", group_limit: 1 });
+		expect(search.filter_by).toContain("(search_geo:(-22,178,-22,180,-16,180,-16,178) || search_geo:(-22,-180,-22,-178,-16,-178,-16,-180))");
+		expect(result).toMatchObject({ totalHits: 0, hits: [] });
+	});
+
+	it("keeps category alternatives and scopes facets and synonyms to the content type", async () => {
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) => Response.json({
+			results: [
+				{ hits: [{ document }], found: 1, facet_counts: [{ field_name: "category", counts: [{ value: "bar", count: 1 }] }] },
+				{ hits: [], found: 2, facet_counts: [{ field_name: "category", counts: [{ value: "bookshop", count: 1 }] }] },
+			],
+		}));
+		vi.stubGlobal("fetch", vi.fn(async () => Response.json([{ doc_id: id }])));
+		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const result = await typesenseSearch(configured,
+			{ key: "public-scope", collection: PUBLIC_COLLECTION, structured: true, tuned: true },
+			"bookshop", ["venue"], { country: "DE", categories: ["bar"] }, 10, 0, false, 3);
+		const { searches: [main, options] } = JSON.parse(String(fetchNas.mock.calls[0][1].body));
+		expect(main).toMatchObject({
+			facet_by: "type,city,country,category,tags,is_featured",
+			synonym_sets: "qg-public-synonyms-v1,qg-venue-synonyms-v1",
+			filter_by: expect.stringContaining("country:=[`DE`,`de`,`Germany`]"),
+		});
+		expect(main.filter_by).toContain("category:=[`bar`]");
+		expect(options.filter_by).not.toContain("category:=");
+		expect(result?.facetDistribution).toMatchObject({ category: { bar: 1 }, category_options: { bookshop: 1 } });
+	});
+
+	it("indexes structured fields from source records without changing source values", () => {
+		const record = { title: " CafÉ ", type: "venue", city: "Zürich", country: "CH", _geoloc: { lat: 47.37, lng: 8.54 },
+			start_date: 100.2, price_min: 0, price_max: 24.99, trust_score: 9 };
+		advancedDocument(record);
+		expect(record).toMatchObject({
+			search_geo: [47.37, 8.54], search_start: 100, search_end: 101,
+			search_price_min: 0, search_price_low: 0, search_price_high: 24.99, search_trust: 9,
+			search_distinct: "venue\u001fcafe\u001fzurich\u001fch", title: " CafÉ ",
+		});
 	});
 
 	it("uses Postgres autocomplete if the NAS cannot be reached", async () => {
