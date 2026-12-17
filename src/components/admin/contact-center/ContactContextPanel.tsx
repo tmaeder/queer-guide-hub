@@ -27,7 +27,7 @@ export default function ContactContextPanel({
   onInsert,
 }: {
   ticket: ContactTicket;
-  onInsert: (text: string) => void;
+  onInsert?: (text: string) => void;
 }) {
   const [search, setSearch] = useState(
     ticket.source_type === 'contact' ? ticket.sender.split('<', 1)[0].trim() : '',
@@ -166,7 +166,7 @@ export default function ContactContextPanel({
                     >
                       {item.linked ? 'Unlink' : 'Link to ticket'}
                     </Button>
-                    {href && (
+                    {href && onInsert && (
                       <Button
                         size="sm"
                         variant="ghost"
