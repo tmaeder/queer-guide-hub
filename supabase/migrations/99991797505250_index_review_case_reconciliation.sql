@@ -1,4 +1,6 @@
 -- Restrict reconciliation to cases containing one of the changed source IDs.
+begin;
+
 set local lock_timeout = '5s';
 
 create index if not exists admin_review_active_member_ids
@@ -56,3 +58,5 @@ begin
   end loop;
 end
 $function$;
+
+commit;
