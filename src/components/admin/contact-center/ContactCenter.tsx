@@ -456,6 +456,7 @@ function TicketDetail({
   const { events, replies, note } = useContactConversation(ticket);
   const [noteBody, setNoteBody] = useState('');
   const [replyOpen, setReplyOpen] = useState(false);
+  const isSpam = ticket.status === 'spam';
   const [replyInitialText, setReplyInitialText] = useState('');
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_13rem]">
@@ -502,18 +503,24 @@ function TicketDetail({
           ) : (
             <AdminEmpty noun="replies" variant="inline" className="mt-2" />
           )}
-          <Button
-            className="mt-4"
-            disabled={!ticket.can_reply || replies.isPending || replies.isError}
-            onClick={() => setReplyOpen(true)}
-          >
-            <Mail className="mr-2 size-4" />
-            Reply to customer
-          </Button>
-          {!ticket.can_reply && (
-            <p className="mt-2 text-13 text-muted-foreground">
-              No reply address supplied. Use internal notes to track follow-up.
-            </p>
+          {isSpam ? (
+            <p className="mt-2 text-13 text-muted-foreground">Change the ticket status to reply.</p>
+          ) : (
+            <>
+              <Button
+                className="mt-4"
+                disabled={!ticket.can_reply || replies.isPending || replies.isError}
+                onClick={() => setReplyOpen(true)}
+              >
+                <Mail className="mr-2 size-4" />
+                Reply to customer
+              </Button>
+              {!ticket.can_reply && (
+                <p className="mt-2 text-13 text-muted-foreground">
+                  No reply address supplied. Use internal notes to track follow-up.
+                </p>
+              )}
+            </>
           )}
         </section>
         <section
@@ -587,7 +594,7 @@ function TicketDetail({
             </Button>
           </form>
         </section>
-        {replyOpen && (
+        {replyOpen && !isSpam && (
           <StaffReplyDialog
             ticketId={ticket.id}
             initialBody={replyInitialText}
@@ -699,10 +706,14 @@ function TicketDetail({
         </div>
         <ContactContextPanel
           ticket={ticket}
-          onInsert={(text) => {
-            setReplyInitialText(text);
-            setReplyOpen(true);
-          }}
+          onInsert={
+            isSpam
+              ? undefined
+              : (text) => {
+                  setReplyInitialText(text);
+                  setReplyOpen(true);
+                }
+          }
         />
       </aside>
     </div>

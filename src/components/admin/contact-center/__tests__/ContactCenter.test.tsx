@@ -170,6 +170,29 @@ describe('Contact center', () => {
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'resolved' } });
     expect(mocks.update).toHaveBeenCalledWith({ ticket, patch: { status: 'resolved' } });
   });
+  it('marks a ticket as spam through its status and opens the Spam view', () => {
+    mount();
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'spam' } });
+    expect(mocks.update).toHaveBeenCalledWith({ ticket, patch: { status: 'spam' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Spam/ }));
+    expect(mocks.center).toHaveBeenLastCalledWith(expect.objectContaining({ view: 'spam' }), null);
+  });
+  it('offers status changes while keeping replies closed on spam tickets', () => {
+    const center = mocks.center();
+    const spamTicket = { ...ticket, status: 'spam' };
+    mocks.center.mockReturnValue({
+      ...center,
+      list: { ...center.list, data: { ...center.list.data, tickets: [spamTicket] } },
+    });
+    mount('/admin/postfach?view=spam');
+    expect(screen.queryByRole('button', { name: 'Reply to customer' })).toBeNull();
+    expect(screen.getByLabelText('Status')).toHaveValue('spam');
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'resolved' } });
+    expect(mocks.update).toHaveBeenCalledWith({
+      ticket: spamTicket,
+      patch: { status: 'resolved' },
+    });
+  });
   it('URL-backed views and channel filters update query independently', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: /^Assigned to me/ }));

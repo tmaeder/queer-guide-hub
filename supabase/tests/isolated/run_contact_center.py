@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         sql = (ROOT / 'supabase/tests/isolated/contact_center_fixture.sql').read_text()
         sql += MIGRATION.read_text()
         sql += (ROOT / 'supabase/migrations/20261212153614_contact_center_search_assistance.sql').read_text() + (ROOT / 'supabase/migrations/20261212154434_contact_center_reply_reset_guard.sql').read_text()
+        sql += (ROOT / 'supabase/migrations/20261217085252_contact_center_spam.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center_search.sql').read_text()
         # Failed delivery must not fulfill the response target. Only accepted delivery does.
@@ -40,6 +41,6 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         result = subprocess.run(command, input=sql, text=True, capture_output=True)
         if result.returncode:
             raise AssertionError(result.stderr)
-        print('PASS: intake, routing, target, replay, assignment, stale writes, archive/restore, notes, search, rules, erasure, authorization, RLS, delivery transitions')
+        print('PASS: intake, routing, target, replay, assignment, stale writes, archive/restore, spam, notes, search, rules, erasure, authorization, RLS, delivery transitions')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', str(data), '-m', 'immediate', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
