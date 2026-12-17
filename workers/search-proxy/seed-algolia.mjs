@@ -76,7 +76,15 @@ async function recordsForType(type, limit) {
     ['db', 'query', '--linked', '--agent=no', '-o', 'json', '--workdir', workdir, sql],
     { env: { ...process.env, PGSSLMODE: 'require' }, maxBuffer: 80 * 1024 * 1024, timeout: 90000 },
   );
-  return JSON.parse(stdout);
+  // Supabase's CLI serializes numeric columns as strings.
+  return JSON.parse(stdout).map((record) => ({
+    ...record,
+    event_active_until: Number(record.event_active_until),
+    start_date: record.start_date === null ? null : Number(record.start_date),
+    end_date: record.end_date === null ? null : Number(record.end_date),
+    price_min: record.price_min === null ? null : Number(record.price_min),
+    price_max: record.price_max === null ? null : Number(record.price_max),
+  }));
 }
 
 const settingsTask = await algolia(`indexes/${index}/settings`, 'PUT', {
