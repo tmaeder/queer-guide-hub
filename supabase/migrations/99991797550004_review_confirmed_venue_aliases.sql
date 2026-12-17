@@ -150,6 +150,9 @@ begin
   where a.source=r.source_slug and a.label=r.venue_name and v.city_id=r.city_id and v.country_id=r.country_id
    and v.duplicate_of_id is null and v.closed_at is null and coalesce(v.closure_status,'open')='open'
    and v.review_status='approved' and v.seo_indexable and not coalesce(v.safety_gated,false)
+   and not(coalesce(r.before_event#>'{field_provenance,country_id}','{}') ?| array_remove(flags,'human_reviewed'))
+   and lower(coalesce(r.before_event#>>'{field_provenance,country_id,human_reviewed}','false'))<>'true'
+   and lower(coalesce(r.before_event#>>'{field_provenance,country_id,source}','')) not in('human','manual','admin','user','editorial')
    and coalesce(r.payload#>>'{normalized,title}',r.payload#>>'{raw,name}')=r.title
    and case when pg_input_is_valid(r.payload#>>'{normalized,dates,start}','timestamptz')
     then (r.payload#>>'{normalized,dates,start}')::timestamptz=r.start_date else false end
@@ -193,8 +196,10 @@ begin
      r.before_event-array['venue_id','updated_at','field_provenance','geo_linked_at']
     or (after_event->'geo_linked_at' is distinct from r.before_event->'geo_linked_at'
      and (after_event->>'geo_linked_at')::timestamptz is distinct from now())
-    or (after_event->'field_provenance')-'venue_id' is distinct from
-     coalesce(nullif(r.before_event->'field_provenance','null'::jsonb),'{}')-'venue_id'
+    or (after_event->'field_provenance')-array['venue_id','country_id'] is distinct from
+     coalesce(nullif(r.before_event->'field_provenance','null'::jsonb),'{}')-array['venue_id','country_id']
+    or after_event#>'{field_provenance,country_id}' is distinct from jsonb_build_object(
+     'source','venue','source_ref',link_id,'imported_at',now(),'method','foreign_key_derivation')
    then raise exception 'Venue link changed unrelated event fields';end if;
    insert into public.admin_review_repairs(entity_type,entity_id,reason,previous_value,next_value)
    values('event',r.event_id,'publisher_confirmed_venue:v1',r.before_event,after_event);
