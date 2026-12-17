@@ -14,6 +14,10 @@ id = "f54d40f6d0fa4c5680857dbb21971a02"
 binding = "SESSION_CACHE"
 id = "d3c4fcf5602545e28515d0a62ebea64c"
 
+[[vpc_services]]
+binding = "TYPESENSE_NAS"
+service_id = "01a283f4-a452-7662-aa86-8c6aef61a588"
+
 [vars]
 ALLOWED_ORIGINS = "https://queer.guide,https://www.queer.guide,http://localhost:3000"
 AI_GATEWAY_ACCOUNT_ID = "7aa3765cc5f50f2b681b782eb4a8d296"

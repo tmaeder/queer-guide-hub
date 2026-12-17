@@ -95,16 +95,16 @@ export function resetSearchCountForTests(): void {
 export function applySearchPilot(url: URL): void {
   if (typeof window === 'undefined') return;
   const choice = new URLSearchParams(window.location.search).get('search_engine');
+  let engine = choice;
   try {
-    if (choice === 'algolia') sessionStorage.setItem('search_engine', 'algolia');
+    if (choice === 'algolia' || choice === 'typesense')
+      sessionStorage.setItem('search_engine', choice);
     if (choice === 'postgres') sessionStorage.removeItem('search_engine');
-    if (!choice && sessionStorage.getItem('search_engine') === 'algolia') {
-      url.searchParams.set('search_engine', 'algolia');
-    }
+    if (!choice) engine = sessionStorage.getItem('search_engine');
   } catch {
     // Storage can be unavailable in privacy mode.
   }
-  if (choice === 'algolia') url.searchParams.set('search_engine', 'algolia');
+  if (engine === 'algolia' || engine === 'typesense') url.searchParams.set('search_engine', engine);
 }
 
 export async function searchReadFetch(

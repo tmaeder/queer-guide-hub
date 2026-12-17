@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { algoliaSearch, pilotKey, supportsPilotFilters } from "../src/algolia";
+import { algoliaSearch, pilotKey } from "../src/algolia";
+import { supportsPilotFilters } from "../src/pilotSearch";
 import worker, { type Env } from "../src/index";
 
 const env = {

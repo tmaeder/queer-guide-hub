@@ -1,4 +1,6 @@
-import { algoliaAutocomplete, algoliaSearch, pilotKey, supportsPilotFilters } from "./algolia";
+import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
+import { supportsPilotFilters } from "./pilotSearch";
+import { typesenseAutocomplete, typesensePilotKey, typesenseSearch } from "./typesense";
 /**
  * queer-guide-search-proxy v2
  * Personalized, multilingual hybrid search.
@@ -79,6 +81,8 @@ import { timingSafeEqual } from "../../_shared/timing-safe";
 import { quotaHeaders } from "./quota";
 
 export interface Env {
+	TYPESENSE_NAS?: Fetcher;
+	TYPESENSE_PILOT?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -426,16 +430,19 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const countable = page === 0 && !facetsOnly && request.headers.get("X-Search-Analytics") === "1" &&
 		new Headers(cors).get("X-Search-Session") === "v2";
 
-	const algoliaKey = pilotKey(request, env);
-	if (algoliaKey && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
+	const nasKey = typesensePilotKey(request, env);
+	const key = nasKey ?? pilotKey(request, env);
+	const backend = nasKey ? "typesense" : "algolia";
+	if (key && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
 		const pilotCity = await detectedCityP;
 		const pilotFilters = pilotCity ? { ...filters, city: pilotCity } : filters;
 		const types = [...new Set([filters.type, ...(filters.types ?? [])]
 			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
 			.filter(Boolean))];
-		const result = await algoliaSearch(env, algoliaKey, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
+		const search = nasKey ? typesenseSearch : algoliaSearch;
+		const result = await search(env, key, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
 			.catch((error: Error) => {
-				console.warn("Algolia pilot search", error.message);
+				console.warn(`${backend} pilot search`, error.message);
 				return null;
 			});
 		if (result) {
@@ -456,9 +463,9 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 				}, syntheticTrafficReason(request)).catch(() => void 0));
 			}
 			return json(
-				{ ...result, ...(pilotCity ? { cityFilter: pilotCity } : {}), processingTimeMS, debug: debug ? { backend: "algolia" } : undefined },
+				{ ...result, ...(pilotCity ? { cityFilter: pilotCity } : {}), processingTimeMS, debug: debug ? { backend } : undefined },
 				200,
-				{ ...cors, "X-Search-Backend": "algolia", ...(counted ? { [SEARCH_COUNTED_HEADER]: "1" } : {}) },
+				{ ...cors, "X-Search-Backend": backend, ...(counted ? { [SEARCH_COUNTED_HEADER]: "1" } : {}) },
 			);
 		}
 	}
@@ -1439,13 +1446,16 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 
 	const pgTypes = indexes.map((i) => INDEX_TO_PG_TYPE[i]).filter(Boolean) as string[];
 	// Safety layer: surface gated suggestions only to verified-authenticated callers.
-	const algoliaKey = pilotKey(request, env);
-	if (algoliaKey) {
-		const suggestions = await algoliaAutocomplete(env, algoliaKey, q, pgTypes, limit).catch((error: Error) => {
-			console.warn("Algolia pilot autocomplete", error.message);
+	const nasKey = typesensePilotKey(request, env);
+	const key = nasKey ?? pilotKey(request, env);
+	const backend = nasKey ? "typesense" : "algolia";
+	if (key) {
+		const autocomplete = nasKey ? typesenseAutocomplete : algoliaAutocomplete;
+		const suggestions = await autocomplete(env, key, q, pgTypes, limit).catch((error: Error) => {
+			console.warn(`${backend} pilot autocomplete`, error.message);
 			return [];
 		});
-		if (suggestions.length) return json({ suggestions }, 200, { ...cors, "X-Search-Backend": "algolia" });
+		if (suggestions.length) return json({ suggestions }, 200, { ...cors, "X-Search-Backend": backend });
 	}
 	const autocompleteAuthed = await isAuthenticatedRequest(request, env);
 	const started = Date.now();
