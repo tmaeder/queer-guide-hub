@@ -1,9 +1,12 @@
 import './index.css';
 import { healBootAssets } from './utils/assetHeal';
 import { installR2ImageGuard } from './lib/r2ImageGuard';
-import { preloadInitialRoute } from './initialRoute';
+import { prefetchInitialReviewLanding, preloadInitialRoute } from './initialRoute';
 
 installR2ImageGuard();
+void prefetchInitialReviewLanding(window.location.pathname, window.location.search).catch(() => {
+  // The mounted queue can still fetch the first page normally.
+});
 
 async function loadApplication() {
   try {

@@ -1,3 +1,29 @@
+export function isDefaultReviewLanding(pathname: string, search: string): boolean {
+  if (pathname !== '/admin' && pathname !== '/admin/') return false;
+  const params = new URLSearchParams(search);
+  return (
+    params.get('view') !== 'automation' &&
+    !['queue', 'family', 'q', 'scope', 'sort', 'page'].some((key) => params.has(key))
+  );
+}
+
+export async function prefetchInitialReviewLanding(pathname: string, search: string): Promise<void> {
+  if (!isDefaultReviewLanding(pathname, search)) return;
+
+  const [{ supabase }, { sessionNeedsMfa }, { getAppQueryClient }, { prefetchAdminReviewLanding }] =
+    await Promise.all([
+      import('./integrations/supabase/client'),
+      import('./lib/mfa'),
+      import('./utils/queryOptimizations'),
+      import('./hooks/adminReviewData'),
+    ]);
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error || !session?.user.id || sessionNeedsMfa(session)) return;
+
+  // The server authorizes the read while React loads and the admin route checks access.
+  await prefetchAdminReviewLanding(getAppQueryClient(), session.user.id);
+}
+
 /** Fetch the landing page alongside app startup, instead of after React mounts. */
 export function preloadInitialRoute(pathname: string): void {
   const path = pathname.replace(/^\/(en|es|fr|de|pt|it|ru|zh|ja|ko|ar)(?=\/|$)/, '') || '/';

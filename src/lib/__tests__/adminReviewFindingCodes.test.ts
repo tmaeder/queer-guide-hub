@@ -291,14 +291,13 @@ describe('the reader surfaces', () => {
  */
 describe('the admin review summary avoids a duplicate queue request', () => {
   const hook = readFileSync(join(process.cwd(), 'src/hooks/useAdminReview.ts'), 'utf8');
+  const data = readFileSync(join(process.cwd(), 'src/hooks/adminReviewData.ts'), 'utf8');
   const page = readFileSync(join(process.cwd(), 'src/pages/admin/AdminReviewQueue.tsx'), 'utf8');
 
   it('keeps the page default shared and uses the summary RPC for badges', () => {
-    expect(hook).toMatch(/export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'human'/);
-    const fetchSummary = hook.slice(
-      hook.indexOf('async function fetchReviewSummary'),
-      hook.indexOf('export function useAdminReviewSummary'),
-    );
+    expect(data).toMatch(/export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'human'/);
+    expect(hook).toMatch(/export \{ DEFAULT_REVIEW_SCOPE, [^}]+\} from '\.\/adminReviewData'/);
+    const fetchSummary = data.slice(data.indexOf('export async function fetchReviewSummary'));
     expect(fetchSummary).toContain(".rpc('get_admin_review_work_summary')");
     expect(fetchSummary).not.toContain('get_admin_review_queue');
     const summary = hook.slice(hook.indexOf('export function useAdminReviewSummary'));
@@ -315,7 +314,7 @@ describe('the admin review summary avoids a duplicate queue request', () => {
       join(process.cwd(), 'src/pages/admin/__tests__/AdminDashboard.test.tsx'),
       'utf8',
     );
-    const real = /export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'([a-z]+)'/.exec(hook)?.[1];
+    const real = /export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'([a-z]+)'/.exec(data)?.[1];
     expect(real).toBeTruthy();
     expect(spec).toContain(`DEFAULT_REVIEW_SCOPE: '${real}'`);
   });

@@ -2,6 +2,7 @@ import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
 import { typesenseAutocomplete, typesenseSearch, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
+import { supportsStructuredFilters } from "./typesenseStructured";
 /**
  * queer-guide-search-proxy v2
  * Personalized, multilingual hybrid search.
@@ -87,6 +88,7 @@ export interface Env {
 	TYPESENSE_PUBLIC_KEY?: string;
 	TYPESENSE_SYNC_KEY?: string;
 	TYPESENSE_RANKING_MODE?: string;
+	TYPESENSE_STRUCTURED_SEARCH?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -317,7 +319,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		if (!bHppR.ok) return errorResponse(bHppR, cors);
 		const bPageR = validInt(body.page, "page", { min: 0, max: MAX_PAGE, default: 0 });
 		if (!bPageR.ok) return errorResponse(bPageR, cors);
-		if (!hasBrowseFilters(bFilters)) {
+		if (!hasBrowseFilters(bFilters) && !bFilters.bounds) {
 			return json(
 				{ hits: [], suggestions: [], facetDistribution: {}, processingTimeMS: Date.now() - started, reason: "empty_query_no_filters" },
 				200,
@@ -331,6 +333,14 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		// Widen a tag filter to its narrower descendants (governed ontology). This
 		// is the primary path for the "Search everything tagged X" hierarchy bridge.
 		const bExpandedTags = await expandTagsWithNarrower(env, bFilters.tags);
+		const typesense = typesenseTarget(request, env, authed);
+		if (typesense?.structured && supportsStructuredFilters(bFilters, bHppR.value, bPageR.value)) {
+			const result = await typesenseSearch(env, typesense, "*", bPgTypes, {
+				...bFilters, tags: bExpandedTags,
+			}, bHppR.value, bPageR.value, false, DEFAULT_PER_TYPE).catch(() => null);
+			if (result) return json({ ...result, processingTimeMS: Date.now() - started }, 200, { ...cors, "X-Search-Backend": "typesense" });
+		}
+		if (bFilters.bounds || bFilters.distinct) return searchUnavailable(cors);
 		const browse = await pgHybridSearch(env, {
 			query: "",
 			queryVec: null,
@@ -440,14 +450,21 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const typesense = typesenseTarget(request, env, authed);
 	const algolia = pilotKey(request, env);
 	const backend = typesense ? "typesense" : "algolia";
-	if ((typesense || algolia) && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
+	const supported = typesense?.structured
+		? supportsStructuredFilters(filters, hitsPerPage, page)
+		: supportsPilotFilters(filters, hitsPerPage, page);
+	if ((typesense || algolia) && (!facetsOnly || typesense?.structured) && supported) {
 		const pilotCity = await detectedCityP;
-		const pilotFilters = pilotCity ? { ...filters, city: pilotCity } : filters;
+		const pilotFilters = { ...filters, ...(pilotCity ? { city: pilotCity } : {}),
+			...(typesense?.structured && filters.tags?.length
+				? { tags: await expandTagsWithNarrower(env, filters.tags) } : {}),
+		};
 		const types = [...new Set([filters.type, ...(filters.types ?? [])]
 			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
 			.filter(Boolean))];
 		const result = await (typesense
-			? typesenseSearch(env, typesense, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
+			? typesenseSearch(env, typesense, q, types, pilotFilters,
+				facetsOnly ? 1 : hitsPerPage, facetsOnly ? 0 : page, !facetsOnly && groupBy === "type", perType)
 			: algoliaSearch(env, algolia!, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType))
 			.catch((error: Error) => {
 				console.warn(`${backend} pilot search`, error.message);
@@ -455,6 +472,12 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 			});
 		if (result) {
 			const processingTimeMS = Date.now() - started;
+			if (facetsOnly) {
+				return json({
+					facetDistribution: reorderFacets(result.facetDistribution, [], []),
+					facetsOnly: true, processingTimeMS,
+				}, 200, { ...cors, "X-Search-Backend": backend });
+			}
 			const counted = countable && (groupBy !== "type" || !types.length);
 			if (counted) {
 				const shown = "groups" in result
@@ -477,6 +500,8 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 			);
 		}
 	}
+	// The fallback RPC cannot preserve Typesense's box or grouping semantics.
+	if (filters.bounds || filters.distinct) return searchUnavailable(cors);
 
 	// Query rewrite: translates non-EN, extracts intent hints (city, type), adds synonyms.
 	// Enabled when lang != en OR query is short (< 3 words). Skipped for power queries.
