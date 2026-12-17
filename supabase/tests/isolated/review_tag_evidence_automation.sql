@@ -1362,4 +1362,46 @@ begin
  assert not has_function_privilege('service_role','api_private.redundant_merged_venue_tag(uuid,uuid,boolean)','execute');
  raise notice 'Merged venue proposals: exact existing assignment, holds, mixed and stale cases, unchanged assignments, producer replay and reopening passed';
 end $merged_proposals$;
+
+insert into public.venues(id,name)
+ select fixture_id('late-friendly-venue:'||n),n from unnest(array['historical','transition','safety','stale','held','sourced']) n;
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('late-friendly-source:'||n),'venue',fixture_id('late-friendly-venue:'||n),fixture_id('friendly-tag'),
+  'queer-friendly','entity-tag-rules-v1','pending','Source evidence requires review',
+  '{"origin":"imported-tag","raw_label":"queer-friendly"}'::jsonb||case when n='held' then '{"manual_hold":true}'::jsonb
+   when n='sourced' then '{"source_url":"https://example.org/official"}'::jsonb else '{}'::jsonb end
+ from unnest(array['historical','transition','safety','stale','held','sourced']) n;
+insert into public.admin_review_cases(id,case_key,family,item,members)
+ select fixture_id('late-friendly-case:'||n),'tags:'||fixture_id('late-friendly-source:'||n),'record',item,jsonb_build_array(item)
+ from unnest(array['historical','transition','safety','stale','held','sourced']) n
+ cross join lateral (select jsonb_build_object('id',fixture_id('late-friendly-source:'||n),'queue_type','tags',
+  'risk',case when n='safety' then 'safety' else 'integrity' end) item) src;
+insert into public.admin_review_automation_jobs(case_id,status,fingerprint,review_block_reason,updated_at)
+ select fixture_id('late-friendly-case:'||n),case when n='transition' then 'queued' else 'blocked' end,
+  case when n='stale' then 'old' else 'initial' end, case when n='transition' then null else 'missing_source_url' end,now()
+ from unnest(array['historical','transition','safety','stale','held','sourced']) n;
+delete from api_private.unmapped_import_tag_checks where suggestion_id in
+ (select fixture_id('late-friendly-source:'||n) from unnest(array['historical','transition','safety','stale','held','sourced']) n);
+\ir ../../migrations/99991797528289_review_recheck_blocked_imported_tags.sql
+do $late_verdict$
+declare result jsonb;
+begin
+ assert exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('late-friendly-source:historical'));
+ assert not exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id in
+  (fixture_id('late-friendly-source:transition'),fixture_id('late-friendly-source:stale'),fixture_id('late-friendly-source:safety')));
+ update public.admin_review_automation_jobs set status='blocked',review_block_reason='missing_source_url'
+  where case_id=fixture_id('late-friendly-case:transition');
+ assert exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('late-friendly-source:transition'));
+ update api_private.unmapped_import_tag_checks set next_check_at=now()+interval '1 hour'
+  where suggestion_id=fixture_id('late-friendly-source:transition');
+ update public.admin_review_automation_jobs set status='blocked' where case_id=fixture_id('late-friendly-case:transition');
+ assert (select next_check_at>now() from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('late-friendly-source:transition'));
+ update api_private.unmapped_import_tag_checks set next_check_at=now() where suggestion_id=fixture_id('late-friendly-source:transition');
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert (select count(*)=2 from public.tag_suggestions where id in (fixture_id('late-friendly-source:transition'),fixture_id('late-friendly-source:historical')) and status='superseded'),result::text;
+ assert (select count(*)=4 from public.tag_suggestions where id in (select fixture_id('late-friendly-source:'||n)
+  from unnest(array['safety','stale','held','sourced']) n) and status='pending');
+ assert not has_function_privilege('service_role','api_private.queue_blocked_friendly_tags(uuid)','execute');
+ raise notice 'Late tag verdicts: backfill and future handoff, stale and safety refusals, unchanged verdict idempotence, protected holds and source evidence';
+end $late_verdict$;
 rollback;

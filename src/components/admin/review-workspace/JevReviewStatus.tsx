@@ -3,6 +3,7 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 import { Button } from '@/components/ui/button';
 import { Pause, Play } from '@/components/icons';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
+import { reviewBlockerAction } from './reviewEvidence';
 
 type Job = {
   status: string;
@@ -27,11 +28,13 @@ type Status = {
 export function JevReviewStatus({
   caseId,
   alertOnly = false,
+  blockedOnly = false,
   onInspectAutomation,
   inspectionDisabled = false,
 }: {
   caseId?: string;
   alertOnly?: boolean;
+  blockedOnly?: boolean;
   onInspectAutomation?: () => void;
   inspectionDisabled?: boolean;
 }) {
@@ -102,6 +105,17 @@ export function JevReviewStatus({
   if (alertOnly) return pauseNotice;
   const job = jobs[0];
   const reason = job?.outcome.blocker || job?.outcome.reason || job?.outcome.retry;
+  if (blockedOnly) {
+    if (job?.status !== 'blocked') return null;
+    return (
+      <p className="text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">Automatic approval on hold.</span>{' '}
+        {reason === 'insufficient_confidence'
+          ? 'The review decision did not reach its confidence threshold.'
+          : reason && reviewBlockerAction(reason)}
+      </p>
+    );
+  }
   const requiresHumanDecision =
     job?.status === 'blocked' &&
     [
