@@ -86,6 +86,7 @@ export interface Env {
 	TYPESENSE_PILOT?: string;
 	TYPESENSE_PUBLIC_KEY?: string;
 	TYPESENSE_SYNC_KEY?: string;
+	TYPESENSE_RANKING_MODE?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;

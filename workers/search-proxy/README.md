@@ -151,3 +151,8 @@ for that same collection. The Worker cron claims changes to
 `search_documents`, imports public rows or removes other IDs, and acknowledges
 the exact applied revisions. The sync retains public historical events, while
 ordinary search uses the event's end time to exclude expired results.
+
+Set `TYPESENSE_RANKING_MODE=tuned` to use city population for short
+autocomplete prefixes and favor venue results for searches such as
+`lesbian bar` and `queer bookshop`. Title and query matching still limit the
+candidate set.

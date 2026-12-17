@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
-import { PUBLIC_COLLECTION, typesenseTarget, typesenseSearch } from "../src/typesense";
+import { PUBLIC_COLLECTION, typesenseAutocomplete, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
 
 const entityId = "00000000-0000-0000-0000-000000000001";
@@ -59,6 +59,22 @@ describe("NAS Typesense pilot", () => {
 			facetDistribution: { type: { city: 1 } },
 			groups: [{ type: "city", total: 1, hits: [{ id: entityId, title: "Zurich", _source: "typesense" }] }],
 		});
+	});
+
+	it("boosts populous city prefixes and public venue intent only in tuned mode", async () => {
+		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) =>
+			Response.json({ results: [{ hits: [], found: 0 }] }));
+		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const target = { key: "public-scope", collection: PUBLIC_COLLECTION, tuned: true };
+		await typesenseAutocomplete(configured, target, "zür", [], 5);
+		await typesenseSearch(configured, target, "lesbian bar", [], {}, 5, 0, false, 3);
+		await typesenseSearch(configured, target, "lesbian bar project", [], {}, 5, 0, false, 3);
+		await typesenseAutocomplete(configured, { ...target, tuned: false }, "zür", [], 5);
+		const queries = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
+		expect(queries[0]).toMatchObject({ max_candidates: 32, sort_by: expect.stringContaining("city_population:>=100000") });
+		expect(queries[1].sort_by).toContain("_eval(type:=venue)");
+		expect(queries[2].sort_by).not.toContain("_eval(type:=venue)");
+		expect(queries[3]).not.toHaveProperty("max_candidates");
 	});
 
 	it("uses Postgres autocomplete if the NAS cannot be reached", async () => {
