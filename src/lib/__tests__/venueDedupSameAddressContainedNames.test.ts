@@ -66,7 +66,7 @@ describe('routing', () => {
   });
 
   it('aborts on an anchor found zero or several times instead of guessing', () => {
-    expect((patch.match(/if v_n <> 1 then\s+raise exception/g) ?? []).length).toBe(3);
+    expect((patch.match(/if v_n <> 1 or [^\n]*<> 1 then\s+raise exception/g) ?? []).length).toBe(3);
   });
 
   it('applies cleanly to the current sweep definition in the repo', async () => {
@@ -77,7 +77,7 @@ describe('routing', () => {
     const src = base.slice(start, end);
 
     const sim = patch
-      .replace('v_src := pg_get_functiondef(v_fn);', "v_src := current_setting('sim.src');")
+      .replace('v_src  := pg_get_functiondef(v_fn);', "v_src := current_setting('sim.src');")
       .replace('execute v_new;', "perform set_config('sim.out', v_new, false);")
       .replace(/v_fn\s+constant regprocedure[^;]*;/, '');
     const db = new PGlite();

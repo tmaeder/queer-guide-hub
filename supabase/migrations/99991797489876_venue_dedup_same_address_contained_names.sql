@@ -63,6 +63,7 @@ do $patch$
 declare
   v_fn   constant regprocedure := 'api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure;
   v_src  text;
+  v_code text;
   v_new  text;
   v_n    int;
   v_k3   constant text := $re$select a\.entity_id,b\.entity_id from anchors a join api_private\.content_identity_cache b\s+on b\.entity_type='venue' and a\.country_id=b\.country_id$re$;
@@ -83,26 +84,30 @@ declare
   v_auto_from constant text := $a$api_private.venue_pair_auto_eligible(aid,bid,reason) is_auto$a$;
   v_auto_to   constant text := $a$(reason<>'same_address_name_contained' and api_private.venue_pair_auto_eligible(aid,bid,reason)) is_auto$a$;
 begin
-  v_src := pg_get_functiondef(v_fn);
-  if position('same_address_name_contained' in v_src) > 0 then
+  v_src  := pg_get_functiondef(v_fn);
+  -- Assertions read the body with comments stripped; the replacements run on the raw
+  -- body, so each anchor must occur exactly once in BOTH (a copy in a comment would
+  -- otherwise be rewritten too).
+  v_code := regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g');
+  if position('same_address_name_contained' in v_code) > 0 then
     raise notice 'run_dedup_truth_sweep already carries the same-address generator; skipping patch';
     return;
   end if;
 
-  select count(*) into v_n from regexp_matches(v_src, v_k3, 'g');
-  if v_n <> 1 then
+  select count(*) into v_n from regexp_matches(v_code, v_k3, 'g');
+  if v_n <> 1 or (select count(*) from regexp_matches(v_src, v_k3, 'g')) <> 1 then
     raise exception 'venue K3 generator anchor found % times, expected 1', v_n;
   end if;
   v_new := regexp_replace(v_src, v_k3, replace(v_k4, '\', '\\') || '\&');
 
-  v_n := (length(v_new) - length(replace(v_new, v_rung_from, ''))) / length(v_rung_from);
-  if v_n <> 1 then
+  v_n := (length(v_code) - length(replace(v_code, v_rung_from, ''))) / length(v_rung_from);
+  if v_n <> 1 or (length(v_new) - length(replace(v_new, v_rung_from, ''))) / length(v_rung_from) <> 1 then
     raise exception 'venue google_place_id rung anchor found % times, expected 1', v_n;
   end if;
   v_new := replace(v_new, v_rung_from, v_rung_to);
 
-  v_n := (length(v_new) - length(replace(v_new, v_auto_from, ''))) / length(v_auto_from);
-  if v_n <> 1 then
+  v_n := (length(v_code) - length(replace(v_code, v_auto_from, ''))) / length(v_auto_from);
+  if v_n <> 1 or (length(v_new) - length(replace(v_new, v_auto_from, ''))) / length(v_auto_from) <> 1 then
     raise exception 'venue is_auto anchor found % times, expected 1', v_n;
   end if;
   v_new := replace(v_new, v_auto_from, v_auto_to);
