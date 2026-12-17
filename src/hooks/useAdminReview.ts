@@ -177,13 +177,10 @@ async function readGroupedReview<T>(
   }
 }
 
-export function useAdminReview(filters: ReviewFilters, enabled = true) {
-  const { user } = useAuth();
-  const qc = useQueryClient();
-  const query = useQuery({
-    queryKey: ['admin-review', user?.id, filters],
-    enabled: enabled && !!user?.id,
-    queryFn: async ({ signal }): Promise<ReviewPage> => {
+function adminReviewOptions(qc: QueryClient, userId: string | undefined, filters: ReviewFilters) {
+  return {
+    queryKey: ['admin-review', userId, filters],
+    queryFn: async ({ signal }: { signal: AbortSignal }): Promise<ReviewPage> => {
       const args = {
         p_queue_types: filters.queues,
         p_search: filters.search || null,
@@ -193,7 +190,7 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
         p_per_page: 50,
       };
       const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
-      const groupedRetryKey = ['admin-review-grouped-read-retry-at', user?.id] as const;
+      const groupedRetryKey = ['admin-review-grouped-read-retry-at', userId] as const;
       const useGrouped = isWorklist && Date.now() >= groupedRetryAt(qc, groupedRetryKey);
       const read = (readSignal: AbortSignal) =>
         untypedSupabase
@@ -252,7 +249,7 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
             : item;
         });
       }
-      qc.setQueryData<ReviewSummary>(['admin-review-summary', user?.id], (old) =>
+      qc.setQueryData<ReviewSummary>(['admin-review-summary', userId], (old) =>
         old && Date.parse(old.updated_at) > Date.parse(data.updated_at)
           ? old
           : {
@@ -279,13 +276,34 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
       return data;
     },
     staleTime: 30_000,
-    retry: (failureCount, error) =>
+    retry: (failureCount: number, error: Error) =>
       failureCount < 1 &&
       (error as Error & { code?: string }).code !== '57014' &&
       !isNonRetryableError(error),
     // The review worklist and queue snapshots are rebuilt every 10-15 min by cron;
     // polling every minute mostly re-read unchanged data on a CPU-bound database.
     refetchInterval: 5 * 60_000,
+  };
+}
+
+export function prefetchAdminReviewLanding(qc: QueryClient, userId: string) {
+  return qc.prefetchQuery(
+    adminReviewOptions(qc, userId, {
+      queues: null,
+      search: '',
+      scope: DEFAULT_REVIEW_SCOPE,
+      sort: 'priority',
+      page: 1,
+    }),
+  );
+}
+
+export function useAdminReview(filters: ReviewFilters, enabled = true) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const query = useQuery({
+    ...adminReviewOptions(qc, user?.id, filters),
+    enabled: enabled && !!user?.id,
   });
   const summary = useQuery<ReviewSummary>({
     queryKey: ['admin-review-summary', user?.id],

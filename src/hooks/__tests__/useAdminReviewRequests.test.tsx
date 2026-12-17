@@ -23,6 +23,7 @@ vi.mock('@/hooks/useSearchIntelligence', () => ({
   createTagFromProposal: vi.fn(),
 }));
 import {
+  prefetchAdminReviewLanding,
   useAdminReview,
   useAdminReviewSummary,
   useReviewMachineActivity,
@@ -44,6 +45,27 @@ describe('review requests', () => {
     sessionStorage.clear();
   });
   afterEach(() => vi.useRealTimers());
+  it('shares the prefetched landing request with the mounted queue', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    mocks.rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: page, error: null }),
+    });
+    const prefetch = prefetchAdminReviewLanding(client, 'staff');
+    const { result } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'priority', page: 1 }),
+      {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    await prefetch;
+    await waitFor(() => expect(result.current.data).toEqual(page));
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      'get_admin_review_grouped_worklist',
+    ]);
+  });
   it.each([
     ['worklist', false],
     ['worklist', true],

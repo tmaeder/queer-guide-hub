@@ -12,8 +12,9 @@ alter table public.admin_review_cases
  add column review_confidence numeric generated always as (read_confidence) stored;
 
 create table public.dedup_review_queue(id uuid primary key,status text);
-create table public.test_staging_rows(id uuid primary key,status text);
-create view public.triage_src_staging as select id from public.test_staging_rows where status='pending';
+create table public.ingestion_staging(id uuid primary key,review_status text,disposition text default 'pending');
+create view public.triage_src_staging as
+ select id from public.ingestion_staging where review_status='pending_review' and disposition='pending';
 create table public.admin_review_automation_jobs(
  case_id uuid primary key,fingerprint text,policy_version text,status text,attempts integer,
  outcome jsonb,updated_at timestamptz default now(),next_attempt_at timestamptz default now(),
@@ -34,7 +35,7 @@ $$;
 
 -- NATIVE_STAGE_VIEW
 
-insert into public.test_staging_rows values (public.id('staging'), 'pending');
+insert into public.ingestion_staging values (public.id('staging'), 'pending_review');
 insert into public.dedup_review_queue values (public.id('dedup'), 'open');
 insert into public.admin_review_cases(id,case_key,family,stage,required_role,item,members,fingerprint,active,created_at,updated_at,source_keys,read_risk,read_confidence)
 select public.id(q),q,'record','ready','admin',item,jsonb_build_array(item),'cached',true,now()-interval '2 days',now(),
@@ -66,6 +67,7 @@ create schema cron;
 create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;
 create function public.admin_automation_effective_command(text,text) returns text language sql as $$select $2$$;
 -- GROUPED_SNAPSHOT_MIGRATION
+-- INDEXED_LANDING_MIGRATION
 
 create function public.compare_projected_pages() returns void language plpgsql as $fn$
 declare staff_role text; args record; expected jsonb; actual jsonb;
@@ -95,13 +97,15 @@ select api_private.refresh_review_grouped_snapshot();
 do $snapshot$
 begin
  if not exists(select 1 from api_private.review_grouped_snapshot_rows where spec->>'kind'='tags')
+    or not exists(select 1 from api_private.review_grouped_snapshot_state where landing_totals is not null)
     or has_table_privilege('authenticated','api_private.review_grouped_snapshot_rows','select')
-    or has_function_privilege('authenticated','api_private.refresh_review_grouped_snapshot()','execute') then
+    or has_function_privilege('authenticated','api_private.refresh_review_grouped_snapshot()','execute')
+    or has_function_privilege('authenticated','api_private.get_admin_review_grouped_landing(text[],jsonb,integer,integer)','execute') then
   raise exception 'Snapshot was not populated or is publicly accessible';
  end if;
 end $snapshot$;
 select public.compare_projected_pages();
-update public.test_staging_rows set status='committed';
+update public.ingestion_staging set disposition='committed';
 update public.dedup_review_queue set status='closed';
 update public.admin_review_automation_jobs set status='running',outcome='{}';
 update public.admin_review_research_jobs set fingerprint='superseded',status='queued',outcome='{"decision_ready":true}';
@@ -109,6 +113,13 @@ update public.admin_review_cases set updated_at=now(),read_risk='integrity' wher
 select public.compare_projected_pages();
 select api_private.refresh_review_grouped_snapshot();
 select public.compare_projected_pages();
+update public.ingestion_staging set disposition='pending';
+update public.dedup_review_queue set status='open';
+select public.compare_projected_pages();
+select api_private.refresh_review_grouped_snapshot();
+select public.compare_projected_pages();
+update public.ingestion_staging set disposition='committed';
+update public.dedup_review_queue set status='closed';
 
 select set_config('test.role','admin',false);
 do $details$
@@ -134,10 +145,48 @@ select public.compare_projected_pages();
 update public.admin_review_sources set active=true where queue_key='tags';
 select api_private.refresh_review_grouped_snapshot();
 
+-- The source closes before the case exists, but commits after the refresh.
+create extension if not exists dblink;
+insert into public.ingestion_staging(id,review_status)
+ values (public.id('landing-source-race'),'pending_review');
+select dblink_connect('landing_source',format('host=%L port=%L dbname=%L',
+ current_setting('unix_socket_directories'),current_setting('port'),current_database()));
+select dblink_exec('landing_source','begin');
+select dblink_exec('landing_source',$sql$
+ update public.ingestion_staging set disposition='committed' where id=public.id('landing-source-race')
+$sql$);
+insert into public.admin_review_cases(id,case_key,family,stage,required_role,item,members,fingerprint,
+ active,created_at,updated_at,source_keys,read_risk,read_confidence)
+select public.id('landing-source-race'),'landing-source-race','record','ready','admin',item,
+ jsonb_build_array(item),'fixture',true,now(),now(),array['staging'],'safety',0.5
+from (select jsonb_build_object('id',public.id('landing-source-race'),'queue_type','staging','title','Race case') item) f;
+select api_private.refresh_review_grouped_snapshot();
+do $$begin
+ if not exists(select 1 from api_private.review_grouped_snapshot_rows where id=public.id('landing-source-race')) then
+  raise exception 'The refresh did not prepare the concurrently activated case';
+ end if;
+end$$;
+select dblink_exec('landing_source','commit');
+select dblink_disconnect('landing_source');
+do $$declare scope text;begin
+ foreach scope in array array['human','ready'] loop
+  if public.get_admin_review_grouped_worklist(null,null,scope,'priority',1,50)
+     is distinct from api_private.reference_grouped_worklist(null,null,scope,'priority',1,50) then
+   raise exception 'Concurrent source closure left a stale case in scope %',scope;
+  end if;
+ end loop;
+end$$;
+select api_private.refresh_review_grouped_snapshot();
+do $$begin
+ if exists(select 1 from api_private.review_grouped_snapshot_rows where id=public.id('landing-source-race')) then
+  raise exception 'Refresh did not remove the concurrently closed source';
+ end if;
+end$$;
+
 -- Keep fixture history large enough to exercise the same grouped reader shape under backlog.
 begin;
-insert into public.test_staging_rows
- select public.id('backlog:'||n),'pending' from generate_series(1,9000) n;
+insert into public.ingestion_staging(id,review_status)
+ select public.id('backlog:'||n),'pending_review' from generate_series(1,9000) n;
 insert into public.admin_review_cases(id,case_key,family,stage,required_role,item,members,fingerprint,active,created_at,updated_at,source_keys,read_risk,read_confidence)
  select public.id('backlog:'||n),'backlog:'||n,'record','ready','editor',item,jsonb_build_array(item),'cached',true,now(),now(),
         array[q],'routine',0.5
