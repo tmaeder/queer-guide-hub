@@ -36,6 +36,7 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 		query_by: autocomplete ? "title,city_key" : "title,city_key,city,country,category,tags,description",
 		query_by_weights: autocomplete ? "8,8" : "8,8,4,2,2,2,1",
 		sort_by: `${cityMatch}_text_match:desc,is_featured:desc`,
+		prefix: autocomplete,
 		drop_tokens_threshold: 0,
 		highlight_fields: "none",
 		per_page: limit,
@@ -59,7 +60,7 @@ async function search(env: Env, key: string, searches: Record<string, unknown>[]
 		method: "POST",
 		headers: { "content-type": "application/json", "x-typesense-api-key": key },
 		body: JSON.stringify({ searches }),
-		signal: AbortSignal.timeout(1100),
+		signal: AbortSignal.timeout(searches.length > 1 ? 3000 : 1100),
 	});
 	if (!response.ok) throw new Error(`Typesense HTTP ${response.status}`);
 	const { results } = await response.json<{ results?: TypesenseResult[] }>();

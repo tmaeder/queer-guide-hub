@@ -30,6 +30,7 @@ describe("NAS Typesense pilot", () => {
 			expect(searches).toHaveLength(2);
 			expect(searches[0].sort_by).toContain('_eval(city_key:=`zurich`):desc');
 			expect(searches[0].filter_by).toContain('country:=[`Switzerland`]');
+			expect(searches[0].prefix).toBe(false);
 			return Response.json({ results: [
 				{ hits: [{ document }], found: 1, facet_counts: [{ field_name: "type", counts: [{ value: "city", count: 1 }] }] },
 				{ hits: [{ document }], found: 1 },
@@ -51,7 +52,7 @@ describe("NAS Typesense pilot", () => {
 	});
 
 	it("uses Postgres autocomplete if the NAS cannot be reached", async () => {
-		const fetchNas = vi.fn(async () => { throw new Error("NAS offline"); });
+		const fetchNas = vi.fn(async (_input: string, _init?: RequestInit) => { throw new Error("NAS offline"); });
 		vi.stubGlobal("fetch", vi.fn(async (url: string) => {
 			expect(new URL(url).pathname).toBe("/rest/v1/rpc/search_autocomplete");
 			return Response.json([{ objectID: entityId, title: "Zurich", type: "city" }]);
@@ -60,6 +61,7 @@ describe("NAS Typesense pilot", () => {
 			method: "POST", headers: { "content-type": "application/json" }, body: '{"query":"zur"}',
 		}), { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher }, {} as ExecutionContext);
 		expect(fetchNas).toHaveBeenCalledOnce();
+		expect(JSON.parse(String(fetchNas.mock.calls[0][1]?.body)).searches[0].prefix).toBe(true);
 		expect(response.status).toBe(200);
 		expect(response.headers.has("X-Search-Backend")).toBe(false);
 		await expect(response.json()).resolves.toMatchObject({ suggestions: [{ title: "Zurich" }] });
