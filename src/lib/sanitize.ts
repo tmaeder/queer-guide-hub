@@ -126,6 +126,7 @@ export function sanitizeInboundEmail(html: string): string {
     ALLOWED_ATTR: ['href', 'src', 'alt', 'style', 'class', 'target', 'rel'],
     RETURN_DOM: true,
   });
+  if (!body) return '';
   for (const link of body.querySelectorAll('a[href]')) {
     const href = link.getAttribute('href')?.trim();
     if (href && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:[/?#]|$)/i.test(href)) {
