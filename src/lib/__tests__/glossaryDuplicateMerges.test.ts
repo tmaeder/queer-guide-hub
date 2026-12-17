@@ -109,7 +109,9 @@ describe('glossary duplicate merges', () => {
     expect(verify).toMatch(/if v_bad <> 0 then\s+raise exception 'postcondition D/);
     expect(verify).toMatch(/if v_n <> 4 then\s+raise exception 'postcondition E/);
     expect(verify).toMatch(/if v_n <> 1 then\s+raise exception 'postcondition F/);
-    expect(verify).toMatch(/if v_n <> 15 then\s+raise exception 'postcondition G/);
+    expect(verify).toMatch(
+      /glossary-duplicate-merges%';\s+if v_bad <> 0 then\s+raise exception 'postcondition G/,
+    );
     expect(verify).not.toMatch(/where false/);
   });
 });

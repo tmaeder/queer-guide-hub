@@ -227,16 +227,19 @@ begin
     raise exception 'postcondition F: S/M is not on sadomasochism as a non-approved alias';
   end if;
 
-  -- G: the deliberately unmerged rows are still active.
-  select count(*) into v_n
+  -- G: none of the deliberately unmerged rows was merged by this file. Asserted
+  -- as an absence rather than as "15 rows active": a database rebuilt from
+  -- migrations (CI's Critical paths) does not hold every one of them, and their
+  -- existence is not something this file creates.
+  select count(*) into v_bad
   from unified_tags
   where slug in ('chastity', 'chastity-device', 'chastity-cage', 'chastity-belt',
                  'piss-play', 'golden-shower', 'urophilia', 'algolagnia', 'sadomasochism',
                  'douche', 'douching', 'antiretroviral', 'genital-herpes',
                  'rainbow-flag', 'pride-flag')
-    and status = 'active';
-  if v_n <> 15 then
-    raise exception 'postcondition G: expected 15 kept rows active, found %', v_n;
+    and deprecation_reason ilike '%glossary-duplicate-merges%';
+  if v_bad <> 0 then
+    raise exception 'postcondition G: % deliberately kept row(s) were merged', v_bad;
   end if;
 end
 $verify$;
