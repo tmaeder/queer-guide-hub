@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: null } }) } },
 }));
 
-it('keeps the Typesense opt-in across requests until explicitly switched back', () => {
+it('keeps the selected search engine across requests until reset to the default', () => {
   const originalUrl = window.location.href;
   try {
     history.replaceState(null, '', '/search?search_engine=typesense');
@@ -29,6 +29,16 @@ it('keeps the Typesense opt-in across requests until explicitly switched back', 
     expect(autocompleteUrl.searchParams.get('search_engine')).toBe('typesense');
 
     history.replaceState(null, '', '/search?search_engine=postgres');
+    const postgresUrl = new URL('https://search.queer.guide/search');
+    applySearchPilot(postgresUrl);
+    expect(postgresUrl.searchParams.get('search_engine')).toBe('postgres');
+
+    history.replaceState(null, '', '/search?q=zurich');
+    const postgresAutocomplete = new URL('https://search.queer.guide/autocomplete');
+    applySearchPilot(postgresAutocomplete);
+    expect(postgresAutocomplete.searchParams.get('search_engine')).toBe('postgres');
+
+    history.replaceState(null, '', '/search?search_engine=default');
     applySearchPilot(new URL('https://search.queer.guide/search'));
     expect(sessionStorage.getItem('search_engine')).toBeNull();
   } finally {
