@@ -62,26 +62,7 @@ export function useContactCenter(
       return data as unknown as ContactRule[];
     },
   });
-  const staff = useQuery({
-    queryKey: [...key, 'staff'],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data: roles, error } = await untypedFrom('user_roles')
-        .select('user_id')
-        .eq('role', 'admin');
-      if (error) throw error;
-      const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
-      if (!ids.length) return [];
-      const profiles = await untypedFrom('profiles')
-        .select('user_id,display_name,username')
-        .in('user_id', ids);
-      if (profiles.error) throw profiles.error;
-      return (profiles.data ?? []).map((p) => ({
-        id: String(p.user_id),
-        name: String(p.display_name || p.username || p.user_id),
-      }));
-    },
-  });
+  const staff = useContactCenterStaff();
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const update = useMutation({
     mutationFn: async ({
@@ -106,6 +87,31 @@ export function useContactCenter(
   });
   return { user, list, selectedTicket, rules, staff, update, refresh };
 }
+export function useContactCenterStaff() {
+  const { user } = useAuth();
+  const key = ['contact-center', user?.id];
+  return useQuery({
+    queryKey: [...key, 'staff'],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data: roles, error } = await untypedFrom('user_roles')
+        .select('user_id')
+        .eq('role', 'admin');
+      if (error) throw error;
+      const ids = [...new Set((roles ?? []).map((r) => String(r.user_id)))];
+      if (!ids.length) return [];
+      const profiles = await untypedFrom('profiles')
+        .select('user_id,display_name,username')
+        .in('user_id', ids);
+      if (profiles.error) throw profiles.error;
+      return (profiles.data ?? []).map((p) => ({
+        id: String(p.user_id),
+        name: String(p.display_name || p.username || p.user_id),
+      }));
+    },
+  });
+}
+
 export function useContactConversation(ticket: ContactTicket) {
   const client = useQueryClient();
   const { user } = useAuth();

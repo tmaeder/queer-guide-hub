@@ -1,0 +1,1173 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useContactCenterStaff } from '@/hooks/useContactCenter';
+import { untypedRpc } from '@/integrations/supabase/untyped';
+import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
+import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
+import { AdminCardSkeleton } from '@/components/admin/primitives/AdminLoading';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
+
+const stages = {
+  new: 'New',
+  in_progress: 'In progress',
+  active: 'Active',
+  closed: 'Closed',
+};
+type Stage = keyof typeof stages;
+
+type Organization = { id: string; name: string; slug: string; relationship_id: string | null };
+type Member = { id: string; name: string; relationship_id: string | null };
+type Relationship = {
+  member_id: string | null;
+  id: string;
+  name: string;
+  stage: Stage;
+  owner_id: string | null;
+  organization_id: string | null;
+  organization_name: string | null;
+  claim_status: string | null;
+  follow_up_on: string | null;
+  next_step: string | null;
+  version: number;
+};
+type Contact = {
+  id: string;
+  name: string;
+  email: string | null;
+  role: string | null;
+  version: number;
+  subscriber_id: string | null;
+  subscription_status: string | null;
+};
+type Affiliate = { id: string; name: string; enabled: boolean };
+const activityLabels = {
+  created: 'Relationship created',
+  updated: 'Relationship updated',
+  note: 'Private note',
+  contact_added: 'Contact added',
+  contact_updated: 'Contact updated',
+  contact_removed: 'Contact removed',
+  ticket_linked: 'Ticket linked',
+  ticket_unlinked: 'Ticket unlinked',
+};
+type Detail = Relationship & {
+  contacts: Contact[];
+  tickets: Array<{ id: string; number: number; queue: string; status: string }>;
+  ticket_count: number;
+  activity_count: number;
+  affiliate_partners: Affiliate[];
+  affiliate_merchants: Affiliate[];
+  activity: Array<{
+    id: string;
+    actor_id: string | null;
+    kind: keyof typeof activityLabels;
+    body: string | null;
+    created_at: string;
+  }>;
+};
+
+const selectClass = 'h-10 w-full rounded-element border border-input bg-background px-2 text-13';
+const panelClass = 'space-y-4 rounded-element border border-border-hairline p-4';
+const ticketPath = (id: string) => `/admin/postfach?ticket=${encodeURIComponent(id)}`;
+const relationshipPath = (id: string) =>
+  `/admin/postfach?view=crm&relationship=${encodeURIComponent(id)}`;
+
+async function crmRpc<T>(name: string, args: Record<string, unknown>) {
+  const { data, error } = await untypedRpc<T>(name, args);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+function useCrmKey() {
+  const { user } = useAuth();
+  return ['admin-crm', user?.id] as const;
+}
+
+function useCrmWrite<T>(name: string, onSaved?: (data: T | null) => void) {
+  const cache = useQueryClient();
+  const key = useCrmKey();
+  return useMutation({
+    mutationFn: (args: Record<string, unknown>) => crmRpc<T>(name, args),
+    onSuccess: async (data) => {
+      await cache.invalidateQueries({ queryKey: key });
+      onSaved?.(data);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}
+
+function useTicketRelationship(ticket: string | null) {
+  const key = useCrmKey();
+  return useQuery({
+    queryKey: [...key, 'ticket', ticket],
+    enabled: !!key[1] && !!ticket,
+    queryFn: () =>
+      crmRpc<Pick<Relationship, 'id' | 'name'>>('crm_ticket_relationship', { p_ticket: ticket }),
+  });
+}
+
+export function TicketRelationship({ ticket }: { ticket: string }) {
+  const linked = useTicketRelationship(ticket);
+  return (
+    <section className={panelClass} aria-label="CRM relationship">
+      <h3 className="text-sm font-semibold">Relationship</h3>
+      {linked.isPending ? (
+        <p role="status" className="text-13">
+          Checking CRM…
+        </p>
+      ) : linked.isError ? (
+        <Button variant="outline" size="sm" onClick={() => void linked.refetch()}>
+          Retry CRM lookup
+        </Button>
+      ) : (
+        <Button asChild variant="outline" size="sm" className="max-w-full">
+          <Link
+            to={
+              linked.data
+                ? relationshipPath(linked.data.id)
+                : `/admin/postfach?view=crm&ticket=${encodeURIComponent(ticket)}`
+            }
+          >
+            <span className="truncate">{linked.data?.name ?? 'Link to relationship'}</span>
+          </Link>
+        </Button>
+      )}
+    </section>
+  );
+}
+
+export default function RelationshipWorkspace() {
+  const [params, setParams] = useSearchParams();
+  const key = useCrmKey();
+  const search = params.get('q') ?? '';
+  const debounced = useDebounce(search.trim(), 250);
+  const org = params.get('org');
+  const ticket = params.get('ticket');
+  const member = params.get('member');
+  const view = params.get('scope') ?? (ticket || org || member || debounced ? 'all' : 'open');
+  const stage = params.get('stage') ?? 'all';
+  const page = Math.min(10000, Math.max(0, Math.floor(Number(params.get('page')) || 0)));
+  const creating = params.get('new') === '1';
+  const ticketPage = Math.min(
+    10000,
+    Math.max(0, Math.floor(Number(params.get('ticketPage')) || 0)),
+  );
+  const activityPage = Math.min(
+    10000,
+    Math.max(0, Math.floor(Number(params.get('activityPage')) || 0)),
+  );
+  const setParam = (name: string, value: string | null, resetPage = false) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        if (resetPage) next.delete('page');
+        return next;
+      },
+      { replace: name === 'q' },
+    );
+  };
+  const list = useQuery({
+    queryKey: [...key, 'list', debounced, view, stage, page, org, member],
+    enabled: !!key[1],
+    queryFn: () =>
+      crmRpc<{ rows: Relationship[]; total: number; counts: Record<string, number> }>('crm_list', {
+        p_search: debounced,
+        p_view: view,
+        p_stage: stage,
+        p_page: page,
+        p_org: org,
+        p_member: member,
+      }),
+  });
+  const linked = useTicketRelationship(ticket);
+  const context = useQuery({
+    queryKey: [...key, 'organization', org],
+    enabled: !!key[1] && !!org,
+    queryFn: () => crmRpc<Organization[]>('crm_organizations', { p_id: org }),
+  });
+  const orgRecord = context.data?.[0];
+  const memberContext = useQuery({
+    queryKey: [...key, 'member', member],
+    enabled: !!key[1] && !!member,
+    queryFn: () => crmRpc<Member>('crm_member', { p_id: member }),
+  });
+  const memberRecord = memberContext.data;
+  const canCreate =
+    (!org || (!!orgRecord && !orgRecord.relationship_id)) &&
+    (!member || (!!memberRecord && !memberRecord.relationship_id)) &&
+    (!ticket || (linked.isSuccess && !linked.data));
+  const isCreating = creating && canCreate;
+  const selectedId =
+    params.get('relationship') ??
+    linked.data?.id ??
+    orgRecord?.relationship_id ??
+    memberRecord?.relationship_id;
+  const detail = useQuery({
+    queryKey: [...key, 'detail', selectedId, ticketPage, activityPage],
+    enabled: !!key[1] && !!selectedId && !isCreating,
+    placeholderData: (previous) => (previous?.id === selectedId ? previous : undefined),
+    queryFn: () =>
+      crmRpc<Detail>('crm_detail', {
+        p_id: selectedId,
+        p_ticket_page: ticketPage,
+        p_activity_page: activityPage,
+      }),
+  });
+  const staff = useContactCenterStaff();
+  const staffNames = new Map(staff.data?.map((person) => [person.id, person.name]));
+  const select = (id: string | null, create = false) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (id) next.set('relationship', id);
+      else next.delete('relationship');
+      next.delete('ticketPage');
+      next.delete('activityPage');
+      if (create) next.set('new', '1');
+      else next.delete('new');
+      return next;
+    });
+  const total = list.data?.total ?? 0;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <AdminArchetypeHeader
+        title="CRM"
+        actions={
+          <>
+            <Button asChild variant="ghost" size="sm">
+              <Link to={ticket ? ticketPath(ticket) : '/admin/postfach'}>
+                {ticket ? 'Back to ticket' : 'Contact center'}
+              </Link>
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => select(null, true)}
+              disabled={!canCreate || isCreating}
+            >
+              New relationship
+            </Button>
+          </>
+        }
+      />
+      {org && (
+        <div className="flex flex-wrap items-center gap-2 text-13">
+          <span>
+            {orgRecord?.name ??
+              (context.isPending ? 'Loading organisation…' : 'Organisation unavailable')}
+          </span>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/admin/postfach?view=crm">All relationships</Link>
+          </Button>
+        </div>
+      )}
+      {member && (
+        <div className="flex flex-wrap items-center gap-2 text-13">
+          <span>
+            {memberRecord?.name ??
+              (memberContext.isPending ? 'Loading member…' : 'Member unavailable')}
+          </span>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/admin/postfach?view=crm">All relationships</Link>
+          </Button>
+        </div>
+      )}
+      {ticket &&
+        (linked.isError ? (
+          <Button variant="outline" size="sm" onClick={() => void linked.refetch()}>
+            Retry ticket lookup
+          </Button>
+        ) : (
+          <p className="text-13 text-muted-foreground">
+            {linked.data
+              ? `Ticket linked to ${linked.data.name}.`
+              : 'Choose a relationship, then link this ticket.'}
+          </p>
+        ))}
+      <div className="grid gap-4 xl:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
+        <section className={panelClass} aria-label="Relationship pipeline">
+          <Input
+            aria-label="Search relationships"
+            placeholder="Search relationships or contacts…"
+            value={search}
+            onChange={(event) => setParam('q', event.target.value || null, true)}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              aria-label="Relationship view"
+              className={selectClass}
+              value={view}
+              onChange={(event) => setParam('scope', event.target.value, true)}
+            >
+              <option value="open">Open{list.data && ` (${list.data.counts.open})`}</option>
+              <option value="mine">
+                My relationships{list.data && ` (${list.data.counts.mine})`}
+              </option>
+              <option value="due">Follow-up due{list.data && ` (${list.data.counts.due})`}</option>
+              <option value="all">All{list.data && ` (${list.data.counts.all})`}</option>
+            </select>
+            <select
+              aria-label="Stage filter"
+              className={selectClass}
+              value={stage}
+              onChange={(event) => setParam('stage', event.target.value, true)}
+            >
+              <option value="all">All stages</option>
+              {Object.entries(stages).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {list.isPending && <p role="status">Loading relationships…</p>}
+          {list.isError && (
+            <Button variant="outline" onClick={() => void list.refetch()}>
+              Retry loading relationships
+            </Button>
+          )}
+          {list.isSuccess && total === 0 && (
+            <AdminEmpty
+              noun="relationships"
+              filtered={!!debounced || stage !== 'all' || view !== 'all'}
+            />
+          )}
+          {list.isSuccess && total > 0 && (
+            <>
+              <p className="text-13 text-muted-foreground">
+                {total} {total === 1 ? 'relationship' : 'relationships'}
+              </p>
+              <ul className="divide-y divide-border-hairline">
+                {list.data?.rows.map((row) => (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      aria-current={!isCreating && selectedId === row.id ? 'true' : undefined}
+                      className="grid w-full gap-1 rounded-element px-2 py-4 text-left hover:bg-muted aria-[current=true]:bg-muted"
+                      onClick={() => select(row.id)}
+                    >
+                      <span className="break-words font-medium">{row.name}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-13 text-muted-foreground">
+                        <Badge variant="secondary">{stages[row.stage]}</Badge>
+                        {row.owner_id && (staffNames.get(row.owner_id) ?? 'Assigned')}
+                        {row.follow_up_on && <span>Follow-up {row.follow_up_on}</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex justify-between">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page === 0}
+                  onClick={() => setParam('page', String(page - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={(page + 1) * 25 >= total}
+                  onClick={() => setParam('page', String(page + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
+        <div className="min-w-0 space-y-4">
+          {isCreating ? (
+            <RelationshipForm
+              key="new"
+              org={orgRecord}
+              member={memberRecord}
+              ticket={ticket}
+              onCancel={() => select(null)}
+              onSaved={(id) => select(id)}
+            />
+          ) : selectedId ? (
+            detail.isPending ? (
+              <p role="status">Loading relationship…</p>
+            ) : detail.isError ? (
+              <Button variant="outline" onClick={() => void detail.refetch()}>
+                Retry loading relationship
+              </Button>
+            ) : detail.data ? (
+              <RelationshipDetail
+                key={selectedId}
+                data={detail.data}
+                ticket={ticket}
+                linkedId={linked.data?.id}
+                canLink={linked.isSuccess && !linked.data}
+                staff={staffNames}
+                ticketPage={ticketPage}
+                activityPage={activityPage}
+                onTicketPage={(value) => setParam('ticketPage', String(value))}
+                onActivityPage={(value) => setParam('activityPage', String(value))}
+              />
+            ) : (
+              <p role="status" className="text-13">
+                Relationship unavailable.
+              </p>
+            )
+          ) : (
+            <p className="text-13 text-muted-foreground">Select or create a relationship.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="grid min-w-0 gap-1 text-13 font-medium">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+function OrganizationPicker({
+  value,
+  onChange,
+}: {
+  value: Organization | null;
+  onChange: (value: Organization | null) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const [params] = useSearchParams();
+  const ticket = params.get('ticket');
+  const query = useDebounce(search.trim(), 250);
+  const key = useCrmKey();
+  const matches = useQuery({
+    queryKey: [...key, 'organizations', query],
+    enabled: !!key[1] && !value && query.length >= 2,
+    queryFn: () => crmRpc<Organization[]>('crm_organizations', { p_query: query }),
+  });
+  if (value)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-13">
+        <span>Organisation · {value.name}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            onChange(null);
+            setSearch('');
+          }}
+        >
+          Remove organisation
+        </Button>
+      </div>
+    );
+  return (
+    <div className="space-y-2">
+      <Field label="Link a guide organisation">
+        <Input
+          placeholder="Search by name"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </Field>
+      {query.length >= 2 &&
+        (matches.isPending ? (
+          <p role="status">Searching organisations…</p>
+        ) : matches.isError ? (
+          <Button type="button" variant="outline" onClick={() => void matches.refetch()}>
+            Retry organisation search
+          </Button>
+        ) : matches.data?.length ? (
+          <ul className="max-h-48 space-y-1 overflow-y-auto">
+            {matches.data.map((match) => (
+              <li key={match.id} className="flex flex-wrap items-center gap-2 text-13">
+                <span>
+                  {match.name} <span className="text-muted-foreground">/{match.slug}</span>
+                </span>
+                {match.relationship_id ? (
+                  <Link
+                    className="underline"
+                    to={
+                      relationshipPath(match.relationship_id) +
+                      (ticket ? `&ticket=${encodeURIComponent(ticket)}` : '')
+                    }
+                  >
+                    Open existing relationship
+                  </Link>
+                ) : (
+                  <Button type="button" variant="outline" size="sm" onClick={() => onChange(match)}>
+                    Select
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-13 text-muted-foreground">No matching organisations.</p>
+        ))}
+    </div>
+  );
+}
+
+function RelationshipForm({
+  data,
+  org,
+  member,
+  ticket,
+  onCancel,
+  onSaved,
+}: {
+  data?: Relationship;
+  org?: Organization;
+  member?: Member | null;
+  ticket?: string | null;
+  onCancel: () => void;
+  onSaved: (id: string) => void;
+}) {
+  const [name, setName] = useState(data?.name ?? org?.name ?? member?.name ?? '');
+  const [stage, setStage] = useState(data?.stage ?? 'new');
+  const [owner, setOwner] = useState(data?.owner_id ?? '');
+  const [due, setDue] = useState(data?.follow_up_on ?? '');
+  const [step, setStep] = useState(data?.next_step ?? '');
+  const [organization, setOrganization] = useState<Organization | null>(
+    org ??
+      (data?.organization_id
+        ? {
+            id: data.organization_id,
+            name: data.organization_name ?? '',
+            slug: '',
+            relationship_id: data.id,
+          }
+        : null),
+  );
+  const version = useState(data?.version)[0];
+  const staff = useContactCenterStaff();
+  const save = useCrmWrite<string>('crm_save', (id) => {
+    if (id) onSaved(id);
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate({
+      p_id: data?.id ?? null,
+      p_version: version ?? null,
+      p_ticket: ticket ?? null,
+      p_values: {
+        name,
+        stage,
+        member_id: data?.member_id ?? member?.id ?? null,
+        owner_id: owner || null,
+        organization_id: organization?.id ?? null,
+        follow_up_on: due || null,
+        next_step: step,
+      },
+    });
+  };
+  return (
+    <form className={panelClass} onSubmit={submit}>
+      <h2 className="font-semibold">{data ? 'Edit relationship' : 'New relationship'}</h2>
+      <Field label="Relationship name">
+        <Input
+          required
+          maxLength={160}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </Field>
+      <OrganizationPicker
+        value={organization}
+        onChange={(value) => {
+          setOrganization(value);
+          if (value && !name.trim()) setName(value.name);
+        }}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Stage">
+          <select
+            className={selectClass}
+            value={stage}
+            onChange={(event) => setStage(event.target.value as Stage)}
+          >
+            {Object.entries(stages).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Relationship owner">
+          <select
+            className={selectClass}
+            value={owner}
+            onChange={(event) => setOwner(event.target.value)}
+          >
+            <option value="">Unassigned</option>
+            {owner && !staff.data?.some((person) => person.id === owner) && (
+              <option value={owner}>Current owner</option>
+            )}
+            {staff.data?.map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      {staff.isError && (
+        <Button type="button" variant="outline" size="sm" onClick={() => void staff.refetch()}>
+          Retry staff directory
+        </Button>
+      )}
+      <Field label="Follow-up date">
+        <Input type="date" value={due} onChange={(event) => setDue(event.target.value)} />
+      </Field>
+      <Field label="Next step">
+        <Textarea
+          rows={2}
+          maxLength={500}
+          value={step}
+          onChange={(event) => setStep(event.target.value)}
+        />
+      </Field>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={save.isPending || !name.trim()}>
+          {ticket ? 'Create and link ticket' : 'Save relationship'}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function RelationshipDetail({
+  data,
+  ticket,
+  linkedId,
+  canLink,
+  staff,
+  ticketPage,
+  activityPage,
+  onTicketPage,
+  onActivityPage,
+}: {
+  data: Detail;
+  ticket: string | null;
+  linkedId?: string;
+  canLink: boolean;
+  staff: Map<string, string>;
+  ticketPage: number;
+  activityPage: number;
+  onTicketPage: (page: number) => void;
+  onActivityPage: (page: number) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [contact, setContact] = useState<Contact | 'new' | null>(null);
+  const [note, setNote] = useState('');
+  const link = useCrmWrite('crm_ticket_link');
+  const addNote = useCrmWrite('crm_note', () => setNote(''));
+  const changeTicket = (id: string, remove: boolean) =>
+    link.mutate({
+      p_id: data.id,
+      p_ticket: id,
+      p_remove: remove,
+    });
+  return (
+    <>
+      {editing ? (
+        <RelationshipForm
+          data={data}
+          onCancel={() => setEditing(false)}
+          onSaved={() => setEditing(false)}
+        />
+      ) : (
+        <section className={panelClass}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h2 className="min-w-0 break-words text-xl font-semibold">{data.name}</h2>
+            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+              Edit relationship
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-13">
+            <Badge variant="secondary">{stages[data.stage]}</Badge>
+            <span>{data.owner_id ? (staff.get(data.owner_id) ?? 'Assigned') : 'Unassigned'}</span>
+            <span>{data.follow_up_on ? `Follow-up ${data.follow_up_on}` : 'No follow-up set'}</span>
+          </div>
+          {data.next_step && (
+            <p className="whitespace-pre-wrap break-words text-sm">{data.next_step}</p>
+          )}
+          {data.member_id && (
+            <Link
+              className="block text-13 underline"
+              to={`/admin/postfach?view=crm&section=members&member=${data.member_id}`}
+            >
+              Linked member account
+            </Link>
+          )}
+          {data.organization_id && (
+            <div className="flex flex-wrap items-center gap-2 text-13">
+              <Link
+                className="underline"
+                to={`/admin/content/organizations?edit=${data.organization_id}`}
+              >
+                {data.organization_name ?? 'Open guide organisation'}
+              </Link>
+              <Link
+                className="underline"
+                to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${data.organization_id}`}
+              >
+                Ownership claims{data.claim_status && ` · ${data.claim_status}`}
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
+      {(data.affiliate_partners.length > 0 || data.affiliate_merchants.length > 0) && (
+        <section className={panelClass}>
+          <h3 className="font-semibold">Affiliate accounts</h3>
+          {[
+            { tab: 'partners', records: data.affiliate_partners },
+            { tab: 'merchants', records: data.affiliate_merchants },
+          ].map(
+            ({ tab, records }) =>
+              records.length > 0 && (
+                <ul key={tab} className="space-y-2 text-13">
+                  {records.map((record) => (
+                    <li key={record.id}>
+                      {record.name} · {record.enabled ? 'Enabled' : 'Disabled'}
+                    </li>
+                  ))}
+                  <li>
+                    <Link className="underline" to={`/admin/content/organizations?tab=${tab}`}>
+                      Manage {tab}
+                    </Link>
+                  </li>
+                </ul>
+              ),
+          )}
+          <Link className="text-13 underline" to="/admin/postfach?view=crm&section=affiliate">
+            Affiliate performance
+          </Link>
+        </section>
+      )}
+      <section className={panelClass}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">Contacts</h3>
+          <Button variant="outline" size="sm" onClick={() => setContact('new')}>
+            Add contact
+          </Button>
+        </div>
+        {contact === 'new' && (
+          <ContactForm relationship={data.id} onClose={() => setContact(null)} />
+        )}
+        {!data.contacts.length && !contact && <AdminEmpty noun="contacts" variant="inline" />}
+        <ul className="space-y-2">
+          {data.contacts.map((person) => (
+            <li key={person.id}>
+              {contact !== 'new' && contact?.id === person.id ? (
+                <ContactForm
+                  relationship={data.id}
+                  contact={person}
+                  onClose={() => setContact(null)}
+                />
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-13">
+                  <div className="min-w-0 break-words">
+                    <p className="font-medium">
+                      {person.name}
+                      {person.role && ` · ${person.role}`}
+                    </p>
+                    {person.email && <p className="text-muted-foreground">{person.email}</p>}
+                    {person.email && (
+                      <p className="text-muted-foreground">
+                        {person.subscriber_id ? (
+                          <Link
+                            className="underline"
+                            to={`/admin/postfach?view=crm&section=marketing&tab=subscribers&subscriber=${person.subscriber_id}`}
+                          >
+                            Marketing · {person.subscription_status}
+                          </Link>
+                        ) : person.subscription_status === 'suppressed' ? (
+                          'Marketing · suppressed'
+                        ) : (
+                          'No marketing subscription'
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setContact(person)}
+                    aria-label={`Edit ${person.name}`}
+                  >
+                    Edit
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={panelClass}>
+        <h3 className="font-semibold">Linked tickets</h3>
+        {ticket && canLink && (
+          <Button size="sm" disabled={link.isPending} onClick={() => changeTicket(ticket, false)}>
+            Link this ticket
+          </Button>
+        )}
+        {ticket && linkedId && linkedId !== data.id && (
+          <Link className="text-13 underline" to={relationshipPath(linkedId)}>
+            Open ticket’s current relationship
+          </Link>
+        )}
+        {!data.tickets.length && (
+          <p className="text-13 text-muted-foreground">No linked tickets.</p>
+        )}
+        <ul className="space-y-2">
+          {data.tickets.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-13">
+              <Link className="underline" to={ticketPath(item.id)}>
+                Ticket #{item.number} · {item.queue} · {item.status}
+              </Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Unlink ticket ${item.number}`}
+                disabled={link.isPending}
+                onClick={() => changeTicket(item.id, true)}
+              >
+                Unlink
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <RecordPages
+          total={data.ticket_count}
+          page={ticketPage}
+          onPage={onTicketPage}
+          noun="tickets"
+        />
+      </section>
+      <section className={panelClass}>
+        <h3 className="font-semibold">Activity</h3>
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            addNote.mutate({ p_id: data.id, p_body: note });
+          }}
+        >
+          <Field label="Private note">
+            <Textarea
+              rows={2}
+              maxLength={4000}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </Field>
+          <Button
+            type="submit"
+            size="sm"
+            variant="outline"
+            disabled={!note.trim() || addNote.isPending}
+          >
+            Add note
+          </Button>
+        </form>
+        <ol className="divide-y divide-border-hairline">
+          {data.activity.map((item) => (
+            <li key={item.id} className="space-y-1 py-2 text-13">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <strong>{activityLabels[item.kind]}</strong>
+                <span className="text-muted-foreground">
+                  {item.actor_id ? (staff.get(item.actor_id) ?? 'Staff') : 'Former staff'} ·{' '}
+                  {new Date(item.created_at).toLocaleString()}
+                </span>
+              </div>
+              {item.body && <p className="whitespace-pre-wrap break-words">{item.body}</p>}
+            </li>
+          ))}
+        </ol>
+        <RecordPages
+          total={data.activity_count}
+          page={activityPage}
+          onPage={onActivityPage}
+          noun="activity"
+        />
+      </section>
+    </>
+  );
+}
+
+function RecordPages({
+  total,
+  page,
+  onPage,
+  noun,
+}: {
+  total: number;
+  page: number;
+  onPage: (page: number) => void;
+  noun: string;
+}) {
+  if (total <= 25 && page === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" size="sm" disabled={page === 0} onClick={() => onPage(page - 1)}>
+        Previous {noun}
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={(page + 1) * 25 >= total}
+        onClick={() => onPage(page + 1)}
+      >
+        Next {noun}
+      </Button>
+    </div>
+  );
+}
+
+function ContactForm({
+  relationship,
+  contact,
+  onClose,
+}: {
+  relationship: string;
+  contact?: Contact;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(contact?.name ?? '');
+  const [email, setEmail] = useState(contact?.email ?? '');
+  const [role, setRole] = useState(contact?.role ?? '');
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [version] = useState(contact?.version);
+  const save = useCrmWrite('crm_contact_save', onClose);
+  const submit = (remove: boolean) =>
+    save.mutate({
+      p_relationship: relationship,
+      p_values: { name, email, role },
+      p_contact: contact?.id ?? null,
+      p_version: version ?? null,
+      p_remove: remove,
+    });
+  return (
+    <form
+      className={panelClass}
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit(false);
+      }}
+    >
+      <Field label="Contact name">
+        <Input
+          required
+          maxLength={160}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </Field>
+      <Field label="Email">
+        <Input
+          type="email"
+          maxLength={254}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </Field>
+      <Field label="Role">
+        <Input maxLength={120} value={role} onChange={(event) => setRole(event.target.value)} />
+      </Field>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" type="submit" disabled={!name.trim() || save.isPending}>
+          Save contact
+        </Button>
+        <Button size="sm" variant="ghost" type="button" onClick={onClose}>
+          Cancel
+        </Button>
+        {contact && (
+          <Button
+            size="sm"
+            variant={confirmRemove ? 'destructive' : 'ghost'}
+            type="button"
+            disabled={save.isPending}
+            onClick={() => (confirmRemove ? submit(true) : setConfirmRemove(true))}
+          >
+            {confirmRemove ? 'Confirm removal' : 'Remove contact'}
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+type DirectoryRow = {
+  id: string;
+  name: string;
+  relationship_id: string | null;
+  stage: Stage | null;
+  roles?: string[];
+  email?: string;
+  has_profile?: boolean;
+};
+
+export function CrmDirectory({ kind }: { kind: 'businesses' | 'members' }) {
+  const business = kind === 'businesses';
+  const title = business ? 'Businesses' : 'Members';
+  const key = useCrmKey();
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') ?? '';
+  const debounced = useDebounce(search.trim(), 250);
+  const page = Math.min(10000, Math.max(0, Math.floor(Number(params.get('page')) || 0)));
+  const directory = useQuery({
+    queryKey: [...key, kind, debounced, page],
+    enabled: !!key[1],
+    queryFn: () =>
+      crmRpc<{ total: number; rows: DirectoryRow[] }>(business ? 'crm_businesses' : 'crm_members', {
+        p_query: debounced,
+        p_page: page,
+      }),
+  });
+  const selectPage = (value: number) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('page', String(value));
+      return next;
+    });
+  const total = directory.data?.total ?? 0;
+  return (
+    <div className="space-y-4">
+      <AdminArchetypeHeader
+        title={title}
+        actions={
+          business ? (
+            <Button asChild variant="outline">
+              <Link to="/admin/content/organizations">Manage guide organisations</Link>
+            </Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link to="/admin/postfach?view=crm&section=members&accounts=1">
+                Account administration
+              </Link>
+            </Button>
+          )
+        }
+      />
+      <Input
+        className="max-w-md"
+        aria-label={`Search ${kind}`}
+        placeholder={business ? 'Search by organisation name…' : 'Search by name or account email…'}
+        value={search}
+        onChange={(event) => {
+          const value = event.target.value;
+          setParams(
+            (current) => {
+              const next = new URLSearchParams(current);
+              if (value) next.set('q', value);
+              else next.delete('q');
+              next.delete('page');
+              return next;
+            },
+            { replace: true },
+          );
+        }}
+      />
+      {directory.isPending && <AdminCardSkeleton />}
+      {directory.isError && (
+        <Button variant="outline" onClick={() => void directory.refetch()}>
+          Retry loading {kind}
+        </Button>
+      )}
+      {directory.isSuccess && total === 0 && <AdminEmpty noun={kind} filtered={!!debounced} />}
+      {directory.isSuccess && total > 0 && (
+        <>
+          <p className="text-13 text-muted-foreground">
+            {total} {business ? 'guide organisations' : 'guide accounts'}
+          </p>
+          <ul className="divide-y divide-border-hairline rounded-element border border-border-hairline px-4">
+            {directory.data?.rows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                <div className="min-w-0 break-words">
+                  {business ? (
+                    <Link
+                      className="font-medium underline"
+                      to={`/admin/content/organizations?edit=${row.id}`}
+                    >
+                      {row.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{row.name}</span>
+                  )}
+                  <p className="text-13 text-muted-foreground">
+                    {business ? row.roles?.join(' · ') : row.email}
+                    {!business && !row.has_profile && ' · No profile'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {business ? (
+                    <Button asChild variant="ghost" size="sm">
+                      <Link
+                        to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${row.id}`}
+                      >
+                        Claims
+                      </Link>
+                    </Button>
+                  ) : (
+                    row.has_profile && (
+                      <Button asChild variant="ghost" size="sm">
+                        <Link to={`/admin/postfach?view=crm&section=members&member=${row.id}`}>
+                          Manage account
+                        </Link>
+                      </Button>
+                    )
+                  )}
+                  <Button asChild variant="outline" size="sm">
+                    <Link
+                      to={
+                        row.relationship_id
+                          ? relationshipPath(row.relationship_id)
+                          : `/admin/postfach?view=crm&${business ? 'org' : 'member'}=${row.id}`
+                      }
+                    >
+                      {row.stage ? stages[row.stage] : 'Start relationship'}
+                    </Link>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-between">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page === 0}
+              onClick={() => selectPage(page - 1)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={(page + 1) * 25 >= total}
+              onClick={() => selectPage(page + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

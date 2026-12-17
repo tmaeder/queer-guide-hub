@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, expect, it, vi } from 'vitest';
+import RelationshipWorkspace, { CrmDirectory, TicketRelationship } from '../RelationshipWorkspace';
+
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'staff' } }) }));
+vi.mock('@/hooks/useContactCenter', () => ({
+  useContactCenterStaff: () => ({ data: [{ id: 'staff', name: 'Staff member' }] }),
+}));
+vi.mock('@/integrations/supabase/untyped', () => ({ untypedRpc: rpc }));
+
+const org = {
+  id: 'guide-org',
+  name: 'Pride association',
+  slug: 'pride-association',
+  relationship_id: null,
+};
+const relationship = {
+  id: 'relationship-1',
+  name: 'Pride association',
+  stage: 'new',
+  owner_id: 'staff',
+  organization_id: org.id,
+  organization_name: org.name,
+  contacts: [
+    {
+      id: 'contact-1',
+      name: 'Organiser',
+      email: 'example@example.invalid',
+      subscriber_id: 'subscriber-1',
+      subscription_status: 'suppressed',
+    },
+  ],
+  tickets: [],
+  ticket_count: 0,
+  activity: [],
+  activity_count: 0,
+  affiliate_partners: [],
+  affiliate_merchants: [],
+};
+
+function mount(child: React.ReactNode, location: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <MemoryRouter initialEntries={[location]}>
+      <QueryClientProvider client={client}>{child}</QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => rpc.mockReset());
+
+it('creates a relationship from canonical directory ID and explicit ticket context', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data:
+      method === 'crm_list'
+        ? { rows: [], total: 0, counts: { open: 0, mine: 0, due: 0, all: 0 } }
+        : method === 'crm_organizations'
+          ? [org]
+          : method === 'crm_save'
+            ? relationship.id
+            : method === 'crm_detail'
+              ? relationship
+              : null,
+    error: null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&org=guide-org&ticket=ticket-1');
+  const create = screen.getByRole('button', { name: 'New relationship' });
+  await waitFor(() => expect(create).toBeEnabled());
+  fireEvent.click(create);
+  expect(screen.getByLabelText('Relationship name')).toHaveValue('Pride association');
+  fireEvent.change(screen.getByLabelText('Relationship owner'), { target: { value: 'staff' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create and link ticket' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_save',
+      expect.objectContaining({
+        p_ticket: 'ticket-1',
+        p_values: expect.objectContaining({
+          name: org.name,
+          organization_id: org.id,
+          owner_id: 'staff',
+        }),
+      }),
+    ),
+  );
+  const subscription = await screen.findByRole('link', { name: 'Marketing · suppressed' });
+  expect(subscription).toHaveAttribute('href', expect.stringContaining('subscriber=subscriber-1'));
+  expect(subscription.getAttribute('href')).not.toContain('example@');
+});
+
+it('opens CRM directly from an already linked ticket', async () => {
+  rpc.mockResolvedValue({ data: { id: relationship.id, name: relationship.name }, error: null });
+  mount(<TicketRelationship ticket="ticket-1" />, '/admin/postfach?ticket=ticket-1');
+  const link = await screen.findByRole('link', { name: org.name });
+  expect(rpc).toHaveBeenCalledWith('crm_ticket_relationship', { p_ticket: 'ticket-1' });
+  expect(link).toHaveAttribute('href', '/admin/postfach?view=crm&relationship=relationship-1');
+});
+
+it('includes guide organisations before a CRM relationship exists', async () => {
+  rpc.mockResolvedValue({
+    data: { total: 1, rows: [{ ...org, roles: ['venue_operator'] }] },
+    error: null,
+  });
+  mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
+  const link = await screen.findByRole('link', { name: 'Start relationship' });
+  expect(link).toHaveAttribute('href', '/admin/postfach?view=crm&org=guide-org');
+  expect(screen.getByRole('link', { name: 'Claims' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('type=organizations&id=guide-org'),
+  );
+});
