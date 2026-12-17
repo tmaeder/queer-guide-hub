@@ -30,6 +30,7 @@ export function readSearchFilters(params: URLSearchParams): SearchFilters {
         : undefined,
     free: params.get('free') === 'true' || undefined,
     featured: params.get('featured') === 'true' || undefined,
+    everywhere: params.get('everywhere') === '1' || undefined,
   };
 }
 
@@ -65,6 +66,7 @@ export function writeSearchFilters(
   }
   if (filters.free) params.set('free', 'true');
   if (filters.featured) params.set('featured', 'true');
+  if (filters.everywhere) params.set('everywhere', '1');
   if (sort !== 'relevance') params.set('sort', sort);
   return params;
 }

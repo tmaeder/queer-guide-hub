@@ -411,7 +411,11 @@
       "seeAll": "すべて表示（{{count}}件）",
       "partial": "次のセクションを読み込めませんでした: {{types}}。",
       "retry": "再試行"
-    }
+    },
+    "cityOnly": "{{city}} の結果のみ。",
+    "cityEverywhere": "すべての場所の結果。",
+    "searchEverywhere": "すべての場所で検索",
+    "searchInCity": "この都市のみ"
   },
   "common": {
     "contentInLanguage": "言語：{{lang}}",

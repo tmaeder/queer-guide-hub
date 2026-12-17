@@ -181,6 +181,9 @@ export default function SearchResults() {
   const error = showOverview ? overview.error : flat.error;
   const errorKind = showOverview ? overview.errorKind : flat.errorKind;
   const totalHits = showOverview ? overview.totalHits : flat.totalHits;
+  // A city named in the query ("gay sauna belfast") that the worker applied
+  // as a filter. Shown so the count is honest about its scope, with a way out.
+  const cityFilter = showOverview ? overview.cityFilter : flat.cityFilter;
   const facets = showOverview ? overview.facets : flat.facets;
   const refetch = showOverview ? overview.refetch : flat.refetch;
   // Exact per-type totals for the scope chips. Only the overview has them;
@@ -262,6 +265,9 @@ export default function SearchResults() {
     const params = new URLSearchParams(searchParams);
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     else params.delete('q');
+    // A new query gets the city restriction again; "search everywhere" was
+    // a choice about the previous one.
+    params.delete('everywhere');
     setSearchParams(params);
   }, [searchQuery, searchParams, setSearchParams]);
 
@@ -439,6 +445,30 @@ export default function SearchResults() {
             </div>
             <Button type="submit">{t('search.button', 'Search')}</Button>
           </form>
+          {hasQuery && (cityFilter || filters.everywhere) && (
+            <p className="mt-2 text-13 text-muted-foreground">
+              {cityFilter
+                ? t('search.cityOnly', {
+                    defaultValue: 'Only results in {{city}}.',
+                    city: cityFilter,
+                  })
+                : t('search.cityEverywhere', 'Showing results from everywhere.')}{' '}
+              <button
+                type="button"
+                className="rounded-badge font-medium text-foreground underline"
+                onClick={() => {
+                  const params = new URLSearchParams(searchParams);
+                  if (cityFilter) params.set('everywhere', '1');
+                  else params.delete('everywhere');
+                  setSearchParams(params);
+                }}
+              >
+                {cityFilter
+                  ? t('search.searchEverywhere', 'Search everywhere')
+                  : t('search.searchInCity', 'Only this city')}
+              </button>
+            </p>
+          )}
         </PageHeader>
 
         {/* Filters panel — sticky card on desktop, bottom Sheet on mobile */}

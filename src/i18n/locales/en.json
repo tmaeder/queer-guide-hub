@@ -684,7 +684,11 @@
       "seeAll": "See all {{count}}",
       "partial": "These sections did not load: {{types}}.",
       "retry": "Try again"
-    }
+    },
+    "cityOnly": "Only results in {{city}}.",
+    "cityEverywhere": "Showing results from everywhere.",
+    "searchEverywhere": "Search everywhere",
+    "searchInCity": "Only this city"
   },
   "common": {
     "back": "Back",
