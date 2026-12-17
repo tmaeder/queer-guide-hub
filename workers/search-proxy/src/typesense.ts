@@ -3,7 +3,13 @@ import { GROUP_TYPES } from "./grouping";
 import type { ValidatedFilters } from "./validation";
 import { formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
 
-const COLLECTION = "queer_guide_search_pilot";
+export const PUBLIC_COLLECTION = "queer_guide_public_v1";
+const PILOT_COLLECTION = "queer_guide_search_pilot";
+
+interface TypesenseTarget {
+	key: string;
+	collection: string;
+}
 
 interface TypesenseResult {
 	found: number;
@@ -11,10 +17,14 @@ interface TypesenseResult {
 	facet_counts?: { field_name: string; counts: { value: string; count: number }[] }[];
 }
 
-export function typesensePilotKey(request: Request, env: Env): string | null {
-	return env.TYPESENSE_NAS && new URL(request.url).searchParams.get("search_engine") === "typesense"
-		? readPilotKey(env.TYPESENSE_PILOT)
-		: null;
+export function typesenseTarget(request: Request, env: Env, authenticated: boolean): TypesenseTarget | null {
+	if (!env.TYPESENSE_NAS) return null;
+	const engine = new URL(request.url).searchParams.get("search_engine");
+	if (env.TYPESENSE_PUBLIC_KEY && (engine === "typesense" || (!engine && !authenticated))) {
+		return { key: env.TYPESENSE_PUBLIC_KEY, collection: PUBLIC_COLLECTION };
+	}
+	const pilotKey = engine === "typesense" ? readPilotKey(env.TYPESENSE_PILOT) : null;
+	return pilotKey ? { key: pilotKey, collection: PILOT_COLLECTION } : null;
 }
 
 function exact(field: string, values: string[] = []): string | null {
@@ -31,7 +41,6 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 			: `_eval(city_key:=\`${cityKey}\`):desc,`
 		: "";
 	return {
-		collection: COLLECTION,
 		q: query,
 		query_by: autocomplete ? "title,city_key" : "title,city_key,city,country,category,tags,description",
 		query_by_weights: autocomplete ? "8,8" : "8,8,4,2,2,2,1",
@@ -54,12 +63,12 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 	};
 }
 
-async function search(env: Env, key: string, searches: Record<string, unknown>[]): Promise<PilotResult[]> {
+async function search(env: Env, target: TypesenseTarget, searches: Record<string, unknown>[]): Promise<PilotResult[]> {
 	if (!env.TYPESENSE_NAS) throw new Error("Typesense NAS binding unavailable");
 	const response = await env.TYPESENSE_NAS.fetch("http://qg-typesense.internal:8108/multi_search", {
 		method: "POST",
-		headers: { "content-type": "application/json", "x-typesense-api-key": key },
-		body: JSON.stringify({ searches }),
+		headers: { "content-type": "application/json", "x-typesense-api-key": target.key },
+		body: JSON.stringify({ searches: searches.map((params) => ({ ...params, collection: target.collection })) }),
 		signal: AbortSignal.timeout(searches.length > 1 ? 3000 : 1100),
 	});
 	if (!response.ok) throw new Error(`Typesense HTTP ${response.status}`);
@@ -80,19 +89,19 @@ async function search(env: Env, key: string, searches: Record<string, unknown>[]
 }
 
 export async function typesenseSearch(
-	env: Env, key: string, query: string, types: string[], filters: ValidatedFilters,
+	env: Env, target: TypesenseTarget, query: string, types: string[], filters: ValidatedFilters,
 	hitsPerPage: number, page: number, grouped: boolean, perType: number,
 ) {
 	const groupTypes = grouped ? GROUP_TYPES.filter((type) => !types.length || types.includes(type)) : [];
-	const results = await search(env, key, [
+	const results = await search(env, target, [
 		{ ...params(query, types, filters, hitsPerPage, grouped ? 0 : page), facet_by: PILOT_FACETS.join(",") },
 		...groupTypes.map((type) => params(query, [type], filters, perType, 0)),
 	]);
 	return formatPilotSearch(results, "typesense", query, hitsPerPage, page, grouped ? groupTypes : null, perType);
 }
 
-export async function typesenseAutocomplete(env: Env, key: string, query: string, types: string[], limit: number) {
+export async function typesenseAutocomplete(env: Env, target: TypesenseTarget, query: string, types: string[], limit: number) {
 	if (query === "*") return [];
-	const [result] = await search(env, key, [params(query, types, {}, limit, 0, true)]);
+	const [result] = await search(env, target, [params(query, types, {}, limit, 0, true)]);
 	return result.hits.map((record) => ({ ...pilotHit(record, "typesense"), title_formatted: null }));
 }
