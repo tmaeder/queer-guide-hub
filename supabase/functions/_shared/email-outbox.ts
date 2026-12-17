@@ -1,4 +1,5 @@
 import { readEmailGatewayReceipt } from "./email-gateway-receipt.ts";
+import { sendMarketing } from "./email-marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.50.5";
 import {
   type EmailBranding,
@@ -11,6 +12,7 @@ export interface OutboxRow {
   id: string;
   lease_id: string;
   status: string;
+  category?: string;
   payload: Record<string, unknown>;
   provider_id: string | null;
   last_error: string | null;
@@ -18,7 +20,9 @@ export interface OutboxRow {
 const str = (v: unknown, max: number) =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : undefined;
 const httpsUrl = (v: unknown) =>
-  typeof v === "string" && /^https:\/\/[^\s"'<>]{1,500}$/.test(v) ? v : undefined;
+  typeof v === "string" && /^https:\/\/[^\s"'<>]{1,500}$/.test(v)
+    ? v
+    : undefined;
 
 /**
  * Emails built in SQL (claim invitations, claim status) carry only their body
@@ -30,25 +34,74 @@ export function renderOutboxPayload(
   branding: EmailBranding,
 ): Record<string, unknown> {
   const { wrap, ...rest } = payload;
-  if (!wrap || typeof wrap !== "object" || typeof rest.html !== "string") return rest;
+  if (!wrap || typeof wrap !== "object" || typeof rest.html !== "string") {
+    return rest;
+  }
   const w = wrap as Record<string, unknown>;
-  const label = str((w.action as Record<string, unknown> | undefined)?.label, 80);
+  const label = str(
+    (w.action as Record<string, unknown> | undefined)?.label,
+    80,
+  );
   const url = httpsUrl((w.action as Record<string, unknown> | undefined)?.url);
   const opts = {
-    messageClass: typeof w.message_class === "string" && w.message_class in MESSAGE_CLASSES
-      ? w.message_class as keyof typeof MESSAGE_CLASSES
-      : "account" as const,
+    messageClass:
+      typeof w.message_class === "string" && w.message_class in MESSAGE_CLASSES
+        ? w.message_class as keyof typeof MESSAGE_CLASSES
+        : "account" as const,
     subject: str(w.heading, 120),
     reason: str(w.reason, 400),
     action: label && url ? { label, url } : undefined,
   };
-  return { ...rest, html: wrapHtml(rest.html, branding, opts), text: toPlainText(rest.html, opts) };
+  return {
+    ...rest,
+    html: wrapHtml(rest.html, branding, opts),
+    text: toPlainText(rest.html, opts),
+  };
 }
 
 export async function dispatchEmail(
   db: SupabaseClient,
   row: OutboxRow,
 ): Promise<void> {
+  if (row.category === "marketing") {
+    const authorized = await db.rpc("email_campaign_dispatch_authorize", {
+      p_id: row.id,
+      p_lease: row.lease_id,
+    });
+    if (authorized.error) {
+      throw new Error("Could not validate campaign eligibility");
+    }
+    if (authorized.data !== true) return;
+    const key = Deno.env.get("RESEND_API_KEY")?.trim();
+    const receipt = key ? await sendMarketing(row.id, row.payload, key) : {
+      status: "queued",
+      id: null,
+      error: "resend_not_configured",
+      retryAfter: null,
+    };
+    const finished = await db.rpc("email_finish", {
+      p_id: row.id,
+      p_lease: row.lease_id,
+      p_status: receipt.status,
+      p_provider_id: receipt.id,
+      p_error: receipt.error,
+      p_retry_after: receipt.retryAfter,
+    });
+    if (finished.error) {
+      throw new Error("Campaign receipt could not be persisted");
+    }
+    if (!finished.data) {
+      const observed = await db.from("email_outbox").select("provider_id").eq(
+        "id",
+        row.id,
+      ).maybeSingle();
+      if (
+        observed.error || !observed.data?.provider_id?.startsWith("resend:") ||
+        (receipt.id && observed.data.provider_id !== receipt.id)
+      ) throw new Error("Campaign receipt could not be persisted");
+    }
+    return;
+  }
   const url = Deno.env.get("EMAIL_GATEWAY_URL");
   const secret = Deno.env.get("EMAIL_GATEWAY_SECRET");
   if (!url || !secret) {

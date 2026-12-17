@@ -10,6 +10,8 @@ Agents can assign tickets to admins, change queue/priority, mark open/waiting/re
 
 Set a ticket’s status to **Spam** to archive its source and remove it from active queues. The **Spam** view lists marked tickets. Choose another status to clear the mark. The ticket and its activity history remain available.
 
+Intake automatically marks new public mailbox emails as spam when the subject and body match the shared-spreadsheet phishing template. The intake activity records the decision. Staff can review these tickets in **Spam** and change their status. Reprocessed intake preserves the current status.
+
 Views, search, channel, queue, page and ticket links live in URL parameters. Filtering and pagination happen on the server; counts describe the complete source population. Selected ticket links load independently so resolved tickets remain readable outside active views. Replies are queried by ticket rather than a global recent-history cap.
 
 Tickets, rules, activity and RPCs require a current admin role from `user_roles`. Direct writes and trigger entry points are not exposed to authenticated clients. Ticket changes carry a version to reject stale writes. Source erasure cascades into its ticket and notes. Original customer bodies remain in source tables and render as literal text.
@@ -45,7 +47,7 @@ The CRM opens from Contact center and shares its admin-only workspace. Relations
 | Email marketing | Subscriber consent and suppression, campaigns, templates, audiences, journeys, delivery and measurement |
 | Affiliate | Partner and merchant registries, attribution, commission reporting and link health |
 
-Business records display affiliate partners and merchants through their organisation IDs. Marketing status is evaluated against the existing subscriber and suppression tables, with suppression taking precedence. CRM contacts link to subscriber history by ID. CRM contact creation does not change consent. Campaign sending remains unavailable with the current transactional email provider.
+Business records display affiliate partners and merchants through their organisation IDs. Marketing status is evaluated against the existing subscriber and suppression tables, with suppression taking precedence. CRM contacts link to subscriber history by ID. CRM contact creation does not change consent. Approved versions can be sent or scheduled through Resend from the CRM, subject to current subscription and suppression checks.
 
 Linking is explicit. Account, claim and listing details remain in their original systems, and ticket bodies and requester addresses are not copied into relationship records. Deleting a ticket removes its link. Each organisation and member may be linked to one relationship. Changes use version checks, and staff-only RPCs gate both reads and writes against the current administrator role.
 
