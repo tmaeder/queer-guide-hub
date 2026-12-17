@@ -937,7 +937,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     <article>
       <h1>${escape(title)}</h1>
       ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startDate.slice(0, 10))}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endDate.slice(0, 10))}</time>` : ''}</p>` : ''}
-      ${timePending ? '<p>Time to be announced.</p>' : ''}
+      ${timePending ? `<p>${row.status === 'completed' ? 'Start time unknown' : 'Time to be announced'}.</p>` : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
     </article>

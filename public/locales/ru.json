@@ -1832,6 +1832,7 @@
     "peopleYouMayKnow": "[RU] People you may know",
     "detail": {
       "timePending": "Время будет объявлено позже",
+      "timeUnknown": "Время начала неизвестно",
       "embarkation": "Посадка",
       "ship": "Судно",
       "eyebrow": "[RU] Event",
