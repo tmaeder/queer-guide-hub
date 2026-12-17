@@ -190,7 +190,7 @@ describe('campaign preparation and governance', () => {
     });
     mount(true);
     fireEvent.click(screen.getByRole('button', { name: 'Review October update' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Send campaign', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send campaign' }));
     expect(launched).toBe(false);
     expect(screen.getByRole('alertdialog')).toHaveTextContent('up to 2 subscribers');
     fireEvent.click(screen.getByRole('button', { name: 'Confirm send' }));
