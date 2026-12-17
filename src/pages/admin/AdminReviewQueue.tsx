@@ -610,7 +610,11 @@ function StandardReviewQueue() {
                   role="alert"
                   className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-2 text-sm md:px-6"
                 >
-                  <p>Could not refresh. Showing previously loaded cases.</p>
+                  <p>
+                    {query.pageComplete
+                      ? 'Could not refresh. Showing previously loaded cases.'
+                      : 'Could not load the rest of this page.'}
+                  </p>
                   <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
                     Retry
                   </Button>

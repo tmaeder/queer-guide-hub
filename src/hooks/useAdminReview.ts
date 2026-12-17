@@ -330,7 +330,17 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
     enabled: active && landing && !full.data,
   });
   const showingInitial = landing && !full.data;
-  const query = showingInitial ? initial : full;
+  const query = showingInitial
+    ? initial.data && full.isError
+      ? {
+          ...full,
+          data: initial.data,
+          dataUpdatedAt: initial.dataUpdatedAt,
+          isLoadingError: false as const,
+          isRefetchError: true as const,
+        }
+      : initial
+    : full;
   const pageComplete =
     !showingInitial ||
     (initial.data !== undefined &&
