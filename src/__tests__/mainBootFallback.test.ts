@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const bootstrapLoaded = vi.fn();
+const initialReviewPrefetch = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('@/index.css', () => ({}));
 vi.mock('@/utils/assetHeal', () => ({ healBootAssets: vi.fn() }));
 vi.mock('@/lib/r2ImageGuard', () => ({ installR2ImageGuard: vi.fn() }));
-vi.mock('@/initialRoute', () => ({ preloadInitialRoute: vi.fn() }));
+vi.mock('@/initialRoute', () => ({
+  prefetchInitialReviewLanding: initialReviewPrefetch,
+  preloadInitialRoute: vi.fn(),
+}));
 vi.mock('@/app-bootstrap', () => {
   bootstrapLoaded();
   return {};
@@ -27,6 +31,7 @@ describe('main boot', () => {
     vi.stubGlobal('requestAnimationFrame', raf);
 
     await import('@/main');
+    expect(initialReviewPrefetch).toHaveBeenCalledWith(location.pathname, location.search);
     expect(raf).toHaveBeenCalled();
     expect(bootstrapLoaded).not.toHaveBeenCalled();
 

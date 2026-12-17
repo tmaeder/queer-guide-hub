@@ -11,10 +11,10 @@ import { CurrencyProvider } from '@/hooks/useCurrency';
 import { SafeModeProvider } from '@/providers/SafeModeProvider';
 import { AdminEditModeProvider } from '@/hooks/useAdminEditMode';
 import { GlossaryVocabularyProvider } from '@/hooks/useGlossaryLinkVocabulary';
-import { createOptimizedQueryClient } from '@/utils/queryOptimizations';
+import { getAppQueryClient } from '@/utils/queryOptimizations';
 import { CommunityLevelUpToast } from '@/components/score/CommunityLevelUpToast';
 
-const queryClient = createOptimizedQueryClient();
+const queryClient = getAppQueryClient();
 
 /**
  * Application-wide providers — everything that does NOT require BrowserRouter.
