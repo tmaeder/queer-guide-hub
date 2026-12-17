@@ -1,4 +1,4 @@
-export type TicketStatus = 'open' | 'pending' | 'resolved';
+export type TicketStatus = 'open' | 'pending' | 'resolved' | 'spam';
 export type TicketPriority = 'urgent' | 'high' | 'normal' | 'low';
 export interface ContactTicket {
   id: string;
@@ -45,6 +45,7 @@ export const ticketViews = [
   ['open', 'Open'],
   ['pending', 'Waiting on customer'],
   ['resolved', 'Resolved'],
+  ['spam', 'Spam'],
   ['all', 'All tickets'],
 ] as const;
 export const sourceLabels = {
@@ -52,8 +53,14 @@ export const sourceLabels = {
   contact: 'Contact form',
   report: 'Feedback / correction',
 };
-export const statusLabels = { open: 'Open', pending: 'Waiting on customer', resolved: 'Resolved' };
+export const statusLabels = {
+  open: 'Open',
+  pending: 'Waiting on customer',
+  resolved: 'Resolved',
+  spam: 'Spam',
+};
 export function responseTarget(ticket: ContactTicket, now = Date.now()) {
+  if (ticket.status === 'spam') return 'Spam';
   if (ticket.first_response_at) return 'First response sent';
   if (ticket.status === 'resolved') return 'Resolved';
   const minutes = Math.ceil((Date.parse(ticket.response_due_at) - now) / 60000);
