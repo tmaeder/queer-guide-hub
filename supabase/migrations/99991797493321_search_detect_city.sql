@@ -62,26 +62,29 @@ as $fn$
     where t.arr[1] <> ''
       and (j = array_length(t.arr, 1)
            or (i > 1 and lower(public.immutable_unaccent(t.arr[i - 1])) = any(conn.c)))
-      -- something other than the city and connectors must remain
-      and exists (
-        select 1
-        from generate_subscripts(t.arr, 1) k
-        where (k < i or k > j)
-          and not (t.arr[k] = any(conn.c))
-      )
   ),
   cand as (
-    select c.title, w.ng
+    select c.title, w.arr, w.i, w.j
     from public.search_documents c
     join win w on lower(public.immutable_unaccent(c.title)) = w.ng
     where c.entity_type = 'city'
       and c.title is not null
       and length(c.title) >= 4
       and lower(public.immutable_unaccent(c.title)) = any(array(select ng from win))
+    -- Resolve the full title before testing for a topic. Otherwise a bare
+    -- "New York" can fall through to "York" with "New" counted as the topic.
+    order by length(w.ng) desc, c.title
+    limit 1
   )
   select cand.title
-  from cand
-  where (
+  from cand cross join conn
+  where exists (
+    select 1
+    from generate_subscripts(cand.arr, 1) k
+    where (k < cand.i or k > cand.j)
+      and not (cand.arr[k] = any(conn.c))
+  )
+  and (
     select count(*)
     from (
       select 1 from public.search_documents v
@@ -89,8 +92,6 @@ as $fn$
       limit 10
     ) x
   ) >= 10
-  order by length(cand.ng) desc, cand.title
-  limit 1
 $fn$;
 
 revoke all on function public.search_detect_city(text) from public, anon, authenticated;
@@ -109,6 +110,11 @@ begin
   end if;
   if public.search_detect_city('sauna') is not null then
     raise exception 'search_detect_city: a query without a city must return NULL';
+  end if;
+  if exists (select 1 from public.search_documents where entity_type = 'city' and title = 'New York')
+     and (public.search_detect_city('new york') is not null
+          or public.search_detect_city('in new york') is not null) then
+    raise exception 'search_detect_city: a bare multiword city must not match a shorter city';
   end if;
   -- Corpus-dependent checks only where the corpus is present (a rebuild from
   -- zero has no search_documents rows).
