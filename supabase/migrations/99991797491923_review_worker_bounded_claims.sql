@@ -2,7 +2,9 @@
 -- checks on stored blocker reasons before reading the candidate case JSON.
 do $patch$
 declare
- definition text := pg_get_functiondef('public.claim_jev_review_jobs(integer)'::regprocedure);
+ definition text := regexp_replace(regexp_replace(
+  pg_get_functiondef('public.claim_jev_review_jobs(integer)'::regprocedure),
+  '/\*[\s\S]*?\*/','','g'),'--[^\n]*','','g');
  current_start integer := strpos(definition,'with current_jobs as materialized (');
  eligible_start integer := strpos(definition,'), eligible as (');
  lookup_anchor text := E'from current_jobs j\n    where true';
