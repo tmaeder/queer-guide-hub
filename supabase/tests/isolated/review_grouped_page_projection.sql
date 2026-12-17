@@ -59,6 +59,7 @@ $reference$;
 
 -- KEY_MIGRATION
 -- FAST_PAGE_MIGRATION
+-- FOREGROUND_BUDGET_MIGRATION
 
 create function public.compare_projected_pages() returns void language plpgsql as $fn$
 declare staff_role text; args record; expected jsonb; actual jsonb;

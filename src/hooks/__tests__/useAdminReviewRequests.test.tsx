@@ -55,7 +55,7 @@ describe('review requests', () => {
       const grouped = `get_admin_review_grouped_${mode}`;
       const native =
         mode === 'worklist' ? 'get_admin_review_worklist' : 'get_admin_review_work_summary';
-      const budget = mode === 'worklist' ? 5_500 : 2_000;
+      const budget = mode === 'worklist' ? 13_000 : 2_000;
       let groupedSignal: AbortSignal | undefined;
       let nativeSignal: AbortSignal | undefined;
       mocks.rpc.mockImplementation((name: string) => ({
