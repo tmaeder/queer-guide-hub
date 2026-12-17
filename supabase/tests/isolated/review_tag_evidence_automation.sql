@@ -1162,6 +1162,12 @@ update public.tag_suggestions set metadata=metadata||'{"source_url":"https://exa
 update public.venues set website='https://example.org/venue' where id=fixture_id('friendly:record-source');
 insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source,evidence)
  values(fixture_id('friendly-tag'),fixture_id('friendly:retained-assignment'),'venues','manual','{"provenance":"existing"}');
+alter table public.events add column if not exists data_source text,add column if not exists external_id text,
+ add column if not exists event_type text,add column if not exists start_date timestamptz,
+ add column if not exists end_date timestamptz,add column if not exists ticket_url text;
+create table public.content_revisions(source_table text,source_id uuid,actor_kind text,changed_fields text[]);
+create table public.tour_departures(id uuid primary key,event_id uuid unique,source_key text unique,source_url text,
+ tour_type text,published boolean,checked_at timestamptz,starts_on date,ends_on date);
 \ir ../../migrations/99991797492758_review_unsupported_import_hints.sql
 do $unsupported$
 declare result jsonb;snapshot jsonb;
@@ -1193,6 +1199,53 @@ begin
  assert not has_function_privilege('authenticated','api_private.friendly_hint_has_source(text,uuid,jsonb)','execute');
  raise notice 'Unsupported mapped hints retire with assignments preserved, protected and sourced cases intact, and both evidence paths reopening';
 end $unsupported$;
+
+truncate api_private.unmapped_import_tag_checks;
+insert into public.unified_tags(id,name,slug,status,publication_role)
+ values(fixture_id('tour-hint-tag'),'Tour','tour','active','utility');
+insert into public.events(id,title,website,event_type,data_source,external_id,start_date,end_date,field_provenance)
+ select fixture_id('tour-hint:'||n),'Fixture trip','https://example.org/trip','tour','trips-tours',n,
+ '2027-01-01T00:00Z','2027-01-03T00:00Z',
+ '{"tour_import":{"source_url":"https://example.org/trip","date_precision":"day","checked_at":"2026-12-17T00:00Z"}}'
+ from unnest(array['match','dates-differ','source-differs','human-revision','held','unpublished','stale']) n;
+insert into public.tour_departures
+ select fixture_id('tour-hint-source:'||n),fixture_id('tour-hint:'||n),n,
+ case when n='source-differs' then 'https://other.example.org/trip' else 'https://example.org/trip' end,
+ 'group_trip',n<>'unpublished','2026-12-17T00:00Z',
+ case when n='dates-differ' then date '2027-01-02' else date '2027-01-01' end,date '2027-01-03'
+ from unnest(array['match','dates-differ','source-differs','human-revision','held','unpublished','stale']) n;
+insert into public.content_revisions values('events',fixture_id('tour-hint:human-revision'),'human',array['event_type']);
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('tour-hint-proposal:'||n),'event',fixture_id('tour-hint:'||n),fixture_id('tour-hint-tag'),
+ 'tour','entity-tag-rules-v1','pending','Source evidence requires review',
+ '{"origin":"imported-tag","raw_label":"tour"}'
+ from unnest(array['match','dates-differ','source-differs','human-revision','held','unpublished','stale']) n;
+insert into public.admin_review_cases(id,case_key,family,item,members)
+ select fixture_id('tour-hint-case:'||n),'tags:'||fixture_id('tour-hint-proposal:'||n),'record',
+  jsonb_build_object('queue_type','tags','id',fixture_id('tour-hint-proposal:'||n),'risk','integrity',
+   'meta',case when n='held' then '{"manual_hold":true}'::jsonb else '{}'::jsonb end),
+  jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('tour-hint-proposal:'||n)))
+ from unnest(array['match','dates-differ','source-differs','human-revision','held','unpublished','stale']) n;
+insert into public.admin_review_automation_jobs(case_id,status,fingerprint,review_block_reason)
+ select fixture_id('tour-hint-case:'||n),'blocked',case when n='stale' then 'old' else 'initial' end,'insufficient_confidence'
+ from unnest(array['match','dates-differ','source-differs','human-revision','held','unpublished','stale']) n;
+do $tour_hint$
+declare result jsonb;event_before jsonb;
+begin
+ select to_jsonb(e) into event_before from public.events e where e.id=fixture_id('tour-hint:match');
+ result:=api_private.reconcile_unmapped_import_tags(100,true);
+ assert result->>'superseded_proposals'='1' and result->>'cases_closed'='0',result::text;
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'superseded_proposals'='1' and result->>'cases_closed'='1',result::text;
+ assert (select status='superseded' and metadata#>>'{review_resolution,policy}'='redundant_tour_import_hint:v1'
+   and metadata#>>'{review_resolution,tour_source,source_url}'='https://example.org/trip' and reviewed_by is null
+  from public.tag_suggestions where id=fixture_id('tour-hint-proposal:match'));
+ assert (select to_jsonb(e)=event_before from public.events e where e.id=fixture_id('tour-hint:match'));
+ assert (select count(*)=6 from public.tag_suggestions where tag_id=fixture_id('tour-hint-tag') and status='pending');
+ assert not exists(select 1 from public.unified_tag_assignments where tag_id=fixture_id('tour-hint-tag'));
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'superseded_proposals'='0';
+ raise notice 'Redundant Tour proposals retire only with an exact published operator match and no human hold';
+end $tour_hint$;
 -- Operational causes stay behind the existing admin status boundary.
 create table public.admin_automation_runs(id bigint primary key,automation_slug text,status text,started_at timestamptz,summary jsonb);
 alter table public.admin_automations add column consecutive_failures integer default 0;
