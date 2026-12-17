@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { callSearchIntelligence, createTagFromProposal } from '@/hooks/useSearchIntelligence';
@@ -177,9 +177,18 @@ async function readGroupedReview<T>(
   }
 }
 
-function adminReviewOptions(qc: QueryClient, userId: string | undefined, filters: ReviewFilters) {
+const reviewPageSize = 50;
+const firstReviewRows = 10;
+
+function adminReviewOptions(
+  qc: QueryClient,
+  userId: string | undefined,
+  filters: ReviewFilters,
+  pageSize = reviewPageSize,
+) {
+  const key = ['admin-review', userId, filters];
   return {
-    queryKey: ['admin-review', userId, filters],
+    queryKey: pageSize === reviewPageSize ? key : [...key, pageSize],
     queryFn: async ({ signal }: { signal: AbortSignal }): Promise<ReviewPage> => {
       const args = {
         p_queue_types: filters.queues,
@@ -187,7 +196,7 @@ function adminReviewOptions(qc: QueryClient, userId: string | undefined, filters
         p_scope: filters.scope,
         p_sort: filters.sort,
         p_page: filters.page,
-        p_per_page: 50,
+        p_per_page: pageSize,
       };
       const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
       const groupedRetryKey = ['admin-review-grouped-read-retry-at', userId] as const;
@@ -287,24 +296,62 @@ function adminReviewOptions(qc: QueryClient, userId: string | undefined, filters
 }
 
 export function prefetchAdminReviewLanding(qc: QueryClient, userId: string) {
-  return qc.prefetchQuery(
-    adminReviewOptions(qc, userId, {
-      queues: null,
-      search: '',
-      scope: DEFAULT_REVIEW_SCOPE,
-      sort: 'priority',
-      page: 1,
-    }),
-  );
+  const filters: ReviewFilters = {
+    queues: null,
+    search: '',
+    scope: DEFAULT_REVIEW_SCOPE,
+    sort: 'priority',
+    page: 1,
+  };
+  const fullKey = adminReviewOptions(qc, userId, filters).queryKey;
+  if (qc.getQueryData(fullKey)) return Promise.resolve();
+  return qc.prefetchQuery(adminReviewOptions(qc, userId, filters, firstReviewRows));
 }
 
 export function useAdminReview(filters: ReviewFilters, enabled = true) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const query = useQuery({
-    ...adminReviewOptions(qc, user?.id, filters),
-    enabled: enabled && !!user?.id,
+  const [loadFullPage, setLoadFullPage] = useState(false);
+  const landing =
+    filters.scope === DEFAULT_REVIEW_SCOPE &&
+    filters.sort === 'priority' &&
+    filters.page === 1 &&
+    filters.queues === null &&
+    !filters.search;
+  const fullOptions = adminReviewOptions(qc, user?.id, filters);
+  const initialOptions = adminReviewOptions(qc, user?.id, filters, firstReviewRows);
+  const active = enabled && !!user?.id;
+  const full = useQuery({
+    ...fullOptions,
+    enabled: active && (!landing || loadFullPage || !!qc.getQueryData(fullOptions.queryKey)),
   });
+  const initial = useQuery({
+    ...initialOptions,
+    enabled: active && landing && !full.data,
+  });
+  const showingInitial = landing && !full.data;
+  const query = showingInitial
+    ? initial.data && full.isError
+      ? {
+          ...full,
+          data: initial.data,
+          dataUpdatedAt: initial.dataUpdatedAt,
+          isLoadingError: false as const,
+          isRefetchError: true as const,
+        }
+      : initial
+    : full;
+  const pageComplete =
+    !showingInitial ||
+    (initial.data !== undefined &&
+      initial.data.items.length >= Math.min(initial.data.total, reviewPageSize));
+  useEffect(() => {
+    if (!active || !showingInitial || !initial.data || pageComplete || loadFullPage) return;
+    // Give first-page reads priority before fetching the rest in the background.
+    const timer = window.setTimeout(() => setLoadFullPage(true), 750);
+    return () => window.clearTimeout(timer);
+  }, [active, initial.data, loadFullPage, pageComplete, showingInitial]);
+
   const summary = useQuery<ReviewSummary>({
     queryKey: ['admin-review-summary', user?.id],
     queryFn: fetchReviewSummary,
@@ -313,13 +360,21 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
   });
   useEffect(() => {
     if (!enabled) {
-      const queryKey = ['admin-review', user?.id, filters];
-      const request = qc.getQueryCache().find({ queryKey, exact: true });
-      if (request?.state.fetchStatus === 'fetching' && !request.isActive())
-        void qc.cancelQueries({ queryKey, exact: true });
+      const key = ['admin-review', user?.id, filters];
+      for (const queryKey of [key, [...key, firstReviewRows]]) {
+        const request = qc.getQueryCache().find({ queryKey, exact: true });
+        if (request?.state.fetchStatus === 'fetching' && !request.isActive())
+          void qc.cancelQueries({ queryKey, exact: true });
+      }
     }
   }, [enabled, user?.id, filters, qc]);
-  return { ...query, summary: summary.data ?? query.data };
+  return {
+    ...query,
+    isFetching: query.isFetching || full.isFetching,
+    refetch: !pageComplete && initial.data ? full.refetch : query.refetch,
+    pageComplete,
+    summary: summary.data ?? query.data,
+  };
 }
 export interface ReviewDecision {
   item: ReviewItem;
