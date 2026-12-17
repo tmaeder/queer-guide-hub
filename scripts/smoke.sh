@@ -28,7 +28,14 @@ resp=$(curl -sS -X POST "$SEARCH_URL/search" -H 'content-type: application/json'
 printf '%s' "$resp" | head -c 300; echo
 check "hits field"           "$resp" '"hits":'
 check "facetDistribution"    "$resp" 'facetDistribution'
-check "debug block"          "$resp" 'biasApplied'
+debug_ok=$(node -e '
+	const { debug } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+	console.log(Boolean(debug && (
+		["typesense", "algolia"].includes(debug.backend) ||
+		(debug.backend === "pg" && typeof debug.biasApplied === "boolean")
+	)));
+' <<< "$resp")
+check "debug block"          "$debug_ok" '^true$'
 
 echo "== /autocomplete =="
 ac=$(curl -sS -X POST "$SEARCH_URL/autocomplete" -H 'content-type: application/json' \
