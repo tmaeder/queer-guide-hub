@@ -182,7 +182,7 @@ export default function ProfilePage() {
     <Suspense fallback={<PageLoadingState variant="list" count={2} />}>
       <ProfileEditor
         section="avatar"
-        autoOpenCurrentPhoto
+        openCurrentPhotoKey={location.key}
         onClose={closeEditor}
         editorRef={editorRef}
       />

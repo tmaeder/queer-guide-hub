@@ -129,16 +129,16 @@ vi.mock('@/components/profile/ProfileEditor', async () => {
   return {
     default: function FakeEditor({
       section,
-      autoOpenCurrentPhoto,
+      openCurrentPhotoKey,
       editorRef,
     }: {
       section: string;
-      autoOpenCurrentPhoto?: boolean;
+      openCurrentPhotoKey?: string;
       editorRef: React.Ref<unknown>;
     }) {
       useImperativeHandle(editorRef, () => ({ savePending: state.savePending }));
       return (
-        <div data-testid="editor" data-open-current-photo={autoOpenCurrentPhoto}>
+        <div data-testid="editor" data-open-current-photo={openCurrentPhotoKey}>
           {section}
         </div>
       );
@@ -260,7 +260,10 @@ describe('contextual profile editing', () => {
     renderAt('/user/u1');
     fireEvent.click(screen.getByRole('button', { name: 'Change avatar' }));
     expect(await screen.findByTestId('editor')).toHaveTextContent('avatar');
-    expect(screen.getByTestId('editor')).toHaveAttribute('data-open-current-photo', 'true');
+    expect(screen.getByTestId('editor')).toHaveAttribute(
+      'data-open-current-photo',
+      expect.any(String),
+    );
     expect(screen.getByTestId('location')).toHaveTextContent('/user/u1?edit=avatar');
   });
   it('no longer mounts settings editors on the profile', () => {

@@ -161,7 +161,7 @@ interface AvatarChooserProps {
   email: string;
   currentUrl?: string | null;
   currentConfig?: AvatarConfig | null;
-  autoOpenCurrentPhoto?: boolean;
+  openCurrentPhotoKey?: string;
   /** Persist the chosen avatar (parent owns the profile write). */
   onSave: (data: AvatarSaveData) => Promise<void | boolean> | void | boolean;
 }
@@ -170,7 +170,7 @@ export function AvatarChooser({
   email,
   currentUrl,
   currentConfig,
-  autoOpenCurrentPhoto = false,
+  openCurrentPhotoKey,
   onSave,
 }: AvatarChooserProps) {
   const { t } = useTranslation();
@@ -301,7 +301,7 @@ export function AvatarChooser({
 
   const openCurrentPhoto = useEffectEvent(editCurrentPhoto);
   useEffect(() => {
-    if (!autoOpenCurrentPhoto || !currentUrl) return;
+    if (!openCurrentPhotoKey || !currentUrl) return;
     let active = true;
     queueMicrotask(() => {
       if (active) void openCurrentPhoto();
@@ -309,7 +309,7 @@ export function AvatarChooser({
     return () => {
       active = false;
     };
-  }, [autoOpenCurrentPhoto, currentUrl]);
+  }, [openCurrentPhotoKey, currentUrl]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

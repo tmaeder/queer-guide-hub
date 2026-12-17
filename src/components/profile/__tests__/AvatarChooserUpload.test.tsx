@@ -314,22 +314,27 @@ describe('editing the current profile photo', () => {
     expect(screen.queryByRole('button', { name: 'Edit current photo' })).not.toBeInTheDocument();
   });
 
-  it('opens the crop directly when launched from the profile picture', async () => {
-    render(
+  it('opens the crop on each profile launch without restarting after cancel', async () => {
+    const onSave = vi.fn();
+    const photoEditor = (launchKey: string) => (
       <StrictMode>
         <AvatarChooser
           email="a@b.c"
           currentUrl={currentUrl}
-          autoOpenCurrentPhoto
-          onSave={vi.fn()}
+          openCurrentPhotoKey={launchKey}
+          onSave={onSave}
         />
-      </StrictMode>,
+      </StrictMode>
     );
+    const view = render(photoEditor('first-click'));
     await screen.findByTestId('cropper');
     expect(fetch).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     expect(screen.queryByTestId('cropper')).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
+    view.rerender(photoEditor('second-click'));
+    await screen.findByTestId('cropper');
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it('opens the crop when clicking the current thumbnail from another tab', async () => {
