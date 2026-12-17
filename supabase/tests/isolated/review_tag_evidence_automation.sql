@@ -1135,6 +1135,64 @@ do $$declare before_record jsonb;before_source jsonb;result jsonb;begin
  assert api_private.reconcile_unmapped_import_tags(100,false)->>'superseded_proposals'='0';
  raise notice 'Whitespace-normalized import retirement preserves exact source metadata, record and assignments; different labels remain protected';
 end$$;
+
+-- A mapped label can be retired without granting automatic assignment rights.
+truncate api_private.unmapped_import_tag_checks;
+insert into public.unified_tags(id,name,slug,status)
+ values(fixture_id('friendly-tag'),'Queer friendly','queer-friendly','active');
+insert into public.venues(id,name) select fixture_id('friendly:'||n),'Fixture '||n
+ from unnest(array['normal','reopen','record-source','retained-assignment','protected','held','stale','proposal-source']) n;
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('friendly-source:'||n),'venue',fixture_id('friendly:'||n),fixture_id('friendly-tag'),
+ 'queer-friendly','entity-tag-rules-v1','pending','Source evidence requires review',
+ jsonb_build_object('origin','imported-tag','raw_label','queer-friendly')
+ from unnest(array['normal','reopen','record-source','retained-assignment','protected','held','stale','proposal-source']) n;
+insert into public.admin_review_cases(id,case_key,family,item,members)
+ select fixture_id('friendly-case:'||n),'tags:'||fixture_id('friendly-source:'||n),'record',
+  jsonb_build_object('queue_type','tags','id',fixture_id('friendly-source:'||n),'risk',
+   case when n='protected' then 'safety' else 'integrity' end),
+  jsonb_build_array(jsonb_build_object('queue_type','tags','id',fixture_id('friendly-source:'||n)))
+ from unnest(array['normal','reopen','record-source','retained-assignment','protected','held','stale','proposal-source']) n;
+insert into public.admin_review_automation_jobs(case_id,status,fingerprint,review_block_reason)
+ select fixture_id('friendly-case:'||n),'blocked',case when n='stale' then 'old' else 'initial' end,'missing_source_url'
+ from unnest(array['normal','reopen','record-source','retained-assignment','protected','held','stale','proposal-source']) n;
+update public.tag_suggestions set metadata=metadata||'{"manual_hold":true}' where id=fixture_id('friendly-source:held');
+update public.tag_suggestions set metadata=metadata||'{"source_url":"https://example.org/venue"}'
+ where id=fixture_id('friendly-source:proposal-source');
+update public.venues set website='https://example.org/venue' where id=fixture_id('friendly:record-source');
+insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source,evidence)
+ values(fixture_id('friendly-tag'),fixture_id('friendly:retained-assignment'),'venues','manual','{"provenance":"existing"}');
+\ir ../../migrations/99991797492758_review_unsupported_import_hints.sql
+do $unsupported$
+declare result jsonb;snapshot jsonb;
+begin
+ select jsonb_agg(to_jsonb(a) order by a.id) into snapshot from public.unified_tag_assignments a where tag_id=fixture_id('friendly-tag');
+ result:=api_private.reconcile_unmapped_import_tags(100,true);
+ assert result->>'superseded_proposals'='3' and result->>'cases_closed'='0',result::text;
+ assert (select count(*)=8 from public.tag_suggestions where tag_id=fixture_id('friendly-tag') and status='pending');
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'superseded_proposals'='3' and result->>'cases_closed'='3',result::text;
+ assert snapshot=(select jsonb_agg(to_jsonb(a) order by a.id) from public.unified_tag_assignments a where tag_id=fixture_id('friendly-tag'));
+ assert (select count(*)=3 from public.tag_suggestions where tag_id=fixture_id('friendly-tag') and reviewed_by is null
+  and status='superseded' and metadata#>>'{review_resolution,policy}'='unsupported_friendly_hint:v1');
+ assert not exists(select 1 from public.entity_tag_rules where tag_id=fixture_id('friendly-tag'));
+ perform api_private.queue_entity_tag('venue',fixture_id('friendly:normal'),fixture_id('friendly-tag'),'queer-friendly',
+  '{"origin":"imported-tag","raw_label":"queer-friendly"}');
+ assert (select status='superseded' from public.tag_suggestions where id=fixture_id('friendly-source:normal'));
+ perform api_private.queue_entity_tag('venue',fixture_id('friendly:normal'),fixture_id('friendly-tag'),'queer-friendly',
+  '{"origin":"imported-tag","raw_label":"queer-friendly","source_url":"https://example.org/new-evidence"}');
+ assert (select status='pending' and reviewed_at is null from public.tag_suggestions where id=fixture_id('friendly-source:normal'));
+ assert api_private.tag_proposal_lifecycle_context(fixture_id('friendly-source:normal'))
+  #>>'{tag_target_lifecycle,policy}'='unsupported_friendly_hint:v1';
+ update public.venues set website='https://example.org/new-publisher' where id=fixture_id('friendly:reopen');
+ update api_private.unmapped_import_tag_checks set next_check_at=now() where suggestion_id=fixture_id('friendly-source:reopen');
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'reopened_proposals'='1' and result->>'superseded_proposals'='0',result::text;
+ assert (select status='pending' and reviewed_at is null and tag_id=fixture_id('friendly-tag')
+  from public.tag_suggestions where id=fixture_id('friendly-source:reopen'));
+ assert not has_function_privilege('authenticated','api_private.friendly_hint_has_source(text,uuid,jsonb)','execute');
+ raise notice 'Unsupported mapped hints retire with assignments preserved, protected and sourced cases intact, and both evidence paths reopening';
+end $unsupported$;
 -- Operational causes stay behind the existing admin status boundary.
 create table public.admin_automation_runs(id bigint primary key,automation_slug text,status text,started_at timestamptz,summary jsonb);
 alter table public.admin_automations add column consecutive_failures integer default 0;
