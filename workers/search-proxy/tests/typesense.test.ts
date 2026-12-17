@@ -89,7 +89,7 @@ describe("NAS Typesense pilot", () => {
 		const [marketplace, event, nearby] = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
 		expect(marketplace.sort_by).toBe("search_price_min(missing_values:last):asc,_text_match:desc");
 		expect(marketplace.filter_by).toContain("search_price_high:>=5 && search_price_low:<=20");
-		expect(marketplace.facet_by).toContain("category");
+		expect(marketplace.facet_by).toBe("type,tags");
 		expect(event.filter_by).toContain(`search_end:>=${Date.parse("2026-12-17") / 1000}`);
 		expect(event.sort_by).toContain("search_start(missing_values:last):asc");
 		expect(nearby.filter_by).toContain("search_geo:(52.52,13.4,5 km)");
