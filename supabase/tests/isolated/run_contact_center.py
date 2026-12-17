@@ -20,6 +20,9 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         sql += (ROOT / 'supabase/migrations/20261212153614_contact_center_search_assistance.sql').read_text() + (ROOT / 'supabase/migrations/20261212154434_contact_center_reply_reset_guard.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center_search.sql').read_text()
+        crm_migration, = (ROOT / 'supabase/migrations').glob('*_backend_crm.sql')
+        sql += crm_migration.read_text()
+        sql += (ROOT / 'supabase/tests/backend_crm.sql').read_text()
         # Failed delivery must not fulfill the response target. Only accepted delivery does.
         sql += """
         do $$declare source uuid:=gen_random_uuid(); outbox uuid:=gen_random_uuid(); t public.contact_center_tickets;
@@ -40,6 +43,6 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         result = subprocess.run(command, input=sql, text=True, capture_output=True)
         if result.returncode:
             raise AssertionError(result.stderr)
-        print('PASS: intake, routing, target, replay, assignment, stale writes, archive/restore, notes, search, rules, erasure, authorization, RLS, delivery transitions')
+        print('PASS: intake, routing, target, replay, assignment, stale writes, archive/restore, notes, search, rules, erasure, authorization, RLS, delivery transitions, CRM relationships and ticket links')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', str(data), '-m', 'immediate', '-w', 'stop'], check=True, stdout=subprocess.DEVNULL)
