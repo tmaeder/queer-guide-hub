@@ -722,7 +722,9 @@ export function EventFactStrip({
           <span>
             {timeOverride ??
               (timePending
-                ? t('events.detail.timePending', 'Time to be announced')
+                ? event.status === 'completed'
+                  ? t('events.detail.timeUnknown', 'Start time unknown')
+                  : t('events.detail.timePending', 'Time to be announced')
                 : event.indexed_occurrence === null
                   ? t('events.detail.notListed', 'Not listed')
                   : formatEventTime(event.start_date, event.end_date, zone))}
