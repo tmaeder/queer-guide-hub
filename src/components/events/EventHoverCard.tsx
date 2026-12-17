@@ -83,7 +83,9 @@ export function EventHoverCard({
 
   const img = (event.images ?? []).find((u) => !!u);
   const dateRange = hasPendingEventTime(event)
-    ? t('events.detail.timePending', 'Time to be announced')
+    ? event.status === 'completed'
+      ? t('events.detail.timeUnknown', 'Start time unknown')
+      : t('events.detail.timePending', 'Time to be announced')
     : formatEventTime(
         event.start_date,
         event.end_date,
