@@ -239,6 +239,7 @@ export const marketplaceFields: FieldConfig[] = [
 export const marketplaceContentType: ContentTypeConfig = {
   id: 'marketplace_listings',
   tableName: 'marketplace_listings',
+  listSearchRpc: 'admin_search_marketplace_listings',
   primaryKey: 'id',
   titleField: 'title',
   descriptionField: 'description',

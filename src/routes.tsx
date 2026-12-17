@@ -7,6 +7,7 @@ import { RoutesWithLeafSuspense as Routes } from '@/components/routing/RoutesWit
 import { useTranslation } from 'react-i18next';
 import { useSearchTelemetry } from '@/providers/SearchTelemetryProvider';
 import { AdminRouteGuard } from '@/components/security/AdminRouteGuard';
+import { ReviewLandingPrefetch } from '@/components/admin/review-workspace/ReviewLandingPrefetch';
 import { LocaleRouter } from '@/components/routing/LocaleRouter';
 import { AuthAliasRedirect } from '@/components/routing/AuthAliasRedirect';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
@@ -101,12 +102,14 @@ const SearchPersonalization = lazyRetry(() => import('./pages/onboarding/SearchP
 const PatternLibrary = lazyRetry(() => import('./pages/PatternLibrary'));
 
 // Unified Admin Shell (wraps all /admin/* routes)
-const AdminShell = lazyRetry(() =>
-  import('./components/admin/shell/AdminShell').then((m) => ({ default: m.AdminShell })),
-);
+const loadAdminShell = () =>
+  import('./components/admin/shell/AdminShell').then((m) => ({ default: m.AdminShell }));
+const AdminShell = lazyRetry(loadAdminShell);
 
 // Admin page components (rendered inside AdminShell via Outlet)
-const AdminDashboard = lazyRetry(() => import('./pages/admin/AdminDashboard'));
+const loadAdminDashboard = () => import('./pages/admin/AdminDashboard');
+const AdminDashboard = lazyRetry(loadAdminDashboard);
+const warmReviewLanding = () => Promise.allSettled([loadAdminShell(), loadAdminDashboard()]);
 const AdminAnalytics = lazyRetry(() => import('./pages/admin/AdminAnalytics'));
 const AdminUsers = lazyRetry(() => import('./pages/admin/AdminUsers'));
 const AdminTrust = lazyRetry(() => import('./pages/admin/AdminTrust'));
@@ -437,9 +440,12 @@ export const AppRoutes = () => {
         <Route
           path="/admin"
           element={
-            <AdminRouteGuard>
-              <AdminShell />
-            </AdminRouteGuard>
+            <>
+              <ReviewLandingPrefetch warmRoute={warmReviewLanding} />
+              <AdminRouteGuard>
+                <AdminShell />
+              </AdminRouteGuard>
+            </>
           }
         >
           {/* Dashboard section */}

@@ -87,6 +87,7 @@ jobs:
             run_publisher_venue_websites.py \
             run_city_identity_recovery.py \
             run_admin_city_creation.py \
+            run_staff_cms_title_search.py \
             run_search_city_browse.py \
             run_search_cold_paths.py \
             run_marketplace_department_index.py \
@@ -123,6 +124,7 @@ jobs:
           python3 supabase/tests/isolated/run_review_tag_proposal_targets.py
           python3 supabase/tests/isolated/run_review_place_identity_inline.py
           python3 supabase/tests/isolated/run_review_event_locations.py
+          python3 supabase/tests/isolated/run_review_location_prefill.py
           python3 supabase/tests/isolated/run_review_proposal_groups.py
           python3 supabase/tests/isolated/run_venue_geographic_identity_guard.py
           python3 supabase/tests/isolated/run_venue_event_organization_repair.py

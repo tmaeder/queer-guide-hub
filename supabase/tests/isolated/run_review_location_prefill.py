@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Exercise the staging trigger with competing city names and multiple source formats."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
+migration = next((ROOT / "supabase/migrations").glob("*_prefill_new_review_locations.sql"))
+
+fixture = r"""
+create schema api_private;
+create role anon;
+create role authenticated;
+create extension unaccent;
+create function public.immutable_unaccent(text) returns text
+language sql immutable strict as $$select public.unaccent($1)$$;
+create function public.city_canonical_key(text) returns text
+language sql immutable strict as
+$$select trim(regexp_replace(lower(public.immutable_unaccent($1)), '\s+', ' ', 'g'))$$;
+create table public.countries(id uuid primary key, name text, code text);
+create table public.cities(
+  id uuid primary key, name text, country_id uuid, duplicate_of_id uuid,
+  canonical_key text, population bigint
+);
+create table public.city_aliases(city_id uuid, alias_key text);
+create index on public.city_aliases(alias_key);
+create table public.ingestion_staging(
+  source_name text, target_table text, raw_data jsonb, normalized_data jsonb,
+  review_status text default 'pending_review', disposition text default 'pending',
+  target_record_id uuid
+);
+insert into public.countries
+select md5(code)::uuid, name, code
+from (values ('France','FR'), ('United States','US'), ('Germany','DE'),
+             ('United Kingdom','GB'), ('Switzerland','CH')) x(name,code);
+insert into public.cities
+select md5(name || code)::uuid, name, md5(code)::uuid, null,
+       public.city_canonical_key(name), population
+from (values ('Paris','FR',2100000), ('Paris','US',25000),
+             ('Berlin','DE',3800000), ('Zurich','CH',430000),
+             ('New York','US',8000000), ('York','GB',150000)) x(name,code,population);
+insert into public.city_aliases
+select id, canonical_key from public.cities
+union all select md5('ZurichCH')::uuid, public.city_canonical_key('Zürich');
+"""
+
+checks = r"""
+insert into public.ingestion_staging(source_name,target_table,raw_data,normalized_data) values
+('directory','organizations','{"country_label":"FRANCE"}','{"name":"Pride Paris","location":{}}'),
+('calendar','events','{}','{"title":"Pride - Zürich","location":{"address":"Source address"}}'),
+('venues-feed','venues','{"location":{"locality":"Berlin","countryCode":"DE"}}','{"location":{"countryCode":null}}'),
+('hotel-feed','hotels','{}','{"name":"Paris hotel","city":"Paris","country":"FR"}'),
+('ambiguous','events','{}','{"title":"Pride - Paris"}'),
+('qualified','events','{}','{"name":"Pride - Paris, France"}'),
+('two-cities','organizations','{"country_label":"USA"}','{"name":"New York / Berlin"}'),
+('longest','organizations','{"country_label":"USA"}','{"name":"Social New York"}'),
+('conflicting','venues','{"country":"DE"}','{"name":"Pride Paris","country":"FR"}'),
+('wrong-title-country','events','{"country":"DE"}','{"name":"Pride - Paris, France"}'),
+('other-sense','organizations','{}','{"name":"Berlin merchandise"}'),
+('embedded-city','organizations','{"country":"DE"}','{"name":"The Berlin Collection"}'),
+('preserved','venues','{"country":"US"}','{"name":"Paris Club","location":{"city":"Berlin","country":"DE","latitude":1}}'),
+('article','news_articles','{"country":"FR"}','{"title":"Pride - Paris"}'),
+('regional','organizations','{"country_label":"Europe"}','{"name":"Pride - Zürich"}');
+insert into public.ingestion_staging(source_name,target_table,raw_data,normalized_data,review_status)
+values ('later','events','{"country":"DE"}','{"name":"Pride Berlin"}','auto');
+
+do $$
+begin
+  if exists (select 1 from public.ingestion_staging where source_name='later' and normalized_data ? 'location') then
+    raise exception 'prefilled before manual review';
+  end if;
+end $$;
+
+update public.ingestion_staging set review_status='pending_review' where source_name='later';
+update public.ingestion_staging set normalized_data=normalized_data #- '{location,city}' where source_name='directory';
+
+do $$
+declare mismatches text;
+begin
+  select string_agg(s.source_name || ': ' || s.normalized_data::text, ', ') into mismatches
+  from public.ingestion_staging s
+  join (values
+    ('directory',null,'FR'), ('calendar','Zurich','CH'), ('venues-feed','Berlin','DE'),
+    ('hotel-feed','Paris','FR'), ('ambiguous',null,null), ('qualified','Paris','FR'),
+    ('two-cities',null,'US'), ('longest','New York','US'), ('conflicting',null,null),
+    ('wrong-title-country',null,null), ('other-sense',null,null), ('embedded-city',null,'DE'),
+    ('preserved','Berlin','DE'), ('article',null,null), ('regional',null,null), ('later','Berlin','DE')
+  ) expected(source,city,country) on expected.source=s.source_name
+  where s.normalized_data#>>'{location,city}' is distinct from expected.city
+     or coalesce(s.normalized_data#>>'{location,country}',
+                 s.normalized_data#>>'{location,countryCode}') is distinct from expected.country
+     or s.review_status <> 'pending_review' or s.disposition <> 'pending';
+  if mismatches is not null then raise exception 'Unexpected proposals: %', mismatches; end if;
+  if not exists (
+    select 1 from public.ingestion_staging where source_name='calendar'
+      and normalized_data#>>'{location,address}'='Source address'
+  ) then raise exception 'existing address was lost'; end if;
+end $$;
+"""
+
+with tempfile.TemporaryDirectory(prefix="qg-review-location-") as tmp:
+    data = str(Path(tmp) / "data")
+    subprocess.run(
+        [str(PG / "initdb"), "-D", data, "-A", "trust", "--no-locale", "--encoding=UTF8"],
+        check=True, stdout=subprocess.DEVNULL,
+    )
+    subprocess.run(
+        [str(PG / "pg_ctl"), "-D", data, "-l", str(Path(tmp) / "postgres.log"),
+         "-o", f"-k {tmp} -c listen_addresses=", "-w", "start"],
+        check=True, stdout=subprocess.DEVNULL,
+    )
+    try:
+        subprocess.run(
+            [str(PG / "psql"), "-X", "-h", tmp, "-d", "postgres", "-v", "ON_ERROR_STOP=1"],
+            input=fixture + "\nbegin;\n" + migration.read_text() + "\ncommit;\n" + checks,
+            text=True, check=True, stdout=subprocess.DEVNULL,
+        )
+        print("PASS: review entry, source formats, ambiguous matches and preserved edits")
+    finally:
+        subprocess.run(
+            [str(PG / "pg_ctl"), "-D", data, "-m", "fast", "-w", "stop"],
+            check=True, stdout=subprocess.DEVNULL,
+        )
