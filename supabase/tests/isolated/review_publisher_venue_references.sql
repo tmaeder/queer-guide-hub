@@ -278,7 +278,12 @@ begin
 end $publisher_address$;
 
 create function api_private.fixture_venue_geo_timestamp() returns trigger language plpgsql as $$
-begin new.geo_linked_at:=now();return new;end$$;
+begin
+ new.geo_linked_at:=now();
+ new.field_provenance:=coalesce(new.field_provenance,'{}')||jsonb_build_object('country_id',jsonb_build_object(
+  'source','venue','source_ref',new.venue_id,'imported_at',now(),'method','foreign_key_derivation'));
+ return new;
+end$$;
 create trigger fixture_venue_geo_timestamp before update of venue_id on public.events
  for each row when(old.venue_id is distinct from new.venue_id) execute function api_private.fixture_venue_geo_timestamp();
 select add_venue_fixture(50);
@@ -305,9 +310,13 @@ begin
  update public.venues set safety_gated=true where id='3fcf0e80-008e-4255-97cb-e24b029ec833';
  assert api_private.reconcile_publisher_confirmed_venue_cases(12,true)->>'confirmed_links'='0';
  update public.venues set safety_gated=false where id='3fcf0e80-008e-4255-97cb-e24b029ec833';
+ update public.events set field_provenance='{"country_id":{"source":"human"}}' where id=fixture_id('event50');
+ assert api_private.reconcile_publisher_confirmed_venue_cases(12,true)->>'confirmed_links'='0';
+ update public.events set field_provenance='{}' where id=fixture_id('event50');
  result:=api_private.reconcile_publisher_confirmed_venue_cases(12,false);
  assert result->>'confirmed_links'='1' and result->>'cases_closed'='1',result::text;
- assert (select venue_id='3fcf0e80-008e-4255-97cb-e24b029ec833' and geo_linked_at=now() and
+ assert (select venue_id='3fcf0e80-008e-4255-97cb-e24b029ec833' and geo_linked_at=now()
+  and field_provenance#>>'{country_id,source_ref}'=venue_id::text and
   to_jsonb(e)-array['venue_id','updated_at','field_provenance','geo_linked_at']=original-array['venue_id','updated_at','field_provenance','geo_linked_at']
   from public.events e where e.id=fixture_id('event50'));
  raise notice 'Publisher venue aliases require the original dated capture and a currently eligible canonical venue';
