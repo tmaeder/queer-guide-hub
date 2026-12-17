@@ -1,12 +1,11 @@
 # queer-guide-search-proxy
 
-Personalized hybrid search served entirely from Postgres: the `search_hybrid` /
+Personalized hybrid search uses Postgres by default: the `search_hybrid` /
 `search_facets` / `search_autocomplete` RPCs fuse keyword (FTS + trigram) and
 vector (pgvector) legs with RRF in SQL; the Worker layers query embedding
 (Workers AI `@cf/baai/bge-m3` via AI Gateway), personalization
 (`personalizedRank`), the optional reranker, and safety gating (JWT-verified
-`include_gated`) on top. Meilisearch was decommissioned in 2026-06; there is no
-backend flag — Postgres is the only path.
+`include_gated`) on top. The opt-in Algolia pilot is documented below.
 
 ## Endpoints
 
@@ -106,6 +105,7 @@ the `ALGOLIA_PILOT` Worker secret. It contains the search-only key and an ISO
 expiration in JSON (`{"key":"…","expires":"…"}`). Postgres is the default and
 handles failed or empty Algolia calls, browse, deep pagination, and filters
 requiring Postgres. Gated results are available through the Postgres path.
+Both engines use the same detected city; Search everywhere clears the filter.
 
 The pilot uses a capped snapshot of public, searchable documents. It skips
 gated records and groups, and checks returned IDs against Postgres before
