@@ -240,14 +240,14 @@ export default function RelationshipWorkspace() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <AdminArchetypeHeader
-        title="CRM"
+        title="Relationships"
         actions={
           <>
-            <Button asChild variant="ghost" size="sm">
-              <Link to={ticket ? ticketPath(ticket) : '/admin/postfach'}>
-                {ticket ? 'Back to ticket' : 'Contact center'}
-              </Link>
-            </Button>
+            {ticket && (
+              <Button asChild variant="ghost" size="sm">
+                <Link to={ticketPath(ticket)}>Back to ticket</Link>
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={() => select(null, true)}
@@ -292,6 +292,31 @@ export default function RelationshipWorkspace() {
               : 'Choose a relationship, then link this ticket.'}
           </p>
         ))}
+      {list.data && (
+        <div
+          className="grid grid-cols-2 gap-2 md:grid-cols-4"
+          role="group"
+          aria-label="Relationship views"
+        >
+          {[
+            ['open', 'Open'],
+            ['mine', 'Assigned to me'],
+            ['due', 'Follow-up due'],
+            ['all', 'All relationships'],
+          ].map(([scope, label]) => (
+            <button
+              key={scope}
+              type="button"
+              aria-pressed={view === scope}
+              className="flex min-h-16 items-center justify-between gap-2 rounded-element border border-border-hairline bg-background px-4 text-left text-13 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground aria-pressed:bg-muted"
+              onClick={() => setParam('scope', scope, true)}
+            >
+              <span>{label}</span>
+              <strong className="text-xl tabular-nums">{list.data?.counts[scope] ?? 0}</strong>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-4 xl:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
         <section className={panelClass} aria-label="Relationship pipeline">
           <Input
@@ -300,20 +325,7 @@ export default function RelationshipWorkspace() {
             value={search}
             onChange={(event) => setParam('q', event.target.value || null, true)}
           />
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              aria-label="Relationship view"
-              className={selectClass}
-              value={view}
-              onChange={(event) => setParam('scope', event.target.value, true)}
-            >
-              <option value="open">Open{list.data && ` (${list.data.counts.open})`}</option>
-              <option value="mine">
-                My relationships{list.data && ` (${list.data.counts.mine})`}
-              </option>
-              <option value="due">Follow-up due{list.data && ` (${list.data.counts.due})`}</option>
-              <option value="all">All{list.data && ` (${list.data.counts.all})`}</option>
-            </select>
+          <div>
             <select
               aria-label="Stage filter"
               className={selectClass}

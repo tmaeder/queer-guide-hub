@@ -68,9 +68,7 @@ describe('integrated admin email workspace', () => {
       </MemoryRouter>,
     );
     await screen.findByText('Prepare a campaign');
-    expect(screen.getByRole('status', { name: 'Cloudflare email capability' })).toHaveTextContent(
-      'transactional email only',
-    );
+    expect(screen.getByText('Campaign delivery unavailable')).toBeVisible();
     expect(screen.getByRole('tab', { name: 'Templates' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit templates' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send campaign' })).not.toBeInTheDocument();

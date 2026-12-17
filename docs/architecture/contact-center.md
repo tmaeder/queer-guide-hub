@@ -43,7 +43,7 @@ The CRM opens from Contact center and shares its admin-only workspace. Relations
 | Email marketing | Subscriber consent and suppression, campaigns, templates, audiences, journeys, delivery and measurement |
 | Affiliate | Partner and merchant registries, attribution, commission reporting and link health |
 
-Business records display affiliate partners and merchants through their organisation IDs. Marketing status is evaluated against the existing subscriber and suppression tables, with suppression taking precedence. CRM contacts link to subscriber history by ID. CRM contact creation does not change consent. Campaign sending remains unavailable with the current transactional email provider.
+Business records display affiliate partners and merchants through their organisation IDs. Marketing status is evaluated against the existing subscriber and suppression tables, with suppression taking precedence. CRM contacts link to subscriber history by ID. CRM contact creation does not change consent. Approved versions can be sent or scheduled through Resend from the CRM, subject to current subscription and suppression checks.
 
 Linking is explicit. Account, claim and listing details remain in their original systems, and ticket bodies and requester addresses are not copied into relationship records. Deleting a ticket removes its link. Each organisation and member may be linked to one relationship. Changes use version checks, and staff-only RPCs gate both reads and writes against the current administrator role.
 

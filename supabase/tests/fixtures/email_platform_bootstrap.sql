@@ -7,6 +7,8 @@ do $$ begin
 end $$;
 create schema auth;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+create table public.user_roles(user_id uuid not null references auth.users(id),role text not null);
+grant select on public.user_roles to service_role;
 create table public.email_templates(
  template_key text primary key,name text not null,subject text not null,
  html_content text not null,text_content text,variables jsonb default '[]',is_active boolean default true

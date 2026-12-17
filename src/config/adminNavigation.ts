@@ -43,9 +43,7 @@ import {
   Download,
   Settings,
   Mail,
-  Send,
   Route as RouteIcon,
-  Handshake,
   Timer,
   History,
   MessageSquarePlus,
@@ -57,7 +55,6 @@ import {
   Network,
   Trash2,
   Megaphone,
-  KeyRound,
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
@@ -147,18 +144,11 @@ export const adminNavSections: AdminNavSection[] = [
         alsoMatches: ['/admin/feedback'],
       },
       {
-        id: 'ownership',
-        label: 'Ownership claims',
-        icon: KeyRound,
-        route: '/admin/ownership',
-        adminOnly: true,
-        keywords: ['claims', 'verified owners', 'listings'],
-      },
-      {
         id: 'postfach',
-        label: 'Contact center',
+        label: 'CRM & inbox',
         icon: Mail,
         route: '/admin/postfach',
+        alsoMatches: ['/admin/ownership', '/admin/email', '/admin/affiliate'],
         keywords: [
           'postfach',
           'mailbox',
@@ -170,6 +160,11 @@ export const adminNavSections: AdminNavSection[] = [
           'crm',
           'relationships',
           'follow-up',
+          'ownership claims',
+          'email marketing',
+          'newsletter campaigns',
+          'subscribers',
+          'affiliate',
         ],
       },
     ],
@@ -349,26 +344,6 @@ export const adminNavSections: AdminNavSection[] = [
         countTable: 'redirects',
         keywords: ['redirects', 'qr codes', 'flyers', 'utm', 'tracked links', 'link analytics'],
       },
-      {
-        id: 'email',
-        label: 'Email',
-        icon: Send,
-        route: '/admin/email',
-        keywords: [
-          'newsletter',
-          'campaigns',
-          'subscribers',
-          'transactional',
-          'templates',
-          'designer',
-        ],
-      },
-      {
-        id: 'affiliate',
-        label: 'Affiliate',
-        icon: Handshake,
-        route: '/admin/affiliate',
-      },
     ],
   },
   {
@@ -542,6 +517,9 @@ export function resolveItemMinRole(item: AdminNavItem, section?: AdminNavSection
  */
 export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/knowledge-editorial': 'moderator',
+  '/admin/email': 'admin',
+  '/admin/ownership': 'admin',
+  '/admin/affiliate': 'admin',
   '/admin/email-templates': 'admin',
   '/admin/diagnostics': 'moderator',
   '/admin/governance': 'moderator',
