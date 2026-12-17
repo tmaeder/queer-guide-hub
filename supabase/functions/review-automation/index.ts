@@ -48,13 +48,13 @@ Deno.serve(async req => {
     ? 'validation-2026-10-29' : Deno.env.get('JEV_BUDGET_ACCOUNT') || 'production'
   const started = new Date().toISOString()
   const budgetStarted = Date.now()
-  const summary = { examined: 0, applied: 0, blocked: 0, retry: 0, stale: 0, preview: 0, budget_deferred: 0, provider_overload_deferred: 0 }
+  const summary = { examined: 0, applied: 0, blocked: 0, retry: 0, stale: 0, preview: 0, budget_deferred: 0, provider_overload_deferred: 0, db_save_deferred: 0 }
   const cityDiscovery = { attempted: 0, found: 0, unavailable: 0 }
   const publisherDiscovery = { looked_up: 0, attempted: 0, found: 0, unavailable: 0 }
   const stagedDiscovery = { looked_up: 0, found: 0, unavailable: 0 }
   const rpc = async <T>(name: string, args: Record<string, unknown> = {}): Promise<T> => {
     const { data, error } = await db.rpc(name, args)
-    if (error) throw new Error(`${name}: ${error.message}`)
+    if (error) throw new Error(`${name}: ${error.message}`, { cause: error })
     return data as T
   }
   let runId: number | null = null
@@ -255,11 +255,20 @@ Deno.serve(async req => {
         else if (error instanceof JevBudgetError) globalFailure = error.message
         result = { retry: error instanceof Error ? error.message : 'Review evaluation failed' }
       }
-      const saved = await rpc<{ status: keyof typeof summary }>('finish_jev_review_job', { p_case_id: job.case_id, p_lease_token: job.lease_token,
-        p_input_hash: context?.input_hash ?? '', p_result: result, p_evidence: evidence, p_dry_run: body.dry_run !== false })
-      if (saved.status in summary) summary[saved.status]++
+      try {
+        const saved = await rpc<{ status: keyof typeof summary }>('finish_jev_review_job', { p_case_id: job.case_id, p_lease_token: job.lease_token,
+          p_input_hash: context?.input_hash ?? '', p_result: result, p_evidence: evidence, p_dry_run: body.dry_run !== false })
+        if (saved.status in summary) summary[saved.status]++
+      } catch (error) {
+        const code = error instanceof Error ? (error.cause as { code?: string } | undefined)?.code : undefined
+        if (code !== '57014' && code !== '55P03') throw error
+        // The save rolled back. Lease expiry lets the normal queue retry this case.
+        summary.db_save_deferred++
+      }
     }
-    await recordRun(Boolean(globalFailure), globalFailure ?? providerOverload?.message ?? (budgetDeferred ? 'budget_deferred' : undefined))
+    const allSavesDeferred = summary.db_save_deferred > 0 && summary.db_save_deferred === summary.examined
+    await recordRun(globalFailure ? true : allSavesDeferred ? 'partial' : false,
+      globalFailure ?? providerOverload?.message ?? (summary.db_save_deferred ? 'finish_deferred_db_busy' : budgetDeferred ? 'budget_deferred' : undefined))
     return jsonResponse({ success: !globalFailure, ...summary, city_discovery: cityDiscovery, publisher_discovery: publisherDiscovery, staged_discovery: stagedDiscovery, policy_version: POLICY_VERSION, ...(globalFailure ? { error: globalFailure } : {}) }, globalFailure ? 503 : 200, req)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

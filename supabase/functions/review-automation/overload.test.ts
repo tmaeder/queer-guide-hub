@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert'
 
-Deno.test('Review defers a 529 batch, recovers on the next run, and still fails on auth errors', async () => {
+Deno.test('Review defers provider overload and database contention while preserving hard failures', async () => {
   const env = {
     SUPABASE_URL: 'https://db.example.test',
     SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
@@ -14,7 +14,8 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
   let handler: ((request: Request) => Promise<Response>) | undefined
   let modelStatus = 529
   let modelCalls = 0
-  const finished: Array<{ p_result: Record<string, unknown>; p_evidence: unknown[] }> = []
+  const finished: Array<{ p_case_id: string; p_result: Record<string, unknown>; p_evidence: unknown[] }> = []
+  let finishError: { code: string; caseId?: string } | undefined
   const runLogs: Array<{ status: string; summary: { reason?: string } }> = []
   const registryWrites: unknown[] = []
   const budgetAccounts: string[] = []
@@ -56,6 +57,9 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
       }
       if (path === 'finish_jev_review_job') {
         finished.push(body)
+        if (finishError && (!finishError.caseId || body.p_case_id === finishError.caseId)) {
+          return Response.json({ code: finishError.code, message: 'Save failed' }, { status: 500 })
+        }
         return Response.json({ status: body.p_result.retry ? 'retry' : 'blocked' })
       }
       if (path === 'admin_automation_runs') runLogs.push(body)
@@ -85,6 +89,26 @@ Deno.test('Review defers a 529 batch, recovers on the next run, and still fails 
     assertEquals((await recovered.json()).blocked, 2)
     assertEquals(modelCalls, 5)
     assertEquals(runLogs.at(-1)?.summary.reason, undefined)
+
+    finishError = { code: '57014', caseId: 'first' }
+    const contended = await invoke()
+    assertEquals(contended.status, 200)
+    const contendedOutcome = await contended.json()
+    assertEquals([contendedOutcome.db_save_deferred, contendedOutcome.blocked], [1, 1])
+    assertEquals(finished.slice(-2).map(job => job.p_case_id), ['first', 'second'])
+    assertEquals(runLogs.at(-1)?.summary.reason, 'finish_deferred_db_busy')
+
+    finishError = { code: '55P03' }
+    const allContended = await invoke()
+    assertEquals(allContended.status, 200)
+    assertEquals((await allContended.json()).db_save_deferred, 2)
+    assertEquals(runLogs.at(-1)?.status, 'partial')
+
+    finishError = { code: 'XX000', caseId: 'first' }
+    assertEquals((await invoke()).status, 500)
+    assertEquals(finished.at(-1)?.p_case_id, 'first')
+    assertEquals(runLogs.at(-1)?.status, 'error')
+    finishError = undefined
 
     modelStatus = 401
     const invalidKey = await invoke()
