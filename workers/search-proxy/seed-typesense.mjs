@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const app = 'L47ZVL9S8N';
 const source = 'queer_guide_search_pilot';
@@ -10,17 +11,30 @@ if (!ALGOLIA_BROWSE_KEY || !TYPESENSE_ADMIN_KEY || !TYPESENSE_URL) {
 }
 
 async function typesense(path, method = 'GET', body, contentType = 'application/json') {
-  const response = await fetch(new URL(path, TYPESENSE_URL), {
-    method,
-    body,
-    headers: { 'content-type': contentType, 'x-typesense-api-key': TYPESENSE_ADMIN_KEY },
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!response.ok)
-    throw new Error(
-      `Typesense ${method} ${path} returned ${response.status}: ${await response.text()}`,
-    );
-  return response;
+  const attempts = method === 'GET' || path.endsWith('import?action=upsert') ? 4 : 1;
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(new URL(path, TYPESENSE_URL), {
+        method,
+        body,
+        headers: { 'content-type': contentType, 'x-typesense-api-key': TYPESENSE_ADMIN_KEY },
+        signal: AbortSignal.timeout(60000),
+      });
+    } catch (error) {
+      lastError = error;
+    }
+    if (response?.ok) return response;
+    if (response) {
+      lastError = new Error(
+        `Typesense ${method} ${path} returned ${response.status}: ${await response.text()}`,
+      );
+      if (response.status < 500 && response.status !== 429) throw lastError;
+    }
+    if (attempt + 1 < attempts) await delay(1000 * (attempt + 1));
+  }
+  throw lastError;
 }
 
 const existing = await (await typesense('/collections')).json();
