@@ -431,6 +431,34 @@ do $$declare r jsonb;begin
 end$$;
 """
 
+reconciliation_checks = """
+do $test$
+declare
+ resolved_id uuid := md5('resolved worklist member')::uuid;
+ remaining_id uuid := md5('remaining worklist member')::uuid;
+ grouped_case_id uuid := md5('grouped reconciliation case')::uuid;
+ other_case_id uuid := md5('same id other queue case')::uuid;
+ resolved_member jsonb := jsonb_build_object('id',resolved_id,'queue_type','event-quality');
+ remaining_member jsonb := jsonb_build_object('id',remaining_id,'queue_type','unregistered-queue');
+ other_member jsonb := jsonb_build_object('id',resolved_id,'queue_type','unregistered-queue');
+begin
+ insert into public.admin_review_cases(id,fingerprint,active,item,members) values
+  (grouped_case_id,'before',true,resolved_member,jsonb_build_array(resolved_member,remaining_member)),
+  (other_case_id,'untouched',true,other_member,jsonb_build_array(other_member));
+
+ perform api_private.jev_reconcile('event-quality',array[resolved_id]);
+ if not exists (
+  select 1 from public.admin_review_cases
+  where id=grouped_case_id and active and members=jsonb_build_array(remaining_member)
+   and item=remaining_member and fingerprint=md5(members::text)
+ ) then raise exception 'Reconciliation failed to preserve remaining grouped members'; end if;
+ if not exists (
+  select 1 from public.admin_review_cases where id=other_case_id and fingerprint='untouched'
+ ) then raise exception 'Reconciliation changed a matching ID in another queue'; end if;
+end
+$test$;
+"""
+
 with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
  data=Path(tmp)/'data';sock=Path(tmp)/'sock';sock.mkdir()
  subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
@@ -450,6 +478,7 @@ with tempfile.TemporaryDirectory(prefix='jev-review-pg-')as tmp:
   sql+=category_fix+category_fix+category_catalog_checks
   sql+=captured_schema+(ROOT/'supabase/migrations/99991796062706_review_captured_category_sources.sql').read_text()+captured_checks
   sql+='\n\\ir '+str(ROOT/'supabase/tests/isolated/review_venue_evidence_candidates.sql')+'\n'
+  sql+='BEGIN;\n'+(ROOT/'supabase/migrations/99991797505250_index_review_case_reconciliation.sql').read_text()+reconciliation_checks+'COMMIT;\n'
   command=[str(PG/'psql'),'-X','-v','ON_ERROR_STOP=1','-h',str(sock),'-p','55439','postgres']
   subprocess.run(command,input=sql,text=True,check=True,stdout=subprocess.DEVNULL)
   subprocess.run(command,input="update events set event_type='other',field_provenance='{}'where id='10000000-0000-4000-8000-000000000001';update event_quality_issues set status='open'where id='10000000-0000-4000-8000-000000000001';",text=True,check=True,stdout=subprocess.DEVNULL)
