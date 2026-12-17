@@ -120,11 +120,20 @@ export const sanitizeArticle = (html: string): string => run(html, { ADD_ATTR: [
 export const sanitizeDefault = (html: string): string => run(html, {});
 
 /** Inbound email bodies shown in the inbox. */
-export const sanitizeInboundEmail = (html: string): string =>
-  run(html, {
+export function sanitizeInboundEmail(html: string): string {
+  const body = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: EMAIL_TAGS,
     ALLOWED_ATTR: ['href', 'src', 'alt', 'style', 'class', 'target', 'rel'],
+    RETURN_DOM: true,
   });
+  for (const link of body.querySelectorAll('a[href]')) {
+    const href = link.getAttribute('href')?.trim();
+    if (href && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:[/?#]|$)/i.test(href)) {
+      link.setAttribute('href', `https://${href}`);
+    }
+  }
+  return body.innerHTML;
+}
 
 /** Admin email review: nothing may execute, navigate or load a resource. */
 export const sanitizeEmailReview = (html: string): string =>
