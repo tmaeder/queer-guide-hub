@@ -23,7 +23,7 @@ export function readPilotKey(settings?: string): string | null {
 }
 
 export function supportsPilotFilters(filters: ValidatedFilters, hitsPerPage: number, page: number): boolean {
-	return !filters.tags?.length && !filters.cluster_ids?.length && !filters.city_id &&
+	return !filters.bounds && !filters.distinct && !filters.tags?.length && !filters.cluster_ids?.length && !filters.city_id &&
 		filters.lat == null && filters.lng == null && filters.radius == null &&
 		filters.date_from == null && filters.date_to == null &&
 		filters.price_min == null && filters.price_max == null &&
@@ -62,9 +62,9 @@ export function pilotHit(record: PilotRecord, backend: string) {
 
 export function formatPilotSearch(
 	[mixed, ...sections]: PilotResult[], backend: string, query: string,
-	hitsPerPage: number, page: number, groupsRequested: readonly string[] | null, perType: number,
+	hitsPerPage: number, page: number, groupsRequested: readonly string[] | null, perType: number, allowEmpty = false,
 ) {
-	if (!mixed.hits.length) return null;
+	if (!mixed.hits.length && !allowEmpty) return null;
 	const hits = mixed.hits.map((record) => pilotHit(record, backend));
 	const common = { totalHits: mixed.nbHits, facetDistribution: mixed.facets ?? {} };
 	if (groupsRequested) {

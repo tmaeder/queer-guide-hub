@@ -59,6 +59,12 @@ export const createOptimizedQueryClient = () => {
   });
 };
 
+let appQueryClient: QueryClient | undefined;
+
+export function getAppQueryClient(): QueryClient {
+  return (appQueryClient ??= createOptimizedQueryClient());
+}
+
 // Query key factories for consistent caching
 export const queryKeys = {
   countries: (filters?: Record<string, unknown>) => ['countries', filters],
