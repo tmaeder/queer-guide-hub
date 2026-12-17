@@ -385,6 +385,8 @@ export interface ContentTypeConfig {
   listSelect?: string;
   /** Stored text columns searched together; defaults to titleField. */
   listSearchFields?: string[];
+  /** Editorial title search with the same table row shape for filtering and paging. */
+  listSearchRpc?: string;
   listStatus?: (row: Record<string, unknown>) => string | undefined;
   /**
    * Embedded resources in `listSelect` to scope to the embedded type's default

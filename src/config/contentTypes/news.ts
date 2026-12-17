@@ -218,6 +218,7 @@ export const newsArticleFields: FieldConfig[] = [
 export const newsArticleContentType: ContentTypeConfig = {
   id: 'news_articles',
   tableName: 'news_articles',
+  listSearchRpc: 'admin_search_news_articles',
   primaryKey: 'id',
   writeCreatedBy: false,
   titleField: 'title',

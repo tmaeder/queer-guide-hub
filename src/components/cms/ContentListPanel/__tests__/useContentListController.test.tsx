@@ -2,13 +2,19 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { ReactNode } from 'react';
 
 const fixtures = vi.hoisted(() => ({
   rows: [] as Record<string, unknown>[],
-  scope: undefined as string | undefined,
+  searchRequests: [] as {
+    fn: string;
+    pattern: string;
+    options: { get?: boolean; head?: boolean; count?: string };
+    scope?: string;
+    range?: [number, number];
+  }[],
   scopedQueries: [] as { head: boolean; scope: string }[],
   venueConfig: {
     id: 'venues',
@@ -19,11 +25,41 @@ const fixtures = vi.hoisted(() => ({
     label: { singular: 'Venue', plural: 'Venues' },
     color: '#000',
     fields: [],
+    listScope: undefined as string | undefined,
+    listSearchRpc: undefined as string | undefined,
   },
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    rpc: (
+      fn: string,
+      args: { p_pattern: string },
+      options: (typeof fixtures.searchRequests)[number]['options'],
+    ) => {
+      const request: (typeof fixtures.searchRequests)[number] = {
+        fn,
+        pattern: args.p_pattern,
+        options,
+      };
+      const chain = {
+        select: () => chain,
+        order: () => chain,
+        or: (scope: string) => {
+          request.scope = scope;
+          return chain;
+        },
+        range: (from: number, to: number) => {
+          request.range = [from, to];
+          return chain;
+        },
+        then: (resolve: (value: unknown) => void) => {
+          fixtures.searchRequests.push(request);
+          resolve({ data: [], error: null, count: 42 });
+        },
+      };
+      return chain;
+    },
     from: () => {
       let allTypes = false;
       const chain: Record<string, unknown> = {};
@@ -54,8 +90,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 vi.mock('@/config/contentTypeRegistry', () => ({
-  getContentType: (id: string) =>
-    id === 'venues' ? { ...fixtures.venueConfig, listScope: fixtures.scope } : null,
+  getContentType: (id: string) => (id === 'venues' ? fixtures.venueConfig : null),
   getContentTypeIds: () => ['venues'],
 }));
 
@@ -68,12 +103,14 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useContentListController', () => {
   beforeEach(() => {
     fixtures.rows = [];
-    fixtures.scope = undefined;
+    fixtures.venueConfig.listScope = undefined;
     fixtures.scopedQueries = [];
+    fixtures.venueConfig.listSearchRpc = undefined;
+    fixtures.searchRequests = [];
   });
 
   it('restricts both displayed records and total count to the collection', async () => {
-    fixtures.scope = 'event_type.eq.tour';
+    fixtures.venueConfig.listScope = 'event_type.eq.tour';
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
       wrapper,
     });
@@ -85,6 +122,34 @@ describe('useContentListController', () => {
       ]),
     );
   });
+  it('uses the same staff title pattern and scope for result pages and exact counts', async () => {
+    fixtures.venueConfig.listScope = 'event_type.eq.tour';
+    fixtures.venueConfig.listSearchRpc = 'admin_search_news_articles';
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(fixtures.searchRequests).toHaveLength(0);
+
+    act(() => result.current.setSearch('Rare*banner'));
+    await waitFor(() => expect(result.current.totalCount).toBe(42));
+    expect(fixtures.searchRequests).toHaveLength(2);
+    const [count, page] = fixtures.searchRequests;
+    expect(count).toEqual({
+      fn: 'admin_search_news_articles',
+      pattern: '%Rare%banner%',
+      options: { head: true, count: 'exact' },
+      scope: 'event_type.eq.tour',
+    });
+    expect(page).toMatchObject({
+      fn: count.fn,
+      pattern: count.pattern,
+      options: { get: true },
+      scope: count.scope,
+      range: [0, result.current.rowsPerPage - 1],
+    });
+  });
+
   it('loads initial state without a query error', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
       wrapper,
