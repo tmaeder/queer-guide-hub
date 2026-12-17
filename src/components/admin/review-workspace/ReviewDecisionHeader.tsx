@@ -13,7 +13,7 @@ import {
   isVenueMatchReview,
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
-import { reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
+import { reviewBlockerAction, reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
 import { JevReviewStatus } from './JevReviewStatus';
 
 function BusinessQuestion({ id }: { id: string }) {
@@ -46,6 +46,10 @@ export function ReviewDecisionHeader({
   const hasResearchSuggestion = Boolean(recommendation && item.queue_type !== 'news-quality');
   const image = reviewImage(item);
   const age = reviewAge(item.created_at);
+  const reviewCase = item.meta.review_case as
+    | { stage?: string; outcome?: { reason?: string } }
+    | undefined;
+  const blocker = reviewCase?.stage === 'blocked' ? reviewCase.outcome?.reason : undefined;
   const metadata = [
     reviewTypeLabel(item),
     item.source_label,
@@ -87,7 +91,16 @@ export function ReviewDecisionHeader({
             {[...new Set(metadata)].join(' · ')}
             {item.overdue && ' · overdue'}
           </p>
-          {item.queue_type === 'review-case' && <JevReviewStatus caseId={item.id} blockedOnly />}
+          {blocker ? (
+            <p className="text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">Automatic approval on hold.</span>{' '}
+              {blocker === 'insufficient_confidence'
+                ? 'The review decision did not reach its confidence threshold.'
+                : reviewBlockerAction(blocker)}
+            </p>
+          ) : item.queue_type === 'review-case' ? (
+            <JevReviewStatus caseId={item.id} blockedOnly />
+          ) : null}
         </div>
         {item.entity_id &&
           item.entity_table &&

@@ -60,6 +60,22 @@ describe('decision recommendation provenance', () => {
     expect(screen.queryByText(/suggests:|Suggested:/)).not.toBeInTheDocument();
   });
 
+  it('explains why a duplicate with high detection confidence is on hold', () => {
+    render(
+      <ReviewDecisionHeader
+        item={{
+          ...base,
+          queue_type: 'dedup-review',
+          confidence_score: 0.8,
+          meta: { review_case: { stage: 'blocked', outcome: { reason: 'missing_source_url' } } },
+        }}
+      />,
+    );
+    expect(screen.getByText(/Detection confidence: 80%/)).toBeInTheDocument();
+    expect(screen.getByText('Automatic approval on hold.')).toBeInTheDocument();
+    expect(screen.getByText(/Add an official source link/)).toBeInTheDocument();
+  });
+
   it.each(['approve', 'reject'] as const)(
     'identifies researched %s separately',
     (recommendation) => {
