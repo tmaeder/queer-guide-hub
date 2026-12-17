@@ -14,6 +14,7 @@ const fixtures = vi.hoisted(() => ({
     options: { get?: boolean; head?: boolean; count?: string };
     scope?: string;
     range?: [number, number];
+    limit?: number;
   }[],
   scopedQueries: [] as { head: boolean; scope: string }[],
   venueConfig: {
@@ -47,6 +48,10 @@ vi.mock('@/integrations/supabase/client', () => ({
         order: () => chain,
         or: (scope: string) => {
           request.scope = scope;
+          return chain;
+        },
+        limit: (limit: number) => {
+          request.limit = limit;
           return chain;
         },
         range: (from: number, to: number) => {
@@ -140,6 +145,7 @@ describe('useContentListController', () => {
       pattern: '%Rare%banner%',
       options: { head: true, count: 'exact' },
       scope: 'event_type.eq.tour',
+      limit: 0,
     });
     expect(page).toMatchObject({
       fn: count.fn,

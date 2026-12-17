@@ -294,13 +294,15 @@ export function useContentListController({
       if (searchRpc) {
         // PostgREST's ILIKE filter treats * as an alias for %. Keep that behavior.
         const pattern = '%' + debouncedSearch.replaceAll('*', '%') + '%';
-        query = untypedSupabase
+        const request = untypedSupabase
           .rpc(
             searchRpc,
             { p_pattern: pattern },
             countOnly ? { head: true, count: 'exact' } : { get: true },
           )
-          .select(embedded.select) as unknown as typeof query;
+          .select(embedded.select);
+        // HEAD otherwise builds a page as well as the exact count.
+        query = (countOnly ? request.limit(0) : request) as unknown as typeof query;
       }
       query = applyContentScope(query, ct);
       if (!countOnly) {
