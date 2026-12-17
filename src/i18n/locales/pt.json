@@ -1804,6 +1804,7 @@
     "peopleYouMayKnow": "[PT] People you may know",
     "detail": {
       "timePending": "Horário a anunciar",
+      "timeUnknown": "Horário de início desconhecido",
       "embarkation": "Embarque",
       "ship": "Navio",
       "eyebrow": "[PT] Event",

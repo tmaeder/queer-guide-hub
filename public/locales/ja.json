@@ -1804,6 +1804,7 @@
     "peopleYouMayKnow": "[JA] People you may know",
     "detail": {
       "timePending": "時刻は後日発表",
+      "timeUnknown": "開始時刻は不明",
       "embarkation": "乗船",
       "ship": "船",
       "eyebrow": "[JA] Event",

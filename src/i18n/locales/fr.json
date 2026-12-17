@@ -1808,6 +1808,7 @@
     "peopleYouMayKnow": "[FR] People you may know",
     "detail": {
       "timePending": "Horaire à venir",
+      "timeUnknown": "Heure de début inconnue",
       "embarkation": "Embarquement",
       "ship": "Navire",
       "eyebrow": "[FR] Event",
