@@ -1,5 +1,6 @@
 -- Standalone Postgres prerequisites for the email migration contract suite.
 -- This is deliberately not a replacement for the application's baseline.
+create schema email_contract_fixture;
 do $$ begin
  if not exists(select from pg_roles where rolname='anon') then create role anon; end if;
  if not exists(select from pg_roles where rolname='authenticated') then create role authenticated; end if;

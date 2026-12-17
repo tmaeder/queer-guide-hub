@@ -151,58 +151,88 @@ describe('campaign preparation and governance', () => {
       }),
     );
   });
-  it('confirms delivery of the approved version with a ready audience', async () => {
-    let launched = false;
-    api.invoke.mockImplementation(async (url, options) => {
-      if (url.includes('resource=segments')) return { data: { segments: [] }, error: null };
-      if (options?.body?.action === 'campaign-send') {
-        launched = true;
-        return { data: { delivery: { queued_count: 2 } }, error: null };
-      }
-      return {
-        data: {
-          ...detail(),
-          campaign: {
-            ...campaign,
-            review_state: 'approved',
-            status: launched ? 'queued' : 'draft',
-          },
-          audiences: [
-            {
-              id: 'snapshot',
-              version: 3,
-              status: 'ready',
-              scanned: 2,
-              matched: 2,
-              eligible_at_capture: 2,
-              started_at: '2026-10-21T00:00:00Z',
-              completed_at: '2026-10-21T00:00:00Z',
-              excluded: {},
-              sample: [],
+  it.each([
+    { action: 'Send campaign', confirm: 'Confirm send', scheduledAt: null },
+    {
+      action: 'Schedule campaign',
+      confirm: 'Confirm schedule',
+      scheduledAt: '2099-10-21T00:00:00Z',
+    },
+  ])(
+    '$action confirms the approved version and permits cancellation',
+    async ({ action, confirm, scheduledAt }) => {
+      let launched = false;
+      let cancelled = false;
+      api.invoke.mockImplementation(async (url, options) => {
+        if (url.includes('resource=segments')) return { data: { segments: [] }, error: null };
+        if (options?.body?.action === 'campaign-send') {
+          launched = true;
+          return { data: { delivery: { queued_count: 2 } }, error: null };
+        }
+        if (options?.body?.action === 'campaign-cancel') {
+          cancelled = true;
+          return { data: { success: true }, error: null };
+        }
+        return {
+          data: {
+            ...detail(),
+            campaign: {
+              ...campaign,
+              review_state: 'approved',
+              scheduled_at: scheduledAt,
+              status: cancelled ? 'cancelled' : launched ? 'queued' : 'draft',
             },
-          ],
-          delivery: launched
-            ? { queued_count: 2, send_at: '2026-10-21T00:00:00Z', outcomes: { queued: 2 } }
-            : null,
-        },
-        error: null,
-      };
-    });
-    mount(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Review October update' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Send campaign' }));
-    expect(launched).toBe(false);
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('up to 2 subscribers');
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm send' }));
-    await waitFor(() =>
+            audiences: [
+              {
+                id: 'snapshot',
+                version: 3,
+                status: 'ready',
+                scanned: 2,
+                matched: 2,
+                eligible_at_capture: 2,
+                started_at: '2026-10-21T00:00:00Z',
+                completed_at: '2026-10-21T00:00:00Z',
+                excluded: {},
+                sample: [],
+              },
+            ],
+            delivery: launched
+              ? {
+                  queued_count: 2,
+                  send_at: scheduledAt ?? '2026-10-21T00:00:00Z',
+                  outcomes: cancelled ? { suppressed: 2 } : { queued: 2 },
+                }
+              : null,
+          },
+          error: null,
+        };
+      });
+      mount(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Review October update' }));
+      fireEvent.click(await screen.findByRole('button', { name: action }));
+      expect(launched).toBe(false);
+      expect(screen.getByRole('alertdialog')).toHaveTextContent('up to 2 subscribers');
+      fireEvent.click(screen.getByRole('button', { name: confirm }));
+      await waitFor(() =>
+        expect(api.invoke).toHaveBeenCalledWith('email-admin', {
+          body: { action: 'campaign-send', id: campaign.id, expected_version: 3, confirm: true },
+        }),
+      );
+      expect(await screen.findByRole('region', { name: 'Delivery summary' })).toHaveTextContent(
+        '2 queued',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel campaign' }));
+      expect(
+        await screen.findByText('Campaign cancelled. Pending messages will be stopped.'),
+      ).toBeVisible();
       expect(api.invoke).toHaveBeenCalledWith('email-admin', {
-        body: { action: 'campaign-send', id: campaign.id, expected_version: 3, confirm: true },
-      }),
-    );
-    expect(await screen.findByRole('region', { name: 'Delivery summary' })).toHaveTextContent(
-      '2 queued',
-    );
-  });
+        body: { action: 'campaign-cancel', id: campaign.id, expected_version: 3 },
+      });
+      expect(screen.getByRole('region', { name: 'Delivery summary' })).toHaveTextContent(
+        '2 suppressed',
+      );
+    },
+  );
 
   it('serializes a pending edit with audience counts and releases the editor after loading', async () => {
     let resolve!: (value: unknown) => void;

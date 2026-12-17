@@ -67,6 +67,7 @@ on:
       - 'supabase/migrations/*email_campaign_delivery.sql'
       - 'supabase/migrations/*_crm_confirmed_audience_count.sql'
       - 'supabase/tests/email_campaign_delivery.sql'
+      - 'supabase/tests/email_campaign_dispatch_test.ts'
       - 'supabase/functions/resend-webhook/**'
       - 'supabase/tests/email_platform.sql'
       - 'supabase/tests/email_platform_privacy.sql'
@@ -98,6 +99,7 @@ on:
       - 'src/routes.tsx'
       - 'src/components/hub/TripsStrip.tsx'
       - 'src/components/admin/email/**'
+      - 'src/pages/admin/AdminMailbox.tsx'
       - 'src/pages/EmailUpdates.tsx'
       - 'src/pages/__tests__/EmailUpdates.test.tsx'
       - 'src/pages/admin/EmailPlatform.tsx'
@@ -201,3 +203,12 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/email_mailbox_feed.sql
           QG_EMAIL_CONTRACTS=1 python3 supabase/tests/email_journey_concurrency.py
           QG_EMAIL_CONTRACTS=1 python3 supabase/tests/email_mailbox_concurrency.py
+      - name: Scheduled campaigns, cancellation and retries
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+          PGDATABASE: email_platform
+          RESEND_API_KEY: campaign-fixture-only
+        run: deno test --no-config --cached-only --deny-net --allow-run=psql --allow-env=PGHOST,PGPORT,PGUSER,PGPASSWORD,PGDATABASE,RESEND_API_KEY supabase/tests/email_campaign_dispatch_test.ts
