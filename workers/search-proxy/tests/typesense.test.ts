@@ -71,11 +71,13 @@ describe("NAS Typesense pilot", () => {
 		await typesenseSearch(configured, target, "lesbian bar", [], {}, 5, 0, false, 3);
 		await typesenseSearch(configured, target, "lesbian bar project", [], {}, 5, 0, false, 3);
 		await typesenseAutocomplete(configured, { ...target, tuned: false }, "zür", [], 5);
+		await typesenseSearch(configured, target, "Berlin", ["city"], {}, 5, 0, false, 3);
 		const queries = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
 		expect(queries[0]).toMatchObject({ max_candidates: 32, sort_by: expect.stringContaining("city_population:>=100000") });
 		expect(queries[1].sort_by).toContain("_eval(type:=venue)");
 		expect(queries[2].sort_by).not.toContain("_eval(type:=venue)");
 		expect(queries[3]).not.toHaveProperty("max_candidates");
+		expect(queries[4].sort_by).toContain("city_key:=`berlin` && city_population:>=1000000");
 	});
 
 	it("sorts and facets marketplace prices, event dates, and nearby venue hits", async () => {

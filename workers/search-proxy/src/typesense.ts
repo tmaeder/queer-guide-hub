@@ -45,6 +45,12 @@ function exact(field: string, values: string[] = []): string | null {
 	return values.length ? `${field}:=[${values.map((value) => `\`${value}\``).join(",")}]` : null;
 }
 
+function cityBoost(match: string, tuned?: boolean): string {
+	return tuned
+		? `_eval([(${match} && city_population:>=1000000):3,(${match} && city_population:>=100000):2,(${match}):1]):desc,`
+		: `_eval(${match}):desc,`;
+}
+
 function params(query: string, types: string[], filters: ValidatedFilters, limit: number, page: number, target: TypesenseTarget, autocomplete = false) {
 	const { tuned, structured } = target;
 	const city = filters.city || filters.location;
@@ -52,15 +58,12 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 	const cityPrefix = autocomplete && /^[\p{L}\p{N}]+$/u.test(cityKey);
 	let boost = "";
 	if (cityPrefix) {
-		const prefix = `city_key:=${cityKey}*`;
-		boost = tuned
-			? `_eval([(${prefix} && city_population:>=1000000):3,(${prefix} && city_population:>=100000):2,(${prefix}):1]):desc,`
-			: `_eval(${prefix}):desc,`;
+		boost = cityBoost(`city_key:=${cityKey}*`, tuned);
 	} else if (tuned && !autocomplete && /\b(?:bars?|saunas?|bookshops?|bookstores?)(?:\s+(?:in|near)\s+.+)?$/iu.test(query)
 		&& !/\b(?:news|history|rights|laws|project)\b/iu.test(query)) {
 		boost = "_eval(type:=venue):desc,";
 	} else if (/^[\p{L}\p{N} -]+$/u.test(cityKey)) {
-		boost = `_eval(city_key:=\`${cityKey}\`):desc,`;
+		boost = cityBoost(`city_key:=\`${cityKey}\``, tuned);
 	}
 	const relevance = `${boost}_text_match:desc,is_featured:desc`;
 	return {
