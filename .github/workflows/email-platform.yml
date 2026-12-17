@@ -65,6 +65,7 @@ on:
       - 'supabase/migrations/*email_group_invitations.sql'
       - 'supabase/functions/stripe-webhook/**'
       - 'supabase/migrations/*email_campaign_delivery.sql'
+      - 'supabase/migrations/*_crm_confirmed_audience_count.sql'
       - 'supabase/tests/email_campaign_delivery.sql'
       - 'supabase/functions/resend-webhook/**'
       - 'supabase/tests/email_platform.sql'
@@ -174,6 +175,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/99991792793842_email_mailbox_feed_index.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/99991793042613_email_transactional_domain_integrations.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/*_email_campaign_delivery.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/*_crm_confirmed_audience_count.sql
           # Match production; fixture Auth mutations use a test-only helper.
           psql -v ON_ERROR_STOP=1 -c 'REVOKE SELECT ON auth.users FROM service_role'
           psql -v ON_ERROR_STOP=1 -f supabase/tests/email_platform.sql
