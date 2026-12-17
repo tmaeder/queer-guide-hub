@@ -173,6 +173,8 @@ export function adminSeedSql() {
     "('00000000-0000-4000-a000-000000004577','venue','00000000-0000-4000-a000-000000004575',",
     "'VENUE_SOURCE_EVIDENCE','{\"title\":\"CI synthetic source finding\"}','pending',now()-interval '8 days')",
     'on conflict(id) do nothing;',
+    // Keep the case's transactional read projection in sync with the seed.
+    "set local session_replication_role='origin';",
     'insert into public.admin_review_cases(id,case_key,family,stage,required_role,item,members,fingerprint,active,created_at)',
     "select '00000000-0000-4000-a000-000000004578','ci-review-decision','record','ready','admin',",
     'to_jsonb(v)||\'{"source_label":"Record correctness","risk":"integrity","sla_hours":168,"can_reopen":false}\'::jsonb,',
@@ -253,6 +255,10 @@ export async function verifyLocalFixtures(env = process.env) {
     ready.ready_total + ready.research_total + ready.blocked_total === ready.case_total
   )) {
     throw new Error('CI review fixtures do not satisfy the non-degenerate review contract');
+  }
+  const grouped = await rpc('get_admin_review_grouped_worklist', { p_scope: 'ready' });
+  if (!(grouped.worklist_available && grouped.case_total > 0 && grouped.ready_total > 0)) {
+    throw new Error('CI review cases are missing from the grouped worklist');
   }
   const all = await rpc('get_admin_review_queue', { p_scope: 'all' });
   if (!(all.total === all.all_total && all.total > all.decisions_total)) {
