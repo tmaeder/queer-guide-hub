@@ -156,3 +156,22 @@ Set `TYPESENSE_RANKING_MODE=tuned` to use city population for short
 autocomplete prefixes and favor venue results for searches such as
 `lesbian bar` and `queer bookshop`. Title and query matching still limit the
 candidate set.
+
+Set `TYPESENSE_STRUCTURED_SEARCH=1` after backfilling the optional numeric and
+geographic fields in the full public index. The Worker adds these fields on
+each sync. Structured search uses scope-specific facets and native sorts for
+event dates, publication dates, marketplace prices, and distance from a
+location. The API also accepts `filters.bounds` (south, west, north, east) and
+`filters.distinct` for one result per type, title, and locality. Standard
+filters use Postgres when the NAS is unavailable. Bounding box and distinct
+queries return 503 when the NAS cannot execute them.
+
+Tuned structured search uses these Typesense 30 synonym sets. Configure them
+before enabling both switches.
+
+| Set | Equivalent terms |
+| --- | --- |
+| `qg-public-synonyms-v1` | LGBTQIA, LGBTQ |
+| `qg-venue-synonyms-v1` | bookshop, bookstore; nightclub, discotheque |
+| `qg-event-synonyms-v1` | drag performance, drag show |
+| `qg-hotel-synonyms-v1` | B&B, bed and breakfast |

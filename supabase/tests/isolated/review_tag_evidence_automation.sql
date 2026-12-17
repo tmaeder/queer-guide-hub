@@ -1404,4 +1404,59 @@ begin
  assert not has_function_privilege('service_role','api_private.queue_blocked_friendly_tags(uuid)','execute');
  raise notice 'Late tag verdicts: backfill and future handoff, stale and safety refusals, unchanged verdict idempotence, protected holds and source evidence';
 end $late_verdict$;
+
+truncate api_private.unmapped_import_tag_checks;
+update public.tag_suggestions set status='pending',reviewed_at=null,reason='Source evidence requires review',
+ metadata='{"origin":"imported-tag","raw_label":"tour"}' where id=fixture_id('tour-hint-proposal:match');
+update public.admin_review_cases set active=true where id=fixture_id('tour-hint-case:match');
+update public.admin_review_automation_jobs set status='queued',review_block_reason=null where case_id=fixture_id('tour-hint-case:match');
+delete from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('tour-hint-proposal:match');
+\ir ../../migrations/99991797550003_review_redundant_tour_verdicts.sql
+do $late_tour$
+begin
+ assert not exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('tour-hint-proposal:match'));
+ assert not exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('tour-hint-proposal:stale'));
+ update public.admin_review_automation_jobs set status='blocked',review_block_reason='insufficient_confidence',updated_at=now()
+  where case_id=fixture_id('tour-hint-case:match');
+ assert exists(select 1 from api_private.unmapped_import_tag_checks where suggestion_id=fixture_id('tour-hint-proposal:match'));
+ assert api_private.reconcile_unmapped_import_tags(100,false)->>'cases_closed'='1';
+ assert (select status='superseded' from public.tag_suggestions where id=fixture_id('tour-hint-proposal:match'));
+ assert not has_function_privilege('service_role','api_private.queue_blocked_redundant_tour_tags(uuid)','execute');
+end $late_tour$;
+
+truncate api_private.unmapped_import_tag_checks;
+alter table public.venues add column if not exists safety_gated boolean default false,
+ add column if not exists seo_deindex_reason text,add column if not exists closure_status text default 'open';
+alter table public.events add column if not exists safety_gated boolean default false;
+insert into public.venues(id,name,seo_indexable,seo_deindex_reason,safety_gated,closure_status)
+ select fixture_id('inactive-tag-target:'||n),n,false,'thin',n='safety','open' from unnest(array['thin','safety','held']) n;
+insert into public.events(id,title,status,start_date,end_date,is_public)
+ values(fixture_id('inactive-tag-target:completed'),'Completed fixture','completed',now()-interval '3 days',now()-interval '2 days',true);
+insert into public.tag_suggestions(id,entity_type,entity_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('inactive-tag-source:'||n),case when n='completed' then 'event' else 'venue' end,
+  fixture_id('inactive-tag-target:'||n),'unmappable-inactive-fixture','entity-tag-rules-v1','pending','Source evidence requires review',
+  '{"origin":"imported-tag","raw_label":"unmappable-inactive-fixture"}'::jsonb||case when n='held' then '{"manual_hold":true}'::jsonb else '{}'::jsonb end
+ from unnest(array['thin','completed','safety','held']) n;
+insert into public.admin_review_cases(id,case_key,family,item,members)
+ select fixture_id('inactive-tag-case:'||n),'tags:'||fixture_id('inactive-tag-source:'||n),'record',item,jsonb_build_array(item)
+ from unnest(array['thin','completed','safety','held']) n
+ cross join lateral (select jsonb_build_object('id',fixture_id('inactive-tag-source:'||n),'queue_type','tags','risk','integrity') item) src;
+insert into public.admin_review_automation_jobs(case_id,status,fingerprint,review_block_reason,updated_at)
+ select fixture_id('inactive-tag-case:'||n),'blocked','initial','protected_review',now() from unnest(array['thin','completed','safety','held']) n;
+delete from api_private.unmapped_import_tag_checks where suggestion_id in
+ (select fixture_id('inactive-tag-source:'||n) from unnest(array['thin','completed','safety','held']) n);
+\ir ../../migrations/99991797550005_review_unmappable_inactive_import_hints.sql
+do $inactive_hints$
+declare result jsonb;
+begin
+ result:=api_private.reconcile_unmapped_import_tags(100,false);
+ assert result->>'cases_closed'='2',result::text;
+ assert (select count(*)=2 from public.tag_suggestions where id in(fixture_id('inactive-tag-source:thin'),fixture_id('inactive-tag-source:completed'))
+  and status='superseded' and tag_id is null and reviewed_by is null);
+ assert (select count(*)=2 from public.tag_suggestions where id in(fixture_id('inactive-tag-source:safety'),fixture_id('inactive-tag-source:held')) and status='pending');
+ assert not exists(select 1 from public.unified_tag_assignments where entity_id in(fixture_id('inactive-tag-target:thin'),fixture_id('inactive-tag-target:completed')));
+ assert (select not seo_indexable and review_status='approved' from public.venues where id=fixture_id('inactive-tag-target:thin'));
+ assert (select status='completed' from public.events where id=fixture_id('inactive-tag-target:completed'));
+ raise notice 'Inactive target hints retire without assigning tags, changing publication, or resolving safety and manual holds';
+end $inactive_hints$;
 rollback;
