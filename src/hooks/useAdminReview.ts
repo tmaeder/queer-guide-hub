@@ -123,6 +123,35 @@ export interface ReviewFilters {
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
+const groupedRetryDurationMs = 5 * 60_000;
+type GroupedRetryKey = readonly [name: string, userId: string | undefined];
+
+function groupedRetryAt(client: QueryClient, key: GroupedRetryKey): number {
+  const cached = client.getQueryData<number>(key);
+  if (cached !== undefined) return cached;
+  const [name, userId] = key;
+  if (!userId) return 0;
+
+  try {
+    const stored = Number(sessionStorage.getItem(`${name}:${userId}`));
+    const now = Date.now();
+    return stored > now && stored <= now + groupedRetryDurationMs ? stored : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveGroupedRetryAt([name, userId]: GroupedRetryKey, retryAt: number) {
+  if (!userId) return;
+  try {
+    const storageKey = `${name}:${userId}`;
+    if (retryAt) sessionStorage.setItem(storageKey, String(retryAt));
+    else sessionStorage.removeItem(storageKey);
+  } catch {
+    // Grouped reads still use their in-memory cooldown.
+  }
+}
+
 // Leave time for the native read when grouped reads exceed the interactive budget.
 async function readGroupedReview<T>(
   read: (signal: AbortSignal) => PromiseLike<T>,
@@ -164,9 +193,8 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
         p_per_page: 50,
       };
       const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
-      const groupedRetryKey = ['admin-review-grouped-read-retry-at', user?.id];
-      const useGrouped =
-        isWorklist && Date.now() >= (qc.getQueryData<number>(groupedRetryKey) ?? 0);
+      const groupedRetryKey = ['admin-review-grouped-read-retry-at', user?.id] as const;
+      const useGrouped = isWorklist && Date.now() >= groupedRetryAt(qc, groupedRetryKey);
       const read = (readSignal: AbortSignal) =>
         untypedSupabase
           .rpc(
@@ -179,12 +207,15 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
           )
           .abortSignal(readSignal);
       let response = useGrouped ? await readGroupedReview(read, signal, 5_500) : await read(signal);
-      // Only a missing endpoint should keep the next page from trying grouping.
       if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
-        if (response?.error?.code === 'PGRST202') {
-          qc.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
-        }
+        const retryAt = Date.now() + groupedRetryDurationMs;
+        // A timeout only defers grouping after a reload. The current page can
+        // still try grouping on the next navigation unless the RPC is missing.
+        qc.setQueryData(groupedRetryKey, response?.error?.code === 'PGRST202' ? retryAt : 0);
+        saveGroupedRetryAt(groupedRetryKey, retryAt);
         response = await untypedSupabase.rpc('get_admin_review_worklist', args).abortSignal(signal);
+      } else if (useGrouped && !response.error) {
+        saveGroupedRetryAt(groupedRetryKey, 0);
       }
       const { data: rawData, error } = response;
       const data = rawData as ReviewPage | null;
@@ -615,16 +646,21 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  const groupedRetryKey = ['admin-review-grouped-summary-retry-at', queryKey[1]];
-  const useGrouped = Date.now() >= (client.getQueryData<number>(groupedRetryKey) ?? 0);
+  const userId = typeof queryKey[1] === 'string' ? queryKey[1] : undefined;
+  const groupedRetryKey = ['admin-review-grouped-summary-retry-at', userId] as const;
+  const useGrouped = Date.now() >= groupedRetryAt(client, groupedRetryKey);
   const read = (readSignal: AbortSignal) =>
     untypedSupabase
       .rpc(useGrouped ? 'get_admin_review_grouped_summary' : 'get_admin_review_work_summary')
       .abortSignal(readSignal);
   let response = useGrouped ? await readGroupedReview(read, signal) : await read(signal);
   if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
-    client.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
+    const retryAt = Date.now() + groupedRetryDurationMs;
+    client.setQueryData(groupedRetryKey, retryAt);
+    saveGroupedRetryAt(groupedRetryKey, retryAt);
     response = await untypedSupabase.rpc('get_admin_review_work_summary').abortSignal(signal);
+  } else if (useGrouped && !response.error) {
+    saveGroupedRetryAt(groupedRetryKey, 0);
   }
   const { data, error } = response;
   if (error) throw Object.assign(new Error(error.message), { code: error.code });

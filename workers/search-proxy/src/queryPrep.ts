@@ -49,7 +49,7 @@ export function tokenize(s: string): string[] {
 // Words that join a city to a topic and say nothing on their own: "bars IN
 // berlin", "bars À paris". A query left with only these after the city is
 // removed is a bare city query.
-const CITY_CONNECTORS = new Set([
+export const CITY_CONNECTORS: ReadonlySet<string> = new Set([
 	"in", "at", "near", "around", "of", "the", "city",
 	"im", "der", "bei", "nahe", "stadt",
 	"en", "à", "a", "de", "du", "la", "le", "el",
