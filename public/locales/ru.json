@@ -411,7 +411,11 @@
       "seeAll": "Показать все ({{count}})",
       "partial": "Эти разделы не загрузились: {{types}}.",
       "retry": "Повторить"
-    }
+    },
+    "cityOnly": "Только результаты в городе {{city}}.",
+    "cityEverywhere": "Результаты отовсюду.",
+    "searchEverywhere": "Искать везде",
+    "searchInCity": "Только этот город"
   },
   "common": {
     "contentInLanguage": "На языке: {{lang}}",

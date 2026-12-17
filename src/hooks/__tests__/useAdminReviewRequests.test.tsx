@@ -39,7 +39,10 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 describe('review requests', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+  });
   afterEach(() => vi.useRealTimers());
   it.each([
     ['worklist', false],
@@ -103,7 +106,12 @@ describe('review requests', () => {
       expect(groupedSignal?.aborted).toBe(true);
       expect(nativeSignal?.aborted).toBe(false);
       expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped, native]);
-      expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
+      const worklistRetry = client.getQueryData<number>([
+        'admin-review-grouped-read-retry-at',
+        'staff',
+      ]);
+      if (mode === 'worklist') expect(worklistRetry).toBe(0);
+      else expect(worklistRetry).toBeUndefined();
       const summaryRetry = client.getQueryData<number>([
         'admin-review-grouped-summary-retry-at',
         'staff',
@@ -149,6 +157,7 @@ describe('review requests', () => {
       });
       expect(captured?.aborted).toBe(true);
       expect(mocks.rpc).toHaveBeenCalledTimes(1);
+      expect(sessionStorage.length).toBe(0);
       expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
       expect(
         client.getQueryData(['admin-review-grouped-summary-retry-at', 'staff']),
@@ -499,7 +508,7 @@ describe('review requests', () => {
       p_page: 2,
       p_per_page: 50,
     });
-    expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
+    expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBe(0);
     groupedTimeout = false;
     rerender({ search: 'second' });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -509,6 +518,62 @@ describe('review requests', () => {
       'get_admin_review_grouped_worklist',
     ]);
   });
+  it.each(['worklist', 'summary'] as const)(
+    'restores only the timed-out %s cooldown after a reload',
+    async (mode) => {
+      const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+      const grouped =
+        mode === 'worklist'
+          ? 'get_admin_review_grouped_worklist'
+          : 'get_admin_review_grouped_summary';
+      const native =
+        mode === 'worklist' ? 'get_admin_review_worklist' : 'get_admin_review_work_summary';
+      const otherGrouped =
+        mode === 'worklist'
+          ? 'get_admin_review_grouped_summary'
+          : 'get_admin_review_grouped_worklist';
+      let groupedTimeout = true;
+      mocks.rpc.mockImplementation((name: string) => ({
+        abortSignal: vi
+          .fn()
+          .mockResolvedValue(
+            name === grouped && groupedTimeout
+              ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
+              : { data: page, error: null },
+          ),
+      }));
+      const useWorklist = () =>
+        useAdminReview({ queues: null, search: '', scope: 'human', sort: 'priority', page: 1 });
+      const useTimedOut = mode === 'worklist' ? useWorklist : useAdminReviewSummary;
+      const first = renderHook(() => useTimedOut(), { wrapper: Wrapper });
+      await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+      first.unmount();
+
+      groupedTimeout = false;
+      mocks.rpc.mockClear();
+      const reloaded = renderHook(
+        () => ({ queue: useWorklist(), summary: useAdminReviewSummary() }),
+        {
+          wrapper: Wrapper,
+        },
+      );
+      await waitFor(() => {
+        expect(reloaded.result.current.queue.isSuccess).toBe(true);
+        expect(reloaded.result.current.summary.isSuccess).toBe(true);
+      });
+      expect(mocks.rpc.mock.calls.map(([name]) => name).sort()).toEqual(
+        [native, otherGrouped].sort(),
+      );
+      reloaded.unmount();
+
+      const retryKey = mode === 'worklist' ? 'grouped-read' : 'grouped-summary';
+      sessionStorage.setItem(`admin-review-${retryKey}-retry-at:staff`, String(Date.now() - 1));
+      mocks.rpc.mockClear();
+      const expired = renderHook(() => useTimedOut(), { wrapper: Wrapper });
+      await waitFor(() => expect(expired.result.current.isSuccess).toBe(true));
+      expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped]);
+    },
+  );
   it('surfaces native fallback timeouts without repeating expensive reads', async () => {
     mocks.rpc.mockReturnValue({
       abortSignal: vi.fn().mockResolvedValue({

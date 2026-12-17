@@ -1,3 +1,4 @@
+import { algoliaAutocomplete, algoliaSearch, pilotKey, supportsPilotFilters } from "./algolia";
 /**
  * queer-guide-search-proxy v2
  * Personalized, multilingual hybrid search.
@@ -36,6 +37,7 @@ import {
 	pgHybridSearch,
 	pgHybridSearchByType,
 	pgAutocomplete,
+	pgDetectCity,
 	type PgSearchArgs,
 	type PgSearchOptions,
 	type PgSearchResult,
@@ -77,6 +79,7 @@ import { timingSafeEqual } from "../../_shared/timing-safe";
 import { quotaHeaders } from "./quota";
 
 export interface Env {
+	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
 	SUPABASE_SERVICE_KEY: string; // service role for RPC
@@ -271,7 +274,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 
 	const knownCheck = rejectUnknown(
 		body,
-		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType"],
+		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType", "cityDetect"],
 		"body",
 	);
 	if (!knownCheck.ok) return errorResponse(knownCheck, cors);
@@ -389,6 +392,13 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	if (!filtersR.ok) return errorResponse(filtersR, cors);
 	const filters: ValidatedFilters = filtersR.value;
 
+	// City in the query ("gay sauna belfast") -> restrict results to it. The
+	// reader can turn this off ("search everywhere"), which the page sends as
+	// cityDetect: false. Started now so it runs beside the embedding.
+	const cityDetect = body.cityDetect !== false;
+	const detectedCityP: Promise<string | null> =
+		cityDetect && !filters.city && !filters.location ? pgDetectCity(env, q) : Promise.resolve(null);
+
 	const hppR = validInt(body.hitsPerPage, "hitsPerPage", { min: 1, max: MAX_HITS_PER_PAGE, default: 20, clamp: true });
 	if (!hppR.ok) return errorResponse(hppR, cors);
 	const hitsPerPage = hppR.value;
@@ -415,6 +425,43 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	// which search the row belongs to (src/lib/searchFetch.ts).
 	const countable = page === 0 && !facetsOnly && request.headers.get("X-Search-Analytics") === "1" &&
 		new Headers(cors).get("X-Search-Session") === "v2";
+
+	const algoliaKey = pilotKey(request, env);
+	if (algoliaKey && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
+		const pilotCity = await detectedCityP;
+		const pilotFilters = pilotCity ? { ...filters, city: pilotCity } : filters;
+		const types = [...new Set([filters.type, ...(filters.types ?? [])]
+			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
+			.filter(Boolean))];
+		const result = await algoliaSearch(env, algoliaKey, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType)
+			.catch((error: Error) => {
+				console.warn("Algolia pilot search", error.message);
+				return null;
+			});
+		if (result) {
+			const processingTimeMS = Date.now() - started;
+			const counted = countable && (groupBy !== "type" || !types.length);
+			if (counted) {
+				const shown = "groups" in result
+					? result.groups.reduce((total, group) => total + group.hits.length, 0)
+					: result.nbHits;
+				ctx.waitUntil(logSearch(env, {
+					p_session_id: session_id ?? null,
+					p_query: q,
+					p_lang: lang,
+					p_filters: pilotFilters,
+					p_n_results: shown,
+					p_took_ms: processingTimeMS,
+					p_had_rewrite: false,
+				}, syntheticTrafficReason(request)).catch(() => void 0));
+			}
+			return json(
+				{ ...result, ...(pilotCity ? { cityFilter: pilotCity } : {}), processingTimeMS, debug: debug ? { backend: "algolia" } : undefined },
+				200,
+				{ ...cors, "X-Search-Backend": "algolia", ...(counted ? { [SEARCH_COUNTED_HEADER]: "1" } : {}) },
+			);
+		}
+	}
 
 	// Query rewrite: translates non-EN, extracts intent hints (city, type), adds synonyms.
 	// Enabled when lang != en OR query is short (< 3 words). Skipped for power queries.
@@ -536,8 +583,19 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const rewriteCity = rewrite?.city ?? undefined;
 	// A bare city ("berlin") is NOT a filter: see cityFilterApplies. Typed AND
 	// with a topic ("bars in berlin") still narrows to the city.
-	const rewriteCityTyped = cityFilterApplies([q, embedQ], rewriteCity);
-	if (rewriteCityTyped && !mergedFilters.city && !mergedFilters.location) mergedFilters.city = rewriteCity;
+	const rewriteCityTyped = cityDetect && cityFilterApplies([q, embedQ], rewriteCity);
+	// The LLM city only fires when the rewrite ran and made its budget, which
+	// for most first-time queries it does not. search_detect_city is the
+	// deterministic path: it reads the city straight off the query.
+	const detectedCity = await detectedCityP;
+	// Set when a city was taken from the query (not from an explicit filter),
+	// so the page can say "only results in X" and offer to search everywhere.
+	let autoCity: string | undefined;
+	if (!mergedFilters.city && !mergedFilters.location) {
+		if (detectedCity) autoCity = detectedCity;
+		else if (rewriteCityTyped) autoCity = rewriteCity;
+		if (autoCity) mergedFilters.city = autoCity;
+	}
 	// Normalise type/types: collapse `type` into `types` for downstream code.
 	// Note: rewrite.type_hint is intentionally NOT used to narrow indexes.
 	// Doing so previously caused single-word city queries ("berlin") to be
@@ -814,6 +872,8 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		return json(
 			{
 				groupBy: "type",
+				// City read from the query and applied as a filter (see autoCity).
+				...(autoCity ? { cityFilter: autoCity } : {}),
 				perType,
 				groups: ordered,
 				// Without the mixed call, the sum of the sections stands in.
@@ -913,6 +973,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	return json(
 		{
 			hits: final,
+			...(autoCity ? { cityFilter: autoCity } : {}),
 			suggestions: final.slice(0, 5),
 			nbHits: final.length,
 			page,
@@ -1378,6 +1439,14 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 
 	const pgTypes = indexes.map((i) => INDEX_TO_PG_TYPE[i]).filter(Boolean) as string[];
 	// Safety layer: surface gated suggestions only to verified-authenticated callers.
+	const algoliaKey = pilotKey(request, env);
+	if (algoliaKey) {
+		const suggestions = await algoliaAutocomplete(env, algoliaKey, q, pgTypes, limit).catch((error: Error) => {
+			console.warn("Algolia pilot autocomplete", error.message);
+			return [];
+		});
+		if (suggestions.length) return json({ suggestions }, 200, { ...cors, "X-Search-Backend": "algolia" });
+	}
 	const autocompleteAuthed = await isAuthenticatedRequest(request, env);
 	const started = Date.now();
 	try {

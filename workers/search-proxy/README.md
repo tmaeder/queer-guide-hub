@@ -1,12 +1,11 @@
 # queer-guide-search-proxy
 
-Personalized hybrid search served entirely from Postgres: the `search_hybrid` /
+Personalized hybrid search uses Postgres by default: the `search_hybrid` /
 `search_facets` / `search_autocomplete` RPCs fuse keyword (FTS + trigram) and
 vector (pgvector) legs with RRF in SQL; the Worker layers query embedding
 (Workers AI `@cf/baai/bge-m3` via AI Gateway), personalization
 (`personalizedRank`), the optional reranker, and safety gating (JWT-verified
-`include_gated`) on top. Meilisearch was decommissioned in 2026-06; there is no
-backend flag — Postgres is the only path.
+`include_gated`) on top. The opt-in Algolia pilot is documented below.
 
 ## Endpoints
 
@@ -96,3 +95,26 @@ Create a gateway named `qg-search` in the Cloudflare dashboard (AI > AI Gateway)
 4. **Safety gating.** Gated (high-risk-country) rows are excluded unless the
    caller presents a valid Supabase JWT; verification is fail-closed. See the
    safety-layer notes in the repo CLAUDE.md.
+
+## Algolia pilot
+
+Open `https://queer.guide/search?q=zurich&search_engine=algolia` to use the trial
+for searches and autocomplete in that browser tab. Open the same URL with
+`search_engine=postgres` to switch back. To stop the trial for everyone, delete
+the `ALGOLIA_PILOT` Worker secret. It contains the search-only key and an ISO
+expiration in JSON (`{"key":"…","expires":"…"}`). Postgres is the default and
+handles failed or empty Algolia calls, browse, deep pagination, and filters
+requiring Postgres. Gated results are available through the Postgres path.
+Both engines use the same detected city; Search everywhere clears the filter.
+
+The pilot uses a capped snapshot of public, searchable documents. It skips
+gated records and groups, and checks returned IDs against Postgres before
+displaying them. It does not send account or session IDs to Algolia, and
+Algolia query analytics are disabled. Counts and rankings reflect the snapshot.
+
+To seed a fresh pilot index, use `node workers/search-proxy/seed-algolia.mjs` from
+a linked Supabase checkout with `ALGOLIA_INDEXING_KEY` in the environment. Pass
+entity types as arguments to resume only unfinished types. Set
+`ALGOLIA_SUPABASE_WORKDIR` if the linked checkout is elsewhere. The seeder is
+for an initial snapshot and interrupted retries. It does not prune an existing
+index.

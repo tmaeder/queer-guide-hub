@@ -68,6 +68,11 @@ export interface SearchFilters {
   lat?: number;
   lng?: number;
   radius?: number;
+  /**
+   * Do not restrict to a city named in the query ("gay sauna belfast" ->
+   * Belfast only). UI-level: sent as the top-level `cityDetect: false`.
+   */
+  everywhere?: boolean;
 }
 
 /**
@@ -119,6 +124,8 @@ interface SearchResponse {
   totalHits?: number;
   page?: number;
   hitsPerPage?: number;
+  /** City read from the query and applied as a filter by the worker. */
+  cityFilter?: string;
 }
 
 /**
@@ -272,6 +279,7 @@ interface SearchPage {
   facets: FacetDistribution;
   facetsPending: boolean;
   totalHits: number;
+  cityFilter: string | null;
 }
 
 const EMPTY_RESULTS: SearchResult[] = [];
@@ -310,6 +318,7 @@ export const useSearch = (
     filters: toWorkerFilters(filters, sort),
     hitsPerPage: 20,
     page,
+    ...(filters.everywhere ? { cityDetect: false } : {}),
     ...(userId ? { user_id: userId } : {}),
     ...(sessionId ? { session_id: sessionId } : {}),
   };
@@ -336,6 +345,7 @@ export const useSearch = (
         facets: sanitiseFacets(data?.facetDistribution),
         facetsPending: data?.facetsPending === true,
         totalHits: Math.max(results.length, reportedTotal - dropped),
+        cityFilter: typeof data?.cityFilter === 'string' ? data.cityFilter : null,
       };
     },
   });
@@ -378,6 +388,7 @@ export const useSearch = (
     suggestions: data?.suggestions ?? EMPTY_RESULTS,
     facets: (data?.facetsPending ? facetsQ.data : data?.facets) ?? EMPTY_FACETS,
     totalHits: data?.totalHits ?? 0,
+    cityFilter: data?.cityFilter ?? null,
     loading,
     loadingTimedOut: useLoadingTimedOut(loading, hashKey(queryKey), 15000),
     error,
@@ -406,6 +417,7 @@ interface GroupedSearchResponse {
   groupErrors?: unknown;
   /** Types in mixed-ranking order, failed ones included: where a recovered section belongs. */
   typeOrder?: unknown;
+  cityFilter?: unknown;
 }
 
 interface OverviewPage {
@@ -416,6 +428,7 @@ interface OverviewPage {
   totalHits: number;
   failedTypes: string[];
   typeOrder: string[];
+  cityFilter: string | null;
 }
 
 const EMPTY_GROUPS: SearchGroup[] = [];
@@ -441,6 +454,7 @@ function parseOverview(data: GroupedSearchResponse, filters: SearchFilters): Ove
     totalHits: data?.totalHits ?? 0,
     failedTypes: stringList(data?.groupErrors),
     typeOrder: stringList(data?.typeOrder),
+    cityFilter: typeof data?.cityFilter === 'string' ? data.cityFilter : null,
   };
 }
 
@@ -492,6 +506,7 @@ export const useSearchOverview = (
     hitsPerPage: 20,
     groupBy: 'type',
     perType,
+    ...(filters.everywhere ? { cityDetect: false } : {}),
     ...(userId ? { user_id: userId } : {}),
     ...(sessionId ? { session_id: sessionId } : {}),
   };
@@ -591,6 +606,7 @@ export const useSearchOverview = (
     supported: data ? data.groups !== null : true,
     facets: (data?.facetsPending ? facetsQ.data : data?.facets) ?? EMPTY_FACETS,
     totalHits: data?.totalHits ?? 0,
+    cityFilter: data?.cityFilter ?? null,
     /**
      * Types the worker could not search this time. Their count is unknown,
      * not zero: never show them as empty.

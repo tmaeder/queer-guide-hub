@@ -116,12 +116,28 @@ async function callRpc<T>(env: Env, fn: string, args: Record<string, unknown>, t
 }
 
 /**
+ * The city a search should be restricted to, from `search_detect_city`
+ * (migration 99991797505761): a city title that ends the query or follows
+ * "in", with >= 10 venues and some other word left over. NULL otherwise.
+ * Deterministic and LLM-free, so it fires on the first search of a query.
+ * Fail-open: any error or a slow answer means "no city", never a failed search.
+ */
+export async function pgDetectCity(env: Env, query: string, timeoutMs = 1500): Promise<string | null> {
+	try {
+		const city = await callRpc<string | null>(env, "search_detect_city", { p_query: query }, timeoutMs);
+		return typeof city === "string" && city.trim() ? city : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Maps a `search_hybrid` JSON hit into the same shape the Worker's Meili
  * mapHit() emits, so the downstream fuse/rank/response code is backend-agnostic.
  * Notably sets `_fused` = the SQL ranking score (personalizedRank adds boosts on
  * top of `_fused`).
  */
-function mapHit(h: Record<string, unknown>): Record<string, unknown> {
+export function mapHit(h: Record<string, unknown>): Record<string, unknown> {
 	const geo = h._geoloc as { lat: number; lng: number } | null | undefined;
 	const score = typeof h._rankingScore === "number" ? h._rankingScore : 0;
 	return {
