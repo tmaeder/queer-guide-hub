@@ -60,6 +60,13 @@ $reference$;
 -- KEY_MIGRATION
 -- FAST_PAGE_MIGRATION
 
+alter table public.admin_automations add column name text,add column description text,add column managed_by text,
+ add column trigger jsonb,add column action jsonb,add column schedule text,add column can_run_now boolean,add column can_dry_run boolean;
+create schema cron;
+create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;
+create function public.admin_automation_effective_command(text,text) returns text language sql as $$select $2$$;
+-- GROUPED_SNAPSHOT_MIGRATION
+
 create function public.compare_projected_pages() returns void language plpgsql as $fn$
 declare staff_role text; args record; expected jsonb; actual jsonb;
 begin
@@ -84,11 +91,23 @@ end
 $fn$;
 
 select public.compare_projected_pages();
+select api_private.refresh_review_grouped_snapshot();
+do $snapshot$
+begin
+ if not exists(select 1 from api_private.review_grouped_snapshot_rows where spec->>'kind'='tags')
+    or has_table_privilege('authenticated','api_private.review_grouped_snapshot_rows','select')
+    or has_function_privilege('authenticated','api_private.refresh_review_grouped_snapshot()','execute') then
+  raise exception 'Snapshot was not populated or is publicly accessible';
+ end if;
+end $snapshot$;
+select public.compare_projected_pages();
 update public.test_staging_rows set status='committed';
 update public.dedup_review_queue set status='closed';
 update public.admin_review_automation_jobs set status='running',outcome='{}';
 update public.admin_review_research_jobs set fingerprint='superseded',status='queued',outcome='{"decision_ready":true}';
 update public.admin_review_cases set updated_at=now(),read_risk='integrity' where item->>'id'=public.id('a')::text;
+select public.compare_projected_pages();
+select api_private.refresh_review_grouped_snapshot();
 select public.compare_projected_pages();
 
 select set_config('test.role','admin',false);
@@ -105,6 +124,15 @@ delete from public.admin_review_automation_jobs;
 delete from public.admin_review_research_jobs;
 update public.admin_review_cases set active=false where item->>'id'=public.id('b')::text;
 select public.compare_projected_pages();
+update public.admin_review_cases set item=jsonb_set(item,'{entity_id}',to_jsonb(public.id('moved-event')))
+ where item->>'id'=public.id('a')::text;
+select public.compare_projected_pages();
+update public.admin_review_sources set active=false where queue_key='tags';
+select public.compare_projected_pages();
+select api_private.refresh_review_grouped_snapshot();
+select public.compare_projected_pages();
+update public.admin_review_sources set active=true where queue_key='tags';
+select api_private.refresh_review_grouped_snapshot();
 
 -- Keep fixture history large enough to exercise the same grouped reader shape under backlog.
 begin;
@@ -125,6 +153,9 @@ insert into public.admin_review_automation_jobs(case_id,fingerprint,policy_versi
 analyze api_private.review_worklist_case_keys;
 analyze api_private.review_worklist_jev_keys;
 analyze api_private.review_worklist_research_keys;
+delete from api_private.review_grouped_snapshot_state;
+select api_private.refresh_review_grouped_snapshot();
+analyze api_private.review_grouped_snapshot_rows;
 set local statement_timeout='5s';
 do $page$
 declare before_at timestamptz:=clock_timestamp(); result jsonb;
@@ -134,7 +165,7 @@ begin
     or (result->>'total')::integer<599 then
   raise exception 'Backlog read did not return a full grouped page';
  end if;
- raise notice 'Projected grouped page: % ms over 12000 cases and 100000 historical jobs',
+ raise notice 'Prepared grouped page: % ms over 12000 cases and 100000 historical jobs',
   round(extract(epoch from clock_timestamp()-before_at)*1000);
 end
 $page$;
