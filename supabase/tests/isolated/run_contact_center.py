@@ -21,6 +21,7 @@ with tempfile.TemporaryDirectory(prefix='contact-center-pg-') as temporary:
         crm_migration, = (ROOT / 'supabase/migrations').glob('*_backend_crm.sql')
         sql += crm_migration.read_text()
         sql += (ROOT / 'supabase/migrations/20261217085252_contact_center_spam.sql').read_text()
+        sql += (ROOT / 'supabase/migrations/20261217101611_contact_center_auto_spam.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center.sql').read_text()
         sql += (ROOT / 'supabase/tests/contact_center_search.sql').read_text()
         sql += (ROOT / 'supabase/tests/backend_crm.sql').read_text()

@@ -55,6 +55,37 @@ begin
  assert not exists(select 1 from public.contact_center_tickets where id=t.id),'Source erasure removes ticket';
  assert not exists(select 1 from public.contact_center_events where ticket_id=t.id),'Source erasure removes notes';
 end $$;
+do $$
+declare
+ spam_source uuid := gen_random_uuid();
+ legitimate_source uuid := gen_random_uuid();
+ forwarded_source uuid := gen_random_uuid();
+ public_mail jsonb := '{"source":"public_admin_email","category":"legal"}';
+ phishing_body text := E'Q4 workbook.xlsx\nReview  Online\n2026 Corporate Privacy Act\nCompliance Portal';
+ t public.contact_center_tickets;
+ ticket_search text;
+begin
+ insert into public.email_ingestions(id,from_address,to_address,subject,body_text,ai_extraction) values
+  (spam_source,'notifications@example.invalid','legal@example.invalid','Shared Documents: Finance review',phishing_body,null),
+  (legitimate_source,'finance@example.invalid','legal@example.invalid','Shared Documents: Purchase order','Workbook.xlsx — Review online',public_mail),
+  (forwarded_source,'staff@example.invalid','legal@example.invalid','Fwd: Shared Documents: Finance review',phishing_body,public_mail);
+ assert not exists(select 1 from public.contact_center_tickets where source_id=spam_source),'Only public support email enters the Contact Center';
+ update public.email_ingestions set ai_extraction=public_mail where id=spam_source;
+ select * into strict t from public.contact_center_tickets where source_type='email' and source_id=spam_source;
+ assert t.status='spam' and t.resolved_at is not null,'Matching email starts in Spam';
+ assert exists(select 1 from public.contact_center_events where ticket_id=t.id and kind='intake'
+  and actor_id is null and body='Automatically marked as spam: shared spreadsheet phishing template'),'Intake records automatic spam decision';
+ ticket_search := '#'||t.number;
+ assert (public.contact_center_list(ticket_search,'active')->>'total')::int=0,'Matching email stays out of active queue';
+ assert (public.contact_center_list(ticket_search,'spam')->>'total')::int=1,'Matching email is reviewable under Spam';
+ assert (select status='open' from public.contact_center_tickets where source_type='email' and source_id=legitimate_source),'Ordinary spreadsheet email remains active';
+ assert (select status='open' from public.contact_center_tickets where source_type='email' and source_id=forwarded_source),'Forwarded phishing reports remain active';
+
+ perform public.contact_center_update(t.id,t.version,'{"status":"open"}');
+ update public.email_ingestions set ai_extraction=public_mail||'{"reprocessed":true}' where id=spam_source;
+ assert (select status='open' and version=t.version+1 from public.contact_center_tickets where id=t.id),'Intake replay preserves staff override';
+ assert (select count(*) from public.contact_center_events where ticket_id=t.id and kind='intake')=1,'Intake replay does not duplicate decisions';
+end $$;
 -- No signed-in actor: every public mutation/list RPC must reject the request.
 select set_config('request.jwt.claim.sub','',true);
 do $$
