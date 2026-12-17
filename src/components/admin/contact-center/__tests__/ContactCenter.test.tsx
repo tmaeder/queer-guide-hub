@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   reply: vi.fn(),
 }));
+vi.mock('../RelationshipWorkspace', () => ({ TicketRelationship: () => null }));
 vi.mock('../ContactContextPanel', () => ({ default: () => null }));
 vi.mock('@/hooks/useContactCenter', () => ({
   useContactCenter: mocks.center,

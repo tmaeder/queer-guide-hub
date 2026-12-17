@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { lazyRetry } from '@/utils/lazyRetry';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
@@ -47,6 +47,13 @@ interface Overview {
 export default function EmailPlatform() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab') ?? 'campaigns';
+  const subscriber = searchParams.get('subscriber');
+  const subscriberId =
+    subscriber && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(subscriber)
+      ? subscriber
+      : undefined;
+  const subscribersUrl = new URLSearchParams(searchParams);
+  subscribersUrl.delete('subscriber');
   const tab = workspaceTabs.includes(requestedTab) ? requestedTab : 'campaigns';
   const [templatesVisited, setTemplatesVisited] = useState(tab === 'templates');
   // Record the first Templates visit during rendering so browser history also retains its draft.
@@ -229,7 +236,16 @@ export default function EmailPlatform() {
           className="data-[state=inactive]:hidden"
           aria-busy={!data && !error}
         >
-          {data && <EmailContacts />}
+          {data && (
+            <>
+              {subscriberId && (
+                <Button asChild variant="outline">
+                  <Link to={`?${subscribersUrl}`}>All subscribers</Link>
+                </Button>
+              )}
+              <EmailContacts subscriberId={subscriberId} />
+            </>
+          )}
         </TabsContent>
       </Tabs>
     </div>

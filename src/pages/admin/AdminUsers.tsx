@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { Badge } from '@/components/ui/badge';
@@ -46,8 +46,10 @@ const ROLE_COLORS: Record<string, string> = {
 
 const columnHelper = createColumnHelper<AdminTableFeatures, UserRow>();
 
-export default function AdminUsers() {
+export default function AdminUsers({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const member = embedded ? params.get('member') : null;
   const { isAdmin } = useAdminRoles();
   const queryClient = useQueryClient();
   const { data: roleMap } = useUserRoles();
@@ -275,6 +277,7 @@ export default function AdminUsers() {
           ],
         },
       ],
+      ...(member ? { baseFilters: { user_id: member } } : {}),
       rowActions: [
         {
           key: 'details',
@@ -282,6 +285,17 @@ export default function AdminUsers() {
           icon: Eye,
           onClick: (row) => setSelectedUser(row),
         },
+        ...(isAdmin
+          ? [
+              {
+                key: 'crm',
+                label: 'CRM relationship',
+                icon: ExternalLink,
+                onClick: (row: UserRow) =>
+                  navigate(`/admin/postfach?view=crm&member=${encodeURIComponent(row.user_id)}`),
+              },
+            ]
+          : []),
         {
           key: 'profile',
           label: 'View Public Profile',
@@ -309,14 +323,14 @@ export default function AdminUsers() {
         </div>
       ),
     }),
-    [columns, isAdmin, navigate],
+    [columns, isAdmin, member, navigate],
   );
 
   return (
     <AdminEntityTable
-      title="Users"
+      title={embedded ? 'Members' : 'Users'}
       subtitle="Manage user accounts and permissions"
-      backHref="/admin"
+      backHref={embedded ? null : '/admin'}
       backLabel="Back to Admin"
       config={tableConfig}
       beforeTable={<UserStatsCards />}
