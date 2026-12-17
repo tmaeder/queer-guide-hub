@@ -55,6 +55,7 @@ describe('review requests', () => {
       const grouped = `get_admin_review_grouped_${mode}`;
       const native =
         mode === 'worklist' ? 'get_admin_review_worklist' : 'get_admin_review_work_summary';
+      const budget = mode === 'worklist' ? 5_500 : 2_000;
       let groupedSignal: AbortSignal | undefined;
       let nativeSignal: AbortSignal | undefined;
       mocks.rpc.mockImplementation((name: string) => ({
@@ -91,7 +92,7 @@ describe('review requests', () => {
         },
       );
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(1_999);
+        await vi.advanceTimersByTimeAsync(budget - 1);
       });
       expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped]);
       expect(groupedSignal?.aborted).toBe(false);
@@ -102,9 +103,13 @@ describe('review requests', () => {
       expect(groupedSignal?.aborted).toBe(true);
       expect(nativeSignal?.aborted).toBe(false);
       expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([grouped, native]);
-      expect(
-        client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
-      ).toBeGreaterThan(Date.now() + 4 * 60_000);
+      expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
+      const summaryRetry = client.getQueryData<number>([
+        'admin-review-grouped-summary-retry-at',
+        'staff',
+      ]);
+      if (mode === 'summary') expect(summaryRetry).toBeGreaterThan(Date.now() + 4 * 60_000);
+      else expect(summaryRetry).toBeUndefined();
     },
   );
   it.each(['worklist', 'summary'] as const)(
@@ -140,11 +145,14 @@ describe('review requests', () => {
         await client.cancelQueries();
       });
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(2_001);
+        await vi.advanceTimersByTimeAsync(5_501);
       });
       expect(captured?.aborted).toBe(true);
       expect(mocks.rpc).toHaveBeenCalledTimes(1);
       expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
+      expect(
+        client.getQueryData(['admin-review-grouped-summary-retry-at', 'staff']),
+      ).toBeUndefined();
     },
   );
   it('opens a fallback row as its full group and reuses the loaded details', async () => {
@@ -255,7 +263,7 @@ describe('review requests', () => {
     await waitFor(() => expect(result.current.machine.data?.decided24h).toBe(3));
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_grouped_summary');
   });
-  it('recovers summary timeouts and shares the read cooldown with the worklist', async () => {
+  it('recovers summary timeouts without taking the grouped worklist offline', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const summary = {
       updated_at: '2026-12-16T00:00:00Z',
@@ -268,7 +276,7 @@ describe('review requests', () => {
         .mockResolvedValue(
           name === 'get_admin_review_grouped_summary'
             ? { data: null, error: { code: '57014', message: 'Statement timeout' } }
-            : { data: summary, error: null },
+            : { data: { ...summary, items: [] }, error: null },
         ),
     }));
     const { result } = renderHook(() => useReviewMachineActivity(), {
@@ -278,15 +286,25 @@ describe('review requests', () => {
     });
     await waitFor(() => expect(result.current.data?.decided24h).toBe(3));
     expect(
-      client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
+      client.getQueryData<number>(['admin-review-grouped-summary-retry-at', 'staff']),
     ).toBeGreaterThan(Date.now() + 4 * 60_000);
     await act(async () => {
       await result.current.refetch();
     });
+    const { result: worklist } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'age', page: 1 }),
+      {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    await waitFor(() => expect(worklist.current.isSuccess).toBe(true));
     expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
       'get_admin_review_grouped_summary',
       'get_admin_review_work_summary',
       'get_admin_review_work_summary',
+      'get_admin_review_grouped_worklist',
     ]);
   });
   it('cancels an unfinished queue request when switching to automation', async () => {
@@ -445,7 +463,7 @@ describe('review requests', () => {
       expect(mocks.rpc).toHaveBeenCalledTimes(2);
     },
   );
-  it('keeps filters on timeout fallback, then probes grouping after cooldown', async () => {
+  it('keeps filters on timeout fallback and tries grouping again on the next page', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
     let groupedTimeout = true;
@@ -481,21 +499,15 @@ describe('review requests', () => {
       p_page: 2,
       p_per_page: 50,
     });
-    expect(
-      client.getQueryData<number>(['admin-review-grouped-read-retry-at', 'staff']),
-    ).toBeGreaterThan(Date.now() + 4 * 60_000);
+    expect(client.getQueryData(['admin-review-grouped-read-retry-at', 'staff'])).toBeUndefined();
     groupedTimeout = false;
     rerender({ search: 'second' });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
       'get_admin_review_grouped_worklist',
       'get_admin_review_worklist',
-      'get_admin_review_worklist',
+      'get_admin_review_grouped_worklist',
     ]);
-    client.setQueryData(['admin-review-grouped-read-retry-at', 'staff'], Date.now() - 1);
-    rerender({ search: 'third' });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mocks.rpc.mock.lastCall?.[0]).toBe('get_admin_review_grouped_worklist');
   });
   it('surfaces native fallback timeouts without repeating expensive reads', async () => {
     mocks.rpc.mockReturnValue({
