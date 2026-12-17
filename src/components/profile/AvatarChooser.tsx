@@ -1,5 +1,5 @@
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Upload, Globe, Palette, RefreshCw, RotateCw } from '@/components/icons';
+import { Camera, Upload, Globe, Palette, RefreshCw, RotateCw } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -161,15 +161,23 @@ interface AvatarChooserProps {
   email: string;
   currentUrl?: string | null;
   currentConfig?: AvatarConfig | null;
+  autoOpenCurrentPhoto?: boolean;
   /** Persist the chosen avatar (parent owns the profile write). */
   onSave: (data: AvatarSaveData) => Promise<void | boolean> | void | boolean;
 }
 
-export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: AvatarChooserProps) {
+export function AvatarChooser({
+  email,
+  currentUrl,
+  currentConfig,
+  autoOpenCurrentPhoto = false,
+  onSave,
+}: AvatarChooserProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState('upload');
 
   const sourceLabels: Record<(typeof IMPORT_SOURCES)[number], string> = {
     github: 'GitHub',
@@ -255,6 +263,8 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
   // ---------- Upload path ----------
   const editCurrentPhoto = async () => {
     if (!currentUrl || busy) return;
+    setActiveTab('upload');
+    if (cropSrc) return;
     const controller = new AbortController();
     photoRequest.current = controller;
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]);
@@ -288,6 +298,18 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
       setBusy(false);
     }
   };
+
+  const openCurrentPhoto = useEffectEvent(editCurrentPhoto);
+  useEffect(() => {
+    if (!autoOpenCurrentPhoto || !currentUrl) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void openCurrentPhoto();
+    });
+    return () => {
+      active = false;
+    };
+  }, [autoOpenCurrentPhoto, currentUrl]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -414,19 +436,42 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
   };
 
   const needsEmailConfirm = source === 'gravatar';
+  const avatar = (
+    <AvatarDisplay
+      avatarUrl={currentUrl ?? undefined}
+      avatarConfig={currentConfig ?? undefined}
+      email={email}
+      size="lg"
+    />
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex justify-center">
-        <AvatarDisplay
-          avatarUrl={currentUrl ?? undefined}
-          avatarConfig={currentConfig ?? undefined}
-          email={email}
-          size="lg"
-        />
+        {currentUrl ? (
+          <button
+            type="button"
+            onClick={editCurrentPhoto}
+            disabled={busy}
+            aria-label={t('settings.avatar.upload.editCurrent', {
+              defaultValue: 'Edit current photo',
+            })}
+            className="group relative block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {avatar}
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full bg-foreground text-background ring-2 ring-card transition-transform group-hover:scale-110"
+            >
+              {busy ? <TrackLoader size={14} /> : <Camera size={14} />}
+            </span>
+          </button>
+        ) : (
+          avatar
+        )}
       </div>
 
-      <Tabs defaultValue="upload" className="@container w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="@container w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="upload" className="min-w-0 gap-1.5 px-2">
             <Upload size={16} className="hidden shrink-0 @[18rem]:block" />
@@ -450,12 +495,6 @@ export function AvatarChooser({ email, currentUrl, currentConfig, onSave }: Avat
 
         {/* ---------- Upload ---------- */}
         <TabsContent value="upload" className="mt-4 flex flex-col gap-4">
-          {currentUrl && !cropSrc && (
-            <Button type="button" variant="outline" onClick={editCurrentPhoto} disabled={busy}>
-              {busy && <TrackLoader size={16} className="mr-2" />}
-              {t('settings.avatar.upload.editCurrent', { defaultValue: 'Edit current photo' })}
-            </Button>
-          )}
           {/* The dropzone takes `border-input`, NOT `border-muted-foreground`: an
               UNLAYERED de-caging rule in index.css forces
               `border-color: transparent !important` on everything carrying

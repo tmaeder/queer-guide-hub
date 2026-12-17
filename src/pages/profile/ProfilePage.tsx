@@ -180,7 +180,12 @@ export default function ProfilePage() {
   };
   const editor = editSection ? (
     <Suspense fallback={<PageLoadingState variant="list" count={2} />}>
-      <ProfileEditor section="avatar" onClose={closeEditor} editorRef={editorRef} />
+      <ProfileEditor
+        section="avatar"
+        autoOpenCurrentPhoto
+        onClose={closeEditor}
+        editorRef={editorRef}
+      />
     </Suspense>
   ) : undefined;
 

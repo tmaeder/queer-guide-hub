@@ -24,6 +24,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -311,6 +312,36 @@ describe('editing the current profile photo', () => {
   it('only offers editing when a current picture exists', () => {
     render(<AvatarChooser email="a@b.c" onSave={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Edit current photo' })).not.toBeInTheDocument();
+  });
+
+  it('opens the crop directly when launched from the profile picture', async () => {
+    render(
+      <StrictMode>
+        <AvatarChooser
+          email="a@b.c"
+          currentUrl={currentUrl}
+          autoOpenCurrentPhoto
+          onSave={vi.fn()}
+        />
+      </StrictMode>,
+    );
+    await screen.findByTestId('cropper');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(screen.queryByTestId('cropper')).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the crop when clicking the current thumbnail from another tab', async () => {
+    const user = userEvent.setup();
+    render(<AvatarChooser email="a@b.c" currentUrl={currentUrl} onSave={vi.fn()} />);
+    await user.click(screen.getByRole('tab', { name: 'Create' }));
+    expect(fetch).not.toHaveBeenCalled();
+    const thumbnail = screen.getByTestId('avatar-display');
+    expect(screen.getByRole('button', { name: 'Edit current photo' })).toContainElement(thumbnail);
+    await user.click(thumbnail);
+    await screen.findByTestId('cropper');
+    expect(screen.getByRole('tab', { name: 'Upload' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('loads archived storage photos from their displayed R2 mirror', async () => {
