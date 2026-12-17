@@ -38,6 +38,9 @@ with tempfile.TemporaryDirectory(prefix='qg-publisher-venue-') as tmp:
                 source = (migrations / '99991797251404_review_backlog_flow.sql').read_text()
                 start = source.index('do $patch$')
                 native.append(source[start:source.index('end $patch$;', start) + len('end $patch$;')])
+                source = (migrations / '99991797459685_review_native_snapshot_cost.sql').read_text()
+                start = source.index('CREATE FUNCTION api_private.review_job_reason_needs_input')
+                native.append(source[start:source.index(';', start) + 1])
                 bootstrap = Path(tmp) / 'native_archived_tag_context.sql'
                 bootstrap.write_text('\n'.join(native))
                 args += ['-v', f'archived_tag_context_policy={bootstrap}']

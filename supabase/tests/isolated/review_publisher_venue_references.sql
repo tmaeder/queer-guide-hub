@@ -112,6 +112,10 @@ insert into public.events select fixture_id('canonical-collision'),title,venue_n
 update public.event_sources set payload=jsonb_set(payload,'{normalized,location,city}','"Philadelphia"') where event_id=fixture_id('event19');
 update public.event_sources set payload=jsonb_set(payload,'{normalized,title}','"Different event"') where event_id=fixture_id('event20');
 
+alter table public.cities add column latitude numeric,add column longitude numeric;
+alter table public.events add column city text,add column state text,add column country text,add column review_status text;
+\ir ../../migrations/99991797492395_review_outxout_municipality_venues.sql
+
 do $test$
 declare result jsonb; before_state jsonb;
 begin
@@ -147,4 +151,50 @@ begin
  assert not has_function_privilege('authenticated','api_private.reconcile_outxout_event_venues(integer,boolean)','execute');
  raise notice 'Publisher venue references: dry run, recurring repair, city suffix, centroid repair, batch cap, idempotence, 23 refusal cases and ACLs passed';
 end $test$;
+
+insert into public.cities values
+ (fixture_id('metro'),fixture_id('country'),'Los Angeles',null,34,-118.2),
+ (fixture_id('municipality'),fixture_id('country'),'Redondo Beach',null,33.81,-118.38);
+select add_venue_fixture(n) from generate_series(30,35) n;
+update public.venues set name='Artesia Bar',address='1995 Artesia Blvd., Redondo Beach, California, 90278',
+ city_id=fixture_id('municipality'),latitude=33.81,longitude=-118.38 where id=fixture_id('venue30');
+update public.venue_sources set source_entity_id='venue/artesiabarlosangeles',
+ source_url='https://outxout.com/venue/artesiabarlosangeles',payload='{"normalized":{"metadata":{"source_native_id":"e1a91bc9-d7fd-43ea-80f4-ec62b5422dba"},
+ "location":{"city":"Los Angeles","country":"US","address":"1995 Artesia Blvd, Redondo Beach, CA 90278, United States"}}}'
+ where venue_id=fixture_id('venue30');
+update public.events set venue_name='Artesia Bar',address='1995 Artesia Blvd, Redondo Beach, CA 90278, United States',
+ city_id=fixture_id('metro'),city='Los Angeles',state='CA',country='US',review_status='approved',latitude=34,longitude=-118.2,
+ field_provenance='{"latitude":{"source":"derived:city_centroid","value":34},"longitude":{"source":"derived:city_centroid","value":-118.2}}'
+ where id in(select fixture_id('event'||n) from generate_series(30,35) n);
+update public.event_sources es set payload=jsonb_build_object(
+ 'raw',jsonb_build_object('venue_id','e1a91bc9-d7fd-43ea-80f4-ec62b5422dba','venue_slug','artesiabarlosangeles',
+  'venue_name',e.venue_name,'event_display_name',e.title,'start_date',e.start_date,'event_address',e.address),
+ 'normalized',jsonb_build_object('sourceId',e.external_id,'title',e.title,'venue_name',e.venue_name,'start_date',e.start_date,
+  'metadata',jsonb_build_object('source_venue_slug','artesiabarlosangeles'),'location',
+  jsonb_build_object('city','Los Angeles','country','US','address',e.address)))
+ from public.events e where es.event_id=e.id and e.city_id=fixture_id('metro');
+insert into public.content_revisions values('events',fixture_id('event31'),'human',array['state']);
+update public.events set review_status='pending' where id=fixture_id('event32');
+update public.events set field_provenance=jsonb_set(field_provenance,'{latitude,value}','34.1') where id=fixture_id('event33');
+update public.events set address='1997 Artesia Blvd, Redondo Beach, CA 90278, United States' where id=fixture_id('event34');
+update public.review_queue set details='{"manual_hold":true}' where entity_id=fixture_id('event35');
+do $municipality$
+declare result jsonb; captures jsonb;
+begin
+ select jsonb_agg(to_jsonb(es) order by es.id) into captures from public.event_sources es;
+ result:=api_private.reconcile_outxout_event_venues(100,true);
+ assert result->'event_ids'=jsonb_build_array(fixture_id('event30')), 'Unsafe municipality candidate: '||result::text;
+ result:=api_private.run_review_automatic_resolution(100,false);
+ assert result#>>'{outxout_venue_references,linked_events}'='1', 'Municipality did not resolve: '||result::text;
+ assert (select venue_id=fixture_id('venue30') and city_id=fixture_id('municipality') and city='Redondo Beach'
+  and (latitude,longitude)=(33.81,-118.38) and review_status='approved'
+  and field_provenance#>>'{city_id,evidence_url}'='https://www.artesiabar.com/'
+  from public.events where id=fixture_id('event30'));
+ assert (select not active from public.admin_review_cases where id=fixture_id('case30'));
+ assert (select count(*)=5 from public.events where id in(select fixture_id('event'||n) from generate_series(31,35) n)
+  and venue_id is null and city_id=fixture_id('metro'));
+ assert captures=(select jsonb_agg(to_jsonb(es) order by es.id) from public.event_sources es), 'Publisher evidence changed';
+ assert api_private.reconcile_outxout_event_venues(100,false)->>'linked_events'='0';
+ raise notice 'Verified municipality repair requires exact venue ID, street, centroid provenance, publication and no human holds';
+end $municipality$;
 rollback;
