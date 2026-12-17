@@ -22,6 +22,7 @@ KEY_MIGRATION = ROOT / 'supabase/migrations/99991797490730_review_grouped_read_k
 FAST_PAGE_MIGRATION = ROOT / 'supabase/migrations/99991797490755_review_grouped_page_projection.sql'
 GROUPED_SNAPSHOT_MIGRATION = ROOT / 'supabase/migrations/99991797505921_review_grouped_snapshot_overlay.sql'
 INDEXED_LANDING_MIGRATION = ROOT / 'supabase/migrations/99991797509989_review_indexed_grouped_landing.sql'
+LANDING_HYDRATION_MIGRATION = ROOT / 'supabase/migrations/99991797527883_review_grouped_landing_hydration.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -79,7 +80,9 @@ create table public.admin_automations(slug text,enabled boolean);
 create table public.admin_review_recommendations(queue_type text,item_id text,recommendation text,reason text,evidence jsonb,payload jsonb);
 create table public.admin_review_decisions(queue_key text,item_id uuid,actor_id uuid,decision text,notes text);
 create table public.admin_review_repairs(entity_type text,entity_id uuid,reason text,previous_value jsonb,next_value jsonb);
-create function public.get_admin_review_summary() returns jsonb language sql stable as $$select '{}'::jsonb$$;
+create function public.get_admin_review_summary() returns jsonb language sql stable as $$
+ select jsonb_build_object('sources',coalesce(jsonb_agg(jsonb_build_object('key',queue_key)),'[]'::jsonb))
+ from unnest(public.admin_review_authorized_source_keys()) as queue_key$$;
 create function api_private.review_member_search_text(jsonb) returns text language sql immutable as $$select lower($1::text)$$;
 create function api_private.admin_review_needs_human(text[],jsonb,text,text,boolean) returns boolean language sql immutable as $$select $5 or $3='safety'$$;
 create function api_private.admin_review_human_reason(text[],jsonb,text,text,boolean) returns text language sql immutable as $$select case when $5 then 'machine_failed' end$$;
@@ -679,7 +682,8 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         fixture = fixture.replace('-- KEY_MIGRATION', KEY_MIGRATION.read_text())
         fixture = fixture.replace('-- FAST_PAGE_MIGRATION', FAST_PAGE_MIGRATION.read_text())
         fixture = fixture.replace('-- GROUPED_SNAPSHOT_MIGRATION', GROUPED_SNAPSHOT_MIGRATION.read_text())
-        fixture = fixture.replace('-- INDEXED_LANDING_MIGRATION', INDEXED_LANDING_MIGRATION.read_text())
+        fixture = fixture.replace('-- INDEXED_LANDING_MIGRATION',
+                                  INDEXED_LANDING_MIGRATION.read_text() + LANDING_HYDRATION_MIGRATION.read_text())
         projected = subprocess.run(command, input=fixture, text=True, capture_output=True)
         if projected.returncode:
             raise RuntimeError(projected.stdout[-2500:] + projected.stderr)
