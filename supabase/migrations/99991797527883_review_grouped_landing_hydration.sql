@@ -9,7 +9,9 @@ declare
  title_call constant text:=$title$ELSE api_private.review_proposal_group_title(item#>'{meta,review_group}',item->>'title') END$title$;
 begin
  if strpos(landing,'hydrated AS (')=0 or strpos(landing,overlay_call)=0
-  or strpos(landing,title_call)=0 or strpos(worklist,source_call)=0 then
+  or strpos(landing,title_call)=0 or strpos(worklist,source_call)=0
+  or strpos(landing,'LANGUAGE sql')=0 or strpos(landing,'AS $function$')=0
+  or strpos(landing,') counts;')=0 then
   raise exception 'Unexpected grouped review reader definition';
  end if;
 
@@ -20,7 +22,10 @@ begin
  landing:=replace(landing,title_call,$title$WHEN item#>'{meta,review_group}' IS NOT NULL
     THEN api_private.review_proposal_group_title(item#>'{meta,review_group}',item->>'title')
     ELSE item->>'title' END$title$);
- execute landing;
+ -- Keep the generic plan across requests that reuse a PostgREST connection.
+ landing:=replace(landing,'LANGUAGE sql','LANGUAGE plpgsql');
+ landing:=replace(landing,'AS $function$',E'AS $function$\nbegin\n return (');
+ execute replace(landing,') counts;',E') counts);\nend;');
 
  -- The staff-checked summary already contains every active authorized source,
  -- including empty sources. Reuse its authorization result for the same read.
