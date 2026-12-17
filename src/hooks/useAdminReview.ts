@@ -179,7 +179,9 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
           )
           .abortSignal(readSignal);
       // The grouped worklist RPC has a 12-second server deadline.
-      let response = useGrouped ? await readGroupedReview(read, signal, 13_000) : await read(signal);
+      let response = useGrouped
+        ? await readGroupedReview(read, signal, 13_000)
+        : await read(signal);
       // Only a missing endpoint should keep the next page from trying grouping.
       if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
         if (response?.error?.code === 'PGRST202') {
