@@ -163,6 +163,8 @@ export const adminNavSections: AdminNavSection[] = [
           'ownership claims',
           'email marketing',
           'newsletter campaigns',
+          'templates',
+          'designer',
           'subscribers',
           'affiliate',
         ],

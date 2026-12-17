@@ -83,7 +83,7 @@ returns jsonb language plpgsql set search_path=pg_catalog,public as $$
 declare
   c public.email_campaigns; a public.email_campaign_audiences; l public.email_campaign_launches;
   send_at timestamptz; queued integer;
-  marker constant text := 'https://queer.guide/__crm_unsubscribe_placeholder__';
+  closing_tags constant text := '(</body>[[:space:]]*(</html>[[:space:]]*)?)$';
 begin
   if p_actor is null or not exists(select 1 from public.user_roles where user_id=p_actor and role='admin') then
     raise exception 'campaign_admin_required' using errcode='42501';
@@ -103,7 +103,7 @@ begin
   if not found then raise exception 'campaign_audience_required' using errcode='22023'; end if;
   if coalesce(length(btrim(p_subject)),0) not between 1 and 998 or p_subject ~ '[\r\n]'
     or coalesce(length(p_from),0) not between 3 and 254 or p_from ~ '[\r\n]'
-    or coalesce(strpos(p_html,marker),0)=0 or coalesce(strpos(p_text,marker),0)=0
+    or nullif(btrim(p_html),'') is null or p_text is null
     or coalesce(p_unsubscribe_base,'') !~ '^https://[a-zA-Z0-9.-]+/functions/v1/email-subscriptions$' then
     raise exception 'invalid_campaign_message' using errcode='22023';
   end if;
@@ -122,17 +122,22 @@ begin
   ), messages as (
     select e.*, p_unsubscribe_base||'?action=unsubscribe&token='||token as unsubscribe
     from eligible e join tokens t on t.token_hash=encode(sha256(convert_to(e.token,'UTF8')),'hex')
+  ), deliveries as (
+    select messages.*, '<p><a href="'||replace(unsubscribe,'&','&amp;')||
+      '">Unsubscribe from Queer Guide email updates</a></p>' as footer
+    from messages
   )
   insert into public.email_outbox(idempotency_key,category,recipient_email,recipient_user_id,payload,
     template_key,available_at,expires_at,campaign_id,campaign_subscriber_id,campaign_confirmed_at)
   select 'campaign:'||p_id||':'||p_version||':'||id,'marketing',email,user_id,
     jsonb_build_object('from',p_from,'to',email,'subject',p_subject,
-      'html',replace(p_html,marker,replace(unsubscribe,'&','&amp;')),
-      'text',replace(p_text,marker,unsubscribe),
+      'html',case when p_html ~* closing_tags
+        then regexp_replace(p_html,closing_tags,footer||E'\\1','i') else p_html||footer end,
+      'text',p_text||E'\n\nUnsubscribe: '||unsubscribe,
       'headers',jsonb_build_object('List-Unsubscribe','<'||unsubscribe||'>',
         'List-Unsubscribe-Post','List-Unsubscribe=One-Click')),
     c.template_key,send_at,send_at+interval '12 hours',p_id,id,confirmed_at
-  from messages;
+  from deliveries;
   get diagnostics queued=row_count;
   if queued=0 then raise exception 'campaign_no_eligible_subscribers' using errcode='22023'; end if;
   insert into public.email_campaign_launches(campaign_id,version,queued_count,send_at)

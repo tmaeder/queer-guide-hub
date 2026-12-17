@@ -1,8 +1,5 @@
 import { renderEmailTemplate } from "./email-render.ts";
 
-export const UNSUBSCRIBE_MARKER =
-  "https://queer.guide/__crm_unsubscribe_placeholder__";
-
 export function marketingSender(): string | null {
   const value = Deno.env.get("MARKETING_EMAIL_FROM") ??
     "newsletter@queer.guide";
@@ -25,14 +22,8 @@ export function renderCampaign(
     site_url: "https://queer.guide",
     unsubscribe_url: "https://queer.guide/email-updates",
   });
-  const footer =
-    `<p><a href="${UNSUBSCRIBE_MARKER}">Unsubscribe from Queer Guide email updates</a></p>`;
-  const html = blocks.map((block) => block.html).join("\n") +
-    footer;
-  const text = blocks.map((block) => block.text).join("\n\n") +
-    (rendered.text.includes(UNSUBSCRIBE_MARKER)
-      ? ""
-      : `\n\nUnsubscribe: ${UNSUBSCRIBE_MARKER}`);
+  const html = blocks.map((block) => block.html).join("\n");
+  const text = blocks.map((block) => block.text).join("\n\n");
   return {
     subject: rendered.subject,
     html: /<\/body>/i.test(rendered.html)

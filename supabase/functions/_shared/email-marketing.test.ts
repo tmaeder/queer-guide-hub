@@ -7,10 +7,9 @@ import {
   parseMarketingEvent,
   renderCampaign,
   sendMarketing,
-  UNSUBSCRIBE_MARKER,
 } from "./email-marketing.ts";
 
-Deno.test("Campaign renders only its approved template with a private-link placeholder in both formats", () => {
+Deno.test("Campaign renders its approved template and inserts selected content before the closing body", () => {
   const result = renderCampaign({
     name: "Pride Guide",
     subject: "{{campaign_name}}",
@@ -18,10 +17,8 @@ Deno.test("Campaign renders only its approved template with a private-link place
       '<html><body><a href="{{site_url}}">Queer Guide</a></body></html>',
   }, [{ html: "<li>Public event</li>", text: "Public event" }]);
   assertEquals(result.subject, "Pride Guide");
-  assertStringIncludes(result.html, UNSUBSCRIBE_MARKER);
-  assertStringIncludes(result.text, UNSUBSCRIBE_MARKER);
   assertStringIncludes(result.text, "Public event");
-  assert(result.html.indexOf("Unsubscribe") < result.html.indexOf("</body>"));
+  assertStringIncludes(result.html, "<li>Public event</li></body>");
 });
 
 Deno.test("Resend uses one immutable request identity and preserves one-click unsubscribe", async () => {
