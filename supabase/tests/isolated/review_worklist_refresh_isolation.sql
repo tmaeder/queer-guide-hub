@@ -202,12 +202,18 @@ end $tag_lifecycle$;
 create temp table claim_security_before as
  select proowner,proacl,proconfig,prosecdef from pg_proc where oid='public.claim_jev_review_jobs(integer)'::regprocedure;
 \ir ../../migrations/99991797442290_review_oldest_due_retries.sql
+alter table public.admin_review_cases
+ add column review_queue_type text generated always as (item->>'queue_type') stored,
+ add column review_confidence numeric generated always as ((item->>'confidence_score')::numeric) stored;
+\ir ../../migrations/20261217101319_bound_review_approval_job_claim.sql
 \ir ../../migrations/99991797491923_review_worker_bounded_claims.sql
 do $claim_security$
 begin
  assert (select row(p.proowner,p.proacl,p.proconfig,p.prosecdef) is not distinct from row(b.proowner,b.proacl,b.proconfig,b.prosecdef)
   from pg_proc p cross join claim_security_before b where p.oid='public.claim_jev_review_jobs(integer)'::regprocedure),
   'Claim function security changed';
+ assert strpos(pg_get_functiondef('public.claim_jev_review_jobs(integer)'::regprocedure),
+  'for key share of c skip locked')>0, 'Case intake lock changed';
 end $claim_security$;
 update public.admin_review_cases set active=false;
 insert into public.admin_review_cases(id,case_key,family,stage,item,members,fingerprint,active,created_at)
@@ -273,7 +279,8 @@ update public.admin_review_cases set active=false;
 update public.admin_automations set enabled=true where slug='review_jev';
 insert into public.admin_review_cases(id,case_key,family,stage,item,members,fingerprint,active,created_at)
  select fixture_id('intake-'||n),'intake-'||n,'record','research',
-  jsonb_build_object('queue_type','tags','id',fixture_id('intake-'||n)),
+  jsonb_build_object('queue_type','tags','id',fixture_id('intake-'||n),
+   'confidence_score',case when n=131 then 0.8 else 0.7 end),
   '[]','current-intake-'||n,true,now()+n*interval '1 second'
  from generate_series(1,131) n;
 insert into public.admin_review_automation_jobs(case_id,fingerprint,status,attempts,outcome)
@@ -284,14 +291,21 @@ declare claimed jsonb;
 begin
  claimed:=public.claim_jev_review_jobs(1);
  assert (select count(*) from public.admin_review_automation_jobs j join public.admin_review_cases c
-  on c.id=j.case_id and c.fingerprint=j.fingerprint where c.active)=129,
-  'A single claim seeded more than 128 new or changed cases';
+  on c.id=j.case_id and c.fingerprint=j.fingerprint where c.active)=65,
+  'A single claim seeded more than 64 new or changed cases';
+ assert exists(select 1 from public.admin_review_automation_jobs where case_id=fixture_id('intake-131')),
+  'A newer case above the confidence threshold lost intake priority';
  assert jsonb_array_length(claimed)=1 and claimed->0->>'case_id'=fixture_id('intake-2')::text,
   'A current protected job was claimed or a changed fingerprint was skipped';
  claimed:=public.claim_jev_review_jobs(1);
  assert jsonb_array_length(claimed)=1 and claimed->0->>'case_id'=fixture_id('intake-3')::text;
  assert (select count(*) from public.admin_review_automation_jobs j join public.admin_review_cases c
+  on c.id=j.case_id and c.fingerprint=j.fingerprint where c.active)=129,
+  'The next claim did not add the next bounded batch';
+ claimed:=public.claim_jev_review_jobs(1);
+ assert jsonb_array_length(claimed)=1 and claimed->0->>'case_id'=fixture_id('intake-4')::text;
+ assert (select count(*) from public.admin_review_automation_jobs j join public.admin_review_cases c
   on c.id=j.case_id and c.fingerprint=j.fingerprint where c.active)=131,
-  'The next claim did not finish seeding remaining cases';
+  'The final claim did not finish seeding remaining cases';
 end $bounded_intake$;
 rollback;
