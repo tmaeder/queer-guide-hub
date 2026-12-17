@@ -14,12 +14,14 @@ afterEach(() => {
 
 describe('Typesense assistant pilot', () => {
   it('routes a signed-in opt-in and its follow-up to native conversation', async () => {
-    history.replaceState(null, '', '/search?assistant_engine=typesense');
+    history.replaceState(null, '', '/search?assistant_engine=typesense&types=city');
     const source = { objectID: 'fixture', type: 'city', title: 'Berlin' };
     const fetcher = vi.fn(async () => Response.json({ answer: 'Berlin, Germany', conversationId: 'native', sources: [source] }));
     vi.stubGlobal('fetch', fetcher);
     const first = await askAssistant({ message: 'Where is Berlin?' });
     expect(first).toEqual({ conversation_id: 'typesense:native', reply: 'Berlin, Germany', cards: [source], grounding_ok: true });
+    const [, firstOptions] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(firstOptions.body))).toEqual({ query: 'Where is Berlin?', types: ['city'] });
     history.replaceState(null, '', '/search');
     await askAssistant({ message: 'What country?', conversationId: first.conversation_id });
     const [url, init] = fetcher.mock.calls[1] as unknown as [string, RequestInit];
