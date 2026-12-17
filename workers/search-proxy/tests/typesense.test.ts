@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
-import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseHybrid, typesenseSimilar, typesenseTarget, typesenseSearch } from "../src/typesense";
+import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSimilar, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
 import { advancedDocument } from "../src/typesenseStructured";
 
@@ -205,6 +205,28 @@ describe("NAS Typesense pilot", () => {
 		expect(searches[0].vector_query).toBe(`embedding:([],id:city-${entityId},k:5,ef:64)`);
 		await expect(typesenseSimilar(configured, target, "city", entityId, ["city"], 5)).rejects.toThrow("unavailable");
 		expect(fetchNas).toHaveBeenCalledOnce();
+	});
+
+	it("limits conversational retrieval to verified public candidates and returns only source cards", async () => {
+		const conversationId = "00000000-0000-0000-0000-000000000002";
+		const hits = [{ document: { [PUBLIC_COLLECTION]: document } }];
+		const fetchNas = vi.fn()
+			.mockResolvedValueOnce(Response.json({ results: [{ hits, found: 1 }] }))
+			.mockResolvedValueOnce(Response.json({
+				conversation: { conversation_id: conversationId, answer: "Zürich is in Switzerland.", conversation_history: ["private"] },
+				results: [{ hits, found: 1 }],
+			}));
+		const fetchSource = vi.fn(async () => Response.json([{ doc_id: id }]));
+		vi.stubGlobal("fetch", fetchSource);
+		const configured = { ...env, TYPESENSE_SEMANTIC_KEY: "semantic", TYPESENSE_CONVERSATION_MODEL: "pilot",
+			TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const result = await typesenseConversation(configured, "Where is Zurich?", Array<number>(1024).fill(0.02), ["city"], conversationId);
+		const [url, init] = fetchNas.mock.calls[1] as [string, RequestInit];
+		expect(new URL(url).searchParams.get("conversation_id")).toBe(conversationId);
+		expect(JSON.parse(String(init.body)).searches[0].filter_by).toContain("document_id:=[`" + id + "`]");
+		expect(fetchSource).toHaveBeenCalledTimes(2);
+		expect(result).toEqual(expect.objectContaining({ answer: "Zürich is in Switzerland.", conversationId, sources: [expect.objectContaining({ id: entityId })] }));
+		expect(result).not.toHaveProperty("conversation_history");
 	});
 
 	it("syncs public upserts and removals and only acknowledges committed revisions", async () => {

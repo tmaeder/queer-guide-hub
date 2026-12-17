@@ -1,6 +1,6 @@
 import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
-import { typesenseAutocomplete, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
+import { typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
 import { supportsStructuredFilters } from "./typesenseStructured";
 /**
@@ -90,6 +90,7 @@ export interface Env {
 	TYPESENSE_RANKING_MODE?: string;
 	TYPESENSE_STRUCTURED_SEARCH?: string;
 	TYPESENSE_SEMANTIC_KEY?: string;
+	TYPESENSE_CONVERSATION_MODEL?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -257,6 +258,8 @@ export default {
 					return await handleOnboarding(request, env, cors);
 				case "/similar":
 					return await handleSimilar(request, env, cors);
+				case "/conversation":
+					return await handleConversation(request, env, ctx, cors);
 				case "/feedback":
 					return await handleFeedback(request, env, cors);
 				case "/admin/analytics":
@@ -1307,7 +1310,8 @@ async function handleSimilar(request: Request, env: Env, cors: HeadersInit): Pro
 	}
 
 	const includeGated = await isAuthenticatedRequest(request, env);
-	const typesense = includeGated ? null : typesenseTarget(request, env, false);
+	const forceTypesense = new URL(request.url).searchParams.get("search_engine") === "typesense";
+	const typesense = includeGated || !forceTypesense ? null : typesenseTarget(request, env, false);
 	const neighbours = typesense
 		? await typesenseSimilar(env, typesense, entity_type, entity_id, content_types, limit).catch(() => [])
 		: [];
@@ -1344,6 +1348,41 @@ async function handleSimilar(request: Request, env: Env, cors: HeadersInit): Pro
 		},
 	}));
 	return json({ results }, 200, neighbours.length ? { ...cors, "X-Search-Backend": "typesense" } : cors);
+}
+
+async function handleConversation(request: Request, env: Env, ctx: ExecutionContext, cors: HeadersInit): Promise<Response> {
+	if (request.method !== "POST") return json({ error: "method", code: "method_not_allowed" }, 405, cors);
+	if (!env.TYPESENSE_CONVERSATION_MODEL || !env.TYPESENSE_SEMANTIC_KEY) return searchUnavailable(cors);
+	const subject = await authenticatedUserId(request, env);
+	if (!subject) return json({ error: "Sign in to continue", code: "auth_required" }, 401, cors);
+	const parsed = await parseJsonBody<Record<string, unknown>>(request);
+	if (!parsed.ok) return errorResponse(parsed, cors);
+	const body = parsed.value;
+	const known = rejectUnknown(body, ["query", "types", "conversationId"], "body");
+	if (!known.ok) return errorResponse(known, cors);
+	const query = validString(body.query, "query", { min: 2, max: 220 });
+	if (!query.ok) return errorResponse(query, cors);
+	const types = validEntityTypeArray(body.types ?? [], "types");
+	if (!types.ok) return errorResponse(types, cors);
+	let conversationId: string | undefined;
+	if (body.conversationId !== undefined) {
+		const id = validUuid(body.conversationId, "conversationId");
+		if (!id.ok) return errorResponse(id, cors);
+		conversationId = id.value;
+		const owner = await env.SESSION_CACHE.get(`typesense-conversation:${conversationId}`);
+		if (owner !== subject) return json({ error: "Conversation expired", code: "conversation_not_found" }, 404, cors);
+	}
+	const started = Date.now();
+	const vector = await withBudget(embed(env, query.value, {
+		model: DEFAULT_EMBED_MODEL, waitUntil: (task) => ctx.waitUntil(task),
+	}).catch(() => null), 1500);
+	if (!vector) return searchUnavailable(cors);
+	const answer = await typesenseConversation(env, query.value, vector, types.value, conversationId).catch(() => null);
+	if (!answer || (conversationId && answer.conversationId !== conversationId)) return searchUnavailable(cors);
+	await env.SESSION_CACHE.put(`typesense-conversation:${answer.conversationId}`, subject, { expirationTtl: 900 });
+	return json({ ...answer, processingTimeMS: Date.now() - started }, 200, {
+		...cors, "Cache-Control": "no-store", "X-Search-Backend": "typesense",
+	});
 }
 
 // ─────────────────────────────────────────────
@@ -1788,6 +1827,7 @@ const RATE_LIMITS: Record<string, number> = {
 	"/trending": 60,
 	"/recommendations": 60,
 	"/similar": 60,
+	"/conversation": 6,
 	"/feedback": 30,
 	"/track": 60,
 	"/onboarding": 10,
