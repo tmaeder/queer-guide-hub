@@ -1,5 +1,5 @@
 -- Euro+ city-only cells are source captures without an identifiable event.
-set local lock_timeout='5s';
+set lock_timeout='5s';
 
 create function api_private.europlus_city_placeholder(s public.ingestion_staging)
 returns boolean language sql immutable set search_path='' as $fn$
@@ -117,3 +117,4 @@ values('review_europlus_city_placeholders','Retire untitled Europlus calendar ca
  '{"type":"cron","jobname":"review_europlus_city_placeholders","fn":"api_private.retire_europlus_city_placeholders","command":"set statement_timeout=''40s''; select api_private.retire_europlus_city_placeholders(100,false);"}', 'active');
 select cron.schedule(slug,schedule,public.admin_automation_effective_command(slug,action->>'command'))
  from public.admin_automations where slug='review_europlus_city_placeholders';
+reset lock_timeout;

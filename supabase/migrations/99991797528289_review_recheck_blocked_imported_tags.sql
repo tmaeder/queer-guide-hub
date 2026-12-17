@@ -1,5 +1,5 @@
 -- A missing-source verdict can arrive after the import check was first seeded.
-set local lock_timeout = '5s';
+set lock_timeout = '5s';
 
 create function api_private.queue_blocked_friendly_tags(p_case_id uuid)
 returns integer language plpgsql security definer set search_path='' as $fn$
@@ -41,3 +41,4 @@ create trigger queue_friendly_tag_after_verdict
  execute function api_private.queue_friendly_tag_after_verdict();
 
 select api_private.queue_blocked_friendly_tags(null);
+reset lock_timeout;
