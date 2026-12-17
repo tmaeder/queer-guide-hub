@@ -216,6 +216,15 @@ begin
  end if;
  raise notice 'Prepared grouped page: % ms over 12000 cases and 100000 historical jobs',
   round(extract(epoch from clock_timestamp()-before_at)*1000);
+ insert into api_private.review_grouped_snapshot_changes(case_id,group_id)
+ select c.id,md5('review-group:'||(c.spec->>'key'))::uuid
+ from api_private.review_worklist_case_keys c
+ where c.active and c.queue_type in ('staging','dedup-review','tags')
+ order by c.id
+ limit 200;
+ if public.get_admin_review_grouped_worklist(null,null,'human','priority',1,50) is distinct from result then
+  raise exception 'Incremental liveness checks changed the grouped page';
+ end if;
 end
 $page$;
 rollback;
