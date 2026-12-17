@@ -127,12 +127,13 @@ export interface ReviewFilters {
 async function readGroupedReview<T>(
   read: (signal: AbortSignal) => PromiseLike<T>,
   signal: AbortSignal,
+  budgetMs = 2_000,
 ): Promise<T | null> {
   const controller = new AbortController();
   const cancel = () => controller.abort(signal.reason);
   signal.addEventListener('abort', cancel, { once: true });
   if (signal.aborted) cancel();
-  const timeout = setTimeout(() => controller.abort(), 2_000);
+  const timeout = setTimeout(() => controller.abort(), budgetMs);
   try {
     const response = await read(controller.signal);
     signal.throwIfAborted();
@@ -177,11 +178,12 @@ export function useAdminReview(filters: ReviewFilters, enabled = true) {
             args,
           )
           .abortSignal(readSignal);
-      let response = useGrouped ? await readGroupedReview(read, signal) : await read(signal);
-      // Keep cases usable during deployment or grouped-read timeouts. Selected
-      // suggestions still open their full group; retry grouping after five minutes.
+      let response = useGrouped ? await readGroupedReview(read, signal, 5_500) : await read(signal);
+      // Only a missing endpoint should keep the next page from trying grouping.
       if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
-        qc.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
+        if (response?.error?.code === 'PGRST202') {
+          qc.setQueryData(groupedRetryKey, Date.now() + 5 * 60_000);
+        }
         response = await untypedSupabase.rpc('get_admin_review_worklist', args).abortSignal(signal);
       }
       const { data: rawData, error } = response;
@@ -613,7 +615,7 @@ async function fetchReviewSummary({
   queryKey: readonly unknown[];
   client: QueryClient;
 }): Promise<ReviewSummary> {
-  const groupedRetryKey = ['admin-review-grouped-read-retry-at', queryKey[1]];
+  const groupedRetryKey = ['admin-review-grouped-summary-retry-at', queryKey[1]];
   const useGrouped = Date.now() >= (client.getQueryData<number>(groupedRetryKey) ?? 0);
   const read = (readSignal: AbortSignal) =>
     untypedSupabase
