@@ -18,6 +18,8 @@ MIGRATION = ROOT / 'supabase/migrations/99991797422424_review_grouped_proposals.
 CONCURRENCY_MIGRATION = ROOT / 'supabase/migrations/99991797426638_review_group_concurrency.sql'
 PAGING_MIGRATION = ROOT / 'supabase/migrations/99991797442291_review_group_paging.sql'
 BUDGET_MIGRATION = ROOT / 'supabase/migrations/99991797454232_review_grouped_read_budgets.sql'
+KEY_MIGRATION = ROOT / 'supabase/migrations/99991797490730_review_grouped_read_keys.sql'
+FAST_PAGE_MIGRATION = ROOT / 'supabase/migrations/99991797490755_review_grouped_page_projection.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -661,6 +663,23 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         if race.returncode or worker.returncode:
             raise RuntimeError('Concurrent native/group decision failed: ' + race.stderr + worker.stderr.read())
         check_http_read_budgets(command, tmp)
+        fixture = Path(__file__).with_name('review_grouped_page_projection.sql').read_text()
+        stage = (ROOT / 'supabase/migrations/20261129132648_review_queue_stage_projection.sql').read_text()
+        stage = stage[stage.index('CREATE OR REPLACE VIEW'):].replace(
+            'c.review_confidence AS read_confidence',
+            """c.review_confidence AS read_confidence,
+            api_private.review_job_reason_needs_input(a.status,a.attempts,a.review_block_reason)
+            OR coalesce(a.case_id is null and j.fingerprint=c.fingerprint and j.status='blocked' and j.attempts>=3,false) AS read_escalated""",
+        ).replace('WHERE c.active AND', """WHERE c.active AND (c.review_queue_type is distinct from 'dedup-review' or exists (
+          select 1 from public.dedup_review_queue d where d.id=(c.item->>'id')::uuid and d.status='open'
+        )) AND""")
+        fixture = fixture.replace('-- NATIVE_STAGE_VIEW', stage)
+        fixture = fixture.replace('-- KEY_MIGRATION', KEY_MIGRATION.read_text())
+        fixture = fixture.replace('-- FAST_PAGE_MIGRATION', FAST_PAGE_MIGRATION.read_text())
+        projected = subprocess.run(command, input=fixture, text=True, capture_output=True)
+        if projected.returncode:
+            raise RuntimeError(projected.stdout[-2500:] + projected.stderr)
+        print(projected.stderr.strip())
         print('PASS: global groups, title search, pagination, roles, native guards, atomic rollback, stale/unseen proposals, field conflicts, language isolation and scoped read budget replay')
     finally:
         subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-m', 'immediate', 'stop'], check=True, stdout=subprocess.DEVNULL)

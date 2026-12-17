@@ -24,8 +24,7 @@ test.describe('unified admin review queue', () => {
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>
-        (r.url().includes('/rpc/get_admin_review_worklist') ||
-          (r.url().includes('/rpc/get_admin_review_grouped_worklist') && r.ok())) &&
+        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
