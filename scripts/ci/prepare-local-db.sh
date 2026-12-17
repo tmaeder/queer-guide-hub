@@ -181,6 +181,21 @@ DB_URL="$DB_URL" node scripts/ci/seed-feedback-board.mjs > /tmp/ci-feedback-fixt
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-feedback-fixtures.sql
 DB_URL="$DB_URL" node scripts/ci/snapshot-fixtures.mjs seed-admin > /tmp/ci-review-fixtures.sql
 psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-review-fixtures.sql
+# The seed disables producer triggers. Run the seeded case through its normal
+# write path to populate and verify the grouped read projection.
+psql "$DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE public.admin_review_cases SET item=item WHERE case_key='ci-review-decision';
+DO $fixture$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM api_private.review_worklist_case_keys k
+    JOIN public.admin_review_cases c USING (id)
+    WHERE c.case_key='ci-review-decision' AND k.active AND k.stage='ready'
+  ) THEN
+    RAISE EXCEPTION 'CI review case is missing from the grouped read projection';
+  END IF;
+END $fixture$;
+SQL
 DB_URL="$DB_URL" API_URL="$API_URL" ANON_KEY="$ANON_KEY" \
   E2E_ADMIN_EMAIL="$email" E2E_ADMIN_PASSWORD="$pw" \
   node scripts/ci/snapshot-fixtures.mjs verify
