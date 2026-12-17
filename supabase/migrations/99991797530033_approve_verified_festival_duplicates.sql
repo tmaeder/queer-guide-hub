@@ -1,4 +1,6 @@
 -- Accept two official programme copies of the same publisher occurrence.
+begin;
+
 set local lock_timeout = '5s';
 
 create function api_private.same_verified_festival_occurrence(p_keep uuid, p_drop uuid)
@@ -78,3 +80,5 @@ begin
         or ($replacement$);
 end
 $patch$;
+
+commit;
