@@ -29,6 +29,7 @@ import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHe
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminInlineSpinner, AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 import ContactContextPanel from './ContactContextPanel';
+import { TicketRelationship } from './RelationshipWorkspace';
 import { StaffReplyDialog, StaffReplyHistory } from '@/components/admin/StaffReplyDialog';
 import { useContactCenter, useContactConversation } from '@/hooks/useContactCenter';
 import { untypedRpc } from '@/integrations/supabase/untyped';
@@ -704,6 +705,7 @@ function TicketDetail({
             </p>
           </div>
         </div>
+        <TicketRelationship ticket={ticket.id} />
         <ContactContextPanel
           ticket={ticket}
           onInsert={

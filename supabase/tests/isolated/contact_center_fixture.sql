@@ -20,3 +20,16 @@ insert into public.user_roles values('00000000-0000-0000-0000-000000000001','adm
 
 create table public.search_documents(doc_id text primary key,entity_type text,entity_id uuid,title text,slug text,city text,country text,description text,safety_gated boolean,liveness_status text,quality_score integer,search_tsv tsvector);
 create table public.llm_budget(caller_key text primary key,daily_cap integer);
+create table public.organizations(
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  slug text not null,
+  claim_status text not null default 'unclaimed',
+  roles text[] not null default '{}',
+  duplicate_of_id uuid references public.organizations(id)
+);
+
+create table public.email_subscribers(id uuid primary key default gen_random_uuid(),email text,status text,updated_at timestamptz default now());
+create table public.email_suppressions(email text primary key);
+create table public.affiliate_partners(id uuid primary key default gen_random_uuid(),organization_id uuid,partner_name text,enabled boolean);
+create table public.marketplace_merchants(id uuid primary key default gen_random_uuid(),organization_id uuid,display_name text,is_enabled boolean);

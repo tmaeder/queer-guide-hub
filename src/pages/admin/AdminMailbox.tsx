@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { lazyRetry } from '@/utils/lazyRetry';
 import ContactCenter from '@/components/admin/contact-center/ContactCenter';
+import RelationshipWorkspace, {
+  CrmDirectory,
+} from '@/components/admin/contact-center/RelationshipWorkspace';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, Send, Trash2, Plus } from '@/components/icons';
@@ -43,6 +47,24 @@ import {
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
+
+const CrmMembers = lazyRetry(() => import('./AdminUsers'));
+const CrmAssociation = lazyRetry(() => import('./AdminVerein'));
+const CrmMarketing = lazyRetry(() => import('./EmailPlatform'));
+const CrmAffiliate = lazyRetry(() => import('./AdminAffiliate'));
+const CrmClaims = lazyRetry(() =>
+  import('@/components/hub/modules/ListingsModule').then((m) => ({ default: m.ListingsModule })),
+);
+
+const crmSections = [
+  { id: 'relationships', label: 'Relationships', to: '/admin/postfach?view=crm' },
+  { id: 'members', label: 'Members', to: '/admin/postfach?view=crm&section=members' },
+  { id: 'businesses', label: 'Businesses', to: '/admin/postfach?view=crm&section=businesses' },
+  { id: 'tickets', label: 'Contact center', to: '/admin/postfach' },
+  { id: 'claims', label: 'Ownership claims', to: '/admin/postfach?view=crm&section=claims' },
+  { id: 'marketing', label: 'Email marketing', to: '/admin/postfach?view=crm&section=marketing' },
+  { id: 'affiliate', label: 'Affiliate', to: '/admin/postfach?view=crm&section=affiliate' },
+] as const;
 
 /**
  * Staff inbox for public contact emails and internal admin-to-admin messages.
@@ -127,16 +149,79 @@ export default function AdminMailbox() {
   const { isAdmin } = useAdminRoles();
   const [params, setParams] = useSearchParams();
   if (!isAdmin) return <StaffMailbox />;
-  if (params.get('view') === 'staff')
-    return (
-      <>
-        <Button variant="ghost" className="mb-4" onClick={() => setParams({})}>
-          ← Contact center
-        </Button>
+  const view = params.get('view');
+  const section =
+    view === 'crm'
+      ? (params.get('section') ?? 'relationships')
+      : view === 'staff'
+        ? 'staff'
+        : 'tickets';
+  return (
+    <>
+      <nav
+        aria-label="CRM workspace"
+        className="mb-4 flex flex-wrap gap-1 border-b border-border pb-2"
+      >
+        {crmSections.map((item) => (
+          <Button
+            key={item.id}
+            asChild
+            size="sm"
+            variant={section === item.id ? 'secondary' : 'ghost'}
+          >
+            <Link to={item.to} aria-current={section === item.id ? 'page' : undefined}>
+              {item.label}
+            </Link>
+          </Button>
+        ))}
+      </nav>
+      {section === 'staff' ? (
         <StaffMailbox internalOnly />
-      </>
-    );
-  return <ContactCenter onStaff={() => setParams({ view: 'staff' })} />;
+      ) : section === 'members' ? (
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to="/admin/postfach?view=crm&section=members">Guide accounts</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/admin/postfach?view=crm&section=members&association=1">
+                Verein membership
+              </Link>
+            </Button>
+          </div>
+          {params.get('association') === '1' ? (
+            <CrmAssociation />
+          ) : params.has('member') || params.has('accounts') ? (
+            <CrmMembers embedded />
+          ) : (
+            <CrmDirectory kind="members" />
+          )}
+        </>
+      ) : section === 'businesses' ? (
+        <CrmDirectory kind="businesses" />
+      ) : section === 'claims' ? (
+        <CrmClaims key={params.get('id') ?? 'all'} review crm />
+      ) : section === 'marketing' ? (
+        <CrmMarketing />
+      ) : section === 'affiliate' ? (
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/content/organizations?tab=partners">Affiliate partners</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/content/organizations?tab=merchants">Merchants</Link>
+            </Button>
+          </div>
+          <CrmAffiliate />
+        </>
+      ) : section === 'tickets' ? (
+        <ContactCenter onStaff={() => setParams({ view: 'staff' })} />
+      ) : (
+        <RelationshipWorkspace />
+      )}
+    </>
+  );
 }
 
 export function StaffMailbox({ internalOnly = false }: { internalOnly?: boolean }) {

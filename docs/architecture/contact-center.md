@@ -31,3 +31,24 @@ Requester context distinguishes authenticated submissions from unverified email 
 Reply drafts persist per staff member and ticket. Sending locks text and request identity before calling the existing idempotent delivery pipeline; ambiguous attempts retain their identity across reloads. Resetting an attempt requires a confirmed terminal delivery failure. Missing delivery history remains ambiguous and keeps the original request identity.
 
 AI suggestions support drafting, polishing, shortening and translation. The existing model gateway and a daily allocation govern generation. Only the original request, accepted replies, operator draft and linked public facts enter model context; private notes, related requests and account data stay out. Suggestions require explicit insertion and staff review before sending. The endpoint verifies current administrator access and never dispatches email.
+
+## CRM workspace
+
+The CRM opens from Contact center and shares its admin-only workspace. Relationships track an owner, pipeline stage, next step and follow-up date. Each relationship can hold multiple business contacts, private notes and linked tickets. Staff can start relationships from Guide accounts, canonical organisations, or tickets. Contact center retains intake, assignment, reply and delivery history. The CRM shows links to those tickets with their current state.
+
+| Workspace | Existing records and operations |
+| --- | --- |
+| Members | Guide accounts including accounts without profiles, account administration, moderation and Verein membership |
+| Businesses | Canonical organisation directory and CMS, including venue relationships, brands and hotels |
+| Contact center | Email, contact forms, feedback and corrections, routing and replies |
+| Ownership claims | Listing verification, review history, claimant and organisation links |
+| Email marketing | Subscriber consent and suppression, campaigns, templates, audiences, journeys, delivery and measurement |
+| Affiliate | Partner and merchant registries, attribution, commission reporting and link health |
+
+Business records display affiliate partners and merchants through their organisation IDs. Marketing status is evaluated against the existing subscriber and suppression tables, with suppression taking precedence. CRM contacts link to subscriber history by ID. CRM contact creation does not change consent. Campaign sending remains unavailable with the current transactional email provider.
+
+Linking is explicit. Account, claim and listing details remain in their original systems, and ticket bodies and requester addresses are not copied into relationship records. Deleting a ticket removes its link. Each organisation and member may be linked to one relationship. Changes use version checks, and staff-only RPCs gate both reads and writes against the current administrator role.
+
+[Twenty's CRM](https://twenty.com/) and [project feature overview](https://github.com/twentyhq/twenty) provided the reference for linked people and companies, opportunity stages, tasks and notes. Queer Guide maps these to member and organisation records, relationship stages, owned follow-ups and a private activity history.
+
+Production schema version is `20261217083607_backend_crm`. The isolated contact-center runner also exercises CRM access control, search, link replay, stale edits, consent lookup and source erasure.
