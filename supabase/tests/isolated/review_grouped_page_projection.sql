@@ -145,6 +145,44 @@ select public.compare_projected_pages();
 update public.admin_review_sources set active=true where queue_key='tags';
 select api_private.refresh_review_grouped_snapshot();
 
+-- The source closes before the case exists, but commits after the refresh.
+create extension if not exists dblink;
+insert into public.ingestion_staging(id,review_status)
+ values (public.id('landing-source-race'),'pending_review');
+select dblink_connect('landing_source',format('host=%L port=%L dbname=%L',
+ current_setting('unix_socket_directories'),current_setting('port'),current_database()));
+select dblink_exec('landing_source','begin');
+select dblink_exec('landing_source',$sql$
+ update public.ingestion_staging set disposition='committed' where id=public.id('landing-source-race')
+$sql$);
+insert into public.admin_review_cases(id,case_key,family,stage,required_role,item,members,fingerprint,
+ active,created_at,updated_at,source_keys,read_risk,read_confidence)
+select public.id('landing-source-race'),'landing-source-race','record','ready','admin',item,
+ jsonb_build_array(item),'fixture',true,now(),now(),array['staging'],'safety',0.5
+from (select jsonb_build_object('id',public.id('landing-source-race'),'queue_type','staging','title','Race case') item) f;
+select api_private.refresh_review_grouped_snapshot();
+do $$begin
+ if not exists(select 1 from api_private.review_grouped_snapshot_rows where id=public.id('landing-source-race')) then
+  raise exception 'The refresh did not prepare the concurrently activated case';
+ end if;
+end$$;
+select dblink_exec('landing_source','commit');
+select dblink_disconnect('landing_source');
+do $$declare scope text;begin
+ foreach scope in array array['human','ready'] loop
+  if public.get_admin_review_grouped_worklist(null,null,scope,'priority',1,50)
+     is distinct from api_private.reference_grouped_worklist(null,null,scope,'priority',1,50) then
+   raise exception 'Concurrent source closure left a stale case in scope %',scope;
+  end if;
+ end loop;
+end$$;
+select api_private.refresh_review_grouped_snapshot();
+do $$begin
+ if exists(select 1 from api_private.review_grouped_snapshot_rows where id=public.id('landing-source-race')) then
+  raise exception 'Refresh did not remove the concurrently closed source';
+ end if;
+end$$;
+
 -- Keep fixture history large enough to exercise the same grouped reader shape under backlog.
 begin;
 insert into public.ingestion_staging(id,review_status)

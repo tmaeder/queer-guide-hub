@@ -3,6 +3,15 @@ begin;
 set local lock_timeout = '5s';
 
 alter table api_private.review_grouped_snapshot_state add column landing_totals jsonb;
+alter table api_private.review_grouped_snapshot_changes
+ alter column case_id drop not null,
+ add column source_queue text,
+ add column source_id uuid,
+ add check (
+  (case_id is not null and source_queue is null and source_id is null) or
+  (case_id is null and group_id is null and source_queue is not null
+   and source_queue in ('staging','dedup-review') and source_id is not null)
+ );
 
 create index review_grouped_landing_priority_idx
  on api_private.review_grouped_snapshot_rows
@@ -15,6 +24,17 @@ create index review_grouped_snapshot_updated_idx
 create index review_worklist_active_source_id_idx
  on api_private.review_worklist_case_keys (queue_type, source_id)
  where active and queue_type in ('staging','dedup-review');
+
+create function api_private.review_grouped_changed_cases(p_case_id uuid,p_source_queue text,p_source_id uuid)
+returns table(case_id uuid) language sql stable set search_path='' as $fn$
+ select p_case_id where p_case_id is not null
+ union all
+ select c.id from api_private.review_worklist_case_keys c
+ where p_case_id is null and c.active and c.queue_type in ('staging','dedup-review')
+  and c.queue_type=p_source_queue and c.source_id=p_source_id
+$fn$;
+revoke all on function api_private.review_grouped_changed_cases(uuid,text,uuid)
+ from public,anon,authenticated,service_role;
 
 -- Record source transitions in the same transaction as the underlying change.
 create function api_private.mark_review_grouped_source_change()
@@ -36,10 +56,9 @@ begin
  end if;
 
  if old_id is not distinct from new_id then return null; end if;
- insert into api_private.review_grouped_snapshot_changes(case_id,group_id)
- select c.id,null from api_private.review_worklist_case_keys c
- where c.active and c.queue_type in ('staging','dedup-review') and c.queue_type=tg_argv[0]
-  and (c.source_id=old_id or c.source_id=new_id);
+ -- A case can become active in another transaction before this source commits.
+ insert into api_private.review_grouped_snapshot_changes(source_queue,source_id)
+ select tg_argv[0],d.id from (values(old_id),(new_id)) d(id) where d.id is not null;
  return null;
 end
 $fn$;
@@ -71,6 +90,8 @@ declare
   '--[^'||chr(10)||']*','','g');
  hydration_start int:=strpos(worklist,'hydrated AS (');
  result_end int:=strpos(worklist,') INTO v_result');
+ changes_anchor constant text:='  returning case_id,group_id';
+ worklist_cases_anchor constant text:='SELECT DISTINCT d.case_id AS id FROM api_private.review_grouped_snapshot_changes d WHERE v_prepared';
 begin
  if strpos(reader,'WHERE c.active AND c.source_keys <@ v_sources')=0
   or strpos(refresh,'where source_keys=sources')=0
@@ -78,6 +99,11 @@ begin
   or strpos(worklist,'WITH changed_cases AS MATERIALIZED')=0
   or strpos(worklist,'v_result jsonb;')=0
   or strpos(worklist,$anchor$'total',(SELECT count(*) FROM filtered)$anchor$)=0
+  or strpos(refresh,changes_anchor)=0
+  or strpos(refresh,'::uuid from changes d')=0
+  or strpos(refresh,'array(select distinct d.case_id from changes d)')=0
+  or strpos(refresh,'s.id in (select d.case_id from changes d)')=0
+  or strpos(worklist,worklist_cases_anchor)=0
   or hydration_start=0 or result_end<=hydration_start then
   raise exception 'Prepared Review Queue contract changed';
  end if;
@@ -92,6 +118,13 @@ begin
    ))$live$);
 
  refresh:=replace(refresh,'where source_keys=sources','where source_keys=sources AND landing_totals IS NOT NULL');
+ refresh:=replace(refresh,changes_anchor,$changes$  returning case_id,group_id,source_queue,source_id
+ ), changed_cases as materialized (
+  select distinct c.case_id from changes d
+  cross join lateral api_private.review_grouped_changed_cases(d.case_id,d.source_queue,d.source_id)c$changes$);
+ refresh:=replace(refresh,'::uuid from changes d','::uuid from changed_cases d');
+ refresh:=replace(refresh,'array(select distinct d.case_id from changes d)','array(select d.case_id from changed_cases d)');
+ refresh:=replace(refresh,'s.id in (select d.case_id from changes d)','s.id in (select d.case_id from changed_cases d)');
  execute replace(refresh,E'  analyze api_private.review_grouped_snapshot_rows;\n end if;',$refresh$
   analyze api_private.review_grouped_snapshot_rows;
  end if;
@@ -115,7 +148,8 @@ $refresh$);
  ) returns jsonb language sql stable set search_path='' set plan_cache_mode='force_generic_plan'
  as $landing$
  WITH changed_cases AS MATERIALIZED (
-  SELECT DISTINCT d.case_id AS id FROM api_private.review_grouped_snapshot_changes d
+  SELECT DISTINCT c.case_id AS id FROM api_private.review_grouped_snapshot_changes d
+  CROSS JOIN LATERAL api_private.review_grouped_changed_cases(d.case_id,d.source_queue,d.source_id)c
  ), changed_groups AS MATERIALIZED (
   SELECT DISTINCT d.group_id AS id FROM api_private.review_grouped_snapshot_changes d WHERE d.group_id IS NOT NULL
   UNION
@@ -168,6 +202,10 @@ $refresh$);
  $function$;
 
  worklist:=replace(worklist,' v_result jsonb;',' v_result jsonb; v_landing_totals jsonb;');
+ worklist:=replace(worklist,worklist_cases_anchor,$cases$SELECT DISTINCT c.case_id AS id
+  FROM api_private.review_grouped_snapshot_changes d
+  CROSS JOIN LATERAL api_private.review_grouped_changed_cases(d.case_id,d.source_queue,d.source_id)c
+  WHERE v_prepared$cases$);
  execute replace(worklist,' WITH changed_cases AS MATERIALIZED',$dispatch$
  IF v_prepared AND p_scope='human' AND p_sort='priority' AND p_queue_types IS NULL
   AND nullif(btrim(p_search),'') IS NULL THEN
