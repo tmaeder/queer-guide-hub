@@ -1302,4 +1302,64 @@ do $$declare result jsonb;begin
  assert jsonb_array_length(public.get_jev_review_health(fixture_id('health-case'))->'jobs')=1,'Applied history disappeared';
  raise notice 'Review pause: native admin status preserves owner/ACL/config, billing versus app budget/manual/recovered/newer failures, bounded history and no provider-body disclosure';
 end$$;
+
+alter table public.venues add column closure_status text;
+update public.venues set enrichment_status=coalesce(enrichment_status,'{}')||'{"manual_hold":true}'::jsonb
+ where review_status='archived';
+alter table public.venues drop column field_provenance;
+\ir ../../migrations/99991797513086_review_redundant_merged_venue_tags.sql
+insert into public.venues(id,name,city_id,country_id)
+ select fixture_id('merged-tag-proof:'||n),n,fixture_id('venue-tag-city'),fixture_id('venue-tag-country')
+ from unnest(array['survivor','unassigned-survivor','unified','venue','held','mixed','wrong-city','missing','stale','queued']) n;
+update public.venues set duplicate_of_id=fixture_id('merged-tag-proof:survivor')
+ where id in (select fixture_id('merged-tag-proof:'||n) from unnest(array['unified','venue','held','mixed','wrong-city','stale','queued']) n);
+update public.venues set duplicate_of_id=fixture_id('merged-tag-proof:unassigned-survivor') where id=fixture_id('merged-tag-proof:missing');
+update public.venues set city_id=fixture_id('different-city') where id=fixture_id('merged-tag-proof:wrong-city');
+insert into public.unified_tag_assignments(tag_id,entity_id,entity_type,assignment_source)
+ values(public.resolve_entity_tag('karaoke'),fixture_id('merged-tag-proof:survivor'),'venues','manual');
+insert into public.venue_tag_assignments(venue_id,tag_id)
+ values(fixture_id('merged-tag-proof:survivor'),public.resolve_entity_tag('sauna'));
+insert into public.tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name,source,status,reason,metadata)
+ select fixture_id('merged-tag-proposal:'||n),'venue',fixture_id('merged-tag-proof:'||n),
+  public.resolve_entity_tag(label),label,'entity-tag-rules-v1','pending','Source evidence requires review','{"origin":"imported-tag"}'
+ from unnest(array['unified','venue','held','mixed','wrong-city','missing','stale','queued']) n
+ cross join lateral (select case when n='venue' then 'sauna' else 'karaoke' end label) tags;
+insert into public.admin_review_cases(id,family,item,members)
+ select fixture_id('merged-tag-case:'||n),'record',item,
+  case when n='mixed' then jsonb_build_array(item,'{"queue_type":"event-quality"}'::jsonb) else jsonb_build_array(item) end
+ from unnest(array['unified','venue','held','mixed','wrong-city','missing','stale','queued']) n
+ cross join lateral (select jsonb_build_object('id',fixture_id('merged-tag-proposal:'||n),'queue_type','tags','risk','integrity',
+  'meta',case when n='held' then '{"manual_hold":true}'::jsonb else '{}'::jsonb end) item) candidate;
+insert into public.admin_review_automation_jobs(case_id,fingerprint,status,review_block_reason)
+ select fixture_id('merged-tag-case:'||n),case when n='stale' then 'prior' else 'initial' end,
+  case when n='queued' then 'queued' else 'blocked' end,'protected_review'
+ from unnest(array['unified','venue','held','mixed','wrong-city','missing','stale','queued']) n;
+create temp table merged_venue_assignments_before as select * from public.venue_tag_assignments;
+create temp table merged_unified_assignments_before as select * from public.unified_tag_assignments;
+do $merged_proposals$
+declare karaoke uuid:=public.resolve_entity_tag('karaoke'); result jsonb;
+begin
+ result:=api_private.reconcile_archived_tag_proposals(100,true);
+ assert result->>'superseded_proposals'='2',result::text;
+ assert not exists(select 1 from public.admin_review_repairs where reason='redundant_merged_venue_tag:v1');
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'cases_closed'='2';
+ assert (select count(*)=2 from public.admin_review_repairs where reason='redundant_merged_venue_tag:v1'
+  and next_value#>>'{metadata,review_resolution,surviving_venue_id}'=fixture_id('merged-tag-proof:survivor')::text);
+ assert not exists(select 1 from public.admin_review_cases where id in(fixture_id('merged-tag-case:unified'),fixture_id('merged-tag-case:venue')) and active);
+ assert (select count(*)=6 from public.tag_suggestions where id in (select fixture_id('merged-tag-proposal:'||n)
+  from unnest(array['held','mixed','wrong-city','missing','stale','queued']) n) and status='pending');
+ assert not exists(select 1 from merged_venue_assignments_before b full join public.venue_tag_assignments a using(id)
+  where to_jsonb(b) is distinct from to_jsonb(a));
+ assert not exists(select 1 from merged_unified_assignments_before b full join public.unified_tag_assignments a using(id)
+  where to_jsonb(b) is distinct from to_jsonb(a));
+ assert api_private.reconcile_archived_tag_proposals(100,false)->>'superseded_proposals'='0';
+ perform api_private.queue_entity_tag('venue',fixture_id('merged-tag-proof:unified'),karaoke,'karaoke','{"origin":"imported-tag","fingerprint":"same-source"}');
+ assert (select status='superseded' from public.tag_suggestions where id=fixture_id('merged-tag-proposal:unified'));
+ update public.venues set duplicate_of_id=null where id=fixture_id('merged-tag-proof:unified');
+ perform api_private.queue_entity_tag('venue',fixture_id('merged-tag-proof:unified'),karaoke,'karaoke','{"origin":"imported-tag","fingerprint":"same-source"}');
+ assert (select status='pending' from public.tag_suggestions where id=fixture_id('merged-tag-proposal:unified'));
+ assert api_private.tag_proposal_lifecycle_context(fixture_id('merged-tag-proposal:unified')) is not null;
+ assert not has_function_privilege('service_role','api_private.redundant_merged_venue_tag(uuid,uuid,boolean)','execute');
+ raise notice 'Merged venue proposals: exact existing assignment, holds, mixed and stale cases, unchanged assignments, producer replay and reopening passed';
+end $merged_proposals$;
 rollback;
