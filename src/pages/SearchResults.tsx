@@ -540,7 +540,7 @@ export default function SearchResults() {
             {/* Controls bar */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-y border-border-hairline py-2">
               <div className="flex items-center gap-2">
-                {!showOverview && availableSorts.length > 1 && (
+                {!showOverview && (
                   <Select value={effectiveSort} onValueChange={handleSortChange}>
                     <SelectTrigger className="w-[170px]" aria-label={t('search.sortBy', 'Sort')}>
                       <SelectValue />
