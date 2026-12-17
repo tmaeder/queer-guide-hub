@@ -64,6 +64,7 @@ interface EditorProps {
   onClose?: () => void;
   editorRef?: Ref<ProfileEditorHandle>;
   focusField?: string;
+  openCurrentPhotoKey?: string;
   /** Move focus to the panel on open. Off on /settings, where the page itself is the editor. */
   autoFocus?: boolean;
 }
@@ -185,6 +186,7 @@ function ProfileSettingsContent({
   editorRef,
   focusField,
   autoFocus = true,
+  openCurrentPhotoKey,
 }: ContentProps) {
   const { t } = useTranslation();
   const titles = useSettingsSectionTitles();
@@ -535,6 +537,7 @@ function ProfileSettingsContent({
         email={user.email || ''}
         currentUrl={px?.avatar_url}
         currentConfig={px?.avatar_config as AvatarConfig | null}
+        openCurrentPhotoKey={openCurrentPhotoKey}
         onSave={handleAvatarSave}
       />
     ) : section === 'travel' ? (
