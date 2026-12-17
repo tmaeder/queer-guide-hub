@@ -56,6 +56,16 @@ it('loads individual case status without global counter scans', async () => {
   await state.queryFn?.();
   expect(state.rpc).toHaveBeenCalledExactlyOnceWith('get_jev_review_health', { p_case_id: 'case' });
 });
+it('shows why a review score did not result in automatic approval', () => {
+  state.data.jobs = [{ status: 'blocked', outcome: { reason: 'insufficient_confidence' } }];
+  const { rerender, container } = render(<JevReviewStatus caseId="case" blockedOnly />);
+  expect(screen.getByText('Automatic approval on hold.')).toBeInTheDocument();
+  expect(screen.getByText(/decision did not reach its confidence threshold/)).toBeInTheDocument();
+
+  state.data.jobs = [{ status: 'queued', outcome: {} }];
+  rerender(<JevReviewStatus caseId="case" blockedOnly />);
+  expect(container).toBeEmptyDOMElement();
+});
 it('loads full counters only for the explicit automation summary', async () => {
   render(<JevReviewStatus />);
   await state.queryFn?.();

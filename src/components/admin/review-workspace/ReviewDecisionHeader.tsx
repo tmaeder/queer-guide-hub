@@ -14,6 +14,7 @@ import {
 } from './reviewContracts';
 import { ReviewThumb } from './ReviewMedia';
 import { reviewEntityTable, reviewHttpUrl } from './reviewEvidence';
+import { JevReviewStatus } from './JevReviewStatus';
 
 function BusinessQuestion({ id }: { id: string }) {
   const { data } = useReviewCase(id);
@@ -86,6 +87,7 @@ export function ReviewDecisionHeader({
             {[...new Set(metadata)].join(' · ')}
             {item.overdue && ' · overdue'}
           </p>
+          {item.queue_type === 'review-case' && <JevReviewStatus caseId={item.id} blockedOnly />}
         </div>
         {item.entity_id &&
           item.entity_table &&
