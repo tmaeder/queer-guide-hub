@@ -411,7 +411,11 @@
       "seeAll": "모두 보기 ({{count}})",
       "partial": "다음 섹션을 불러오지 못했습니다: {{types}}.",
       "retry": "다시 시도"
-    }
+    },
+    "cityOnly": "{{city}}의 결과만 표시합니다.",
+    "cityEverywhere": "모든 지역의 결과입니다.",
+    "searchEverywhere": "전체 검색",
+    "searchInCity": "이 도시만"
   },
   "common": {
     "contentInLanguage": "{{lang}}(으)로 표시된 콘텐츠",

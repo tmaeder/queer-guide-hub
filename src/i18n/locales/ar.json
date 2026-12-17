@@ -411,7 +411,11 @@
       "seeAll": "عرض الكل ({{count}})",
       "partial": "لم يتم تحميل هذه الأقسام: {{types}}.",
       "retry": "إعادة المحاولة"
-    }
+    },
+    "cityOnly": "النتائج في {{city}} فقط.",
+    "cityEverywhere": "نتائج من كل مكان.",
+    "searchEverywhere": "البحث في كل مكان",
+    "searchInCity": "هذه المدينة فقط"
   },
   "common": {
     "contentInLanguage": "باللغة {{lang}}",

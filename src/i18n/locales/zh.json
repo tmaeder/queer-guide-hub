@@ -411,7 +411,11 @@
       "seeAll": "查看全部（{{count}}）",
       "partial": "以下部分未能加载：{{types}}。",
       "retry": "重试"
-    }
+    },
+    "cityOnly": "仅显示 {{city}} 的结果。",
+    "cityEverywhere": "显示所有地点的结果。",
+    "searchEverywhere": "搜索所有地点",
+    "searchInCity": "仅此城市"
   },
   "common": {
     "contentInLanguage": "语言：{{lang}}",

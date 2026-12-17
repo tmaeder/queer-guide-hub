@@ -36,6 +36,7 @@ import {
 	pgHybridSearch,
 	pgHybridSearchByType,
 	pgAutocomplete,
+	pgDetectCity,
 	type PgSearchArgs,
 	type PgSearchOptions,
 	type PgSearchResult,
@@ -271,7 +272,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 
 	const knownCheck = rejectUnknown(
 		body,
-		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType"],
+		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType", "cityDetect"],
 		"body",
 	);
 	if (!knownCheck.ok) return errorResponse(knownCheck, cors);
@@ -388,6 +389,13 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const filtersR = validFilters(body.filters);
 	if (!filtersR.ok) return errorResponse(filtersR, cors);
 	const filters: ValidatedFilters = filtersR.value;
+
+	// City in the query ("gay sauna belfast") -> restrict results to it. The
+	// reader can turn this off ("search everywhere"), which the page sends as
+	// cityDetect: false. Started now so it runs beside the embedding.
+	const cityDetect = body.cityDetect !== false;
+	const detectedCityP: Promise<string | null> =
+		cityDetect && !filters.city && !filters.location ? pgDetectCity(env, q) : Promise.resolve(null);
 
 	const hppR = validInt(body.hitsPerPage, "hitsPerPage", { min: 1, max: MAX_HITS_PER_PAGE, default: 20, clamp: true });
 	if (!hppR.ok) return errorResponse(hppR, cors);
@@ -536,8 +544,19 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	const rewriteCity = rewrite?.city ?? undefined;
 	// A bare city ("berlin") is NOT a filter: see cityFilterApplies. Typed AND
 	// with a topic ("bars in berlin") still narrows to the city.
-	const rewriteCityTyped = cityFilterApplies([q, embedQ], rewriteCity);
-	if (rewriteCityTyped && !mergedFilters.city && !mergedFilters.location) mergedFilters.city = rewriteCity;
+	const rewriteCityTyped = cityDetect && cityFilterApplies([q, embedQ], rewriteCity);
+	// The LLM city only fires when the rewrite ran and made its budget, which
+	// for most first-time queries it does not. search_detect_city is the
+	// deterministic path: it reads the city straight off the query.
+	const detectedCity = await detectedCityP;
+	// Set when a city was taken from the query (not from an explicit filter),
+	// so the page can say "only results in X" and offer to search everywhere.
+	let autoCity: string | undefined;
+	if (!mergedFilters.city && !mergedFilters.location) {
+		if (detectedCity) autoCity = detectedCity;
+		else if (rewriteCityTyped) autoCity = rewriteCity;
+		if (autoCity) mergedFilters.city = autoCity;
+	}
 	// Normalise type/types: collapse `type` into `types` for downstream code.
 	// Note: rewrite.type_hint is intentionally NOT used to narrow indexes.
 	// Doing so previously caused single-word city queries ("berlin") to be
@@ -814,6 +833,8 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		return json(
 			{
 				groupBy: "type",
+				// City read from the query and applied as a filter (see autoCity).
+				...(autoCity ? { cityFilter: autoCity } : {}),
 				perType,
 				groups: ordered,
 				// Without the mixed call, the sum of the sections stands in.
@@ -913,6 +934,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	return json(
 		{
 			hits: final,
+			...(autoCity ? { cityFilter: autoCity } : {}),
 			suggestions: final.slice(0, 5),
 			nbHits: final.length,
 			page,

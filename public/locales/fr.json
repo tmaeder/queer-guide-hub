@@ -411,7 +411,11 @@
       "seeAll": "Tout voir ({{count}})",
       "partial": "Ces sections ne se sont pas chargées : {{types}}.",
       "retry": "Réessayer"
-    }
+    },
+    "cityOnly": "Uniquement les résultats à {{city}}.",
+    "cityEverywhere": "Résultats de partout.",
+    "searchEverywhere": "Chercher partout",
+    "searchInCity": "Uniquement cette ville"
   },
   "common": {
     "contentInLanguage": "En {{lang}}",
