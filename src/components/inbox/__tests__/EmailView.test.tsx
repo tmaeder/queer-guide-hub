@@ -29,6 +29,32 @@ describe('EmailView', () => {
     expect(container).toBeTruthy();
   });
 
+  it('opens domain-only email links on the external site', () => {
+    const email = {
+      subject: 'Links',
+      body_html: [
+        '<a href="outxout.com">Website</a>',
+        '<a href="www.outxout.com/events?city=Zurich&amp;view=list#today">Events</a>',
+        '<a href="https://example.com">Absolute</a>',
+        '<a href="/settings">Settings</a>',
+        '<a href="#details">Details</a>',
+        '<a href="mailto:hello@example.com">Contact</a>',
+        '<a href="javascript:alert(1)">Unsafe</a>',
+      ].join(' '),
+    } as never;
+    render(<EmailView email={email} />);
+
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      'https://outxout.com',
+      'https://www.outxout.com/events?city=Zurich&view=list#today',
+      'https://example.com',
+      '/settings',
+      '#details',
+      'mailto:hello@example.com',
+    ]);
+    expect(screen.getByText('Unsafe').hasAttribute('href')).toBe(false);
+  });
+
   it('lists metadata-only attachments without a download button', () => {
     const email = {
       id: 'e2',
