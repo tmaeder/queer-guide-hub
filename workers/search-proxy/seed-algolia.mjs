@@ -113,6 +113,7 @@ const settingsTask = await algolia(`indexes/${index}/settings`, 'PUT', {
 });
 
 // Stable IDs make interrupted initial seeds safe to retry.
+const tasks = [settingsTask];
 let total = 0;
 for (const [type, max] of Object.entries(limitPerType)) {
   if (requestedTypes.length && !requestedTypes.includes(type)) continue;
@@ -124,12 +125,11 @@ for (const [type, max] of Object.entries(limitPerType)) {
       requests: records.slice(offset, offset + 1000).map((body) => ({ action: 'addObject', body })),
     });
   }
-  if (lastBatch) {
-    console.log(`${type}: waiting for ${records.length} records to publish`);
-    await waitForTask(lastBatch);
-  }
+  if (lastBatch) tasks.push(lastBatch);
   total += records.length;
-  console.log(`${type}: ${records.length} published`);
+  console.log(`${type}: queued ${records.length} records`);
 }
-await waitForTask(settingsTask);
+// Let Algolia publish batches while the next type is read. Each type is
+// written in order, so its final batch confirms all of its earlier writes.
+for (const task of tasks.reverse()) await waitForTask(task);
 console.log(`Indexed ${total} public records`);
