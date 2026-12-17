@@ -9,6 +9,7 @@ import type { WorkspaceListOptions } from './workspaceTypes';
 import { queryLocalRows } from './localRows';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedSupabase } from '@/integrations/supabase/untyped';
 import {
   applyFilters,
   applyContentScope,
@@ -285,17 +286,29 @@ export function useContentListController({
     // Filters on a child table (organisations "with a venue in city X") need
     // their `!inner` embed in the select before any filter is applied.
     const embedded = resolveEmbeddedFilters(select, filters, ct.fields);
+    const searchRpc = debouncedSearch ? ct.listSearchRpc : undefined;
     const buildQuery = (countOnly: boolean) => {
       let query = supabase
         .from(ct.tableName as 'events')
         .select(embedded.select, countOnly ? { count: 'exact', head: true } : {});
+      if (searchRpc) {
+        // PostgREST's ILIKE filter treats * as an alias for %. Keep that behavior.
+        const pattern = '%' + debouncedSearch.replaceAll('*', '%') + '%';
+        query = untypedSupabase
+          .rpc(
+            searchRpc,
+            { p_pattern: pattern },
+            countOnly ? { head: true, count: 'exact' } : { get: true },
+          )
+          .select(embedded.select) as unknown as typeof query;
+      }
       query = applyContentScope(query, ct);
       if (!countOnly) {
         query = query.range(from, to);
         query = applySorts(query as never, sorts, resolveSortField) as typeof query;
       }
 
-      if (debouncedSearch) {
+      if (debouncedSearch && !searchRpc) {
         query = applyContentSearch(query as never, ct, debouncedSearch) as typeof query;
       }
 
