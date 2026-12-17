@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // migration with `--` comment lines stripped, because the header names every
 // pair it refuses to merge; a check over the raw file would be satisfied by the
 // header alone.
-const MIGRATION = '99991797550004_glossary_duplicate_merges.sql';
+const MIGRATION = '99991797550007_glossary_duplicate_merges.sql';
 
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 const sql = raw

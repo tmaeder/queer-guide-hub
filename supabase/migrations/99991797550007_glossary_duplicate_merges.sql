@@ -1,5 +1,5 @@
 -- Glossary duplicate merges, found during the Hein & Fiete comparison pass
--- (99991797550003).
+-- (99991797550006).
 --
 -- Ten duplicate rows are merged into the row that already holds the concept.
 -- Each pair was read side by side (description, body, assignments, aliases,
@@ -58,7 +58,7 @@
 -- about 10 s per merge, so ten merges exceed the default 2 min timeout.
 -- Same setting as 99991792821318.
 set local statement_timeout = '30min';
-select set_config('app.actor', 'migration:99991797550004_glossary_duplicate_merges', true);
+select set_config('app.actor', 'migration:99991797550007_glossary_duplicate_merges', true);
 
 -- ---------------------------------------------------------------------------
 -- PART A -- carry facts onto the winners first.
@@ -143,7 +143,7 @@ begin
     -- tag_category_assignments_one_primary_per_tag, and the merge repoints the
     -- loser's rows when the categories differ. Demote the loser's first.
     update tag_category_assignments set is_primary = false where tag_id = v_src and is_primary;
-    perform public.merge_tag_concept(v_tgt, v_src, 'migration:99991797550004', 'glossary-duplicate-merges-2026-12-17');
+    perform public.merge_tag_concept(v_tgt, v_src, 'migration:99991797550007', 'glossary-duplicate-merges-2026-12-17');
   end loop;
 end
 $merge$;
