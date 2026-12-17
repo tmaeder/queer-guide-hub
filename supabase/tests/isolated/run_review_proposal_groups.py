@@ -23,6 +23,7 @@ FAST_PAGE_MIGRATION = ROOT / 'supabase/migrations/99991797490755_review_grouped_
 GROUPED_SNAPSHOT_MIGRATION = ROOT / 'supabase/migrations/99991797505921_review_grouped_snapshot_overlay.sql'
 INDEXED_LANDING_MIGRATION = ROOT / 'supabase/migrations/99991797509989_review_indexed_grouped_landing.sql'
 LANDING_HYDRATION_MIGRATION = ROOT / 'supabase/migrations/99991797527883_review_grouped_landing_hydration.sql'
+OVERLAY_LIVENESS_MIGRATION = ROOT / 'supabase/migrations/99991797550001_review_indexed_overlay_liveness.sql'
 SCHEMA = r"""
 create schema api_private;create schema auth;
 create role anon;create role authenticated;create role service_role;
@@ -683,7 +684,8 @@ with tempfile.TemporaryDirectory(prefix='qg-proposal-groups-') as tmp:
         fixture = fixture.replace('-- FAST_PAGE_MIGRATION', FAST_PAGE_MIGRATION.read_text())
         fixture = fixture.replace('-- GROUPED_SNAPSHOT_MIGRATION', GROUPED_SNAPSHOT_MIGRATION.read_text())
         fixture = fixture.replace('-- INDEXED_LANDING_MIGRATION',
-                                  INDEXED_LANDING_MIGRATION.read_text() + LANDING_HYDRATION_MIGRATION.read_text())
+                                  INDEXED_LANDING_MIGRATION.read_text() + LANDING_HYDRATION_MIGRATION.read_text()
+                                  + OVERLAY_LIVENESS_MIGRATION.read_text())
         projected = subprocess.run(command, input=fixture, text=True, capture_output=True)
         if projected.returncode:
             raise RuntimeError(projected.stdout[-2500:] + projected.stderr)
