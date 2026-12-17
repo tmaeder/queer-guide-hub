@@ -13,6 +13,7 @@
 
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5';
 import { timingSafeEqual } from '../_shared/timing-safe.ts';
+import { parseMarketingEvent } from '../_shared/email-marketing.ts';
 
 function getServiceClient(): SupabaseClient {
   return createClient(
@@ -77,6 +78,7 @@ Deno.serve(async (req) => {
   }
 
   const raw = await req.text();
+  if (raw.length > 64000) return json({ error: 'Event too large' }, 413);
   const toSign = `${svixId}.${svixTs}.${raw}`;
   const expected = await hmacSha256Base64(secret, toSign);
 
@@ -97,6 +99,27 @@ Deno.serve(async (req) => {
 
   const svc = getServiceClient();
 
+  let payload: ResendEvent;
+  try {
+    payload = JSON.parse(raw) as ResendEvent;
+  } catch {
+    return json({ error: 'Invalid JSON' }, 400);
+  }
+
+  const event = parseMarketingEvent(payload, svixId);
+  if (event) {
+    const timestamp = Number(svixTs);
+    const current = Number.isSafeInteger(timestamp) && Math.abs(Date.now() / 1000 - timestamp) <= 300;
+    if (event.p_outbox && !current) return json({ error: 'Expired campaign event signature' }, 401);
+    if (current) {
+      const receipt = await svc.rpc('email_campaign_provider_event', event);
+      if (receipt.error && receipt.error.code !== 'PGRST202') {
+        return json({ error: 'Campaign event processing failed' }, 503);
+      }
+      if (receipt.data === true || (event.p_outbox && !receipt.error)) return json({ success: true });
+    }
+  }
+
   const { error: dupErr } = await svc
     .from('webhook_deliveries')
     .insert({ delivery_id: svixId, source: 'resend' });
@@ -104,13 +127,6 @@ Deno.serve(async (req) => {
     const code = (dupErr as { code?: string }).code;
     if (code === '23505') return json({ success: true, already_processed: true });
     return json({ error: `Delivery log failed: ${dupErr.message}` }, 500);
-  }
-
-  let payload: ResendEvent;
-  try {
-    payload = JSON.parse(raw) as ResendEvent;
-  } catch {
-    return json({ error: 'Invalid JSON' }, 400);
   }
 
   const emailId = payload.data?.email_id ?? payload.data?.id ?? null;

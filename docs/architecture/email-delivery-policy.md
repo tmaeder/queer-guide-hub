@@ -1,6 +1,6 @@
 # Activity email delivery policy
 
-Optional activity adapters now cover `dm_digest`, verified `group_mention` post events and `trip_invitation` sources; see `email-group-mentions.md` for the latter. Essential account/service mail continues through its existing eligibility checks, independent of these activity settings. Marketing/newsletter delivery remains blocked by Cloudflare's transactional-only capability. This is not yet a global policy for every transactional producer.
+Optional activity adapters now cover `dm_digest`, verified `group_mention` post events and `trip_invitation` sources; see `email-group-mentions.md` for the latter. Essential account/service mail continues through its existing eligibility checks, independent of these activity settings. CRM campaign delivery uses a separate provider with the existing topic and suppression checks. This is not yet a global policy for every transactional producer.
 
 ## Member settings and API
 
@@ -29,3 +29,13 @@ The policy SQL suite covers defaults, validation, optimistic conflicts, overnigh
 Local verification on 2026-10-20: all six migrations applied to a fresh isolated PostgreSQL database; all six SQL suites and all three real overlapping-transaction cases passed. Fifteen shared backend contracts and six member-settings UI tests passed. Changed endpoints passed Deno checking, changed UI passed ESLint, the existing typecheck ratchet reported no new errors (698 existing errors versus baseline 782), and the production frontend build passed. The security advisor reported no issues on the isolated fixture database. Desktop/mobile settings fixtures at 1280/390 pixels had no horizontal overflow or browser errors. No production migrations, deployment or real mail were performed.
 
 The trip-invitation continuation also makes opt-out cancellation persistent: queued activity snapshots receive a cancellation marker, group mention sources retain a cancellation flag, and trip invitation sources retain separate original permission and cancellation flags. Re-enabling activity email cannot resurrect cancelled snapshots/sources. A live processing lease remains intact solely so an in-flight provider receipt can still be persisted.
+
+## CRM campaign delivery
+
+Email campaigns use Resend and the existing Queer Guide contact, consent and suppression records. Cloudflare handles transactional delivery. The CRM keeps the marketing audience in its database and sends individually from the approved campaign version after an administrator confirms delivery. An optional send date is applied when that confirmation is recorded.
+
+The send requires approval and a ready audience snapshot for the same version. It queues only confirmed subscribers who currently match the approved audience and topic. Each queued recipient is checked again immediately before submission. A cancelled campaign stops pending messages. Message content, sender, one-click unsubscribe headers and request identity are fixed at queue time. The same identity is reused within Resend's 24-hour idempotency window. Queued campaign deliveries expire after 12 hours and uncertain outcomes stay visible in CRM.
+
+The unsubscribe footer and RFC 8058 header use the existing subscription endpoint. Resend events flow into the existing delivery and suppression ledger. CRM exposes a simulated delivery check under Email campaigns → Delivery. This calls Resend's test address and does not email a subscriber.
+
+Production configuration uses the project's Resend API and signed webhook credentials. `MARKETING_EMAIL_FROM` defaults to `newsletter@queer.guide`. A configured override must be on a verified Queer Guide domain. The Resend webhook endpoint uses the existing `resend-webhook` function.

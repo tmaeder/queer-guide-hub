@@ -2642,6 +2642,26 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:admin:%2Fadmin%2Fownership:Resolved%20by%20CrmLegacyRedirect:CrmLegacyRedirect:0",
+    "source": "/admin/ownership",
+    "target": "Resolved by CrmLegacyRedirect",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
+    "id": "client:admin:%2Fadmin%2Faffiliate:Resolved%20by%20CrmLegacyRedirect:CrmLegacyRedirect:0",
+    "source": "/admin/affiliate",
+    "target": "Resolved by CrmLegacyRedirect",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:admin:%2Fadmin%2Fvendors:%2Fadmin%2Fcontent%2Forganizations%3Ftab%3Dmerchants:Navigate:0",
     "source": "/admin/vendors",
     "target": "/admin/content/organizations?tab=merchants",
@@ -2962,9 +2982,9 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
-    "id": "client:admin:%2Fadmin%2Femail-templates:%2Fadmin%2Femail%3Ftab%3Dtemplates:Navigate:0",
-    "source": "/admin/email-templates",
-    "target": "/admin/email?tab=templates",
+    "id": "client:admin:%2Fadmin%2Femail:Resolved%20by%20CrmLegacyRedirect:CrmLegacyRedirect:0",
+    "source": "/admin/email",
+    "target": "Resolved by CrmLegacyRedirect",
     "origin": "Client router",
     "kind": "Client",
     "statusCode": null,

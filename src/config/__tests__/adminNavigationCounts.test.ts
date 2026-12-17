@@ -48,7 +48,13 @@ describe('Admin navigation counts', () => {
     for (const match of sourceRows.filter((m) => !retired.has(m[1]))) {
       const section = adminNavSections.find((section) =>
         section.items.some((item) => item.id === match[1]),
-      )!;
+      );
+      if (!section && ['ownership', 'email', 'affiliate'].includes(match[1])) {
+        expect(Number(match[3]), match[1]).toBe(rank[getRouteMinRole(`/admin/${match[1]}`)]);
+        continue;
+      }
+      expect(section, match[1]).toBeDefined();
+      if (!section) continue;
       const item = section.items.find((item) => item.id === match[1])!;
       expect(Number(match[3]), item.label).toBe(rank[resolveItemMinRole(item, section)]);
     }
