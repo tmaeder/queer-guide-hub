@@ -201,3 +201,7 @@ conversation belongs to the caller and validates the current public records
 before using them as model context. Responses contain an answer and source
 cards. Use a 15-minute conversation history TTL and a restricted model
 credential.
+
+For signed-in readers, `assistant_engine=typesense` on a search page opts
+“Ask the guide” into this pilot. The existing assistant handles regular
+requests and remains available when the pilot is unavailable.
