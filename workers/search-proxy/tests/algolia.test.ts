@@ -50,7 +50,7 @@ describe("Algolia pilot", () => {
 
 	it("falls back to Postgres autocomplete when an indexed hit becomes gated", async () => {
 		vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
-			if (String(url).includes("algolia.net")) return Response.json({ results: [{ hits: [hit], nbHits: 1 }] });
+			if (new URL(url).hostname === "l47zvl9s8n-dsn.algolia.net") return Response.json({ results: [{ hits: [hit], nbHits: 1 }] });
 			if (String(url).includes("search_documents")) return Response.json([]);
 			expect(String(url)).toContain("search_autocomplete");
 			return Response.json([{ objectID: entityId, title: "Basel", type: "city" }]);
@@ -84,7 +84,7 @@ it.each([true, false])("keeps city search semantics with the pilot, cityDetect=%
   } as unknown as Env;
   vi.stubGlobal("fetch", vi.fn(async (input: string | URL, init?: RequestInit) => {
     if (String(input).endsWith("/rpc/search_detect_city")) return Response.json("Belfast");
-    if (String(input).includes("algolia.net")) {
+    if (new URL(input).hostname === "l47zvl9s8n-dsn.algolia.net") {
       const { requests } = JSON.parse(String(init?.body));
       searchFilters.push(...requests.map((request: { filters: string }) => request.filters));
       return Response.json({ results: requests.map(() => ({
