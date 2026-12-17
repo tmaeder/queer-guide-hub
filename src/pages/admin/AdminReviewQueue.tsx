@@ -155,7 +155,9 @@ function StandardReviewQueue() {
   const summary = query.summary ?? query.data;
   const items = query.data?.items ?? EMPTY_ITEMS;
   const sameTask =
-    items.length > 1 && items.every((item) => reviewGroupKey(item) === reviewGroupKey(items[0]));
+    query.pageComplete &&
+    items.length > 1 &&
+    items.every((item) => reviewGroupKey(item) === reviewGroupKey(items[0]));
   const bulkSafe = sameTask && items.every(isBulkSafe);
   const pageSuggestions = sameTask && canApplySuggestionToGroup(items);
   const { newsOf, reasonTitleFor } = useNewsReviewList(items, undefined);

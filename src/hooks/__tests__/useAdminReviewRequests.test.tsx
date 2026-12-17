@@ -65,6 +65,30 @@ describe('review requests', () => {
     expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
       'get_admin_review_grouped_worklist',
     ]);
+    expect(mocks.rpc.mock.calls[0][1]).toMatchObject({ p_per_page: 10 });
+  });
+  it('shows usable landing rows while the rest of the same page loads', async () => {
+    const items = Array.from({ length: 16 }, (_, id) => ({
+      id: String(id),
+      queue_type: 'review-group',
+    }));
+    const page = { items, sources: [], total: items.length, updated_at: '2026-12-16T00:00:00Z' };
+    mocks.rpc.mockImplementation((_name: string, { p_per_page }: { p_per_page: number }) => ({
+      abortSignal: vi.fn().mockResolvedValue({
+        data: { ...page, items: items.slice(0, p_per_page) },
+        error: null,
+      }),
+    }));
+    const { result } = renderHook(
+      () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'priority', page: 1 }),
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => expect(result.current.data?.items).toHaveLength(10));
+    expect(result.current.pageComplete).toBe(false);
+    expect(mocks.rpc.mock.calls).toHaveLength(1);
+    await waitFor(() => expect(result.current.data?.items).toHaveLength(16), { timeout: 3000 });
+    expect(result.current.pageComplete).toBe(true);
+    expect(mocks.rpc.mock.calls.map(([, args]) => args.p_per_page)).toEqual([10, 50]);
   });
   it.each([
     ['worklist', false],
