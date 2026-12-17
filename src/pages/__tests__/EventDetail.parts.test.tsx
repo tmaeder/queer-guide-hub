@@ -444,26 +444,33 @@ describe('event country resolution', () => {
 });
 
 describe('pending start time', () => {
-  it('shows the pending label without an all-day claim or timezone toggle', () => {
-    renderWithProviders(
-      <EventFactStrip
-        event={
-          {
-            ...event,
-            start_date: '2027-07-24T00:00:00Z',
-            end_date: null,
-            timezone: 'Europe/Berlin',
-            field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
-          } as EventWithRelations
-        }
-        showEventTz={true}
-        setShowEventTz={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('Time to be announced')).toBeInTheDocument();
-    expect(screen.queryByText('All Day')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
-  });
+  it.each([
+    { status: 'active', label: 'Time to be announced' },
+    { status: 'completed', label: 'Start time unknown' },
+  ])(
+    'shows $label for $status events without an all-day claim or timezone toggle',
+    ({ status, label }) => {
+      renderWithProviders(
+        <EventFactStrip
+          event={
+            {
+              ...event,
+              status,
+              start_date: '2027-07-24T00:00:00Z',
+              end_date: null,
+              timezone: 'Europe/Berlin',
+              field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
+            } as EventWithRelations
+          }
+          showEventTz={true}
+          setShowEventTz={vi.fn()}
+        />,
+      );
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.queryByText('All Day')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe('Cruise: Getting there shows the port, not the ship', () => {

@@ -1800,6 +1800,7 @@
     "peopleYouMayKnow": "[IT] People you may know",
     "detail": {
       "timePending": "Orario da definire",
+      "timeUnknown": "Orario di inizio sconosciuto",
       "embarkation": "Imbarco",
       "ship": "Nave",
       "eyebrow": "[IT] Event",
