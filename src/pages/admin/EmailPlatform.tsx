@@ -166,15 +166,14 @@ export default function EmailPlatform() {
         >
           {emailSections.map((section) => (
             <div
-              role="group"
               key={section.label}
-              aria-label={section.label}
+              role="presentation"
               className="shrink-0 border-r border-border-hairline px-2 last:border-r-0"
             >
               <p aria-hidden="true" className="px-2 text-xs font-medium text-muted-foreground">
                 {section.label}
               </p>
-              <div className="mt-2 flex gap-1">
+              <div role="presentation" className="mt-2 flex gap-1">
                 {section.tabs.map(([id, label]) => (
                   <TabsTrigger key={id} value={id}>
                     {label}
