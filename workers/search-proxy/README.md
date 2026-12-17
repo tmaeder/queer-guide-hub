@@ -113,7 +113,8 @@ displaying them. It does not send account or session IDs to Algolia, and
 Algolia query analytics are disabled. Counts and rankings reflect the snapshot.
 
 To seed a fresh pilot index, use `node workers/search-proxy/seed-algolia.mjs` from
-a linked Supabase checkout with `ALGOLIA_INDEXING_KEY` in the environment. Set
+a linked Supabase checkout with `ALGOLIA_INDEXING_KEY` in the environment. Pass
+entity types as arguments to resume only unfinished types. Set
 `ALGOLIA_SUPABASE_WORKDIR` if the linked checkout is elsewhere. The seeder is
 for an initial snapshot and interrupted retries. It does not prune an existing
 index.
