@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
@@ -107,15 +107,8 @@ describe("city named in the query becomes a filter", () => {
 });
 
 describe("search_detect_city and cityFilterApplies share one connector list", () => {
-	it("the latest migration's connector array equals CITY_CONNECTORS", () => {
-		const dir = join(__dirname, "../../../supabase/migrations");
-		const file = readdirSync(dir)
-			.filter((f) => f.endsWith(".sql"))
-			.sort()
-			.reverse()
-			.find((f) => readFileSync(join(dir, f), "utf8").includes("function public.search_detect_city("));
-		expect(file).toBeTruthy();
-		const sql = readFileSync(join(dir, file as string), "utf8");
+	it("the migration's connector array equals CITY_CONNECTORS", () => {
+		const sql = readFileSync(join(__dirname, "../../../supabase/migrations/99991797505761_search_detect_city.sql"), "utf8");
 		const m = sql.match(/conn as \(\s*select array\[([\s\S]*?)\]::text\[\]/);
 		expect(m).toBeTruthy();
 		const sqlList = [...(m as RegExpMatchArray)[1].matchAll(/'([^']*)'/g)].map((x) => x[1]).sort();

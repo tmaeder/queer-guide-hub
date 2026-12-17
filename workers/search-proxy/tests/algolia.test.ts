@@ -49,10 +49,11 @@ describe("Algolia pilot", () => {
 	});
 
 	it("falls back to Postgres autocomplete when an indexed hit becomes gated", async () => {
-		vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
-			if (String(url).includes("algolia.net")) return Response.json({ results: [{ hits: [hit], nbHits: 1 }] });
-			if (String(url).includes("search_documents")) return Response.json([]);
-			expect(String(url)).toContain("search_autocomplete");
+		vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => {
+			const url = new URL(input);
+			if (url.hostname === "l47zvl9s8n-dsn.algolia.net") return Response.json({ results: [{ hits: [hit], nbHits: 1 }] });
+			if (url.pathname === "/rest/v1/search_documents") return Response.json([]);
+			expect(url.pathname).toBe("/rest/v1/rpc/search_autocomplete");
 			return Response.json([{ objectID: entityId, title: "Basel", type: "city" }]);
 		}));
 		const response = await worker.fetch(
@@ -83,8 +84,9 @@ it.each([true, false])("keeps city search semantics with the pilot, cityDetect=%
     EMBED_CACHE: kv,
   } as unknown as Env;
   vi.stubGlobal("fetch", vi.fn(async (input: string | URL, init?: RequestInit) => {
-    if (String(input).endsWith("/rpc/search_detect_city")) return Response.json("Belfast");
-    if (String(input).includes("algolia.net")) {
+    const url = new URL(input);
+    if (url.pathname === "/rest/v1/rpc/search_detect_city") return Response.json("Belfast");
+    if (url.hostname === "l47zvl9s8n-dsn.algolia.net") {
       const { requests } = JSON.parse(String(init?.body));
       searchFilters.push(...requests.map((request: { filters: string }) => request.filters));
       return Response.json({ results: requests.map(() => ({
@@ -92,7 +94,7 @@ it.each([true, false])("keeps city search semantics with the pilot, cityDetect=%
         nbHits: 1,
       })) });
     }
-    if (String(input).includes("search_documents")) return Response.json([{ doc_id: venueObjectID }]);
+    if (url.pathname === "/rest/v1/search_documents") return Response.json([{ doc_id: venueObjectID }]);
     return Response.json([]);
   }));
   const response = await worker.fetch(
