@@ -1,3 +1,4 @@
+import { algoliaAutocomplete, algoliaSearch, pilotKey, supportsPilotFilters } from "./algolia";
 /**
  * queer-guide-search-proxy v2
  * Personalized, multilingual hybrid search.
@@ -77,6 +78,7 @@ import { timingSafeEqual } from "../../_shared/timing-safe";
 import { quotaHeaders } from "./quota";
 
 export interface Env {
+	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
 	SUPABASE_SERVICE_KEY: string; // service role for RPC
@@ -415,6 +417,41 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	// which search the row belongs to (src/lib/searchFetch.ts).
 	const countable = page === 0 && !facetsOnly && request.headers.get("X-Search-Analytics") === "1" &&
 		new Headers(cors).get("X-Search-Session") === "v2";
+
+	const algoliaKey = pilotKey(request, env);
+	if (algoliaKey && !facetsOnly && supportsPilotFilters(filters, hitsPerPage, page)) {
+		const types = [...new Set([filters.type, ...(filters.types ?? [])]
+			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : [])
+			.filter(Boolean))];
+		const result = await algoliaSearch(env, algoliaKey, q, types, filters, hitsPerPage, page, groupBy === "type", perType)
+			.catch((error: Error) => {
+				console.warn("Algolia pilot search", error.message);
+				return null;
+			});
+		if (result) {
+			const processingTimeMS = Date.now() - started;
+			const counted = countable && (groupBy !== "type" || !types.length);
+			if (counted) {
+				const shown = "groups" in result
+					? result.groups.reduce((total, group) => total + group.hits.length, 0)
+					: result.nbHits;
+				ctx.waitUntil(logSearch(env, {
+					p_session_id: session_id ?? null,
+					p_query: q,
+					p_lang: lang,
+					p_filters: filters,
+					p_n_results: shown,
+					p_took_ms: processingTimeMS,
+					p_had_rewrite: false,
+				}, syntheticTrafficReason(request)).catch(() => void 0));
+			}
+			return json(
+				{ ...result, processingTimeMS, debug: debug ? { backend: "algolia" } : undefined },
+				200,
+				{ ...cors, "X-Search-Backend": "algolia", ...(counted ? { [SEARCH_COUNTED_HEADER]: "1" } : {}) },
+			);
+		}
+	}
 
 	// Query rewrite: translates non-EN, extracts intent hints (city, type), adds synonyms.
 	// Enabled when lang != en OR query is short (< 3 words). Skipped for power queries.
@@ -1378,6 +1415,14 @@ async function handleAutocomplete(request: Request, env: Env, cors: HeadersInit)
 
 	const pgTypes = indexes.map((i) => INDEX_TO_PG_TYPE[i]).filter(Boolean) as string[];
 	// Safety layer: surface gated suggestions only to verified-authenticated callers.
+	const algoliaKey = pilotKey(request, env);
+	if (algoliaKey) {
+		const suggestions = await algoliaAutocomplete(env, algoliaKey, q, pgTypes, limit).catch((error: Error) => {
+			console.warn("Algolia pilot autocomplete", error.message);
+			return [];
+		});
+		if (suggestions.length) return json({ suggestions }, 200, { ...cors, "X-Search-Backend": "algolia" });
+	}
 	const autocompleteAuthed = await isAuthenticatedRequest(request, env);
 	const started = Date.now();
 	try {

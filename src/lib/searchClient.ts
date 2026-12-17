@@ -8,7 +8,7 @@
 
 import { analyticsAllowed } from '@/lib/analyticsConsent';
 import { CONTENT_TYPES } from '@/lib/searchTaxonomy';
-import { searchAuthHeaders, searchReadFetch } from '@/lib/searchFetch';
+import { applySearchPilot, searchAuthHeaders, searchReadFetch } from '@/lib/searchFetch';
 
 const SEARCH_URL = import.meta.env?.VITE_SEARCH_PROXY_URL || 'https://search.queer.guide';
 
@@ -56,7 +56,9 @@ async function post<T>(path: string, body: object, signal?: AbortSignal): Promis
   const personal = writes || PERSONAL_READ_PATHS.has(path);
   const auth = personal ? await searchAuthHeaders() : {};
   const request = PERSONAL_READ_PATHS.has(path) ? searchReadFetch : fetch;
-  const res = await request(`${SEARCH_URL}${path}`, {
+  const url = new URL(`${SEARCH_URL}${path}`);
+  if (path === '/autocomplete') applySearchPilot(url);
+  const res = await request(url.toString(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...auth },
     body: JSON.stringify(body),
@@ -253,13 +255,19 @@ export async function fetchAutocomplete(
   if (!query?.trim()) return [];
   const deadline = AbortSignal.timeout(5_000);
   const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
-  const data = await post<{ suggestions: SearchHit[] }>('/autocomplete', {
-    query,
-    // UI scopes historically use index keys (e.g. cities), whereas this
-    // endpoint validates canonical entity types (city). Preserve unknown keys
-    // so the worker still rejects invalid filters instead of widening them.
-    types: types?.map((type) => CONTENT_TYPES.find(({ indexKey }) => indexKey === type)?.id ?? type),
-    limit,
-  }, requestSignal);
+  const data = await post<{ suggestions: SearchHit[] }>(
+    '/autocomplete',
+    {
+      query,
+      // UI scopes historically use index keys (e.g. cities), whereas this
+      // endpoint validates canonical entity types (city). Preserve unknown keys
+      // so the worker still rejects invalid filters instead of widening them.
+      types: types?.map(
+        (type) => CONTENT_TYPES.find(({ indexKey }) => indexKey === type)?.id ?? type,
+      ),
+      limit,
+    },
+    requestSignal,
+  );
   return data.suggestions ?? [];
 }
