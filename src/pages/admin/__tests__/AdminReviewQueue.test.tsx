@@ -66,6 +66,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
       },
       isError: state.failed,
       error: new Error('Offline'),
+      pageComplete: true,
       isLoading: false,
       isFetching: false,
       refetch: state.refetch,

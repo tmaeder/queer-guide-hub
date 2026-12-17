@@ -38,7 +38,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
   DEFAULT_REVIEW_SCOPE: 'human',
   useAdminReview: (filters: unknown) => {
     state.filters(filters);
-    return { ...state, refetch: state.queueRefetch };
+    return { ...state, pageComplete: true, refetch: state.queueRefetch };
   },
   useReviewDecision: () => ({ reset: vi.fn(), mutate: vi.fn(), isPending: false }),
   useSelectedReviewItem: () => ({ data: null, isLoading: false }),
