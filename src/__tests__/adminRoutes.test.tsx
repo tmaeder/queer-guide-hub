@@ -20,6 +20,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Outlet } from 'react-router';
 
 vi.mock('react-i18next', () => ({
@@ -34,6 +35,9 @@ vi.mock('@/providers/SearchTelemetryProvider', () => ({
 }));
 
 // Bypass auth/role gating — this test is about route resolution, not access.
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: null, loading: false }),
+}));
 vi.mock('@/components/security/AdminRouteGuard', () => ({
   AdminRouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
@@ -79,9 +83,11 @@ import { AppRoutes } from '@/routes';
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
