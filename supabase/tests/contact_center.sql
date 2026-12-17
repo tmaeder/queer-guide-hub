@@ -30,6 +30,23 @@ begin
  assert (payload->>'total')::integer=1,'Server search and source filter';
  assert payload->'tickets'->0->>'body'='Plain text <script>not HTML</script>','Original body stays literal';
  assert jsonb_array_length(public.contact_center_list('Contact center test','mine','all','contact',0)->'tickets')=1,'Mine filter';
+ select * into strict t from public.contact_center_tickets where id=t.id;
+ perform public.contact_center_update(t.id,t.version,'{"status":"spam"}');
+ assert (select status='spam' and resolved_at is not null and version=t.version+1
+  from public.contact_center_tickets where id=t.id),'Marking spam must survive legacy archiving';
+ assert exists(select 1 from public.staff_message_archives where source_id=source),'Spam must archive legacy source';
+ assert exists(select 1 from public.contact_center_events where ticket_id=t.id and kind='update'
+  and body='Status: pending → spam'),'Spam action must be audited';
+ payload:=public.contact_center_list('Contact center test','spam','all','contact',0);
+ assert (payload->>'total')::integer=1 and payload->'tickets'->0->>'status'='spam','Spam view shows marked ticket';
+ assert (payload->'counts'->>'spam')::integer>0,'Spam count includes marked ticket';
+ assert (public.contact_center_list('Contact center test','active')->>'total')::integer=0,'Spam is inactive';
+ assert (public.contact_center_list('Contact center test','mine')->>'total')::integer=0,'Spam is excluded from assigned work';
+ assert (public.contact_center_list('','all','all','all',0,t.id)->'tickets'->0->>'status')='spam','Spam keeps its deep link';
+ select * into strict t from public.contact_center_tickets where id=t.id;
+ perform public.contact_center_update(t.id,t.version,'{"status":"open"}');
+ assert (select status='open' and resolved_at is null from public.contact_center_tickets where id=t.id),'Spam can be reopened';
+ assert not exists(select 1 from public.staff_message_archives where source_id=source),'Reopened spam restores source';
  perform public.contact_center_rule_update('technical','low',72,false);
  insert into public.contact_submissions(name,email,category,message) values('Disabled rule','test@example.invalid','bug','Testing fallback');
  assert exists(select 1 from public.contact_center_tickets tt join public.contact_submissions c on c.id=tt.source_id where c.name='Disabled rule' and tt.queue='general'),'Disabled rule falls back';
