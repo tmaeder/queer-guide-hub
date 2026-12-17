@@ -54,7 +54,7 @@ async function waitForTask({ taskID }) {
   throw new Error(`Algolia indexing task ${taskID} timed out (${lastStatus})`);
 }
 
-async function recordsForType(type, offset, limit) {
+async function recordsForType(type, limit) {
   const sql = `
     select doc_id as "objectID", entity_id as "entityId", entity_type as type, left(title, 400) as title,
       left(description, 350) as description, city, country, slug, image_url as "imageUrl",
@@ -70,60 +70,49 @@ async function recordsForType(type, offset, limit) {
       and coalesce(liveness_status, '') not in ('dead','cancelled','dead_link','sold_out')
       and (entity_type <> 'event' or coalesce(end_date,start_date,'infinity') >= now() - interval '1 day')
     order by is_featured desc, updated_at desc, doc_id
-    offset ${offset} limit ${limit}`;
+    limit ${limit}`;
   const { stdout } = await exec(
     'supabase',
     ['db', 'query', '--linked', '--agent=no', '-o', 'json', '--workdir', workdir, sql],
-    { maxBuffer: 20 * 1024 * 1024, timeout: 90000 },
+    { env: { ...process.env, PGSSLMODE: 'require' }, maxBuffer: 80 * 1024 * 1024, timeout: 90000 },
   );
   return JSON.parse(stdout);
 }
 
 const settingsTask = await algolia(`indexes/${index}/settings`, 'PUT', {
-    searchableAttributes: [
-      'title',
-      'unordered(city,country)',
-      'unordered(category,tags)',
-      'unordered(description)',
-    ],
-    attributesForFaceting: [
-      'type',
-      'city',
-      'country',
-      'category',
-      'tags',
-      'target_groups',
-      'is_featured',
-      'is_free',
-    ],
-    customRanking: ['desc(is_featured)'],
+  searchableAttributes: [
+    'title',
+    'unordered(city,country)',
+    'unordered(category,tags)',
+    'unordered(description)',
+  ],
+  attributesForFaceting: [
+    'type',
+    'city',
+    'country',
+    'category',
+    'tags',
+    'target_groups',
+    'is_featured',
+    'is_free',
+  ],
+  customRanking: ['desc(is_featured)'],
 });
 
 // Stable IDs make interrupted initial seeds safe to retry.
-const types = Object.entries(limitPerType);
 let total = 0;
-await Promise.all(
-  Array.from({ length: 4 }, async () => {
-    for (let next = types.shift(); next; next = types.shift()) {
-      const [type, max] = next;
-      let count = 0;
-      for (let offset = 0; offset < max; offset += 1000) {
-        const limit = Math.min(1000, max - offset);
-        const records = await recordsForType(type, offset, limit);
-        if (records.length) {
-          await waitForTask(
-            await algolia(`indexes/${index}/batch`, 'POST', {
-              requests: records.map((body) => ({ action: 'addObject', body })),
-            }),
-          );
-          count += records.length;
-        }
-        if (records.length < limit) break;
-      }
-      total += count;
-      console.log(`${type}: ${count}`);
-    }
-  }),
-);
+for (const [type, max] of Object.entries(limitPerType)) {
+  // The linked CLI rotates its temporary login role, so read one type at a time.
+  const records = await recordsForType(type, max);
+  let lastBatch;
+  for (let offset = 0; offset < records.length; offset += 1000) {
+    lastBatch = await algolia(`indexes/${index}/batch`, 'POST', {
+      requests: records.slice(offset, offset + 1000).map((body) => ({ action: 'addObject', body })),
+    });
+  }
+  if (lastBatch) await waitForTask(lastBatch);
+  total += records.length;
+  console.log(`${type}: ${records.length}`);
+}
 await waitForTask(settingsTask);
 console.log(`Indexed ${total} public records`);
