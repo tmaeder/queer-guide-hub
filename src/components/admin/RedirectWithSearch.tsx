@@ -1,7 +1,18 @@
 import { Navigate, useLocation } from 'react-router';
 
-/** Redirect that keeps the query string and hash, so old deep links keep their filters. */
-export function RedirectWithSearch({ to }: { to: string }) {
+/** Keep legacy filters and apply route-owned parameters. */
+export function RedirectWithSearch({ to, query }: { to: string; query?: Record<string, string> }) {
   const location = useLocation();
-  return <Navigate to={{ pathname: to, search: location.search, hash: location.hash }} replace />;
+  const search = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(query ?? {})) search.set(key, value);
+  return (
+    <Navigate
+      to={{
+        pathname: to,
+        search: query ? search.toString() : location.search,
+        hash: location.hash,
+      }}
+      replace
+    />
+  );
 }

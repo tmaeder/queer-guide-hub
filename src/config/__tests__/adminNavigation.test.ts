@@ -25,11 +25,7 @@ describe('adminNavSections shape', () => {
 
   it('gathers the marketing tools in Marketing without loosening their admin tier', () => {
     const marketing = adminNavSections.find((s) => s.id === 'marketing')!;
-    expect(marketing.items.map((i) => i.route)).toEqual([
-      '/admin/marketing',
-      '/admin/email',
-      '/admin/affiliate',
-    ]);
+    expect(marketing.items.map((i) => i.route)).toEqual(['/admin/marketing']);
     for (const route of marketing.items.map((i) => i.route)) {
       expect(getRouteMinRole(route), route).toBe('admin');
     }
@@ -53,9 +49,16 @@ describe('adminNavSections shape', () => {
     expect(items.some((item) => item.route === '/admin/places-editorial')).toBe(false);
   });
 
-  it('provides one Email destination and protects the legacy template redirect', () => {
+  it('reaches email, affiliate and claims through CRM and protects direct routes', () => {
     const items = adminNavSections.flatMap((section) => section.items);
-    expect(items.filter((item) => item.route === '/admin/email')).toHaveLength(1);
+    expect(items.filter((item) => item.route === '/admin/postfach')).toHaveLength(1);
+    expect(
+      items.some((item) =>
+        ['/admin/email', '/admin/ownership', '/admin/affiliate'].includes(item.route),
+      ),
+    ).toBe(false);
+    expect(getRouteMinRole('/admin/ownership')).toBe('admin');
+    expect(getRouteMinRole('/admin/affiliate')).toBe('admin');
     expect(getNavItemByRoute('/admin/email-templates')).toBeUndefined();
     expect(getRouteMinRole('/admin/email')).toBe('admin');
     expect(getRouteMinRole('/admin/email-templates')).toBe('admin');

@@ -75,11 +75,21 @@ Deno.serve(async (req: Request) => {
         )
       ) return result({ error: "Invalid message identity" }, 400);
       const row = await db.from("email_outbox").select(
-        "id,erased_at,payload_retained_at",
+        "id,category,status,provider_id,erased_at,payload_retained_at",
       ).eq("id", body.id).maybeSingle();
       if (row.error) throw row.error;
       if (!row.data || row.data.erased_at || row.data.payload_retained_at) {
         return result({ error: "Message unavailable" }, 404);
+      }
+      if (row.data.category === "marketing") {
+        return result({
+          found: !!row.data.provider_id,
+          changed: false,
+          sent: false,
+          status: row.data.status,
+          reason:
+            "Campaign receipts and delivery events are recorded through Resend.",
+        });
       }
       const endpoint = new URL(
         `/receipts/${body.id}`,
