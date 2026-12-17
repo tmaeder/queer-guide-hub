@@ -137,7 +137,7 @@ export async function pgDetectCity(env: Env, query: string, timeoutMs = 1500): P
  * Notably sets `_fused` = the SQL ranking score (personalizedRank adds boosts on
  * top of `_fused`).
  */
-function mapHit(h: Record<string, unknown>): Record<string, unknown> {
+export function mapHit(h: Record<string, unknown>): Record<string, unknown> {
 	const geo = h._geoloc as { lat: number; lng: number } | null | undefined;
 	const score = typeof h._rankingScore === "number" ? h._rankingScore : 0;
 	return {

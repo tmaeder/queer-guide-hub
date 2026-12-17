@@ -91,6 +91,22 @@ export function resetSearchCountForTests(): void {
   workerSupportsSearchSession = true;
 }
 
+/** Keep a user's choice in this tab while they move between search scopes. */
+export function applySearchPilot(url: URL): void {
+  if (typeof window === 'undefined') return;
+  const choice = new URLSearchParams(window.location.search).get('search_engine');
+  try {
+    if (choice === 'algolia') sessionStorage.setItem('search_engine', 'algolia');
+    if (choice === 'postgres') sessionStorage.removeItem('search_engine');
+    if (!choice && sessionStorage.getItem('search_engine') === 'algolia') {
+      url.searchParams.set('search_engine', 'algolia');
+    }
+  } catch {
+    // Storage can be unavailable in privacy mode.
+  }
+  if (choice === 'algolia') url.searchParams.set('search_engine', 'algolia');
+}
+
 export async function searchReadFetch(
   url: string,
   init: RequestInit,
@@ -149,6 +165,7 @@ export async function searchFetch<T>(
   const url = new URL(path, SEARCH_PROXY_URL);
   if (url.origin !== new URL(SEARCH_PROXY_URL).origin)
     throw new Error('Invalid search proxy origin');
+  if (url.pathname === '/' || url.pathname === '/search') applySearchPilot(url);
   const authHeader = await searchAuthHeaders();
 
   const attempt = async (): Promise<T> => {
