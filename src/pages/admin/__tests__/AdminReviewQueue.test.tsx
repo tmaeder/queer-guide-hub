@@ -160,8 +160,8 @@ vi.mock('@/components/admin/review-workspace/ReviewAutomationPanel', () => ({
   ReviewAutomationPanel: () => <p>Automation</p>,
 }));
 vi.mock('@/components/admin/review-workspace/JevReviewStatus', () => ({
-  JevReviewStatus: ({ onInspectAutomation }: { onInspectAutomation: () => void }) =>
-    state.automationPaused ? (
+  JevReviewStatus: ({ onInspectAutomation }: { onInspectAutomation?: () => void }) =>
+    state.automationPaused && onInspectAutomation ? (
       <button onClick={onInspectAutomation}>Inspect paused automation</button>
     ) : null,
 }));
