@@ -70,7 +70,7 @@ describe('next SEO discovery release', () => {
           ? [{ name: 'Published venue', slug: 'published-venue' }]
           : [{ name: 'Private venue', slug: 'private-venue' }];
       if (table === 'events')
-        return gated && filter.includes('status=neq.cancelled')
+        return gated && filter.includes('status=not.in.(cancelled,unconfirmed)')
           ? [{ title: 'Current event', slug: 'current-event' }]
           : [{ title: 'Cancelled event', slug: 'cancelled-event' }];
       return [];
