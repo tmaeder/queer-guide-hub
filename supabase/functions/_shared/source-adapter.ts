@@ -200,6 +200,34 @@ function stableStringify(value: unknown): string {
   return `{${keys.map(k => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`
 }
 
+/** Stamp marketplace_feed_presence for a batch. Never throws. */
+export async function markMarketplacePresent(
+  supabase: SupabaseClient,
+  sourceName: string,
+  ids: string[],
+): Promise<number> {
+  let stamped = 0
+  for (let i = 0; i < ids.length; i += 1000) {
+    const chunk = ids.slice(i, i + 1000).filter((id) => typeof id === 'string' && id !== '')
+    if (chunk.length === 0) continue
+    try {
+      const { data, error } = await supabase.rpc('marketplace_mark_present', {
+        p_source_name: sourceName,
+        p_ids: chunk,
+      })
+      if (error) {
+        console.warn(`[source-adapter] marketplace_mark_present failed for ${sourceName}: ${error.message}`)
+        return stamped
+      }
+      stamped += typeof data === 'number' ? data : 0
+    } catch (e) {
+      console.warn(`[source-adapter] marketplace_mark_present threw for ${sourceName}: ${(e as Error).message}`)
+      return stamped
+    }
+  }
+  return stamped
+}
+
 /**
  * Write fetched items to ingestion_staging in batch.
  * Returns the number of rows inserted (or, in refresh mode, inserted + re-opened).
@@ -276,6 +304,14 @@ export async function writeToStaging(
   // Refresh mode (opt-in): per-row upsert-on-change so recurring re-syncs update
   // prices/stock on existing listings, not just add new products.
   if (config.refresh) {
+    // Presence is recorded for EVERY fetched product, changed or not. The loop
+    // below skips unchanged products, so without this a stable product and a
+    // delisted one look identical downstream (last_seen_at only moves on change).
+    // run_marketplace_absent_sweep reads this. Best effort: a failed stamp must
+    // never fail the sync, it only delays retirement.
+    if (config.targetTable === 'marketplace_listings') {
+      await markMarketplacePresent(supabase, adapter.name, rows.map((r) => r.source_entity_id))
+    }
     let touched = 0
     for (const row of rows) {
       const { data: existing } = await supabase
