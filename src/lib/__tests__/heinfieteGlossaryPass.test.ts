@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // because the header names the refused aliases and the retired names verbatim;
 // asserting over the raw file would let the header satisfy a check while the
 // statement it is about was gone.
-const MIGRATION = '99991797550006_heinfiete_chemsex_anal_health_glossary_pass.sql';
+const MIGRATION = '99991797571795_heinfiete_chemsex_anal_health_glossary_pass.sql';
 
 const raw = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8');
 

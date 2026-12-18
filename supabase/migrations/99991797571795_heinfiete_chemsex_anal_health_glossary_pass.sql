@@ -52,7 +52,8 @@
 --
 -- WHAT IS DELIBERATELY NOT DONE, named so the next pass does not re-propose it:
 --   * Duplicate clusters were found and left for a merge pass, because a merge
---     is a decision about which page survives: cock-and-ball-torture /
+--     is a decision about which page survives (several were merged since, in
+--     99991797550007_glossary_duplicate_merges): cock-and-ball-torture /
 --     cock-ball-torture-cbt; sadomasochism / algolagnia; chastity /
 --     chastity-cage / chastity-device; piss-play / golden-shower / urophilia;
 --     enema-play / enemas / douching; herpes / genital-herpes /
