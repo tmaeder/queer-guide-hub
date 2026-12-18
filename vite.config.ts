@@ -304,6 +304,13 @@ export default defineConfig(({ mode }) => ({
             // Consolidate only source modules already statically needed by the
             // app bootstrap. The tiny first-paint closure and lazy routes stay out.
             startup.group,
+            // Let the signed-in review entry read start while the React startup chunk loads.
+            {
+              name: 'session-data',
+              test: /\/src\/(?:integrations\/supabase\/(?:client|untyped)|utils\/queryOptimizations|lib\/(?:mfa|sentryClient|analyticsConsent))\.ts$/,
+              priority: 2,
+              includeDependenciesRecursively: false,
+            },
             // __vitePreload helper → vendor (must win, hence highest priority)
             { name: 'vendor', test: /preload-helper/, priority: 100 },
             // Map glyph serialization uses react-dom/server only on map routes.
