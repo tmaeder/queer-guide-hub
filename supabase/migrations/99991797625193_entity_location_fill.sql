@@ -216,7 +216,7 @@ declare
             || E'    end if;\n\n'
             || v_from;
 begin
-  if position('Guard C: the event''s own coordinates' in v_def) > 0 then
+  if position('c2.longitude::numeric) > 100000' in v_def) > 0 then
     raise notice 'run_event_city_link already carries guard C';
   elsif (length(v_def) - length(replace(v_def, v_from, ''))) / length(v_from) <> 1 then
     raise exception 'run_event_city_link: patch anchor not found exactly once';
@@ -250,7 +250,7 @@ on conflict (slug) do update set
 
 do $verify$
 begin
-  if position('Guard C' in pg_get_functiondef('public.run_event_city_link(integer, boolean)'::regprocedure)) = 0 then
+  if position('c2.longitude::numeric) > 100000' in regexp_replace(pg_get_functiondef('public.run_event_city_link(integer, boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: run_event_city_link lacks guard C';
   end if;
   if not exists (select 1 from cron.job where jobname = 'entity_location_fill') then
