@@ -3572,8 +3572,26 @@ const CITY_SCALAR_DENSITY_REPORTED = 33 // measured 2026-09-08, post-repair. Con
     body: '{}',
   })
   if (!res.ok) {
-    console.warn(`⚠ content_revision_signals → HTTP ${res.status} (RPC missing? migration 50010101100200)`)
-    console.warn('  This check measured NOTHING — it did not pass.')
+    // 404 is the undeployed window: the nightly run checks out main and calls
+    // the LIVE backend, so between a merge and its migration applying the RPC
+    // legitimately does not exist yet. Anything else means the gauge could not
+    // run, and this section carries the ONLY check that names a stopped prune
+    // (prune_cron_scheduled, below). On 2026-12-17 the prune auto-paused, the
+    // nightly reconciler unscheduled it, and this branch warned instead of
+    // failing — so the ✗ line that was watching for exactly that never
+    // printed, for a whole day, while content_revisions grew unbounded. The
+    // cause was a 57014 statement timeout inside the gauge itself: it counts
+    // over a table whose size is what the prune exists to bound, so the worse
+    // the problem got, the less able the gauge was to report it.
+    if (res.status === 404) {
+      console.warn('⚠ content_revision_signals → HTTP 404 (migration 50010101100200 not applied yet)')
+      console.warn('  This check measured NOTHING — it did not pass.')
+    } else {
+      console.error(`✗ content_revision_signals → HTTP ${res.status} — the gauge could not run`)
+      console.error('  This check measured NOTHING. It is the only check that reports a stopped')
+      console.error('  content_revision_prune, so a warning here reads as a healthy retention trail.')
+      FAILED = true
+    }
   } else {
     const cr = (await res.json()) ?? {}
 
@@ -3622,7 +3640,8 @@ const CITY_SCALAR_DENSITY_REPORTED = 33 // measured 2026-09-08, post-repair. Con
       // on (delta + a horizon on machine revisions) stops holding.
       if (attached > 0 && cr.prune_cron_scheduled === false) {
         console.error('✗ content_revision_prune is not scheduled while the trail is live')
-        console.error('  Machine revisions accumulate at ~250k/day (~150 MB/day) with no horizon.')
+        console.error('  Machine revisions accumulate with no horizon (~40.7k/day re-measured 2026-12-18,')
+        console.error('  grouped by source_table; the earlier ~250k/day predates two ignore_columns rounds).')
         FAILED = true
       }
       const oldestSystem = Number(cr.oldest_system_days ?? 0)
