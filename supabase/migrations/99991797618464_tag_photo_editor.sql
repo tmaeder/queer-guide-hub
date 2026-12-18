@@ -32,10 +32,13 @@ set local lock_timeout = '5s';
 do $$
 declare
   v_src  text := pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure);
+  v_code text := regexp_replace(
+    pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
   v_new  text;
   v_from text;
 begin
-  if position('''editorial''' in v_src) > 0 then
+  if position('''editorial''' in v_code) > 0 then
     raise notice 'enforce_tag_image_contract already knows editorial; skipping';
     return;
   end if;
@@ -153,7 +156,10 @@ grant execute on function public.tag_image_admin_set(uuid, text, text, text, tex
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure);
+  -- Comments stripped, so a comment naming a source cannot satisfy a check.
+  v_src text := regexp_replace(
+    pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('''unsplash'', ''editorial'')' in v_src) = 0 then
     raise exception 'P1 failed: editorial is not in the image_source vocabulary';
