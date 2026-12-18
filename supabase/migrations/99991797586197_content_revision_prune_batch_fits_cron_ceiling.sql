@@ -65,25 +65,49 @@
 -- last_run_status='success' AND enabled=false) that check-pipeline-health.mjs
 -- hard-fails on.
 
-UPDATE public.admin_automations
-   SET action              = jsonb_set(action, '{command}',
-                               to_jsonb('SELECT public.run_content_revision_prune(5000, 21);'::text)),
-       schedule            = '20 * * * *',
-       enabled             = true,
-       consecutive_failures = 0,
-       last_run_status     = 'success',
-       description         = 'Deletes system-actor content revisions older than 21 days, 5k per hour '
-                             '(~32s measured; 50k needed ~320s and tripped the 120s pg_cron ceiling on '
-                             '2026-12-17). Human and declared revisions are never pruned — they are the '
-                             'record a revert reads.'
- WHERE slug = 'content_revision_prune';
+-- SOFT ON THE PRECONDITION. The CI database (scripts/ci/prepare-local-db.sh)
+-- is a SCHEMA-ONLY snapshot plus a replay of newer migrations, so
+-- admin_automations is EMPTY there and this slug does not exist. A hard P1 on
+-- a missing registry row therefore aborts the whole replay rather than this
+-- one file -- which is the repo-wide blast radius the "soft on preconditions,
+-- hard on postconditions" rule exists to prevent, and it is how this file
+-- first failed `Critical paths`. Where there is no row there is nothing to
+-- re-arm, so the file says so and skips; where there IS one, every
+-- postcondition below is hard.
+--
+-- The cron is scheduled inside the same guard on purpose: a job scheduled for
+-- an automation with no registry row is exactly the "unregistered live job"
+-- that sync_automations_to_cron() branch (a) reports and deliberately never
+-- auto-kills.
 
--- cron.schedule, not alter_job: the job row no longer exists.
-SELECT cron.schedule(
-  'content_revision_prune',
-  '20 * * * *',
-  'SELECT public.run_content_revision_prune(5000, 21);'
-);
+DO $rearm$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.admin_automations WHERE slug = 'content_revision_prune') THEN
+    RAISE NOTICE 'content_revision_prune has no registry row here (schema-only CI snapshot); nothing to re-arm, skipping';
+    RETURN;
+  END IF;
+
+  UPDATE public.admin_automations
+     SET action              = jsonb_set(action, '{command}',
+                                 to_jsonb('SELECT public.run_content_revision_prune(5000, 21);'::text)),
+         schedule            = '20 * * * *',
+         enabled             = true,
+         consecutive_failures = 0,
+         last_run_status     = 'success',
+         description         = 'Deletes system-actor content revisions older than 21 days, 5k per hour '
+                               '(~32s measured; 50k needed ~320s and tripped the 120s pg_cron ceiling on '
+                               '2026-12-17). Human and declared revisions are never pruned — they are the '
+                               'record a revert reads.'
+   WHERE slug = 'content_revision_prune';
+
+  -- cron.schedule, not alter_job: the job row no longer exists.
+  PERFORM cron.schedule(
+    'content_revision_prune',
+    '20 * * * *',
+    'SELECT public.run_content_revision_prune(5000, 21);'
+  );
+END
+$rearm$;
 
 DO $verify$
 DECLARE
@@ -98,7 +122,8 @@ BEGIN
     FROM public.admin_automations WHERE slug = 'content_revision_prune';
 
   IF v_reg IS NULL THEN
-    RAISE EXCEPTION 'P1 failed: no content_revision_prune registry row to re-arm';
+    RAISE NOTICE 'no content_revision_prune registry row; the re-arm was skipped, so there is nothing to assert';
+    RETURN;
   END IF;
   IF v_reg NOT LIKE '%(5000, 21)%' THEN
     RAISE EXCEPTION 'P1 failed: registry command still carries the old batch: %', v_reg;
@@ -126,14 +151,12 @@ BEGIN
     RAISE EXCEPTION 'P3 failed: consecutive_failures left at %, one failure from pausing again', v_fails;
   END IF;
 
-  -- No P4 on the function body. A presence check against pg_get_functiondef()
-  -- is exactly what scripts/check-functiondef-asserts.mjs refuses: that call
-  -- returns the body WITH its comments, so `LIKE '%actor_kind = ''system''%'`
-  -- is satisfied by the prose explaining the predicate as readily as by the
-  -- predicate. The claim is worth making and this is the wrong place to make
-  -- it -- src/lib/__tests__/contentRevisionRetention.test.ts already asserts
-  -- it over comment-stripped source, and this file does not touch the
-  -- function at all (asserted in the guard test instead: no CREATE OR REPLACE
-  -- FUNCTION, no DELETE FROM content_revisions).
+  -- No check on the function body. A presence check against pg_get_functiondef()
+  -- is what scripts/check-functiondef-asserts.mjs refuses: that call returns the
+  -- body WITH its comments, so `LIKE '%actor_kind = ''system''%'` is satisfied by
+  -- the prose explaining the predicate as readily as by the predicate. The claim
+  -- is asserted over comment-stripped source in
+  -- src/lib/__tests__/contentRevisionRetention.test.ts, and this file does not
+  -- touch the function at all.
 END
 $verify$;

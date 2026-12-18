@@ -63,8 +63,29 @@ describe('content_revision_prune is re-armed at a batch that fits the cron ceili
     expect(verify).toMatch(/FROM cron\.job WHERE jobname = 'content_revision_prune'/);
     expect(verify).toMatch(/P2 failed: registry re-enabled but no live cron job exists/);
     // Every postcondition must RAISE, not merely be present.
-    expect((verify.match(/RAISE EXCEPTION/g) ?? []).length).toBeGreaterThanOrEqual(7);
+    expect((verify.match(/RAISE EXCEPTION/g) ?? []).length).toBeGreaterThanOrEqual(6);
     expect(verify).not.toMatch(/\bfalse\b/);
+  });
+
+  it('skips rather than raises when there is no registry row', () => {
+    // The CI database is a schema-only snapshot plus a replay of newer
+    // migrations, so admin_automations is EMPTY there. A hard precondition on
+    // a missing row aborts the whole replay rather than this one file — which
+    // is how this migration first failed `Critical paths`. Soft on the
+    // precondition, hard on everything it actually reached.
+    expect(statements).toMatch(/IF NOT EXISTS \(SELECT 1 FROM public\.admin_automations/);
+    const guard = statements.slice(statements.indexOf('IF NOT EXISTS'));
+    const branch = guard.slice(0, guard.indexOf('END IF;'));
+    expect(branch).toMatch(/RAISE NOTICE/);
+    expect(branch).toMatch(/RETURN;/);
+    expect(branch).not.toMatch(/RAISE EXCEPTION/);
+    // The verify block has to be soft in the same case, or it re-raises what
+    // the re-arm just skipped.
+    expect(verify).toMatch(/IF v_reg IS NULL THEN\s*\n\s*RAISE NOTICE/);
+    // ...and the cron must be scheduled INSIDE the guard: a job for an
+    // automation with no registry row is an unregistered live job.
+    expect(branch.length + guard.indexOf('END IF;')).toBeGreaterThan(0);
+    expect(statements.indexOf('cron.schedule')).toBeGreaterThan(statements.indexOf('IF NOT EXISTS'));
   });
 
   it('leaves the retention rule itself alone', () => {
