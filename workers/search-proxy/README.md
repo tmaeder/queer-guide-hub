@@ -175,3 +175,33 @@ before enabling both switches.
 | `qg-venue-synonyms-v1` | bookshop, bookstore; nightclub, discotheque |
 | `qg-event-synonyms-v1` | drag performance, drag show |
 | `qg-hotel-synonyms-v1` | B&B, bed and breakfast |
+
+## Semantic search and conversational pilot
+
+Use a separate search-only `TYPESENSE_SEMANTIC_KEY` limited to
+`queer_guide_public_v1` and `queer_guide_semantic_v1`. The semantic collection
+stores 1,024-dimensional BGE-M3 vectors and references public documents
+through `document_id`. IDs in the vector collection replace the colon in the
+public ID with a hyphen so Typesense can query a saved vector by ID.
+
+Set `TYPESENSE_VECTOR_SYNC_KEY` to a separate import and delete key for the
+semantic collection after applying the semantic queue migration. The cron
+processes public document changes first, then copies current vectors or
+embeds public records without one. It acknowledges only applied revisions.
+
+Use `search_mode=hybrid` on a first-page flat search to fetch keyword and
+semantic matches in one NAS request. `relatedHits` contains distinct semantic
+matches outside the keyword results. `POST /similar?search_engine=typesense`
+uses saved vectors for public records when they are available.
+
+`POST /conversation` requires authentication and
+`TYPESENSE_CONVERSATION_MODEL`. Send `query` and optional `types`. Send the
+returned `conversationId` for follow-ups. The Worker checks that the
+conversation belongs to the caller and validates the current public records
+before using them as model context. Responses contain an answer and source
+cards. Use a 15-minute conversation history TTL and a restricted model
+credential.
+
+For signed-in readers, `assistant_engine=typesense` on a search page opts
+“Ask the guide” into this pilot. The existing assistant handles regular
+requests and remains available when the pilot is unavailable.
