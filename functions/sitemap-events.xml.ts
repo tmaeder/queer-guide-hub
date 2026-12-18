@@ -18,7 +18,7 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
     env,
     'events',
     'slug,updated_at',
-    `slug=not.is.null&seo_indexable=eq.true&status=neq.cancelled&start_date=gte.${today}&safety_gated=eq.false&duplicate_of_id=is.null`,
+    `slug=not.is.null&seo_indexable=eq.true&status=not.in.(cancelled,unconfirmed)&start_date=gte.${today}&safety_gated=eq.false&duplicate_of_id=is.null`,
   );
   const entries: SitemapEntry[] = rows
     .filter((r) => typeof r.slug === 'string' && (r.slug as string).length > 0)
