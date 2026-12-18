@@ -1,6 +1,6 @@
 -- Fill venues.street / house_number / address_extra from ingest.
 --
--- 99991797623664 added the columns; this carries the parts in from sources
+-- 99991797638347 added the columns; this carries the parts in from sources
 -- that deliver them separately (OSM addr:street / addr:housenumber first).
 -- They travel as NormalizedItem.location.street / house_number /
 -- address_extra through pipeline-normalize into ingestion_staging.
@@ -98,7 +98,7 @@ begin
     select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'venues' and column_name = 'street'
   ) then
-    raise exception 'P2 failed: venues.street is missing (99991797623664 must apply first)';
+    raise exception 'P2 failed: venues.street is missing (99991797638347 must apply first)';
   end if;
 end
 $verify$;

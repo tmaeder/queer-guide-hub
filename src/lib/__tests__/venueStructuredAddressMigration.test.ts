@@ -1,5 +1,5 @@
 /**
- * Guards 99991797623664_venue_structured_address.sql.
+ * Guards 99991797638347_venue_structured_address.sql.
  *
  * Assertions run over comment-stripped SQL: the header quotes the shapes it
  * rejects, so a raw `toContain` would pass with the statement deleted.
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991797623664_venue_structured_address.sql';
+const MIGRATION = '99991797638347_venue_structured_address.sql';
 const raw = readFileSync(resolve(__dirname, '../../../supabase/migrations', MIGRATION), 'utf8');
 const sql = raw
   .split('\n')

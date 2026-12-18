@@ -1,5 +1,5 @@
 /**
- * Guards 99991797627818_staging_venue_address_parts.sql, which copies
+ * Guards 99991797638358_staging_venue_address_parts.sql, which copies
  * location.street / house_number / address_extra from a committed staging row
  * onto its venue. Assertions run over comment-stripped SQL because the header
  * quotes the statements it discusses.
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991797627818_staging_venue_address_parts.sql';
+const MIGRATION = '99991797638358_staging_venue_address_parts.sql';
 const raw = readFileSync(resolve(__dirname, '../../../supabase/migrations', MIGRATION), 'utf8');
 const sql = raw
   .split('\n')

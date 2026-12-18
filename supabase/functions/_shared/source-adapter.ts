@@ -128,7 +128,7 @@ export interface NormalizedItem {
      * (OSM addr:street / addr:housenumber, JSON-LD PostalAddress).
      *
      * Added 2026-12-18 with venues.street / house_number / address_extra
-     * (migration 99991797623664). `address` stays the free-text line; these
+     * (migration 99991797638347). `address` stays the free-text line; these
      * let the venue page print the address in the country's own order.
      * Emit them only when the source delivers them as separate fields — never
      * split a free-text line here. Committed to a venue only when the venue's

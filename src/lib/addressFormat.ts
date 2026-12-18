@@ -1,7 +1,7 @@
 /**
  * Postal addresses, printed the way the place's own country writes them.
  *
- * Venues store an address in two shapes (migration 99991797623664):
+ * Venues store an address in two shapes (migration 99991797638347):
  *   - `street` / `house_number` / `address_extra` beside `postal_code`, the
  *     linked city and the country: structured, filled where a source delivered
  *     the parts;

@@ -4,7 +4,7 @@
  * Used by the one-off backlog driver
  * scripts/data-quality/backfill-venue-address-parts.mjs. New venues get their
  * parts from the source instead (NormalizedItem.location.street, migration
- * 99991797627818); this is for the rows that only ever had a text line.
+ * 99991797638358); this is for the rows that only ever had a text line.
  *
  * CONSERVATIVE BY DESIGN. A wrong split is worse than none: the venue page
  * prefers the parts over the free text, so a bad parse replaces a correct
