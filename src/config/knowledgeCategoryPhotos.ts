@@ -349,3 +349,40 @@ export const KNOWLEDGE_CATEGORY_PHOTOS: Record<string, EditorialPhoto> = {
       'https://www.pexels.com/photo/a-group-of-people-having-a-meeting-in-the-office-5945809/',
   },
 };
+
+/**
+ * Categories whose photo is NOT shown on individual term pages. A mood photo
+ * picked for the category (leaves for sexual health, a glass of water for
+ * substances, anal plugs for sex & kink) says nothing true about a specific
+ * term in it, and on these subjects a wrong picture misinforms. Category and
+ * section pages still use the photo.
+ */
+export const NO_CATEGORY_PHOTO_ON_TERMS: ReadonlySet<string> = new Set([
+  // Sex & kink
+  'sex-kink',
+  'sex-positions',
+  'practices-play',
+  'bdsm-power-exchange',
+  'fetishes-interests',
+  'gear-aesthetics',
+  'kink-community',
+  'safer-sex',
+  'consent-negotiation',
+  // Health & drugs
+  'health',
+  'sexual-health',
+  'mental-health',
+  'trans-health',
+  'physical-reproductive',
+  'intersex-bodies',
+  'substances-harm-reduction',
+]);
+
+/** Whether a term page may fall back to its category's photo. */
+export function showsCategoryPhotoOnTerm(
+  categorySlug: string | null | undefined,
+  isAdult: boolean,
+): boolean {
+  if (isAdult) return false;
+  return !NO_CATEGORY_PHOTO_ON_TERMS.has(categorySlug ?? '');
+}

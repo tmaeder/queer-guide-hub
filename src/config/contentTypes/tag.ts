@@ -3,6 +3,7 @@ import { Tag } from '@/components/icons';
 import { TagAliasesSection } from '@/components/admin/TagAliasesSection';
 import { TagLegalSourcesSection } from '@/components/admin/TagLegalSourcesSection';
 import { TagMedicalCodesSection } from '@/components/admin/TagMedicalCodesSection';
+import { TagPhotoEditor } from '@/components/admin/TagPhotoEditor';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 
 export const tagFields: FieldConfig[] = [
@@ -121,9 +122,10 @@ export const tagFields: FieldConfig[] = [
       { value: 'locked', label: 'Locked' },
     ],
   },
-  // No media group: glossary photography is retired (2026-08-28) — tags render
-  // drawn TagPlates, and exposing image fields here would let the CMS editor
-  // quietly regrow the photo corpus the retirement migration cleared.
+  // No image fields: the photo lives in the Photo tab (extra panel below),
+  // which writes through `tag_image_admin_set`. That RPC attributes the change
+  // and goes through `enforce_tag_image_contract` (licence, credit, alt text);
+  // plain form fields would do neither.
 ];
 
 export const unifiedTagsContentType: ContentTypeConfig = {
@@ -141,9 +143,10 @@ export const unifiedTagsContentType: ContentTypeConfig = {
   // New vocabulary is usable for classification without publishing an article
   // or claiming a reviewed entity redirect. publication_role has no DB default.
   defaults: { status: 'active', publication_role: 'utility', seo_indexable: false },
-  fieldGroupOrder: ['basic', 'relationships', 'external', 'details'],
+  fieldGroupOrder: ['basic', 'media', 'relationships', 'external', 'details'],
   fieldGroupLabels: {
     basic: 'Meaning',
+    media: 'Photo',
     relationships: 'Topic & aliases',
     external: 'References',
     details: 'Sensitivity & review',
@@ -151,6 +154,13 @@ export const unifiedTagsContentType: ContentTypeConfig = {
   translatableFields: ['name', 'description', 'short_description', 'long_description'],
   // Record tools share the canonical CMS editor; collection tools live in the Tags workspace.
   extraPanels: [
+    {
+      id: 'photo',
+      label: 'Photo',
+      group: 'media',
+      description: 'The photo shown on the glossary page. Needs alt text, a licence and a credit.',
+      render: (contentId: string) => createElement(TagPhotoEditor, { tagId: contentId }),
+    },
     {
       id: 'legal-sources',
       label: 'Legal sources',
