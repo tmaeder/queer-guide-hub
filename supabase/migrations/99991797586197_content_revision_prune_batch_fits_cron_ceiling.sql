@@ -44,6 +44,18 @@
 -- so steady state costs ~1,700 rows and ~11s per run. The 114,715-row backlog
 -- left after the probe batch above drains in about a day.
 --
+-- THE SCHEDULE IS :39, NOT :20, AND THAT IS NOT COSMETIC. 99991792001788 put
+-- this job at '20 * * * *'; 99991797060610 then moved nine hourly jobs OFF
+-- minute :20 because a pile-up there was costing pg_cron STARTUP timeouts --
+-- recorded as `partial` runs, which never move consecutive_failures, so those
+-- jobs read healthy while running one hour in five or six. Its own table shows
+-- content_revision_prune at 23 runs / 1 startup timeout / 14 s back then, and
+-- it reassigned the job to '39 * * * *'. A first draft of this file carried
+-- the older ':20' forward and silently reverted that, which
+-- src/lib/__tests__/cronMinute20StartupTimeouts.test.ts caught -- it asserts
+-- corpus-wide that no later migration moves one of the nine back to :19/:20.
+-- That guard is the owner of this rule, so nothing here re-asserts it.
+--
 -- NOT CHANGED, deliberately:
 --   * The function body. The DELETE is already bounded by p_batch and the
 --     partial index content_revisions_prune_idx (created_at) WHERE
@@ -90,7 +102,7 @@ BEGIN
   UPDATE public.admin_automations
      SET action              = jsonb_set(action, '{command}',
                                  to_jsonb('SELECT public.run_content_revision_prune(5000, 21);'::text)),
-         schedule            = '20 * * * *',
+         schedule            = '39 * * * *',
          enabled             = true,
          consecutive_failures = 0,
          last_run_status     = 'success',
@@ -103,7 +115,7 @@ BEGIN
   -- cron.schedule, not alter_job: the job row no longer exists.
   PERFORM cron.schedule(
     'content_revision_prune',
-    '20 * * * *',
+    '39 * * * *',
     'SELECT public.run_content_revision_prune(5000, 21);'
   );
 END
@@ -139,8 +151,8 @@ BEGIN
   IF v_cron IS DISTINCT FROM v_reg THEN
     RAISE EXCEPTION 'P2 failed: live cron and registry disagree: cron=% registry=%', v_cron, v_reg;
   END IF;
-  IF v_sched IS DISTINCT FROM '20 * * * *' THEN
-    RAISE EXCEPTION 'P2 failed: live cron schedule is % not hourly at :20', v_sched;
+  IF v_sched IS DISTINCT FROM '39 * * * *' THEN
+    RAISE EXCEPTION 'P2 failed: live cron schedule is % not hourly at :39', v_sched;
   END IF;
 
   -- Neither half of the pause may survive, and neither may be set alone.
