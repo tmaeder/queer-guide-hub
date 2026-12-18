@@ -21,6 +21,7 @@ const defer = read('20261218165204_ingestion_defer_dispatch_for_bulk_writers.sql
 const batches = [
   read('20261218170943_marketplace_staging_stall_resolution_batch.sql'),
   read('20261218171921_marketplace_staging_stall_resolution_batch_40.sql'),
+  read('20261218192653_marketplace_staging_stall_resolution_batch_30.sql'),
 ];
 
 const fnBody = (sql: string, name: string) => {
