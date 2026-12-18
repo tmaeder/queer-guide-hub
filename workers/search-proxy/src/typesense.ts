@@ -2,21 +2,32 @@ import type { Env } from "./index";
 import { GROUP_TYPES } from "./grouping";
 import type { ValidatedFilters } from "./validation";
 import { formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
+import { structuredCountries, structuredFacets, structuredFilters, structuredSort, structuredSynonyms, structuredWeights } from "./typesenseStructured";
 
 export const PUBLIC_COLLECTION = "queer_guide_public_v1";
+export const SEMANTIC_COLLECTION = "queer_guide_semantic_v1";
 const PILOT_COLLECTION = "queer_guide_search_pilot";
 
 interface TypesenseTarget {
 	key: string;
 	collection: string;
 	tuned?: boolean;
+	structured?: boolean;
 }
 
 interface TypesenseResult {
 	found: number;
-	hits: { document: Omit<PilotRecord, "objectID"> & { id: string; entityId: string } }[];
+	hits?: TypesenseHit[];
+	grouped_hits?: { hits: TypesenseHit[] }[];
 	facet_counts?: { field_name: string; counts: { value: string; count: number }[] }[];
 }
+
+interface TypesenseHit {
+	document: TypesenseDocument & { [PUBLIC_COLLECTION]?: TypesenseDocument };
+	geo_distance_meters?: { search_geo?: number };
+	vector_distance?: number;
+}
+type TypesenseDocument = Omit<PilotRecord, "objectID"> & { id: string; entityId: string };
 
 export function typesenseTarget(request: Request, env: Env, authenticated: boolean): TypesenseTarget | null {
 	if (!env.TYPESENSE_NAS) return null;
@@ -25,6 +36,7 @@ export function typesenseTarget(request: Request, env: Env, authenticated: boole
 		return {
 			key: env.TYPESENSE_PUBLIC_KEY, collection: PUBLIC_COLLECTION,
 			...(env.TYPESENSE_RANKING_MODE === "tuned" ? { tuned: true } : {}),
+			...(env.TYPESENSE_STRUCTURED_SEARCH === "1" ? { structured: true } : {}),
 		};
 	}
 	const pilotKey = engine === "typesense" ? readPilotKey(env.TYPESENSE_PILOT) : null;
@@ -36,42 +48,52 @@ function exact(field: string, values: string[] = []): string | null {
 	return values.length ? `${field}:=[${values.map((value) => `\`${value}\``).join(",")}]` : null;
 }
 
-function params(query: string, types: string[], filters: ValidatedFilters, limit: number, page: number, autocomplete = false, tuned = false) {
+function cityBoost(match: string, tuned?: boolean): string {
+	return tuned
+		? `_eval([(${match} && city_population:>=1000000):3,(${match} && city_population:>=100000):2,(${match}):1]):desc,`
+		: `_eval(${match}):desc,`;
+}
+
+function params(query: string, types: string[], filters: ValidatedFilters, limit: number, page: number, target: TypesenseTarget, autocomplete = false) {
+	const { tuned, structured } = target;
 	const city = filters.city || filters.location;
 	const cityKey = query.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 	const cityPrefix = autocomplete && /^[\p{L}\p{N}]+$/u.test(cityKey);
 	let boost = "";
 	if (cityPrefix) {
-		const prefix = `city_key:=${cityKey}*`;
-		boost = tuned
-			? `_eval([(${prefix} && city_population:>=1000000):3,(${prefix} && city_population:>=100000):2,(${prefix}):1]):desc,`
-			: `_eval(${prefix}):desc,`;
+		boost = cityBoost(`city_key:=${cityKey}*`, tuned);
 	} else if (tuned && !autocomplete && /\b(?:bars?|saunas?|bookshops?|bookstores?)(?:\s+(?:in|near)\s+.+)?$/iu.test(query)
 		&& !/\b(?:news|history|rights|laws|project)\b/iu.test(query)) {
 		boost = "_eval(type:=venue):desc,";
 	} else if (/^[\p{L}\p{N} -]+$/u.test(cityKey)) {
-		boost = `_eval(city_key:=\`${cityKey}\`):desc,`;
+		boost = cityBoost(`city_key:=\`${cityKey}\``, tuned);
 	}
+	const relevance = `${boost}_text_match:desc,is_featured:desc`;
 	return {
 		q: query,
 		query_by: autocomplete ? "title,city_key" : "title,city_key,city,country,category,tags,description",
-		query_by_weights: autocomplete ? "8,8" : "8,8,4,2,2,2,1",
-		sort_by: `${boost}_text_match:desc,is_featured:desc`,
+		query_by_weights: autocomplete ? "8,8" : structured && tuned ? structuredWeights(types) : "8,8,4,2,2,2,1",
+		...(structured && tuned && !autocomplete && query !== "*" ? { synonym_sets: structuredSynonyms(types) } : {}),
+		sort_by: structured ? structuredSort(filters, relevance) : relevance,
 		...(tuned && cityPrefix && cityKey.length <= 4 ? { max_candidates: 32 } : {}),
 		prefix: autocomplete,
 		drop_tokens_threshold: 0,
 		highlight_fields: "none",
 		per_page: limit,
 		page: page + 1,
+		exclude_fields: "embedding,search_distinct",
+		...(structured && filters.distinct ? { group_by: "search_distinct", group_limit: 1 } : {}),
 		filter_by: [
 			exact("type", types),
 			exact("city", city ? [city] : []),
-			exact("country", filters.country ? [filters.country] : []),
+			exact("country", filters.country && structured ? structuredCountries(filters.country) : filters.country ? [filters.country] : []),
 			exact("category", filters.categories),
+			structured ? exact("tags", filters.tags) : null,
 			exact("target_groups", filters.target_groups),
 			filters.featured ? "is_featured:=true" : null,
 			filters.is_free === undefined ? null : `is_free:=${filters.is_free}`,
 			`event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`,
+			...(structured ? structuredFilters(filters) : []),
 		].filter(Boolean).join(" && "),
 	};
 }
@@ -81,17 +103,26 @@ async function search(env: Env, target: TypesenseTarget, searches: Record<string
 	const response = await env.TYPESENSE_NAS.fetch("http://qg-typesense.internal:8108/multi_search", {
 		method: "POST",
 		headers: { "content-type": "application/json", "x-typesense-api-key": target.key },
-		body: JSON.stringify({ searches: searches.map((params) => ({ ...params, collection: target.collection })) }),
+		body: JSON.stringify({ searches: searches.map((params) => ({ collection: target.collection, ...params })) }),
 		signal: AbortSignal.timeout(searches.length > 1 ? 3000 : 1100),
 	});
 	if (!response.ok) throw new Error(`Typesense HTTP ${response.status}`);
 	const { results } = await response.json<{ results?: TypesenseResult[] }>();
 	if (results?.length !== searches.length ||
-		results.some((result) => !Array.isArray(result.hits) || !Number.isInteger(result.found))) {
+		results.some((result) => (!Array.isArray(result.hits) && !Array.isArray(result.grouped_hits)) || !Number.isInteger(result.found))) {
 		throw new Error("Invalid Typesense search response");
 	}
 	const mapped = results.map((result) => ({
-		hits: result.hits.map(({ document }) => ({ ...document, objectID: document.id })),
+		hits: (result.hits ?? result.grouped_hits?.flatMap((group) => group.hits) ?? [])
+			.map(({ document, geo_distance_meters, vector_distance }) => {
+				const publicDocument = document[PUBLIC_COLLECTION] ?? document;
+				return {
+					...publicDocument,
+					objectID: publicDocument.id,
+					...(geo_distance_meters?.search_geo !== undefined ? { _distance_m: geo_distance_meters.search_geo } : {}),
+					...(vector_distance !== undefined ? { _score: 1 - vector_distance } : {}),
+				};
+			}),
 		nbHits: result.found,
 		facets: Object.fromEntries((result.facet_counts ?? []).map(({ field_name, counts }) => [
 			field_name, Object.fromEntries(counts.map(({ value, count }) => [value, count])),
@@ -106,15 +137,145 @@ export async function typesenseSearch(
 	hitsPerPage: number, page: number, grouped: boolean, perType: number,
 ) {
 	const groupTypes = grouped ? GROUP_TYPES.filter((type) => !types.length || types.includes(type)) : [];
+	const defaultFacets = PILOT_FACETS.join(",");
+	const facets = target.structured ? structuredFacets(types, defaultFacets) : defaultFacets;
+	const categoryOptions = target.structured && filters.categories?.length && facets.split(",").includes("category");
 	const results = await search(env, target, [
-		{ ...params(query, types, filters, hitsPerPage, grouped ? 0 : page, false, target.tuned), facet_by: PILOT_FACETS.join(",") },
-		...groupTypes.map((type) => params(query, [type], filters, perType, 0, false, target.tuned)),
+		{ ...params(query, types, filters, hitsPerPage, grouped ? 0 : page, target), facet_by: facets },
+		...groupTypes.map((type) => params(query, [type], filters, perType, 0, target)),
+		...(categoryOptions ? [{
+			...params(query, types, { ...filters, categories: undefined }, 1, 0, target), facet_by: "category",
+		}] : []),
 	]);
-	return formatPilotSearch(results, "typesense", query, hitsPerPage, page, grouped ? groupTypes : null, perType);
+	if (categoryOptions) {
+		const options = results.pop()?.facets?.category;
+		if (options && results[0].facets) results[0].facets.category_options = options;
+	}
+	return formatPilotSearch(results, "typesense", query, hitsPerPage, page, grouped ? groupTypes : null, perType,
+		target.structured && (query === "*" || !!filters.bounds || !!filters.distinct));
 }
 
 export async function typesenseAutocomplete(env: Env, target: TypesenseTarget, query: string, types: string[], limit: number) {
 	if (query === "*") return [];
-	const [result] = await search(env, target, [params(query, types, {}, limit, 0, true, target.tuned)]);
+	const [result] = await search(env, target, [params(query, types, {}, limit, 0, target, true)]);
 	return result.hits.map((record) => ({ ...pilotHit(record, "typesense"), title_formatted: null }));
+}
+
+const publicJoinFields = `$${PUBLIC_COLLECTION}(id,entityId,type,title,description,city,country,category,slug,imageUrl)`;
+
+export async function typesenseHybrid(
+	env: Env, target: TypesenseTarget, query: string, types: string[], filters: ValidatedFilters,
+	limit: number, embedding: number[],
+) {
+	if (!env.TYPESENSE_SEMANTIC_KEY || !target.structured || embedding.length !== 1024 || !embedding.every(Number.isFinite)) return null;
+	const lexical = params(query, types, filters, limit, 0, target);
+	const scope = types.length === 1 ? types[0] : undefined;
+	const editorial = scope === "news" || scope === "milestone" || scope === "guide";
+	const alpha = editorial ? 0.4 : 0.25;
+	const distance = editorial ? 0.66 : scope === "venue" ? 0.48 : 0.55;
+	const candidateCount = limit * 2;
+	const [keywords, semantic] = await search(env, { ...target, key: env.TYPESENSE_SEMANTIC_KEY }, [
+		{ ...lexical, facet_by: structuredFacets(types, PILOT_FACETS.join(",")) },
+		{
+			collection: SEMANTIC_COLLECTION,
+			q: query,
+			query_by: "title",
+			filter_by: `$${PUBLIC_COLLECTION}(${lexical.filter_by})`,
+			include_fields: publicJoinFields,
+			exclude_fields: "embedding",
+			per_page: candidateCount,
+			vector_query: `embedding:([${embedding.join(",")}],k:${Math.max(30, candidateCount)},alpha:${alpha},distance_threshold:${distance},ef:64)`,
+		},
+	]);
+	// Keep the complete lexical result and facets. Semantic matches can add
+	// candidates even when their titles share no words with the query.
+	const keywordIds = new Set(keywords.hits.map(({ objectID }) => objectID));
+	const labels = new Set(keywords.hits.map(recordLabel));
+	const relatedHits = semantic.hits.filter((hit) => {
+		const label = recordLabel(hit);
+		if (keywordIds.has(hit.objectID) || labels.has(label)) return false;
+		labels.add(label);
+		return true;
+	}).slice(0, limit);
+	const formatted = formatPilotSearch([keywords], "typesense", query, limit, 0, null, limit, true);
+	return formatted && { ...formatted, relatedHits: relatedHits.map((hit) => pilotHit(hit, "typesense")), searchMode: "hybrid" };
+}
+
+function recordLabel(record: PilotRecord): string {
+	return JSON.stringify([record.type, record.title, record.city, record.country]).normalize("NFC").toLowerCase();
+}
+
+export async function typesenseSimilar(
+	env: Env, target: TypesenseTarget, type: string, entityId: string, types: string[] | null, limit: number,
+): Promise<Record<string, unknown>[]> {
+	if (!env.TYPESENSE_SEMANTIC_KEY || target.collection !== PUBLIC_COLLECTION) return [];
+	const objectID = `${type}:${entityId}`;
+	await validatePilotHitIds(env, [{ hits: [{ objectID, entityId }], nbHits: 1 }]);
+	const conditions = [
+		exact("type", types ?? []),
+		`event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`,
+	].filter(Boolean).join(" && ");
+	const [result] = await search(env, { ...target, key: env.TYPESENSE_SEMANTIC_KEY }, [{
+		collection: SEMANTIC_COLLECTION,
+		q: "*",
+		filter_by: `$${PUBLIC_COLLECTION}(${conditions})`,
+		include_fields: publicJoinFields,
+		exclude_fields: "embedding",
+		per_page: limit,
+		vector_query: `embedding:([],id:${type}-${entityId},k:${limit},ef:64)`,
+	}]);
+	return result.hits.map((record) => ({ ...record, objectID: record.entityId }));
+}
+
+export async function typesenseConversation(
+	env: Env, query: string, embedding: number[], types: string[], conversationId?: string,
+) {
+	if (!env.TYPESENSE_NAS || !env.TYPESENSE_SEMANTIC_KEY || !env.TYPESENSE_CONVERSATION_MODEL
+		|| embedding.length !== 1024 || !embedding.every(Number.isFinite)) return null;
+	const key = env.TYPESENSE_SEMANTIC_KEY;
+	const conditions = [exact("type", types), `event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`].filter(Boolean).join(" && ");
+	const candidate = {
+		collection: SEMANTIC_COLLECTION,
+		vector_query: `embedding:([${embedding.join(",")}],k:20,ef:64)`,
+		include_fields: publicJoinFields,
+		exclude_fields: "embedding",
+		filter_by: `$${PUBLIC_COLLECTION}(${conditions})`,
+		per_page: 6,
+	};
+	const [results] = await search(env, { key, collection: SEMANTIC_COLLECTION }, [{ ...candidate, q: "*" }]);
+	if (!results.hits.length) return null;
+	// The candidate lookup validates IDs with Postgres. The model can retrieve
+	// only those public records and receives neither vectors nor user identifiers.
+	const ids = exact("document_id", results.hits.map(({ objectID }) => objectID));
+	const url = new URL("http://qg-typesense.internal:8108/multi_search");
+	url.search = new URLSearchParams({
+		q: query, conversation: "true", conversation_model_id: env.TYPESENSE_CONVERSATION_MODEL,
+		...(conversationId ? { conversation_id: conversationId } : {}),
+	}).toString();
+	const response = await env.TYPESENSE_NAS.fetch(url.toString(), {
+		method: "POST",
+		headers: { "content-type": "application/json", "x-typesense-api-key": key },
+		body: JSON.stringify({ searches: [{ ...candidate, query_by: "title",
+			filter_by: `${ids} && ${candidate.filter_by}`, per_page: 4 }] }),
+		signal: AbortSignal.timeout(11000),
+	});
+	if (!response.ok) throw new Error(`Typesense conversation HTTP ${response.status}`);
+	const { conversation, results: returned } = await response.json<{
+		conversation?: { answer?: string; conversation_id?: string };
+		results?: TypesenseResult[];
+	}>();
+	if (!conversation?.answer || !conversation.conversation_id || !returned?.[0]?.hits?.length) return null;
+	const byId = new Map(results.hits.map((hit) => [hit.objectID, hit]));
+	const found = returned[0].hits.flatMap(({ document }) => {
+		const id = document[PUBLIC_COLLECTION]?.id;
+		const hit = id && byId.get(id);
+		return hit ? [hit] : [];
+	});
+	if (found.length !== returned[0].hits.length) return null;
+	await validatePilotHitIds(env, [{ hits: found, nbHits: found.length }]);
+	return {
+		answer: conversation.answer,
+		conversationId: conversation.conversation_id,
+		sources: found.map((hit) => pilotHit(hit, "typesense")),
+	};
 }
