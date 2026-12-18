@@ -126,10 +126,14 @@ BEGIN
     RAISE EXCEPTION 'P3 failed: consecutive_failures left at %, one failure from pausing again', v_fails;
   END IF;
 
-  -- The retention rule itself must be untouched: system-actor only, 21 days.
-  IF (SELECT pg_get_functiondef('public.run_content_revision_prune(integer,integer)'::regprocedure))
-       NOT LIKE '%actor_kind = ''system''%' THEN
-    RAISE EXCEPTION 'P4 failed: the prune no longer scopes itself to system-actor revisions';
-  END IF;
+  -- No P4 on the function body. A presence check against pg_get_functiondef()
+  -- is exactly what scripts/check-functiondef-asserts.mjs refuses: that call
+  -- returns the body WITH its comments, so `LIKE '%actor_kind = ''system''%'`
+  -- is satisfied by the prose explaining the predicate as readily as by the
+  -- predicate. The claim is worth making and this is the wrong place to make
+  -- it -- src/lib/__tests__/contentRevisionRetention.test.ts already asserts
+  -- it over comment-stripped source, and this file does not touch the
+  -- function at all (asserted in the guard test instead: no CREATE OR REPLACE
+  -- FUNCTION, no DELETE FROM content_revisions).
 END
 $verify$;

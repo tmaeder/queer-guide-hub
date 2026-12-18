@@ -63,7 +63,7 @@ describe('content_revision_prune is re-armed at a batch that fits the cron ceili
     expect(verify).toMatch(/FROM cron\.job WHERE jobname = 'content_revision_prune'/);
     expect(verify).toMatch(/P2 failed: registry re-enabled but no live cron job exists/);
     // Every postcondition must RAISE, not merely be present.
-    expect((verify.match(/RAISE EXCEPTION/g) ?? []).length).toBeGreaterThanOrEqual(8);
+    expect((verify.match(/RAISE EXCEPTION/g) ?? []).length).toBeGreaterThanOrEqual(7);
     expect(verify).not.toMatch(/\bfalse\b/);
   });
 
@@ -72,7 +72,11 @@ describe('content_revision_prune is re-armed at a batch that fits the cron ceili
     // function body are not this file's business.
     expect(statements).not.toMatch(/CREATE OR REPLACE FUNCTION/i);
     expect(statements).not.toMatch(/DELETE FROM public\.content_revisions/i);
-    expect(verify).toMatch(/actor_kind = ''system''/);
+    // And it must not assert on the body via pg_get_functiondef either: that
+    // call returns the body WITH comments, so a presence check there is
+    // satisfied by the prose explaining the predicate. The retention rule is
+    // asserted over comment-stripped source in contentRevisionRetention.test.ts.
+    expect(sql).not.toMatch(/pg_get_functiondef/);
   });
 });
 
