@@ -1,6 +1,6 @@
 /**
  * Guards for the 2026-12-18 data-quality load-relief migrations
- * (99991797614104 .. 99991797614110). Assertions run over COMMENT-STRIPPED SQL,
+ * (99991797618775 .. 99991797618789). Assertions run over COMMENT-STRIPPED SQL,
  * because each migration's header quotes the very statements it replaces, so an
  * unstripped search would pass with the executable line gone.
  */
@@ -15,12 +15,12 @@ const sql = (name: string) =>
     .filter((l) => !/^\s*--/.test(l))
     .join('\n');
 
-const LOAD = sql('99991797614104_cron_load_relief.sql');
-const CITY_LINK = sql('99991797614105_event_city_link_row_isolation.sql');
-const SNAP = sql('99991797614106_health_signal_snapshots.sql');
-const MKT = sql('99991797614108_marketplace_feed_presence.sql');
-const HORIZON = sql('99991797614109_event_recurrence_horizon.sql');
-const FILLS = sql('99991797614110_gap_fills_and_retirements.sql');
+const LOAD = sql('99991797618775_cron_load_relief.sql');
+const CITY_LINK = sql('99991797618783_event_city_link_row_isolation.sql');
+const SNAP = sql('99991797618784_health_signal_snapshots.sql');
+const MKT = sql('99991797618786_marketplace_feed_presence.sql');
+const HORIZON = sql('99991797618787_event_recurrence_horizon.sql');
+const FILLS = sql('99991797618789_gap_fills_and_retirements.sql');
 
 /** The stretch mapping, restated so its arithmetic is tested, not just present. */
 function stretch(sched: string): string | null {
@@ -32,7 +32,7 @@ function stretch(sched: string): string | null {
   return `${t2 % 60} ${Math.floor(t2 / 60)} ${m[3]}`;
 }
 
-describe('cron load relief (99991797614104)', () => {
+describe('cron load relief (99991797618775)', () => {
   it('stretches [02:00, 06:30) by 3x and keeps order', () => {
     expect(LOAD).toContain('t2 := 120 + (t - 120) * 3;');
     expect(LOAD).toMatch(/if t < 120 or t >= 390 then return null; end if;/);
@@ -79,7 +79,7 @@ describe('cron load relief (99991797614104)', () => {
   });
 });
 
-describe('event_city_link row isolation (99991797614105)', () => {
+describe('event_city_link row isolation (99991797618783)', () => {
   it('wraps the per-row update in its own exception block and keeps the guard', () => {
     expect(CITY_LINK).toContain('exception when others then');
     expect(CITY_LINK).toContain("''blocked'', ''location_conflict''");
@@ -90,7 +90,7 @@ describe('event_city_link row isolation (99991797614105)', () => {
   });
 });
 
-describe('health snapshots (99991797614106)', () => {
+describe('health snapshots (99991797618784)', () => {
   it('rotates by clock, so a probe that always times out cannot starve the rest', () => {
     expect(SNAP).toMatch(
       /extract\(epoch from now\(\)\)::bigint \/ 120\) % array_length\(v_names, 1\)/,
@@ -105,7 +105,7 @@ describe('health snapshots (99991797614106)', () => {
   });
 });
 
-describe('marketplace presence (99991797614108)', () => {
+describe('marketplace presence (99991797618786)', () => {
   it('the absent sweep is inert until presence history is trusted', () => {
     expect(MKT).toMatch(/src\.first_stamp < now\(\) - interval '60 days'/);
     expect(MKT).toMatch(/src\.recent \* 2 >= active\.n/);
@@ -120,7 +120,7 @@ describe('marketplace presence (99991797614108)', () => {
   });
 });
 
-describe('recurrence horizon (99991797614109)', () => {
+describe('recurrence horizon (99991797618787)', () => {
   it('never VALIDATEs while holding the events lock', () => {
     expect(HORIZON).not.toMatch(/validate constraint/i);
     expect(HORIZON).toMatch(/set local lock_timeout = '5s'/);
@@ -136,7 +136,7 @@ describe('recurrence horizon (99991797614109)', () => {
   });
 });
 
-describe('gap fills and retirements (99991797614110)', () => {
+describe('gap fills and retirements (99991797618789)', () => {
   it('takes no ACCESS EXCLUSIVE lock on a hot table', () => {
     expect(FILLS).not.toMatch(/drop trigger/i);
     expect(FILLS).not.toMatch(/alter table public\.(events|venues|news_articles|personalities)/i);

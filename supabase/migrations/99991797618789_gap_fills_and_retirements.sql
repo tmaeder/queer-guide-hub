@@ -148,12 +148,12 @@ revoke all on function public.run_event_series_tag_fill(integer) from public, an
 insert into public.admin_automations (slug, name, description, managed_by, enabled, schedule, trigger, action)
 values
   ('city_timezone_fill', 'Cities: timezone fill',
-   'Fills NULL cities.timezone from the nearest timezone-bearing city in the same country within 250 km, else a single-timezone country. Each city visited once. See 99991797614110.',
+   'Fills NULL cities.timezone from the nearest timezone-bearing city in the same country within 250 km, else a single-timezone country. Each city visited once. See 99991797618789.',
    'system', true, '43 */2 * * *', '{"type":"schedule"}'::jsonb,
    jsonb_build_object('type', 'cron', 'command',
      $c$SET statement_timeout='240s'; SELECT public.run_city_timezone_fill(200);$c$)),
   ('event_series_tag_fill', 'Events: tags from series siblings',
-   'An upcoming untagged event in a series inherits the tags of its most recently tagged sibling. See 99991797614110.',
+   'An upcoming untagged event in a series inherits the tags of its most recently tagged sibling. See 99991797618789.',
    'system', true, '29 */3 * * *', '{"type":"schedule"}'::jsonb,
    jsonb_build_object('type', 'cron', 'command',
      $c$SET statement_timeout='240s'; SELECT public.run_event_series_tag_fill(200);$c$))
@@ -191,7 +191,7 @@ returns trigger
 language plpgsql
 as $fn$
 begin
-  -- Retired (99991797614110): this posted to the pgmq queue content_processing,
+  -- Retired (99991797618789): this posted to the pgmq queue content_processing,
   -- which P3 retired, so it only logged "Invalid queue name" on every insert.
   -- Geo-linking and embeddings run from their own crons. Safe to drop the
   -- triggers in a quiet window.

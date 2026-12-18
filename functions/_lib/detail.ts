@@ -893,7 +893,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
     // indexable crawler page. 'unconfirmed' is a recurring-series date beyond the
-    // publication horizon (99991797614109): not published until a source lists
+    // publication horizon (99991797618787): not published until a source lists
     // it again. 'completed' is deliberately NOT excluded: this
     // corpus is ~99% past events and they legitimately keep their pages.
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)`,

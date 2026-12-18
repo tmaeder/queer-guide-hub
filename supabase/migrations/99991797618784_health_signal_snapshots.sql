@@ -141,7 +141,7 @@ insert into public.admin_automations (slug, name, description, managed_by, enabl
 values (
   'health_signal_snapshot_refresh',
   'Health signal snapshots',
-  'Refreshes one slow health probe every 2 min in a clock-based rotation, so the nightly health check can read results that time out live. See 99991797614106.',
+  'Refreshes one slow health probe every 2 min in a clock-based rotation, so the nightly health check can read results that time out live. See 99991797618784.',
   'system', true, '1-59/2 * * * *', '{"type":"schedule"}'::jsonb,
   jsonb_build_object('type', 'cron', 'command',
     $c$SET statement_timeout='300s'; SELECT public.refresh_health_signal_snapshot();$c$))

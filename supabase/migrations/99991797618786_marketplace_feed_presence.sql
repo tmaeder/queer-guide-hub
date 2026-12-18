@@ -131,7 +131,7 @@ insert into public.admin_automations (slug, name, description, managed_by, enabl
 values (
   'marketplace_absent_sweep',
   'Marketplace: retire listings absent from their feed',
-  'Demotes active listings that a trusted feed has not listed for 45 days (marketplace_feed_presence). Inert until a source has 60 days of presence history and fetches at least half its catalogue each fortnight. See 99991797614108.',
+  'Demotes active listings that a trusted feed has not listed for 45 days (marketplace_feed_presence). Inert until a source has 60 days of presence history and fetches at least half its catalogue each fortnight. See 99991797618786.',
   'system', true, '47 14 * * *', '{"type":"schedule"}'::jsonb,
   jsonb_build_object('type', 'cron', 'command',
     $c$SET statement_timeout='300s'; SELECT public.run_marketplace_absent_sweep(500, false);$c$))
@@ -168,7 +168,7 @@ BEGIN
   DELETE FROM public.marketplace_link_check_claims WHERE claimed_at < now() - interval '20 minutes';
   RETURN QUERY
   WITH pre_recheck AS MATERIALIZED (
-    -- a first-strike broken link gets its confirming re-check first (99991797614108)
+    -- a first-strike broken link gets its confirming re-check first (99991797618786)
     SELECT l.id, l.link_checked_at, true AS recheck,
       coalesce(nullif(l.merchant_domain,''), nullif(l.source_type,''), 'unknown') domain_key
     FROM public.marketplace_listings l

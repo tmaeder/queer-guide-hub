@@ -26,7 +26,7 @@ if (!BASE || !KEY) {
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` }
 
-// Health-signal snapshots (99991797614106). Many probes below take longer than
+// Health-signal snapshots (99991797618784). Many probes below take longer than
 // PostgREST's 8 s ceiling on a loaded instance (pipeline_hygiene_stats ran >60 s
 // on 2026-12-18), so ~30 of them answered HTTP 500 night after night and measured
 // nothing. A cron refreshes those probes off-peak into health_signal_snapshots;
@@ -6793,13 +6793,13 @@ for (const [rpc, check] of [
 
 // Registry rows that are enabled and scheduled but have no cron job run NOTHING
 // while reading as enabled. That is how the paused `rpc` rows with no stored
-// command stayed dead in December 2026 (99991797614106).
+// command stayed dead in December 2026 (99991797618784).
 unscheduledAutomations: {
   const res = await fetch(`${BASE}/rest/v1/rpc/automation_unscheduled`, {
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
   })
   if (res.status === 404) {
-    console.warn('⚠ automation_unscheduled → HTTP 404 — not deployed (migration 99991797614106)')
+    console.warn('⚠ automation_unscheduled → HTTP 404 — not deployed (migration 99991797618784)')
     break unscheduledAutomations
   }
   if (!res.ok) {

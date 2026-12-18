@@ -128,7 +128,7 @@ insert into public.admin_automations (slug, name, description, managed_by, enabl
 values (
   'event_recurrence_horizon',
   'Events: recurrence publication horizon',
-  'Hides active series dates more than 180 days ahead (status=unconfirmed) and re-publishes them once within the horizon if a source still lists them. See 99991797614109.',
+  'Hides active series dates more than 180 days ahead (status=unconfirmed) and re-publishes them once within the horizon if a source still lists them. See 99991797618787.',
   'system', true, '7-59/15 * * * *', '{"type":"schedule"}'::jsonb,
   jsonb_build_object('type', 'cron', 'command',
     $c$SET statement_timeout='120s'; SELECT public.run_event_recurrence_horizon(180, 150);$c$))

@@ -1,4 +1,4 @@
-// Guard for marketplace feed presence (migration 99991797614108).
+// Guard for marketplace feed presence (migration 99991797618786).
 //
 // writeToStaging() in refresh mode SKIPS products whose payload is unchanged, so
 // marketplace_listings.last_seen_at only moves on change and cannot tell a stable
