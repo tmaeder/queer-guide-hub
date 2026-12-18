@@ -9,6 +9,7 @@
 //   - a failing stamp never fails the sync.
 
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { markMarketplacePresent, writeToStaging, type SourceAdapter } from './source-adapter.ts'
 
 type RpcCall = { fn: string; args: Record<string, unknown> }
@@ -41,8 +42,7 @@ function fakeClient(opts: { existingNormalized?: unknown; rpcError?: string; rpc
         : { data: (args.p_ids as string[]).length, error: null })
     },
   }
-  // deno-lint-ignore no-explicit-any
-  return { client: client as any, rpcCalls, writes }
+  return { client: client as unknown as SupabaseClient, rpcCalls, writes }
 }
 
 const adapter: SourceAdapter = {
