@@ -14,6 +14,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 const ASSISTANT_URL =
   import.meta.env.VITE_ASSISTANT_URL || 'https://assistant.queer.guide';
+const SEARCH_URL = import.meta.env.VITE_SEARCH_PROXY_URL || 'https://search.queer.guide';
+const NATIVE_CONVERSATION_PREFIX = 'typesense:';
 
 /** A grounded entity card — mirrors the worker `Card` shape. */
 export interface AssistantCard {
@@ -89,12 +91,39 @@ export async function askAssistant({
       /* unauthenticated — proceed without the header */
     }
 
+    const nativeId = conversationId?.startsWith(NATIVE_CONVERSATION_PREFIX)
+      ? conversationId.slice(NATIVE_CONVERSATION_PREFIX.length)
+      : undefined;
+    const pageSearch = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+    const nativeOptIn = pageSearch?.get('assistant_engine') === 'typesense';
+    if (authHeader.Authorization && (nativeOptIn || nativeId)) {
+      const types = pageSearch?.get('types')?.split(',').filter(Boolean);
+      const native = await fetch(`${SEARCH_URL}/conversation`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeader },
+        body: JSON.stringify({ query: message, ...(types?.length && { types }), ...(nativeId && { conversationId: nativeId }) }),
+        signal: controller.signal,
+      }).catch(() => null);
+      if (native?.status === 429) throw new AssistantException('rate_limited', 429);
+      if (native?.ok) {
+        const answer = (await native.json().catch(() => null)) as { answer?: string; conversationId?: string; sources?: AssistantCard[] } | null;
+        if (answer?.answer && answer.conversationId && Array.isArray(answer.sources)) {
+          return {
+            conversation_id: NATIVE_CONVERSATION_PREFIX + answer.conversationId,
+            reply: answer.answer,
+            cards: answer.sources,
+            grounding_ok: answer.sources.length > 0,
+          };
+        }
+      }
+    }
+
     const res = await fetch(`${ASSISTANT_URL}/assistant`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeader },
       body: JSON.stringify({
         message,
-        ...(conversationId && { conversation_id: conversationId }),
+        ...(conversationId && !nativeId && { conversation_id: conversationId }),
         ...(userId && { user_id: userId }),
         ...(turnstileToken && { turnstile_token: turnstileToken }),
         session_id: getSessionId(),
