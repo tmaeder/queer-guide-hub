@@ -43,7 +43,7 @@ Deno.test('a row without usable public text is marked skipped with its reason, n
 })
 
 Deno.test('an unauthorized source is skipped as not authorized', async () => {
-  const { db, calls } = fakeDb([row({ source_name: 'cherrykitten' })])
+  const { db, calls } = fakeDb([row({ source_name: 'pro-fun' })])
   await runLegacyReclassify(db, { ...base, ids: ['a'] })
   const rec = calls.find(c => c.fn === 'record_marketplace_relevance_reclassify')
   assertEquals((rec?.args.p_classification as Record<string, unknown>).reason, 'source_not_authorized')

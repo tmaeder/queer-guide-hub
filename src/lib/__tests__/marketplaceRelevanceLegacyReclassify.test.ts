@@ -41,7 +41,11 @@ const parked = [
 describe('legacy relevance re-run', () => {
   it('registry source list equals the sources Jev may see', () => {
     const tsList = [
-      ...ts.match(/PUBLIC_MARKETPLACE_SOURCES = \[([\s\S]*?)\]/)![1].matchAll(/'([^']+)'/g),
+      ...code(
+        ts
+          .match(/PUBLIC_MARKETPLACE_SOURCES = \[([\s\S]*?)\] as const/)![1]
+          .replace(/\/\/.*$/gm, ''),
+      ).matchAll(/'([^']+)'/g),
     ].map((m) => m[1]);
     const regList = JSON.parse(sql.match(/"source_names":(\[[^\]]*\])/)![1]);
     expect(tsList.length).toBeGreaterThan(10);

@@ -4,12 +4,28 @@ export const PIPELINE_QUESTION_VERSION = 'jev-pipeline-faithfulness-v1'
 // These adapters ingest public publisher/operator records. Private/community
 // sources require a separate authorized projection; never serialize a whole row.
 export const PUBLIC_MARKETPLACE_SOURCES = [
+  // Verified public Shopify/WooCommerce adapter nodes, 2026-10-29.
   'adamssceptre', 'autostraddle', 'backroomgear', 'beefcakeswimwear',
   'bigbudpress', 'charliebymz', 'effenberger', 'fetchshop', 'gfwclothing',
   'mr-riegillio', 'ohmyfantasy', 'orttu', 'peaudeloup', 'pridesocks',
   'prowlerred', 'puppyplayexpert', 'regulation', 'rubbertwunk', 'rufskin',
   'ryvkstudio', 'spectrumoutfitters', 'twink-x', 'wetforher',
-] as const // Verified public Shopify/WooCommerce adapter nodes, 2026-10-29.
+  // Same public adapters; each catalog answered without credentials, 2026-12-18.
+  'androgynousfox', 'ashandchess', 'automicgold', 'breedwell', 'cellblock13',
+  'cherrykitten', 'creamteamberlin', 'cuffed', 'dancesafe', 'dapperboi',
+  'demask', 'dernholt', 'dfranklincreation', 'einfachknutschen', 'flavnt',
+  'friend-of-dorothy', 'gc2b', 'goodboyunderwear', 'humanbynature',
+  'jeufcycling', 'jockstraps', 'kink3d', 'kinkediciones', 'kirrinfinch',
+  'latexforever', 'loopearplugs', 'lorandlajos', 'marekrichard', 'nastypig',
+  'nattaup', 'newyorktoycollective', 'nothosaur', 'origamicustoms',
+  'provocateur', 'pvc-up', 'queerlit', 'rodeoh', 'rsscsports',
+  'spectrumboutique', 'spitfireleather', 'strappmetal', 'supawear', 'teamm8',
+  'thetribeberlin', 'tomboyx', 'wegan', 'wildfang', 'wildflowersex',
+  // Public product pages read through source-shop-crawl (sitemap + schema.org),
+  // text checked to be the shop's own product copy, 2026-12-18.
+  'barcodeberlin', 'forttroff', 'garconmodel', 'gaystheword',
+  'invinciblerubber', 'mrsleather', 'ontracks', 'queerbooks', 'rubaddiction',
+] as const
 const PUBLIC_SOURCES = new Set<string>([
   'rss-news', 'eventfrog', 'gay-ch', 'gaybasel', 'gayout', 'gaytravel4u',
   'haz-ch', 'lgbtnetwork', 'milchjugend', 'queer-kalender', 'rheinfetisch',

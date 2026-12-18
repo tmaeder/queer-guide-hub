@@ -10,9 +10,11 @@
 --
 -- Only sources whose public text may be sent to Jev are re-run: the edge
 -- function passes PUBLIC_MARKETPLACE_SOURCES (supabase/functions/_shared/
--- jev-pipeline-judgments.ts). On 2026-12-18 that covers 3,379 of the rows;
--- the rest (Cherry Kitten, Automic Gold, Queerlit and others) wait until
--- their adapters are verified and added to that list. No legacy fallback.
+-- jev-pipeline-judgments.ts). On 2026-12-18 that list was extended by 48
+-- Shopify/WooCommerce shops (each catalog answered without credentials) and 9
+-- crawled shops (public product pages, text checked), covering ~12.8k of the
+-- rows. Held back: Pro-Fun (garbled encoding), Salzgeber (no description text),
+-- the Pineapple zine, and sources with no working importer. No legacy fallback.
 --
 -- Outcomes, recorded by record_marketplace_relevance_reclassify():
 --   approve  error cleared; the stall job commits the row (group 'reclassified')
@@ -276,7 +278,7 @@ insert into public.admin_automations (slug, name, description, managed_by, enabl
 values ('marketplace_relevance_legacy_reclassify', 'Re-run parked legacy marketplace relevance through Jev',
   'Re-judge legacy rows the old classifier answered not relevant, using the Jev product classifier, for sources whose public text may be sent to Jev. Approved rows are committed by the stall job; rejected rows are closed; uncertain rows stay parked for a person.',
   'system', true, '{"type":"schedule"}', '[]',
-  '{"fn":"api_private.enqueue_marketplace_reclassify","type":"cron","command":"set statement_timeout=''60s''; select api_private.enqueue_marketplace_reclassify(40);","jobname":"marketplace_relevance_legacy_reclassify","source_names":["adamssceptre","autostraddle","backroomgear","beefcakeswimwear","bigbudpress","charliebymz","effenberger","fetchshop","gfwclothing","mr-riegillio","ohmyfantasy","orttu","peaudeloup","pridesocks","prowlerred","puppyplayexpert","regulation","rubbertwunk","rufskin","ryvkstudio","spectrumoutfitters","twink-x","wetforher"]}',
+  '{"fn":"api_private.enqueue_marketplace_reclassify","type":"cron","command":"set statement_timeout=''60s''; select api_private.enqueue_marketplace_reclassify(40);","jobname":"marketplace_relevance_legacy_reclassify","source_names":["adamssceptre","autostraddle","backroomgear","beefcakeswimwear","bigbudpress","charliebymz","effenberger","fetchshop","gfwclothing","mr-riegillio","ohmyfantasy","orttu","peaudeloup","pridesocks","prowlerred","puppyplayexpert","regulation","rubbertwunk","rufskin","ryvkstudio","spectrumoutfitters","twink-x","wetforher","androgynousfox","ashandchess","automicgold","breedwell","cellblock13","cherrykitten","creamteamberlin","cuffed","dancesafe","dapperboi","demask","dernholt","dfranklincreation","einfachknutschen","flavnt","friend-of-dorothy","gc2b","goodboyunderwear","humanbynature","jeufcycling","jockstraps","kink3d","kinkediciones","kirrinfinch","latexforever","loopearplugs","lorandlajos","marekrichard","nastypig","nattaup","newyorktoycollective","nothosaur","origamicustoms","provocateur","pvc-up","queerlit","rodeoh","rsscsports","spectrumboutique","spitfireleather","strappmetal","supawear","teamm8","thetribeberlin","tomboyx","wegan","wildfang","wildflowersex","barcodeberlin","forttroff","garconmodel","gaystheword","invinciblerubber","mrsleather","ontracks","queerbooks","rubaddiction"]}',
   '1-59/5 * * * *')
 on conflict (slug) do nothing;
 
