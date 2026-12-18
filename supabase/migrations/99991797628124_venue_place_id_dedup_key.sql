@@ -89,12 +89,14 @@ end
 $patch$;
 
 do $verify$
-declare v_src text := pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure);
+declare
+  v_src text := regexp_replace(pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+  v_gate text := regexp_replace(pg_get_functiondef('api_private.venue_pair_auto_eligible(uuid,uuid,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position($a$and b.document#>>'{platform_ids,google}'=a.document#>>'{platform_ids,google}'$a$ in v_src) = 0 then
     raise exception 'P1 failed: place-id candidate arm missing from run_dedup_truth_sweep';
   end if;
-  if position('ha is null or hb is null or ha=hb' in pg_get_functiondef('api_private.venue_pair_auto_eligible(uuid,uuid,text)'::regprocedure)) = 0 then
+  if position('ha is null or hb is null or ha=hb' in v_gate) = 0 then
     raise exception 'P2 failed: venue_pair_auto_eligible lost its house-number veto';
   end if;
 end
