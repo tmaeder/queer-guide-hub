@@ -471,7 +471,7 @@ async function tagLinkedContentHtml(env: Env, tagId: string, tagName: string): P
       'event',
       'events',
       'title,slug,start_date',
-      `slug=not.is.null&seo_indexable=eq.true&status=neq.cancelled&start_date=gte.${today}&safety_gated=eq.false&duplicate_of_id=is.null&order=start_date.asc`,
+      `slug=not.is.null&seo_indexable=eq.true&status=not.in.(cancelled,unconfirmed)&start_date=gte.${today}&safety_gated=eq.false&duplicate_of_id=is.null&order=start_date.asc`,
     ),
     gated(
       'news',
@@ -913,12 +913,14 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     env,
     'events',
     'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
-    // status=neq.cancelled is the archive gate — the existence engine writes
+    // status=not.in.(cancelled,unconfirmed) is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
-    // indexable crawler page. 'completed' is deliberately NOT excluded: this
+    // indexable crawler page. 'unconfirmed' is a recurring-series date beyond the
+    // publication horizon (99991797618787): not published until a source lists
+    // it again. 'completed' is deliberately NOT excluded: this
     // corpus is ~99% past events and they legitimately keep their pages.
-    `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&status=neq.cancelled`,
+    `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)`,
     1,
   );
   const row = rows[0] ?? null;
@@ -1106,7 +1108,7 @@ async function attachProgrammeLd(
       env,
       'events',
       'title,slug',
-      `id=eq.${encodeURIComponent(parentId)}&duplicate_of_id=is.null&status=neq.cancelled&safety_gated=is.false`,
+      `id=eq.${encodeURIComponent(parentId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false`,
       1,
     );
     const parent = parents[0];
@@ -1130,7 +1132,7 @@ async function attachProgrammeLd(
     env,
     'events',
     'title,slug,start_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
-    `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=neq.cancelled&safety_gated=is.false&order=start_date.asc`,
+    `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&order=start_date.asc`,
     25,
   );
   if (children.length === 0) return;
@@ -1651,7 +1653,7 @@ async function cityDetail(
           env,
           'events',
           'title,slug,start_date',
-          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&status=neq.cancelled&start_date=gte.${new Date().toISOString().slice(0, 10)}&order=start_date.asc,slug.asc`,
+          `city_id=eq.${cityId}&slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&start_date=gte.${new Date().toISOString().slice(0, 10)}&order=start_date.asc,slug.asc`,
           10,
         ).catch(() => [])
       : Promise.resolve([]),

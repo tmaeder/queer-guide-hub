@@ -57,14 +57,12 @@ export const SEX_RELATIONSHIP_PHOTOGRAPHS = {
 
 export const SEX_RELATIONSHIP_ARTICLE_PHOTOS = {
   libido: 'at-home',
-  'sexual-response-cycle': 'soft-light',
   'body-image': 'quiet-connection',
   missionary: 'soft-light',
   'doggy-style': 'soft-light',
   side: 'soft-light',
   communication: 'shared-moment',
   'sexual-boundaries': 'coffee-hands',
-  masturbation: 'soft-light',
   monogamy: 'sunlit-walk',
   polyamory: 'at-home',
   'open-relationship': 'shared-moment',
@@ -78,7 +76,6 @@ export const SEX_RELATIONSHIP_ARTICLE_PHOTOS = {
   aftercare: 'coffee-hands',
   consent: 'coffee-hands',
   negotiation: 'coffee-hands',
-  'sti-guide': 'coffee-hands',
 } as const satisfies Record<string, keyof typeof SEX_RELATIONSHIP_PHOTOGRAPHS>;
 
 export function sexRelationshipArticlePhoto(slug: string) {
