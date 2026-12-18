@@ -14,15 +14,15 @@ That leaves **185 rows**. None of them is `seo_indexable`, so no crawler sees th
 
 | Action | Rows |
 |---|---|
-| **Merge** into an active row that already has a description | 135 |
-| **Define** (a real term with no live row covering it) | 33 |
-| **Leave** (facet or generic word; not a glossary term) | 17 |
+| **Merge** into an active row that already has a description | 130 |
+| **Define** (a real term with no live row covering it) | 32 |
+| **Leave** (facet or generic word; not a glossary term) | 23 |
 
 Every merge target below was checked: it is `active` and has a non-empty
 description. Each merge mints an alias from the merged slug, so search on the old
 word still lands on the right page.
 
-## Merge (135)
+## Merge (130)
 
 ### Consent & Negotiation (27)
 
@@ -56,27 +56,21 @@ word still lands on the right page.
 | respect-training | consent |
 | trust-building | trust |
 
-Before merging into `negotiation`, check that its body mentions condoms and safer
-sex. If it doesn't, define `condom-negotiation` instead.
-
-### Dynamics & Roles (12)
+### Dynamics & Roles (9)
 
 | Row | Into |
 |---|---|
-| 1950s-household | domestic-discipline |
 | bdsm-roles | power-exchange |
 | bondage-and-discipline | bdsm |
 | boss-secretary | roleplay |
 | cornertime | punishment |
-| corporal-punishment | punishment |
 | deprivation | sensory-deprivation |
 | face-slapping | slapping |
 | fire-flogging | fire-play |
 | internal-enslavement | total-power-exchange-tpe |
 | mdlb | age-play |
-| aggression | rough-sex |
 
-### Fetishes (29)
+### Fetishes (27)
 
 | Row | Into |
 |---|---|
@@ -96,12 +90,10 @@ sex. If it doesn't, define `condom-negotiation` instead.
 | gagging-choked-by-cock | throat-fucking |
 | geeks | nerds-geeks |
 | glass-dildo | dildo |
-| gloves | glove-fetish |
 | hot-oil-massages | erotic-massage |
 | human-doll | doll |
 | ice-cubes | temperature-play |
 | impregnation-fantasy | breeding |
-| interrogation | interrogation-play (after it is defined) |
 | military-interrogation | interrogation-play (after it is defined) |
 | labret | body-modification |
 | librarians | roleplay |
@@ -110,8 +102,7 @@ sex. If it doesn't, define `condom-negotiation` instead.
 | neck-biting | biting |
 | nipple-piercing | body-modification |
 
-`interrogation` and `military-interrogation` can only run after `interrogation-play`
-is defined. `large-objects` (filed under Fetishes, listed under Gear below) waits for
+`military-interrogation` can only run after `interrogation-play` is defined. `large-objects` (filed under Fetishes, listed under Gear below) waits for
 `big-toys` the same way.
 
 ### Gear (2)
@@ -179,11 +170,11 @@ links to: the row names an act, not the right.
 | belt-whippings | whipping |
 | breast-spanking | impact-play |
 | breast-whipping | impact-play |
-| caging-confinement | cage |
 | clit-spanking | pussy-spanking |
-| duck-bill | speculum |
+| duck-bill | fisting |
 | dunking | water-bondage |
 | electrostimulation | electro |
+| frogtie | futomomo (after it is defined) |
 | erotic-hypnosis | hypnosis |
 | erotic-spanking | spanking |
 | fire-cupping | cupping |
@@ -199,23 +190,28 @@ links to: the row names an act, not the right.
 | making-out | kissing |
 | otk-spanking | spanking |
 
-`caging-confinement` into `cage` needs a check: `cage` is defined as a penile
-chastity enclosure, and "caging" in kink usually means a person in a cage. If the
-row means the second, define it instead.
+`duck-bill` was listed as speculum in the first draft. Its approved aliases (Duckbill,
+Duck Hand, Silent Duck) show it is the folded-hand shape used to start fisting.
+
+`caging-confinement` was first listed as a merge into `cage`. `cage` is defined
+as a penile chastity enclosure, while caging in kink means confining a person, so
+it moved to Define. `condom-negotiation` stays a merge: the `negotiation` page
+covers safer sex.
 
 ## Define (33)
 
 These are real terms. No active row covers them, or other rows already point at
 them.
 
-- **Rope ties:** box-tie, crotch-rope, double-column-tie, frogtie, futomomo,
+- **Rope ties:** box-tie, crotch-rope, double-column-tie, futomomo (frogtie is
+  its English name and merges into it),
   hip-harness, karada, kikkou, newaza, elbow-harness, covert-bondage,
-  mummification, failsafe
+  mummification, failsafe, caging-confinement
 - **Impact and sensation:** flogging (`flogger` is the tool, not the act),
   hair-pulling, breast-torture, mind-control, body-paint
-- **Roles and protocol:** kneeling, owned (13 uses), affectionate-cruelty,
-  bladder-bowel-control, interrogation-play (then merge `interrogation` and
-  `military-interrogation` into it)
+- **Roles and protocol:** kneeling, owned (13 uses),
+  bladder-bowel-control, interrogation-play (then merge `military-interrogation`
+  into it)
 - **Sex acts:** handjob (`handjobs` is already merged into it, so the target of a
   merge has no description)
 - **Gear and size:** big-toys (then merge `large-objects` into it), big-cock
@@ -229,7 +225,7 @@ them.
 could mean metal gear or metal music. Decide which sense from the rows that carry it
 before writing anything.
 
-## Leave (17)
+## Leave (23)
 
 - **Marketplace material facets (6):** mat-silicone (1,298 uses), mat-gold (513),
   mat-latex (471), mat-silver (306), mat-stainless-steel (170), mat-glass (63).
@@ -238,14 +234,21 @@ before writing anything.
   mutual-respect, nonverbal-communication, lgbtq-issues. A definition of "honesty"
   adds nothing to a queer glossary. Two earlier passes reached the same decision on
   facet-style rows.
-- **Coined or unsorted (4):** metal (decide its sense first, see above), accents,
-  bald-girls, bisexual-masters-mistresses.
+- **Coined or unsorted (5):** metal (decide its sense first, see above), accents,
+  bald-girls, bisexual-masters-mistresses, affectionate-cruelty (no source could
+  confirm the term, so a definition would be invented).
+- **Facets on content that a merge would mis-tag (5):** aggression (4 news
+  articles about homophobic violence would become `rough-sex`), 1950s-household (a
+  TV history article would become `domestic-discipline`), corporal-punishment
+  (a news article would become kink `punishment`), interrogation (a news article
+  in the police sense would become `interrogation-play`), gloves (6 marketplace
+  products would become `glove-fetish`). They are facets with the wrong category,
+  not glossary terms; refiling them is a separate decision.
 
-Any merge whose check above fails moves to Define.
 
 ## How to run it
 
-At about 10 seconds per merge on prod, 135 merges are about 23 minutes. Split them
+At about 10 seconds per merge on prod, 130 merges are about 22 minutes. Split them
 into migrations of 25 merges or fewer, one per category group. Run the defines
 first, because three merges target rows that are empty today
-(`interrogation-play` and `big-toys`).
+(`interrogation-play`, `big-toys` and `futomomo`).
