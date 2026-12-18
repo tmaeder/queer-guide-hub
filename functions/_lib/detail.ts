@@ -3489,6 +3489,23 @@ const SLUG_REDIRECT_KINDS: Array<{
   },
 ];
 
+/** Column on each entity table that points a merged row at its survivor. */
+const MERGE_POINTER: Record<string, string> = {
+  organizations: 'duplicate_of_id',
+  venues: 'duplicate_of_id',
+  events: 'duplicate_of_id',
+  personalities: 'duplicate_of_id',
+  countries: 'duplicate_of_id',
+  cities: 'duplicate_of_id',
+  hotels: 'duplicate_of_id',
+  queer_villages: 'duplicate_of_id',
+  news_articles: 'duplicate_of_id',
+  milestones: 'duplicate_of_id',
+  marketplace_listings: 'duplicate_of_id',
+  unified_tags: 'merged_into_id',
+  festivals: 'merged_into_id',
+};
+
 /**
  * Merged/renamed-entity redirect. A dropped or renamed row leaves its old slug
  * in a `<type>_slug_redirects` table (old_slug → canonical id). When a detail
@@ -3540,8 +3557,23 @@ async function resolveViaKind(
       // Location header.
       'old_slug.asc',
     );
-    const canonicalId = stringField(redirectRows[0] ?? {}, kind.redirectIdColumn);
+    let canonicalId = stringField(redirectRows[0] ?? {}, kind.redirectIdColumn);
     if (!canonicalId) return null;
+    // A merge core writes `drop_slug -> keep` but leaves older redirects that
+    // already pointed at `drop` where they were, so a slug merged twice answered
+    // with a 301 to a retired slug and then a second 301 (measured on prod
+    // 2026-12-18: 619 venue and 234 event redirects; /venues/hanlan-s-point-beach-3
+    // -> -2 -> hanlan-s-point-beach). Following the merge pointer here gives one
+    // 301 to the live row. The rows are left alone on purpose: unmerge restores
+    // only the redirect its own audit recorded, so rewriting them would make an
+    // unmerge leave old slugs pointing at the wrong row.
+    const mergeColumn = MERGE_POINTER[kind.entityTable];
+    for (let hop = 0; mergeColumn && hop < 5; hop++) {
+      const rows = await fetchRows(env, kind.entityTable, mergeColumn, `id=eq.${canonicalId}`, 1);
+      const next = stringField(rows[0] ?? {}, mergeColumn);
+      if (!next || next === canonicalId) break;
+      canonicalId = next;
+    }
     // Resolve the target through `<redirectIdColumn>` rather than trusting a
     // `new_slug` column: prod has a redirect row whose new_slug still reads
     // `munchen` while the tag it points at was since renamed to `munich`. The
