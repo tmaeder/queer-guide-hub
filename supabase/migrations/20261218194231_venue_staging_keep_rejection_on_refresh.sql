@@ -190,14 +190,23 @@ begin
 
   -- P4: the guard holds. Reopen one rejected row the way the refresh does and
   -- read it back; the inner block is rolled back by its own exception.
+  -- A database with no rejected venue row (a fresh CI build) gets a synthetic
+  -- one, inserted inside the same block, so it is rolled back with the probe.
+  -- Its target_table is 'events' so the venue staging guards leave it alone;
+  -- the trigger under test does not look at target_table.
   select s.id into v_probe_id
   from public.ingestion_staging s
   where s.target_table = 'venues' and s.disposition = 'rejected' and s.review_status = 'rejected'
   limit 1;
-  if v_probe_id is null then
-    raise exception 'P4 failed: no rejected venue row to probe the guard with';
-  end if;
   begin
+    if v_probe_id is null then
+      insert into public.ingestion_staging
+        (source_type, target_table, raw_data, review_status, disposition, error_message)
+      values
+        ('migration_probe', 'events', '{"probe": "keep_staging_verdict_on_reopen"}'::jsonb,
+         'rejected', 'rejected', 'migration probe')
+      returning id into v_probe_id;
+    end if;
     update public.ingestion_staging
     set disposition = 'pending', processed_at = null, error_message = null
     where id = v_probe_id;
