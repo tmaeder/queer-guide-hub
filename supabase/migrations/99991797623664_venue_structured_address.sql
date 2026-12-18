@@ -131,7 +131,11 @@ begin
     raise exception 'P2 failed: trg_venues_address_parts is not attached and enabled';
   end if;
 
-  v_src := pg_get_functiondef('public.guard_private_address()'::regprocedure);
+  -- Comments stripped: the assertion must find the code, not prose about it.
+  v_src := regexp_replace(
+    pg_get_functiondef('public.guard_private_address()'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g'
+  );
   if position($a$concat_ws(' ', v_row->>'street', v_row->>'house_number')$a$ in v_src) = 0
      or position($a$v_row->>'address_extra'$a$ in v_src) = 0 then
     raise exception 'P3 failed: guard_private_address does not read the structured parts';
