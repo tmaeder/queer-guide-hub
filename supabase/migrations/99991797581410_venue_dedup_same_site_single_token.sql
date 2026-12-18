@@ -126,7 +126,7 @@ begin
     return;
   end if;
 
-  perform set_config('app.actor', 'migration:99991797570417_venue_dedup_same_site_single_token', true);
+  perform set_config('app.actor', 'migration:99991797581410_venue_dedup_same_site_single_token', true);
   perform public._venue_merge_core(v_keep, v_drop, null);
 end $merge$;
 

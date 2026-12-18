@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const DIR = join(process.cwd(), 'supabase/migrations');
-const MIGRATION = '99991797570417_venue_dedup_same_site_single_token.sql';
+const MIGRATION = '99991797581410_venue_dedup_same_site_single_token.sql';
 const sql = readFileSync(join(DIR, MIGRATION), 'utf8');
 const code = sql.replace(/^\s*--.*$/gm, '');
 
