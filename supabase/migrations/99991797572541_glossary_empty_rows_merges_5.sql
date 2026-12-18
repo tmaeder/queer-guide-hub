@@ -101,6 +101,40 @@ begin
     -- Two primary junction rows on one tag violate
     -- tag_category_assignments_one_primary_per_tag; demote the loser's first.
     update tag_category_assignments set is_primary = false where tag_id = v_src and is_primary;
+    -- A 'broader' edge on the loser that would close a cycle once it is
+    -- repointed to the target. merge_tag_repoint_relations already drops the
+    -- self-relation, but its cycle guard tests the opposite direction, so
+    -- trg_tag_relations_no_cycle then aborts the whole migration (this is what
+    -- stopped part 3 on 2026-12-18: nipple-piercing -> piercings would have
+    -- become body-modification -> piercings while piercings -> body-modification
+    -- exists). The edge alias is tr, not r: r is this loop's record and would
+    -- shadow it. Outgoing loser -> T closes a cycle when the target is an
+    -- ancestor of T; incoming S -> loser closes one when S is an ancestor of
+    -- the target.
+    delete from tag_relations d
+    where d.relation_type = 'broader'
+      and d.source_tag_id = v_src
+      and d.target_tag_id <> v_tgt
+      and exists (
+        with recursive up(id) as (
+          select d.target_tag_id
+          union
+          select tr.target_tag_id from tag_relations tr join up on tr.source_tag_id = up.id
+          where tr.relation_type = 'broader'
+        )
+        select 1 from up where up.id = v_tgt);
+    delete from tag_relations d
+    where d.relation_type = 'broader'
+      and d.target_tag_id = v_src
+      and d.source_tag_id <> v_tgt
+      and exists (
+        with recursive up(id) as (
+          select v_tgt
+          union
+          select tr.target_tag_id from tag_relations tr join up on tr.source_tag_id = up.id
+          where tr.relation_type = 'broader'
+        )
+        select 1 from up where up.id = d.source_tag_id);
     perform public.merge_tag_concept(v_tgt, v_src, 'migration:99991797572541', 'glossary-empty-rows-2026-12-18');
   end loop;
 end
