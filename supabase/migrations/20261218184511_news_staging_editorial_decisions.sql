@@ -1,17 +1,35 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+-- News staging: owner's editorial decision on the last 11 stuck approved rows.
+-- Owner decision 2026-12-18.
 --
--- Applied to prod as version 20261218184511 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
+-- These rows were bulk-approved but held by the quality check, had no article,
+-- and were not in the news-quality inbox, so nobody would ever decide them.
 --
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
+-- Rejected (7): podcast promos, show announcements and short episode notes.
+--   373e9e5e CARAVAN Season 2 Update + Introducing: ROGUE RUNNERS
+--   568fde23 Introducing: Remarkable Providences
+--   4fd8fce6 Pride Month Announcements: New Merch, new episodes, new Homestead!
+--   ec19c480 ANATHEMA: New Show Announcement & Call for Artists
+--   1b3307bc 1.6 Wayfaring Stranger
+--   88bd689a 1.7 God's Gonna Cut You Down
+--   c6a0c341 1.10 Ring of Fire
 --
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
+-- Published (4): stories and an interview.
+--   48df4772 NFL players are dressing 'gayer' ...
+--   b6439a1d Has straight guy glute-maxxing ruined butts? ...
+--   8d7052e6 Sibling Watchery: Drag Race All Stars S11 E3
+--   4788bdee "Getting 'Bravo Dyke' Out There" w/ Kayla Kumari Upadhyaya
+-- Each is committed through commit_news_staging_item (the single-row human
+-- commit), then set the way an inbox approval sets it plus what an approval
+-- alone cannot: quality_status 'passed', blocked reasons cleared and
+-- seo_indexable true. news_enforce_seo_indexable only restores indexability
+-- when no blocked reason remains, and these carried low_relevance /
+-- advertorial / truncated_body / entity_links_pending_review flags. The
+-- cleared reasons are kept under quality_decision.human_override.
+--
+-- Two of the four had a newsletter sign-up line ("Subscribe to our Newsletter
+-- today") pasted mid-article, which guard_news_text_hygiene treats as dirty and
+-- would demote straight back to review. That exact phrase is removed from the
+-- staging text before commit; nothing else in the text changes.
 set local lock_timeout = '5s';
 
 create temp table _news_decisions (sid uuid primary key, decision text not null) on commit drop;
@@ -93,4 +111,4 @@ begin
      and s.review_status in ('auto','approved') and s.ai_validation_status = 'approved'
      and s.created_at < '2026-12-01';  -- fresh rows pass through this state normally
   if v_left <> 0 then raise exception '% old approved news rows still pending', v_left; end if;
-end $verify$;;
+end $verify$;

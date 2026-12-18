@@ -1,17 +1,6 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261218192653 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
+-- marketplace_staging_stall_resolution: at 40 rows, 3 of 42 runs took over 90s
+-- and the slowest 103s of its 110s (new-listing commits cost ~1.1s each).
+-- 30 rows every 3 minutes keeps a run near 75s.
 update public.admin_automations
    set action = jsonb_set(action, '{command}', to_jsonb('set statement_timeout=''110s''; select api_private.resolve_marketplace_staging_stalls(30,false);'::text))
  where slug = 'marketplace_staging_stall_resolution';
@@ -26,4 +15,4 @@ begin
                    and j.schedule = a.schedule and j.command like '%resolve_marketplace_staging_stalls(30,false)%') then
     raise exception 'recurring job missing or out of step with its registry row';
   end if;
-end $verify$;;
+end $verify$;
