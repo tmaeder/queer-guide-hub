@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   mutateRpc: vi.fn(),
   from: vi.fn(),
   pickEntities: vi.fn(),
+  getSession: vi.fn(),
 }));
 vi.mock('@/lib/guidePickAdapters', () => ({ fetchPickEntities: mocks.pickEntities }));
 vi.mock('@/hooks/useAuth', () => ({
@@ -18,12 +19,14 @@ vi.mock('@/integrations/supabase/untyped', () => ({
   untypedRpc: mocks.mutateRpc,
   untypedFrom: mocks.from,
 }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { auth: { getSession: mocks.getSession } },
+}));
 vi.mock('@/hooks/useSearchIntelligence', () => ({
   callSearchIntelligence: vi.fn(),
   createTagFromProposal: vi.fn(),
 }));
 import {
-  prefetchAdminReviewLanding,
   useAdminReview,
   useAdminReviewSummary,
   useReviewMachineActivity,
@@ -32,6 +35,8 @@ import {
   type ReviewItem,
 } from '../useAdminReview';
 import { useReviewProposalGroup } from '../useReviewProposalGroup';
+import { prefetchInitialReviewLanding } from '@/initialRoute';
+import { getAppQueryClient } from '@/utils/queryOptimizations';
 
 function Wrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -42,16 +47,39 @@ function Wrapper({ children }: { children: ReactNode }) {
 describe('review requests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getAppQueryClient().clear();
     sessionStorage.clear();
   });
   afterEach(() => vi.useRealTimers());
-  it('shares the prefetched landing request with the mounted queue', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  it.each([
+    ['/admin/content', ''],
+    ['/admin', '?scope=ready'],
+    ['/admin', '?view=automation'],
+  ])('skips entry prefetch for %s%s', async (pathname, search) => {
+    await prefetchInitialReviewLanding(pathname, search);
+    expect(mocks.getSession).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('skips a session that still needs MFA', async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'staff', factors: [{ status: 'verified' }] } } },
+      error: null,
+    });
+    await prefetchInitialReviewLanding('/admin', '');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('shares the entry-prefetched landing request with the mounted queue', async () => {
+    const client = getAppQueryClient();
     const page = { items: [], sources: [], total: 0, updated_at: '2026-12-16T00:00:00Z' };
+    mocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'staff' } } },
+      error: null,
+    });
     mocks.rpc.mockReturnValue({
       abortSignal: vi.fn().mockResolvedValue({ data: page, error: null }),
     });
-    const prefetch = prefetchAdminReviewLanding(client, 'staff');
+    const prefetch = prefetchInitialReviewLanding('/admin', '');
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(1));
     const { result } = renderHook(
       () => useAdminReview({ queues: null, search: '', scope: 'human', sort: 'priority', page: 1 }),
       {

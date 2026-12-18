@@ -1,5 +1,6 @@
 import type { Env } from "./index";
 import { PUBLIC_COLLECTION } from "./typesense";
+import { advancedDocument } from "./typesenseStructured";
 
 interface Change {
 	revision: string;
@@ -36,6 +37,7 @@ export async function syncTypesense(env: Env) {
 			if (document?.type === "city") {
 				document.city_key = document.title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 			}
+			if (document) advancedDocument(document);
 			return JSON.stringify(document).replace(/[^\x20-\x7e]/g, (char) =>
 				"\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
 		}).join("\n");
