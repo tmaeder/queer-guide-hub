@@ -131,6 +131,24 @@ describe('empty glossary rows: merges', () => {
         expect(move).toBeLessThan(sql.indexOf('do $merge$'));
       });
 
+      it('drops loser broader edges that would close a cycle, before merging', () => {
+        // Parts 1 and 2 applied before this guard existed; part 3 aborted on
+        // nipple-piercing -> piercings becoming body-modification -> piercings.
+        if (f < '99991797572539') return;
+        const loop = sql.slice(sql.indexOf('do $merge$'), sql.indexOf('$merge$;'));
+        const merge = loop.indexOf('perform public.merge_tag_concept');
+        const out = loop.indexOf('and d.source_tag_id = v_src\n      and d.target_tag_id <> v_tgt');
+        const inc = loop.indexOf('and d.target_tag_id = v_src\n      and d.source_tag_id <> v_tgt');
+        expect(out, 'outgoing guard').toBeGreaterThan(-1);
+        expect(inc, 'incoming guard').toBeGreaterThan(-1);
+        expect(out).toBeLessThan(merge);
+        expect(inc).toBeLessThan(merge);
+        expect(loop).toMatch(/select 1 from up where up\.id = v_tgt\);/);
+        expect(loop).toMatch(/select 1 from up where up\.id = d\.source_tag_id\);/);
+        // r is the loop record; an edge alias named r would shadow it (42703).
+        expect(loop).not.toMatch(/tag_relations r\b/);
+      });
+
       it('realigns the redirect sequence before merging', () => {
         const seq = sql.indexOf("select setval('public.tag_slug_redirects_id_seq'");
         expect(seq).toBeGreaterThan(-1);
