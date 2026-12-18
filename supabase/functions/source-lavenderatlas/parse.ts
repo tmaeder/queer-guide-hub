@@ -11,7 +11,7 @@ function ast(value: unknown): Ast {
 }
 
 /** Interpret data literals, never eval upstream JavaScript or call its functions. */
-export function pageData(html: string): SourceRecord[] {
+function pageData(html: string): SourceRecord[] {
   if (html.length > MAX_BYTES) throw new Error('Lavender Atlas page exceeds size limit')
   const offset = html.lastIndexOf('data: [')
   if (offset < 0) throw new Error('Lavender Atlas page data missing (layout or upstream error)')

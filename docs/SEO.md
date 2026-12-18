@@ -163,7 +163,6 @@ Both were fixed; the reasoning matters more than the fix.
 **When measuring title/description length, decode HTML entities first.** `functions/_lib/detail.ts` truncates to `MAX_DESC` and *then* escapes, so each `"` becomes `&quot;` and adds 5 raw characters. `/city/salinas-us-fre8j` reads 163 raw and **153 rendered** — it is correct, and the first version of this check reported it as a defect. Google measures the rendered text. Do not "fix" the truncation to satisfy a raw-byte ruler.
 
 Note the sitemap index's own `<lastmod>` is **generation time, not data time** — all entries read today's date, including sitemaps whose content is months old. It is not a freshness signal.
-| `search-console-report.yml` | Manual notice only | Reporting moved to a private repository. This public workflow has no Google credentials and cannot publish analytics. |
 
 Search Console reporting is configured in the private `tmaeder/queer-guide-seo-reports` repository. Weekly workflow runs Mondays at 08:00 UTC with keyless read-only Google authentication. Reports, query data, page metrics and analysis remain private. Do not copy them into this public repository or its Actions logs.
 
@@ -181,7 +180,7 @@ All workflows accept a `workflow_dispatch` invocation so you can run them on dem
    gh secret set SEARCH_CONSOLE_PROPERTY --body 'sc-domain:queer.guide'
    ```
    Pasting is what flattens the `\n` escapes inside `private_key`, and the resulting failure is an opaque OpenSSL `DECODER routines::unsupported`.
-4. `gh workflow run search-console-report.yml` for an immediate first report instead of waiting for Monday. It writes `reports/seo-weekly-YYYY-WW.md` and commits it itself.
+4. Run the private repository's report workflow for an immediate first report instead of waiting for Monday. (The public `search-console-report.yml` stub, which only echoed this notice, was removed on 2026-12-18.)
 
 **The report window ends three days ago, deliberately.** Search Console's Performance data lands 2–3 days late, so a window running through *today* spends roughly three of its seven days on days that return nothing — the report stays truthful but silently describes about four days, and week-on-week comparisons run low by a varying amount. `LAG_DAYS` (default 3) shifts the whole window back; `LOOKBACK_DAYS` (default 7) sets its width.
 

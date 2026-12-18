@@ -113,7 +113,7 @@ export const StaySchema = z.object({
 export type Stay = z.infer<typeof StaySchema>;
 
 // ─── Source Raw Entity (intermediate) ───────────────────────────
-export const SourceRawEntitySchema = z.object({
+const SourceRawEntitySchema = z.object({
   source_name: SourceName,
   source_id: z.string(),
   entity_type: EntityType,

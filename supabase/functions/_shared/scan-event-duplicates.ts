@@ -12,7 +12,7 @@
 // Pure (no Deno/network) so it is unit-testable; the caller fetches the dates.
 
 /** Candidates more than this far from the scanned start are a different night. */
-export const DUPLICATE_WINDOW_MS = 36 * 60 * 60 * 1000
+const DUPLICATE_WINDOW_MS = 36 * 60 * 60 * 1000
 
 export interface DatedCandidate {
   id: string

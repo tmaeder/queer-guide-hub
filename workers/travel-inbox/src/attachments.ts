@@ -14,7 +14,7 @@
  * sandbox, owner-only expiring links) are the controls instead.
  */
 
-export const ATTACHMENT_TYPES: Record<string, string> = {
+const ATTACHMENT_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -59,7 +59,7 @@ export interface StorePlan {
   filename: string;
 }
 
-export function toBytes(content: InboundAttachment['content']): Uint8Array {
+function toBytes(content: InboundAttachment['content']): Uint8Array {
   if (typeof content === 'string') return new TextEncoder().encode(content);
   return content instanceof Uint8Array ? content : new Uint8Array(content);
 }
