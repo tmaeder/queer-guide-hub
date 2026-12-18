@@ -1,17 +1,22 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+-- News staging: close approved re-fetches of articles that already exist.
+-- Owner decision 2026-12-18.
 --
--- Applied to prod as version 20261218183321 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
+-- 116 approved news staging rows sat uncommitted (oldest 2026-09-12). 105 of
+-- them are later re-fetches of an article that was already published or
+-- judged: in every case the article predates the row. commit_news_staging_batch
+-- refuses them on purpose (RULE 2: re-committing would overwrite the live
+-- article's quality verdict with the row's stale one), and nothing else ever
+-- closes them. Almost all were approved by a bulk "high-confidence approve"
+-- action, which clears the staging gate but is not a quality decision.
 --
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
+-- Each row is linked to its article and closed as 'skipped', the disposition
+-- the pipeline already uses for a row whose article existed. The article is not
+-- touched: its quality verdict and indexability stay exactly as they are
+-- (at the time of writing 44 passed and indexable, 61 rejected or deindexed).
+-- Every change writes an ingestion_events row with the prior values.
 --
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
+-- Not touched: the 11 approved rows with no article yet. The quality check
+-- holds them for review and publishing them is an editorial decision.
 set local lock_timeout = '5s';
 
 create temp table _news_refetch on commit drop as
@@ -62,4 +67,4 @@ begin
   select count(*) into v_moved from _news_refetch r join public.news_articles a on a.id = r.aid
    where a.quality_status is distinct from r.live_qs or a.seo_indexable is distinct from r.live_idx;
   if v_moved <> 0 then raise exception 'P2: % linked articles changed', v_moved; end if;
-end $verify$;;
+end $verify$;

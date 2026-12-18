@@ -1,19 +1,9 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
---
--- Applied to prod as version 20261218133835 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
---
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
---
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
 -- Observance links: a title that names the day, or a dated description that
 -- names it, is enough. Owner decision 2026-12-18.
+--
+-- Applied live as 20261218133835. Rows it resolved carry
+-- evidence.resolved_by = 'migration:99991797600803', the version allocated
+-- before apply_migration stamped its own.
 --
 -- Until now both linkers linked only when the TITLE named the observance AND
 -- the item fell inside the observance window. Everything else went to
@@ -210,4 +200,3 @@ begin
     raise exception 'P4: a qualified title (a different observance) is linked';
   end if;
 end $verify$;
-;
