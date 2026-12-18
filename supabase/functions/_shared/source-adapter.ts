@@ -123,6 +123,21 @@ export interface NormalizedItem {
     postal_code?: string
     state?: string
     timezone?: string
+    /**
+     * The street address in parts, when the source has them separately
+     * (OSM addr:street / addr:housenumber, JSON-LD PostalAddress).
+     *
+     * Added 2026-12-18 with venues.street / house_number / address_extra
+     * (migration 99991797623664). `address` stays the free-text line; these
+     * let the venue page print the address in the country's own order.
+     * Emit them only when the source delivers them as separate fields — never
+     * split a free-text line here. Committed to a venue only when the venue's
+     * stored address is this same text (trg_staging_venue_address_parts).
+     */
+    street?: string
+    house_number?: string
+    /** Floor, unit, suite (OSM addr:unit / addr:floor). */
+    address_extra?: string
   }
   dates?: {
     start?: string
