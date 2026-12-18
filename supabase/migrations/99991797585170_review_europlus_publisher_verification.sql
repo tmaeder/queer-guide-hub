@@ -109,10 +109,10 @@ begin
   or not api_private.jev_staging_source_allowed('europlus-fetish-calendar','organization')
   or api_private.jev_staging_source_allowed('europlus-fetish-calendar','venue')
  then raise exception 'P1 failed: source allowlist'; end if;
- if position('approve_publisher_verified' in pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure)) = 0
-  or position('europlus_city_placeholder' in pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure)) = 0
+ if position('approve_publisher_verified' in regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+  or position('europlus_city_placeholder' in regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
  then raise exception 'P2 failed: jev_context not patched'; end if;
- if position('europlus_publisher_verified:v1' in pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure)) = 0
+ if position('europlus_publisher_verified:v1' in regexp_replace(pg_get_functiondef('api_private.jev_apply(public.admin_review_cases,jsonb,jsonb,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
  then raise exception 'P3 failed: jev_apply not patched'; end if;
  if exists(select 1 from public.admin_review_automation_jobs j join public.admin_review_cases c on c.id=j.case_id
    join public.ingestion_staging s on s.id=(c.item->>'id')::uuid

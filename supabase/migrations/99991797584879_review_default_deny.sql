@@ -128,7 +128,7 @@ declare v jsonb;
 begin
  v := api_private.run_review_default_deny(20, true);
  if v->>'dry_run' is distinct from 'true' or (v->>'closed') is null then raise exception 'P1 failed: dry run did not report: %', v; end if;
- if position('human_only' in pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure)) = 0
+ if position('human_only' in regexp_replace(pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
  then raise exception 'P2 failed: human-only exclusion missing'; end if;
 end $verify$;
 reset lock_timeout;

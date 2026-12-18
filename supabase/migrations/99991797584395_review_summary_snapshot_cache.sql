@@ -137,9 +137,9 @@ where a.slug='review_europlus_city_placeholders';
 do $verify$
 declare v jsonb; v_live jsonb;
 begin
- if position('review_grouped_snapshot_rows' in pg_get_functiondef('api_private.compute_review_grouped_summary()'::regprocedure)) = 0
+ if position('review_grouped_snapshot_rows' in regexp_replace(pg_get_functiondef('api_private.compute_review_grouped_summary()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
  then raise exception 'P1 failed: compute does not read the snapshot'; end if;
- if position('admin_review_grouped_worklist' in pg_get_functiondef('api_private.compute_review_grouped_summary()'::regprocedure)) > 0
+ if position('admin_review_grouped_worklist' in regexp_replace(pg_get_functiondef('api_private.compute_review_grouped_summary()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0
  then raise exception 'P2 failed: compute still reads the live grouped view'; end if;
  v := api_private.refresh_review_summary_cache();
  if not (v ? 'admin') then raise exception 'P3 failed: admin summary not cached: %', v; end if;
