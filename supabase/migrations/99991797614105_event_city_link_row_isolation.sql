@@ -86,7 +86,8 @@ $restore$;
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.run_event_city_link(integer,boolean)'::regprocedure);
+  -- comments stripped: the body quotes nothing, but a comment must never satisfy a check
+  v_src text := regexp_replace(pg_get_functiondef('public.run_event_city_link(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('location_conflict' in v_src) = 0 or position('exception when others' in v_src) = 0 then
     raise exception 'P1 failed: run_event_city_link does not isolate rows';

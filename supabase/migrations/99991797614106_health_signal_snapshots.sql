@@ -218,7 +218,7 @@ grant execute on function public.automation_unscheduled() to service_role;
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.event_geo_derivation_signals()'::regprocedure);
+  v_src text := regexp_replace(pg_get_functiondef('public.event_geo_derivation_signals()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('retracted_coords' in v_src) = 0 or position('and not retracted' in v_src) = 0 then
     raise exception 'P1 failed: event_geo_derivation_signals still counts retracted rows as stuck';

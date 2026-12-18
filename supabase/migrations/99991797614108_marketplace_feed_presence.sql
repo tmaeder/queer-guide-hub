@@ -219,8 +219,8 @@ begin
                       where first_present_at < now() - interval '60 days') then
     raise exception 'P1 failed: absent sweep would demote listings with no trusted presence history';
   end if;
-  if position('recheck' in pg_get_functiondef(
-       'public.marketplace_claim_link_checks(integer,integer,uuid)'::regprocedure)) = 0 then
+  if position('recheck' in regexp_replace(pg_get_functiondef(
+       'public.marketplace_claim_link_checks(integer,integer,uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P2 failed: link-check claim does not prioritise first-strike re-checks';
   end if;
 end

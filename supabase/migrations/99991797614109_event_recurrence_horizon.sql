@@ -60,10 +60,11 @@ $check$;
 -- drop unconfirmed too. Patched with an exactly-once anchor.
 do $idx$
 declare
-  v_src text := pg_get_functiondef('public.search_documents_index_events(uuid)'::regprocedure);
-  v_a   text := $a$coalesce(e.status,'active') not in ('cancelled','completed')$a$;
+  v_src  text := pg_get_functiondef('public.search_documents_index_events(uuid)'::regprocedure);
+  v_code text := regexp_replace(pg_get_functiondef('public.search_documents_index_events(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+  v_a    text := $a$coalesce(e.status,'active') not in ('cancelled','completed')$a$;
 begin
-  if position('unconfirmed' in v_src) > 0 then return; end if;
+  if position('unconfirmed' in v_code) > 0 then return; end if;
   if (length(v_src) - length(replace(v_src, v_a, ''))) / length(v_a) <> 1 then
     raise exception 'anchor not found exactly once in search_documents_index_events';
   end if;
@@ -145,7 +146,7 @@ $cron$;
 
 do $verify$
 begin
-  if position('unconfirmed' in pg_get_functiondef('public.search_documents_index_events(uuid)'::regprocedure)) = 0 then
+  if position('unconfirmed' in regexp_replace(pg_get_functiondef('public.search_documents_index_events(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: the search indexer would still publish unconfirmed events';
   end if;
   if not exists (select 1 from pg_constraint where conname = 'events_status_check'
