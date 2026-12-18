@@ -158,9 +158,9 @@ describe('TagPhotoEditor', () => {
   });
 });
 
-describe('migration 99991797618464', () => {
+describe('migration 99991797633629', () => {
   const sql = readFileSync(
-    resolve(__dirname, '../../../../supabase/migrations/99991797618464_tag_photo_editor.sql'),
+    resolve(__dirname, '../../../../supabase/migrations/99991797633629_tag_photo_editor.sql'),
     'utf8',
   )
     .split('\n')

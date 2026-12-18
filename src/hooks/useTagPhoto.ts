@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 /**
  * A glossary entry's photo, for the editor.
  *
- * Writes go through `tag_image_admin_set` (migration 99991797618464): an
+ * Writes go through `tag_image_admin_set` (migration 99991797633629): an
  * admin-only RPC that attributes the change to the signed-in person and writes
  * through `enforce_tag_image_contract`, which refuses a photo without https,
  * licence, attribution, source or alt text. A direct `.update()` cannot do this
