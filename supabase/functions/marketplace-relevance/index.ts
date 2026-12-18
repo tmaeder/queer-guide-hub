@@ -5,6 +5,7 @@ import { readRelevanceResult, relevanceDisposition, buildLegacyRelevanceUserProm
 import { classifyPublicProduct, JEV_RELEVANCE_PILOT_SOURCES } from './jev.ts'
 import { projectPublicSource } from '../_shared/jev-pipeline-judgments.ts'
 import { JevBudgetDeferred, JevBudgetError, JevProviderError } from '../_shared/jev-client.ts'
+import { runLegacyReclassify } from './reclassify.ts'
 
 const SYSTEM_PROMPT = `You are a data quality validator for queer.guide marketplace.
 Assess whether a product is relevant to the LGBTQ+ community.
@@ -97,6 +98,24 @@ Deno.serve(async (req) => {
     if (![trustSources, aggregatorSources, sourceNames].every(values => Array.isArray(values) && values.every(value => typeof value === 'string' && value.length > 0 && value.length <= 120))) return errorResponse('Invalid relevance source configuration', 400, req)
     const trustScore = Number(body.trust_score ?? 0.75) // > 0.60 so marketplace_prune_candidates() won't sweep them
     if (![threshold, aggregatorThreshold, trustScore].every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1)) return errorResponse('Invalid relevance thresholds', 400, req)
+
+    // Re-run parked legacy rows through Jev only. Separate from the normal path:
+    // no cohort, no trust stamps, no legacy LLM, and never the daily LLM cap.
+    if (body.reclassify_legacy === true) {
+      if (!jevEnabled) return jsonResponse({ success: true, items: 0, mode: 'reclassify_legacy', message: 'jev_disabled' }, 200, req)
+      const ids = body.reclassify_ids
+      if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100
+        || ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
+        return errorResponse('Invalid reclassify_ids', 400, req)
+      }
+      const maxJev = Math.min(50, Math.max(1, Math.trunc(Number(body.jev_max_attempts)) || 20))
+      const { status, body: out } = await runLegacyReclassify(supabase, {
+        ids: [...new Set(ids as string[])], maxJev, dryRun, threshold, aggregatorThreshold, aggregatorSources,
+        apiKey: Deno.env.get('JEV_API_KEY') || Deno.env.get('TYPESAFE_API_KEY') || '',
+        deadlineMs: workerStarted + 100000,
+      })
+      return jsonResponse(out, status, req)
+    }
 
     // Daily cap / circuit-breaker: this node has no per-call rate limit beyond
     // batch_size + a 200ms sleep. With the recurring registry engine now driving
