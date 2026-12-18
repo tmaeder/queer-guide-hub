@@ -103,6 +103,7 @@ import { GatedDetailFallback } from '@/components/safety/GatedDetailFallback';
 import { useGatedEntityExists } from '@/hooks/useGatedEntityExists';
 import { FollowTagButton } from '@/components/tags/FollowTagButton';
 import { AdminEditButton } from '@/components/admin/AdminEditButton';
+import { TagPhotoAdminButton } from '@/components/tags/TagPhotoAdminButton';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { TagAliasesDisplay } from '@/components/tags/TagAliasesDisplay';
 import { TagSafetyCallout } from '@/components/tags/TagSafetyCallout';
@@ -1223,6 +1224,11 @@ export default function TagDetail() {
               contentName={tag.name}
               currentData={tag as unknown as Record<string, unknown>}
               exportable
+            />
+            <TagPhotoAdminButton
+              tagId={tag.id}
+              tagName={tag.name}
+              hasPhoto={Boolean(tag.image_url)}
             />
           </div>
         }
