@@ -23,8 +23,22 @@ function mockVenue(row: Row) {
 }
 
 function postalAddress(jsonLd: string): Record<string, string> | undefined {
-  const list = [...jsonLd.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
-    const doc = JSON.parse(m[1]) as unknown;
+  // Read the JSON bodies between the tags the crawler emits. Plain string
+  // scanning, not a regex: this parses our own output and filters nothing.
+  const bodies: string[] = [];
+  const lower = jsonLd.toLowerCase();
+  let from = 0;
+  for (;;) {
+    const open = lower.indexOf('<script', from);
+    if (open < 0) break;
+    const start = lower.indexOf('>', open) + 1;
+    const end = lower.indexOf('</script', start);
+    if (start <= 0 || end < 0) break;
+    bodies.push(jsonLd.slice(start, end));
+    from = end + 1;
+  }
+  const list = bodies.flatMap((body) => {
+    const doc = JSON.parse(body) as unknown;
     return Array.isArray(doc) ? doc : [doc];
   });
   const business = list.find((d) => d && typeof d === 'object' && 'address' in d) as
