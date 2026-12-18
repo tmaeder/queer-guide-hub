@@ -2,6 +2,7 @@ import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgePhoto } from '@/components/knowledge/KnowledgeSectionIntro';
 import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
 import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
+import { showsCategoryPhotoOnTerm } from '@/config/knowledgeCategoryPhotos';
 import { knowledgeSectionForTag } from '@/config/knowledgeSections';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
@@ -436,9 +437,14 @@ export default function TagDetail() {
   const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
   const primaryCategory =
     tag?.categories?.find((category) => category.is_primary) ?? tag?.categories?.[0];
-  const categoryPhoto =
-    (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
-    KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture'];
+  // A category photo illustrates the category, not the term. On sex, kink,
+  // health and drug terms it reads as a claim about the term (green leaves on
+  // PrEP, a glass of water on ketamine), so those pages show no photo unless
+  // the term has its own.
+  const categoryPhoto = showsCategoryPhotoOnTerm(primaryCategory?.slug, isAdult)
+    ? (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
+      KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture']
+    : null;
   const showPhoto = useMemo(
     () =>
       Boolean(tag) &&
@@ -1177,9 +1183,9 @@ export default function TagDetail() {
             <div className="knowledge-flag-context">
               <TagFlagRailCard tagSlug={tag.slug} />
             </div>
-          ) : (
+          ) : categoryPhoto ? (
             <KnowledgePhoto photo={categoryPhoto} priority />
-          )
+          ) : undefined
         }
         lead={
           displayDescription ? (
