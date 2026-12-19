@@ -58,6 +58,11 @@ interface FetchOpts {
    * change on /search does not write a second search_queries row.
    */
   countKey?: string;
+  /**
+   * `false` never opts in to analytics. Instant search sends a request per
+   * pause in typing; only the query the reader settles on is a search.
+   */
+  count?: boolean;
 }
 
 /**
@@ -104,20 +109,22 @@ export function applySearchPilot(url: URL): void {
   } catch {
     // Storage can be unavailable in privacy mode.
   }
-  if (engine === 'algolia' || engine === 'typesense' || engine === 'postgres') url.searchParams.set('search_engine', engine);
+  if (engine === 'algolia' || engine === 'typesense' || engine === 'postgres')
+    url.searchParams.set('search_engine', engine);
 }
 
 export async function searchReadFetch(
   url: string,
   init: RequestInit,
-  opts: { countKey?: string } = {},
+  opts: { countKey?: string; count?: boolean } = {},
 ): Promise<Response> {
   const credentials = workerSupportsSearchSession ? 'include' : 'same-origin';
   const path = new URL(url).pathname;
-  const { countKey } = opts;
+  const { countKey, count = true } = opts;
   let headers = init.headers;
   if (
     workerSupportsSearchSession &&
+    count &&
     (path === '/' || path === '/search') &&
     analyticsAllowed() &&
     (countKey === undefined || countKey !== lastCountedSearch)
@@ -161,7 +168,13 @@ export async function searchFetch<T>(
   body: unknown,
   opts: FetchOpts = {},
 ): Promise<T> {
-  const { timeoutMs = 10_000, retryOnTimeout = true, signal: externalSignal, countKey } = opts;
+  const {
+    timeoutMs = 10_000,
+    retryOnTimeout = true,
+    signal: externalSignal,
+    countKey,
+    count,
+  } = opts;
   const url = new URL(path, SEARCH_PROXY_URL);
   if (url.origin !== new URL(SEARCH_PROXY_URL).origin)
     throw new Error('Invalid search proxy origin');
@@ -186,7 +199,7 @@ export async function searchFetch<T>(
           signal: controller.signal,
           keepalive: true,
         },
-        { countKey },
+        { countKey, count },
       );
     } catch (err) {
       externalSignal?.throwIfAborted();
