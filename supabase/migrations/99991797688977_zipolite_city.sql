@@ -35,19 +35,26 @@
 -- unmerge_venues), and its beach-access amenity is carried over.
 -- "Playa del Amor" is a separate cove at the east end and stays its own row.
 --
--- Playa del Amor had no coordinates, and there was no row for the bar at its
--- stairs. From that bar's Google Maps listing (screenshots sent 2026-12-19):
---   - new venue "Palapa de Tony" (bar): "the first bar down the stairs to
---     Playa del Amor in Zipolite"; C. Playa del Amor, 70902 Playa Zipolite;
---     +52 951 350 8700; plus code 7675MF6R+27 -> 15.660063, -96.509312;
---     beer, cocktails, spirits and food. No queer tag: the listing carries
---     no LGBTQ+ attribute, and the beach's reputation is not the bar's.
---   - Playa del Amor gets that point as its coordinates, filled only while
---     empty. It is approximate (the bar sits at the top of the stairs to a
---     cove ~150 m long) and is stamped as such in enrichment_status.
--- Note, not changed: the Puerto Ángel city row's coordinates (15.66001,
--- -96.50928) match this point to within ~5 m, i.e. Playa del Amor rather
--- than the town of Puerto Ángel further east. Left for a separate check.
+-- Palapa de Tony (new venue), from its Google Maps listing (screenshots sent
+-- 2026-12-19): "the first bar down the stairs to Playa del Amor in
+-- Zipolite"; C. Playa del Amor, 70902 Playa Zipolite; +52 951 350 8700; plus
+-- code 7675MF6R+27 -> 15.660063, -96.509312; beer, cocktails, spirits, food.
+-- No queer tag: the listing carries no LGBTQ+ attribute, and the beach's
+-- reputation is not the bar's.
+--
+-- Playa del Amor had two live rows: 61df7cb1 (tripadvisor, no coordinates,
+-- linked to Alvarado, Veracruz) and fdecb936 (gays-cruising, geocoded to
+-- 15.66159, -96.50964, linked to Puerto Ángel, its own description saying
+-- "in Zipolite"). 173 m from the bar at its stairs. 61df7cb1 is merged into
+-- fdecb936, which is linked to Zipolite.
+--
+-- Puerto Ángel's coordinates were a beach, not the town. The row was created
+-- on 2026-10-12 by the venue geocoder (data_source nominatim-geocode) and
+-- sits at 15.66001, -96.50928: 7 m from Palapa de Tony and 180 m from Playa
+-- del Amor, 2.2 km west of the town. The gazetteer this repo already uses
+-- (dr5hn countries-states-cities, GeoNames-derived) places Puerto Ángel,
+-- Oaxaca at 15.66898, -96.49095. Corrected, guarded on the exact old value,
+-- the old point kept in field_provenance.
 --
 -- "Chizme Bar" (c2339f63) is not linked here: it is merged into ChiZme by
 -- 99991797688634.
@@ -134,17 +141,30 @@ begin
    where not exists (select 1 from public.venues
                       where slug = 'palapa-de-tony-zipolite' or phone = '+529513508700');
 
-  -- Playa del Amor: approximate coordinates, only while it has none.
+  -- Playa del Amor: two rows for one cove; keep the geocoded one.
   update public.venues
-     set latitude = 15.660063, longitude = -96.509312,
-         enrichment_status = coalesce(enrichment_status, '{}'::jsonb)
-           || jsonb_build_object('coordinates_approximate', jsonb_build_object(
-                'by', 'migration:99991797688977',
-                'reason', 'point of Palapa de Tony (plus code 7675MF6R+27), the bar at the top of the stairs to the cove',
-                'at', now()))
-   where id = '61df7cb1-7a43-4409-8ce1-161484dcde0c'
-     and latitude is null and longitude is null
+     set city_id = v_city, city = 'Zipolite'
+   where id = 'fdecb936-76c3-40e3-b28e-b61aceec5279'
+     and city_id = 'b774742d-fd43-4a3f-8ec8-cf2b827e2169'
      and duplicate_of_id is null;
+
+  if exists (select 1 from public.venues where id = 'fdecb936-76c3-40e3-b28e-b61aceec5279' and duplicate_of_id is null)
+     and exists (select 1 from public.venues where id = '61df7cb1-7a43-4409-8ce1-161484dcde0c' and duplicate_of_id is null) then
+    perform public.merge_venues('fdecb936-76c3-40e3-b28e-b61aceec5279', '61df7cb1-7a43-4409-8ce1-161484dcde0c');
+  end if;
+
+  -- Puerto Ángel: town coordinates instead of a beach point.
+  update public.cities
+     set latitude = 15.66898, longitude = -96.49095,
+         field_provenance = coalesce(field_provenance, '{}'::jsonb)
+           || jsonb_build_object('coordinates_corrected', jsonb_build_object(
+                'by', 'migration:99991797688977',
+                'from', jsonb_build_array(15.66000843, -96.50928497),
+                'source', 'dr5hn countries-states-cities (GeoNames-derived): Puerto Ángel, Oaxaca',
+                'reason', 'geocoder had stored a point on Playa del Amor, 2.2 km west of the town',
+                'at', now()))
+   where id = 'b774742d-fd43-4a3f-8ec8-cf2b827e2169'
+     and latitude = 15.66000843 and longitude = -96.50928497;
 
   -- The beach duplicate.
   if exists (select 1 from public.venues where id = 'e8d50598-5934-4700-95b4-14c0e589639b' and duplicate_of_id is null)
@@ -204,6 +224,17 @@ begin
                   where (slug = 'palapa-de-tony-zipolite' or phone = '+529513508700')
                     and duplicate_of_id is null) then
     raise exception 'zipolite: Palapa de Tony missing';
+  end if;
+
+  if exists (select 1 from public.venues where id = 'fdecb936-76c3-40e3-b28e-b61aceec5279' and duplicate_of_id is null)
+     and exists (select 1 from public.venues where id = '61df7cb1-7a43-4409-8ce1-161484dcde0c' and duplicate_of_id is null) then
+    raise exception 'zipolite: Playa del Amor duplicate still live';
+  end if;
+
+  if exists (select 1 from public.cities
+              where id = 'b774742d-fd43-4a3f-8ec8-cf2b827e2169'
+                and latitude = 15.66000843 and longitude = -96.50928497) then
+    raise exception 'zipolite: Puerto Ángel still on the beach point';
   end if;
 
   if exists (select 1 from public.venues
