@@ -172,6 +172,24 @@ describe("NAS Typesense pilot", () => {
 		expect(degraded).not.toHaveProperty("facetStats");
 	});
 
+	it("retries a rejected structured search as a plain Typesense search, but not a filtered or timed-out one", async () => {
+		const bodies: Record<string, unknown>[] = [];
+		const fetchNas = vi.fn(async (_url: string, options: RequestInit) => {
+			const { searches } = JSON.parse(String(options.body));
+			bodies.push(searches[0]);
+			if (searches[0].synonym_sets) return new Response("synonym set not found", { status: 404 });
+			return Response.json({ results: searches.map(() => ({ hits: [], found: 0 })) });
+		});
+		const nas = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const target = { key: "k", collection: PUBLIC_COLLECTION, structured: true, tuned: true };
+		await expect(typesenseSearch(nas, target, "sauna", ["venue"], {}, 10, 0, false, 3)).resolves.toBeNull();
+		expect(bodies[0]).toHaveProperty("synonym_sets");
+		expect(bodies[1]).not.toHaveProperty("synonym_sets");
+		// A geo filter only structured mode can express must not be silently dropped.
+		await expect(typesenseSearch(nas, target, "sauna", ["venue"], { lat: 52.5, lng: 13.4, radius: 5 }, 10, 0, false, 3))
+			.rejects.toThrow("Typesense HTTP 404");
+	});
+
 	it("drops hits the snapshot has not caught up with instead of failing the search", async () => {
 		const stale = `venue:${"0".repeat(8)}-0000-0000-0000-000000000002`;
 		const fetchNas = vi.fn(async () => Response.json({ results: [{ found: 2, hits: [

@@ -1,7 +1,7 @@
 import type { Env } from "./index";
 import { GROUP_TYPES } from "./grouping";
 import type { ValidatedFilters } from "./validation";
-import { dropUnavailableHits, formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
+import { dropUnavailableHits, formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, supportsPilotFilters, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
 import { structuredCountries, structuredFacets, structuredFilters, structuredSort, structuredSynonyms, structuredWeights } from "./typesenseStructured";
 
 export const PUBLIC_COLLECTION = "queer_guide_public_v1";
@@ -198,6 +198,24 @@ function rangeStats(stats?: Record<string, { min: number; max: number }>) {
 }
 
 export async function typesenseSearch(
+	env: Env, target: TypesenseTarget, query: string, types: string[], filters: ValidatedFilters,
+	hitsPerPage: number, page: number, grouped: boolean, perType: number,
+): ReturnType<typeof structuredOrPlain> {
+	try {
+		return await structuredOrPlain(env, target, query, types, filters, hitsPerPage, page, grouped, perType);
+	} catch (error) {
+		// Structured mode reads fields and synonym sets the collection must
+		// declare. If Typesense rejects the request (HTTP 4xx), answer with the
+		// plain Typesense query when it can express the same filters, rather
+		// than falling to the much slower Postgres path. Timeouts are not retried.
+		const rejected = error instanceof Error && /^Typesense HTTP 4\d\d/.test(error.message);
+		if (!target.structured || !rejected || query === "*" || !supportsPilotFilters(filters, hitsPerPage, page)) throw error;
+		console.warn("typesense structured search rejected; retrying plain", error.message);
+		return structuredOrPlain(env, { ...target, structured: false }, query, types, filters, hitsPerPage, page, grouped, perType);
+	}
+}
+
+async function structuredOrPlain(
 	env: Env, target: TypesenseTarget, query: string, types: string[], filters: ValidatedFilters,
 	hitsPerPage: number, page: number, grouped: boolean, perType: number,
 ) {
