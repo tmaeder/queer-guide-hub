@@ -189,9 +189,10 @@ queries return 503 when the NAS cannot execute them.
   each step is safe to stop after.
   1. On a machine that reaches the NAS:
      `TYPESENSE_URL=… TYPESENSE_ADMIN_KEY=… TYPESENSE_MEMBER_KEY_FILE=./member-key.txt node workers/search-proxy/setup-typesense-members.mjs`.
-     It declares `safety_gated`, proves `safety_gated:!=true` still returns
-     every document, and writes a search-only member key to the file (0600,
-     never printed). If the proof fails it stops: do not continue.
+     It declares `safety_gated`, makes the price/date range fields facetable
+     (price slider bounds; drop + re-add, blocks writes ~1 min per 100k docs),
+     proves `safety_gated:!=true` still returns every document, and writes a
+     search-only member key to the file (0600, never printed). If the proof fails it stops: do not continue.
   2. Set `TYPESENSE_GATED_FIELD = "1"` in `wrangler.toml` and deploy.
      Anonymous Typesense searches now add `safety_gated:!=true`; results do not
      change yet, because the index holds no gated rows.

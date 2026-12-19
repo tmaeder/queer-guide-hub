@@ -8,11 +8,18 @@
 // 2. Proves the anonymous filter `safety_gated:!=true` keeps every document
 //    that has no value yet: it must return exactly as many documents as an
 //    unfiltered search. If not, it stops before anything else changes.
-// 3. Creates a search-only key for the public collection and writes it to
+// 3. Makes the price/date range fields facetable (search_price_low,
+//    search_price_high, search_start) so the search page gets facet_stats for
+//    its price slider. A field cannot be switched to facet in place: it is
+//    dropped and re-added with its own type, and Typesense re-indexes the
+//    stored values. That blocks writes to the collection while it runs (about
+//    a minute per 100k documents); the worker sync retries afterwards.
+// 4. Creates a search-only key for the public collection and writes it to
 //    TYPESENSE_MEMBER_KEY_FILE (mode 0600, never printed). Skipped when the
 //    variable is unset.
 //
-// Run with `--check` to repeat step 2 and report how many gated documents the
+// Run with `--check` to repeat step 2 (and report which range fields are
+// facetable) and report how many gated documents the
 // index holds (after typesense_set_include_gated(true) and the sync drain).
 import { writeFile } from 'node:fs/promises';
 
@@ -44,6 +51,24 @@ if (!declared) {
     fields: [{ name: 'safety_gated', type: 'bool', optional: true }],
   });
   console.log('declared safety_gated');
+}
+
+const RANGE_FIELDS = ['search_price_low', 'search_price_high', 'search_start'];
+const fields = (await typesense(`/collections/${COLLECTION}`)).fields;
+const notFacetable = RANGE_FIELDS.filter((name) => fields.some((field) => field.name === name && !field.facet));
+const missing = RANGE_FIELDS.filter((name) => !fields.some((field) => field.name === name));
+if (missing.length) console.warn(`range fields not declared, skipped: ${missing.join(', ')}`);
+if (notFacetable.length && !checkOnly) {
+  const started = Date.now();
+  await typesense(`/collections/${COLLECTION}`, 'PATCH', {
+    fields: notFacetable.flatMap((name) => {
+      const { name: _name, ...current } = fields.find((field) => field.name === name);
+      return [{ name, drop: true }, { ...current, name, facet: true }];
+    }),
+  });
+  console.log(`made facetable: ${notFacetable.join(', ')} (${Math.round((Date.now() - started) / 1000)}s)`);
+} else {
+  console.log(JSON.stringify({ range_fields_not_facetable: notFacetable }));
 }
 
 const [total, anonymous, gated] = await Promise.all([
