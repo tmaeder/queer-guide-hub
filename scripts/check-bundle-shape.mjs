@@ -187,8 +187,13 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 // `settings` left the core except for the ~2KB of `trips` keys startup modules
 // render (src/i18n/coreNamespaces.ts). Measured: 564KB raw / 148KB Brotli
 // (app-startup 526/136 + en-core 37/11).
-const STARTUP_RAW_KB = 620;
-const STARTUP_BROTLI_KB = 160;
+// Lowered 620 -> 560KB raw and 160 -> 145KB Brotli later that day: the
+// trip-intent dialogs, the search filter panel (and its date picker), the
+// audio player bar and the message-key code now load on demand
+// (src/test/__tests__/startupLazyModules.test.ts). Measured: 502KB raw /
+// 134KB Brotli (app-startup 466/123 + en-core 36/11).
+const STARTUP_RAW_KB = 560;
+const STARTUP_BROTLI_KB = 145;
 {
   const startupFiles = files.filter((name) => /^(?:app-startup|en-core)-.*\.js$/.test(name));
   if (!startupFiles.some((name) => name.startsWith('app-startup-'))) {

@@ -16,8 +16,8 @@
  *
  * An entry is a whole namespace or a dotted path into one. Use a path when the
  * startup graph needs only a corner of a large namespace: `trips` (30 KB) and
- * `settings` (34 KB) were core whole for ~2 KB of keys the trip bar, the
- * create/add-to-trip dialogs and the trip phase labels render. The rest of the
+ * `settings` (34 KB) were core whole for a few keys; what remains is what the
+ * trip bar, trip titles and trip phase labels render. The rest of the
  * namespace is deferred and merged in when `en-strings` arrives.
  *
  * `src/i18n/__tests__/coreNamespaces.test.ts` walks that graph and fails when a
@@ -43,16 +43,11 @@ export const CORE_EN_KEYS = [
   'status',
   'theme',
   // Partial namespaces: only the keys startup modules render.
-  'trips.addPlace.unassigned', // AddToTripDialog
-  'trips.addTo', // AddToTripDialog
   'trips.capture.unscheduled', // TripContextBar
   'trips.contextBar', // TripContextBar
-  'trips.dialog.create', // CreateTripDialog, CityCountryAutocomplete, tripTitle
+  'trips.dialog.create.defaultTitle', // tripTitle
   'trips.phase', // tripPhase
   'trips.tabs.reservations', // TripContextBar
-  'trips.toast.created', // CreateTripDialog
-  'trips.toast.createdDescription', // CreateTripDialog
-  'trips.toast.error', // CreateTripDialog
   'trips.today.title', // TripContextBar
   'trips.workspace.keepPlanning', // TripContextBar
   'trips.workspace.memories', // TripContextBar

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AudioMiniBar } from '@/components/audio/AudioMiniBar';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazyOptional } from '@/utils/lazyRetry';
 import {
   AudioPlayerContext,
   RATES,
@@ -8,6 +8,9 @@ import {
   type AudioPlayerValue,
   type AudioTrack,
 } from '@/hooks/audioPlayerContext';
+
+// The player bar's code loads with the first track, not with every page.
+const AudioMiniBar = lazyOptional(() => import('@/components/audio/AudioMiniBar'));
 
 /**
  * The one audio element in the application.
@@ -363,7 +366,11 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
           setError(classifyError(e.currentTarget.error?.code));
         }}
       />
-      <AudioMiniBar />
+      {current && (
+        <Suspense fallback={null}>
+          <AudioMiniBar />
+        </Suspense>
+      )}
     </AudioPlayerContext.Provider>
   );
 }
