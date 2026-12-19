@@ -219,7 +219,7 @@ const ClaimInvitation = lazyRetry(() => import('./pages/ClaimInvitation'));
 const HandleOrNotFound = lazyRetry(() => import('./pages/social/HandleOrNotFound'));
 const PostDetail = lazyRetry(() => import('./pages/social/PostDetail'));
 const BlueskyCallback = lazyRetry(() => import('./pages/social/BlueskyCallback'));
-const SearchResults = lazyRetry(() => import('./pages/SearchResults'));
+const SearchResults = lazyRetry(() => import('./pages/search/SearchPage'));
 const TripWorkspace = lazyRetry(() => import('./pages/trips/TripWorkspace'));
 const SharedTripPage = lazyRetry(() => import('./pages/trips/SharedTripPage'));
 const TripSubrouteRedirect = lazyRetry(() => import('./pages/trips/TripSubrouteRedirect'));
