@@ -1,17 +1,38 @@
--- RECOVERED FROM PROD BY scripts/recover-migration-drift.mjs.
+-- City review queue: create the towns the content names, then relink it.
 --
--- Applied to prod as version 20261219160208 with no repo file — the signature of
--- MCP `apply_migration`, which stamps a version and commits nothing. An applied
--- version with no file fails migration-versions on every PR in the repo and
--- makes `db push` refuse to run.
+-- After 20261219151412 the 17 open city_identity cases were placeholder shells
+-- whose remaining venues name a town with no cities row (owner request
+-- 2026-12-19: create the missing towns and relink their venues).
 --
--- Reconstructed from `schema_migrations.statements`, which holds the PARSED
--- statements: trailing semicolons are stripped (re-added here) and any original
--- comment header is NOT recorded, so the reasoning that accompanied this
--- migration is lost. Verified by md5 against a server-computed digest.
+-- Eleven towns are created through city_resolve_or_create, each with its
+-- Wikidata identifier and coordinates, resolved in one WDQS query from the
+-- town's English Wikipedia article (2026-12-19):
+--   Douglas, MI Q2172413        Wilson, NC Q595348        Custer, SD Q1026175
+--   Nash, TX Q978847            Apalachicola, FL Q617392  Medora, ND Q2018799
+--   Park Rapids, MN Q1924427    Lynd, MN Q2230088
+--   Roanoke Rapids, NC Q2028322 Nong Khai Q1026138        Kamphaeng Phet Q2960445
+-- Each venue is relinked on two signals: its own city text names the town and
+-- either its coordinates sit within 13 km of the town's Wikidata point
+-- (Douglas <=2, Custer 0.4, Nash 1.2, Apalachicola 1, Medora 0.2,
+-- Wilson 12.8, Nong Khai 0.3, Kamphaeng Phet 2.2) or, with no coordinates, its
+-- state or its shell names the town's state (Park Rapids, Lynd: shell
+-- "Minnesota"; Roanoke Rapids: state North Carolina).
+-- Two rows go to cities that already exist: Night club Pleasure (Port Arthur,
+-- Texas) and the event "Carnival in Santa Cruz de Tenerife".
 --
--- Never re-run: `db push` matches on version and skips an applied one. The file
--- exists so history is complete and a rebuild from zero works.
+-- Piscataway, NJ (Q1428659) is NOT created: city_resolve_or_create refuses it
+-- (geo_proximity, ambiguous) because an existing Edison row sits 0.2 km from its
+-- Wikidata point. That guard stops a duplicate twin and is not overridden; the
+-- one Piscataway venue stays on the New Jersey shell for a person.
+--
+-- Left on their shells, no defensible town: Company Club ("Wayne", a county),
+-- Tantric Bar (a village near Sukhothai), Dao Fah and the "Chiang Mai Province"
+-- row on Chang Phuak, the Long Island events, and the St. Augustine, Rockland,
+-- Electoral Area A, Queensland and Iranian rural-district rows.
+--
+-- Shells left with no venues, events or hotels are archived by the existing
+-- run_review_autonomy_geo_nonplace job (reversible; birthplace links stay).
+-- Every relink is guarded on the row still sitting on its shell.
 set local lock_timeout = '5s';
 
 do $towns$
@@ -34,6 +55,7 @@ begin
   ) as t(name, cc, region, lat, lng, qid, venue_ids, shell_id)
   join public.countries co on co.code = t.cc
   loop
+    -- Only create a town whose venues are still on the shell.
     if not exists (select 1 from public.venues v where v.id = any(r.venue_ids) and v.city_id = r.shell_id and v.duplicate_of_id is null) then
       continue;
     end if;
@@ -58,6 +80,7 @@ begin
             jsonb_build_object('city_id', v_city, 'action', v_res.action, 'venues', r.venue_ids));
   end loop;
 
+  -- Rows whose town already exists.
   update public.venues v set city_id = 'ac3cecdf-88a9-46d3-b481-2982d17ffd29',
     enrichment_status = coalesce(v.enrichment_status, '{}'::jsonb) || jsonb_build_object('city_queue_relink', jsonb_build_object(
       'by', 'migration:99991797710000', 'from', v.city_id, 'reason', 'venue names Port Arthur, state Texas'))
@@ -72,6 +95,7 @@ end $towns$;
 
 do $verify$
 begin
+  -- P1 no named row is still on its shell.
   if exists (select 1 from public.venues v where v.duplicate_of_id is null and v.id in (
       'fabbaff5-42c5-4812-8f8b-7bd1a5731263','c6d7e9ca-4da9-4015-8f08-f3d85bf87c7a','fa8f9acb-f117-4c31-b61a-db97d6ee9319',
       '44954828-cc25-4779-a999-d57e9ccc44e8','e9126851-e96f-4dd4-9212-44c6f6a7d0d2','793e3671-18a0-4099-ab31-f1c8be7ce85d',
@@ -83,9 +107,10 @@ begin
     and v.city_id in (select id from public.cities where slug like 'tmp-%')) then
     raise exception 'P1: a relinked venue is still on a placeholder shell';
   end if;
+  -- P2 every created town carries its identifier and is not a placeholder.
   if exists (select 1 from public.cities c where c.data_source = 'migration' and c.wikidata_qid in (
       'Q2172413','Q595348','Q1026175','Q978847','Q617392','Q2018799','Q1924427','Q2230088','Q2028322','Q1026138','Q2960445')
     and (c.slug like 'tmp-%' or c.shell_status = 'placeholder' or c.latitude is null)) then
     raise exception 'P2: a created town is a placeholder';
   end if;
-end $verify$;;
+end $verify$;
