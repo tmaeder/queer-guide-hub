@@ -1,9 +1,9 @@
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
-import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
-import { KNOWLEDGE_TOPIC_MEDIA } from '@/config/knowledgeTopicMedia';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
+import { KNOWLEDGE_TOPIC_MEDIA } from '@/config/knowledgeTopicMedia';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -538,7 +538,9 @@ export default function StiGuidePage() {
         'stiGuide.intro',
         'How infections spread during unprotected sex, when a test can detect them, and which prevention method covers which infection. A quick reference, not medical advice.',
       )}
-      media={<KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['sti-guide']} priority />}
+      // Testing is the guide's subject; the previous photo (a peeled banana)
+      // said nothing about STIs.
+      media={<KnowledgeTopicMedia media={KNOWLEDGE_TOPIC_MEDIA['hiv-testing']} priority />}
       primary={{
         to: ready ? '#transmission-h' : '/tags/health',
         label: ready

@@ -25,6 +25,53 @@ if (!BASE || !KEY) {
 }
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` }
+
+// Health-signal snapshots (99991797618784). Many probes below take longer than
+// PostgREST's 8 s ceiling on a loaded instance (pipeline_hygiene_stats ran >60 s
+// on 2026-12-18), so ~30 of them answered HTTP 500 night after night and measured
+// nothing. A cron refreshes those probes off-peak into health_signal_snapshots;
+// for a bare-POST RPC with a fresh (<= SNAPSHOT_MAX_AGE_MS), successful snapshot,
+// this shim returns the snapshot instead of calling live. Everything else, and any
+// probe whose snapshot is missing, stale or failed, still calls live. The list of
+// snapshotted probes is printed at the end, so a reader can tell which results
+// were read live and which were read from a snapshot.
+const SNAPSHOT_MAX_AGE_MS = Number(process.env.HEALTH_SNAPSHOT_MAX_AGE_MS ?? 8 * 3600_000)
+const SNAPSHOTS = new Map()
+const SNAPSHOT_USED = []
+try {
+  const r = await fetch(
+    `${BASE}/rest/v1/health_signal_snapshots?ok=is.true&select=name,result,measured_at`,
+    { headers },
+  )
+  if (r.ok) for (const s of await r.json()) SNAPSHOTS.set(s.name, s)
+  else console.warn(`⚠ health_signal_snapshots → HTTP ${r.status}; every probe runs live`)
+} catch (e) {
+  console.warn(`⚠ health_signal_snapshots unreadable (${e.message}); every probe runs live`)
+}
+{
+  const liveFetch = globalThis.fetch
+  const rpcPrefix = `${BASE}/rest/v1/rpc/`
+  globalThis.fetch = async (url, init) => {
+    if (typeof url === 'string' && url.startsWith(rpcPrefix)) {
+      const name = url.slice(rpcPrefix.length)
+      const body = init?.body
+      const bare = body === undefined || body === null || body === '' || body === '{}'
+      const snap = SNAPSHOTS.get(name)
+      if (bare && snap && /^[a-z0-9_]+$/.test(name)) {
+        const age = Date.now() - Date.parse(snap.measured_at)
+        if (age >= 0 && age <= SNAPSHOT_MAX_AGE_MS) {
+          SNAPSHOT_USED.push(`${name} (${Math.round(age / 60000)} min old)`)
+          return new Response(JSON.stringify(snap.result), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        }
+      }
+    }
+    return liveFetch(url, init)
+  }
+}
+
 const since24h  = new Date(Date.now() - 86400_000).toISOString()
 const since7d   = new Date(Date.now() - 7 * 86400_000).toISOString()
 
@@ -1252,7 +1299,19 @@ if (!hygieneRes.ok) {
     // Same district-into-parent class as the Hamburg and Essen entries above, which is
     // why it is a baseline move and not an investigation: a district was never a city,
     // so unmerging would resurrect a non-place row.
-    const BASELINE_UNCORROBORATED = 24
+    // 2026-12-18: 24 -> 74. All 74 merged_examples were read by hand and fall in
+    // three correct classes the four corroboration arms do not recognise:
+    // EXONYMS (London <= Londres, Havana <= La Habana, Hadera <= חדרה, Khartoum <=
+    // Khartum, Strasbourg <= Straßburg), ADMIN-UNIT NAMES of the same place
+    // (Linköping <= Linköpings kommun, Cotswold <= Cotswold District, Rhodes <=
+    // Municipal Unit of Rhodes, Rustenburg <= Rustenburg Local Municipality), and
+    // DISTRICTS folded into their city per the Ortsteil rule (New York <= Queens /
+    // Flushing / Staten Island, Lima <= Barranco, London <= Kew, Bangkok <= Bang
+    // Kapi). The 50 new rows came from merges on 2026-10-21..11-20 (Colmar <=
+    // Kolmar, Kalamata <= Καλαμάτα, Caracas <= Parroquia San Juan). None joins two
+    // different places. Those merge audits record no `actor`, which is why the
+    // jump could not be attributed to a job; that gap is separate.
+    const BASELINE_UNCORROBORATED = 74
     const unc = Number(sig?.merged_uncorroborated ?? 0)
     if (unc > BASELINE_UNCORROBORATED) {
       const ex = Array.isArray(sig?.merged_examples) ? sig.merged_examples : []
@@ -6730,6 +6789,37 @@ for (const [rpc, check] of [
     if (errors.length) FAILED = true
     else console.log(`✓ i18n writes: ${Number(sig?.writes ?? 0)} in ${sig?.window_hours ?? 6}h, none lost another locale`)
   }
+}
+
+// Registry rows that are enabled and scheduled but have no cron job run NOTHING
+// while reading as enabled. That is how the paused `rpc` rows with no stored
+// command stayed dead in December 2026 (99991797618784).
+unscheduledAutomations: {
+  const res = await fetch(`${BASE}/rest/v1/rpc/automation_unscheduled`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ automation_unscheduled → HTTP 404 — not deployed (migration 99991797618784)')
+    break unscheduledAutomations
+  }
+  if (!res.ok) {
+    console.error(`✗ automation_unscheduled → HTTP ${res.status} — the check could not run`)
+    FAILED = true
+    break unscheduledAutomations
+  }
+  const slugs = (await res.json()) ?? []
+  if (Array.isArray(slugs) && slugs.length) {
+    console.error(`✗ ${slugs.length} enabled automation(s) have a schedule but no cron job, so they never run: ${slugs.join(', ')}`)
+    console.error('  An `rpc` row with no action.command cannot be recreated by sync_automations_to_cron(); store the command, then schedule it.')
+    FAILED = true
+  } else {
+    console.log('✓ every enabled, scheduled automation has a cron job')
+  }
+}
+
+if (SNAPSHOT_USED.length) {
+  console.log('')
+  console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)
 }
 
 if (FAILED) {

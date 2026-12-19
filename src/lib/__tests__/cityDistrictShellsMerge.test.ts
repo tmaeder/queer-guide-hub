@@ -172,8 +172,11 @@ describe('the verify block', () => {
 describe('the health-script baseline moved with a measured number', () => {
   const health = readFileSync(join(process.cwd(), 'scripts', 'check-pipeline-health.mjs'), 'utf8');
 
-  it('is 24, including the measured Tokyo ⇐ Ch Ku district merge', () => {
-    expect(health).toMatch(/const BASELINE_UNCORROBORATED = 24\b/);
+  // 24 -> 74 on 2026-12-18: every one of the 74 merged_examples was read and is an
+  // exonym, an admin-unit name of the same place, or a district folded into its
+  // city (see the comment above the constant in the script).
+  it('is 74, the hand-read 2026-12-18 measurement', () => {
+    expect(health).toMatch(/const BASELINE_UNCORROBORATED = 74\b/);
   });
 
   it('still FAILS on growth rather than merely printing', () => {

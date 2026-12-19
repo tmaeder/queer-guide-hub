@@ -218,7 +218,10 @@ export async function fetchEventBySlugOrId<T extends { id: string }>(
   // is NULL, not true. A NULL-status event would 404 forever with no way to
   // see why. It also keeps this agreeing with the marketplace RLS predicate,
   // which coalesces NULL to 'active'.
-  const NOT_CANCELLED = 'status.is.null,status.neq.cancelled';
+  // 'unconfirmed' is a recurring-series date beyond the publication horizon
+  // (migration 99991797618787): hidden until a source lists it again, and the
+  // crawler renderer already 404s it, so the SPA must agree.
+  const NOT_CANCELLED = 'status.is.null,status.not.in.(cancelled,unconfirmed)';
   let { data, error } = await supabase
     .from('events')
     .select(selectFields)

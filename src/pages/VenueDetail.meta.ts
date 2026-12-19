@@ -1,4 +1,5 @@
 import type { VenueWithRelations } from './VenueDetail.parts';
+import type { AddressParts } from '@/lib/addressParts';
 import { buildProfileUrl, normalizeHandle, socialSameAs } from '@/lib/social/registry';
 import { spotPath } from '@/lib/spotsUrl';
 
@@ -42,6 +43,8 @@ export interface RatingSummary {
 export function buildVenueJsonLd(
   venue: VenueWithRelations,
   rating: RatingSummary,
+  /** Street line in the country's order, from src/lib/addressFormat.ts once loaded. */
+  formattedStreetLine?: string,
 ): Record<string, unknown> {
   const cityName = venue.cities?.name ?? venue.city ?? undefined;
   const countryName = venue.countries?.name ?? venue.country ?? undefined;
@@ -50,7 +53,11 @@ export function buildVenueJsonLd(
   const url = `https://queer.guide/venues/${venue.slug ?? venue.id}`;
 
   const address: Record<string, string> = { '@type': 'PostalAddress' };
-  if (venue.address) address.streetAddress = venue.address;
+  // The street line in the country's own order when the parts are stored and
+  // the templates have loaded, else the free text. Keep in step with
+  // venueDetail in functions/_lib/detail.ts.
+  const streetAddress = formattedStreetLine ?? venue.address?.trim() ?? undefined;
+  if (streetAddress) address.streetAddress = streetAddress;
   if (cityName) address.addressLocality = cityName;
   // addressRegion was missing while `state` was empty on 22k venues, so it went
   // unnoticed; now that state is populated it needs to reach search engines too.
@@ -139,4 +146,22 @@ function buildOpeningHoursSpec(hours: Record<string, unknown> | null): unknown[]
     });
   }
   return out;
+}
+
+/**
+ * The address-relevant columns of a venue row, in the shape the formatter in
+ * src/lib/addressFormat.ts takes. The city name comes from the linked city
+ * when there is one, because `venues.city` is free text.
+ */
+export function venueAddressParts(venue: VenueWithRelations): AddressParts {
+  return {
+    street: venue.street,
+    houseNumber: venue.house_number,
+    addressExtra: venue.address_extra,
+    postalCode: venue.postal_code,
+    city: venue.cities?.name ?? venue.city,
+    state: venue.state,
+    countryCode: venue.countries?.code,
+    address: venue.address,
+  };
 }

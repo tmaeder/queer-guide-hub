@@ -46,7 +46,7 @@ describe('Sex & relationships knowledge section', () => {
     );
   });
 
-  it('assigns contextual photography to every linked article, including the STI guide', () => {
+  it('assigns contextual photography to every linked article except the ones with no matching photo', () => {
     renderPage();
     const articles = screen
       .getAllByRole('region')
@@ -57,7 +57,14 @@ describe('Sex & relationships knowledge section', () => {
           .map((item) => within(item).getByRole('link').getAttribute('href')!.split('/').at(-1)!),
       );
     expect(articles).toHaveLength(23);
-    for (const slug of articles) expect(sexRelationshipArticlePhoto(slug)).toBeTruthy();
+    // These had generic photos (linen sheets, two people with coffee) that said
+    // nothing about the term, so they deliberately carry none.
+    const withoutPhoto = new Set(['sti-guide', 'sexual-response-cycle', 'masturbation']);
+    for (const slug of articles) {
+      if (withoutPhoto.has(slug)) expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
+      else expect(sexRelationshipArticlePhoto(slug)).toBeTruthy();
+    }
+    expect(articles.filter((slug) => withoutPhoto.has(slug)).length).toBeGreaterThan(0);
     for (const slug of ['bear', 'constructor', 'toString']) {
       expect(sexRelationshipArticlePhoto(slug)).toBeUndefined();
     }

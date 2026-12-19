@@ -63,7 +63,22 @@ export const venueFields: FieldConfig[] = [
       city_id: 'city_id',
       country_id: 'country_id',
       queer_village_id: 'queer_village_id',
+      street: 'street',
+      house_number: 'house_number',
     },
+  },
+  // Structured parts of the address. Shown on the venue page in the country's
+  // own order (src/lib/addressFormat.ts); empty street = the free text above is
+  // shown instead. Picking an address suggestion fills street + number.
+  { name: 'street', label: 'Street', type: 'text', group: 'location', maxLength: 200 },
+  { name: 'house_number', label: 'House number', type: 'text', group: 'location', maxLength: 32 },
+  {
+    name: 'address_extra',
+    label: 'Address supplement',
+    type: 'text',
+    group: 'location',
+    maxLength: 200,
+    placeholder: 'Floor, unit, courtyard',
   },
   {
     name: 'city',
