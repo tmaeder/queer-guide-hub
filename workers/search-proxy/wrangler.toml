@@ -31,6 +31,10 @@ ENABLE_RERANKER = "1"
 # A structured request Typesense rejects (missing field or synonym set) is
 # retried as a plain Typesense search when its filters allow (typesense.ts).
 TYPESENSE_STRUCTURED_SEARCH = "1"
+# Anonymous Typesense searches add `safety_gated:!=true`. Set only after
+# setup-typesense-members.mjs has declared the field and passed its check;
+# before that Typesense rejects the filter. See README, "Members on Typesense".
+TYPESENSE_GATED_FIELD = "1"
 # Secrets (set via: wrangler secret put NAME):
 #   SUPABASE_URL
 #   SUPABASE_SERVICE_KEY
