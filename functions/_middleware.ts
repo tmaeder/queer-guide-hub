@@ -56,6 +56,7 @@ import { buildPublicHubLinksHtml } from './_lib/publicHubLinks';
 import { indexNowKeyResponse } from './_lib/indexNow';
 import { buildBodyHtml, buildNoscriptHtml } from './_lib/routeBody';
 import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
+import { cachedDetailRoute } from './_lib/detailCache';
 import { spotsCanonical, spotsRedirect } from './_lib/spots';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
 import { resolveHandleRoute } from './_lib/openWeb';
@@ -603,10 +604,16 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // Detail routes look up the row in Supabase and override meta/body/JSON-LD.
   // Returns null if the path isn't a detail route OR the row isn't found.
+  // The result is the same for every visitor (it never sees the request), so
+  // it is shared through the edge cache; the document around it is not.
   const detail =
     handleRoute?.status === 200
       ? handleRoute.detail
-      : await resolveDetailRoute(env, basePath, locale);
+      : isDetailPath(basePath)
+        ? await cachedDetailRoute(context, basePath, locale, await getBuildKey(env, request), () =>
+            resolveDetailRoute(env, basePath, locale),
+          )
+        : await resolveDetailRoute(env, basePath, locale);
 
   // Published branding overrides (site_branding, /admin/design). Memoized
   // 60s per isolate; null (fetch failure or kill-switch) = stock site.
