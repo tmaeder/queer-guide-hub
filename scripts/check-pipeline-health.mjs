@@ -6817,6 +6817,28 @@ unscheduledAutomations: {
   }
 }
 
+// Typesense sync quarantine (99991797679112). A document Typesense rejected
+// five times stops being retried; this is the only place a human sees it.
+// Warn only: the row is out of public search, but nothing is lost, and a new
+// write to the entity clears the quarantine on its own.
+{
+  const res = await fetch(
+    `${BASE}/rest/v1/typesense_search_changes?select=doc_id,last_error&quarantined_at=not.is.null&limit=20`,
+    { headers },
+  )
+  if (!res.ok) {
+    console.warn(`⚠ typesense_search_changes quarantine → HTTP ${res.status} (migration 99991797679112 not applied?)`)
+  } else {
+    const rows = await res.json()
+    if (rows.length) {
+      console.warn(`⚠ ${rows.length} Typesense document(s) quarantined after repeated rejection:`)
+      for (const r of rows) console.warn(`  ${r.doc_id}: ${r.last_error}`)
+    } else {
+      console.log('✓ no quarantined Typesense documents')
+    }
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)
