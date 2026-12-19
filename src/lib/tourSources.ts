@@ -96,6 +96,7 @@ export const RETREAT_SOURCES = [
     name: 'BookRetreats',
     url: 'https://bookretreats.com/search?scopes[type]=Other+Retreats&scopes[category]=Gay+Retreats',
   },
+  { name: 'RetreatFinder', url: 'https://www.retreatfinder.com/centers/lgbtqia-centers' },
   { name: 'Terra Rosa', url: 'https://terrarosa.org/de/guides/gay-retreats-europe' },
   {
     name: 'Tom Barber Yoga',
