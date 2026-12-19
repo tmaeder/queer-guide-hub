@@ -63,7 +63,7 @@ select cron.schedule(a.action->>'jobname', a.schedule, a.action->>'command')
 from public.admin_automations a where a.slug = 'gayout_weekly_sync' and a.enabled;
 
 do $verify$
-declare v_def text := pg_get_functiondef('public.start_gayout_weekly_sync(jsonb)'::regprocedure);
+declare v_def text := regexp_replace(pg_get_functiondef('public.start_gayout_weekly_sync(jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('inventories' in v_def) = 0 or position('''source-events''' in v_def) = 0 then
     raise exception 'P1 failed: start_gayout_weekly_sync does not support inventories=events';
