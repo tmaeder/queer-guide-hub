@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
 
   let query = supabase
     .from('events')
-    .select('id, ticket_url, website, status, start_date, end_date, liveness_status, last_verified_at')
+    .select('id, ticket_url, website, status, start_date, end_date, liveness_status, liveness_checked_at')
     .is('duplicate_of_id', null)
 
   if (eventIds?.length) {
@@ -188,7 +188,9 @@ Deno.serve(async (req: Request) => {
       .or(`end_date.gte.${now.toISOString()},and(end_date.is.null,start_date.gte.${now.toISOString()})`)
       .lt('start_date', new Date(now.getTime() + UPCOMING_WINDOW_DAYS * 86400_000).toISOString())
       .or('ticket_url.not.is.null,website.not.is.null')
-      .order('last_verified_at', { ascending: true, nullsFirst: true })
+      // Own cursor. last_verified_at is also stamped daily by event-corroboration,
+      // so ordering by it left 6,119 of 7,844 upcoming events unprobed for 30 days.
+      .order('liveness_checked_at', { ascending: true, nullsFirst: true })
       .order('id')
       .limit(batchLimit)
   }
@@ -206,8 +208,20 @@ Deno.serve(async (req: Request) => {
   for (let i = 0; i < events.length; i++) {
     if (Date.now() + GET_TIMEOUT > deadline) break
     const ev = events[i]
-    const target = ev.ticket_url || ev.website
-    if (!target) continue
+    // Probe the event's own page. A listing site it was scraped from (agendaq,
+    // gaycities, …) says nothing about the event: agendaq 404s alone produced
+    // 1,521 false "dead" existence signals on 89 events.
+    let target: string | null = null
+    for (const candidate of [ev.ticket_url, ev.website]) {
+      if (!candidate || target) continue
+      const { data: kind } = await supabase.rpc('listing_source_kind', { p_url: candidate })
+      if (!kind || kind === 'ticketing') target = candidate
+    }
+    if (!target) {
+      counts.skipped_listing = (counts.skipped_listing ?? 0) + 1
+      if (!dryRun) await supabase.from('events').update({ liveness_checked_at: new Date().toISOString() }).eq('id', ev.id)
+      continue
+    }
     try {
       const { httpStatus, body: html, error: fetchErr } = await fetchBody(target)
       const ld = html ? parseJsonLd(html) : { eventStatus: null, availability: null }
@@ -229,7 +243,8 @@ Deno.serve(async (req: Request) => {
         await supabase.from('event_quality_signals').insert({
           event_id: ev.id, signal_type: 'liveness', value: LIVENESS_VALUE[liveness], source: 'event-liveness-checker', details: detail,
         })
-        const update: Record<string, unknown> = { liveness_status: liveness, last_verified_at: new Date().toISOString() }
+        const now = new Date().toISOString()
+        const update: Record<string, unknown> = { liveness_status: liveness, last_verified_at: now, liveness_checked_at: now }
         if (AUTO_STATUS[liveness]) update.status = AUTO_STATUS[liveness]
         if (FLAG_ATTENTION.includes(liveness)) update.needs_attention = true
         await supabase.from('events').update(update).eq('id', ev.id)
@@ -239,6 +254,8 @@ Deno.serve(async (req: Request) => {
       results.push({ id: ev.id, liveness, http_status: httpStatus, ...(ld.eventStatus ? { event_status: ld.eventStatus } : {}) })
     } catch (e) {
       results.push({ id: ev.id, liveness: 'error', error: e instanceof Error ? e.message : String(e) })
+      // Stamp the cursor anyway, or a row that always throws heads every batch.
+      if (!dryRun) await supabase.from('events').update({ liveness_checked_at: new Date().toISOString() }).eq('id', ev.id)
     }
     if (i < events.length - 1) await new Promise(r => setTimeout(r, BETWEEN_CHECK_DELAY))
   }

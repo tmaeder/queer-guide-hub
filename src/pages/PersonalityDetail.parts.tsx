@@ -33,6 +33,7 @@ import { AdminEditButton } from '@/components/admin/AdminEditButton';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { Editable } from '@/components/admin/inline/Editable';
 import { SocialCards } from '@/components/social/SocialCard';
+import { splitLinksByCategory } from '@/lib/social/registry';
 import type { Personality } from '@/hooks/usePersonalities';
 import { fetchPublicPersonalityBySlugOrId } from '@/hooks/usePageFetchers';
 import { formatPersonDateRange, isoDateAttr } from '@/lib/personDate';
@@ -811,18 +812,24 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
           </CardContent>
         </Card>
 
-        {personality.social_links && Object.keys(personality.social_links).length > 0 && (
-          <Card>
-            <CardHeader className="knowledge-card-header">
-              <CardTitle as="h2">
-                {t('pages.personalities.ui.socialLinks', 'Social Links')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="knowledge-card-content">
-              <SocialCards links={personality.social_links} />
-            </CardContent>
-          </Card>
-        )}
+        {(['social', 'performer'] as const).map((category) => {
+          const links = splitLinksByCategory(personality.social_links)[category];
+          if (Object.keys(links).length === 0) return null;
+          return (
+            <Card key={category}>
+              <CardHeader className="knowledge-card-header">
+                <CardTitle as="h2">
+                  {category === 'performer'
+                    ? t('pages.personalities.ui.performerProfiles', 'Performer profiles')
+                    : t('pages.personalities.ui.socialLinks', 'Social Links')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="knowledge-card-content">
+                <SocialCards links={links} />
+              </CardContent>
+            </Card>
+          );
+        })}
 
         {personality.tags && personality.tags.length > 0 && (
           <Card>
