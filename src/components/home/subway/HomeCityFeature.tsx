@@ -14,6 +14,8 @@ import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { useHomeRegionContext } from '@/components/home/homeRegionContext';
 import { RegionChip } from '@/components/home/RegionChip';
 import { useCityPhotos } from '@/hooks/useCityPhotos';
+import { galleryReplacesCityPhoto } from '@/lib/images/cityPhotos';
+import { HOME_HERO_SIZES, HOME_HERO_WIDTHS } from './homeHeroImage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { ChevronLeft, ChevronRight, Pause, Play } from '@/components/icons';
 const CityNetwork = lazyRetry(() =>
@@ -53,24 +55,24 @@ export function HomeCityFeature() {
   const { data: gallery = [] } = useCityPhotos(city?.id);
   // The gallery only replaces the city's own photo when it holds several distinct
   // ones; a single linked asset is usually the same photo the city row already has.
-  const slides: Slide[] =
-    gallery.length > 1 || (!photo.url && gallery.length > 0)
-      ? gallery.map((g) => ({
-          url: g.url,
-          alt: g.alt ?? '',
-          attribution: g.attribution,
-          license: g.license,
-        }))
-      : photo.url
-        ? [
-            {
-              url: photo.url,
-              alt: '',
-              attribution: metadata?.attribution || metadata?.photographer,
-              license: metadata?.license,
-            },
-          ]
-        : [];
+  // Same rule the edge uses to preload the first slide (homeHeroPreload.ts).
+  const slides: Slide[] = galleryReplacesCityPhoto(photo.url, gallery)
+    ? gallery.map((g) => ({
+        url: g.url,
+        alt: g.alt ?? '',
+        attribution: g.attribution,
+        license: g.license,
+      }))
+    : photo.url
+      ? [
+          {
+            url: photo.url,
+            alt: '',
+            attribution: metadata?.attribution || metadata?.photographer,
+            license: metadata?.license,
+          },
+        ]
+      : [];
   const reducedMotion = useReducedMotion();
   const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -147,7 +149,8 @@ export function HomeCityFeature() {
             frameClassName={slides.length > 1 ? 'min-h-72' : undefined}
             rounded="none"
             priority
-            sizes="(min-width: 1600px) 800px, (min-width: 1024px) 51vw, 92vw"
+            sizes={HOME_HERO_SIZES}
+            widths={HOME_HERO_WIDTHS}
           />
         ) : (
           <div aria-hidden="true" className="aspect-[16/10] px-6 pb-16 pt-4 sm:px-10">

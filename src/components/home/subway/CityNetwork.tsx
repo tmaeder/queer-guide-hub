@@ -1,7 +1,8 @@
 import { memo, useEffect, useState } from 'react';
 import type { Track } from '@/components/transit/routeBulletMap';
 import { cn } from '@/lib/utils';
-import { CITY_NETWORKS, NETWORK_VIEWBOX } from './cityNetworkGeometry';
+import { NETWORK_VIEWBOX } from './cityNetworkFrame';
+import { useCityNetwork } from './useCityNetwork';
 import { FALLBACK_LINE_PX, lineWidthForBox } from './lineWidthForBox';
 
 /** Track color as an SVG stroke. Written out in full so Tailwind's scanner
@@ -127,17 +128,33 @@ function Station({ x, y, r = 6 }: { x: number; y: number; r?: number }) {
  * A city's rapid-transit network, abstracted to four lines on a 45° grid.
  *
  * Geometry is precomputed from OpenStreetMap and committed
- * (`cityNetworkGeometry.ts`) — this renders it and nothing else. Cities with
+ * (`cityNetworkGeometry.ts`) and fetched per city — this renders it and
+ * nothing else. Cities with
  * no network fall back to the bending template line so the card grid never
  * has a hole.
  *
  * Decorative: the card already carries the city name as its label.
  */
 function CityNetworkImpl({ slug, variant = 'card', index, lineWidth, className }: Props) {
-  const network = slug ? CITY_NETWORKS[slug] : undefined;
+  // Only this city's geometry chunk is fetched (see useCityNetwork).
+  const { network, pending } = useCityNetwork(slug);
   const sized = variant !== 'card' && !!network && lineWidth === undefined;
   // Called before any early return: hooks must run in the same order every render.
   const { setEl: setSvgEl, px: boxPx } = useBoxLineWidth(sized);
+
+  if (pending) {
+    // The city HAS a network and its chunk is on the way. Hold the box the
+    // diagram will fill rather than drawing the template line, which would
+    // swap for a different picture a moment later.
+    return (
+      <svg
+        viewBox={`0 0 ${NETWORK_VIEWBOX.w} ${NETWORK_VIEWBOX.h}`}
+        preserveAspectRatio={variant === 'backdrop' ? 'xMaxYMid meet' : 'xMidYMid meet'}
+        className={cn(variant === 'card' ? 'my-2 w-full' : 'h-full w-full', className)}
+        aria-hidden
+      />
+    );
+  }
 
   if (!network) {
     if (index === undefined || variant === 'backdrop') return null;

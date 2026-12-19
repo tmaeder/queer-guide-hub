@@ -11,6 +11,7 @@ import { installGlobalErrorSurfacing } from '@/utils/globalErrorSurfacing';
 import { installBuildVersionCheck } from '@/utils/buildVersion';
 import { installAnalyticsConsentLoader } from '@/utils/analyticsLoader';
 import { healBootAssets, healFailedAssets } from '@/utils/assetHeal';
+import { releaseEdgePreview, takeEdgePreview } from '@/utils/edgePreview';
 
 // Radix scroll locking creates stylesheet blocks through react-style-singleton.
 // Pass the document nonce before React renders any dialogs or popovers.
@@ -186,7 +187,12 @@ function activeLocale(): string {
 
 async function bootstrap() {
   await loadInitialLocale(activeLocale());
-  createRoot(document.getElementById('root')!).render(<App />);
+  const root = document.getElementById('root')!;
+  // Keep the edge-rendered heading visible until the route draws its own
+  // (src/utils/edgePreview.ts), instead of a blank page in between.
+  const preview = takeEdgePreview(root);
+  createRoot(root).render(<App />);
+  if (preview) releaseEdgePreview(preview, root);
 }
 
 bootstrap();

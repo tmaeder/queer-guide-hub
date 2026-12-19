@@ -8,6 +8,7 @@ import {
   type RegionValue,
 } from '@/hooks/regionOverride';
 import { supabase } from '@/integrations/supabase/client';
+import { readEdgeRegionHint } from '@/lib/edgeRegionHint';
 
 export interface IntentLocation {
   cityId: string | null;
@@ -143,7 +144,15 @@ export function useIntentLocation(
         return;
       }
 
-      // 2. Fall back to the IP city, but only once geo has settled.
+      // 2. Fall back to the IP city. On a homepage load the edge has already
+      // resolved this rung from the same location /api/geo reports, with the
+      // same two lookups (src/lib/edgeRegionHint.ts): use that answer instead
+      // of making the visitor wait for three round trips to repeat it.
+      const hint = readEdgeRegionHint();
+      if (hint) {
+        resolve({ ...hint, loading: false });
+        return;
+      }
       if (geoLoading) return;
 
       const cityName = location?.city ?? null;
