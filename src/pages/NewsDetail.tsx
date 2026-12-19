@@ -295,7 +295,7 @@ export default function NewsDetail() {
     );
   }
 
-  const { sourceName, sourceUrl, tags, cityNames, countryNames } = data!;
+  const { sourceName, sourceUrl, originalPage, tags, cityNames, countryNames } = data!;
   const authorName = cleanAuthor(article.author || '');
   const excerptText = cleanExcerpt(article.excerpt || '');
   const contentText = article.content
@@ -488,9 +488,9 @@ export default function NewsDetail() {
               primary={
                 /* An episode's primary verb is the player above; its original
                  page is offered once, in the attribution at the end. */
-                isPodcast ? undefined : (
+                isPodcast || !originalPage ? undefined : (
                   <Button asChild>
-                    <a href={article.url} target="_blank" rel="noopener noreferrer">
+                    <a href={originalPage} target="_blank" rel="noopener noreferrer">
                       <ExternalLink size={16} aria-hidden="true" />
                       {sourceName
                         ? t('newsDetail.readAtNamedSource', 'Read at {{source}}', {
@@ -659,26 +659,28 @@ export default function NewsDetail() {
             {/* ONE ending continuation, carrying the attribution. We bound the
                 body to an excerpt, so when it is cut this is the prominent next
                 step; otherwise it is a quiet credit. */}
-            <p
-              className={
-                ending.prominent ? 'mt-6 text-body-lg' : 'mt-8 text-sm text-muted-foreground'
-              }
-            >
-              {ending.lead && (
-                <>
-                  {t(ending.lead.key, {
-                    defaultValue: ending.lead.defaultValue,
-                    ...(ending.lead.values ?? {}),
-                  })}{' '}
-                </>
-              )}
-              <a href={article.url} target="_blank" rel="noopener noreferrer">
-                {t(ending.link.key, {
-                  defaultValue: ending.link.defaultValue,
-                  ...(ending.link.values ?? {}),
-                })}
-              </a>
-            </p>
+            {originalPage && (
+              <p
+                className={
+                  ending.prominent ? 'mt-6 text-body-lg' : 'mt-8 text-sm text-muted-foreground'
+                }
+              >
+                {ending.lead && (
+                  <>
+                    {t(ending.lead.key, {
+                      defaultValue: ending.lead.defaultValue,
+                      ...(ending.lead.values ?? {}),
+                    })}{' '}
+                  </>
+                )}
+                <a href={originalPage} target="_blank" rel="noopener noreferrer">
+                  {t(ending.link.key, {
+                    defaultValue: ending.link.defaultValue,
+                    ...(ending.link.values ?? {}),
+                  })}
+                </a>
+              </p>
+            )}
           </article>
         </div>
 
