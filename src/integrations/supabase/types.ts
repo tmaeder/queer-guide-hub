@@ -25893,6 +25893,7 @@ export type Database = {
           accessibility_notes: string | null
           accommodation_type: string | null
           address: string
+          address_extra: string | null
           address_normalized: string | null
           amenities: string[] | null
           amenities_verified: boolean
@@ -25926,6 +25927,7 @@ export type Database = {
           geo_linked_at: string | null
           geocode_attempted: boolean | null
           hours: Json | null
+          house_number: string | null
           id: string
           images: string[] | null
           instagram: string | null
@@ -25964,6 +25966,7 @@ export type Database = {
           social_links: Json
           star_rating: number | null
           state: string | null
+          street: string | null
           sync_status: string | null
           tags: string[] | null
           target_groups: string[] | null
@@ -25988,6 +25991,7 @@ export type Database = {
           accessibility_notes?: string | null
           accommodation_type?: string | null
           address: string
+          address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
           amenities_verified?: boolean
@@ -26021,6 +26025,7 @@ export type Database = {
           geo_linked_at?: string | null
           geocode_attempted?: boolean | null
           hours?: Json | null
+          house_number?: string | null
           id?: string
           images?: string[] | null
           instagram?: string | null
@@ -26059,6 +26064,7 @@ export type Database = {
           social_links?: Json
           star_rating?: number | null
           state?: string | null
+          street?: string | null
           sync_status?: string | null
           tags?: string[] | null
           target_groups?: string[] | null
@@ -26083,6 +26089,7 @@ export type Database = {
           accessibility_notes?: string | null
           accommodation_type?: string | null
           address?: string
+          address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
           amenities_verified?: boolean
@@ -26116,6 +26123,7 @@ export type Database = {
           geo_linked_at?: string | null
           geocode_attempted?: boolean | null
           hours?: Json | null
+          house_number?: string | null
           id?: string
           images?: string[] | null
           instagram?: string | null
@@ -26154,6 +26162,7 @@ export type Database = {
           social_links?: Json
           star_rating?: number | null
           state?: string | null
+          street?: string | null
           sync_status?: string | null
           tags?: string[] | null
           target_groups?: string[] | null

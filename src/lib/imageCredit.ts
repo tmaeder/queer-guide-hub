@@ -30,6 +30,8 @@ const SOURCE_LABELS: Record<string, string> = {
   wikimedia: 'via Wikimedia Commons',
   pexels: 'via Pexels',
   unsplash: 'via Unsplash',
+  // Supplied by an editor; the credit line already names the author.
+  editorial: '',
   // The licence line already says it: "Photo from the venue's website".
   venue_website: '',
 };
