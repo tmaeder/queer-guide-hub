@@ -326,7 +326,7 @@ describe("NAS Typesense pilot", () => {
 		expect(result).not.toHaveProperty("conversation_history");
 	});
 
-	it("syncs public upserts and removals and only acknowledges committed revisions", async () => {
+	it("syncs public upserts and removals, acknowledges committed revisions and records rejected ones", async () => {
 		const removed = "venue:00000000-0000-0000-0000-000000000002";
 		const rejected = "venue:00000000-0000-0000-0000-000000000003";
 		const fetchSource = vi.fn()
@@ -335,17 +335,20 @@ describe("NAS Typesense pilot", () => {
 				{ revision: "2", doc_id: removed, document: null },
 				{ revision: "3", doc_id: rejected, document: { id: rejected, title: "Venue", type: "venue" } },
 			]))
-			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			.mockResolvedValueOnce(new Response(null, { status: 204 }))
+			.mockResolvedValueOnce(Response.json(1));
 		const fetchNas = vi.fn()
 			.mockResolvedValueOnce(new Response('{"success":true}\n{"success":false}'))
 			.mockResolvedValueOnce(Response.json({ num_deleted: 1 }));
 		vi.stubGlobal("fetch", fetchSource);
 		await expect(syncTypesense({
 			...env, TYPESENSE_SYNC_KEY: "write-scope", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher,
-		})).rejects.toThrow("Some Typesense sync records were rejected");
+		})).resolves.toBeUndefined();
 		expect(JSON.parse(fetchNas.mock.calls[0][1].body.split("\n")[0])).toMatchObject({ id, city_key: "zurich" });
 		expect(new URL(fetchNas.mock.calls[1][0]).searchParams.get("filter_by")).toContain(removed);
 		expect((fetchSource.mock.calls[1][0] as URL).searchParams.get("revision")).toBe("in.(1,2)");
+		expect(String(fetchSource.mock.calls[2][0])).toContain("record_typesense_search_rejections");
+		expect(JSON.parse(fetchSource.mock.calls[2][1].body).p_rejections).toEqual([{ revision: "3", error: "rejected" }]);
 	});
 
 	it("copies compatible vectors, embeds missing public text, and leaves rejected revisions pending", async () => {
