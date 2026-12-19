@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { SearchResult } from '@/hooks/useSearch';
-import { SearchResultCard } from './SearchResultCard';
+import { ResultCard } from './ResultCard';
 
 export interface SearchCalendarViewProps {
   results: SearchResult[];
@@ -118,7 +118,7 @@ export function SearchCalendarView({ results, query, onActivate }: SearchCalenda
             </h3>
             <div className="flex flex-col gap-4">
               {byDay.get(k)!.map((r) => (
-                <SearchResultCard
+                <ResultCard
                   key={`${r.type}-${r.objectID}`}
                   result={r}
                   view="list"
@@ -137,7 +137,7 @@ export function SearchCalendarView({ results, query, onActivate }: SearchCalenda
             </h3>
             <div className="flex flex-col gap-4">
               {undated.map((r) => (
-                <SearchResultCard
+                <ResultCard
                   key={`${r.type}-${r.objectID}`}
                   result={r}
                   view="list"
