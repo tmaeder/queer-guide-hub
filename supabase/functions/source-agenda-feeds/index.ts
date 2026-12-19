@@ -251,7 +251,7 @@ async function runFeed(
   const result: FeedResult & { sample?: unknown[]; hash?: string } = {
     feed: feed.slug, adapter: feed.adapter, status: 'ok', events_found: 0, venues_found: 0, staged: 0,
   }
-  let events: AgendaEvent[] = []
+  let events: AgendaEvent[]
   let venues: AgendaVenue[] = []
   switch (feed.adapter) {
     case 'tribe': ({ events, venues } = await fetchTribe(feed)); break
