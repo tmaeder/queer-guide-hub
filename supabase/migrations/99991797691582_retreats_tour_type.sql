@@ -40,7 +40,8 @@ end
 $patch$;
 
 do $verify$
-declare v_src text := pg_get_functiondef('public.list_tours(jsonb,date,int,int)'::regprocedure);
+-- Comments stripped so the assertion matches code, not prose.
+declare v_src text := regexp_replace(pg_get_functiondef('public.list_tours(jsonb,date,int,int)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('then t.tour_type = ''retreat'' else t.tour_type <> ''retreat''' in v_src) = 0 then
     raise exception 'list_tours is not section-aware';
