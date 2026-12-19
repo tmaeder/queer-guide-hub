@@ -167,24 +167,62 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 
 // Measured after moving homepage geometry and closed menus off common startup:
 // ~739KB raw / 198KB Brotli. Guard transfer cost as well as parsed code size.
-// Raw raised 800 -> 840KB on 2026-12-12: the chunk inlines src/i18n/locales/en.json
-// by design (English never waits on a locale fetch), so translating hardcoded
+// Raw raised 800 -> 840KB on 2026-12-12: the chunk then inlined all of
+// src/i18n/locales/en.json (until 2026-12-19, below), so translating hardcoded
 // UI strings grows it (809KB / 216KB Brotli after the profile pages moved onto
 // t()). That is string data, not code; the Brotli budget, which is what the
 // visitor downloads, is unchanged.
 // Raised 840 -> 860KB on 2026-12-16 for the same reason: the cruise owner
 // strings (ownership.cruises.*) took the chunk to 841KB raw while Brotli stayed
 // at 225KB of its 230KB. The Brotli budget is unchanged again.
-const STARTUP_RAW_KB = 860;
-const STARTUP_BROTLI_KB = 230;
-for (const file of files.filter((name) => /^app-startup-.*\.js$/.test(name))) {
-  const source = readFileSync(join(dist, file));
-  const compressed = brotliCompressSync(source).length;
-  if (source.length > STARTUP_RAW_KB * 1024 || compressed > STARTUP_BROTLI_KB * 1024) {
+// Lowered 860 -> 680KB raw and 230 -> 180KB Brotli on 2026-12-19: en.json is
+// no longer inlined whole. The namespaces the startup shell renders
+// (src/i18n/coreNamespaces.ts) are the `en-core` chunk, loaded in parallel with
+// app-startup, so the budget is for the two together; the rest of en.json is
+// the lazily fetched `en-strings` chunk (scripts/vite/en-locale-split.ts).
+// Measured after the split: 622KB raw / 164KB Brotli (app-startup 525/136 +
+// en-core 97/28). English UI copy outside a core namespace now lands in
+// en-strings and does not count here.
+const STARTUP_RAW_KB = 680;
+const STARTUP_BROTLI_KB = 180;
+{
+  const startupFiles = files.filter((name) => /^(?:app-startup|en-core)-.*\.js$/.test(name));
+  if (!startupFiles.some((name) => name.startsWith('app-startup-'))) {
+    console.error('::error::No app-startup chunk found — the startup budget checked nothing');
+    failed = true;
+  }
+  let raw = 0;
+  let compressed = 0;
+  for (const file of startupFiles) {
+    const source = readFileSync(join(dist, file));
+    raw += source.length;
+    compressed += brotliCompressSync(source).length;
+  }
+  if (raw > STARTUP_RAW_KB * 1024 || compressed > STARTUP_BROTLI_KB * 1024) {
     console.error(
-      `::error::Startup ${file} exceeds ${STARTUP_RAW_KB}KB raw / ${STARTUP_BROTLI_KB}KB Brotli (${Math.round(source.length / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
+      `::error::Startup chunks (${startupFiles.join(', ')}) exceed ${STARTUP_RAW_KB}KB raw / ${STARTUP_BROTLI_KB}KB Brotli (${Math.round(raw / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
     );
     failed = true;
+  }
+}
+
+// The deferred English strings must stay deferred. If a startup module imports
+// them statically, every page downloads them before first render again.
+{
+  const deferred = files.filter((name) => /^en-strings-.*\.js$/.test(name));
+  if (deferred.length !== 1) {
+    console.error(
+      `::error::Expected exactly one en-strings chunk, found ${deferred.length} (scripts/vite/en-locale-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of deferred) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
   }
 }
 

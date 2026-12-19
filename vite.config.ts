@@ -8,6 +8,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { inlineEntryCss } from './scripts/vite/inline-entry-css.ts';
 import { startupChunk } from './scripts/vite/startup-chunk.ts';
+import { enLocaleSplit } from './scripts/vite/en-locale-split.ts';
+import { CORE_EN_NAMESPACES } from './src/i18n/coreNamespaces.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const startup = startupChunk(path.join(__dirname, 'src'));
@@ -207,6 +209,12 @@ export default defineConfig(({ mode }) => ({
     emitBuildIdFile(),
     injectBuildIdMeta(),
     inlineEntryCss(),
+    enLocaleSplit({
+      localePath: path.join(__dirname, 'src/i18n/locales/en.json'),
+      core: CORE_EN_NAMESPACES,
+      // Component tests read English through the real i18n instance.
+      everythingInCore: Boolean(process.env.VITEST),
+    }),
     startup.plugin,
     mode === 'production' &&
       sentryVitePlugin({
@@ -304,6 +312,12 @@ export default defineConfig(({ mode }) => ({
             // Consolidate only source modules already statically needed by the
             // app bootstrap. The tiny first-paint closure and lazy routes stay out.
             startup.group,
+            // The core English strings (scripts/vite/en-locale-split.ts) are a
+            // virtual module outside src/, so the startup group above does not
+            // see them. Their own chunk: it loads in parallel with app-startup,
+            // and a copy edit no longer renames the startup code chunk.
+            // scripts/check-bundle-shape.mjs budgets the two together.
+            { name: 'en-core', test: /qg-en-core/, priority: 1 },
             // Let the signed-in review entry read start while the React startup chunk loads.
             {
               name: 'session-data',
@@ -311,6 +325,10 @@ export default defineConfig(({ mode }) => ({
               priority: 2,
               includeDependenciesRecursively: false,
             },
+            // Deferred English strings (scripts/vite/en-locale-split.ts). Named so
+            // the asset is recognisable and never starts with the `_virtual_`
+            // prefix Rolldown gives \0-prefixed modules.
+            { name: 'en-strings', test: /qg-en-rest/, priority: 50 },
             // __vitePreload helper → vendor (must win, hence highest priority)
             { name: 'vendor', test: /preload-helper/, priority: 100 },
             // Map glyph serialization uses react-dom/server only on map routes.
