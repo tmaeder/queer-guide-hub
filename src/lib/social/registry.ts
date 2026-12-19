@@ -72,7 +72,15 @@ export interface PlatformDef {
   build: (handle: string) => string;
   /** 18+ / NSFW platform — the UI may gate or badge these. */
   adult?: boolean;
+  /**
+   * What kind of link this is. `performer` is a performer's page on an adult
+   * video host (Pornhub, xHamster, …): listed apart from social profiles, not
+   * among them. Unset means `social`.
+   */
+  category?: LinkCategory;
 }
+
+export type LinkCategory = 'social' | 'performer';
 
 /**
  * Ordered most-specific first; `website` is the catch-all and MUST stay last.
@@ -267,6 +275,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?pornhub\.com\/((?:model|pornstar|users)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://www.pornhub.com/${withNamespace(h, 'pornstar')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xhamster',
@@ -275,6 +284,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?xhamster\.com\/((?:creators|pornstars|users)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://xhamster.com/${withNamespace(h, 'pornstars')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xvideos',
@@ -283,6 +293,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?xvideos\.com\/((?:models|profiles|pornstars)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://www.xvideos.com/${withNamespace(h, 'models')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xtube',
@@ -290,6 +301,7 @@ export const PLATFORMS: PlatformDef[] = [
     detect: /^https?:\/\/(?:www\.)?xtube\.com\/([a-z0-9._-]{2,50})\/?/i,
     build: (h) => `https://www.xtube.com/${h.replace(/^@/, '')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'mastodon',
@@ -492,6 +504,21 @@ export function buildProfileUrl(platform: SocialPlatformKey, handle: string): st
   const def = BY_KEY.get(platform) ?? BY_KEY.get('website')!;
   if (/^https?:\/\//i.test(handle)) return handle;
   return def.build(handle.replace(/^@/, ''));
+}
+
+export function linkCategory(platform: string): LinkCategory {
+  return BY_KEY.get(platform as SocialPlatformKey)?.category ?? 'social';
+}
+
+/** Splits an entity's social_links object into social profiles and performer pages. */
+export function splitLinksByCategory(
+  links: Record<string, unknown> | null | undefined,
+): Record<LinkCategory, Record<string, unknown>> {
+  const out: Record<LinkCategory, Record<string, unknown>> = { social: {}, performer: {} };
+  for (const [key, value] of Object.entries(links ?? {})) {
+    out[linkCategory(key.replace(/_\d+$/, ''))][key] = value;
+  }
+  return out;
 }
 
 export function platformLabel(platform: string): string {
