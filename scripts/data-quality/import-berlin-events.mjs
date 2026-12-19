@@ -328,6 +328,16 @@ async function phaseCrawlBb() {
 
 // ------------------------------------------------------------- normalising
 
+// siegessaeule's own pages and its kompass.lgbt directory are the listing we
+// scraped, never an event's or venue's own page.
+const ownPage = (url) => {
+  if (!url) return null;
+  try {
+    return /(^|\.)(siegessaeule\.de|kompass\.lgbt)$/i.test(new URL(url).hostname) ? null : url;
+  } catch {
+    return null;
+  }
+};
 const clean = (s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() || null : null);
 
 /** Every payload shares this geo block. See the header: geo is a constant. */
@@ -461,8 +471,10 @@ function siegPayloads() {
       start_date: start,
       dates: { start },
       venue_name: clean(r.venueName) ?? clean(d.venueName),
-      website: d.venueUrl ?? d.infoUrl,
-      ticket_url: d.infoUrl,
+      // Links back to siegessaeule (or its kompass.lgbt directory) are the
+      // listing we scraped, not the event's or venue's own page.
+      website: ownPage(d.venueUrl) ?? ownPage(d.infoUrl),
+      ticket_url: ownPage(d.infoUrl),
       urls: [r.url],
       images: d.image ? [d.image] : [],
       location: berlinLocation({ address: clean(d.venueAddress) }),

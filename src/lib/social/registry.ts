@@ -72,7 +72,15 @@ export interface PlatformDef {
   build: (handle: string) => string;
   /** 18+ / NSFW platform — the UI may gate or badge these. */
   adult?: boolean;
+  /**
+   * What kind of link this is. `performer` is a performer's page on an adult
+   * video host (Pornhub, xHamster, …): listed apart from social profiles, not
+   * among them. Unset means `social`.
+   */
+  category?: LinkCategory;
 }
+
+export type LinkCategory = 'social' | 'performer';
 
 /**
  * Ordered most-specific first; `website` is the catch-all and MUST stay last.
@@ -267,6 +275,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?pornhub\.com\/((?:model|pornstar|users)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://www.pornhub.com/${withNamespace(h, 'pornstar')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xhamster',
@@ -275,6 +284,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?xhamster\.com\/((?:creators|pornstars|users)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://xhamster.com/${withNamespace(h, 'pornstars')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xvideos',
@@ -283,6 +293,7 @@ export const PLATFORMS: PlatformDef[] = [
       /^https?:\/\/(?:[a-z]+\.)?xvideos\.com\/((?:models|profiles|pornstars)\/[a-z0-9._%-]{2,50})\/?/i,
     build: (h) => `https://www.xvideos.com/${withNamespace(h, 'models')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'xtube',
@@ -290,6 +301,7 @@ export const PLATFORMS: PlatformDef[] = [
     detect: /^https?:\/\/(?:www\.)?xtube\.com\/([a-z0-9._-]{2,50})\/?/i,
     build: (h) => `https://www.xtube.com/${h.replace(/^@/, '')}`,
     adult: true,
+    category: 'performer',
   },
   {
     key: 'mastodon',
@@ -347,6 +359,8 @@ const RESERVED_HANDLES = new Set([
   'explore',
   'stories',
   'dialog',
+  'search',
+  'share_channel',
 ]);
 
 function isReservedHandle(handle: string): boolean {
@@ -492,6 +506,21 @@ export function buildProfileUrl(platform: SocialPlatformKey, handle: string): st
   return def.build(handle.replace(/^@/, ''));
 }
 
+export function linkCategory(platform: string): LinkCategory {
+  return BY_KEY.get(platform as SocialPlatformKey)?.category ?? 'social';
+}
+
+/** Splits an entity's social_links object into social profiles and performer pages. */
+export function splitLinksByCategory(
+  links: Record<string, unknown> | null | undefined,
+): Record<LinkCategory, Record<string, unknown>> {
+  const out: Record<LinkCategory, Record<string, unknown>> = { social: {}, performer: {} };
+  for (const [key, value] of Object.entries(links ?? {})) {
+    out[linkCategory(key.replace(/_\d+$/, ''))][key] = value;
+  }
+  return out;
+}
+
 export function platformLabel(platform: string): string {
   return BY_KEY.get(platform as SocialPlatformKey)?.label ?? platform;
 }
@@ -557,6 +586,9 @@ export function socialSameAs(input: Record<string, unknown> | null | undefined):
  * Normalizes a whole social_links object: drops empties, detects platform
  * keys from values when the key is unknown, and canonicalizes URLs.
  */
+const BARE_WEBSITE =
+  /^www\.|\.(com|net|org|edu|gov|de|ch|at|fr|es|it|nl|be|uk|io|co|mx|info|biz|us|ca|au)$/i;
+
 export function normalizeSocialLinks(
   input: Record<string, unknown> | null | undefined,
 ): Partial<Record<SocialPlatformKey, string>> {
@@ -566,13 +598,23 @@ export function normalizeSocialLinks(
     if (!v || typeof v !== 'string') continue;
     // A login wall stored under a known key is unwrapped to the profile it
     // guards; one with no recoverable target is dropped below like a share widget.
-    const url = ensureHttp(resolveLoginWall(v.trim()));
+    const raw = resolveLoginWall(v.trim());
+    const url = ensureHttp(raw);
     // Drop share-widget/post-permalink junk even when stored under a known key.
     if (isShareOrWidgetUrl(url)) continue;
     const known = BY_KEY.has(k as SocialPlatformKey) ? (k as SocialPlatformKey) : null;
+    // A bare value under a platform key is a handle ("montagelaguna"). Prefixing
+    // it with https:// first turned it into a dead link to a host of that name.
+    // A bare website ("condomerie.com") is not this platform's profile.
+    const bare =
+      known !== null && known !== 'website' && !/^https?:\/\//i.test(raw) && !raw.includes('/');
+    if (bare && BARE_WEBSITE.test(raw)) continue;
     const key = known ?? detectPlatform(url);
     if (!key) continue;
-    if (!out[key]) out[key] = canonicalizeUrl(key, url);
+    const canonical = canonicalizeUrl(key, bare ? raw : url);
+    // A platform's bare homepage (https://www.instagram.com/) is not a profile.
+    if (key !== 'website' && /^https?:\/\/[^/?#]+\/?$/i.test(canonical)) continue;
+    if (!out[key]) out[key] = canonical;
   }
   return out;
 }

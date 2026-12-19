@@ -7,6 +7,7 @@ import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInt
 import { withCircuitBreaker } from '../_shared/circuit-breaker.ts'
 import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_shared/source-adapter.ts'
 import { writeToStaging } from '../_shared/source-adapter.ts'
+import { withPublisherUrls } from './publisher-url.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
 import { parseRssItems, extractChannelMeta, cleanText, excerptOf, stripLoneSurrogates, rssBatchLimits, rssRemainingItems } from './rss-parse.ts'
@@ -195,6 +196,12 @@ const rssNewsAdapter: SourceAdapter = {
           bytesParsed += rss.bytes
           channelMeta = rss.channelMeta
         }
+
+        // Link to the publisher's article, never the aggregator (Google News,
+        // Bing, headtopics) the item came through.
+        const resolved = withPublisherUrls(articles)
+        if (resolved.dropped > 0) console.log(`source-rss-news: ${source.name} dropped ${resolved.dropped} item(s) whose link is an aggregator page`)
+        articles = resolved.items
 
         for (let i = 0, limit = Math.min(articles.length, rssRemainingItems(maxArticles, allItems.length)); i < limit; i++) {
           const article = articles[i]

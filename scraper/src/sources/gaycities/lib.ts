@@ -783,6 +783,16 @@ function httpsOnly(url: string | null): string | null {
   return null;
 }
 
+/** Drops a URL on gaycities.com (any city subdomain): that is the listing we scraped. */
+export function offGaycities(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return /(^|\.)gaycities\.com$/i.test(new URL(url).hostname) ? null : url;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Hosts whose objects are permanently unreachable, so a URL pointing at one is
  * worse than no URL at all: an absent image degrades to the on-brand fallback,
@@ -901,8 +911,9 @@ export function normalizeGcEvent(
       lng: null,
     },
     venue_name: venueName,
-    ticket_url: ticketUrl,
-    website: httpsOnly(asString(ld['url'])) ?? detail.url,
+    // Never the gaycities page itself: that is the scrape source (metadata.url).
+    ticket_url: offGaycities(ticketUrl),
+    website: offGaycities(httpsOnly(asString(ld['url']))),
     images: image ? [image] : [],
     tags: rawTags,
     metadata: {
