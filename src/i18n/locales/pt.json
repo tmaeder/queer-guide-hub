@@ -275,7 +275,8 @@
     "fair": "Feira",
     "fetish": "Fetiche",
     "other": "Outro",
-    "tour": "Viagem em grupo / Passeio de um dia"
+    "tour": "Viagem em grupo / Passeio de um dia",
+    "retreat": "Retiro"
   },
   "submission": {
     "errors": {
@@ -2023,7 +2024,8 @@
         "cruise": "Cruzeiro e programa em terra",
         "day_tour": "Passeio de um dia",
         "travel_guide": "Guia de viagem",
-        "private_trip": "Viagem privada / personalizada"
+        "private_trip": "Viagem privada / personalizada",
+        "retreat": "Retiro"
       },
       "audience": {
         "mixed": "Viajantes LGBTQ+",
@@ -2090,6 +2092,28 @@
         "ionianSea": "Mar Jônico",
         "aeolianIslands": "Ilhas Eólias"
       }
+    },
+    "retreat": {
+      "title": "Retiros",
+      "all": "Todos os retiros",
+      "eyebrow": "Uma pausa, com a sua gente.",
+      "opening": "Retiros LGBTQ+ de ioga, bem-estar, natureza e comunidade. Compare datas, locais, organizadores e preços e reserve diretamente com o organizador.",
+      "explore": "Ver retiros",
+      "sourceCount_one": "{{count}} fonte",
+      "sourceCount_other": "{{count}} fontes",
+      "filters": "Filtros de retiros",
+      "search": "Pesquisar retiros",
+      "searchHint": "Local, organizador ou nome",
+      "error": "Não foi possível carregar os retiros.",
+      "empty": "Ainda não há retiros.",
+      "emptyPast": "Ainda não há retiros passados.",
+      "emptyFiltered": "Nenhum retiro corresponde a estes filtros.",
+      "count_one": "{{count}} retiro",
+      "count_other": "{{count}} retiros",
+      "loadMore": "Carregar mais retiros",
+      "moreError": "Não foi possível carregar mais retiros.",
+      "past": "Retiros passados",
+      "checkOperator": "Preços e disponibilidade foram verificados na importação e podem mudar. Confirme condições, quartos e disponibilidade com o organizador."
     }
   },
   "venues": {
@@ -3377,7 +3401,8 @@
         "places": "Lugares"
       },
       "cruises": "Cruzeiros",
-      "tours": "Passeios"
+      "tours": "Passeios",
+      "retreats": "Retiros"
     },
     "intents": {
       "knowledge": {

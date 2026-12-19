@@ -271,10 +271,12 @@ export const INTENT_NAV: IntentDestination[] = [
       '/villages',
       '/trips',
       '/events/tours',
+      '/events/retreats',
     ],
     children: [
       { to: '/cities', labelKey: 'header.nav.cities', fallback: 'Cities' },
       { to: '/events/tours', labelKey: 'header.nav.tours', fallback: 'Tours' },
+      { to: '/events/retreats', labelKey: 'header.nav.retreats', fallback: 'Retreats' },
       { to: '/hotels', labelKey: 'header.nav.hotels', fallback: 'Stays' },
       { to: '/trips', labelKey: 'header.nav.trips', fallback: 'Trips' },
     ],

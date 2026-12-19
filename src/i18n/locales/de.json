@@ -275,7 +275,8 @@
     "fair": "Messe",
     "fetish": "Fetisch",
     "other": "Sonstiges",
-    "tour": "Gruppenreise / Tagestour"
+    "tour": "Gruppenreise / Tagestour",
+    "retreat": "Retreat"
   },
   "submission": {
     "errors": {
@@ -2206,7 +2207,8 @@
         "cruise": "Kreuzfahrt mit Landprogramm",
         "day_tour": "Tagestour",
         "travel_guide": "Reiseführer",
-        "private_trip": "Private Reise / Reise nach Mass"
+        "private_trip": "Private Reise / Reise nach Mass",
+        "retreat": "Retreat"
       },
       "audience": {
         "mixed": "LGBTQ+ Reisende",
@@ -2273,6 +2275,28 @@
         "ionianSea": "Ionisches Meer",
         "aeolianIslands": "Äolische Inseln"
       }
+    },
+    "retreat": {
+      "title": "Retreats",
+      "all": "Alle Retreats",
+      "eyebrow": "Auszeit unter Gleichgesinnten.",
+      "opening": "LGBTQ+-Retreats für Yoga, Wellness, Natur und Gemeinschaft. Vergleiche Termine, Orte, Veranstalter und Preise und buche direkt beim Veranstalter.",
+      "explore": "Retreats ansehen",
+      "sourceCount_one": "{{count}} Quelle",
+      "sourceCount_other": "{{count}} Quellen",
+      "filters": "Retreat-Filter",
+      "search": "Retreats suchen",
+      "searchHint": "Ort, Veranstalter oder Name",
+      "error": "Retreats konnten nicht geladen werden.",
+      "empty": "Noch keine Retreats.",
+      "emptyPast": "Noch keine vergangenen Retreats.",
+      "emptyFiltered": "Kein Retreat passt zu diesen Filtern.",
+      "count_one": "{{count}} Retreat",
+      "count_other": "{{count}} Retreats",
+      "loadMore": "Mehr Retreats laden",
+      "moreError": "Weitere Retreats konnten nicht geladen werden.",
+      "past": "Vergangene Retreats",
+      "checkOperator": "Preise und Verfügbarkeit wurden beim Import geprüft und können sich ändern. Bestätige aktuelle Bedingungen, Zimmer und Verfügbarkeit beim Veranstalter."
     }
   },
   "venues": {
@@ -3377,7 +3401,8 @@
         "places": "Orte"
       },
       "cruises": "Kreuzfahrten",
-      "tours": "Touren"
+      "tours": "Touren",
+      "retreats": "Retreats"
     },
     "intents": {
       "knowledge": {

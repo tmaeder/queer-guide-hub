@@ -4,7 +4,13 @@ import { localizedField } from '@/lib/localizeContent';
 import { Button } from '@/components/ui/button';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { TourDestinationSafety } from '@/components/events/TourDestinationSafety';
-import { tourSchedule, tourDestinationLabel, type TourDeparture } from '@/lib/tours';
+import {
+  tourSchedule,
+  tourDestinationLabel,
+  tourSection,
+  tourSectionPath,
+  type TourDeparture,
+} from '@/lib/tours';
 
 export function EventTourPrice({ tour }: { tour: TourDeparture }) {
   const { t } = useTranslation();
@@ -92,7 +98,9 @@ export function EventTourDetails({
             </a>
           </Button>
           <Button asChild variant="ghost">
-            <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
+            <LocalizedLink to={tourSectionPath(tourSection(tour))}>
+              {t(tourSection(tour) === 'retreats' ? 'events.retreat.all' : 'events.tour.all')}
+            </LocalizedLink>
           </Button>
         </div>
       )}
