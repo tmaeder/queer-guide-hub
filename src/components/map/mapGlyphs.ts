@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import { TransitIcon } from '@/components/transit/TransitIcon';
+import { waitForIcons } from '@/components/transit/iconRegistry';
 import type { TransitIconName } from '@/components/transit/transitIconPaths';
 import { GLYPH_DEFS } from './mapIcons';
 import { ink } from '@/lib/mapTokens';
@@ -29,6 +30,12 @@ const GLYPH_PX = 20;
 const SCALE = 3;
 
 function rasterize(name: TransitIconName): Promise<ImageData | null> {
+  // The icon's drawing may still be in the deferred icon chunk; rasterizing
+  // before it arrives would cache an empty glyph (iconRegistry.ts).
+  return waitForIcons().then(() => rasterizeLoaded(name));
+}
+
+function rasterizeLoaded(name: TransitIconName): Promise<ImageData | null> {
   return new Promise((resolve) => {
     try {
       // `color` (not a className) because this markup is serialised standalone

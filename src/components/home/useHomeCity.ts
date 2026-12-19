@@ -1,8 +1,11 @@
 import { useHomeRegionContext } from '@/components/home/homeRegionContext';
 import { useOptimizedCity } from '@/hooks/usePlaces';
+import { HOME_FALLBACK_CITY_SLUG } from './subway/homeHeroImage';
 
-/** City the homepage features when the visitor's region has no city (no geo, no profile). */
-export const HOME_FALLBACK_CITY_SLUG = 'zuerich';
+/** City the homepage features when the visitor's region has no city (no geo,
+ *  no profile). Defined beside the hero's image constants, which the edge
+ *  preload imports without pulling in React. */
+export { HOME_FALLBACK_CITY_SLUG };
 
 /**
  * The homepage region with the hero's fallback city applied, so the hero, the

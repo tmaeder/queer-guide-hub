@@ -19,8 +19,6 @@ const MfaChallenge = lazy(() =>
 const SignOutDialog = lazy(() =>
   import('@/components/auth/SignOutDialog').then((m) => ({ default: m.SignOutDialog })),
 );
-import { clearSessionKeys, forgetDevice } from '@/lib/e2ee/session';
-import { forgetBackupKey } from '@/lib/e2ee/backupKey';
 
 /**
  * Metadata forwarded to `auth.users.raw_user_meta_data` at signup.
@@ -41,6 +39,19 @@ interface SignUpMetadata {
 }
 
 type OAuthProvider = 'google' | 'apple';
+
+/** Message-key cleanup for sign-out, loaded on demand (one retry). */
+function loadE2eeKeys() {
+  const load = () =>
+    Promise.all([import('@/lib/e2ee/session'), import('@/lib/e2ee/backupKey')]).then(
+      ([session, backup]) => ({
+        forgetDevice: session.forgetDevice,
+        clearSessionKeys: session.clearSessionKeys,
+        forgetBackupKey: backup.forgetBackupKey,
+      }),
+    );
+  return load().catch(() => load());
+}
 
 export type PasskeyError = Error & { code?: string; credentialId?: string };
 
@@ -410,11 +421,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Shared computer: revoke and erase this browser's message key. Own
     // device: keep it, so the next sign-in here reuses it (see forgetDevice).
     if (user) {
+      // The key code loads here rather than with every page. A failed load
+      // throws (after one retry) and stops the sign-out: signing out of a
+      // shared computer while leaving its message keys behind is the worse
+      // outcome.
+      const e2ee = await loadE2eeKeys();
       if (opts?.forgetDevice !== false) {
-        await forgetDevice(user.id).catch(() => undefined);
+        await e2ee.forgetDevice(user.id).catch(() => undefined);
         // The backup key unlocks the document vault: a shared computer keeps neither.
-        await forgetBackupKey(user.id);
-      } else clearSessionKeys(user.id);
+        await e2ee.forgetBackupKey(user.id);
+      } else e2ee.clearSessionKeys(user.id);
     }
     await supabase.auth.signOut();
     setHasPasskey(false);
