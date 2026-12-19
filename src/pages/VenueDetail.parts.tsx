@@ -1,4 +1,5 @@
-import { Star, MapPin, Phone, Globe, Mail, Navigation2 } from '@/components/icons';
+import { Star, MapPin, Phone, Globe, Mail, Navigation2, BedDouble } from '@/components/icons';
+import { bookingProviderName } from '@/lib/bookingProvider';
 import { Card, CardContent } from '@/components/ui/card';
 import { EntitySocialLinks } from '@/components/entity/EntitySocialLinks';
 import { buildProfileUrl, normalizeHandle } from '@/lib/social/registry';
@@ -1217,6 +1218,7 @@ export function VenueLocationContact({
     venue.phone ||
     contactEmail(venue.email) ||
     venue.website ||
+    venue.booking_url ||
     hasSocialLinks(socialLinks),
   );
 
@@ -1386,6 +1388,28 @@ export function VenueLocationContact({
             </span>
           </div>
         )}
+
+        {/* With no website, url_status was measured on this booking link
+            (venue-url-checker probes website ?? booking_url). A closed venue
+            takes no bookings. */}
+        {venue.booking_url &&
+          venue.booking_url !== venue.website &&
+          !venue.closed_at &&
+          (venue.website || isPublishableLink(venue.url_status as VenueUrlStatus)) && (
+            <div className="flex items-center gap-4">
+              <BedDouble size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+              <a
+                href={venue.booking_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="min-w-0 truncate text-15 text-primary hover:underline"
+              >
+                {t('pages.hotelDetail.bookOn', 'Book on {{provider}}', {
+                  provider: bookingProviderName(venue.booking_url),
+                })}
+              </a>
+            </div>
+          )}
 
         <EntitySocialLinks
           links={socialLinks}

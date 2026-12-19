@@ -26,6 +26,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { detailHref } from '@/lib/searchRoutes';
+import { newsOriginalPage } from '@/lib/newsOriginalPage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Image } from '@/components/ui/Image';
@@ -107,6 +108,8 @@ export interface NewsDetailData {
   article: NewsArticleFull;
   sourceName: string;
   sourceUrl: string;
+  /** Where "read/listen at source" links go; null when there is no page. */
+  originalPage: string | null;
   tags: string[];
   cityNames: Record<string, string>;
   countryNames: Record<string, string>;
@@ -270,6 +273,7 @@ export async function loadNewsDetail(slug: string): Promise<NewsDetailData | nul
     article,
     sourceName,
     sourceUrl: src?.url || '',
+    originalPage: newsOriginalPage(article.url, src?.website_url),
     tags: tags ?? [],
     cityNames: cityNames ?? {},
     countryNames: countryNames ?? {},

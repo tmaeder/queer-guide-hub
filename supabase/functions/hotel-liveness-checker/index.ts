@@ -1,8 +1,8 @@
 // hotel-liveness-checker — link-rot / liveness for hotels. Probes each hotel's
 // booking_url/website (HEAD→GET, redirect-manual) and records liveness. Only
 // 404/410 mark a listing dead (bot-walls 401/403/405/429 + timeouts are NOT
-// dead — see _shared/link-health.ts). Never deletes; dead rows are flagged for
-// admin review. Runs stalest-first so a weekly cron sweeps the whole set.
+// dead — see _shared/link-health.ts). Never deletes; a dead link is hidden on
+// the hotel page (liveBookingUrl in src/pages/HotelDetail.parts.tsx). Runs stalest-first so a weekly cron sweeps the whole set.
 //
 // Auth: X-Webhook-Secret (reuses EVENT_QUALITY_WEBHOOK_SECRET) or admin/service-role.
 // Body: { batch_limit?, dry_run?, hotel_ids? }.
@@ -39,7 +39,12 @@ Deno.serve(async (req: Request) => {
   const dryRun: boolean = body.dry_run ?? false
   const hotelIds: string[] | undefined = body.hotel_ids
 
-  let q = supabase.from('hotels').select('id, name, booking_url, website, liveness_status')
+  // Only hotels that have a link. A link-less row is never stamped, so with
+  // nullsFirst ordering it took a slot at the head of every batch forever.
+  let q = supabase
+    .from('hotels')
+    .select('id, name, booking_url, website, liveness_status')
+    .or('booking_url.not.is.null,website.not.is.null')
   if (hotelIds?.length) q = q.in('id', hotelIds.slice(0, batchLimit)).limit(batchLimit)
   else q = q.order('liveness_checked_at', { ascending: true, nullsFirst: true }).limit(batchLimit)
   const { data: hotels, error } = await q

@@ -224,8 +224,8 @@ const eventAdapter: SourceAdapter = {
       dates: { start: e.start, end: e.end ?? undefined },
       // No venue anywhere in the source; never inferred from the title.
       venue_name: undefined,
-      website: e.url,
-      ticket_url: e.url,
+      // e.url is this listing's own page (kept in urls/metadata.url); it is
+      // not the event's website or ticket page.
       location: {
         city: e.city ?? undefined,
         // Always sent beside `city`: commit resolves country first and scopes

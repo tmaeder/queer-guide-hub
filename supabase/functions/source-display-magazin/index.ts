@@ -189,7 +189,7 @@ export const eventAdapter: SourceAdapter = {
       end_date: end,
       dates: { start: start ?? undefined, end: end ?? undefined },
       venue_name: v ? stripTags(v.venue) : undefined,
-      website: (e.website as string) || (e.url as string) || null,
+      website: (e.website as string) || null,
       ticket_url: typeof e.tickets === 'string' ? e.tickets.trim() || null : null,
       location: {
         address: v ? stripTags(v.address) || undefined : undefined,
@@ -248,7 +248,8 @@ const venueAdapter: SourceAdapter = {
         state: stripTags(v.stateprovince ?? v.province) || undefined,
         country: resolveCountry(v.country) ?? undefined,
       },
-      contacts: { website: (v.website as string) || (v.url as string) || undefined },
+      // v.url is display-magazin's own venue page (kept in metadata.url).
+      contacts: { website: (v.website as string) || undefined },
       tags: ['lgbtq'],
       metadata: { url: v.url, source: 'display-magazin', wp_id: v.id },
     }
