@@ -7,7 +7,7 @@
 -- and others; events.ticket_url held qcal.app 10,745, gay.ch 3,974,
 -- siegessaeule.de 2,263. Venues: misterbandb.com 311, display-magazin.ch 303,
 -- agendaq.fr 76. Organizations: misterbandb.com 47, display-magazin.ch 22.
--- Hotels: misterbandb.com 312.
+-- Hotels: misterbandb.com 312. Festivals: gayout.com 25, travelgay.com 5, qcal.app 5.
 --
 -- Two sanitizers already existed for exactly this (sanitize_website_field,
 -- sanitize_event_website_field), each with its own hardcoded list. Neither
@@ -156,7 +156,7 @@ begin
   if k = 'ticketing' and tg_table_name in ('events', 'festivals') then
     k := null;
   end if;
-  if tg_table_name = 'events' then
+  if tg_table_name in ('events', 'festivals') then
     t := new.ticket_url;
     if coalesce(public.listing_source_kind(t), '') not in ('listing', 'booking') then t := null; end if;
   end if;
@@ -215,6 +215,7 @@ declare
   n_venues int;
   n_orgs int;
   n_hotels int;
+  n_festivals int;
 begin
   -- The regex finds candidates cheaply; listing_source_kind() confirms, so a
   -- row the trigger would leave alone is never rewritten on every run.
@@ -285,9 +286,22 @@ begin
   )
   select count(*) into n_hotels from upd;
 
+  -- Festivals were seeded from events' websites (99991795355942) while those
+  -- still held listing pages: gayout.com 25, travelgay.com 5, qcal.app 5.
+  with c as (
+    select f.id from public.festivals f
+     where (f.website ~* v_re_event or f.ticket_url ~* v_re_event)
+       and (public.listing_source_kind(f.website) in ('listing', 'booking')
+            or public.listing_source_kind(f.ticket_url) in ('listing', 'booking'))
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.festivals f set website = f.website from c where f.id = c.id returning 1
+  )
+  select count(*) into n_festivals from upd;
+
   -- Backlog drained: drop from every 5 minutes to daily, in the registry
   -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
-  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 then
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 then
     update public.admin_automations
        set schedule = '40 16 * * *', updated_at = now()
      where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
@@ -298,7 +312,8 @@ begin
   end if;
 
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
-                            'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels);
+                            'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels,
+                            'festivals', n_festivals);
 end;
 $$;
 
