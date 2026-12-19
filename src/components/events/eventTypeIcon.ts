@@ -1,6 +1,7 @@
 import {
   Calendar,
   Compass,
+  Leaf,
   Music,
   Flag,
   Ship,
@@ -30,6 +31,7 @@ export const EVENT_TYPE_ICONS: Record<EventType, LucideIcon> = {
   festival: Sparkles,
   cruise: Ship,
   tour: Compass,
+  retreat: Leaf,
   pride: Flag,
   meetup: Users,
   workshop: BookOpen,

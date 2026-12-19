@@ -275,7 +275,8 @@
     "fair": "박람회",
     "fetish": "페티시",
     "other": "기타",
-    "tour": "단체 여행 / 당일 투어"
+    "tour": "단체 여행 / 당일 투어",
+    "retreat": "리트릿"
   },
   "submission": {
     "errors": {
@@ -2023,7 +2024,8 @@
         "cruise": "크루즈 및 육상 일정",
         "day_tour": "당일 투어",
         "travel_guide": "여행 안내서",
-        "private_trip": "개인 맞춤 여행"
+        "private_trip": "개인 맞춤 여행",
+        "retreat": "리트릿"
       },
       "audience": {
         "mixed": "LGBTQ+ 여행자",
@@ -2090,6 +2092,28 @@
         "ionianSea": "이오니아해",
         "aeolianIslands": "에올리에 제도"
       }
+    },
+    "retreat": {
+      "title": "리트릿",
+      "all": "모든 리트릿",
+      "eyebrow": "우리끼리의 쉼표.",
+      "opening": "LGBTQ+ 요가, 웰니스, 자연, 커뮤니티 리트릿. 날짜, 장소, 주최자, 가격을 비교하고 주최자에게 직접 예약하세요.",
+      "explore": "리트릿 보기",
+      "sourceCount_other": "출처 {{count}}곳",
+      "filters": "리트릿 필터",
+      "search": "리트릿 검색",
+      "searchHint": "장소, 주최자 또는 이름",
+      "error": "리트릿을 불러올 수 없습니다.",
+      "empty": "아직 리트릿이 없습니다.",
+      "emptyPast": "아직 지난 리트릿이 없습니다.",
+      "emptyFiltered": "조건에 맞는 리트릿이 없습니다.",
+      "count_other": "리트릿 {{count}}개",
+      "loadMore": "리트릿 더 보기",
+      "moreError": "리트릿을 더 불러올 수 없습니다.",
+      "past": "지난 리트릿",
+      "checkOperator": "가격과 예약 가능 여부는 가져올 때 확인한 것이며 바뀔 수 있습니다. 최신 조건, 객실, 예약 가능 여부는 주최자에게 확인하세요.",
+      "sourceCount_one": "출처 {{count}}곳",
+      "count_one": "리트릿 {{count}}개"
     }
   },
   "venues": {
@@ -3377,7 +3401,8 @@
         "places": "장소"
       },
       "cruises": "크루즈",
-      "tours": "투어"
+      "tours": "투어",
+      "retreats": "리트릿"
     },
     "intents": {
       "knowledge": {
