@@ -7,7 +7,8 @@
 -- and others; events.ticket_url held qcal.app 10,745, gay.ch 3,974,
 -- siegessaeule.de 2,263. Venues: misterbandb.com 311, display-magazin.ch 303,
 -- agendaq.fr 76. Organizations: misterbandb.com 47, display-magazin.ch 22.
--- Hotels: misterbandb.com 312. Festivals: gayout.com 25, travelgay.com 5, qcal.app 5.
+-- Personalities: profile_url xhamster.com 5,325, pornhub.com 1,682 (imported-from
+-- directory pages). Hotels: misterbandb.com 312. Festivals: gayout.com 25, travelgay.com 5, qcal.app 5.
 --
 -- Two sanitizers already existed for exactly this (sanitize_website_field,
 -- sanitize_event_website_field), each with its own hardcoded list. Neither
@@ -79,6 +80,8 @@ insert into public.listing_source_hosts (host, path_prefix, kind, reason) values
   ('google.com', '/maps', 'listing', 'map listing'),
   ('goo.gl', '/maps', 'listing', 'map listing'),
   ('maps.app.goo.gl', '', 'listing', 'map listing'),
+  ('xhamster.com', '', 'listing', 'adult performer directory personalities were imported from'),
+  ('pornhub.com', '', 'listing', 'adult performer directory personalities were imported from'),
   ('misterbandb.com', '', 'booking', 'host listing on a booking platform'),
   ('eventbrite.com', '', 'ticketing', 'organizer sale page'),
   ('eventbrite.co.uk', '', 'ticketing', 'organizer sale page'),
@@ -159,6 +162,11 @@ begin
   if tg_table_name in ('events', 'festivals') then
     t := new.ticket_url;
     if coalesce(public.listing_source_kind(t), '') not in ('listing', 'booking') then t := null; end if;
+  elsif tg_table_name = 'personalities' then
+    -- profile_url is the person's own profile, never the directory they were
+    -- imported from (that belongs in personality_sources).
+    t := new.profile_url;
+    if public.listing_source_kind(t) is null then t := null; end if;
   end if;
   if k is null and t is null then
     return new;
@@ -177,8 +185,13 @@ begin
     end if;
   end if;
   if t is not null then
-    removed := removed || jsonb_build_object('ticket_url', t);
-    r := r || '{"ticket_url": null}'::jsonb;
+    if tg_table_name = 'personalities' then
+      removed := removed || jsonb_build_object('profile_url', t);
+      r := r || '{"profile_url": null}'::jsonb;
+    else
+      removed := removed || jsonb_build_object('ticket_url', t);
+      r := r || '{"ticket_url": null}'::jsonb;
+    end if;
   end if;
   if removed <> '{}'::jsonb and r ? 'enrichment_status' then
     r := r || jsonb_build_object('enrichment_status',
@@ -210,14 +223,139 @@ declare
   -- events may keep a ticketing page as website; venues/organizations may not
   v_re_event text := public.listing_source_regex(false);
   v_re_all text := public.listing_source_regex(true);
-  n_events int;
-  n_recovered int;
-  n_venues int;
-  n_orgs int;
-  n_hotels int;
-  n_festivals int;
-  n_news int;
+  n_events int := 0;
+  n_recovered int := 0;
+  n_venues int := 0;
+  n_orgs int := 0;
+  n_hotels int := 0;
+  n_festivals int := 0;
+  n_news int := 0;
+  n_people int := 0;
+  -- pg_cron stops a job at 120 s; later tables wait for the next run.
+  v_deadline timestamptz := clock_timestamp() + interval '60 seconds';
 begin
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  with c as (
+    select v.id from public.venues v
+     where v.duplicate_of_id is null
+       and v.website ~* v_re_all
+       and public.listing_source_kind(v.website) is not null
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.venues v set website = v.website from c where v.id = c.id returning 1
+  )
+  select count(*) into n_venues from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  with c as (
+    select o.id from public.organizations o
+     where o.website ~* v_re_all
+       and public.listing_source_kind(o.website) is not null
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.organizations o set website = o.website from c where o.id = c.id returning 1
+  )
+  select count(*) into n_orgs from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  -- 312 misterbandb hotels carry their listing page as website (booking_url
+  -- already holds the same URL).
+  with c as (
+    select h.id from public.hotels h
+     where h.website ~* v_re_all
+       and public.listing_source_kind(h.website) is not null
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.hotels h set website = h.website from c where h.id = c.id returning 1
+  )
+  select count(*) into n_hotels from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  -- Festivals were seeded from events' websites (99991795355942) while those
+  -- still held listing pages: gayout.com 25, travelgay.com 5, qcal.app 5.
+  with c as (
+    select f.id from public.festivals f
+     where (f.website ~* v_re_event or f.ticket_url ~* v_re_event)
+       and (public.listing_source_kind(f.website) in ('listing', 'booking')
+            or public.listing_source_kind(f.ticket_url) in ('listing', 'booking'))
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.festivals f set website = f.website from c where f.id = c.id returning 1
+  )
+  select count(*) into n_festivals from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  -- News whose link is an aggregator page (no publisher URL stored) are kept
+  -- readable but not indexable; news_url_is_aggregator and the trigger that
+  -- holds this are in 99991797688207.
+  with c as (
+    select a.id from public.news_articles a
+     where a.seo_indexable and public.news_url_is_aggregator(a.url)
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.news_articles a set seo_indexable = false from c where a.id = c.id returning 1
+  )
+  select count(*) into n_news from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  -- 7,007 personalities carried the adult directory page they were imported
+  -- from (xhamster 5,325, pornhub 1,682) as profile_url, and nowhere else: it
+  -- moves into personality_sources (provenance) before the sanitizer clears it.
+  with c as (
+    select p.id, p.profile_url as u from public.personalities p
+     where p.profile_url ~* v_re_all
+       and public.listing_source_kind(p.profile_url) is not null
+     limit v_batch for update skip locked
+  ), src as (
+    insert into public.personality_sources (personality_id, source_slug, source_entity_id, source_url, raw)
+    select c.id, split_part(public.url_host(c.u), '.', 1), c.u, c.u, jsonb_build_object('moved_from', 'profile_url')
+      from c
+    on conflict (source_slug, source_entity_id) do nothing
+    returning 1
+  ), upd as (
+    update public.personalities p set profile_url = p.profile_url from c where p.id = c.id returning 1
+  )
+  select count(*) into n_people from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'budget_hit', true);
+  end if;
+
+  -- Events last: one events row costs ~400 ms through its triggers, so the
+  -- cheap tables are not starved behind the events backlog.
   -- The regex finds candidates cheaply; listing_source_kind() confirms, so a
   -- row the trigger would leave alone is never rewritten on every run.
   with c as (
@@ -227,7 +365,7 @@ begin
        and (e.website ~* v_re_event or e.ticket_url ~* v_re_event)
        and (public.listing_source_kind(e.website) in ('listing', 'booking')
             or public.listing_source_kind(e.ticket_url) in ('listing', 'booking'))
-     limit v_batch
+     limit least(v_batch, 100)  -- ~40 s, so a run that starts events late still ends before 120 s
        for update skip locked
   ), own as (
     select c.id,
@@ -254,67 +392,9 @@ begin
   )
   select count(*), count(url) into n_events, n_recovered from upd;
 
-  with c as (
-    select v.id from public.venues v
-     where v.duplicate_of_id is null
-       and v.website ~* v_re_all
-       and public.listing_source_kind(v.website) is not null
-     limit v_batch for update skip locked
-  ), upd as (
-    update public.venues v set website = v.website from c where v.id = c.id returning 1
-  )
-  select count(*) into n_venues from upd;
-
-  with c as (
-    select o.id from public.organizations o
-     where o.website ~* v_re_all
-       and public.listing_source_kind(o.website) is not null
-     limit v_batch for update skip locked
-  ), upd as (
-    update public.organizations o set website = o.website from c where o.id = c.id returning 1
-  )
-  select count(*) into n_orgs from upd;
-
-  -- 312 misterbandb hotels carry their listing page as website (booking_url
-  -- already holds the same URL).
-  with c as (
-    select h.id from public.hotels h
-     where h.website ~* v_re_all
-       and public.listing_source_kind(h.website) is not null
-     limit v_batch for update skip locked
-  ), upd as (
-    update public.hotels h set website = h.website from c where h.id = c.id returning 1
-  )
-  select count(*) into n_hotels from upd;
-
-  -- Festivals were seeded from events' websites (99991795355942) while those
-  -- still held listing pages: gayout.com 25, travelgay.com 5, qcal.app 5.
-  with c as (
-    select f.id from public.festivals f
-     where (f.website ~* v_re_event or f.ticket_url ~* v_re_event)
-       and (public.listing_source_kind(f.website) in ('listing', 'booking')
-            or public.listing_source_kind(f.ticket_url) in ('listing', 'booking'))
-     limit v_batch for update skip locked
-  ), upd as (
-    update public.festivals f set website = f.website from c where f.id = c.id returning 1
-  )
-  select count(*) into n_festivals from upd;
-
-  -- News whose link is an aggregator page (no publisher URL stored) are kept
-  -- readable but not indexable; news_url_is_aggregator and the trigger that
-  -- holds this are in 99991797688207.
-  with c as (
-    select a.id from public.news_articles a
-     where a.seo_indexable and public.news_url_is_aggregator(a.url)
-     limit v_batch for update skip locked
-  ), upd as (
-    update public.news_articles a set seo_indexable = false from c where a.id = c.id returning 1
-  )
-  select count(*) into n_news from upd;
-
   -- Backlog drained: drop from every 5 minutes to daily, in the registry
   -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
-  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 and n_news = 0 then
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 and n_news = 0 and n_people = 0 then
     update public.admin_automations
        set schedule = '40 16 * * *', updated_at = now()
      where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
@@ -326,7 +406,8 @@ begin
 
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
                             'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels,
-                            'festivals', n_festivals, 'news_noindexed', n_news);
+                            'festivals', n_festivals, 'news_noindexed', n_news,
+                            'personality_profiles', n_people);
 end;
 $$;
 
@@ -334,8 +415,9 @@ revoke all on function public.run_listing_url_sweep(integer) from public, anon, 
 grant execute on function public.run_listing_url_sweep(integer) to service_role;
 
 -- Dry run on prod: 100 events took 39.6 s (~400 ms per row, the events
--- trigger stack), so 150 rows stay well under pg_cron's 120 s. At every 5
--- minutes the ~65k-row backlog drains in about a day and a half; the first
+-- trigger stack). Each run stops starting new tables after 60 s and caps the
+-- events batch at 100, so it ends inside pg_cron's 120 s. At every 5 minutes
+-- the ~65k-row events backlog drains in about two days; the first
 -- run that finds nothing moves the job to daily (16:40 UTC) itself.
 select cron.schedule('listing_url_sweep', '*/5 * * * *', $c$SELECT public.run_listing_url_sweep(150)$c$);
 

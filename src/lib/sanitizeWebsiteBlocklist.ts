@@ -52,6 +52,8 @@ export const LISTING_SOURCE_HOSTS: ReadonlyArray<{
   { host: 'google.com', path: '/maps', kind: 'listing' },
   { host: 'goo.gl', path: '/maps', kind: 'listing' },
   { host: 'maps.app.goo.gl', path: '', kind: 'listing' },
+  { host: 'xhamster.com', path: '', kind: 'listing' },
+  { host: 'pornhub.com', path: '', kind: 'listing' },
   { host: 'misterbandb.com', path: '', kind: 'booking' },
   { host: 'eventbrite.com', path: '', kind: 'ticketing' },
   { host: 'eventbrite.co.uk', path: '', kind: 'ticketing' },
@@ -96,7 +98,7 @@ export function matchBlockedDomain(url: string, table: string): string | null {
 
 /** Tables and field names that the trigger watches. */
 export function isWebsiteField(table: string, field: string): boolean {
-  if (table === 'personalities') return field === 'website_url';
+  if (table === 'personalities') return field === 'website_url' || field === 'profile_url';
   if (table === 'events' && field === 'ticket_url') return true;
   return TABLES_WITH_SANITIZER.has(table) && field === 'website';
 }
