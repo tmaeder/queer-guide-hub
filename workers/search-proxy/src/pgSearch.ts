@@ -166,6 +166,7 @@ export function mapHit(h: Record<string, unknown>): Record<string, unknown> {
 		trust_score: h.trust_score as number | undefined,
 		liveness_status: h.liveness_status as string | undefined,
 		_distance_m: h._distance_m as number | undefined,
+		...(h._highlight ? { _highlight: h._highlight } : {}),
 		_rankingScore: score,
 		_fused: score,
 		_source: "pg",

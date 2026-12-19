@@ -236,9 +236,9 @@ export function pageDesignFamilyForModule(modulePath: string): PageDesignFamily 
   if (['Map', 'Pride', 'Travel'].includes(name)) return 'travel';
   // `Cruising` is map-led but is NOT travel: it is the authenticated people +
   // spots discovery surface that /meet/dating, /intimate and /discover all
-  // redirect into, so it takes the Discovery template alongside SearchResults
+  // redirect into, so it takes the Discovery template alongside SearchPage
   // and ./pages/explore/ rather than the Travel one Map uses.
-  if (['SearchResults', 'Cruising'].includes(name)) return 'discovery';
+  if (['SearchPage', 'Cruising'].includes(name)) return 'discovery';
   if (['SubmitForm', 'ContributePage'].includes(name)) return 'submission';
 
   return null;

@@ -41,6 +41,20 @@ export interface SearchResult {
   _boostReason?: 'interest' | 'recent_tag' | 'home_city' | 'recent_city' | 'featured' | null;
   metadata?: Record<string, unknown>;
   _highlightResult?: Record<string, unknown>;
+  /**
+   * Typesense highlights. Matched terms are wrapped in U+0001 … U+0002 (never
+   * HTML); render with `<Highlight>`. Absent on the Postgres path.
+   */
+  _highlight?: { title?: string; snippet?: string };
+  /** Backend that answered ('typesense' | 'pg' | 'algolia'). */
+  _source?: string;
+}
+
+/** Bounds of a numeric facet over the current search, without its own filter. */
+export interface FacetStats {
+  price?: { min: number; max: number };
+  /** Epoch seconds. */
+  date?: { min: number; max: number };
 }
 
 export interface SearchFilters {
@@ -126,6 +140,7 @@ interface SearchResponse {
   hitsPerPage?: number;
   /** City read from the query and applied as a filter by the worker. */
   cityFilter?: string;
+  facetStats?: FacetStats;
 }
 
 /**
@@ -151,6 +166,24 @@ function hasBrowseFilters(f: SearchFilters): boolean {
     f.free ||
     (f.lat != null && f.lng != null)
   );
+}
+
+function sanitiseStats(input: unknown): FacetStats | null {
+  if (!input || typeof input !== 'object') return null;
+  const out: FacetStats = {};
+  for (const key of ['price', 'date'] as const) {
+    const v = (input as Record<string, { min?: unknown; max?: unknown }>)[key];
+    if (
+      v &&
+      typeof v.min === 'number' &&
+      typeof v.max === 'number' &&
+      Number.isFinite(v.min) &&
+      v.max >= v.min
+    ) {
+      out[key] = { min: v.min, max: v.max };
+    }
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 const FORBIDDEN_FACET_KEYS = new Set(['undefined', 'null', '']);
@@ -280,6 +313,7 @@ interface SearchPage {
   facetsPending: boolean;
   totalHits: number;
   cityFilter: string | null;
+  facetStats: FacetStats | null;
 }
 
 const EMPTY_RESULTS: SearchResult[] = [];
@@ -297,9 +331,15 @@ export const useSearch = (
   sort?: string,
   identity: SearchIdentity = {},
   /** `enabled: false` sends nothing (the /search overview fetches grouped instead). */
-  options: { enabled?: boolean } = {},
+  options: {
+    enabled?: boolean;
+    debounceMs?: number;
+    keepPrevious?: boolean;
+    /** `false`: this request is not a search for analytics (mid-typing). */
+    count?: boolean;
+  } = {},
 ) => {
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query, options.debounceMs ?? 300);
   const filtersKey = JSON.stringify(filters);
   const { userId = null, sessionId = null } = identity;
 
@@ -312,7 +352,17 @@ export const useSearch = (
   const enabled = searchable && !waiting && options.enabled !== false;
   const tooShort = !searchable && trimmedLen > 0;
 
-  const queryKey = ['search', debouncedQuery, filtersKey, page, sort ?? null, userId, sessionId];
+  const count = options.count ?? true;
+  const queryKey = [
+    'search',
+    debouncedQuery,
+    filtersKey,
+    page,
+    sort ?? null,
+    userId,
+    sessionId,
+    count,
+  ];
   const requestBody = {
     query: debouncedQuery,
     filters: toWorkerFilters(filters, sort),
@@ -330,6 +380,7 @@ export const useSearch = (
       const data = await searchFetch<SearchResponse>('/', requestBody, {
         signal,
         countKey: searchCountKey(requestBody.query, requestBody.filters),
+        count,
       }).catch((err: unknown) => {
         if (!signal.aborted) console.error('Search error:', err);
         throw err;
@@ -346,8 +397,12 @@ export const useSearch = (
         facetsPending: data?.facetsPending === true,
         totalHits: Math.max(results.length, reportedTotal - dropped),
         cityFilter: typeof data?.cityFilter === 'string' ? data.cityFilter : null,
+        facetStats: sanitiseStats(data?.facetStats),
       };
     },
+    // Instant search: keep the previous answer on screen while the next one
+    // loads, so typing does not flash an empty list between keystrokes.
+    placeholderData: options.keepPrevious ? (previous) => previous : undefined,
   });
 
   // The worker does not hold the results for the facet counts: when they miss
@@ -389,6 +444,7 @@ export const useSearch = (
     facets: (data?.facetsPending ? facetsQ.data : data?.facets) ?? EMPTY_FACETS,
     totalHits: data?.totalHits ?? 0,
     cityFilter: data?.cityFilter ?? null,
+    facetStats: data?.facetStats ?? null,
     loading,
     loadingTimedOut: useLoadingTimedOut(loading, hashKey(queryKey), 15000),
     error,
@@ -489,17 +545,32 @@ export const useSearchOverview = (
   query: string,
   filters: SearchFilters = {},
   identity: SearchIdentity = {},
-  options: { enabled?: boolean; perType?: number } = {},
+  options: {
+    enabled?: boolean;
+    perType?: number;
+    debounceMs?: number;
+    count?: boolean;
+    keepPrevious?: boolean;
+  } = {},
 ) => {
-  const debouncedQuery = useDebounce(query, 300);
+  const debouncedQuery = useDebounce(query, options.debounceMs ?? 300);
   const filtersKey = JSON.stringify(filters);
   const { userId = null, sessionId = null } = identity;
+  const count = options.count ?? true;
   const perType = options.perType ?? 4;
   const searchable = query.trim().length >= MIN_QUERY_LEN;
   const waiting = searchable && query !== debouncedQuery && options.enabled !== false;
   const enabled = searchable && !waiting && options.enabled !== false;
 
-  const queryKey = ['search-overview', debouncedQuery, filtersKey, perType, userId, sessionId];
+  const queryKey = [
+    'search-overview',
+    debouncedQuery,
+    filtersKey,
+    perType,
+    userId,
+    sessionId,
+    count,
+  ];
   const requestBody = {
     query: debouncedQuery,
     filters: toWorkerFilters(filters),
@@ -514,11 +585,13 @@ export const useSearchOverview = (
     queryKey,
     enabled,
     retry: false,
+    placeholderData: options.keepPrevious ? (previous) => previous : undefined,
     queryFn: async ({ signal }) => {
       // Same key as the scoped list: "See all" is not a second search.
       const data = await searchFetch<GroupedSearchResponse>('/', requestBody, {
         signal,
         countKey: searchCountKey(requestBody.query, requestBody.filters),
+        count,
       }).catch((err: unknown) => {
         if (!signal.aborted) console.error('Search overview error:', err);
         throw err;
