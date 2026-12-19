@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Guards 99991797677386: outxout_commit_batch resolves an event's venue through
+// Guards 99991797678537: outxout_commit_batch resolves an event's venue through
 // outxout_sync_entities, which the venue merge core never updates. The mapped
 // id must be followed through duplicate_of_id, or new outxout events keep
 // landing on merged-away venues (Anthem Orlando, 2026-11-25).
 const sql = readFileSync(
-  'supabase/migrations/99991797677386_outxout_venue_mapping_follows_merge.sql',
+  'supabase/migrations/99991797678537_outxout_venue_mapping_follows_merge.sql',
   'utf8',
 )
   .split('\n')
