@@ -39,3 +39,13 @@ Deno.test('drops a number or supplement that has no street', () => {
   assertEquals(loc.house_number, null)
   assertEquals(loc.address_extra, null)
 })
+
+Deno.test('the page an item was found on is provenance, not its website', () => {
+  const listing = 'https://www.misterbandb.com/rooms/i4304238-hotel'
+  const n = normalizeItem({ name: "Billy's Resort", url: listing }, 'venue')
+  assertEquals((n.contacts as Record<string, unknown> | undefined)?.website ?? null, null)
+  assertEquals(n.urls, [listing])
+
+  const own = normalizeItem({ name: 'Bar', url: listing, website: 'https://bar.example/' }, 'venue')
+  assertEquals((own.contacts as Record<string, unknown>).website, 'https://bar.example/')
+})

@@ -39,6 +39,7 @@ import {
 } from '@/lib/festivals';
 import { buildProgrammeIcs, downloadIcs } from '@/utils/prideIcs';
 import { sameLink } from '@/lib/eventPractical';
+import { detectPlatform, platformLabel } from '@/lib/social/registry';
 
 /**
  * /festivals/:slug — a festival brand ("Folsom Europe") and its editions.
@@ -191,6 +192,12 @@ export default function FestivalDetail() {
   const websiteUrl = httpUrl(festival.website) ?? httpUrl((next ?? latest)?.website);
   // Tickets and Website to the same homepage are one action, not two.
   const website = tickets && sameLink(websiteUrl, tickets) ? null : websiteUrl;
+  // Some festivals' only page is their Instagram or Facebook; name it as such.
+  const websitePlatform = website ? detectPlatform(website) : null;
+  const websiteLabel =
+    websitePlatform && websitePlatform !== 'website'
+      ? platformLabel(websitePlatform)
+      : t('festivals.detail.website', 'Website');
   const children = programme?.children ?? [];
   // The series page explains the festival; the edition's own page owns that
   // year's full story and programme. Prefer the brand's description; when there
@@ -323,7 +330,7 @@ export default function FestivalDetail() {
               <Button asChild variant="ghost">
                 <a href={website} target="_blank" rel="noopener noreferrer">
                   <Globe size={16} aria-hidden />
-                  {t('festivals.detail.website', 'Website')}
+                  {websiteLabel}
                   <ExternalLink size={14} aria-hidden />
                 </a>
               </Button>
@@ -333,7 +340,7 @@ export default function FestivalDetail() {
           <Button asChild variant="outline">
             <a href={website} target="_blank" rel="noopener noreferrer">
               <Globe size={16} aria-hidden />
-              {t('festivals.detail.website', 'Website')}
+              {websiteLabel}
             </a>
           </Button>
         ) : undefined

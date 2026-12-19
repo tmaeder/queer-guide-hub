@@ -152,6 +152,21 @@ describe('FestivalDetail', () => {
     expect(screen.queryByRole('link', { name: /Website/ })).not.toBeInTheDocument();
   });
 
+  it('names an Instagram page as Instagram, not as the website', () => {
+    const before = festival.website;
+    festival.website = 'https://www.instagram.com/midsummafestival/';
+    try {
+      mount();
+      expect(screen.getByRole('link', { name: /Instagram/ })).toHaveAttribute(
+        'href',
+        'https://www.instagram.com/midsummafestival/',
+      );
+      expect(screen.queryByRole('link', { name: /Website/ })).not.toBeInTheDocument();
+    } finally {
+      festival.website = before;
+    }
+  });
+
   it('lists the sourced programme and links to the complete edition', () => {
     mount();
     expect(screen.getByRole('link', { name: /Opening party/ })).toHaveAttribute(
