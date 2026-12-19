@@ -1363,12 +1363,95 @@ h2:not(.font-sans),
   animation: fade-in var(--motion-fast) var(--ease-smooth) var(--motion-route-loading-delay) both;
 }
 
-/* Edge-rendered crawler/agent body (functions/_lib/routeBody.ts). React's
-   createRoot replaces it on mount; until then it would paint as bare,
-   unstyled text on the page ground. No-JS visitors get the per-route
-   <noscript> summary instead. */
+/* Edge-rendered crawler/agent body (functions/_lib/routeBody.ts,
+   functions/_lib/detail.ts). Hidden by default: most of it is link lists for
+   crawlers, and it used to paint as bare, unstyled text (#5442). No-JS
+   visitors get the per-route <noscript> summary instead. */
 #root > [data-prerendered] {
   display: none;
+}
+
+/* Text-first paint (2026-12-19). Until the app's JavaScript has run, show the
+   page's own heading and first paragraph under a placeholder header, instead
+   of a blank page. Before this, first paint waited for ~600-800 KB of
+   JavaScript (docs/perf/2026-12-19-first-load.md).
+
+   Only a body with an <article><h1> qualifies, so the gated-page stub ("only
+   available to signed-in members"), which an edge that cannot see the session
+   serves to members too, never shows. src/app-bootstrap.tsx moves the element
+   out of #root before React renders (keeping `data-edge-preview`) and removes
+   it once the route has its own <h1>, so the reader goes from this to the
+   finished page without a blank screen between them. It is fixed-position,
+   so neither its appearance nor its removal moves the page (CLS). */
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]):has(> article > h1) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 30; /* under the real header (z-40), so it paints over this one */
+  overflow: hidden;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  padding: calc(var(--island-inset) + var(--header-pinned-h) + 2rem) 1rem 2rem;
+}
+
+/* Placeholder for the header island, at the real header's geometry. */
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]):has(
+    > article > h1
+  )::before {
+  content: '';
+  position: absolute;
+  top: var(--island-inset);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(var(--container-page), 100% - 2 * var(--island-inset));
+  height: var(--header-pinned-h);
+  border-radius: var(--radius-island-sm);
+  box-shadow: var(--shadow-island-sm);
+  background: hsl(var(--card));
+}
+
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]) > article {
+  max-width: var(--container-page);
+  margin-inline: auto;
+}
+
+/* Heading and lead paragraph only: the rest is crawler navigation. */
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview])
+  > article
+  > :not(h1, p:first-of-type) {
+  display: none;
+}
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]) > :not(article) {
+  display: none;
+}
+
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]) > article > h1 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+:is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]) > article > p {
+  margin: 0;
+  max-width: 65ch;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: hsl(var(--muted-foreground));
+}
+
+@media (min-width: 640px) {
+  :is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]):has(> article > h1) {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 768px) {
+  :is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]):has(> article > h1) {
+    padding-inline: 2rem;
+    padding-top: calc(var(--island-inset) + var(--header-pinned-h) + 3rem);
+  }
 }
 
 @keyframes content-enter {

@@ -26,10 +26,11 @@ import type { DetailResult } from './detail';
  * cached false 404 would hide a working page for the whole TTL.
  *
  * Cost of the TTL: an edit, unpublish or safety-gate change reaches the
- * edge-rendered head/body up to DETAIL_CACHE_TTL_SECONDS later. The body is
- * hidden from people by CSS (`#root > [data-prerendered]`) and replaced by the
- * SPA, which reads live data; what lags is the crawler/link-preview copy. The
- * key includes the build id, so a deploy starts clean.
+ * edge-rendered head/body up to DETAIL_CACHE_TTL_SECONDS later. People see
+ * only the body's heading and lead paragraph, for the seconds before the SPA
+ * replaces it with live data (src/utils/edgePreview.ts); what lags for longer
+ * is the crawler/link-preview copy. The key includes the build id, so a deploy
+ * starts clean.
  */
 export const DETAIL_CACHE_TTL_SECONDS = 300;
 /** Bump when DetailResult changes shape, so old entries are never parsed. */
