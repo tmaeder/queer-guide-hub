@@ -71,10 +71,10 @@ grant execute on function public.record_typesense_search_rejections(jsonb) to se
 
 do $verify$
 begin
-  if position('quarantined_at is null' in pg_get_functiondef('public.claim_typesense_search_changes()'::regprocedure)) = 0 then
+  if position('quarantined_at is null' in regexp_replace(pg_get_functiondef('public.claim_typesense_search_changes()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'claim does not skip quarantined rows';
   end if;
-  if position('quarantined_at = null' in pg_get_functiondef('api_private.queue_typesense_search_change()'::regprocedure)) = 0 then
+  if position('quarantined_at = null' in regexp_replace(pg_get_functiondef('api_private.queue_typesense_search_change()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'a new revision does not clear quarantine';
   end if;
   if has_function_privilege('anon', 'public.record_typesense_search_rejections(jsonb)', 'execute') then
