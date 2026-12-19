@@ -99,7 +99,8 @@ export const PLATFORMS: PlatformDef[] = [
   {
     key: 'facebook',
     label: 'Facebook',
-    detect: /^https?:\/\/(?:www\.|m\.|web\.)?facebook\.com\/([a-z0-9.]{2,})\/?/i,
+    // `/p/<Name>-<id>` is a Facebook page (newer pages), not a post as on Instagram.
+    detect: /^https?:\/\/(?:www\.|m\.|web\.)?facebook\.com\/(p\/[^/?#]+|[a-z0-9.]{2,})\/?/i,
     build: (h) => `https://facebook.com/${h}`,
   },
   {
@@ -327,6 +328,9 @@ const RESERVED_HANDLES = new Set([
   'hashtag', 'explore', 'stories', 'dialog', 'search', 'share_channel',
 ]);
 
+/** Facebook's `/p/<Name>-<id>` page URL. Instagram's `/p/<id>` is a post. */
+const FACEBOOK_PAGE_RE = /^https?:\/\/(?:(?:www|m|web)\.)?facebook\.com\/p\/[^/?#]+/i;
+
 function isReservedHandle(handle: string): boolean {
   return RESERVED_HANDLES.has(handle.trim().toLowerCase().replace(/^@/, ''));
 }
@@ -335,6 +339,7 @@ function isReservedHandle(handle: string): boolean {
 export function isShareOrWidgetUrl(rawUrl: string): boolean {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
   const url = ensureHttp(rawUrl.trim());
+  if (FACEBOOK_PAGE_RE.test(url)) return false;
   if (SHARE_WIDGET_RE.test(url) || LOGIN_WALL_RE.test(url)) return true;
   try {
     const seg = new URL(url).pathname.split('/').filter(Boolean)[0];
@@ -377,7 +382,7 @@ function facebookProfileIdentifier(url: URL): string | null {
     // Keep IDs as strings: some published IDs exceed JavaScript's safe integer range.
     return id && /^\d+$/.test(id) ? `profile.php?id=${id}` : null;
   }
-  if (/^(?:people|pages|groups)\/[^/]+(?:\/[^/]+)*$/i.test(path)) return path;
+  if (/^(?:people|pages|groups|p)\/[^/]+(?:\/[^/]+)*$/i.test(path)) return path;
   return null;
 }
 
