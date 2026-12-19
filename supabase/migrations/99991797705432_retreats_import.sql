@@ -2,7 +2,7 @@ begin;
 set local lock_timeout='5s';
 set local statement_timeout='10min';
 -- LGBTQ+ retreats for /events/retreats, stored as tour_departures with
--- tour_type 'retreat' (schema: 99991797700574_retreats_tour_type).
+-- tour_type 'retreat' (schema: 99991797705431_retreats_tour_type).
 -- Verified facts and independently written summaries:
 -- docs/research/retreats-20261219.json, method in retreats-20261219.md.
 -- Dated retreats reuse or create an event with event_type 'retreat'; on-request
