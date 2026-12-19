@@ -152,15 +152,15 @@ describe('archived events are excluded', () => {
   it('the detail fetcher excludes cancelled', () => {
     const body = fnBody(read('src/hooks/usePageFetchers.ts'), 'fetchEventBySlugOrId');
     expect(body).not.toBe('');
-    expect(body).toMatch(/status\.neq\.cancelled/);
+    expect(body).toMatch(/status\.not\.in\.\(cancelled,unconfirmed\)/);
     // NULL-safe: the column is nullable, and a bare .neq() drops NULL rows
     // because NULL <> 'x' is NULL. A NULL-status event would 404 forever.
     expect(body).toMatch(/status\.is\.null/);
   });
 
-  it('the crawler renderer excludes cancelled', () => {
+  it('the crawler renderer excludes cancelled (and unconfirmed horizon dates)', () => {
     const body = fnBody(read('functions/_lib/detail.ts'), 'eventDetail');
-    expect(body).toMatch(/status=neq\.cancelled/);
+    expect(body).toMatch(/status=not\.in\.\(cancelled,unconfirmed\)/);
   });
 
   it("'completed' is NOT excluded anywhere", () => {
@@ -170,6 +170,9 @@ describe('archived events are excluded', () => {
     const edge = fnBody(read('functions/_lib/detail.ts'), 'eventDetail');
     expect(hook.includes('neq.completed')).toBe(false);
     expect(edge.includes('status=neq.completed')).toBe(false);
+    // nor inside the exclusion list that replaced neq.cancelled
+    expect(/not\.in\.\([^)]*completed/.test(hook)).toBe(false);
+    expect(/not\.in\.\([^)]*completed/.test(edge)).toBe(false);
   });
 });
 
@@ -231,7 +234,9 @@ describe('archived hotels/news/groups are excluded', () => {
     // filtered only duplicate_of_id, so 45 of 176 villages in search (26%) were
     // ghosts — deindexed for crawlers, fully findable in site search. Also what
     // made archive_entity('queer_village') not remove a village from search.
-    const start = SEARCH.indexOf('create or replace function public.search_documents_index_villages');
+    const start = SEARCH.indexOf(
+      'create or replace function public.search_documents_index_villages',
+    );
     expect(start).toBeGreaterThan(-1);
     const body = SEARCH.slice(start, SEARCH.indexOf('$function$;', start));
     expect(/not in \('ghost', ?'merged'\)/.test(body)).toBe(true);

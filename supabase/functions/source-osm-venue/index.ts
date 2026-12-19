@@ -7,6 +7,7 @@ import { osmAccessibility } from '../_shared/osm-accessibility.ts'
 import { fetchOverpassElements } from '../_shared/overpass-fetch.ts'
 import { overpassEndpoint } from './endpoint.ts'
 import { discoverCandidates, refreshCity } from './live-fallback.ts'
+import { osmAddressExtra } from './osm-address.ts'
 
 // Source: OpenStreetMap (Overpass API) — LGBTQ+ venues
 // Queries OSM for nodes/ways tagged lgbtq=yes or similar identifiers
@@ -125,6 +126,11 @@ function osmToNormalized(el: Record<string, unknown>, city: string): NormalizedI
       // undefined, never '': venues_country_iso2_check allows NULL but not ''.
       country:  normalizeIso2Country(tags['addr:country']),
       postcode: tags['addr:postcode'] ?? '',
+      // The parts as OSM tags them, so the page can print the address in the
+      // country's own order (the `address` line above is always number-first).
+      street: tags['addr:street'] || undefined,
+      house_number: tags['addr:street'] ? tags['addr:housenumber'] || undefined : undefined,
+      address_extra: tags['addr:street'] ? osmAddressExtra(tags) : undefined,
     },
     urls:     website ? [website] : [],
     contacts: { phone, website },

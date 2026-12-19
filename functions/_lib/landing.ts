@@ -446,7 +446,7 @@ async function worldPrideLanding(env: Env, year: number): Promise<Response> {
     'events',
     'title,slug,city,country,start_date',
     // Safety layer — never surface high-risk-country events to crawlers.
-    `event_type=eq.pride&safety_gated=eq.false&status=neq.cancelled&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
+    `event_type=eq.pride&safety_gated=eq.false&status=not.in.(cancelled,unconfirmed)&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     50,
   ).catch(() => []);
 

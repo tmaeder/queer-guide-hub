@@ -38,6 +38,14 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
       const updates: Record<string, unknown> = {};
       const map = field.relatedFields;
 
+      // Structured street + number. A picked suggestion sets both (null when the
+      // suggestion has none, so an old number cannot survive under a new
+      // street); typed free text clears them, because they would no longer
+      // describe the address in the field. address_extra is left alone: it is
+      // typed by hand and not part of any suggestion.
+      if (map.street) updates[map.street] = components?.street ?? null;
+      if (map.house_number) updates[map.house_number] = components?.housenumber ?? null;
+
       // Auto-fill text fields from structured address components
       if (components) {
         if (map.city && components.city) updates[map.city] = components.city;

@@ -35,6 +35,7 @@ describe('tag editor tasks', () => {
   it('groups meaning, taxonomy and references as separate tabs', () => {
     expect(getFieldGroups('unified_tags')).toEqual([
       'basic',
+      'media',
       'relationships',
       'external',
       'details',
@@ -43,6 +44,7 @@ describe('tag editor tasks', () => {
       (unifiedTagsContentType.extraPanels ?? []).map((p) => [p.id, p.group]),
     );
     expect(panels).toEqual({
+      photo: 'media',
       'legal-sources': 'external',
       aliases: 'relationships',
       'medical-codes': 'external',

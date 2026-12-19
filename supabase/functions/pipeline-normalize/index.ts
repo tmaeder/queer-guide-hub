@@ -195,7 +195,7 @@ function guessEntityType(t: string | null): string {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-function normalizeItem(raw: Record<string, unknown>, entityType: string): Record<string, unknown> {
+export function normalizeItem(raw: Record<string, unknown>, entityType: string): Record<string, unknown> {
   const n: Record<string, unknown> = {
     entity_type: entityType,
     source_id: raw.id ?? raw.source_id ?? raw.external_id ?? null,
@@ -238,6 +238,13 @@ function normalizeItem(raw: Record<string, unknown>, entityType: string): Record
         raw.postal_code || raw.postcode || raw.zip || raw.zip_code || raw.postalCode
         || loc.postal_code || loc.postcode || loc.zip || '',
       ) || null,
+      // Structured street parts (NormalizedItem.location.street / house_number /
+      // address_extra). Read from the location block ONLY: a top-level
+      // `raw.street` is a full street line in some sources (refuge-restrooms),
+      // and reading it here would store "123 Main St" as a street name.
+      street: cleanText(loc.street || '') || null,
+      house_number: cleanText(loc.street ? loc.house_number || '' : '') || null,
+      address_extra: cleanText(loc.street ? loc.address_extra || '' : '') || null,
     }
   }
 
