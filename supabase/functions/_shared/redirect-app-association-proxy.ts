@@ -20,6 +20,8 @@ export const FIRST_PARTY_APP = {
     '/events/cruises',
     '/events/tours',
     '/events/tours/*',
+    '/events/retreats',
+    '/events/retreats/*',
     '/events/guides',
     '/events/guides/*',
     '/venues/events',

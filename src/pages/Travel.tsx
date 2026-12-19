@@ -1,4 +1,4 @@
-import { Compass, Flag, MapPin, Ship, Sparkles } from '@/components/icons';
+import { Compass, Flag, Leaf, MapPin, Ship, Sparkles } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMeta } from '@/hooks/useMeta';
@@ -6,6 +6,7 @@ import { PageIntro } from '@/components/layout/PageIntro';
 import { IntentPageLayout } from '@/components/intent/IntentPageLayout';
 import { PrideScroller } from '@/components/travel/PrideScroller';
 import { ToursRail } from '@/components/travel/ToursRail';
+import { RetreatsRail } from '@/components/travel/RetreatsRail';
 import { CruisesRail } from '@/components/travel/CruisesRail';
 import { VillagesRail } from '@/components/travel/VillagesRail';
 import { DiscoverableTripsRail } from '@/components/travel/DiscoverableTripsRail';
@@ -106,6 +107,12 @@ export default function Travel() {
       icon: Compass,
       label: t('events.tour.title'),
       content: <ToursRail />,
+    },
+    {
+      id: 'retreats',
+      icon: Leaf,
+      label: t('events.retreat.title'),
+      content: <RetreatsRail />,
     },
     {
       id: 'cruises',

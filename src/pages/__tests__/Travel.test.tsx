@@ -44,6 +44,9 @@ vi.mock('@/components/travel/PrideScroller', () => ({
 vi.mock('@/components/travel/ToursRail', () => ({
   ToursRail: () => <div data-testid="tours" />,
 }));
+vi.mock('@/components/travel/RetreatsRail', () => ({
+  RetreatsRail: () => <div data-testid="retreats" />,
+}));
 vi.mock('@/components/travel/CruisesRail', () => ({
   CruisesRail: () => <div data-testid="cruises" />,
 }));
@@ -169,6 +172,7 @@ describe('Travel page (Travelling intent)', () => {
     expect(screen.getByTestId('villages')).toBeInTheDocument();
     expect(screen.getByTestId('pride')).toBeInTheDocument();
     expect(screen.getByTestId('cruises')).toBeInTheDocument();
+    expect(screen.getByTestId('retreats')).toBeInTheDocument();
   });
 
   it('holds the trip finder back while an old booking link is translated', () => {
