@@ -172,7 +172,7 @@ async function pageText(feed: AgendaFeed): Promise<string> {
   }
   if (render || feed.config.firecrawl) throw new Error('no readable page text (extract worker and Firecrawl both failed)')
   const html = await getText(feed.url, 'text/html', true)
-  const text = htmlToText(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '))
+  const text = htmlToText(html.replace(/<(script|style)\b[\s\S]*?<\/\1\b[^>]*>/gi, ' '))
   if (!text || text.length < 200) throw new Error('page has no readable text')
   return text
 }
