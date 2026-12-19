@@ -132,7 +132,7 @@ export function sniffImageType(buf: ArrayBuffer): string | null {
  * The content type to store, or null when the body is not a raster image we
  * accept. SVG is never mirrored (it can carry script).
  */
-export function acceptableImage(contentType: string, body: ArrayBuffer): string | null {
+function acceptableImage(contentType: string, body: ArrayBuffer): string | null {
   if (body.byteLength < 100 || body.byteLength > MAX_BYTES) return null;
   const ct = contentType.toLowerCase();
   if (ct.includes('svg')) return null;

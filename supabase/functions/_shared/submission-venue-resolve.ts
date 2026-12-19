@@ -62,7 +62,7 @@ export function submissionHasLocation(data: Record<string, unknown>): boolean {
 }
 
 /** Every link-like value a submission carries, as hosts. */
-export function submissionHosts(data: Record<string, unknown>, sourceUrl?: unknown): Set<string> {
+function submissionHosts(data: Record<string, unknown>, sourceUrl?: unknown): Set<string> {
   const hosts = new Set<string>()
   const add = (v: unknown) => {
     const h = urlHost(v)
@@ -76,9 +76,9 @@ export function submissionHosts(data: Record<string, unknown>, sourceUrl?: unkno
   return hosts
 }
 
-export const ACCEPT_SCORE = 0.95
+const ACCEPT_SCORE = 0.95
 /** A runner-up this close to the winner makes the name ambiguous. */
-export const AMBIGUITY_MARGIN = 0.1
+const AMBIGUITY_MARGIN = 0.1
 
 export type ResolveOutcome =
   | { venue: VenueRow; signal: 'website_host' | 'city' | 'country' }

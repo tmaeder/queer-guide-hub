@@ -163,7 +163,7 @@ Found while verifying, not asked for, worth one line each:
 
 ### What already runs
 
-`.github/workflows/search-console-report.yml` runs `scripts/search-console-report.mjs` every Monday 08:00 UTC and commits a Markdown report under `reports/`. It pulls Search Analytics for the lookback window: **top 25 queries, top 25 pages, and site totals** (clicks, impressions, CTR, position).
+The private `tmaeder/queer-guide-seo-reports` repository runs the Search Console report (`scripts/search-console-report.mjs`) every Monday 08:00 UTC; reports stay private. It pulls Search Analytics for the lookback window: **top 25 queries, top 25 pages, and site totals** (clicks, impressions, CTR, position).
 
 Track from it, per week:
 - Clicks and impressions on the §1 pages (`/tags/rights-by-country*`, `/tags/interactions`, `/tags/sti-guide`, `/help`, `/history`, `/competitions*`, `/pride/*`). Links show up as rising impressions on those URLs before they show up anywhere else.

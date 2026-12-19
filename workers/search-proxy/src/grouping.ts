@@ -129,11 +129,11 @@ export function orderGroups<T>(
 }
 
 /** Share of all results a history section must hold to lead (see historyLeads). */
-export const HISTORY_LEAD_SHARE = 0.1;
+const HISTORY_LEAD_SHARE = 0.1;
 /** For a news-heavy query: share of the non-news results History must hold. */
-export const HISTORY_LEAD_SHARE_WITHOUT_NEWS = 0.12;
+const HISTORY_LEAD_SHARE_WITHOUT_NEWS = 0.12;
 /** For a news-heavy query: History must be this specific (at most this many results). */
-export const HISTORY_LEAD_MAX_TOTAL = 100;
+const HISTORY_LEAD_MAX_TOTAL = 100;
 
 /** Types that keep the lead when their first hit is named by the query. */
 const NAMED_LEAD_TYPES = new Set(["city", "country", "personality"]);
