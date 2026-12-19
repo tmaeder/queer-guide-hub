@@ -39,7 +39,7 @@ export function HomeCityFeature() {
   // Empty slug while the region resolves keeps the fallback from flashing.
   const region = useHomeRegionContext();
   const slug = region.loading ? '' : region.citySlug || FALLBACK_SLUG;
-  const { city } = useOptimizedCity(slug);
+  const { city, loading: cityLoading } = useOptimizedCity(slug);
   const cityName = city?.name ?? '';
   // The region resolves AFTER first paint, so for ~300-800ms `slug` is '' and there is
   // no city. Rendering the city half anyway published a dangling `/events?city=` and
@@ -48,6 +48,10 @@ export function HomeCityFeature() {
   // hero -- which is also what made four home-magazine e2e cases fail. Hold the
   // city-dependent half until there is a city to name.
   const cityReady = Boolean(city && cityName);
+  // While the city is still on its way, reserve the space it will take, so its
+  // arrival does not move anything (Lighthouse mobile, 2026-12-19: CLS 0.025,
+  // all of it this card's bottom plate growing upwards from its anchor).
+  const cityPending = !cityReady && (region.loading || cityLoading);
   const isFallback = slug === FALLBACK_SLUG;
   const photo = resolveEntityImage('city', city);
   const metadata = photo.metadata as
@@ -159,6 +163,16 @@ export function HomeCityFeature() {
             </Suspense>
           </div>
         )}
+        {/* The credit sits in its own corner rather than in the bottom plate:
+            the plate is anchored to the bottom, so a credit wrapping onto a
+            second line there pushed the city name up after the photo arrived. */}
+        {current && (current.attribution || current.license) && (
+          <ImageCredit
+            attribution={current.attribution ?? undefined}
+            license={current.license ?? undefined}
+            className="absolute start-2 top-2 block max-w-[45%] truncate rounded-badge bg-black/60 px-1.5 py-0.5 text-white backdrop-blur-sm sm:start-4 sm:top-4"
+          />
+        )}
         <div className="absolute inset-x-2 top-2 flex flex-wrap items-start justify-end gap-2 sm:inset-x-4 sm:top-4">
           {slides.length > 1 && (
             <div className="flex shrink-0 items-center gap-0.5 rounded-element bg-card p-0.5">
@@ -218,19 +232,35 @@ export function HomeCityFeature() {
               <span aria-hidden className="h-6 w-px bg-border" />
               <RegionChip region={region} align="start" compact />
             </div>
+          ) : cityPending ? (
+            // Same shape as the city plate (an h2 line box around the link), so the
+            // name lands without a shift.
+            <div className="inline-flex items-center rounded-element bg-card pe-1">
+              <div
+                aria-hidden="true"
+                // leading-[1.1] is what the h2 renders: the unlayered
+                // `h2 { line-height: 1.1 }` in index.css outranks its leading-none.
+                className="font-display text-headline leading-[1.1]"
+              >
+                <span className="inline-flex min-h-11 w-24 items-center px-4 py-2 font-display">
+                  &nbsp;
+                </span>
+              </div>
+              <span aria-hidden className="h-6 w-px bg-border" />
+              <RegionChip region={region} align="start" compact />
+            </div>
           ) : (
             <RegionChip region={region} align="start" />
-          )}
-          {current && (current.attribution || current.license) && (
-            <ImageCredit
-              attribution={current.attribution ?? undefined}
-              license={current.license ?? undefined}
-              className="rounded-badge bg-black/60 px-1.5 py-0.5 text-white backdrop-blur-sm"
-            />
           )}
         </div>
       </div>
 
+      {cityPending && (
+        <div aria-hidden="true" className="mt-1 grid sm:grid-cols-2">
+          <div className="min-h-14 py-2" />
+          <div className="min-h-14 py-2 sm:border-s sm:border-border-hairline" />
+        </div>
+      )}
       {cityReady && (
         <ul className="mt-1 grid divide-y divide-border-hairline sm:grid-cols-2 sm:divide-y-0">
           <li className="min-w-0 sm:pe-4">

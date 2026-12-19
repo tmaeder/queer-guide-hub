@@ -22,7 +22,13 @@ describe('service worker wiring', () => {
 
   it('PWAProvider registers /sw.js at root scope', () => {
     const src = stripComments(read('src/components/pwa/PWAProvider.tsx'));
-    expect(src).toMatch(/serviceWorker\.register\(\s*'\/sw\.js',\s*\{\s*scope:\s*'\/'/);
+    // The URL goes through a Trusted Types policy (src/lib/serviceWorkerUrl.ts)
+    // that only ever yields '/sw.js'.
+    expect(src).toMatch(
+      /serviceWorker\.register\(\s*serviceWorkerScriptUrl\(\),\s*\{\s*scope:\s*'\/'/,
+    );
+    const helper = stripComments(read('src/lib/serviceWorkerUrl.ts'));
+    expect(helper).toMatch(/SERVICE_WORKER_PATH = '\/sw\.js'/);
   });
 
   it('sw.js still carries the cache:reload heal for immutable assets', () => {
