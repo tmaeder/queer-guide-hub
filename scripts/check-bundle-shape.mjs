@@ -226,6 +226,41 @@ const STARTUP_BROTLI_KB = 180;
   }
 }
 
+// City transit geometry loads per bucket (scripts/vite/city-network-split.ts):
+// a page drawing one city's network fetches a few KB, not every city. A chunk
+// holding many cities means something imported cityNetworkGeometry.ts again
+// (directly, or for its NETWORK_VIEWBOX — use cityNetworkFrame.ts), and every
+// diagram is back to downloading ~230KB. A bucket holds about nine cities.
+const MAX_CITIES_PER_CHUNK = 30;
+{
+  const buckets = files.filter((name) => /^city-network-\d+-.*\.js$/.test(name));
+  if (buckets.length < 2) {
+    console.error(
+      `::error::Expected the city network geometry split into buckets, found ${buckets.length} city-network-<n> chunks (scripts/vite/city-network-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of files) {
+    const cities = (
+      readFileSync(join(dist, file), 'utf8').match(/\binterchange\\?["']?\s*:/g) || []
+    ).length;
+    if (cities > MAX_CITIES_PER_CHUNK) {
+      console.error(
+        `::error::${file} carries ${cities} city networks — the geometry must load per bucket, not whole`,
+      );
+      failed = true;
+    }
+  }
+  for (const file of buckets) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
+  }
+}
+
 // ── MapLibre worker asset ───────────────────────────────────────────────
 // maplibre-gl 6 builds its worker URL at runtime from a template variable, so
 // no bundler emits the file on its own. When it is missing, Cloudflare Pages'

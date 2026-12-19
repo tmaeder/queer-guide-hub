@@ -13,3 +13,9 @@ declare module 'virtual:qg-en-rest' {
   const strings: Record<string, unknown>;
   export default strings;
 }
+declare module 'virtual:qg-city-network-loader' {
+  import type { CityNetwork } from '@/components/home/subway/cityNetworkGeometry';
+  /** Every city, already loaded (tests only); `null` in the app. */
+  export const preloaded: Record<string, CityNetwork> | null;
+  export function loadCityNetworkBucket(n: number): Promise<Record<string, CityNetwork>>;
+}

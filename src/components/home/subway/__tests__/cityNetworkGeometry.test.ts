@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CITY_NETWORKS, NETWORK_VIEWBOX, type CityNetwork } from '../cityNetworkGeometry';
 import { hasCityNetwork } from '../cityNetworkAvailability';
 import networkSlugs from '../cityNetworkSlugs.json';
+import { NETWORK_VIEWBOX as FRAME_VIEWBOX } from '../cityNetworkFrame';
 
 /**
  * The geometry is machine-generated from OpenStreetMap
@@ -27,6 +28,11 @@ function parsePath(d: string): [number, number][] {
 const cities = Object.entries(CITY_NETWORKS);
 
 describe('cityNetworkGeometry', () => {
+  it('cityNetworkFrame repeats the generated frame exactly', () => {
+    // CityNetwork reads the frame from cityNetworkFrame.ts so it never imports
+    // the data module; a regenerated frame must move both.
+    expect(FRAME_VIEWBOX).toEqual(NETWORK_VIEWBOX);
+  });
   it('keeps lightweight availability aligned with every generated network and alias', () => {
     expect([...networkSlugs].sort()).toEqual(Object.keys(CITY_NETWORKS).sort());
     expect(networkSlugs.every(hasCityNetwork)).toBe(true);

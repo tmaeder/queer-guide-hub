@@ -217,10 +217,36 @@ On the slow connection it only moves time around: `en-strings` is now done by
 bandwidth. On a faster connection, where the cost was the round trip after
 startup rather than the bytes, it saves ~0.25 s. First paint is unchanged.
 
+### 6. Transit diagrams load per city
+
+`CityNetwork` drew one city's diagram from a module holding all 566 cities
+(`cityNetworkGeometry.ts`, 231 KB raw / 60 KB gzip). Every page that loaded the
+component downloaded all of it, including pages that drew no diagram because
+every city on them had a photo.
+
+The build now splits the data into 64 chunks (`city-network-<n>`, 2–7 KB raw,
+~1.5 KB gzip, about nine cities each; `scripts/vite/city-network-split.ts`).
+`useCityNetwork(slug)` loads only the chunk holding that slug, once per page,
+and only for cities that have a network (`cityNetworkSlugs.json`). Until the
+chunk arrives `CityNetwork` holds an empty box of the same size, not the
+template line. Buckets rather than one chunk per city: a loader for 566 chunks
+would weigh about as much as the data the homepage needs.
+
+Transit code downloaded per page, local edge (same diagrams drawn in each pair):
+
+| page           | before                       | after                         |
+| -------------- | ---------------------------- | ----------------------------- |
+| `/`            | 236 KB raw (geometry 231 KB) | 15.5 KB raw (no geometry)     |
+| `/city/berlin` | 236 KB raw                   | 15.5 KB raw (no geometry)     |
+| `/cities`      | 236 KB raw                   | 157 KB raw (31 of 64 buckets) |
+
+`scripts/check-bundle-shape.mjs` fails the build when any chunk holds more
+than 30 cities, so a new reader of `CITY_NETWORKS` cannot bring the whole file
+back. App code imports the frame and types from `cityNetworkFrame.ts`.
+
 ## Not done, in order of expected value
 
-1. **Per-city transit geometry.** Load one city's diagram, not all ~300.
-2. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
+1. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
    the core for a handful of keys each.
 
 ## How to re-measure
