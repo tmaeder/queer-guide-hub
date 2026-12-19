@@ -674,13 +674,13 @@ export async function fetchNewsArticleBySlugOrId<T = unknown>(slug: string): Pro
 /** NewsDetail.tsx — source name + url by id. */
 export async function fetchNewsSourceById(
   id: string,
-): Promise<{ name?: string; url?: string } | null> {
+): Promise<{ name?: string; url?: string; website_url?: string | null } | null> {
   const { data } = await supabase
     .from('news_sources')
-    .select('name, url')
+    .select('name, url, website_url')
     .eq('id', id)
     .maybeSingle();
-  return (data as { name?: string; url?: string } | null) ?? null;
+  return (data as { name?: string; url?: string; website_url?: string | null } | null) ?? null;
 }
 
 /** NewsDetail.tsx — tags assigned to a news entity. */
