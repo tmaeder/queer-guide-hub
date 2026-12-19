@@ -115,8 +115,11 @@ export function buildDetArgs(type: EntityType, n: Record<string, unknown>, isHot
       // because a missing geocode falls back to a city centroid — so the guard
       // is porous in exactly the case that matters.
       //
-      // If this is ever revisited it needs an aggregator/chain denylist (or a
-      // "domain appears on >1 venue" veto) FIRST, and a score below 0.90 —
+      // That veto now exists in SQL (dedup_domain_is_identity, migration
+      // 99991797690243): listing/social hosts and domains held by more than one
+      // live venue no longer match. The flat 0.95 score is still above the
+      // 0.90 auto-merge bar, so wiring a domain in here still needs a score
+      // below 0.90 FIRST —
       // the same reasoning that pins p_city's text match at 0.88. Phone and
       // email are a different story: they are absent from venue staging
       // entirely, so there is nothing to recover, which is honest absence
