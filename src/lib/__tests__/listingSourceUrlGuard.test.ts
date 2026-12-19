@@ -41,3 +41,28 @@ describe('listing source URL guard', () => {
     expect(matchBlockedDomain('https://www.eventbrite.com/e/1', 'venues')).toBe('eventbrite.com');
   });
 });
+
+describe('news aggregator hosts', () => {
+  it('the importer drop list and the SQL noindex list name the same hosts', () => {
+    const hosts = (src: string, re: RegExp) =>
+      (src.match(re)?.[1] ?? '')
+        .replace(/\\\\?\./g, '.')
+        .split('|')
+        .sort();
+    const ts = readFileSync(
+      resolve(__dirname, '../../../supabase/functions/source-rss-news/publisher-url.ts'),
+      'utf8',
+    );
+    const sql = readFileSync(
+      resolve(
+        __dirname,
+        '../../../supabase/migrations/99991797688207_news_aggregator_links_hidden.sql',
+      ),
+      'utf8',
+    );
+    const fromTs = hosts(ts, /UNRESOLVABLE = \/\(\^\|\\\.\)\(([^)]+)\)\$/);
+    const fromSql = hosts(sql, /\(\[a-z0-9-\]\+\\\.\)\*\(([^)]+)\)/);
+    expect(fromTs.length).toBeGreaterThan(2);
+    expect(fromSql).toEqual(fromTs);
+  });
+});

@@ -216,6 +216,7 @@ declare
   n_orgs int;
   n_hotels int;
   n_festivals int;
+  n_news int;
 begin
   -- The regex finds candidates cheaply; listing_source_kind() confirms, so a
   -- row the trigger would leave alone is never rewritten on every run.
@@ -299,9 +300,21 @@ begin
   )
   select count(*) into n_festivals from upd;
 
+  -- News whose link is an aggregator page (no publisher URL stored) are kept
+  -- readable but not indexable; news_url_is_aggregator and the trigger that
+  -- holds this are in 99991797688207.
+  with c as (
+    select a.id from public.news_articles a
+     where a.seo_indexable and public.news_url_is_aggregator(a.url)
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.news_articles a set seo_indexable = false from c where a.id = c.id returning 1
+  )
+  select count(*) into n_news from upd;
+
   -- Backlog drained: drop from every 5 minutes to daily, in the registry
   -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
-  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 then
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 and n_news = 0 then
     update public.admin_automations
        set schedule = '40 16 * * *', updated_at = now()
      where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
@@ -313,7 +326,7 @@ begin
 
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
                             'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels,
-                            'festivals', n_festivals);
+                            'festivals', n_festivals, 'news_noindexed', n_news);
 end;
 $$;
 
