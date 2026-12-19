@@ -79,7 +79,7 @@ import { STATIC_ROUTE_BODY } from './_lib/routeBody';
 import { redirectReportPage, setRedirectReportHeaders } from './_lib/redirectReportPage';
 import { trimTrailingSlashes } from '../src/lib/trimTrailingSlashes';
 import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
-import { homeHeroPreload, rendersHomeHero } from './_lib/homeHeroPreload';
+import { homeHeroPreload, regionHintMeta, rendersHomeHero } from './_lib/homeHeroPreload';
 
 // Prefixes that look like static assets. If the SPA catch-all in
 // _redirects falls through and we'd otherwise serve index.html for one
@@ -744,6 +744,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (venuesHero) {
     headInjections.push(venuesHero.meta);
   }
+  // The visitor's IP region for the SPA's IP rung (src/lib/edgeRegionHint.ts),
+  // so the homepage hero does not wait on /api/geo and two lookups.
+  if (homeHero) {
+    headInjections.push(regionHintMeta(homeHero.region));
+  }
   // Dataset for the hub pages that publish citable data. '' everywhere else.
   // Gated on indexable for the same reason as the breadcrumb below.
   if (indexable && !detail) {
@@ -838,7 +843,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const preloads = [
     ...(detail?.preloads ?? []),
     ...(venuesHero ? [venuesHero.preload] : []),
-    ...(homeHero ? [homeHero] : []),
+    ...(homeHero?.preload ? [homeHero.preload] : []),
   ];
   if (preloads.length) {
     rewriter.on('meta[name="viewport"]', new AfterInjector('\n    ' + preloads.join('\n    ')));
@@ -880,6 +885,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   } else if (hubLinked) {
     // Public link fragments use Cache API separately; page nonces stay fresh.
     rewritten.headers.set('Cache-Control', 'public, s-maxage=600, max-age=0, must-revalidate');
+  }
+  // The region hint is this visitor's location: no shared cache may keep it.
+  if (homeHero) {
+    rewritten.headers.set('Cache-Control', 'private, max-age=0, must-revalidate');
   }
 
   if (basePath.startsWith('/share/redirect-report/')) {

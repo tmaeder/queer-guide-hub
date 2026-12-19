@@ -10,7 +10,13 @@ import {
   firstHeroPhotoUrl,
   type CityPhotoRow,
 } from '../../src/lib/images/cityPhotos';
-import { cityOrCountryHeroUrl, heroImagePreload } from './heroPreload';
+import {
+  EDGE_REGION_META,
+  parseEdgeRegionHint,
+  serializeEdgeRegionHint,
+  type EdgeRegionHint,
+} from '../../src/lib/edgeRegionHint';
+import { attr, cityOrCountryHeroUrl, heroImagePreload } from './heroPreload';
 
 /**
  * Preload for the homepage hero photo, the page's LCP element.
@@ -35,9 +41,13 @@ import { cityOrCountryHeroUrl, heroImagePreload } from './heroPreload';
  * and the profile's home city ABOVE the IP rung, and none of them is visible
  * here (they live in the browser and in the signed-in session). For those
  * visitors the preload is a wasted image download. A first-time, signed-out
- * visitor — the cold load this exists for — has none of them. Lighthouse CI
- * blocks /api/geo (lighthouserc.json), so its runs show the fallback city and
- * this preload misses there by design; field data is the measurement.
+ * visitor — the cold load this exists for — has none of them.
+ *
+ * The same answer also goes into the page as `<meta name="qg-ip-region">`
+ * (src/lib/edgeRegionHint.ts), so the SPA's IP rung uses it instead of
+ * repeating /api/geo and the two lookups. Lighthouse CI blocks /api/geo
+ * (lighthouserc.json) but not this, so once the cache is warm its homepage
+ * runs feature the runner's IP city rather than the fallback.
  *
  * Every lookup uses the anon key, so row-level security matches a signed-out
  * browser. Results are cached per (country, city) for TTL_MS in the isolate and
@@ -66,7 +76,7 @@ const TTL_MS = 10 * 60_000;
 const FETCH_TIMEOUT_MS = 3000;
 const MEMO_LIMIT = 500;
 
-const memo = new Map<string, { tag: string | null; expiresAt: number }>();
+const memo = new Map<string, { head: HomeHeroHead; expiresAt: number }>();
 
 /** Test hook. */
 export function resetHomeHeroMemoForTests(): void {
@@ -103,22 +113,34 @@ function restFetcher(env: Env): Fetcher | null {
   };
 }
 
-/** The slug the homepage hero will feature for this IP location. */
-export async function homeHeroCitySlug(get: Fetcher, geo: CfGeo): Promise<string> {
+/**
+ * The IP rung's answer for this location, exactly as src/hooks/useIntentLocation.ts
+ * computes it from /api/geo: the country by code (exactly one row, as
+ * maybeSingle), then the most populous city of that name INSIDE that country.
+ * The country is the second signal that keeps Portland ME off Portland OR.
+ */
+export async function homeHeroRegion(get: Fetcher, geo: CfGeo): Promise<EdgeRegionHint> {
   const cityName = geo.city ?? null;
   const countryCode = geo.country ?? null;
-  // Same guard as useIntentLocation: without both signals it declines to guess
-  // and the page falls back.
-  if (!cityName || !countryCode) return HOME_FALLBACK_CITY_SLUG;
+  const none: EdgeRegionHint = {
+    cityId: null,
+    citySlug: null,
+    cityName: null,
+    countryCode,
+    countryId: null,
+    inferred: false,
+  };
+  // Without both signals the SPA declines to guess.
+  if (!cityName || !countryCode) return none;
   const countries = await get('countries', [
     ['select', 'id,code'],
     ['code', `ilike.${countryCode}`],
   ]);
-  // maybeSingle() in the SPA: anything but exactly one row is no row.
-  const country = countries.length === 1 ? (countries[0] as { id?: string }) : null;
-  if (!country?.id) return HOME_FALLBACK_CITY_SLUG;
+  const country =
+    countries.length === 1 ? (countries[0] as { id?: string; code?: string | null }) : null;
+  if (!country?.id) return none;
   const cities = await get('cities', [
-    ['select', 'slug'],
+    ['select', 'id,name,slug'],
     ['duplicate_of_id', 'is.null'],
     ['country_id', `eq.${country.id}`],
     ['name', `ilike.${cityName}`],
@@ -126,8 +148,25 @@ export async function homeHeroCitySlug(get: Fetcher, geo: CfGeo): Promise<string
     ['order', 'population.desc.nullslast'],
     ['limit', '1'],
   ]);
-  const slug = (cities[0] as { slug?: string } | undefined)?.slug;
-  return slug || HOME_FALLBACK_CITY_SLUG;
+  const city = cities[0] as { id?: string; name?: string; slug?: string } | undefined;
+  const code = country.code ?? countryCode;
+  if (city?.id && city.slug && city.name) {
+    return {
+      cityId: city.id,
+      citySlug: city.slug,
+      cityName: city.name,
+      countryCode: code,
+      countryId: country.id,
+      inferred: true,
+    };
+  }
+  // The country resolved but the city did not: keep the country.
+  return { ...none, countryCode: code, countryId: country.id, inferred: true };
+}
+
+/** The slug the homepage hero will feature for this IP location. */
+export async function homeHeroCitySlug(get: Fetcher, geo: CfGeo): Promise<string> {
+  return (await homeHeroRegion(get, geo)).citySlug || HOME_FALLBACK_CITY_SLUG;
 }
 
 const CITY_SELECT = 'id,image_url,curated_image_url,image_flagged,shell_status,duplicate_of_id';
@@ -165,33 +204,61 @@ export async function homeHeroPhotoUrl(get: Fetcher, slug: string): Promise<stri
   );
 }
 
+export interface HomeHeroHead {
+  /** `<link rel="preload" as="image">`, or null when nothing can be preloaded. */
+  preload: string | null;
+  /** The IP rung's answer, for `<meta name="qg-ip-region">`. */
+  region: EdgeRegionHint;
+}
+
+export async function computeHomeHero(get: Fetcher, geo: CfGeo): Promise<HomeHeroHead> {
+  const region = await homeHeroRegion(get, geo);
+  const url = await homeHeroPhotoUrl(get, region.citySlug || HOME_FALLBACK_CITY_SLUG);
+  return { preload: heroImagePreload(url, HOME_HERO_SIZES, HOME_HERO_WIDTHS), region };
+}
+
 export async function computeHomeHeroPreload(get: Fetcher, geo: CfGeo): Promise<string | null> {
-  const slug = await homeHeroCitySlug(get, geo);
-  const url = await homeHeroPhotoUrl(get, slug);
-  return heroImagePreload(url, HOME_HERO_SIZES, HOME_HERO_WIDTHS);
+  return (await computeHomeHero(get, geo)).preload;
+}
+
+/** The `<meta>` tag carrying the region hint. */
+export function regionHintMeta(region: EdgeRegionHint): string {
+  return `<meta name="${EDGE_REGION_META}" content="${attr(serializeEdgeRegionHint(region))}">`;
 }
 
 function memoKey(geo: CfGeo): string {
   return `${(geo.country ?? '').toUpperCase()}|${(geo.city ?? '').toLowerCase()}`;
 }
 
-/** The preload tag for this visitor's homepage, or null. Never throws. */
+function parseStored(text: string): HomeHeroHead | null {
+  try {
+    const value = JSON.parse(text) as { preload?: unknown; region?: unknown };
+    const region = parseEdgeRegionHint(JSON.stringify(value.region ?? null));
+    if (!region) return null;
+    return { preload: typeof value.preload === 'string' ? value.preload : null, region };
+  } catch {
+    return null;
+  }
+}
+
+/** This visitor's homepage head additions, or null. Never throws, never waits. */
 export async function homeHeroPreload(
   context: Context,
   buildKey: string | null,
-): Promise<string | null> {
+): Promise<HomeHeroHead | null> {
   const get = restFetcher(context.env);
   if (!get) return null;
   const geo = (context.request.cf ?? {}) as CfGeo;
   const key = memoKey(geo);
   const now = Date.now();
   const hit = memo.get(key);
-  if (hit && hit.expiresAt > now) return hit.tag;
+  if (hit && hit.expiresAt > now) return hit.head;
 
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default ?? null;
   let cacheKey: Request | null = null;
   try {
-    const url = new URL('/__home-hero/v1', context.request.url);
+    // v2: the entry holds the region as well as the preload.
+    const url = new URL('/__home-hero/v2', context.request.url);
     url.searchParams.set('geo', key);
     url.searchParams.set('build', buildKey ?? 'unversioned');
     cacheKey = new Request(url.toString());
@@ -199,41 +266,40 @@ export async function homeHeroPreload(
     cacheKey = null;
   }
 
-  const remember = (tag: string | null) => {
+  const remember = (head: HomeHeroHead) => {
     if (memo.size >= MEMO_LIMIT) memo.delete(memo.keys().next().value as string);
-    memo.set(key, { tag, expiresAt: Date.now() + TTL_MS });
+    memo.set(key, { head, expiresAt: Date.now() + TTL_MS });
   };
 
   if (cache && cacheKey) {
     try {
       const stored = await cache.match(cacheKey);
-      if (stored) {
-        const tag = (await stored.text()) || null;
-        remember(tag);
-        return tag;
+      const head = stored ? parseStored(await stored.text()) : null;
+      if (head) {
+        remember(head);
+        return head;
       }
     } catch {
       // A broken cache is a miss.
     }
   }
 
-  const work = computeHomeHeroPreload(get, geo).then(
-    (tag) => {
-      remember(tag);
+  const work = computeHomeHero(get, geo).then(
+    (head) => {
+      remember(head);
       if (cache && cacheKey) {
-        const entry = new Response(tag ?? '', {
+        const entry = new Response(JSON.stringify(head), {
           headers: { 'Cache-Control': `public, max-age=${TTL_MS / 1000}` },
         });
         context.waitUntil(cache.put(cacheKey, entry).catch(() => {}));
       }
-      return tag;
     },
-    () => null,
+    () => {},
   );
   // Never hold the response for this: a miss costs four sequential Supabase
   // reads (measured ~1-3 s from a local edge), and a later first byte delays
   // the text-first paint, which is worth more than the photo. The lookup runs
-  // after the response and the next visitor from this location gets the tag.
+  // after the response and the next visitor from this location gets it.
   context.waitUntil(work);
   return null;
 }

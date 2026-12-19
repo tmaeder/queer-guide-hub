@@ -2,12 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computeHomeHeroPreload,
   homeHeroCitySlug,
+  homeHeroRegion,
+  regionHintMeta,
   homeHeroPreload,
   rendersHomeHero,
   resetHomeHeroMemoForTests,
 } from './homeHeroPreload';
 import { HOME_HERO_SIZES, HOME_HERO_WIDTHS } from '../../src/components/home/subway/homeHeroImage';
 import { buildCfSrcSet } from '../../src/utils/cloudflareOptimizations';
+import { parseEdgeRegionHint } from '../../src/lib/edgeRegionHint';
 
 const CITY_PHOTO = 'https://img.queer.guide/city-images/berlin.jpg';
 const GALLERY_A = 'https://img.queer.guide/city-images/a.jpg';
@@ -46,7 +49,8 @@ function berlin(gallery: unknown[] = [], cityOverrides: Record<string, unknown> 
   return {
     countries: (p) => (p.get('code') === 'ilike.DE' ? [{ id: 'de', code: 'DE' }] : []),
     cities: (p) => {
-      if (p.get('name') === 'ilike.Berlin') return [{ slug: 'berlin' }];
+      if (p.get('name') === 'ilike.Berlin')
+        return [{ id: 'c-berlin', name: 'Berlin', slug: 'berlin' }];
       if (p.get('slug') === 'eq.berlin')
         return [{ id: 'c-berlin', image_url: CITY_PHOTO, image_flagged: false, ...cityOverrides }];
       if (p.get('slug') === 'eq.zuerich')
@@ -126,7 +130,7 @@ describe('homepage hero preload', () => {
     const merged = fakeGet({
       ...berlin(),
       cities: (p) => {
-        if (p.get('name')) return [{ slug: 'berlin' }];
+        if (p.get('name')) return [{ id: 'old', name: 'Berlin', slug: 'berlin' }];
         if (p.get('slug') === 'eq.berlin') return [{ id: 'old', duplicate_of_id: 'c-new' }];
         if (p.get('id') === 'eq.c-new') return [{ id: 'c-new', image_url: GALLERY_B }];
         return [];
@@ -182,8 +186,16 @@ describe('homeHeroPreload (edge wrapper)', () => {
     await Promise.all(first.pending);
     const calls = fetcher.mock.calls.length;
     expect(calls).toBeGreaterThan(0);
-    const tag = await homeHeroPreload(context({ city: 'Berlin', country: 'DE' }).ctx, 'build');
-    expect(srcsetOf(tag)).toBe(buildCfSrcSet(CITY_PHOTO, HOME_HERO_WIDTHS));
+    const head = await homeHeroPreload(context({ city: 'Berlin', country: 'DE' }).ctx, 'build');
+    expect(srcsetOf(head?.preload ?? null)).toBe(buildCfSrcSet(CITY_PHOTO, HOME_HERO_WIDTHS));
+    expect(head?.region).toEqual({
+      cityId: 'c-berlin',
+      citySlug: 'berlin',
+      cityName: 'Berlin',
+      countryCode: 'DE',
+      countryId: 'de',
+      inferred: true,
+    });
     expect(fetcher.mock.calls.length).toBe(calls);
     // A different location is its own entry.
     expect(
@@ -208,5 +220,56 @@ describe('homeHeroPreload (edge wrapper)', () => {
       await homeHeroPreload({ ...ctx, env: { SUPABASE_URL: 'https://example.supabase.co' } }, 'b'),
     ).toBeNull();
     expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
+describe('IP region hint', () => {
+  it('is the IP rung answer the SPA would compute', async () => {
+    const { get } = fakeGet(berlin());
+    expect(await homeHeroRegion(get, { city: 'Berlin', country: 'DE' })).toEqual({
+      cityId: 'c-berlin',
+      citySlug: 'berlin',
+      cityName: 'Berlin',
+      countryCode: 'DE',
+      countryId: 'de',
+      inferred: true,
+    });
+    // Country resolved, city did not: the country is kept, as in the SPA.
+    expect(await homeHeroRegion(get, { city: 'Nowhere', country: 'DE' })).toEqual({
+      cityId: null,
+      citySlug: null,
+      cityName: null,
+      countryCode: 'DE',
+      countryId: 'de',
+      inferred: true,
+    });
+    // Neither resolved: only the raw country code, not inferred.
+    expect(await homeHeroRegion(get, { city: 'Berlin', country: 'XX' })).toEqual({
+      cityId: null,
+      citySlug: null,
+      cityName: null,
+      countryCode: 'XX',
+      countryId: null,
+      inferred: false,
+    });
+  });
+
+  it('round-trips through the meta tag, escaped', () => {
+    const region = {
+      cityId: 'c1',
+      citySlug: 'x',
+      cityName: 'Saint-"Quote" <&>',
+      countryCode: 'FR',
+      countryId: 'fr',
+      inferred: true,
+    };
+    const tag = regionHintMeta(region);
+    expect(tag).not.toContain('<&>');
+    const content = tag.match(/content="([^"]*)"/)![1];
+    const unescaped = content
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&amp;/g, '&');
+    expect(parseEdgeRegionHint(unescaped)).toEqual(region);
   });
 });
