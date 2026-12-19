@@ -266,9 +266,43 @@ namespaces: a literal key must be covered by a core entry or one of its
 ancestors, a built key (`'trips.phase.' + x`) by an ancestor of its static
 part.
 
+### 8. On-demand dialogs and panels load when they open
+
+Before the first render every visitor downloaded code reached through the
+layout and the header that runs only after a click, or only for signed-in
+members:
+
+- the add-to-trip and create-trip dialogs (via `TripIntentResume`, mounted on
+  every page, which opens one only when a stored intent resumes after sign-in);
+- the search filter panel and its date-range calendar (`DayPicker`), via the
+  header search bar;
+- the audio player bar, now loaded with the first track;
+- the message-key code, now loaded for signed-in members
+  (`useShareMessageKeys`) and on sign-out (`useAuth`).
+
+On sign-out the key code is retried once; if it still fails to load, the
+sign-out stops with an error instead of leaving a shared computer's message
+keys behind.
+
+| before first render | before         | after          |
+| ------------------- | -------------- | -------------- |
+| all startup files   | 1,573 / 409 KB | 1,371 / 364 KB |
+| `app-startup`       | 526 / 136 KB   | 466 / 123 KB   |
+
+(raw / Brotli). `DayPicker` (13 KB Brotli) and a shared-utils chunk (19 KB) are
+no longer on the startup path. The `trips` core strings shrank again to what
+the trip bar, trip titles and phase labels use. The startup budget is now
+560 KB / 145 KB, and `src/test/__tests__/startupLazyModules.test.ts` fails if
+any of these modules is statically imported from startup again.
+
 ## Not done, in order of expected value
 
-Nothing from the original list is left.
+1. **Icons the page does not show.** All 76 transit icons (~95 KB raw) are in
+   startup; the header and nav use a handful.
+2. **The route table** is 110 KB raw in startup; it likely carries per-route
+   data that choosing a route does not need.
+3. **The Supabase client** (48 KB Brotli) for signed-out visitors. Largest and
+   riskiest: login state and startup data loading depend on it.
 
 ## How to re-measure
 
