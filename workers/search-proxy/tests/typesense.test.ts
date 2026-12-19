@@ -54,7 +54,7 @@ describe("NAS Typesense pilot", () => {
 		await typesenseSearch(nas, typesenseTarget(new Request(url), nas, false)!, "dubai", [], {}, 10, 0, false, 3);
 		await typesenseSearch(nas, typesenseTarget(new Request(url), nas, true)!, "dubai", [], {}, 10, 0, false, 3);
 		const [anon, member] = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
-		expect(anon.filter_by).toContain("safety_gated:=false");
+		expect(anon.filter_by).toContain("safety_gated:!=true");
 		expect(member.filter_by).not.toContain("safety_gated");
 	});
 

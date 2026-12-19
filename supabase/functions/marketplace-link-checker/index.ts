@@ -33,11 +33,19 @@ Deno.serve(async (req) => {
     // excludes feed-fresh rows because a current feed sighting is equivalent
     // liveness evidence for the 30-day coverage target.
     const claimToken = crypto.randomUUID()
-    const { data: listings, error: fetchErr } = await supabase.rpc('marketplace_claim_link_checks', {
+    const claim = () => supabase.rpc('marketplace_claim_link_checks', {
       p_limit: Math.min(Math.max(batchSize, 1), 200),
       p_stale_days: Math.max(staleDays, 1),
       p_claim_token: claimToken,
     })
+    // The claim normally takes ~1 s but hit PostgREST's 8 s statement timeout
+    // in load spikes (three in a row auto-paused this job on 2026-12-18). One
+    // retry after a pause rides out a spike; a second failure still reports.
+    let { data: listings, error: fetchErr } = await claim()
+    if (fetchErr) {
+      await new Promise((r) => setTimeout(r, 5_000))
+      ;({ data: listings, error: fetchErr } = await claim())
+    }
 
     if (fetchErr) return errorResponse(`load: ${fetchErr.message}`, 500, req)
     if (!listings || listings.length === 0) {
