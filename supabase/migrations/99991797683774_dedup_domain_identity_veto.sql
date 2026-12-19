@@ -71,7 +71,7 @@ begin
   v_src := pg_get_functiondef(v_sig);
   v_from := 'WHERE p_website_domain IS NOT NULL AND v.website_domain = p_website_domain AND v.duplicate_of_id IS NULL';
   v_to := v_from || ' AND public.dedup_domain_is_identity(p_website_domain, ''venues'')';
-  if position('dedup_domain_is_identity' in v_src) = 0 then
+  if position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef(v_sig), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
       raise exception 'venue domain arm anchor not found exactly once';
     end if;
@@ -86,7 +86,7 @@ begin
       AND lower(o.website_domain) = lower(btrim(p_website_domain))$a$;
   v_to := v_from || $a$
       AND public.dedup_domain_is_identity(p_website_domain, 'organizations')$a$;
-  if position('dedup_domain_is_identity' in v_src) = 0 then
+  if position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef(v_sig), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
       raise exception 'organization domain arm anchor not found exactly once';
     end if;
@@ -98,7 +98,7 @@ begin
   v_from := $a$AND lower(substring(h.website FROM 'https?://(?:www\.)?([^/:?#]+)')) = lower(p_website_domain)$a$;
   v_to := v_from || $a$
       AND public.dedup_domain_is_identity(p_website_domain, 'hotels')$a$;
-  if position('dedup_domain_is_identity' in v_src) = 0 then
+  if position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef(v_sig), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
       raise exception 'hotel domain arm anchor not found exactly once';
     end if;
@@ -117,9 +117,9 @@ begin
   if not public.dedup_domain_is_identity('no-venue-has-this-domain.example', 'venues') then
     raise exception 'P2 failed: an unshared domain is refused';
   end if;
-  if position('dedup_domain_is_identity' in pg_get_functiondef('public.find_venue_duplicate_candidates(text,text,text,text,numeric,numeric,uuid,integer,text,text,text)'::regprocedure)) = 0
-     or position('dedup_domain_is_identity' in pg_get_functiondef('public.find_organization_duplicate_candidates(text,text,integer)'::regprocedure)) = 0
-     or position('dedup_domain_is_identity' in pg_get_functiondef('public.find_hotel_duplicate_candidates(text,text,text,text,numeric,numeric,uuid,jsonb,text,integer,text)'::regprocedure)) = 0 then
+  if position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef('public.find_venue_duplicate_candidates(text,text,text,text,numeric,numeric,uuid,integer,text,text,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef('public.find_organization_duplicate_candidates(text,text,integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('dedup_domain_is_identity' in regexp_replace(pg_get_functiondef('public.find_hotel_duplicate_candidates(text,text,text,text,numeric,numeric,uuid,jsonb,text,integer,text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P3 failed: a domain arm was not patched';
   end if;
 end $verify$;
