@@ -155,15 +155,53 @@ places and events"), and the app's layout differs per page. A deliberate
 choice; if it reads badly, aligning the edge `<h1>` text with the app's is a
 per-route change in `functions/_lib/routeBody.ts` / `detail.ts`.
 
+### 4. Homepage hero: preload and IP region hint
+
+The hero photo depends on the visitor's region. After the JavaScript loaded,
+the SPA made five lookups one after another before it could show it:
+`/api/geo`, the country, the city, the city row and its gallery. Measured on a
+throttled phone against a local edge, that chain ran from 4.4 s to 7.4 s.
+
+`functions/_lib/homeHeroPreload.ts` runs the IP rung at the edge from
+`request.cf` (the same data `/api/geo` returns), with the same two lookups, then
+the SPA's own photo rules (`src/lib/images/cityPhotos.ts`, shared with
+`useCityPhotos`). It adds two things to the homepage `<head>`:
+
+- a preload for the first hero photo, with the hero's own srcset and sizes;
+- `<meta name="qg-ip-region">`, the IP rung's answer, which
+  `src/hooks/useIntentLocation.ts` uses instead of repeating the lookups
+  (`src/lib/edgeRegionHint.ts`). Every rung above it (session pick, trip,
+  profile) still wins.
+
+Both come from cache only: a miss is computed after the response and serves the
+next visitor from that location for 10 minutes, so the first byte never waits.
+A homepage carrying the hint is sent `Cache-Control: private`, because it names
+the visitor's city.
+
+Same throttled run, three loads each:
+
+|                       | before    | preload only | preload + hint |
+| --------------------- | --------- | ------------ | -------------- |
+| hero photo downloaded | 7.0–7.4 s | by 1.0 s     | by 1.0 s       |
+| hero visible          | 7.4–7.6 s | 7.0–7.6 s    | 6.0–6.3 s      |
+
+The preload alone moved nothing, because the photo was never the slow part; the
+hint removes the country and city lookups. What now holds the hero is the route
+waiting for the deferred English strings (`en-strings` finished at 5.2 s in
+these runs) and then the city row and gallery reads.
+
+Known misses: signed-in visitors whose saved city, trip or session pick differs
+from their IP city get a preload for the wrong photo (the edge cannot see those
+rungs). Lighthouse CI blocks `/api/geo` but not the edge, so its homepage runs
+now get the hint and show the runner's IP city instead of the fallback.
+
 ## Not done, in order of expected value
 
-1. **Home hero preload.** `/` loses 8.2 s to LCP load delay: the hero photo is
-   chosen client-side from the visitor's region, so nothing can request it
-   until the JavaScript has run. `functions/_lib/venuesHeroPreload.ts` solved
-   the same problem for `/venues` by letting the edge make the choice.
-2. **Per-city transit geometry.** Load one city's diagram, not all ~300.
-3. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
+1. **Per-city transit geometry.** Load one city's diagram, not all ~300.
+2. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
    the core for a handful of keys each.
+3. **Start `en-strings` sooner** without slowing the first paint, now that it
+   gates the homepage route (see 4).
 
 ## How to re-measure
 
