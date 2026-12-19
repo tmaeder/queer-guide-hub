@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { LISTING_SOURCE_HOSTS, matchBlockedDomain } from '@/lib/sanitizeWebsiteBlocklist';
+
+const MIGRATION = resolve(
+  __dirname,
+  '../../../supabase/migrations/99991797680658_listing_source_url_guard.sql',
+);
+
+describe('listing source URL guard', () => {
+  it('client mirror matches the registry rows the migration seeds', () => {
+    const sql = readFileSync(MIGRATION, 'utf8');
+    const block = sql.slice(
+      sql.indexOf('insert into public.listing_source_hosts'),
+      sql.indexOf('on conflict (host, path_prefix)'),
+    );
+    const rows = [...block.matchAll(/\('([^']+)', '([^']*)', '(listing|booking|ticketing)'/g)].map(
+      (m) => `${m[1]}|${m[2]}|${m[3]}`,
+    );
+    expect(rows.length).toBeGreaterThan(30);
+    expect(LISTING_SOURCE_HOSTS.map((h) => `${h.host}|${h.path}|${h.kind}`).sort()).toEqual(
+      rows.sort(),
+    );
+  });
+
+  it('blocks the scraped listing page and keeps the entity’s own page', () => {
+    expect(matchBlockedDomain('https://sanfrancisco.gaycities.com/events/1-x', 'events')).toBe(
+      'gaycities.com',
+    );
+    expect(matchBlockedDomain('https://qcal.app/event/x', 'events')).toBe('qcal.app');
+    expect(matchBlockedDomain('www.agendaq.fr/fr/agenda/x', 'organizations')).toBe('agendaq.fr');
+    expect(matchBlockedDomain('https://www.google.com/maps/place/x', 'venues')).toBe('google.com');
+    expect(matchBlockedDomain('https://www.google.com/search?q=x', 'venues')).toBeNull();
+    expect(matchBlockedDomain('https://heavenclub.ch/?ref=gaycities.com', 'events')).toBeNull();
+    expect(matchBlockedDomain('https://notgaycities.com/', 'events')).toBeNull();
+  });
+
+  it('allows an organizer ticket page on events but not on venues', () => {
+    expect(matchBlockedDomain('https://www.eventbrite.com/e/1', 'events')).toBeNull();
+    expect(matchBlockedDomain('https://www.eventbrite.com/e/1', 'venues')).toBe('eventbrite.com');
+  });
+});
