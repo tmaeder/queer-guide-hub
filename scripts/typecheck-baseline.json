@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 541,
+  "total": 540,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -422,9 +422,6 @@
     "src/hooks/useContentGraph.ts": {
       "TS2352": 1,
       "TS2769": 1
-    },
-    "src/hooks/useCurrency.tsx": {
-      "TS2345": 1
     },
     "src/hooks/useDiscoverableTrips.ts": {
       "TS2698": 2

@@ -43,7 +43,9 @@ import {
   type VenueWithRelations,
   hasSocialLinks,
 } from '@/pages/VenueDetail.parts';
-import { buildVenueJsonLd, buildVenueMeta } from '@/pages/VenueDetail.meta';
+import { buildVenueJsonLd, buildVenueMeta, venueAddressParts } from '@/pages/VenueDetail.meta';
+import { hasStructuredAddress } from '@/lib/addressParts';
+import { useAddressFormatter } from '@/hooks/useAddressFormatter';
 import { venueClosureLabel } from '@/lib/venueClosureLabel';
 import type {
   EntityDescriptor,
@@ -114,6 +116,15 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
     }
   }, [error, t, toast]);
 
+  // Country address templates, loaded only for a venue with a structured
+  // street; until then the JSON-LD carries the free-text address.
+  const addressParts = venue ? venueAddressParts(venue) : null;
+  const addressFormat = useAddressFormatter(
+    addressParts ? hasStructuredAddress(addressParts) : false,
+  );
+  const formattedStreetLine =
+    addressFormat && addressParts ? addressFormat.formatStreetLine(addressParts) : undefined;
+
   const descriptor: EntityDescriptor | null = useMemo(() => {
     if (!venue) return null;
 
@@ -144,10 +155,14 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
     };
 
     const meta = buildVenueMeta(venue);
-    const jsonLd = buildVenueJsonLd(venue, {
-      ratingValue: averageRating,
-      ratingCount: reviews.length,
-    });
+    const jsonLd = buildVenueJsonLd(
+      venue,
+      {
+        ratingValue: averageRating,
+        ratingCount: reviews.length,
+      },
+      formattedStreetLine,
+    );
 
     const hasLocation = Boolean(
       venue.address ||
@@ -394,6 +409,7 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
     // section's `when`), so it has to be a dependency — otherwise the section
     // stays hidden when the score resolves after the first render.
     hasSafetySignals,
+    formattedStreetLine,
     refetch,
     toast,
     t,
