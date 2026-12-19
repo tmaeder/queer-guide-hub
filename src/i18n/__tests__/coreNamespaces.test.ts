@@ -1,13 +1,14 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORE_EN_NAMESPACES } from '../coreNamespaces';
+import i18next from 'i18next';
+import { CORE_EN_KEYS } from '../coreNamespaces';
 import { splitEnglish, jsonModule, enRestPreloadTag } from '../../../scripts/vite/en-locale-split';
 import en from '../locales/en.json';
 
 /**
  * The startup shell renders before the deferred English chunk arrives, so every
- * namespace it can name must be in CORE_EN_NAMESPACES. This walks the same
+ * key it can name must be covered by CORE_EN_KEYS. This walks the same
  * graph scripts/vite/startup-chunk.ts groups into `app-startup`: the static
  * imports of src/app-bootstrap.tsx plus the first-paint entry src/main.tsx.
  * Dynamic `import()` is not followed — those are lazy chunks, which wait.
@@ -51,6 +52,42 @@ function startupFiles(): string[] {
   return [...seen].filter((f) => !f.endsWith('.json'));
 }
 
+function lookup(tree: unknown, key: string): unknown {
+  let node = tree;
+  for (const part of key.split('.')) {
+    if (typeof node !== 'object' || node === null || !(part in node)) return undefined;
+    node = (node as Record<string, unknown>)[part];
+  }
+  return node;
+}
+
+/**
+ * Keys named by startup modules that would render raw before `en-strings`
+ * arrives. A literal key is covered when a core entry is the key or one of its
+ * ancestors. A built key (`'trips.phase.' + x`, `` `trips.${x}` ``) is covered
+ * when a core entry is an ancestor of its static prefix. Keys absent from
+ * en.json render their inline default either way and are skipped.
+ */
+function uncoveredStartupKeys(files: string[], core: readonly string[]): Map<string, string> {
+  const top = new Set(Object.keys(en));
+  const covered = (key: string) =>
+    core.some((entry) => key === entry || key.startsWith(entry + '.'));
+  const uncovered = new Map<string, string>();
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/['"`]([A-Za-z0-9_]+\.[A-Za-z0-9_.]*)/g)) {
+      const raw = match[1];
+      if (!top.has(raw.split('.')[0])) continue;
+      // For a built key this is its static prefix; the same ancestor rule applies.
+      const key = raw.replace(/\.+$/, '');
+      if (lookup(en, key) === undefined) continue;
+      if (covered(key)) continue;
+      if (!uncovered.has(key)) uncovered.set(key, path.relative(SRC, file));
+    }
+  }
+  return uncovered;
+}
+
 describe('core English namespaces', () => {
   const files = startupFiles();
 
@@ -62,21 +99,24 @@ describe('core English namespaces', () => {
     expect(files.some((f) => f.endsWith('components/layout/Footer.tsx'))).toBe(true);
   });
 
-  it('includes every namespace a startup module names', () => {
-    const top = new Set(Object.keys(en));
-    const core = new Set<string>(CORE_EN_NAMESPACES);
-    const missing = new Map<string, string>();
-    for (const file of files) {
-      const source = readFileSync(file, 'utf8');
-      // Any string literal shaped like a key: 'ns.x', "ns.x", `ns.${…}`.
-      for (const match of source.matchAll(/['"`]([A-Za-z0-9_]+)\.[A-Za-z0-9_$]/g)) {
-        const ns = match[1];
-        if (top.has(ns) && !core.has(ns) && !missing.has(ns)) {
-          missing.set(ns, path.relative(SRC, file));
-        }
-      }
-    }
-    expect(Object.fromEntries(missing)).toEqual({});
+  it('covers every key a startup module names', () => {
+    const uncovered = uncoveredStartupKeys(files, CORE_EN_KEYS);
+    expect(Object.fromEntries(uncovered)).toEqual({});
+  });
+
+  it('notices a key the core list does not cover', () => {
+    // Positive control for the check above: dropping the trip bar's keys must
+    // fail it, or the scan is not reading what it claims to.
+    const without = CORE_EN_KEYS.filter((key) => key !== 'trips.contextBar');
+    const uncovered = uncoveredStartupKeys(files, without);
+    expect([...uncovered.keys()].some((key) => key.startsWith('trips.contextBar.'))).toBe(true);
+  });
+
+  it('defers most of trips and all of settings', () => {
+    const { core, rest } = splitEnglish(en as Record<string, unknown>, CORE_EN_KEYS);
+    expect(core).not.toHaveProperty('settings');
+    expect(JSON.stringify(core.trips).length).toBeLessThan(5_000);
+    expect(JSON.stringify(rest.trips).length).toBeGreaterThan(20_000);
   });
 
   it('no application module imports en.json directly', () => {
@@ -99,15 +139,16 @@ describe('core English namespaces', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('names only namespaces that exist', () => {
-    expect(CORE_EN_NAMESPACES.filter((ns) => !(ns in en))).toEqual([]);
+  it('names only keys that exist', () => {
+    expect(splitEnglish(en as Record<string, unknown>, CORE_EN_KEYS).missing).toEqual([]);
   });
 
   it('keeps most of en.json out of the startup bundle', () => {
-    const { core, rest } = splitEnglish(en as Record<string, unknown>, CORE_EN_NAMESPACES);
+    const { core, rest } = splitEnglish(en as Record<string, unknown>, CORE_EN_KEYS);
     const coreBytes = JSON.stringify(core).length;
     const restBytes = JSON.stringify(rest).length;
-    expect(Object.keys(core).length + Object.keys(rest).length).toBe(Object.keys(en).length);
+    // Every top-level namespace is in core, in rest, or (when split) in both.
+    expect(new Set([...Object.keys(core), ...Object.keys(rest)])).toEqual(new Set(Object.keys(en)));
     // If the core grows past half of the file the split stops paying for itself.
     expect(coreBytes).toBeLessThan(restBytes);
   });
@@ -119,6 +160,35 @@ describe('splitEnglish', () => {
     expect(result.core).toEqual({ a: { x: '1' } });
     expect(result.rest).toEqual({ b: 'two', c: {} });
     expect(result.missing).toEqual(['zzz']);
+  });
+
+  it('moves a dotted path alone and leaves the rest of its namespace deferred', () => {
+    const en = { t: { bar: { a: '1' }, keep: { b: '2' }, deep: { only: { c: '3' } } }, u: 'x' };
+    const result = splitEnglish(en, ['t.bar', 't.deep.only', 't.nope', 'u.x']);
+    expect(result.core).toEqual({ t: { bar: { a: '1' }, deep: { only: { c: '3' } } } });
+    // The emptied `deep` parent is pruned, not shipped as {}.
+    expect(result.rest).toEqual({ t: { keep: { b: '2' } }, u: 'x' });
+    expect(result.missing).toEqual(['t.nope', 'u.x']);
+    // The input is not mutated.
+    expect(en.t.bar).toEqual({ a: '1' });
+  });
+
+  it('a split namespace reads whole once rest is merged the way src/i18n/index.ts merges it', async () => {
+    const { core, rest } = splitEnglish(en as Record<string, unknown>, CORE_EN_KEYS);
+    const i18n = i18next.createInstance();
+    await i18n.init({ lng: 'en', resources: { en: { translation: core } } });
+    // Before the merge: the startup key reads, a deferred trips key does not.
+    expect(i18n.t('trips.phase.label.plan')).toBe(en.trips.phase.label.plan);
+    expect(i18n.exists('trips.title')).toBe(false);
+    i18n.addResourceBundle('en', 'translation', rest, true, false);
+    expect(i18n.t('trips.title')).toBe(en.trips.title);
+    expect(i18n.t('trips.phase.label.plan')).toBe(en.trips.phase.label.plan);
+    expect(i18n.t('trips.dialog.create.title')).toBe(en.trips.dialog.create.title);
+  });
+
+  it('drops a namespace from rest once every key in it is core', () => {
+    const result = splitEnglish({ t: { a: '1' } }, ['t.a']);
+    expect(result.rest).toEqual({});
   });
 
   it('emits a module whose default export round-trips', () => {

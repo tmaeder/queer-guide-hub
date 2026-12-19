@@ -124,7 +124,7 @@ i18n
       useSuspense: false,
       // No bindI18nStore: merging the deferred English strings must not
       // re-render every mounted component. Nothing mounted needs them — the
-      // startup shell only uses core namespaces (./coreNamespaces.ts) and lazy
+      // startup shell only uses core keys (./coreNamespaces.ts) and lazy
       // components wait for them (src/utils/lazyRetry.ts).
     },
   });

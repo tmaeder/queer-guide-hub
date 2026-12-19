@@ -244,10 +244,31 @@ Transit code downloaded per page, local edge (same diagrams drawn in each pair):
 than 30 cities, so a new reader of `CITY_NETWORKS` cannot bring the whole file
 back. App code imports the frame and types from `cityNetworkFrame.ts`.
 
+### 7. `trips` and `settings` trimmed from the startup strings
+
+`trips` (30 KB) and `settings` (34 KB) were core namespaces because a startup
+module named a few keys in each. The core list now takes dotted paths as well
+as namespaces: it carries the ~2 KB of `trips` keys the trip bar, the
+create/add-to-trip dialogs and the trip phase labels render, and no `settings`
+key at all (the one startup module that names one, the quick exit, names a key
+absent from `en.json` and renders its inline default). The rest of both
+namespaces moved to `en-strings` and is deep-merged in when it arrives.
+
+| chunk               | before          | after           |
+| ------------------- | --------------- | --------------- |
+| `en-core`           | 97 KB / 28 KB   | 37 KB / 11 KB   |
+| startup (with core) | 622 KB / 164 KB | 564 KB / 148 KB |
+| `en-strings`        | 231 KB / 64 KB  | 292 KB / 80 KB  |
+
+(raw / Brotli). The startup budget in `check-bundle-shape.mjs` is lowered to
+620 KB / 160 KB. The test that walks the startup graph now checks keys, not
+namespaces: a literal key must be covered by a core entry or one of its
+ancestors, a built key (`'trips.phase.' + x`) by an ancestor of its static
+part.
+
 ## Not done, in order of expected value
 
-1. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
-   the core for a handful of keys each.
+Nothing from the original list is left.
 
 ## How to re-measure
 

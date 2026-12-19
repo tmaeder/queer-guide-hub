@@ -183,8 +183,12 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 // Measured after the split: 622KB raw / 164KB Brotli (app-startup 525/136 +
 // en-core 97/28). English UI copy outside a core namespace now lands in
 // en-strings and does not count here.
-const STARTUP_RAW_KB = 680;
-const STARTUP_BROTLI_KB = 180;
+// Lowered 680 -> 620KB raw and 180 -> 160KB Brotli the same day: `trips` and
+// `settings` left the core except for the ~2KB of `trips` keys startup modules
+// render (src/i18n/coreNamespaces.ts). Measured: 564KB raw / 148KB Brotli
+// (app-startup 526/136 + en-core 37/11).
+const STARTUP_RAW_KB = 620;
+const STARTUP_BROTLI_KB = 160;
 {
   const startupFiles = files.filter((name) => /^(?:app-startup|en-core)-.*\.js$/.test(name));
   if (!startupFiles.some((name) => name.startsWith('app-startup-'))) {

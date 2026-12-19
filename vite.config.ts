@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import { inlineEntryCss } from './scripts/vite/inline-entry-css.ts';
 import { startupChunk } from './scripts/vite/startup-chunk.ts';
 import { enLocaleSplit } from './scripts/vite/en-locale-split.ts';
-import { CORE_EN_NAMESPACES } from './src/i18n/coreNamespaces.ts';
+import { CORE_EN_KEYS } from './src/i18n/coreNamespaces.ts';
 import { cityNetworkChunkGroups, cityNetworkSplit } from './scripts/vite/city-network-split.ts';
 import { CITY_NETWORK_BUCKETS } from './src/components/home/subway/cityNetworkBucket.ts';
 import { CITY_NETWORKS } from './src/components/home/subway/cityNetworkGeometry.ts';
@@ -218,7 +218,7 @@ export default defineConfig(({ mode }) => ({
     inlineEntryCss(),
     enLocaleSplit({
       localePath: path.join(__dirname, 'src/i18n/locales/en.json'),
-      core: CORE_EN_NAMESPACES,
+      core: CORE_EN_KEYS,
       // Component tests read English through the real i18n instance.
       everythingInCore: Boolean(process.env.VITEST),
     }),
