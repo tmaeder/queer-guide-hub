@@ -1,0 +1,561 @@
+// ============================================================
+// Agenda feeds — one importer for many small queer event calendars.
+//
+// Each calendar is a row in public.event_agenda_feeds naming an ADAPTER, so a
+// new calendar on a known platform is a data change, not a new edge function:
+//
+//   tribe            WordPress "The Events Calendar" REST API
+//                    (/wp-json/tribe/events/v1/events). 360.ch, Zurich Pride.
+//   squarespace      a Squarespace events collection read with ?format=json.
+//                    Queer Social Club Portland / Seattle.
+//   ics              a public iCalendar feed (Google Calendar "public/basic.ics").
+//   jsonld_itemlist  a listing page whose JSON-LD ItemList links detail pages
+//                    that each carry a schema.org Event. justboys.at.
+//   llm_page         everything else: the extract worker reads the page (with
+//                    Browser Rendering when `render` is set) and an LLM turns
+//                    the text into event rows. Used only where the site has no
+//                    structured data at all.
+//
+// NO DUPLICATES is the design constraint, at three levels:
+//   1. Identity inside a feed is the platform's own id (tribe post id,
+//      Squarespace item id, ICS UID + instance, the detail URL). The LLM
+//      adapter has no id, so its key is the normalised title + LOCAL start
+//      date, and the LLM is only called when the page text changed since the
+//      last run (feed.last_content_hash) — re-asking an unchanged page could
+//      only produce the same events under slightly different spellings.
+//   2. Staging is written in refresh mode: a known source id updates its row
+//      instead of inserting a second one.
+//   3. Across feeds and sources, every row still goes through the standard
+//      pipeline-deduplicate stage and the nightly dedup sweep, which merge the
+//      same event listed by two calendars (same title, same instant, same city).
+//   Calendars that already have a dedicated importer (eventfrog.ch,
+//   queer-kalender.nl, gayout.com) are deliberately NOT feeds here.
+// ============================================================
+
+import type { NormalizedItem } from './source-adapter.ts'
+import { htmlToText, parseLocation, type IcsEvent } from './ics-parse.ts'
+import { pickEventType } from './rheinfetisch-normalize.ts'
+import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
+import type { JsonLdEvent } from './jsonld-event.ts'
+
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'llm_page'
+
+export interface AgendaFeedConfig {
+  /** ISO-2 country used only when an event carries no country of its own. */
+  default_country?: string
+  /** City used only when an event carries no city of its own. */
+  default_city?: string
+  /** IANA zone for local wall times the source prints without an offset. */
+  timezone?: string
+  /** Stage the platform's venue records too (tribe only). */
+  stage_venues?: boolean
+  /** llm_page: fetch through Browser Rendering (JS sites, bot walls). */
+  render?: boolean
+  /** llm_page: read the page through Firecrawl (bot-walled sites). */
+  firecrawl?: boolean
+  /** llm_page: keep dates only (no clock time) — for multi-country lists. */
+  date_only?: boolean
+  /** llm_page: max text chunks sent to the model per run. */
+  max_chunks?: number
+  /** Page cap for paginated APIs and detail fetches. */
+  max_pages?: number
+  /** Extra tags for every event of this feed. */
+  tags?: string[]
+  /** llm_page: extra instruction for this site (e.g. what to skip). */
+  hint?: string
+}
+
+export interface AgendaFeed {
+  slug: string
+  name: string
+  url: string
+  adapter: AgendaAdapter
+  config: AgendaFeedConfig
+}
+
+/** One event, already reduced to what every adapter can say. */
+export interface AgendaEvent {
+  id: string
+  title: string
+  /** ISO with offset, or YYYY-MM-DD for all-day / date-only. */
+  start: string
+  end?: string
+  description?: string
+  url: string
+  image?: string
+  venueName?: string
+  address?: string
+  city?: string
+  postalCode?: string
+  region?: string
+  country?: string
+  lat?: number
+  lng?: number
+  timezone?: string
+  ticketUrl?: string
+  price?: string
+  categories?: string[]
+  origin: string
+  /** Platform venue id, when the event links a venue record. */
+  venueRef?: string
+}
+
+export interface AgendaVenue {
+  id: string
+  name: string
+  address?: string
+  city?: string
+  postalCode?: string
+  region?: string
+  country?: string
+  phone?: string
+  website?: string
+  url?: string
+  lat?: number
+  lng?: number
+}
+
+/** See source-eventfrog for why `location` is widened separately. */
+export type StagedItem = Omit<NormalizedItem, 'location'> &
+  Record<string, unknown> & {
+    location?: NonNullable<NormalizedItem['location']> & Record<string, unknown>
+  }
+
+// ------------------------------------------------------------ helpers
+
+const COUNTRY_TEXT: Record<string, string> = {
+  suisse: 'CH', schweiz: 'CH', switzerland: 'CH', svizzera: 'CH', svizra: 'CH',
+  france: 'FR', frankreich: 'FR',
+  deutschland: 'DE', germany: 'DE', allemagne: 'DE', germania: 'DE',
+  'österreich': 'AT', oesterreich: 'AT', austria: 'AT', autriche: 'AT',
+  italia: 'IT', italy: 'IT', italie: 'IT', italien: 'IT',
+  belgique: 'BE', belgium: 'BE', 'belgië': 'BE', belgie: 'BE', belgien: 'BE',
+  nederland: 'NL', netherlands: 'NL', 'the netherlands': 'NL', 'pays-bas': 'NL', niederlande: 'NL',
+  'united states': 'US', 'united states of america': 'US', usa: 'US',
+  'españa': 'ES', espana: 'ES', spain: 'ES', espagne: 'ES', spanien: 'ES',
+  portugal: 'PT',
+  'united kingdom': 'GB', uk: 'GB', 'great britain': 'GB', england: 'GB',
+  luxembourg: 'LU', luxemburg: 'LU',
+  polska: 'PL', poland: 'PL', pologne: 'PL', polen: 'PL',
+  canada: 'CA', 'czech republic': 'CZ', czechia: 'CZ', denmark: 'DK', danmark: 'DK',
+  sweden: 'SE', sverige: 'SE', norway: 'NO', norge: 'NO', ireland: 'IE',
+}
+
+/** ISO-2 when recognisable; otherwise null (never a guess). */
+export function countryCode(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const s = raw.trim()
+  if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase()
+  return COUNTRY_TEXT[s.toLowerCase()] ?? null
+}
+
+export function slugKey(s: string): string {
+  return s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+}
+
+function clean(s: unknown): string | undefined {
+  if (typeof s !== 'string') return undefined
+  const t = s.replace(/\s+/g, ' ').trim()
+  return t || undefined
+}
+
+function httpUrl(u: unknown, base?: string): string | undefined {
+  if (typeof u !== 'string' || !u.trim()) return undefined
+  try {
+    const url = base ? new URL(u.trim(), base) : new URL(u.trim())
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** "2026-12-20 15:00:00" in `tz` -> ISO with offset. Null when unparseable. */
+export function localToIso(local: string, tz: string | undefined): string | null {
+  const s = local.trim().replace(' ', 'T')
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+  if (!tz || !isValidTimeZone(tz)) return null
+  return zonedWallTimeToUtc(s, tz)
+}
+
+// ------------------------------------------------------------ tribe
+
+interface TribeVenue {
+  id?: number; venue?: string; address?: string; city?: string; zip?: string
+  province?: string; state?: string; country?: string; phone?: string; website?: string; url?: string
+  geo_lat?: number | string; geo_lng?: number | string
+}
+interface TribeEvent {
+  id: number; title?: string; description?: string; excerpt?: string; url?: string; website?: string
+  start_date?: string; end_date?: string; utc_start_date?: string; utc_end_date?: string
+  all_day?: boolean; timezone?: string; cost?: string; image?: { url?: string } | false
+  venue?: TribeVenue | TribeVenue[] | []; categories?: { name?: string; slug?: string }[]
+  status?: string; hide_from_listings?: boolean
+}
+
+function num(v: unknown): number | undefined {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN
+  return Number.isFinite(n) && n !== 0 ? n : undefined
+}
+
+function utcToIso(v: string | undefined): string | undefined {
+  if (!v) return undefined
+  const s = v.trim().replace(' ', 'T')
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s) ? `${s}Z` : undefined
+}
+
+export function parseTribePage(json: unknown, feed: AgendaFeed): { events: AgendaEvent[]; venues: AgendaVenue[] } {
+  const events: AgendaEvent[] = []
+  const venues: AgendaVenue[] = []
+  const list = (json as { events?: TribeEvent[] })?.events ?? []
+  for (const e of list) {
+    if (!e?.id || e.hide_from_listings || (e.status && e.status !== 'publish')) continue
+    const title = clean(htmlToText(e.title))
+    if (!title) continue
+    const v = Array.isArray(e.venue) ? e.venue[0] : e.venue
+    const start = e.all_day ? e.start_date?.slice(0, 10) : utcToIso(e.utc_start_date)
+    if (!start) continue
+    let end = e.all_day ? e.end_date?.slice(0, 10) : utcToIso(e.utc_end_date)
+    // TEC stores "no end" as end == start; an equal end says nothing.
+    if (end === start) end = undefined
+    const venueName = clean(v?.venue)
+    if (v?.id && venueName) {
+      venues.push({
+        id: `tribe-venue-${v.id}`,
+        name: venueName,
+        address: clean(v.address),
+        city: clean(v.city),
+        postalCode: clean(v.zip),
+        region: clean(v.province ?? v.state),
+        country: countryCode(v.country) ?? undefined,
+        phone: clean(v.phone),
+        website: httpUrl(v.website),
+        url: httpUrl(v.url),
+        lat: num(v.geo_lat),
+        lng: num(v.geo_lng),
+      })
+    }
+    const lat = num(v?.geo_lat)
+    const lng = num(v?.geo_lng)
+    events.push({
+      id: `tribe-${e.id}`,
+      title,
+      start,
+      end,
+      description: htmlToText(e.description) ?? htmlToText(e.excerpt),
+      url: httpUrl(e.url) ?? feed.url,
+      image: e.image && typeof e.image === 'object' ? httpUrl(e.image.url) : undefined,
+      venueName,
+      address: clean(v?.address),
+      city: clean(v?.city),
+      postalCode: clean(v?.zip),
+      region: clean(v?.province ?? v?.state),
+      country: countryCode(v?.country) ?? undefined,
+      lat: lat != null && lng != null ? lat : undefined,
+      lng: lat != null && lng != null ? lng : undefined,
+      timezone: e.timezone && isValidTimeZone(e.timezone) ? e.timezone : feed.config.timezone,
+      ticketUrl: httpUrl(e.website),
+      price: clean(e.cost),
+      categories: (e.categories ?? []).map((c) => clean(c.name)).filter((x): x is string => !!x),
+      origin: 'tribe',
+      venueRef: v?.id ? `tribe-venue-${v.id}` : undefined,
+    })
+  }
+  return { events, venues }
+}
+
+// ------------------------------------------------------------ squarespace
+
+interface SqsItem {
+  id?: string; title?: string; startDate?: number; endDate?: number; fullUrl?: string
+  assetUrl?: string; excerpt?: string; body?: string; tags?: string[]; categories?: string[]
+  location?: {
+    addressTitle?: string; addressLine1?: string; addressLine2?: string; addressCountry?: string
+    markerLat?: number; markerLng?: number; mapLat?: number; mapLng?: number
+  }
+}
+
+/** "Hillsboro, Oregon, 97124" -> city / region / postal. */
+export function splitAddressLine2(line: string | undefined): { city?: string; region?: string; postal?: string } {
+  const segs = (line ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  if (!segs.length) return {}
+  const out: { city?: string; region?: string; postal?: string } = { city: segs[0] }
+  if (segs[1]) {
+    const m = /^(.*?)(?:\s+(\d{4,5}(?:-\d{4})?))?$/.exec(segs[1])
+    out.region = clean(m?.[1])
+    if (m?.[2]) out.postal = m[2]
+  }
+  if (segs[2] && /^\d{4,5}(-\d{4})?$/.test(segs[2])) out.postal = segs[2]
+  return out
+}
+
+export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
+  const d = json as { upcoming?: SqsItem[]; items?: SqsItem[] }
+  const list = d?.upcoming ?? d?.items ?? []
+  const base = new URL(feed.url).origin
+  const out: AgendaEvent[] = []
+  for (const it of list) {
+    if (!it?.id || !it.title || typeof it.startDate !== 'number') continue
+    if ((it.endDate ?? it.startDate) < nowMs - 86_400_000) continue
+    const loc = it.location ?? {}
+    const lat = loc.markerLat ?? loc.mapLat
+    const lng = loc.markerLng ?? loc.mapLng
+    const hasGeo = typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0)
+    const { city, region, postal } = splitAddressLine2(loc.addressLine2)
+    out.push({
+      id: `sqs-${it.id}`,
+      title: clean(it.title)!,
+      start: new Date(it.startDate).toISOString(),
+      end: typeof it.endDate === 'number' && it.endDate > it.startDate ? new Date(it.endDate).toISOString() : undefined,
+      description: htmlToText(it.excerpt) ?? htmlToText(it.body)?.slice(0, 4000),
+      url: httpUrl(it.fullUrl, base) ?? feed.url,
+      image: httpUrl(it.assetUrl),
+      venueName: clean(loc.addressTitle),
+      address: clean(loc.addressLine1),
+      city: city ?? feed.config.default_city,
+      region,
+      postalCode: postal,
+      country: countryCode(loc.addressCountry) ?? feed.config.default_country,
+      lat: hasGeo ? lat : undefined,
+      lng: hasGeo ? lng : undefined,
+      timezone: feed.config.timezone,
+      categories: [...(it.categories ?? []), ...(it.tags ?? [])],
+      origin: 'squarespace',
+    })
+  }
+  return out
+}
+
+// ------------------------------------------------------------ ics
+
+export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
+  const loc = parseLocation(e.location)
+  const link = e.url ?? undefined
+  return {
+    id: `ics-${e.instanceKey}`,
+    title: e.summary.trim(),
+    start: e.start.iso,
+    end: e.end?.iso,
+    description: htmlToText(e.description),
+    url: httpUrl(link) ?? feed.url,
+    venueName: loc.venueName,
+    address: loc.address,
+    city: loc.city ?? feed.config.default_city,
+    postalCode: loc.postalCode,
+    country: loc.countryCode ?? feed.config.default_country,
+    timezone: e.start.tzid ?? feed.config.timezone,
+    origin: `ics:${e.origin}`,
+  }
+}
+
+// ------------------------------------------------------------ json-ld
+
+export function jsonLdToAgenda(e: JsonLdEvent, feed: AgendaFeed): AgendaEvent {
+  return {
+    id: `url-${e.url}`,
+    title: e.title,
+    start: e.start,
+    end: e.end ?? undefined,
+    description: e.description ?? undefined,
+    url: e.url,
+    image: e.image ?? undefined,
+    venueName: e.venueName && e.venueName !== e.city ? e.venueName : undefined,
+    address: e.street ?? undefined,
+    city: e.city ?? feed.config.default_city,
+    region: e.region ?? undefined,
+    postalCode: e.postal ?? undefined,
+    country: countryCode(e.country) ?? feed.config.default_country,
+    lat: e.lat ?? undefined,
+    lng: e.lng ?? undefined,
+    timezone: feed.config.timezone,
+    origin: 'jsonld',
+  }
+}
+
+/** Detail-page URLs from a JSON-LD ItemList on a listing page. */
+export function itemListUrls(html: string, pageUrl: string): string[] {
+  const out = new Set<string>()
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let json: unknown
+    try { json = JSON.parse(m[1].trim()) } catch { continue }
+    const stack: unknown[] = [json]
+    while (stack.length) {
+      const x = stack.pop()
+      if (Array.isArray(x)) { stack.push(...x); continue }
+      if (!x || typeof x !== 'object') continue
+      const o = x as Record<string, unknown>
+      if (o['@type'] === 'ItemList' && Array.isArray(o.itemListElement)) {
+        for (const li of o.itemListElement as Record<string, unknown>[]) {
+          const u = httpUrl(li?.url ?? (li?.item as Record<string, unknown> | undefined)?.url ?? li?.item, pageUrl)
+          if (u) out.add(u)
+        }
+      }
+      for (const v of Object.values(o)) if (v && typeof v === 'object') stack.push(v)
+    }
+  }
+  return [...out]
+}
+
+// ------------------------------------------------------------ llm_page
+
+export const LLM_SYSTEM = `You extract LGBTQ+ community events from the text of an event calendar web page.
+Return ONLY JSON: {"events":[{"title":string,"start":string,"end":string|null,"venue_name":string|null,"address":string|null,"city":string|null,"country_code":string|null,"description":string|null,"url":string|null,"image":string|null}]}
+Rules:
+- One entry per event occurrence that is listed on the page. Never invent events, dates, places or links.
+- "start"/"end": local time exactly as printed, formatted "YYYY-MM-DDTHH:MM", or "YYYY-MM-DD" when no time is given. If the page omits the year, infer it from context (upcoming dates); if impossible, skip the event.
+- "country_code": ISO 3166-1 alpha-2 only when the page states or clearly implies the country; else null.
+- "url": the event's own link if the text shows one, else null. "description": one or two sentences from the page, else null.
+- Skip navigation, ads, newsletters, opening-hours-only text and past events.
+If there are no events, return {"events":[]}.`
+
+export interface LlmEventRow {
+  title?: unknown; start?: unknown; end?: unknown; venue_name?: unknown; address?: unknown
+  city?: unknown; country_code?: unknown; description?: unknown; url?: unknown; image?: unknown
+}
+
+/** Split page text into chunks on paragraph boundaries. */
+export function chunkText(text: string, size = 12_000, max = 6): string[] {
+  const out: string[] = []
+  let cur = ''
+  for (const para of text.split(/\n{2,}/)) {
+    if ((cur + '\n\n' + para).length > size && cur) {
+      out.push(cur)
+      if (out.length >= max) return out
+      cur = ''
+    }
+    cur = cur ? `${cur}\n\n${para}` : para.slice(0, size)
+  }
+  if (cur && out.length < max) out.push(cur)
+  return out
+}
+
+const LOCAL_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?$/
+
+/**
+ * LLM rows -> AgendaEvent. Anything the model returns that does not satisfy
+ * the contract (no title, no parseable date, a past date) is dropped and
+ * counted, never repaired by guessing.
+ */
+export function llmRowsToAgenda(
+  rows: LlmEventRow[],
+  feed: AgendaFeed,
+  nowMs = Date.now(),
+): { events: AgendaEvent[]; dropped: number } {
+  const out: AgendaEvent[] = []
+  let dropped = 0
+  const tz = feed.config.timezone
+  for (const r of rows) {
+    const title = clean(r.title)
+    const startRaw = clean(r.start)
+    if (!title || title.length < 3 || !startRaw || !LOCAL_RE.test(startRaw)) { dropped++; continue }
+    const dateOnly = feed.config.date_only || startRaw.length === 10
+    const start = dateOnly ? startRaw.slice(0, 10) : localToIso(startRaw, tz)
+    if (!start || Number.isNaN(Date.parse(start))) { dropped++; continue }
+    const endRaw = clean(r.end)
+    let end: string | undefined
+    if (endRaw && LOCAL_RE.test(endRaw)) {
+      end = (dateOnly ? endRaw.slice(0, 10) : localToIso(endRaw, tz)) ?? undefined
+      if (end && Date.parse(end) < Date.parse(start)) end = undefined
+    }
+    if (Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
+    const city = clean(r.city) ?? feed.config.default_city
+    out.push({
+      // Identity = title + LOCAL date: stable across runs for the same listing.
+      id: `llm-${slugKey(title)}-${startRaw.slice(0, 10)}`,
+      title,
+      start,
+      end,
+      description: clean(r.description),
+      url: httpUrl(r.url, feed.url) ?? feed.url,
+      image: httpUrl(r.image, feed.url),
+      venueName: clean(r.venue_name),
+      address: clean(r.address),
+      city,
+      country: countryCode(clean(r.country_code)) ?? feed.config.default_country,
+      timezone: dateOnly ? undefined : tz,
+      origin: 'llm_page',
+    })
+  }
+  return { events: out, dropped }
+}
+
+// ------------------------------------------------------------ normalize
+
+export function sourceNameFor(feed: Pick<AgendaFeed, 'slug'>): string {
+  return `agenda-${feed.slug}`
+}
+
+export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedItem {
+  const eventType = pickEventType(`${e.title} ${(e.categories ?? []).join(' ')}`)
+  const urls = [...new Set([e.url, feed.url].filter(Boolean))]
+  const tags = ['lgbtq', ...(feed.config.tags ?? [])]
+  if (eventType === 'fetish') tags.push('fetish')
+  return {
+    entityType: 'event',
+    sourceId: e.id,
+    sourceName: sourceNameFor(feed),
+    name: e.title,
+    title: e.title,
+    description: e.description,
+    event_type: eventType,
+    start_date: e.start,
+    end_date: e.end,
+    dates: { start: e.start, end: e.end },
+    venue_name: e.venueName,
+    website: e.url,
+    ticket_url: e.ticketUrl,
+    price: e.price,
+    location: {
+      lat: e.lat,
+      lng: e.lng,
+      address: e.address,
+      city: e.city,
+      postal_code: e.postalCode,
+      state: e.region,
+      country: e.country,
+      timezone: e.timezone,
+    },
+    images: e.image ? [e.image] : [],
+    tags: [...new Set(tags)],
+    urls,
+    metadata: {
+      source: sourceNameFor(feed),
+      feed: feed.slug,
+      feed_url: feed.url,
+      adapter: feed.adapter,
+      origin: e.origin,
+      url: e.url,
+      categories: e.categories ?? [],
+      ...(e.venueRef ? { source_venue_id: e.venueRef } : {}),
+    },
+  }
+}
+
+export function normalizeAgendaVenue(v: AgendaVenue, feed: AgendaFeed): StagedItem {
+  return {
+    entityType: 'venue',
+    sourceId: v.id,
+    sourceName: sourceNameFor(feed),
+    name: v.name,
+    category: 'unknown',
+    website: v.website,
+    phone: v.phone,
+    location: {
+      lat: v.lat != null && v.lng != null ? v.lat : undefined,
+      lng: v.lat != null && v.lng != null ? v.lng : undefined,
+      address: v.address,
+      city: v.city,
+      postal_code: v.postalCode,
+      state: v.region,
+      country: v.country ?? feed.config.default_country,
+    },
+    tags: ['lgbtq'],
+    urls: v.url ? [v.url] : [feed.url],
+    metadata: { source: sourceNameFor(feed), feed: feed.slug, url: v.url ?? feed.url },
+  }
+}
