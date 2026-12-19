@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Calendar, Flag, Ship, Compass } from '@/components/icons';
+import { Calendar, Flag, Ship, Compass, Leaf } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useSearchParams } from 'react-router';
 import { sharedDiscoveryParams } from '@/utils/eventsQueryString';
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export function EventsDirectoryNav({
   active,
 }: {
-  active: 'events' | 'festivals' | 'cruises' | 'tours';
+  active: 'events' | 'festivals' | 'cruises' | 'tours' | 'retreats';
 }) {
   const { t } = useTranslation();
   const [params] = useSearchParams();
@@ -32,6 +32,12 @@ export function EventsDirectoryNav({
             to: '/events/tours',
             label: t('events.tour.title'),
             Icon: Compass,
+          },
+          {
+            id: 'retreats',
+            to: '/events/retreats',
+            label: t('events.retreat.title'),
+            Icon: Leaf,
           },
           {
             id: 'cruises',
