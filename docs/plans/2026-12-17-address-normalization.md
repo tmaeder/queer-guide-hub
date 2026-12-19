@@ -189,3 +189,88 @@ fälle aus diesem Plan: Belfast Kremlin, „2, Rue de la République“,
    widersprechen (dann falsche Venue-Verknüpfung, nicht Adressproblem; siehe
    `event_venue_link_signals()`). Der Originaltext des Events bleibt in
    `address_raw` erhalten.
+
+## 9. Phase 0: Messung (2026-12-19)
+
+Skript: `scripts/data-quality/measure-address-phase0.mjs` (nur lesend), Rohdaten:
+`scripts/data-quality/out/address-phase0-2026-12-19.json`. Gemessen mit dem
+Parser, den der Backlog-Treiber wirklich benutzt (`src/lib/addressParse.ts`).
+
+**Einschränkung:** gemessen mit dem öffentlichen Schlüssel. Gesperrte Einträge
+(Länder mit Strafbarkeit) fehlen, ebenso alles, was RLS für Anonyme ausblendet:
+von `hotels` sind nur 324 Zeilen lesbar, von `organizations` 8.995. Für die volle
+Zahl das Skript mit `SUPABASE_SERVICE_ROLE_KEY` laufen lassen.
+
+### Stand seit dem Plan
+
+Eine andere Sitzung hat am 2026-12-18 Teile von Phase 1 bis 3 für **Venues**
+umgesetzt (Migrationen `99991797638347`, `99991797638358`):
+
+- `venues.street` / `house_number` / `address_extra` existieren auf Prod.
+- Ein Trigger macht leere Strings in diesen Feldern zu `NULL` und leert sie, wenn
+  sich `address` ändert. Die Sperrliste für Privatadressen prüft die neuen Felder.
+- Ingest: `NormalizedItem.location` hat die Felder, `source-osm-venue` liefert sie.
+- Backlog-Treiber `backfill-venue-address-parts.mjs`: noch **nicht angewendet**,
+  alle 49.107 lesbaren Venues haben `street IS NULL`.
+
+Offen gegenüber dem Plan: `address_raw` / `address_parse`, leere `address`-Strings
+(nicht die neuen Felder), Events, Hotels, Organisationen, Sentinel.
+
+### Ergebnisse
+
+| Tabelle | Zeilen | mit Adresse | `''` | Parser zerlegt |
+|---|---|---|---|---|
+| venues | 49.107 | 43.492 | **5.615** | 16.396 (37,7 %) |
+| events ohne Venue | 73.729 | 29.818 | 0 | 20.994 (70,4 %) |
+| organizations (anon) | 8.995 | 5.695 | 0 | 2.408 (42,3 %) |
+| hotels (anon) | 324 | 12 | 0 | 3 |
+
+Venues, Ablehnungsgründe: Segment nicht zuordenbar 10.918, keine Hausnummer
+7.852, kein Länderregel 5.342 (u. a. JP, TH), PLZ im Text widerspricht
+`postal_code` 2.883.
+
+Venues nach Land (Anzahl, zerlegt): US 11.495 / 58 %, FR 4.082 / 28 %,
+DE 2.920 / 60 %, ES 2.558 / 32 %, GB 2.423 / 36 %, JP 1.307 / 0 %,
+CH 1.236 / 79 %, BR 1.206 / 15 %, IT 1.120 / 32 %, CA 894 / 77 %.
+
+Venues nach Quelle (Anzahl, zerlegt): gayout 13.985 / 25 %, spartacus 4.438 /
+59 %, unknown 4.231 / 27 %, agendaq 3.017 / 14 %, lavenderatlas 2.265 / 23 %,
+tripadvisor 2.195 / 35 %, outxout 2.194 / 63 %, refuge-restrooms 1.802 / 80 %,
+nude-places 1.373 / 1 %, prideplaces 600 / 92 %.
+
+Events mit Venue (20.603): eigener Text gleich dem der Venue 9.258, einer enthält
+den anderen 4.417, gleiche Hausnummer 5.296, **verschieden 966 (4,7 %)**, Venue
+nicht lesbar 604.
+
+### Befunde
+
+1. **Viele Venue-„Adressen“ sind keine Adressen.** Häufigste Texte: „Paris“ 80,
+   „Bars“ 69, „Centre Médico-Social“ 55, „Restaurants“ 27, „Danceclubs“ 23,
+   „Leather & Fetish Shops“ 22, „Turkey“ 24, dazu Gebäudenamen ohne Straße
+   („Maison Départementale de la Solidarité“). Das sind Kategorien, Städte oder
+   Einrichtungsnamen aus den Quellen. Sie müssen vor jeder Zerlegung als
+   „keine Adresse“ erkannt werden, sonst gewinnt bei Events (Entscheidung 3) die
+   schlechtere Angabe.
+2. **Die 966 abweichenden Events sind meist Venues ohne echte Adresse.**
+   Beispiele: Event „8288 Santa Monica Boulevard“, Venue „Restaurants“; Event
+   „133 Turk St, San Francisco“, Venue „Bars“. Entscheidung 3 braucht deshalb
+   eine Regel: Übernahme der Venue-Adresse nur, wenn die Venue eine echte hat,
+   sonst gibt die Event-Adresse der Venue ihre Adresse (Review, nicht automatisch).
+3. **2.883 Venues mit PLZ-Widerspruch** zwischen Text und `postal_code`. Entweder
+   ist die geocodierte PLZ falsch oder der Text gehört zu einem anderen Ort.
+   Eigene Prüfung vor dem Backfill; nicht zerlegen.
+4. **Quelle bestimmt die Qualität.** prideplaces (92 %), refuge-restrooms (80 %),
+   outxout (63 %) sind sauber; gayout (25 %, größte Quelle), agendaq (14 %) und
+   nude-places (1 %) liefern meist keine Straßenadresse. Für Phase 2 lohnt der
+   Blick in deren Rohdaten am meisten.
+5. **Events ohne Venue zerlegen sich besser** (70 %) als Venues, vor allem US
+   (92 %) und CH (96 %).
+
+### Nächste Schritte
+
+1. Klasse „keine Adresse“ (Kategorie-, Stadt-, Land- und Gebäudenamen) messen und
+   in `addressParse.ts` als eigene Ablehnung führen.
+2. Backlog-Treiber für die Länder mit hoher Quote anwenden, nach Anzahl (Entscheidung
+   2): US, DE, CH, CA zuerst, je mit Stichprobe von Hand.
+3. Leere `address`-Strings (5.615) zu `NULL`.
+4. Messung mit Service-Key wiederholen (gesperrte Zeilen, Hotels, Orgs).
