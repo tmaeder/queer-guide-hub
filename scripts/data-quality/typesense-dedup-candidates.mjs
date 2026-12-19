@@ -35,6 +35,9 @@ for (const t of types) if (!ALLOWED_TYPES.has(t)) throw new Error(`unsupported t
 
 const { TYPESENSE_URL, TYPESENSE_ADMIN_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 if (!TYPESENSE_URL || !TYPESENSE_ADMIN_KEY) throw new Error('Set TYPESENSE_URL and TYPESENSE_ADMIN_KEY');
+if (!URL.canParse(TYPESENSE_URL)) {
+  throw new Error(`TYPESENSE_URL must be a full URL such as http://127.0.0.1:8108, got "${TYPESENSE_URL}"`);
+}
 if (apply && (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)) {
   throw new Error('--apply needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
 }
