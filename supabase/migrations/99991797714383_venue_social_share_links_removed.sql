@@ -12,7 +12,7 @@
 --   * facebook.com/share/<code> — Facebook's "share profile" redirect, which
 --     usually resolves to the page itself. Removing it would lose the link.
 
-select set_config('app.actor', 'migration:99991797702314_venue_social_share_links_removed', true);
+select set_config('app.actor', 'migration:99991797714383_venue_social_share_links_removed', true);
 
 with junk as (
   select v.id, array_agg(k.key) keys
