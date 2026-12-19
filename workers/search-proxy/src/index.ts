@@ -1,6 +1,6 @@
 import { algoliaAutocomplete, algoliaSearch, pilotKey } from "./algolia";
 import { supportsPilotFilters } from "./pilotSearch";
-import { typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
+import { FACET_QUERY_FIELDS, typesenseAutocomplete, typesenseConversation, typesenseFacetQuery, typesenseHybrid, typesenseSearch, typesenseSimilar, typesenseTarget } from "./typesense";
 import { syncTypesense } from "./typesenseSync";
 import { syncTypesenseSemantic } from "./typesenseSemanticSync";
 import { supportsStructuredFilters } from "./typesenseStructured";
@@ -93,6 +93,10 @@ export interface Env {
 	TYPESENSE_SEMANTIC_KEY?: string;
 	TYPESENSE_VECTOR_SYNC_KEY?: string;
 	TYPESENSE_CONVERSATION_MODEL?: string;
+	/** Search-only key for verified members; the index must hold gated rows (TYPESENSE_GATED_FIELD=1). */
+	TYPESENSE_MEMBER_KEY?: string;
+	/** "1" once the public collection declares safety_gated and holds gated rows. */
+	TYPESENSE_GATED_FIELD?: string;
 	ALGOLIA_PILOT?: string; // JSON secret with a search-only key and expiration.
 	AI: Ai;
 	SUPABASE_URL: string;
@@ -294,7 +298,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 
 	const knownCheck = rejectUnknown(
 		body,
-		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType", "cityDetect"],
+		["query", "filters", "hitsPerPage", "page", "user_id", "session_id", "lang", "debug", "facetsOnly", "groupBy", "perType", "cityDetect", "facetQuery"],
 		"body",
 	);
 	if (!knownCheck.ok) return errorResponse(knownCheck, cors);
@@ -311,6 +315,29 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 	// must pass this; `src/__tests__/includeGated.test.ts` asserts it.
 	const user_id = (await authenticatedUserId(request, env)) ?? undefined;
 	const authed = !!user_id;
+
+	// "Search within" a long facet list (tags, cities). Typesense only: the
+	// Postgres facet RPC has no prefix query, so the page filters its own list.
+	if (body.facetQuery !== undefined) {
+		const fq = body.facetQuery as { field?: unknown; q?: unknown } | null;
+		const field = typeof fq?.field === "string" && (FACET_QUERY_FIELDS as readonly string[]).includes(fq.field)
+			? fq.field as (typeof FACET_QUERY_FIELDS)[number] : null;
+		const prefix = typeof fq?.q === "string" ? fq.q.trim().slice(0, 60) : "";
+		if (!field || !prefix) return json({ error: "facetQuery needs field and q", code: "invalid_param", field: "facetQuery" }, 400, cors);
+		const ff = validFilters(body.filters);
+		if (!ff.ok) return errorResponse(ff, cors);
+		const target = typesenseTarget(request, env, authed);
+		const fqQuery = typeof body.query === "string" && body.query.trim() ? body.query.trim().slice(0, MAX_QUERY_LEN) : "*";
+		const fqTypes = [...new Set([ff.value.type, ...(ff.value.types ?? [])]
+			.flatMap((type) => type ? [INDEX_TO_PG_TYPE[INDEX_MAP[type]]] : []).filter(Boolean))] as string[];
+		const values = target && (target.structured ? supportsStructuredFilters(ff.value, 1, 0) : supportsPilotFilters(ff.value, 1, 0))
+			? await typesenseFacetQuery(env, target, fqQuery, fqTypes, ff.value, field, prefix).catch(() => null)
+			: null;
+		return json(values
+			? { facetDistribution: { [field]: values }, facetsOnly: true, processingTimeMS: Date.now() - started }
+			: { facetDistribution: {}, facetQueryUnsupported: true, processingTimeMS: Date.now() - started },
+		200, values ? { ...cors, "X-Search-Backend": "typesense" } : cors);
+	}
 
 	// Filter-only browse: an empty query with meaningful filters (tags, category,
 	// audience, city, featured, price, date, …) browses the filtered set via

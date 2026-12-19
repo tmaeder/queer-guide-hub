@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- this component threads the initial-center ref through props during render; MapShell subscribes to .current itself. */
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ENTITY_BULLET,
@@ -12,11 +12,22 @@ import {
 import { glyphKeyFor } from '@/components/map/mapIcons';
 import { MapShell } from '@/components/map/MapShell';
 import { hrefForSearchResult } from '@/lib/searchRoutes';
+import { radiusForZoom } from '@/lib/searchHighlight';
 import type { SearchResult } from '@/hooks/useSearch';
 
 interface ResultsMapViewProps {
   results: SearchResult[];
   height?: number | string;
+  /** Controlled pin selection, shared with the result list beside the map. */
+  selectedId?: string | null;
+  onSelectedIdChange?: (id: string | null) => void;
+  /**
+   * Offer "Search this area" once the reader has moved the map. Receives the
+   * map centre and a radius (km) that covers the visible area. The map never
+   * re-searches on its own: a search per pan would reorder the list under the
+   * reader.
+   */
+  onSearchArea?: (area: { lat: number; lng: number; radiusKm: number }) => void;
 }
 
 /** Upper bound on markers rendered at once — protects MapLibre on huge result sets. */
@@ -45,15 +56,31 @@ const MAX_MARKERS = 300;
  * so a filter chip would claim to narrow and not narrow. These stations are
  * already filtered; that is what owning the set means.
  */
-export function ResultsMapView({ results, height = 480 }: ResultsMapViewProps) {
+export function ResultsMapView({
+  results,
+  height = 480,
+  selectedId,
+  onSelectedIdChange,
+  onSearchArea,
+}: ResultsMapViewProps) {
   const { t } = useTranslation();
   const initialCenterRef = useRef<[number, number] | null>(null);
+  // The first viewport report is the map settling on its initial view, not
+  // the reader moving it.
+  const settledRef = useRef(false);
+  const [moved, setMoved] = useState<{ center: [number, number]; zoom: number } | null>(null);
   const stations: MapStation[] = useMemo(() => {
     const out: MapStation[] = [];
     for (const r of results) {
       const geo = r._geoloc;
-      if (!geo || !Number.isFinite(geo.lat) || !Number.isFinite(geo.lng) ||
-        Math.abs(geo.lat) > 90 || Math.abs(geo.lng) > 180) continue;
+      if (
+        !geo ||
+        !Number.isFinite(geo.lat) ||
+        !Number.isFinite(geo.lng) ||
+        Math.abs(geo.lat) > 90 ||
+        Math.abs(geo.lng) > 180
+      )
+        continue;
       const layer = layerForEntityKey(r.type);
       // A hit whose type has no map layer (a tag, a personality) cannot be a
       // station. Dropped rather than drawn at [0,0], which is the Atlantic.
@@ -121,13 +148,40 @@ export function ResultsMapView({ results, height = 480 }: ResultsMapViewProps) {
   if (!initialCenterRef.current) initialCenterRef.current = center;
 
   return (
-    <MapShell
-      surface="search"
-      height={height}
-      initialCenter={initialCenterRef.current}
-      initialZoom={stations.length === 1 ? 12 : 5}
-      skipAutoFly
-      source={{ kind: 'points', stations, ordered: true }}
-    />
+    <div className="relative">
+      <MapShell
+        surface="search"
+        height={height}
+        initialCenter={initialCenterRef.current}
+        initialZoom={stations.length === 1 ? 12 : 5}
+        skipAutoFly
+        source={{ kind: 'points', stations, ordered: true }}
+        {...(onSelectedIdChange ? { selectedId: selectedId ?? null, onSelectedIdChange } : {})}
+        onViewportChange={
+          onSearchArea
+            ? (vp) => {
+                if (!settledRef.current) {
+                  settledRef.current = true;
+                  return;
+                }
+                setMoved(vp);
+              }
+            : undefined
+        }
+      />
+      {onSearchArea && moved && (
+        <button
+          type="button"
+          className="absolute left-1/2 top-16 z-10 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-13 font-bold text-background shadow-soft-lg"
+          onClick={() => {
+            const [lng, lat] = moved.center;
+            onSearchArea({ lat, lng, radiusKm: radiusForZoom(lat, moved.zoom) });
+            setMoved(null);
+          }}
+        >
+          {t('search.searchThisArea', 'Search this area')}
+        </button>
+      )}
+    </div>
   );
 }
