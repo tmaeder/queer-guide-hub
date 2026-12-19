@@ -7,6 +7,7 @@
 -- and others; events.ticket_url held qcal.app 10,745, gay.ch 3,974,
 -- siegessaeule.de 2,263. Venues: misterbandb.com 311, display-magazin.ch 303,
 -- agendaq.fr 76. Organizations: misterbandb.com 47, display-magazin.ch 22.
+-- Hotels: misterbandb.com 312.
 --
 -- Two sanitizers already existed for exactly this (sanitize_website_field,
 -- sanitize_event_website_field), each with its own hardcoded list. Neither
@@ -17,7 +18,7 @@
 --
 -- Kinds:
 --   listing    the site lists other people's events/venues -> removed everywhere
---   booking    a booking platform listing -> a venue's booking_url, else removed
+--   booking    a booking platform listing -> a venue's/hotel's booking_url, else removed
 --   ticketing  an organizer's own sale page -> allowed on events, removed from
 --              venues/organizations (the old venue blocklist held eventbrite)
 --
@@ -165,7 +166,7 @@ begin
 
   r := to_jsonb(new);
   if k is not null then
-    if k = 'booking' and tg_table_name = 'venues' and nullif(r->>'booking_url', '') is null then
+    if k = 'booking' and tg_table_name in ('venues', 'hotels') and nullif(r->>'booking_url', '') is null then
       r := r || jsonb_build_object('booking_url', v);
     else
       removed := removed || jsonb_build_object(col, v);
@@ -213,6 +214,7 @@ declare
   n_recovered int;
   n_venues int;
   n_orgs int;
+  n_hotels int;
 begin
   -- The regex finds candidates cheaply; listing_source_kind() confirms, so a
   -- row the trigger would leave alone is never rewritten on every run.
@@ -271,9 +273,21 @@ begin
   )
   select count(*) into n_orgs from upd;
 
+  -- 312 misterbandb hotels carry their listing page as website (booking_url
+  -- already holds the same URL).
+  with c as (
+    select h.id from public.hotels h
+     where h.website ~* v_re_all
+       and public.listing_source_kind(h.website) is not null
+     limit v_batch for update skip locked
+  ), upd as (
+    update public.hotels h set website = h.website from c where h.id = c.id returning 1
+  )
+  select count(*) into n_hotels from upd;
+
   -- Backlog drained: drop from every 5 minutes to daily, in the registry
   -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
-  if n_events = 0 and n_venues = 0 and n_orgs = 0 then
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 then
     update public.admin_automations
        set schedule = '40 16 * * *', updated_at = now()
      where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
@@ -284,7 +298,7 @@ begin
   end if;
 
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
-                            'venues', n_venues, 'organizations', n_orgs);
+                            'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels);
 end;
 $$;
 
