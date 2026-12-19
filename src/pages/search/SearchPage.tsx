@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Filter, Loader2, Navigation, Search, Sparkles, X } from '@/components/icons';
+import { Filter, Navigation, Search, Sparkles, X } from '@/components/icons';
+import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
@@ -455,12 +456,7 @@ export default function SearchPage() {
               className="h-16 w-full rounded-container border border-input bg-card pl-14 pr-24 text-title font-bold shadow-soft placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
             />
             <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
-              {loading && hasQuery && (
-                <Loader2
-                  className="h-4 w-4 animate-spin text-muted-foreground motion-reduce:animate-none"
-                  aria-hidden
-                />
-              )}
+              {loading && hasQuery && <TrackLoader size={18} />}
               {draft ? (
                 <button
                   type="button"
@@ -587,7 +583,7 @@ export default function SearchPage() {
                       aria-label={t('search.nearMe', 'Near me')}
                     >
                       {geo === 'locating' ? (
-                        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                        <TrackLoader size={16} />
                       ) : (
                         <Navigation className="h-4 w-4" />
                       )}
