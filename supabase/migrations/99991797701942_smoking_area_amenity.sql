@@ -26,7 +26,7 @@ on conflict (slug) do update set
 
 do $$
 begin
-  perform set_config('app.actor', 'migration:99991797688016_smoking_area_amenity', true);
+  perform set_config('app.actor', 'migration:99991797701942_smoking_area_amenity', true);
 
   update public.venues
      set amenities = array(select distinct unnest(coalesce(amenities, '{}') || array['smoking-area']) order by 1)
