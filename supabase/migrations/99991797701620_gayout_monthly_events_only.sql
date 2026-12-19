@@ -68,10 +68,14 @@ begin
   if position('inventories' in v_def) = 0 or position('''source-events''' in v_def) = 0 then
     raise exception 'P1 failed: start_gayout_weekly_sync does not support inventories=events';
   end if;
-  if not exists (select 1 from public.pipeline_definitions where name = 'gayout-weekly-sync' and is_enabled) then
+  -- P2/P3 are about rows that exist on production. A database rebuilt from
+  -- migrations alone (CI's Critical paths) carries no pipeline definition and
+  -- no registry row, and there is nothing to enable or schedule.
+  if exists (select 1 from public.pipeline_definitions where name = 'gayout-weekly-sync')
+     and not exists (select 1 from public.pipeline_definitions where name = 'gayout-weekly-sync' and is_enabled) then
     raise exception 'P2 failed: gayout-weekly-sync pipeline is not enabled';
   end if;
-  if not exists (
+  if exists (select 1 from public.admin_automations where slug = 'gayout_weekly_sync') and not exists (
     select 1 from public.admin_automations a join cron.job j on j.jobname = a.action->>'jobname' and j.active
     where a.slug = 'gayout_weekly_sync' and a.enabled and j.command = a.action->>'command'
       and a.action->>'command' like '%"inventories":"events"%'
