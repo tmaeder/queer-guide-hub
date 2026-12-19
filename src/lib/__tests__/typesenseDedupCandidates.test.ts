@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-// @ts-expect-error — .mjs script lib, no type declarations
 import { MAX_CONFIDENCE, despace, levenshtein, orderPair, scorePair } from '../../../scripts/lib/typesense-dedup.mjs';
 
 const doc = (over: Record<string, unknown>) => ({
