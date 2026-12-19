@@ -32,6 +32,25 @@
 --    wheelchair-accessible (the slug amenity-truth-backfill maps that Google
 --    attribute to), never written to the venue directly.
 --
+-- 4. The Boilerhouse, sauna, 12 Crane Lane, from its Google Maps listing
+--    (screenshots sent 2026-12-19). Two live rows for one venue:
+--    b40fd0ab-… (the-boilerhouse-1, already the merge target of two older
+--    rows) and 007d1711-… (the-boilerhouse-sauna, lavenderatlas). Same phone,
+--    same address, a few metres apart. 007d1711 is merged into b40fd0ab.
+--    Changed on the kept row:
+--      description  the generated stub becomes a description built from the
+--                   listing (gay, bi and curious men; dark room, sling areas,
+--                   private rooms, coffee bar without alcohol)
+--      postal_code  D01 P5P5 -> D02 DR72 (the listing; D01 is north of the
+--                   river, Crane Lane is in Temple Bar, Dublin 2)
+--      address      "12 Crane Lane" -> "12 Crane Lane, Temple Bar"
+--      amenities    + darkroom, private-cabins, lockers, coffee
+--    "Wheelchair-accessible entrance: no" is queued for review as
+--    not-wheelchair-accessible.
+--    Opening hours are NOT changed: the listing showed Thursday and Friday
+--    only as Christmas closures, so the regular week is not fully known, and
+--    a partial table would show those days as closed.
+--
 -- "Regent House" (ccdbd9ed-…, category other, deindexed) is the building the
 -- bar is in, not a venue. Left alone here; its disposition is a separate call.
 
@@ -80,6 +99,46 @@ begin
    where id = v_keep
      and not (coalesce(amenities, '{}') @> array['outdoor-seating','beer','cocktails','full-bar','food-service']);
 
+  -- 4. The Boilerhouse.
+  if exists (select 1 from public.venues where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116' and duplicate_of_id is null)
+     and exists (select 1 from public.venues where id = '007d1711-b7b6-4497-9a4f-bddb9eab76cb' and duplicate_of_id is null) then
+    perform public.merge_venues('b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116', '007d1711-b7b6-4497-9a4f-bddb9eab76cb');
+  end if;
+
+  update public.venues
+     set description = 'Sauna for gay, bi and curious men on Crane Lane in Temple Bar. '
+                    || 'It has a dark room and sling areas, private rooms free to use, '
+                    || 'and a coffee bar serving coffee, soft drinks and alcohol-free beer.'
+   where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116'
+     and (description is null or description = 'The Boilerhouse is a venue in Dublin, IE.');
+
+  update public.venues
+     set postal_code = 'D02 DR72'
+   where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116' and postal_code = 'D01 P5P5';
+
+  update public.venues
+     set address = '12 Crane Lane, Temple Bar'
+   where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116' and address = '12 Crane Lane';
+
+  update public.venues
+     set amenities = array(select distinct unnest(coalesce(amenities, '{}')
+                       || array['darkroom','private-cabins','lockers','coffee']) order by 1)
+   where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116'
+     and not (coalesce(amenities, '{}') @> array['darkroom','private-cabins','lockers','coffee']);
+
+  insert into public.entity_review_queue
+    (entity_type, entity_id, field, proposed_value, citations, confidence, model, status)
+  select 'venue', 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116'::uuid, 'accessibility_attributes',
+         jsonb_build_object('value', jsonb_build_array('not-wheelchair-accessible')),
+         jsonb_build_array(jsonb_build_object('slug', 'not-wheelchair-accessible',
+           'quote', 'Rollstuhlgerechter Eingang: nein',
+           'source', 'Google Maps listing, screenshot 2026-12-19')),
+         0.8, 'manual:google-maps-screenshot', 'open'
+   where exists (select 1 from public.venues where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116')
+     and not exists (select 1 from public.entity_review_queue q
+                      where q.entity_type = 'venue' and q.entity_id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116'
+                        and q.field = 'accessibility_attributes' and q.status = 'open');
+
   insert into public.entity_review_queue
     (entity_type, entity_id, field, proposed_value, citations, confidence, model, status)
   select 'venue', v_keep, 'accessibility_attributes',
@@ -113,6 +172,17 @@ begin
   if exists (select 1 from public.venues
               where id = '55dce543-7f80-40c0-990e-4b9ca8321e62' and postal_code = 'D01 XD72') then
     raise exception 'pennylane: postal code still D01 XD72';
+  end if;
+
+  if exists (select 1 from public.venues where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116')
+     and exists (select 1 from public.venues
+                  where id = '007d1711-b7b6-4497-9a4f-bddb9eab76cb' and duplicate_of_id is null) then
+    raise exception 'boilerhouse: duplicate still live';
+  end if;
+  if exists (select 1 from public.venues
+              where id = 'b40fd0ab-b89e-4d9b-bb66-00e4e4e3c116'
+                and (postal_code = 'D01 P5P5' or description = 'The Boilerhouse is a venue in Dublin, IE.')) then
+    raise exception 'boilerhouse: stub description or wrong postal code survived';
   end if;
 end
 $verify$;
