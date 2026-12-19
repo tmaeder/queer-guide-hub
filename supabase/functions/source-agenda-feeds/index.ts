@@ -19,11 +19,16 @@
 //         budget_ms?: number, max_feeds?: number }
 //   feeds  — run exactly these slugs (ignores min_interval_hours)
 //   force  — llm_page: re-ask the model even if the page text is unchanged
+//   budget_ms — no NEW feed starts after this (capped at 60 s). The edge
+//           gateway abandons a request after 150 s without a response
+//           (504 IDLE_TIMEOUT, measured on the first production run), and one
+//           feed can take ~70 s (Browser Rendering + parallel model calls), so
+//           60 s + one feed stays inside it. A larger value is ignored.
 // ============================================================
 
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import type { SourceAdapter, RawItem, NormalizedItem } from '../_shared/source-adapter.ts'
-import { writeToStaging } from '../_shared/source-adapter.ts'
+import { validateEventSourceContract } from '../_shared/event-source-contract.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { parseIcs } from '../_shared/ics-parse.ts'
 import { extractJsonLdEvents } from '../_shared/jsonld-event.ts'
@@ -190,18 +195,16 @@ async function fetchLlmPage(
   const today = new Date().toISOString().slice(0, 10)
   const chunks = chunkText(text, 9_000, feed.config.max_chunks ?? 6)
   const rows: LlmEventRow[] = []
-  let used = 0
-  for (const chunk of chunks) {
-    const budget = await consumeLlmBudget(supabase, LLM_CALLER, 1)
-    if (!budget.allowed) throw new Error('daily LLM budget exhausted')
-    used++
+  // Chunks run in parallel: the whole invocation has to answer inside the
+  // edge gateway's 150 s idle limit, and sequential 30-60 s model calls do not.
+  const askChunk = async (chunk: string): Promise<LlmEventRow[]> => {
     const res = await llmChatCompletion({
       model: LLM_MODEL,
       callerFn: LLM_CALLER,
       contextKey: feed.slug,
       temperature: 0,
       max_tokens: 4000,
-      timeoutMs: 90_000,
+      timeoutMs: 60_000,
       messages: [
         { role: 'system', content: LLM_SYSTEM },
         {
@@ -214,14 +217,21 @@ async function fetchLlmPage(
         },
       ],
     })
-    let parsed: Record<string, unknown> | null = null
     for (const c of extractJsonCandidates(res.content)) {
-      parsed = parseJsonObject(c)
-      if (parsed) break
+      const parsed = parseJsonObject(c)
+      if (parsed && Array.isArray(parsed.events)) return parsed.events as LlmEventRow[]
     }
-    const list = parsed?.events
-    if (Array.isArray(list)) rows.push(...(list as LlmEventRow[]))
+    return []
   }
+  const budget = await consumeLlmBudget(supabase, LLM_CALLER, chunks.length)
+  if (!budget.allowed) throw new Error('daily LLM budget exhausted')
+  const used = chunks.length
+  const answers = await Promise.allSettled(chunks.map(askChunk))
+  const failedChunks = answers.filter((a) => a.status === 'rejected')
+  if (failedChunks.length === chunks.length) {
+    throw new Error(`every LLM chunk failed: ${(failedChunks[0] as PromiseRejectedResult).reason}`)
+  }
+  for (const a of answers) if (a.status === 'fulfilled') rows.push(...a.value)
   const { events, dropped } = llmRowsToAgenda(rows, feed)
   // Two chunks can repeat one event; identity collapses them.
   const unique = [...new Map(events.map((e) => [e.id, e])).values()]
@@ -281,18 +291,100 @@ async function runFeed(
     result.sample = eventRaws.slice(0, 3).map((r) => ea.normalize(r))
     return result
   }
-  // refresh: a known source id updates its staging row instead of adding a
-  // second one — the in-source half of the no-duplicates rule.
-  const cfg = { batchSize: 5000, dryRun: false, refresh: true }
-  if (venueRaws.length) {
-    result.staged += await writeToStaging(supabase, adapterFor(feed, 'venue'), venueRaws,
-      { ...cfg, targetTable: 'venues', entityType: 'venue' })
-  }
-  if (eventRaws.length) {
-    result.staged += await writeToStaging(supabase, adapterFor(feed, 'event'), eventRaws,
-      { ...cfg, targetTable: 'events' })
-  }
+  // A known source id updates its staging row instead of adding a second one:
+  // the in-source half of the no-duplicates rule. Done in bulk, because the
+  // per-row refresh of writeToStaging(refresh) costs two round trips a row and
+  // 360.ch alone has ~1,000 rows.
+  if (venueRaws.length) result.staged += await stageBulk(supabase, feed, 'venue', venueRaws)
+  if (eventRaws.length) result.staged += await stageBulk(supabase, feed, 'event', eventRaws)
   return result
+}
+
+/** JSON round trip: drops undefined keys so a fresh row compares equal to the stored jsonb. */
+function canonical(v: unknown): string {
+  const sort = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(sort)
+    if (x && typeof x === 'object') {
+      return Object.fromEntries(Object.keys(x as object).sort().map((k) => [k, sort((x as Record<string, unknown>)[k])]))
+    }
+    return x
+  }
+  return JSON.stringify(sort(JSON.parse(JSON.stringify(v ?? null))))
+}
+
+async function stageBulk(
+  supabase: SupabaseClient,
+  feed: AgendaFeed,
+  entityType: 'event' | 'venue',
+  raws: RawItem[],
+): Promise<number> {
+  const adapter = adapterFor(feed, entityType)
+  const rows = new Map<string, Record<string, unknown>>()
+  for (const raw of raws) {
+    const sid = adapter.getSourceId(raw)
+    if (rows.has(sid)) continue
+    const normalized = adapter.normalize(raw)
+    if (entityType === 'event') {
+      const c = validateEventSourceContract(normalized)
+      normalized.metadata = { ...normalized.metadata, source_contract: { version: 1, errors: c.errors, warnings: c.warnings } }
+    }
+    rows.set(sid, {
+      source_type: adapter.name,
+      source_name: adapter.name,
+      source_entity_id: sid,
+      entity_type: entityType,
+      target_table: entityType === 'event' ? 'events' : 'venues',
+      raw_data: raw.data,
+      normalized_data: normalized,
+      job_id: '00000000-0000-0000-0000-000000000000',
+    })
+  }
+  const ids = [...rows.keys()]
+  const existing = new Map<string, { id: string; normalized_data: unknown; disposition: string }>()
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data, error } = await supabase
+      .from('ingestion_staging')
+      .select('id, source_entity_id, normalized_data, disposition, created_at')
+      .eq('source_name', adapter.name)
+      .in('source_entity_id', ids.slice(i, i + 150))
+      .order('created_at', { ascending: true })
+    if (error) throw new Error(`staging lookup failed: ${error.message}`)
+    // Ascending, so the newest row per id wins.
+    for (const r of data ?? []) existing.set(r.source_entity_id as string, r as { id: string; normalized_data: unknown; disposition: string })
+  }
+  const fresh = ids.filter((id) => !existing.has(id)).map((id) => rows.get(id)!)
+  let touched = 0
+  for (let i = 0; i < fresh.length; i += 200) {
+    const batch = fresh.slice(i, i + 200)
+    const { error } = await supabase.from('ingestion_staging').insert(batch)
+    if (!error) { touched += batch.length; continue }
+    if (!(error.code === '23505' || error.message?.includes('duplicate key'))) {
+      throw new Error(`staging insert failed: ${error.message}`)
+    }
+    for (const row of batch) {
+      const { error: e } = await supabase.from('ingestion_staging').insert(row)
+      if (!e) touched++
+      else if (!(e.code === '23505' || e.message?.includes('duplicate key'))) throw new Error(`staging insert failed: ${e.message}`)
+    }
+  }
+  for (const [id, prev] of existing) {
+    const row = rows.get(id)!
+    if (canonical(prev.normalized_data) === canonical(row.normalized_data)) continue
+    const update: Record<string, unknown> = {
+      raw_data: row.raw_data,
+      normalized_data: row.normalized_data,
+      updated_at: new Date().toISOString(),
+    }
+    if (prev.disposition === 'committed') {
+      update.disposition = 'pending'
+      update.processed_at = null
+      update.error_message = null
+    }
+    const { error } = await supabase.from('ingestion_staging').update(update).eq('id', prev.id)
+    if (error) throw new Error(`staging refresh failed: ${error.message}`)
+    touched++
+  }
+  return touched
 }
 
 Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
@@ -303,7 +395,7 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
     const body = await req.json().catch(() => ({}))
     const dryRun = body.dry_run === true || body.dryRun === true
     const force = body.force === true
-    const budgetMs = Math.min(Number(body.budget_ms) || 300_000, 480_000)
+    const budgetMs = Math.min(Number(body.budget_ms) || 60_000, 60_000)
     const maxFeeds = Math.min(Number(body.max_feeds) || 50, 50)
     const only: string[] | null = Array.isArray(body.feeds) ? body.feeds.map(String) : null
     const t0 = Date.now()
