@@ -66,3 +66,20 @@ describe('news aggregator hosts', () => {
     expect(fromSql).toEqual(fromTs);
   });
 });
+
+describe('event liveness checker', () => {
+  const src = readFileSync(
+    resolve(__dirname, '../../../supabase/functions/event-liveness-checker/index.ts'),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('//'))
+    .join('\n');
+  it('orders by its own cursor, not the shared last_verified_at', () => {
+    expect(src).toMatch(/\.order\('liveness_checked_at'/);
+    expect(src).not.toMatch(/\.order\('last_verified_at'/);
+  });
+  it('never probes a listing-site URL', () => {
+    expect(src).toMatch(/rpc\('listing_source_kind'/);
+  });
+});
