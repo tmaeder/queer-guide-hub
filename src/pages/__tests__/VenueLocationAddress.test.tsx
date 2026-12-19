@@ -24,7 +24,9 @@ import { VenueLocationContact } from '../VenueDetail.parts';
 
 const render = (ui: ReactElement) =>
   rtlRender(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       {ui}
     </QueryClientProvider>,
   );
@@ -69,5 +71,46 @@ describe('venue address block', () => {
       />,
     );
     expect(lines()).toEqual(['Konradstrasse 1, 8005']);
+  });
+
+  it('keeps a booking link (misterb&b) once the website no longer holds it', () => {
+    render(
+      <VenueLocationContact
+        venue={
+          {
+            id: 'v3',
+            name: 'B&B',
+            website: null,
+            booking_url: 'https://www.misterbandb.com/rooms/4998',
+          } as never
+        }
+      />,
+    );
+    expect(
+      screen
+        .getAllByRole('link')
+        .some((a) => a.getAttribute('href') === 'https://www.misterbandb.com/rooms/4998'),
+    ).toBe(true);
+  });
+
+  it.each([
+    ['a dead link', { url_status: 'broken' }],
+    ['a closed venue', { closed_at: '2026-01-01' }],
+  ])('hides the booking link for %s', (_label, extra) => {
+    render(
+      <VenueLocationContact
+        venue={
+          {
+            id: 'v4',
+            name: 'B&B',
+            address: 'Somewhere 1',
+            website: null,
+            booking_url: 'https://www.misterbandb.com/rooms/4998',
+            ...extra,
+          } as never
+        }
+      />,
+    );
+    expect(document.querySelector('a[href*="misterbandb"]')).toBeNull();
   });
 });

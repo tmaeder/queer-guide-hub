@@ -263,7 +263,7 @@ const eventAdapter: SourceAdapter = {
       dates: { start: e.start, end: e.end ?? undefined },
       venue_name: v?.name,
       website: e.website,
-      ticket_url: e.url,
+      // e.url is gay.ch's own party page, not a ticket page.
       location: {
         address: v?.street ?? undefined,
         city: v?.city ?? undefined,

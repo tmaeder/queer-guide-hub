@@ -1,4 +1,5 @@
 import { boundArticleBody, cleanContent, cleanExcerpt } from '../../src/utils/htmlDecode';
+import { newsOriginalPage } from '../../src/lib/newsOriginalPage';
 import {
   marketplaceBrandDescription,
   marketplaceDepartmentLink,
@@ -1183,7 +1184,9 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
   };
 
-  const sourceLink = stringField(row, 'url');
+  // url is the item's key, not always a page (an MP3 or a feed GUID for many
+  // podcast episodes): link it only when it is one.
+  let sourceLink = newsOriginalPage(stringField(row, 'url'), null);
   const glossary = await getGlossaryVocabulary(env);
   const body = `<main data-prerendered="bot-ua">
     <article>
@@ -1263,12 +1266,16 @@ async function newsDetail(env: Env, slug: string, pathname: string): Promise<Det
       const shows = await fetchRows(
         env,
         'news_sources',
-        'name,slug',
+        'name,slug,website_url',
         `id=eq.${encodeURIComponent(sourceId)}`,
         1,
       );
       showName = stringField(shows[0] ?? {}, 'name') ?? null;
       showSlug = stringField(shows[0] ?? {}, 'slug') ?? null;
+      sourceLink = newsOriginalPage(
+        stringField(row, 'url'),
+        stringField(shows[0] ?? {}, 'website_url'),
+      );
     }
     const dur = isoDuration(row.duration_seconds as number | null | undefined);
 
