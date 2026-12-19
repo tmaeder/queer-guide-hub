@@ -8,7 +8,12 @@ import {
   orgPrimaryAction,
   orgTagGroups,
 } from '../OrganizationDetail.parts';
-import { bookingProviderName, informativeHotelTags } from '../HotelDetail.parts';
+import {
+  bookingProviderName,
+  informativeHotelTags,
+  liveBookingUrl,
+  websiteIsDead,
+} from '../HotelDetail.parts';
 
 function org(overrides: Partial<Organization>): Organization {
   return {
@@ -120,5 +125,26 @@ describe('hotel booking', () => {
     expect(
       informativeHotelTags([{ tag: 'gay-friendly' }, { tag: 'lgbtq-friendly' }, { tag: 'pool' }]),
     ).toEqual([{ tag: 'pool' }]);
+  });
+});
+
+describe('hotel link liveness', () => {
+  const url = 'https://www.misterbandb.com/rooms/1';
+  it('hides a booking link the checker found dead, keeps it otherwise', () => {
+    expect(liveBookingUrl({ booking_url: url, liveness_status: 'dead_link' })).toBeNull();
+    expect(liveBookingUrl({ booking_url: url, liveness_status: 'blocked' })).toBe(url);
+    expect(liveBookingUrl({ booking_url: url, liveness_status: null })).toBe(url);
+  });
+  it('blames the website only when there is no booking link', () => {
+    expect(websiteIsDead({ website: 'https://x.example', liveness_status: 'dead_link' })).toBe(
+      true,
+    );
+    expect(
+      websiteIsDead({
+        booking_url: url,
+        website: 'https://x.example',
+        liveness_status: 'dead_link',
+      }),
+    ).toBe(false);
   });
 });
