@@ -22,6 +22,7 @@ import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { venueClosureLabel } from '@/lib/venueClosureLabel';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { isValidTimezone } from '@/utils/timezone';
+import { toRegularSlots } from '@/utils/openingHours';
 import { TripAction } from '@/components/trips/TripAction';
 import { FavoriteButton } from '@/components/ui/favorite-button';
 import { ReportButton } from '@/components/moderation/ReportButton';
@@ -194,12 +195,18 @@ function renderHoursRow(value: unknown): string | null {
 // `{display, regular: [{day:1..7, open, close}], popular, open_now}`.
 // `display` is the human-readable string and is the right thing to
 // surface when present.
+// `weekly` and day-key rows are converted to `regular` by `toRegularSlots`,
+// so the table and "open now" read one shape whatever the source stored.
 type HoursPeriod = { day: number; open: string; close: string };
 function asHoursShape(
   hours: unknown,
 ): { display?: string; regular?: HoursPeriod[]; open_now?: boolean } | null {
-  if (!hours || typeof hours !== 'object') return null;
-  return hours as { display?: string; regular?: HoursPeriod[]; open_now?: boolean };
+  const regular = toRegularSlots(hours);
+  if (!hours || typeof hours !== 'object') {
+    return regular ? { regular } : null;
+  }
+  const shape = hours as { display?: string; regular?: HoursPeriod[]; open_now?: boolean };
+  return regular ? { ...shape, regular } : shape;
 }
 
 // Google-sourced `regular` arrays split an overnight shift at midnight: a bar
