@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Guards 99991797630757. Moving 9,126 sources off merged venues must not
+// Guards 99991797665187. Moving 9,126 sources off merged venues must not
 // reclassify the survivors (a dry run turned "Lion World" cruising -> bar), and
 // the category trigger must never take a venue out of 'cruising', because
 // venues.safety_gated keys on category = 'cruising' in every country.
 const sql = readFileSync(
-  'supabase/migrations/99991797630757_venue_sources_reparent_stranded.sql',
+  'supabase/migrations/99991797665187_venue_sources_reparent_stranded.sql',
   'utf8',
 )
   .split('\n')

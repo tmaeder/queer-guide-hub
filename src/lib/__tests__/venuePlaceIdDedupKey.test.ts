@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Guards 99991797628124: a shared Google place id makes a pair a CANDIDATE, but
+// Guards 99991797665182: a shared Google place id makes a pair a CANDIDATE, but
 // auto-merges only when the names contain one another, neither name is an
 // "X @ Y" party, and the house numbers agree. Without the gate the new key would
 // merge "SBN" into "Union Club Vauxhall" and "Kabaret 3.0" into "Republik Club".
-const sql = readFileSync('supabase/migrations/99991797628124_venue_place_id_dedup_key.sql', 'utf8')
+const sql = readFileSync('supabase/migrations/99991797665182_venue_place_id_dedup_key.sql', 'utf8')
   .split('\n')
   .filter((l) => !l.trimStart().startsWith('--'))
   .join('\n');
