@@ -195,7 +195,6 @@ async function fetchLlmPage(
   const today = new Date().toISOString().slice(0, 10)
   const chunks = chunkText(text, 9_000, feed.config.max_chunks ?? 6)
   const rows: LlmEventRow[] = []
-  let used: number
   // Chunks run in parallel: the whole invocation has to answer inside the
   // edge gateway's 150 s idle limit, and sequential 30-60 s model calls do not.
   const askChunk = async (chunk: string): Promise<LlmEventRow[]> => {
@@ -226,7 +225,7 @@ async function fetchLlmPage(
   }
   const budget = await consumeLlmBudget(supabase, LLM_CALLER, chunks.length)
   if (!budget.allowed) throw new Error('daily LLM budget exhausted')
-  used = chunks.length
+  const used = chunks.length
   const answers = await Promise.allSettled(chunks.map(askChunk))
   const failedChunks = answers.filter((a) => a.status === 'rejected')
   if (failedChunks.length === chunks.length) {
