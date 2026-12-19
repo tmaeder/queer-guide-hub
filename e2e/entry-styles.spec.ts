@@ -63,11 +63,12 @@ test.describe('stylesheet reuse after app startup', () => {
     expect(documents).toBe(1);
     expect(entryStylesheets).toEqual([]);
   });
-  // #5442 deliberately hides the edge-rendered body (`#root > [data-prerendered]`)
-  // until React mounts: it painted as bare unstyled text. So the contract is now
-  // that the crawler introduction is SERVED (in the DOM) but not PAINTED while the
-  // app graph is pending, and that the app replaces it once the graph loads.
-  test('public introduction is served but not painted while the application graph is pending', async ({
+  // #5442 hid the edge-rendered body (`#root > [data-prerendered]`) because it
+  // painted as bare unstyled text. Since 2026-12-19 (text-first paint) its
+  // heading and lead paragraph are painted, styled, while the app graph is
+  // pending, and the app removes them once the route has drawn its own heading
+  // (src/utils/edgePreview.ts). The crawler link lists stay unpainted.
+  test('public introduction is painted as a heading while the application graph is pending, then replaced', async ({
     page,
     baseURL,
   }) => {
@@ -89,16 +90,16 @@ test.describe('stylesheet reuse after app startup', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await expect.poll(() => requested).toBe(true);
       const introduction = page.locator('main[data-prerendered]');
-      // Hidden elements leave the accessibility tree, so read the DOM directly.
-      await expect(introduction.locator('h1')).toHaveText(
-        'Queer Guide — the global guide to LGBTQ+ life',
-      );
-      await expect(introduction.locator('a[href="/news"]')).toHaveText('Read curated LGBTQ+ news');
-      await expect(introduction).toBeHidden();
+      await expect(introduction.locator('article > h1')).toBeVisible();
+      await expect(introduction.locator('article > h1')).toHaveText(/Queer Guide/);
+      // The crawler links are served but not painted.
+      await expect(introduction.locator('a[href="/news"]')).toHaveCount(1);
+      await expect(introduction.locator('a[href="/news"]')).toBeHidden();
       release();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Find queer places and events',
       );
+      await expect(page.locator('main[data-prerendered], [data-edge-preview]')).toHaveCount(0);
     } finally {
       release();
     }

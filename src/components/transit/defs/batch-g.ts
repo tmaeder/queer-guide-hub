@@ -1,5 +1,5 @@
-import { C, G, M, Y, flipX, ring, tinted, type IconDef } from '../iconKit';
-import { rect } from './batch-c';
+import { C, G, M, Y, flipX, ring, tinted, type IconDef } from '../iconKit.ts';
+import { rect } from './batch-c.ts';
 
 /** Icon System v2 — batch g of the interface set that replaced lucide-react.
  *  Tools, the rich-text editor toolbar, money and health. */

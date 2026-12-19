@@ -1,6 +1,6 @@
 /** Shared outline paths for inline icons, map markers, and the favicon. */
-import { ICON_DEFS, inkPathOf } from './iconDefs';
-import { SITE_ICON_ARTWORK } from './siteIconArtwork';
+import { ICON_DEFS, inkPathOf } from './iconDefs.ts';
+import { SITE_ICON_ARTWORK } from './siteIconArtwork.ts';
 
 export type TransitIconName = keyof typeof ICON_DEFS;
 
@@ -13,10 +13,4 @@ export const TRANSIT_ICON_PATHS = Object.fromEntries(
 
 export const TRANSIT_ICON_NAMES = Object.keys(ICON_DEFS) as TransitIconName[];
 
-export const FILLABLE_ICONS: ReadonlySet<TransitIconName> = new Set([
-  'saved',
-  'star',
-  'bookmark',
-  'thumbs-up',
-  'thumbs-down',
-]);
+export { FILLABLE_ICONS } from './iconFill.ts';

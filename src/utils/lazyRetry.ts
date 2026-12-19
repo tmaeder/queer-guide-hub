@@ -1,4 +1,16 @@
 import React, { lazy } from 'react';
+import { waitForEnglish } from '@/i18n/englishStrings';
+import { waitForIcons } from '@/components/transit/iconRegistry';
+
+/**
+ * A lazy component renders once its code, the deferred English strings and the
+ * deferred icons are in (each wait is capped, so a failed download cannot hold
+ * a page blank). Without the icon wait a route's icons would draw a moment
+ * after the route.
+ */
+function withEnglish<M>(load: Promise<M>): Promise<M> {
+  return Promise.all([load, waitForEnglish(), waitForIcons()]).then(([module]) => module);
+}
 
 /**
  * Retry wrapper for React.lazy — handles chunk load failures after deploys.
@@ -24,7 +36,9 @@ import React, { lazy } from 'react';
  */
 function ensureDefaultExport<T>(mod: { default: T } | undefined | null): { default: T } {
   if (mod == null || typeof mod.default === 'undefined') {
-    throw new Error('lazyRetry: dynamic import resolved without a default export (stale/partial chunk)');
+    throw new Error(
+      'lazyRetry: dynamic import resolved without a default export (stale/partial chunk)',
+    );
   }
   return mod;
 }
@@ -38,7 +52,7 @@ function ensureDefaultExport<T>(mod: { default: T } | undefined | null): { defau
 export function lazyRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ): React.LazyExoticComponent<T> {
-  return lazy(() => retryDynamicImport(() => factory().then(ensureDefaultExport)));
+  return lazy(() => withEnglish(retryDynamicImport(() => factory().then(ensureDefaultExport))));
 }
 
 /**
@@ -52,7 +66,7 @@ export function lazyOptional<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ): React.LazyExoticComponent<T> {
   return lazy(() =>
-    retryDynamicImport(() => factory().then(ensureDefaultExport)).catch(() => {
+    withEnglish(retryDynamicImport(() => factory().then(ensureDefaultExport))).catch(() => {
       // Final fallback: render-nothing component. React.lazy requires
       // a module shape with a `default` export.
       return { default: (() => null) as unknown as T };
@@ -71,25 +85,23 @@ const RELOAD_COOLDOWN_MS = 60_000;
 function retryDynamicImport<T>(factory: () => Promise<T>): Promise<T> {
   return factory().catch((firstErr) => {
     // Brief delay before retry so the network/SW has a moment to settle.
-    return new Promise<void>((resolve) => setTimeout(resolve, 250))
-      .then(factory)
-      .catch(() => {
-        // Retry also failed — hard reload so the browser re-requests
-        // index.html and picks up the current chunk hashes.
-        const key = 'chunk-reload-' + window.location.pathname;
-        try {
-          const lastReloadAt = Number(sessionStorage.getItem(key)) || 0;
-          if (Date.now() - lastReloadAt > RELOAD_COOLDOWN_MS) {
-            sessionStorage.setItem(key, String(Date.now()));
-            window.location.reload();
-            // Never-resolving promise: keep React in Suspense state
-            // while the page reloads.
-            return new Promise<T>(() => {});
-          }
-        } catch {
-          // sessionStorage may be unavailable (private mode, sandbox).
+    return new Promise<void>((resolve) => setTimeout(resolve, 250)).then(factory).catch(() => {
+      // Retry also failed — hard reload so the browser re-requests
+      // index.html and picks up the current chunk hashes.
+      const key = 'chunk-reload-' + window.location.pathname;
+      try {
+        const lastReloadAt = Number(sessionStorage.getItem(key)) || 0;
+        if (Date.now() - lastReloadAt > RELOAD_COOLDOWN_MS) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+          // Never-resolving promise: keep React in Suspense state
+          // while the page reloads.
+          return new Promise<T>(() => {});
         }
-        throw firstErr;
-      });
+      } catch {
+        // sessionStorage may be unavailable (private mode, sandbox).
+      }
+      throw firstErr;
+    });
   });
 }

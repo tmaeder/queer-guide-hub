@@ -1,71 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
 import { untypedFrom } from '@/integrations/supabase/untyped';
+import {
+  CITY_PHOTOS_FILTERS,
+  CITY_PHOTOS_SELECT,
+  dedupeCityPhotos,
+  type CityPhoto,
+  type CityPhotoRow,
+} from '@/lib/images/cityPhotos';
 
-export interface CityPhoto {
-  url: string;
-  attribution: string | null;
-  license: string | null;
-  alt: string | null;
-}
+export type { CityPhoto };
 
-interface Row {
-  sort_order: number;
-  image_assets: {
-    id: string;
-    url: string | null;
-    optimized_url: string | null;
-    optimization_status: string | null;
-    source_ref: string | null;
-    attribution: string | null;
-    license: string | null;
-    alt_text: string | null;
-  } | null;
-}
-
-/**
- * Every usable photo linked to a city, one per source photo.
- *
- * The scraper stores a Pexels original AND its R2 mirror as two assets with the
- * same `source_ref`, so counting links overstates the gallery (measured
- * 2026-11-18: 39 cities have two links, 5 have two distinct photos). Deduped on
- * `source_ref`, preferring the R2 mirror.
- */
+/** Every usable photo linked to a city, one per source photo (see dedupeCityPhotos). */
 export function useCityPhotos(cityId: string | null | undefined) {
   return useQuery({
     queryKey: ['city-photos', cityId],
     enabled: !!cityId,
     staleTime: 60 * 60 * 1000,
     queryFn: async (): Promise<CityPhoto[]> => {
-      const { data, error } = await untypedFrom('image_asset_links')
-        .select(
-          'sort_order, image_assets!inner(id, url, optimized_url, optimization_status, source_ref, attribution, license, alt_text)',
-        )
+      let query = untypedFrom('image_asset_links')
+        .select(CITY_PHOTOS_SELECT)
         .eq('entity_type', 'city')
-        .eq('entity_id', cityId!)
-        .eq('image_assets.status', 'active')
-        .eq('image_assets.is_flagged', false)
-        .eq('image_assets.access_level', 'public')
-        .in('image_assets.optimization_status', ['optimized', 'cdn_optimized'])
-        .order('sort_order');
-      if (error) throw error;
-      const seen = new Map<string, CityPhoto & { mirrored: boolean }>();
-      for (const row of (data ?? []) as unknown as Row[]) {
-        const a = row.image_assets;
-        const url = a?.optimized_url || a?.url;
-        if (!a || !url) continue;
-        const key = a.source_ref || a.id;
-        const mirrored = a.optimization_status === 'optimized';
-        const prev = seen.get(key);
-        if (prev && (prev.mirrored || !mirrored)) continue;
-        seen.set(key, {
-          url,
-          attribution: a.attribution,
-          license: a.license,
-          alt: a.alt_text,
-          mirrored,
-        });
+        .eq('entity_id', cityId!);
+      // Shared with the homepage hero preload (functions/_lib/homeHeroPreload.ts).
+      for (const [column, operator, value] of CITY_PHOTOS_FILTERS) {
+        query = query.filter(column, operator, value);
       }
-      return [...seen.values()].map(({ mirrored: _m, ...photo }) => photo);
+      const { data, error } = await query.order('sort_order');
+      if (error) throw error;
+      return dedupeCityPhotos((data ?? []) as unknown as CityPhotoRow[]);
     },
   });
 }
