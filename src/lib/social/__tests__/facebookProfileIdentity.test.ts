@@ -76,4 +76,21 @@ for (const [name, social] of Object.entries({ frontend, ingestion })) {
       ).toBeNull();
     });
   });
+
+  describe(`${name}: Facebook /p/ pages`, () => {
+    // 93 live venue links use this form (2026-12-19); every one was dropped as a post.
+    it('keeps a Facebook /p/<Name>-<id> page and still drops an Instagram post', () => {
+      const page = 'https://www.facebook.com/p/Disco-Dollys-HSV-61590887572270/';
+      expect(social.detectPlatform(page)).toBe('facebook');
+      expect(social.normalizeSocialLinks({ facebook: page })).toEqual({
+        facebook: 'https://facebook.com/p/Disco-Dollys-HSV-61590887572270',
+      });
+      expect(
+        social.normalizeSocialLinks({ instagram: 'https://www.instagram.com/p/DDf_w35IA8T/' }),
+      ).toEqual({});
+      expect(social.isShareOrWidgetUrl('https://www.facebook.com/sharer/sharer.php?u=x')).toBe(
+        true,
+      );
+    });
+  });
 }
