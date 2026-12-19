@@ -77,6 +77,8 @@ export interface MapShellProps {
   selectedId?: string | null;
   onSelectedIdChange?: (id: string | null) => void;
   onHoveredIdChange?: (id: string | null) => void;
+  /** Fired when the reader pans or zooms (debounced by the map). */
+  onViewportChange?: (viewport: { center: [number, number]; zoom: number }) => void;
 }
 
 /**
@@ -102,6 +104,7 @@ export const MapShell = ({
   selectedId: controlledSelectedId,
   onSelectedIdChange,
   onHoveredIdChange,
+  onViewportChange,
 }: MapShellProps) => {
   const config: MapShellConfig = useMemo(
     () => ({ ...SURFACE_PRESETS[surface], ...configOverride }),
@@ -278,8 +281,9 @@ export const MapShell = ({
   const handleViewportChange = useCallback(
     (vp: { center: [number, number]; zoom: number }) => {
       setViewport(vp);
+      onViewportChange?.(vp);
     },
-    [setViewport],
+    [setViewport, onViewportChange],
   );
 
   /** Per-LINE counts for the key, from the same in-view feed the board ranks.
