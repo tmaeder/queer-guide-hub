@@ -532,6 +532,8 @@ export function socialSameAs(input: Record<string, unknown> | null | undefined):
  * Normalizes a whole social_links object: drops empties, detects platform
  * keys from values when the key is unknown, and canonicalizes URLs.
  */
+const BARE_WEBSITE = /^www\.|\.(com|net|org|edu|gov|de|ch|at|fr|es|it|nl|be|uk|io|co|mx|info|biz|us|ca|au)$/i;
+
 export function normalizeSocialLinks(
   input: Record<string, unknown> | null | undefined,
 ): Partial<Record<SocialPlatformKey, string>> {
@@ -541,13 +543,22 @@ export function normalizeSocialLinks(
     if (!v || typeof v !== 'string') continue;
     // A login wall stored under a known key is unwrapped to the profile it
     // guards; one with no recoverable target is dropped below like a share widget.
-    const url = ensureHttp(resolveLoginWall(v.trim()));
+    const raw = resolveLoginWall(v.trim());
+    const url = ensureHttp(raw);
     // Drop share-widget/post-permalink junk even when stored under a known key.
     if (isShareOrWidgetUrl(url)) continue;
     const known = BY_KEY.has(k as SocialPlatformKey) ? (k as SocialPlatformKey) : null;
+    // A bare value under a platform key is a handle ("montagelaguna"). Prefixing
+    // it with https:// first turned it into a dead link to a host of that name.
+    // A bare website ("condomerie.com") is not this platform's profile.
+    const bare = known !== null && known !== 'website' && !/^https?:\/\//i.test(raw) && !raw.includes('/');
+    if (bare && BARE_WEBSITE.test(raw)) continue;
     const key = known ?? detectPlatform(url);
     if (!key) continue;
-    if (!out[key]) out[key] = canonicalizeUrl(key, url);
+    const canonical = canonicalizeUrl(key, bare ? raw : url);
+    // A platform's bare homepage (https://www.instagram.com/) is not a profile.
+    if (key !== 'website' && /^https?:\/\/[^/?#]+\/?$/i.test(canonical)) continue;
+    if (!out[key]) out[key] = canonical;
   }
   return out;
 }

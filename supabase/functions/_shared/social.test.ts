@@ -55,3 +55,15 @@ Deno.test('/login on an ordinary website is left alone', () => {
   assertEquals(isLoginWallUrl('https://example.com/login'), false)
   assertEquals(detectPlatform('https://example.com/login'), 'website')
 })
+
+Deno.test('a bare handle under a platform key becomes that profile, not https://<handle>', () => {
+  assertEquals(normalizeSocialLinks({ instagram: 'montagelaguna' }), { instagram: 'https://instagram.com/montagelaguna' })
+  assertEquals(normalizeSocialLinks({ instagram: '@hotel.casa.nudista' }).instagram, 'https://instagram.com/hotel.casa.nudista')
+})
+
+Deno.test('a bare website or a bare platform homepage under a social key is dropped', () => {
+  assertEquals(normalizeSocialLinks({ instagram: 'condomerie.com' }), {})
+  assertEquals(normalizeSocialLinks({ instagram: 'www.axelhotels.com' }), {})
+  assertEquals(normalizeSocialLinks({ facebook: 'https://www.facebook.com/' }), {})
+  assertEquals(normalizeSocialLinks({ instagram: 'https://www.instagram.com/' }), {})
+})
