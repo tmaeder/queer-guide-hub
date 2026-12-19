@@ -72,9 +72,12 @@ const despace = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
-const houseNumbers = (s) => new Set((s ?? '').match(/\b\d+[a-z]?\b/gi)?.map((x) => x.toLowerCase()) ?? []);
+const houseNumbers = (s) =>
+  new Set((s ?? '').match(/\b\d+[a-z]?\b/gi)?.map((x) => x.toLowerCase()) ?? []);
 
-const countries = new Map((await get('countries?select=id,code,name&limit=500')).map((c) => [c.id, c]));
+const countries = new Map(
+  (await get('countries?select=id,code,name&limit=500')).map((c) => [c.id, c]),
+);
 const cities = new Map((await readAll('cities', 'id,name')).map((c) => [c.id, c.name]));
 
 function tally(rows, { cityOf, extra } = {}) {
@@ -155,7 +158,9 @@ const events = await readAll(
 );
 const withVenue = events.filter((e) => e.venue_id);
 const withoutVenue = events.filter((e) => !e.venue_id);
-report.tables.events_without_venue = tally(withoutVenue, { cityOf: (r) => cities.get(r.city_id) ?? r.city });
+report.tables.events_without_venue = tally(withoutVenue, {
+  cityOf: (r) => cities.get(r.city_id) ?? r.city,
+});
 
 // Events with a venue: the plan says they inherit the venue's address. Compare
 // the event's own text with the venue's to see how often they disagree.
