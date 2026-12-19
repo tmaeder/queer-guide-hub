@@ -324,7 +324,7 @@ const SHARE_WIDGET_RE =
 /** First path segments that are platform features/permalinks, never handles. */
 const RESERVED_HANDLES = new Set([
   'reels', 'reel', 'p', 'share', 'intent', 'sharer', 'watch',
-  'hashtag', 'explore', 'stories', 'dialog',
+  'hashtag', 'explore', 'stories', 'dialog', 'search', 'share_channel',
 ]);
 
 function isReservedHandle(handle: string): boolean {

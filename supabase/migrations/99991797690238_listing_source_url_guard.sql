@@ -231,6 +231,7 @@ declare
   n_festivals int := 0;
   n_news int := 0;
   n_people int := 0;
+  n_event_social int := 0;
   -- pg_cron stops a job at 120 s; later tables wait for the next run.
   v_deadline timestamptz := clock_timestamp() + interval '60 seconds';
 begin
@@ -354,6 +355,31 @@ begin
       'personality_profiles', n_people, 'budget_hit', true);
   end if;
 
+  -- Event social links that are not the event's: the OutSavvy listing site's
+  -- own accounts (~160 events, import stopped 2026-04), share widgets (74) and
+  -- a Twitter search page (708 World Naked Bike Ride events). 50 per run
+  -- (~17 s); _shared/social.ts now drops search/share_channel at ingest.
+  with c as (
+    select ev.id from public.events ev
+     where ev.duplicate_of_id is null and jsonb_typeof(ev.social_links) = 'object'
+       and exists (select 1 from jsonb_each_text(ev.social_links) x(k, v)
+                    where v ~* '^https?://(www\.)?(twitter\.com/outsavvy/?$|x\.com/outsavvy/?$|instagram\.com/outsavvy/?$|bsky\.app/profile/outsavvy\.bsky\.social/?$|facebook\.com/(sharer|share_channel)|(twitter|x)\.com/search)')
+     limit 50 for update skip locked
+  ), upd as (
+    update public.events ev
+       set social_links = (select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) from jsonb_each(ev.social_links) e(k, v)
+                            where not (jsonb_typeof(v) = 'string' and v #>> '{}' ~* '^https?://(www\.)?(twitter\.com/outsavvy/?$|x\.com/outsavvy/?$|instagram\.com/outsavvy/?$|bsky\.app/profile/outsavvy\.bsky\.social/?$|facebook\.com/(sharer|share_channel)|(twitter|x)\.com/search)'))
+      from c where ev.id = c.id
+    returning 1
+  )
+  select count(*) into n_event_social from upd;
+
+  if clock_timestamp() > v_deadline then
+    return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered, 'venues', n_venues,
+      'organizations', n_orgs, 'hotels', n_hotels, 'festivals', n_festivals, 'news_noindexed', n_news,
+      'personality_profiles', n_people, 'event_social', n_event_social, 'budget_hit', true);
+  end if;
+
   -- Events last: one events row costs ~400 ms through its triggers, so the
   -- cheap tables are not starved behind the events backlog.
   -- The regex finds candidates cheaply; listing_source_kind() confirms, so a
@@ -394,7 +420,7 @@ begin
 
   -- Backlog drained: drop from every 5 minutes to daily, in the registry
   -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
-  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 and n_news = 0 and n_people = 0 then
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 and n_hotels = 0 and n_festivals = 0 and n_news = 0 and n_people = 0 and n_event_social = 0 then
     update public.admin_automations
        set schedule = '40 16 * * *', updated_at = now()
      where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
@@ -407,7 +433,7 @@ begin
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
                             'venues', n_venues, 'organizations', n_orgs, 'hotels', n_hotels,
                             'festivals', n_festivals, 'news_noindexed', n_news,
-                            'personality_profiles', n_people);
+                            'personality_profiles', n_people, 'event_social', n_event_social);
 end;
 $$;
 

@@ -67,3 +67,8 @@ Deno.test('a bare website or a bare platform homepage under a social key is drop
   assertEquals(normalizeSocialLinks({ facebook: 'https://www.facebook.com/' }), {})
   assertEquals(normalizeSocialLinks({ instagram: 'https://www.instagram.com/' }), {})
 })
+
+Deno.test('a search page or a share channel is not a profile', () => {
+  assertEquals(normalizeSocialLinks({ twitter: 'https://twitter.com/search/worldnakedbikeride' }), {})
+  assertEquals(normalizeSocialLinks({ facebook: 'https://www.facebook.com/share_channel/?type=empty' }), {})
+})

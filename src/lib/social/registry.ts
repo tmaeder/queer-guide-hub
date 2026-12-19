@@ -347,6 +347,8 @@ const RESERVED_HANDLES = new Set([
   'explore',
   'stories',
   'dialog',
+  'search',
+  'share_channel',
 ]);
 
 function isReservedHandle(handle: string): boolean {
