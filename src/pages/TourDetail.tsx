@@ -1,4 +1,4 @@
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useTourDetail } from '@/hooks/useTours';
 import { useTourPrice } from '@/hooks/useTourPrice';
@@ -13,11 +13,28 @@ import { ErrorState, EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Compass, ArrowLeft, ArrowUpRight, Calendar, MapPin, Clock } from '@/components/icons';
 import { localizedField } from '@/lib/localizeContent';
-import { tourSchedule, tourDestinationLabel, type TourDeparture } from '@/lib/tours';
+import {
+  tourSchedule,
+  tourDestinationLabel,
+  tourSection,
+  tourSectionPath,
+  type TourDeparture,
+  type TourSection,
+} from '@/lib/tours';
+
+/** Catalogue title and "all" label for the section a departure belongs to. */
+function useSectionCopy(section: TourSection) {
+  const { t } = useTranslation();
+  return section === 'retreats'
+    ? { title: t('events.retreat.title'), all: t('events.retreat.all') }
+    : { title: t('events.tour.title'), all: t('events.tour.all') };
+}
 
 function TourPage({ tour }: { tour: TourDeparture }) {
   const { t, i18n } = useTranslation();
   const { price } = useTourPrice(tour);
+  const section = tourSection(tour);
+  const copy = useSectionCopy(section);
   const title = localizedField(tour.title, tour.title_i18n, i18n.language);
   const guide = tour.tour_type === 'travel_guide';
   const past =
@@ -34,11 +51,11 @@ function TourPage({ tour }: { tour: TourDeparture }) {
   return (
     <PageContainer className="pb-16">
       <LocalizedLink
-        to="/events/tours"
+        to={tourSectionPath(section)}
         className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold no-underline hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        {t('events.tour.all')}
+        {copy.all}
       </LocalizedLink>
       <header className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="overflow-hidden rounded-container bg-card pb-4">
@@ -144,25 +161,33 @@ function TourPage({ tour }: { tour: TourDeparture }) {
 export default function TourDetail() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
+  const { pathname } = useLocation();
   const query = useTourDetail(id);
   const tour = query.data;
+  // Before the row loads (and when it is missing) the URL says which section
+  // the visitor came from; once loaded, the departure's own type decides.
+  const section: TourSection = tour
+    ? tourSection(tour)
+    : pathname.includes('/events/retreats/')
+      ? 'retreats'
+      : 'tours';
+  const copy = useSectionCopy(section);
+  const base = tourSectionPath(section);
   useBreadcrumbs(
     tour
       ? [
-          { label: t('events.tour.title'), href: '/events/tours' },
+          { label: copy.title, href: base },
           { label: localizedField(tour.title, tour.title_i18n, i18n.language) },
         ]
       : null,
   );
   useDetailMeta({
     status: query.isLoading ? 'loading' : tour ? 'ready' : 'notFound',
-    title: tour
-      ? localizedField(tour.title, tour.title_i18n, i18n.language)
-      : t('events.tour.title'),
+    title: tour ? localizedField(tour.title, tour.title_i18n, i18n.language) : copy.title,
     description: tour
       ? localizedField(tour.description ?? tour.summary, tour.description_i18n, i18n.language)
       : undefined,
-    canonicalPath: `/events/tours/${id}`,
+    canonicalPath: `${base}/${id}`,
     ogImage: tour?.image_url ?? undefined,
     notFoundTitle: t('events.tour.notFound'),
   });
@@ -194,7 +219,7 @@ export default function TourDetail() {
           description={t('events.tour.notFoundDescription')}
         >
           <Button asChild>
-            <LocalizedLink to="/events/tours">{t('events.tour.all')}</LocalizedLink>
+            <LocalizedLink to={base}>{copy.all}</LocalizedLink>
           </Button>
         </EmptyState>
       </PageContainer>

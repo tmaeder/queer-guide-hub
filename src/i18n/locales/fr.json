@@ -275,7 +275,8 @@
     "fair": "Foire",
     "fetish": "Fétichisme",
     "other": "Autre",
-    "tour": "Voyage de groupe / Visite à la journée"
+    "tour": "Voyage de groupe / Visite à la journée",
+    "retreat": "Retraite"
   },
   "submission": {
     "errors": {
@@ -2027,7 +2028,8 @@
         "cruise": "Croisière et séjour terrestre",
         "day_tour": "Visite à la journée",
         "travel_guide": "Guide de voyage",
-        "private_trip": "Voyage privé / sur mesure"
+        "private_trip": "Voyage privé / sur mesure",
+        "retreat": "Retraite"
       },
       "audience": {
         "mixed": "Voyageurs LGBTQ+",
@@ -2094,6 +2096,28 @@
         "ionianSea": "Mer Ionienne",
         "aeolianIslands": "Îles Éoliennes"
       }
+    },
+    "retreat": {
+      "title": "Retraites",
+      "all": "Toutes les retraites",
+      "eyebrow": "Une pause, entre nous.",
+      "opening": "Retraites LGBTQ+ de yoga, bien-être, nature et communauté. Comparez dates, lieux, organisateurs et prix, puis réservez directement auprès de l’organisateur.",
+      "explore": "Voir les retraites",
+      "sourceCount_one": "{{count}} source",
+      "sourceCount_other": "{{count}} sources",
+      "filters": "Filtres des retraites",
+      "search": "Rechercher des retraites",
+      "searchHint": "Lieu, organisateur ou nom",
+      "error": "Impossible de charger les retraites.",
+      "empty": "Aucune retraite pour le moment.",
+      "emptyPast": "Aucune retraite passée pour le moment.",
+      "emptyFiltered": "Aucune retraite ne correspond à ces filtres.",
+      "count_one": "{{count}} retraite",
+      "count_other": "{{count}} retraites",
+      "loadMore": "Plus de retraites",
+      "moreError": "Impossible de charger plus de retraites.",
+      "past": "Retraites passées",
+      "checkOperator": "Les prix et disponibilités ont été vérifiés à l’import et peuvent changer. Confirmez les conditions, chambres et disponibilités auprès de l’organisateur."
     }
   },
   "venues": {
@@ -3381,7 +3405,8 @@
         "places": "Lieux"
       },
       "cruises": "Croisières",
-      "tours": "Circuits"
+      "tours": "Circuits",
+      "retreats": "Retraites"
     },
     "intents": {
       "knowledge": {

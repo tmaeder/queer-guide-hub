@@ -275,7 +275,8 @@
     "fair": "フェア",
     "fetish": "フェティッシュ",
     "other": "その他",
-    "tour": "グループ旅行 / 日帰りツアー"
+    "tour": "グループ旅行 / 日帰りツアー",
+    "retreat": "リトリート"
   },
   "submission": {
     "errors": {
@@ -2023,7 +2024,8 @@
         "cruise": "クルーズと陸上プログラム",
         "day_tour": "日帰りツアー",
         "travel_guide": "旅行ガイド",
-        "private_trip": "プライベート・オーダーメイド旅行"
+        "private_trip": "プライベート・オーダーメイド旅行",
+        "retreat": "リトリート"
       },
       "audience": {
         "mixed": "LGBTQ+の旅行者",
@@ -2090,6 +2092,28 @@
         "ionianSea": "イオニア海",
         "aeolianIslands": "エオリア諸島"
       }
+    },
+    "retreat": {
+      "title": "リトリート",
+      "all": "すべてのリトリート",
+      "eyebrow": "仲間と過ごすひととき。",
+      "opening": "LGBTQ+向けのヨガ、ウェルネス、自然、コミュニティのリトリート。日程、場所、主催者、料金を比較し、主催者に直接予約できます。",
+      "explore": "リトリートを見る",
+      "sourceCount_other": "{{count}}件の情報源",
+      "filters": "リトリートの絞り込み",
+      "search": "リトリートを検索",
+      "searchHint": "場所、主催者、名称",
+      "error": "リトリートを読み込めませんでした。",
+      "empty": "リトリートはまだありません。",
+      "emptyPast": "過去のリトリートはまだありません。",
+      "emptyFiltered": "条件に合うリトリートはありません。",
+      "count_other": "{{count}}件のリトリート",
+      "loadMore": "さらに読み込む",
+      "moreError": "これ以上読み込めませんでした。",
+      "past": "過去のリトリート",
+      "checkOperator": "料金と空き状況はインポート時点のもので、変更される場合があります。最新の条件、部屋、空き状況は主催者にご確認ください。",
+      "sourceCount_one": "{{count}}件の情報源",
+      "count_one": "{{count}}件のリトリート"
     }
   },
   "venues": {
@@ -3377,7 +3401,8 @@
         "places": "場所"
       },
       "cruises": "クルーズ",
-      "tours": "ツアー"
+      "tours": "ツアー",
+      "retreats": "リトリート"
     },
     "intents": {
       "knowledge": {

@@ -597,12 +597,12 @@ export default function EventDetail() {
             setShowEventTz={setShowEventTz}
             action={decisionCard}
             timeOverride={
-              tourDeparture && event.event_type === 'tour'
+              tourDeparture && (event.event_type === 'tour' || event.event_type === 'retreat')
                 ? (tourSchedule(tourDeparture, i18n.language || 'en') ?? undefined)
                 : undefined
             }
             priceOverride={
-              tourDeparture && event.event_type === 'tour' ? (
+              tourDeparture && (event.event_type === 'tour' || event.event_type === 'retreat') ? (
                 isPast || /cancel/i.test(event.liveness_status || event.status || '') ? null : (
                   <EventTourPrice tour={tourDeparture} />
                 )

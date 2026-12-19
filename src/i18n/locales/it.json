@@ -275,7 +275,8 @@
     "fair": "Fiera",
     "fetish": "Feticismo",
     "other": "Altro",
-    "tour": "Viaggio di gruppo / Tour giornaliero"
+    "tour": "Viaggio di gruppo / Tour giornaliero",
+    "retreat": "Ritiro"
   },
   "submission": {
     "errors": {
@@ -2023,7 +2024,8 @@
         "cruise": "Crociera e soggiorno a terra",
         "day_tour": "Tour giornaliero",
         "travel_guide": "Guida di viaggio",
-        "private_trip": "Viaggio privato / su misura"
+        "private_trip": "Viaggio privato / su misura",
+        "retreat": "Ritiro"
       },
       "audience": {
         "mixed": "Viaggiatori LGBTQ+",
@@ -2090,6 +2092,28 @@
         "ionianSea": "Mar Ionio",
         "aeolianIslands": "Isole Eolie"
       }
+    },
+    "retreat": {
+      "title": "Ritiri",
+      "all": "Tutti i ritiri",
+      "eyebrow": "Una pausa, tra persone come te.",
+      "opening": "Ritiri LGBTQ+ di yoga, benessere, natura e comunità. Confronta date, luoghi, organizzatori e prezzi, poi prenota direttamente con l’organizzatore.",
+      "explore": "Vedi i ritiri",
+      "sourceCount_one": "{{count}} fonte",
+      "sourceCount_other": "{{count}} fonti",
+      "filters": "Filtri dei ritiri",
+      "search": "Cerca ritiri",
+      "searchHint": "Luogo, organizzatore o nome",
+      "error": "Impossibile caricare i ritiri.",
+      "empty": "Ancora nessun ritiro.",
+      "emptyPast": "Ancora nessun ritiro passato.",
+      "emptyFiltered": "Nessun ritiro corrisponde a questi filtri.",
+      "count_one": "{{count}} ritiro",
+      "count_other": "{{count}} ritiri",
+      "loadMore": "Carica altri ritiri",
+      "moreError": "Impossibile caricare altri ritiri.",
+      "past": "Ritiri passati",
+      "checkOperator": "Prezzi e disponibilità sono stati verificati all’importazione e possono cambiare. Conferma condizioni, camere e disponibilità con l’organizzatore."
     }
   },
   "venues": {
@@ -3377,7 +3401,8 @@
         "places": "Luoghi"
       },
       "cruises": "Crociere",
-      "tours": "Tour"
+      "tours": "Tour",
+      "retreats": "Ritiri"
     },
     "intents": {
       "knowledge": {
