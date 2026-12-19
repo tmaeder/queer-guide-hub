@@ -92,4 +92,25 @@ describe('venue address block', () => {
         .some((a) => a.getAttribute('href') === 'https://www.misterbandb.com/rooms/4998'),
     ).toBe(true);
   });
+
+  it.each([
+    ['a dead link', { url_status: 'broken' }],
+    ['a closed venue', { closed_at: '2026-01-01' }],
+  ])('hides the booking link for %s', (_label, extra) => {
+    render(
+      <VenueLocationContact
+        venue={
+          {
+            id: 'v4',
+            name: 'B&B',
+            address: 'Somewhere 1',
+            website: null,
+            booking_url: 'https://www.misterbandb.com/rooms/4998',
+            ...extra,
+          } as never
+        }
+      />,
+    );
+    expect(document.querySelector('a[href*="misterbandb"]')).toBeNull();
+  });
 });

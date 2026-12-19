@@ -1389,21 +1389,27 @@ export function VenueLocationContact({
           </div>
         )}
 
-        {venue.booking_url && venue.booking_url !== venue.website && (
-          <div className="flex items-center gap-4">
-            <BedDouble size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-            <a
-              href={venue.booking_url}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="min-w-0 truncate text-15 text-primary hover:underline"
-            >
-              {t('pages.hotelDetail.bookOn', 'Book on {{provider}}', {
-                provider: bookingProviderName(venue.booking_url),
-              })}
-            </a>
-          </div>
-        )}
+        {/* With no website, url_status was measured on this booking link
+            (venue-url-checker probes website ?? booking_url). A closed venue
+            takes no bookings. */}
+        {venue.booking_url &&
+          venue.booking_url !== venue.website &&
+          !venue.closed_at &&
+          (venue.website || isPublishableLink(venue.url_status as VenueUrlStatus)) && (
+            <div className="flex items-center gap-4">
+              <BedDouble size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+              <a
+                href={venue.booking_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="min-w-0 truncate text-15 text-primary hover:underline"
+              >
+                {t('pages.hotelDetail.bookOn', 'Book on {{provider}}', {
+                  provider: bookingProviderName(venue.booking_url),
+                })}
+              </a>
+            </div>
+          )}
 
         <EntitySocialLinks
           links={socialLinks}
