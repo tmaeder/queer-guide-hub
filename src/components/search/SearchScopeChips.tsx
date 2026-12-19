@@ -60,6 +60,8 @@ interface SearchScopeChipsProps {
    * searched.
    */
   counts?: Record<string, number | null>;
+  /** Drop scopes whose count is a known 0 (the active scope always stays). */
+  hideEmpty?: boolean;
 }
 
 function chipCount(counts: Record<string, number | null> | undefined, id: string) {
@@ -74,11 +76,13 @@ export function SearchScopeChips({
   onScopeChange,
   variant = 'row',
   counts,
+  hideEmpty = false,
 }: SearchScopeChipsProps) {
   const { t } = useTranslation();
   const scopes = (variant === 'grid' ? GRID_SCOPES : SCOPE_ORDER)
     .map((id) => CONTENT_TYPES.find((c) => c.id === id))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    .filter((c) => !hideEmpty || !counts || c.id === activeScope || chipCount(counts, c.id) !== 0);
   const labelFor = (scope: (typeof scopes)[number]) => scopeLabel(t, scope.id);
   const allLabel = t('search.scope.all', 'All');
 

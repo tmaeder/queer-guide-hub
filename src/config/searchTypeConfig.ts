@@ -1,7 +1,7 @@
 /**
  * Per-content-type configuration for the /search results page: which views,
  * sort options, and filter sections each scope exposes, plus a smart default
- * view. One source of truth so SearchResults, SearchFiltersPanel, and the
+ * view. One source of truth so the search page, its filter rail, and the
  * controls bar all agree. Keyed by scope id ('all' = no type filter); unknown
  * scopes fall back to 'all'.
  *
