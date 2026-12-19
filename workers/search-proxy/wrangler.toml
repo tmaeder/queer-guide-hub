@@ -27,6 +27,10 @@ AI_GATEWAY_ACCOUNT_ID = "7aa3765cc5f50f2b681b782eb4a8d296"
 AI_GATEWAY_NAME = "qg-search"
 EMBED_MODEL = "@cf/baai/bge-m3"
 ENABLE_RERANKER = "1"
+# Per-scope facets, native date/price/distance sorts, geo filters, range stats.
+# A structured request Typesense rejects (missing field or synonym set) is
+# retried as a plain Typesense search when its filters allow (typesense.ts).
+TYPESENSE_STRUCTURED_SEARCH = "1"
 # Secrets (set via: wrangler secret put NAME):
 #   SUPABASE_URL
 #   SUPABASE_SERVICE_KEY

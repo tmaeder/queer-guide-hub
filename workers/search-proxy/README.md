@@ -166,6 +166,34 @@ location. The API also accepts `filters.bounds` (south, west, north, east) and
 filters use Postgres when the NAS is unavailable. Bounding box and distinct
 queries return 503 when the NAS cannot execute them.
 
+### Search page features (highlights, ranges, facet search, members)
+
+- **Highlights**: every Typesense search asks for `title` and `description`
+  highlights. Matches are wrapped in U+0001 … U+0002, never HTML, because
+  Typesense does not escape the text around its tags. Hits carry
+  `_highlight: { title?, snippet? }`; the page renders them with `<Highlight>`.
+- **Range stats** (`facetStats: { price, date }`) are returned for event,
+  marketplace, hotel and festival scopes in structured mode. They come from an
+  optional extra search entry: if the collection lacks a facet-enabled
+  `search_price_low`/`search_price_high`/`search_start`, the main search still
+  answers and the page falls back to a 0–1000 price slider.
+- **Facet search**: `POST /search` with `facetQuery: { field, q }` (field one of
+  tags, city, category, country, target_groups) returns matching values of that
+  facet across the whole result set. Without Typesense it answers
+  `facetQueryUnsupported: true` and the page filters its own list.
+- **Stale hits**: the search page drops hits the snapshot has not caught up
+  with instead of discarding the response (which sent common queries to the
+  slow Postgres path and, under load, to a 503).
+- **Members on Typesense** need two switches, in this order:
+  1. Add a `safety_gated` bool field to `queer_guide_public_v1`, include gated
+     rows in `claim_typesense_search_changes`, and backfill them.
+  2. Set `TYPESENSE_GATED_FIELD=1`: anonymous searches then add
+     `safety_gated:=false` in Typesense. Prefer also scoping
+     `TYPESENSE_PUBLIC_KEY` with that embedded filter.
+  3. Set `TYPESENSE_MEMBER_KEY` (search-only key, no embedded gate filter).
+     Verified members then use Typesense; without both switches they stay on
+     Postgres, the only backend that holds gated rows.
+
 Tuned structured search uses these Typesense 30 synonym sets. Configure them
 before enabling both switches.
 
