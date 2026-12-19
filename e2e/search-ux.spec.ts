@@ -128,30 +128,60 @@ test.describe('search UX — results page', () => {
     await expect(page.getByText('Venue 1', { exact: true })).toHaveCount(1);
   });
 
-  test('Map view toggle swaps cards out for the map surface', async ({ page }) => {
+  test('Map view swaps the cards for the map, and keeps the list beside it on wide screens', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
     await page.route(SEARCH_HOST_RE, mockSearch({ 0: page1Venues }, 20));
-    await page.goto('/search?q=berlin');
+    await page.goto('/search?q=berlin&types=venue');
     await expect(page.getByText('Venue 1', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Map view/i }).click();
+    await expect(page).toHaveURL(/view=map/);
 
-    // THE CARD IS GONE AND THE MAP IS THERE — asserted as those two things,
-    // because "no element anywhere says Venue 1" is too strong and failed every
-    // scheduled nightly against correct behaviour.
-    //
-    // Measured on prod 2026-10-17, same mock: in grid view "Venue 1" is an <h3>
-    // and there are 20 of them with no canvas; in map view there are ZERO <h3>
-    // and one canvas, but "Venue 1" still appears twice as <span> — the map's own
-    // pin/list labels for the same venue. The toggle does exactly what this test
-    // is named for; the old assertion just forbade the map from labelling its
-    // own markers.
-    await expect(
-      page.locator('h3', { hasText: /^Venue 1$/ }),
-      'the result CARD should be swapped out',
-    ).toHaveCount(0, { timeout: 5_000 });
-    await expect(
-      page.locator('canvas').first(),
-      'the map surface should occupy the slot',
-    ).toBeVisible({ timeout: 10_000 });
+    // Below xl the list steps aside. Asserted as the CARD heading being hidden,
+    // not "no text says Venue 1": the map labels its own pins with the name.
+    await expect(page.locator('h3', { hasText: /^Venue 1$/ })).toBeHidden({ timeout: 5_000 });
+    await expect(page.locator('canvas').first(), 'the map surface should occupy the slot').toBeVisible({
+      timeout: 10_000,
+    });
+
+    // From xl the list and the map sit side by side.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('h3', { hasText: /^Venue 1$/ })).toBeVisible();
+    await expect(page.locator('canvas').first()).toBeVisible();
+  });
+
+  test('Typesense highlights, price bounds and results that follow the input', async ({ page }) => {
+    const queries: string[] = [];
+    await page.route(SEARCH_HOST_RE, async (route, request) => {
+      const body = JSON.parse(request.postData() || '{}');
+      if (body.facetQuery) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"facetDistribution":{},"facetQueryUnsupported":true}' });
+      }
+      queries.push(body.query);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          hits: [{
+            objectID: 'm1', type: 'marketplace', title: `Harness for ${body.query}`, _source: 'typesense',
+            _highlight: { title: `\u0001Harness\u0002 for ${body.query}` },
+          }],
+          facetDistribution: {},
+          facetStats: { price: { min: 15, max: 220 } },
+          totalHits: 1, page: 0, hitsPerPage: 20,
+        }),
+      });
+    });
+    await page.goto('/search?q=harness&types=marketplace');
+    await expect(page.locator('article mark').first()).toHaveText('Harness');
+    const thumb = page.getByRole('slider').first();
+    await expect(thumb).toHaveAttribute('aria-valuemin', '15');
+    await expect(thumb).toHaveAttribute('aria-valuemax', '220');
+
+    // No Enter: the list follows the input, then the URL catches up.
+    await page.locator('form[role="search"] input').fill('harness leather');
+    await expect(page.getByRole('link', { name: 'Harness for harness leather' })).toBeVisible();
+    await expect(page).toHaveURL(/q=harness\+leather/);
+    expect(queries).toContain('harness leather');
   });
 
   test('Saved searches popover lets you save and reload a search', async ({ page }) => {
