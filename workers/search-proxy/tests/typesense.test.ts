@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../src/index";
-import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSimilar, typesenseTarget, typesenseSearch } from "../src/typesense";
+import { PUBLIC_COLLECTION, SEMANTIC_COLLECTION, typesenseAutocomplete, typesenseConversation, typesenseHybrid, typesenseSimilar, typesenseFacetQuery, typesenseTarget, typesenseSearch } from "../src/typesense";
 import { syncTypesense } from "../src/typesenseSync";
 import { syncTypesenseSemantic } from "../src/typesenseSemanticSync";
 import { advancedDocument } from "../src/typesenseStructured";
@@ -34,6 +34,38 @@ describe("NAS Typesense pilot", () => {
 		expect(typesenseTarget(new Request(url), configured, true)).toBeNull();
 		expect(typesenseTarget(new Request(url + "?search_engine=postgres"), configured, false)).toBeNull();
 		expect(typesenseTarget(new Request(url + "?search_engine=algolia"), configured, false)).toBeNull();
+	});
+
+	it("moves members to Typesense only once the index holds gated rows, and filters them for anonymous callers", async () => {
+		const url = "https://search.queer.guide/search";
+		const base = { ...env, TYPESENSE_NAS: {} as Fetcher, TYPESENSE_PUBLIC_KEY: "public-scope", TYPESENSE_MEMBER_KEY: "member-scope" };
+		// Member key alone is not enough: without gated rows a member would lose content.
+		expect(typesenseTarget(new Request(url), base, true)).toBeNull();
+		const gated = { ...base, TYPESENSE_GATED_FIELD: "1" };
+		expect(typesenseTarget(new Request(url), gated, true)).toMatchObject({ key: "member-scope", member: true });
+		expect(typesenseTarget(new Request(url), gated, true)).not.toHaveProperty("excludeGated");
+		expect(typesenseTarget(new Request(url + "?search_engine=postgres"), gated, true)).toBeNull();
+		expect(typesenseTarget(new Request(url), gated, false)).toMatchObject({ key: "public-scope", excludeGated: true });
+		expect(typesenseTarget(new Request(url + "?search_engine=typesense"), gated, false)).toMatchObject({ excludeGated: true });
+
+		const fetchNas = vi.fn(async (_url: string, options: RequestInit) =>
+			Response.json({ results: JSON.parse(String(options.body)).searches.map(() => ({ hits: [], found: 0 })) }));
+		const nas = { ...gated, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		await typesenseSearch(nas, typesenseTarget(new Request(url), nas, false)!, "dubai", [], {}, 10, 0, false, 3);
+		await typesenseSearch(nas, typesenseTarget(new Request(url), nas, true)!, "dubai", [], {}, 10, 0, false, 3);
+		const [anon, member] = fetchNas.mock.calls.map(([, options]) => JSON.parse(String(options.body)).searches[0]);
+		expect(anon.filter_by).toContain("safety_gated:=false");
+		expect(member.filter_by).not.toContain("safety_gated");
+	});
+
+	it("member validation keeps gated hits, anonymous validation drops them", async () => {
+		const checks: string[] = [];
+		vi.stubGlobal("fetch", vi.fn(async (url: URL) => { checks.push(url.searchParams.get("safety_gated") ?? "any"); return Response.json([{ doc_id: id }]); }));
+		const fetchNas = vi.fn(async () => Response.json({ results: [{ found: 1, hits: [{ document }] }] }));
+		const nas = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		await typesenseSearch(nas, { key: "k", collection: PUBLIC_COLLECTION, member: true }, "zurich", [], {}, 10, 0, false, 3);
+		await typesenseSearch(nas, { key: "k", collection: PUBLIC_COLLECTION }, "zurich", [], {}, 10, 0, false, 3);
+		expect(checks).toEqual(["any", "is.false"]);
 	});
 
 	it("maps grouped hits and facets and puts the exact city ahead of unrelated matches", async () => {
@@ -82,8 +114,8 @@ describe("NAS Typesense pilot", () => {
 	});
 
 	it("sorts and facets marketplace prices, event dates, and nearby venue hits", async () => {
-		const fetchNas = vi.fn(async (_url: string, _options: RequestInit) =>
-			Response.json({ results: [{ hits: [], found: 0 }] }));
+		const fetchNas = vi.fn(async (_url: string, options: RequestInit) =>
+			Response.json({ results: JSON.parse(String(options.body)).searches.map(() => ({ hits: [], found: 0 })) }));
 		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
 		const target = { key: "public-scope", collection: PUBLIC_COLLECTION, structured: true };
 		await typesenseSearch(configured, target, "*", ["marketplace"], { price_min: 5, price_max: 20, sort: "price_asc" }, 10, 0, false, 3);
@@ -97,6 +129,70 @@ describe("NAS Typesense pilot", () => {
 		expect(event.sort_by).toContain("search_start(missing_values:last):asc");
 		expect(nearby.filter_by).toContain("search_geo:(52.52,13.4,5 km)");
 		expect(nearby.sort_by).toContain("search_geo(52.52,13.4):asc");
+		// Range scopes ask for price/date bounds without the reader's own range filter.
+		const marketplaceStats = JSON.parse(String(fetchNas.mock.calls[0][1].body)).searches[1];
+		expect(marketplaceStats.facet_by).toBe("search_price_low,search_price_high,search_start");
+		expect(marketplaceStats.filter_by).not.toContain("search_price");
+		expect(JSON.parse(String(fetchNas.mock.calls[2][1].body)).searches).toHaveLength(1);
+	});
+
+	it("returns sentinel highlights and range stats, and survives a failed stats search", async () => {
+		const highlighted = { ...document, id, type: "event", title: "Pride Night" };
+		const fetchNas = vi.fn(async (_url: string, options: RequestInit) => {
+			const { searches } = JSON.parse(String(options.body));
+			expect(searches[0]).toMatchObject({ highlight_fields: "title,description", highlight_start_tag: "\u0001", highlight_end_tag: "\u0002" });
+			expect(searches[0].highlight_start_tag).not.toContain("<");
+			return Response.json({ results: [
+				{ found: 1, hits: [{ document: highlighted, highlight: {
+					title: { snippet: "\u0001Pride\u0002 Night" }, description: { snippet: "no marker here" },
+				} }] },
+				{ found: 3, hits: [], facet_counts: [
+					{ field_name: "search_price_low", counts: [], stats: { min: 0, max: 40 } },
+					{ field_name: "search_price_high", counts: [], stats: { min: 5, max: 80 } },
+					{ field_name: "search_start", counts: [], stats: { min: 100, max: 200 } },
+				] },
+			] });
+		});
+		vi.stubGlobal("fetch", vi.fn(async () => Response.json([{ doc_id: id }])));
+		const configured = { ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher };
+		const target = { key: "public-scope", collection: PUBLIC_COLLECTION, structured: true };
+		const result = await typesenseSearch(configured, target, "pride", ["event"], {}, 10, 0, false, 3);
+		expect(result).toMatchObject({
+			facetStats: { price: { min: 0, max: 80 }, date: { min: 100, max: 200 } },
+			hits: [{ title: "Pride Night", _highlight: { title: "\u0001Pride\u0002 Night" } }],
+		});
+		expect((result as { hits: { _highlight: Record<string, unknown> }[] }).hits[0]._highlight).not.toHaveProperty("snippet");
+
+		fetchNas.mockImplementationOnce(async () => Response.json({ results: [
+			{ found: 1, hits: [{ document: highlighted }] },
+			{ code: 400, error: "Could not find a facet field named `search_price_low`" },
+		] }));
+		const degraded = await typesenseSearch(configured, target, "pride", ["event"], {}, 10, 0, false, 3);
+		expect(degraded).toMatchObject({ totalHits: 1 });
+		expect(degraded).not.toHaveProperty("facetStats");
+	});
+
+	it("drops hits the snapshot has not caught up with instead of failing the search", async () => {
+		const stale = `venue:${"0".repeat(8)}-0000-0000-0000-000000000002`;
+		const fetchNas = vi.fn(async () => Response.json({ results: [{ found: 2, hits: [
+			{ document }, { document: { ...document, id: stale, entityId: stale.slice(6) } },
+		] }] }));
+		vi.stubGlobal("fetch", vi.fn(async () => Response.json([{ doc_id: id }])));
+		const result = await typesenseSearch({ ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher },
+			{ key: "public-scope", collection: PUBLIC_COLLECTION }, "zurich", [], {}, 10, 0, false, 3);
+		expect(result).toMatchObject({ totalHits: 1, hits: [{ title: "Zurich" }] });
+	});
+
+	it("searches inside one facet's values", async () => {
+		const fetchNas = vi.fn(async (_url: string, options: RequestInit) => {
+			const [search] = JSON.parse(String(options.body)).searches;
+			expect(search).toMatchObject({ facet_by: "tags", facet_query: "tags:dark room", per_page: 0, max_facet_values: 30 });
+			expect(search.filter_by).not.toContain("tags:=");
+			return Response.json({ results: [{ found: 4, hits: [], facet_counts: [{ field_name: "tags", counts: [{ value: "darkroom", count: 4 }] }] }] });
+		});
+		const values = await typesenseFacetQuery({ ...env, TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher },
+			{ key: "public-scope", collection: PUBLIC_COLLECTION, structured: true }, "*", ["venue"], { tags: ["sauna"] }, "tags", "dark`room");
+		expect(values).toEqual({ darkroom: 4 });
 	});
 
 	it("handles bounding boxes across the date line and preserves zero distinct matches", async () => {

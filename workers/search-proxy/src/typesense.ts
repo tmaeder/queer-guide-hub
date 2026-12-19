@@ -1,7 +1,7 @@
 import type { Env } from "./index";
 import { GROUP_TYPES } from "./grouping";
 import type { ValidatedFilters } from "./validation";
-import { formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
+import { dropUnavailableHits, formatPilotSearch, pilotHit, PILOT_FACETS, readPilotKey, validatePilotHitIds, type PilotRecord, type PilotResult } from "./pilotSearch";
 import { structuredCountries, structuredFacets, structuredFilters, structuredSort, structuredSynonyms, structuredWeights } from "./typesenseStructured";
 
 export const PUBLIC_COLLECTION = "queer_guide_public_v1";
@@ -13,31 +13,61 @@ interface TypesenseTarget {
 	collection: string;
 	tuned?: boolean;
 	structured?: boolean;
+	/** Verified member: may see gated rows. */
+	member?: boolean;
+	/** Anonymous caller on an index that holds gated rows: filter them out in Typesense. */
+	excludeGated?: boolean;
 }
 
 interface TypesenseResult {
 	found: number;
 	hits?: TypesenseHit[];
 	grouped_hits?: { hits: TypesenseHit[] }[];
-	facet_counts?: { field_name: string; counts: { value: string; count: number }[] }[];
+	facet_counts?: {
+		field_name: string;
+		counts: { value: string; count: number }[];
+		stats?: { min?: number; max?: number };
+	}[];
 }
 
 interface TypesenseHit {
 	document: TypesenseDocument & { [PUBLIC_COLLECTION]?: TypesenseDocument };
 	geo_distance_meters?: { search_geo?: number };
 	vector_distance?: number;
+	highlight?: Record<string, { snippet?: string } | undefined>;
+}
+
+// Highlight markers. Control characters rather than <mark>: Typesense does not
+// escape the document text around its tags, so HTML tags here would make every
+// title an injection vector. The client splits on these and renders <mark>.
+export const HL_START = "\u0001";
+export const HL_END = "\u0002";
+
+function highlightOf(hit: TypesenseHit): { title?: string; snippet?: string } | undefined {
+	const title = hit.highlight?.title?.snippet;
+	const snippet = hit.highlight?.description?.snippet;
+	const marked = (text?: string) => (text && text.includes(HL_START) ? text : undefined);
+	const out = Object.fromEntries(Object.entries({ title: marked(title), snippet: marked(snippet) }).filter(([, v]) => v));
+	return Object.keys(out).length ? out : undefined;
 }
 type TypesenseDocument = Omit<PilotRecord, "objectID"> & { id: string; entityId: string };
 
 export function typesenseTarget(request: Request, env: Env, authenticated: boolean): TypesenseTarget | null {
 	if (!env.TYPESENSE_NAS) return null;
 	const engine = new URL(request.url).searchParams.get("search_engine");
+	const gatedIndexed = env.TYPESENSE_GATED_FIELD === "1";
+	const shared = {
+		collection: PUBLIC_COLLECTION,
+		...(env.TYPESENSE_RANKING_MODE === "tuned" ? { tuned: true } : {}),
+		...(env.TYPESENSE_STRUCTURED_SEARCH === "1" ? { structured: true } : {}),
+	};
+	// Members move to Typesense only once the index carries gated rows. Before
+	// that they stay on Postgres, which is the only backend that has them.
+	if (authenticated && gatedIndexed && env.TYPESENSE_MEMBER_KEY && engine !== "postgres" && engine !== "algolia") {
+		return { key: env.TYPESENSE_MEMBER_KEY, ...shared, member: true };
+	}
 	if (env.TYPESENSE_PUBLIC_KEY && (engine === "typesense" || (!engine && !authenticated))) {
-		return {
-			key: env.TYPESENSE_PUBLIC_KEY, collection: PUBLIC_COLLECTION,
-			...(env.TYPESENSE_RANKING_MODE === "tuned" ? { tuned: true } : {}),
-			...(env.TYPESENSE_STRUCTURED_SEARCH === "1" ? { structured: true } : {}),
-		};
+		return { key: env.TYPESENSE_PUBLIC_KEY, ...shared, ...(gatedIndexed ? { excludeGated: true } : {}) };
 	}
 	const pilotKey = engine === "typesense" ? readPilotKey(env.TYPESENSE_PILOT) : null;
 	return pilotKey ? { key: pilotKey, collection: PILOT_COLLECTION } : null;
@@ -78,7 +108,12 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 		...(tuned && cityPrefix && cityKey.length <= 4 ? { max_candidates: 32 } : {}),
 		prefix: autocomplete,
 		drop_tokens_threshold: 0,
-		highlight_fields: "none",
+		highlight_fields: autocomplete ? "title" : "title,description",
+		highlight_start_tag: HL_START,
+		highlight_end_tag: HL_END,
+		highlight_affix_num_tokens: 8,
+		snippet_threshold: 30,
+		enable_highlight_v1: false,
 		per_page: limit,
 		page: page + 1,
 		exclude_fields: "embedding,search_distinct",
@@ -93,12 +128,20 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 			filters.featured ? "is_featured:=true" : null,
 			filters.is_free === undefined ? null : `is_free:=${filters.is_free}`,
 			`event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`,
+			target.excludeGated ? "safety_gated:=false" : null,
 			...(structured ? structuredFilters(filters) : []),
 		].filter(Boolean).join(" && "),
 	};
 }
 
-async function search(env: Env, target: TypesenseTarget, searches: Record<string, unknown>[]): Promise<PilotResult[]> {
+interface SearchOptions {
+	/** Indexes of searches whose failure must not fail the request (stats, facet queries). */
+	optional?: number[];
+	/** Drop stale hits instead of discarding the response (search page). */
+	lenient?: boolean;
+}
+
+async function search(env: Env, target: TypesenseTarget, searches: Record<string, unknown>[], options: SearchOptions = {}): Promise<PilotResult[]> {
 	if (!env.TYPESENSE_NAS) throw new Error("Typesense NAS binding unavailable");
 	const response = await env.TYPESENSE_NAS.fetch("http://qg-typesense.internal:8108/multi_search", {
 		method: "POST",
@@ -108,28 +151,50 @@ async function search(env: Env, target: TypesenseTarget, searches: Record<string
 	});
 	if (!response.ok) throw new Error(`Typesense HTTP ${response.status}`);
 	const { results } = await response.json<{ results?: TypesenseResult[] }>();
-	if (results?.length !== searches.length ||
-		results.some((result) => (!Array.isArray(result.hits) && !Array.isArray(result.grouped_hits)) || !Number.isInteger(result.found))) {
+	const optional = new Set(options.optional ?? []);
+	const valid = (result: TypesenseResult) =>
+		(Array.isArray(result.hits) || Array.isArray(result.grouped_hits)) && Number.isInteger(result.found);
+	if (results?.length !== searches.length || results.some((result, index) => !optional.has(index) && !valid(result))) {
 		throw new Error("Invalid Typesense search response");
 	}
-	const mapped = results.map((result) => ({
+	const mapped = results.map((result) => valid(result) ? {
 		hits: (result.hits ?? result.grouped_hits?.flatMap((group) => group.hits) ?? [])
-			.map(({ document, geo_distance_meters, vector_distance }) => {
+			.map((hit) => {
+				const { document, geo_distance_meters, vector_distance } = hit;
 				const publicDocument = document[PUBLIC_COLLECTION] ?? document;
+				const highlight = highlightOf(hit);
 				return {
 					...publicDocument,
 					objectID: publicDocument.id,
 					...(geo_distance_meters?.search_geo !== undefined ? { _distance_m: geo_distance_meters.search_geo } : {}),
 					...(vector_distance !== undefined ? { _score: 1 - vector_distance } : {}),
+					...(highlight ? { _highlight: highlight } : {}),
 				};
 			}),
 		nbHits: result.found,
 		facets: Object.fromEntries((result.facet_counts ?? []).map(({ field_name, counts }) => [
 			field_name, Object.fromEntries(counts.map(({ value, count }) => [value, count])),
 		])),
-	}));
-	await validatePilotHitIds(env, mapped);
+		stats: Object.fromEntries((result.facet_counts ?? []).flatMap(({ field_name, stats }) =>
+			Number.isFinite(stats?.min) && Number.isFinite(stats?.max)
+				? [[field_name, { min: stats!.min!, max: stats!.max! }]] : [])),
+	} : { hits: [], nbHits: 0, failed: true });
+	if (options.lenient) await dropUnavailableHits(env, mapped, !!target.member);
+	else await validatePilotHitIds(env, mapped, !!target.member);
 	return mapped;
+}
+
+// Scopes whose cards show a price or a date; their range facets read these stats.
+const RANGE_SCOPES = new Set(["event", "marketplace", "hotel", "festival"]);
+const RANGE_FIELDS = "search_price_low,search_price_high,search_start";
+
+function rangeStats(stats?: Record<string, { min: number; max: number }>) {
+	if (!stats) return undefined;
+	const low = stats.search_price_low, high = stats.search_price_high, start = stats.search_start;
+	const out: Record<string, { min: number; max: number }> = {};
+	if (low || high) out.price = { min: (low ?? high)!.min, max: (high ?? low)!.max };
+	if (start) out.date = { min: start.min, max: start.max };
+	return out;
 }
 
 export async function typesenseSearch(
@@ -140,19 +205,50 @@ export async function typesenseSearch(
 	const defaultFacets = PILOT_FACETS.join(",");
 	const facets = target.structured ? structuredFacets(types, defaultFacets) : defaultFacets;
 	const categoryOptions = target.structured && filters.categories?.length && facets.split(",").includes("category");
-	const results = await search(env, target, [
+	// Range bounds ignore the reader's own price/date filter, or the slider
+	// would shrink to the current selection.
+	const wantStats = target.structured && !grouped && types.length === 1 && RANGE_SCOPES.has(types[0]);
+	const searches = [
 		{ ...params(query, types, filters, hitsPerPage, grouped ? 0 : page, target), facet_by: facets },
 		...groupTypes.map((type) => params(query, [type], filters, perType, 0, target)),
 		...(categoryOptions ? [{
 			...params(query, types, { ...filters, categories: undefined }, 1, 0, target), facet_by: "category",
 		}] : []),
-	]);
+		...(wantStats ? [{
+			...params(query, types, { ...filters, price_min: undefined, price_max: undefined, date_from: undefined, date_to: undefined }, 0, 0, target),
+			facet_by: RANGE_FIELDS, highlight_fields: "none",
+		}] : []),
+	];
+	const results = await search(env, target, searches, {
+		lenient: true, optional: wantStats ? [searches.length - 1] : [],
+	});
+	const stats = wantStats ? rangeStats(results.pop()?.stats) : undefined;
 	if (categoryOptions) {
 		const options = results.pop()?.facets?.category;
 		if (options && results[0].facets) results[0].facets.category_options = options;
 	}
+	results[0].stats = stats;
 	return formatPilotSearch(results, "typesense", query, hitsPerPage, page, grouped ? groupTypes : null, perType,
 		target.structured && (query === "*" || !!filters.bounds || !!filters.distinct));
+}
+
+export const FACET_QUERY_FIELDS = ["tags", "city", "category", "country", "target_groups"] as const;
+
+/** Values of one facet that start with `prefix`, for the "search within" box on a long facet list. */
+export async function typesenseFacetQuery(
+	env: Env, target: TypesenseTarget, query: string, types: string[], filters: ValidatedFilters,
+	field: (typeof FACET_QUERY_FIELDS)[number], prefix: string,
+): Promise<Record<string, number>> {
+	const own = field === "city" ? { city: undefined, location: undefined }
+		: field === "country" ? { country: undefined }
+		: field === "category" ? { categories: undefined }
+		: { [field]: undefined };
+	const [result] = await search(env, target, [{
+		...params(query, types, { ...filters, ...own }, 0, 0, target),
+		facet_by: field, facet_query: `${field}:${prefix.replace(/[`,]/g, " ")}`, max_facet_values: 30,
+		highlight_fields: "none",
+	}], { lenient: true });
+	return result.facets?.[field] ?? {};
 }
 
 export async function typesenseAutocomplete(env: Env, target: TypesenseTarget, query: string, types: string[], limit: number) {
