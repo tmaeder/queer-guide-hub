@@ -1,4 +1,4 @@
-import { C, G, M, Y, colored, flipX, ring, tinted, type IconDef, type Stroke } from '../iconKit';
+import { C, G, M, Y, colored, flipX, ring, tinted, type IconDef, type Stroke } from '../iconKit.ts';
 
 /** Icon System v2 — batch b of the interface set that replaced lucide-react.
  *  Status & signals. The circular glyphs (loader, refresh, history) are built

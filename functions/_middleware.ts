@@ -56,6 +56,7 @@ import { buildPublicHubLinksHtml } from './_lib/publicHubLinks';
 import { indexNowKeyResponse } from './_lib/indexNow';
 import { buildBodyHtml, buildNoscriptHtml } from './_lib/routeBody';
 import { resolveDetailRoute, isDetailPath, resolveSlugRedirect } from './_lib/detail';
+import { cachedDetailRoute } from './_lib/detailCache';
 import { spotsCanonical, spotsRedirect } from './_lib/spots';
 import { resolveLandingRoute, isOwnedLandingShape } from './_lib/landing';
 import { resolveHandleRoute } from './_lib/openWeb';
@@ -78,7 +79,7 @@ import { STATIC_ROUTE_BODY } from './_lib/routeBody';
 import { redirectReportPage, setRedirectReportHeaders } from './_lib/redirectReportPage';
 import { trimTrailingSlashes } from '../src/lib/trimTrailingSlashes';
 import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
-import { homeHeroPreload, rendersHomeHero, type CfLocation } from './_lib/homeHeroPreload';
+import { homeHeroPreload, regionHintMeta, rendersHomeHero } from './_lib/homeHeroPreload';
 
 // Prefixes that look like static assets. If the SPA catch-all in
 // _redirects falls through and we'd otherwise serve index.html for one
@@ -599,21 +600,21 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // would clobber.
   if (response.status !== 200) return response;
 
-  // Homepage: start the hero preload lookup now so its Supabase round trips
-  // overlap the awaits below (see homeHeroPreload.ts). Never rejects.
-  const homeHeroPromise = rendersHomeHero(cleanPath, url.searchParams)
-    ? homeHeroPreload(env, (request.cf ?? {}) as CfLocation, (p) => context.waitUntil(p))
-    : null;
-
   const reportPage = await redirectReportPage(env, request, basePath);
   const pathIndexable = reportPage ? reportPage.indexable : isIndexable(basePath);
 
   // Detail routes look up the row in Supabase and override meta/body/JSON-LD.
   // Returns null if the path isn't a detail route OR the row isn't found.
+  // The result is the same for every visitor (it never sees the request), so
+  // it is shared through the edge cache; the document around it is not.
   const detail =
     handleRoute?.status === 200
       ? handleRoute.detail
-      : await resolveDetailRoute(env, basePath, locale);
+      : isDetailPath(basePath)
+        ? await cachedDetailRoute(context, basePath, locale, await getBuildKey(env, request), () =>
+            resolveDetailRoute(env, basePath, locale),
+          )
+        : await resolveDetailRoute(env, basePath, locale);
 
   // Published branding overrides (site_branding, /admin/design). Memoized
   // 60s per isolate; null (fetch failure or kill-switch) = stock site.
@@ -626,7 +627,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const venuesHero = rendersVenuesHero(basePath, url.searchParams)
     ? await venuesHeroHead(env)
     : null;
-  const homeHero = homeHeroPromise ? await homeHeroPromise : null;
+
+  // Homepage: preload the hero photo for the visitor's IP city, the same city
+  // the SPA's region ladder lands on for a signed-out first visit (see
+  // homeHeroPreload.ts). Answers from cache only; a miss is filled after the
+  // response, so it never delays the first byte.
+  const homeHero = rendersHomeHero(basePath, url.searchParams)
+    ? await homeHeroPreload(context, await getBuildKey(env, request))
+    : null;
 
   // Per-row indexability (P1.1): seo_indexable=false on the row vetoes
   // indexing even if the path is otherwise indexable.
@@ -736,6 +744,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (venuesHero) {
     headInjections.push(venuesHero.meta);
   }
+  // The visitor's IP region for the SPA's IP rung (src/lib/edgeRegionHint.ts),
+  // so the homepage hero does not wait on /api/geo and two lookups.
+  if (homeHero) {
+    headInjections.push(regionHintMeta(homeHero.region));
+  }
   // Dataset for the hub pages that publish citable data. '' everywhere else.
   // Gated on indexable for the same reason as the breadcrumb below.
   if (indexable && !detail) {
@@ -830,7 +843,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const preloads = [
     ...(detail?.preloads ?? []),
     ...(venuesHero ? [venuesHero.preload] : []),
-    ...(homeHero ? [homeHero] : []),
+    ...(homeHero?.preload ? [homeHero.preload] : []),
   ];
   if (preloads.length) {
     rewriter.on('meta[name="viewport"]', new AfterInjector('\n    ' + preloads.join('\n    ')));
@@ -872,6 +885,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   } else if (hubLinked) {
     // Public link fragments use Cache API separately; page nonces stay fresh.
     rewritten.headers.set('Cache-Control', 'public, s-maxage=600, max-age=0, must-revalidate');
+  }
+  // The region hint is this visitor's location: no shared cache may keep it.
+  if (homeHero) {
+    rewritten.headers.set('Cache-Control', 'private, max-age=0, must-revalidate');
   }
 
   if (basePath.startsWith('/share/redirect-report/')) {

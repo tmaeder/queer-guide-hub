@@ -9,16 +9,13 @@ import { ImageCredit } from '@/components/ui/ImageCredit';
 import { DISCOVERY_EVENT_WINDOW_MS, selectDiscoveryEvent } from '@/lib/discoveryEvent';
 import { useEventsQuery } from '@/hooks/useEvents';
 import { useOptimizedCity } from '@/hooks/usePlaces';
-import {
-  HOME_HERO_SIZES,
-  HOME_HERO_WIDTHS,
-  homeHeroSlides,
-  type HomeHeroSlide,
-} from './homeHeroImage';
+import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { useHomeRegionContext } from '@/components/home/homeRegionContext';
 import { RegionChip } from '@/components/home/RegionChip';
 import { useCityPhotos } from '@/hooks/useCityPhotos';
+import { galleryReplacesCityPhoto } from '@/lib/images/cityPhotos';
+import { HOME_HERO_SIZES, HOME_HERO_WIDTHS } from './homeHeroImage';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { ChevronLeft, ChevronRight, Pause, Play } from '@/components/icons';
 const CityNetwork = lazyRetry(() =>
@@ -29,7 +26,12 @@ import { HOME_FALLBACK_CITY_SLUG as FALLBACK_SLUG } from '@/components/home/useH
 /** Long enough to read the plate; WCAG 2.2.2 is met by the pause control. */
 const SLIDE_MS = 7000;
 
-type Slide = HomeHeroSlide;
+interface Slide {
+  url: string;
+  alt: string;
+  attribution?: string | null;
+  license?: string | null;
+}
 
 export function HomeCityFeature() {
   const { t, i18n } = useTranslation();
@@ -51,8 +53,30 @@ export function HomeCityFeature() {
   // all of it this card's bottom plate growing upwards from its anchor).
   const cityPending = !cityReady && (region.loading || cityLoading);
   const isFallback = slug === FALLBACK_SLUG;
+  const photo = resolveEntityImage('city', city);
+  const metadata = photo.metadata as
+    { attribution?: string; photographer?: string; license?: string } | null | undefined;
   const { data: gallery = [] } = useCityPhotos(city?.id);
-  const slides: Slide[] = homeHeroSlides(city, gallery);
+  // The gallery only replaces the city's own photo when it holds several distinct
+  // ones; a single linked asset is usually the same photo the city row already has.
+  // Same rule the edge uses to preload the first slide (homeHeroPreload.ts).
+  const slides: Slide[] = galleryReplacesCityPhoto(photo.url, gallery)
+    ? gallery.map((g) => ({
+        url: g.url,
+        alt: g.alt ?? '',
+        attribution: g.attribution,
+        license: g.license,
+      }))
+    : photo.url
+      ? [
+          {
+            url: photo.url,
+            alt: '',
+            attribution: metadata?.attribution || metadata?.photographer,
+            license: metadata?.license,
+          },
+        ]
+      : [];
   const reducedMotion = useReducedMotion();
   const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);

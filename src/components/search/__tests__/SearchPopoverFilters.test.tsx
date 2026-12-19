@@ -45,7 +45,8 @@ describe('SearchPopoverFilters', () => {
     );
     expect(screen.queryByTestId('panel')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /filters/i }));
-    expect(screen.getByTestId('panel')).toHaveAttribute(
+    // The panel's code loads when it opens.
+    expect(await screen.findByTestId('panel')).toHaveAttribute(
       'data-keys',
       'date,geo,price,free,targetGroups',
     );

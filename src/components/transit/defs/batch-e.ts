@@ -1,4 +1,4 @@
-import { C, G, M, Y, colored, ring, tinted, type IconDef } from '../iconKit';
+import { C, G, M, Y, colored, ring, tinted, type IconDef } from '../iconKit.ts';
 
 /** Icon System v2 — batch e of the interface set that replaced lucide-react.
  *  Travel, transport and amenities. */
