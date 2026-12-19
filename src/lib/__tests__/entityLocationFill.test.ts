@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Guards 99991797625193_entity_location_fill.sql. Assertions run over comment-stripped
+// Guards 99991797665149_entity_location_fill.sql. Assertions run over comment-stripped
 // SQL, because the header quotes most of what is asserted.
 
-const MIGRATION = '99991797625193_entity_location_fill.sql';
+const MIGRATION = '99991797665149_entity_location_fill.sql';
 const sql = readFileSync(join(process.cwd(), 'supabase/migrations', MIGRATION), 'utf8')
   .split('\n')
   .filter((l) => !/^\s*--/.test(l))
