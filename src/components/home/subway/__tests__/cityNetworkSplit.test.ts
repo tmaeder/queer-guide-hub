@@ -49,11 +49,16 @@ describe('city network split', () => {
 
   it('the loader imports each non-empty bucket and nothing else', () => {
     const source = loaderModule([...buckets.keys()]);
-    const imported = [...source.matchAll(/import\("virtual:qg-city-network\/(\d+)"\)/g)].map((m) =>
+    const imported = [...source.matchAll(/import\('virtual:qg-city-network\/(\d+)'\)/g)].map((m) =>
       Number(m[1]),
     );
     expect(imported.sort((a, b) => a - b)).toEqual([...buckets.keys()].sort((a, b) => a - b));
     expect(source).not.toMatch(/cityNetworkGeometry/);
+  });
+
+  it('refuses a bucket number that is not a non-negative integer', () => {
+    expect(() => loaderModule([1, 2.5])).toThrow(/bad city network bucket/);
+    expect(() => loaderModule([-1])).toThrow(/bad city network bucket/);
   });
 
   it('names one chunk per bucket', () => {

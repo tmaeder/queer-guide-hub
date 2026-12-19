@@ -37,11 +37,16 @@ export function bucketCityNetworks<T>(networks: Record<string, T>): Map<number, 
   return buckets;
 }
 
-/** Loader source: one dynamic import per non-empty bucket. */
+/** Loader source: one dynamic import per non-empty bucket. Bucket numbers are
+ *  the only values written into the code, so anything but a non-negative
+ *  integer is refused rather than escaped. */
 export function loaderModule(bucketNumbers: readonly number[]): string {
+  for (const n of bucketNumbers) {
+    if (!Number.isSafeInteger(n) || n < 0) throw new Error(`bad city network bucket: ${n}`);
+  }
   const entries = [...bucketNumbers]
     .sort((a, b) => a - b)
-    .map((n) => `  ${n}: () => import(${JSON.stringify(BUCKET_PREFIX + n)}),`)
+    .map((n) => `  ${n}: () => import('${BUCKET_PREFIX}${n.toString(10)}'),`)
     .join('\n');
   return [
     'const loaders = {',
