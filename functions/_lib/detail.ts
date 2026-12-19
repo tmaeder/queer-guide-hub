@@ -34,6 +34,12 @@ import { buildProfileUrl, normalizeHandle, socialSameAs } from '../../src/lib/so
 import { cityOrCountryHeroUrl, destinationHeroPreload } from './heroPreload';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
+import {
+  formatAddressInline,
+  formatStreetLine,
+  hasStructuredAddress,
+  type AddressParts,
+} from '../../src/lib/addressFormat';
 
 export type DetailResult = {
   meta: RouteMeta;
@@ -619,7 +625,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // every venue in Victoria, BC pointed at Victoria, SEYCHELLES, and Grad Hvar
     // (Croatia) at a French commune. That is the same-name-city collision class
     // recorded in CLAUDE.md, reached through a link rather than a resolver.
-    'name,slug,description,address,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
     // review_status=neq.archived: fetchRows runs with the service role, so the
     // SPA's own archived filter (usePageFetchers → notFound) never applies here;
     // without it every soft-archived venue kept serving full meta + JSON-LD to
@@ -636,6 +642,24 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
   const address = stringField(row, 'address');
   const city = stringField(row, 'city');
   const country = stringField(row, 'country');
+  // Same address the SPA prints (src/lib/addressFormat.ts): the structured
+  // parts in the country's own order when they exist, else the free text.
+  const countryEmbed = row.countries as { code?: unknown } | null | undefined;
+  const addressParts: AddressParts = {
+    street: stringField(row, 'street'),
+    houseNumber: stringField(row, 'house_number'),
+    addressExtra: stringField(row, 'address_extra'),
+    postalCode: stringField(row, 'postal_code'),
+    city,
+    state: stringField(row, 'state'),
+    countryCode: typeof countryEmbed?.code === 'string' ? countryEmbed.code : undefined,
+    address,
+  };
+  const structuredAddress = hasStructuredAddress(addressParts);
+  const addressLine = structuredAddress
+    ? [formatAddressInline(addressParts), country].filter(Boolean).join(', ')
+    : [address, city, country].filter(Boolean).join(', ');
+  const streetAddress = formatStreetLine(addressParts);
   const rawSubtype = stringField(row, 'venue_subtype');
   const rawCategory = stringField(row, 'category');
   // P2.1 — derive a human label that never says "other"; defaults to "space".
@@ -702,7 +726,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(name)}</h1>
-      ${address || city ? `<p><strong>${escape([address, city, country].filter(Boolean).join(', '))}</strong></p>` : ''}
+      ${address || city || structuredAddress ? `<p><strong>${escape(addressLine)}</strong></p>` : ''}
       ${factLine ? `<p>${escape(factLine)}${aggregateRatingSentence(row)}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
       ${hoursText ? `<section><h2>Opening hours</h2><p>${escape(hoursText)}</p></section>` : ''}
@@ -751,10 +775,10 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // Schema.org/Google flags PostalAddress entries without streetAddress
     // as invalid LocalBusiness markup. City + country alone go into the
     // areaServed field below; they don't pretend to be a postal address.
-    address: address
+    address: streetAddress
       ? {
           '@type': 'PostalAddress',
-          streetAddress: address,
+          streetAddress,
           addressLocality: city,
           addressRegion: stringField(row, 'state'),
           postalCode: stringField(row, 'postal_code'),
@@ -762,7 +786,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
         }
       : undefined,
     areaServed:
-      !address && (city || country) ? [city, country].filter(Boolean).join(', ') : undefined,
+      !streetAddress && (city || country) ? [city, country].filter(Boolean).join(', ') : undefined,
     geo:
       numField(row, 'latitude') !== undefined && numField(row, 'longitude') !== undefined
         ? {

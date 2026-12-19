@@ -16,6 +16,10 @@ const bundle = await build({
   write: false,
   format: 'esm',
   platform: 'neutral',
+  // 'neutral' has no default main fields, so a dependency that ships only
+  // "main"/"module" (e.g. @fragaria/address-formatter, used by the venue
+  // crawler page) would not resolve. Wrangler's own Pages build does resolve it.
+  mainFields: ['module', 'main'],
   target: 'es2022',
 });
 const mf = new Miniflare(

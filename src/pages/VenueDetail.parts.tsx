@@ -48,6 +48,9 @@ import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { MachineTranslatedText } from '@/components/content/MachineTranslatedText';
 import { useVisitedPlaceLookup } from '@/hooks/useVisitedPlaceLookup';
 import { useSharedMobilityValue } from '@/components/venues/SharedMobilityValue';
+import { freeTextAddressLines, hasStructuredAddress } from '@/lib/addressParts';
+import { useAddressFormatter } from '@/hooks/useAddressFormatter';
+import { venueAddressParts } from './VenueDetail.meta';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 export type VenueReview = Database['public']['Tables']['venue_reviews']['Row'] & {
@@ -67,6 +70,8 @@ export type VenueWithRelations = Venue & {
     id: string;
     slug?: string;
     name: string;
+    /** ISO 3166-1 alpha-2; picks the country's address layout. */
+    code?: string | null;
     equality_score: number | null;
     lgbti_criminalization: Record<string, unknown> | null;
   } | null;
@@ -91,7 +96,7 @@ export type SocialSignals = ReturnType<typeof useVenueSocialSignals>['data'];
 // Geo embeds are BARE (no :city_id column hints): after the P2 FK re-point they
 // resolve via PostgREST computed relationships, which column hints bypass.
 export const VENUE_SELECT_FIELDS =
-  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, email, phone, social, venues!venues_organization_id_fkey(count))';
+  '*, cities(id, slug, name, region_code, timezone), countries(id, slug, name, code, equality_score, lgbti_criminalization), organizations:organization_id(slug, name, roles, website, email, phone, social, venues!venues_organization_id_fkey(count))';
 
 export interface FetchVenueResult {
   venue: VenueWithRelations | null;
@@ -1202,8 +1207,13 @@ export function VenueLocationContact({
   const socialLinks = igHandle
     ? { ...storedLinks, instagram: buildProfileUrl('instagram', igHandle) }
     : storedLinks;
+  const addressParts = venueAddressParts(venue);
+  const addressFormat = useAddressFormatter(hasStructuredAddress(addressParts));
+  const addressLines = addressFormat
+    ? addressFormat.formatAddressLines(addressParts)
+    : freeTextAddressLines(addressParts);
   const hasContact = Boolean(
-    venue.address ||
+    addressLines.length > 0 ||
     venue.phone ||
     contactEmail(venue.email) ||
     venue.website ||
@@ -1258,7 +1268,7 @@ export function VenueLocationContact({
       )}
 
       <div className="flex min-w-0 flex-col gap-4 p-6">
-        {venue.address && (
+        {addressLines.length > 0 && (
           <div className="flex items-start gap-4">
             <MapPin
               size={18}
@@ -1266,7 +1276,12 @@ export function VenueLocationContact({
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-15">
+              {/* The structured parts print in the country's own order
+                  (src/lib/addressFormat.ts); without them this is the stored
+                  free text. Inline editing still edits `address`: a changed
+                  free text clears the structured parts (trg_venues_address_parts),
+                  so the page then shows what was typed. */}
+              <address className="text-15 not-italic" data-testid="venue-address">
                 <Editable
                   contentType="venues"
                   recordId={venue.id}
@@ -1275,15 +1290,13 @@ export function VenueLocationContact({
                   onSaved={onContentUpdated}
                   fieldOverride={{ type: 'text' }}
                 >
-                  {venue.address}
+                  {addressLines.map((line, index) => (
+                    <span key={index} className="block">
+                      {line}
+                    </span>
+                  ))}
                 </Editable>
-                {/* Only append the postcode when the stored address doesn't already
-                    carry it — 3,206 of 26,710 venues (12%) do, and appending
-                    unconditionally printed "…New York, NY 10009, 10009". */}
-                {venue.postal_code && !venue.address?.includes(venue.postal_code)
-                  ? `, ${venue.postal_code}`
-                  : ''}
-              </p>
+              </address>
             </div>
           </div>
         )}
