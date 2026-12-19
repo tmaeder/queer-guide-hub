@@ -6,7 +6,19 @@ export const TOUR_TYPES = [
   'day_tour',
   'private_trip',
   'travel_guide',
+  'retreat',
 ] as const;
+/** Tour types listed on the Tours page; retreats have their own section. */
+export const TOUR_PAGE_TYPES = TOUR_TYPES.filter((type) => type !== 'retreat');
+export type TourSection = 'tours' | 'retreats';
+
+/** The section a departure belongs to, and its catalogue path. */
+export function tourSection(tour: Pick<TourDeparture, 'tour_type'>): TourSection {
+  return tour.tour_type === 'retreat' ? 'retreats' : 'tours';
+}
+export function tourSectionPath(section: TourSection): string {
+  return section === 'retreats' ? '/events/retreats' : '/events/tours';
+}
 export const TOUR_AUDIENCES = [
   'mixed',
   'gay_men',

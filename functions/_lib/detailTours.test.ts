@@ -26,6 +26,21 @@ describe('tour detail crawler routes', () => {
     expect(isDetailPath(path)).toBe(true);
     expect(isDetailPath('/events/tours')).toBe(false);
   });
+  it('serves retreat details under /events/retreats with a Retreats back link', async () => {
+    expect(isDetailPath(`/events/retreats/${id}`)).toBe(true);
+    expect(isDetailPath('/events/retreats')).toBe(false);
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify([{ ...tour, tour_type: 'retreat' }]), { status: 200 }),
+        ),
+    );
+    const result = await resolveDetailRoute(env, `/events/retreats/${id}`);
+    expect(result?.body).toContain('href="/events/retreats"');
+    expect(result?.jsonLd).toContain(`/events/retreats/${id}`);
+  });
   it('publishes localized trip metadata and internal canonical', async () => {
     vi.stubGlobal(
       'fetch',

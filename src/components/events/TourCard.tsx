@@ -7,6 +7,8 @@ import { portRiskKind } from '@/lib/cruise';
 import {
   tourSchedule,
   tourDestinationLabel,
+  tourSection,
+  tourSectionPath,
   type TourDeparture,
   type TourDestinationRisk,
 } from '@/lib/tours';
@@ -124,7 +126,7 @@ export function TourCard({
         </div>
       </Card>
       <LocalizedLink
-        to={`/events/tours/${tour.id}`}
+        to={`${tourSectionPath(tourSection(tour))}/${tour.id}`}
         aria-label={title}
         className="absolute inset-0 rounded-container no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       />

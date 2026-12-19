@@ -414,6 +414,11 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'LGBTQ+ tours with destinations, departure dates, operators, prices and booking links.',
   },
+  '/events/retreats': {
+    title: 'LGBTQ+ Retreats | Queer Guide',
+    description:
+      'Queer yoga, wellness, nature and community retreats with dates, places, hosts, prices and booking links.',
+  },
   '/events/cruises': {
     title: 'Gay and LGBTQ+ Cruises | Queer Guide',
     description:

@@ -89,6 +89,17 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
       { href: '/events', label: 'Events' },
     ],
   },
+  '/events/retreats': {
+    h1: 'Retreats',
+    paragraphs: [
+      'LGBTQ+ yoga, wellness, nature and community retreats. Compare dates, places, hosts, audiences and published prices. Book directly with the host.',
+    ],
+    links: [
+      { href: '/events/tours', label: 'Tours' },
+      { href: '/events/cruises', label: 'Queer cruises' },
+      { href: '/events', label: 'Events' },
+    ],
+  },
   '/technical': {
     h1: 'Technical pages',
     paragraphs: [

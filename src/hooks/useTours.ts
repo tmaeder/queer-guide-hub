@@ -1,18 +1,32 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
-import { TOUR_PAGE_SIZE, type TourDeparture, type TourFilters, type TourList } from '@/lib/tours';
+import {
+  TOUR_PAGE_SIZE,
+  type TourDeparture,
+  type TourFilters,
+  type TourList,
+  type TourSection,
+} from '@/lib/tours';
 
-export function useTourList(filters: TourFilters, pageSize = TOUR_PAGE_SIZE) {
+/**
+ * `section` scopes the list: 'retreats' returns only retreats, 'tours' every
+ * other type (list_tours applies it server-side, including the option lists).
+ */
+export function useTourList(
+  filters: TourFilters,
+  pageSize = TOUR_PAGE_SIZE,
+  section: TourSection = 'tours',
+) {
   const { user } = useAuth();
   const today = new Date().toISOString().slice(0, 10);
   const query = useInfiniteQuery({
-    queryKey: ['tour-list', filters, today, pageSize, user?.id ?? 'anon'],
+    queryKey: ['tour-list', section, filters, today, pageSize, user?.id ?? 'anon'],
     staleTime: 15 * 60 * 1000,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const { data, error } = await untypedRpc<TourList>('list_tours', {
-        p_filters: filters,
+        p_filters: { ...filters, section },
         p_today: today,
         p_limit: pageSize,
         p_offset: pageParam,

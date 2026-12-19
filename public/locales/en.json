@@ -548,7 +548,8 @@
     "fair": "Fair",
     "fetish": "Fetish",
     "other": "Other",
-    "tour": "Trip / Tour"
+    "tour": "Trip / Tour",
+    "retreat": "Retreat"
   },
   "submission": {
     "errors": {
@@ -1250,7 +1251,8 @@
         "cruise": "Cruise & land package",
         "day_tour": "Day tour",
         "travel_guide": "Travel guide",
-        "private_trip": "Private / tailor-made tour"
+        "private_trip": "Private / tailor-made tour",
+        "retreat": "Retreat"
       },
       "audience": {
         "mixed": "LGBTQ+ travellers",
@@ -1317,6 +1319,28 @@
         "ionianSea": "Ionian Sea",
         "aeolianIslands": "Aeolian Islands"
       }
+    },
+    "retreat": {
+      "title": "Retreats",
+      "all": "All retreats",
+      "eyebrow": "Time out, with your people.",
+      "opening": "LGBTQ+ yoga, wellness, nature and community retreats. Compare dates, places, hosts and prices, then book directly with the host.",
+      "explore": "Browse retreats",
+      "sourceCount_one": "{{count}} source",
+      "sourceCount_other": "{{count}} sources",
+      "filters": "Retreat filters",
+      "search": "Search retreats",
+      "searchHint": "Place, host or retreat name",
+      "error": "Retreats could not be loaded.",
+      "empty": "No retreats yet.",
+      "emptyPast": "No past retreats yet.",
+      "emptyFiltered": "No retreat matches these filters.",
+      "count_one": "{{count}} retreat",
+      "count_other": "{{count}} retreats",
+      "loadMore": "Load more retreats",
+      "moreError": "More retreats could not be loaded.",
+      "past": "Past retreats",
+      "checkOperator": "Prices and availability were checked at import and can change. Confirm current terms, rooms and availability with the host."
     }
   },
   "venues": {
@@ -3632,7 +3656,8 @@
         "places": "Places"
       },
       "cruises": "Cruises",
-      "tours": "Tours"
+      "tours": "Tours",
+      "retreats": "Retreats"
     },
     "intents": {
       "knowledge": {

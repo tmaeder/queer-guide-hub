@@ -170,6 +170,8 @@
     "/events/cruises",
     "/events/guides",
     "/events/guides/:slug",
+    "/events/retreats",
+    "/events/retreats/:id",
     "/events/tours",
     "/events/tours/:id",
     "/explore/connections",
