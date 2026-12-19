@@ -52,7 +52,7 @@ export function isMembershipEnabled(env: (k: string) => string | undefined): boo
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Upper bound for a self-chosen supporting amount (CHF 10,000) — a typo guard. */
-export const MAX_SUPPORTING_CENTS = 1_000_000;
+const MAX_SUPPORTING_CENTS = 1_000_000;
 
 /**
  * The fee is decided server-side. Active members pay the fixed (or reduced) fee.

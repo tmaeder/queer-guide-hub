@@ -69,7 +69,7 @@ export interface EventDetail {
 }
 
 /** "X (Event in Los Angeles) on GayCities" / "… - GayCities Key West" → city. */
-export function extractMetaCity(html: string): string | null {
+function extractMetaCity(html: string): string | null {
   const $ = cheerio.load(html);
   const og = $('meta[property="og:title"]').attr('content') ?? '';
   const title = $('title').first().text() ?? '';
@@ -92,7 +92,7 @@ export interface GcSession {
  * that CF scores against. Images/fonts/media and third-party ad/analytics
  * scripts are aborted to keep document navigations fast.
  */
-export async function openGaycitiesSession(): Promise<GcSession> {
+async function openGaycitiesSession(): Promise<GcSession> {
   const browser = await chromium.launch({ headless: false, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'en-US' });
   await context.route('**/*', (route) => {
@@ -294,7 +294,7 @@ export function extractBodyDescription(html: string): string | null {
 }
 
 /** Category slugs linked from the page (e.g. /events/pride → "pride"). */
-export function extractTagSlugs(html: string): string[] {
+function extractTagSlugs(html: string): string[] {
   const $ = cheerio.load(html);
   const tags = new Set<string>();
   $('a[href*="/events/"]').each((_i, el) => {
@@ -758,7 +758,7 @@ const COUNTRY_NAME_TO_ISO2: Record<string, string> = {
   'czech republic': 'CZ', poland: 'PL', hungary: 'HU', romania: 'RO', turkey: 'TR',
 };
 
-export function isoFromCountryName(name: string | null): string | null {
+function isoFromCountryName(name: string | null): string | null {
   if (!name) return null;
   const s = name.trim();
   if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase();
