@@ -271,6 +271,18 @@ begin
   )
   select count(*) into n_orgs from upd;
 
+  -- Backlog drained: drop from every 5 minutes to daily, in the registry
+  -- (canonical) and in pg_cron. An idle full scan still costs ~15 s.
+  if n_events = 0 and n_venues = 0 and n_orgs = 0 then
+    update public.admin_automations
+       set schedule = '40 16 * * *', updated_at = now()
+     where slug = 'listing_url_sweep' and schedule <> '40 16 * * *';
+    if found then
+      perform cron.alter_job(j.jobid, schedule := '40 16 * * *')
+         from cron.job j where j.jobname = 'listing_url_sweep';
+    end if;
+  end if;
+
   return jsonb_build_object('events', n_events, 'events_own_url_recovered', n_recovered,
                             'venues', n_venues, 'organizations', n_orgs);
 end;
@@ -281,9 +293,8 @@ grant execute on function public.run_listing_url_sweep(integer) to service_role;
 
 -- Dry run on prod: 100 events took 39.6 s (~400 ms per row, the events
 -- trigger stack), so 150 rows stay well under pg_cron's 120 s. At every 5
--- minutes the ~65k-row backlog drains in about a day and a half. Once the
--- sweep returns events: 0, move it to daily (one UPDATE of the registry row;
--- the nightly reconciler applies it).
+-- minutes the ~65k-row backlog drains in about a day and a half; the first
+-- run that finds nothing moves the job to daily (16:40 UTC) itself.
 select cron.schedule('listing_url_sweep', '*/5 * * * *', $c$SELECT public.run_listing_url_sweep(150)$c$);
 
 insert into public.admin_automations (slug, name, description, managed_by, enabled, trigger, conditions, action, schedule)
