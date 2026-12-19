@@ -78,6 +78,7 @@ import { STATIC_ROUTE_BODY } from './_lib/routeBody';
 import { redirectReportPage, setRedirectReportHeaders } from './_lib/redirectReportPage';
 import { trimTrailingSlashes } from '../src/lib/trimTrailingSlashes';
 import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
+import { homeHeroPreload, rendersHomeHero, type CfLocation } from './_lib/homeHeroPreload';
 
 // Prefixes that look like static assets. If the SPA catch-all in
 // _redirects falls through and we'd otherwise serve index.html for one
@@ -598,6 +599,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // would clobber.
   if (response.status !== 200) return response;
 
+  // Homepage: start the hero preload lookup now so its Supabase round trips
+  // overlap the awaits below (see homeHeroPreload.ts). Never rejects.
+  const homeHeroPromise = rendersHomeHero(cleanPath, url.searchParams)
+    ? homeHeroPreload(env, (request.cf ?? {}) as CfLocation, (p) => context.waitUntil(p))
+    : null;
+
   const reportPage = await redirectReportPage(env, request, basePath);
   const pathIndexable = reportPage ? reportPage.indexable : isIndexable(basePath);
 
@@ -619,6 +626,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const venuesHero = rendersVenuesHero(basePath, url.searchParams)
     ? await venuesHeroHead(env)
     : null;
+  const homeHero = homeHeroPromise ? await homeHeroPromise : null;
 
   // Per-row indexability (P1.1): seo_indexable=false on the row vetoes
   // indexing even if the path is otherwise indexable.
@@ -819,7 +827,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // the viewport meta, mobile Chrome still lays out at its 980px default, so a
   // 412px phone preloaded the 1200w image and the <img> then fetched 800w as
   // well — every hero downloaded twice (Lighthouse mobile, 2026-11-20).
-  const preloads = [...(detail?.preloads ?? []), ...(venuesHero ? [venuesHero.preload] : [])];
+  const preloads = [
+    ...(detail?.preloads ?? []),
+    ...(venuesHero ? [venuesHero.preload] : []),
+    ...(homeHero ? [homeHero] : []),
+  ];
   if (preloads.length) {
     rewriter.on('meta[name="viewport"]', new AfterInjector('\n    ' + preloads.join('\n    ')));
   }

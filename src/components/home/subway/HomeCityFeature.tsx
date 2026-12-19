@@ -9,7 +9,12 @@ import { ImageCredit } from '@/components/ui/ImageCredit';
 import { DISCOVERY_EVENT_WINDOW_MS, selectDiscoveryEvent } from '@/lib/discoveryEvent';
 import { useEventsQuery } from '@/hooks/useEvents';
 import { useOptimizedCity } from '@/hooks/usePlaces';
-import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
+import {
+  HOME_HERO_SIZES,
+  HOME_HERO_WIDTHS,
+  homeHeroSlides,
+  type HomeHeroSlide,
+} from './homeHeroImage';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { useHomeRegionContext } from '@/components/home/homeRegionContext';
 import { RegionChip } from '@/components/home/RegionChip';
@@ -24,12 +29,7 @@ import { HOME_FALLBACK_CITY_SLUG as FALLBACK_SLUG } from '@/components/home/useH
 /** Long enough to read the plate; WCAG 2.2.2 is met by the pause control. */
 const SLIDE_MS = 7000;
 
-interface Slide {
-  url: string;
-  alt: string;
-  attribution?: string | null;
-  license?: string | null;
-}
+type Slide = HomeHeroSlide;
 
 export function HomeCityFeature() {
   const { t, i18n } = useTranslation();
@@ -47,30 +47,8 @@ export function HomeCityFeature() {
   // city-dependent half until there is a city to name.
   const cityReady = Boolean(city && cityName);
   const isFallback = slug === FALLBACK_SLUG;
-  const photo = resolveEntityImage('city', city);
-  const metadata = photo.metadata as
-    { attribution?: string; photographer?: string; license?: string } | null | undefined;
   const { data: gallery = [] } = useCityPhotos(city?.id);
-  // The gallery only replaces the city's own photo when it holds several distinct
-  // ones; a single linked asset is usually the same photo the city row already has.
-  const slides: Slide[] =
-    gallery.length > 1 || (!photo.url && gallery.length > 0)
-      ? gallery.map((g) => ({
-          url: g.url,
-          alt: g.alt ?? '',
-          attribution: g.attribution,
-          license: g.license,
-        }))
-      : photo.url
-        ? [
-            {
-              url: photo.url,
-              alt: '',
-              attribution: metadata?.attribution || metadata?.photographer,
-              license: metadata?.license,
-            },
-          ]
-        : [];
+  const slides: Slide[] = homeHeroSlides(city, gallery);
   const reducedMotion = useReducedMotion();
   const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -147,7 +125,8 @@ export function HomeCityFeature() {
             frameClassName={slides.length > 1 ? 'min-h-72' : undefined}
             rounded="none"
             priority
-            sizes="(min-width: 1600px) 800px, (min-width: 1024px) 51vw, 92vw"
+            sizes={HOME_HERO_SIZES}
+            widths={HOME_HERO_WIDTHS}
           />
         ) : (
           <div aria-hidden="true" className="aspect-[16/10] px-6 pb-16 pt-4 sm:px-10">
