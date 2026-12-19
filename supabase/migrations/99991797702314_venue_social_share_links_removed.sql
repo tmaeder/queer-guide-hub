@@ -1,4 +1,4 @@
--- Venue social links that are share buttons, posts or search pages, not profiles.
+-- Venue and organisation social links that are share buttons, posts or search pages, not profiles.
 --
 -- Measured 2026-12-19: 21 such values on live venues — facebook sharer.php /
 -- share.php, twitter.com/share and /intent, t.me/share/url, an Instagram post
@@ -33,6 +33,25 @@ set social_links = v.social_links - j.keys
 from junk j
 where v.id = j.id;
 
+-- Organisations (column `social`): same patterns, 11 values on 2026-12-19.
+with junk as (
+  select o.id, array_agg(k.key) keys
+  from public.organizations o, jsonb_each(o.social) k
+  where jsonb_typeof(o.social) = 'object'
+    and jsonb_typeof(k.value) = 'string'
+    and (
+      (k.value #>> '{}') ~* '^https?://((www|m|web)\.)?facebook\.com/(sharer|sharer?\.php|share\.php)([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://((www|mobile)\.)?(twitter|x)\.com/(share|intent)([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://(t\.me|telegram\.me)/share([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://(www\.)?instagram\.com/(p|reels?|explore)/'
+    )
+  group by o.id
+)
+update public.organizations o
+set social = o.social - j.keys
+from junk j
+where o.id = j.id;
+
 do $verify$
 declare v_left int; v_fb_pages int;
 begin
@@ -46,6 +65,17 @@ begin
       or (k.value #>> '{}') ~* '^https?://(www\.)?instagram\.com/(p|reels?|explore)/');
   if v_left <> 0 then
     raise exception 'venue social: % share/post links remain', v_left;
+  end if;
+
+  select count(*) into v_left
+  from public.organizations o, jsonb_each(o.social) k
+  where jsonb_typeof(o.social) = 'object' and jsonb_typeof(k.value) = 'string'
+    and ((k.value #>> '{}') ~* '^https?://((www|m|web)\.)?facebook\.com/(sharer|sharer?\.php|share\.php)([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://((www|mobile)\.)?(twitter|x)\.com/(share|intent)([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://(t\.me|telegram\.me)/share([/?#]|$)'
+      or (k.value #>> '{}') ~* '^https?://(www\.)?instagram\.com/(p|reels?|explore)/');
+  if v_left <> 0 then
+    raise exception 'organization social: % share/post links remain', v_left;
   end if;
 
   -- The Facebook /p/ pages must survive.
