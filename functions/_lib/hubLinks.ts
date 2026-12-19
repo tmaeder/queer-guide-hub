@@ -232,7 +232,7 @@ const HUBS: Record<string, HubSpec[]> = {
       // start_date is interpolated by the caller — see EVENTS_TODAY_TOKEN.
       prefix: '/events/',
       filter:
-        'slug=not.is.null&seo_indexable=eq.true&status=neq.cancelled&safety_gated=eq.false&duplicate_of_id=is.null&start_date=gte.__TODAY__',
+        'slug=not.is.null&seo_indexable=eq.true&status=not.in.(cancelled,unconfirmed)&safety_gated=eq.false&duplicate_of_id=is.null&start_date=gte.__TODAY__',
       order: 'start_date.asc,slug.asc',
       limit: 60,
       heading: 'Upcoming LGBTQ+ events',
