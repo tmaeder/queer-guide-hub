@@ -414,14 +414,16 @@ export function PersonalityHero({
             path: `/personalities/${personality.slug ?? personality.id}`,
           }}
         />
-        {personality.website_url && (
-          <Button variant="outline" size="sm" asChild>
-            <a href={personality.website_url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={16} className="mr-2" />
-              {t('pages.personalities.ui.website', 'Website')}
-            </a>
-          </Button>
-        )}
+        {/* personality-link-checker marks a 404/410 website dead_link. */}
+        {personality.website_url &&
+          (personality as { website_status?: string | null }).website_status !== 'dead_link' && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={personality.website_url} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={16} className="mr-2" />
+                {t('pages.personalities.ui.website', 'Website')}
+              </a>
+            </Button>
+          )}
       </div>
     </div>
   );
