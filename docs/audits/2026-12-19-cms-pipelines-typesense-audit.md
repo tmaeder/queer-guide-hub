@@ -17,7 +17,7 @@ from code in this commit.
 | pg_net responses | retained ~6 h | CLAUDE.md |
 | Cloudflare Workers | 100k req/day free cap hit when billing lapsed; 50 subrequests/invocation on Free | CLAUDE.md |
 | Typesense | Self-hosted on a NAS, reached only through the `TYPESENSE_NAS` VPC service binding over a Cloudflare Tunnel | `workers/search-proxy/wrangler.toml`, README |
-| Typesense sync | 400 docs per claim, 2 min lease, 8 s import / 4 s delete timeouts, cron every minute | `99991797550000`, `typesenseSync.ts` |
+| Typesense sync | A document Typesense rejects (`success !== true`) was never acknowledged, so it was re-claimed every 2 minutes forever and the cron threw on every run. **Fixed in `99991797679112`:** rejections are recorded per revision with backoff (2/4/8/16 min), the fifth quarantines the row, a new write clears it, and the health check lists quarantined rows. | Fixed |
 | Typesense vectors | 1,024-dim BGE-M3 in `queer_guide_semantic_v1` | README |
 | LLM | NVIDIA free tier (rate bucket 32 rpm) then Cloudflare Workers AI; `llm_budget` caps | CLAUDE.md |
 
