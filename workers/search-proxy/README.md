@@ -184,15 +184,31 @@ queries return 503 when the NAS cannot execute them.
 - **Stale hits**: the search page drops hits the snapshot has not caught up
   with instead of discarding the response (which sent common queries to the
   slow Postgres path and, under load, to a 503).
-- **Members on Typesense** need two switches, in this order:
-  1. Add a `safety_gated` bool field to `queer_guide_public_v1`, include gated
-     rows in `claim_typesense_search_changes`, and backfill them.
-  2. Set `TYPESENSE_GATED_FIELD=1`: anonymous searches then add
-     `safety_gated:=false` in Typesense. Prefer also scoping
-     `TYPESENSE_PUBLIC_KEY` with that embedded filter.
-  3. Set `TYPESENSE_MEMBER_KEY` (search-only key, no embedded gate filter).
-     Verified members then use Typesense; without both switches they stay on
-     Postgres, the only backend that holds gated rows.
+- **Members on Typesense.** Gated rows (criminalising countries) must reach
+  the index for members and never for anonymous callers. Do these in order;
+  each step is safe to stop after.
+  1. On a machine that reaches the NAS:
+     `TYPESENSE_URL=… TYPESENSE_ADMIN_KEY=… TYPESENSE_MEMBER_KEY_FILE=./member-key.txt node workers/search-proxy/setup-typesense-members.mjs`.
+     It declares `safety_gated`, proves `safety_gated:!=true` still returns
+     every document, and writes a search-only member key to the file (0600,
+     never printed). If the proof fails it stops: do not continue.
+  2. Set `TYPESENSE_GATED_FIELD = "1"` in `wrangler.toml` and deploy.
+     Anonymous Typesense searches now add `safety_gated:!=true`; results do not
+     change yet, because the index holds no gated rows.
+  3. In SQL (service role): `select public.typesense_set_include_gated(true);`
+     It requeues ~57k gated docs; the minute sync drains 400/min (~2.5 h).
+     Anonymous hits are also re-checked against `search_documents`, so a gated
+     hit cannot reach an anonymous caller even mid-drain.
+  4. When `select count(*) from typesense_search_changes` is near 0, run the
+     script again with `--check`: `gated` should be close to the number of
+     gated rows in `search_documents`.
+  5. `wrangler secret put TYPESENSE_MEMBER_KEY` < member-key.txt, then delete
+     the file. Verified members now use Typesense.
+  Undo: delete the `TYPESENSE_MEMBER_KEY` secret (members back on Postgres),
+  then `select public.typesense_set_include_gated(false);` (gated rows deleted
+  from the index on the next drain), then unset `TYPESENSE_GATED_FIELD`.
+  Known gap: the semantic collection still excludes gated rows, so hybrid
+  (`?search_mode=hybrid`) vector matches never include them.
 
 Tuned structured search uses these Typesense 30 synonym sets. Configure them
 before enabling both switches.
