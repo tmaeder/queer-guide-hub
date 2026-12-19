@@ -111,18 +111,58 @@ Cost: an edit, unpublish or safety-gate change reaches the edge-rendered head
 and body up to 5 minutes later. People see the SPA, which reads live data; the
 lag is in the crawler and link-preview copy.
 
+### 3. Text-first paint
+
+The edge-rendered body used to be hidden until React mounted (#5442, because it
+painted as bare unstyled text). Now its `<h1>` and first paragraph are shown,
+styled with the site's own tokens, under a placeholder for the header island;
+the crawler link lists stay hidden. `src/utils/edgePreview.ts` moves that
+element out of `#root` before React renders and removes it once the route has
+drawn its own `<h1>` (or after 6 s, or on the first click, key or scroll), so
+there is no blank screen between the two. It is fixed-position, so showing and
+removing it moves nothing (CLS was identical with and without it). Only bodies
+with an `<article><h1>` qualify, so the gated-page stub ("only available to
+signed-in members"), which the edge also serves to members, never shows.
+
+Lighthouse mobile, devtools throttling, local `wrangler pages dev` with the edge
+middleware against production Supabase, three runs each, medians:
+
+| page           | FCP before | FCP after |
+| -------------- | ---------- | --------- |
+| `/`            | 6.63 s     | 1.07 s    |
+| `/events`      | 6.50 s¹    | 1.07 s    |
+| `/city/berlin` | 6.46 s     | 3.44 s    |
+
+¹ Median of two runs: the third "before" run of `/events` was taken after the
+"after" build had replaced it, and is discarded.
+
+`/city/berlin` is slower because its first byte waited on Supabase from the
+local edge; on production the detail cache above removes most of that.
+
+Two caveats when reading Lighthouse after this ships:
+
+- **TBT goes up, and that is the metric's window, not more work.** Total
+  Blocking Time counts long tasks between FCP and interactive. FCP moved ~5 s
+  earlier, so the same JavaScript start-up now falls inside the window
+  (`/`: ~300 ms → ~1.6 s in these runs).
+- **LCP changes element.** On `/` the LCP element became the app's hero text
+  (5.6–6.0 s) instead of the hero photo (11.4–12.9 s). Do not read that as the
+  photo loading faster; it does not (see below).
+
+The swap is visible: the preview heading is the crawler's (e.g. "Queer Guide —
+LGBTQ+ travel guide, venues and events"), not always the app's ("Find queer
+places and events"), and the app's layout differs per page. A deliberate
+choice; if it reads badly, aligning the edge `<h1>` text with the app's is a
+per-route change in `functions/_lib/routeBody.ts` / `detail.ts`.
+
 ## Not done, in order of expected value
 
-1. **Show the edge-rendered page text before React mounts.** FCP waits for
-   ~600–800 KB of JavaScript because the server-sent text is hidden. Styling
-   that text instead of hiding it would make FCP "HTML arrived" (~1 s) on every
-   page. Needs a design decision on how the swap to the React page looks.
-2. **Home hero preload.** `/` loses 8.2 s to LCP load delay: the hero photo is
+1. **Home hero preload.** `/` loses 8.2 s to LCP load delay: the hero photo is
    chosen client-side from the visitor's region, so nothing can request it
    until the JavaScript has run. `functions/_lib/venuesHeroPreload.ts` solved
    the same problem for `/venues` by letting the edge make the choice.
-3. **Per-city transit geometry.** Load one city's diagram, not all ~300.
-4. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
+2. **Per-city transit geometry.** Load one city's diagram, not all ~300.
+3. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
    the core for a handful of keys each.
 
 ## How to re-measure
