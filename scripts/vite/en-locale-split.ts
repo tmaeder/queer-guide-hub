@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Plugin } from 'vite';
+import type { IndexHtmlTransformContext, Plugin } from 'vite';
 
 /**
  * Splits src/i18n/locales/en.json into two virtual modules:
@@ -42,6 +42,25 @@ export function jsonModule(value: Locale): string {
   return `export default JSON.parse(${JSON.stringify(JSON.stringify(value))});\n`;
 }
 
+/**
+ * A low-priority `<link rel="modulepreload">` for the deferred English strings,
+ * placed in the document so the download starts with the HTML instead of when
+ * the startup code runs (measured: ~4 s later on a throttled phone, and it then
+ * held the first route back until ~5.2 s). `fetchpriority="low"` keeps it
+ * behind the startup chunks: requesting it at normal priority from the
+ * first-paint entry was tried first and delayed the first paint.
+ * `modulepreload` (not `prefetch`) so the later `import()` reuses the response:
+ * a module fetch is CORS-mode, which a plain prefetch is not.
+ */
+export function enRestPreloadTag(bundle: IndexHtmlTransformContext['bundle']): string | null {
+  for (const output of Object.values(bundle ?? {})) {
+    if (output.type === 'chunk' && output.name === 'en-strings') {
+      return `<link rel="modulepreload" crossorigin href="/${output.fileName}" fetchpriority="low">`;
+    }
+  }
+  return null;
+}
+
 export function enLocaleSplit(options: {
   localePath: string;
   core: readonly string[];
@@ -69,6 +88,17 @@ export function enLocaleSplit(options: {
         );
       }
       return jsonModule(id === RESOLVED + EN_CORE_ID ? split.core : split.rest);
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html; // dev server: modules load on demand
+        const tag = enRestPreloadTag(ctx.bundle);
+        if (!tag) {
+          throw new Error('en-strings chunk not found: the deferred English preload has no target');
+        }
+        return html.replace('</head>', `    ${tag}\n  </head>`);
+      },
     },
   };
 }

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CORE_EN_NAMESPACES } from '../coreNamespaces';
-import { splitEnglish, jsonModule } from '../../../scripts/vite/en-locale-split';
+import { splitEnglish, jsonModule, enRestPreloadTag } from '../../../scripts/vite/en-locale-split';
 import en from '../locales/en.json';
 
 /**
@@ -126,5 +126,30 @@ describe('splitEnglish', () => {
     const literal = /^export default JSON\.parse\(([\s\S]*)\);\n$/.exec(jsonModule(value))?.[1];
     expect(literal).toBeDefined();
     expect(JSON.parse(JSON.parse(literal!))).toEqual(value);
+  });
+});
+
+describe('enRestPreloadTag', () => {
+  it('preloads the en-strings chunk at low priority, CORS-mode so import() reuses it', () => {
+    const bundle = {
+      'assets/js/app-startup-a.js': {
+        type: 'chunk',
+        name: 'app-startup',
+        fileName: 'assets/js/app-startup-a.js',
+      },
+      'assets/js/en-strings-b.js': {
+        type: 'chunk',
+        name: 'en-strings',
+        fileName: 'assets/js/en-strings-b.js',
+      },
+    } as never;
+    const tag = enRestPreloadTag(bundle);
+    expect(tag).toBe(
+      '<link rel="modulepreload" crossorigin href="/assets/js/en-strings-b.js" fetchpriority="low">',
+    );
+  });
+
+  it('returns null when the chunk is missing, which fails the build', () => {
+    expect(enRestPreloadTag({} as never)).toBeNull();
   });
 });

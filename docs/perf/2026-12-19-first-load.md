@@ -195,13 +195,33 @@ from their IP city get a preload for the wrong photo (the edge cannot see those
 rungs). Lighthouse CI blocks `/api/geo` but not the edge, so its homepage runs
 now get the hint and show the runner's IP city instead of the fallback.
 
+### 5. `en-strings` requested with the HTML, at low priority
+
+Lazy routes wait for `en-strings`, which was requested only once the startup
+code ran (~4 s on a throttled phone), so the homepage route waited until it
+arrived (5.2 s). The build now adds
+`<link rel="modulepreload" href="/assets/js/en-strings-*.js" fetchpriority="low">`
+to `index.html` (`scripts/vite/en-locale-split.ts`), so the download starts with
+the HTML. `modulepreload` rather than `prefetch` because a module `import()` is
+CORS-mode and would not reuse a plain prefetch.
+
+Hero visible on the homepage, local edge, with and without the tag:
+
+| connection                                          | without     | with        |
+| --------------------------------------------------- | ----------- | ----------- |
+| throttled phone (1.6 Mbps, 150 ms, CPU ×4), 4 loads | 6.03–6.27 s | 6.08–6.26 s |
+| fast (20 Mbps, 40 ms, CPU ×4), 5 loads, median      | 2.32 s      | 2.07 s      |
+
+On the slow connection it only moves time around: `en-strings` is now done by
+2.9 s, but the startup chunks finish ~0.4 s later because they share the same
+bandwidth. On a faster connection, where the cost was the round trip after
+startup rather than the bytes, it saves ~0.25 s. First paint is unchanged.
+
 ## Not done, in order of expected value
 
 1. **Per-city transit geometry.** Load one city's diagram, not all ~300.
 2. **Fewer startup namespaces.** `trips` (30 KB) and `settings` (34 KB) are in
    the core for a handful of keys each.
-3. **Start `en-strings` sooner** without slowing the first paint, now that it
-   gates the homepage route (see 4).
 
 ## How to re-measure
 
