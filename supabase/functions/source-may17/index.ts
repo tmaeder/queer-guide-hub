@@ -79,8 +79,9 @@ function makeAdapter(range: { start: string; end: string }): SourceAdapter {
         dates: { start: e.start, end: e.end ?? undefined },
         // Deliberately unset: the API's "venue" is a country, a city or "Online".
         venue_name: undefined,
-        website: e.website ?? e.url,
-        ticket_url: e.url,
+        // e.url is may17.org's own page (kept in urls); only the organiser's
+        // website belongs here.
+        website: e.website ?? undefined,
         location: {
           address: e.address ?? undefined,
           city: e.city ?? undefined,

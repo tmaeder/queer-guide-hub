@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { bookingProviderName } from '@/lib/bookingProvider';
 import { ScrollReveal } from '@/components/animation/ScrollReveal';
 import { ParallaxHero } from '@/components/effects/ParallaxHero';
 import {
@@ -97,25 +98,26 @@ const TYPE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-/** Display names for booking hosts we import from; others show their hostname. */
-const BOOKING_PROVIDERS: Record<string, string> = {
-  'misterbandb.com': 'misterb&b',
-  'booking.com': 'Booking.com',
-  'airbnb.com': 'Airbnb',
-  'expedia.com': 'Expedia',
-  'hotels.com': 'Hotels.com',
+export { bookingProviderName };
+
+type HotelLinks = {
+  booking_url?: string | null;
+  website?: string | null;
+  liveness_status?: string | null;
 };
 
-/** The partner a booking link goes to, from the URL itself (never guessed). */
-export function bookingProviderName(url: string | null | undefined): string | null {
-  if (!url) return null;
-  let host: string;
-  try {
-    host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
-  } catch {
-    return null;
-  }
-  return BOOKING_PROVIDERS[host] ?? host;
+/**
+ * hotel-liveness-checker probes booking_url, else website, and stores the
+ * result once. A 404/410 (`dead_link`) therefore describes booking_url when
+ * one is set, otherwise the website. Bot walls and timeouts never hide a link.
+ */
+export function liveBookingUrl(hotel: HotelLinks): string | null {
+  if (!hotel.booking_url) return null;
+  return hotel.liveness_status === 'dead_link' ? null : hotel.booking_url;
+}
+
+export function websiteIsDead(hotel: HotelLinks): boolean {
+  return !hotel.booking_url && hotel.liveness_status === 'dead_link';
 }
 
 /**
@@ -156,9 +158,11 @@ export function HotelHero({
   const heroFallback = getFallbackImage('hotel', hotel.id);
   // Website is only useful when it points somewhere different than the
   // booking URL — otherwise it's a duplicate of "Book Now".
-  const showWebsite = Boolean(hotel.website) && hotel.website !== hotel.booking_url;
-  const bookingLink = hotel.booking_url ? tagKnownAffiliateUrl(hotel.booking_url, 'hotel') : null;
-  const provider = bookingProviderName(hotel.booking_url);
+  const bookingUrl = liveBookingUrl(hotel);
+  const showWebsite =
+    Boolean(hotel.website) && hotel.website !== hotel.booking_url && !websiteIsDead(hotel);
+  const bookingLink = bookingUrl ? tagKnownAffiliateUrl(bookingUrl, 'hotel') : null;
+  const provider = bookingProviderName(bookingUrl);
   const { t } = useTranslation();
   return (
     <>
@@ -449,7 +453,7 @@ export function HotelSidebar({
   const email = contactEmail(hotel.email);
   const hasContact = Boolean(hotel.address || hotel.phone || email);
   const tags = informativeHotelTags(visibleTags);
-  const provider = bookingProviderName(hotel.booking_url);
+  const provider = bookingProviderName(liveBookingUrl(hotel));
   const stayFacts = [
     hotel.hotel_type && {
       label: t('pages.hotelDetail.propertyType', 'Property type'),

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  offGaycities,
   parseGcDate,
   parseGcTextDateRange,
   mapEventType,
@@ -212,6 +213,13 @@ describe('normalizeGcEvent', () => {
     expect(EVENT_TYPE_VOCAB).toContain(norm.event_type);
     expect(norm.location.country_code).toBe('US');
     expect(norm.metadata.country_name).toBe('United States');
+  });
+
+  it('never uses the gaycities page itself as the event website', () => {
+    const norm = normalizeGcEvent(detailFixture(), METRO);
+    if ('reject' in norm) throw new Error('unexpected reject: ' + norm.reject);
+    expect(norm.website ?? '').not.toMatch(/gaycities\.com/);
+    expect(norm.metadata.url).toContain('gaycities.com');
   });
 
   it('strips HTML tags from JSON-LD descriptions', () => {
@@ -568,5 +576,14 @@ describe('mapEventType cruise is a voyage, not a mention', () => {
   });
   it('a club named after cruising is not a boat', () => {
     expect(mapEventType('CRUISE CONTROL')).not.toBe('cruise');
+  });
+});
+
+describe('offGaycities', () => {
+  it('drops gaycities links and keeps the organiser page', () => {
+    expect(offGaycities('https://chicago.gaycities.com/events/1-x')).toBeNull();
+    expect(offGaycities('https://www.gaycities.com/x')).toBeNull();
+    expect(offGaycities('https://www.imrl.com')).toBe('https://www.imrl.com');
+    expect(offGaycities(null)).toBeNull();
   });
 });

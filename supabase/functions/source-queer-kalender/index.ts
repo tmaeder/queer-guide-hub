@@ -67,8 +67,9 @@ const eventAdapter: SourceAdapter = {
       // Null where the source gave a street or a "T.B.A." placeholder rather
       // than a real venue name — see parseLocation.
       venue_name: e.venueName ?? undefined,
-      website: e.url,
-      ticket_url: e.url,
+      // e.url is queer-kalender's own page (kept in urls/metadata.url). The
+      // organiser's page, when listed, is the description's "More info:" link.
+      website: e.description?.match(/More info:\s*(https?:\/\/[^\s"<>]+)/i)?.[1],
       location: {
         address: e.street ?? undefined,
         city: e.city ?? undefined,
