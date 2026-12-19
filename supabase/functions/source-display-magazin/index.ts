@@ -248,7 +248,8 @@ const venueAdapter: SourceAdapter = {
         state: stripTags(v.stateprovince ?? v.province) || undefined,
         country: resolveCountry(v.country) ?? undefined,
       },
-      contacts: { website: (v.website as string) || (v.url as string) || undefined },
+      // v.url is display-magazin's own venue page (kept in metadata.url).
+      contacts: { website: (v.website as string) || undefined },
       tags: ['lgbtq'],
       metadata: { url: v.url, source: 'display-magazin', wp_id: v.id },
     }
