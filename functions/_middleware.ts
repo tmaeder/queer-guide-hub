@@ -79,6 +79,7 @@ import { STATIC_ROUTE_BODY } from './_lib/routeBody';
 import { redirectReportPage, setRedirectReportHeaders } from './_lib/redirectReportPage';
 import { trimTrailingSlashes } from '../src/lib/trimTrailingSlashes';
 import { rendersVenuesHero, venuesHeroHead } from './_lib/venuesHeroPreload';
+import { homeHeroPreload, rendersHomeHero } from './_lib/homeHeroPreload';
 
 // Prefixes that look like static assets. If the SPA catch-all in
 // _redirects falls through and we'd otherwise serve index.html for one
@@ -627,6 +628,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     ? await venuesHeroHead(env)
     : null;
 
+  // Homepage: preload the hero photo for the visitor's IP city, the same city
+  // the SPA's region ladder lands on for a signed-out first visit (see
+  // homeHeroPreload.ts). Answers from cache only; a miss is filled after the
+  // response, so it never delays the first byte.
+  const homeHero = rendersHomeHero(basePath, url.searchParams)
+    ? await homeHeroPreload(context, await getBuildKey(env, request))
+    : null;
+
   // Per-row indexability (P1.1): seo_indexable=false on the row vetoes
   // indexing even if the path is otherwise indexable.
   const indexable = pathIndexable && (detail ? detail.indexable !== false : true);
@@ -826,7 +835,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // the viewport meta, mobile Chrome still lays out at its 980px default, so a
   // 412px phone preloaded the 1200w image and the <img> then fetched 800w as
   // well — every hero downloaded twice (Lighthouse mobile, 2026-11-20).
-  const preloads = [...(detail?.preloads ?? []), ...(venuesHero ? [venuesHero.preload] : [])];
+  const preloads = [
+    ...(detail?.preloads ?? []),
+    ...(venuesHero ? [venuesHero.preload] : []),
+    ...(homeHero ? [homeHero] : []),
+  ];
   if (preloads.length) {
     rewriter.on('meta[name="viewport"]', new AfterInjector('\n    ' + preloads.join('\n    ')));
   }
