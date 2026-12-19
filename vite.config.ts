@@ -13,6 +13,10 @@ import { CORE_EN_KEYS } from './src/i18n/coreNamespaces.ts';
 import { cityNetworkChunkGroups, cityNetworkSplit } from './scripts/vite/city-network-split.ts';
 import { CITY_NETWORK_BUCKETS } from './src/components/home/subway/cityNetworkBucket.ts';
 import { CITY_NETWORKS } from './src/components/home/subway/cityNetworkGeometry.ts';
+import { iconSplit, iconTable } from './scripts/vite/icon-split.ts';
+import { ICON_DEFS } from './src/components/transit/iconDefs.ts';
+import { TRANSIT_ICON_PATHS } from './src/components/transit/transitIconPaths.ts';
+import { STARTUP_ICONS } from './src/components/transit/startupIcons.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const startup = startupChunk(path.join(__dirname, 'src'));
@@ -222,6 +226,12 @@ export default defineConfig(({ mode }) => ({
       // Component tests read English through the real i18n instance.
       everythingInCore: Boolean(process.env.VITEST),
     }),
+    iconSplit({
+      table: iconTable(ICON_DEFS, TRANSIT_ICON_PATHS),
+      core: STARTUP_ICONS,
+      // Component tests draw icons on the first render.
+      everythingInCore: Boolean(process.env.VITEST),
+    }),
     cityNetworkSplit({
       networks: CITY_NETWORKS,
       geometryPath: path.join(__dirname, 'src/components/home/subway/cityNetworkGeometry.ts'),
@@ -331,6 +341,10 @@ export default defineConfig(({ mode }) => ({
             // and a copy edit no longer renames the startup code chunk.
             // scripts/check-bundle-shape.mjs budgets the two together.
             { name: 'en-core', test: /qg-en-core/, priority: 1 },
+            // Icon drawing data (scripts/vite/icon-split.ts): the startup icons
+            // load in parallel with app-startup, the rest is deferred.
+            { name: 'icons-core', test: /qg-icons-core/, priority: 1 },
+            { name: 'icons-rest', test: /qg-icons-rest/, priority: 50 },
             // Per-bucket transit geometry (scripts/vite/city-network-split.ts):
             // a page loads only the buckets of the cities it draws.
             ...cityNetworkChunkGroups(CITY_NETWORK_BUCKETS),

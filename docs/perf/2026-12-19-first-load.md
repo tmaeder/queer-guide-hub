@@ -295,13 +295,41 @@ the trip bar, trip titles and phase labels use. The startup budget is now
 560 KB / 145 KB, and `src/test/__tests__/startupLazyModules.test.ts` fails if
 any of these modules is statically imported from startup again.
 
+### 9. Icons: the startup code carries only the icons the shell draws
+
+The icon renderer imported `iconDefs.ts`: all 292 icons with their design
+metadata (names, groups, usage notes, colour and ink stroke pairs), so every
+page downloaded every icon before its first render. The renderer needs one ink
+path and one track colour per icon, plus the filled bands of `pride`.
+
+The build now serves two slim tables (`scripts/vite/icon-split.ts`):
+`icons-core`, the ~94 icons a startup module can draw
+(`src/components/transit/startupIcons.ts`), and `icons-rest`, the others,
+preloaded at low priority from the HTML. Lazy routes wait for `icons-rest`
+as they do for `en-strings` (capped at 3 s), and an icon drawn before it
+arrives fills in when it does (`iconRegistry.ts`). Map pins wait for it before
+rasterizing, so an empty glyph is never cached.
+
+| before first render     | before         | after          |
+| ----------------------- | -------------- | -------------- |
+| all startup files       | 1,371 / 364 KB | 1,306 / 344 KB |
+| `app-startup`           | 466 / 123 KB   | 381 / 97 KB    |
+| `icons-core` (new)      | —              | 21 / 6 KB      |
+| `icons-rest` (deferred) | —              | 48 / 14 KB     |
+
+(raw / Brotli). Checked in a browser against a production build with
+`icons-rest` held back: the header and nav icons draw, the route waits, and no
+icon on `/`, `/events`, `/venues`, `/map`, `/tags` or `/marketplace` is left
+empty once it arrives. `startupIcons.test.ts` fails if a startup module draws
+an icon missing from the list; `check-bundle-shape.mjs` fails if the full set
+returns to the startup path, and the startup budget (now including
+`icons-core`) is 480 KB / 125 KB.
+
 ## Not done, in order of expected value
 
-1. **Icons the page does not show.** All 76 transit icons (~95 KB raw) are in
-   startup; the header and nav use a handful.
-2. **The route table** is 110 KB raw in startup; it likely carries per-route
+1. **The route table** is 110 KB raw in startup; it likely carries per-route
    data that choosing a route does not need.
-3. **The Supabase client** (48 KB Brotli) for signed-out visitors. Largest and
+2. **The Supabase client** (48 KB Brotli) for signed-out visitors. Largest and
    riskiest: login state and startup data loading depend on it.
 
 ## How to re-measure

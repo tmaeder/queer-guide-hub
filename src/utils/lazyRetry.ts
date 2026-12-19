@@ -1,9 +1,15 @@
 import React, { lazy } from 'react';
 import { waitForEnglish } from '@/i18n/englishStrings';
+import { waitForIcons } from '@/components/transit/iconRegistry';
 
-/** A lazy component renders once its code AND the deferred English strings are in. */
+/**
+ * A lazy component renders once its code, the deferred English strings and the
+ * deferred icons are in (each wait is capped, so a failed download cannot hold
+ * a page blank). Without the icon wait a route's icons would draw a moment
+ * after the route.
+ */
 function withEnglish<M>(load: Promise<M>): Promise<M> {
-  return Promise.all([load, waitForEnglish()]).then(([module]) => module);
+  return Promise.all([load, waitForEnglish(), waitForIcons()]).then(([module]) => module);
 }
 
 /**

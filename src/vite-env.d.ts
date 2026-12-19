@@ -19,3 +19,13 @@ declare module 'virtual:qg-city-network-loader' {
   export const preloaded: Record<string, CityNetwork> | null;
   export function loadCityNetworkBucket(n: number): Promise<Record<string, CityNetwork>>;
 }
+declare module 'virtual:qg-icons-core' {
+  import type { IconEntry } from '@/components/transit/iconRegistry';
+  const icons: Record<string, IconEntry>;
+  export default icons;
+}
+declare module 'virtual:qg-icons-rest' {
+  import type { IconEntry } from '@/components/transit/iconRegistry';
+  const icons: Record<string, IconEntry>;
+  export default icons;
+}

@@ -192,10 +192,16 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 // audio player bar and the message-key code now load on demand
 // (src/test/__tests__/startupLazyModules.test.ts). Measured: 502KB raw /
 // 134KB Brotli (app-startup 466/123 + en-core 36/11).
-const STARTUP_RAW_KB = 560;
-const STARTUP_BROTLI_KB = 145;
+// Lowered 560 -> 480KB raw and 145 -> 125KB Brotli the same day, and now
+// covering `icons-core` too: the renderer draws from slim icon tables instead
+// of the full iconDefs.ts set (scripts/vite/icon-split.ts). Measured: 437KB
+// raw / 114KB Brotli (app-startup 381/97 + en-core 36/11 + icons-core 21/6).
+const STARTUP_RAW_KB = 480;
+const STARTUP_BROTLI_KB = 125;
 {
-  const startupFiles = files.filter((name) => /^(?:app-startup|en-core)-.*\.js$/.test(name));
+  const startupFiles = files.filter((name) =>
+    /^(?:app-startup|en-core|icons-core)-.*\.js$/.test(name),
+  );
   if (!startupFiles.some((name) => name.startsWith('app-startup-'))) {
     console.error('::error::No app-startup chunk found — the startup budget checked nothing');
     failed = true;
@@ -229,6 +235,38 @@ const STARTUP_BROTLI_KB = 145;
     if (closure.has(file)) {
       console.error(
         `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
+  }
+}
+
+// The icon set's design data (iconDefs.ts: names, groups, usage notes, colour
+// stroke pairs for 292 icons) must not be in the startup code. The renderer
+// draws from the slim tables of scripts/vite/icon-split.ts: `icons-core` with
+// the startup icons, `icons-rest` deferred. Every icon in iconDefs.ts carries a
+// `use` note, so a startup chunk with dozens of them holds the full set again.
+{
+  const rest = files.filter((name) => /^icons-rest-.*\.js$/.test(name));
+  if (rest.length !== 1) {
+    console.error(
+      `::error::Expected exactly one icons-rest chunk, found ${rest.length} (scripts/vite/icon-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of rest) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
+  }
+  for (const file of closure) {
+    const notes = (readFileSync(join(dist, file), 'utf8').match(/\buse:"/g) || []).length;
+    if (notes > 40) {
+      console.error(
+        `::error::${file} is on the startup path and carries ${notes} icon definitions — import iconRegistry/iconFill, not iconDefs.ts`,
       );
       failed = true;
     }
