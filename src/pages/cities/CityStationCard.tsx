@@ -6,8 +6,8 @@ import { CityPicture } from '@/components/places/CityPicture';
 import { cityPictureHasBadge } from '@/components/places/cityPictureHasBadge';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { cityGlyph } from '@/lib/cardGlyphs';
-import { CITY_NETWORKS } from '@/components/home/subway/cityNetworkGeometry';
-import type { NetworkMode } from '@/components/home/subway/cityNetworkGeometry';
+import { useCityNetwork } from '@/components/home/subway/useCityNetwork';
+import type { NetworkMode } from '@/components/home/subway/cityNetworkFrame';
 import { EqualityChip } from './EqualityChip';
 import { formatPrideDate, type NextPride } from '@/utils/prideForCity';
 import type { DirectoryCity } from '@/hooks/useCitiesDirectory';
@@ -35,7 +35,7 @@ function CityStationCardImpl({ city, nextPride, selected = false }: CityStationC
   // A few hundred cities have a network generated from OpenStreetMap; the rest
   // draw the station plate. Reading `mode` here is what makes the difference
   // visible — see the caption below.
-  const network = city.slug ? CITY_NETWORKS[city.slug] : undefined;
+  const { network } = useCityNetwork(city.slug);
   const mode = network ? NETWORK_MODE_KEY[network.mode] : null;
 
   const countryName = city.countries?.name ?? null;
