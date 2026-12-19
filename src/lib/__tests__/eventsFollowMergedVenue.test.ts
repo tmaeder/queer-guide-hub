@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Guards 99991797671582: events can no longer point at a merged-away venue,
+// Guards 99991797678498: events can no longer point at a merged-away venue,
 // and venue un-merges still move events back. Three outxout events were
 // attached to "Anthem Orlando" three days after it was merged away.
 const sql = readFileSync(
-  'supabase/migrations/99991797671582_events_follow_merged_venue.sql',
+  'supabase/migrations/99991797678498_events_follow_merged_venue.sql',
   'utf8',
 )
   .split('\n')

@@ -68,7 +68,7 @@ $patch$;
 
 -- Move the events already on a merged venue. Naming venue_id in the SET is
 -- what fires the trigger; it does the redirect.
-select set_config('app.actor', 'migration:99991797671582_events_follow_merged_venue', true);
+select set_config('app.actor', 'migration:99991797678498_events_follow_merged_venue', true);
 update public.events e set venue_id = e.venue_id
 from public.venues v
 where v.id = e.venue_id and v.duplicate_of_id is not null and e.duplicate_of_id is null;
