@@ -35,6 +35,20 @@
 -- unmerge_venues), and its beach-access amenity is carried over.
 -- "Playa del Amor" is a separate cove at the east end and stays its own row.
 --
+-- Playa del Amor had no coordinates, and there was no row for the bar at its
+-- stairs. From that bar's Google Maps listing (screenshots sent 2026-12-19):
+--   - new venue "Palapa de Tony" (bar): "the first bar down the stairs to
+--     Playa del Amor in Zipolite"; C. Playa del Amor, 70902 Playa Zipolite;
+--     +52 951 350 8700; plus code 7675MF6R+27 -> 15.660063, -96.509312;
+--     beer, cocktails, spirits and food. No queer tag: the listing carries
+--     no LGBTQ+ attribute, and the beach's reputation is not the bar's.
+--   - Playa del Amor gets that point as its coordinates, filled only while
+--     empty. It is approximate (the bar sits at the top of the stairs to a
+--     cove ~150 m long) and is stamped as such in enrichment_status.
+-- Note, not changed: the Puerto Ángel city row's coordinates (15.66001,
+-- -96.50928) match this point to within ~5 m, i.e. Playa del Amor rather
+-- than the town of Puerto Ángel further east. Left for a separate check.
+--
 -- "Chizme Bar" (c2339f63) is not linked here: it is merged into ChiZme by
 -- 99991797688634.
 --
@@ -109,6 +123,29 @@ begin
      and address ilike '%Zipolite%'
      and duplicate_of_id is null;
 
+  -- Palapa de Tony, new.
+  insert into public.venues (name, slug, category, address, postal_code, city, city_id, country, country_id,
+                             latitude, longitude, phone, description, amenities, data_source)
+  select 'Palapa de Tony', 'palapa-de-tony-zipolite', 'bar', 'C. Playa del Amor, Playa Zipolite', '70902',
+         'Zipolite', v_city, 'MX', v_mx, 15.660063, -96.509312, '+529513508700',
+         'Beach bar at the top of the stairs down to Playa del Amor in Zipolite, '
+         || 'serving beer, cocktails, spirits and food.',
+         array['beer','cocktails','food-service'], 'manual'
+   where not exists (select 1 from public.venues
+                      where slug = 'palapa-de-tony-zipolite' or phone = '+529513508700');
+
+  -- Playa del Amor: approximate coordinates, only while it has none.
+  update public.venues
+     set latitude = 15.660063, longitude = -96.509312,
+         enrichment_status = coalesce(enrichment_status, '{}'::jsonb)
+           || jsonb_build_object('coordinates_approximate', jsonb_build_object(
+                'by', 'migration:99991797688977',
+                'reason', 'point of Palapa de Tony (plus code 7675MF6R+27), the bar at the top of the stairs to the cove',
+                'at', now()))
+   where id = '61df7cb1-7a43-4409-8ce1-161484dcde0c'
+     and latitude is null and longitude is null
+     and duplicate_of_id is null;
+
   -- The beach duplicate.
   if exists (select 1 from public.venues where id = 'e8d50598-5934-4700-95b4-14c0e589639b' and duplicate_of_id is null)
      and exists (select 1 from public.venues where id = '11c5a8d2-c0f9-4323-b185-c92f3d3c85ff' and duplicate_of_id is null) then
@@ -161,6 +198,12 @@ begin
   if exists (select 1 from public.venues where id = 'e8d50598-5934-4700-95b4-14c0e589639b' and duplicate_of_id is null)
      and exists (select 1 from public.venues where id = '11c5a8d2-c0f9-4323-b185-c92f3d3c85ff' and duplicate_of_id is null) then
     raise exception 'zipolite: beach duplicate still live';
+  end if;
+
+  if not exists (select 1 from public.venues
+                  where (slug = 'palapa-de-tony-zipolite' or phone = '+529513508700')
+                    and duplicate_of_id is null) then
+    raise exception 'zipolite: Palapa de Tony missing';
   end if;
 
   if exists (select 1 from public.venues
