@@ -5,7 +5,7 @@ import { LISTING_SOURCE_HOSTS, matchBlockedDomain } from '@/lib/sanitizeWebsiteB
 
 const MIGRATION = resolve(
   __dirname,
-  '../../../supabase/migrations/99991797680658_listing_source_url_guard.sql',
+  '../../../supabase/migrations/99991797690238_listing_source_url_guard.sql',
 );
 
 describe('listing source URL guard', () => {
@@ -56,7 +56,7 @@ describe('news aggregator hosts', () => {
     const sql = readFileSync(
       resolve(
         __dirname,
-        '../../../supabase/migrations/99991797688207_news_aggregator_links_hidden.sql',
+        '../../../supabase/migrations/99991797690258_news_aggregator_links_hidden.sql',
       ),
       'utf8',
     );

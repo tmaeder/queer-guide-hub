@@ -116,7 +116,7 @@ export function buildDetArgs(type: EntityType, n: Record<string, unknown>, isHot
       // is porous in exactly the case that matters.
       //
       // That veto now exists in SQL (dedup_domain_is_identity, migration
-      // 99991797683774): listing/social hosts and domains held by more than one
+      // 99991797690243): listing/social hosts and domains held by more than one
       // live venue no longer match. The flat 0.95 score is still above the
       // 0.90 auto-merge bar, so wiring a domain in here still needs a score
       // below 0.90 FIRST —

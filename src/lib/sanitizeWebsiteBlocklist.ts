@@ -1,7 +1,7 @@
 /**
  * Mirror of `public.listing_source_hosts`, the registry the Postgres
  * `sanitize_website_field` trigger reads (migration
- * 99991797680658_listing_source_url_guard). Drift-tested against that file.
+ * 99991797690238_listing_source_url_guard). Drift-tested against that file.
  *
  * The trigger silently NULLs a website that points at a listing site an
  * entity was scraped from (gaycities, agendaq, qcal, …) instead of the

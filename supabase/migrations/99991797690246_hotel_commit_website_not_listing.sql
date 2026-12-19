@@ -3,7 +3,7 @@
 -- so all 312 hotels got that listing as their website. A hotel's website now
 -- comes only from a website field; urls[0] is used as booking_url, and only
 -- when it is a booking platform listing (listing_source_hosts kind 'booking').
--- Existing rows are cleaned by run_listing_url_sweep (99991797680658).
+-- Existing rows are cleaned by run_listing_url_sweep (99991797690238).
 
 do $patch$
 declare

@@ -1,7 +1,7 @@
 -- claim_festival_programme_scans kept its own five-host list of listing
 -- sites (gayout, qcal, patroc, gaycities, queer-kalender) so it would not
 -- scan an aggregator page as a festival programme. It now reads the shared
--- registry (listing_source_hosts, 99991797680658), so a host added there is
+-- registry (listing_source_hosts, 99991797690238), so a host added there is
 -- skipped here too. Ticketing pages stay scannable, as before.
 
 do $patch$

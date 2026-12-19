@@ -313,7 +313,7 @@ begin
 
   -- News whose link is an aggregator page (no publisher URL stored) are kept
   -- readable but not indexable; news_url_is_aggregator and the trigger that
-  -- holds this are in 99991797688207.
+  -- holds this are in 99991797690258.
   with c as (
     select a.id from public.news_articles a
      where a.seo_indexable and public.news_url_is_aggregator(a.url)
