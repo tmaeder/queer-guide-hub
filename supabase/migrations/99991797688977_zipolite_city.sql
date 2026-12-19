@@ -26,6 +26,15 @@
 --   - "Playa del Amor", linked to Alvarado, VERACRUZ, ~600 km away, while its
 --     own address reads "Paseo de Playa del Amor, Zipolite": a namesake
 --     mislink
+-- Then the beach duplicate: "Zipolite" (11c5a8d2, outdoor, generated stub
+-- description) and "Playa Zipolite" (e8d50598, subtype nude-beach, a real
+-- description) came from the same nude-places import on 2026-06-13 and lie
+-- 728 m apart on the same 1.5 km beach. The source listed the place once as a
+-- destination and once as the beach; the place is now the city row above.
+-- "Zipolite" is merged into "Playa Zipolite" (reversible with
+-- unmerge_venues), and its beach-access amenity is carried over.
+-- "Playa del Amor" is a separate cove at the east end and stays its own row.
+--
 -- "Chizme Bar" (c2339f63) is not linked here: it is merged into ChiZme by
 -- 99991797688634.
 --
@@ -99,6 +108,17 @@ begin
      and city_id = '09bec479-2d59-4006-bfea-16ef966ae473'
      and address ilike '%Zipolite%'
      and duplicate_of_id is null;
+
+  -- The beach duplicate.
+  if exists (select 1 from public.venues where id = 'e8d50598-5934-4700-95b4-14c0e589639b' and duplicate_of_id is null)
+     and exists (select 1 from public.venues where id = '11c5a8d2-c0f9-4323-b185-c92f3d3c85ff' and duplicate_of_id is null) then
+    update public.venues
+       set amenities = array(select distinct unnest(coalesce(amenities, '{}') || array['beach-access']) order by 1)
+     where id = 'e8d50598-5934-4700-95b4-14c0e589639b'
+       and not (coalesce(amenities, '{}') @> array['beach-access']);
+
+    perform public.merge_venues('e8d50598-5934-4700-95b4-14c0e589639b', '11c5a8d2-c0f9-4323-b185-c92f3d3c85ff');
+  end if;
 end
 $$;
 
@@ -136,6 +156,11 @@ begin
      and city_id is null;
   if v_n > 0 then
     raise exception 'zipolite: % venue(s) this file links still have no city_id', v_n;
+  end if;
+
+  if exists (select 1 from public.venues where id = 'e8d50598-5934-4700-95b4-14c0e589639b' and duplicate_of_id is null)
+     and exists (select 1 from public.venues where id = '11c5a8d2-c0f9-4323-b185-c92f3d3c85ff' and duplicate_of_id is null) then
+    raise exception 'zipolite: beach duplicate still live';
   end if;
 
   if exists (select 1 from public.venues
