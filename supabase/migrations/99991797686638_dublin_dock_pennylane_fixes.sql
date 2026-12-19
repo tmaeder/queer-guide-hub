@@ -21,6 +21,17 @@
 --    The dropped row's description is copied first, only if the kept row
 --    has none.
 --
+-- 3. Pennylane, from its Google Maps listing (screenshots sent 2026-12-19).
+--    Opening hours already match the listing and are left alone. Coordinates
+--    match its plus code 8PWM+H2. Changed:
+--      postal_code  D01 XD72 -> D01 P9K1 (the listing's address)
+--      amenities    + outdoor-seating, beer, cocktails, full-bar, food-service
+--                   (listing: outdoor seating; beer, cocktails, spirits, wine,
+--                   food)
+--    "Wheelchair-accessible entrance: yes" is queued for review as
+--    wheelchair-accessible (the slug amenity-truth-backfill maps that Google
+--    attribute to), never written to the venue directly.
+--
 -- "Regent House" (ccdbd9ed-…, category other, deindexed) is the building the
 -- bar is in, not a venue. Left alone here; its disposition is a separate call.
 
@@ -57,6 +68,30 @@ begin
 
     perform public.merge_venues(v_keep, v_drop);
   end if;
+
+  -- 3. Pennylane details.
+  update public.venues
+     set postal_code = 'D01 P9K1'
+   where id = v_keep and postal_code = 'D01 XD72';
+
+  update public.venues
+     set amenities = array(select distinct unnest(coalesce(amenities, '{}')
+                       || array['outdoor-seating','beer','cocktails','full-bar','food-service']) order by 1)
+   where id = v_keep
+     and not (coalesce(amenities, '{}') @> array['outdoor-seating','beer','cocktails','full-bar','food-service']);
+
+  insert into public.entity_review_queue
+    (entity_type, entity_id, field, proposed_value, citations, confidence, model, status)
+  select 'venue', v_keep, 'accessibility_attributes',
+         jsonb_build_object('value', jsonb_build_array('wheelchair-accessible')),
+         jsonb_build_array(jsonb_build_object('slug', 'wheelchair-accessible',
+           'quote', 'Rollstuhlgerechter Eingang: ja',
+           'source', 'Google Maps listing, screenshot 2026-12-19')),
+         0.8, 'manual:google-maps-screenshot', 'open'
+   where exists (select 1 from public.venues where id = v_keep)
+     and not exists (select 1 from public.entity_review_queue q
+                      where q.entity_type = 'venue' and q.entity_id = v_keep
+                        and q.field = 'accessibility_attributes' and q.status = 'open');
 end
 $$;
 
@@ -73,6 +108,11 @@ begin
                   where id = '8e79c464-6e15-44a6-9b37-03650fc411c9'
                     and duplicate_of_id is null) then
     raise exception 'pennylane: duplicate still live';
+  end if;
+
+  if exists (select 1 from public.venues
+              where id = '55dce543-7f80-40c0-990e-4b9ca8321e62' and postal_code = 'D01 XD72') then
+    raise exception 'pennylane: postal code still D01 XD72';
   end if;
 end
 $verify$;
