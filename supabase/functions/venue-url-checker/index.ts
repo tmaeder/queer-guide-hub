@@ -32,8 +32,10 @@ Deno.serve(async (req) => {
 
     const { data: venues, error: fetchErr } = await supabase
       .from('venues')
-      .select('id, website, url_status')
-      .not('website', 'is', null)
+      .select('id, website, booking_url, url_status')
+      // A venue whose only link is a booking page (e.g. misterb&b) is checked
+      // through it; url_status then describes that link.
+      .or('website.not.is.null,booking_url.not.is.null')
       .or(`url_checked_at.is.null,url_checked_at.lt.${staleThreshold}`)
       .order('url_checked_at', { ascending: true, nullsFirst: true })
       .limit(batchSize)
@@ -51,13 +53,15 @@ Deno.serve(async (req) => {
     // 25-wide parallelism lets a 500-venue batch finish well within the edge
     // function wall-clock while keeping DB writes spread out (one UPDATE per venue
     // as its probe resolves — no bulk single-statement search-trigger storm).
-    const checkable = venues.filter((v) => (v.website as string | null)?.trim())
+    const linkOf = (v: { website: unknown; booking_url: unknown }) =>
+      ((v.website as string | null)?.trim() || (v.booking_url as string | null)?.trim()) ?? ''
+    const checkable = venues.filter((v) => linkOf(v))
     skipped = venues.length - checkable.length
 
     for (let i = 0; i < checkable.length; i += CONCURRENCY) {
       const chunk = checkable.slice(i, i + CONCURRENCY)
       await Promise.all(chunk.map(async (venue) => {
-        const raw = (venue.website as string).trim()
+        const raw = linkOf(venue)
         const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
 
         // HEAD→GET probe. Only an explicit 404/410 is 'broken'; 401/403/405/429 are

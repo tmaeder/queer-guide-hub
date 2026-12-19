@@ -285,7 +285,10 @@ export function normalizeItem(raw: Record<string, unknown>, entityType: string):
   if (raw.email || raw.phone || raw.website || raw.url) {
     const phone   = raw.phone ? String(raw.phone).trim() : null
     const email   = raw.email ? String(raw.email).trim() : null
-    const website = raw.website ? String(raw.website).trim() : (raw.url ? String(raw.url).trim() : null)
+    // raw.url is the page the item was found on (a listing site such as
+    // misterbandb or display-magazin), never the entity's own website. It
+    // stays in n.urls as provenance.
+    const website = raw.website ? String(raw.website).trim() : null
     n.contacts = {
       phone, email, website,
       phone_e164:     normalizePhone(phone),
@@ -428,7 +431,7 @@ export function normalizeItem(raw: Record<string, unknown>, entityType: string):
     }
 
     // Website
-    const web = String(raw.website_url ?? raw.website ?? raw.url ?? '').trim()
+    const web = String(raw.website_url ?? raw.website ?? '').trim()
     if (web && /^https?:\/\//i.test(web)) n.website_url = web
 
     // Wikidata QID — strong dedup key
@@ -634,7 +637,9 @@ function hydrateSocialSignalsIntoRaw(raw: Record<string, unknown>): void {
     const um = text.match(/https?:\/\/[^\s"<>)]+/i) ?? text.match(/\bwww\.[A-Za-z0-9.-]+\.[a-z]{2,}\b/i)
     if (um) {
       const u = um[0]
-      raw.url = u.startsWith('http') ? u : `https://${u}`
+      // A link written in the submitted text is the organiser's, not the page
+      // the text came from.
+      raw.website = u.startsWith('http') ? u : `https://${u}`
     }
   }
 }

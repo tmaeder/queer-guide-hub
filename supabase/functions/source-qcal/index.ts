@@ -98,8 +98,8 @@ const eventAdapter: SourceAdapter = {
       dates: { start: e.start, end: e.end ?? undefined },
       // Deliberately null — see the header. qcal names an organiser, never a venue.
       venue_name: undefined,
-      website: e.url,
-      ticket_url: e.url,
+      // e.url is this listing's own page (kept in urls/metadata.url); it is
+      // not the event's website or ticket page.
       location: {
         address: e.address ?? undefined,
         city: e.city ?? undefined,

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  linkCategory,
+  splitLinksByCategory,
   detectPlatform,
   normalizeHandle,
   buildProfileUrl,
@@ -338,5 +340,25 @@ describe('login-wall URLs', () => {
     expect(isLoginWallUrl('https://example.com/login')).toBe(false);
     expect(isShareOrWidgetUrl('https://example.com/accounts/login/')).toBe(false);
     expect(detectPlatform('https://example.com/login')).toBe('website');
+  });
+});
+
+describe('link categories', () => {
+  it('lists adult video hosts as performer pages, everything else as social', () => {
+    expect(linkCategory('pornhub')).toBe('performer');
+    expect(linkCategory('xhamster')).toBe('performer');
+    expect(linkCategory('instagram')).toBe('social');
+    expect(linkCategory('onlyfans')).toBe('social');
+    expect(linkCategory('unknown-key')).toBe('social');
+  });
+
+  it('splits a social_links object by category', () => {
+    const { social, performer } = splitLinksByCategory({
+      instagram: 'https://instagram.com/a',
+      pornhub: 'https://www.pornhub.com/pornstar/a',
+      pornhub_2: 'https://www.pornhub.com/model/a',
+    });
+    expect(Object.keys(social)).toEqual(['instagram']);
+    expect(Object.keys(performer)).toEqual(['pornhub', 'pornhub_2']);
   });
 });
