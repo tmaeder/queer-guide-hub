@@ -128,7 +128,10 @@ function params(query: string, types: string[], filters: ValidatedFilters, limit
 			filters.featured ? "is_featured:=true" : null,
 			filters.is_free === undefined ? null : `is_free:=${filters.is_free}`,
 			`event_active_until:>=${Math.floor(Date.now() / 1000) - 86400}`,
-			target.excludeGated ? "safety_gated:=false" : null,
+			// `!=true`, not `:=false`: a document synced before the field existed
+			// has no value and must stay visible. setup-typesense-members.mjs
+			// checks that Typesense treats a missing value this way.
+			target.excludeGated ? "safety_gated:!=true" : null,
 			...(structured ? structuredFilters(filters) : []),
 		].filter(Boolean).join(" && "),
 	};
