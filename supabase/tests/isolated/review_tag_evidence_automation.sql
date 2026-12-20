@@ -1543,4 +1543,31 @@ begin
  assert api_private.literal_tag_excerpt('event','latex','Latex Ball','Latex is not allowed.') is null;
 end $programme_titles$;
 
+
+\ir ../../migrations/99991797769962_review_tag_direct_evidence.sql
+do $direct_evidence$
+begin
+ assert api_private.literal_tag_excerpt('event','social','Cigar Social',null) is not null;
+ assert api_private.literal_tag_excerpt('event','drag','Dragalicious Brunch',null) is not null;
+ assert api_private.literal_tag_excerpt('event','drag','Pride After Party',
+   'The official after-party takes place at the venue, with DJs and drag performances.') is not null;
+ assert api_private.literal_tag_excerpt('event','film','Pride After Party',
+   'This is the official after-party for the film screening.') is null;
+ assert api_private.literal_tag_excerpt('event','drag','Music night',
+   'This is the official after-party for the drag showcase.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Party!',
+   'Learn to dress without damaging your rubber.') is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Party!',
+   'The dress code does not allow rubber.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Gear night',
+   'A strict mandatory dress code applies: leather-rubber-jockstrap.') is not null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Yacht party',
+   'Dress code: jeans and sneakers okay.') is null;
+ assert api_private.literal_tag_excerpt('event','leather','Dance class',
+   'Please wear leather-soled shoes.') is null;
+ assert api_private.literal_tag_excerpt('venue','beach','Example Beach',
+   'Example Beach is a public nude beach.') is not null;
+ assert api_private.literal_tag_excerpt('event','sex-swing','Dance party','A comic slings jokes.') is null;
+end $direct_evidence$;
+
 rollback;
