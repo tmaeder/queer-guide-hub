@@ -89,7 +89,7 @@ export interface EventsPageOptions {
 export async function fetchEventsPage(
   filters: EventFilters | undefined,
   options: EventsPageOptions = {},
-): Promise<{ events: Event[]; count: number | null } | null> {
+): Promise<{ events: Event[]; count: number | null; hasMore?: boolean } | null> {
   const signal = options.signal;
   if (signal?.aborted) return null;
   const page = options.page;
@@ -117,6 +117,7 @@ export async function fetchEventsPage(
   let data: Event[] | null;
   let error: Error | null = null;
   let count: number | null;
+  let hasMore: boolean | undefined;
 
   if (useRpc) {
     const limit =
@@ -174,7 +175,11 @@ export async function fetchEventsPage(
           email
         )
       `,
-        { count: 'exact' },
+        // No `count: 'exact'`: the feed only needs "is there another page",
+        // which one extra row answers. The exact count re-ran the whole
+        // filter (~0.8 s over ~5k upcoming events) on every page, and with
+        // no limit (useEventsQuery({}) on /venues) the anon role's 3 s
+        // statement timeout returned 500 (PageSpeed, 2026-12-20).
       )
       .eq('status', 'active')
       .is('duplicate_of_id', null)
@@ -345,18 +350,21 @@ export async function fetchEventsPage(
 
     if (typeof page === 'number') {
       const from = (page - 1) * pageSize;
-      const to = from + pageSize - 1;
-      query = query.range(from, to);
+      // One row past the page: its presence is the "has more" signal.
+      query = query.range(from, from + pageSize);
     }
 
     const result = (await queryWithRetry(() => (signal ? query.abortSignal(signal) : query))) as {
       data: Event[] | null;
       error: Error | null;
-      count: number | null;
     };
     data = result.data;
     error = result.error;
-    count = result.count;
+    count = null;
+    if (typeof page === 'number' && data) {
+      hasMore = data.length > pageSize;
+      data = data.slice(0, pageSize);
+    }
   }
 
   if (signal?.aborted) return null;
@@ -417,7 +425,7 @@ export async function fetchEventsPage(
       );
   }
 
-  return { events: eventsData, count };
+  return { events: eventsData, count, hasMore };
 }
 
 /** RSVP: upsert the viewer's attendance and auto-favourite on going/interested. */
@@ -490,7 +498,10 @@ export function useEventsFeed(request: FeedRequest | null) {
     },
     getNextPageParam: (last, _all, lastPage) => {
       const r = request;
-      if (!r?.paged || typeof last.count !== 'number') return undefined;
+      if (!r?.paged) return undefined;
+      // The direct query reports hasMore (one extra row); the RPC a total.
+      if (typeof last.hasMore === 'boolean') return last.hasMore ? lastPage + 1 : undefined;
+      if (typeof last.count !== 'number') return undefined;
       return (lastPage - 1) * r.pageSize + last.events.length < last.count
         ? lastPage + 1
         : undefined;
