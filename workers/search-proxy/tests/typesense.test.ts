@@ -369,6 +369,40 @@ describe("NAS Typesense pilot", () => {
 		expect(JSON.parse(fetchSource.mock.calls[2][1].body).p_rejections).toEqual([{ revision: "3", error: "rejected" }]);
 	});
 
+	it.each(["request", "receipt"])("names the public upsert when the %s times out", async (stage) => {
+		const timeout = new DOMException("The operation was aborted due to timeout", "TimeoutError");
+		const fetchSource = vi.fn().mockResolvedValueOnce(Response.json([{ revision: "1", doc_id: id, document }]));
+		const fetchNas = vi.fn();
+		if (stage === "request") fetchNas.mockRejectedValueOnce(timeout);
+		else fetchNas.mockResolvedValueOnce({ ok: true, text: vi.fn().mockRejectedValueOnce(timeout) });
+		vi.stubGlobal("fetch", fetchSource);
+
+		await expect(syncTypesense({
+			...env, TYPESENSE_SYNC_KEY: "write-scope", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher,
+		})).rejects.toMatchObject({
+			name: "TimeoutError", message: "Typesense sync timeout: public document upsert", cause: timeout,
+		});
+		expect(fetchSource).toHaveBeenCalledTimes(1);
+	});
+
+	it("names semantic embedding generation when Workers AI times out", async () => {
+		const timeout = new DOMException("The operation was aborted due to timeout", "TimeoutError");
+		const fetchSource = vi.fn().mockResolvedValueOnce(Response.json([
+			{ revision: "1", doc_id: id, title: "Zurich", embedding: null, embedding_text: "Public city" },
+		]));
+		const fetchNas = vi.fn();
+		vi.stubGlobal("fetch", fetchSource);
+
+		await expect(syncTypesenseSemantic({
+			...env, AI: { run: vi.fn().mockRejectedValueOnce(timeout) } as unknown as Ai,
+			TYPESENSE_VECTOR_SYNC_KEY: "vectors-write", TYPESENSE_NAS: { fetch: fetchNas } as unknown as Fetcher,
+		})).rejects.toMatchObject({
+			name: "TimeoutError", message: "Typesense sync timeout: semantic embedding generation", cause: timeout,
+		});
+		expect(fetchNas).not.toHaveBeenCalled();
+		expect(fetchSource).toHaveBeenCalledTimes(1);
+	});
+
 	it("copies compatible vectors, embeds missing public text, and leaves rejected revisions pending", async () => {
 		const vector = Array<number>(1024).fill(0.01);
 		const incomplete = "venue:00000000-0000-0000-0000-000000000002";
