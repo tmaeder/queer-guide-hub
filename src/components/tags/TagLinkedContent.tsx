@@ -43,6 +43,8 @@ const PREVIEW = 6;
 function catalogueHref(ref: EntityRef): string | null {
   const slug = ref.slug ? encodeURIComponent(ref.slug) : null;
   switch (ref.type) {
+    case 'cms_page':
+      return slug ? `/p/${slug}` : null;
     case 'observance':
       return slug ? `/days/${slug}` : null;
     case 'news_story':
@@ -176,13 +178,11 @@ export function TagLinkedContent({
     );
   }
 
-  if (!data) return null;
-
-  const { venues, events, personalities, groups } = data;
-  const organizations = data.organizations ?? [];
-  const marketplace = data.marketplace ?? [];
-  const villages = data.queer_villages ?? [];
-  const news = rankNewsByRelevance(data.news, tagName);
+  const { venues = [], events = [], personalities = [], groups = [] } = data ?? {};
+  const organizations = data?.organizations ?? [];
+  const marketplace = data?.marketplace ?? [];
+  const villages = data?.queer_villages ?? [];
+  const news = rankNewsByRelevance(data?.news ?? [], tagName);
   const alreadyLinked = new Set([
     ...venues.slice(0, PREVIEW).map(({ id }) => id),
     ...events.slice(0, PREVIEW).map(({ id }) => id),

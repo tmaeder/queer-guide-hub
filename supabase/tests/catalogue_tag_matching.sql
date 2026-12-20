@@ -20,6 +20,8 @@ declare
   split_id uuid:=gen_random_uuid();
   topic_id uuid:=gen_random_uuid();
   negation_id uuid:=gen_random_uuid();
+  subtitle_id uuid:=gen_random_uuid();
+  after_divider_id uuid:=gen_random_uuid();
   guide_attribute_id uuid:=gen_random_uuid();
   product_attribute_id uuid:=gen_random_uuid();
   attribute_id uuid;
@@ -44,17 +46,19 @@ begin
     ('guide',split_id,'Weekend guide',null,replace(term.term,' ','. '),'[]'),
     ('guide',topic_id,'Programme notes',null,'This guide focuses on '||term.term||'.','[]'),
     ('guide',negation_id,'Visitor guide',null,'This guide does not focus on '||term.term||'.','[]'),
+    ('guide',subtitle_id,term.term||': an introduction',null,null,'[]'),
+    ('guide',after_divider_id,'Film roundup: '||term.term,null,null,'[]'),
     ('guide',guide_attribute_id,'Neighbourhood guide',null,null,jsonb_build_array(attribute_id)),
     ('marketplace',product_attribute_id,'Marketplace item',null,null,jsonb_build_array(attribute_id));
 
   update api_private.catalogue_tag_progress set cursor=null where content_type in ('guide','marketplace');
-  result:=api_private.check_catalogue_tags('guide',7,true);
-  if (result->>'scanned')::int<>7 or exists(
+  result:=api_private.check_catalogue_tags('guide',9,true);
+  if (result->>'scanned')::int<>9 or exists(
     select 1 from api_private.catalogue_tag_checks
-    where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id,guide_attribute_id)
+    where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id,subtitle_id,after_divider_id,guide_attribute_id)
   ) then raise exception 'Dry-run counts or side effects changed: %',result; end if;
 
-  perform api_private.check_catalogue_tags('guide',7,false);
+  perform api_private.check_catalogue_tags('guide',9,false);
   perform api_private.check_catalogue_tags('marketplace',1,false);
   if not exists(select 1 from api_private.catalogue_tag_checks where entity_id=heading_id
     and linked_tags @> array[term.id::uuid])
@@ -62,6 +66,10 @@ begin
       and linked_tags @> array[term.id::uuid])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=topic_id
       and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=subtitle_id
+      and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=after_divider_id
+      and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=incidental_id
       and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=negation_id

@@ -17,6 +17,12 @@ vi.mock('@/hooks/useTagContent', () => ({
   useCatalogueKnowledgeLinks: () => ({
     data: [
       {
+        entity_id: 'p1',
+        content_type: 'cms_page',
+        slug: 'pride-history',
+        title: 'Pride history',
+      },
+      {
         entity_id: 'g1',
         content_type: 'guide',
         slug: 'pride-travel',
@@ -91,6 +97,10 @@ describe('TagLinkedContent — news handoff', () => {
     expect(screen.getByRole('link', { name: 'Pride travel guide' })).toHaveAttribute(
       'href',
       '/guides/pride-travel',
+    );
+    expect(screen.getByRole('link', { name: 'Pride history' })).toHaveAttribute(
+      'href',
+      '/p/pride-history',
     );
     expect(screen.getAllByRole('link', { name: /Pride march draws record crowd/ })).toHaveLength(1);
   });
