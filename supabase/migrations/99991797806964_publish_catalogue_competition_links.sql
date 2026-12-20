@@ -40,3 +40,18 @@ begin
   execute definition;
 end
 $links$;
+
+-- A timed programme can schedule a drag show immediately after another activity.
+do $programme$
+declare
+  definition text:=pg_get_functiondef('api_private.literal_tag_excerpt(text,text,text,text)'::regprocedure);
+  code_definition text:=regexp_replace(pg_get_functiondef('api_private.literal_tag_excerpt(text,text,text,text)'::regprocedure),
+    '--[^'||chr(10)||']*','','g');
+  anchor constant text:=$old$sentence ~* ('\m(with|featuring|including)\M[^.!?]{0,55}\m(' || pattern || ')\M'))$old$;
+begin
+  if strpos(code_definition,anchor)=0 then raise exception 'Event programme context changed'; end if;
+  execute replace(definition,anchor,$new$sentence ~* ('\m(with|featuring|including)\M[^.!?]{0,55}\m(' || pattern || ')\M')
+      or (p_type='event' and p_slug='drag' and sentence ~*
+        ('\mtakes place at[[:blank:]]+[0-9]{1,2}[:h][0-9]{2}\M[^.!?]{0,45}\mfollowed by\M[^.!?]{0,35}\m(' || pattern || ')\M')))$new$);
+end
+$programme$;
