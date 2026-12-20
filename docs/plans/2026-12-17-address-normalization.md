@@ -189,3 +189,225 @@ fälle aus diesem Plan: Belfast Kremlin, „2, Rue de la République“,
    widersprechen (dann falsche Venue-Verknüpfung, nicht Adressproblem; siehe
    `event_venue_link_signals()`). Der Originaltext des Events bleibt in
    `address_raw` erhalten.
+
+## 9. Phase 0: Messung (2026-12-19)
+
+Skript: `scripts/data-quality/measure-address-phase0.mjs` (nur lesend), Rohdaten:
+`scripts/data-quality/out/address-phase0-2026-12-19.json`. Gemessen mit dem
+Parser, den der Backlog-Treiber wirklich benutzt (`src/lib/addressParse.ts`).
+
+**Einschränkung:** gemessen mit dem öffentlichen Schlüssel. Gesperrte Einträge
+(Länder mit Strafbarkeit) fehlen, ebenso alles, was RLS für Anonyme ausblendet:
+von `hotels` sind nur 324 Zeilen lesbar, von `organizations` 8.995. Für die volle
+Zahl das Skript mit `SUPABASE_SERVICE_ROLE_KEY` laufen lassen.
+
+### Stand seit dem Plan
+
+Eine andere Sitzung hat am 2026-12-18 Teile von Phase 1 bis 3 für **Venues**
+umgesetzt (Migrationen `99991797638347`, `99991797638358`):
+
+- `venues.street` / `house_number` / `address_extra` existieren auf Prod.
+- Ein Trigger macht leere Strings in diesen Feldern zu `NULL` und leert sie, wenn
+  sich `address` ändert. Die Sperrliste für Privatadressen prüft die neuen Felder.
+- Ingest: `NormalizedItem.location` hat die Felder, `source-osm-venue` liefert sie.
+- Backlog-Treiber `backfill-venue-address-parts.mjs`: noch **nicht angewendet**,
+  alle 49.107 lesbaren Venues haben `street IS NULL`.
+
+Offen gegenüber dem Plan: `address_raw` / `address_parse`, leere `address`-Strings
+(nicht die neuen Felder), Events, Hotels, Organisationen, Sentinel.
+
+### Ergebnisse
+
+| Tabelle | Zeilen | mit Adresse | `''` | Parser zerlegt |
+|---|---|---|---|---|
+| venues | 49.107 | 43.492 | **5.615** | 16.396 (37,7 %) |
+| events ohne Venue | 73.729 | 29.818 | 0 | 20.994 (70,4 %) |
+| organizations (anon) | 8.995 | 5.695 | 0 | 2.408 (42,3 %) |
+| hotels (anon) | 324 | 12 | 0 | 3 |
+
+Venues, Ablehnungsgründe: Segment nicht zuordenbar 10.918, keine Hausnummer
+7.852, kein Länderregel 5.342 (u. a. JP, TH), PLZ im Text widerspricht
+`postal_code` 2.883.
+
+Venues nach Land (Anzahl, zerlegt): US 11.495 / 58 %, FR 4.082 / 28 %,
+DE 2.920 / 60 %, ES 2.558 / 32 %, GB 2.423 / 36 %, JP 1.307 / 0 %,
+CH 1.236 / 79 %, BR 1.206 / 15 %, IT 1.120 / 32 %, CA 894 / 77 %.
+
+Venues nach Quelle (Anzahl, zerlegt): gayout 13.985 / 25 %, spartacus 4.438 /
+59 %, unknown 4.231 / 27 %, agendaq 3.017 / 14 %, lavenderatlas 2.265 / 23 %,
+tripadvisor 2.195 / 35 %, outxout 2.194 / 63 %, refuge-restrooms 1.802 / 80 %,
+nude-places 1.373 / 1 %, prideplaces 600 / 92 %.
+
+Events mit Venue (20.603): eigener Text gleich dem der Venue 9.258, einer enthält
+den anderen 4.417, gleiche Hausnummer 5.296, **verschieden 966 (4,7 %)**, Venue
+nicht lesbar 604.
+
+### Befunde
+
+1. **Viele Venue-„Adressen“ sind keine Adressen.** Häufigste Texte: „Paris“ 80,
+   „Bars“ 69, „Centre Médico-Social“ 55, „Restaurants“ 27, „Danceclubs“ 23,
+   „Leather & Fetish Shops“ 22, „Turkey“ 24, dazu Gebäudenamen ohne Straße
+   („Maison Départementale de la Solidarité“). Das sind Kategorien, Städte oder
+   Einrichtungsnamen aus den Quellen. Sie müssen vor jeder Zerlegung als
+   „keine Adresse“ erkannt werden, sonst gewinnt bei Events (Entscheidung 3) die
+   schlechtere Angabe.
+2. **Die 966 abweichenden Events sind meist Venues ohne echte Adresse.**
+   Beispiele: Event „8288 Santa Monica Boulevard“, Venue „Restaurants“; Event
+   „133 Turk St, San Francisco“, Venue „Bars“. Entscheidung 3 braucht deshalb
+   eine Regel: Übernahme der Venue-Adresse nur, wenn die Venue eine echte hat,
+   sonst gibt die Event-Adresse der Venue ihre Adresse (Review, nicht automatisch).
+3. **2.883 Venues mit PLZ-Widerspruch** zwischen Text und `postal_code`. Entweder
+   ist die geocodierte PLZ falsch oder der Text gehört zu einem anderen Ort.
+   Eigene Prüfung vor dem Backfill; nicht zerlegen.
+4. **Quelle bestimmt die Qualität.** prideplaces (92 %), refuge-restrooms (80 %),
+   outxout (63 %) sind sauber; gayout (25 %, größte Quelle), agendaq (14 %) und
+   nude-places (1 %) liefern meist keine Straßenadresse. Für Phase 2 lohnt der
+   Blick in deren Rohdaten am meisten.
+5. **Events ohne Venue zerlegen sich besser** (70 %) als Venues, vor allem US
+   (92 %) und CH (96 %).
+
+### Nächste Schritte
+
+1. ~~Klasse „keine Adresse“ messen und in `addressParse.ts` als eigene Ablehnung
+   führen.~~ Erledigt, siehe Abschnitt 10.
+2. Backlog-Treiber für die Länder mit hoher Quote anwenden, nach Anzahl (Entscheidung
+   2): US, DE, CH, CA zuerst, je mit Stichprobe von Hand. Stichprobe und
+   Parser-Korrekturen erledigt (Abschnitt 11); das Schreiben steht aus und
+   braucht den Supabase-Zugang.
+3. Leere `address`-Strings (5.615) zu `NULL`.
+4. Messung mit Service-Key wiederholen (gesperrte Zeilen, Hotels, Orgs).
+5. ~~Reihenfolge Straße/Hausnummer pro Land aus den Adressvorlagen lesen statt aus
+   eigenen Listen.~~ Erledigt, siehe Abschnitt 12.
+
+## 10. Klasse „keine Adresse“ (2026-12-20)
+
+`parseAddress` lehnt jetzt zuerst mit `not_an_address` ab, unabhängig vom Land.
+Die Prüfung steht in `classifyNonAddress` (`src/lib/addressParse.ts`) und gibt
+eine von vier Arten zurück:
+
+| Art | Bedeutung | Beispiele |
+|---|---|---|
+| `place` | nur Ortsnamen (eigene Stadt/Region/Land der Zeile oder aus der Ortsliste des Aufrufers) | „Paris“, „Berlin, Germany“, „Turkey“ |
+| `category` | Kategorie einer Quelle (alle gemessenen stammen von spartacus) | „Bars“, „Leather & Fetish Shops“ |
+| `placeholder` | Platzhalter | „None“, „Various locations“, „Unnamed Road“ |
+| `no_street` | Name ohne Ziffer und ohne Straßenwort | „Centre Médico-Social“, Strände, Stadtteile |
+
+Bewusst vorsichtig:
+
+- Nur Text **ohne Ziffer** wird je so eingeordnet. Eine Zeile, die der Parser
+  zerlegt, hat immer eine Hausnummer, also kann die neue Prüfung **keine bisher
+  zerlegte Adresse verlieren**.
+- Nummer-Ersatz (`s/n`, `z/n`, `bb`) und ein Straßenwort in rund 20 Sprachen
+  (auch deutsche/niederländische/nordische Wortenden wie „-strasse“, „-gracht“)
+  heißen „Straße ohne Nummer“, nicht „keine Adresse“.
+- Text mit nicht-lateinischer Schrift wird nicht eingeordnet (die Wortlisten
+  können ihn nicht beurteilen).
+- Links und Markup behalten ihre eigene Ablehnung.
+
+Handgelesen: rund 300 zufällige `no_street`-Fälle in drei Runden; nach jeder
+Runde wurden fehlende Straßenwörter ergänzt (Ronda, Mews, Sokak, Thanon …). In
+der letzten Stichprobe (120) sind etwa 8 reine Straßennamen ohne Typwort und
+ohne Nummer („Lange Geer“, „Presidente José Evaristo Uriburu“), der Rest ist
+wirklich keine Adresse (Strände, Einrichtungen, Stadtteile, Campingplätze). Auch
+die Straßennamen ohne Nummer sind als Adresse nicht nutzbar.
+
+### Messung (anon-Schlüssel, `address-phase0-2026-12-20.json`)
+
+| Tabelle | keine Adresse | place | category | placeholder | no_street |
+|---|---|---|---|---|---|
+| venues | 4.987 | 1.677 | 208 | 28 | 3.074 |
+| events ohne Venue | 1.172 | 188 | 0 | 2 | 982 |
+| organizations | 650 | 389 | 24 | 6 | 231 |
+| hotels | 9 | 1 | 0 | 0 | 8 |
+
+Events mit Venue: Bei **733** hat die Venue keine echte Adresse (category 571,
+place 107, no_street 55). Die Zahl der abweichenden Paare fällt damit von 966
+auf **341**. Für Entscheidung 3 heißt das: Übernahme der Venue-Adresse nur, wenn
+`classifyNonAddress` für die Venue `null` liefert. Sonst ist die Event-Adresse
+die bessere und ein Kandidat, um der Venue ihre Adresse zu geben (Review).
+
+## 11. Schritt 2: Stichprobe US, DE, CH, CA (2026-12-20)
+
+Trockenlauf des Parsers über alle Venues der vier Länder ohne `street` (Lesen mit
+dem anon-Schlüssel, gesperrte Venues fehlen also). Nichts geschrieben.
+
+Die erste Stichprobe (50–70 Zeilen pro Land, von Hand gelesen) fand sechs
+systematische Fehler. Alle sind behoben und mit je einem Test aus der echten Zeile
+abgesichert (Mutationstest: jede Korrektur wird von einem Test gefangen):
+
+| Fehler | Beispiel | Jetzt |
+|---|---|---|
+| Richtung als Teil der Hausnummer | „2675 N Pearl St“ → Nr. „2675 N“ | Straße „N Pearl St“, Nr. „2675“ |
+| Zeilenumbruch nicht als Trennung | „2015 San Pedro Ave⏎San Antonio, TX …“ → Straße „San Pedro Ave San Antonio“ | Straße „San Pedro Ave“ |
+| „FL“ (Florida) als „floor“ gelesen | „…, Miami, FL 33137“ → Zusatz „FL 33137“ | als Bundesstaat + PLZ erkannt |
+| Querstraßen-Notiz im Straßennamen | „138 W 25th St (btwn 6th & 7th Ave)“, „Sunset Blvd. at Laherty“ | Notiz im Zusatz |
+| Postfach als Straße | „Postfach 21 04 06“ | abgelehnt |
+| Kaputte Kodierung übernommen | „Schiffbr�cke 67“ | abgelehnt |
+
+Außerdem abgelehnt: ein nacktes Straßenwort („100 Avenue“). Die Parser-Version
+im Treiber ist jetzt `address-parse@2`.
+
+Eine zweite, neue Stichprobe (165 Zeilen) war fehlerfrei. Was übernommen wird, wie
+es im Text steht: Tippfehler („Flughafenstrass“), Großschreibung („VOGESENSTR.“),
+und Zeilen mit falschem Land („Ailinger Str. 76“ unter CH). Der Originaltext
+bleibt nach Entscheidung 1 gespeichert.
+
+| Land | Venues ohne Straße | zerlegt | Quote |
+|---|---|---|---|
+| US | 12.536 | 6.577 | 52,5 % |
+| DE | 3.303 | 1.751 | 53,0 % |
+| CH | 1.337 | 977 | 73,1 % |
+| CA | 1.039 | 677 | 65,2 % |
+
+Stichprobe und Ablehnungsgründe: `scripts/data-quality/out/venue-address-parts-sample-2026-12-20.json`.
+
+Schreiben (braucht den Supabase-Zugang, Treiber liest ihn aus dem macOS-Schlüsselbund
+oder `SUPABASE_PAT`), ein Land nach dem anderen, jeweils erst den Bericht lesen:
+
+```
+npx tsx scripts/data-quality/backfill-venue-address-parts.mjs --country CH
+npx tsx scripts/data-quality/backfill-venue-address-parts.mjs --country CH --apply
+```
+
+Jede Zeile wird nur geschrieben, wenn `street` noch leer ist und `address` noch
+genau dem gelesenen Text entspricht; die Zerlegung wird in
+`enrichment_status.address_parts` vermerkt.
+
+## 12. Eine Quelle für die Reihenfolge pro Land (2026-12-20)
+
+Die Darstellung (`src/lib/addressFormat.ts`) nimmt die Schreibweise pro Land aus
+den OpenCage-Vorlagen (`@fragaria/address-formatter`, alle Länder). Der Parser
+hatte dagegen eigene Listen (rund 60 Länder), und `mapbox-geocoding/photon.ts`
+eine dritte (11 Länder). Jetzt gibt es nur noch eine Quelle:
+
+- `streetNumberOrder(cc)` in `addressFormat.ts` fragt die Vorlage mit einer festen
+  Probe-Adresse ab und schaut, wo die Nummer landet. Ergebnis `number_first`,
+  `number_last` oder `null` (Vorlage hat keine verlässliche Straßenzeile, z. B.
+  Thailand, Irak).
+- Der Parser nutzt diese Funktion. Damit können Zerlegung und Darstellung nicht
+  mehr verschiedener Meinung sein.
+- Die Edge Function kann `src/` nicht importieren und bekommt eine erzeugte Kopie
+  (`supabase/functions/_shared/street-number-order.ts`, erzeugt mit
+  `scripts/generate-street-number-order.mjs`). Ein Test schlägt fehl, sobald die
+  Kopie von den Vorlagen abweicht.
+
+Abgleich mit den alten Listen: einzige echte Abweichung war Israel (alte Liste:
+Nummer vorne, Vorlage: hinten, „HaYarkon St 115“). Die Daten bestätigen die
+Vorlage (182 von 310 israelischen Adressen schreiben die Nummer hinten); Zeilen
+in der anderen Reihenfolge werden abgelehnt, nicht falsch zerlegt.
+
+Neu gilt die Reihenfolge für rund 80 weitere Länder. Ausnahme: Japan und
+Südkorea nummerieren Blöcke und Grundstücke statt Häuser einer Straße
+(„Shinjuku 2-chome 16-3“) und bleiben abgelehnt, was immer die Vorlage sagt.
+Die Stichproben der neuen Länder fanden weitere Fehler, jetzt behoben:
+
+| Fehler | Beispiel | Jetzt |
+|---|---|---|
+| Nummernzeichen im Straßennamen | „Kore Şehitleri Cad. No 29“, „Bulevardul 21 decembrie 1989 nr 8“ | Zeichen entfernt |
+| zweite Nummer = Stockwerk | „Ogut Sokak No. 6 K. 3“ | abgelehnt |
+| Zahl am Anfang bei „Nummer hinten“ | „67 Bulevardul 21 Decembrie 1989“ | abgelehnt |
+| Stockwerk, Ecke, Klammer, Viertel im Straßennamen | „1/F“, „street corner 19“, „(Bahariye Cad.)“, „Hürriyet Mah.“ | abgelehnt |
+
+Für US, DE, CH, CA ändert sich dadurch fast nichts (je null bis eine Zeile
+weniger zerlegt). Die neuen Länder kommen erst dran, wenn sie nach Entscheidung 2
+an der Reihe sind, jedes mit eigener Stichprobe von Hand vor dem Schreiben.

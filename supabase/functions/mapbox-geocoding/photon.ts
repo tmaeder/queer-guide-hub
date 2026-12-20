@@ -1,3 +1,7 @@
+// Countries that write "123 Main Street" rather than "Hauptstrasse 123": the
+// generated copy of the order the venue page's address templates use.
+import { NUMBER_FIRST_COUNTRIES as NUMBER_FIRST } from '../_shared/street-number-order.ts'
+
 // Photon (komoot, OpenStreetMap data) -> Mapbox-shaped feature.
 //
 // Why Photon and not Nominatim: public nominatim.openstreetmap.org answers
@@ -48,8 +52,6 @@ export function photonLang(acceptLanguage: string | null | undefined): string {
   return 'en'
 }
 
-/** Countries that write "123 Main Street" rather than "Hauptstrasse 123". */
-const NUMBER_FIRST = new Set(['US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'ZA', 'IN', 'PH', 'SG', 'MY'])
 
 const SETTLEMENT_TYPES = new Set(['city', 'town', 'village', 'hamlet'])
 
