@@ -108,7 +108,9 @@ async function enqueue(pair) {
 }
 
 const checkpoint = JSON.parse(await readFile(CHECKPOINT, 'utf8').catch(() => '{}'));
-const report = { mode: apply ? 'apply' : 'dry_run', types: {}, samples: [] };
+// `pairs` lists every candidate with ids, so a dry run's output can be queued
+// for review from a machine that holds the database key.
+const report = { mode: apply ? 'apply' : 'dry_run', types: {}, samples: [], pairs: [] };
 let examined = 0;
 
 for (const type of types) {
@@ -143,6 +145,8 @@ for (const type of types) {
         stats[scored.arm] += 1;
         const pair = { a, b, ...scored };
         if (report.samples.length < 50) report.samples.push({ a: a.title, b: b.title, city: a.city, ...scored });
+        const [keep, drop] = orderPair(a, b);
+        report.pairs.push({ entity_type: type, keep_id: keep.entityId, drop_id: drop.entityId, keep_title: keep.title, drop_title: drop.title, city: keep.city, ...scored });
         if (apply) stats[await enqueue(pair)] += 1;
       }
     }
