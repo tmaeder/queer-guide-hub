@@ -145,6 +145,11 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
     DB_URL="$DB_URL" node scripts/ci/seed-logo-identity-migration.mjs > /tmp/ci-logo-identity-fixtures.sql
     psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-logo-identity-fixtures.sql
   fi
+  # The capped snapshot can keep events whose city spine row was not sampled.
+  if [ "$v" = 99991797749351 ]; then
+    DB_URL="$DB_URL" node scripts/ci/seed-section-tags-migration.mjs > /tmp/ci-section-tags-fixtures.sql
+    psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-section-tags-fixtures.sql
+  fi
   # The capped snapshot can omit all upcoming projection-only events.
   if [ "$v" = 99991796205698 ]; then
     DB_URL="$DB_URL" node scripts/ci/seed-event-date-migration.mjs > /tmp/ci-event-date-fixture.sql

@@ -19,40 +19,7 @@ import { getVenueVisual } from '@/lib/venueVisual';
 import { useVenueCategoryLabel } from '@/lib/venueCategories';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
-
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-
-// Read venue.hours JSON and return whether the venue appears open right now.
-// Supported shapes: { mon: "09:00-17:00", ... } or { mon: [{open:"09:00",close:"17:00"}] }.
-function isOpenNow(hours: unknown): boolean | null {
-  if (!hours || typeof hours !== 'object') return null;
-  const now = new Date();
-  const key = WEEKDAYS[now.getDay()];
-  const today = (hours as Record<string, unknown>)[key];
-  if (!today) return null;
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const inRange = (open: string, close: string) => {
-    const [oh, om] = open.split(':').map(Number);
-    const [ch, cm] = close.split(':').map(Number);
-    if (Number.isNaN(oh) || Number.isNaN(om) || Number.isNaN(ch) || Number.isNaN(cm)) return false;
-    const o = oh * 60 + om;
-    const c = ch * 60 + cm;
-    return minutes >= o && minutes <= c;
-  };
-  if (typeof today === 'string') {
-    const m = today.match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
-    if (!m) return null;
-    return inRange(m[1], m[2]);
-  }
-  if (Array.isArray(today)) {
-    return today.some((slot) => {
-      if (typeof slot !== 'object' || slot === null) return false;
-      const s = slot as { open?: string; close?: string };
-      return s.open && s.close ? inRange(s.open, s.close) : false;
-    });
-  }
-  return null;
-}
+import { isOpenNow } from '@/utils/openingHours';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 type Event = Database['public']['Tables']['events']['Row'];
