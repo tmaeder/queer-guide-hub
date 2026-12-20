@@ -12,6 +12,8 @@ interface EventsResultHeaderProps {
   eventsCount: number;
   totalCount: number | null | undefined;
   autoLocationLabel: string | null;
+  /** Set when the automatic city had no upcoming events and the list shows every city. */
+  emptyAutoCity?: string | null;
   cities: string[];
   onShowWorldwide: () => void;
   sort: EventSort;
@@ -42,6 +44,7 @@ export function EventsResultHeader({
   eventsCount,
   totalCount,
   autoLocationLabel,
+  emptyAutoCity = null,
   cities,
   onShowWorldwide,
   sort,
@@ -108,6 +111,15 @@ export function EventsResultHeader({
           >
             {t('pages.events.showWorldwide', 'Show worldwide')}
           </button>
+        )}
+        {emptyAutoCity && (
+          <>
+            {' '}
+            {t('pages.events.noneNearShowingAll', {
+              city: displayCityName(emptyAutoCity, i18n.language),
+              defaultValue: `No upcoming events listed near ${displayCityName(emptyAutoCity, i18n.language)}, so this shows every city.`,
+            })}
+          </>
         )}
       </p>
 

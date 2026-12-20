@@ -88,6 +88,11 @@ export function useEventFilters() {
   const [sort, setSort] = useState<EventSort>(initialFilters.sort);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [autoLocationLabel, setAutoLocationLabel] = useState<string | null>(geoCity);
+  // The visitor's city, when it was picked automatically and turned out to
+  // have no upcoming events. The list then shows every city instead, and the
+  // header says why, so an automatic guess never strands a reader on an empty
+  // page. A city the reader chose themselves is never swapped out.
+  const [emptyAutoCity, setEmptyAutoCity] = useState<string | null>(null);
   // New filter dimensions (Phase B.2 + B.4)
   const [accessibilityAttrs, setAccessibilityAttrs] = useState<string[]>(
     initialFilters.accessibility,
@@ -290,6 +295,7 @@ export function useEventFilters() {
     setCommittedSearch('');
     setCities([]);
     setAutoLocationLabel(null);
+    setEmptyAutoCity(null);
     setEventTypes([]);
     setSelectedTags([]);
     setAccessibilityAttrs([]);
@@ -327,6 +333,21 @@ export function useEventFilters() {
   );
 
   const hasActiveFilters = hasNonCityFilters || cities.length > 0;
+  /** Scoped to nothing but the automatically picked city. */
+  const isAutoCityOnly =
+    !hasNonCityFilters &&
+    !!autoLocationLabel &&
+    cities.length === 1 &&
+    cities[0] === autoLocationLabel;
+  /** Drop an automatic city that has no upcoming events and show every city. */
+  const fallBackToWorldwide = () => {
+    if (!isAutoCityOnly) return;
+    setEmptyAutoCity(autoLocationLabel);
+    setCities([]);
+    setAutoLocationLabel(null);
+  };
+  /** Set while the list is worldwide only because the automatic city was empty. */
+  const worldwideBecauseEmpty = !hasNonCityFilters && cities.length === 0 ? emptyAutoCity : null;
   const isDefaultBrowse =
     !hasNonCityFilters &&
     viewMode === 'grid' &&
@@ -453,12 +474,15 @@ export function useEventFilters() {
     // derived
     hasActiveFilters,
     isDefaultBrowse,
+    isAutoCityOnly,
+    worldwideBecauseEmpty,
     sheetFilterCount,
     // handlers
     request,
     commitSearch,
     handlePresetSelect,
     clearFilters,
+    fallBackToWorldwide,
   };
 }
 

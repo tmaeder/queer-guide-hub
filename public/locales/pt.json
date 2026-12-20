@@ -3685,6 +3685,7 @@
       "resultsNear_one": "{{count}} evento perto de {{city}}",
       "resultsNear_other": "{{count}} eventos perto de {{city}}",
       "showWorldwide": "Ver no mundo todo",
+      "noneNearShowingAll": "Não há próximos eventos perto de {{city}}, por isso todas as cidades são mostradas.",
       "timelineView": "Visualização de linha do tempo",
       "accessibility": "Accessibility",
       "accessibilityPlaceholder": "Any",
