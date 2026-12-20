@@ -177,7 +177,8 @@ with raw_terms as (
     from raw_terms spelling join api_private.catalogue_tag_vocabulary v on v.id=spelling.id
     group by v.id,api_private.catalogue_tag_normalize(spelling.label)
   )
-  select *,count(*) over(partition by term)=1 as unique_term,(tsvector_to_array(to_tsvector('pg_catalog.simple',split_part(term,' ',1))))[1] as first_word,
+  select *,count(*) over(partition by term)=1 as unique_term,
+    (tsvector_to_array(to_tsvector('pg_catalog.simple',split_part(term,' ',1))))[1] as first_word,
     phraseto_tsquery('pg_catalog.simple',term) as phrase
   from terms where term<>'';
 create unique index catalogue_tag_terms_term_tag on api_private.catalogue_tag_terms(term,id);
@@ -247,6 +248,7 @@ create function api_private.check_catalogue_tags(
 ) returns jsonb language plpgsql set search_path='' set plan_cache_mode='force_custom_plan' set jit='off' as $fn$
 declare
   progress api_private.catalogue_tag_progress;
+  batch_limit integer;
   scanned integer;
   rows_seen integer;
   linked integer;
@@ -274,34 +276,32 @@ begin
     return jsonb_build_object('skipped','caught_up');
   end if;
 
+  -- Full publisher article bodies cost more to tokenize than directory copy.
+  batch_limit:=least(p_batch,case progress.content_type when 'news' then 100 else 350 end);
+
   with page as materialized (
     select * from api_private.catalogue_tag_batch(progress.content_type,
-      coalesce(progress.cursor,'00000000-0000-0000-0000-000000000000'::uuid),p_batch)
+      coalesce(progress.cursor,'00000000-0000-0000-0000-000000000000'::uuid),batch_limit)
   ), docs as materialized (
     select * from page where content_type is not null
   ), searchable as materialized (
     select d.entity_id,
       api_private.catalogue_tag_normalize(d.title) as heading,
       d.body as source_body,
-      -- Preserve sentence/paragraph boundaries. A phrase cannot straddle them.
-      ' '||btrim(regexp_replace(
-        regexp_replace(lower(normalize(regexp_replace(coalesce(d.body,''), '<[^>]*>', ' ', 'g'))),
-          E'[^[:alnum:]#.!?;\n]+',' ','g'),
-        E'[.!?;\n]+',' | ','g'))||' ' as body,
       d.labels
     from docs d
   ), tokenized as materialized (
     select s.entity_id,s.heading,
       to_tsvector('pg_catalog.simple',s.heading) as title_vector,
-      to_tsvector('pg_catalog.simple',replace(s.body,' | ',' catalogueparagraphboundary ')) as body_vector
+      -- Keep a position between sentences and paragraphs so phrases cannot
+      -- match across them. The text-search parser ignores markup tags.
+      to_tsvector('pg_catalog.simple',replace(
+        translate(replace(normalize(coalesce(s.source_body,'')),'</p>','</p>|'),E'.!?;\n','|||||'),
+        '|',' catalogueparagraphboundary ')) as body_vector
     from searchable s
   ), words as materialized (
     select s.entity_id,w.word
-    from tokenized s cross join lateral (
-      select word from unnest(tsvector_to_array(s.title_vector)) word
-      union
-      select word from unnest(tsvector_to_array(s.body_vector)) word
-    ) w
+    from tokenized s cross join lateral unnest(tsvector_to_array(s.title_vector||s.body_vector)) w(word)
   ), potential_phrases as materialized (
     select w.entity_id,v.id,v.term,v.phrase,v.unique_term,v.canonical_name,v.headline_eligible
     from words w join api_private.catalogue_tag_terms v on v.first_word=w.word
@@ -313,19 +313,29 @@ begin
       and progress.content_type in ('cms_page','cultural_node','event','guide','milestone','news','news_story','topic_hub')
       as eligible
     from potential_phrases v join tokenized s on s.entity_id=v.entity_id
-    where s.title_vector @@ v.phrase or s.body_vector @@ v.phrase
-  ), heading_evidence as (
-    select s.entity_id,v.id,v.unique_term and v.canonical_name and v.headline_eligible and strpos(v.term,' ')>0 as eligible
+    where numnode(v.phrase)=1 or s.title_vector @@ v.phrase or s.body_vector @@ v.phrase
+  ), editorial_headings as materialized (
+    select s.entity_id,api_private.catalogue_tag_normalize(coalesce(section[1],section[2])) as label
     from searchable s
     cross join lateral regexp_matches(coalesce(s.source_body,''),
       '<h[1-4][^>]*>([^<]+)</h[1-4]>|^[[:blank:]]*#{1,6}[[:blank:]]+([^\n]+)', 'gim') section
-    join api_private.catalogue_tag_terms v on v.term=api_private.catalogue_tag_normalize(coalesce(section[1],section[2]))
     where progress.content_type in ('cms_page','cultural_node','guide','milestone','news','news_story','topic_hub')
-  ), explicit_evidence as (
-    select s.entity_id,v.id,v.unique_term and v.structured as eligible
+    union all
+    select s.entity_id,api_private.catalogue_tag_normalize(topic[1])
+    from searchable s
+    cross join lateral regexp_matches(coalesce(s.source_body,''),
+      '(?:^|[.\n])[[:blank:]]*(?:this (?:guide|article|event|exhibition|course|film) (?:covers|explores|focuses on|is about|is dedicated to)|(?:theme|topic):)[[:blank:]]+([^.,;!?\n<]+)', 'gi') topic
+    where progress.content_type in ('cms_page','cultural_node','event','guide','milestone','news','news_story','topic_hub')
+  ), heading_evidence as (
+    select s.entity_id,v.id,v.unique_term and v.canonical_name and v.headline_eligible and strpos(v.term,' ')>0 as eligible
+    from editorial_headings s join api_private.catalogue_tag_terms v on v.term=s.label
+  ), structured_labels as materialized (
+    select s.entity_id,api_private.catalogue_tag_normalize(label) as label
     from searchable s
     cross join lateral jsonb_array_elements_text(case when jsonb_typeof(s.labels)='array' then s.labels else '[]' end) label
-    join api_private.catalogue_tag_terms v on v.term=api_private.catalogue_tag_normalize(label)
+  ), explicit_evidence as (
+    select s.entity_id,v.id,v.unique_term and v.structured as eligible
+    from structured_labels s join api_private.catalogue_tag_terms v on v.term=s.label
   ), matched as (
     select e.entity_id,e.id,bool_or(e.eligible) as eligible
     from (select * from written_evidence union all select * from explicit_evidence union all select * from heading_evidence) e
@@ -350,6 +360,8 @@ begin
     from results r where not p_dry_run
     on conflict(content_type,entity_id) do update set copy_hash=excluded.copy_hash,
       checked_at=excluded.checked_at,candidates=excluded.candidates,linked_tags=excluded.linked_tags
+    where (catalogue_tag_checks.copy_hash,catalogue_tag_checks.candidates,catalogue_tag_checks.linked_tags)
+      is distinct from (excluded.copy_hash,excluded.candidates,excluded.linked_tags)
     returning entity_id
   )
   select count(*),coalesce(sum(cardinality(r.candidates)),0),coalesce(sum(cardinality(r.linked_tags)),0),
@@ -358,12 +370,12 @@ begin
 
   if not p_dry_run then
     update api_private.catalogue_tag_progress set last_batch_at=clock_timestamp(),
-      cursor=case when rows_seen=p_batch then last_id end,
-      sweep_completed_at=case when rows_seen<p_batch then clock_timestamp() else sweep_completed_at end
+      cursor=case when rows_seen=batch_limit then last_id end,
+      sweep_completed_at=case when rows_seen<batch_limit then clock_timestamp() else sweep_completed_at end
     where content_type=progress.content_type;
   end if;
   return jsonb_build_object('content_type',progress.content_type,'scanned',scanned,
-    'candidate_pairs',matches,'linked_pairs',linked,'complete_sweep',rows_seen<p_batch,'dry_run',p_dry_run);
+    'candidate_pairs',matches,'linked_pairs',linked,'complete_sweep',rows_seen<batch_limit,'dry_run',p_dry_run);
 end $fn$;
 
 revoke all on api_private.catalogue_tag_documents,api_private.catalogue_search_tag_documents,

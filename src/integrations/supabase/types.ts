@@ -33672,6 +33672,15 @@ export type Database = {
         }[]
       }
       get_broken_marketplace_ids: { Args: never; Returns: string[] }
+      get_catalogue_knowledge_links: {
+        Args: { p_limit?: number; p_tag_id: string }
+        Returns: {
+          content_type: string
+          entity_id: string
+          slug: string | null
+          title: string
+        }[]
+      }
       get_category_ancestors: {
         Args: { p_category_id: string }
         Returns: {
@@ -34215,15 +34224,6 @@ export type Database = {
           p_min_score?: number
         }
         Returns: Json
-      }
-      get_catalogue_knowledge_links: {
-        Args: { p_limit?: number; p_tag_id: string }
-        Returns: {
-          content_type: string
-          entity_id: string
-          slug: string | null
-          title: string
-        }[]
       }
       get_tag_linked_content: {
         Args: {
