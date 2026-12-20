@@ -152,7 +152,7 @@ where e.duplicate_of_id is null and (
 
 insert into public.tag_suggestions (entity_type, entity_id, tag_id, suggested_tag_name, source, status, confidence, reason, reviewed_at)
 select 'event', w.event_id, w.tag_id, w.slug, 'entity-tag-rules-v1', 'rejected', 1,
-  'Keyword false positive on a festival, tour or cruise (migration 99991797710119)', now()
+  'Keyword false positive on a festival, tour or cruise (migration 99991797749351)', now()
 from _wrong_tags w
 on conflict (entity_id, entity_type, suggested_tag_name) do update
   set status = 'rejected', reviewed_at = now(), reason = excluded.reason;
