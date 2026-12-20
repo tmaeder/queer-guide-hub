@@ -34216,6 +34216,15 @@ export type Database = {
         }
         Returns: Json
       }
+      get_catalogue_knowledge_links: {
+        Args: { p_limit?: number; p_tag_id: string }
+        Returns: {
+          content_type: string
+          entity_id: string
+          slug: string | null
+          title: string
+        }[]
+      }
       get_tag_linked_content: {
         Args: {
           p_limit?: number
