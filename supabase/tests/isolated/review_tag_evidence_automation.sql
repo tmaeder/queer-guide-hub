@@ -1528,4 +1528,19 @@ begin
  assert not has_function_privilege('authenticated','api_private.resolve_literal_tag_reviews(integer,boolean)','execute');
 end $literal_tests$;
 
+
+\ir ../../migrations/99991797769961_literal_tag_programme_titles.sql
+do $programme_titles$
+begin
+ assert api_private.literal_tag_excerpt('event','leather','Mr. Wisconsin Leather 2027',null) is not null;
+ assert api_private.literal_tag_excerpt('event','leather','Leather @ Fetish Pride',null) is not null;
+ assert api_private.literal_tag_excerpt('event','latex','Latex Ball 2027',null) is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Fest',null) is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Art workshop','Rubber stamp carving.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Club night','Dress code: leather, rubber, latex.') is not null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Yoga','Dress code: casual. Sneakers allowed.') is null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Silver Sneakers Yoga',null) is null;
+ assert api_private.literal_tag_excerpt('event','latex','Latex Ball','Latex is not allowed.') is null;
+end $programme_titles$;
+
 rollback;
