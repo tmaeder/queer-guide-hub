@@ -20,7 +20,6 @@ import {
   type VenuesFeedRequest,
 } from '@/hooks/useVenues';
 import { useRecentVenues } from '@/hooks/useRecentVenues';
-import { useEventsQuery } from '@/hooks/useEvents';
 import { useMeta } from '@/hooks/useMeta';
 import { useAuth } from '@/hooks/useAuth';
 import { useDiscoveryProfile } from '@/hooks/useVenuesV2Data';
@@ -95,7 +94,6 @@ const Venues = () => {
       isPartOf: { '@type': 'WebSite', name: 'Queer Guide', url: 'https://queer.guide' },
     },
   });
-  const { events } = useEventsQuery({});
   const [_selectedVenue, setSelectedVenue] = useState<Venue | null>(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -584,7 +582,6 @@ const Venues = () => {
                     <div className={index >= PAGE_SIZE ? 'content-enter' : undefined}>
                       <VenueCard
                         venue={venue}
-                        events={events}
                         onViewDetails={handleViewDetails}
                         coverAspect="hero"
                       />
@@ -619,11 +616,7 @@ const Venues = () => {
                       <div className="flex gap-4 overflow-x-auto pb-2 -mx-4 px-4">
                         {rail.map((venue) => (
                           <div key={venue.id} className="w-64 flex-shrink-0">
-                            <VenueCard
-                              venue={venue}
-                              events={events}
-                              onViewDetails={handleViewDetails}
-                            />
+                            <VenueCard venue={venue} onViewDetails={handleViewDetails} />
                           </div>
                         ))}
                       </div>
