@@ -7,7 +7,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
-migration = next((ROOT / "supabase/migrations").glob("*_prefill_new_review_locations.sql"))
+MIGRATIONS = ROOT / "supabase/migrations"
+migration = next(MIGRATIONS.glob("*_prefill_new_review_locations.sql"))
+optimization = next(MIGRATIONS.glob("*_optimize_review_location_prefill.sql"))
 
 fixture = r"""
 create schema api_private;
@@ -100,6 +102,47 @@ begin
 end $$;
 """
 
+batch_checks = r"""
+truncate public.ingestion_staging;
+-- Production-sized alias catalog with skew away from the fixture cities.
+insert into public.cities
+select md5('fixture city ' || n)::uuid, 'fixture city ' || n, md5('US')::uuid, null,
+       'fixture city ' || n, 10000 from generate_series(1, 25000) n;
+insert into public.city_aliases
+select id, canonical_key || ' alias ' || n
+from public.cities cross join generate_series(1, 6) n
+where canonical_key like 'fixture city %';
+analyze public.cities;
+analyze public.city_aliases;
+set jit = off;
+set plan_cache_mode = force_generic_plan;
+set statement_timeout = '15s';
+insert into public.ingestion_staging(source_name,target_table,raw_data,normalized_data)
+select source, target, sample.raw_data, sample.normalized_data
+from unnest(array['osm','foursquare','europlus-fetish-calendar','agenda-360-ch',
+                  'prideplaces','festival-programme','unseen-source',null]) source
+cross join unnest(array['events','venues','organizations','hotels','stays']) target
+cross join (values
+  ('{}'::jsonb, '{"title":"Pride - Paris, France"}'::jsonb),
+  ('{}', '{"title":"Pride - Paris"}'),
+  ('{}', '{"title":"New York / Berlin"}'),
+  ('{"address":{"addressLocality":"Berlin","addressCountry":"DE"}}', '{"name":"Example"}')
+) sample(raw_data, normalized_data)
+cross join generate_series(1, 10);
+do $$
+begin
+  if (select count(*) from public.ingestion_staging) <> 1600 or exists (
+    select 1 from public.ingestion_staging
+    where case normalized_data->>'title'
+      when 'Pride - Paris, France' then normalized_data->'location' is distinct from '{"city":"Paris","country":"FR"}'::jsonb
+      when 'Pride - Paris' then normalized_data ? 'location'
+      when 'New York / Berlin' then normalized_data ? 'location'
+      else normalized_data->'location' is distinct from '{"city":"Berlin","country":"DE"}'::jsonb
+    end
+  ) then raise exception 'Unexpected location outcomes in batch'; end if;
+end $$;
+"""
+
 with tempfile.TemporaryDirectory(prefix="qg-review-location-") as tmp:
     data = str(Path(tmp) / "data")
     subprocess.run(
@@ -114,7 +157,7 @@ with tempfile.TemporaryDirectory(prefix="qg-review-location-") as tmp:
     try:
         subprocess.run(
             [str(PG / "psql"), "-X", "-h", tmp, "-d", "postgres", "-v", "ON_ERROR_STOP=1"],
-            input=fixture + "\nbegin;\n" + migration.read_text() + "\ncommit;\n" + checks,
+            input=fixture + "\nbegin;\n" + migration.read_text() + "\n" + optimization.read_text() + "\ncommit;\n" + checks + batch_checks,
             text=True, check=True, stdout=subprocess.DEVNULL,
         )
         print("PASS: review entry, source formats, ambiguous matches and preserved edits")
