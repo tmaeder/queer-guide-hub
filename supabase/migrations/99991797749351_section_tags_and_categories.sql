@@ -171,17 +171,26 @@ end
 $remove$;
 
 -- Postconditions: state the end state, so a concurrent change that already did
--- part of this does not abort the push.
+-- part of this does not abort the push. A section tag that has a rejected
+-- tag_suggestion is left off: the tagging trigger treats a rejection as final,
+-- even in legacy mode. The first deploy aborted on exactly that (13 sailings
+-- and 22 tours rejected by the automated evidence review, reason "Source
+-- evidence requires review"); overriding that review is a separate decision.
 do $verify$
 declare v_bad int;
 begin
   select count(*) into v_bad from public.events e join public.cruise_sailings c on c.event_id = e.id
-  where e.duplicate_of_id is null and not ('cruise' = any(coalesce(e.tags, '{}')));
+  where e.duplicate_of_id is null and not ('cruise' = any(coalesce(e.tags, '{}')))
+    and not exists (select 1 from public.tag_suggestions q join public.unified_tags u on u.id = q.tag_id
+                    where q.entity_id = e.id and u.slug = 'cruise' and q.status = 'rejected');
   if v_bad > 0 then raise exception 'cruise sailings without the cruise tag: %', v_bad; end if;
 
   select count(*) into v_bad from public.events e join public.tour_departures t on t.event_id = e.id
   where e.duplicate_of_id is null and t.tour_type in ('group_trip','retreat')
-    and not ((case t.tour_type when 'retreat' then 'retreat' else 'tour' end) = any(coalesce(e.tags, '{}')));
+    and not ((case t.tour_type when 'retreat' then 'retreat' else 'tour' end) = any(coalesce(e.tags, '{}')))
+    and not exists (select 1 from public.tag_suggestions q join public.unified_tags u on u.id = q.tag_id
+                    where q.entity_id = e.id and q.status = 'rejected'
+                      and u.slug = case t.tour_type when 'retreat' then 'retreat' else 'tour' end);
   if v_bad > 0 then raise exception 'tours or retreats without their section tag: %', v_bad; end if;
 
   select count(*) into v_bad from public.events e join public.tour_departures t on t.event_id = e.id
