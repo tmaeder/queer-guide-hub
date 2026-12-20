@@ -174,6 +174,38 @@ function toList(raw: unknown): string[] {
   return String(raw).split(/[;,|]+/)
 }
 
+// Ordinary facilities explicitly offered by this venue. Safety, ownership and
+// accessibility still use their own evidence and review paths.
+const DESCRIPTION_AMENITIES: Record<string, string> = {
+  'wifi': 'wi[ -]?fi|wireless internet',
+  'outdoor-seating': 'outdoor seating|terrace seating|outdoor tables',
+  'smoking-area': 'designated smoking (?:area|room|terrace|section)|smoking (?:area|room|terrace|section)',
+  'pool-table': 'pool tables?|billiard tables?',
+  'karaoke': 'karaoke(?: nights?)?',
+  'live-music': 'live music|live bands?',
+  'drag-shows': 'drag shows?|drag performances?|drag cabaret',
+}
+
+export function detectVenueDescriptionAmenities(description: string | null, category: string | null, vocab: AmenityVocab): string[] {
+  const sentences = (description ?? '')
+    .replace(/<[^>]+>|https?:\/\/\S+|www\.\S+/gi, ' ')
+    .split(/[!?;\n]+|\.\s+/)
+  const incidental = /\b(?:nearby|next door|across the street|next to|used to|formerly|once hosted|used to have|one[- ]off|this (?:friday|saturday|sunday)|coming soon|planned|proposed)\b/i
+  return Object.entries(DESCRIPTION_AMENITIES).flatMap(([slug, terms]) => {
+    const scope = vocab.bySlug.get(slug)?.scope
+    if (!vocab.amenity.has(slug) || (scope?.length && !scope.includes('all') && !scope.includes(category ?? ''))) return []
+    const mention = '\\b(?:' + terms + ')\\b'
+    const missing = new RegExp('\\b(?:no|without|(?:do|does) not (?:offer|have|provide|host)|never)\\s+(?:an? |any |free |regular )?' + mention
+      + '|' + mention + '\\s+(?:(?:is|are|will be) )?(?:not (?:available|offered)|unavailable|closed|discontinued)', 'i')
+    if (sentences.some((sentence) => missing.test(sentence))) return []
+    const offered = new RegExp('\\b(?:offers?|provides?|features?|has|have|with|hosts?|includes?)\\s+'
+      + '(?:(?:an?|the|its|own|a dedicated|complimentary|free|weekly|regular|designated|on[- ]site)\\s+){0,4}' + mention
+      + '|' + mention + '\\s+(?:(?:is|are) )?(?:available|on[- ]site|every (?:night|week|day|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\\b'
+      + (slug === 'wifi' ? '|\\b(?:free|complimentary)\\s+' + mention : ''), 'i')
+    return sentences.some((sentence) => offered.test(sentence) && !incidental.test(sentence)) ? [slug] : []
+  }).sort()
+}
+
 /**
  * Re-classify a venue/hotel's raw amenity + tag blob into clean canonical buckets.
  * Splits accessibility out of amenities and routes LGBTQ+ markers to tags.
