@@ -11,11 +11,14 @@ create view api_private.catalogue_search_tag_documents as
 select d.entity_type as content_type, d.entity_id, d.title, d.slug,
   concat_ws(E'\n\n',d.description,g.intro_md,g.route_notes_md,t.long_description,
     api_private.catalogue_tag_translations(t.name_i18n),api_private.catalogue_tag_translations(t.description_i18n),
+    case when d.entity_type='guide' then array_to_string(g.audience_tags,E'\n\n') end,
     case when d.entity_type='guide' then (
       select string_agg(s.body_md,E'\n\n' order by s.position)
       from public.guide_sections s where s.guide_id=g.id
     ) end) as body,
-  (case when jsonb_typeof(d.facets->'tags')='array' then d.facets->'tags' else '[]'::jsonb end)
+  -- Guide audience labels also carry neighbourhood names such as Wedding.
+  (case when d.entity_type<>'guide' and jsonb_typeof(d.facets->'tags')='array'
+    then d.facets->'tags' else '[]'::jsonb end)
     || case when d.entity_type in ('festival','guide','milestone','marketplace','news')
       then jsonb_build_array(d.facets->>'category',d.facets->>'subcategory')
       else '[]'::jsonb end as labels
@@ -171,6 +174,7 @@ with raw_terms as (
     select v.id,api_private.catalogue_tag_normalize(spelling.label) as term,
       bool_or(spelling.kind='name') as canonical_name,
       bool_or(spelling.kind<>'mention') as structured,
+      bool_or(v.entity_kind='attribute') as marketplace_attribute,
       bool_or(v.entity_kind in ('concept','descriptor') and v.publication_role='article'
         and not v.is_adult and not v.is_sensitive
         and v.enrichment_status#>>'{directory_review,require_assignment_review}' is distinct from 'true') as headline_eligible
@@ -178,6 +182,7 @@ with raw_terms as (
     group by v.id,api_private.catalogue_tag_normalize(spelling.label)
   )
   select *,count(*) over(partition by term)=1 as unique_term,
+    count(*) filter(where not marketplace_attribute) over(partition by term)=1 as unique_non_attribute,
     (tsvector_to_array(to_tsvector('pg_catalog.simple',split_part(term,' ',1))))[1] as first_word,
     phraseto_tsquery('pg_catalog.simple',term) as phrase
   from terms where term<>'';
@@ -336,7 +341,9 @@ begin
     from searchable s
     cross join lateral jsonb_array_elements_text(case when jsonb_typeof(s.labels)='array' then s.labels else '[]' end) label
   ), explicit_evidence as (
-    select s.entity_id,v.id,v.unique_term and v.structured as eligible
+    select s.entity_id,v.id,
+      v.structured and case when progress.content_type in ('marketplace','marketplace_collection')
+        then v.unique_term else v.unique_non_attribute and not v.marketplace_attribute end as eligible
     from structured_labels s join api_private.catalogue_tag_terms v on v.term=s.label
   ), matched as (
     select e.entity_id,e.id,bool_or(e.eligible) as eligible
