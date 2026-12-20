@@ -46,7 +46,7 @@ landmarks). Relations:
 |---|---|---|---|
 | `source-*` → `pipeline-*` stages | pg_cron + `admin_automations` | `ingestion_staging` → `commit_*_staging_batch` | Staging state machine, auto-pause after 3 failures |
 | `dedup_truth_sweep` | pg_cron daily | 12 merge cores | Open-pair unique index; rejected pairs remembered; reversible (`schema:1`) |
-| `run_dedup_review_autoapprove` | nightly | dedup queue ≥0.95 non-personality | Writes `status`, never a new status |
+| `run_dedup_review_autoapprove` | every few minutes (`dedup_review_autoapprove`) | open dedup pairs with confidence > 0.70; venues and events also need an auto-eligible identity signal, cities ≥ 0.95, personalities never | Writes `status`, never a new status |
 | `search_reindex_drain` | every minute | `search_documents` | Append-only queue |
 | Typesense sync | Worker cron `*/1` | `queer_guide_public_v1` | Lease + revision acknowledgement |
 | Typesense semantic sync | same cron | `queer_guide_semantic_v1` | Acknowledges applied revisions only |
@@ -73,20 +73,23 @@ source fetch → normalize → validate → dedup (Postgres, owns merges)
                                    ↘ Typesense typo pass (new, review-only)
 ```
 
-Confidence tiers already in use: ≥0.95 auto-merge (Postgres arms with a second
-signal), 0.5–0.95 review queue, refused pairs remembered as `rejected`.
+Confidence tiers already in use: the sweep auto-merges on a second signal; the
+review queue auto-approves above 0.70 except for venues, events, cities and
+personalities (see the table above); refused pairs are remembered as `rejected`.
+(This section said "≥0.95" until 2026-12-20. That was wrong, and it let 8
+Typesense organization pairs at 0.75 auto-merge.)
 
 The new Typesense pass adds candidates only:
 
 | Arm | Rule | Confidence |
 |---|---|---|
-| `despace` + near | same city, same despaced name, 0 < distance < 150 m | 0.85 |
-| `despace` | same city, same despaced name, no usable distance | 0.75 |
-| `typo` + near | name ≥ 8 chars, edit distance 1, < 150 m | 0.80 |
-| `typo` | as above, no usable distance | 0.65 |
+| `despace` + near | same city, same despaced name, 0 < distance < 150 m | 0.70 |
+| `despace` | same city, same despaced name, no usable distance | 0.65 |
+| `typo` + near | name ≥ 8 chars, edit distance 1, < 150 m; not a trailing-number branch | 0.60 |
+| `typo` | as above, no usable distance | 0.55 |
 | refused | other city, > 300 m apart, name < 4 chars, other type | — |
 
-All rows are capped at 0.85, below the 0.95 auto-approve bar. A distance of
+All rows are capped at 0.70, so `run_dedup_review_autoapprove` (which takes > 0.70) leaves them for a human. A distance of
 exactly 0 m is treated as unknown, because city-centroid placeholders share a
 point. Events are excluded: same-title events in one city are usually a
 recurring series.
