@@ -53,7 +53,7 @@ update public.venues v
        geocode_attempted = coalesce((p.ga)::boolean, v.geocode_attempted),
        enrichment_status = jsonb_set(v.enrichment_status, '{centroid_repair,state}', '"reverted"')
          || jsonb_build_object('centroid_repair_reverted', jsonb_build_object(
-              'at', now(), 'by', 'migration:99991797750243',
+              'at', now(), 'by', 'migration:99991797759266',
               'reason', 'city centre came from this venue (created by entity_location_fill)'))
   from fixed x
   left join prior p on p.source_id = x.venue_id
