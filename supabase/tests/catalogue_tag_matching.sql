@@ -22,9 +22,14 @@ declare
   negation_id uuid:=gen_random_uuid();
   subtitle_id uuid:=gen_random_uuid();
   after_divider_id uuid:=gen_random_uuid();
+  long_body_id uuid:=gen_random_uuid();
+  long_mention_id uuid:=gen_random_uuid();
+  body_programme_id uuid:=gen_random_uuid();
+  unrelated_programme_id uuid:=gen_random_uuid();
   guide_attribute_id uuid:=gen_random_uuid();
   product_attribute_id uuid:=gen_random_uuid();
   attribute_id uuid;
+  drag_id uuid;
   result jsonb;
 begin
   select t.* into strict term
@@ -34,6 +39,7 @@ begin
     and not exists (select 1 from api_private.catalogue_tag_terms other
       where other.id=t.id and numnode(other.phrase)=1)
   order by t.term limit 1;
+  select t.id into strict drag_id from api_private.catalogue_tag_vocabulary t where t.slug='drag';
   select t.id into strict attribute_id from api_private.catalogue_tag_terms t
   where t.marketplace_attribute and t.canonical_name and t.unique_term
   order by t.term limit 1;
@@ -48,17 +54,22 @@ begin
     ('guide',negation_id,'Visitor guide',null,'This guide does not focus on '||term.term||'.','[]'),
     ('guide',subtitle_id,term.term||': an introduction',null,null,'[]'),
     ('guide',after_divider_id,'Film roundup: '||term.term,null,null,'[]'),
+    ('guide',long_body_id,'Visitor notes',null,repeat('filler word ',18000)||'. This guide examines '||term.term||'.','[]'),
+    ('guide',long_mention_id,'Other reading',null,repeat('filler word ',18000)||'. A different guide mentions '||term.term||'.','[]'),
     ('guide',guide_attribute_id,'Neighbourhood guide',null,null,jsonb_build_array(attribute_id)),
+    ('event',body_programme_id,'Saturday programme',null,'Doors open at seven. Join us for a drag show with local performers.','[]'),
+    ('event',unrelated_programme_id,'Saturday talks',null,'A drag show is happening next door. Our programme features talks.','[]'),
     ('marketplace',product_attribute_id,'Marketplace item',null,null,jsonb_build_array(attribute_id));
 
-  update api_private.catalogue_tag_progress set cursor=null where content_type in ('guide','marketplace');
-  result:=api_private.check_catalogue_tags('guide',9,true);
-  if (result->>'scanned')::int<>9 or exists(
+  update api_private.catalogue_tag_progress set cursor=null where content_type in ('event','guide','marketplace');
+  result:=api_private.check_catalogue_tags('guide',11,true);
+  if (result->>'scanned')::int<>11 or exists(
     select 1 from api_private.catalogue_tag_checks
-    where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id,subtitle_id,after_divider_id,guide_attribute_id)
+    where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id,subtitle_id,after_divider_id,long_body_id,long_mention_id,guide_attribute_id)
   ) then raise exception 'Dry-run counts or side effects changed: %',result; end if;
 
-  perform api_private.check_catalogue_tags('guide',9,false);
+  perform api_private.check_catalogue_tags('guide',11,false);
+  perform api_private.check_catalogue_tags('event',2,false);
   perform api_private.check_catalogue_tags('marketplace',1,false);
   if not exists(select 1 from api_private.catalogue_tag_checks where entity_id=heading_id
     and linked_tags @> array[term.id::uuid])
@@ -70,6 +81,14 @@ begin
       and linked_tags @> array[term.id::uuid])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=after_divider_id
       and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=long_body_id
+      and rules_version=3 and candidates @> array[term.id::uuid] and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=long_mention_id
+      and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=body_programme_id
+      and linked_tags @> array[drag_id])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=unrelated_programme_id
+      and candidates @> array[drag_id] and not linked_tags @> array[drag_id])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=incidental_id
       and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
     or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=negation_id
