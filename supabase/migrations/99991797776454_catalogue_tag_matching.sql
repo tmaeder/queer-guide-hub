@@ -91,15 +91,18 @@ union all
 select 'topic_hub',h.id,h.title,h.slug,h.description,to_jsonb(coalesce(h.tag_cluster,'{}'::text[]))
 from public.topic_hubs h where h.is_published and not h.adult
 union all
-select 'tour_departure',t.id,t.title,null,concat_ws(E'\n\n',t.summary,t.description),'[]'::jsonb
+select 'tour_departure',t.id,t.title,null,concat_ws(E'\n\n',t.summary,t.description),
+  jsonb_build_array(t.tour_type,t.audience)
 from public.tour_departures t left join public.events e on e.id=t.event_id
 where t.published and (t.event_id is null or (e.is_public and not e.safety_gated
   and e.duplicate_of_id is null and e.review_status in ('approved','auto')))
 union all
-select 'competition',c.id,c.name,c.slug,null,'[]'::jsonb from public.competitions c
+select 'competition',c.id,c.name,c.slug,null,jsonb_build_array(c.kind,c.format,c.category)
+from public.competitions c
 union all
-select 'competition_edition',c.id,c.title,c.slug,null,'[]'::jsonb
-from public.competition_editions c where c.seo_indexable and c.duplicate_of_id is null
+select 'competition_edition',c.id,c.title,c.slug,null,jsonb_build_array(parent.kind,parent.format,parent.category)
+from public.competition_editions c join public.competitions parent on parent.id=c.competition_id
+where c.seo_indexable and c.duplicate_of_id is null
 union all
 select 'marketplace_collection',c.id,c.title,c.slug,c.subtitle,'[]'::jsonb
 from public.marketplace_collections c where c.status='published' and c.published_at<=now()
@@ -120,7 +123,9 @@ select 'cultural_variant',v.id,v.label,n.slug,null,'[]'::jsonb
 from public.cultural_variants v join public.cultural_nodes n on n.id=v.node_id
 where v.status='published' and n.status='published'
 union all
-select 'brand',b.id,b.display_name,b.slug,b.story,'[]'::jsonb
+select 'brand',b.id,b.display_name,b.slug,b.story,
+  case when b.ownership_review_status='verified' then to_jsonb(coalesce(b.ownership_tags,'{}'::text[]))
+    else '[]'::jsonb end
 from public.marketplace_brands b where b.status='approved' and b.publication_status='published'
 union all
 select 'podcast',n.id,n.name,n.slug,n.description,'[]'::jsonb
@@ -130,7 +135,7 @@ select 'place',p.id,p.name,p.slug,p.description,'[]'::jsonb
 from public.geo_places p where not p.safety_gated and p.duplicate_of_id is null
   and p.seo_indexable and p.place_type not in ('city','country','village','landmark')
 union all
-select 'knowledge_entry',k.id,k.name,k.slug,k.description,'[]'::jsonb
+select 'knowledge_entry',k.id,k.name,k.slug,k.description,jsonb_build_array(k.category)
 from public.knowledge_base k where k.is_active
 union all
 select 'community_post',p.id,coalesce(p.link_title,''),null,concat_ws(E'\n\n',p.content,p.link_description),'[]'::jsonb
@@ -150,7 +155,7 @@ $fn$;
 
 create view api_private.catalogue_tag_vocabulary as
 select t.id,t.slug,t.entity_kind,t.is_adult,t.is_sensitive,t.enrichment_status,t.name,
-  t.deprecated_at,t.publication_role,t.name_i18n
+  t.deprecated_at,t.publication_role,t.name_i18n,t.canonical_entity_type,t.canonical_entity_id
 from public.unified_tags t
 where t.status='active' and t.merged_into_id is null and t.deprecated_at is null;
 
@@ -326,13 +331,13 @@ begin
     from searchable s
     cross join lateral regexp_matches(coalesce(s.source_body,''),
       '<h[1-4][^>]*>([^<]+)</h[1-4]>|^[[:blank:]]*#{1,6}[[:blank:]]+([^\n]+)', 'gim') section
-    where progress.content_type in ('cms_page','cultural_node','guide','milestone','news','news_story','topic_hub')
+    where progress.content_type in ('cms_page','cultural_node','guide','milestone','news','news_story','topic_cluster','topic_hub')
     union all
     select s.entity_id,api_private.catalogue_tag_normalize(topic[1])
     from searchable s
     cross join lateral regexp_matches(coalesce(s.source_body,''),
       '(?:^|[.\n])[[:blank:]]*(?:this (?:guide|article|event|exhibition|course|film) (?:covers|explores|focuses on|is about|is dedicated to)|(?:theme|topic):)[[:blank:]]+([^.,;!?\n<]+)', 'gi') topic
-    where progress.content_type in ('cms_page','cultural_node','event','guide','milestone','news','news_story','topic_hub')
+    where progress.content_type in ('cms_page','cultural_node','event','guide','milestone','news','news_story','topic_cluster','topic_hub')
   ), heading_evidence as (
     select s.entity_id,v.id,v.unique_term and v.canonical_name and v.headline_eligible and strpos(v.term,' ')>0 as eligible
     from editorial_headings s join api_private.catalogue_tag_terms v on v.term=s.label
@@ -345,9 +350,17 @@ begin
       v.structured and case when progress.content_type in ('marketplace','marketplace_collection')
         then v.unique_term else v.unique_non_attribute and not v.marketplace_attribute end as eligible
     from structured_labels s join api_private.catalogue_tag_terms v on v.term=s.label
+  ), identity_evidence as (
+    select d.entity_id,v.id,true as eligible
+    from docs d join api_private.catalogue_tag_vocabulary v on v.canonical_entity_id=d.entity_id
+      and v.canonical_entity_type=case d.content_type when 'queer_village' then 'village' else d.content_type end
+    where v.publication_role='entity_redirect'
   ), matched as (
     select e.entity_id,e.id,bool_or(e.eligible) as eligible
-    from (select * from written_evidence union all select * from explicit_evidence union all select * from heading_evidence) e
+    from (
+      select * from written_evidence union all select * from explicit_evidence
+      union all select * from heading_evidence union all select * from identity_evidence
+    ) e
     where progress.content_type<>'tag' or e.entity_id<>e.id
     group by e.entity_id,e.id
   ), resolved as (
