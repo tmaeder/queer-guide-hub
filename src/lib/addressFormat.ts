@@ -11,8 +11,10 @@
  * The ordering rules per country ("Konradstrasse 1 / 8005 Zürich" against
  * "1410 14th St NW / Washington, DC 20005") come from OpenCage's
  * address-formatting templates through @fragaria/address-formatter, which
- * covers every country. Hand-written rules covered a handful and drifted
- * (mapbox-geocoding/photon.ts keeps its own NUMBER_FIRST list).
+ * covers every country. Hand-written rules covered a handful and drifted, so
+ * the parser (src/lib/addressParse.ts) and the geocoder labels
+ * (supabase/functions/_shared/street-number-order.ts, generated) take the
+ * street/number order from here too: see streetNumberOrder below.
  *
  * Used by the venue page, its JSON-LD and the crawler HTML in
  * functions/_lib/detail.ts, so all three print the same address. The SPA
@@ -115,4 +117,37 @@ function runFormatter(input: Record<string, string | undefined>): string[] {
     // back to the free text.
     return [];
   }
+}
+
+export type StreetNumberOrder = 'number_first' | 'number_last';
+
+const PROBE_STREET = 'Probe Road';
+const PROBE_NUMBER = '987';
+const orderCache = new Map<string, StreetNumberOrder | null>();
+
+/**
+ * Whether the country writes the house number before or after the street,
+ * read off the same templates that print the address. Probes the formatter
+ * with a fixed street and number and looks where the number lands:
+ *   "987 Probe Road", "987, Probe Road"      -> number_first
+ *   "Probe Road 987", "Probe Road, 987",
+ *   "Probe Road 987." (HU)                     -> number_last
+ * Anything else (the template drops the number or the street, or adds parts)
+ * returns null: the country has no street/number line we can rely on.
+ */
+export function streetNumberOrder(
+  countryCode: string | null | undefined,
+): StreetNumberOrder | null {
+  const cc = normalizeCountryCode(countryCode);
+  if (!cc) return null;
+  const cached = orderCache.get(cc);
+  if (cached !== undefined) return cached;
+  const line =
+    runFormatter({ road: PROBE_STREET, houseNumber: PROBE_NUMBER, countryCode: cc })[0] ?? '';
+  let order: StreetNumberOrder | null = null;
+  if (line === `${PROBE_NUMBER} ${PROBE_STREET}` || line === `${PROBE_NUMBER}, ${PROBE_STREET}`)
+    order = 'number_first';
+  else if (/^Probe Road,? 987\.?$/.test(line)) order = 'number_last';
+  orderCache.set(cc, order);
+  return order;
 }
