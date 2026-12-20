@@ -19,7 +19,7 @@
 import { getCorsHeaders, getServiceClient, requireInternalOrAdmin, jsonResponse } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker.ts'
-import { loadAmenityVocabulary, normalizeVenueAmenities, type AmenityVocab } from '../_shared/amenity-normalize.ts'
+import { detectVenueDescriptionAmenities, loadAmenityVocabulary, normalizeVenueAmenities, type AmenityVocab } from '../_shared/amenity-normalize.ts'
 import { extractVenueAmenitiesFromText } from '../_shared/ai-enrichment.ts'
 import { loadReviewQueueGuard } from '../_shared/review-queue-guard.ts'
 
@@ -224,12 +224,14 @@ Deno.serve(async (req: Request) => {
         { amenities: v.amenities, tags: v.tags, description: v.description, category: v.category },
         vocab,
       )
-      let nextAmenities = ex.amenities
+      const describedAmenities = detectVenueDescriptionAmenities(v.description, v.category, vocab)
+      let nextAmenities = uniqSorted(ex.amenities, describedAmenities)
       let nextAccessibility = uniqSorted(v.accessibility_attributes, ex.accessibility)
       const nextTags = uniqSorted(v.tags, ex.queerTags)
       let verified = false
       const provenance: Array<{ field: string; source: string; value: string[]; confidence: number }> = [
         { field: 'amenities', source: 'existing', value: ex.amenities, confidence: 0.95 },
+        { field: 'amenities', source: 'description', value: describedAmenities, confidence: 0.9 },
       ]
 
       // --- Source 2: places (deferred, auto-apply) ---
@@ -308,7 +310,8 @@ Deno.serve(async (req: Request) => {
         }
         if (verified) update.amenities_verified = true
         if (gatedProposals.length) update.needs_attention = true
-        await supabase.from('venues').update(update).eq('id', v.id)
+        const { error: updateError } = await supabase.from('venues').update(update).eq('id', v.id)
+        if (updateError) throw updateError
 
         // Provenance (idempotent on venue_id,field,source).
         for (const p of provenance) {
