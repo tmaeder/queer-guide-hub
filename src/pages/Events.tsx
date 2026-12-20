@@ -283,6 +283,7 @@ const Events = () => {
             totalCount={totalCount}
             autoLocationLabel={f.autoLocationLabel}
             emptyAutoCity={f.worldwideBecauseEmpty}
+            reserveNoteLines={f.isAutoCityOnly || !!f.worldwideBecauseEmpty}
             cities={f.cities}
             onShowWorldwide={() => {
               f.setCities([]);
