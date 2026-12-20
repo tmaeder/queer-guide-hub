@@ -43,7 +43,7 @@ import { firecrawlScrape, firecrawlPage } from '../_shared/firecrawl.ts'
 import {
   type AgendaEvent, type AgendaFeed, type AgendaVenue, type LlmEventRow,
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
-  listingLinks, listingPageUrl, placeToAgendaVenue,
+  listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
@@ -430,12 +430,15 @@ async function stageBulk(
   }
   const ids = [...rows.keys()]
   const existing = new Map<string, { id: string; normalized_data: unknown; disposition: string }>()
-  for (let i = 0; i < ids.length; i += 150) {
+  // Chunked by encoded length, not count: ids can be whole URLs (jsonld_links
+  // keys qmeet screenings as url#start), and 150 of those overflow the URL
+  // PostgREST accepts.
+  for (const chunk of chunkByEncodedLength(ids, 150, 6_000)) {
     const { data, error } = await supabase
       .from('ingestion_staging')
       .select('id, source_entity_id, normalized_data, disposition, created_at')
       .eq('source_name', adapter.name)
-      .in('source_entity_id', ids.slice(i, i + 150))
+      .in('source_entity_id', chunk)
       .order('created_at', { ascending: true })
     if (error) throw new Error(`staging lookup failed: ${error.message}`)
     // Ascending, so the newest row per id wins.
