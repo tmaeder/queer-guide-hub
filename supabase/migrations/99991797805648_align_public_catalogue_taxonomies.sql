@@ -67,3 +67,35 @@ $group$;
 update public.marketplace_listings
 set subcategory_group='lubes',department=public.marketplace_department_for_group('lubes')
 where subcategory_group='lubricants' and status='active' and archived_at is null and duplicate_of_id is null;
+
+-- Bookmarked and managed marketplace chips keep their stable keys across tag merges.
+do $browse$
+declare
+  definition text:=pg_get_functiondef('api_private.marketplace_browse_page(jsonb,jsonb,text,integer,integer)'::regprocedure);
+  code_definition text:=regexp_replace(pg_get_functiondef('api_private.marketplace_browse_page(jsonb,jsonb,text,integer,integer)'::regprocedure),
+    '--[^'||chr(10)||']*','','g');
+  anchor constant text:='    JOIN public.unified_tags t ON t.slug = ANY (g.slugs) AND t.status = ''active''';
+begin
+  if strpos(code_definition,anchor)=0 then raise exception 'Marketplace tag lookup changed'; end if;
+  execute replace(definition,anchor,$tags$    CROSS JOIN LATERAL unnest(g.slugs) requested(slug)
+    CROSS JOIN LATERAL public.resolve_tag_slug(requested.slug) t$tags$);
+end
+$browse$;
+
+-- Normalize exact public flag article references through the existing tag redirects.
+with flag_references as (
+  select t.id,t.metadata,(select r.slug from public.resolve_tag_slug(t.metadata->>'flagTagSlug') r) as flag_slug,
+    coalesce((
+      select jsonb_agg(coalesce(r.slug,d.slug) order by d.position)
+      from jsonb_array_elements_text(coalesce(t.metadata->'identityTagSlugs','[]'::jsonb))
+        with ordinality d(slug,position)
+      left join lateral public.resolve_tag_slug(d.slug) r on true
+    ),'[]'::jsonb) as identities
+  from public.taxonomy_terms t where t.taxonomy='pride_flag' and t.is_active
+), corrected as (
+  select id,metadata||case when flag_slug is not null then jsonb_build_object('flagTagSlug',flag_slug) else '{}'::jsonb end
+    ||case when metadata?'identityTagSlugs' then jsonb_build_object('identityTagSlugs',identities) else '{}'::jsonb end as metadata
+  from flag_references
+)
+update public.taxonomy_terms t set metadata=c.metadata from corrected c
+where t.id=c.id and t.metadata is distinct from c.metadata;
