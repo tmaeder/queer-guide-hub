@@ -6,6 +6,7 @@ import { citySlugs, cityRecords, getPage, SOURCE_ORIGIN } from './parse.ts'
 import { normalize, type StagedRecord } from './normalize.ts'
 
 const PIPELINE = 'lavenderatlas-weekly-sync'
+const COMMIT_BATCH_BUDGET_MS = 40_000
 const finiteInt = (n: unknown, fallback: number, max: number) => typeof n === 'number' && Number.isInteger(n) && n >= 1 ? Math.min(n, max) : fallback
 const key = (v: unknown) => String(v ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 type Client = ReturnType<typeof getServiceClient>
@@ -139,9 +140,15 @@ Deno.serve(withErrorReporting('source-lavenderatlas', async req => {
     } else if (action === 'deduplicate') items = await deduplicate(client, runId!, target, limit)
     else if (action === 'review') items = Number(await rpc(client, 'gate_lavenderatlas_batch', { p_run: runId, p_target: target, p_limit: limit }))
     else {
-      const result = await rpc(client, 'commit_lavenderatlas_batch', { p_run: runId, p_target: target, p_limit: limit })
-      if (result.items_failed) throw new Error(`Scoped commit failed for ${result.items_failed} records; see ingestion audit`)
-      items = result.items_processed
+      // Each row gets its own database statement budget. A timed-out row
+      // rolls back without undoing earlier commits in this continuation.
+      const started = performance.now()
+      while (items < limit && performance.now() - started < COMMIT_BATCH_BUDGET_MS) {
+        const result = await rpc(client, 'commit_lavenderatlas_batch', { p_run: runId, p_target: target, p_limit: 1 })
+        if (result.items_failed) throw new Error(`Scoped commit failed for ${result.items_failed} records; see ingestion audit`)
+        if (!result.items_processed) break
+        items += result.items_processed
+      }
     }
     const left = await remaining(client, runId!, target, action)
     if (left > 0 && items === 0) throw new Error(`${action} made no progress with ${left} eligible records`)
