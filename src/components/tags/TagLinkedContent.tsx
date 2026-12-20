@@ -22,7 +22,11 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { useTagContent, type TagContentResult } from '@/hooks/useTagContent';
+import {
+  useCatalogueKnowledgeLinks,
+  useTagContent,
+  type TagContentResult,
+} from '@/hooks/useTagContent';
 import { SingleSection } from '@/components/transit/SinglePage';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { TagShopRail } from '@/components/tags/TagShopRail';
@@ -31,9 +35,34 @@ import { Roster } from '@/components/transit/Roster';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { formatCount, previewCount } from '@/lib/previewCount';
+import { detailHref, type EntityRef } from '@/lib/searchRoutes';
 
 /** Preview size per section; the full set is one search link away. */
 const PREVIEW = 6;
+
+function catalogueHref(ref: EntityRef): string | null {
+  const slug = ref.slug ? encodeURIComponent(ref.slug) : null;
+  switch (ref.type) {
+    case 'observance':
+      return slug ? `/days/${slug}` : null;
+    case 'news_story':
+      return slug ? `/news/story/${slug}` : null;
+    case 'marketplace_collection':
+      return slug ? `/marketplace/collection/${slug}` : null;
+    case 'brand':
+      return slug ? `/marketplace/brands/${slug}` : null;
+    case 'podcast':
+      return slug ? `/podcasts/${slug}` : null;
+    case 'place':
+      return slug ? `/place/${slug}` : null;
+    case 'cultural_variant':
+      return slug ? `/culture#${slug}` : null;
+    case 'tour_departure':
+      return ref.id ? `/events/tours/${ref.id}` : null;
+    default:
+      return detailHref(ref);
+  }
+}
 
 /**
  * P2-8 — rank news by relevance to the tag. Articles whose title or excerpt
@@ -132,6 +161,7 @@ export function TagLinkedContent({
       : t('tags.detail.itemCount', '{{count}} items', { count: c.total });
   };
   const { data, isLoading } = useTagContent(tagId, tagName);
+  const { data: knowledgeLinks } = useCatalogueKnowledgeLinks(tagId);
 
   if (isLoading) {
     return (
@@ -153,6 +183,19 @@ export function TagLinkedContent({
   const marketplace = data.marketplace ?? [];
   const villages = data.queer_villages ?? [];
   const news = rankNewsByRelevance(data.news, tagName);
+  const alreadyLinked = new Set([
+    ...venues.slice(0, PREVIEW).map(({ id }) => id),
+    ...events.slice(0, PREVIEW).map(({ id }) => id),
+    ...news.slice(0, PREVIEW).map(({ id }) => id),
+    ...[organizations, personalities, villages, marketplace, groups].flat().map(({ id }) => id),
+  ]);
+  const catalogue = (knowledgeLinks ?? []).flatMap(
+    ({ content_type: type, entity_id: id, title, slug }) => {
+      if (alreadyLinked.has(id)) return [];
+      const href = catalogueHref({ type, id, title, slug });
+      return href ? [{ type, id, title, href }] : [];
+    },
+  );
 
   return (
     <>
@@ -342,6 +385,15 @@ export function TagLinkedContent({
                 description={g.description}
                 href={`/meet/groups/${g.id}`}
               />
+            ))}
+          </div>
+        </SingleSection>
+      )}
+      {catalogue.length > 0 && (
+        <SingleSection id="catalogue" title={t('tags.detail.relatedCatalogue', 'Related content')}>
+          <div className={GRID}>
+            {catalogue.slice(0, PREVIEW).map(({ type, id, title, href }) => (
+              <NestedEntityCard key={`${type}:${id}`} type={type} name={title} href={href} />
             ))}
           </div>
         </SingleSection>
