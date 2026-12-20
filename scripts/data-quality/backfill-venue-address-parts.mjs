@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { parseAddress } from '../../src/lib/addressParse.ts';
 
 const PROJECT = 'xqeacpakadqfxjxjcewc';
-const PARSER_VERSION = 'address-parse@1';
+const PARSER_VERSION = 'address-parse@2';
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const LIMIT = args.includes('--limit') ? Number(args[args.indexOf('--limit') + 1]) : Infinity;
