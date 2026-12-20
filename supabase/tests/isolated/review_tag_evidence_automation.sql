@@ -1570,4 +1570,14 @@ begin
  assert api_private.literal_tag_excerpt('event','sex-swing','Dance party','A comic slings jokes.') is null;
 end $direct_evidence$;
 
+
+\ir ../../migrations/99991797769963_ignore_care_instructions_in_tag_negation.sql
+do $care_instructions$
+begin
+ assert exists (select 1 from public.entity_tag_candidates('event','Gear night',
+   'Learn to dress without damaging your rubber gear.','https://example.com/event') where slug='rubber' and auto_apply);
+ assert not exists (select 1 from public.entity_tag_candidates('event','Gear night',
+   'There is no rubber gear.','https://example.com/event') where slug='rubber' and auto_apply);
+end $care_instructions$;
+
 rollback;
