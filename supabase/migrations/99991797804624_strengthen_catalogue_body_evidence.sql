@@ -2,6 +2,9 @@
 --
 -- Check complete catalogue bodies and recognize explicit programme evidence.
 
+-- Lock the progress rows before view changes, in the order used by the scanner.
+update api_private.catalogue_tag_progress set cursor=null,last_batch_at=null,sweep_completed_at=null;
+
 do $sources$
 declare
   search_definition text:=pg_get_viewdef('api_private.catalogue_search_tag_documents'::regclass,true);
@@ -28,7 +31,7 @@ declare
         from public.milestones m where m.id=d.entity_id)
       when 'organization' then (select concat_ws(E'\n\n',o.description,o.editorial_hook,o.editorial_long,o.eligibility,
         api_private.catalogue_tag_translations(o.description_i18n)) from public.organizations o where o.id=d.entity_id)
-      when 'personality' then (select concat_ws(E'\n\n',p.description,p.bio,p.lgbti_details,
+      when 'personality' then (select concat_ws(E'\n\n',p.description,p.bio,
         api_private.catalogue_tag_translations(p.description_i18n)) from public.personalities p where p.id=d.entity_id)
       when 'queer_village' then (select concat_ws(E'\n\n',v.description,v.history,v.editorial_hook,v.best_time_to_visit,
         api_private.catalogue_tag_translations(v.description_i18n)) from public.queer_villages v where v.id=d.entity_id)
@@ -44,8 +47,6 @@ begin
     or strpos(catalogue_definition,collection_anchor)=0 or strpos(catalogue_definition,tour_anchor)=0
     or strpos(catalogue_definition,place_anchor)=0 or strpos(catalogue_definition,variant_anchor)=0
   then raise exception 'Catalogue prose source definitions changed'; end if;
-  execute 'create or replace view api_private.catalogue_search_tag_documents as '||
-    replace(search_definition,search_anchor,search_body);
   catalogue_definition:=replace(catalogue_definition,collection_anchor,$body$
     concat_ws(E'\n\n',c.subtitle,c.editor_blurb) AS body$body$);
   catalogue_definition:=replace(catalogue_definition,tour_anchor,$body$t.summary,t.description,t.schedule_note,
@@ -55,35 +56,38 @@ begin
   catalogue_definition:=replace(catalogue_definition,variant_anchor,$body$n.slug,
     api_private.catalogue_tag_translations(v.label_i18n) AS body$body$);
   execute 'create or replace view api_private.catalogue_tag_documents as '||catalogue_definition;
+  execute 'create or replace view api_private.catalogue_search_tag_documents as '||
+    replace(search_definition,search_anchor,search_body);
 end
 $sources$;
 
--- Match normalized prose beyond PostgreSQL's per-vector position limit.
--- Adjacent chunks overlap so phrases survive both word and chunk boundaries.
-create function api_private.catalogue_tag_body_vectors(p_body text)
-returns setof tsvector
+create or replace view api_private.catalogue_event_tag_documents as
+select 'event'::text as content_type,e.id as entity_id,e.title,e.slug,
+  concat_ws(E'\n\n',e.description,e.admission_rules,e.dress_code,e.accessibility_notes,
+    api_private.catalogue_tag_translations(e.title_i18n),api_private.catalogue_tag_translations(e.description_i18n)) as body,
+  to_jsonb(coalesce(e.tags,'{}'::text[])||coalesce(e.target_groups::text[],'{}'::text[])
+    ||coalesce(e.pride_subtypes::text[],'{}'::text[])) as labels
+from public.events e where e.is_public and not e.safety_gated and e.duplicate_of_id is null
+  and e.review_status in ('approved','auto') and e.status in ('active','unconfirmed','completed');
+
+-- Use normalized text for whole phrases. A tsvector limits both the total
+-- positions and positions stored per word in a long document.
+create function api_private.catalogue_tag_body_text(p_body text)
+returns text
 language sql immutable parallel safe set search_path='' as $fn$
-  with normalized as materialized (
-    select api_private.catalogue_tag_normalize(replace(translate(
+  select api_private.catalogue_tag_normalize(replace(translate(
+    regexp_replace(
       regexp_replace(
-        regexp_replace(
-          regexp_replace(coalesce(p_body,''),'(?:https?://|www[.])[^[:space:]<>]+',' ','gi'),
-          '</(p|li|div|h[1-6])[^>]*>|<br[^>]*>',' | ','gi'),
-        '<[^>]+>',' ','g'),
-      E'.!?;\n\r','||||||'),'|',' catalogueparagraphboundary ')) as body
-  )
-  select to_tsvector('pg_catalog.simple',n.body)
-  from normalized n where char_length(n.body)<=30000
-  union all
-  select to_tsvector('pg_catalog.simple',array_to_string(long.words[chunk.first:chunk.first+8127],' '))
-  from (
-    select string_to_array(n.body,' ') as words
-    from normalized n where char_length(n.body)>30000
-  ) long
-  cross join lateral generate_series(1,cardinality(long.words),8000) chunk(first)
+        regexp_replace(coalesce(p_body,''),'(?:https?://|www[.])[^[:space:]<>]+',' ','gi'),
+        '</(p|li|div|h[1-6])[^>]*>|<br[^>]*>',' | ','gi'),
+      '<[^>]+>',' ','g'),
+    E'.!?;\n\r','||||||'),'|',' catalogueparagraphboundary '))
 $fn$;
 
-revoke all on function api_private.catalogue_tag_body_vectors(text) from public,anon,authenticated;
+revoke all on function api_private.catalogue_tag_body_text(text) from public,anon,authenticated;
+
+create index catalogue_tag_terms_lexical_first_word
+  on api_private.catalogue_tag_terms(split_part(term,' ',1));
 
 do $patch$
 declare
@@ -96,7 +100,9 @@ declare
         '|',' catalogueparagraphboundary ')) as body_vector
 $old$;
   words_anchor constant text:='    from tokenized s cross join lateral unnest(tsvector_to_array(s.title_vector||s.body_vector)) w(word)';
-  match_anchor constant text:='or s.body_vector @@ v.phrase';
+  title_vector_anchor constant text:='to_tsvector(''pg_catalog.simple'',s.heading) as title_vector,';
+  shortlist_anchor constant text:='v.first_word=w.word';
+  match_anchor constant text:='numnode(v.phrase)=1 or s.title_vector @@ v.phrase or s.body_vector @@ v.phrase';
   topic_anchor constant text:=$old$(?:^|[.\n])[[:blank:]]*(?:this (?:guide|article|event|exhibition|course|film) (?:covers|explores|focuses on|is about|is dedicated to)|(?:theme|topic):)$old$;
   topic_replacement constant text:=$new$(?:^|[.!?\r\n>])[[:blank:]]*(?:this (?:guide|article|event|exhibition|course|film|festival|episode|podcast|programme|program|workshop|panel|profile|essay|resource|tour|edition|collection) (?:covers|explores|examines|focuses on|is about|is dedicated to)|(?:theme|topic|focus):|(?:dieser (?:artikel|leitfaden)|diese (?:veranstaltung|folge)) (?:behandelt|handelt von)|(?:cet article|ce guide|cet événement|cet épisode) (?:porte sur|explore|se concentre sur)|(?:este artículo|esta guía|este evento|este episodio) (?:trata sobre|explora|se centra en))$new$;
   topic_start constant text:=$old$    union all
@@ -131,6 +137,7 @@ $old$;
 $new$;
 begin
   if strpos(code_definition,body_anchor)=0 or strpos(code_definition,words_anchor)=0
+    or strpos(code_definition,title_vector_anchor)=0 or strpos(code_definition,shortlist_anchor)=0
     or strpos(code_definition,match_anchor)=0 or strpos(code_definition,topic_anchor)=0
     or strpos(code_definition,topic_start)=0 or strpos(code_definition,topic_scope)=0
     or strpos(code_definition,'  ), structured_labels as materialized (')=0
@@ -139,19 +146,16 @@ begin
     or strpos(code_definition,'r.candidates,r.linked_tags,2')=0
   then raise exception 'Catalogue body evidence definition changed'; end if;
 
+  definition:=replace(definition,title_vector_anchor,''' ''||s.heading||'' '' as title_text,');
   definition:=replace(definition,body_anchor,$new$
-      array(select * from api_private.catalogue_tag_body_vectors(s.source_body)) as body_vectors
+      ' '||api_private.catalogue_tag_body_text(s.source_body)||' ' as body_text
 $new$);
   definition:=replace(definition,words_anchor,$new$    from tokenized s cross join lateral (
-      select word from unnest(tsvector_to_array(s.title_vector)) as title_words(word)
-      union
-      select word from unnest(s.body_vectors) as chunks(vector)
-      cross join lateral unnest(tsvector_to_array(chunks.vector)) as body_words(word)
+      select distinct word from string_to_table(s.title_text||s.body_text,' ') t(word) where word<>''
     ) w$new$);
-  definition:=replace(definition,match_anchor,$new$or s.body_vectors[1] @@ v.phrase
-      or (cardinality(s.body_vectors)>1 and exists (
-        select 1 from unnest(s.body_vectors[2:]) as chunks(vector) where chunks.vector @@ v.phrase
-      ))$new$);
+  definition:=replace(definition,shortlist_anchor,'split_part(v.term,'' '',1)=w.word');
+  definition:=replace(definition,match_anchor,$new$strpos(v.term,' ')=0
+      or strpos(s.title_text,' '||v.term||' ')>0 or strpos(s.body_text,' '||v.term||' ')>0$new$);
   definition:=replace(definition,topic_anchor,topic_replacement);
   definition:=replace(definition,topic_start,$new$  ), body_topics as materialized (
     select s.entity_id,api_private.catalogue_tag_normalize(topic[1]) as label
@@ -165,5 +169,3 @@ $new$);
   execute definition;
 end
 $patch$;
-
-update api_private.catalogue_tag_progress set cursor=null,last_batch_at=null,sweep_completed_at=null;

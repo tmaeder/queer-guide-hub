@@ -55,7 +55,8 @@ begin
     ('guide',subtitle_id,term.term||': an introduction',null,null,'[]'),
     ('guide',after_divider_id,'Film roundup: '||term.term,null,null,'[]'),
     ('guide',long_body_id,'Visitor notes',null,repeat('filler word ',18000)||'. This guide examines '||term.term||'.','[]'),
-    ('guide',long_mention_id,'Other reading',null,repeat('filler word ',18000)||'. A different guide mentions '||term.term||'.','[]'),
+    ('guide',long_mention_id,'Other reading',null,repeat(split_part(term.term,' ',1)||' filler ',18000)
+      ||'. A different guide mentions '||term.term||'.','[]'),
     ('guide',guide_attribute_id,'Neighbourhood guide',null,null,jsonb_build_array(attribute_id)),
     ('event',body_programme_id,'Saturday programme',null,'Doors open at seven. Join us for a drag show with local performers.','[]'),
     ('event',unrelated_programme_id,'Saturday talks',null,'A drag show is happening next door. Our programme features talks.','[]'),
