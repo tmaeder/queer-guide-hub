@@ -529,6 +529,25 @@ export function listingLinks(html: string, pageUrl: string, pattern: string): st
   return [...out]
 }
 
+/**
+ * Split values into chunks of at most `maxCount` items whose URL-encoded
+ * lengths (plus a separator each) stay within `maxChars`, for PostgREST
+ * `in.(...)` filters. A single value longer than the budget gets its own chunk.
+ */
+export function chunkByEncodedLength(values: string[], maxCount: number, maxChars: number): string[][] {
+  const out: string[][] = []
+  let cur: string[] = []
+  let len = 0
+  for (const v of values) {
+    const n = encodeURIComponent(v).length + 3
+    if (cur.length && (cur.length >= maxCount || len + n > maxChars)) { out.push(cur); cur = []; len = 0 }
+    cur.push(v)
+    len += n
+  }
+  if (cur.length) out.push(cur)
+  return out
+}
+
 /** Listing page n (1-based) of a paginated listing; page 1 is the feed URL itself. */
 export function listingPageUrl(feedUrl: string, param: string, n: number): string {
   const u = new URL(feedUrl)
