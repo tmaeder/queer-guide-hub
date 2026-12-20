@@ -16,7 +16,7 @@
 
 do $$
 begin
-  perform set_config('app.actor', 'migration:99991797756786_zipolite_timezone', true);
+  perform set_config('app.actor', 'migration:99991797762506_zipolite_timezone', true);
 
   update public.cities
      set timezone = 'America/Mexico_City'
