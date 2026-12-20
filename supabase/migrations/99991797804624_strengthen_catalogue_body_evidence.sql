@@ -5,11 +5,23 @@
 -- Lock the progress rows before view changes, in the order used by the scanner.
 update api_private.catalogue_tag_progress set cursor=null,last_batch_at=null,sweep_completed_at=null;
 
+create function api_private.catalogue_hotel_amenity_slug(p_value text)
+returns text language sql immutable parallel safe set search_path='' as $fn$
+  select case p_value
+    when 'clothing-optional-accepted' then 'clothing-optional'
+    when 'clothing optional accepted' then 'clothing-optional'
+    when 'wi-fi' then 'wifi'
+    when 'free wifi' then 'wifi'
+    else p_value end
+$fn$;
+revoke all on function api_private.catalogue_hotel_amenity_slug(text) from public,anon,authenticated;
+
 do $sources$
 declare
   search_definition text:=pg_get_viewdef('api_private.catalogue_search_tag_documents'::regclass,true);
   catalogue_definition text:=pg_get_viewdef('api_private.catalogue_tag_documents'::regclass,true);
   search_anchor constant text:='d.description, g.intro_md, g.route_notes_md, t.long_description';
+  labels_anchor constant text:='END AS labels';
   search_body constant text:=$body$d.description, g.intro_md, g.route_notes_md, t.long_description,
     case d.entity_type
       when 'city' then (select concat_ws(E'\n\n',c.description,c.editorial_hook,c.best_time_to_visit,c.local_customs,
@@ -38,12 +50,32 @@ declare
       when 'venue' then (select concat_ws(E'\n\n',v.description,v.accessibility_notes,
         api_private.catalogue_tag_translations(v.description_i18n)) from public.venues v where v.id=d.entity_id)
     end$body$;
+  search_labels constant text:=$labels$END
+    || coalesce(to_jsonb(array(
+      select attribute from unnest(case d.entity_type
+        when 'venue' then (
+          select array[v.category,v.accommodation_type]||v.amenities||v.accessibility_attributes||v.target_groups
+            ||array(select s.slug from public.venue_services s where s.is_active and s.slug=any(v.services))
+          from public.venues v where v.id=d.entity_id)
+        when 'hotel' then (
+          select array[h.hotel_type]||h.accessibility_attributes
+            ||array(select a.slug from public.amenities a where a.is_active and a.slug=any(
+              array(select api_private.catalogue_hotel_amenity_slug(value) from unnest(h.amenities) value)))
+          from public.hotels h where h.id=d.entity_id)
+        when 'organization' then (
+          select o.roles||o.target_groups from public.organizations o where o.id=d.entity_id)
+        when 'personality' then (
+          select array[p.profession] from public.personalities p where p.id=d.entity_id)
+        else '{}'::text[]
+      end) a(attribute)
+      where lower(attribute) not in ('','other','unknown','general','none','n/a')
+    )),'[]'::jsonb) AS labels$labels$;
   collection_anchor constant text:='c.subtitle AS body';
   tour_anchor constant text:='t.summary, t.description) AS body';
   place_anchor constant text:='p.description AS body';
   variant_anchor constant text:=E'n.slug,\n    NULL::text AS body';
 begin
-  if strpos(search_definition,search_anchor)=0
+  if strpos(search_definition,search_anchor)=0 or strpos(search_definition,labels_anchor)=0
     or strpos(catalogue_definition,collection_anchor)=0 or strpos(catalogue_definition,tour_anchor)=0
     or strpos(catalogue_definition,place_anchor)=0 or strpos(catalogue_definition,variant_anchor)=0
   then raise exception 'Catalogue prose source definitions changed'; end if;
@@ -57,7 +89,7 @@ begin
     api_private.catalogue_tag_translations(v.label_i18n) AS body$body$);
   execute 'create or replace view api_private.catalogue_tag_documents as '||catalogue_definition;
   execute 'create or replace view api_private.catalogue_search_tag_documents as '||
-    replace(search_definition,search_anchor,search_body);
+    replace(replace(search_definition,search_anchor,search_body),labels_anchor,search_labels);
 end
 $sources$;
 
@@ -66,7 +98,8 @@ select 'event'::text as content_type,e.id as entity_id,e.title,e.slug,
   concat_ws(E'\n\n',e.description,e.admission_rules,e.dress_code,e.accessibility_notes,
     api_private.catalogue_tag_translations(e.title_i18n),api_private.catalogue_tag_translations(e.description_i18n)) as body,
   to_jsonb(coalesce(e.tags,'{}'::text[])||coalesce(e.target_groups::text[],'{}'::text[])
-    ||coalesce(e.pride_subtypes::text[],'{}'::text[])) as labels
+    ||coalesce(e.pride_subtypes::text[],'{}'::text[])||coalesce(e.accessibility_attributes,'{}'::text[])
+    ||case when e.event_type<>'other' then array[e.event_type] else '{}'::text[] end) as labels
 from public.events e where e.is_public and not e.safety_gated and e.duplicate_of_id is null
   and e.review_status in ('approved','auto') and e.status in ('active','unconfirmed','completed');
 
