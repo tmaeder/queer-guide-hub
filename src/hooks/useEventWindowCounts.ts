@@ -1,18 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { getPresetDateRange, type EventPresetId } from '@/components/events/PresetChips';
+import {
+  COUNTED_PRESETS,
+  getPresetDateRange,
+  type CountedPresetId,
+} from '@/components/events/PresetChips';
 
-export type WindowPresetId = Extract<
-  EventPresetId,
-  'tonight' | 'this-weekend' | 'next-7-days' | 'pride'
->;
+export type WindowPresetId = CountedPresetId;
 
 export type EventWindowCounts = Partial<Record<WindowPresetId, number>> & {
   /** Everything from now onward, regardless of window. */
   upcoming: number;
 };
 
-const WINDOW_PRESETS: WindowPresetId[] = ['tonight', 'this-weekend', 'next-7-days', 'pride'];
+const WINDOW_PRESETS: readonly WindowPresetId[] = COUNTED_PRESETS;
 
 /**
  * How many events each time-window quick filter would actually return.

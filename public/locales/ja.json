@@ -3685,6 +3685,7 @@
       "resultsNear_one": "{{city}}近郊の{{count}}件のイベント",
       "resultsNear_other": "{{city}}近郊の{{count}}件のイベント",
       "showWorldwide": "世界中を表示",
+      "noneNearShowingAll": "{{city}}周辺には今後のイベントが登録されていないため、すべての都市を表示しています。",
       "timelineView": "タイムライン表示",
       "accessibility": "Accessibility",
       "accessibilityPlaceholder": "Any",

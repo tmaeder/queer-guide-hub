@@ -3953,6 +3953,7 @@
       "resultsNear_one": "{{count}} event near {{city}}",
       "resultsNear_other": "{{count}} events near {{city}}",
       "showWorldwide": "Show worldwide",
+      "noneNearShowingAll": "No upcoming events listed near {{city}}, so this shows every city.",
       "timelineView": "Timeline view",
       "calendarView": "Calendar view"
     },

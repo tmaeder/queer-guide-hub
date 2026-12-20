@@ -3735,6 +3735,7 @@
       "resultsNear_one": "{{count}} мероприятие рядом с {{city}}",
       "resultsNear_other": "{{count}} мероприятия рядом с {{city}}",
       "showWorldwide": "Показать по всему миру",
+      "noneNearShowingAll": "Рядом с {{city}} нет предстоящих событий, поэтому показаны все города.",
       "resultsCount_few": "{{count}} мероприятия",
       "resultsCount_many": "{{count}} мероприятий",
       "resultsNear_few": "{{count}} мероприятия рядом с {{city}}",
