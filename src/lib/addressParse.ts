@@ -148,11 +148,14 @@ const COMMA_NUMBER = new Set([
 ]);
 
 const HOUSE_NUMBER = String.raw`\d{1,5}(?:\s?[a-zA-Z](?![a-zA-Z]))?(?:\s?[-/]\s?\d{1,5}(?:\s?[a-zA-Z](?![a-zA-Z]))?)?`;
+// Number first ("2675 N Pearl St"): a letter suffix must be attached ("11725B"),
+// because a separate letter is the street's direction, not part of the number.
+const HOUSE_NUMBER_FIRST = String.raw`\d{1,5}(?:[a-zA-Z](?![a-zA-Z]))?(?:\s?[-/]\s?\d{1,5}(?:[a-zA-Z](?![a-zA-Z]))?)?`;
 const FR_SUFFIX = String.raw`(?:\s+(?:bis|ter|quater))?`;
 
 // A comma segment that is a supplement rather than an address part.
 const SUPPLEMENT =
-  /^(?:(?:suite|ste|unit|apt|apartment|flat|floor|fl|level|room|shop|local|piso|planta|etage|étage|stock|stiege|og|eg|ug|dg|hinterhaus|vorderhaus|seitenflügel|hof|gebäude|bau|treppe|tür|top|interior|int|bajo|entresuelo|1er|2e|2ème|rez-de-chaussée)\b|#\s?\d|\d+(?:st|nd|rd|th)\s+(?:floor|fl)\b|\d+\.?\s*(?:og|stock|etage|piso|planta)\b)/i;
+  /^(?:(?:suite|ste|unit|apt|apartment|flat|floor|level|room|shop|local|piso|planta|etage|étage|stock|stiege|og|eg|ug|dg|hinterhaus|vorderhaus|seitenflügel|hof|gebäude|bau|treppe|tür|top|interior|int|bajo|entresuelo|1er|2e|2ème|rez-de-chaussée)\b|#\s?\d|\d+(?:st|nd|rd|th)\s+(?:floor|fl)\b|\d+\.?\s*(?:og|stock|etage|piso|planta)\b)/i;
 
 // US-style inline supplement at the end of the street line: "... St Suite 4".
 const INLINE_SUPPLEMENT = /\s+((?:suite|ste\.?|unit|apt\.?|#)\s*[\w-]+)$/i;
@@ -173,6 +176,16 @@ function postcodeTokens(s: string): string[] {
   );
 }
 
+// In the US and Canada a two-letter state/province code before the postcode is
+// standard ("FL 33137", "AB T5K 0N4") even when the row stores no region.
+const REGION_CODE_COUNTRIES = new Set(['US', 'CA']);
+function regionCodeAllowed(input: ParseInput): boolean {
+  return (
+    Boolean(input.state) ||
+    REGION_CODE_COUNTRIES.has((input.countryCode ?? '').trim().toUpperCase())
+  );
+}
+
 /** Is this segment something the row already says (city, postcode, region, country)? */
 function isKnownTail(segment: string, input: ParseInput): boolean {
   const seg = norm(segment);
@@ -187,19 +200,25 @@ function isKnownTail(segment: string, input: ParseInput): boolean {
   // US/CA/AU state codes ("DC", "NY", "NSW") are not stored as such; allow a
   // two-or-three letter remainder only when the row has a region at all.
   if (rest === '') return true;
-  if (input.state && /^[a-z]{2,3}$/.test(rest)) return true;
+  if (regionCodeAllowed(input) && /^[a-z]{2,3}$/.test(rest)) return true;
   // The postcode alone, when the row has none stored, is still a postcode.
   if (!input.postalCode && postcodeTokens(segment).length > 0) {
     const withoutPostcode = norm(segment.replace(postcodeTokens(segment)[0], ''));
     let r = withoutPostcode;
     for (const k of known) r = r.split(k).join('');
-    if (r === '' || (input.state && /^[a-z]{2,3}$/.test(r))) return true;
+    if (r === '' || (regionCodeAllowed(input) && /^[a-z]{2,3}$/.test(r))) return true;
   }
   return false;
 }
 
+const PO_BOX = /\b(?:postfach|p\.?\s?o\.?\s?box|post\s+office\s+box|case\s+postale|apartado)\b/i;
+// A bare street-type word is not a street name ("100 Avenue" names no avenue).
+const BARE_STREET_TYPE =
+  /^(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|place|pl\.?|court|ct\.?|highway|hwy\.?|rue|avenida|calle|strasse|straße|str\.?|gasse|weg|platz|allee)$/i;
+
 function looksLikeStreetName(street: string, input: ParseInput): boolean {
   if (!/\p{L}{2}/u.test(street)) return false;
+  if (BARE_STREET_TYPE.test(street.trim())) return false;
   if (street.length < 3 || street.length > 120) return false;
   const s = norm(street);
   // A "street" that is just the city or the country is not a street.
@@ -254,7 +273,7 @@ export function classifyNonAddress(input: ParseInput): NonAddressKind | null {
   const text = raw.replace(/\s+/g, ' ').trim();
   if (!text || /\d/.test(text)) return null;
   // Links and markup keep their own refusal (`unsupported_characters`).
-  if (/[@<>{}|\\]|https?:/i.test(text)) return null;
+  if (/[@<>{}|\\\uFFFD]|https?:/i.test(text)) return null;
   // Non-Latin letters vanish under norm(), so "Almaty / ул. Курмангазы" would
   // read as just its Latin place names. Leave such text to the normal parse.
   if (/(?!\p{Script=Latin})\p{L}/u.test(text)) return null;
@@ -278,7 +297,12 @@ export function classifyNonAddress(input: ParseInput): NonAddressKind | null {
 }
 
 export function parseAddress(input: ParseInput): ParseResult {
-  const text = (input.address ?? '').replace(/\s+/g, ' ').trim();
+  // A line break separates address lines just like a comma does:
+  // "2015 San Pedro Ave\nSan Antonio, TX 78212" is two segments, not one street.
+  const text = (input.address ?? '')
+    .replace(/\s*[\r\n]+\s*/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!text) return { ok: false, reason: 'empty' };
 
   const nonAddress = classifyNonAddress(input);
@@ -289,7 +313,8 @@ export function parseAddress(input: ParseInput): ParseResult {
   const numberFirst = NUMBER_FIRST.has(cc);
   if (!numberLast && !numberFirst) return { ok: false, reason: 'no_country_rule' };
 
-  if (/[@<>{}|\\]|https?:/i.test(text)) return { ok: false, reason: 'unsupported_characters' };
+  if (/[@<>{}|\\\uFFFD]|https?:/i.test(text))
+    return { ok: false, reason: 'unsupported_characters' };
 
   // A postcode in the text that is not the row's postcode means the text and
   // the row describe different places (or one of them is wrong).
@@ -344,6 +369,23 @@ export function parseAddress(input: ParseInput): ParseResult {
   }
   if (!streetLine) return { ok: false, reason: 'no_street_line' };
 
+  // A trailing note is a supplement, not part of the street name:
+  // "York St (at Bremner Blvd)", "Sunset Blvd. at Laherty".
+  const paren = streetLine.match(/\s*\(([^()]*)\)\s*$/);
+  if (paren && paren.index && paren.index > 0) {
+    extras.unshift(paren[1].trim());
+    streetLine = streetLine.slice(0, paren.index).trim();
+  }
+  if (numberFirst) {
+    const at = streetLine.match(/\s+(at\s+\S.*)$/i);
+    if (at && at.index) {
+      extras.unshift(at[1].trim());
+      streetLine = streetLine.slice(0, at.index).trim();
+    }
+  }
+  // A post-office box has no street at all.
+  if (PO_BOX.test(streetLine)) return { ok: false, reason: 'street_not_a_name' };
+
   const inline = streetLine.match(INLINE_SUPPLEMENT);
   if (inline && numberFirst) {
     extras.push(inline[1]);
@@ -353,7 +395,7 @@ export function parseAddress(input: ParseInput): ParseResult {
   let street: string | null = null;
   let houseNumber: string | null = null;
   if (numberFirst) {
-    const m = streetLine.match(new RegExp(`^(${HOUSE_NUMBER}${FR_SUFFIX})\\s+(.+)$`, 'i'));
+    const m = streetLine.match(new RegExp(`^(${HOUSE_NUMBER_FIRST}${FR_SUFFIX})\\s+(.+)$`, 'i'));
     if (m) {
       houseNumber = m[1];
       street = m[2];

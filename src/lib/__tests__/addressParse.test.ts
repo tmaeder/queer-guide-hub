@@ -212,3 +212,80 @@ describe('classifyNonAddress — not an address at all', () => {
     );
   });
 });
+
+// Each case below is a real row from the 2026-12-20 hand sample (US/DE/CH/CA)
+// that the first version of the parser split wrongly.
+describe('parseAddress — fixes from the step-2 hand sample', () => {
+  const us = { countryCode: 'US', country: 'United States' } as const;
+  const ca = { countryCode: 'CA', country: 'Canada' } as const;
+
+  it('keeps a street direction with the street, not the number', () => {
+    expect(ok({ ...us, address: '2675 N Pearl St' })).toEqual({
+      street: 'N Pearl St',
+      houseNumber: '2675',
+      addressExtra: null,
+    });
+    // an attached letter is still part of the number
+    expect(ok({ ...ca, address: '11725B Jasper Ave' }).houseNumber).toBe('11725B');
+  });
+
+  it('treats a line break as a segment break', () => {
+    expect(
+      ok({
+        ...us,
+        city: 'San Antonio',
+        address: '2015 San Pedro Ave\nSan Antonio, TX 78212\nUnited States',
+      }),
+    ).toEqual({ street: 'San Pedro Ave', houseNumber: '2015', addressExtra: null });
+  });
+
+  it('places a US state code + ZIP as tail, not as a "floor" supplement', () => {
+    expect(
+      ok({ ...us, city: 'Miami', address: '3801 Biscayne Boulevard, Miami, FL 33137' }),
+    ).toEqual({
+      street: 'Biscayne Boulevard',
+      houseNumber: '3801',
+      addressExtra: null,
+    });
+    expect(
+      ok({
+        ...ca,
+        city: 'Edmonton',
+        address: '11725B Jasper Ave (below Woodys)\nEdmonton AB T5K 0N4\nCanada',
+      }),
+    ).toEqual({ street: 'Jasper Ave', houseNumber: '11725B', addressExtra: 'below Woodys' });
+  });
+
+  it('moves a cross-street note out of the street name', () => {
+    expect(ok({ ...us, address: '138 W 25th St (btwn 6th & 7th Ave)' })).toEqual({
+      street: 'W 25th St',
+      houseNumber: '138',
+      addressExtra: 'btwn 6th & 7th Ave',
+    });
+    expect(ok({ ...us, address: '8852 Sunset Blvd. at Laherty' })).toEqual({
+      street: 'Sunset Blvd.',
+      houseNumber: '8852',
+      addressExtra: 'at Laherty',
+    });
+    expect(ok({ countryCode: 'DE', address: 'Hohenlohestraße 4-6 (Schwachhausen)' })).toEqual({
+      street: 'Hohenlohestraße',
+      houseNumber: '4-6',
+      addressExtra: 'Schwachhausen',
+    });
+  });
+
+  it('refuses a post-office box', () => {
+    expect(reason({ countryCode: 'DE', address: 'Postfach 21 04 06' })).toBe('street_not_a_name');
+    expect(reason({ ...us, address: 'P.O. Box 1234' })).not.toBe('parsed');
+  });
+
+  it('refuses a bare street-type word as the street', () => {
+    expect(reason({ ...ca, address: '100 Avenue' })).toBe('street_not_a_name');
+  });
+
+  it('refuses text with a replacement character (lost encoding)', () => {
+    expect(reason({ countryCode: 'DE', address: 'Schiffbr\uFFFDcke 67' })).toBe(
+      'unsupported_characters',
+    );
+  });
+});

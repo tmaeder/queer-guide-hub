@@ -271,7 +271,9 @@ nicht lesbar 604.
 1. ~~Klasse „keine Adresse“ messen und in `addressParse.ts` als eigene Ablehnung
    führen.~~ Erledigt, siehe Abschnitt 10.
 2. Backlog-Treiber für die Länder mit hoher Quote anwenden, nach Anzahl (Entscheidung
-   2): US, DE, CH, CA zuerst, je mit Stichprobe von Hand.
+   2): US, DE, CH, CA zuerst, je mit Stichprobe von Hand. Stichprobe und
+   Parser-Korrekturen erledigt (Abschnitt 11); das Schreiben steht aus und
+   braucht den Supabase-Zugang.
 3. Leere `address`-Strings (5.615) zu `NULL`.
 4. Messung mit Service-Key wiederholen (gesperrte Zeilen, Hotels, Orgs).
 
@@ -322,3 +324,49 @@ auf **341**. Für Entscheidung 3 heißt das: Übernahme der Venue-Adresse nur, w
 `classifyNonAddress` für die Venue `null` liefert. Sonst ist die Event-Adresse
 die bessere und ein Kandidat, um der Venue ihre Adresse zu geben (Review).
 
+## 11. Schritt 2: Stichprobe US, DE, CH, CA (2026-12-20)
+
+Trockenlauf des Parsers über alle Venues der vier Länder ohne `street` (Lesen mit
+dem anon-Schlüssel, gesperrte Venues fehlen also). Nichts geschrieben.
+
+Die erste Stichprobe (50–70 Zeilen pro Land, von Hand gelesen) fand sechs
+systematische Fehler. Alle sind behoben und mit je einem Test aus der echten Zeile
+abgesichert (Mutationstest: jede Korrektur wird von einem Test gefangen):
+
+| Fehler | Beispiel | Jetzt |
+|---|---|---|
+| Richtung als Teil der Hausnummer | „2675 N Pearl St“ → Nr. „2675 N“ | Straße „N Pearl St“, Nr. „2675“ |
+| Zeilenumbruch nicht als Trennung | „2015 San Pedro Ave⏎San Antonio, TX …“ → Straße „San Pedro Ave San Antonio“ | Straße „San Pedro Ave“ |
+| „FL“ (Florida) als „floor“ gelesen | „…, Miami, FL 33137“ → Zusatz „FL 33137“ | als Bundesstaat + PLZ erkannt |
+| Querstraßen-Notiz im Straßennamen | „138 W 25th St (btwn 6th & 7th Ave)“, „Sunset Blvd. at Laherty“ | Notiz im Zusatz |
+| Postfach als Straße | „Postfach 21 04 06“ | abgelehnt |
+| Kaputte Kodierung übernommen | „Schiffbr�cke 67“ | abgelehnt |
+
+Außerdem abgelehnt: ein nacktes Straßenwort („100 Avenue“). Die Parser-Version
+im Treiber ist jetzt `address-parse@2`.
+
+Eine zweite, neue Stichprobe (165 Zeilen) war fehlerfrei. Was übernommen wird, wie
+es im Text steht: Tippfehler („Flughafenstrass“), Großschreibung („VOGESENSTR.“),
+und Zeilen mit falschem Land („Ailinger Str. 76“ unter CH). Der Originaltext
+bleibt nach Entscheidung 1 gespeichert.
+
+| Land | Venues ohne Straße | zerlegt | Quote |
+|---|---|---|---|
+| US | 12.536 | 6.577 | 52,5 % |
+| DE | 3.303 | 1.751 | 53,0 % |
+| CH | 1.337 | 977 | 73,1 % |
+| CA | 1.039 | 677 | 65,2 % |
+
+Stichprobe und Ablehnungsgründe: `scripts/data-quality/out/venue-address-parts-sample-2026-12-20.json`.
+
+Schreiben (braucht den Supabase-Zugang, Treiber liest ihn aus dem macOS-Schlüsselbund
+oder `SUPABASE_PAT`), ein Land nach dem anderen, jeweils erst den Bericht lesen:
+
+```
+npx tsx scripts/data-quality/backfill-venue-address-parts.mjs --country CH
+npx tsx scripts/data-quality/backfill-venue-address-parts.mjs --country CH --apply
+```
+
+Jede Zeile wird nur geschrieben, wenn `street` noch leer ist und `address` noch
+genau dem gelesenen Text entspricht; die Zerlegung wird in
+`enrichment_status.address_parts` vermerkt.
