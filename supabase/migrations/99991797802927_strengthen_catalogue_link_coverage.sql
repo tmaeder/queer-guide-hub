@@ -20,6 +20,8 @@ $fn$;
 do $patch$
 declare
   definition text:=pg_get_functiondef('api_private.check_catalogue_tags(text,integer,boolean)'::regprocedure);
+  code_definition text:=regexp_replace(pg_get_functiondef('api_private.check_catalogue_tags(text,integer,boolean)'::regprocedure),
+    '--[^'||chr(10)||']*','','g');
   before_page constant text:=$old$
       coalesce(progress.cursor,'00000000-0000-0000-0000-000000000000'::uuid),batch_limit)
 $old$;
@@ -41,9 +43,9 @@ $new$;
   type_anchor constant text:='and progress.content_type in (''cms_page'',''cultural_node'',''event'',''guide'',''milestone'',''news'',''news_story'',''topic_hub'')';
   cursor_anchor constant text:='  if not p_dry_run then';
 begin
-  if strpos(definition,before_page)=0 or strpos(definition,title_anchor)=0
-    or strpos(definition,heading_anchor)=0 or strpos(definition,evidence_anchor)=0
-    or strpos(definition,type_anchor)=0 or strpos(definition,cursor_anchor)=0
+  if strpos(code_definition,before_page)=0 or strpos(code_definition,title_anchor)=0
+    or strpos(code_definition,heading_anchor)=0 or strpos(code_definition,evidence_anchor)=0
+    or strpos(code_definition,type_anchor)=0 or strpos(code_definition,cursor_anchor)=0
   then raise exception 'Catalogue scanner definition changed'; end if;
 
   definition:=replace(definition,
@@ -189,8 +191,10 @@ update api_private.catalogue_tag_progress set cursor=null,last_batch_at=null,swe
 do $patch$
 declare
   definition text:=pg_get_functiondef('public.get_catalogue_knowledge_links(uuid,integer)'::regprocedure);
+  code_definition text:=regexp_replace(pg_get_functiondef('public.get_catalogue_knowledge_links(uuid,integer)'::regprocedure),
+    '--[^'||chr(10)||']*','','g');
   anchor constant text:=$old$'brand','podcast','place','cultural_variant')$old$;
 begin
-  if strpos(definition,anchor)=0 then raise exception 'Catalogue public format list changed'; end if;
+  if strpos(code_definition,anchor)=0 then raise exception 'Catalogue public format list changed'; end if;
   execute replace(definition,anchor,$new$'brand','podcast','place','cultural_variant','cms_page')$new$);
 end $patch$;
