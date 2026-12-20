@@ -30,7 +30,7 @@ declare
   v_keep constant uuid := 'bb8eaca6-2691-4142-af24-c04d67bb2204';
   v_drop constant uuid := 'c2339f63-b5a1-4cd6-892e-6db446afa3c3';
 begin
-  perform set_config('app.actor', 'migration:99991797708558_zipolite_chizme_merge', true);
+  perform set_config('app.actor', 'migration:99991797746854_zipolite_chizme_merge', true);
 
   if not exists (select 1 from public.venues where id = v_keep and duplicate_of_id is null) then
     raise notice 'chizme % absent or merged; nothing to do', v_keep;
