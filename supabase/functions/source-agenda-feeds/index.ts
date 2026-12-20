@@ -19,11 +19,13 @@
 //         budget_ms?: number, max_feeds?: number }
 //   feeds  — run exactly these slugs (ignores min_interval_hours)
 //   force  — llm_page: re-ask the model even if the page text is unchanged
-//   budget_ms — no NEW feed starts after this (capped at 60 s). The edge
+//   budget_ms — no NEW feed starts after this (capped at 40 s). The edge
 //           gateway abandons a request after 150 s without a response
 //           (504 IDLE_TIMEOUT, measured on the first production run), and one
 //           feed can take ~70 s (Browser Rendering + parallel model calls), so
-//           60 s + one feed stays inside it. A larger value is ignored.
+//           40 s + one feed stays inside it (staging also stops at 125 s and
+//           a feed with rows left is marked 'partial' and stays due).
+//           A larger value is ignored.
 // ============================================================
 
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
@@ -60,7 +62,7 @@ interface FeedRow extends AgendaFeed {
 interface FeedResult {
   feed: string
   adapter: string
-  status: 'ok' | 'unchanged' | 'error' | 'skipped'
+  status: 'ok' | 'unchanged' | 'partial' | 'error' | 'skipped'
   events_found: number
   venues_found: number
   staged: number
@@ -166,8 +168,8 @@ async function pageText(feed: AgendaFeed): Promise<string> {
   }
   const fcKey = Deno.env.get('FIRECRAWL_API_KEY')
   if ((feed.config.firecrawl || render) && fcKey) {
-    const res = await firecrawlScrape(fcKey, { url: feed.url, formats: ['markdown'], onlyMainContent: false, timeout: 60_000, maxAge: 3_600_000 },
-      { signal: AbortSignal.timeout(90_000) })
+    const res = await firecrawlScrape(fcKey, { url: feed.url, formats: ['markdown'], onlyMainContent: false, timeout: 40_000, maxAge: 3_600_000 },
+      { signal: AbortSignal.timeout(50_000) })
     if (res.ok) {
       const page = firecrawlPage(await res.json())
       if (page.markdown && page.markdown.trim().length > 200) return page.markdown
@@ -204,7 +206,7 @@ async function fetchLlmPage(
       contextKey: feed.slug,
       temperature: 0,
       max_tokens: 4000,
-      timeoutMs: 60_000,
+      timeoutMs: 45_000,
       messages: [
         { role: 'system', content: LLM_SYSTEM },
         {
@@ -256,7 +258,7 @@ function adapterFor(feed: AgendaFeed, entityType: 'event' | 'venue'): SourceAdap
 async function runFeed(
   supabase: SupabaseClient,
   feed: FeedRow,
-  opts: { dryRun: boolean; force: boolean },
+  opts: { dryRun: boolean; force: boolean; deadline: number },
 ): Promise<FeedResult & { sample?: unknown[]; hash?: string }> {
   const result: FeedResult & { sample?: unknown[]; hash?: string } = {
     feed: feed.slug, adapter: feed.adapter, status: 'ok', events_found: 0, venues_found: 0, staged: 0,
@@ -295,8 +297,21 @@ async function runFeed(
   // the in-source half of the no-duplicates rule. Done in bulk, because the
   // per-row refresh of writeToStaging(refresh) costs two round trips a row and
   // 360.ch alone has ~1,000 rows.
-  if (venueRaws.length) result.staged += await stageBulk(supabase, feed, 'venue', venueRaws)
-  if (eventRaws.length) result.staged += await stageBulk(supabase, feed, 'event', eventRaws)
+  // Staging gets 30 s per feed (from now, after the fetch), never past the
+  // run's hard deadline.
+  const stageDeadline = Math.min(Date.now() + 30_000, opts.deadline)
+  for (const [type, list] of [['venue', venueRaws], ['event', eventRaws]] as const) {
+    if (!list.length) continue
+    const r = await stageBulk(supabase, feed, type, list, stageDeadline)
+    result.staged += r.touched
+    if (!r.done) {
+      result.status = 'partial'
+      // The page hash marks "already extracted"; a partial staging must not
+      // record it, or the next run would skip the events not yet staged.
+      delete result.hash
+      break
+    }
+  }
   return result
 }
 
@@ -317,7 +332,8 @@ async function stageBulk(
   feed: AgendaFeed,
   entityType: 'event' | 'venue',
   raws: RawItem[],
-): Promise<number> {
+  deadline: number,
+): Promise<{ touched: number; done: boolean }> {
   const adapter = adapterFor(feed, entityType)
   const rows = new Map<string, Record<string, unknown>>()
   for (const raw of raws) {
@@ -354,8 +370,13 @@ async function stageBulk(
   }
   const fresh = ids.filter((id) => !existing.has(id)).map((id) => rows.get(id)!)
   let touched = 0
-  for (let i = 0; i < fresh.length; i += 200) {
-    const batch = fresh.slice(i, i + 200)
+  // Small batches against a deadline. ingestion_staging's insert triggers
+  // cost ~0.5 s a row (measured 2026-12-19: a 200-row insert hit the 8 s
+  // statement timeout), so a 1,000-event calendar is staged over several
+  // runs. A feed that runs out of time is marked 'partial' and stays due.
+  for (let i = 0; i < fresh.length; i += 5) {
+    if (Date.now() > deadline) return { touched, done: false }
+    const batch = fresh.slice(i, i + 5)
     const { error } = await supabase.from('ingestion_staging').insert(batch)
     if (!error) { touched += batch.length; continue }
     if (!(error.code === '23505' || error.message?.includes('duplicate key'))) {
@@ -370,6 +391,7 @@ async function stageBulk(
   for (const [id, prev] of existing) {
     const row = rows.get(id)!
     if (canonical(prev.normalized_data) === canonical(row.normalized_data)) continue
+    if (Date.now() > deadline) return { touched, done: false }
     const update: Record<string, unknown> = {
       raw_data: row.raw_data,
       normalized_data: row.normalized_data,
@@ -384,7 +406,7 @@ async function stageBulk(
     if (error) throw new Error(`staging refresh failed: ${error.message}`)
     touched++
   }
-  return touched
+  return { touched, done: true }
 }
 
 Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
@@ -395,14 +417,16 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
     const body = await req.json().catch(() => ({}))
     const dryRun = body.dry_run === true || body.dryRun === true
     const force = body.force === true
-    const budgetMs = Math.min(Number(body.budget_ms) || 60_000, 60_000)
+    const budgetMs = Math.min(Number(body.budget_ms) || 40_000, 40_000)
+    // Hard stop for staging, well inside the gateway's 150 s idle limit.
+    const hardDeadline = Date.now() + 125_000
     const maxFeeds = Math.min(Number(body.max_feeds) || 50, 50)
     const only: string[] | null = Array.isArray(body.feeds) ? body.feeds.map(String) : null
     const t0 = Date.now()
 
     const { data, error } = await supabase
       .from('event_agenda_feeds')
-      .select('slug, name, url, adapter, config, enabled, min_interval_hours, last_run_at, last_content_hash')
+      .select('slug, name, url, adapter, config, enabled, min_interval_hours, last_run_at, last_status, last_content_hash')
       .order('last_run_at', { ascending: true, nullsFirst: true })
     if (error) throw new Error(`feed registry: ${error.message}`)
 
@@ -410,7 +434,7 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
     const due = (data as FeedRow[]).filter((f) => {
       if (only) return only.includes(f.slug)
       if (!f.enabled) return false
-      if (!f.last_run_at) return true
+      if (!f.last_run_at || (f as FeedRow & { last_status?: string }).last_status === 'partial') return true
       return now - Date.parse(f.last_run_at) >= (f.min_interval_hours ?? 20) * 3_600_000
     }).slice(0, maxFeeds)
 
@@ -419,7 +443,7 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
       if (Date.now() - t0 > budgetMs) break
       let r: FeedResult & { hash?: string }
       try {
-        r = await runFeed(supabase, { ...feed, config: feed.config ?? {} }, { dryRun, force })
+        r = await runFeed(supabase, { ...feed, config: feed.config ?? {} }, { dryRun, force, deadline: hardDeadline })
       } catch (e) {
         r = { feed: feed.slug, adapter: feed.adapter, status: 'error', events_found: 0, venues_found: 0, staged: 0, error: (e as Error).message.slice(0, 500) }
       }
