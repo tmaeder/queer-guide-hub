@@ -111,7 +111,7 @@ export const LayoutShell = ({ children }: { children: React.ReactNode }) => {
   // tab switches don't trigger a full fade (only true route changes do).
 
   const tree = (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-layout min-h-screen flex flex-col">
       {/* Skip link for keyboard users (a11y: WCAG 2.4.1). AdminShell renders
         its own ("Skip to admin content"), so this one would just be a
         competing first tab stop inside the console. */}
