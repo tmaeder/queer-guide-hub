@@ -205,11 +205,13 @@ declare
   v_conf_old constant text := $s$case reason when 'google_place_id' then 0.99 $s$;
   v_conf_new constant text := $s$case reason when 'google_place_id' then 0.99 when 'same_premises_contact' then 0.96 $s$;
 begin
-  v_src := pg_get_functiondef(v_fn);
-  if position('same_premises_contact' in v_src) > 0 then
+  if position('same_premises_contact' in
+      regexp_replace(pg_get_functiondef(v_fn), '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise notice 'sweep already patched';
     return;
   end if;
+
+  v_src := pg_get_functiondef(v_fn);
   foreach v_n in array array[
       (length(v_src) - length(replace(v_src, v_gid_old, ''))) / length(v_gid_old),
       (length(v_src) - length(replace(v_src, v_arm_old, ''))) / length(v_arm_old),
@@ -500,10 +502,10 @@ begin
     raise exception 'P8 failed: a shared domain alone accepted different premises';
   end if;
   -- P6: the sweep patch landed, the guard uses the rule, and both crons exist.
-  if position('same_premises_contact' in pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure)) = 0 then
+  if position('same_premises_contact' in regexp_replace(pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P6 failed: sweep does not carry the same_premises_contact rung';
   end if;
-  if position('venue_premises_contact_identity' in pg_get_functiondef('api_private.resolve_content_identity(text,jsonb)'::regprocedure)) = 0 then
+  if position('venue_premises_contact_identity' in regexp_replace(pg_get_functiondef('api_private.resolve_content_identity(text,jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P6 failed: write guard does not use the premises-contact rule';
   end if;
   if (select count(*) from cron.job where jobname in ('venue_premises_dedup', 'dedup_venue_batch') and active) <> 2 then
