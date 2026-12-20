@@ -38,7 +38,7 @@ import { pickEventType } from './rheinfetisch-normalize.ts'
 import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
 import type { JsonLdEvent } from './jsonld-event.ts'
 
-export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'llm_page'
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'llm_page' | 'sociablekit'
 
 export interface AgendaFeedConfig {
   /** ISO-2 country used only when an event carries no country of its own. */
@@ -63,6 +63,12 @@ export interface AgendaFeedConfig {
   tags?: string[]
   /** llm_page: extra instruction for this site (e.g. what to skip). */
   hint?: string
+  /**
+   * llm_page: read the server HTML directly, skipping the extract worker. For
+   * list pages the worker's "main content" pass throws away (gayagenda.ch
+   * reduced to ~100 tokens with no events in it).
+   */
+  plain?: boolean
 }
 
 export interface AgendaFeed {
@@ -326,6 +332,92 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
       timezone: feed.config.timezone,
       categories: [...(it.categories ?? []), ...(it.tags ?? [])],
       origin: 'squarespace',
+    })
+  }
+  return out
+}
+
+// ------------------------------------------------------------ sociablekit
+
+/**
+ * A SociableKit "Facebook page events" widget (a Wix or WordPress site embeds
+ * it; the events never appear in the host page's HTML). Its data is a public
+ * JSON at data.accentapi.com/feed/<widget id>.json with one row per Facebook
+ * event occurrence: UTC start/end, coordinates and a Facebook-formatted
+ * location line `Venue, Street, City, ST 12345, Country`.
+ */
+export interface SkEvent {
+  event_id?: string
+  event_time_id?: string
+  name?: string
+  event_start_utc?: string
+  event_end_utc?: string
+  description?: string
+  html_link?: string
+  image?: string
+  ticket_uri?: string
+  event_venue?: string
+  location?: string
+  event_lati?: string | number
+  event_longi?: string | number
+  is_online?: string | boolean
+}
+
+/** `Venue, Street, City, ST 12345, Country` (venue optional) -> parts. */
+export function splitFacebookLocation(raw: string | undefined, venue: string | undefined): {
+  venueName?: string; address?: string; city?: string; region?: string; postalCode?: string; country?: string
+} {
+  const seg = (raw ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  if (!seg.length) return {}
+  const out: ReturnType<typeof splitFacebookLocation> = {}
+  const cc = countryCode(seg[seg.length - 1])
+  if (cc) { out.country = cc; seg.pop() }
+  const tail = seg[seg.length - 1]
+  const m = tail ? /^([A-Z]{2})(?:\s+(\d{5})(?:-\d{4})?)?$/.exec(tail) : null
+  if (m) { out.region = m[1]; if (m[2]) out.postalCode = m[2]; seg.pop() }
+  if (seg.length) out.city = seg.pop()
+  const v = clean(venue)
+  // A venue that is just the street line is no venue name.
+  if (v && !/^\d/.test(v) && seg[0] === v) { out.venueName = v; seg.shift() }
+  if (seg.length) out.address = seg.join(', ')
+  return out
+}
+
+export function parseSociableKit(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
+  const list = ((json as { events?: SkEvent[] })?.events ?? []) as SkEvent[]
+  const out: AgendaEvent[] = []
+  for (const e of list) {
+    const key = clean(e.event_time_id) ?? clean(e.event_id)
+    const title = clean(e.name)
+    const start = e.event_start_utc ? Date.parse(e.event_start_utc) : NaN
+    if (!key || !title || Number.isNaN(start)) continue
+    const endMs = e.event_end_utc ? Date.parse(e.event_end_utc) : NaN
+    if ((Number.isNaN(endMs) ? start : endMs) < nowMs - 86_400_000) continue
+    const online = e.is_online === true || e.is_online === 'true' || e.is_online === '1'
+    const lat = Number(e.event_lati)
+    const lng = Number(e.event_longi)
+    const hasGeo = !online && Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0) &&
+      e.event_lati !== '' && e.event_longi !== ''
+    const loc = online ? {} : splitFacebookLocation(e.location, e.event_venue)
+    out.push({
+      id: `fb-${key}`,
+      title,
+      start: new Date(start).toISOString(),
+      end: !Number.isNaN(endMs) && endMs > start ? new Date(endMs).toISOString() : undefined,
+      description: htmlToText(e.description)?.slice(0, 4000),
+      url: httpUrl(e.html_link) ?? feed.url,
+      image: httpUrl(e.image),
+      ticketUrl: httpUrl(e.ticket_uri),
+      venueName: loc.venueName,
+      address: loc.address,
+      city: loc.city ?? feed.config.default_city,
+      region: loc.region,
+      postalCode: loc.postalCode,
+      country: loc.country ?? feed.config.default_country,
+      lat: hasGeo ? lat : undefined,
+      lng: hasGeo ? lng : undefined,
+      timezone: feed.config.timezone,
+      origin: 'sociablekit',
     })
   }
   return out
