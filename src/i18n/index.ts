@@ -2,13 +2,19 @@ import i18n, { type BackendModule, type LanguageDetectorModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, isSupportedLocale } from './languages';
 import { isRtlLocale } from '@/lib/locale';
-// English bundles inline so the most common visitor never blocks on a
-// locale fetch. All other locales lazy-load from /locales/<lang>.json
-// (served from public/, copied at build time, cached by CF Pages).
-import en from './locales/en.json';
+// The English strings the startup shell renders are inline (see
+// ./coreNamespaces.ts), so the most common visitor never blocks on a locale
+// fetch for the header, footer and search. The rest of en.json is its own
+// hashed chunk, requested below — once this startup code is running, so it
+// does not compete with the startup chunks for bandwidth — and merged when it
+// arrives; lazy routes wait for it (src/utils/lazyRetry.ts). All other
+// locales lazy-load from /locales/<lang>.json (served from public/, copied at
+// build time).
+import enCore from 'virtual:qg-en-core';
+import { loadEnglishRest, setEnglishReady } from './englishStrings';
 
 const resources = {
-  en: { translation: en },
+  en: { translation: enCore },
 };
 
 const STORAGE_KEY = 'i18nextLng';
@@ -116,8 +122,20 @@ i18n
 
     react: {
       useSuspense: false,
+      // No bindI18nStore: merging the deferred English strings must not
+      // re-render every mounted component. Nothing mounted needs them — the
+      // startup shell only uses core keys (./coreNamespaces.ts) and lazy
+      // components wait for them (src/utils/lazyRetry.ts).
     },
   });
+
+setEnglishReady(
+  loadEnglishRest().then((bundle) => {
+    if (Object.keys(bundle).length) {
+      i18n.addResourceBundle(DEFAULT_LOCALE, 'translation', bundle, true, false);
+    }
+  }),
+);
 
 // WCAG 3.1.1 / 3.1.2 — keep <html lang> + dir in sync with the active locale
 // so screen readers pronounce content correctly and Arabic switches to RTL.

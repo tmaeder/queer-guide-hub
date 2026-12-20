@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { AddToTripDialog } from '@/components/trips/AddToTripDialog';
-import { CreateTripDialog } from '@/components/trips/CreateTripDialog';
 import { useActiveTrip } from '@/hooks/useActiveTrip';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -12,6 +10,16 @@ import {
 } from '@/lib/trips/tripCaptureIntent';
 import { trackTripEvent } from '@/utils/tripTracking';
 import { stripLocale } from '@/lib/locale';
+import { lazyRetry } from '@/utils/lazyRetry';
+
+// Loaded only when a stored intent resumes after sign-in: every page mounts
+// this component, and almost none of them ever opens either dialog.
+const AddToTripDialog = lazyRetry(() =>
+  import('@/components/trips/AddToTripDialog').then((m) => ({ default: m.AddToTripDialog })),
+);
+const CreateTripDialog = lazyRetry(() =>
+  import('@/components/trips/CreateTripDialog').then((m) => ({ default: m.CreateTripDialog })),
+);
 
 export function TripIntentResume() {
   const { user } = useAuth();
@@ -64,24 +72,28 @@ export function TripIntentResume() {
 
   if (pending.intent.kind === 'add_entity') {
     return (
-      <AddToTripDialog
-        open
-        onClose={close}
-        entity={pending.intent.entity}
-        source={pending.source}
-      />
+      <Suspense fallback={null}>
+        <AddToTripDialog
+          open
+          onClose={close}
+          entity={pending.intent.entity}
+          source={pending.source}
+        />
+      </Suspense>
     );
   }
   if (pending.intent.kind === 'start_destination') {
     return (
-      <CreateTripDialog
-        open
-        onClose={close}
-        initialGeo={pending.intent.destination}
-        initialStart={pending.intent.startDate}
-        initialEnd={pending.intent.endDate}
-        source={pending.source}
-      />
+      <Suspense fallback={null}>
+        <CreateTripDialog
+          open
+          onClose={close}
+          initialGeo={pending.intent.destination}
+          initialStart={pending.intent.startDate}
+          initialEnd={pending.intent.endDate}
+          source={pending.source}
+        />
+      </Suspense>
     );
   }
   return null;

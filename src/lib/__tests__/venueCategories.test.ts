@@ -55,6 +55,12 @@ describe('event type vocabulary', () => {
     expect(readFileSync(join(migrationsDirectory, toursMigration), 'utf8')).toContain(
       "values ('tour','Trip / Tour'",
     );
-    expect([...EVENT_TYPES].sort()).toEqual([...dbValues, 'tour'].sort());
+    const retreatsMigration = readdirSync(migrationsDirectory).find((file) =>
+      file.endsWith('_retreats_tour_type.sql'),
+    )!;
+    expect(readFileSync(join(migrationsDirectory, retreatsMigration), 'utf8')).toContain(
+      "values ('retreat', 'Retreat'",
+    );
+    expect([...EVENT_TYPES].sort()).toEqual([...dbValues, 'tour', 'retreat'].sort());
   });
 });

@@ -47,8 +47,10 @@ describe('useShareMessageKeys', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('gives a member with no device one on sign-in', () => {
+  it('gives a member with no device one on sign-in', async () => {
     renderHook(() => useShareMessageKeys());
+    // The key code loads on demand, so the call lands a tick later.
+    await flush();
     expect(h.firstDevice).toHaveBeenCalledWith('me');
   });
 
@@ -65,6 +67,7 @@ describe('useShareMessageKeys', () => {
     await flush();
     h.share.mockClear();
     h.handlers.e2ee_conversation_epochs({ new: { conversation_id: 'c1', created_by: 'them' } });
+    await flush();
     expect(h.keysChanged).toHaveBeenCalledWith('c1');
     expect(h.share).toHaveBeenCalledWith('me');
   });
@@ -77,9 +80,10 @@ describe('useShareMessageKeys', () => {
     expect(h.share).not.toHaveBeenCalled();
   });
 
-  it('a new wrap marks the conversation changed, so locked messages retry', () => {
+  it('a new wrap marks the conversation changed, so locked messages retry', async () => {
     renderHook(() => useShareMessageKeys());
     h.handlers.e2ee_key_wraps({ new: { conversation_id: 'c2' } });
+    await flush();
     expect(h.keysChanged).toHaveBeenCalledWith('c2');
   });
 

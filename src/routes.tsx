@@ -46,6 +46,7 @@ const EventDetail = lazyRetry(() => import('./pages/EventDetail'));
 const Cruises = lazyRetry(() => import('./pages/Cruises'));
 const Tours = lazyRetry(() => import('./pages/Tours'));
 const TourDetail = lazyRetry(() => import('./pages/TourDetail'));
+const Retreats = lazyRetry(() => import('./pages/Retreats'));
 const Marketplace = lazyRetry(() => import('./pages/Marketplace'));
 const MarketplaceItemDetail = lazyRetry(() => import('./pages/MarketplaceItemDetail'));
 const MarketplaceCategory = lazyRetry(() => import('./pages/MarketplaceCategory'));
@@ -776,6 +777,8 @@ export const AppRoutes = () => {
           <Route path="events/cruises" element={<Cruises />} />
           <Route path="events/tours" element={<Tours />} />
           <Route path="events/tours/:id" element={<TourDetail />} />
+          <Route path="events/retreats" element={<Retreats />} />
+          <Route path="events/retreats/:id" element={<TourDetail />} />
           <Route path="travel/tours" element={<LocalizedRedirect to="/events/tours" />} />
           <Route path="events/:slug" element={<EventDetail />} />
           <Route path="days" element={<Observances />} />
