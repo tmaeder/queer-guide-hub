@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 const panelProps: Array<{ competitions: Array<{ slug: string }> }> = [];
@@ -12,7 +12,12 @@ vi.mock('@/hooks/useCompetitions', () => ({
     isError: false,
     data: {
       competitions: [
-        { slug: 'rpdr-us', name: 'US', category: 'drag_series', editions: [] },
+        {
+          slug: 'rpdr-us',
+          name: 'US',
+          category: 'drag_series',
+          editions: [{ slug: 'us-1' }, { slug: 'us-2' }],
+        },
         { slug: 'iml', name: 'IML', category: 'leather_title', editions: [] },
       ],
     },
@@ -27,7 +32,12 @@ vi.mock('@/components/competitions/CompetitionAdminPanel', () => ({
   },
 }));
 vi.mock('@/components/competitions/CompetitionSeasonTable', () => ({
-  CompetitionSeasonTable: () => null,
+  CompetitionSeasonTable: ({
+    competitions,
+  }: {
+    competitions: { editions: { slug: string }[] }[];
+  }) =>
+    competitions.flatMap(({ editions }) => editions.map(({ slug }) => <p key={slug}>{slug}</p>)),
 }));
 vi.mock('@/components/competitions/CompetitionWinnersRail', () => ({
   CompetitionWinnersRail: () => null,
@@ -44,5 +54,17 @@ describe('CompetitionCategoryPage', () => {
     );
     expect(screen.getByTestId('admin-panel')).toBeInTheDocument();
     expect(panelProps.at(-1)?.competitions.map((c) => c.slug)).toEqual(['rpdr-us']);
+  });
+
+  it('opens a linked season and lets readers return to the full table', () => {
+    render(
+      <MemoryRouter initialEntries={['/competitions/drag-series?season=us-2']}>
+        <CompetitionCategoryPage category="drag_series" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('us-2')).toBeInTheDocument();
+    expect(screen.queryByText('us-1')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /competitions.table.showAll|show all/i }));
+    expect(screen.getByText('us-1')).toBeInTheDocument();
   });
 });
