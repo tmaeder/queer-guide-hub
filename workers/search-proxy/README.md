@@ -221,6 +221,45 @@ before enabling both switches.
 | `qg-event-synonyms-v1` | drag performance, drag show |
 | `qg-hotel-synonyms-v1` | B&B, bed and breakfast |
 
+## Duplicate candidates from Typesense (run on the NAS)
+
+`scripts/data-quality/typesense-dedup-candidates.mjs` uses Typesense typo
+tolerance to find same-city duplicate venues, hotels and organizations. It
+needs the admin key, which only the NAS has, and the NAS SSH server refuses
+port forwarding (`ssh -L` fails with `administratively prohibited`). So run it
+on the NAS with the NAS's own Node (v18 is enough):
+
+```bash
+ssh nas 'mkdir -p /tmp/qgdd/data-quality /tmp/qgdd/lib && cat > /tmp/qgdd/data-quality/typesense-dedup-candidates.mjs' < scripts/data-quality/typesense-dedup-candidates.mjs
+ssh nas 'cat > /tmp/qgdd/lib/typesense-dedup.mjs' < scripts/lib/typesense-dedup.mjs
+ssh nas 'set -a; . /volume1/docker/qg-typesense-pilot/server.env; set +a; cd /tmp/qgdd &&
+  TYPESENSE_URL=http://127.0.0.1:18108 TYPESENSE_ADMIN_KEY="$TYPESENSE_API_KEY" \
+  node data-quality/typesense-dedup-candidates.mjs --limit 100000; rm -rf /tmp/qgdd' > dedup-run.txt
+```
+
+- `scp` does not work here (the NAS SFTP root differs); pipe through `ssh cat`.
+- The key comes from `TYPESENSE_API_KEY` in the Typesense container's
+  `server.env`, and is never printed or copied off the NAS.
+- `--limit` caps documents examined across all types in order (venue first),
+  so a small limit never reaches hotels or organizations. The full corpus
+  (~50k documents) takes a few minutes.
+- It is a dry run: nothing is written. The last line of `dedup-run.txt` is
+  `exit=…`; everything before it is a JSON report. `pairs` lists every
+  candidate with ids.
+
+To queue the pairs for review without putting the Supabase key on the NAS,
+insert `pairs` into `dedup_review_queue` from a machine that has database
+access: source `typesense`, reason `typesense_<arm>`, confidence capped at
+0.85. Skip any pair already in the queue in any status (so a rejected pair
+stays rejected) and any pair whose side has `duplicate_of_id` set. Nothing
+merges automatically: auto-approve needs 0.95. Review in
+`/admin/inbox?queue=dedup-review`.
+
+The index holds public documents only while
+`api_private.typesense_include_gated()` is false. If gated rows are added (see
+above), the pass also proposes pairs among gated venues; they are still
+review-only.
+
 ## Semantic search and conversational pilot
 
 Use a separate search-only `TYPESENSE_SEMANTIC_KEY` limited to
