@@ -142,3 +142,17 @@ export function useTagContent(tagId: string | undefined, tagName: string | undef
     gcTime: 15 * 60 * 1000,
   });
 }
+
+export function useCatalogueKnowledgeLinks(tagId: string) {
+  return useQuery({
+    queryKey: ['catalogue-knowledge-links', tagId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_catalogue_knowledge_links', {
+        p_tag_id: tagId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
