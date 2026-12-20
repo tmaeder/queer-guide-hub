@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { assertLocalDatabase } from './snapshot-fixtures.mjs';
 
 // The capped snapshot keeps events whose city has no geo spine row, because it
-// loads with foreign keys off. 99991797710119 updates every festival, tour and
+// loads with foreign keys off. 99991797749351 updates every festival, tour and
 // cruise event, and an update that re-derives city_id then fails the
 // events_city_id_fkey check on a spine row production has. Restore only the
 // missing local spine rows for sampled cities and referenced event cities.
