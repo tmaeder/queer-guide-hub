@@ -369,24 +369,34 @@ export async function writeToStaging(
     return touched
   }
 
-  // Try bulk insert first (fast path). If any row hits a uniqueness constraint
-  // (idempotency_key partial index), fall back to per-row inserts so individual
-  // duplicates are skipped without killing the entire batch.
-  const { error: bulkErr } = await supabase.from('ingestion_staging').insert(rows)
-  if (!bulkErr) return rows.length
-  if (!isDuplicate(bulkErr)) {
-    throw new Error(`Staging write failed for ${adapter.name}: ${bulkErr.message}`)
-  }
-
-  // Fallback: insert row-by-row, skip known duplicates
+  // Review location lookup runs per row. Keep location-bearing writes under the
+  // REST statement budget, and shrink the current chunk on a confirmed rollback.
+  const fillsLocation = ['events', 'venues', 'organizations', 'hotels', 'stays'].includes(config.targetTable)
+  let batchSize = fillsLocation ? Math.min(75, rows.length) : rows.length
   let inserted = 0
-  for (const row of rows) {
-    const { error: rowErr } = await supabase.from('ingestion_staging').insert(row)
-    if (!rowErr) inserted++
-    else if (!isDuplicate(rowErr)) {
-      throw new Error(`Staging write failed for ${adapter.name}: ${rowErr.message}`)
+  let offset = 0
+  while (offset < rows.length) {
+    const chunk = rows.slice(offset, offset + batchSize)
+    const { error } = await supabase.from('ingestion_staging').insert(chunk)
+    if (!error) {
+      inserted += chunk.length
+    } else if (fillsLocation && error.code === '57014' && chunk.length > 1) {
+      batchSize = Math.floor(chunk.length / 2)
+      continue
+    } else if (isDuplicate(error)) {
+      // Uniqueness conflicts roll back the bulk insert. Keep new rows and skip
+      // known duplicates by retrying only this chunk.
+      for (const row of chunk) {
+        const { error: rowErr } = await supabase.from('ingestion_staging').insert(row)
+        if (!rowErr) inserted++
+        else if (!isDuplicate(rowErr)) {
+          throw new Error(`Staging write failed for ${adapter.name}: ${rowErr.message}`)
+        }
+      }
+    } else {
+      throw new Error(`Staging write failed for ${adapter.name}: ${error.message}`)
     }
+    offset += chunk.length
   }
   return inserted
 }
-

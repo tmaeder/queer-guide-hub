@@ -298,6 +298,7 @@ language sql immutable set search_path='' as $fn$
   ) v(proposal_id,source_id,slug,copy_hash,verdict,basis,evidence_kind,excerpt)
 $fn$;
 revoke all on function api_private.completed_publisher_tag_decisions() from public,anon,authenticated,service_role;
+
 -- Resolve the exact captured source again at apply time. A changed title, copy,
 -- source URL, or event link invalidates the reviewed decision.
 create function api_private.completed_publisher_tag_proof(p_proposal uuid,p_lock boolean)
@@ -333,6 +334,7 @@ begin
   return proof;
 end $fn$;
 revoke all on function api_private.completed_publisher_tag_proof(uuid,boolean) from public,anon,authenticated,service_role;
+
 -- Keep the reviewed writer's record, assignment, change and audit checks.
 -- Captured decisions are visible only to the existing private literal path.
 do $patch$
@@ -383,6 +385,7 @@ begin
   end loop;
   execute writer_sql;
 end $patch$;
+
 create function api_private.resolve_completed_publisher_tag_reviews(
   p_batch integer default 20, p_dry_run boolean default true, p_skip uuid[] default '{}')
 returns jsonb language plpgsql set search_path='' as $fn$
@@ -493,6 +496,7 @@ begin
     'approved',approved,'superseded',superseded,'failures',failures);
 end $fn$;
 revoke all on function api_private.resolve_completed_publisher_tag_reviews(integer,boolean,uuid[]) from public,anon,authenticated,service_role;
+
 do $verify$
 begin
   if exists(
