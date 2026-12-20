@@ -361,3 +361,32 @@ describe('venue local time + open now', () => {
     expect(isOpenNow(regular, { dayIndex: 1, minutes: 23 * 60 })).toBe(true); // Tue 23:00
   });
 });
+
+describe('formatHours reads every structured shape', () => {
+  // Pennylane, Dublin, as stored: `weekly`, not `regular`.
+  const weekly = {
+    weekly: [
+      { day: 'MO', start: '17:00', end: '23:30' },
+      { day: 'SA', start: '16:00', end: '00:30' },
+    ],
+  };
+
+  it('renders a table for `weekly` rows', () => {
+    const html = render(formatHours(weekly));
+    expect(html).toContain('17:00–23:30');
+    expect(html).not.toContain('Hours not available');
+  });
+
+  it('shows open now for `weekly` in the venue timezone', () => {
+    // Saturday 2026-12-19 20:00 in Dublin (UTC+0 in winter).
+    const html = render(formatHours(weekly, 'Europe/Dublin', new Date('2026-12-19T20:00:00Z')));
+    expect(html).toContain('data-testid="venue-open-now"');
+    expect(html).toContain('Open now');
+  });
+
+  it('renders a table for day-key rows', () => {
+    const html = render(formatHours({ mon: '3pm–2am', tue: 'Closed' }));
+    expect(html).toContain('Mon');
+    expect(html).not.toContain('Hours not available');
+  });
+});
