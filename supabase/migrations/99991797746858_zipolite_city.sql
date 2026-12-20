@@ -67,7 +67,7 @@ declare
   v_mx   uuid;
   v_city uuid;
 begin
-  perform set_config('app.actor', 'migration:99991797708566_zipolite_city', true);
+  perform set_config('app.actor', 'migration:99991797746858_zipolite_city', true);
 
   select country_id into v_mx
     from public.cities where id = 'b774742d-fd43-4a3f-8ec8-cf2b827e2169';  -- Puerto Ángel, MX
@@ -87,7 +87,7 @@ begin
     values ('Zipolite', 'zipolite', v_mx, 'Oaxaca', 'America/Mexico_City', 15.663868, -96.520623,
             'migration:zipolite_city', true, true,
             jsonb_build_object('city_resolve', jsonb_build_object(
-              'action', 'created', 'source', 'migration:99991797708566_zipolite_city',
+              'action', 'created', 'source', 'migration:99991797746858_zipolite_city',
               'reason', 'venues at Playa Zipolite had no city row; coordinates are the mean of those venues',
               'at', now())),
             now(), now(), now())
@@ -158,7 +158,7 @@ begin
      set latitude = 15.66898, longitude = -96.49095,
          field_provenance = coalesce(field_provenance, '{}'::jsonb)
            || jsonb_build_object('coordinates_corrected', jsonb_build_object(
-                'by', 'migration:99991797708566',
+                'by', 'migration:99991797746858',
                 'from', jsonb_build_array(15.66000843, -96.50928497),
                 'source', 'dr5hn countries-states-cities (GeoNames-derived): Puerto Ángel, Oaxaca',
                 'reason', 'geocoder had stored a point on Playa del Amor, 2.2 km west of the town',
