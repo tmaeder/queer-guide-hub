@@ -57,6 +57,7 @@ interface FeedRow extends AgendaFeed {
   min_interval_hours: number
   last_run_at: string | null
   last_content_hash: string | null
+  last_status: string | null
 }
 
 interface FeedResult {
@@ -369,42 +370,30 @@ async function stageBulk(
     for (const r of data ?? []) existing.set(r.source_entity_id as string, r as { id: string; normalized_data: unknown; disposition: string })
   }
   const fresh = ids.filter((id) => !existing.has(id)).map((id) => rows.get(id)!)
-  let touched = 0
-  // Small batches against a deadline. ingestion_staging's insert triggers
-  // cost ~0.5 s a row (measured 2026-12-19: a 200-row insert hit the 8 s
-  // statement timeout), so a 1,000-event calendar is staged over several
-  // runs. A feed that runs out of time is marked 'partial' and stays due.
-  for (let i = 0; i < fresh.length; i += 5) {
-    if (Date.now() > deadline) return { touched, done: false }
-    const batch = fresh.slice(i, i + 5)
-    const { error } = await supabase.from('ingestion_staging').insert(batch)
-    if (!error) { touched += batch.length; continue }
-    if (!(error.code === '23505' || error.message?.includes('duplicate key'))) {
-      throw new Error(`staging insert failed: ${error.message}`)
-    }
-    for (const row of batch) {
-      const { error: e } = await supabase.from('ingestion_staging').insert(row)
-      if (!e) touched++
-      else if (!(e.code === '23505' || e.message?.includes('duplicate key'))) throw new Error(`staging insert failed: ${e.message}`)
-    }
-  }
+  const changed: Record<string, unknown>[] = []
   for (const [id, prev] of existing) {
     const row = rows.get(id)!
     if (canonical(prev.normalized_data) === canonical(row.normalized_data)) continue
+    changed.push({ id: prev.id, raw_data: row.raw_data, normalized_data: row.normalized_data })
+  }
+  // Writes go through agenda_stage_rows(), which defers the per-row
+  // ingestion wake-up (measured 2026-12-20: ~4 s a row over plain REST,
+  // because every insert dispatched the ingestion queue) and dispatches once
+  // per call. 40 rows a call stays well inside the 8 s statement timeout.
+  // A feed that runs out of time is marked 'partial' and stays due.
+  let touched = 0
+  const BATCH = 40
+  for (let i = 0; i < fresh.length; i += BATCH) {
     if (Date.now() > deadline) return { touched, done: false }
-    const update: Record<string, unknown> = {
-      raw_data: row.raw_data,
-      normalized_data: row.normalized_data,
-      updated_at: new Date().toISOString(),
-    }
-    if (prev.disposition === 'committed') {
-      update.disposition = 'pending'
-      update.processed_at = null
-      update.error_message = null
-    }
-    const { error } = await supabase.from('ingestion_staging').update(update).eq('id', prev.id)
+    const { data, error } = await supabase.rpc('agenda_stage_rows', { p_inserts: fresh.slice(i, i + BATCH), p_updates: [] })
+    if (error) throw new Error(`staging insert failed: ${error.message}`)
+    touched += Number((data as { inserted?: number })?.inserted ?? 0)
+  }
+  for (let i = 0; i < changed.length; i += BATCH) {
+    if (Date.now() > deadline) return { touched, done: false }
+    const { data, error } = await supabase.rpc('agenda_stage_rows', { p_inserts: [], p_updates: changed.slice(i, i + BATCH) })
     if (error) throw new Error(`staging refresh failed: ${error.message}`)
-    touched++
+    touched += Number((data as { updated?: number })?.updated ?? 0)
   }
   return { touched, done: true }
 }
@@ -434,8 +423,10 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
     const due = (data as FeedRow[]).filter((f) => {
       if (only) return only.includes(f.slug)
       if (!f.enabled) return false
-      if (!f.last_run_at || (f as FeedRow & { last_status?: string }).last_status === 'partial') return true
-      return now - Date.parse(f.last_run_at) >= (f.min_interval_hours ?? 20) * 3_600_000
+      if (!f.last_run_at || f.last_status === 'partial') return true
+      // A feed that errored is retried after 6 h rather than its full interval.
+      const hours = f.last_status === 'error' ? Math.min(6, f.min_interval_hours ?? 20) : (f.min_interval_hours ?? 20)
+      return now - Date.parse(f.last_run_at) >= hours * 3_600_000
     }).slice(0, maxFeeds)
 
     const results: FeedResult[] = []
@@ -458,7 +449,9 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
           patch.last_event_count = r.events_found
           patch.last_success_at = new Date().toISOString()
         }
-        if (r.hash && r.status !== 'error') patch.last_content_hash = r.hash
+        // An extraction that found nothing is not trusted as "this page has
+        // been read": no hash, so the next run asks again.
+        if (r.hash && r.status !== 'error' && r.events_found > 0) patch.last_content_hash = r.hash
         await supabase.from('event_agenda_feeds').update(patch).eq('slug', feed.slug)
       }
     }
