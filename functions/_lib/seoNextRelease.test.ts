@@ -266,6 +266,19 @@ describe('next SEO discovery release', () => {
     expect(result!.body).not.toContain('/tags/unapproved');
     expect(result!.body).not.toContain('/tags/other');
   });
+
+  it('drops a personality website the link checker marked dead from sameAs', async () => {
+    const run = async (status: string | null) => {
+      fetchRows.mockImplementation(async (_env, table) =>
+        table === 'personalities'
+          ? [{ website_status: status }]
+          : [{ name: 'Test Person', slug: 'test', website_url: 'https://example.org/' }],
+      );
+      return (await resolveDetailRoute(env, '/personalities/test'))!.jsonLd ?? '';
+    };
+    expect(await run('live')).toContain('https://example.org/');
+    expect(await run('dead_link')).not.toContain('https://example.org/');
+  });
 });
 
 describe('section and product parent discovery', () => {
