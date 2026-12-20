@@ -71,6 +71,7 @@ import {
   Utensils,
   WashingMachine,
   Waves,
+  Wind,
   Tag,
   type LucideIcon,
 } from '@/components/icons';
@@ -136,6 +137,7 @@ const ICONS: Record<string, LucideIcon> = {
   Utensils,
   WashingMachine,
   Waves,
+  Wind,
 };
 
 /** Resolve a vocabulary icon_name to a lucide component (Tag fallback). */
