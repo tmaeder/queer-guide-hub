@@ -1474,6 +1474,21 @@ async function personalityDetail(
   const row = rows[0] ?? null;
   if (!row) return null;
 
+  // The read model has no website_status, so ask the table only when there is
+  // a website to drop: personality-link-checker marks dead links there, and
+  // the page hides the button for them (PersonalityDetail.parts.tsx).
+  let website = stringField(row, 'website_url');
+  if (website) {
+    const status = await fetchRows(
+      env,
+      'personalities',
+      'website_status',
+      `slug=eq.${encodeURIComponent(slug)}`,
+      1,
+    ).catch(() => []);
+    if (stringField(status[0] ?? {}, 'website_status') === 'dead_link') website = undefined;
+  }
+
   const name = stringField(row, 'name') ?? slug;
   const bio = stringField(row, 'bio') ?? '';
   const description = stringField(row, 'description') ?? '';
@@ -1528,7 +1543,7 @@ async function personalityDetail(
       ? { '@type': 'Place', name: stringField(row, 'birth_place') }
       : undefined,
     nationality: stringField(row, 'nationality'),
-    sameAs: stringField(row, 'website_url') ? [stringField(row, 'website_url')] : undefined,
+    sameAs: website ? [website] : undefined,
     url: `${SITE_ORIGIN}${pathname}`,
   };
 
