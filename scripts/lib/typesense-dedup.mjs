@@ -52,7 +52,10 @@ export function scorePair(a, b) {
   const kb = despace(b.title);
   if (Math.min(ka.length, kb.length) < MIN_KEY_LENGTH) return null; // "Bar", "Club": generic names collide
   let arm;
+  // "Parrots Pub" vs "Parrots Pub 2": a trailing number marks a branch, not a typo.
+  const stem = (k) => k.replace(/[0-9]+$/, '');
   if (ka === kb) arm = 'despace';
+  else if (stem(ka) === stem(kb)) return null;
   else if (Math.max(ka.length, kb.length) >= 8 && levenshtein(ka, kb) <= 1) arm = 'typo';
   else return null;
 

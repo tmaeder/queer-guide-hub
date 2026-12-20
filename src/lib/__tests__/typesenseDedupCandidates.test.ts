@@ -34,6 +34,9 @@ describe('typesense dedup scoring', () => {
     expect(scorePair(doc({}), doc({}))).toBeNull();
     expect(scorePair(doc({}), b({ type: 'hotel' }))).toBeNull();
     expect(scorePair(doc({ title: 'Silverado Bar' }), b({ title: 'Silverrrado Bar' }))).toBeNull();
+    // Numbered branches seen in the 2026-12-20 full dry run.
+    expect(scorePair(doc({ title: 'Parrots Pub' }), b({ title: 'Parrots Pub 2' }))).toBeNull();
+    expect(scorePair(doc({ title: 'Principe Real' }), b({ title: 'Principe Real 1' }))).toBeNull();
   });
 
   it('a shared placeholder point (0 m) is not treated as proximity', () => {
