@@ -36,9 +36,10 @@ import type { NormalizedItem } from './source-adapter.ts'
 import { htmlToText, parseLocation, type IcsEvent } from './ics-parse.ts'
 import { pickEventType } from './rheinfetisch-normalize.ts'
 import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
-import type { JsonLdEvent } from './jsonld-event.ts'
+import type { JsonLdEvent, JsonLdPlace } from './jsonld-event.ts'
+import { decodeEntities } from './html-entities.ts'
 
-export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'llm_page' | 'sociablekit'
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit'
 
 export interface AgendaFeedConfig {
   /** ISO-2 country used only when an event carries no country of its own. */
@@ -47,8 +48,18 @@ export interface AgendaFeedConfig {
   default_city?: string
   /** IANA zone for local wall times the source prints without an offset. */
   timezone?: string
-  /** Stage the platform's venue records too (tribe only). */
+  /** Stage the platform's venue records too (tribe, jsonld_links). */
   stage_venues?: boolean
+  /**
+   * jsonld_links: regex for the path of a detail link on the listing page
+   * (e.g. "^/in/" for qmeet events). Each matching page is read for its own
+   * JSON-LD Event or Place.
+   */
+  link_pattern?: string
+  /** jsonld_links: query parameter for listing pages 2..n (e.g. "page"). */
+  page_param?: string
+  /** jsonld_links: listing pages to walk at most (default 10). */
+  max_list_pages?: number
   /** llm_page: fetch through Browser Rendering (JS sites, bot walls). */
   render?: boolean
   /** llm_page: read the page through Firecrawl (bot-walled sites). */
@@ -109,6 +120,7 @@ export interface AgendaEvent {
 export interface AgendaVenue {
   id: string
   name: string
+  description?: string
   address?: string
   city?: string
   postalCode?: string
@@ -171,6 +183,11 @@ function clean(s: unknown): string | undefined {
   return t || undefined
 }
 
+/** clean() for platform text that may carry HTML entities (TEC venue names: "/&nbsp;"). */
+function cleanText(s: unknown): string | undefined {
+  return typeof s === 'string' ? clean(htmlToText(s)) : undefined
+}
+
 function httpUrl(u: unknown, base?: string): string | undefined {
   if (typeof u !== 'string' || !u.trim()) return undefined
   try {
@@ -229,13 +246,13 @@ export function parseTribePage(json: unknown, feed: AgendaFeed): { events: Agend
     let end = e.all_day ? e.end_date?.slice(0, 10) : utcToIso(e.utc_end_date)
     // TEC stores "no end" as end == start; an equal end says nothing.
     if (end === start) end = undefined
-    const venueName = clean(v?.venue)
+    const venueName = cleanText(v?.venue)
     if (v?.id && venueName) {
       venues.push({
         id: `tribe-venue-${v.id}`,
         name: venueName,
-        address: clean(v.address),
-        city: clean(v.city),
+        address: cleanText(v.address),
+        city: cleanText(v.city),
         postalCode: clean(v.zip),
         region: clean(v.province ?? v.state),
         country: countryCode(v.country) ?? undefined,
@@ -257,8 +274,8 @@ export function parseTribePage(json: unknown, feed: AgendaFeed): { events: Agend
       url: httpUrl(e.url) ?? feed.url,
       image: e.image && typeof e.image === 'object' ? httpUrl(e.image.url) : undefined,
       venueName,
-      address: clean(v?.address),
-      city: clean(v?.city),
+      address: cleanText(v?.address),
+      city: cleanText(v?.city),
       postalCode: clean(v?.zip),
       region: clean(v?.province ?? v?.state),
       country: countryCode(v?.country) ?? undefined,
@@ -493,6 +510,50 @@ export function itemListUrls(html: string, pageUrl: string): string[] {
   return [...out]
 }
 
+/**
+ * Same-site detail links on a listing page whose path matches `pattern`,
+ * absolute, without fragment, in page order. Query strings are kept: some
+ * sites key the detail page on them.
+ */
+export function listingLinks(html: string, pageUrl: string, pattern: string): string[] {
+  const re = new RegExp(pattern)
+  const base = new URL(pageUrl)
+  const out = new Set<string>()
+  for (const m of html.matchAll(/href\s*=\s*["']([^"'#]+)/gi)) {
+    let u: URL
+    try { u = new URL(decodeEntities(m[1]), base) } catch { continue }
+    if (u.hostname.replace(/^www\./, '') !== base.hostname.replace(/^www\./, '')) continue
+    if (!re.test(u.pathname)) continue
+    out.add(u.href)
+  }
+  return [...out]
+}
+
+/** Listing page n (1-based) of a paginated listing; page 1 is the feed URL itself. */
+export function listingPageUrl(feedUrl: string, param: string, n: number): string {
+  const u = new URL(feedUrl)
+  if (n > 1) u.searchParams.set(param, String(n))
+  return u.href
+}
+
+export function placeToAgendaVenue(p: JsonLdPlace, feed: AgendaFeed): AgendaVenue {
+  return {
+    id: `url-${p.url}`,
+    name: p.name,
+    description: p.description ?? undefined,
+    address: p.street ?? undefined,
+    city: p.city ?? feed.config.default_city,
+    postalCode: p.postal ?? undefined,
+    region: p.region ?? undefined,
+    country: countryCode(p.country) ?? feed.config.default_country,
+    phone: p.phone ?? undefined,
+    website: p.website ?? undefined,
+    url: p.url,
+    lat: p.lat ?? undefined,
+    lng: p.lng ?? undefined,
+  }
+}
+
 // ------------------------------------------------------------ llm_page
 
 export const LLM_SYSTEM = `You extract LGBTQ+ community events from the text of an event calendar web page.
@@ -634,6 +695,7 @@ export function normalizeAgendaVenue(v: AgendaVenue, feed: AgendaFeed): StagedIt
     sourceId: v.id,
     sourceName: sourceNameFor(feed),
     name: v.name,
+    description: v.description,
     category: 'unknown',
     website: v.website,
     phone: v.phone,
