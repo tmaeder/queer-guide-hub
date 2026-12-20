@@ -1055,6 +1055,51 @@ if (!hygieneRes.ok) {
   }
 }
 
+// 4d. Venue dedup: same premises + shared contact + same name fingerprint
+//     (99991797770653). "Reno's Relax" / "Renos Relax Sauna" sat side by side because
+//     every venue generator keyed on the NAME. run_venue_premises_dedup (daily 17:41)
+//     merges pairs at one address with one phone or website. The sentinel reports the
+//     LAST RUN rather than rescanning: the full scan takes 30-60 s, past PostgREST's 8 s.
+//     A missing cron or a run that left pairs behind hard-fails; a stale run warns.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/venue_premises_dup_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ venue_premises_dup_signals → 404 (migration 99991797770653 not applied yet?)')
+    console.warn('  This check measured NOTHING — it did not pass.')
+  } else if (!res.ok) {
+    console.error(`✗ venue_premises_dup_signals → HTTP ${res.status}`)
+    FAILED = true
+  } else {
+    const vp = (await res.json()) ?? {}
+    if (vp.probe_ok !== true) {
+      console.error('✗ venue_premises_dup_signals returned no probe_ok — the probe is broken')
+      FAILED = true
+    } else if (vp.registered !== true || vp.cron_scheduled !== true) {
+      console.error(`✗ venue_premises_dedup is not scheduled (registered=${vp.registered}, cron=${vp.cron_scheduled})`)
+      console.error('  Same-address duplicates with one phone/website will accumulate unmerged.')
+      FAILED = true
+    } else if (vp.last_run_at == null) {
+      console.warn('⚠ venue_premises_dedup has not run yet (first run is 17:41 UTC)')
+    } else {
+      const ageH = (Date.now() - new Date(vp.last_run_at).getTime()) / 3.6e6
+      const pending = Number(vp.last_pending ?? 0)
+      const errors = Number(vp.last_errors ?? 0)
+      console.log(`  venue_premises_dedup: last run ${ageH.toFixed(1)}h ago, pairs ${vp.last_pairs}, merged ${vp.last_merged}, pending ${pending}, errors ${errors}`)
+      if (errors > 0 || pending > 0) {
+        console.error(`✗ venue_premises_dedup left ${pending} pair(s) unmerged (${errors} merge error(s)): ${vp.last_first_error ?? ''}`)
+        FAILED = true
+      }
+      if (ageH > 50) {
+        console.warn(`⚠ venue_premises_dedup last ran ${ageH.toFixed(0)}h ago (daily job)`)
+      }
+    }
+  }
+}
+
 // 4d. The other ten dedup types (2026-09-12). 4b and 4c exist because venue and event
 //     each went blind while the nightly sweep reported success — event for eleven days.
 //     The remaining ten had no sentinel at all, so the same failure there is invisible:
