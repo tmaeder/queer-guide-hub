@@ -1,4 +1,4 @@
-import { C, G, M, Y, colored, flipX, ring, rot, tinted, type IconDef } from '../iconKit';
+import { C, G, M, Y, colored, flipX, ring, rot, tinted, type IconDef } from '../iconKit.ts';
 
 /** Icon System v2 — batch f of the interface set that replaced lucide-react.
  *  Weather & media. The four cloud icons share ONE master silhouette, scaled

@@ -179,3 +179,46 @@ describe('HomeCityFeature: city picker and photo slider', () => {
     }
   });
 });
+
+// Lighthouse mobile (2026-12-19) measured CLS 0.025, all of it this card: its bottom
+// plate is anchored to the bottom edge, so anything that made it taller after the
+// city arrived (the credit wrapping to a second line, the city name replacing the
+// shorter picker) pushed it upwards. Geometry itself needs a browser; these pin the
+// structure that keeps it still.
+describe('HomeCityFeature: nothing moves when the city lands', () => {
+  it('reserves the plate and the link rows while the city is pending', () => {
+    const { container } = renderWithProviders(<HomeCityFeature />);
+    const plate = container.querySelector('[role="group"] > div.bottom-2')!;
+    // Same plate shape as the city plate: a name-sized slot plus the compact picker.
+    expect(plate.querySelector('.font-display.text-headline')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Change city/i })).toBeInTheDocument();
+    // The two link rows below the photo are held open, hidden from assistive tech.
+    const rows = container.querySelectorAll('[aria-hidden="true"] > .min-h-14');
+    expect(rows).toHaveLength(2);
+    expect(container.querySelector('ul')).toBeNull();
+  });
+
+  it('drops the reservation once the city resolves', () => {
+    state.loading = false;
+    state.citySlug = 'zuerich';
+    state.city = resolved;
+    const { container } = renderWithProviders(<HomeCityFeature />);
+    expect(container.querySelectorAll('[aria-hidden="true"] > .min-h-14')).toHaveLength(0);
+    expect(container.querySelector('ul')).not.toBeNull();
+  });
+
+  it('keeps the photo credit out of the bottom-anchored plate', () => {
+    state.loading = false;
+    state.citySlug = 'zuerich';
+    state.city = {
+      ...resolved,
+      image_url: 'https://img.queer.guide/z.jpg',
+      image_metadata: { attribution: 'Uwe Aranas', license: 'CC BY-SA 3.0' },
+    };
+    const { container } = renderWithProviders(<HomeCityFeature />);
+    const credit = screen.getByText(/Uwe Aranas/);
+    const plate = container.querySelector('[role="group"] > div.bottom-2')!;
+    expect(plate.contains(credit)).toBe(false);
+    expect(credit.className).toMatch(/\babsolute\b/);
+  });
+});
