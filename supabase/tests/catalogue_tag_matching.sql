@@ -1,0 +1,87 @@
+-- Run against the migrated database. Scanner fixtures and cursor updates roll back.
+begin;
+
+create temporary table catalogue_match_fixture
+as select * from api_private.catalogue_tag_documents with no data;
+
+create or replace function api_private.catalogue_tag_batch(p_type text,p_after uuid,p_limit integer)
+returns setof api_private.catalogue_tag_documents
+language sql stable set search_path='' as $fixture$
+  select * from pg_temp.catalogue_match_fixture
+  where content_type=p_type and entity_id>p_after order by entity_id limit p_limit
+$fixture$;
+
+do $test$
+declare
+  term record;
+  heading_id uuid:=gen_random_uuid();
+  incidental_id uuid:=gen_random_uuid();
+  structured_id uuid:=gen_random_uuid();
+  split_id uuid:=gen_random_uuid();
+  topic_id uuid:=gen_random_uuid();
+  negation_id uuid:=gen_random_uuid();
+  guide_attribute_id uuid:=gen_random_uuid();
+  product_attribute_id uuid:=gen_random_uuid();
+  attribute_id uuid;
+  result jsonb;
+begin
+  select t.* into strict term
+  from api_private.catalogue_tag_terms t
+  where t.canonical_name and t.unique_term and t.headline_eligible
+    and t.term ~ '^[a-z]+ [a-z]+$'
+    and not exists (select 1 from api_private.catalogue_tag_terms other
+      where other.id=t.id and numnode(other.phrase)=1)
+  order by t.term limit 1;
+  select t.id into strict attribute_id from api_private.catalogue_tag_terms t
+  where t.marketplace_attribute and t.canonical_name and t.unique_term
+  order by t.term limit 1;
+
+  insert into pg_temp.catalogue_match_fixture(content_type,entity_id,title,slug,body,labels)
+  values
+    ('guide',heading_id,'Guide to '||term.term,null,'Public guide programme','[]'),
+    ('guide',incidental_id,'Open house',null,'A nearby exhibition mentions '||term.term||'.','[]'),
+    ('guide',structured_id,'Resource guide',null,'Explicitly tagged by the editor',jsonb_build_array(term.id)),
+    ('guide',split_id,'Weekend guide',null,replace(term.term,' ','. '),'[]'),
+    ('guide',topic_id,'Programme notes',null,'This guide focuses on '||term.term||'.','[]'),
+    ('guide',negation_id,'Visitor guide',null,'This guide does not focus on '||term.term||'.','[]'),
+    ('guide',guide_attribute_id,'Neighbourhood guide',null,null,jsonb_build_array(attribute_id)),
+    ('marketplace',product_attribute_id,'Marketplace item',null,null,jsonb_build_array(attribute_id));
+
+  update api_private.catalogue_tag_progress set cursor=null where content_type in ('guide','marketplace');
+  result:=api_private.check_catalogue_tags('guide',7,true);
+  if (result->>'scanned')::int<>7 or exists(
+    select 1 from api_private.catalogue_tag_checks
+    where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id,guide_attribute_id)
+  ) then raise exception 'Dry-run counts or side effects changed: %',result; end if;
+
+  perform api_private.check_catalogue_tags('guide',7,false);
+  perform api_private.check_catalogue_tags('marketplace',1,false);
+  if not exists(select 1 from api_private.catalogue_tag_checks where entity_id=heading_id
+    and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=structured_id
+      and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=topic_id
+      and linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=incidental_id
+      and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=negation_id
+      and candidates @> array[term.id::uuid] and not linked_tags @> array[term.id::uuid])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=split_id
+      and not candidates @> array[term.id::uuid])
+  then raise exception 'Explicit, incidental or cross-sentence matching changed for %',term.term; end if;
+  if not exists(select 1 from api_private.catalogue_tag_checks where entity_id=guide_attribute_id
+      and candidates @> array[attribute_id] and not linked_tags @> array[attribute_id])
+    or not exists(select 1 from api_private.catalogue_tag_checks where entity_id=product_attribute_id
+      and linked_tags @> array[attribute_id])
+  then raise exception 'Marketplace attribute escaped its scope or failed to link'; end if;
+
+  if exists(select 1 from public.get_catalogue_knowledge_links(term.id,100)
+      where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id))
+    or has_table_privilege('anon','api_private.catalogue_tag_checks','select')
+    or has_function_privilege('authenticated','api_private.check_catalogue_tags(text,integer,boolean)','execute')
+  then raise exception 'Catalogue scanner or unpublished fixture links are exposed'; end if;
+end
+$test$;
+
+select 'Catalogue evidence, phrase boundaries, dry run and publication checks passed' as result;
+rollback;

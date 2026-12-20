@@ -61,6 +61,7 @@ vi.mock('@/hooks/useTagRelationships', () => ({
 }));
 vi.mock('@/hooks/useTagContent', () => ({
   useTagContent: () => ({ data: null, isLoading: true }),
+  useCatalogueKnowledgeLinks: () => ({ data: [] }),
 }));
 vi.mock('@/hooks/useTagAliases', () => ({ useTagAliases: () => ({ aliases: [] }) }));
 vi.mock('@/components/tags/FollowTagButton', () => ({
