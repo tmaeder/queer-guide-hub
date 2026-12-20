@@ -837,3 +837,6 @@ verify_jwt = false
 [functions.contact-center-assist]
 # Handler verifies user JWT and current admin role before reading support context.
 verify_jwt = false
+
+[functions.source-agenda-feeds]
+verify_jwt = false

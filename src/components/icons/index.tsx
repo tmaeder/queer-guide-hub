@@ -24,7 +24,8 @@ import {
 } from 'react';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { displaySize } from '@/components/transit/iconKit';
-import { FILLABLE_ICONS, type TransitIconName } from '@/components/transit/transitIconPaths';
+import { FILLABLE_ICONS } from '@/components/transit/iconFill';
+import type { TransitIconName } from '@/components/transit/transitIconPaths';
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref' | 'name'> {
   size?: number | string;
