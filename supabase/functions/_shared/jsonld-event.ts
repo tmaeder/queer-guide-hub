@@ -143,3 +143,72 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
   }
   return out
 }
+
+/** A schema.org Place / LocalBusiness published as a page's own subject. */
+export interface JsonLdPlace {
+  name: string
+  url: string
+  /** The business's own site, when it differs from the page it was read from. */
+  website: string | null
+  phone: string | null
+  description: string | null
+  street: string | null
+  city: string | null
+  region: string | null
+  postal: string | null
+  country: string | null
+  lat: number | null
+  lng: number | null
+}
+
+const PLACE_TYPE = /(^Place$|LocalBusiness$|Store$|Shop$|BarOrPub$|NightClub$|Restaurant$|CafeOrCoffeeShop$|Hotel$|LodgingBusiness$|HealthClub$|DaySpa$|SportsActivityLocation$|EntertainmentBusiness$|CivicStructure$|CommunityCenter$)/
+
+/**
+ * Every top-level Place on the page: a LocalBusiness or Place that is the
+ * page's subject. A Place nested as an Event's `location` is the event's
+ * venue, read by extractJsonLdEvents, and is not returned here, or every
+ * event page would also produce a venue row.
+ */
+export function extractJsonLdPlaces(html: string, pageUrl: string): JsonLdPlace[] {
+  const out: JsonLdPlace[] = []
+  const seen = new Set<string>()
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let json: unknown
+    try { json = JSON.parse(m[1].trim()) } catch { continue }
+    const roots: unknown[] = Array.isArray(json) ? json : [json]
+    const top: Obj[] = []
+    for (const r of roots) {
+      if (!r || typeof r !== 'object') continue
+      const g = (r as Obj)['@graph']
+      if (Array.isArray(g)) top.push(...g.filter((x): x is Obj => !!x && typeof x === 'object'))
+      else top.push(r as Obj)
+    }
+    for (const o of top) {
+      if (isEvent(o) || !types(o).some((t) => PLACE_TYPE.test(t))) continue
+      const name = str(o.name)
+      if (!name) continue
+      const loc = place(o)
+      // A Place with no address and no coordinates cannot be located.
+      if (!loc.street && !loc.city && loc.lat == null) continue
+      const site = firstUrl(o.url)
+      const key = `${name}|${loc.street ?? ''}|${loc.city ?? ''}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push({
+        name,
+        url: pageUrl,
+        website: site && site !== pageUrl ? site : null,
+        phone: str(o.telephone),
+        description: str(o.description),
+        street: loc.street,
+        city: loc.city,
+        region: loc.region,
+        postal: loc.postal,
+        country: loc.country,
+        lat: loc.lat,
+        lng: loc.lng,
+      })
+    }
+  }
+  return out
+}
