@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Guards 99991797779111: venue duplicate pairs found by a shared Google place
+// Guards 99991797788574: venue duplicate pairs found by a shared Google place
 // id stay open for a person instead of being closed by the default deny,
 // which rejected 11 such pairs of which 8 were real duplicates.
 const sql = readFileSync(
-  'supabase/migrations/99991797779111_place_id_pairs_skip_default_deny.sql',
+  'supabase/migrations/99991797788574_place_id_pairs_skip_default_deny.sql',
   'utf8',
 )
   .split('\n')
