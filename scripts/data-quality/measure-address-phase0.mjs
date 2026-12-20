@@ -24,7 +24,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseAddress } from '../../src/lib/addressParse.ts';
+import { classifyNonAddress, parseAddress } from '../../src/lib/addressParse.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const URL = process.env.SUPABASE_URL || 'https://xqeacpakadqfxjxjcewc.supabase.co';
@@ -78,7 +78,20 @@ const houseNumbers = (s) =>
 const countries = new Map(
   (await get('countries?select=id,code,name&limit=500')).map((c) => [c.id, c]),
 );
-const cities = new Map((await readAll('cities', 'id,name')).map((c) => [c.id, c.name]));
+const cityRows = await readAll('cities', 'id,name,region_name');
+const cities = new Map(cityRows.map((c) => [c.id, c.name]));
+// Place names for classifyNonAddress: every country, city and (non-numeric)
+// region name, folded the way the parser folds them.
+const knownPlaces = new Set(
+  [
+    ...[...countries.values()].map((c) => c.name),
+    ...cityRows.map((c) => c.name),
+    ...cityRows.map((c) => c.region_name).filter((r) => r && !/\d/.test(r)),
+  ]
+    .filter(Boolean)
+    .map(despace)
+    .filter(Boolean),
+);
 
 function tally(rows, { cityOf, extra } = {}) {
   const t = {
@@ -89,6 +102,7 @@ function tally(rows, { cityOf, extra } = {}) {
     multiline: 0,
     parsed: 0,
     refusals: {},
+    not_an_address: {},
     by_country: {},
     by_group: {},
   };
@@ -113,6 +127,7 @@ function tally(rows, { cityOf, extra } = {}) {
       city: cityOf ? cityOf(r) : null,
       state: r.state,
       country: co?.name ?? null,
+      knownPlaces,
     });
     const bc = (t.by_country[cc] ??= { n: 0, parsed: 0, refusals: {} });
     bc.n++;
@@ -127,6 +142,8 @@ function tally(rows, { cityOf, extra } = {}) {
         samples.parsed.push({ cc, address: r.address, ...res });
     } else {
       t.refusals[res.reason] = (t.refusals[res.reason] ?? 0) + 1;
+      if (res.nonAddress)
+        t.not_an_address[res.nonAddress] = (t.not_an_address[res.nonAddress] ?? 0) + 1;
       bc.refusals[res.reason] = (bc.refusals[res.reason] ?? 0) + 1;
       if (samples.refused.length < 40 && Math.random() < 0.01)
         samples.refused.push({ cc, address: r.address, reason: res.reason });
@@ -169,6 +186,9 @@ const cmp = {
   venue_not_readable: 0,
   event_has_no_address: 0,
   venue_has_no_address: 0,
+  // The venue's text is not an address (classifyNonAddress): decision 3 must not
+  // copy it onto the event; the event's own address is the better one there.
+  venue_not_an_address: {},
   same_text: 0,
   one_contains_other: 0,
   shared_house_number: 0,
@@ -187,6 +207,20 @@ for (const e of withVenue) {
   }
   if (!v.address?.trim()) {
     cmp.venue_has_no_address++;
+    continue;
+  }
+  const vco = countries.get(v.country_id);
+  const vKind = classifyNonAddress({
+    address: v.address,
+    countryCode: vco?.code ?? null,
+    postalCode: v.postal_code,
+    city: cities.get(v.city_id) ?? v.city,
+    state: v.state,
+    country: vco?.name ?? null,
+    knownPlaces,
+  });
+  if (vKind) {
+    cmp.venue_not_an_address[vKind] = (cmp.venue_not_an_address[vKind] ?? 0) + 1;
     continue;
   }
   const a = despace(e.address);
@@ -231,6 +265,7 @@ for (const [name, v] of Object.entries(report.tables)) {
     `\n${name}: rows ${t.rows}, address ${t.address_present}, blank '' ${t.address_blank}, null ${t.address_null}, multiline ${t.multiline}, parsed ${t.parsed} (${pct(t.parsed, t.address_present)})`,
   );
   console.log('  refusals', JSON.stringify(t.refusals));
+  console.log('  not an address', JSON.stringify(t.not_an_address));
   const top = Object.entries(t.by_country)
     .sort((a, b) => b[1].n - a[1].n)
     .slice(0, 15)

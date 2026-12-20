@@ -1,0 +1,4645 @@
+{
+  "measured_at": "2026-12-20T15:47:41.851Z",
+  "role": "anon",
+  "tables": {
+    "venues": {
+      "t": {
+        "rows": 48712,
+        "address_null": 0,
+        "address_blank": 5618,
+        "address_present": 43094,
+        "multiline": 1873,
+        "parsed": 16214,
+        "refusals": {
+          "no_house_number": 4184,
+          "unplaced_segment": 10105,
+          "not_an_address": 4987,
+          "postcode_conflict": 2844,
+          "no_country_rule": 4666,
+          "street_not_a_name": 57,
+          "unsupported_characters": 28,
+          "no_street_line": 9
+        },
+        "not_an_address": {
+          "place": 1677,
+          "no_street": 3074,
+          "category": 208,
+          "placeholder": 28
+        },
+        "by_country": {
+          "FR": {
+            "n": 4063,
+            "parsed": 1110,
+            "refusals": {
+              "no_house_number": 711,
+              "unplaced_segment": 769,
+              "not_an_address": 1404,
+              "postcode_conflict": 67,
+              "street_not_a_name": 1,
+              "no_street_line": 1
+            }
+          },
+          "US": {
+            "n": 11367,
+            "parsed": 6588,
+            "refusals": {
+              "postcode_conflict": 1129,
+              "unplaced_segment": 2511,
+              "not_an_address": 657,
+              "no_house_number": 437,
+              "street_not_a_name": 37,
+              "unsupported_characters": 8
+            }
+          },
+          "CH": {
+            "n": 1229,
+            "parsed": 968,
+            "refusals": {
+              "unplaced_segment": 83,
+              "postcode_conflict": 29,
+              "not_an_address": 46,
+              "no_house_number": 101,
+              "no_street_line": 1,
+              "unsupported_characters": 1
+            }
+          },
+          "BT": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 4,
+              "no_country_rule": 6
+            }
+          },
+          "TR": {
+            "n": 435,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 341,
+              "not_an_address": 94
+            }
+          },
+          "IL": {
+            "n": 310,
+            "parsed": 47,
+            "refusals": {
+              "no_house_number": 112,
+              "unplaced_segment": 124,
+              "not_an_address": 27
+            }
+          },
+          "DE": {
+            "n": 2898,
+            "parsed": 1725,
+            "refusals": {
+              "unplaced_segment": 413,
+              "no_house_number": 430,
+              "not_an_address": 256,
+              "postcode_conflict": 55,
+              "unsupported_characters": 13,
+              "street_not_a_name": 6
+            }
+          },
+          "IT": {
+            "n": 1113,
+            "parsed": 355,
+            "refusals": {
+              "unplaced_segment": 392,
+              "not_an_address": 99,
+              "postcode_conflict": 147,
+              "no_house_number": 119,
+              "unsupported_characters": 1
+            }
+          },
+          "AT": {
+            "n": 278,
+            "parsed": 173,
+            "refusals": {
+              "unplaced_segment": 68,
+              "no_house_number": 22,
+              "not_an_address": 12,
+              "postcode_conflict": 3
+            }
+          },
+          "VE": {
+            "n": 47,
+            "parsed": 3,
+            "refusals": {
+              "not_an_address": 9,
+              "no_house_number": 5,
+              "unplaced_segment": 20,
+              "postcode_conflict": 10
+            }
+          },
+          "ES": {
+            "n": 2499,
+            "parsed": 799,
+            "refusals": {
+              "unplaced_segment": 891,
+              "no_house_number": 455,
+              "not_an_address": 197,
+              "postcode_conflict": 155,
+              "street_not_a_name": 2
+            }
+          },
+          "RU": {
+            "n": 130,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 119,
+              "not_an_address": 11
+            }
+          },
+          "BE": {
+            "n": 683,
+            "parsed": 214,
+            "refusals": {
+              "unplaced_segment": 284,
+              "no_house_number": 108,
+              "not_an_address": 66,
+              "postcode_conflict": 10,
+              "unsupported_characters": 1
+            }
+          },
+          "NL": {
+            "n": 741,
+            "parsed": 393,
+            "refusals": {
+              "no_house_number": 90,
+              "unplaced_segment": 152,
+              "not_an_address": 106
+            }
+          },
+          "EC": {
+            "n": 71,
+            "parsed": 3,
+            "refusals": {
+              "unplaced_segment": 7,
+              "postcode_conflict": 29,
+              "no_house_number": 17,
+              "not_an_address": 15
+            }
+          },
+          "GB": {
+            "n": 2380,
+            "parsed": 860,
+            "refusals": {
+              "unplaced_segment": 780,
+              "postcode_conflict": 230,
+              "no_house_number": 295,
+              "not_an_address": 212,
+              "unsupported_characters": 2,
+              "no_street_line": 1
+            }
+          },
+          "CA": {
+            "n": 884,
+            "parsed": 678,
+            "refusals": {
+              "unplaced_segment": 65,
+              "not_an_address": 75,
+              "postcode_conflict": 26,
+              "no_house_number": 39,
+              "street_not_a_name": 1
+            }
+          },
+          "HK": {
+            "n": 103,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 97,
+              "not_an_address": 6
+            }
+          },
+          "TH": {
+            "n": 674,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 61,
+              "no_country_rule": 613
+            }
+          },
+          "JP": {
+            "n": 1302,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1240,
+              "not_an_address": 62
+            }
+          },
+          "DK": {
+            "n": 163,
+            "parsed": 49,
+            "refusals": {
+              "no_house_number": 31,
+              "unplaced_segment": 57,
+              "not_an_address": 10,
+              "postcode_conflict": 15,
+              "no_street_line": 1
+            }
+          },
+          "MX": {
+            "n": 943,
+            "parsed": 147,
+            "refusals": {
+              "no_house_number": 148,
+              "postcode_conflict": 119,
+              "unplaced_segment": 401,
+              "not_an_address": 128
+            }
+          },
+          "GT": {
+            "n": 30,
+            "parsed": 5,
+            "refusals": {
+              "unplaced_segment": 16,
+              "no_house_number": 5,
+              "not_an_address": 4
+            }
+          },
+          "BR": {
+            "n": 1199,
+            "parsed": 180,
+            "refusals": {
+              "unplaced_segment": 696,
+              "not_an_address": 167,
+              "no_house_number": 155,
+              "unsupported_characters": 1
+            }
+          },
+          "IN": {
+            "n": 468,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 371,
+              "not_an_address": 97
+            }
+          },
+          "AR": {
+            "n": 576,
+            "parsed": 101,
+            "refusals": {
+              "postcode_conflict": 141,
+              "unplaced_segment": 152,
+              "no_house_number": 140,
+              "not_an_address": 41,
+              "street_not_a_name": 1
+            }
+          },
+          "AU": {
+            "n": 808,
+            "parsed": 273,
+            "refusals": {
+              "unplaced_segment": 393,
+              "not_an_address": 55,
+              "no_house_number": 58,
+              "postcode_conflict": 25,
+              "no_street_line": 4
+            }
+          },
+          "CY": {
+            "n": 75,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 68,
+              "not_an_address": 7
+            }
+          },
+          "CU": {
+            "n": 23,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 17,
+              "not_an_address": 6
+            }
+          },
+          "XK": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10,
+              "not_an_address": 2
+            }
+          },
+          "GR": {
+            "n": 479,
+            "parsed": 100,
+            "refusals": {
+              "unplaced_segment": 157,
+              "postcode_conflict": 70,
+              "no_house_number": 53,
+              "not_an_address": 99
+            }
+          },
+          "KR": {
+            "n": 171,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 30,
+              "no_country_rule": 141
+            }
+          },
+          "LA": {
+            "n": 18,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 15,
+              "not_an_address": 3
+            }
+          },
+          "CN": {
+            "n": 220,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 207,
+              "not_an_address": 13
+            }
+          },
+          "BG": {
+            "n": 134,
+            "parsed": 22,
+            "refusals": {
+              "not_an_address": 27,
+              "postcode_conflict": 31,
+              "unplaced_segment": 38,
+              "no_house_number": 16
+            }
+          },
+          "BW": {
+            "n": 14,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10,
+              "not_an_address": 4
+            }
+          },
+          "CZ": {
+            "n": 264,
+            "parsed": 65,
+            "refusals": {
+              "unplaced_segment": 112,
+              "not_an_address": 25,
+              "postcode_conflict": 22,
+              "no_house_number": 40
+            }
+          },
+          "PH": {
+            "n": 337,
+            "parsed": 14,
+            "refusals": {
+              "unplaced_segment": 175,
+              "postcode_conflict": 66,
+              "no_house_number": 43,
+              "not_an_address": 38,
+              "no_street_line": 1
+            }
+          },
+          "SK": {
+            "n": 47,
+            "parsed": 12,
+            "refusals": {
+              "unplaced_segment": 7,
+              "not_an_address": 21,
+              "postcode_conflict": 7
+            }
+          },
+          "EE": {
+            "n": 93,
+            "parsed": 58,
+            "refusals": {
+              "no_house_number": 4,
+              "postcode_conflict": 15,
+              "unplaced_segment": 7,
+              "not_an_address": 9
+            }
+          },
+          "GF": {
+            "n": 46,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 35,
+              "not_an_address": 11
+            }
+          },
+          "VN": {
+            "n": 217,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 207,
+              "not_an_address": 10
+            }
+          },
+          "PT": {
+            "n": 364,
+            "parsed": 78,
+            "refusals": {
+              "postcode_conflict": 1,
+              "unplaced_segment": 189,
+              "no_house_number": 43,
+              "not_an_address": 53
+            }
+          },
+          "PE": {
+            "n": 265,
+            "parsed": 41,
+            "refusals": {
+              "postcode_conflict": 66,
+              "unplaced_segment": 99,
+              "no_house_number": 44,
+              "not_an_address": 13,
+              "street_not_a_name": 2
+            }
+          },
+          "TW": {
+            "n": 189,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 182,
+              "not_an_address": 7
+            }
+          },
+          "IS": {
+            "n": 74,
+            "parsed": 40,
+            "refusals": {
+              "no_house_number": 5,
+              "not_an_address": 13,
+              "unplaced_segment": 16
+            }
+          },
+          "??": {
+            "n": 79,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 58,
+              "not_an_address": 21
+            }
+          },
+          "PL": {
+            "n": 220,
+            "parsed": 112,
+            "refusals": {
+              "no_house_number": 30,
+              "unplaced_segment": 64,
+              "not_an_address": 10,
+              "street_not_a_name": 3,
+              "postcode_conflict": 1
+            }
+          },
+          "KH": {
+            "n": 79,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 75,
+              "not_an_address": 4
+            }
+          },
+          "CO": {
+            "n": 226,
+            "parsed": 42,
+            "refusals": {
+              "not_an_address": 35,
+              "unplaced_segment": 88,
+              "no_house_number": 60,
+              "street_not_a_name": 1
+            }
+          },
+          "NZ": {
+            "n": 465,
+            "parsed": 170,
+            "refusals": {
+              "not_an_address": 98,
+              "unplaced_segment": 115,
+              "no_house_number": 38,
+              "postcode_conflict": 44
+            }
+          },
+          "IE": {
+            "n": 164,
+            "parsed": 21,
+            "refusals": {
+              "unplaced_segment": 103,
+              "no_house_number": 12,
+              "not_an_address": 28
+            }
+          },
+          "SE": {
+            "n": 271,
+            "parsed": 116,
+            "refusals": {
+              "postcode_conflict": 81,
+              "unplaced_segment": 31,
+              "not_an_address": 22,
+              "no_house_number": 20,
+              "unsupported_characters": 1
+            }
+          },
+          "HR": {
+            "n": 154,
+            "parsed": 52,
+            "refusals": {
+              "not_an_address": 32,
+              "postcode_conflict": 48,
+              "no_house_number": 12,
+              "unplaced_segment": 10
+            }
+          },
+          "RO": {
+            "n": 87,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 84,
+              "not_an_address": 3
+            }
+          },
+          "JO": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 9,
+              "not_an_address": 1
+            }
+          },
+          "HN": {
+            "n": 8,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3,
+              "not_an_address": 5
+            }
+          },
+          "ZA": {
+            "n": 332,
+            "parsed": 81,
+            "refusals": {
+              "unplaced_segment": 123,
+              "postcode_conflict": 74,
+              "no_house_number": 24,
+              "not_an_address": 30
+            }
+          },
+          "HU": {
+            "n": 154,
+            "parsed": 34,
+            "refusals": {
+              "no_house_number": 18,
+              "postcode_conflict": 15,
+              "unplaced_segment": 76,
+              "not_an_address": 11
+            }
+          },
+          "FI": {
+            "n": 159,
+            "parsed": 96,
+            "refusals": {
+              "unplaced_segment": 17,
+              "no_house_number": 24,
+              "postcode_conflict": 12,
+              "not_an_address": 10
+            }
+          },
+          "CL": {
+            "n": 467,
+            "parsed": 78,
+            "refusals": {
+              "no_house_number": 115,
+              "unplaced_segment": 211,
+              "not_an_address": 63
+            }
+          },
+          "NO": {
+            "n": 165,
+            "parsed": 94,
+            "refusals": {
+              "postcode_conflict": 25,
+              "not_an_address": 17,
+              "no_house_number": 20,
+              "unplaced_segment": 9
+            }
+          },
+          "LU": {
+            "n": 43,
+            "parsed": 5,
+            "refusals": {
+              "unplaced_segment": 16,
+              "no_house_number": 7,
+              "postcode_conflict": 4,
+              "not_an_address": 11
+            }
+          },
+          "GW": {
+            "n": 7,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 6,
+              "not_an_address": 1
+            }
+          },
+          "MF": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 6,
+              "not_an_address": 6
+            }
+          },
+          "PY": {
+            "n": 24,
+            "parsed": 6,
+            "refusals": {
+              "no_house_number": 10,
+              "unplaced_segment": 3,
+              "postcode_conflict": 3,
+              "not_an_address": 2
+            }
+          },
+          "PR": {
+            "n": 79,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 72,
+              "not_an_address": 7
+            }
+          },
+          "MQ": {
+            "n": 22,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 15,
+              "not_an_address": 7
+            }
+          },
+          "LS": {
+            "n": 16,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2,
+              "no_country_rule": 14
+            }
+          },
+          "MK": {
+            "n": 30,
+            "parsed": 11,
+            "refusals": {
+              "no_house_number": 7,
+              "unplaced_segment": 2,
+              "postcode_conflict": 5,
+              "not_an_address": 5
+            }
+          },
+          "RW": {
+            "n": 35,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 32,
+              "not_an_address": 3
+            }
+          },
+          "SM": {
+            "n": 11,
+            "parsed": 0,
+            "refusals": {
+              "unplaced_segment": 10,
+              "no_house_number": 1
+            }
+          },
+          "BY": {
+            "n": 21,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 21
+            }
+          },
+          "CR": {
+            "n": 34,
+            "parsed": 11,
+            "refusals": {
+              "unplaced_segment": 10,
+              "not_an_address": 6,
+              "street_not_a_name": 2,
+              "no_house_number": 5
+            }
+          },
+          "RS": {
+            "n": 68,
+            "parsed": 31,
+            "refusals": {
+              "postcode_conflict": 20,
+              "unplaced_segment": 5,
+              "not_an_address": 10,
+              "no_house_number": 2
+            }
+          },
+          "MN": {
+            "n": 24,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 20,
+              "not_an_address": 4
+            }
+          },
+          "UY": {
+            "n": 53,
+            "parsed": 11,
+            "refusals": {
+              "unplaced_segment": 14,
+              "street_not_a_name": 1,
+              "postcode_conflict": 12,
+              "no_house_number": 9,
+              "not_an_address": 6
+            }
+          },
+          "BO": {
+            "n": 37,
+            "parsed": 11,
+            "refusals": {
+              "unplaced_segment": 17,
+              "no_house_number": 7,
+              "not_an_address": 2
+            }
+          },
+          "TL": {
+            "n": 9,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 5,
+              "not_an_address": 4
+            }
+          },
+          "MU": {
+            "n": 22,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 14,
+              "not_an_address": 8
+            }
+          },
+          "SI": {
+            "n": 59,
+            "parsed": 41,
+            "refusals": {
+              "no_house_number": 3,
+              "postcode_conflict": 1,
+              "unplaced_segment": 2,
+              "not_an_address": 12
+            }
+          },
+          "BB": {
+            "n": 18,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 12,
+              "no_country_rule": 6
+            }
+          },
+          "MH": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3,
+              "not_an_address": 1
+            }
+          },
+          "LV": {
+            "n": 38,
+            "parsed": 6,
+            "refusals": {
+              "unplaced_segment": 16,
+              "no_house_number": 8,
+              "not_an_address": 8
+            }
+          },
+          "UA": {
+            "n": 84,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 80,
+              "not_an_address": 4
+            }
+          },
+          "VU": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 6,
+              "no_country_rule": 6
+            }
+          },
+          "FJ": {
+            "n": 16,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 7,
+              "no_country_rule": 9
+            }
+          },
+          "NP": {
+            "n": 33,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 27,
+              "not_an_address": 6
+            }
+          },
+          "FO": {
+            "n": 9,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 3,
+              "no_country_rule": 6
+            }
+          },
+          "NC": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10,
+              "not_an_address": 2
+            }
+          },
+          "SG": {
+            "n": 55,
+            "parsed": 27,
+            "refusals": {
+              "postcode_conflict": 17,
+              "not_an_address": 6,
+              "unplaced_segment": 3,
+              "no_house_number": 2
+            }
+          },
+          "MG": {
+            "n": 11,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 7,
+              "not_an_address": 4
+            }
+          },
+          "MD": {
+            "n": 19,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 18,
+              "not_an_address": 1
+            }
+          },
+          "AO": {
+            "n": 19,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 9,
+              "no_country_rule": 10
+            }
+          },
+          "PF": {
+            "n": 24,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 15,
+              "not_an_address": 9
+            }
+          },
+          "GL": {
+            "n": 7,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 6,
+              "not_an_address": 1
+            }
+          },
+          "GP": {
+            "n": 18,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 10,
+              "no_country_rule": 8
+            }
+          },
+          "DJ": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3,
+              "not_an_address": 3
+            }
+          },
+          "LI": {
+            "n": 12,
+            "parsed": 8,
+            "refusals": {
+              "no_house_number": 1,
+              "unplaced_segment": 2,
+              "postcode_conflict": 1
+            }
+          },
+          "AZ": {
+            "n": 35,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 34,
+              "not_an_address": 1
+            }
+          },
+          "MT": {
+            "n": 90,
+            "parsed": 15,
+            "refusals": {
+              "unplaced_segment": 60,
+              "not_an_address": 6,
+              "no_house_number": 9
+            }
+          },
+          "AM": {
+            "n": 23,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 18,
+              "not_an_address": 5
+            }
+          },
+          "BH": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10
+            }
+          },
+          "GQ": {
+            "n": 5,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4,
+              "not_an_address": 1
+            }
+          },
+          "CG": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 5,
+              "not_an_address": 1
+            }
+          },
+          "FM": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4,
+              "not_an_address": 2
+            }
+          },
+          "GE": {
+            "n": 40,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 39,
+              "not_an_address": 1
+            }
+          },
+          "AL": {
+            "n": 32,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 15,
+              "no_country_rule": 17
+            }
+          },
+          "PA": {
+            "n": 9,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 3,
+              "unplaced_segment": 3,
+              "no_house_number": 2
+            }
+          },
+          "LT": {
+            "n": 28,
+            "parsed": 18,
+            "refusals": {
+              "no_house_number": 2,
+              "unplaced_segment": 5,
+              "postcode_conflict": 1,
+              "not_an_address": 2
+            }
+          },
+          "ST": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4,
+              "not_an_address": 2
+            }
+          },
+          "MC": {
+            "n": 16,
+            "parsed": 1,
+            "refusals": {
+              "unplaced_segment": 8,
+              "postcode_conflict": 1,
+              "not_an_address": 3,
+              "no_house_number": 3
+            }
+          },
+          "ME": {
+            "n": 30,
+            "parsed": 4,
+            "refusals": {
+              "not_an_address": 9,
+              "postcode_conflict": 6,
+              "no_house_number": 5,
+              "unplaced_segment": 6
+            }
+          },
+          "BS": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "AD": {
+            "n": 13,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10,
+              "not_an_address": 3
+            }
+          },
+          "BA": {
+            "n": 22,
+            "parsed": 10,
+            "refusals": {
+              "not_an_address": 3,
+              "no_house_number": 2,
+              "postcode_conflict": 5,
+              "unplaced_segment": 2
+            }
+          },
+          "RE": {
+            "n": 29,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 9,
+              "no_country_rule": 20
+            }
+          },
+          "AW": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "DO": {
+            "n": 27,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 23,
+              "not_an_address": 4
+            }
+          },
+          "NA": {
+            "n": 24,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 3,
+              "no_country_rule": 21
+            }
+          },
+          "PW": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 6
+            }
+          },
+          "SV": {
+            "n": 15,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 11,
+              "not_an_address": 4
+            }
+          },
+          "CD": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 12
+            }
+          },
+          "BJ": {
+            "n": 7,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1,
+              "no_country_rule": 6
+            }
+          },
+          "MZ": {
+            "n": 17,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 16,
+              "not_an_address": 1
+            }
+          },
+          "SR": {
+            "n": 5,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 5
+            }
+          },
+          "BM": {
+            "n": 11,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 11
+            }
+          },
+          "SC": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 7,
+              "not_an_address": 5
+            }
+          },
+          "VI": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "SX": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "NR": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2,
+              "not_an_address": 1
+            }
+          },
+          "BQ": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "MO": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4
+            }
+          },
+          "BL": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "CW": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4,
+              "not_an_address": 2
+            }
+          },
+          "CV": {
+            "n": 13,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 3,
+              "no_country_rule": 10
+            }
+          },
+          "JE": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "NI": {
+            "n": 7,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 5,
+              "not_an_address": 2
+            }
+          },
+          "GI": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "KZ": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "PM": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1,
+              "no_country_rule": 2
+            }
+          },
+          "BZ": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "KG": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1,
+              "no_country_rule": 1
+            }
+          },
+          "YT": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1,
+              "not_an_address": 1
+            }
+          },
+          "GU": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "AG": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "VA": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "TC": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "MP": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "LC": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "CI": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "AI": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          }
+        },
+        "by_group": {
+          "agendaq": {
+            "n": 3015,
+            "parsed": 421
+          },
+          "gayout": {
+            "n": 13892,
+            "parsed": 3523
+          },
+          "gaybasel": {
+            "n": 370,
+            "parsed": 337
+          },
+          "tripadvisor": {
+            "n": 2192,
+            "parsed": 777
+          },
+          "eventfrog": {
+            "n": 33,
+            "parsed": 31
+          },
+          "queer-connect": {
+            "n": 717,
+            "parsed": 66
+          },
+          "gay-ch": {
+            "n": 113,
+            "parsed": 105
+          },
+          "spartacus": {
+            "n": 4431,
+            "parsed": 2593
+          },
+          "foursquare": {
+            "n": 820,
+            "parsed": 243
+          },
+          "outxout": {
+            "n": 2090,
+            "parsed": 1327
+          },
+          "lavenderatlas": {
+            "n": 2096,
+            "parsed": 453
+          },
+          "unknown": {
+            "n": 4230,
+            "parsed": 1120
+          },
+          "tomtom": {
+            "n": 677,
+            "parsed": 366
+          },
+          "prideplaces": {
+            "n": 597,
+            "parsed": 546
+          },
+          "nude-places": {
+            "n": 1372,
+            "parsed": 14
+          },
+          "display-magazin": {
+            "n": 261,
+            "parsed": 220
+          },
+          "refuge-restrooms": {
+            "n": 1802,
+            "parsed": 1444
+          },
+          "foursquare_os": {
+            "n": 51,
+            "parsed": 36
+          },
+          "(none)": {
+            "n": 1328,
+            "parsed": 926
+          },
+          "misterbandb": {
+            "n": 311,
+            "parsed": 0
+          },
+          "manual-xlsx-upload-2026-04-07": {
+            "n": 78,
+            "parsed": 56
+          },
+          "yelp": {
+            "n": 259,
+            "parsed": 134
+          },
+          "patroc": {
+            "n": 450,
+            "parsed": 335
+          },
+          "google": {
+            "n": 632,
+            "parsed": 401
+          },
+          "planet-randy": {
+            "n": 138,
+            "parsed": 125
+          },
+          "osm": {
+            "n": 75,
+            "parsed": 39
+          },
+          "gaypinkspots": {
+            "n": 434,
+            "parsed": 183
+          },
+          "event-import": {
+            "n": 17,
+            "parsed": 13
+          },
+          "spartacus_gpt": {
+            "n": 190,
+            "parsed": 67
+          },
+          "email_ingest": {
+            "n": 42,
+            "parsed": 24
+          },
+          "primary_source_research": {
+            "n": 21,
+            "parsed": 20
+          },
+          "wikipedia": {
+            "n": 10,
+            "parsed": 2
+          },
+          "siegessaeule": {
+            "n": 134,
+            "parsed": 124
+          },
+          "folsom-europe": {
+            "n": 23,
+            "parsed": 21
+          },
+          "milchjugend": {
+            "n": 26,
+            "parsed": 24
+          },
+          "gays-cruising": {
+            "n": 71,
+            "parsed": 17
+          },
+          "verified-venue-website": {
+            "n": 39,
+            "parsed": 36
+          },
+          "manual": {
+            "n": 3,
+            "parsed": 0
+          },
+          "pinktickettravel": {
+            "n": 2,
+            "parsed": 1
+          },
+          "saunas-google": {
+            "n": 5,
+            "parsed": 4
+          },
+          "editorial_source_research": {
+            "n": 1,
+            "parsed": 0
+          },
+          "official-website": {
+            "n": 20,
+            "parsed": 20
+          },
+          "ticketmaster": {
+            "n": 3,
+            "parsed": 3
+          },
+          "queer-guide-de": {
+            "n": 10,
+            "parsed": 9
+          },
+          "bka-theater": {
+            "n": 1,
+            "parsed": 1
+          },
+          "agenda-360-ch": {
+            "n": 3,
+            "parsed": 1
+          },
+          "primary_owner_research": {
+            "n": 3,
+            "parsed": 3
+          },
+          "manual-source-association-repair": {
+            "n": 4,
+            "parsed": 3
+          },
+          "community-flyer": {
+            "n": 1,
+            "parsed": 0
+          },
+          "official-location-verification": {
+            "n": 1,
+            "parsed": 0
+          }
+        },
+        "street_filled": 0
+      },
+      "samples": {
+        "parsed": [
+          {
+            "cc": "DE",
+            "address": "Max Brauer Allee 277",
+            "ok": true,
+            "street": "Max Brauer Allee",
+            "houseNumber": "277",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "521 Folly Rd",
+            "ok": true,
+            "street": "Folly Rd",
+            "houseNumber": "521",
+            "addressExtra": null
+          },
+          {
+            "cc": "PL",
+            "address": "Al. Jana Pawla II 46/48 - Pawilon 1A",
+            "ok": true,
+            "street": "Al. Jana Pawla II 46/48 - Pawilon",
+            "houseNumber": "1A",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "117 W Main St, Durham, NC 27701",
+            "ok": true,
+            "street": "Main St",
+            "houseNumber": "117 W",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "128 3rd St S",
+            "ok": true,
+            "street": "3rd St S",
+            "houseNumber": "128",
+            "addressExtra": null
+          },
+          {
+            "cc": "SE",
+            "address": "Färjeleden 14",
+            "ok": true,
+            "street": "Färjeleden",
+            "houseNumber": "14",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Simon-Dach-Str. 36, 10245 Berlin",
+            "ok": true,
+            "street": "Simon-Dach-Str.",
+            "houseNumber": "36",
+            "addressExtra": null
+          },
+          {
+            "cc": "CA",
+            "address": "2103 Gottingen St, Halifax, NS B3K 3B2",
+            "ok": true,
+            "street": "Gottingen St",
+            "houseNumber": "2103",
+            "addressExtra": null
+          },
+          {
+            "cc": "CA",
+            "address": "15 Avenue George VI",
+            "ok": true,
+            "street": "Avenue George VI",
+            "houseNumber": "15",
+            "addressExtra": null
+          },
+          {
+            "cc": "IT",
+            "address": "V. Ugo La Malfa, 95, 90146 Palermo PA, Italy",
+            "ok": true,
+            "street": "V. Ugo La Malfa",
+            "houseNumber": "95",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Badenerstrasse 109",
+            "ok": true,
+            "street": "Badenerstrasse",
+            "houseNumber": "109",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Urbanstraße 70, 10967 Berlin",
+            "ok": true,
+            "street": "Urbanstraße",
+            "houseNumber": "70",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "515 Washington Avenue S, Minneapolis",
+            "ok": true,
+            "street": "Washington Avenue S",
+            "houseNumber": "515",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "707 NE 8th Street",
+            "ok": true,
+            "street": "NE 8th Street",
+            "houseNumber": "707",
+            "addressExtra": null
+          },
+          {
+            "cc": "NL",
+            "address": "Gedempte Raamgracht 78",
+            "ok": true,
+            "street": "Gedempte Raamgracht",
+            "houseNumber": "78",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "610 SE 19th Street, Fort Lauderdale, FL 33316",
+            "ok": true,
+            "street": "SE 19th Street",
+            "houseNumber": "610",
+            "addressExtra": "FL 33316"
+          },
+          {
+            "cc": "US",
+            "address": "4229 18th St, San Francisco, CA 94114, United States",
+            "ok": true,
+            "street": "18th St",
+            "houseNumber": "4229",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Pipinstraße 3",
+            "ok": true,
+            "street": "Pipinstraße",
+            "houseNumber": "3",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "44-50 rue Pétion,Paris,75011",
+            "ok": true,
+            "street": "rue Pétion",
+            "houseNumber": "44-50",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1239 Royal St, New Orleans, Louisiana",
+            "ok": true,
+            "street": "Royal St",
+            "houseNumber": "1239",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Nürnberger Str. 33-34",
+            "ok": true,
+            "street": "Nürnberger Str.",
+            "houseNumber": "33-34",
+            "addressExtra": null
+          },
+          {
+            "cc": "DK",
+            "address": "Studiestræde 24 \nCopenhagen 1455",
+            "ok": true,
+            "street": "Studiestræde 24 Copenhagen",
+            "houseNumber": "1455",
+            "addressExtra": null
+          },
+          {
+            "cc": "CA",
+            "address": "590 King Street West, Toronto ON M5V 1M3",
+            "ok": true,
+            "street": "King Street West",
+            "houseNumber": "590",
+            "addressExtra": null
+          },
+          {
+            "cc": "SE",
+            "address": "Hakarpsvägen 3, 561 41 Huskvarna, Sweden",
+            "ok": true,
+            "street": "Hakarpsvägen",
+            "houseNumber": "3",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1379 Monmouth St",
+            "ok": true,
+            "street": "Monmouth St",
+            "houseNumber": "1379",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "214 Royal St, New Orleans, LA 70130",
+            "ok": true,
+            "street": "Royal St",
+            "houseNumber": "214",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "339 Fore St, Portland, ME 04101",
+            "ok": true,
+            "street": "Fore St",
+            "houseNumber": "339",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1202 Bardstown Rd\nLouisville, KY 40204\nUnited States",
+            "ok": true,
+            "street": "Bardstown Rd Louisville",
+            "houseNumber": "1202",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "57 Rue de Béthune, 59800 Lille, France",
+            "ok": true,
+            "street": "Rue de Béthune",
+            "houseNumber": "57",
+            "addressExtra": null
+          },
+          {
+            "cc": "CA",
+            "address": "2300 Rue de la Terrasse",
+            "ok": true,
+            "street": "Rue de la Terrasse",
+            "houseNumber": "2300",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Place Longemalle 17, 1204 Geneva, Switzerland",
+            "ok": true,
+            "street": "Place Longemalle",
+            "houseNumber": "17",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "2a Rue Moll",
+            "ok": true,
+            "street": "Rue Moll",
+            "houseNumber": "2a",
+            "addressExtra": null
+          },
+          {
+            "cc": "IT",
+            "address": "Via Scuderlando 137, Verona",
+            "ok": true,
+            "street": "Via Scuderlando",
+            "houseNumber": "137",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Monumentenstraße 13, 10829 Berlin, Germany",
+            "ok": true,
+            "street": "Monumentenstraße",
+            "houseNumber": "13",
+            "addressExtra": null
+          },
+          {
+            "cc": "GB",
+            "address": "2 Peacock Ln, Leicester LE1 5PX",
+            "ok": true,
+            "street": "Peacock Ln",
+            "houseNumber": "2",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Westerwarft 2A, 25761 Büsum",
+            "ok": true,
+            "street": "Westerwarft",
+            "houseNumber": "2A",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "415 West Katella Avenue, Anaheim",
+            "ok": true,
+            "street": "West Katella Avenue",
+            "houseNumber": "415",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "333 North Dearborn Street, Chicago",
+            "ok": true,
+            "street": "North Dearborn Street",
+            "houseNumber": "333",
+            "addressExtra": null
+          },
+          {
+            "cc": "CO",
+            "address": "Carrera 8 N° 25-69",
+            "ok": true,
+            "street": "Carrera 8 N°",
+            "houseNumber": "25-69",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "69 Boulevard Saint-Michel, 75005 Paris",
+            "ok": true,
+            "street": "Boulevard Saint-Michel",
+            "houseNumber": "69",
+            "addressExtra": null
+          }
+        ],
+        "refused": [
+          {
+            "cc": "FR",
+            "address": "Shishman 17",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "AU",
+            "address": "40 Peninsular Dr, Surfers Paradise QLD 4217, Australia",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Route de Trézien, Plouarzel, 29810",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "LU",
+            "address": "Johannisstraße 25",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "BG",
+            "address": "Old City Center, ul. \"Bratya Miladinovi\" 12A, 1000 Sofia, Bulgaria",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "CL",
+            "address": "Av Padre Hurtado Sur 875, Las Condes",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "BG",
+            "address": "ul. Bulair 27, 8000 Burgas",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "GB",
+            "address": "Neptune Quay, Ipswich IP4 1AX, UK",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "BG",
+            "address": "Old City Center, Knyagina Maria Luisa Blvd 27, 1000 Sofia",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "IS",
+            "address": "Grjótagjá, Iceland",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "GB",
+            "address": "37 Approach Close, Stoke Newington, London, N16 8UG",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "20169 Saticoy St",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "PT",
+            "address": "Urbanizaçao Beach Villas - Lote M5, Bairro da Salema, 8650-191 Salema, Portugal",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Centre de PMI",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "BR",
+            "address": "Av. Delfim Moreira, Rio de Janeiro",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "ES",
+            "address": "C. de Santa Fac, 23, 03501 Benidorm, Alicante, Spain",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "LU",
+            "address": "Rue de la Poste, L-1136 Luxembourg",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "GB",
+            "address": "Harbour View Road, Sunderland",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "HR",
+            "address": "28 Slobode ulica, Split",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "MX",
+            "address": "San Jerónimo 507, San Jerónimo, Monterrey",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "GB",
+            "address": "49-53 Virginia Street, The Jacobean Bldg, Glasgow G1 1TS, UK",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "BE",
+            "address": "58 Boulevard du Régent, Brussel",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Centre hospitalier Emile Roux",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "DE",
+            "address": "Jacobstraße 1, 04109 Leipzig, Germany",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "GB",
+            "address": "Lincolnshire, England, United Kingdom",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "MX",
+            "address": "Ocampo 293\nGuadalajara, Jalisco\nMexico",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "AR",
+            "address": "Marcos Paz 3456, Rosario",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "ES",
+            "address": "Plaça de Sant Jaume, 1, 03501 Benidorm, Alicante",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "JP",
+            "address": "〒160-0021 Tokyo, Shinjuku City, Kabukicho, 1 Chome−29−1 東急歌舞伎町タワ １F",
+            "reason": "no_country_rule"
+          },
+          {
+            "cc": "ES",
+            "address": "Henao Kalea, 54, Abando, 48009 Bilbao, Bizkaia",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "ES",
+            "address": "Carrer de Sant Pere, 30, 08870 Sitges, Barcelona",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "IS",
+            "address": "Laugavegur 22, Reykjavik, Capital Region, Iceland",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "GB",
+            "address": "S W Coast Path",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "GB",
+            "address": "28 Palatine Road, Blackpool, Lancashire, England, United Kingdom",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "GR",
+            "address": "PEO Kissamou Chanion 45, Ag. Marina 730 14, Greece",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "BR",
+            "address": "R. da Paciência, 263 - Rio Vermelho, Salvador - BA, 41950-010",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Fabrique de Santé",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "DE",
+            "address": "Cologne",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "BR",
+            "address": "Rua dos Pinheiros 791 - Pinheiros",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "MX",
+            "address": "Londres 101, Zona Rosa, Mexico City",
+            "reason": "unplaced_segment"
+          }
+        ]
+      }
+    },
+    "events_without_venue": {
+      "t": {
+        "rows": 74415,
+        "address_null": 44012,
+        "address_blank": 0,
+        "address_present": 30403,
+        "multiline": 42,
+        "parsed": 21468,
+        "refusals": {
+          "no_house_number": 4052,
+          "unplaced_segment": 2992,
+          "street_not_a_name": 136,
+          "unsupported_characters": 18,
+          "not_an_address": 1172,
+          "postcode_conflict": 435,
+          "no_country_rule": 127,
+          "no_street_line": 3
+        },
+        "not_an_address": {
+          "no_street": 982,
+          "place": 188,
+          "placeholder": 2
+        },
+        "by_country": {
+          "FR": {
+            "n": 11809,
+            "parsed": 7271,
+            "refusals": {
+              "no_house_number": 2475,
+              "unplaced_segment": 1331,
+              "not_an_address": 722,
+              "unsupported_characters": 5,
+              "postcode_conflict": 5
+            }
+          },
+          "US": {
+            "n": 9990,
+            "parsed": 9228,
+            "refusals": {
+              "street_not_a_name": 136,
+              "no_house_number": 147,
+              "postcode_conflict": 305,
+              "unplaced_segment": 72,
+              "not_an_address": 100,
+              "unsupported_characters": 2
+            }
+          },
+          "GB": {
+            "n": 525,
+            "parsed": 124,
+            "refusals": {
+              "unplaced_segment": 285,
+              "no_house_number": 60,
+              "not_an_address": 47,
+              "unsupported_characters": 5,
+              "postcode_conflict": 4
+            }
+          },
+          "DE": {
+            "n": 1021,
+            "parsed": 263,
+            "refusals": {
+              "no_house_number": 391,
+              "unplaced_segment": 269,
+              "not_an_address": 61,
+              "postcode_conflict": 35,
+              "unsupported_characters": 2
+            }
+          },
+          "CH": {
+            "n": 4496,
+            "parsed": 4204,
+            "refusals": {
+              "unsupported_characters": 3,
+              "no_house_number": 70,
+              "unplaced_segment": 137,
+              "postcode_conflict": 34,
+              "not_an_address": 45,
+              "no_street_line": 3
+            }
+          },
+          "ES": {
+            "n": 718,
+            "parsed": 43,
+            "refusals": {
+              "unplaced_segment": 426,
+              "no_house_number": 191,
+              "postcode_conflict": 45,
+              "not_an_address": 13
+            }
+          },
+          "HU": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "unplaced_segment": 10,
+              "not_an_address": 2
+            }
+          },
+          "BE": {
+            "n": 736,
+            "parsed": 5,
+            "refusals": {
+              "no_house_number": 443,
+              "not_an_address": 30,
+              "unplaced_segment": 258
+            }
+          },
+          "NL": {
+            "n": 202,
+            "parsed": 102,
+            "refusals": {
+              "no_house_number": 72,
+              "unplaced_segment": 21,
+              "not_an_address": 7
+            }
+          },
+          "IE": {
+            "n": 27,
+            "parsed": 5,
+            "refusals": {
+              "unplaced_segment": 12,
+              "not_an_address": 5,
+              "no_house_number": 5
+            }
+          },
+          "PT": {
+            "n": 76,
+            "parsed": 1,
+            "refusals": {
+              "unplaced_segment": 50,
+              "no_house_number": 18,
+              "not_an_address": 7
+            }
+          },
+          "IT": {
+            "n": 127,
+            "parsed": 8,
+            "refusals": {
+              "unplaced_segment": 30,
+              "no_house_number": 74,
+              "not_an_address": 15
+            }
+          },
+          "AU": {
+            "n": 110,
+            "parsed": 66,
+            "refusals": {
+              "no_house_number": 30,
+              "not_an_address": 6,
+              "unplaced_segment": 7,
+              "postcode_conflict": 1
+            }
+          },
+          "CA": {
+            "n": 119,
+            "parsed": 102,
+            "refusals": {
+              "not_an_address": 8,
+              "unplaced_segment": 2,
+              "no_house_number": 6,
+              "unsupported_characters": 1
+            }
+          },
+          "AT": {
+            "n": 46,
+            "parsed": 8,
+            "refusals": {
+              "unplaced_segment": 17,
+              "no_house_number": 15,
+              "not_an_address": 6
+            }
+          },
+          "PL": {
+            "n": 9,
+            "parsed": 4,
+            "refusals": {
+              "unplaced_segment": 2,
+              "not_an_address": 3
+            }
+          },
+          "LU": {
+            "n": 9,
+            "parsed": 2,
+            "refusals": {
+              "not_an_address": 3,
+              "no_house_number": 4
+            }
+          },
+          "??": {
+            "n": 112,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 16,
+              "no_country_rule": 96
+            }
+          },
+          "AR": {
+            "n": 11,
+            "parsed": 6,
+            "refusals": {
+              "postcode_conflict": 1,
+              "not_an_address": 3,
+              "unplaced_segment": 1
+            }
+          },
+          "KR": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1,
+              "no_country_rule": 1
+            }
+          },
+          "GR": {
+            "n": 18,
+            "parsed": 1,
+            "refusals": {
+              "postcode_conflict": 1,
+              "unplaced_segment": 6,
+              "no_house_number": 8,
+              "not_an_address": 2
+            }
+          },
+          "MX": {
+            "n": 35,
+            "parsed": 3,
+            "refusals": {
+              "no_house_number": 10,
+              "unplaced_segment": 10,
+              "not_an_address": 10,
+              "postcode_conflict": 2
+            }
+          },
+          "PE": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "unplaced_segment": 1
+            }
+          },
+          "FI": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 3,
+              "unplaced_segment": 6,
+              "not_an_address": 3
+            }
+          },
+          "RO": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1,
+              "not_an_address": 2
+            }
+          },
+          "BJ": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "BG": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "LV": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 1,
+              "not_an_address": 1
+            }
+          },
+          "MT": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 4,
+              "not_an_address": 1,
+              "unplaced_segment": 5
+            }
+          },
+          "TH": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 5,
+              "no_country_rule": 7
+            }
+          },
+          "BA": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 1
+            }
+          },
+          "ZA": {
+            "n": 8,
+            "parsed": 2,
+            "refusals": {
+              "not_an_address": 1,
+              "unplaced_segment": 2,
+              "no_house_number": 3
+            }
+          },
+          "EC": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2,
+              "no_house_number": 2
+            }
+          },
+          "BR": {
+            "n": 15,
+            "parsed": 1,
+            "refusals": {
+              "no_house_number": 9,
+              "not_an_address": 3,
+              "unplaced_segment": 2
+            }
+          },
+          "CZ": {
+            "n": 22,
+            "parsed": 2,
+            "refusals": {
+              "unplaced_segment": 17,
+              "not_an_address": 2,
+              "no_house_number": 1
+            }
+          },
+          "MG": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "HK": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 4
+            }
+          },
+          "HN": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "HR": {
+            "n": 3,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "SE": {
+            "n": 7,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 4,
+              "unplaced_segment": 1,
+              "no_house_number": 1
+            }
+          },
+          "DK": {
+            "n": 11,
+            "parsed": 1,
+            "refusals": {
+              "unplaced_segment": 3,
+              "no_house_number": 3,
+              "not_an_address": 3,
+              "postcode_conflict": 1
+            }
+          },
+          "BW": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "IS": {
+            "n": 1,
+            "parsed": 1,
+            "refusals": {}
+          },
+          "NZ": {
+            "n": 5,
+            "parsed": 2,
+            "refusals": {
+              "not_an_address": 2,
+              "postcode_conflict": 1
+            }
+          },
+          "RS": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "NO": {
+            "n": 14,
+            "parsed": 2,
+            "refusals": {
+              "unplaced_segment": 7,
+              "not_an_address": 3,
+              "no_house_number": 2
+            }
+          },
+          "IL": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "VE": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1,
+              "unplaced_segment": 1
+            }
+          },
+          "CL": {
+            "n": 5,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 3,
+              "no_house_number": 1
+            }
+          },
+          "CU": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "RE": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "LI": {
+            "n": 2,
+            "parsed": 2,
+            "refusals": {}
+          },
+          "CR": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "CO": {
+            "n": 3,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 1,
+              "unplaced_segment": 1
+            }
+          },
+          "IN": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2,
+              "not_an_address": 2
+            }
+          },
+          "BO": {
+            "n": 2,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "JP": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 3,
+              "no_country_rule": 1
+            }
+          },
+          "MQ": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "PH": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "SG": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "SI": {
+            "n": 4,
+            "parsed": 3,
+            "refusals": {
+              "no_house_number": 1
+            }
+          },
+          "SV": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "PR": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2,
+              "not_an_address": 1
+            }
+          },
+          "BM": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "SR": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "MU": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "UY": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "EE": {
+            "n": 1,
+            "parsed": 1,
+            "refusals": {}
+          },
+          "LA": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "MN": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "CY": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "TW": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "UA": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "LT": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 1
+            }
+          }
+        },
+        "by_group": {}
+      },
+      "samples": {
+        "parsed": [
+          {
+            "cc": "US",
+            "address": "375 S Bumby Ave",
+            "ok": true,
+            "street": "Bumby Ave",
+            "houseNumber": "375 S",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "611 SW 152nd St",
+            "ok": true,
+            "street": "SW 152nd St",
+            "houseNumber": "611",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "8 Rue Sergent Bobillot Grenoble (38000)",
+            "ok": true,
+            "street": "Rue Sergent Bobillot Grenoble (38000)",
+            "houseNumber": "8",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "4923 North Clark Street",
+            "ok": true,
+            "street": "North Clark Street",
+            "houseNumber": "4923",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Esplanade de l'ancienne Gare 3",
+            "ok": true,
+            "street": "Esplanade de l'ancienne Gare",
+            "houseNumber": "3",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1450 Market St",
+            "ok": true,
+            "street": "Market St",
+            "houseNumber": "1450",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "50 Quai Rambaud Lyon (69002)",
+            "ok": true,
+            "street": "Quai Rambaud Lyon (69002)",
+            "houseNumber": "50",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1260 Myrtle Ave",
+            "ok": true,
+            "street": "Myrtle Ave",
+            "houseNumber": "1260",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "103 Rue Ferrari Marseille (13005)",
+            "ok": true,
+            "street": "Rue Ferrari Marseille (13005)",
+            "houseNumber": "103",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "2825 E Tahquitz Canyon Way",
+            "ok": true,
+            "street": "Tahquitz Canyon Way",
+            "houseNumber": "2825 E",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "3909 Centre St",
+            "ok": true,
+            "street": "Centre St",
+            "houseNumber": "3909",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Rue des Gazomètres 9",
+            "ok": true,
+            "street": "Rue des Gazomètres",
+            "houseNumber": "9",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "1900 E 12th St",
+            "ok": true,
+            "street": "12th St",
+            "houseNumber": "1900 E",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "13 Avenue du Président Wilson Paris (75116)",
+            "ok": true,
+            "street": "Avenue du Président Wilson Paris (75116)",
+            "houseNumber": "13",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Rathausgasse 42",
+            "ok": true,
+            "street": "Rathausgasse",
+            "houseNumber": "42",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "2 Rue Royale Lille (59000)",
+            "ok": true,
+            "street": "Rue Royale Lille (59000)",
+            "houseNumber": "2",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "2424 E Thomas Rd",
+            "ok": true,
+            "street": "Thomas Rd",
+            "houseNumber": "2424 E",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Seestrasse 395",
+            "ok": true,
+            "street": "Seestrasse",
+            "houseNumber": "395",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "3025 Market Street",
+            "ok": true,
+            "street": "Market Street",
+            "houseNumber": "3025",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "36 Avenue du Docteur Schinazi Bordeaux (33300)",
+            "ok": true,
+            "street": "Avenue du Docteur Schinazi Bordeaux (33300)",
+            "houseNumber": "36",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "200 S Indian Canyon Dr",
+            "ok": true,
+            "street": "Indian Canyon Dr",
+            "houseNumber": "200 S",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Neubrückstrasse 43",
+            "ok": true,
+            "street": "Neubrückstrasse",
+            "houseNumber": "43",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "104 Rue de Bagnolet Paris (75020)",
+            "ok": true,
+            "street": "Rue de Bagnolet Paris (75020)",
+            "houseNumber": "104",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "30 Rue de Stalingrad Toulouse (31000)",
+            "ok": true,
+            "street": "Rue de Stalingrad Toulouse (31000)",
+            "houseNumber": "30",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "601 46TH ST",
+            "ok": true,
+            "street": "46TH ST",
+            "houseNumber": "601",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "44 Boulevard de la Gare Toulouse (31500)",
+            "ok": true,
+            "street": "Boulevard de la Gare Toulouse (31500)",
+            "houseNumber": "44",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "112 Rue du Chemin Vert Paris (75011)",
+            "ok": true,
+            "street": "Rue du Chemin Vert Paris (75011)",
+            "houseNumber": "112",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Kernstrasse 57",
+            "ok": true,
+            "street": "Kernstrasse",
+            "houseNumber": "57",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "75 bis Rue des Martyrs Paris (75018)",
+            "ok": true,
+            "street": "Rue des Martyrs Paris (75018)",
+            "houseNumber": "75 bis",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "59 Boulevard MacDonald Paris (75019)",
+            "ok": true,
+            "street": "Boulevard MacDonald Paris (75019)",
+            "houseNumber": "59",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Spitalgasse 5",
+            "ok": true,
+            "street": "Spitalgasse",
+            "houseNumber": "5",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "101 Rue Amelot Paris (75011)",
+            "ok": true,
+            "street": "Rue Amelot Paris (75011)",
+            "houseNumber": "101",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "3955 Fourth Ave",
+            "ok": true,
+            "street": "Fourth Ave",
+            "houseNumber": "3955",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Chamerstrasse 173",
+            "ok": true,
+            "street": "Chamerstrasse",
+            "houseNumber": "173",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Avenue de Tivoli 9",
+            "ok": true,
+            "street": "Avenue de Tivoli",
+            "houseNumber": "9",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "32 rue Jean Jaurès,Lille,59000",
+            "ok": true,
+            "street": "rue Jean Jaurès",
+            "houseNumber": "32",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Brunnmattstrasse 21",
+            "ok": true,
+            "street": "Brunnmattstrasse",
+            "houseNumber": "21",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "38 bis rue Arnaud Miqueu,Bordeaux,33000",
+            "ok": true,
+            "street": "rue Arnaud Miqueu",
+            "houseNumber": "38 bis",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "2811 Washington Ave",
+            "ok": true,
+            "street": "Washington Ave",
+            "houseNumber": "2811",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "5 Boulevard Poissonnière Paris (75002)",
+            "ok": true,
+            "street": "Boulevard Poissonnière Paris (75002)",
+            "houseNumber": "5",
+            "addressExtra": null
+          }
+        ],
+        "refused": [
+          {
+            "cc": "CH",
+            "address": "Theaterstrasse 2, 6003 Luzern",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "Gov. Nicholls St Wharf, New Orleans, LA",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "DE",
+            "address": "Nollendorfplatz 1, 10777 Berlin, Deutschland",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "US",
+            "address": "W 53rd St",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "US",
+            "address": "Cedar Springs Rd, Dallas, TX 75219, United States",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Place du Maréchal Foch La Rochelle (17000)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "GB",
+            "address": "Under Old Street, Old Street",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "43900 San Pablo Ave",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "FR",
+            "address": "1, Rue de Bernis, Nîmes, 30000",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "LU",
+            "address": "Rue de Hollerich Luxembourg (1740)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Route de Condat, Limoges, 87000",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Antide Janvier Besançon (25000)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Bobigny (93000)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Théodore Monod Ramonville-Saint-Agne (31520 Ramonville Saint Agne)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "52, Rue Jean-Pierre Timbaud, Paris, 75011",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Avenue Corentin Cariou Paris (75019)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Avenue Corentin Cariou Paris (75019)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "DE",
+            "address": "35 Jäck straße",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "36, Avenue de Verdun, Biarritz, 64200",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Ella Fitzgerald Paris (75019)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Raoul Bosio Nice (06000)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Centre LGBTI Lyon",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Théodore Monod Ramonville-Saint-Agne (31520 Ramonville Saint Agne)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "8, Rue Richard Lenoir, Paris, 75011",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "ES",
+            "address": "Carrer de Salvà, Barcelone, 08001",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "DE",
+            "address": "76 Köpenicker Straße Berlin (10179)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "locaux de Graines Voltz",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "FR",
+            "address": "Place Nationale Dieppe (76200)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "26, Rue des Écoles Laïques, Montpellier, 34000",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "NO",
+            "address": "9, Pilestredet, Oslo, 0180",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "ES",
+            "address": "54 Avenida Estados Unidos Maspalomas, Las Palmas (35100)",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Place de la Résistance, Tourcoing, 59200",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "Rue Halévy Nice (06046)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "BE",
+            "address": "20, Rue des Grands Carmes, Ville de Bruxelles, 1000",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "ES",
+            "address": "Moll de Ponent, Sitges, 08870",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "PT",
+            "address": "75, Rua Damasceno Monteiro, Lisbonne, 1170-221",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Boulevard de la Madeleine, Paris, 75008",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "US",
+            "address": "Jermain Ave",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "FR",
+            "address": "138, Rue Nationale, Lille, 59046",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "Place Nationale Dieppe (76200)",
+            "reason": "no_house_number"
+          }
+        ]
+      }
+    },
+    "events_with_venue": {
+      "with_venue": 20781,
+      "venue_not_readable": 613,
+      "event_has_no_address": 35,
+      "venue_has_no_address": 28,
+      "venue_not_an_address": {
+        "category": 571,
+        "place": 107,
+        "no_street": 55
+      },
+      "same_text": 8561,
+      "one_contains_other": 4651,
+      "shared_house_number": 5819,
+      "different": 341,
+      "different_samples": [
+        {
+          "event_id": "0d58c849-b5b9-4a35-8114-a7aa14ffd871",
+          "event": "153, Rue Nationale, Le Mans, 72000",
+          "venue": "151 rue Nationale"
+        },
+        {
+          "event_id": "1699b2fc-c69c-432d-84ea-5db4c002f75d",
+          "event": "Dolores Park, San Francisco, CA",
+          "venue": "Dolores St &, 19th St, San Francisco, CA 94114, United States"
+        },
+        {
+          "event_id": "3054fa55-0ec3-4044-8da0-acda264be05c",
+          "event": "1637 17th St NW, Washington, DC 20009, United States",
+          "venue": "1633 17th Street, NW"
+        },
+        {
+          "event_id": "32e7498e-3460-4e6c-8a3c-e85af4c1ef84",
+          "event": "Kitchen Factory",
+          "venue": "6, Rue Chaudordy, Agen, 47000"
+        },
+        {
+          "event_id": "471d1192-c2a3-482a-81d1-98fabe6e29b9",
+          "event": "13 Rue au Maire Paris (75003)",
+          "venue": "Rue Au Maire, Paris, Ile-de-France, France"
+        },
+        {
+          "event_id": "545c203b-a0e8-466d-acdf-05d8930ec960",
+          "event": "13 Rue au Maire Paris (75003)",
+          "venue": "Rue Au Maire, Paris, Ile-de-France, France"
+        },
+        {
+          "event_id": "74eca0fd-8ba9-4d66-914d-11152967e35d",
+          "event": "Plaza de la Merced, Málaga",
+          "venue": "Plaza María Guerrero"
+        },
+        {
+          "event_id": "813419e9-43db-4be4-b94e-26cb85ff4a8b",
+          "event": "Rue Thoumayne Nîmes (30033)",
+          "venue": "8 bis rue Thoumayne, 30000 Nîmes, France"
+        },
+        {
+          "event_id": "85f4d42f-4566-46f8-85bd-f2e6bb3b1c7b",
+          "event": "Pipinstraße 7",
+          "venue": "Vor St. Martin 12, 50667 Köln, Germany"
+        },
+        {
+          "event_id": "965871f2-13dd-47fa-945e-a24479151ff4",
+          "event": "Toï Toï le Zinc",
+          "venue": "17–19 Rue Marcel Dutartre"
+        },
+        {
+          "event_id": "97e72d43-f94a-4eb6-8c13-06c4e1dffa07",
+          "event": "Rooftop hôtel Aston la Scala",
+          "venue": "Nice,06000"
+        },
+        {
+          "event_id": "99e9b74b-4e30-4d5e-b94a-226938dded4f",
+          "event": "1637 17th St NW, Washington, DC 20009, United States",
+          "venue": "1633 17th Street, NW"
+        },
+        {
+          "event_id": "ad681267-04c4-40d8-acae-79bdeda07d24",
+          "event": "Bassins du Thouet",
+          "venue": "Place Saint-Laon, Thouars, 79100"
+        },
+        {
+          "event_id": "df145776-aade-4d5b-ba70-dd22f7b7f53e",
+          "event": "Heimat Basel, Basel",
+          "venue": "Erlenstrasse 59"
+        }
+      ]
+    },
+    "hotels": {
+      "t": {
+        "rows": 324,
+        "address_null": 312,
+        "address_blank": 0,
+        "address_present": 12,
+        "multiline": 0,
+        "parsed": 3,
+        "refusals": {
+          "not_an_address": 9
+        },
+        "not_an_address": {
+          "no_street": 8,
+          "place": 1
+        },
+        "by_country": {
+          "ES": {
+            "n": 5,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 4
+            }
+          },
+          "MX": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "US": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "DO": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "LT": {
+            "n": 1,
+            "parsed": 1,
+            "refusals": {}
+          },
+          "AU": {
+            "n": 1,
+            "parsed": 1,
+            "refusals": {}
+          },
+          "FR": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          }
+        },
+        "by_group": {}
+      },
+      "samples": {
+        "parsed": [],
+        "refused": [
+          {
+            "cc": "ES",
+            "address": "SEVEN Hotel & Wellness",
+            "reason": "not_an_address"
+          }
+        ]
+      }
+    },
+    "organizations": {
+      "t": {
+        "rows": 8990,
+        "address_null": 3291,
+        "address_blank": 0,
+        "address_present": 5699,
+        "multiline": 357,
+        "parsed": 2411,
+        "refusals": {
+          "unplaced_segment": 1572,
+          "not_an_address": 650,
+          "no_house_number": 398,
+          "postcode_conflict": 366,
+          "no_country_rule": 293,
+          "street_not_a_name": 3,
+          "unsupported_characters": 4,
+          "no_street_line": 2
+        },
+        "not_an_address": {
+          "no_street": 231,
+          "place": 389,
+          "category": 24,
+          "placeholder": 6
+        },
+        "by_country": {
+          "FR": {
+            "n": 269,
+            "parsed": 152,
+            "refusals": {
+              "unplaced_segment": 54,
+              "no_house_number": 20,
+              "not_an_address": 29,
+              "postcode_conflict": 13,
+              "street_not_a_name": 1
+            }
+          },
+          "CZ": {
+            "n": 38,
+            "parsed": 22,
+            "refusals": {
+              "unplaced_segment": 5,
+              "not_an_address": 6,
+              "no_house_number": 3,
+              "postcode_conflict": 2
+            }
+          },
+          "US": {
+            "n": 1818,
+            "parsed": 680,
+            "refusals": {
+              "not_an_address": 151,
+              "unplaced_segment": 762,
+              "postcode_conflict": 181,
+              "no_house_number": 40,
+              "street_not_a_name": 2,
+              "unsupported_characters": 2
+            }
+          },
+          "CH": {
+            "n": 324,
+            "parsed": 229,
+            "refusals": {
+              "unplaced_segment": 59,
+              "no_house_number": 13,
+              "not_an_address": 22,
+              "postcode_conflict": 1
+            }
+          },
+          "GB": {
+            "n": 279,
+            "parsed": 125,
+            "refusals": {
+              "no_house_number": 14,
+              "not_an_address": 51,
+              "unplaced_segment": 65,
+              "postcode_conflict": 23,
+              "unsupported_characters": 1
+            }
+          },
+          "SE": {
+            "n": 39,
+            "parsed": 22,
+            "refusals": {
+              "unplaced_segment": 6,
+              "postcode_conflict": 6,
+              "no_house_number": 4,
+              "not_an_address": 1
+            }
+          },
+          "DE": {
+            "n": 700,
+            "parsed": 535,
+            "refusals": {
+              "not_an_address": 33,
+              "no_house_number": 53,
+              "unplaced_segment": 66,
+              "postcode_conflict": 13
+            }
+          },
+          "PT": {
+            "n": 85,
+            "parsed": 19,
+            "refusals": {
+              "no_house_number": 9,
+              "unplaced_segment": 43,
+              "not_an_address": 13,
+              "unsupported_characters": 1
+            }
+          },
+          "CO": {
+            "n": 28,
+            "parsed": 5,
+            "refusals": {
+              "unplaced_segment": 6,
+              "not_an_address": 11,
+              "no_house_number": 6
+            }
+          },
+          "AR": {
+            "n": 36,
+            "parsed": 11,
+            "refusals": {
+              "postcode_conflict": 9,
+              "unplaced_segment": 11,
+              "not_an_address": 4,
+              "no_house_number": 1
+            }
+          },
+          "CL": {
+            "n": 21,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 7,
+              "no_house_number": 6,
+              "unplaced_segment": 7
+            }
+          },
+          "IT": {
+            "n": 151,
+            "parsed": 63,
+            "refusals": {
+              "unplaced_segment": 32,
+              "not_an_address": 16,
+              "postcode_conflict": 17,
+              "no_house_number": 23
+            }
+          },
+          "AU": {
+            "n": 126,
+            "parsed": 31,
+            "refusals": {
+              "unplaced_segment": 62,
+              "not_an_address": 16,
+              "no_house_number": 10,
+              "postcode_conflict": 5,
+              "no_street_line": 2
+            }
+          },
+          "UY": {
+            "n": 3,
+            "parsed": 1,
+            "refusals": {
+              "no_house_number": 1,
+              "not_an_address": 1
+            }
+          },
+          "IE": {
+            "n": 26,
+            "parsed": 4,
+            "refusals": {
+              "unplaced_segment": 14,
+              "not_an_address": 6,
+              "no_house_number": 2
+            }
+          },
+          "ES": {
+            "n": 411,
+            "parsed": 155,
+            "refusals": {
+              "no_house_number": 89,
+              "not_an_address": 22,
+              "unplaced_segment": 125,
+              "postcode_conflict": 20
+            }
+          },
+          "AT": {
+            "n": 57,
+            "parsed": 34,
+            "refusals": {
+              "unplaced_segment": 13,
+              "no_house_number": 6,
+              "not_an_address": 3,
+              "postcode_conflict": 1
+            }
+          },
+          "CA": {
+            "n": 120,
+            "parsed": 86,
+            "refusals": {
+              "no_house_number": 2,
+              "not_an_address": 13,
+              "unplaced_segment": 10,
+              "postcode_conflict": 9
+            }
+          },
+          "MX": {
+            "n": 87,
+            "parsed": 15,
+            "refusals": {
+              "unplaced_segment": 34,
+              "not_an_address": 12,
+              "no_house_number": 13,
+              "postcode_conflict": 13
+            }
+          },
+          "GR": {
+            "n": 45,
+            "parsed": 7,
+            "refusals": {
+              "not_an_address": 10,
+              "unplaced_segment": 18,
+              "postcode_conflict": 9,
+              "no_house_number": 1
+            }
+          },
+          "LT": {
+            "n": 23,
+            "parsed": 22,
+            "refusals": {
+              "no_house_number": 1
+            }
+          },
+          "MK": {
+            "n": 4,
+            "parsed": 1,
+            "refusals": {
+              "no_house_number": 1,
+              "postcode_conflict": 1,
+              "not_an_address": 1
+            }
+          },
+          "RO": {
+            "n": 12,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 11,
+              "not_an_address": 1
+            }
+          },
+          "TH": {
+            "n": 72,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 66,
+              "not_an_address": 6
+            }
+          },
+          "PL": {
+            "n": 39,
+            "parsed": 18,
+            "refusals": {
+              "unplaced_segment": 11,
+              "no_house_number": 5,
+              "not_an_address": 5
+            }
+          },
+          "NZ": {
+            "n": 17,
+            "parsed": 5,
+            "refusals": {
+              "not_an_address": 7,
+              "postcode_conflict": 2,
+              "unplaced_segment": 3
+            }
+          },
+          "FI": {
+            "n": 22,
+            "parsed": 8,
+            "refusals": {
+              "no_house_number": 4,
+              "unplaced_segment": 5,
+              "not_an_address": 2,
+              "postcode_conflict": 3
+            }
+          },
+          "NL": {
+            "n": 87,
+            "parsed": 41,
+            "refusals": {
+              "not_an_address": 12,
+              "unplaced_segment": 21,
+              "no_house_number": 13
+            }
+          },
+          "BE": {
+            "n": 84,
+            "parsed": 30,
+            "refusals": {
+              "no_house_number": 22,
+              "not_an_address": 8,
+              "postcode_conflict": 4,
+              "unplaced_segment": 20
+            }
+          },
+          "BR": {
+            "n": 85,
+            "parsed": 5,
+            "refusals": {
+              "not_an_address": 21,
+              "unplaced_segment": 54,
+              "no_house_number": 5
+            }
+          },
+          "HU": {
+            "n": 14,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 4,
+              "unplaced_segment": 3,
+              "postcode_conflict": 3,
+              "no_house_number": 3
+            }
+          },
+          "BT": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "HR": {
+            "n": 20,
+            "parsed": 13,
+            "refusals": {
+              "postcode_conflict": 5,
+              "not_an_address": 1,
+              "no_house_number": 1
+            }
+          },
+          "ZA": {
+            "n": 26,
+            "parsed": 5,
+            "refusals": {
+              "no_house_number": 3,
+              "unplaced_segment": 11,
+              "not_an_address": 2,
+              "postcode_conflict": 5
+            }
+          },
+          "PY": {
+            "n": 8,
+            "parsed": 2,
+            "refusals": {
+              "postcode_conflict": 1,
+              "no_house_number": 1,
+              "not_an_address": 2,
+              "unplaced_segment": 2
+            }
+          },
+          "SI": {
+            "n": 13,
+            "parsed": 11,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "TL": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "IN": {
+            "n": 45,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 36,
+              "no_country_rule": 9
+            }
+          },
+          "JP": {
+            "n": 78,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 63,
+              "not_an_address": 15
+            }
+          },
+          "KR": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 8,
+              "not_an_address": 2
+            }
+          },
+          "GE": {
+            "n": 18,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 18
+            }
+          },
+          "NO": {
+            "n": 14,
+            "parsed": 3,
+            "refusals": {
+              "postcode_conflict": 5,
+              "unplaced_segment": 2,
+              "not_an_address": 2,
+              "no_house_number": 2
+            }
+          },
+          "ME": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_house_number": 1,
+              "not_an_address": 5
+            }
+          },
+          "IL": {
+            "n": 15,
+            "parsed": 3,
+            "refusals": {
+              "no_house_number": 5,
+              "unplaced_segment": 6,
+              "not_an_address": 1
+            }
+          },
+          "SG": {
+            "n": 14,
+            "parsed": 3,
+            "refusals": {
+              "not_an_address": 6,
+              "postcode_conflict": 4,
+              "unplaced_segment": 1
+            }
+          },
+          "KZ": {
+            "n": 8,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 8
+            }
+          },
+          "LS": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "IS": {
+            "n": 5,
+            "parsed": 3,
+            "refusals": {
+              "unplaced_segment": 1,
+              "not_an_address": 1
+            }
+          },
+          "PE": {
+            "n": 18,
+            "parsed": 2,
+            "refusals": {
+              "postcode_conflict": 3,
+              "unplaced_segment": 7,
+              "not_an_address": 4,
+              "no_house_number": 2
+            }
+          },
+          "AL": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "VN": {
+            "n": 14,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 13,
+              "not_an_address": 1
+            }
+          },
+          "UA": {
+            "n": 10,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 10
+            }
+          },
+          "TR": {
+            "n": 14,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 12,
+              "not_an_address": 2
+            }
+          },
+          "MZ": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "??": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "TW": {
+            "n": 15,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 14,
+              "not_an_address": 1
+            }
+          },
+          "HK": {
+            "n": 14,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 9,
+              "not_an_address": 5
+            }
+          },
+          "DK": {
+            "n": 31,
+            "parsed": 9,
+            "refusals": {
+              "postcode_conflict": 5,
+              "no_house_number": 5,
+              "unplaced_segment": 12
+            }
+          },
+          "AM": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1,
+              "not_an_address": 3
+            }
+          },
+          "PH": {
+            "n": 20,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 8,
+              "unplaced_segment": 10,
+              "postcode_conflict": 2
+            }
+          },
+          "LV": {
+            "n": 6,
+            "parsed": 4,
+            "refusals": {
+              "no_house_number": 1,
+              "unplaced_segment": 1
+            }
+          },
+          "AO": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 3
+            }
+          },
+          "JO": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "BG": {
+            "n": 8,
+            "parsed": 2,
+            "refusals": {
+              "not_an_address": 4,
+              "unplaced_segment": 2
+            }
+          },
+          "AD": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "EC": {
+            "n": 8,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 7,
+              "no_house_number": 1
+            }
+          },
+          "FJ": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 4
+            }
+          },
+          "SK": {
+            "n": 7,
+            "parsed": 7,
+            "refusals": {}
+          },
+          "CN": {
+            "n": 6,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 6
+            }
+          },
+          "MG": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "CR": {
+            "n": 6,
+            "parsed": 2,
+            "refusals": {
+              "unplaced_segment": 3,
+              "not_an_address": 1
+            }
+          },
+          "RE": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "RU": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "PR": {
+            "n": 21,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 21
+            }
+          },
+          "LU": {
+            "n": 6,
+            "parsed": 1,
+            "refusals": {
+              "no_house_number": 3,
+              "not_an_address": 1,
+              "unplaced_segment": 1
+            }
+          },
+          "BW": {
+            "n": 4,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 4
+            }
+          },
+          "CY": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "RS": {
+            "n": 14,
+            "parsed": 6,
+            "refusals": {
+              "not_an_address": 7,
+              "no_house_number": 1
+            }
+          },
+          "VU": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "EE": {
+            "n": 5,
+            "parsed": 3,
+            "refusals": {
+              "postcode_conflict": 1,
+              "no_house_number": 1
+            }
+          },
+          "VE": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "unplaced_segment": 1,
+              "not_an_address": 1
+            }
+          },
+          "LI": {
+            "n": 2,
+            "parsed": 1,
+            "refusals": {
+              "no_house_number": 1
+            }
+          },
+          "KH": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 3
+            }
+          },
+          "PA": {
+            "n": 2,
+            "parsed": 1,
+            "refusals": {
+              "unplaced_segment": 1
+            }
+          },
+          "RW": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "NC": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "FO": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "SV": {
+            "n": 3,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2,
+              "not_an_address": 1
+            }
+          },
+          "AZ": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "MT": {
+            "n": 3,
+            "parsed": 1,
+            "refusals": {
+              "unplaced_segment": 2
+            }
+          },
+          "BA": {
+            "n": 2,
+            "parsed": 1,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "NA": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "NP": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 2
+            }
+          },
+          "BJ": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "CV": {
+            "n": 2,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 2
+            }
+          },
+          "GW": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "SC": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "MH": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "MD": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "no_country_rule": 1
+            }
+          },
+          "CW": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          },
+          "GL": {
+            "n": 1,
+            "parsed": 0,
+            "refusals": {
+              "not_an_address": 1
+            }
+          }
+        },
+        "by_group": {}
+      },
+      "samples": {
+        "parsed": [
+          {
+            "cc": "GB",
+            "address": "13 Saint Nicholas Street, Bristol",
+            "ok": true,
+            "street": "Saint Nicholas Street",
+            "houseNumber": "13",
+            "addressExtra": null
+          },
+          {
+            "cc": "PL",
+            "address": "Lwowska 20",
+            "ok": true,
+            "street": "Lwowska",
+            "houseNumber": "20",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Maihofstrasse 1",
+            "ok": true,
+            "street": "Maihofstrasse",
+            "houseNumber": "1",
+            "addressExtra": null
+          },
+          {
+            "cc": "NL",
+            "address": "Stadhuisstraat 19, 5038XZ Tilburg",
+            "ok": true,
+            "street": "Stadhuisstraat",
+            "houseNumber": "19",
+            "addressExtra": null
+          },
+          {
+            "cc": "IT",
+            "address": "Via della Clementina, 8, 24125 Bergamo BG, Italy",
+            "ok": true,
+            "street": "Via della Clementina",
+            "houseNumber": "8",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Rollbergstr. 26, 12053 Berlin",
+            "ok": true,
+            "street": "Rollbergstr.",
+            "houseNumber": "26",
+            "addressExtra": null
+          },
+          {
+            "cc": "ES",
+            "address": "C. de Villarroel, 68",
+            "ok": true,
+            "street": "C. de Villarroel",
+            "houseNumber": "68",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "604 S Jennings St, Fort Worth, TX 76104, United States",
+            "ok": true,
+            "street": "Jennings St",
+            "houseNumber": "604 S",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "4129 N 7th Ave (at W Indian School Rd)\nPhoenix, AZ 85013\nUnited States",
+            "ok": true,
+            "street": "7th Ave (at W Indian School Rd) Phoenix",
+            "houseNumber": "4129 N",
+            "addressExtra": null
+          },
+          {
+            "cc": "CH",
+            "address": "Eigerstrasse 80",
+            "ok": true,
+            "street": "Eigerstrasse",
+            "houseNumber": "80",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "7-9 rue de Léon,Rennes,35000",
+            "ok": true,
+            "street": "rue de Léon",
+            "houseNumber": "7-9",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "2727 NW 2nd Ave",
+            "ok": true,
+            "street": "NW 2nd Ave",
+            "houseNumber": "2727",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "80 Grove St, New York, NY 10014",
+            "ok": true,
+            "street": "Grove St",
+            "houseNumber": "80",
+            "addressExtra": null
+          },
+          {
+            "cc": "DE",
+            "address": "Mehringdamm 34",
+            "ok": true,
+            "street": "Mehringdamm",
+            "houseNumber": "34",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "3019 N Lincoln Ave, Chicago, IL 60657",
+            "ok": true,
+            "street": "Lincoln Ave",
+            "houseNumber": "3019 N",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "2205 Fannin Street",
+            "ok": true,
+            "street": "Fannin Street",
+            "houseNumber": "2205",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "2a rue Moll,Strasbourg,67000",
+            "ok": true,
+            "street": "rue Moll",
+            "houseNumber": "2a",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "244 Fifth Avenue, Suite 1413",
+            "ok": true,
+            "street": "Fifth Avenue",
+            "houseNumber": "244",
+            "addressExtra": "Suite 1413"
+          },
+          {
+            "cc": "CL",
+            "address": "Maturana 96",
+            "ok": true,
+            "street": "Maturana",
+            "houseNumber": "96",
+            "addressExtra": null
+          },
+          {
+            "cc": "US",
+            "address": "335 SE 99th Ave, Portland, OR 97216",
+            "ok": true,
+            "street": "SE 99th Ave",
+            "houseNumber": "335",
+            "addressExtra": null
+          },
+          {
+            "cc": "FR",
+            "address": "10 Rue de la Verrerie",
+            "ok": true,
+            "street": "Rue de la Verrerie",
+            "houseNumber": "10",
+            "addressExtra": null
+          },
+          {
+            "cc": "GB",
+            "address": "22-24 Stanley St, Liverpool L1 6AF",
+            "ok": true,
+            "street": "Stanley St",
+            "houseNumber": "22-24",
+            "addressExtra": null
+          },
+          {
+            "cc": "IT",
+            "address": "Via Lecco 5",
+            "ok": true,
+            "street": "Via Lecco",
+            "houseNumber": "5",
+            "addressExtra": null
+          },
+          {
+            "cc": "CA",
+            "address": "1181 Davie St, Vancouver, BC V6E 1N2, Canada",
+            "ok": true,
+            "street": "Davie St",
+            "houseNumber": "1181",
+            "addressExtra": null
+          }
+        ],
+        "refused": [
+          {
+            "cc": "US",
+            "address": "3246 West Henderson Road, Columbus, OH, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "BR",
+            "address": "Alameda Princesa Izabel, 704 - Centro, Curitiba - PR, 80430-120",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "DE",
+            "address": "Sandstraße 154-162, 45473 Mülheim an der Ruhr, Deutschland",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "US",
+            "address": "Spokane, WA 99203",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "US",
+            "address": "511 Spur Ridge, Princeton, TX, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "IT",
+            "address": "Lido di Venezia (southern tip), 30126 Venezia",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "EC",
+            "address": "Guayaquil, Ecuador",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "MG",
+            "address": "Antananarivo",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "US",
+            "address": "1768 North Vermont Avenue, Los Angeles, CA 90027, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "FR",
+            "address": "83 boulevard Ornano, 18e (Rue Belliard), 75018 Paris",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "PL",
+            "address": "Club \"Narraganset\", Łódź",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "AU",
+            "address": "174 King St, Newtown NSW 2042, Australia",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "4041 N Central Ave bldg c, Phoenix, Arizona 85012, USA",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "US",
+            "address": "Salt Lake City, US",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "IE",
+            "address": "32 Nassau Street, Dublin 2, D02 XW77",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "1027 University Avenue, San Diego, CA 92103, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "BE",
+            "address": "Sauna 3000, Bruxelles",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "JP",
+            "address": "Chuo-Ward, Nakayamatedori, 1 Chome, Crystal Tower B1",
+            "reason": "no_country_rule"
+          },
+          {
+            "cc": "US",
+            "address": "451 Artisan Way, Somerville, MA, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "New York",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "US",
+            "address": "1510 Piedmont Ave NE Unit C, Atlanta, GA 30309",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "MX",
+            "address": "Insurgentes (Carranza), Puerto Vallarta",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "ES",
+            "address": "14 Carrer de Roc Boronat, Barcelona",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "GB",
+            "address": "Unit 18, Portsmouth Enterprise Centre, Quartremaine Road, Portsmouth, UK",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "3301 N Sheffield Ave, Chicago, Illinois 60657, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "ES",
+            "address": "C. de Embajadores, 62, Centro, 28005 Madrid, Spain",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "ZA",
+            "address": "South Africa",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "US",
+            "address": "356 7th Street, San Francisco, CA 94103, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "484 14th St, Brooklyn, NY 11215, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "IN",
+            "address": "Pune, Maharashtra, India",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "US",
+            "address": "315 NE 16th Terrace, Fort Lauderdale, FL 33301, United States",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "ES",
+            "address": "Calle Brasil Torremolinos (29620)",
+            "reason": "no_house_number"
+          },
+          {
+            "cc": "US",
+            "address": "Seattle, WA, USA",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "MT",
+            "address": "19, Triq Windsor, Tas-Sliema, SLM 1859",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "US",
+            "address": "34617 11th Place South, Federal Way, WA, USA",
+            "reason": "postcode_conflict"
+          },
+          {
+            "cc": "US",
+            "address": "1212 57th Street, Kenosha, WI 53140, USA",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "PY",
+            "address": "Asuncion",
+            "reason": "not_an_address"
+          },
+          {
+            "cc": "GR",
+            "address": "Agrari, south coast, Mykonos 846 00, Greece",
+            "reason": "unplaced_segment"
+          },
+          {
+            "cc": "IN",
+            "address": "Kalkaji Main Road, Deshbandhu College, Kalkaji, New Delhi 110019, Delhi",
+            "reason": "no_country_rule"
+          },
+          {
+            "cc": "IE",
+            "address": "Ballyowen, Lucan, County Dublin, K78 K599, Ireland",
+            "reason": "unplaced_segment"
+          }
+        ]
+      }
+    }
+  }
+}

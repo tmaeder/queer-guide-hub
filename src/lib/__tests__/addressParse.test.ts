@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAddress, type ParseInput } from '../addressParse';
+import { classifyNonAddress, parseAddress, type ParseInput } from '../addressParse';
 
 const ok = (input: ParseInput) => {
   const r = parseAddress(input);
@@ -96,7 +96,7 @@ describe('parseAddress — refusals', () => {
   });
 
   it('refuses a street without a number', () => {
-    expect(reason({ address: 'Castro District', countryCode: 'US' })).toBe('no_house_number');
+    expect(reason({ address: 'Castro Street', countryCode: 'US' })).toBe('no_house_number');
     expect(reason({ address: 'Mehringdamm', countryCode: 'DE' })).toBe('no_house_number');
   });
 
@@ -135,5 +135,80 @@ describe('parseAddress — refusals', () => {
 
   it('refuses a number-first line in a number-last country', () => {
     expect(reason({ address: '61 Mehringdamm', countryCode: 'DE' })).toBe('no_house_number');
+  });
+});
+
+describe('classifyNonAddress — not an address at all', () => {
+  const kind = (address: string, extra: Partial<ParseInput> = {}) =>
+    classifyNonAddress({ address, countryCode: 'FR', ...extra });
+
+  it('recognises a source category label (all measured ones are spartacus)', () => {
+    expect(kind('Bars')).toBe('category');
+    expect(kind('Leather & Fetish Shops')).toBe('category');
+    expect(kind('Sex Shops/Blue Movies')).toBe('category');
+  });
+
+  it('recognises placeholders', () => {
+    expect(kind('None')).toBe('placeholder');
+    expect(kind('Various locations')).toBe('placeholder');
+    expect(kind('Unnamed Road')).toBe('placeholder');
+    expect(kind('Sofia (address on request)')).toBe('placeholder');
+  });
+
+  it("recognises a text made only of the row's own place names", () => {
+    expect(kind('Paris', { city: 'Paris', country: 'France' })).toBe('place');
+    expect(
+      kind('Paris, Ile-de-France, France', {
+        city: 'Paris',
+        state: 'Ile-de-France',
+        country: 'France',
+      }),
+    ).toBe('place');
+    expect(kind('Berlin\nGermany', { city: 'Berlin', country: 'Germany' })).toBe('place');
+  });
+
+  it("uses the caller's place list for names that are not the row's own", () => {
+    const knownPlaces = new Set(['turkey', 'wiltonmanors']);
+    expect(kind('Turkey', { knownPlaces })).toBe('place');
+    expect(kind('Wilton Manors', { knownPlaces })).toBe('place');
+    // Without the list it is still not an address, just a weaker label.
+    expect(kind('Turkey')).toBe('no_street');
+  });
+
+  it('recognises a facility name with no digit and no street word', () => {
+    expect(kind('Centre Médico-Social')).toBe('no_street');
+    expect(kind('Maison Départementale de la Solidarité')).toBe('no_street');
+    expect(kind('Castro District', { countryCode: 'US' })).toBe('no_street');
+  });
+
+  it('never classifies a text with a digit, a number stand-in or a street word', () => {
+    expect(kind('12 rue des Archives')).toBeNull();
+    expect(kind('Bars 12')).toBeNull();
+    expect(kind('Pç. Floriano, s/n, Rio de Janeiro', { countryCode: 'BR' })).toBeNull();
+    expect(kind('Bulevar Jase Tomica bb, Novi Sad', { countryCode: 'RS' })).toBeNull();
+    // A number stand-in with no street word: still an address, just unnumbered.
+    expect(kind('Presidente Uriburu s/n', { countryCode: 'AR' })).toBeNull();
+    expect(kind('Lange Geer z/n', { countryCode: 'NL' })).toBeNull();
+    expect(kind('Broadway Street', { countryCode: 'US' })).toBeNull();
+    expect(kind('Mehringdamm', { countryCode: 'DE' })).toBeNull();
+    expect(kind('Konradstrasse', { countryCode: 'CH' })).toBeNull();
+    expect(kind('Ronda de Sant Pere', { countryCode: 'ES' })).toBeNull();
+    expect(kind('Omerpasa sok, Istanbul', { countryCode: 'TR' })).toBeNull();
+  });
+
+  it('leaves non-Latin text to the normal parse', () => {
+    // norm() drops Cyrillic, so this would otherwise read as "Almaty Kazakhstan".
+    expect(
+      kind('Almaty\nул. Курмангазы\nKazakhstan', { city: 'Almaty', country: 'Kazakhstan' }),
+    ).toBeNull();
+    expect(kind('新宿二丁目', { countryCode: 'JP' })).toBeNull();
+  });
+
+  it('is checked first in parseAddress, before the country rule', () => {
+    const r = parseAddress({ address: 'Bars', countryCode: 'JP' });
+    expect(r).toEqual({ ok: false, reason: 'not_an_address', nonAddress: 'category' });
+    expect(reason({ address: 'https://example.com', countryCode: 'DE' })).toBe(
+      'unsupported_characters',
+    );
   });
 });

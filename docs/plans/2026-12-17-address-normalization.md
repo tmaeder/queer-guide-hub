@@ -268,9 +268,57 @@ nicht lesbar 604.
 
 ### Nächste Schritte
 
-1. Klasse „keine Adresse“ (Kategorie-, Stadt-, Land- und Gebäudenamen) messen und
-   in `addressParse.ts` als eigene Ablehnung führen.
+1. ~~Klasse „keine Adresse“ messen und in `addressParse.ts` als eigene Ablehnung
+   führen.~~ Erledigt, siehe Abschnitt 10.
 2. Backlog-Treiber für die Länder mit hoher Quote anwenden, nach Anzahl (Entscheidung
    2): US, DE, CH, CA zuerst, je mit Stichprobe von Hand.
 3. Leere `address`-Strings (5.615) zu `NULL`.
 4. Messung mit Service-Key wiederholen (gesperrte Zeilen, Hotels, Orgs).
+
+## 10. Klasse „keine Adresse“ (2026-12-20)
+
+`parseAddress` lehnt jetzt zuerst mit `not_an_address` ab, unabhängig vom Land.
+Die Prüfung steht in `classifyNonAddress` (`src/lib/addressParse.ts`) und gibt
+eine von vier Arten zurück:
+
+| Art | Bedeutung | Beispiele |
+|---|---|---|
+| `place` | nur Ortsnamen (eigene Stadt/Region/Land der Zeile oder aus der Ortsliste des Aufrufers) | „Paris“, „Berlin, Germany“, „Turkey“ |
+| `category` | Kategorie einer Quelle (alle gemessenen stammen von spartacus) | „Bars“, „Leather & Fetish Shops“ |
+| `placeholder` | Platzhalter | „None“, „Various locations“, „Unnamed Road“ |
+| `no_street` | Name ohne Ziffer und ohne Straßenwort | „Centre Médico-Social“, Strände, Stadtteile |
+
+Bewusst vorsichtig:
+
+- Nur Text **ohne Ziffer** wird je so eingeordnet. Eine Zeile, die der Parser
+  zerlegt, hat immer eine Hausnummer, also kann die neue Prüfung **keine bisher
+  zerlegte Adresse verlieren**.
+- Nummer-Ersatz (`s/n`, `z/n`, `bb`) und ein Straßenwort in rund 20 Sprachen
+  (auch deutsche/niederländische/nordische Wortenden wie „-strasse“, „-gracht“)
+  heißen „Straße ohne Nummer“, nicht „keine Adresse“.
+- Text mit nicht-lateinischer Schrift wird nicht eingeordnet (die Wortlisten
+  können ihn nicht beurteilen).
+- Links und Markup behalten ihre eigene Ablehnung.
+
+Handgelesen: rund 300 zufällige `no_street`-Fälle in drei Runden; nach jeder
+Runde wurden fehlende Straßenwörter ergänzt (Ronda, Mews, Sokak, Thanon …). In
+der letzten Stichprobe (120) sind etwa 8 reine Straßennamen ohne Typwort und
+ohne Nummer („Lange Geer“, „Presidente José Evaristo Uriburu“), der Rest ist
+wirklich keine Adresse (Strände, Einrichtungen, Stadtteile, Campingplätze). Auch
+die Straßennamen ohne Nummer sind als Adresse nicht nutzbar.
+
+### Messung (anon-Schlüssel, `address-phase0-2026-12-20.json`)
+
+| Tabelle | keine Adresse | place | category | placeholder | no_street |
+|---|---|---|---|---|---|
+| venues | 4.987 | 1.677 | 208 | 28 | 3.074 |
+| events ohne Venue | 1.172 | 188 | 0 | 2 | 982 |
+| organizations | 650 | 389 | 24 | 6 | 231 |
+| hotels | 9 | 1 | 0 | 0 | 8 |
+
+Events mit Venue: Bei **733** hat die Venue keine echte Adresse (category 571,
+place 107, no_street 55). Die Zahl der abweichenden Paare fällt damit von 966
+auf **341**. Für Entscheidung 3 heißt das: Übernahme der Venue-Adresse nur, wenn
+`classifyNonAddress` für die Venue `null` liefert. Sonst ist die Event-Adresse
+die bessere und ein Kandidat, um der Venue ihre Adresse zu geben (Review).
+
