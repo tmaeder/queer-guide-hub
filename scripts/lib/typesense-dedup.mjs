@@ -2,11 +2,16 @@
 //
 // Typesense holds only PUBLIC documents (claim_typesense_search_changes drops
 // safety-gated, closed and dead rows), so it cannot see every twin and must
-// never auto-merge. Every pair scored here is review-only: confidence is
-// capped below the dedup auto-approve bar, and the Postgres dedup sweep keeps
-// sole ownership of automatic merges.
+// never auto-merge. Every pair scored here is review-only, and the Postgres
+// dedup sweep keeps sole ownership of automatic merges.
+//
+// run_dedup_review_autoapprove approves open pairs with confidence > 0.70 for
+// every type except venue/event/city/personality (which need extra gates).
+// So confidence never exceeds 0.70: at 0.75 it auto-merged 8 organization
+// pairs on name and city alone (2026-12-20). Re-read that function before
+// raising this.
 
-export const MAX_CONFIDENCE = 0.85;
+export const MAX_CONFIDENCE = 0.7;
 export const MAX_GEO_METRES = 300;
 const MIN_KEY_LENGTH = 4;
 
@@ -64,7 +69,7 @@ export function scorePair(a, b) {
   // City-centroid placeholders share a point, so a 0 m distance is not proof.
   if (distance !== null && distance > MAX_GEO_METRES) return null;
   const near = distance !== null && distance > 0 && distance < 150;
-  const confidence = arm === 'despace' ? (near ? 0.85 : 0.75) : near ? 0.8 : 0.65;
+  const confidence = arm === 'despace' ? (near ? 0.7 : 0.65) : near ? 0.6 : 0.55;
   return { arm, confidence: Math.min(confidence, MAX_CONFIDENCE), distance_m: distance === null ? null : Math.round(distance) };
 }
 

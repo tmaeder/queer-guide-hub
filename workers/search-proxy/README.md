@@ -250,9 +250,11 @@ ssh nas 'set -a; . /volume1/docker/qg-typesense-pilot/server.env; set +a; cd /tm
 To queue the pairs for review without putting the Supabase key on the NAS,
 insert `pairs` into `dedup_review_queue` from a machine that has database
 access: source `typesense`, reason `typesense_<arm>`, confidence capped at
-0.85. Skip any pair already in the queue in any status (so a rejected pair
-stays rejected) and any pair whose side has `duplicate_of_id` set. Nothing
-merges automatically: auto-approve needs 0.95. Review in
+0.70. Skip any pair already in the queue in any status (so a rejected pair
+stays rejected) and any pair whose side has `duplicate_of_id` set. The cap is
+load-bearing: `run_dedup_review_autoapprove` merges open pairs above 0.70 for
+organizations, hotels and other types without extra gates; at 0.75 it merged 8
+organization pairs within 10 minutes. Review in
 `/admin/inbox?queue=dedup-review`.
 
 The index holds public documents only while

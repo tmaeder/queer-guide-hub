@@ -8,6 +8,8 @@
 // ever INSERTS review rows into dedup_review_queue (source='typesense'). It
 // never merges: Typesense holds public documents only, so it cannot see a
 // safety-gated twin, and name-only evidence may not merge (namesake rule).
+// Confidence stays <= 0.70 (MAX_CONFIDENCE) so run_dedup_review_autoapprove,
+// which merges above 0.70 for organizations and hotels, leaves them for a human.
 // Pairs a human already rejected are skipped. Progress is checkpointed to
 // scripts/data-quality/out/typesense-dedup.checkpoint.json; delete it to restart.
 //
