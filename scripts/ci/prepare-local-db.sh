@@ -146,7 +146,7 @@ for f in $(ls /tmp/migrations/*.sql | sort); do
     psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-logo-identity-fixtures.sql
   fi
   # The capped snapshot can keep events whose city spine row was not sampled.
-  if [ "$v" = 99991797710119 ]; then
+  if [ "$v" = 99991797746658 ]; then
     DB_URL="$DB_URL" node scripts/ci/seed-section-tags-migration.mjs > /tmp/ci-section-tags-fixtures.sql
     psql "$DB_URL" -X -v ON_ERROR_STOP=1 -f /tmp/ci-section-tags-fixtures.sql
   fi
