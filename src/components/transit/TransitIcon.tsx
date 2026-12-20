@@ -1,7 +1,8 @@
 import type { SVGProps } from 'react';
-import { ICON_DEFS } from './iconDefs';
 import { displaySize, paper } from './iconKit';
-import { FILLABLE_ICONS, TRANSIT_ICON_PATHS, type TransitIconName } from './transitIconPaths';
+import { FILLABLE_ICONS } from './iconFill';
+import { useIconEntry } from './iconRegistry';
+import type { TransitIconName } from './transitIconPaths';
 
 interface TransitIconProps extends Omit<SVGProps<SVGSVGElement>, 'name' | 'color'> {
   name: TransitIconName;
@@ -33,7 +34,10 @@ export function TransitIcon({
   };
   const pride = name === 'pride' && !color && !hollow;
   const selected = !color && !hollow && FILLABLE_ICONS.has(name);
-  const def = ICON_DEFS[name];
+  // Drawing data comes from the registry, not iconDefs.ts: the full set with
+  // its design metadata is not in the startup code (scripts/vite/icon-split.ts).
+  const entry = useIconEntry(name);
+  const [d, hex, fills] = entry ?? ['', 'currentColor'];
 
   return (
     <svg
@@ -45,21 +49,15 @@ export function TransitIcon({
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {pride &&
-        def.f?.map(([d, fill, outline], index) => (
+        fills?.map(([band, fill, outline], index) => (
           <path
             key={index}
-            d={d}
-            fill={fill === 'T' ? def.hex : fill === 'P' ? paper : fill}
+            d={band}
+            fill={fill === 'T' ? hex : fill === 'P' ? paper : fill}
             {...(outline === 0 ? { stroke: 'none' } : stroke)}
           />
         ))}
-      {!pride && (
-        <path
-          d={TRANSIT_ICON_PATHS[name]}
-          fill={selected ? def.hex : 'none'}
-          {...stroke}
-        />
-      )}
+      {!pride && entry && <path d={d} fill={selected ? hex : 'none'} {...stroke} />}
     </svg>
   );
 }

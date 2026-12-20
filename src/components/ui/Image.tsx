@@ -407,7 +407,12 @@ export const Image = ({
       onError={onImgError}
       style={effectiveObjectPosition ? { objectPosition: effectiveObjectPosition } : undefined}
       className={cn(
-        'img-lazy-fade h-full w-full motion-reduce:transform-none',
+        // A priority image is the page's LCP candidate: it paints as soon as
+        // its bytes decode. The fade waits on onLoad + decode() + a React
+        // commit and then a --motion-slow transition, which Lighthouse mobile
+        // measured as 580 ms of "element render delay" on the homepage hero.
+        priority ? 'h-full w-full' : 'img-lazy-fade h-full w-full',
+        'motion-reduce:transform-none',
         useContain
           ? 'object-contain p-4'
           : 'object-cover group-hover:scale-[1.025] motion-reduce:scale-100',

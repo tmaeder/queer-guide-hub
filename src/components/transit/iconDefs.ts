@@ -1,14 +1,14 @@
 /** Icon System v2 — the icon set. Format, palette and helpers live in `iconKit.ts`. */
-import { C, G, M, Y, colored, ring, tinted, type IconDef } from './iconKit';
+import { C, G, M, Y, colored, ring, tinted, type IconDef } from './iconKit.ts';
 
-export * from './iconKit';
-import { BATCH_A } from './defs/batch-a';
-import { BATCH_B } from './defs/batch-b';
-import { BATCH_C } from './defs/batch-c';
-import { BATCH_D } from './defs/batch-d';
-import { BATCH_E } from './defs/batch-e';
-import { BATCH_F } from './defs/batch-f';
-import { BATCH_G } from './defs/batch-g';
+export * from './iconKit.ts';
+import { BATCH_A } from './defs/batch-a.ts';
+import { BATCH_B } from './defs/batch-b.ts';
+import { BATCH_C } from './defs/batch-c.ts';
+import { BATCH_D } from './defs/batch-d.ts';
+import { BATCH_E } from './defs/batch-e.ts';
+import { BATCH_F } from './defs/batch-f.ts';
+import { BATCH_G } from './defs/batch-g.ts';
 
 const DEFS = {
   // ── Wayfinding ───────────────────────────────────────────────────────────

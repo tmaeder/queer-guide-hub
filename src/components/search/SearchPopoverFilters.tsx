@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Calendar,
@@ -9,7 +9,6 @@ import {
   Wallet,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { SearchFiltersPanel } from '@/components/search/SearchFiltersPanel';
 import { useSearch, type SearchFilters } from '@/hooks/useSearch';
 import { getTypeConfig, type SearchFilterKey } from '@/config/searchTypeConfig';
 import { cn } from '@/lib/utils';
@@ -21,6 +20,16 @@ import {
   todayRange,
   weekendRange,
 } from '@/lib/searchQuickFilters';
+import { lazyRetry } from '@/utils/lazyRetry';
+
+// The full panel (with its date-range calendar) loads when "Filters" is
+// opened. Before this it shipped in the startup code of every page, because
+// the search bar lives in the header.
+const SearchFiltersPanel = lazyRetry(() =>
+  import('@/components/search/SearchFiltersPanel').then((m) => ({
+    default: m.SearchFiltersPanel,
+  })),
+);
 
 /** "All" spans every type, so it offers the filters that cut across them. */
 const ALL_SCOPE_KEYS: SearchFilterKey[] = ['date', 'geo', 'price', 'free', 'targetGroups'];
@@ -213,12 +222,14 @@ export function SearchPopoverFilters({
       {!open && active > 0 && <div className="mt-2">{showButton}</div>}
       {open && (
         <div className="mt-2 flex flex-col gap-4 rounded-container bg-muted p-4">
-          <SearchFiltersPanel
-            filters={filters}
-            onFiltersChange={onFiltersChange}
-            facets={facets}
-            filterKeys={filterKeys}
-          />
+          <Suspense fallback={null}>
+            <SearchFiltersPanel
+              filters={filters}
+              onFiltersChange={onFiltersChange}
+              facets={facets}
+              filterKeys={filterKeys}
+            />
+          </Suspense>
           {showButton}
         </div>
       )}
