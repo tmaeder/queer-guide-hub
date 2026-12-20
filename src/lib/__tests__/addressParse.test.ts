@@ -289,3 +289,58 @@ describe('parseAddress — fixes from the step-2 hand sample', () => {
     );
   });
 });
+
+describe('parseAddress — street/number order from the address templates', () => {
+  it('takes the order from the formatter, so it matches the venue page', () => {
+    // Israel writes "HaYarkon St 115" (number last), as the template does.
+    expect(
+      ok({ countryCode: 'IL', address: 'HaYarkon St 115, Tel Aviv', city: 'Tel Aviv' }),
+    ).toEqual({
+      street: 'HaYarkon St',
+      houseNumber: '115',
+      addressExtra: null,
+    });
+    expect(ok({ countryCode: 'HK', address: '687-689 Nathan Road' }).street).toBe('Nathan Road');
+  });
+
+  it('refuses block-numbered countries whatever the template says', () => {
+    expect(reason({ address: 'Shinjuku 2-chome 16-3', countryCode: 'JP' })).toBe('no_country_rule');
+    expect(reason({ address: '16-3 Shinjuku 2-chome', countryCode: 'JP' })).toBe('no_country_rule');
+    expect(reason({ address: 'Itaewon-ro 27', countryCode: 'KR' })).toBe('no_country_rule');
+  });
+
+  it('drops a number marker from the end of the street', () => {
+    expect(ok({ countryCode: 'TR', address: 'Kore Şehitleri Cad. No 29' }).street).toBe(
+      'Kore Şehitleri Cad.',
+    );
+    expect(ok({ countryCode: 'RO', address: 'Bulevardul 21 decembrie 1989 nr 8' }).street).toBe(
+      'Bulevardul 21 decembrie 1989',
+    );
+    expect(reason({ countryCode: 'TR', address: 'No: 161, Beyoğlu' })).not.toBe('parsed');
+  });
+
+  it('refuses a street that still carries a number, a bracket, a floor or a neighbourhood', () => {
+    // the last number is the floor (K. = kat)
+    expect(reason({ countryCode: 'TR', address: 'Ogut Sokak No. 6 K. 3' })).toBe(
+      'street_not_a_name',
+    );
+    expect(reason({ countryCode: 'RO', address: '67 Bulevardul 21 Decembrie 1989' })).toBe(
+      'street_not_a_name',
+    );
+    expect(
+      reason({ countryCode: 'IN', address: '130/2 Masjid Moth 1/F and 2/F South Extension 2' }),
+    ).toBe('street_not_a_name');
+    expect(reason({ countryCode: 'TR', address: 'Hürriyet Mah. No: 134' })).toBe(
+      'street_not_a_name',
+    );
+    expect(
+      reason({
+        countryCode: 'TR',
+        address: 'General Asım Gündüz Cad. (Bahariye Cad.) Halil Etham Sk. No: 34',
+      }),
+    ).toBe('street_not_a_name');
+    expect(reason({ countryCode: 'KH', address: '172 street corner 19' })).toBe(
+      'street_not_a_name',
+    );
+  });
+});

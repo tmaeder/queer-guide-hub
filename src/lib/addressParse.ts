@@ -9,7 +9,8 @@
  * CONSERVATIVE BY DESIGN. A wrong split is worse than none: the venue page
  * prefers the parts over the free text, so a bad parse replaces a correct
  * address on screen. So the parser refuses, with a reason, whenever
- *   - the country's street/number order is not known (no guessing a layout);
+ *   - the country's street/number order is not known (no guessing a layout;
+ *     the order comes from the address templates, see streetNumberOrder);
  *   - there is no house number (a lone "Castro District" is not a street);
  *   - any comma segment cannot be placed as the street line, a supplement, or
  *     the city / postcode / region / country the row already carries;
@@ -20,6 +21,8 @@
  * Every refusal reason is counted by the driver, so the share that stays free
  * text is a measured number, not a guess.
  */
+
+import { streetNumberOrder } from './addressFormat';
 
 export interface ParseInput {
   address: string | null | undefined;
@@ -61,70 +64,15 @@ export type ParseRefusal =
   | 'postcode_conflict'
   | 'street_not_a_name';
 
-// Street before number: "Konradstrasse 1", "Calle de Pelayo, 18", "Rua Augusta 274".
-const NUMBER_LAST = new Set([
-  'AR',
-  'AT',
-  'BA',
-  'BE',
-  'BG',
-  'BO',
-  'BR',
-  'CH',
-  'CL',
-  'CO',
-  'CR',
-  'CZ',
-  'DE',
-  'DK',
-  'EC',
-  'EE',
-  'ES',
-  'FI',
-  'GR',
-  'GT',
-  'HR',
-  'HU',
-  'IS',
-  'IT',
-  'LI',
-  'LT',
-  'LV',
-  'ME',
-  'MK',
-  'MX',
-  'NL',
-  'NO',
-  'PA',
-  'PE',
-  'PL',
-  'PT',
-  'PY',
-  'RS',
-  'SE',
-  'SI',
-  'SK',
-  'SM',
-  'UY',
-  'VE',
-]);
-// Number before street: "1410 14th St NW", "12 rue des Archives", "52 Old Compton Street".
-const NUMBER_FIRST = new Set([
-  'AU',
-  'CA',
-  'FR',
-  'GB',
-  'IE',
-  'IL',
-  'LU',
-  'MC',
-  'MT',
-  'NZ',
-  'PH',
-  'SG',
-  'US',
-  'ZA',
-]);
+// Which side of the street the number goes on comes from the same templates
+// that print the address (streetNumberOrder in ./addressFormat), so the parser
+// and the venue page cannot disagree about a country.
+// Countries whose template has a street/number line but whose addresses are
+// not street + house number: Japan and South Korea number blocks and lots
+// ("2-14-6 Shinjuku", "Shinjuku 2-chome 16-3"), so "Shinjuku 2-chome" would be
+// stored as a street. Refused whatever the template says.
+const BLOCK_ADDRESS_COUNTRIES = new Set(['JP', 'KR']);
+
 // Countries whose number goes after the street but with a comma: Spain, Italy,
 // Latin America write "Calle de Pelayo, 18" as often as "Calle de Pelayo 18".
 const COMMA_NUMBER = new Set([
@@ -211,6 +159,9 @@ function isKnownTail(segment: string, input: ParseInput): boolean {
   return false;
 }
 
+// A house-number marker written before the number: No, No., No:, Nr., nº, n°.
+const NUMBER_MARKER_TAIL = /[\s,]*(?:no|nr|n[º°o])\.?:?$/iu;
+const NUMBER_MARKER_INSIDE = /(?:^|\s)(?:no|nr|n[º°o])\.?:?\s*\d/iu;
 const PO_BOX = /\b(?:postfach|p\.?\s?o\.?\s?box|post\s+office\s+box|case\s+postale|apartado)\b/i;
 // A bare street-type word is not a street name ("100 Avenue" names no avenue).
 const BARE_STREET_TYPE =
@@ -309,8 +260,9 @@ export function parseAddress(input: ParseInput): ParseResult {
   if (nonAddress) return { ok: false, reason: 'not_an_address', nonAddress };
 
   const cc = (input.countryCode ?? '').trim().toUpperCase();
-  const numberLast = NUMBER_LAST.has(cc);
-  const numberFirst = NUMBER_FIRST.has(cc);
+  const order = BLOCK_ADDRESS_COUNTRIES.has(cc) ? null : streetNumberOrder(cc);
+  const numberLast = order === 'number_last';
+  const numberFirst = order === 'number_first';
   if (!numberLast && !numberFirst) return { ok: false, reason: 'no_country_rule' };
 
   if (/[@<>{}|\\\uFFFD]|https?:/i.test(text))
@@ -409,7 +361,28 @@ export function parseAddress(input: ParseInput): ParseResult {
   }
   if (!street || !houseNumber) return { ok: false, reason: 'no_house_number' };
 
-  street = street.replace(/[\s,]+$/, '').trim();
+  // "Kore Şehitleri Cad. No 29", "Bulevardul ... nr 8": the number marker
+  // belongs to the number, not to the street name.
+  street = street
+    .replace(/[\s,]+$/, '')
+    .replace(NUMBER_MARKER_TAIL, '')
+    .trim();
+  if (!street) return { ok: false, reason: 'street_not_a_name' };
+  // The street must not carry a number of its own: a second "No. 6" means the
+  // last number is a floor or a door, and a leading number in a number-last
+  // country ("67 Bulevardul 21 Decembrie 1989") means the layout is not the
+  // country's. "1/F" is a Hong Kong/Indian floor, "corner" a crossing, a
+  // bracket left inside the street a second street, and Turkish "Mah." a
+  // neighbourhood rather than a street.
+  if (
+    NUMBER_MARKER_INSIDE.test(street) ||
+    /\b\d+\/F\b/i.test(street) ||
+    /\bcorner\b/i.test(street) ||
+    /[()]/.test(street) ||
+    /(?:^|\s)mah(?:alle(?:si)?)?\.?(?:\s|$)/iu.test(street) ||
+    (numberLast && /^\d/.test(street))
+  )
+    return { ok: false, reason: 'street_not_a_name' };
   if (!looksLikeStreetName(street, input)) return { ok: false, reason: 'street_not_a_name' };
 
   return {

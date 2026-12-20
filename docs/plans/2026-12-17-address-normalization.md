@@ -276,6 +276,8 @@ nicht lesbar 604.
    braucht den Supabase-Zugang.
 3. Leere `address`-Strings (5.615) zu `NULL`.
 4. Messung mit Service-Key wiederholen (gesperrte Zeilen, Hotels, Orgs).
+5. ~~Reihenfolge Straße/Hausnummer pro Land aus den Adressvorlagen lesen statt aus
+   eigenen Listen.~~ Erledigt, siehe Abschnitt 12.
 
 ## 10. Klasse „keine Adresse“ (2026-12-20)
 
@@ -370,3 +372,42 @@ npx tsx scripts/data-quality/backfill-venue-address-parts.mjs --country CH --app
 Jede Zeile wird nur geschrieben, wenn `street` noch leer ist und `address` noch
 genau dem gelesenen Text entspricht; die Zerlegung wird in
 `enrichment_status.address_parts` vermerkt.
+
+## 12. Eine Quelle für die Reihenfolge pro Land (2026-12-20)
+
+Die Darstellung (`src/lib/addressFormat.ts`) nimmt die Schreibweise pro Land aus
+den OpenCage-Vorlagen (`@fragaria/address-formatter`, alle Länder). Der Parser
+hatte dagegen eigene Listen (rund 60 Länder), und `mapbox-geocoding/photon.ts`
+eine dritte (11 Länder). Jetzt gibt es nur noch eine Quelle:
+
+- `streetNumberOrder(cc)` in `addressFormat.ts` fragt die Vorlage mit einer festen
+  Probe-Adresse ab und schaut, wo die Nummer landet. Ergebnis `number_first`,
+  `number_last` oder `null` (Vorlage hat keine verlässliche Straßenzeile, z. B.
+  Thailand, Irak).
+- Der Parser nutzt diese Funktion. Damit können Zerlegung und Darstellung nicht
+  mehr verschiedener Meinung sein.
+- Die Edge Function kann `src/` nicht importieren und bekommt eine erzeugte Kopie
+  (`supabase/functions/_shared/street-number-order.ts`, erzeugt mit
+  `scripts/generate-street-number-order.mjs`). Ein Test schlägt fehl, sobald die
+  Kopie von den Vorlagen abweicht.
+
+Abgleich mit den alten Listen: einzige echte Abweichung war Israel (alte Liste:
+Nummer vorne, Vorlage: hinten, „HaYarkon St 115“). Die Daten bestätigen die
+Vorlage (182 von 310 israelischen Adressen schreiben die Nummer hinten); Zeilen
+in der anderen Reihenfolge werden abgelehnt, nicht falsch zerlegt.
+
+Neu gilt die Reihenfolge für rund 80 weitere Länder. Ausnahme: Japan und
+Südkorea nummerieren Blöcke und Grundstücke statt Häuser einer Straße
+(„Shinjuku 2-chome 16-3“) und bleiben abgelehnt, was immer die Vorlage sagt.
+Die Stichproben der neuen Länder fanden weitere Fehler, jetzt behoben:
+
+| Fehler | Beispiel | Jetzt |
+|---|---|---|
+| Nummernzeichen im Straßennamen | „Kore Şehitleri Cad. No 29“, „Bulevardul 21 decembrie 1989 nr 8“ | Zeichen entfernt |
+| zweite Nummer = Stockwerk | „Ogut Sokak No. 6 K. 3“ | abgelehnt |
+| Zahl am Anfang bei „Nummer hinten“ | „67 Bulevardul 21 Decembrie 1989“ | abgelehnt |
+| Stockwerk, Ecke, Klammer, Viertel im Straßennamen | „1/F“, „street corner 19“, „(Bahariye Cad.)“, „Hürriyet Mah.“ | abgelehnt |
+
+Für US, DE, CH, CA ändert sich dadurch fast nichts (je null bis eine Zeile
+weniger zerlegt). Die neuen Länder kommen erst dran, wenn sie nach Entscheidung 2
+an der Reihe sind, jedes mit eigener Stichprobe von Hand vor dem Schreiben.
