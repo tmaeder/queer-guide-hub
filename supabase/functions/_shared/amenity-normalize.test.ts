@@ -10,6 +10,8 @@ const vocab = buildVocab([
   { slug: 'happy-hour', kind: 'amenity', category_scope: ['bar'] },
   { slug: 'gym', kind: 'amenity', category_scope: ['gym'] },
   { slug: 'darkroom', kind: 'amenity', category_scope: ['sauna'] },
+  { slug: 'smoking-area', kind: 'amenity', category_scope: ['all'] },
+  { slug: 'smoke-free', kind: 'amenity', category_scope: ['all'] },
   { slug: 'wheelchair-accessible', kind: 'accessibility', category_scope: ['all'] },
   { slug: 'gender-neutral-restroom', kind: 'accessibility', category_scope: ['all'] },
   { slug: 'step-free-entrance', kind: 'accessibility', category_scope: ['all'] },
@@ -28,6 +30,12 @@ Deno.test('classifyTerm: aliases map to canonical amenity slug', () => {
   assertEquals(classifyTerm('wi-fi', vocab), { kind: 'amenity', slug: 'wifi' })
   assertEquals(classifyTerm('gym-nearby', vocab), { kind: 'amenity', slug: 'gym' })
   assertEquals(classifyTerm('liquor', vocab), { kind: 'amenity', slug: 'full-bar' })
+})
+
+Deno.test('classifyTerm: a smoking area is not smoke-free', () => {
+  assertEquals(classifyTerm('Smoking Area', vocab), { kind: 'amenity', slug: 'smoking-area' })
+  assertEquals(classifyTerm('Raucherbereich', vocab), { kind: 'amenity', slug: 'smoking-area' })
+  assertEquals(classifyTerm('non-smoking', vocab), { kind: 'amenity', slug: 'smoke-free' })
 })
 
 Deno.test('classifyTerm: accessibility split out', () => {
