@@ -40,9 +40,19 @@ function body(name: string): string {
 describe('venue_premises_contact_identity', () => {
   const fn = body('api_private.venue_premises_contact_identity');
 
-  it('requires the same city and the same premises', () => {
+  it('requires the same city, and the same premises unless the phone agrees', () => {
     expect(fn).toMatch(/a->>'city_id' is distinct from b->>'city_id' then return false/);
-    expect(fn).toMatch(/if not api_private\.same_venue_premises\(a, b\) then return false/);
+    expect(fn).toMatch(
+      /if not v_ph and not api_private\.same_venue_premises\(a, b\) then return false/,
+    );
+  });
+
+  it('never lets house numbers, unit numbers or name digits disagree', () => {
+    expect(fn).toMatch(/v_ha <> v_hb then return false/);
+    expect(fn).toMatch(/v_ua <> v_ub then return false/);
+    expect(fn).toMatch(
+      /regexp_replace\(v_fa, '\\D', '', 'g'\) <> regexp_replace\(v_fb, '\\D', '', 'g'\) then return false/,
+    );
   });
 
   it('vetoes a conflicting place id or phone, and a conflicting domain without a shared phone', () => {
@@ -82,6 +92,7 @@ describe('where the rule is used', () => {
     expect(fn).toMatch(
       /kind='venue' and hn is not null and c\.city_id=\(d->>'city_id'\)::uuid and c\.house_number=hn/,
     );
+    expect(fn).toMatch(/c\.document->>'phone_e164'=d->>'phone_e164'/);
     // same_venue_premises alone must stay gated on an identical name key.
     expect(fn).toMatch(
       /r\.name_key=norm and length\(norm\)>=4\s+and \(api_private\.same_venue_premises\(d,r\.document\)/,
@@ -121,7 +132,7 @@ describe('run_venue_premises_dedup', () => {
   });
 
   it('postconditions RAISE on the reported pairs and on the negative controls', () => {
-    for (const p of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) {
+    for (const p of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8']) {
       expect(sql).toMatch(new RegExp(`raise exception '${p} failed`));
     }
   });

@@ -29,34 +29,37 @@
 --
 -- THE NEW IDENTITY RULE (api_private.venue_premises_contact_identity). A pair is one venue
 -- when ALL of these hold:
---   1. same city_id and country_id;
---   2. same premises: api_private.same_venue_premises (same house number, one street key
---      contains the other, unit numbers do not disagree);
---   3. same category;
---   4. a shared CONTACT: the same E.164 phone, or the same website domain once "www."
+--   1. same city_id and country_id, and the same category;
+--   2. a shared CONTACT: the same E.164 phone, or the same website domain once "www."
 --      and punctuation are removed (renos-relax.ch = renosrelax.ch). A domain only counts
 --      while no more than two live venues carry it, so a chain's shared domain
 --      (marriott.com 127 venues, hilton.com 99, linktr.ee 40) never corroborates;
---   5. the same NAME FINGERPRINT: the core tokens (dedup_core_tokens already drops
+--   3. the same PLACE: house numbers never disagree, unit numbers never disagree, and
+--      when the only shared contact is a domain, api_private.same_venue_premises must
+--      hold (same house number, one street key contains the other). With a shared phone
+--      the street may be spelled differently -- "1508 North East 4th Avenue" / "1508 NE
+--      4th Ave", "Monserrat, 9" / "9 Carrer de Montserrat" -- or be a scraped category
+--      word ("Bars", "Lifestyle Shops"); 102 of 147 same-phone duplicates fail a street-key
+--      containment test for exactly those reasons;
+--   4. the same NAME FINGERPRINT: the core tokens (dedup_core_tokens already drops
 --      "sauna", "bar", "club", articles and the city name) joined into one string, equal,
---      or one edit apart when both are >= 4 characters ("manno"/"mano"). A fingerprint
---      shorter than 3 characters never matches ("The Club" vs "Club Dallas" both reduce
---      to nothing);
---   6. no contradiction: different Google place ids, or different phone numbers, veto;
+--      or one edit apart when both are >= 4 characters ("manno"/"mano"), with the same
+--      digits ("SchwuZ (No.2)" is not "SchwuZ (No.3)"). Under 3 characters never matches;
+--   5. no contradiction: different Google place ids or different phone numbers veto;
 --      different domains veto unless the phone agrees.
 --
--- MEASURED BEFORE WRITING THIS (all live venues, 2026-12-20). Same city + same house
--- number + street contained + names differ: 3,503 pairs, ~70% different businesses in
--- one building. Adding a shared phone or domain and the same category: 254 pairs, still
--- mixed (Hampton Inn / Homewood Suites share hilton.com and a phone; AHF Wellness Center
--- / Out of the Closet share a building and a domain). Adding rule 5: 54 pairs, and all
--- 54 were read by hand as the same venue -- a name with and without its category word
--- or city ("Pieces Bar"/"Pieces", "Paradise"/"Paradise Dresden", "Lark"/"Lark Restaurant
--- & Bar", "Quirk Hotel Richmond"/"Quirk Hotel") plus the two reported pairs. Most of the
--- other 52 share one core token, which the existing ladder refuses to auto-merge on, so
--- they sat in the review queue and were closed as "single_token_core" by the autonomy
--- pass. A shared address AND a shared contact AND the same fingerprint is the evidence
--- that token count was a proxy for.
+-- MEASURED BEFORE WRITING THIS (all live venues, 2026-12-20).
+--   Same city + same phone: 1,104 pairs. + same category + same fingerprint: 190.
+--   + house numbers agree (40 vetoed, mostly relocations and sister venues): 147. All
+--   147 read by hand as the same venue ("Ramrod" / "Club Ramrod Fort Lauderdale",
+--   "The Stonewall Inn" / "Stonewall Inn", "Sauna Condal" / "Sauna Gay Condal").
+--   Same city + same address + shared phone OR domain, names differ: 254, still mixed
+--   (Hampton Inn / Homewood Suites share hilton.com and a phone). + same fingerprint:
+--   54, all the same venue, most of them also in the phone set.
+-- Most of these pairs share one core token, which the existing ladder refuses to
+-- auto-merge on, so they sat in the review queue and were closed as "single_token_core".
+-- A shared phone and place plus the same fingerprint is the evidence that token count
+-- was a proxy for.
 --
 -- WHERE THE RULE IS USED.
 --   * venue_pair_auto_eligible: returns true for such a pair, so the sweep and the
@@ -91,7 +94,7 @@ returns boolean language plpgsql stable set search_path = '' as $$
 declare
   v_ga text; v_gb text; v_pa text; v_pb text; v_da text; v_db text;
   v_ph boolean; v_dom boolean := false; v_na int; v_nb int;
-  v_ca text; v_cb text; v_fa text; v_fb text;
+  v_ca text; v_cb text; v_fa text; v_fb text; v_ha text; v_hb text; v_ua text; v_ub text;
 begin
   if a is null or b is null then return false; end if;
   if coalesce(a->>'data_source', '') = 'refuge-restrooms' or coalesce(b->>'data_source', '') = 'refuge-restrooms' then
@@ -99,14 +102,18 @@ begin
   end if;
   if nullif(a->>'city_id', '') is null or a->>'city_id' is distinct from b->>'city_id' then return false; end if;
   if a->>'country_id' is distinct from b->>'country_id' then return false; end if;
-  if not api_private.same_venue_premises(a, b) then return false; end if;
 
+  -- Contradictions veto everything below.
   v_ga := nullif(a#>>'{platform_ids,google}', ''); v_gb := nullif(b#>>'{platform_ids,google}', '');
   if v_ga is not null and v_gb is not null and v_ga <> v_gb then return false; end if;
-
   v_pa := nullif(btrim(a->>'phone_e164'), ''); v_pb := nullif(btrim(b->>'phone_e164'), '');
   if v_pa is not null and v_pb is not null and v_pa <> v_pb then return false; end if;
   v_ph := coalesce(v_pa = v_pb, false);
+  v_ha := public.dedup_house_number(a->>'address'); v_hb := public.dedup_house_number(b->>'address');
+  if v_ha is not null and v_hb is not null and v_ha <> v_hb then return false; end if;
+  v_ua := (regexp_match(public.normalize_name(a->>'address'), '\m(?:suite|unit|floor|apt|apartment|room|local)\s+([a-z0-9-]+)'))[1];
+  v_ub := (regexp_match(public.normalize_name(b->>'address'), '\m(?:suite|unit|floor|apt|apartment|room|local)\s+([a-z0-9-]+)'))[1];
+  if v_ua is not null and v_ub is not null and v_ua <> v_ub then return false; end if;
 
   v_da := api_private.venue_domain_key(a->>'website_domain'); v_db := api_private.venue_domain_key(b->>'website_domain');
   if v_da is not null and v_db is not null and v_da <> v_db and not v_ph then return false; end if;
@@ -119,6 +126,12 @@ begin
   end if;
   if not (v_ph or v_dom) then return false; end if;
 
+  -- Where. With a shared PHONE the street may be spelled differently ("1508 North East
+  -- 4th Avenue" / "1508 NE 4th Ave", "Monserrat, 9" / "9 Carrer de Montserrat") or be
+  -- a scraped category word ("Bars", "Lifestyle Shops"): the house numbers only have to
+  -- not disagree. A shared DOMAIN alone needs the same premises.
+  if not v_ph and not api_private.same_venue_premises(a, b) then return false; end if;
+
   v_ca := coalesce(nullif(a->>'category', ''),
     (select v.category from public.venues v where v.id = nullif(a->>'id', '')::uuid));
   v_cb := coalesce(nullif(b->>'category', ''),
@@ -128,6 +141,8 @@ begin
   v_fa := array_to_string(public.dedup_core_tokens(a->>'name', a->>'city'), '');
   v_fb := array_to_string(public.dedup_core_tokens(b->>'name', b->>'city'), '');
   if coalesce(least(length(v_fa), length(v_fb)), 0) < 3 then return false; end if;
+  -- Numbers in a name are identity: "SchwuZ (No.2)" is not "SchwuZ (No.3)".
+  if regexp_replace(v_fa, '\D', '', 'g') <> regexp_replace(v_fb, '\D', '', 'g') then return false; end if;
   return v_fa = v_fb
       or (least(length(v_fa), length(v_fb)) >= 4 and extensions.levenshtein(v_fa, v_fb) <= 1);
 end $$;
@@ -227,9 +242,10 @@ begin
     c.source_slug=api_private.provider_identity_key(d->>'data_source') and c.source_entity_id=btrim(d->>'external_id'))
    or (c.city_id=(d->>'city_id')::uuid and ((kind='venue' and c.name_key=norm and length(norm)>=4)
       or (kind='event' and c.start_date=(d->>'start_date')::timestamptz)))
-   -- Same premises, different spelling (99991797770653). Eligible only through
-   -- venue_premises_contact_identity below, never through the address alone.
-   or (kind='venue' and hn is not null and c.city_id=(d->>'city_id')::uuid and c.house_number=hn))
+   -- Same premises or same phone, different spelling (99991797770653). Eligible only
+   -- through venue_premises_contact_identity below, never through address or phone alone.
+   or (kind='venue' and hn is not null and c.city_id=(d->>'city_id')::uuid and c.house_number=hn)
+   or (kind='venue' and nullif(d->>'phone_e164','') is not null and c.city_id=(d->>'city_id')::uuid and c.document->>'phone_e164'=d->>'phone_e164'))
  loop
   matches_source:=coalesce(r.source_slug not in ('unknown','manual','') and coalesce(d->>'external_id','') !~ '^[a-zA-Z_-]+:[^:]+:[^:]+$' and nullif(d->>'external_id','')=r.source_entity_id and api_private.provider_identity_key(d->>'data_source')=r.source_slug,false);
   if nullif(d->>'country_id','') is not null and r.country_id is not null and (d->>'country_id')::uuid<>r.country_id then continue; end if;
@@ -263,22 +279,25 @@ create or replace function api_private.venue_premises_contact_pairs()
 returns table(a_id uuid, b_id uuid, a_name text, b_name text)
 language sql stable set search_path = '' as $$
   with live as materialized (
-    select c.entity_id, c.city_id, c.house_number, c.street_key, c.document,
+    select c.entity_id, c.city_id, c.house_number, c.document,
            nullif(btrim(c.document->>'phone_e164'), '') ph,
            api_private.venue_domain_key(c.document->>'website_domain') dk
       from api_private.content_identity_cache c
       join public.venues v on v.id = c.entity_id
-     where c.entity_type = 'venue' and c.house_number is not null and c.city_id is not null
+     where c.entity_type = 'venue' and c.city_id is not null
        and v.duplicate_of_id is null and v.closed_at is null
        and coalesce(v.review_status, '') <> 'archived'
-       and v.data_source is distinct from 'refuge-restrooms')
+       and v.data_source is distinct from 'refuge-restrooms'),
+  cand as (
+    select a.entity_id aid, b.entity_id bid from live a
+      join live b on a.city_id = b.city_id and a.ph = b.ph and a.entity_id < b.entity_id
+    union
+    select a.entity_id, b.entity_id from live a
+      join live b on a.city_id = b.city_id and a.house_number = b.house_number and a.dk = b.dk
+                 and a.entity_id < b.entity_id)
   select a.entity_id, b.entity_id, a.document->>'name', b.document->>'name'
-    from live a
-    join live b on a.city_id = b.city_id and a.house_number = b.house_number and a.entity_id < b.entity_id
-   where least(length(a.street_key), length(b.street_key)) >= 6
-     and (position(a.street_key in b.street_key) > 0 or position(b.street_key in a.street_key) > 0)
-     and (a.ph = b.ph or a.dk = b.dk)
-     and api_private.venue_premises_contact_identity(a.document, b.document)
+    from cand k join live a on a.entity_id = k.aid join live b on b.entity_id = k.bid
+   where api_private.venue_premises_contact_identity(a.document, b.document)
 $$;
 revoke all on function api_private.venue_premises_contact_pairs() from public, anon, authenticated;
 
@@ -458,6 +477,27 @@ begin
        '{"city_id":"c1","country_id":"k1","address":"10 Main Street","name":"Pieces Bar","city":"X","category":"bar","phone_e164":"+15550000000"}'::jsonb,
        '{"city_id":"c1","country_id":"k1","address":"12 Main Street","name":"Pieces","city":"X","category":"bar","phone_e164":"+15550000000"}'::jsonb) then
     raise exception 'P5 failed: identity rule accepts a category or house-number disagreement';
+  end if;
+  -- P7: a shared phone tolerates a differently spelled street, never a different house
+  -- number, and never a different number in the name.
+  if not api_private.venue_premises_contact_identity(
+       '{"city_id":"c3","country_id":"k2","address":"1508 North East 4th Avenue","name":"Ramrod","city":"Fort Lauderdale","category":"bar","phone_e164":"+19547638219"}'::jsonb,
+       '{"city_id":"c3","country_id":"k2","address":"1508 NE 4th Ave, Fort Lauderdale","name":"Club Ramrod Fort Lauderdale","city":"Fort Lauderdale","category":"bar","phone_e164":"+19547638219"}'::jsonb) then
+    raise exception 'P7 failed: shared phone + same number + different street spelling refused';
+  end if;
+  if api_private.venue_premises_contact_identity(
+       '{"city_id":"c3","country_id":"k2","address":"1508 NE 4th Ave","name":"Ramrod","city":"X","category":"bar","phone_e164":"+19547638219"}'::jsonb,
+       '{"city_id":"c3","country_id":"k2","address":"1510 NE 4th Ave","name":"Ramrod","city":"X","category":"bar","phone_e164":"+19547638219"}'::jsonb)
+  or api_private.venue_premises_contact_identity(
+       '{"city_id":"c3","country_id":"k2","address":"Hasenheide","name":"SchwuZ (No.2)","city":"Berlin","category":"club","phone_e164":"+4930000"}'::jsonb,
+       '{"city_id":"c3","country_id":"k2","address":"Dennewitzstrasse","name":"SchwuZ (No.3)","city":"Berlin","category":"club","phone_e164":"+4930000"}'::jsonb) then
+    raise exception 'P7 failed: a different house number or a different number in the name was accepted';
+  end if;
+  -- P8: a shared domain WITHOUT a shared phone still needs the same premises.
+  if api_private.venue_premises_contact_identity(
+       '{"city_id":"c3","country_id":"k2","address":"1508 NE 4th Ave","name":"Ramrod","city":"X","category":"bar","website_domain":"ramrod-unique-test.example"}'::jsonb,
+       '{"city_id":"c3","country_id":"k2","address":"Bars","name":"Ramrod","city":"X","category":"bar","website_domain":"ramrod-unique-test.example"}'::jsonb) then
+    raise exception 'P8 failed: a shared domain alone accepted different premises';
   end if;
   -- P6: the sweep patch landed, the guard uses the rule, and both crons exist.
   if position('same_premises_contact' in pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure)) = 0 then
