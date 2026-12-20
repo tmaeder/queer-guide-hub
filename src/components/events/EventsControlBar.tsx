@@ -3,7 +3,7 @@ import { Search, Filter, History } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { FilterChip } from '@/components/transit/FilterChip';
-import { PresetChips, type EventPresetId } from '@/components/events/PresetChips';
+import { COUNTED_PRESETS, PresetChips, type EventPresetId } from '@/components/events/PresetChips';
 
 interface EventsControlBarProps {
   search: string;
@@ -87,6 +87,7 @@ export function EventsControlBar({
         active={activePreset}
         onSelect={onPresetSelect}
         counts={presetCounts}
+        reserveCountFor={COUNTED_PRESETS}
         trailing={
           <FilterChip
             active={showPast}

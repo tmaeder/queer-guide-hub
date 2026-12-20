@@ -61,6 +61,33 @@ describe('PresetChips', () => {
     expect(screen.getByRole('tab', { name: /Free/i })).not.toBeDisabled();
   });
 
+  // A count arriving used to widen its chip and push every chip after it
+  // sideways: a layout shift on /events (0.004 per load in the lab). The slot
+  // has to exist BEFORE the count does, and only on chips that get a count.
+  it('keeps a count slot on a counted chip before its count arrives', () => {
+    render(<PresetChips active={null} onSelect={vi.fn()} reserveCountFor={['this-weekend']} />);
+    const weekend = screen.getByRole('tab', { name: /This weekend/i });
+    expect(weekend.querySelector('[data-count-slot]')).toHaveClass('min-w-[4ch]');
+    // An uncounted chip gets no slot, or it would carry a permanent gap.
+    expect(
+      screen.getByRole('tab', { name: /Free/i }).querySelector('[data-count-slot]'),
+    ).toBeNull();
+  });
+
+  it('keeps the same slot width once the count arrives', () => {
+    render(
+      <PresetChips
+        active={null}
+        onSelect={vi.fn()}
+        counts={{ 'this-weekend': 27 }}
+        reserveCountFor={['this-weekend']}
+      />,
+    );
+    const weekend = screen.getByRole('tab', { name: /This weekend/i });
+    expect(weekend.querySelector('[data-count-slot]')).toBeNull();
+    expect(weekend.querySelector('.tabular-nums')).toHaveClass('min-w-[4ch]');
+  });
+
   it('keeps a zero-count chip visible rather than hiding it', () => {
     // Hiding it would read as a missing feature; disabling it reads as thin data.
     render(<PresetChips active={null} onSelect={vi.fn()} counts={{ tonight: 0 }} />);

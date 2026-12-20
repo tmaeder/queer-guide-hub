@@ -30,6 +30,10 @@ export interface EventPreset {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+/** The presets /events counts (useEventWindowCounts), and so reserves a slot for. */
+export const COUNTED_PRESETS = ['tonight', 'this-weekend', 'next-7-days', 'pride'] as const;
+export type CountedPresetId = (typeof COUNTED_PRESETS)[number];
+
 interface PresetChipsProps {
   active: EventPresetId | null;
   onSelect: (preset: EventPresetId | null) => void;
@@ -53,6 +57,12 @@ interface PresetChipsProps {
    */
   trailing?: React.ReactNode;
   compact?: boolean;
+  /**
+   * Presets whose count is still on its way. Each keeps a 4-digit slot from the
+   * first paint, so a count arriving does not widen its chip and push every
+   * chip after it sideways (a layout shift on /events).
+   */
+  reserveCountFor?: readonly EventPresetId[];
 }
 
 export function PresetChips({
@@ -62,6 +72,7 @@ export function PresetChips({
   counts,
   trailing,
   compact = false,
+  reserveCountFor = [],
 }: PresetChipsProps) {
   const { t } = useTranslation();
 
@@ -133,7 +144,16 @@ export function PresetChips({
                   <Icon className="h-3.5 w-3.5" />
                   {label}
                   {typeof count === 'number' ? (
-                    <span className="tabular-nums opacity-70">{count}</span>
+                    <span
+                      className={cn(
+                        'tabular-nums opacity-70',
+                        reserveCountFor.includes(id) && 'min-w-[4ch]',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  ) : reserveCountFor.includes(id) ? (
+                    <span aria-hidden className="min-w-[4ch]" data-count-slot />
                   ) : null}
                 </>
               }

@@ -3707,6 +3707,7 @@
       "resultsNear_one": "حدث {{count}} بالقرب من {{city}}",
       "resultsNear_other": "{{count}} حدث بالقرب من {{city}}",
       "showWorldwide": "عرض حول العالم",
+      "noneNearShowingAll": "لا توجد فعاليات قادمة مدرجة قرب {{city}}، لذلك تُعرض جميع المدن.",
       "timelineView": "عرض الجدول الزمني",
       "accessibility": "Accessibility",
       "accessibilityPlaceholder": "Any",

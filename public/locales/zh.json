@@ -3685,6 +3685,7 @@
       "resultsNear_one": "{{city}} 附近的 {{count}} 个活动",
       "resultsNear_other": "{{city}} 附近的 {{count}} 个活动",
       "showWorldwide": "查看全球",
+      "noneNearShowingAll": "{{city}}附近暂无即将举行的活动，因此显示所有城市。",
       "timelineView": "时间线视图",
       "accessibility": "Accessibility",
       "accessibilityPlaceholder": "Any",

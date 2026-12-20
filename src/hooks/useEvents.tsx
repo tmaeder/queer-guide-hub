@@ -549,6 +549,8 @@ export function useEventsFeed(request: FeedRequest | null) {
   return {
     events,
     loading,
+    /** The current request has an answer (an empty one included). */
+    settled: query.isSuccess,
     loadingMore: query.isFetchingNextPage,
     loadingTimedOut: loading && timedOutFor === requestHash,
     error: query.error ? query.error.message || 'Failed to fetch events' : null,
