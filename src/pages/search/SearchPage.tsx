@@ -41,6 +41,7 @@ import {
 import type { AssistantCard } from '@/lib/assistantClient';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { SearchScopeChips } from '@/components/search/SearchScopeChips';
 import { ActiveFilterChips } from '@/components/search/ActiveFilterChips';
 import { SavedSearchesMenu } from '@/components/search/SavedSearchesMenu';
@@ -860,6 +861,9 @@ export default function SearchPage() {
                           })
                         }
                       />
+                    </div>
+                    <div data-inline-contribution className="mt-2 flex justify-end md:hidden">
+                      <FeedbackButton inline />
                     </div>
                   </div>
                 )}

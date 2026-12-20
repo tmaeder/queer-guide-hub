@@ -2153,10 +2153,6 @@ h2:not(.font-sans),
     overflow-y: auto;
     scroll-padding-block-start: var(--header-pinned-bottom);
   }
-
-  .site-layout:has([data-search-map]) .contribution-trigger {
-    display: none;
-  }
 }
 
 /* The global header is a quiet navigation plane, not a second hero. It keeps
