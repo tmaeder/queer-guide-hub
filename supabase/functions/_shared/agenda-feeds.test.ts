@@ -2,7 +2,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
@@ -250,4 +250,15 @@ Deno.test('tribe: venue names and addresses are entity-decoded (360.ch "/&nbsp;"
   assertEquals(venues[0].name, 'Frontrunners Lausanne / Voqueer')
   assertEquals(venues[0].address, 'Quai d’Ouchy')
   assertEquals(events[0].venueName, 'Frontrunners Lausanne / Voqueer')
+})
+
+Deno.test('chunkByEncodedLength: long URL ids split by length, short ids by count', () => {
+  const long = Array.from({ length: 300 }, (_, i) => `url-https://qmeet.nl/in/amsterdam/${i}/persona#2027-01-12T11:15:00+01:00`)
+  const chunks = chunkByEncodedLength(long, 150, 6_000)
+  assertEquals(chunks.flat(), long)
+  for (const c of chunks) assert(c.reduce((n, v) => n + encodeURIComponent(v).length + 3, 0) <= 6_000)
+  assert(chunks.length > 2)
+  const short = Array.from({ length: 300 }, (_, i) => `tribe-${i}`)
+  assertEquals(chunkByEncodedLength(short, 150, 6_000).map((c) => c.length), [150, 150])
+  assertEquals(chunkByEncodedLength(['x'.repeat(9_000)], 150, 6_000).length, 1)
 })
