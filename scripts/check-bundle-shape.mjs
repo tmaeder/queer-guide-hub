@@ -167,24 +167,144 @@ if (closureKb > ENTRY_CLOSURE_LIMIT_KB) {
 
 // Measured after moving homepage geometry and closed menus off common startup:
 // ~739KB raw / 198KB Brotli. Guard transfer cost as well as parsed code size.
-// Raw raised 800 -> 840KB on 2026-12-12: the chunk inlines src/i18n/locales/en.json
-// by design (English never waits on a locale fetch), so translating hardcoded
+// Raw raised 800 -> 840KB on 2026-12-12: the chunk then inlined all of
+// src/i18n/locales/en.json (until 2026-12-19, below), so translating hardcoded
 // UI strings grows it (809KB / 216KB Brotli after the profile pages moved onto
 // t()). That is string data, not code; the Brotli budget, which is what the
 // visitor downloads, is unchanged.
 // Raised 840 -> 860KB on 2026-12-16 for the same reason: the cruise owner
 // strings (ownership.cruises.*) took the chunk to 841KB raw while Brotli stayed
 // at 225KB of its 230KB. The Brotli budget is unchanged again.
-const STARTUP_RAW_KB = 860;
-const STARTUP_BROTLI_KB = 230;
-for (const file of files.filter((name) => /^app-startup-.*\.js$/.test(name))) {
-  const source = readFileSync(join(dist, file));
-  const compressed = brotliCompressSync(source).length;
-  if (source.length > STARTUP_RAW_KB * 1024 || compressed > STARTUP_BROTLI_KB * 1024) {
+// Lowered 860 -> 680KB raw and 230 -> 180KB Brotli on 2026-12-19: en.json is
+// no longer inlined whole. The namespaces the startup shell renders
+// (src/i18n/coreNamespaces.ts) are the `en-core` chunk, loaded in parallel with
+// app-startup, so the budget is for the two together; the rest of en.json is
+// the lazily fetched `en-strings` chunk (scripts/vite/en-locale-split.ts).
+// Measured after the split: 622KB raw / 164KB Brotli (app-startup 525/136 +
+// en-core 97/28). English UI copy outside a core namespace now lands in
+// en-strings and does not count here.
+// Lowered 680 -> 620KB raw and 180 -> 160KB Brotli the same day: `trips` and
+// `settings` left the core except for the ~2KB of `trips` keys startup modules
+// render (src/i18n/coreNamespaces.ts). Measured: 564KB raw / 148KB Brotli
+// (app-startup 526/136 + en-core 37/11).
+// Lowered 620 -> 560KB raw and 160 -> 145KB Brotli later that day: the
+// trip-intent dialogs, the search filter panel (and its date picker), the
+// audio player bar and the message-key code now load on demand
+// (src/test/__tests__/startupLazyModules.test.ts). Measured: 502KB raw /
+// 134KB Brotli (app-startup 466/123 + en-core 36/11).
+// Lowered 560 -> 480KB raw and 145 -> 125KB Brotli the same day, and now
+// covering `icons-core` too: the renderer draws from slim icon tables instead
+// of the full iconDefs.ts set (scripts/vite/icon-split.ts). Measured: 437KB
+// raw / 114KB Brotli (app-startup 381/97 + en-core 36/11 + icons-core 21/6).
+const STARTUP_RAW_KB = 480;
+const STARTUP_BROTLI_KB = 125;
+{
+  const startupFiles = files.filter((name) =>
+    /^(?:app-startup|en-core|icons-core)-.*\.js$/.test(name),
+  );
+  if (!startupFiles.some((name) => name.startsWith('app-startup-'))) {
+    console.error('::error::No app-startup chunk found — the startup budget checked nothing');
+    failed = true;
+  }
+  let raw = 0;
+  let compressed = 0;
+  for (const file of startupFiles) {
+    const source = readFileSync(join(dist, file));
+    raw += source.length;
+    compressed += brotliCompressSync(source).length;
+  }
+  if (raw > STARTUP_RAW_KB * 1024 || compressed > STARTUP_BROTLI_KB * 1024) {
     console.error(
-      `::error::Startup ${file} exceeds ${STARTUP_RAW_KB}KB raw / ${STARTUP_BROTLI_KB}KB Brotli (${Math.round(source.length / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
+      `::error::Startup chunks (${startupFiles.join(', ')}) exceed ${STARTUP_RAW_KB}KB raw / ${STARTUP_BROTLI_KB}KB Brotli (${Math.round(raw / 1024)}KB / ${Math.round(compressed / 1024)}KB)`,
     );
     failed = true;
+  }
+}
+
+// The deferred English strings must stay deferred. If a startup module imports
+// them statically, every page downloads them before first render again.
+{
+  const deferred = files.filter((name) => /^en-strings-.*\.js$/.test(name));
+  if (deferred.length !== 1) {
+    console.error(
+      `::error::Expected exactly one en-strings chunk, found ${deferred.length} (scripts/vite/en-locale-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of deferred) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
+  }
+}
+
+// The icon set's design data (iconDefs.ts: names, groups, usage notes, colour
+// stroke pairs for 292 icons) must not be in the startup code. The renderer
+// draws from the slim tables of scripts/vite/icon-split.ts: `icons-core` with
+// the startup icons, `icons-rest` deferred. Every icon in iconDefs.ts carries a
+// `use` note, so a startup chunk with dozens of them holds the full set again.
+{
+  const rest = files.filter((name) => /^icons-rest-.*\.js$/.test(name));
+  if (rest.length !== 1) {
+    console.error(
+      `::error::Expected exactly one icons-rest chunk, found ${rest.length} (scripts/vite/icon-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of rest) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
+  }
+  for (const file of closure) {
+    const notes = (readFileSync(join(dist, file), 'utf8').match(/\buse:"/g) || []).length;
+    if (notes > 40) {
+      console.error(
+        `::error::${file} is on the startup path and carries ${notes} icon definitions — import iconRegistry/iconFill, not iconDefs.ts`,
+      );
+      failed = true;
+    }
+  }
+}
+
+// City transit geometry loads per bucket (scripts/vite/city-network-split.ts):
+// a page drawing one city's network fetches a few KB, not every city. A chunk
+// holding many cities means something imported cityNetworkGeometry.ts again
+// (directly, or for its NETWORK_VIEWBOX — use cityNetworkFrame.ts), and every
+// diagram is back to downloading ~230KB. A bucket holds about nine cities.
+const MAX_CITIES_PER_CHUNK = 30;
+{
+  const buckets = files.filter((name) => /^city-network-\d+-.*\.js$/.test(name));
+  if (buckets.length < 2) {
+    console.error(
+      `::error::Expected the city network geometry split into buckets, found ${buckets.length} city-network-<n> chunks (scripts/vite/city-network-split.ts)`,
+    );
+    failed = true;
+  }
+  for (const file of files) {
+    const cities = (
+      readFileSync(join(dist, file), 'utf8').match(/\binterchange\\?["']?\s*:/g) || []
+    ).length;
+    if (cities > MAX_CITIES_PER_CHUNK) {
+      console.error(
+        `::error::${file} carries ${cities} city networks — the geometry must load per bucket, not whole`,
+      );
+      failed = true;
+    }
+  }
+  for (const file of buckets) {
+    if (closure.has(file)) {
+      console.error(
+        `::error::${file} is statically reachable from the entry — it must load lazily`,
+      );
+      failed = true;
+    }
   }
 }
 

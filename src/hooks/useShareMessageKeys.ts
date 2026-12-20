@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { ensureFirstDevice, keysChanged, shareMissingKeys } from '@/lib/e2ee/session';
 
 /** Backstop for missed realtime events: a visible tab checks once a minute. */
 export const SHARE_KEYS_INTERVAL_MS = 60_000;
@@ -24,9 +23,12 @@ export function useShareMessageKeys() {
 
   useEffect(() => {
     if (!userId) return;
+    // The key code is loaded here, for signed-in members only, instead of in
+    // the startup code every visitor downloads.
+    const session = import('@/lib/e2ee/session');
     // A member with no device yet gets one now, so messages sent to them can
     // be read without the sender coming back online. No-op otherwise.
-    void ensureFirstDevice(userId);
+    void session.then((m) => m.ensureFirstDevice(userId)).catch(() => undefined);
     let cancelled = false;
     let sharing = false;
     let again = false;
@@ -37,7 +39,8 @@ export function useShareMessageKeys() {
         return;
       }
       sharing = true;
-      shareMissingKeys(userId)
+      session
+        .then((m) => m.shareMissingKeys(userId))
         .catch((e) => console.error('E2EE key share failed:', e))
         .finally(() => {
           sharing = false;
@@ -58,7 +61,9 @@ export function useShareMessageKeys() {
     // filtered by device: this tab's device may be created after mount (the
     // first time messages open), and key changes are rare.
     const onKeys = (payload: { new: unknown }) =>
-      keysChanged((payload.new as { conversation_id: string }).conversation_id);
+      void session
+        .then((m) => m.keysChanged((payload.new as { conversation_id: string }).conversation_id))
+        .catch(() => undefined);
     const channel = supabase
       .channel(`e2ee-keys:${userId}:${++run}`)
       .on(

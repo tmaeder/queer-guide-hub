@@ -88,3 +88,24 @@ export const TOUR_SOURCES = [
     url: 'https://queertuscanytours.com/en/',
   },
 ] as const;
+
+/** Sources read for /events/retreats (only those with current retreats). */
+export const RETREAT_SOURCES = [
+  { name: 'Retreat Guru', url: 'https://retreat.guru/search?subtopic=lgbtq' },
+  {
+    name: 'BookRetreats',
+    url: 'https://bookretreats.com/search?scopes[type]=Other+Retreats&scopes[category]=Gay+Retreats',
+  },
+  { name: 'RetreatFinder', url: 'https://www.retreatfinder.com/centers/lgbtqia-centers' },
+  { name: 'Terra Rosa', url: 'https://terrarosa.org/de/guides/gay-retreats-europe' },
+  {
+    name: 'Tom Barber Yoga',
+    url: 'https://www.tombarberyoga.com/retreats-for-gay-bi-trans-queer-men',
+  },
+  { name: 'Riverflow Yoga', url: 'https://www.riverflowyoga.co.uk/queernatureretreat' },
+  {
+    name: 'Kripalu',
+    url: 'https://kripalu.org/experiences/express-your-sparkle-surviving-these-times-queer-and-trans-yoga-retreat',
+  },
+  { name: 'The Rainbow Men', url: 'https://therainbowmen.com/calendar' },
+] as const;

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import { serviceWorkerScriptUrl } from '@/lib/serviceWorkerUrl';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
@@ -138,9 +139,12 @@ export function PWAProvider({ children }: { children: ReactNode }) {
 
     const registerSW = async () => {
       try {
-        const currentRegistration = await navigator.serviceWorker.register('/sw.js', {
-          scope: '/',
-        });
+        const currentRegistration = await navigator.serviceWorker.register(
+          serviceWorkerScriptUrl(),
+          {
+            scope: '/',
+          },
+        );
         if (disposed) return;
         registration = currentRegistration;
 
