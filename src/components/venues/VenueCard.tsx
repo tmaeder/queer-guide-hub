@@ -22,7 +22,6 @@ import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { isOpenNow } from '@/utils/openingHours';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
-type Event = Database['public']['Tables']['events']['Row'];
 
 interface VenueCardProps {
   venue?: Venue & {
@@ -30,7 +29,6 @@ interface VenueCardProps {
   };
   loading?: boolean;
   coverAspect?: 'card' | 'hero';
-  events?: Event[];
   onViewDetails?: (venue: Venue) => void;
   onAmenityClick?: (amenity: string) => void;
   onServiceClick?: (service: string) => void;
