@@ -1,0 +1,1060 @@
+{
+  "at": "2026-12-20",
+  "source": "anon REST read (safety-gated venues not visible), parser address-parse@2, dry run",
+  "countries": {
+    "US": {
+      "read": 12536,
+      "parsed": 6577,
+      "rate": 0.525,
+      "refused": {
+        "empty": 1169,
+        "postcode_conflict": 1129,
+        "unplaced_segment": 2538,
+        "not_an_address": 654,
+        "no_house_number": 427,
+        "unsupported_characters": 12,
+        "street_not_a_name": 30
+      },
+      "sample": [
+        {
+          "address": "3050 Central Ave, Memphis, TN 38111, United States",
+          "street": "Central Ave",
+          "house_number": "3050",
+          "address_extra": null
+        },
+        {
+          "address": "1320 Chancellor St, Philadelphia, PA 19107, United States",
+          "street": "Chancellor St",
+          "house_number": "1320",
+          "address_extra": null
+        },
+        {
+          "address": "200 Delaware Ave, Buffalo, NY 14202",
+          "street": "Delaware Ave",
+          "house_number": "200",
+          "address_extra": null
+        },
+        {
+          "address": "2409 Grant St # C, Houston, TX 77006, United States",
+          "street": "Grant St",
+          "house_number": "2409",
+          "address_extra": "# C"
+        },
+        {
+          "address": "205 13th St, San Francisco, CA 94103",
+          "street": "13th St",
+          "house_number": "205",
+          "address_extra": null
+        },
+        {
+          "address": "1940 NW Miami Ct, Miami, FL 33136, United States",
+          "street": "NW Miami Ct",
+          "house_number": "1940",
+          "address_extra": null
+        },
+        {
+          "address": "322 Culver St, Saugatuck, MI 49453, United States",
+          "street": "Culver St",
+          "house_number": "322",
+          "address_extra": null
+        },
+        {
+          "address": "85 East State Road",
+          "street": "East State Road",
+          "house_number": "85",
+          "address_extra": null
+        },
+        {
+          "address": "348 W 52nd St",
+          "street": "W 52nd St",
+          "house_number": "348",
+          "address_extra": null
+        },
+        {
+          "address": "1382 Poplar Ave",
+          "street": "Poplar Ave",
+          "house_number": "1382",
+          "address_extra": null
+        },
+        {
+          "address": "256 Powers Ferry Rd",
+          "street": "Powers Ferry Rd",
+          "house_number": "256",
+          "address_extra": null
+        },
+        {
+          "address": "3400 N 85th Street",
+          "street": "N 85th Street",
+          "house_number": "3400",
+          "address_extra": null
+        },
+        {
+          "address": "7733 Santa Monica Boulevard",
+          "street": "Santa Monica Boulevard",
+          "house_number": "7733",
+          "address_extra": null
+        },
+        {
+          "address": "102 5th St",
+          "street": "5th St",
+          "house_number": "102",
+          "address_extra": null
+        },
+        {
+          "address": "2535 N Kedzie Blvd, Chicago, IL 60647, United States",
+          "street": "N Kedzie Blvd",
+          "house_number": "2535",
+          "address_extra": null
+        },
+        {
+          "address": "150 S Indian Canyon Dr, Palm Springs, CA 92262",
+          "street": "S Indian Canyon Dr",
+          "house_number": "150",
+          "address_extra": null
+        },
+        {
+          "address": "5827 Rome Taberg Road, Rome, NY 13440",
+          "street": "Rome Taberg Road",
+          "house_number": "5827",
+          "address_extra": null
+        },
+        {
+          "address": "1449 University Ave, San Diego, California",
+          "street": "University Ave",
+          "house_number": "1449",
+          "address_extra": null
+        },
+        {
+          "address": "3040 W Sunset Blvd, Los Angeles, CA 90026",
+          "street": "W Sunset Blvd",
+          "house_number": "3040",
+          "address_extra": null
+        },
+        {
+          "address": "137 East 45th Street, New York",
+          "street": "East 45th Street",
+          "house_number": "137",
+          "address_extra": null
+        },
+        {
+          "address": "199 Commercial St UNIT 10, Provincetown, MA 02657, United States",
+          "street": "Commercial St",
+          "house_number": "199",
+          "address_extra": "UNIT 10"
+        },
+        {
+          "address": "2222 Market St, San Francisco, CA 94114",
+          "street": "Market St",
+          "house_number": "2222",
+          "address_extra": null
+        },
+        {
+          "address": "1402 N Main Ave (at E Laurel St)\nSan Antonio, TX 78212\nUnited States",
+          "street": "N Main Ave",
+          "house_number": "1402",
+          "address_extra": "at E Laurel St"
+        },
+        {
+          "address": "1928 Telegraph Ave",
+          "street": "Telegraph Ave",
+          "house_number": "1928",
+          "address_extra": null
+        },
+        {
+          "address": "2370 N Tustin Ave, Santa Ana, CA 92705",
+          "street": "N Tustin Ave",
+          "house_number": "2370",
+          "address_extra": null
+        },
+        {
+          "address": "68-300 Gay Resort Dr",
+          "street": "Gay Resort Dr",
+          "house_number": "68-300",
+          "address_extra": null
+        },
+        {
+          "address": "1003 Bourbon St, New Orleans, LA 70116",
+          "street": "Bourbon St",
+          "house_number": "1003",
+          "address_extra": null
+        },
+        {
+          "address": "115 E Bay St, Savannah, GA 31401",
+          "street": "E Bay St",
+          "house_number": "115",
+          "address_extra": null
+        },
+        {
+          "address": "1310 Russell St",
+          "street": "Russell St",
+          "house_number": "1310",
+          "address_extra": null
+        },
+        {
+          "address": "3081 E Commercial Blvd, Ste 200",
+          "street": "E Commercial Blvd",
+          "house_number": "3081",
+          "address_extra": "Ste 200"
+        },
+        {
+          "address": "1772 Broadway Street, Redwood City, California, 94063",
+          "street": "Broadway Street",
+          "house_number": "1772",
+          "address_extra": null
+        },
+        {
+          "address": "42 Ann St, Charleston",
+          "street": "Ann St",
+          "house_number": "42",
+          "address_extra": null
+        },
+        {
+          "address": "1502 Pacific Avenue",
+          "street": "Pacific Avenue",
+          "house_number": "1502",
+          "address_extra": null
+        },
+        {
+          "address": "717 Breakers Ave, Fort Lauderdale, FL 33304",
+          "street": "Breakers Ave",
+          "house_number": "717",
+          "address_extra": null
+        },
+        {
+          "address": "518 19th St N, Birmingham, Alabama",
+          "street": "19th St N",
+          "house_number": "518",
+          "address_extra": null
+        },
+        {
+          "address": "270 Crossing Dr",
+          "street": "Crossing Dr",
+          "house_number": "270",
+          "address_extra": null
+        },
+        {
+          "address": "777 Valencia St",
+          "street": "Valencia St",
+          "house_number": "777",
+          "address_extra": null
+        },
+        {
+          "address": "3872 Rosedale St",
+          "street": "Rosedale St",
+          "house_number": "3872",
+          "address_extra": null
+        },
+        {
+          "address": "305 E. Main St",
+          "street": "E. Main St",
+          "house_number": "305",
+          "address_extra": null
+        },
+        {
+          "address": "23 Maxwell Ln",
+          "street": "Maxwell Ln",
+          "house_number": "23",
+          "address_extra": null
+        },
+        {
+          "address": "1098 Chestnut Bend",
+          "street": "Chestnut Bend",
+          "house_number": "1098",
+          "address_extra": null
+        },
+        {
+          "address": "1539 S Broad St, Philadelphia, PA 19147, United States",
+          "street": "S Broad St",
+          "house_number": "1539",
+          "address_extra": null
+        },
+        {
+          "address": "3000 E Ponce de Leon Ave, Decatur, Georgia",
+          "street": "E Ponce de Leon Ave",
+          "house_number": "3000",
+          "address_extra": null
+        },
+        {
+          "address": "1109 Assembly Street, Columbia",
+          "street": "Assembly Street",
+          "house_number": "1109",
+          "address_extra": null
+        },
+        {
+          "address": "214 W 10th St, Sioux Falls, SD 57104, United States",
+          "street": "W 10th St",
+          "house_number": "214",
+          "address_extra": null
+        },
+        {
+          "address": "4538 East Belmont Avenue",
+          "street": "East Belmont Avenue",
+          "house_number": "4538",
+          "address_extra": null
+        },
+        {
+          "address": "2450 Shoppers Ln",
+          "street": "Shoppers Ln",
+          "house_number": "2450",
+          "address_extra": null
+        },
+        {
+          "address": "3799 South Las Vegas Blvd., Las Vegas, Nevada",
+          "street": "South Las Vegas Blvd.",
+          "house_number": "3799",
+          "address_extra": null
+        },
+        {
+          "address": "366 East University Parkway",
+          "street": "East University Parkway",
+          "house_number": "366",
+          "address_extra": null
+        },
+        {
+          "address": "800 W 5th St",
+          "street": "W 5th St",
+          "house_number": "800",
+          "address_extra": null
+        },
+        {
+          "address": "225 Powell St, San Francisco, CA 94102",
+          "street": "Powell St",
+          "house_number": "225",
+          "address_extra": null
+        },
+        {
+          "address": "901 S Cottage Ave",
+          "street": "S Cottage Ave",
+          "house_number": "901",
+          "address_extra": null
+        },
+        {
+          "address": "506 W Michigan Street",
+          "street": "W Michigan Street",
+          "house_number": "506",
+          "address_extra": null
+        },
+        {
+          "address": "2120 West Virginia Ave NE",
+          "street": "West Virginia Ave NE",
+          "house_number": "2120",
+          "address_extra": null
+        },
+        {
+          "address": "1150 N Damen Ave (at W Division St), Chicago, IL 60622",
+          "street": "N Damen Ave",
+          "house_number": "1150",
+          "address_extra": "at W Division St"
+        },
+        {
+          "address": "720 Sycamore St, Cincinnati, OH 45202",
+          "street": "Sycamore St",
+          "house_number": "720",
+          "address_extra": null
+        },
+        {
+          "address": "1005 Walnut St, Cincinnati, OH 45202",
+          "street": "Walnut St",
+          "house_number": "1005",
+          "address_extra": null
+        },
+        {
+          "address": "301 Salem Pl",
+          "street": "Salem Pl",
+          "house_number": "301",
+          "address_extra": null
+        },
+        {
+          "address": "157 Collins Ave",
+          "street": "Collins Ave",
+          "house_number": "157",
+          "address_extra": null
+        },
+        {
+          "address": "71 East Upper Wacker Drive, Chicago",
+          "street": "East Upper Wacker Drive",
+          "house_number": "71",
+          "address_extra": null
+        }
+      ]
+    },
+    "DE": {
+      "read": 3303,
+      "parsed": 1751,
+      "rate": 0.53,
+      "refused": {
+        "empty": 401,
+        "unplaced_segment": 416,
+        "no_house_number": 374,
+        "not_an_address": 244,
+        "postcode_conflict": 55,
+        "unsupported_characters": 45,
+        "street_not_a_name": 17
+      },
+      "sample": [
+        {
+          "address": "Am Stollberg 49",
+          "street": "Am Stollberg",
+          "house_number": "49",
+          "address_extra": null
+        },
+        {
+          "address": "Oberlohnstrasse 3",
+          "street": "Oberlohnstrasse",
+          "house_number": "3",
+          "address_extra": null
+        },
+        {
+          "address": "Alte Gasse 33-35",
+          "street": "Alte Gasse",
+          "house_number": "33-35",
+          "address_extra": null
+        },
+        {
+          "address": "Fichtenstraße 40, 40233 Düsseldorf",
+          "street": "Fichtenstraße",
+          "house_number": "40",
+          "address_extra": null
+        },
+        {
+          "address": "Hermannstraße 146, 12051 Berlin",
+          "street": "Hermannstraße",
+          "house_number": "146",
+          "address_extra": null
+        },
+        {
+          "address": "Oranienburger Str. 4, 10178 Berlin",
+          "street": "Oranienburger Str.",
+          "house_number": "4",
+          "address_extra": null
+        },
+        {
+          "address": "Oerenstraße 13B, 54290 Trier",
+          "street": "Oerenstraße",
+          "house_number": "13B",
+          "address_extra": null
+        },
+        {
+          "address": "Bahnhofsplatz 1",
+          "street": "Bahnhofsplatz",
+          "house_number": "1",
+          "address_extra": null
+        },
+        {
+          "address": "Augsburger Straße 41, 10789 Berlin, Germany",
+          "street": "Augsburger Straße",
+          "house_number": "41",
+          "address_extra": null
+        },
+        {
+          "address": "Hermann-Mende-Straße 1",
+          "street": "Hermann-Mende-Straße",
+          "house_number": "1",
+          "address_extra": null
+        },
+        {
+          "address": "Landsberger Str. 216",
+          "street": "Landsberger Str.",
+          "house_number": "216",
+          "address_extra": null
+        },
+        {
+          "address": "Auguststraße 6, 38100 Braunschweig, Germany",
+          "street": "Auguststraße",
+          "house_number": "6",
+          "address_extra": null
+        },
+        {
+          "address": "Herzog-Heinrich-Strasse 38, 80336 Munich",
+          "street": "Herzog-Heinrich-Strasse",
+          "house_number": "38",
+          "address_extra": null
+        },
+        {
+          "address": "Kopstadtpl. 23, 45127 Essen, Germany",
+          "street": "Kopstadtpl.",
+          "house_number": "23",
+          "address_extra": null
+        },
+        {
+          "address": "Am Innenhafen 8-10, 47059 Duisburg",
+          "street": "Am Innenhafen",
+          "house_number": "8-10",
+          "address_extra": null
+        },
+        {
+          "address": "Kasinostr. 1a, Cologne, North Rhine-Westphalia, Germany",
+          "street": "Kasinostr.",
+          "house_number": "1a",
+          "address_extra": null
+        },
+        {
+          "address": "Am Römertor 7, 65183 Wiesbaden",
+          "street": "Am Römertor",
+          "house_number": "7",
+          "address_extra": null
+        },
+        {
+          "address": "Kopstadtplatz 23",
+          "street": "Kopstadtplatz",
+          "house_number": "23",
+          "address_extra": null
+        },
+        {
+          "address": "Kleine Domsfreiheit 5, 49074 Osnabrück, Germany",
+          "street": "Kleine Domsfreiheit",
+          "house_number": "5",
+          "address_extra": null
+        },
+        {
+          "address": "Hühnergasse 2, 50667 Cologne",
+          "street": "Hühnergasse",
+          "house_number": "2",
+          "address_extra": null
+        },
+        {
+          "address": "Münsterstraße 187, 44145 Dortmund, Germany",
+          "street": "Münsterstraße",
+          "house_number": "187",
+          "address_extra": null
+        },
+        {
+          "address": "Tegernseer Landstrasse 34, 81541 Munich, Germany",
+          "street": "Tegernseer Landstrasse",
+          "house_number": "34",
+          "address_extra": null
+        },
+        {
+          "address": "Fuchsbau 19",
+          "street": "Fuchsbau",
+          "house_number": "19",
+          "address_extra": null
+        },
+        {
+          "address": "Thurn-und-Taxis-Platz 8, 60313 Frankfurt am Main, Germany",
+          "street": "Thurn-und-Taxis-Platz",
+          "house_number": "8",
+          "address_extra": null
+        },
+        {
+          "address": "Motzstr. 19, 10777 Berlin",
+          "street": "Motzstr.",
+          "house_number": "19",
+          "address_extra": null
+        },
+        {
+          "address": "Poststrasse 142",
+          "street": "Poststrasse",
+          "house_number": "142",
+          "address_extra": null
+        },
+        {
+          "address": "Allerheiligenstraße 21",
+          "street": "Allerheiligenstraße",
+          "house_number": "21",
+          "address_extra": null
+        },
+        {
+          "address": "Oranienstraße 57, 10969 Berlin",
+          "street": "Oranienstraße",
+          "house_number": "57",
+          "address_extra": null
+        },
+        {
+          "address": "Columbiadamm 10, 12101 Berlin",
+          "street": "Columbiadamm",
+          "house_number": "10",
+          "address_extra": null
+        },
+        {
+          "address": "Geschwister-Scholl-Strasse 33-37",
+          "street": "Geschwister-Scholl-Strasse",
+          "house_number": "33-37",
+          "address_extra": null
+        },
+        {
+          "address": "Ludwigstrasse 17",
+          "street": "Ludwigstrasse",
+          "house_number": "17",
+          "address_extra": null
+        },
+        {
+          "address": "Klappergasse 18-20, 60594 Frankfurt am Main, Germany",
+          "street": "Klappergasse",
+          "house_number": "18-20",
+          "address_extra": null
+        },
+        {
+          "address": "Maaßenstraße 8, Berlin 10777",
+          "street": "Maaßenstraße",
+          "house_number": "8",
+          "address_extra": null
+        },
+        {
+          "address": "Gallwitzallee 53, 12249 Berlin",
+          "street": "Gallwitzallee",
+          "house_number": "53",
+          "address_extra": null
+        },
+        {
+          "address": "Viktoria-Luise-Platz 5, Berlin",
+          "street": "Viktoria-Luise-Platz",
+          "house_number": "5",
+          "address_extra": null
+        }
+      ]
+    },
+    "CH": {
+      "read": 1337,
+      "parsed": 977,
+      "rate": 0.731,
+      "refused": {
+        "unplaced_segment": 83,
+        "postcode_conflict": 29,
+        "not_an_address": 46,
+        "empty": 103,
+        "no_house_number": 94,
+        "street_not_a_name": 2,
+        "unsupported_characters": 3
+      },
+      "sample": [
+        {
+          "address": "Seestrasse 395",
+          "street": "Seestrasse",
+          "house_number": "395",
+          "address_extra": null
+        },
+        {
+          "address": "Langstrasse 65",
+          "street": "Langstrasse",
+          "house_number": "65",
+          "address_extra": null
+        },
+        {
+          "address": "Sertigerstrasse 8",
+          "street": "Sertigerstrasse",
+          "house_number": "8",
+          "address_extra": null
+        },
+        {
+          "address": "Offenburgerstrasse 59",
+          "street": "Offenburgerstrasse",
+          "house_number": "59",
+          "address_extra": null
+        },
+        {
+          "address": "Tellistrasse 118",
+          "street": "Tellistrasse",
+          "house_number": "118",
+          "address_extra": null
+        },
+        {
+          "address": "Elsässerstrasse 215a",
+          "street": "Elsässerstrasse",
+          "house_number": "215a",
+          "address_extra": null
+        },
+        {
+          "address": "Burgweg 7",
+          "street": "Burgweg",
+          "house_number": "7",
+          "address_extra": null
+        },
+        {
+          "address": "Nadelberg 6",
+          "street": "Nadelberg",
+          "house_number": "6",
+          "address_extra": null
+        },
+        {
+          "address": "Militärstrasse 53",
+          "street": "Militärstrasse",
+          "house_number": "53",
+          "address_extra": null
+        },
+        {
+          "address": "Geerenweg 2, 8048 Zürich",
+          "street": "Geerenweg",
+          "house_number": "2",
+          "address_extra": null
+        },
+        {
+          "address": "Mythenquai 9",
+          "street": "Mythenquai",
+          "house_number": "9",
+          "address_extra": null
+        },
+        {
+          "address": "Zollstrasse 117, 8005 Zürich",
+          "street": "Zollstrasse",
+          "house_number": "117",
+          "address_extra": null
+        },
+        {
+          "address": "VOGESENSTR. 81",
+          "street": "VOGESENSTR.",
+          "house_number": "81",
+          "address_extra": null
+        },
+        {
+          "address": "Petersgraben 23, 4051 Basel, Switzerland",
+          "street": "Petersgraben",
+          "house_number": "23",
+          "address_extra": null
+        },
+        {
+          "address": "Hermann Kinkelin-Strasse 10",
+          "street": "Hermann Kinkelin-Strasse",
+          "house_number": "10",
+          "address_extra": null
+        },
+        {
+          "address": "Klybeckstrasse 1b",
+          "street": "Klybeckstrasse",
+          "house_number": "1b",
+          "address_extra": null
+        },
+        {
+          "address": "Kasernenstr. 23",
+          "street": "Kasernenstr.",
+          "house_number": "23",
+          "address_extra": null
+        },
+        {
+          "address": "Badenerstrasse 173",
+          "street": "Badenerstrasse",
+          "house_number": "173",
+          "address_extra": null
+        },
+        {
+          "address": "Lindenplatz 5",
+          "street": "Lindenplatz",
+          "house_number": "5",
+          "address_extra": null
+        },
+        {
+          "address": "Gottfried-Keller-Strasse 7",
+          "street": "Gottfried-Keller-Strasse",
+          "house_number": "7",
+          "address_extra": null
+        },
+        {
+          "address": "Militärstrasse 84",
+          "street": "Militärstrasse",
+          "house_number": "84",
+          "address_extra": null
+        },
+        {
+          "address": "Seebahnstrasse 139, Zurich",
+          "street": "Seebahnstrasse",
+          "house_number": "139",
+          "address_extra": null
+        },
+        {
+          "address": "Förrlibuckstrasse 110",
+          "street": "Förrlibuckstrasse",
+          "house_number": "110",
+          "address_extra": null
+        },
+        {
+          "address": "Müllerstrasse 51\n8004 Zurich\nSwitzerland",
+          "street": "Müllerstrasse",
+          "house_number": "51",
+          "address_extra": null
+        },
+        {
+          "address": "Rue Centrale 54",
+          "street": "Rue Centrale",
+          "house_number": "54",
+          "address_extra": null
+        },
+        {
+          "address": "Monbijoustrasse 73",
+          "street": "Monbijoustrasse",
+          "house_number": "73",
+          "address_extra": null
+        },
+        {
+          "address": "Hegenheimermattweg 121",
+          "street": "Hegenheimermattweg",
+          "house_number": "121",
+          "address_extra": null
+        },
+        {
+          "address": "Mühlegasse 11",
+          "street": "Mühlegasse",
+          "house_number": "11",
+          "address_extra": null
+        },
+        {
+          "address": "Rue Saint-Pierre 2, 1003 Lausanne",
+          "street": "Rue Saint-Pierre",
+          "house_number": "2",
+          "address_extra": null
+        },
+        {
+          "address": "Talstrasse 58",
+          "street": "Talstrasse",
+          "house_number": "58",
+          "address_extra": null
+        },
+        {
+          "address": "Bollwerk 41",
+          "street": "Bollwerk",
+          "house_number": "41",
+          "address_extra": null
+        },
+        {
+          "address": "Spalenberg 12",
+          "street": "Spalenberg",
+          "house_number": "12",
+          "address_extra": null
+        },
+        {
+          "address": "Baselstrasse 15",
+          "street": "Baselstrasse",
+          "house_number": "15",
+          "address_extra": null
+        },
+        {
+          "address": "Picassoplatz 2",
+          "street": "Picassoplatz",
+          "house_number": "2",
+          "address_extra": null
+        },
+        {
+          "address": "Uferstrasse 40",
+          "street": "Uferstrasse",
+          "house_number": "40",
+          "address_extra": null
+        }
+      ]
+    },
+    "CA": {
+      "read": 1039,
+      "parsed": 677,
+      "rate": 0.652,
+      "refused": {
+        "empty": 155,
+        "unplaced_segment": 63,
+        "not_an_address": 72,
+        "postcode_conflict": 26,
+        "no_house_number": 40,
+        "street_not_a_name": 2,
+        "unsupported_characters": 4
+      },
+      "sample": [
+        {
+          "address": "1413 9th Avenue SE",
+          "street": "9th Avenue SE",
+          "house_number": "1413",
+          "address_extra": null
+        },
+        {
+          "address": "1640 Electra Blvd",
+          "street": "Electra Blvd",
+          "house_number": "1640",
+          "address_extra": null
+        },
+        {
+          "address": "11 Polson St, Toronto ON M5A 1A4",
+          "street": "Polson St",
+          "house_number": "11",
+          "address_extra": null
+        },
+        {
+          "address": "1215 Davie St, Vancouver, BC V6E 1N4, Canada",
+          "street": "Davie St",
+          "house_number": "1215",
+          "address_extra": null
+        },
+        {
+          "address": "92 Waterloo Row, Fredericton, NB E3B 1Y9, Canada",
+          "street": "Waterloo Row",
+          "house_number": "92",
+          "address_extra": null
+        },
+        {
+          "address": "121 Richmond St W, Toronto ON M5H 1X6",
+          "street": "Richmond St W",
+          "house_number": "121",
+          "address_extra": null
+        },
+        {
+          "address": "400 Cooper St, Ottawa, ON K2P 2N1, Canada",
+          "street": "Cooper St",
+          "house_number": "400",
+          "address_extra": null
+        },
+        {
+          "address": "380 Lochview Rd, Kelowna, BC V1V 1G8, Canada",
+          "street": "Lochview Rd",
+          "house_number": "380",
+          "address_extra": null
+        },
+        {
+          "address": "644 Bloor Street West, Toronto ON M6G 1K9",
+          "street": "Bloor Street West",
+          "house_number": "644",
+          "address_extra": null
+        },
+        {
+          "address": "3956 St Laurent Blvd, Montreal, Quebec H2W 1Y3, Canada",
+          "street": "St Laurent Blvd",
+          "house_number": "3956",
+          "address_extra": null
+        },
+        {
+          "address": "1359 St Catherine St E, Montreal, Quebec H2L 2H7, Canada",
+          "street": "St Catherine St E",
+          "house_number": "1359",
+          "address_extra": null
+        },
+        {
+          "address": "2205 Lower Mall",
+          "street": "Lower Mall",
+          "house_number": "2205",
+          "address_extra": null
+        },
+        {
+          "address": "467 Church St #465, Toronto, ON M4Y 2C5, Canada",
+          "street": "Church St",
+          "house_number": "467",
+          "address_extra": "#465"
+        },
+        {
+          "address": "361 Elgin St (at Waverley St)\nOttawa ON K2P 1M7\nCanada",
+          "street": "Elgin St",
+          "house_number": "361",
+          "address_extra": "at Waverley St"
+        },
+        {
+          "address": "2287 West Broadway, Vancouver, BC, Canada",
+          "street": "West Broadway",
+          "house_number": "2287",
+          "address_extra": null
+        },
+        {
+          "address": "32 Lisgar St, Toronto, ON M6J 0C7",
+          "street": "Lisgar St",
+          "house_number": "32",
+          "address_extra": null
+        },
+        {
+          "address": "283 Danforth Avenue, Toronto ON M4K 1N2",
+          "street": "Danforth Avenue",
+          "house_number": "283",
+          "address_extra": null
+        },
+        {
+          "address": "256 Bank Street",
+          "street": "Bank Street",
+          "house_number": "256",
+          "address_extra": null
+        },
+        {
+          "address": "477 Church St, Toronto, ON M4Y 2C6, Canada",
+          "street": "Church St",
+          "house_number": "477",
+          "address_extra": null
+        },
+        {
+          "address": "2278 Gottingen St, Halifax, NS B3K 0H2, Canada",
+          "street": "Gottingen St",
+          "house_number": "2278",
+          "address_extra": null
+        },
+        {
+          "address": "5562 Sackville St 3rd Floor (Suite 305, Halifax, NS B3J 1L1, Canada",
+          "street": "Sackville St 3rd Floor (Suite 305",
+          "house_number": "5562",
+          "address_extra": null
+        },
+        {
+          "address": "126 Sherbrook St, Winnipeg, MB R3C 2B4, Canada",
+          "street": "Sherbrook St",
+          "house_number": "126",
+          "address_extra": null
+        },
+        {
+          "address": "106 Broadview Ave, Toronto, ON M4M 2E7",
+          "street": "Broadview Ave",
+          "house_number": "106",
+          "address_extra": null
+        },
+        {
+          "address": "10 - 4230 4th Ave.",
+          "street": "4th Ave.",
+          "house_number": "10 - 4230",
+          "address_extra": null
+        },
+        {
+          "address": "955 Burrard St, Vancouver, BC V6Z 1Y2, Canada",
+          "street": "Burrard St",
+          "house_number": "955",
+          "address_extra": null
+        },
+        {
+          "address": "1431 Boul. Saint-Laurent, Montréal, QC H2X 2S8",
+          "street": "Boul. Saint-Laurent",
+          "house_number": "1431",
+          "address_extra": null
+        },
+        {
+          "address": "264 Couronne St, Québec City, Quebec G1K 6C8, Canada",
+          "street": "Couronne St",
+          "house_number": "264",
+          "address_extra": null
+        },
+        {
+          "address": "213 12 Ave SW, Calgary, AB T2R 0G9, Canada",
+          "street": "12 Ave SW",
+          "house_number": "213",
+          "address_extra": null
+        },
+        {
+          "address": "2620 Quadra St, Victoria, BC V8T 4E2, Canada",
+          "street": "Quadra St",
+          "house_number": "2620",
+          "address_extra": null
+        },
+        {
+          "address": "100 Princes' Blvd",
+          "street": "Princes' Blvd",
+          "house_number": "100",
+          "address_extra": null
+        },
+        {
+          "address": "325 Dalhousie St, Ottawa, ON K1N 7G1, Canada",
+          "street": "Dalhousie St",
+          "house_number": "325",
+          "address_extra": null
+        },
+        {
+          "address": "501 Church St",
+          "street": "Church St",
+          "house_number": "501",
+          "address_extra": null
+        },
+        {
+          "address": "423 Wellington Street West, Toronto ON M5V 0V3",
+          "street": "Wellington Street West",
+          "house_number": "423",
+          "address_extra": null
+        },
+        {
+          "address": "170 Queen St, Ottawa, ON K1P 5E1, Canada",
+          "street": "Queen St",
+          "house_number": "170",
+          "address_extra": null
+        },
+        {
+          "address": "301 Front St W (301 Front St. W), Toronto ON M5V 2T6",
+          "street": "Front St W",
+          "house_number": "301",
+          "address_extra": "301 Front St. W"
+        }
+      ]
+    }
+  }
+}
