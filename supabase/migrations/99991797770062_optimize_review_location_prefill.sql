@@ -111,6 +111,7 @@ begin
         select regexp_split_to_array(btrim(regexp_replace(
           public.immutable_unaccent(item_name), '[^[:alnum:]''-]+', ' ', 'g'
         )), '[[:space:]]+') as tokens
+        where marked_city_key is not null or country_id_hint is not null or title_country_id is not null
       ), windows as materialized (
         select first_word, last_word, cardinality(tokens) as word_count,
                public.city_canonical_key(array_to_string(tokens[first_word:last_word], ' ')) as key
