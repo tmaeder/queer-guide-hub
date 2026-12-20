@@ -262,17 +262,19 @@ begin
     where slug='catalogue_knowledge_tag_check' and not enabled) then
     return jsonb_build_object('skipped','paused');
   end if;
-  if not pg_try_advisory_xact_lock(hashtext('check_catalogue_tags')) then
-    return jsonb_build_object('skipped','already_running');
-  end if;
-
   select * into progress from api_private.catalogue_tag_progress
   where (p_type is not null and content_type=p_type)
     or (p_type is null and (sweep_completed_at is null or sweep_completed_at<now()-interval '1 day'))
   order by last_batch_at nulls first,content_type
-  limit 1 for update;
+  limit 1 for update skip locked;
   if not found then
-    if p_type is not null then raise exception 'Unknown public content type: %',p_type; end if;
+    if p_type is not null and not exists (
+      select 1 from api_private.catalogue_tag_progress where content_type=p_type
+    ) then raise exception 'Unknown public content type: %',p_type; end if;
+    if exists (select 1 from api_private.catalogue_tag_progress
+      where (p_type is not null and content_type=p_type)
+        or (p_type is null and (sweep_completed_at is null or sweep_completed_at<now()-interval '1 day'))
+    ) then return jsonb_build_object('skipped','already_running'); end if;
     return jsonb_build_object('skipped','caught_up');
   end if;
 
