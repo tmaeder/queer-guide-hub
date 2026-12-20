@@ -2067,6 +2067,21 @@ h2:not(.font-sans),
   overflow: visible;
 }
 
+@media (width < 768px) {
+  /* Keep the search map's scrollport above the fixed dock without shrinking the map. */
+  .site-layout:has([data-search-map]) {
+    display: block;
+    height: calc(100dvh - var(--dock-clearance, 0px));
+    min-height: 0;
+    overflow-y: auto;
+    scroll-padding-block-start: var(--header-pinned-bottom);
+  }
+
+  .site-layout:has([data-search-map]) .contribution-trigger {
+    display: none;
+  }
+}
+
 /* The global header is a quiet navigation plane, not a second hero. It keeps
    the island geometry but uses the product's single soft elevation token. */
 .site-header {
