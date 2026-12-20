@@ -14,6 +14,22 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@/hooks/useTagContent', () => ({
+  useCatalogueKnowledgeLinks: () => ({
+    data: [
+      {
+        entity_id: 'g1',
+        content_type: 'guide',
+        slug: 'pride-travel',
+        title: 'Pride travel guide',
+      },
+      {
+        entity_id: 'n1',
+        content_type: 'news',
+        slug: 'pride-march',
+        title: 'Pride march draws record crowd',
+      },
+    ],
+  }),
   useTagContent: () => ({
     isLoading: false,
     data: {
@@ -64,5 +80,18 @@ describe('TagLinkedContent — news handoff', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
     expect(screen.getByText('External article ↗')).toBeInTheDocument();
+  });
+
+  it('adds links to catalogue formats without duplicating the news links', () => {
+    render(
+      <MemoryRouter>
+        <TagLinkedContent tagId="t1" tagName="Pride" tagSlug="pride" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Pride travel guide' })).toHaveAttribute(
+      'href',
+      '/guides/pride-travel',
+    );
+    expect(screen.getAllByRole('link', { name: /Pride march draws record crowd/ })).toHaveLength(1);
   });
 });
