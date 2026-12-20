@@ -33,7 +33,7 @@ import type { SourceAdapter, RawItem, NormalizedItem } from '../_shared/source-a
 import { validateEventSourceContract } from '../_shared/event-source-contract.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { parseIcs } from '../_shared/ics-parse.ts'
-import { extractJsonLdEvents } from '../_shared/jsonld-event.ts'
+import { extractJsonLdEvents, extractJsonLdPlaces } from '../_shared/jsonld-event.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { llmChatCompletion } from '../_shared/llm-client.ts'
 import { consumeLlmBudget } from '../_shared/llm-budget.ts'
@@ -43,6 +43,7 @@ import { firecrawlScrape, firecrawlPage } from '../_shared/firecrawl.ts'
 import {
   type AgendaEvent, type AgendaFeed, type AgendaVenue, type LlmEventRow,
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
+  listingLinks, listingPageUrl, placeToAgendaVenue,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
@@ -69,6 +70,8 @@ interface FeedResult {
   staged: number
   dropped?: number
   llm_chunks?: number
+  /** jsonld_links: detail pages left unread (time budget or max_pages). */
+  truncated?: boolean
   error?: string
 }
 
@@ -156,6 +159,63 @@ async function fetchJsonLdItemList(feed: AgendaFeed): Promise<AgendaEvent[]> {
     })
   }
   return out
+}
+
+/**
+ * A listing page (optionally paginated with `page_param`) whose detail pages
+ * each publish their own JSON-LD: an Event, or a Place for venue directories.
+ * Listing pages are walked until one adds no new link. Detail pages are read
+ * six at a time within a time budget; a feed cut short by the budget reports
+ * `truncated` so a shrinking count is never read as the source shrinking.
+ */
+async function fetchJsonLdLinks(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; venues: AgendaVenue[]; truncated: boolean }> {
+  const pattern = feed.config.link_pattern
+  if (!pattern) throw new Error('jsonld_links needs config.link_pattern')
+  const maxPages = feed.config.page_param ? (feed.config.max_list_pages ?? 10) : 1
+  const links: string[] = []
+  const seenLinks = new Set<string>()
+  for (let n = 1; n <= maxPages; n++) {
+    const html = await getText(listingPageUrl(feed.url, feed.config.page_param ?? 'page', n), 'text/html', true)
+    const fresh = listingLinks(html, feed.url, pattern).filter((u) => !seenLinks.has(u))
+    if (!fresh.length) break
+    for (const u of fresh) { seenLinks.add(u); links.push(u) }
+  }
+  // An empty listing is a broken page or a changed layout, never "no events".
+  if (!links.length) throw new Error(`no links matching ${pattern} on ${feed.url}`)
+  const urls = links.slice(0, feed.config.max_pages ?? 400)
+  const notBefore = new Date(Date.now() - 86_400_000)
+  const budgetEnd = Date.now() + 80_000
+  const events: AgendaEvent[] = []
+  const venues: AgendaVenue[] = []
+  const seen = new Set<string>()
+  let truncated = urls.length < links.length
+  for (let i = 0; i < urls.length; i += 6) {
+    if (Date.now() > budgetEnd) { truncated = true; break }
+    const batch = await Promise.allSettled(urls.slice(i, i + 6).map((u) => getText(u, 'text/html', true)))
+    batch.forEach((r, j) => {
+      if (r.status !== 'fulfilled') return
+      const page = urls[i + j]
+      // A page can list several dates of one production (qmeet film
+      // screenings); each date is its own event, so its id carries the start.
+      const found = extractJsonLdEvents(r.value, page, notBefore)
+      for (const e of found) {
+        const ae = jsonLdToAgenda(e, feed)
+        if (found.length > 1) ae.id = `${ae.id}#${ae.start}`
+        if (seen.has(ae.id)) continue
+        seen.add(ae.id)
+        events.push(ae)
+      }
+      if (feed.config.stage_venues) {
+        for (const p of extractJsonLdPlaces(r.value, page)) {
+          const v = placeToAgendaVenue(p, feed)
+          if (seen.has(v.id)) continue
+          seen.add(v.id)
+          venues.push(v)
+        }
+      }
+    })
+  }
+  return { events, venues, truncated }
 }
 
 /**
@@ -276,6 +336,13 @@ async function runFeed(
     case 'ics': events = await fetchIcs(feed); break
     case 'sociablekit': events = await fetchSociableKit(feed); break
     case 'jsonld_itemlist': events = await fetchJsonLdItemList(feed); break
+    case 'jsonld_links': {
+      const r = await fetchJsonLdLinks(feed)
+      events = r.events
+      venues = r.venues
+      if (r.truncated) result.truncated = true
+      break
+    }
     case 'llm_page': {
       const r = await fetchLlmPage(supabase, feed, opts.force)
       events = r.events
