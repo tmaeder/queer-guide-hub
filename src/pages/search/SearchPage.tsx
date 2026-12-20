@@ -423,6 +423,14 @@ export default function SearchPage() {
   );
 
   const mapView = view === 'map' && !showOverview;
+  const scrollToMobileMap = useCallback(
+    (panel: HTMLDivElement | null) => {
+      if (!panel || !isMobile) return;
+      const frame = requestAnimationFrame(() => panel.scrollIntoView?.({ block: 'center' }));
+      return () => cancelAnimationFrame(frame);
+    },
+    [isMobile],
+  );
 
   return (
     <div className="relative">
@@ -831,7 +839,11 @@ export default function SearchPage() {
                 </div>
                 {mapView && (
                   <div>
-                    <div className="sticky top-24 h-[70dvh] overflow-hidden rounded-container shadow-soft xl:h-[calc(100dvh-8rem)]">
+                    <div
+                      ref={scrollToMobileMap}
+                      data-search-map
+                      className="h-[70dvh] overflow-hidden rounded-container shadow-soft md:sticky md:top-24 xl:h-[calc(100dvh-8rem)]"
+                    >
                       <ResultsMapView
                         key={resultsKey}
                         results={results}
