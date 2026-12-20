@@ -144,8 +144,8 @@ const FONT_SLOTS = ['display', 'sans'] as const;
 // Stock fallback stacks (src/index.css @theme) — custom family is PREPENDED, so
 // a failed webfont still renders these.
 const FONT_FALLBACK: Record<(typeof FONT_SLOTS)[number], string> = {
-  display: "'Anton', 'Space Grotesk', system-ui, sans-serif",
-  sans: "'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  display: "'Anton', 'Anton Fallback', 'DM Sans', system-ui, sans-serif",
+  sans: "'DM Sans', 'DM Sans Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
 type ValidFontFile = { url: string; weight: string; style: string };

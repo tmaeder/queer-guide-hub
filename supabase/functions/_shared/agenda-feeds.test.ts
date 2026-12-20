@@ -1,7 +1,7 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
-  parseSquarespace, parseTribePage, splitAddressLine2, localToIso,
+  parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
 } from './agenda-feeds.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
 import type { NormalizedItem } from './source-adapter.ts'
@@ -133,4 +133,48 @@ Deno.test('normalized events satisfy the event source contract', () => {
     assertEquals(validateEventSourceContract(n).errors, [])
     assertEquals(n.sourceName, 'agenda-test')
   }
+})
+
+// Rows from the live SociableKit feed behind queerconnect.org/queercalendar (2026-12-20), trimmed.
+const SK = {
+  events: [
+    {
+      event_id: '1', event_time_id: '2312713955940057', name: 'Main Street Revue!',
+      event_start_utc: '2026-12-27T04:30:00.000Z', event_end_utc: '2026-12-27T07:00:00.000Z',
+      description: '<div>Drag &amp; cabaret</div>', html_link: 'https://www.facebook.com/events/2312713955940057',
+      event_venue: "Missie B's", location: "Missie B's, 3906 Waddell Ave, Kansas City, MO 64111-2942, United States",
+      event_lati: '39.05676729864', event_longi: '-94.595997333527', is_online: '',
+    },
+    {
+      event_id: '2', event_time_id: '', name: 'Passages',
+      event_start_utc: '2027-01-07T00:00:00.000Z', event_end_utc: '2027-01-07T02:00:00.000Z',
+      event_venue: '2810 E 80th St, Kansas City, MO, United States, Missouri 64132',
+      location: '2810 E 80th St, Kansas City, MO 64132-3643, United States', event_lati: '38.98203', event_longi: '-94.55514',
+    },
+    { event_id: '3', name: 'Old', event_start_utc: '2025-12-31T00:00:00.000Z', event_end_utc: '2025-12-31T02:00:00.000Z' },
+    { event_id: '', name: 'No id', event_start_utc: '2027-01-07T00:00:00.000Z' },
+  ],
+}
+
+Deno.test('sociablekit: UTC instants, Facebook location split, past and id-less rows dropped', () => {
+  const ev = parseSociableKit(SK, feed('sociablekit', { timezone: 'America/Chicago', default_country: 'US' }), Date.parse('2026-12-20T12:00:00Z'))
+  assertEquals(ev.map((e) => e.id), ['fb-2312713955940057', 'fb-2'])
+  assertEquals(ev[0].start, '2026-12-27T04:30:00.000Z')
+  assertEquals(ev[0].venueName, "Missie B's")
+  assertEquals(ev[0].address, '3906 Waddell Ave')
+  assertEquals(ev[0].city, 'Kansas City')
+  assertEquals(ev[0].region, 'MO')
+  assertEquals(ev[0].postalCode, '64111')
+  assertEquals(ev[0].country, 'US')
+  assertEquals(ev[0].description, 'Drag & cabaret')
+  // A venue field that is only the street line is not a venue name.
+  assertEquals(ev[1].venueName, undefined)
+  assertEquals(ev[1].address, '2810 E 80th St')
+  assert(Math.abs((ev[1].lat ?? 0) - 38.98203) < 1e-9)
+})
+
+Deno.test('splitFacebookLocation: venue-less and stateless lines', () => {
+  assertEquals(splitFacebookLocation('The Westside Local, 1663 Summit St, Kansas City, MO, United States', 'The Westside Local'),
+    { country: 'US', region: 'MO', city: 'Kansas City', venueName: 'The Westside Local', address: '1663 Summit St' })
+  assertEquals(splitFacebookLocation('Kansas City, United States', undefined), { country: 'US', city: 'Kansas City' })
 })

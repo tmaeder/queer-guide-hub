@@ -42,7 +42,7 @@ import { htmlToText } from '../_shared/ics-parse.ts'
 import { firecrawlScrape, firecrawlPage } from '../_shared/firecrawl.ts'
 import {
   type AgendaEvent, type AgendaFeed, type AgendaVenue, type LlmEventRow,
-  parseTribePage, parseSquarespace, icsToAgenda, jsonLdToAgenda, itemListUrls,
+  parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
@@ -121,6 +121,10 @@ async function fetchSquarespace(feed: AgendaFeed): Promise<AgendaEvent[]> {
   return parseSquarespace(await getJson(u.toString()), feed)
 }
 
+async function fetchSociableKit(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  return parseSociableKit(await getJson(feed.url), feed)
+}
+
 async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const body = await getText(feed.url, 'text/calendar')
   if (!body.includes('BEGIN:VCALENDAR')) throw new Error('response is not an iCalendar document')
@@ -163,7 +167,7 @@ async function fetchJsonLdItemList(feed: AgendaFeed): Promise<AgendaEvent[]> {
  */
 async function pageText(feed: AgendaFeed): Promise<string> {
   const render = feed.config.render === true
-  if (!feed.config.firecrawl) {
+  if (!feed.config.firecrawl && !feed.config.plain) {
     const ex = await extractContent(getServiceClient(), { url: feed.url, render, timeoutMs: render ? 45_000 : 20_000 })
     if (ex?.markdown && ex.markdown.trim().length > 200) return ex.markdown
   }
@@ -270,6 +274,7 @@ async function runFeed(
     case 'tribe': ({ events, venues } = await fetchTribe(feed)); break
     case 'squarespace': events = await fetchSquarespace(feed); break
     case 'ics': events = await fetchIcs(feed); break
+    case 'sociablekit': events = await fetchSociableKit(feed); break
     case 'jsonld_itemlist': events = await fetchJsonLdItemList(feed); break
     case 'llm_page': {
       const r = await fetchLlmPage(supabase, feed, opts.force)
