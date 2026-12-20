@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
-import { buildVocab, classifyTerm, normalizeVenueAmenities, slugify } from './amenity-normalize.ts'
+import { buildVocab, classifyTerm, detectVenueDescriptionAmenities, normalizeVenueAmenities, slugify } from './amenity-normalize.ts'
 
 const vocab = buildVocab([
   { slug: 'wifi', kind: 'amenity', category_scope: ['all'] },
@@ -80,4 +80,22 @@ Deno.test('normalizeVenueAmenities: splits a polluted venue blob', () => {
 Deno.test('normalizeVenueAmenities: empty input is safe', () => {
   const out = normalizeVenueAmenities({}, vocab)
   assertEquals(out, { amenities: [], accessibility: [], queerTags: [], dropped: [] })
+})
+
+Deno.test('description amenities require explicit current venue evidence', () => {
+  assertEquals(detectVenueDescriptionAmenities(
+    'The bar has outdoor seating and offers free Wi-Fi. It has a designated smoking terrace.',
+    'bar', vocab,
+  ), ['outdoor-seating', 'smoking-area', 'wifi'])
+  for (const description of [
+    'A café next door offers free Wi-Fi.',
+    'The bar used to have outdoor seating.',
+    'The bar has outdoor seating. Outdoor seating is not available.',
+    'The venue does not offer free Wi-Fi.',
+    'See https://example.org/free-wifi for more details.',
+  ]) {
+    assertEquals(detectVenueDescriptionAmenities(description, 'bar', vocab), [], description)
+  }
+  assertEquals(detectVenueDescriptionAmenities('The hotel has outdoor seating.', 'hotel', vocab), [])
+  assertEquals(detectVenueDescriptionAmenities('The bar has a step-free entrance.', 'bar', vocab), [])
 })
