@@ -56,6 +56,7 @@ where not d.safety_gated and d.entity_type in ('city','country','cultural_node',
   and (d.entity_type<>'marketplace' or exists (
     select 1 from public.marketplace_listings m where m.id=d.entity_id and m.status='active'
       and coalesce(m.content_rating,'sfw') in ('sfw','suggestive') and m.archived_at is null and m.duplicate_of_id is null));
+
 create view api_private.catalogue_event_tag_documents as
 select 'event'::text as content_type,e.id as entity_id,e.title,e.slug,
   concat_ws(E'\n\n',e.description,e.admission_rules,e.dress_code,
@@ -64,6 +65,7 @@ select 'event'::text as content_type,e.id as entity_id,e.title,e.slug,
     ||coalesce(e.pride_subtypes::text[],'{}'::text[])) as labels
 from public.events e where e.is_public and not e.safety_gated and e.duplicate_of_id is null
   and e.review_status in ('approved','auto') and e.status in ('active','unconfirmed','completed');
+
 create view api_private.catalogue_news_tag_documents as
 select 'news'::text as content_type,n.id as entity_id,n.title,n.slug,
   concat_ws(E'\n\n',n.excerpt,n.content,
@@ -191,8 +193,11 @@ with raw_terms as (
     (tsvector_to_array(to_tsvector('pg_catalog.simple',split_part(term,' ',1))))[1] as first_word,
     phraseto_tsquery('pg_catalog.simple',term) as phrase
   from terms where term<>'';
+
 create unique index catalogue_tag_terms_term_tag on api_private.catalogue_tag_terms(term,id);
+
 create index catalogue_tag_terms_first_word on api_private.catalogue_tag_terms(first_word);
+
 analyze api_private.catalogue_tag_terms;
 
 create table api_private.catalogue_tag_checks (
@@ -204,6 +209,7 @@ create table api_private.catalogue_tag_checks (
   linked_tags uuid[] not null,
   primary key(content_type,entity_id)
 );
+
 create index catalogue_tag_checks_linked on api_private.catalogue_tag_checks using gin(linked_tags)
 where cardinality(linked_tags)>0;
 
@@ -213,6 +219,7 @@ create table api_private.catalogue_tag_progress (
   last_batch_at timestamptz,
   sweep_completed_at timestamptz
 );
+
 insert into api_private.catalogue_tag_progress(content_type)
 select unnest(array['brand','city','cms_content','cms_page','community_post','competition','competition_edition',
   'competition_episode','country','cultural_node','cultural_variant','event','festival','group','group_collection',
@@ -404,6 +411,7 @@ revoke all on api_private.catalogue_tag_documents,api_private.catalogue_search_t
   api_private.catalogue_event_tag_documents,api_private.catalogue_news_tag_documents,api_private.catalogue_tag_vocabulary,
   api_private.catalogue_tag_terms,
   api_private.catalogue_tag_checks,api_private.catalogue_tag_progress from public,anon,authenticated;
+
 revoke all on function api_private.check_catalogue_tags(text,integer,boolean),
   api_private.catalogue_tag_batch(text,uuid,integer) from public,anon,authenticated;
 
@@ -443,7 +451,9 @@ language sql stable security definer set search_path='' set jit='off' as $fn$
   order by l.type_rank,l.content_type,l.title,l.entity_id
   limit least(100,greatest(1,coalesce(p_limit,30)))
 $fn$;
+
 revoke all on function public.get_catalogue_knowledge_links(uuid,integer) from public;
+
 grant execute on function public.get_catalogue_knowledge_links(uuid,integer) to anon,authenticated,service_role;
 
 insert into public.admin_automations(slug,name,description,managed_by,enabled,schedule,trigger,action)
