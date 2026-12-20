@@ -148,10 +148,12 @@ export function ResultsMapView({
   if (!initialCenterRef.current) initialCenterRef.current = center;
 
   return (
-    <div className="relative">
+    // The wrapper carries the height: a percentage height on the map inside an
+    // auto-height div resolves to 0 and the map collapses (/search map view).
+    <div className="relative" style={{ height }}>
       <MapShell
         surface="search"
-        height={height}
+        height="100%"
         initialCenter={initialCenterRef.current}
         initialZoom={stations.length === 1 ? 12 : 5}
         skipAutoFly
