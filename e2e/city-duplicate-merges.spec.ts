@@ -109,9 +109,14 @@ test.describe('city duplicate merges', () => {
       // venues.city_id has no FK to cities any more (Geo P2), so PostgREST cannot embed it.
       const [city] = await anonGet(request, `cities?select=id&slug=eq.${citySlug}`);
       expect(city, `${citySlug} not readable`).toBeTruthy();
+      // Live, open venues only: merged rows are redirects, and this filter is what
+      // lets the anon read use venues_browse_name_idx. Under RLS the numeric
+      // coordinate bounds cannot use an index (numeric comparisons are not
+      // leakproof), so without it the read scans every venue and hits anon's 3s
+      // statement timeout.
       const rows = await anonGet(
         request,
-        `venues?select=city_id&name=eq.${encodeURIComponent(venue)}&${bounds}`,
+        `venues?select=city_id&name=eq.${encodeURIComponent(venue)}&duplicate_of_id=is.null&closed_at=is.null&${bounds}`,
       );
       expect(rows.length, `${venue} not readable`).toBeGreaterThan(0);
       for (const r of rows) expect(r.city_id, venue).toBe(city.id);
