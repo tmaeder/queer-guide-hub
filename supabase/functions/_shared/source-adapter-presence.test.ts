@@ -91,3 +91,29 @@ Deno.test('ids are sent in chunks of at most 1000 and empty ids are dropped', as
   assertEquals(stamped, 2500)
   assertEquals(rpcCalls.map((c) => (c.args.p_ids as string[]).length), [1000, 1000, 500])
 })
+
+Deno.test('location batches shrink on database timeout and skip only known duplicates', async () => {
+  const fixture = Array.from({ length: 100 }, (_, n) => ({ sourceId: String(n), data: { title: 'Example' } }))
+  const attemptedSizes: number[] = []
+  const storedIds = new Set(['2'])
+  const client = {
+    from: () => ({
+      insert: (payload: { source_entity_id: string } | { source_entity_id: string }[]) => {
+        const batch = Array.isArray(payload) ? payload : [payload]
+        attemptedSizes.push(batch.length)
+        if (batch.length > 40) return Promise.resolve({ error: { code: '57014' } })
+        const ids = batch.map((row) => row.source_entity_id)
+        if (ids.some((id) => storedIds.has(id))) return Promise.resolve({ error: { code: '23505' } })
+        for (const id of ids) storedIds.add(id)
+        return Promise.resolve({ error: null })
+      },
+    }),
+  } as unknown as SupabaseClient
+
+  const result = await writeToStaging(client, { ...adapter, entityType: 'organization' }, fixture,
+    { targetTable: 'organizations', batchSize: 200, dryRun: false })
+
+  assertEquals(result, 99)
+  assertEquals(storedIds.size, 100)
+  assertEquals(attemptedSizes, [75, 37, ...Array(37).fill(1), 37, 26])
+})
