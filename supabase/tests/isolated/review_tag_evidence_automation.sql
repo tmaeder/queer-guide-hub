@@ -1459,4 +1459,125 @@ begin
  assert (select status='completed' from public.events where id=fixture_id('inactive-tag-target:completed'));
  raise notice 'Inactive target hints retire without assigning tags, changing publication, or resolving safety and manual holds';
 end $inactive_hints$;
+
+-- The imported-label eligibility arm was added after the fixture's base writer.
+create function api_private.tag_proposal_group(public.tag_suggestions) returns text
+language sql stable as $$select null::text$$;
+do $fixture$
+begin
+ execute replace(pg_get_functiondef('api_private.tag_review_automation_context(uuid,boolean)'::regprocedure),
+   'and exists(select 1 from public.entity_tag_rules r where r.tag_id=t.id)',
+   'and (exists(select 1 from public.entity_tag_rules r where r.tag_id=t.id) or
+     (s.metadata->>''origin''=''imported-tag'' and api_private.tag_proposal_group(s) is null))');
+end $fixture$;
+alter table public.admin_automations add column conditions jsonb;
+\ir ../../migrations/99991797769960_literal_tag_review_automation.sql
+
+insert into public.events(id,title,description,status,is_public)
+values
+ (fixture_id('literal:title'),'Friday Karaoke',null,'active',true),
+ (fixture_id('literal:body'),'Sunday afternoon','Join us for karaoke on Sunday.','completed',true),
+ (fixture_id('literal:negative'),'Karaoke at the bar','Karaoke is not allowed.','active',true),
+ (fixture_id('literal:other'),'Sunday afternoon','Karaoke is available at the next door bar.','active',true),
+ (fixture_id('literal:hold'),'Friday Karaoke',null,'active',true),
+ (fixture_id('literal:private'),'Friday Karaoke',null,'completed',false),
+ (fixture_id('literal:removed'),'Friday Karaoke',null,'active',true);
+
+insert into public.tag_suggestions(id,entity_id,entity_type,tag_id,suggested_tag_name,source,status,reason,metadata)
+select fixture_id('literal-source:'||n),fixture_id('literal:'||n),'event',t.id,'karaoke',
+ 'entity-tag-rules-v1','pending','Source evidence requires review',
+ jsonb_build_object('origin','catalogue-source-copy') ||
+ case when n='hold' then '{"manual_hold":true}'::jsonb else '{}'::jsonb end
+from unnest(array['title','body','negative','other','hold','private','removed']) n
+cross join public.unified_tags t where t.slug='karaoke'
+on conflict (entity_id,entity_type,suggested_tag_name) do update
+set id=excluded.id,metadata=excluded.metadata;
+
+insert into public.tag_suggestions(entity_id,entity_type,tag_id,suggested_tag_name,source,status,reviewed_at)
+select fixture_id('literal:removed'),'event',id,'editor removal','entity-tag-rules-v1','rejected',now()
+from public.unified_tags where slug='karaoke';
+insert into public.admin_review_cases(id,case_key,family,item,members)
+select fixture_id('literal-case:'||n),'tags:'||fixture_id('literal-source:'||n),'record',item,jsonb_build_array(item)
+from unnest(array['title','body','negative']) n
+cross join lateral (select jsonb_build_object('id',fixture_id('literal-source:'||n),'queue_type','tags') item) src;
+
+do $literal_tests$
+declare result jsonb;
+begin
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber stamp carving',null) is null;
+ assert api_private.literal_tag_excerpt('event','leather','Leatherworking 101',null) is null;
+ assert api_private.literal_tag_excerpt('event','drag','Evening programme','Drag brunch starts at noon.')='Drag brunch starts at noon.';
+ assert api_private.literal_tag_excerpt('event','karaoke','Evening programme','See https://example.org/karaoke.') is null;
+ assert api_private.literal_tag_excerpt('venue','karaoke','The pub','Karaoke party this Saturday.') is null;
+ assert api_private.literal_tag_excerpt('venue','karaoke','The pub','We host weekly karaoke.')='We host weekly karaoke.';
+ result:=api_private.resolve_literal_tag_reviews(100,true);
+ assert result->>'matched'='2' and result->>'approved'='0',result::text;
+ assert (select count(*)=7 from public.tag_suggestions where entity_id in (select id from public.events where id=any(
+   array(select fixture_id('literal:'||n) from unnest(array['title','body','negative','other','hold','private','removed']) n))) and status='pending');
+ result:=api_private.resolve_literal_tag_reviews(100,false);
+ assert result->>'approved'='2' and result->'failures'='[]'::jsonb,result::text;
+ assert (select count(*)=2 from public.admin_review_repairs where reason='literal_tag_review:v1');
+ assert (select count(*)=2 from public.unified_tag_assignments where entity_id in
+   (fixture_id('literal:title'),fixture_id('literal:body')) and evidence ? 'excerpt');
+ assert (select tags=array['karaoke'] and status='completed' from public.events where id=fixture_id('literal:body'));
+ assert (select count(*)=2 from public.admin_review_cases where id in
+   (fixture_id('literal-case:title'),fixture_id('literal-case:body')) and not active);
+ assert (select active from public.admin_review_cases where id=fixture_id('literal-case:negative'));
+ result:=api_private.resolve_literal_tag_reviews(100,false);
+ assert result->>'matched'='0',result::text;
+ assert not has_function_privilege('authenticated','api_private.resolve_literal_tag_reviews(integer,boolean)','execute');
+end $literal_tests$;
+
+
+\ir ../../migrations/99991797769961_literal_tag_programme_titles.sql
+do $programme_titles$
+begin
+ assert api_private.literal_tag_excerpt('event','leather','Mr. Wisconsin Leather 2027',null) is not null;
+ assert api_private.literal_tag_excerpt('event','leather','Leather @ Fetish Pride',null) is not null;
+ assert api_private.literal_tag_excerpt('event','latex','Latex Ball 2027',null) is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Fest',null) is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Art workshop','Rubber stamp carving.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Club night','Dress code: leather, rubber, latex.') is not null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Yoga','Dress code: casual. Sneakers allowed.') is null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Silver Sneakers Yoga',null) is null;
+ assert api_private.literal_tag_excerpt('event','latex','Latex Ball','Latex is not allowed.') is null;
+end $programme_titles$;
+
+
+\ir ../../migrations/99991797769962_review_tag_direct_evidence.sql
+do $direct_evidence$
+begin
+ assert api_private.literal_tag_excerpt('event','social','Cigar Social',null) is not null;
+ assert api_private.literal_tag_excerpt('event','drag','Dragalicious Brunch',null) is not null;
+ assert api_private.literal_tag_excerpt('event','drag','Pride After Party',
+   'The official after-party takes place at the venue, with DJs and drag performances.') is not null;
+ assert api_private.literal_tag_excerpt('event','film','Pride After Party',
+   'This is the official after-party for the film screening.') is null;
+ assert api_private.literal_tag_excerpt('event','drag','Music night',
+   'This is the official after-party for the drag showcase.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Party!',
+   'Learn to dress without damaging your rubber.') is not null;
+ assert api_private.literal_tag_excerpt('event','rubber','Rubber Party!',
+   'The dress code does not allow rubber.') is null;
+ assert api_private.literal_tag_excerpt('event','rubber','Gear night',
+   'A strict mandatory dress code applies: leather-rubber-jockstrap.') is not null;
+ assert api_private.literal_tag_excerpt('event','sneakers','Yacht party',
+   'Dress code: jeans and sneakers okay.') is null;
+ assert api_private.literal_tag_excerpt('event','leather','Dance class',
+   'Please wear leather-soled shoes.') is null;
+ assert api_private.literal_tag_excerpt('venue','beach','Example Beach',
+   'Example Beach is a public nude beach.') is not null;
+ assert api_private.literal_tag_excerpt('event','sex-swing','Dance party','A comic slings jokes.') is null;
+end $direct_evidence$;
+
+
+\ir ../../migrations/99991797769963_ignore_care_instructions_in_tag_negation.sql
+do $care_instructions$
+begin
+ assert exists (select 1 from public.entity_tag_candidates('event','Gear night',
+   'Learn to dress without damaging your rubber gear.','https://example.com/event') where slug='rubber' and auto_apply);
+ assert not exists (select 1 from public.entity_tag_candidates('event','Gear night',
+   'There is no rubber gear.','https://example.com/event') where slug='rubber' and auto_apply);
+end $care_instructions$;
+
 rollback;
