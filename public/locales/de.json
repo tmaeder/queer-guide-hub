@@ -3685,6 +3685,7 @@
       "resultsNear_one": "{{count}} Veranstaltung in der Nähe von {{city}}",
       "resultsNear_other": "{{count}} Veranstaltungen in der Nähe von {{city}}",
       "showWorldwide": "Weltweit anzeigen",
+      "noneNearShowingAll": "Keine kommenden Events in der Nähe von {{city}} gelistet, daher werden alle Städte angezeigt.",
       "timelineView": "Zeitleistenansicht",
       "accessibility": "Accessibility",
       "accessibilityPlaceholder": "Any",
