@@ -46,7 +46,7 @@ const Events = () => {
   const f = useEventFilters();
   // Re-run the list (Enter, Apply, retry, RSVP refresh): commit a pending
   // search if there is one, else refetch the same request.
-  const { events, loading, error, hasMore, datasetTotal, loadMore, loadingMore, refetch } =
+  const { events, loading, settled, error, hasMore, datasetTotal, loadMore, loadingMore, refetch } =
     useEventsFeed(f.request);
   const rerun = () => {
     if (!f.commitSearch()) refetch();
@@ -80,6 +80,15 @@ const Events = () => {
   // Scoped to the city filter when exactly one is selected, so the chip counts
   // describe the set the reader is actually looking at rather than the globe.
   const { data: windowCounts } = useEventWindowCounts(f.cities.length === 1 ? f.cities[0] : null);
+
+  // A city picked automatically from the visitor's IP that has no upcoming
+  // events is dropped for every city, during render so the empty list and its
+  // "0 events near" header never paint. Whichever answer arrives first decides:
+  // the city's upcoming count, or an empty first page. PageSpeed runs from
+  // Council Bluffs, Iowa, and this is what it kept landing on.
+  if (f.isAutoCityOnly && (windowCounts?.upcoming === 0 || (settled && events.length === 0))) {
+    f.fallBackToWorldwide();
+  }
 
   const [_selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [openedAt] = useState(Date.now);
@@ -223,7 +232,10 @@ const Events = () => {
         {/* Active filters sit BELOW the band, not inside it. They are unbounded
             — one chip per set dimension — and everything in the band above is
             paid for on every screen of results for the whole session. */}
-        {f.hasActiveFilters && (
+        {/* An automatic city alone gets no chip row: the header already names
+            it and offers "Show worldwide", and the row would disappear above
+            the results whenever that city turns out to be empty. */}
+        {f.hasActiveFilters && !f.isAutoCityOnly && (
           <div className="mb-4">
             <EventActiveFilters
               search={f.search}
@@ -267,6 +279,7 @@ const Events = () => {
             eventsCount={events.length}
             totalCount={totalCount}
             autoLocationLabel={f.autoLocationLabel}
+            emptyAutoCity={f.worldwideBecauseEmpty}
             cities={f.cities}
             onShowWorldwide={() => {
               f.setCities([]);
