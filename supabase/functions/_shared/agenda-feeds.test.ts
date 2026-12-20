@@ -2,7 +2,9 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue,
 } from './agenda-feeds.ts'
+import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
 import type { NormalizedItem } from './source-adapter.ts'
 
@@ -177,4 +179,75 @@ Deno.test('splitFacebookLocation: venue-less and stateless lines', () => {
   assertEquals(splitFacebookLocation('The Westside Local, 1663 Summit St, Kansas City, MO, United States', 'The Westside Local'),
     { country: 'US', region: 'MO', city: 'Kansas City', venueName: 'The Westside Local', address: '1663 Summit St' })
   assertEquals(splitFacebookLocation('Kansas City, United States', undefined), { country: 'US', city: 'Kansas City' })
+})
+
+// Shapes from qmeet.nl (2026-12-20): an events listing paginated with ?page=,
+// detail pages under /in/, and a places directory whose pages publish a
+// LocalBusiness.
+const QMEET_LIST = `
+  <a href="/events/amsterdam">Amsterdam</a>
+  <a href="/in/amsterdam/1639/persona">Persona</a>
+  <a href="/in/amsterdam/1639/persona#top">Persona again</a>
+  <a href="https://www.qmeet.nl/in/utrecht/1702/lady-marmalade">Lady Marmalade</a>
+  <a href="https://other.example/in/x/1/y">Elsewhere</a>
+  <a href="?page=2#eventlist">2</a>`
+
+Deno.test('jsonld_links: same-site detail links matching the pattern, deduped, fragments dropped', () => {
+  assertEquals(listingLinks(QMEET_LIST, 'https://www.qmeet.nl/events/', '^/in/'), [
+    'https://www.qmeet.nl/in/amsterdam/1639/persona',
+    'https://www.qmeet.nl/in/utrecht/1702/lady-marmalade',
+  ])
+  assertEquals(listingPageUrl('https://www.qmeet.nl/events/', 'page', 1), 'https://www.qmeet.nl/events/')
+  assertEquals(listingPageUrl('https://www.qmeet.nl/events/', 'page', 3), 'https://www.qmeet.nl/events/?page=3')
+})
+
+const ld = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
+
+Deno.test('jsonld places: a LocalBusiness page gives one venue; an event venue does not', () => {
+  const place = ld({
+    '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Black Body',
+    address: { '@type': 'PostalAddress', streetAddress: 'Kerkstraat 173', addressLocality: 'Amsterdam', addressCountry: 'NL' },
+    geo: { '@type': 'GeoCoordinates', latitude: 52.3634, longitude: 4.88943 },
+    url: 'http://www.blackbody.nl/', telephone: '020 626 2553', description: 'A shop on Kerkstraat.',
+  })
+  const pageUrl = 'https://www.qmeet.nl/place/amsterdam/black-body'
+  const places = extractJsonLdPlaces(place, pageUrl)
+  assertEquals(places.length, 1)
+  const v = placeToAgendaVenue(places[0], feed('jsonld_links', { default_country: 'NL' }))
+  assertEquals(v.id, `url-${pageUrl}`)
+  assertEquals(v.name, 'Black Body')
+  assertEquals(v.address, 'Kerkstraat 173')
+  assertEquals(v.city, 'Amsterdam')
+  assertEquals(v.country, 'NL')
+  assertEquals(v.website, 'http://www.blackbody.nl/')
+  assertEquals([v.lat, v.lng], [52.3634, 4.88943])
+  const n = normalizeAgendaVenue(v, feed('jsonld_links', { default_country: 'NL' }))
+  assertEquals(n.entityType, 'venue')
+  assertEquals(n.description, 'A shop on Kerkstraat.')
+
+  // An event page: its location Place is the event's venue, not a venue row.
+  const event = ld({
+    '@context': 'https://schema.org', '@type': 'Event', name: 'Persona', startDate: '2099-12-21T20:00:00+01:00',
+    url: 'https://qmeet.nl/in/amsterdam/1639/persona',
+    location: { '@type': 'Place', name: 'Eye Filmmuseum', address: { '@type': 'PostalAddress', streetAddress: 'IJpromenade 1', addressLocality: 'Amsterdam', addressCountry: 'NL' } },
+  })
+  assertEquals(extractJsonLdPlaces(event, 'https://qmeet.nl/in/amsterdam/1639/persona'), [])
+  const evs = extractJsonLdEvents(event, 'https://qmeet.nl/in/amsterdam/1639/persona')
+  assertEquals(evs.length, 1)
+  assertEquals(evs[0].venueName, 'Eye Filmmuseum')
+
+  // A Place that cannot be located is not a venue.
+  assertEquals(extractJsonLdPlaces(ld({ '@type': 'LocalBusiness', name: 'Nowhere' }), pageUrl), [])
+})
+
+Deno.test('tribe: venue names and addresses are entity-decoded (360.ch "/&nbsp;")', () => {
+  const { events, venues } = parseTribePage({
+    events: [{
+      id: 7, status: 'publish', title: 'Run', utc_start_date: '2099-01-10 08:00:00', url: 'https://360.ch/agenda/run/',
+      venue: { id: 9, venue: 'Frontrunners Lausanne /&nbsp;Voqueer', address: 'Quai d&#8217;Ouchy', city: 'Lausanne', country: 'Suisse' },
+    }],
+  }, feed('tribe', { stage_venues: true }))
+  assertEquals(venues[0].name, 'Frontrunners Lausanne / Voqueer')
+  assertEquals(venues[0].address, 'Quai d’Ouchy')
+  assertEquals(events[0].venueName, 'Frontrunners Lausanne / Voqueer')
 })
