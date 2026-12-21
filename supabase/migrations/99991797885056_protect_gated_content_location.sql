@@ -1,5 +1,21 @@
 -- A gated row is publishable only after its location has been made city-level.
 -- Existing rows stay quarantined until an explicit reviewed cleanup.
+-- Acquire all DDL locks together. If one is busy, the subtransaction releases
+-- earlier locks before retrying so concurrent joins keep progressing.
+do $migration_locks$
+begin
+  for attempt in 1..120 loop
+    begin
+      lock table public.events, public.organizations, public.venues in access exclusive mode nowait;
+      return;
+    exception when lock_not_available then
+      if attempt=120 then raise; end if;
+    end;
+    perform pg_sleep(0.20 + random()*0.15);
+  end loop;
+end;
+$migration_locks$;
+
 alter table public.venues alter column address drop not null;
 alter table public.venues add column gated_location_private boolean not null default false;
 alter table public.events add column gated_location_private boolean not null default false;
