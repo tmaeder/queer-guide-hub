@@ -33672,6 +33672,15 @@ export type Database = {
         }[]
       }
       get_broken_marketplace_ids: { Args: never; Returns: string[] }
+      get_catalogue_knowledge_link_page: {
+        Args: { p_after_id?: string; p_after_type?: string; p_limit?: number; p_tag_id: string }
+        Returns: {
+          content_type: string
+          entity_id: string
+          slug: string | null
+          title: string
+        }[]
+      }
       get_catalogue_knowledge_links: {
         Args: { p_limit?: number; p_tag_id: string }
         Returns: {
