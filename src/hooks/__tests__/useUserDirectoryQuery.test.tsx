@@ -144,6 +144,18 @@ describe('useUserDirectoryQuery', () => {
     expect(cols).not.toContain('verified_identity');
   });
 
+  it('face photos only: matches the face result in the avatar URL, and only when asked', async () => {
+    withResults({ data: [], error: null }, { data: [], error: null });
+    run({ facePhotoOnly: true });
+    await waitFor(() => expect(state.calls).toHaveLength(1));
+    const like = state.calls[0].chain.find((s) => s.method === 'like');
+    expect(like?.args).toEqual(['avatar_url', '%qg-face=1%']);
+
+    run({ facePhotoOnly: false });
+    await waitFor(() => expect(state.calls).toHaveLength(2));
+    expect(state.calls[1].chain.some((s) => s.method === 'like')).toBe(false);
+  });
+
   it.each([
     ['newest', 'created_at', false],
     ['oldest', 'created_at', true],
