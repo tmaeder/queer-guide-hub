@@ -32,6 +32,7 @@ import {
   photonSearch as photonSearchRaw,
   photonThrottleMs,
   type PhotonUpstream,
+  photonBatchPaused,
 } from '../_shared/photon-client.ts'
 
 // Batch geocode venues missing city data.
@@ -1438,6 +1439,9 @@ Deno.serve(async (req) => {
       if (auth instanceof Response) return auth
     }
 
+    if (photonBatchPaused()) {
+      return jsonResponse({ success: true, paused: true, reason: 'batch_provider_unavailable' }, 200, req)
+    }
     const body = await req.json().catch(() => ({}))
     const mode = body.mode || 'reverse'
     const batchSize = Math.min(body.batch_size || 25, 50)
