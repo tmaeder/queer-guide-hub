@@ -37,6 +37,7 @@ export default function IntimateDiscovery({
   embedded = false,
   cityIdOverride,
   leading,
+  query,
 }: {
   embedded?: boolean;
   cityIdOverride?: string;
@@ -44,6 +45,8 @@ export default function IntimateDiscovery({
    *  also shows in the loading, error and not-opted-in states, so the reader
    *  can always switch back to everyone. */
   leading?: ReactNode;
+  /** Narrow the list by name (the /search box). */
+  query?: string;
 }) {
   const { data: me, isLoading } = useMyIntimateProfile();
   const {
@@ -149,10 +152,12 @@ export default function IntimateDiscovery({
 
   // Hide profiles the user has already passed on — keep liked ones visible
   // (status shifts to "Liked" / "Matched") so feedback stays anchored.
-  const visibleCards = useMemo(
-    () => (cards ?? []).filter((c) => !passedSet.has(c.user_id)),
-    [cards, passedSet],
-  );
+  const visibleCards = useMemo(() => {
+    const q = query?.trim().toLowerCase();
+    return (cards ?? []).filter(
+      (c) => !passedSet.has(c.user_id) && (!q || (c.display_name ?? '').toLowerCase().includes(q)),
+    );
+  }, [cards, passedSet, query]);
 
   const seekingHanky = me?.dating_prefs?.seeking?.hanky;
   // Hanky matches per card: what you look for (saved + filter) and what you wear.
