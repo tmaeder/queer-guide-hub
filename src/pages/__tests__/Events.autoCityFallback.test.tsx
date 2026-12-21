@@ -19,6 +19,7 @@ const state = vi.hoisted(() => ({
   requests: [] as Array<{ filters: { cities?: string[] } } | null>,
   feedEvents: [] as unknown[],
   scopedEvents: [] as unknown[],
+  worldwideLoading: false,
 }));
 
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
@@ -26,10 +27,11 @@ vi.mock('@/hooks/useEvents', () => ({
   useEventsFeed: (request: { filters: { cities?: string[] } } | null) => {
     state.requests.push(request);
     const scoped = (request?.filters.cities ?? []).length > 0;
+    const pending = !scoped && state.worldwideLoading;
     return {
-      events: scoped ? state.scopedEvents : state.feedEvents,
-      loading: false,
-      settled: true,
+      events: pending ? [] : scoped ? state.scopedEvents : state.feedEvents,
+      loading: pending,
+      settled: !pending,
       loadingMore: false,
       error: null,
       refetch: vi.fn(),
@@ -46,6 +48,18 @@ vi.mock('@/hooks/useEventWindowCounts', () => ({
   }),
 }));
 vi.mock('@/hooks/useMeta', () => ({ useMeta: vi.fn() }));
+vi.mock('@/hooks/useObservanceIndex', () => ({
+  useObservancesIndex: () => ({
+    data: [
+      {
+        id: 'o1',
+        slug: 'lgbt-history-month',
+        name: 'LGBT+ History Month',
+        starts: new Date().toISOString().slice(0, 10),
+      },
+    ],
+  }),
+}));
 vi.mock('@/hooks/useVisitorLocation', () => ({
   useVisitorLocation: () => ({ location: { city: state.city }, loading: false }),
 }));
@@ -81,6 +95,7 @@ describe('Events — empty automatic city', () => {
     state.requests = [];
     state.feedEvents = [];
     state.scopedEvents = [];
+    state.worldwideLoading = false;
   });
 
   it('shows every city with a note, and never the empty "near" header', () => {
@@ -95,6 +110,16 @@ describe('Events — empty automatic city', () => {
     state.upcoming = undefined;
     renderAt('/events');
     expect(state.requests.at(-1)?.filters.cities ?? []).toEqual([]);
+  });
+
+  it('does not show the awareness-day chips while the worldwide list is still loading', () => {
+    // Latching on the empty city's page put the chips under the loading
+    // skeleton, ~2000px down, and they jumped up when the results replaced it
+    // (PageSpeed CLS 0.082 on /events).
+    state.worldwideLoading = true;
+    renderAt('/events');
+    expect(state.requests.at(-1)?.filters.cities ?? []).toEqual([]);
+    expect(screen.queryByRole('group', { name: /Awareness day/i })).toBeNull();
   });
 
   it('keeps a city the reader asked for, even when it is empty', () => {

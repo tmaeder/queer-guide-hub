@@ -58,6 +58,12 @@ export interface MarketplaceFiltersInput {
 // content_rating tiers derived in migration 20260608210000.
 export const SFW_RATINGS = ['sfw', 'suggestive'];
 
+export async function resolveMarketplaceOccasionSlug(slug: string): Promise<string> {
+  if (!slug.startsWith('occ-')) return slug;
+  const { data } = await supabase.rpc('resolve_tag_slug', { p_slug: slug }).maybeSingle();
+  return data?.slug ?? slug;
+}
+
 export function useMarketplace() {
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [total, setTotal] = useState(0);
@@ -100,11 +106,12 @@ export function useMarketplace() {
         filters?.tags &&
         filters.tags.length > 0
       ) {
+        const tagSlugs = await Promise.all(filters.tags.map(resolveMarketplaceOccasionSlug));
         const { data: tagRows } = await supabase
           .from('unified_tag_assignments')
           .select('entity_id, unified_tags!inner(slug)')
           .eq('entity_type', 'marketplace_listing')
-          .in('unified_tags.slug', filters.tags)
+          .in('unified_tags.slug', tagSlugs)
           .limit(5000);
         const ids = (tagRows ?? []).map((r) => r.entity_id as string);
         tagFilteredIds = Array.from(new Set(ids));

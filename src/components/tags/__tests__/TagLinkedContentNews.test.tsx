@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 vi.mock('react-i18next', () => ({
@@ -13,7 +13,35 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+const { fetchNextPage } = vi.hoisted(() => ({ fetchNextPage: vi.fn() }));
+
 vi.mock('@/hooks/useTagContent', () => ({
+  useCatalogueKnowledgeLinkPages: (_tagId: string, enabled: boolean) => ({
+    hasNextPage: enabled,
+    fetchNextPage,
+    data: enabled
+      ? {
+          pages: [
+            {
+              links: [
+                {
+                  entity_id: 'g1',
+                  content_type: 'guide',
+                  slug: 'pride-travel',
+                  title: 'Pride travel guide',
+                },
+                {
+                  entity_id: 'g2',
+                  content_type: 'guide',
+                  slug: 'festival-guide',
+                  title: 'Festival guide',
+                },
+              ],
+            },
+          ],
+        }
+      : undefined,
+  }),
   useCatalogueKnowledgeLinks: () => ({
     data: [
       {
@@ -34,6 +62,20 @@ vi.mock('@/hooks/useTagContent', () => ({
         slug: 'pride-march',
         title: 'Pride march draws record crowd',
       },
+      {
+        entity_id: 'c1',
+        content_type: 'competition',
+        slug: 'drag-series/rpdr-us',
+        title: 'Drag Race',
+      },
+      {
+        entity_id: 'e1',
+        content_type: 'competition_edition',
+        slug: 'drag-series/us-2',
+        title: 'Drag Race season two',
+      },
+      { entity_id: 'post1', content_type: 'community_post', slug: null, title: 'Community notes' },
+      { entity_id: 'trip1', content_type: 'trip', slug: null, title: 'Public trip itinerary' },
     ],
   }),
   useTagContent: () => ({
@@ -103,5 +145,48 @@ describe('TagLinkedContent — news handoff', () => {
       '/p/pride-history',
     );
     expect(screen.getAllByRole('link', { name: /Pride march draws record crowd/ })).toHaveLength(1);
+  });
+
+  it('routes linked competitions, seasons, posts, and trips to supported pages', () => {
+    render(
+      <MemoryRouter>
+        <TagLinkedContent tagId="t1" tagName="Pride" tagSlug="pride" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Drag Race' })).toHaveAttribute(
+      'href',
+      '/competitions/drag-series?competition=rpdr-us',
+    );
+    expect(screen.getByRole('link', { name: 'Drag Race season two' })).toHaveAttribute(
+      'href',
+      '/competitions/drag-series?season=us-2',
+    );
+    expect(screen.getByRole('link', { name: 'Community notes' })).toHaveAttribute(
+      'href',
+      '/posts/post1',
+    );
+    expect(screen.getByRole('link', { name: 'Public trip itinerary' })).toHaveAttribute(
+      'href',
+      '/trips/trip1',
+    );
+  });
+
+  it('loads catalogue links beyond the preview and requests another page', () => {
+    render(
+      <MemoryRouter>
+        <TagLinkedContent tagId="t1" tagName="Pride" tagSlug="pride" />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('link', { name: 'Festival guide' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(screen.getByRole('link', { name: 'Festival guide' })).toHaveAttribute(
+      'href',
+      '/guides/festival-guide',
+    );
+    expect(screen.getAllByRole('link', { name: 'Pride travel guide' })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(fetchNextPage).toHaveBeenCalledOnce();
   });
 });
