@@ -15,13 +15,15 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useTurnstile } from '@/hooks/useTurnstile';
 import { useSignupFunnel } from '@/hooks/useSignupFunnel';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { OAuthButtons } from './OAuthButtons';
+import { OAUTH_ENABLED, OAuthButtons } from './OAuthButtons';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
 interface Props {
   onBack: () => void;
   /** Where to send the user after onboarding, forwarded from ?redirect=. */
   redirectTo?: string;
+  /** Called right before signUp, so Auth can tell the new session from an old one. */
+  onSubmitStart?: () => void;
 }
 
 const MIN_PASSWORD_LEN = 8;
@@ -48,7 +50,7 @@ const STEP_FIELD: Record<Step, 'email' | 'password' | 'consent'> = {
  * already notified to onAuthStateChange — the old EmailVerificationScreen was
  * unreachable by construction and the user was simply bounced to "/".
  */
-export default function Signup({ onBack, redirectTo }: Props) {
+export default function Signup({ onBack, redirectTo, onSubmitStart }: Props) {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { signUp } = useAuth();
@@ -151,6 +153,7 @@ export default function Signup({ onBack, redirectTo }: Props) {
 
     setSubmitError(null);
     const now = new Date().toISOString();
+    onSubmitStart?.();
     // Only the consent timestamps. display_name is derived by the trigger
     // (passing an email-derived one makes it look deliberate), username and
     // avatar are minted there too, and signup_provider comes from
@@ -317,7 +320,7 @@ export default function Signup({ onBack, redirectTo }: Props) {
 
       <CardContent>
         <div className="flex flex-col gap-6">
-          {step === 'email' && (
+          {OAUTH_ENABLED && step === 'email' && (
             <>
               <OAuthButtons onError={setSubmitError} />
               <div className="flex items-center gap-4" role="separator">

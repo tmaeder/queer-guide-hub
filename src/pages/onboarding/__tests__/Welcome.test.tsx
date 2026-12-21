@@ -93,6 +93,22 @@ describe('Welcome — profile step', () => {
 });
 
 describe('Welcome — finishing', () => {
+  it('personalize hand-off counts as finishing and keeps ?redirect=', async () => {
+    // It used to navigate away mid-flow: onboarding_completed_at was never
+    // stamped and the destination was dropped for "/".
+    renderAt('/onboarding/welcome?redirect=%2Ftravel');
+    fireEvent.click(screen.getByTestId('next')); // profile -> passkey
+    fireEvent.click(await screen.findByTestId('next')); // passkey -> personalize
+    fireEvent.click(await screen.findByText('Open personalization'));
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith('/onboarding/search?redirect=%2Ftravel', {
+        replace: true,
+      }),
+    );
+    expect(mockUpdateProfile.mock.calls.at(-1)![0]).toHaveProperty('onboarding_completed_at');
+  });
+
   it('stamps onboarding_completed_at when SKIPPED', async () => {
     // A skipped onboarding is a finished one. Recording only completions
     // would re-show this flow on every OAuth return, forever.

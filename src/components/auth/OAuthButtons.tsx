@@ -14,6 +14,13 @@ interface Props {
 // Google is intentionally not offered: the provider is not enabled in Supabase
 // Auth, so the button would only ever error ("provider is not enabled").
 // Re-add it here once the Google OAuth client is configured in the dashboard.
+//
+// Apple is hidden for the same reason: Supabase answers
+// "Unsupported provider: missing OAuth secret" and no Apple identity has ever
+// been created (measured 2026-12-21). Flip this once the Services ID and the
+// client-secret JWT (expires every 6 months) are set in Supabase Auth.
+export const OAUTH_ENABLED = false;
+
 export function OAuthButtons({ onError }: Props) {
   const { signInWithOAuth } = useAuth();
   const { emit } = useSignupFunnel();
