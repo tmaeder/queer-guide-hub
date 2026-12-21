@@ -37,6 +37,8 @@
 -- cities holds one row per (name, country) and cannot represent a same-name
 -- twin (Hammond LA vs Hammond IN). With a state, the state must resolve
 -- through geo_subdivisions to the city's own region_code (or its parent).
+-- name_keys hold spaces where city_name_key keeps hyphens ('sachsen anhalt'
+-- vs 'sachsen-anhalt'), hence the translate().
 -- Without one, only countries where same-name towns are rare are accepted.
 -- ponytail: hardcoded namesake-prone country list; move to a countries column
 -- if it ever needs editing.
@@ -54,7 +56,7 @@ as $f$
     where nullif(btrim(p_state), '') is not null and g.country_code = c.cc
       and (upper(btrim(p_state)) = split_part(g.code, '-', 2)
            or upper(btrim(p_state)) = g.code
-           or public.city_name_key(p_state) = any (g.name_keys))
+           or translate(public.city_name_key(p_state), '-', ' ') = any (g.name_keys))
   )
   select case
     when nullif(btrim(p_state), '') is null
