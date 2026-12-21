@@ -6,18 +6,18 @@ create role service_role;
 create schema api_private;
 create schema extensions;
 create extension pg_trgm with schema extensions;
-create table public.countries(id uuid primary key,code text);
-create table public.cities(id uuid primary key,name text,name_en text,country_id uuid,duplicate_of_id uuid);
-create table public.events(id uuid primary key,city text,city_id uuid,country_id uuid);
-create table public.venues(id uuid primary key,city text,city_id uuid,country_id uuid);
-create table public.organizations(id uuid primary key,city_id uuid,country_id uuid);
+create table public.countries(id uuid primary key,code text,name text);
+create table public.cities(id uuid primary key,name text,name_en text,country_id uuid,duplicate_of_id uuid,region_code text);
+create table public.events(id uuid primary key,city text,city_id uuid,country_id uuid,safety_gated boolean);
+create table public.venues(id uuid primary key,city text,city_id uuid,country_id uuid,safety_gated boolean);
+create table public.organizations(id uuid primary key,city_id uuid,country_id uuid,safety_gated boolean);
 create table public.marketplace_brands(id uuid primary key,organization_id uuid);
 \ir ../../migrations/99991797877734_canonical_geonames_places.sql
 
 insert into public.geonames_places values
  (2657896,'Zürich','Zurich',array['Zuerich'],'CH','ZH',47.37,8.54,421878);
-insert into public.countries values ('00000000-0000-0000-0000-000000000001','CH');
-insert into public.cities values ('00000000-0000-0000-0000-000000000002','Zürich','Zurich','00000000-0000-0000-0000-000000000001',null);
+insert into public.countries values ('00000000-0000-0000-0000-000000000001','CH','Switzerland');
+insert into public.cities values ('00000000-0000-0000-0000-000000000002','Zürich','Zurich','00000000-0000-0000-0000-000000000001',null,'ZH');
 
 do $$
 declare
@@ -30,10 +30,13 @@ begin
   assert not public.bind_city_geonames(city,'Zürich',2657896);
   assert not public.bind_city_geonames(city,'Changed name',2657896,true);
   assert public.bind_city_geonames(city,'Zürich',2657896,true);
+  assert exists(select 1 from public.search_bound_geonames_cities('Zuerich') where id=city and name='Zurich');
   insert into public.events(id,city,city_id) values(event,'Zuerich',city);
   assert (select city_raw from public.events where id=event)='Zuerich';
   assert (select e.city from public.events e where e.id=event)='Zurich';
   assert (select city_place_id from public.events where id=event)=2657896;
+  update public.events set country_id=null where id=event;
+  assert (select country_id from public.events where id=event)='00000000-0000-0000-0000-000000000001';
   insert into public.events(id,city) values(unlinked,'Zurich');
   assert not public.apply_canonical_content_city('events',unlinked,null,city);
   assert public.apply_canonical_content_city('events',unlinked,null,city,true);

@@ -16,6 +16,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { listFromWhere } from '@/hooks/usePageFetchers';
 import { useAddressResolver } from '@/hooks/useAddressResolver';
+import { supabase } from '@/integrations/supabase/client';
+import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'sonner';
 import { CityCodeBadges } from '@/components/admin/CityCodeBadges';
 import { cityCodesFromRow, cityCodesText } from '@/lib/cityCodes';
@@ -51,6 +53,10 @@ export function CityAutocompleteField({
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [placeMatches, setPlaceMatches] = useState<{ query: string; rows: CityOption[] } | null>(
+    null,
+  );
+  const debouncedSearch = useDebounce(search.trim(), 250);
   const { resolveAddress } = useAddressResolver();
 
   const countryIdField = field.relatedFields?.country_id;
@@ -96,6 +102,31 @@ export function CityAutocompleteField({
 
     fetchCities();
   }, [currentCountryId]);
+
+  useEffect(() => {
+    if (!open || debouncedSearch.length < 2) return;
+    let cancelled = false;
+    void supabase
+      .rpc('search_bound_geonames_cities', {
+        p_query: debouncedSearch,
+        ...(currentCountryId ? { p_country_id: currentCountryId } : {}),
+      })
+      .then(({ data }) => {
+        if (!cancelled) setPlaceMatches({ query: debouncedSearch, rows: data ?? [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, debouncedSearch, currentCountryId]);
+
+  const matches =
+    placeMatches?.query === search.trim()
+      ? placeMatches.rows.filter((row) => !currentCountryId || row.country_id === currentCountryId)
+      : [];
+  const options = [
+    ...matches,
+    ...cities.filter((city) => !matches.some((match) => match.id === city.id)),
+  ];
 
   // The country option list is capped by the API. Resolve an existing FK
   // independently so a linked city beyond that first page still has a label.
@@ -207,7 +238,7 @@ export function CityAutocompleteField({
   const exactMatch = search
     ? cities.some((c) => c.name.toLowerCase() === search.toLowerCase())
     : true;
-  const showCreate = search.trim() !== '' && !exactMatch;
+  const showCreate = search.trim() !== '' && !exactMatch && matches.length === 0;
 
   return (
     <FieldWrapper field={field} error={error}>
@@ -259,9 +290,10 @@ export function CityAutocompleteField({
             <CommandList>
               <CommandEmpty>No cities found.</CommandEmpty>
               <CommandGroup>
-                {cities.map((city) => (
+                {options.map((city) => (
                   <CommandItem
                     key={city.id}
+                    keywords={matches.some((match) => match.id === city.id) ? [search] : undefined}
                     // Codes make "US-ME" searchable; the id keeps same-name
                     // twins from sharing one cmdk value.
                     value={[

@@ -45,6 +45,8 @@ declare
   payload jsonb := to_jsonb(new);
   city_name text;
   place_id integer;
+  canonical_country_id uuid;
+  country_name text;
   canonical_city_id uuid;
 begin
   if tg_table_name='marketplace_brands' then
@@ -53,8 +55,9 @@ begin
     canonical_city_id := new.city_id;
   end if;
 
-  select c.geonames_id,coalesce(nullif(c.name_en,''),c.name) into place_id,city_name
-  from public.cities c where c.id=canonical_city_id and c.duplicate_of_id is null;
+  select c.geonames_id,coalesce(nullif(c.name_en,''),c.name),c.country_id,k.name
+  into place_id,city_name,canonical_country_id,country_name
+  from public.cities c join public.countries k on k.id=c.country_id where c.id=canonical_city_id and c.duplicate_of_id is null;
   new.city_place_id := place_id;
 
   if payload ? 'city_raw' then
@@ -66,19 +69,27 @@ begin
     end if;
   end if;
 
-  if place_id is not null and payload ? 'city' then
-    new := jsonb_populate_record(new,jsonb_build_object('city',city_name));
+  if place_id is not null then
+    if payload ? 'city' then
+      new := jsonb_populate_record(new,jsonb_build_object('city',city_name));
+    end if;
+    if payload ? 'country_id' then
+      new := jsonb_populate_record(new,jsonb_build_object('country_id',canonical_country_id));
+    end if;
+    if payload ? 'country' then
+      new := jsonb_populate_record(new,jsonb_build_object('country',country_name));
+    end if;
   end if;
 
   return new;
 end;
 $$;
 
-create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city,city_place_id
+create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city,city_place_id,country_id
   on public.events for each row execute function api_private.sync_content_geonames_place();
-create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city,city_place_id
+create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city,city_place_id,country_id
   on public.venues for each row execute function api_private.sync_content_geonames_place();
-create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city_place_id
+create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of city_id,city_place_id,country_id
   on public.organizations for each row execute function api_private.sync_content_geonames_place();
 create trigger zzzzzzzzzzzz_content_geonames_place before insert or update of organization_id,city_place_id
   on public.marketplace_brands for each row execute function api_private.sync_content_geonames_place();
@@ -150,7 +161,8 @@ begin
   select * into strict place from public.cities
     where id=p_city_id and geonames_id is not null and duplicate_of_id is null;
   execute format('update public.%I set city_id=$1,country_id=$2
-    where id=$3 and city_id is not distinct from $4 and (country_id is null or country_id=$2)',p_table)
+    where id=$3 and city_id is not distinct from $4 and (country_id is null or country_id=$2)
+      and safety_gated is not true',p_table)
     using place.id,place.country_id,p_record_id,p_previous_city_id;
   get diagnostics changed = row_count;
   return changed=1;
@@ -159,3 +171,19 @@ $$;
 revoke all on function public.apply_canonical_content_city(text,uuid,uuid,uuid,boolean)
   from public,anon,authenticated;
 grant execute on function public.apply_canonical_content_city(text,uuid,uuid,uuid,boolean) to service_role;
+
+create function public.search_bound_geonames_cities(p_query text,p_country_id uuid default null)
+returns table(id uuid,name text,country_id uuid,country_name text,country_code text,region_code text)
+language sql stable set search_path='' as $$
+  select c.id,coalesce(nullif(c.name_en,''),c.name),c.country_id,k.name,k.code,c.region_code
+  from public.cities c join public.geonames_places g on g.id=c.geonames_id
+  join public.countries k on k.id=c.country_id
+  where char_length(btrim(p_query)) between 2 and 100 and c.duplicate_of_id is null
+    and (p_country_id is null or c.country_id=p_country_id)
+    and (api_private.geonames_alias_keys(array[g.name,g.ascii_name]||g.alternate_names) @> array[lower(btrim(p_query))]
+      or lower(g.ascii_name) like replace(replace(btrim(lower(p_query)),'%',chr(92)||'%'),'_',chr(92)||'_')||'%')
+  order by (lower(g.ascii_name)=lower(btrim(p_query))) desc,g.population desc,g.id
+  limit 20;
+$$;
+revoke all on function public.search_bound_geonames_cities(text,uuid) from public,anon;
+grant execute on function public.search_bound_geonames_cities(text,uuid) to authenticated;
