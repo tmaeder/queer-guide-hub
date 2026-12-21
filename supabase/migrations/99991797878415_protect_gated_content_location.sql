@@ -130,6 +130,70 @@ create policy events_hide_pending_gated_location on public.events as restrictive
 create policy organizations_hide_pending_gated_location on public.organizations as restrictive for select to anon,authenticated
   using (safety_gated is not true or gated_location_private or api_private.gated_legacy_read_is_safe(to_jsonb(organizations)));
 
+-- The signed-in map RPC runs as owner and needs the same location guard as RLS.
+CREATE OR REPLACE FUNCTION public.nearby_map_points(p_lat double precision, p_lng double precision, p_radius_km double precision DEFAULT 3, p_per_type integer DEFAULT 40)
+ RETURNS TABLE(kind text, id uuid, slug text, name text, latitude double precision, longitude double precision)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  with b as (
+    select
+      (p_lat - r / 111.0)::numeric as min_lat,
+      (p_lat + r / 111.0)::numeric as max_lat,
+      (p_lng - r / (111.0 * greatest(cos(radians(p_lat)), 0.01)))::numeric as min_lng,
+      (p_lng + r / (111.0 * greatest(cos(radians(p_lat)), 0.01)))::numeric as max_lng,
+      least(greatest(coalesce(p_per_type, 40), 1), 100) as n,
+      (select auth.uid()) is not null as signed_in
+    from (select least(greatest(coalesce(p_radius_km, 3), 0.1), 25)::double precision as r) rr
+    where p_lat between -90 and 90 and p_lng between -180 and 180
+  ),
+  v as (
+    select 'venue'::text, v.id, v.slug, v.name, v.latitude::double precision, v.longitude::double precision
+      from public.venues v, b
+     where v.latitude between b.min_lat and b.max_lat
+       and v.longitude between b.min_lng and b.max_lng
+       and (not v.safety_gated or (b.signed_in and (v.gated_location_private
+         or api_private.gated_legacy_read_is_safe(to_jsonb(v)))))
+       and (b.signed_in or v.category is distinct from 'cruising')
+     limit (select n from b)
+  ),
+  e as (
+    select 'event'::text, e.id, e.slug, e.title, e.latitude::double precision, e.longitude::double precision
+      from public.events e, b
+     where e.latitude between b.min_lat and b.max_lat
+       and e.longitude between b.min_lng and b.max_lng
+       and (not e.safety_gated or (b.signed_in and (e.gated_location_private
+         or api_private.gated_legacy_read_is_safe(to_jsonb(e)))))
+       and e.status = 'active'
+       and (e.end_date >= now() or (e.end_date is null and e.start_date >= now() - interval '12 hours'))
+     limit (select n from b)
+  )
+  select * from v
+  union all
+  select * from e
+$function$;
+
+create or replace function public.listing_owner_snapshot(p_type text, p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v_row jsonb; v_values jsonb; v_fields text[];
+begin
+  v_fields := public.listing_owner_fields(p_type);
+  execute format('select to_jsonb(t) from public.%I t where id = $1', p_type) into v_row using p_id;
+  if v_row is null or v_row->>'duplicate_of_id' is not null or v_row->>'archived_at' is not null
+     or coalesce(v_row->>'status','active') not in ('active','published')
+     or (p_type in ('organizations','marketplace_listings') and coalesce(v_row->>'status','active')<>'active') then
+    raise exception 'Listing unavailable' using errcode = 'P0002';
+  end if;
+  select jsonb_object_agg(key, value) into v_values from jsonb_each(v_row) where key = any(v_fields);
+  if (v_row->>'safety_gated')::boolean is true and v_values ? 'address' then
+    v_values := jsonb_set(v_values,'{address}','null'::jsonb);
+  end if;
+  return jsonb_build_object('name',coalesce(v_row->>'name',v_row->>'title'),
+    'slug',v_row->>'slug','values',v_values,'updated_at',v_row->>'updated_at');
+end;
+$$;
+
 create function public.preview_gated_location_cleanup(p_table text,p_after uuid default null,p_limit integer default 1000)
 returns table(id uuid,fingerprint text) language plpgsql stable set search_path='' as $$
 begin
