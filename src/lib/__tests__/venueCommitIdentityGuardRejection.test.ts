@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Guards 99991797840245: a venue the identity guard refuses ("Matching content
+ * Guards 99991797845783: a venue the identity guard refuses ("Matching content
  * already exists") is an expected rejection, not a stage failure. Logged as a
  * failure, three such cohorts in a row auto-paused venue_ingestion_queue
  * (2026-12-20) and venue imports stopped. Comment lines are stripped so the
@@ -19,7 +19,7 @@ const sql = code(
   readFileSync(
     join(
       root,
-      'supabase/migrations/99991797840245_venue_commit_identity_guard_expected_rejection.sql',
+      'supabase/migrations/99991797845783_venue_commit_identity_guard_expected_rejection.sql',
     ),
     'utf8',
   ),
