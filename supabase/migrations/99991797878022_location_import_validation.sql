@@ -17,14 +17,26 @@ create policy content_import_findings_worker on public.content_import_findings f
 
 create function api_private.repair_import_text(p_text text)
 returns text language plpgsql immutable strict set search_path='' as $$
-declare value text := p_text; repaired text;
+declare
+  value text := p_text;
+  repaired text;
+  part text[];
+  continuation text := '[ -¿€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]';
+  broken_utf8 text := '([Â-ß]'||continuation||'|[à-ï]'||continuation||'{2}|[ð-ô]'||continuation||'{3})';
 begin
   for attempt in 1..2 loop
     exit when value !~ '[ÃÂâðï]';
     begin
       repaired := convert_from(convert_to(value,'WIN1252'),'UTF8');
     exception when character_not_in_repertoire or untranslatable_character then
-      return value;
+      repaired := value;
+      for part in select distinct matches from regexp_matches(value,broken_utf8,'g') as matches loop
+        begin
+          repaired := replace(repaired,part[1],convert_from(convert_to(part[1],'WIN1252'),'UTF8'));
+        exception when character_not_in_repertoire or untranslatable_character then
+          continue;
+        end;
+      end loop;
     end;
     exit when repaired=value;
     value := repaired;

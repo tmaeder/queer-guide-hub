@@ -32,6 +32,7 @@ declare
 begin
   assert api_private.repair_import_text('SoirÃ©e FPÃ–')='Soirée FPÖ';
   assert api_private.repair_import_text('Zürich')='Zürich';
+  assert api_private.repair_import_text('SoirÃ©e mit Zürcher Gästen 🎵')='Soirée mit Zürcher Gästen 🎵';
   insert into public.ingestion_staging values
     (staging,'{"name":"ZZ QA UI Example"}','events','event','pending',null);
   assert (select disposition from public.ingestion_staging where id=staging)='rejected';
