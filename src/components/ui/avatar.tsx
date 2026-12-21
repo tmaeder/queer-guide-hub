@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { avatarLabels } from '@/lib/avatarLabels';
+import { useAvatarVisibility } from '@/hooks/useAvatarVisibility';
 
 type Status = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -25,41 +27,73 @@ const Avatar = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanEl
 Avatar.displayName = 'Avatar';
 
 /** Same contract as Radix Avatar: the <img> only mounts once it has loaded. */
+const PlainAvatarImage = React.forwardRef<
+  HTMLImageElement,
+  React.ImgHTMLAttributes<HTMLImageElement>
+>(({ className, src, alt = '', referrerPolicy, crossOrigin, ...props }, ref) => {
+  const { status, setStatus } = React.useContext(AvatarContext);
+
+  React.useLayoutEffect(() => {
+    if (!src) {
+      setStatus('error');
+      return;
+    }
+    let active = true;
+    const img = new window.Image();
+    setStatus('loading');
+    img.onload = () => active && setStatus('loaded');
+    img.onerror = () => active && setStatus('error');
+    if (referrerPolicy) img.referrerPolicy = referrerPolicy;
+    if (crossOrigin != null) img.crossOrigin = crossOrigin;
+    img.src = src;
+    return () => {
+      active = false;
+    };
+  }, [src, referrerPolicy, crossOrigin, setStatus]);
+
+  if (status !== 'loaded') return null;
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt={alt}
+      referrerPolicy={referrerPolicy}
+      crossOrigin={crossOrigin}
+      className={cn('aspect-square h-full w-full object-cover', className)}
+      {...props}
+    />
+  );
+});
+PlainAvatarImage.displayName = 'PlainAvatarImage';
+
+/**
+ * A photo carrying a content label (src/lib/avatarLabels.ts): hidden or blurred
+ * per the viewer's moderation settings. Hidden falls through to the fallback.
+ */
+const LabelledAvatarImage = React.forwardRef<
+  HTMLImageElement,
+  React.ImgHTMLAttributes<HTMLImageElement>
+>(({ src, className, ...props }, ref) => {
+  const visibility = useAvatarVisibility(src);
+  return (
+    <PlainAvatarImage
+      ref={ref}
+      src={visibility === 'hide' ? undefined : src}
+      className={cn(visibility === 'blur' && 'scale-110 blur-md', className)}
+      {...props}
+    />
+  );
+});
+LabelledAvatarImage.displayName = 'LabelledAvatarImage';
+
+/** Unlabelled photos (nearly all) never load the viewer's moderation prefs. */
 const AvatarImage = React.forwardRef<HTMLImageElement, React.ImgHTMLAttributes<HTMLImageElement>>(
-  ({ className, src, alt = '', referrerPolicy, crossOrigin, ...props }, ref) => {
-    const { status, setStatus } = React.useContext(AvatarContext);
-
-    React.useLayoutEffect(() => {
-      if (!src) {
-        setStatus('error');
-        return;
-      }
-      let active = true;
-      const img = new window.Image();
-      setStatus('loading');
-      img.onload = () => active && setStatus('loaded');
-      img.onerror = () => active && setStatus('error');
-      if (referrerPolicy) img.referrerPolicy = referrerPolicy;
-      if (crossOrigin != null) img.crossOrigin = crossOrigin;
-      img.src = src;
-      return () => {
-        active = false;
-      };
-    }, [src, referrerPolicy, crossOrigin, setStatus]);
-
-    if (status !== 'loaded') return null;
-    return (
-      <img
-        ref={ref}
-        src={src}
-        alt={alt}
-        referrerPolicy={referrerPolicy}
-        crossOrigin={crossOrigin}
-        className={cn('aspect-square h-full w-full object-cover', className)}
-        {...props}
-      />
-    );
-  },
+  (props, ref) =>
+    avatarLabels(props.src).length > 0 ? (
+      <LabelledAvatarImage ref={ref} {...props} />
+    ) : (
+      <PlainAvatarImage ref={ref} {...props} />
+    ),
 );
 AvatarImage.displayName = 'AvatarImage';
 

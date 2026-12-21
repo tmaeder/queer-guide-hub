@@ -5435,9 +5435,7 @@
         "reset": "Repor",
         "change": "Alterar foto",
         "editCurrent": "Editar foto atual",
-        "loadFailed": "Não foi possível carregar a foto atual. Tenta novamente.",
-        "explicitWarning": "Esta foto parece explícita. Sua foto de perfil aparece em todos os lugares onde você aparece no Queer Guide. Usar mesmo assim?",
-        "explicitUseAnyway": "Usar mesmo assim"
+        "loadFailed": "Não foi possível carregar a foto atual. Tenta novamente."
       },
       "create": {
         "style": "Estilo",
