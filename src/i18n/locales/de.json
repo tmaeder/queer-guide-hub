@@ -469,7 +469,9 @@
     "share": "Teilen",
     "showMore": "Mehr anzeigen",
     "saving": "Wird gespeichert",
-    "filters": "Filter"
+    "filters": "Filter",
+    "stepOf": "Schritt {{n}} von {{total}}",
+    "notSet": "Nicht angegeben"
   },
   "navigation": {
     "home": "Startseite",
@@ -1939,8 +1941,19 @@
     "continue": "Weiter zu Queer Guide",
     "skip": "Erstmal überspringen",
     "steps": {
-      "profile": "[DE] Your handle",
-      "profileDesc": "[DE] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "Dein Name",
+      "profileDesc": "[DE] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "Wähle einen Benutzernamen und füge ein Foto hinzu oder behalte, was wir dir zugewiesen haben.",
+      "identity": "Identität",
+      "identityDesc": "Geschlecht, Orientierung und Flaggen. Teile, was du willst; du bestimmst, wer es sieht.",
+      "body": "Körper & mehr",
+      "bodyDesc": "Optionale Angaben für dein Profil.",
+      "dating": "Dating & 18+",
+      "datingDesc": "Schalte Dating und intime Funktionen ein oder lass sie aus.",
+      "passkey": "Sicherer Zugang",
+      "passkeyDesc": "Richte einen Passkey ein, um dich schneller und ohne Passwort anzumelden.",
+      "vibes": "Deine Vibes",
+      "vibesDesc": "Wonach du suchst, damit die Suche es zuerst zeigt."
     },
     "profileBlurb": "Wähle deinen Benutzernamen und dein Bild. Ein Handle und ein Avatar sind schon vorgeschlagen.",
     "passkeyFallback": "Stattdessen ein Passwort festlegen",
@@ -1948,7 +1961,36 @@
     "passkeyRequiredBlurb": "So meldest du dich bei deinem neuen Konto an. Es dauert nur ein paar Sekunden.",
     "passkeyWhy1": "Entsperren mit Gesicht, Fingerabdruck oder Geräte-PIN",
     "passkeyWhy2": "Nichts zu merken, nichts zu phishen oder zu leaken",
-    "passkeyWhy3": "Synchronisiert über deine Geräte mit deinem Passwortmanager"
+    "passkeyWhy3": "Synchronisiert über deine Geräte mit deinem Passwortmanager",
+    "detailSaveFailed": "Nicht gespeichert",
+    "finish": "Zu Queer Guide",
+    "next": "Weiter",
+    "profilePhotoBlurb": "Wähle deinen Benutzernamen und füge ein Profilfoto hinzu. Bis dahin behältst du den Avatar, den wir ausgesucht haben.",
+    "identityTitle": "Wie identifizierst du dich?",
+    "bodyTitle": "Über deinen Körper",
+    "datingTitle": "Dating nutzen?",
+    "identityBlurb": "Wie du dich beschreibst. Beantworte, was du möchtest; jedes Feld ist optional und du entscheidest, wer es sieht.",
+    "bodyBlurb": "Optional. Privat, solange du „Auf meinem Profil zeigen“ nicht einschaltest.",
+    "datingBlurb": "Standardmäßig aus. Schalte es ein, um anderen Mitgliedern gezeigt zu werden, die ebenfalls zugestimmt haben; du kannst es jederzeit ausschalten.",
+    "moreInSettings": "Weitere Fragen findest du in den",
+    "settingsLink": "Einstellungen",
+    "vibesTitle": "Worauf stehst du?",
+    "vibesBlurb": "Wähle ein paar aus. Suche und Empfehlungen zeigen diese zuerst. Wird beim Antippen gespeichert.",
+    "vibesMore": "Heimatstadt und Sprachen findest du in den",
+    "tierVisitor": "Besucher:in",
+    "tierVisitorTaglineProgress": "Du startest als Besucher:in. Vervollständige dein Profil und trage etwas bei, um Entdecker:in, Bewohner:in und Guardian zu werden.",
+    "search": {
+      "title": "Deine Suche anpassen",
+      "progress": "Schritt {{n}} von {{total}}",
+      "skip": "Überspringen",
+      "vibes": "Wähle bis zu 5 Vibes, die beschreiben, wonach du meistens suchst.",
+      "next": "Weiter",
+      "city": "Was ist deine Heimatstadt?",
+      "back": "Zurück",
+      "languages": "In welchen Sprachen sollen wir suchen?",
+      "saving": "Wird gespeichert…",
+      "finish": "Fertig"
+    }
   },
   "sos": {
     "button": "SOS",

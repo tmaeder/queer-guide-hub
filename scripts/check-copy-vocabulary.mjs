@@ -69,6 +69,8 @@ const EXEMPT = {
   'venues.leaderboard.widget.label': 'marketing-verbs',
   'venues.leaderboard.widget.titleGlobal': 'marketing-verbs',
   'venues.leaderboard.widget.anon': 'marketing-verbs',
+  // Explorer is a trust-tier NAME in the onboarding welcome.
+  'onboarding.tierVisitorTaglineProgress': 'marketing-verbs',
   // A literal achievement unlock, not "unlock your potential".
   'venues.achievementToast.unlocked': 'marketing-verbs',
   // "Discover" is the PRODUCT NAME of the /trips/discover route.
