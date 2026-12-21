@@ -64,11 +64,6 @@ export default function ProfessionDetail() {
   const navigate = useLocalizedNavigate();
   const [professionData, setProfessionData] = useState<ProfessionData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Narrowed server-side to this profession. The hook matches it as a substring
-  // SUPERSET, because `profession` holds a comma-separated list; the exact
-  // comma-token comparison in the effect below still decides what renders.
-  // Without it the query fetched the whole table and hit PostgREST's hard
-  // 1000-row cap, so professions late in the alphabet lost people silently.
   const decodedProfession = professionName ? decodeURIComponent(professionName) : undefined;
   const {
     data: personalities,
@@ -103,18 +98,10 @@ export default function ProfessionDetail() {
       return;
     }
     if (!personalities || !decodedProfession) return;
-    const filtered = (personalities as Array<{ profession?: string | null }>).filter(
-      (p) =>
-        p.profession &&
-        p.profession
-          .split(',')
-          .map((prof: string) => prof.trim().toLowerCase())
-          .includes(decodedProfession.toLowerCase()),
-    ) as Record<string, unknown>[];
     setProfessionData({
       name: decodedProfession,
-      personalities: filtered,
-      totalCount: filtered.length,
+      personalities,
+      totalCount: personalities.length,
     });
   }, [professionName, decodedProfession, personalities, queryError]);
 

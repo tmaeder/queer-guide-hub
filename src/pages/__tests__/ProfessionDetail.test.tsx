@@ -1,8 +1,8 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
 const navigate = vi.fn();
@@ -46,6 +46,11 @@ function renderAt(path: string) {
 }
 
 describe('ProfessionDetail', () => {
+  beforeEach(() => {
+    stub.personalities.data = [];
+    stub.canonical.data = null;
+  });
+
   it('renders without crashing', () => {
     const { container } = renderAt('/professions/writer');
     expect(container).toBeTruthy();
@@ -55,5 +60,14 @@ describe('ProfessionDetail', () => {
     navigate.mockClear();
     renderAt('/professions/Writer');
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('renders a canonical member with a more specific recorded profession', async () => {
+    stub.personalities.data = [
+      { id: '1', name: 'Example Journalist', profession: 'Freelance Journalist' },
+    ];
+    renderAt('/professions/Journalist');
+    expect(await screen.findByRole('link', { name: /Example Journalist/ })).toBeInTheDocument();
+    expect(screen.getByText('Freelance Journalist')).toBeInTheDocument();
   });
 });

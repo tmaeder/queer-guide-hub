@@ -87,25 +87,17 @@ export async function fetchCountryNameById(id: string): Promise<string | null> {
  *    people. Filtering by visibility alone does not fix this: that is still
  *    1,612 rows, over the cap.
  *
- * The profession match now happens server-side as a SUPERSET (`ilike %name%`),
- * with ProfessionDetail keeping its exact comma-token comparison on top — the
- * column holds comma-separated lists, so a substring match over-selects and the
- * caller narrows. That keeps a single profession's result far under the cap.
+ * The directory query matches exact occupation labels, approved aliases, and
+ * explicitly assigned canonical roles before applying the public result limit.
  */
 export function usePersonalitiesByProfession(profession?: string) {
   return useQuery({
     queryKey: ['personalities-with-profession', profession ?? null],
     staleTime: STALE,
     queryFn: async () => {
-      let q = supabase
-        .from('personalities')
-        .select('*')
-        .not('profession', 'is', null)
-        .is('duplicate_of_id', null)
-        .eq('visibility', 'public')
-        .eq('is_adult', false);
-      if (profession) q = q.ilike('profession', `%${profession}%`);
-      const { data, error } = await q.order('name').limit(1000);
+      const { data, error } = await supabase.rpc('get_public_profession_people', {
+        p_profession: profession,
+      });
       if (error) throw error;
       return data ?? [];
     },
