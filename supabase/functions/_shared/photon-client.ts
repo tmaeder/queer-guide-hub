@@ -18,7 +18,7 @@ import { getServiceClient } from './supabase-client.ts'
 import { trimTrailingSlashes } from './trim-trailing-slashes.ts'
 
 export type PhotonUpstream = 'self' | 'komoot'
-type PhotonMode = 'komoot' | 'shadow' | 'primary'
+type PhotonMode = 'komoot' | 'shadow' | 'primary' | 'retired'
 export type PhotonEndpoint = 'api' | 'reverse'
 
 export interface PhotonFeature {
@@ -84,11 +84,15 @@ function legacyBase(get: (k: string) => string | undefined): string | null {
   return null
 }
 
+export function photonBatchPaused(): boolean {
+  return getEnv('PHOTON_MODE')?.trim().toLowerCase() === 'retired'
+}
+
 export function photonConfigFrom(get: (k: string) => string | undefined): PhotonConfig {
   const primaryUrl = get('PHOTON_PRIMARY_URL')?.trim() ? trimTrailingSlashes(get('PHOTON_PRIMARY_URL')!.trim()) : null
   const rawMode = get('PHOTON_MODE')?.trim().toLowerCase()
   const mode: PhotonMode =
-    primaryUrl && (rawMode === 'shadow' || rawMode === 'primary') ? rawMode : 'komoot'
+    rawMode === 'retired' ? 'retired' : primaryUrl && (rawMode === 'shadow' || rawMode === 'primary') ? rawMode : 'komoot'
   const num = (k: string, d: number) => {
     const n = Number(get(k))
     return Number.isFinite(n) && n >= 0 && get(k) !== undefined && get(k) !== '' ? n : d
@@ -385,6 +389,9 @@ async function shadow(
 
 async function request(endpoint: PhotonEndpoint, params: URLSearchParams, caller: string, signal?: AbortSignal): Promise<PhotonResult> {
   const cfg = photonConfigFrom(getEnv)
+  if (cfg.mode === 'retired') {
+    return { ok: false, status: 0, data: null, upstream: 'komoot', fallback: false, ms: 0, reason: 'batch_provider_unavailable' }
+  }
   if (cfg.mode === 'primary' && (await selfAllowed())) {
     const r = await call(cfg, 'self', endpoint, params, cfg.primaryTimeoutMs, signal)
     if (r.ok || !retriable(r) || signal?.aborted) {
@@ -438,7 +445,7 @@ export function photonProbe(
   params: Record<string, string>,
 ): Promise<PhotonResult> | null {
   const cfg = photonConfigFrom(getEnv)
-  if (upstream === 'self' && !cfg.primaryUrl) return null
+  if (cfg.mode === 'retired' || (upstream === 'self' && !cfg.primaryUrl)) return null
   const timeout = upstream === 'self' ? cfg.primaryTimeoutMs * 4 : cfg.fallbackTimeoutMs
   return call(cfg, upstream, endpoint, new URLSearchParams(params), timeout, undefined)
 }
