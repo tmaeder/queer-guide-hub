@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Link, useSearchParams } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const state = vi.hoisted(() => ({ updateProfile: vi.fn(), navigate: vi.fn(), onClose: vi.fn() }));
 vi.mock('@/components/profile/settings/DatingMatchingEditor', () => ({
@@ -132,12 +133,19 @@ function Editor() {
   );
 }
 
+let queryClient: QueryClient;
+
 function renderAt(path = '/user/u1?edit=profile') {
+  // The editor reads the query client to invalidate ['avatar-decor'] on save,
+  // so every render needs the provider the real app always supplies.
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Editor />
-      <Link to="/user/u1?edit=privacy">Open privacy</Link>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <Editor />
+        <Link to="/user/u1?edit=privacy">Open privacy</Link>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -256,6 +264,42 @@ describe('Settings workspace', () => {
     expect(payload).not.toHaveProperty('website');
     expect(payload).not.toHaveProperty('age_range');
     expect(screen.getByRole('status')).toHaveTextContent('Profile changes saved');
+  });
+
+  it('drops the cached avatar decor after a successful save', async () => {
+    vi.useFakeTimers();
+    renderAt('/user/u1?edit=profile');
+    // identity_flags and privacy_settings.decorate_avatar both feed the ring
+    // and the hanky pin, whose query holds a 5-minute staleTime.
+    queryClient.setQueryData(['avatar-decor', 'u1', 'u1'], { flagIds: ['bi'], hanky: [] });
+    expect(queryClient.getQueryState(['avatar-decor', 'u1', 'u1'])?.isInvalidated).toBe(false);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Bio' }), {
+      target: { value: 'My updated bio' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+
+    expect(state.updateProfile).toHaveBeenCalledTimes(1);
+    expect(queryClient.getQueryState(['avatar-decor', 'u1', 'u1'])?.isInvalidated).toBe(true);
+  });
+
+  it('keeps the cached avatar decor when the save fails', async () => {
+    vi.useFakeTimers();
+    state.updateProfile.mockResolvedValue({ error: 'nope', errorKind: 'other' });
+    renderAt('/user/u1?edit=profile');
+    queryClient.setQueryData(['avatar-decor', 'u1', 'u1'], { flagIds: ['bi'], hanky: [] });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Bio' }), {
+      target: { value: 'My updated bio' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+
+    expect(state.updateProfile).toHaveBeenCalledTimes(1);
+    expect(queryClient.getQueryState(['avatar-decor', 'u1', 'u1'])?.isInvalidated).toBe(false);
   });
 
   it('shows that a security switch was saved', async () => {
