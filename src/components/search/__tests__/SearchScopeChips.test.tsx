@@ -47,3 +47,21 @@ describe('SearchScopeChips', () => {
     expect(screen.queryByRole('button', { name: /History/ })).not.toBeInTheDocument();
   });
 });
+
+describe('SearchScopeChips extra chip', () => {
+  it('renders the extra chip after All and deactivates All while it is active', () => {
+    const onClick = vi.fn();
+    render(
+      <SearchScopeChips
+        activeScope={null}
+        onScopeChange={() => {}}
+        extra={{ label: 'Members', active: true, onClick }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+    const members = screen.getByRole('button', { name: 'Members' });
+    expect(members).toHaveAttribute('aria-pressed', 'true');
+    members.click();
+    expect(onClick).toHaveBeenCalled();
+  });
+});
