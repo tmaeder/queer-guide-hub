@@ -1,3 +1,4 @@
+import { INTEREST_ICONS } from '@/lib/intimate/optionIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
@@ -196,6 +197,7 @@ export const UserDirectoryFilters = ({
               <InlineMultiSelect
                 label="Interests"
                 values={commonInterests}
+                icons={INTEREST_ICONS}
                 selected={filters.interests}
                 onChange={(v) => set('interests', v)}
                 format={asIs}

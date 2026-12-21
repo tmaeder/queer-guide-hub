@@ -98,7 +98,7 @@ export function FacetRail({
       {show('price') && <PriceFacet filters={filters} stats={stats} onChange={onChange} />}
 
       {(show('free') || show('featured')) && (
-        <div className="flex flex-col gap-4">
+        <div data-facet-group className="flex flex-col gap-4">
           {show('free') && (
             <Toggle
               label={t('search.filter.freeOnly', 'Free only')}
@@ -154,7 +154,7 @@ export function FacetRail({
       />
 
       {show('category') && clusters.length > 0 && (
-        <fieldset className="flex min-w-0 flex-col gap-2">
+        <fieldset data-facet-group className="flex min-w-0 flex-col gap-2">
           <legend className="mb-2 text-sm font-bold">{t('search.filter.topics', 'Topics')}</legend>
           {clusters.map((c) => (
             <CheckRow
@@ -258,7 +258,7 @@ function FacetList({
   const countOf = new Map(all.map(([v, c]) => [v.toLowerCase(), c]));
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-1">
+    <fieldset data-facet-group className="flex min-w-0 flex-col gap-1">
       <legend className="mb-2 text-sm font-bold">{title}</legend>
       {all.length >= SEARCHABLE_FROM && (
         <div className="relative mb-2">
@@ -369,7 +369,7 @@ function PriceFacet({
       maximumFractionDigits: 0,
     }).format(n);
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset data-facet-group className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 flex w-full items-center justify-between text-sm font-bold">
         {t('search.filter.price', 'Price')}
         {filters.priceRange && (
@@ -460,7 +460,7 @@ function DateFacet({
     a[0].toDateString() === current[0].toDateString() &&
     a[1].toDateString() === current[1].toDateString();
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset data-facet-group className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-sm font-bold">{t('search.filter.dates', 'Dates')}</legend>
       <div className="flex flex-wrap gap-1">
         {datePresets().map((p) => {
