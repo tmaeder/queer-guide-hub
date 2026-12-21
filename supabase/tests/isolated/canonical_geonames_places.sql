@@ -37,7 +37,9 @@ begin
   assert (select city_place_id from public.events where id=event)=2657896;
   update public.events set country_id=null where id=event;
   assert (select country_id from public.events where id=event)='00000000-0000-0000-0000-000000000001';
-  insert into public.events(id,city) values(unlinked,'Zurich');
+  insert into public.events(id,city,country_id) values(unlinked,'Zuerich','00000000-0000-0000-0000-000000000001');
+  assert exists(select 1 from public.preview_canonical_content_cities('events') r
+    where r.id=unlinked and r.city_id=city and r.method='alias');
   assert not public.apply_canonical_content_city('events',unlinked,null,city);
   assert public.apply_canonical_content_city('events',unlinked,null,city,true);
   assert (select city_place_id from public.events where id=unlinked)=2657896;

@@ -155,11 +155,19 @@ declare
   changed integer;
 begin
   if p_apply is distinct from true then return false; end if;
-  if p_table is null or p_table not in ('events','venues','organizations') then
+  if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then
     raise exception 'Unknown location table';
   end if;
   select * into strict place from public.cities
     where id=p_city_id and geonames_id is not null and duplicate_of_id is null;
+  if p_table='marketplace_brands' then
+    update public.marketplace_brands b set city_place_id=place.geonames_id
+    from public.organizations o
+    where b.id=p_record_id and b.organization_id=o.id and o.safety_gated is not true
+      and o.city_id=p_previous_city_id and o.city_id=place.id
+      and b.city_place_id is distinct from place.geonames_id;
+    return found;
+  end if;
   execute format('update public.%I set city_id=$1,country_id=$2
     where id=$3 and city_id is not distinct from $4 and (country_id is null or country_id=$2)
       and safety_gated is not true',p_table)
@@ -187,3 +195,50 @@ language sql stable set search_path='' as $$
 $$;
 revoke all on function public.search_bound_geonames_cities(text,uuid) from public,anon;
 grant execute on function public.search_bound_geonames_cities(text,uuid) to authenticated;
+
+-- Preview content links after reviewing and binding the city catalogue.
+create function public.preview_canonical_content_cities(p_table text,p_after uuid default null,p_limit integer default 100)
+returns table(id uuid,previous_city_id uuid,city_id uuid,city_place_id integer,method text)
+language plpgsql stable set search_path='' as $$
+begin
+  if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then
+    raise exception 'Unknown content table';
+  end if;
+  if p_table='marketplace_brands' then
+    return query
+      select b.id,o.city_id,c.id,c.geonames_id,'organization'::text
+      from public.marketplace_brands b join public.organizations o on o.id=b.organization_id
+      join public.cities c on c.id=o.city_id and c.duplicate_of_id is null
+      where o.safety_gated is not true and c.geonames_id is not null
+        and b.city_place_id is distinct from c.geonames_id and (p_after is null or b.id>p_after)
+      order by b.id limit greatest(1,least(coalesce(p_limit,100),500));
+    return;
+  end if;
+  return query execute format(
+    'with batch as materialized (
+       select t.id,t.city_id,t.country_id,t.city_place_id,nullif(btrim(to_jsonb(t)->>''city''),'''') as raw_city
+       from public.%I t where t.safety_gated is not true and ($1 is null or t.id>$1)
+       order by t.id limit $2
+     )
+     select b.id,b.city_id,c.id,c.geonames_id,''linked''::text
+     from batch b join public.cities c on c.id=b.city_id
+     where c.geonames_id is not null and c.duplicate_of_id is null
+       and b.city_place_id is distinct from c.geonames_id
+     union all
+     select b.id,b.city_id,c.id,c.geonames_id,
+       case when lower(b.raw_city)=any(array[lower(c.name),lower(c.name_en),lower(g.ascii_name)])
+            then ''exact'' else ''alias'' end
+     from batch b join public.cities c on c.country_id=b.country_id and c.duplicate_of_id is null
+     join public.geonames_places g on g.id=c.geonames_id
+     where b.city_id is null and b.raw_city is not null and (
+       lower(b.raw_city)=any(array[lower(c.name),lower(c.name_en),lower(g.ascii_name)]) or
+       api_private.geonames_alias_keys(g.alternate_names) @> array[lower(b.raw_city)])
+     union all
+     select b.id,null::uuid,null::uuid,null::integer,''cursor''
+     from (select batch.id from batch order by batch.id desc limit 1) b
+     order by 1,5',p_table)
+    using p_after,greatest(1,least(coalesce(p_limit,100),500));
+end;
+$$;
+revoke all on function public.preview_canonical_content_cities(text,uuid,integer) from public,anon,authenticated;
+grant execute on function public.preview_canonical_content_cities(text,uuid,integer) to service_role;

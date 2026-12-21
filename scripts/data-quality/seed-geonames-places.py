@@ -3,9 +3,13 @@ import argparse
 import csv
 import io
 import json
+import os
 import re
 import subprocess
 import zipfile
+from itertools import batched
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from pathlib import Path
 
 COLUMNS = ("id", "name", "ascii_name", "alternate_names", "country_code",
@@ -56,12 +60,52 @@ commit;
     subprocess.run(["psql", "-X", "-v", "ON_ERROR_STOP=1"], input=sql, text=True, check=True)
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def apply_supabase(report):
+    base = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not key or not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co", base):
+        raise SystemExit("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for the hosted project")
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal",
+    }
+    opener = build_opener(NoRedirect)
+    imported = 0
+    with report.open(encoding="utf-8", newline="") as data:
+        for batch in batched(csv.DictReader(data), 500):
+            for row in batch:
+                for column in ("id", "population"):
+                    row[column] = int(row[column])
+                for column in ("latitude", "longitude"):
+                    row[column] = float(row[column])
+                row["alternate_names"] = json.loads(row["alternate_names"])
+            request = Request(base + "/rest/v1/geonames_places?on_conflict=id",
+                              data=json.dumps(batch).encode("utf-8"), headers=headers)
+            try:
+                with opener.open(request, timeout=30):
+                    imported += len(batch)
+            except HTTPError as error:
+                raise SystemExit(f"Seed stopped after {imported} rows with HTTP {error.code}") from None
+    return imported
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--report", required=True, type=Path)
-    parser.add_argument("--apply", action="store_true")
+    apply_mode = parser.add_mutually_exclusive_group()
+    apply_mode.add_argument("--apply", action="store_true")
+    apply_mode.add_argument("--apply-supabase", action="store_true")
     args = parser.parse_args()
     print(f"{write_report(args.archive, args.report)} eligible GeoNames places")
     if args.apply:
         apply(args.report)
+    if args.apply_supabase:
+        print(f"{apply_supabase(args.report)} GeoNames places upserted")
