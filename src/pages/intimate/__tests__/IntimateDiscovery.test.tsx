@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expectNoNestedInteractive } from '@/test/test-utils';
 
@@ -124,6 +124,27 @@ describe('IntimateDiscovery', () => {
     expect(screen.queryByRole('button', { name: /Lio/ })).toBeNull();
     expect(screen.getByText('Match')).toBeInTheDocument();
     expectNoNestedInteractive(container);
+  });
+
+  it('Face photos keeps only people whose photo the photo check found a face in', () => {
+    const photo = 'https://img.queer.guide/avatars/p.webp';
+    state.cards = [
+      card('a', 'Sam', { avatar_url: `${photo}#qg-face=1` }),
+      card('b', 'Kai', { avatar_url: `${photo}#qg-face=0` }),
+      card('c', 'Lio', { avatar_url: photo }),
+    ];
+    renderPage();
+    expect(screen.getByText('3 people')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Face photos' }));
+    expect(screen.getByRole('button', { name: 'Face photos' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('1 person')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sam' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Kai' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Lio' })).toBeNull();
   });
 
   it('marks members active in the last half hour', () => {
