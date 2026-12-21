@@ -33,61 +33,36 @@ export function isDeadLink(status: LinkStatus): boolean {
 const DEFAULT_UA = 'QueerGuide-LinkChecker/1.0 (+https://queer.guide/about)'
 
 /**
- * Probe a URL. HEAD first; when HEAD is blocked/ambiguous (many servers reject
- * HEAD with 403/405), fall back to GET to confirm aliveness. Network failures
- * are 'timeout' (transient), not dead. Only an explicit 404/410 yields 'broken'.
+ * Use HEAD where supported. Retry with GET only for method-not-allowed.
+ * Access blocks and rate limits end the probe immediately.
  */
 export async function probeLink(
   url: string,
   opts: { timeoutMs?: number; ua?: string; fetchImpl?: typeof fetch } = {},
 ): Promise<LinkStatus> {
-  const timeoutMs = opts.timeoutMs ?? 8_000
-  const ua = opts.ua ?? DEFAULT_UA
-  const doFetch = opts.fetchImpl ?? fetch
-
   try {
     assertPublicHttpUrl(url)
   } catch {
     return 'unsafe'
   }
 
-  const attempt = async (method: 'HEAD' | 'GET'): Promise<LinkStatus> => {
-    const controller = new AbortController()
-    const tid = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const resp = await doFetch(url, {
-        method,
-        redirect: 'manual',
-        signal: controller.signal,
-        headers: { 'User-Agent': ua },
-      })
-      return classifyHttpStatus(resp.status)
-    } finally {
-      clearTimeout(tid)
-    }
+  const doFetch = opts.fetchImpl ?? fetch
+  const signal = AbortSignal.timeout(opts.timeoutMs ?? 8_000)
+  const attempt = async (method: 'HEAD' | 'GET'): Promise<number> => {
+    const response = await doFetch(url, {
+      method,
+      redirect: 'manual',
+      signal,
+      headers: { 'User-Agent': opts.ua ?? DEFAULT_UA },
+    })
+    await response.body?.cancel()
+    return response.status
   }
 
   try {
-    const head = await attempt('HEAD')
-    if (head === 'blocked' || head === 'unknown') {
-      // HEAD was rejected/ambiguous — confirm with a real GET.
-      try {
-        return await attempt('GET')
-      } catch {
-        return head // GET threw → keep HEAD's (non-dead) classification
-      }
-    }
-    return head
-  } catch (e) {
-    const msg = (e as Error).message || ''
-    if (msg.includes('abort') || msg.includes('signal')) return 'timeout'
-    // Connection error on HEAD — could be HEAD-hostile or transient. Try GET once.
-    try {
-      return await attempt('GET')
-    } catch (e2) {
-      const m2 = (e2 as Error).message || ''
-      if (m2.includes('abort') || m2.includes('signal')) return 'timeout'
-      return 'timeout' // transient network failure — never auto-dead
-    }
+    const status = await attempt('HEAD')
+    return classifyHttpStatus(status === 405 ? await attempt('GET') : status)
+  } catch {
+    return 'timeout'
   }
 }
