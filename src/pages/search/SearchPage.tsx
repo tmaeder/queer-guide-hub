@@ -435,7 +435,7 @@ export default function SearchPage() {
 
   return (
     <div className="relative">
-      <PageContainer className="relative">
+      <PageContainer className="relative pt-4 md:pt-6">
         {/* ── Query ─────────────────────────────────────────────────── */}
         <header className="flex flex-col gap-2 pb-2">
           <h1 className="sr-only">{t('search.resultsTitle', 'Search')}</h1>
@@ -592,19 +592,20 @@ export default function SearchPage() {
                     )}
                     {config.filters.includes('geo') && !geoActive && (
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         className="shrink-0 gap-2"
                         onClick={nearMe}
                         disabled={geo === 'locating'}
                         aria-label={t('search.nearMe', 'Near me')}
+                        title={t('search.nearMe', 'Near me')}
                       >
                         {geo === 'locating' ? (
                           <TrackLoader size={16} />
                         ) : (
                           <Navigation className="h-4 w-4" />
                         )}
-                        <span className="hidden sm:inline">{t('search.nearMe', 'Near me')}</span>
+                        <span className="hidden xl:inline">{t('search.nearMe', 'Near me')}</span>
                       </Button>
                     )}
                     {geo === 'denied' && (
@@ -655,7 +656,7 @@ export default function SearchPage() {
                         onLoad={(qs) => setSearchParams(new URLSearchParams(qs))}
                       />
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={openAsk}
                         className="gap-2"

@@ -72,16 +72,12 @@ export function FacetRail({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-          {t('search.filters', 'Filters')}
-        </h2>
-        {hasAny && (
-          <Button variant="ghost" size="sm" onClick={onClearAll}>
-            {t('search.clearAll', 'Clear all')}
-          </Button>
-        )}
-      </div>
+      <h2 className="sr-only">{t('search.filters', 'Filters')}</h2>
+      {hasAny && (
+        <Button variant="ghost" size="sm" className="self-start" onClick={onClearAll}>
+          {t('search.clearAll', 'Clear all')}
+        </Button>
+      )}
 
       {show('geo') && (
         <FacetList
