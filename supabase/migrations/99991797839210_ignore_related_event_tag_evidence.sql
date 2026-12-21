@@ -2,6 +2,7 @@ do $patch$
 declare
   target regprocedure;
   definition text;
+  code_definition text;
   marker constant text:='location more events in ';
   anchor constant text:=$old$coalesce(p_description,'')$old$;
   replacement constant text:=$new$coalesce(
@@ -14,7 +15,8 @@ begin
     'public.entity_tag_candidates(text,text,text,text)'::regprocedure
   ] loop
     definition:=pg_get_functiondef(target);
-    if strpos(definition,anchor)=0 or strpos(definition,marker)>0 then
+    code_definition:=regexp_replace(pg_get_functiondef(target),'--[^'||chr(10)||']*','','g');
+    if strpos(code_definition,anchor)=0 or strpos(code_definition,marker)>0 then
       raise exception 'Event tag description definition changed for %',target;
     end if;
     execute replace(definition,anchor,replacement);
