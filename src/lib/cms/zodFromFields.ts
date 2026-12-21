@@ -18,6 +18,7 @@ function baseSchemaForType(type: FieldType): ZodTypeAny {
     case 'select':
     case 'city_autocomplete':
     case 'country_autocomplete':
+    case 'subdivision_select':
       return z.string();
     // 'tags' belongs here, not with the string cases: TagsField emits an array
     // and every tags column is text[]. Grouping it above made

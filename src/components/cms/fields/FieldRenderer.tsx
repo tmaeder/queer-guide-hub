@@ -22,6 +22,7 @@ import { JsonField } from './JsonField';
 import { SocialLinksField } from './SocialLinksField';
 import { CityAutocompleteField } from './CityAutocompleteField';
 import { CountryAutocompleteField } from './CountryAutocompleteField';
+import { SubdivisionSelectField } from './SubdivisionSelectField';
 import { UnifiedTagAutocompleteField } from './UnifiedTagAutocompleteField';
 import { VenueAutocompleteField } from './VenueAutocompleteField';
 import { ProfessionAutocompleteField } from './ProfessionAutocompleteField';
@@ -65,6 +66,7 @@ const FIELD_COMPONENTS: Record<string, React.ComponentType<FieldProps>> = {
   social_links: SocialLinksField,
   city_autocomplete: CityAutocompleteField,
   country_autocomplete: CountryAutocompleteField,
+  subdivision_select: SubdivisionSelectField,
   unified_tag: UnifiedTagAutocompleteField,
   venue_autocomplete: VenueAutocompleteField,
   profession_autocomplete: ProfessionAutocompleteField,

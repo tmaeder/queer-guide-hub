@@ -159,7 +159,6 @@ export const eventFields: FieldConfig[] = [
       country: 'country',
     },
   },
-  { name: 'state', label: 'State', type: 'text', group: 'location' },
   {
     name: 'country',
     label: 'Country',
@@ -171,7 +170,17 @@ export const eventFields: FieldConfig[] = [
       country_id: 'country_id',
       city: 'city',
       city_id: 'city_id',
+      state: 'state',
     },
+  },
+  {
+    // Only the first-level subdivisions of the chosen country; a stored value
+    // not on the list is kept and shown as its own option.
+    name: 'state',
+    label: 'State',
+    type: 'subdivision_select',
+    group: 'location',
+    relatedFields: { country_id: 'country_id' },
   },
   {
     name: 'latitude',

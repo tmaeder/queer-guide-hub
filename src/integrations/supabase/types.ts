@@ -4632,6 +4632,38 @@ export type Database = {
           },
         ]
       }
+      country_subdivisions: {
+        Row: {
+          code: string
+          country_id: string
+          name: string
+          source: string
+          type: string | null
+        }
+        Insert: {
+          code: string
+          country_id: string
+          name: string
+          source?: string
+          type?: string | null
+        }
+        Update: {
+          code?: string
+          country_id?: string
+          name?: string
+          source?: string
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "country_subdivisions_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crawl_jobs: {
         Row: {
           created_at: string

@@ -45,6 +45,7 @@ function schemaForField(field: FieldConfig): ZodTypeAny {
     case 'datetime':
     case 'city_autocomplete':
     case 'country_autocomplete':
+    case 'subdivision_select':
     case 'venue_autocomplete':
     case 'profession_autocomplete':
     case 'location':

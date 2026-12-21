@@ -6,7 +6,7 @@ import { CountryAutocomplete, type Country } from '@/components/ui/country-autoc
 /**
  * Country autocomplete field for the CMS.
  * Wraps CountryAutocomplete and auto-sets country_id FK via setFields.
- * Clears city/city_id only when the country id genuinely changes to a
+ * Clears city/city_id (and state, when mapped) only when the country id genuinely changes to a
  * different non-null country. Skips clearing on null (dropdown open / blur
  * reconciliation) or when the id is unchanged — fixes the "city cleared on
  * country dropdown open" bug.
@@ -47,6 +47,8 @@ export function CountryAutocompleteField({
       if (changedToDifferentCountry) {
         if (map.city) updates[map.city] = '';
         if (map.city_id) updates[map.city_id] = null;
+        // A state belongs to the old country, so it goes with the city.
+        if (map.state) updates[map.state] = null;
       }
 
       prevCountryIdRef.current = nextId;
@@ -70,7 +72,9 @@ export function CountryAutocompleteField({
         required={field.required}
         disabled={disabled}
         error={!!error}
-        ariaDescribedBy={error ? `${field.name}-error` : field.helpText ? `${field.name}-help` : undefined}
+        ariaDescribedBy={
+          error ? `${field.name}-error` : field.helpText ? `${field.name}-help` : undefined
+        }
       />
     </FieldWrapper>
   );
