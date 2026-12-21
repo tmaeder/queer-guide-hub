@@ -23,6 +23,8 @@ import { TierUpgradeOverlay } from '@/components/ui/TierUpgradeOverlay';
 import { ProfileSetupStep } from '@/components/onboarding/ProfileSetupStep';
 import { useProfile, type Profile } from '@/hooks/useProfile';
 import { sanitizeRedirect } from '@/lib/authRedirect';
+import { saveAllUnsaved } from '@/lib/unsavedChanges';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
@@ -184,8 +186,20 @@ export default function Welcome() {
     }
 
     // Identity/body/dating autosave on a debounce; flush before leaving.
-    if (isDetailStep(stepId) && editorRef.current && !(await editorRef.current.savePending())) {
-      return;
+    // Identity autosaves on a debounce; body and dating hold drafts behind a
+    // Save button the wizard hides. Save both before moving on, so an answer
+    // given here is never dropped by Continue.
+    if (isDetailStep(stepId)) {
+      if (editorRef.current && !(await editorRef.current.savePending())) return;
+      const error = await saveAllUnsaved();
+      if (error) {
+        toast({
+          title: t('onboarding.detailSaveFailed', 'Not saved'),
+          description: error,
+          variant: 'destructive',
+        });
+        return;
+      }
     }
 
     if (step === steps.length - 1) {
@@ -296,10 +310,22 @@ export default function Welcome() {
           <div className="max-w-2xl">
             <h1 className="mb-2 text-headline font-bold tracking-tight">{steps[step].label}</h1>
             <p className="mb-6 leading-relaxed text-muted-foreground">
-              {t(
-                'onboarding.detailBlurb',
-                'Everything here is optional and saves as you go. You can change it later in Settings.',
-              )}
+              {
+                {
+                  identity: t(
+                    'onboarding.identityBlurb',
+                    'How you describe yourself. Answer what you want; every field is optional and you decide who sees it.',
+                  ),
+                  body: t(
+                    'onboarding.bodyBlurb',
+                    'Optional. Private unless you switch on "Show on my profile".',
+                  ),
+                  dating: t(
+                    'onboarding.datingBlurb',
+                    'Off by default. Switch it on to be shown to other members who opted in; you can turn it off any time.',
+                  ),
+                }[stepId]
+              }
             </p>
             <Suspense fallback={<TrackLoader size={24} />}>
               <ProfileEditor
@@ -307,8 +333,16 @@ export default function Welcome() {
                 section={stepId}
                 editorRef={editorRef}
                 autoFocus={false}
+                essentials
               />
             </Suspense>
+            <p className="mt-6 text-13 text-muted-foreground">
+              {t('onboarding.moreInSettings', 'More questions are in')}{' '}
+              <LocalizedLink to={`/settings/${stepId}`}>
+                {t('onboarding.settingsLink', 'Settings')}
+              </LocalizedLink>
+              .
+            </p>
           </div>
         )}
 

@@ -29,6 +29,8 @@ vi.mock('@/hooks/useProfile', () => ({
 }));
 vi.mock('@/hooks/useSignupFunnel', () => ({ useSignupFunnel: () => ({ emit: mockEmit }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+const mockSaveAll = vi.fn().mockResolvedValue(null);
+vi.mock('@/lib/unsavedChanges', () => ({ saveAllUnsaved: () => mockSaveAll() }));
 
 // Expose the shell's controls so the steps can be driven.
 vi.mock('@/components/ui/StepperShell', () => ({
@@ -96,6 +98,18 @@ describe('Welcome — profile step', () => {
 });
 
 describe('Welcome — finishing', () => {
+  it('saves body/dating drafts on Continue and stays put when that fails', async () => {
+    renderAt();
+    fireEvent.click(screen.getByTestId('next')); // profile -> identity
+    await screen.findByTestId('editor-identity');
+    mockSaveAll.mockResolvedValueOnce('Could not save');
+    fireEvent.click(screen.getByTestId('next'));
+    await waitFor(() => expect(mockSaveAll).toHaveBeenCalled());
+    expect(screen.getByTestId('editor-identity')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('next'));
+    expect(await screen.findByTestId('editor-body')).toBeInTheDocument();
+  });
+
   it('personalize hand-off counts as finishing and keeps ?redirect=', async () => {
     // It used to navigate away mid-flow: onboarding_completed_at was never
     // stamped and the destination was dropped for "/".

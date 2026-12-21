@@ -51,7 +51,8 @@ function SizeChips({
  * can see it only when the owner turns visibility on. Build and height are mirrored
  * into the intimate profile when one exists, so they are edited in one place.
  */
-export function BodyProfileEditor() {
+/** `essentials`: onboarding asks build, measurements and visibility; sizes and the Save button stay in Settings. */
+export function BodyProfileEditor({ essentials = false }: { essentials?: boolean } = {}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -61,24 +62,6 @@ export function BodyProfileEditor() {
   const upsertIntimate = useUpsertIntimateProfile();
   const [draft, setDraft] = useState<BodyProfilePatch>({});
   const dirty = Object.keys(draft).length > 0;
-  useUnsavedChanges(
-    'body-profile',
-    t('settings.sections.body.title', { defaultValue: 'Body & about' }),
-    dirty,
-  );
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex flex-col gap-4 py-4"
-        role="status"
-        aria-label={t('settings.body.loading', { defaultValue: 'Loading body profile' })}
-      >
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-16 w-full rounded-element" />
-      </div>
-    );
-  }
 
   // Until a row exists, start from what the intimate profile already holds.
   const base: BodyProfilePatch = body ?? {
@@ -107,7 +90,9 @@ export function BodyProfileEditor() {
   const blocked = checks.some((c) => c.level === 'error');
   const busy = save.isPending || upsertIntimate.isPending;
 
-  const onSave = async () => {
+  // Resolves to an error message, or null when it saved.
+  const onSave = async (): Promise<string | null> => {
+    if (blocked) return bodyChecks(merged).find((c) => c.level === 'error')?.message ?? null;
     try {
       const { visibility, ...fields } = merged;
       await save.mutateAsync({ ...fields, visibility: visibility ?? 'private' });
@@ -120,14 +105,36 @@ export function BodyProfileEditor() {
       }
       setDraft({});
       toast({ title: t('settings.body.saved', { defaultValue: 'Body & about saved' }) });
+      return null;
     } catch (e) {
       toast({
         title: t('settings.body.saveFailed', { defaultValue: 'Could not save' }),
         description: String(e),
         variant: 'destructive',
       });
+      return String(e);
     }
   };
+
+  useUnsavedChanges(
+    'body-profile',
+    t('settings.sections.body.title', { defaultValue: 'Body & about' }),
+    dirty,
+    onSave,
+  );
+
+  if (isLoading) {
+    return (
+      <div
+        className="flex flex-col gap-4 py-4"
+        role="status"
+        aria-label={t('settings.body.loading', { defaultValue: 'Loading body profile' })}
+      >
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-16 w-full rounded-element" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -228,70 +235,72 @@ export function BodyProfileEditor() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle icon={Shirt}>
-            {t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {t('settings.body.sizes.hint', {
-              defaultValue: 'Used to filter shop listings to your size.',
-            })}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <section
-            aria-label={t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
-            className="flex flex-col gap-6"
-          >
-            <div className="flex flex-col gap-2">
-              <SubHeading>
-                {t('settings.body.sizes.tops', { defaultValue: 'Tops & shirts' })}
-              </SubHeading>
-              <SizeChips value={merged.size_top} onChange={(v) => set({ size_top: v })} />
-            </div>
-            <div className="flex flex-col gap-2">
-              <SubHeading>
-                {t('settings.body.sizes.underwear', { defaultValue: 'Underwear' })}
-              </SubHeading>
-              <SizeChips
-                value={merged.size_underwear}
-                onChange={(v) => set({ size_underwear: v })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:max-w-md">
-              <FlatField
-                label={t('settings.body.sizes.trousers', { defaultValue: 'Trousers' })}
-                htmlFor="body-bottom"
-              >
-                <Input
-                  id="body-bottom"
-                  maxLength={12}
-                  placeholder={t('settings.body.sizes.trousersPlaceholder', {
-                    defaultValue: '32/32 or EU 48',
-                  })}
-                  value={merged.size_bottom ?? ''}
-                  onChange={(e) => set({ size_bottom: e.target.value || null })}
-                  className="rounded-element"
+      {!essentials && (
+        <Card>
+          <CardHeader>
+            <CardTitle icon={Shirt}>
+              {t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {t('settings.body.sizes.hint', {
+                defaultValue: 'Used to filter shop listings to your size.',
+              })}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <section
+              aria-label={t('settings.body.sizes.title', { defaultValue: 'Clothing sizes' })}
+              className="flex flex-col gap-6"
+            >
+              <div className="flex flex-col gap-2">
+                <SubHeading>
+                  {t('settings.body.sizes.tops', { defaultValue: 'Tops & shirts' })}
+                </SubHeading>
+                <SizeChips value={merged.size_top} onChange={(v) => set({ size_top: v })} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <SubHeading>
+                  {t('settings.body.sizes.underwear', { defaultValue: 'Underwear' })}
+                </SubHeading>
+                <SizeChips
+                  value={merged.size_underwear}
+                  onChange={(v) => set({ size_underwear: v })}
                 />
-              </FlatField>
-              <FlatField
-                label={t('settings.body.sizes.shoes', { defaultValue: 'Shoes' })}
-                htmlFor="body-shoe"
-              >
-                <Input
-                  id="body-shoe"
-                  maxLength={12}
-                  placeholder="EU 43"
-                  value={merged.size_shoe ?? ''}
-                  onChange={(e) => set({ size_shoe: e.target.value || null })}
-                  className="rounded-element"
-                />
-              </FlatField>
-            </div>
-          </section>
-        </CardContent>
-      </Card>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:max-w-md">
+                <FlatField
+                  label={t('settings.body.sizes.trousers', { defaultValue: 'Trousers' })}
+                  htmlFor="body-bottom"
+                >
+                  <Input
+                    id="body-bottom"
+                    maxLength={12}
+                    placeholder={t('settings.body.sizes.trousersPlaceholder', {
+                      defaultValue: '32/32 or EU 48',
+                    })}
+                    value={merged.size_bottom ?? ''}
+                    onChange={(e) => set({ size_bottom: e.target.value || null })}
+                    className="rounded-element"
+                  />
+                </FlatField>
+                <FlatField
+                  label={t('settings.body.sizes.shoes', { defaultValue: 'Shoes' })}
+                  htmlFor="body-shoe"
+                >
+                  <Input
+                    id="body-shoe"
+                    maxLength={12}
+                    placeholder="EU 43"
+                    value={merged.size_shoe ?? ''}
+                    onChange={(e) => set({ size_shoe: e.target.value || null })}
+                    className="rounded-element"
+                  />
+                </FlatField>
+              </div>
+            </section>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="flex items-center justify-between gap-4 p-6">
@@ -341,8 +350,12 @@ export function BodyProfileEditor() {
         </section>
       )}
 
-      <div className="flex items-center gap-2">
-        <Button onClick={onSave} disabled={!dirty || busy || blocked} className="rounded-element">
+      <div className={essentials ? 'hidden' : 'flex items-center gap-2'}>
+        <Button
+          onClick={() => void onSave()}
+          disabled={!dirty || busy || blocked}
+          className="rounded-element"
+        >
           {busy ? t('settings.body.saving', { defaultValue: 'Saving…' }) : t('common.save', 'Save')}
         </Button>
       </div>

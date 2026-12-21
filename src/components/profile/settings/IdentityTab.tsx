@@ -167,6 +167,8 @@ interface IdentityTabProps {
   onChange: (field: string, value: string) => void;
   onComingOutChange: (area: keyof ComingOutStatus, value: string) => void;
   onFlagsChange: (flags: string[]) => void;
+  /** Onboarding: identity and flags only. Coming out, relationships and disability stay in Settings. */
+  essentials?: boolean;
 }
 
 function FlagPicker({
@@ -236,6 +238,7 @@ export function IdentityTab({
   onChange,
   onComingOutChange,
   onFlagsChange,
+  essentials = false,
 }: IdentityTabProps) {
   const { t } = useTranslation();
   const optionLabels: Record<string, string> = {
@@ -431,146 +434,158 @@ export function IdentityTab({
           <FlagPicker selected={formData.identity_flags} onChange={onFlagsChange} />
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle icon={DoorOpen}>
-            {t('settings.identity.comingOutTitle', { defaultValue: 'Coming out' })}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {t('settings.identity.comingOutDescription', {
-              defaultValue:
-                'This information is private by default and only visible to people you choose.',
-            })}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <SelectField
-              id="coming_out_family"
-              fieldIcon={icon(Home)}
-              icons={COMING_OUT_ICONS}
-              label={t('settings.identity.comingOutFamily', { defaultValue: 'Family' })}
-              placeholder={notAnswered}
-              value={formData.coming_out_status.family}
-              onChange={(v) => onComingOutChange('family', v)}
-              options={coming_outOptions}
-            />
-            <SelectField
-              id="coming_out_friends"
-              fieldIcon={icon(Users)}
-              icons={COMING_OUT_ICONS}
-              label={t('settings.identity.comingOutFriends', { defaultValue: 'Friends' })}
-              placeholder={notAnswered}
-              value={formData.coming_out_status.friends}
-              onChange={(v) => onComingOutChange('friends', v)}
-              options={coming_outOptions}
-            />
+      {!essentials && (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle icon={DoorOpen}>
+                {t('settings.identity.comingOutTitle', { defaultValue: 'Coming out' })}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {t('settings.identity.comingOutDescription', {
+                  defaultValue:
+                    'This information is private by default and only visible to people you choose.',
+                })}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                <SelectField
+                  id="coming_out_family"
+                  fieldIcon={icon(Home)}
+                  icons={COMING_OUT_ICONS}
+                  label={t('settings.identity.comingOutFamily', { defaultValue: 'Family' })}
+                  placeholder={notAnswered}
+                  value={formData.coming_out_status.family}
+                  onChange={(v) => onComingOutChange('family', v)}
+                  options={coming_outOptions}
+                />
+                <SelectField
+                  id="coming_out_friends"
+                  fieldIcon={icon(Users)}
+                  icons={COMING_OUT_ICONS}
+                  label={t('settings.identity.comingOutFriends', { defaultValue: 'Friends' })}
+                  placeholder={notAnswered}
+                  value={formData.coming_out_status.friends}
+                  onChange={(v) => onComingOutChange('friends', v)}
+                  options={coming_outOptions}
+                />
 
-            <SelectField
-              id="coming_out_work"
-              fieldIcon={icon(Briefcase)}
-              icons={COMING_OUT_ICONS}
-              label={t('settings.identity.comingOutWork', { defaultValue: 'Work or school' })}
-              placeholder={notAnswered}
-              value={formData.coming_out_status.work}
-              onChange={(v) => onComingOutChange('work', v)}
-              options={coming_outOptions}
-            />
-            <SelectField
-              id="coming_out_public"
-              fieldIcon={icon(Globe)}
-              icons={COMING_OUT_ICONS}
-              label={t('settings.identity.comingOutPublic', { defaultValue: 'Public' })}
-              placeholder={notAnswered}
-              value={formData.coming_out_status.public}
-              onChange={(v) => onComingOutChange('public', v)}
-              options={coming_outOptions}
-            />
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle icon={HeartHandshake}>
-            {t('settings.identity.relationshipsTitle', { defaultValue: 'Relationships' })}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            <Trans
-              i18nKey="settings.identity.relationshipsDescription"
-              defaults="Dating and intimacy preferences live in <1>Dating & 18+</1>."
-              components={{
-                1: <LocalizedLink to="/settings/dating" className="underline underline-offset-4" />,
-              }}
-            />
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <SelectField
-              id="current_relationship_status"
-              fieldIcon={icon(Heart)}
-              icons={RELATIONSHIP_STATUS_ICONS}
-              label={t('settings.identity.currentStatus', { defaultValue: 'Current status' })}
-              value={formData.current_relationship_status}
-              onChange={(v) => onChange('current_relationship_status', v)}
-              options={relationship_statusOptions}
-            />
-            <SelectField
-              id="relationship_style"
-              fieldIcon={icon(Network)}
-              icons={RELATIONSHIP_STYLE_ICONS}
-              label={t('settings.identity.relationshipStyle', {
-                defaultValue: 'Relationship style',
-              })}
-              value={formData.relationship_style}
-              onChange={(v) => onChange('relationship_style', v)}
-              options={relationship_styleOptions}
-            />
-            <SelectField
-              id="chosen_family_status"
-              fieldIcon={icon(Users)}
-              label={t('settings.identity.chosenFamily', { defaultValue: 'Chosen family' })}
-              value={formData.chosen_family_status}
-              onChange={(v) => onChange('chosen_family_status', v)}
-              options={chosen_familyOptions}
-            />
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle icon={Accessibility}>
-            {t('settings.identity.disabilityTitle', {
-              defaultValue: 'Disability & neurodivergence',
-            })}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {t('settings.identity.disabilityDescription', {
-              defaultValue: 'Optional. Shown with your identity, under the same Privacy setting.',
-            })}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <SelectField
-              id="disability_status"
-              fieldIcon={icon(Accessibility)}
-              label={t('settings.identity.disability', { defaultValue: 'Disability' })}
-              options={disabilityOptions}
-              value={formData.disability_status}
-              onChange={(v) => onChange('disability_status', v)}
-            />
-            <SelectField
-              id="neurodivergent_status"
-              fieldIcon={icon(Lightbulb)}
-              label={t('settings.identity.neurodivergence', { defaultValue: 'Neurodivergence' })}
-              options={neurodivergenceOptions}
-              value={formData.neurodivergent_status}
-              onChange={(v) => onChange('neurodivergent_status', v)}
-            />
-          </div>
-        </CardContent>
-      </Card>
+                <SelectField
+                  id="coming_out_work"
+                  fieldIcon={icon(Briefcase)}
+                  icons={COMING_OUT_ICONS}
+                  label={t('settings.identity.comingOutWork', { defaultValue: 'Work or school' })}
+                  placeholder={notAnswered}
+                  value={formData.coming_out_status.work}
+                  onChange={(v) => onComingOutChange('work', v)}
+                  options={coming_outOptions}
+                />
+                <SelectField
+                  id="coming_out_public"
+                  fieldIcon={icon(Globe)}
+                  icons={COMING_OUT_ICONS}
+                  label={t('settings.identity.comingOutPublic', { defaultValue: 'Public' })}
+                  placeholder={notAnswered}
+                  value={formData.coming_out_status.public}
+                  onChange={(v) => onComingOutChange('public', v)}
+                  options={coming_outOptions}
+                />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle icon={HeartHandshake}>
+                {t('settings.identity.relationshipsTitle', { defaultValue: 'Relationships' })}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                <Trans
+                  i18nKey="settings.identity.relationshipsDescription"
+                  defaults="Dating and intimacy preferences live in <1>Dating & 18+</1>."
+                  components={{
+                    1: (
+                      <LocalizedLink
+                        to="/settings/dating"
+                        className="underline underline-offset-4"
+                      />
+                    ),
+                  }}
+                />
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <SelectField
+                  id="current_relationship_status"
+                  fieldIcon={icon(Heart)}
+                  icons={RELATIONSHIP_STATUS_ICONS}
+                  label={t('settings.identity.currentStatus', { defaultValue: 'Current status' })}
+                  value={formData.current_relationship_status}
+                  onChange={(v) => onChange('current_relationship_status', v)}
+                  options={relationship_statusOptions}
+                />
+                <SelectField
+                  id="relationship_style"
+                  fieldIcon={icon(Network)}
+                  icons={RELATIONSHIP_STYLE_ICONS}
+                  label={t('settings.identity.relationshipStyle', {
+                    defaultValue: 'Relationship style',
+                  })}
+                  value={formData.relationship_style}
+                  onChange={(v) => onChange('relationship_style', v)}
+                  options={relationship_styleOptions}
+                />
+                <SelectField
+                  id="chosen_family_status"
+                  fieldIcon={icon(Users)}
+                  label={t('settings.identity.chosenFamily', { defaultValue: 'Chosen family' })}
+                  value={formData.chosen_family_status}
+                  onChange={(v) => onChange('chosen_family_status', v)}
+                  options={chosen_familyOptions}
+                />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle icon={Accessibility}>
+                {t('settings.identity.disabilityTitle', {
+                  defaultValue: 'Disability & neurodivergence',
+                })}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {t('settings.identity.disabilityDescription', {
+                  defaultValue:
+                    'Optional. Shown with your identity, under the same Privacy setting.',
+                })}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <SelectField
+                  id="disability_status"
+                  fieldIcon={icon(Accessibility)}
+                  label={t('settings.identity.disability', { defaultValue: 'Disability' })}
+                  options={disabilityOptions}
+                  value={formData.disability_status}
+                  onChange={(v) => onChange('disability_status', v)}
+                />
+                <SelectField
+                  id="neurodivergent_status"
+                  fieldIcon={icon(Lightbulb)}
+                  label={t('settings.identity.neurodivergence', {
+                    defaultValue: 'Neurodivergence',
+                  })}
+                  options={neurodivergenceOptions}
+                  value={formData.neurodivergent_status}
+                  onChange={(v) => onChange('neurodivergent_status', v)}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

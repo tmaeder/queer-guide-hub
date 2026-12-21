@@ -84,11 +84,6 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
     setLookingText(existingText.looking_for ?? '');
   }
   const dirty = Object.keys(draft).length > 0 || textDirty;
-  useUnsavedChanges(
-    'intimate-profile',
-    t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
-    dirty,
-  );
 
   // Saved by the Dating section's one Save bar. Resolves to an error, or null.
   const save = async (): Promise<string | null> => {
@@ -109,6 +104,12 @@ export function IntimateTab({ dateOfBirth }: { dateOfBirth?: string | null } = {
       });
     }
   };
+  useUnsavedChanges(
+    'intimate-profile',
+    t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
+    dirty,
+    save,
+  );
   useSaveBarPart(
     'intimate-profile',
     t('settings.intimate.unsavedLabel', { defaultValue: 'Intimate profile' }),
