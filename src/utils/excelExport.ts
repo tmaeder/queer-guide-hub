@@ -1,3 +1,4 @@
+import type { Worksheet } from 'exceljs';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 
@@ -22,31 +23,7 @@ export async function exportToExcel<T>(
   }
   const ExcelJS = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
-  const ws = workbook.addWorksheet('Data');
-
-  const headers = columns.map((col) => col.header);
-  ws.addRow(headers);
-
-  for (const row of data) {
-    ws.addRow(
-      columns.map((col) => {
-        const val = col.accessor(row);
-        if (val === null || val === undefined) return '';
-        return val;
-      }),
-    );
-  }
-
-  // Auto-size columns (approximate based on content length)
-  ws.columns.forEach((col, i) => {
-    const sampleRows = data.slice(0, 200);
-    const maxLen = Math.max(
-      headers[i].length,
-      ...sampleRows.map((r) => String(columns[i].accessor(r) ?? '').length),
-    );
-    col.width = Math.min(maxLen + 2, 60);
-  });
-
+  writeSheet(workbook.addWorksheet('Data'), data, columns);
   await downloadWorkbook(workbook, filename);
 }
 
@@ -86,22 +63,28 @@ export async function exportWorkbook(
   const used = new Set<string>();
   for (const sheet of sheets) {
     const ws = workbook.addWorksheet(sheetName(sheet.name, used));
-    const headers = sheet.columns.map((col) => col.header);
-    ws.addRow(headers);
+    writeSheet(ws, sheet.rows, sheet.columns);
     ws.getRow(1).font = { bold: true };
     ws.views = [{ state: 'frozen', ySplit: 1 }];
-    for (const row of sheet.rows) {
-      ws.addRow(sheet.columns.map((col) => col.accessor(row) ?? ''));
-    }
-    ws.columns.forEach((col, i) => {
-      const maxLen = Math.max(
-        headers[i].length,
-        ...sheet.rows.slice(0, 200).map((r) => String(sheet.columns[i].accessor(r) ?? '').length),
-      );
-      col.width = Math.min(maxLen + 2, 60);
-    });
   }
   await downloadWorkbook(workbook, filename);
+}
+
+/** Header row, one row per record, and column widths sized from the first 200 rows. */
+function writeSheet<T>(ws: Worksheet, rows: T[], columns: ExportColumnDef<T>[]): void {
+  const headers = columns.map((col) => col.header);
+  ws.addRow(headers);
+  for (const row of rows) {
+    ws.addRow(columns.map((col) => col.accessor(row) ?? ''));
+  }
+  const sample = rows.slice(0, 200);
+  ws.columns.forEach((col, i) => {
+    const maxLen = Math.max(
+      headers[i].length,
+      ...sample.map((r) => String(columns[i].accessor(r) ?? '').length),
+    );
+    col.width = Math.min(maxLen + 2, 60);
+  });
 }
 
 async function downloadWorkbook(
