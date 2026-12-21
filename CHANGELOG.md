@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Event location review lifecycle
+- Stop showing past events in venue-location review. A Cloudflare scheduled Worker records each archive batch before completing expired events.
+
 ### Location queue geocoder retirement
 - Add a retirement mode that pauses Photon lookups and preserves queued content while a replacement provider is evaluated.
 - Claim approved venues with street evidence first, then upcoming events. Report queue counts and aggregate batch outcomes without recording addresses in error messages.
