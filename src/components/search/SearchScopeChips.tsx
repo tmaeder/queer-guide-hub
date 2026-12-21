@@ -65,6 +65,9 @@ interface SearchScopeChipsProps {
   hideEmpty?: boolean;
   /** Extra classes for the `row` scroller (e.g. to bleed it to the page gutter). */
   className?: string;
+  /** One extra chip after All that is not a content type (Members on /search,
+   *  signed-in only). While it is active, All is not. */
+  extra?: { label: string; active: boolean; onClick: () => void };
 }
 
 function chipCount(counts: Record<string, number | null> | undefined, id: string) {
@@ -81,6 +84,7 @@ export function SearchScopeChips({
   counts,
   hideEmpty = false,
   className,
+  extra,
 }: SearchScopeChipsProps) {
   const { t } = useTranslation();
   const scopes = (variant === 'grid' ? GRID_SCOPES : SCOPE_ORDER)
@@ -178,9 +182,10 @@ export function SearchScopeChips({
     >
       <ScopeChip
         label={allLabel}
-        active={activeScope === null}
+        active={activeScope === null && !extra?.active}
         onClick={() => onScopeChange(null)}
       />
+      {extra && <ScopeChip label={extra.label} active={extra.active} onClick={extra.onClick} />}
       {scopes.map((scope) => {
         const label = labelFor(scope);
         return (

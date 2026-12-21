@@ -31,7 +31,7 @@ export function MemberMatches({ query }: { query: string }) {
           <span className="text-15 tabular-nums text-muted-foreground">{members.length}</span>
         </h2>
         <LocalizedLink
-          to={`/meet/members?q=${encodeURIComponent(q)}`}
+          to={`/search?q=${encodeURIComponent(q)}&scope=members`}
           className="text-15 font-bold underline underline-offset-4"
         >
           {t('search.seeAllMembers', 'See all members')}

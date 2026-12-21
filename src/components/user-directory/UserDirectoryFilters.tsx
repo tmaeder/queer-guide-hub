@@ -34,6 +34,8 @@ interface UserDirectoryFiltersProps {
   isAuthed: boolean;
   /** Goes first in the filter row: the Dating toggle. */
   leading?: React.ReactNode;
+  /** Hide the search box when the page above already has one (/search). */
+  hideSearch?: boolean;
 }
 
 const asIs = (value: string) => value;
@@ -53,6 +55,7 @@ export const UserDirectoryFilters = ({
   clearAllFilters,
   isAuthed,
   leading,
+  hideSearch = false,
 }: UserDirectoryFiltersProps) => {
   const { t } = useTranslation();
   const set = <K extends keyof UserFilters>(key: K, value: UserFilters[K]) =>
@@ -120,7 +123,7 @@ export const UserDirectoryFilters = ({
       aria-label={t('pages.members.filtersLabel', 'Member filters')}
       className="flex min-w-0 flex-col gap-2"
     >
-      <div className="relative min-w-0">
+      <div className={hideSearch ? 'hidden' : 'relative min-w-0'}>
         <Search
           aria-hidden
           className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"

@@ -45,7 +45,7 @@ describe('MemberMatches', () => {
     expect(screen.queryByText('Me')).toBeNull();
     expect(screen.getByRole('link', { name: /See all members/ })).toHaveAttribute(
       'href',
-      '/meet/members?q=bern',
+      '/search?q=bern&scope=members',
     );
   });
 });
