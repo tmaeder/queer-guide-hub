@@ -2,6 +2,8 @@
 -- Existing rows stay quarantined until an explicit reviewed cleanup.
 -- Take all three locks up front, events first: live queries read events then venues,
 -- so locking venues first deadlocked db push three times.
+begin;
+set local lock_timeout = '30s';
 lock table public.events, public.venues, public.organizations in access exclusive mode;
 alter table public.venues alter column address drop not null;
 alter table public.venues add column gated_location_private boolean not null default false;
@@ -229,3 +231,5 @@ revoke all on function public.preview_gated_location_cleanup(text,uuid,integer),
   from public,anon,authenticated;
 grant execute on function public.preview_gated_location_cleanup(text,uuid,integer), public.apply_gated_location_cleanup(text,jsonb,boolean)
   to service_role;
+
+commit;
