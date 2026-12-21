@@ -72,11 +72,12 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
     mockSignUp.mockResolvedValue({ error: null });
   });
 
-  it('opens on the email step with Apple and no password field yet', () => {
+  it('opens on the email step with no password field and no OAuth yet', () => {
     render(<Signup onBack={onBack} />);
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
-    expect(screen.getByText('Continue with Apple')).toBeInTheDocument();
+    // Apple is hidden until its OAuth secret is configured (OAUTH_ENABLED).
+    expect(screen.queryByText('Continue with Apple')).not.toBeInTheDocument();
     expect(screen.queryByText('Continue with Google')).not.toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });

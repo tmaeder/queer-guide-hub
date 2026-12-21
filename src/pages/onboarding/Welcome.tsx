@@ -111,7 +111,11 @@ export default function Welcome() {
     }
   };
 
-  const finish = async (skipped: boolean) => {
+  const redirectTo = sanitizeRedirect(searchParams.get('redirect'));
+
+  // `to` overrides the destination: the personalize step leaves this flow for
+  // /onboarding/search, which must still count as finishing onboarding.
+  const finish = async (skipped: boolean, to?: string) => {
     emit(skipped ? 'onboarding_skipped' : 'onboarding_completed');
     setShowUpgrade(false);
 
@@ -126,7 +130,7 @@ export default function Welcome() {
     }
 
     // Honour where the user was headed before being gated into auth.
-    navigate(sanitizeRedirect(searchParams.get('redirect')) ?? '/', { replace: true });
+    navigate(to ?? redirectTo ?? '/', { replace: true });
   };
 
   const stepId = steps[step]?.id;
@@ -330,7 +334,15 @@ export default function Welcome() {
               )}
             </p>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => navigate('/onboarding/search')}>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  void finish(
+                    false,
+                    `/onboarding/search${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`,
+                  )
+                }
+              >
                 {t('onboarding.openPersonalization', 'Open personalization')}
               </Button>
             </div>
@@ -346,7 +358,7 @@ export default function Welcome() {
             <p className="text-muted-foreground leading-relaxed mb-6">
               {t(
                 'onboarding.trustBlurb',
-                'Everyone starts as a Visitor. Verify your email, complete your profile, and contribute to earn Explorer, Resident, and finally Guardian — each tier opens more of the community.',
+                'Everyone starts as a Visitor. Complete your profile and contribute to earn Explorer, Resident, and finally Guardian. Each tier opens more of the community.',
               )}
             </p>
             <div className="space-y-4 text-sm">
@@ -355,7 +367,9 @@ export default function Welcome() {
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold bg-surface-container">
                     {i + 1}
                   </span>
-                  <span className="font-medium">{tier}</span>
+                  <span className="font-medium">
+                    {t(`onboarding.tierNames.${tier.toLowerCase()}`, tier)}
+                  </span>
                 </div>
               ))}
             </div>

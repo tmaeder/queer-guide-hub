@@ -42,7 +42,11 @@ vi.mock('react-i18next', () => ({
 // Signup pulls in the whole signup tree (turnstile, zxcvbn, supabase fns).
 // This suite is about the Auth page shell, not the signup form.
 vi.mock('@/components/auth/Signup', () => ({
-  default: () => <div data-testid="signup-form" />,
+  default: ({ onSubmitStart }: { onSubmitStart?: () => void }) => (
+    <button data-testid="signup-form" onClick={onSubmitStart}>
+      create
+    </button>
+  ),
 }));
 
 // Renders a real Navigate, which we assert on via the router below.
@@ -186,5 +190,27 @@ describe('Auth — signup mode', () => {
   it('renders the signup form for ?mode=signup', () => {
     renderAuth('/auth?mode=signup');
     expect(screen.getByTestId('signup-form')).toBeTruthy();
+  });
+
+  it('sends an already signed-in user on instead of showing the signup form', async () => {
+    // Before: mode==='signup' suppressed the redirect for everyone, so a
+    // signed-in user could create a second account while logged in.
+    authState = { user: { id: 'u1' }, passwordRecovery: false };
+    renderAuth('/auth?mode=signup&redirect=/travel');
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/travel'));
+    expect(screen.queryByTestId('signup-form')).toBeNull();
+  });
+
+  it('does not race Signup once the new account session appears', async () => {
+    const view = renderAuth('/auth?mode=signup');
+    fireEvent.click(screen.getByTestId('signup-form'));
+    authState = { user: { id: 'new' }, passwordRecovery: false };
+    view.rerender(
+      <MemoryRouter initialEntries={['/auth?mode=signup']}>
+        <Auth />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('signup-form')).toBeTruthy();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

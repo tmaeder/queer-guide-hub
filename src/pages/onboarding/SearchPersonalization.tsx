@@ -7,21 +7,27 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile, type Profile } from '@/hooks/useProfile';
 import { fetchAutocomplete } from '@/lib/searchClient';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { ToggleChip } from '@/components/ui/ToggleChip';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SPOKEN_LANGUAGES as LANGS, VIBES } from '@/lib/searchVibes';
+import { sanitizeRedirect } from '@/lib/authRedirect';
 
 export default function SearchPersonalization() {
   const { user } = useAuth();
   const { updateProfile } = useProfile();
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  // Onboarding passes the page the user was headed to before signing up.
+  const [searchParams] = useSearchParams();
+  const done = () => navigate(sanitizeRedirect(searchParams.get('redirect')) ?? '/');
   const [step, setStep] = useState(1);
   const [vibes, setVibes] = useState<string[]>([]);
   const [cityQuery, setCityQuery] = useState('');
@@ -43,12 +49,12 @@ export default function SearchPersonalization() {
       setCitySuggestions([]);
       return;
     }
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       fetchAutocomplete(cityQuery, ['cities'], 5)
         .then(setCitySuggestions)
         .catch(() => setCitySuggestions([]));
     }, 200);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [cityQuery]);
 
   const toggleVibe = (v: string) =>
@@ -72,7 +78,7 @@ export default function SearchPersonalization() {
         languages: langs,
         ...(cityChoice?.title ? { location: cityChoice.title } : {}),
       } as Partial<Profile>);
-      navigate('/');
+      done();
     } finally {
       setSubmitting(false);
     }
@@ -82,28 +88,43 @@ export default function SearchPersonalization() {
     <PageContainer size="form">
       <Card>
         <CardHeader>
-          <CardTitle>Personalize your search</CardTitle>
-          <p className="text-sm text-muted-foreground">Step {step} of 3</p>
+          <CardTitle>{t('onboarding.search.title', 'Personalize your search')}</CardTitle>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              {t('onboarding.search.progress', {
+                defaultValue: 'Step {{n}} of {{total}}',
+                n: step,
+                total: 3,
+              })}
+            </p>
+            <Button variant="ghost" size="sm" onClick={done}>
+              {t('onboarding.search.skip', 'Skip')}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
           {step === 1 && (
             <div className="space-y-4">
-              <p>Pick up to 5 vibes that describe what you usually look for.</p>
+              <p>
+                {t(
+                  'onboarding.search.vibes',
+                  'Pick up to 5 vibes that describe what you usually look for.',
+                )}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {VIBES.map((v) => (
-                  <Badge
+                  <ToggleChip
                     key={v}
-                    variant={vibes.includes(v) ? 'default' : 'outline'}
-                    className="cursor-pointer text-sm py-1.5 px-4"
-                    onClick={() => toggleVibe(v)}
+                    pressed={vibes.includes(v)}
+                    onPressedChange={() => toggleVibe(v)}
                   >
                     {v}
-                  </Badge>
+                  </ToggleChip>
                 ))}
               </div>
               <div className="flex justify-end">
                 <Button onClick={() => setStep(2)} disabled={vibes.length === 0}>
-                  Next
+                  {t('onboarding.search.next', 'Next')}
                 </Button>
               </div>
             </div>
@@ -111,8 +132,11 @@ export default function SearchPersonalization() {
 
           {step === 2 && (
             <div className="space-y-4">
-              <p>What's your home city?</p>
+              <label htmlFor="onboarding-city">
+                {t('onboarding.search.city', "What's your home city?")}
+              </label>
               <Input
+                id="onboarding-city"
                 placeholder="Berlin, Madrid, ..."
                 value={cityQuery}
                 onChange={(e) => {
@@ -124,6 +148,7 @@ export default function SearchPersonalization() {
                 <div className="rounded-element bg-muted divide-y">
                   {citySuggestions.map((c) => (
                     <button
+                      type="button"
                       key={c.id}
                       className="block w-full text-left px-4 py-2 hover:bg-muted"
                       onClick={() => {
@@ -141,34 +166,35 @@ export default function SearchPersonalization() {
               )}
               <div className="flex justify-between">
                 <Button variant="outline" onClick={() => setStep(1)}>
-                  Back
+                  {t('onboarding.search.back', 'Back')}
                 </Button>
-                <Button onClick={() => setStep(3)}>Next</Button>
+                <Button onClick={() => setStep(3)}>{t('onboarding.search.next', 'Next')}</Button>
               </div>
             </div>
           )}
 
           {step === 3 && (
             <div className="space-y-4">
-              <p>What languages should we search in?</p>
+              <p>{t('onboarding.search.languages', 'What languages should we search in?')}</p>
               <div className="flex flex-wrap gap-2">
                 {LANGS.map((l) => (
-                  <Badge
+                  <ToggleChip
                     key={l.code}
-                    variant={langs.includes(l.code) ? 'default' : 'outline'}
-                    className="cursor-pointer text-sm py-1.5 px-4"
-                    onClick={() => toggleLang(l.code)}
+                    pressed={langs.includes(l.code)}
+                    onPressedChange={() => toggleLang(l.code)}
                   >
                     {l.label}
-                  </Badge>
+                  </ToggleChip>
                 ))}
               </div>
               <div className="flex justify-between">
                 <Button variant="outline" onClick={() => setStep(2)}>
-                  Back
+                  {t('onboarding.search.back', 'Back')}
                 </Button>
                 <Button onClick={submit} disabled={submitting || langs.length === 0}>
-                  {submitting ? 'Saving…' : 'Finish'}
+                  {submitting
+                    ? t('onboarding.search.saving', 'Saving…')
+                    : t('onboarding.search.finish', 'Finish')}
                 </Button>
               </div>
             </div>
