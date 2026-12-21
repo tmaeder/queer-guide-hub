@@ -1519,6 +1519,40 @@ h2:not(.font-sans),
   color: hsl(var(--muted-foreground));
 }
 
+/* The /venues preview keeps whichever fonts are available at first paint.
+   The match on average glyph width still allows late swaps to change line breaks. */
+@font-face {
+  font-family: 'Anton Preview';
+  font-weight: 400;
+  font-display: optional;
+  src: url('/fonts/anton/anton-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans Preview';
+  font-weight: 400;
+  font-display: optional;
+  src: url('/fonts/dm-sans/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+:is(
+    #root > main[data-prerendered='bot-ua'],
+    body > main[data-edge-preview]
+  )[data-preview-fonts='optional']
+  > article
+  > h1 {
+  font-family: 'Anton Preview', 'Anton Fallback', system-ui, sans-serif;
+}
+
+:is(
+    #root > main[data-prerendered='bot-ua'],
+    body > main[data-edge-preview]
+  )[data-preview-fonts='optional']
+  > article
+  > p {
+  font-family: 'DM Sans Preview', 'DM Sans Fallback', system-ui, sans-serif;
+}
+
 @media (min-width: 640px) {
   :is(#root > main[data-prerendered='bot-ua'], body > main[data-edge-preview]):has(> article > h1) {
     padding-inline: 1.5rem;
