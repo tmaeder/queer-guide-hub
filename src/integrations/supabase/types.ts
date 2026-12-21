@@ -3628,6 +3628,38 @@ export type Database = {
         }
         Relationships: []
       }
+      content_enrichment_suggestions: {
+        Row: {
+          id: string
+          record_type: string
+          record_id: string
+          field: string
+          value: Json
+          website: string
+          source_url: string
+          method: string
+          confidence: number
+          status: string
+          created_at: string
+          decided_at: string | null
+        }
+        Insert: {
+          id?: string
+          record_type: string
+          record_id: string
+          field: string
+          value: Json
+          website: string
+          source_url: string
+          method: string
+          confidence: number
+          status?: string
+          created_at?: string
+          decided_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["content_enrichment_suggestions"]["Row"]>
+        Relationships: []
+      }
       content_changes: {
         Row: {
           applied_at: string | null
@@ -29829,6 +29861,10 @@ export type Database = {
       }
     }
     Functions: {
+      decide_content_enrichment: {
+        Args: { p_ids: string[]; p_accept?: boolean }
+        Returns: Json
+      }
       _apply_review_value: {
         Args: {
           p_entity_id: string
