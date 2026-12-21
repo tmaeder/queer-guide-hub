@@ -1585,7 +1585,8 @@
       "displayName": "표시 이름",
       "pronouns": "인칭 대명사",
       "country": "국가",
-      "language": "선호 언어"
+      "language": "선호 언어",
+      "dateOfBirth": "생년월일"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1610,7 +1611,10 @@
       "emailNotConfirmed": "로그인하기 전에 전자 우편 인증을 해 주세요.",
       "alreadyRegistered": "이 전자 우편 주소로 만든 계정이 이미 있어요. 로그인해 보세요.",
       "oauthFailed": "로그인에 실패했어요. 다시 시도해 주세요.",
-      "unexpected": "예상치 못한 문제가 생겼어요. 다시 시도해 주세요."
+      "unexpected": "예상치 못한 문제가 생겼어요. 다시 시도해 주세요.",
+      "dobRequired": "생년월일을 입력하세요",
+      "dobInvalid": "올바른 생년월일을 입력하세요",
+      "under18": "Queer Guide에 가입하려면 18세 이상이어야 해요."
     },
     "passwordStrength": {
       "veryWeak": "매우 약함",
@@ -1665,7 +1669,8 @@
       "passkeyWhy": "기억할 것도, 유출될 것도 없습니다.",
       "usePassword": "대신 비밀번호 사용",
       "passkeyAfter": "패스키는 다음 화면에서 추가합니다.",
-      "benefits": "장소와 이벤트를 저장하고 여행을 계획하며 즐겨찾기를 한곳에 모으세요. 무료 계정입니다."
+      "benefits": "장소와 이벤트를 저장하고 여행을 계획하며 즐겨찾기를 한곳에 모으세요. 무료 계정입니다.",
+      "dobHint": "Queer Guide는 성인을 위한 서비스예요. 생년월일은 프로필에 표시되지 않아요."
     },
     "pronouns": {
       "she/her": "she/her",

@@ -1591,7 +1591,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "تاريخ الميلاد"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1616,7 +1617,10 @@
       "emailNotConfirmed": "يُرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
       "alreadyRegistered": "يوجد حساب بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول.",
       "oauthFailed": "فشل تسجيل الدخول. حاول مرة أخرى.",
-      "unexpected": "حدث خطأ غير متوقع. حاول مرة أخرى."
+      "unexpected": "حدث خطأ غير متوقع. حاول مرة أخرى.",
+      "dobRequired": "أدخل تاريخ ميلادك",
+      "dobInvalid": "أدخل تاريخ ميلاد صالحًا",
+      "under18": "يجب أن يكون عمرك 18 عامًا أو أكثر للانضمام إلى Queer Guide."
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -1671,7 +1675,8 @@
       "passkeyWhy": "لا شيء لتتذكره، ولا شيء يتسرّب.",
       "usePassword": "استخدام كلمة مرور بدلًا من ذلك",
       "passkeyAfter": "تضيف مفتاح المرور في الشاشة التالية.",
-      "benefits": "احفظ الأماكن والفعاليات وخطط للرحلات واجمع مفضلاتك في مكان واحد. حساب مجاني."
+      "benefits": "احفظ الأماكن والفعاليات وخطط للرحلات واجمع مفضلاتك في مكان واحد. حساب مجاني.",
+      "dobHint": "Queer Guide للبالغين. لا يظهر تاريخ ميلادك في ملفك الشخصي."
     },
     "pronouns": {
       "she/her": "she/her",
