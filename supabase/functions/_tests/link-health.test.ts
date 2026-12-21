@@ -55,7 +55,7 @@ Deno.test('probeLink: auth blocks and rate limits never fall back to GET', async
   for (const status of [401, 403, 429]) {
     const calls: string[] = []
     const fetchImpl: typeof fetch = (_url, init) => {
-      calls.push(init?.method ?? 'GET')
+      calls.push((init as { method?: string } | undefined)?.method ?? 'GET')
       return Promise.resolve(new Response(null, { status }))
     }
     assertEquals(await probeLink('https://example.test', { fetchImpl }), 'blocked')
