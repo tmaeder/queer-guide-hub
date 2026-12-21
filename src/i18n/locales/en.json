@@ -737,7 +737,10 @@
     "share": "Share",
     "showMore": "Show more",
     "saving": "Saving",
-    "filters": "Filters"
+    "filters": "Filters",
+    "stepOf": "Step {{n}} of {{total}}",
+    "next": "Next",
+    "notSet": "Not set"
   },
   "navigation": {
     "home": "Home",
@@ -998,7 +1001,18 @@
     "skip": "Skip for now",
     "steps": {
       "profile": "Your handle",
-      "profileDesc": "Pick a username and avatar, or keep the ones we assigned."
+      "profileDesc": "Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "Pick a username and add a photo, or keep the ones we assigned.",
+      "identity": "Identity",
+      "identityDesc": "Gender, orientation and flags. Share what you want; you choose who sees it.",
+      "body": "Body & about",
+      "bodyDesc": "Optional details for your profile.",
+      "dating": "Dating & 18+",
+      "datingDesc": "Turn on dating and intimate features, or leave them off.",
+      "passkey": "Secure access",
+      "passkeyDesc": "Set up a passkey for faster, password-free sign-in.",
+      "vibes": "Your vibes",
+      "vibesDesc": "What you look for, so search ranks it first."
     },
     "profileBlurb": "Choose your username and picture. We suggested a handle and an avatar to start from.",
     "passkeyFallback": "Set a password instead",
@@ -1006,7 +1020,36 @@
     "passkeyRequiredBlurb": "This is how you sign in to your new account. It takes a few seconds.",
     "passkeyWhy1": "Sign in with your face, fingerprint or device PIN",
     "passkeyWhy2": "Nothing to remember, nothing to phish or leak",
-    "passkeyWhy3": "Syncs across your devices with your password manager"
+    "passkeyWhy3": "Syncs across your devices with your password manager",
+    "detailSaveFailed": "Not saved",
+    "finish": "Enter Queer Guide",
+    "next": "Continue",
+    "profilePhotoBlurb": "Choose your username and add a profile photo. Until you do, you keep the avatar we picked.",
+    "identityTitle": "How do you identify?",
+    "bodyTitle": "About your body",
+    "datingTitle": "Use dating?",
+    "identityBlurb": "How you describe yourself. Answer what you want; every field is optional and you decide who sees it.",
+    "bodyBlurb": "Optional. Private unless you switch on \"Show on my profile\".",
+    "datingBlurb": "Off by default. Switch it on to be shown to other members who opted in; you can turn it off any time.",
+    "moreInSettings": "More questions are in",
+    "settingsLink": "Settings",
+    "vibesTitle": "What are you into?",
+    "vibesBlurb": "Pick a few. Search and recommendations rank these first. Saved as you tap.",
+    "vibesMore": "Home city and languages are in",
+    "tierVisitor": "Visitor",
+    "tierVisitorTaglineProgress": "You start as a Visitor. Complete your profile and contribute to become Explorer, Resident and Guardian.",
+    "search": {
+      "title": "Personalize your search",
+      "progress": "Step {{n}} of {{total}}",
+      "skip": "Skip",
+      "vibes": "Pick up to 5 vibes that describe what you usually look for.",
+      "next": "Next",
+      "city": "What's your home city?",
+      "back": "Back",
+      "languages": "What languages should we search in?",
+      "saving": "Saving…",
+      "finish": "Finish"
+    }
   },
   "events": {
     "title": "Events",

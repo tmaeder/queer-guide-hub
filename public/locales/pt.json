@@ -469,7 +469,9 @@
     "share": "Compartilhar",
     "showMore": "Mostrar mais",
     "saving": "Salvando",
-    "filters": "Filtros"
+    "filters": "Filtros",
+    "stepOf": "Passo {{n}} de {{total}}",
+    "notSet": "Não definido"
   },
   "navigation": {
     "home": "Início",
@@ -1770,8 +1772,19 @@
     "continue": "Continuar para o Queer Guide",
     "skip": "Pular por agora",
     "steps": {
-      "profile": "[PT] Your handle",
-      "profileDesc": "[PT] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "Seu nome de usuário",
+      "profileDesc": "[PT] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "Escolha um nome de usuário e adicione uma foto, ou fique com os que atribuímos.",
+      "identity": "Identidade",
+      "identityDesc": "Gênero, orientação e bandeiras. Compartilhe o que quiser; você decide quem vê.",
+      "body": "Corpo e mais",
+      "bodyDesc": "Detalhes opcionais para o seu perfil.",
+      "dating": "Encontros e 18+",
+      "datingDesc": "Ative encontros e recursos íntimos, ou deixe-os desligados.",
+      "passkey": "Acesso seguro",
+      "passkeyDesc": "Configure uma chave de acesso para entrar mais rápido, sem senha.",
+      "vibes": "Suas vibes",
+      "vibesDesc": "O que você procura, para a busca mostrar primeiro."
     },
     "profileBlurb": "Escolhe o teu nome de utilizador e a tua imagem. Sugerimos um nome e um avatar para começar.",
     "passkeyFallback": "Definir antes uma palavra-passe",
@@ -1779,7 +1792,36 @@
     "passkeyRequiredBlurb": "É assim que inicias sessão na tua nova conta. Demora poucos segundos.",
     "passkeyWhy1": "Desbloqueia com o rosto, a impressão digital ou o PIN do dispositivo",
     "passkeyWhy2": "Nada para lembrar, nada para roubar ou vazar",
-    "passkeyWhy3": "Sincroniza entre os teus dispositivos com o gestor de palavras-passe"
+    "passkeyWhy3": "Sincroniza entre os teus dispositivos com o gestor de palavras-passe",
+    "detailSaveFailed": "Não salvo",
+    "finish": "Entrar no Queer Guide",
+    "next": "Continuar",
+    "profilePhotoBlurb": "Escolha seu nome de usuário e adicione uma foto de perfil. Até lá, você fica com o avatar que escolhemos.",
+    "identityTitle": "Como você se identifica?",
+    "bodyTitle": "Sobre o seu corpo",
+    "datingTitle": "Usar encontros?",
+    "identityBlurb": "Como você se descreve. Responda o que quiser; todos os campos são opcionais e você decide quem vê.",
+    "bodyBlurb": "Opcional. Privado, a menos que você ative “Mostrar no meu perfil”.",
+    "datingBlurb": "Desligado por padrão. Ative para aparecer para outros membros que também ativaram; você pode desligar quando quiser.",
+    "moreInSettings": "Mais perguntas estão em",
+    "settingsLink": "Configurações",
+    "vibesTitle": "Do que você curte?",
+    "vibesBlurb": "Escolha algumas. A busca e as recomendações mostram essas primeiro. Salvo ao tocar.",
+    "vibesMore": "Cidade e idiomas estão em",
+    "tierVisitor": "Visitante",
+    "tierVisitorTaglineProgress": "Você começa como Visitante. Complete seu perfil e contribua para se tornar Explorador, Residente e Guardião.",
+    "search": {
+      "title": "Personalize sua busca",
+      "progress": "Passo {{n}} de {{total}}",
+      "skip": "Pular",
+      "vibes": "Escolha até 5 vibes que descrevem o que você costuma procurar.",
+      "next": "Próximo",
+      "city": "Qual é a sua cidade?",
+      "back": "Voltar",
+      "languages": "Em quais idiomas devemos buscar?",
+      "saving": "Salvando…",
+      "finish": "Concluir"
+    }
   },
   "events": {
     "title": "Eventos",

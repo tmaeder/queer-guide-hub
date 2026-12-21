@@ -469,7 +469,9 @@
     "share": "공유",
     "showMore": "더 보기",
     "saving": "저장 중",
-    "filters": "필터"
+    "filters": "필터",
+    "stepOf": "{{total}}단계 중 {{n}}단계",
+    "notSet": "설정 안 함"
   },
   "navigation": {
     "home": "홈",
@@ -1771,7 +1773,18 @@
     "skip": "지금은 건너뛰기",
     "steps": {
       "profile": "내 핸들",
-      "profileDesc": "사용자 이름과 아바타를 골라도 되고, 정해 준 걸 그대로 써도 돼요."
+      "profileDesc": "사용자 이름과 아바타를 골라도 되고, 정해 준 걸 그대로 써도 돼요.",
+      "profilePhotoDesc": "사용자 이름을 고르고 사진을 추가하거나, 배정된 것을 그대로 쓰세요.",
+      "identity": "정체성",
+      "identityDesc": "젠더, 지향, 깃발. 원하는 것만 공유하고, 누가 볼지는 직접 정하세요.",
+      "body": "몸과 소개",
+      "bodyDesc": "프로필에 넣을 선택 정보입니다.",
+      "dating": "데이팅 및 18+",
+      "datingDesc": "데이팅과 친밀한 기능을 켜거나, 꺼진 상태로 두세요.",
+      "passkey": "안전한 로그인",
+      "passkeyDesc": "패스키를 설정하면 비밀번호 없이 더 빠르게 로그인할 수 있어요.",
+      "vibes": "나의 바이브",
+      "vibesDesc": "찾는 것을 검색에서 먼저 보여줘요."
     },
     "profileBlurb": "사용자 이름과 사진을 선택하세요. 시작용 핸들과 아바타를 제안해 두었습니다.",
     "passkeyFallback": "대신 비밀번호 설정",
@@ -1779,7 +1792,36 @@
     "passkeyRequiredBlurb": "새 계정에 로그인하는 방법입니다. 몇 초면 됩니다.",
     "passkeyWhy1": "얼굴, 지문 또는 기기 PIN으로 잠금 해제",
     "passkeyWhy2": "기억할 것도, 피싱되거나 유출될 것도 없습니다",
-    "passkeyWhy3": "비밀번호 관리자를 통해 기기 간에 동기화됩니다"
+    "passkeyWhy3": "비밀번호 관리자를 통해 기기 간에 동기화됩니다",
+    "detailSaveFailed": "저장되지 않았어요",
+    "finish": "Queer Guide 시작하기",
+    "next": "계속",
+    "profilePhotoBlurb": "사용자 이름을 고르고 프로필 사진을 추가하세요. 그 전까지는 저희가 고른 아바타가 유지돼요.",
+    "identityTitle": "자신을 어떻게 정체화하나요?",
+    "bodyTitle": "나의 몸",
+    "datingTitle": "데이팅을 사용할까요?",
+    "identityBlurb": "자신을 설명하는 방식이에요. 원하는 것만 답하세요. 모든 항목은 선택이며 누가 볼지는 직접 정해요.",
+    "bodyBlurb": "선택 사항이에요. '내 프로필에 표시'를 켜지 않으면 비공개예요.",
+    "datingBlurb": "기본값은 꺼짐이에요. 켜면 똑같이 켠 다른 회원에게 보여요. 언제든 끌 수 있어요.",
+    "moreInSettings": "더 많은 질문은 여기에 있어요:",
+    "settingsLink": "설정",
+    "vibesTitle": "무엇을 좋아하나요?",
+    "vibesBlurb": "몇 개 골라 주세요. 검색과 추천에서 먼저 보여줘요. 누르면 저장돼요.",
+    "vibesMore": "거주 도시와 언어는 여기에 있어요:",
+    "tierVisitor": "방문자",
+    "tierVisitorTaglineProgress": "방문자로 시작해요. 프로필을 완성하고 기여하면 탐험가, 주민, 가디언이 될 수 있어요.",
+    "search": {
+      "title": "검색 맞춤 설정",
+      "progress": "{{total}}단계 중 {{n}}단계",
+      "skip": "건너뛰기",
+      "vibes": "평소 찾는 것을 나타내는 바이브를 최대 5개 고르세요.",
+      "next": "다음",
+      "city": "거주 도시는 어디인가요?",
+      "back": "뒤로",
+      "languages": "어떤 언어로 검색할까요?",
+      "saving": "저장 중…",
+      "finish": "완료"
+    }
   },
   "events": {
     "title": "이벤트",
