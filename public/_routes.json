@@ -8,6 +8,7 @@
     "/images/*",
     "/downloads/*",
     "/maps/*",
+    "/models/*",
     "/og/*",
     "/locales/*",
     "/extension/*",
