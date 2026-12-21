@@ -3,7 +3,7 @@ import { getServiceClient, requireAdmin, corsResponse, jsonResponse, errorRespon
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { canQueryNamedPlace, eventVenuePoint, selectFeature, type Feature } from './evidence.ts'
 import { countryContradicts, postalContradicts } from '../backfill-venue-cities/geocode-guard.ts'
-import { flushPhotonMetrics, photonReverse, photonSearch, photonThrottleMs, type PhotonUpstream } from '../_shared/photon-client.ts'
+import { flushPhotonMetrics, photonBatchPaused, photonReverse, photonSearch, photonThrottleMs, type PhotonUpstream } from '../_shared/photon-client.ts'
 
 const CALLER = 'complete-entity-location'
 const delay = (upstream: PhotonUpstream) => new Promise(r => setTimeout(r, photonThrottleMs(upstream)))
@@ -18,7 +18,7 @@ Deno.serve(async req => {
     const auth = await requireAdmin(req, db)
     if (auth instanceof Response) return auth
   }
-  if (Deno.env.get('PHOTON_MODE')?.trim().toLowerCase() === 'retired') {
+  if (photonBatchPaused()) {
     console.info(JSON.stringify({ event: 'entity_location_batch_paused', reason: 'batch_provider_unavailable' }))
     return jsonResponse({ success: true, paused: true, reason: 'batch_provider_unavailable' }, 200, req)
   }

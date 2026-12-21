@@ -1,3 +1,4 @@
+import { photonBatchPaused } from '../_shared/photon-client.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { logPipelineError } from '../_shared/pipeline-error-log.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
@@ -89,6 +90,9 @@ Deno.serve(withErrorReporting('pipeline-geocode', async (req) => {
   const supabase = getServiceClient()
 
   try {
+    if (photonBatchPaused()) {
+      return jsonResponse({ success: true, paused: true, reason: 'batch_provider_unavailable' }, 200, req)
+    }
     const body = await req.json().catch(() => ({}))
     const pipelineRunId = body.pipeline_run_id as string | undefined
     const entityType = body.entityType as string | undefined

@@ -84,6 +84,10 @@ function legacyBase(get: (k: string) => string | undefined): string | null {
   return null
 }
 
+export function photonBatchPaused(): boolean {
+  return getEnv('PHOTON_MODE')?.trim().toLowerCase() === 'retired'
+}
+
 export function photonConfigFrom(get: (k: string) => string | undefined): PhotonConfig {
   const primaryUrl = get('PHOTON_PRIMARY_URL')?.trim() ? trimTrailingSlashes(get('PHOTON_PRIMARY_URL')!.trim()) : null
   const rawMode = get('PHOTON_MODE')?.trim().toLowerCase()
