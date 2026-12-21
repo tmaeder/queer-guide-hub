@@ -823,7 +823,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "Date of birth"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -848,7 +849,10 @@
       "emailNotConfirmed": "Please confirm your email before signing in.",
       "alreadyRegistered": "An account with this email already exists. Try signing in.",
       "oauthFailed": "Sign-in failed. Please try again.",
-      "unexpected": "An unexpected error occurred. Please try again."
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "dobRequired": "Enter your date of birth",
+      "dobInvalid": "Enter a valid date of birth",
+      "under18": "You must be 18 or older to join Queer Guide."
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -897,7 +901,8 @@
       "passkeyWhy": "Nothing to remember, nothing to leak.",
       "usePassword": "Use a password instead",
       "passkeyAfter": "You add your passkey on the next screen.",
-      "benefits": "Save places and events, plan trips, and keep your picks together. Free account."
+      "benefits": "Save places and events, plan trips, and keep your picks together. Free account.",
+      "dobHint": "Queer Guide is for adults. Your date of birth is not shown on your profile."
     },
     "pronouns": {
       "she/her": "she/her",
