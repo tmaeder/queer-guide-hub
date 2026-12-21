@@ -7,6 +7,10 @@ All notable changes to this project will be documented in this file.
 ### Location import validation
 - Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
 
+### Content link hygiene
+- Strip tracking parameters on save. Route recognized event sellers to the ticket field. Surface chain homepages and link health in Engine diagnostics.
+- Check public links through a rate-limited queue. Stop on access blocks and honor robots exclusions.
+
 ### Event location review lifecycle
 - Stop showing past events in venue-location review. A Cloudflare scheduled Worker records each archive batch before completing expired events.
 

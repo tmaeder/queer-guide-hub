@@ -1,0 +1,38 @@
+name: Deploy content link checker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - workers/content-link-checker/**
+      - .github/workflows/deploy-content-link-checker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-content-link-checker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: "24" }
+      - run: npm --prefix workers/content-link-checker ci && npm --prefix workers/content-link-checker test
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/content-link-checker
+          wranglerVersion: "4.176.1"
+          command: >-
+            deploy --var LINK_CHECKS_ENABLED:${{ vars.LINK_CHECKS_ENABLED == 'true' && 'true' || 'false' }}
+            --var LINK_SHORT_REDIRECT_APPLY:${{ vars.LINK_SHORT_REDIRECT_APPLY == 'true' && 'true' || 'false' }}
+          secrets: SUPABASE_SERVICE_ROLE_KEY
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
