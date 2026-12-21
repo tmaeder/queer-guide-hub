@@ -7,6 +7,12 @@ All notable changes to this project will be documented in this file.
 ### Location import validation
 - Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
 
+### Canonical places
+- Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
+
+### Non-venue reclassification
+- Preview streetless venue records that look like organizers or event series. Link reviewed rows to an existing organization or festival and retain redirects from old venue URLs.
+
 ### Content link hygiene
 - Strip tracking parameters on save. Route recognized event sellers to the ticket field. Surface chain homepages and link health in Engine diagnostics.
 - Check public links through a rate-limited queue. Stop on access blocks and honor robots exclusions.
