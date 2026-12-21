@@ -4,8 +4,12 @@
 CC BY 4.0. Existing city UUIDs remain the directory identity and autocomplete keys.
 
 ```sh
-python3 scripts/data-quality/seed-geonames-places.py cities1000.zip --report geonames-preview.csv
+python3 scripts/data-quality/seed-geonames-places.py cities1000.zip --alternate-names alternateNamesV2.zip --report geonames-preview.csv
 ```
+
+Use the [GeoNames alternate names dump](https://download.geonames.org/export/dump/alternateNamesV2.zip)
+to include preferred English names where available. Localized aliases still
+come from the cities dump.
 
 After reviewing the CSV, use `--apply` with a configured `psql` connection to
 upsert the reference catalogue. For Supabase REST, use `--apply-supabase` with

@@ -15,9 +15,9 @@ create table public.marketplace_brands(id uuid primary key,organization_id uuid)
 \ir ../../migrations/99991797877734_canonical_geonames_places.sql
 
 insert into public.geonames_places values
- (2657896,'Zürich','Zurich',array['Zuerich'],'CH','ZH',47.37,8.54,421878);
+ (2657896,'Zürich','Zurich',array['Zuerich'],'CH','ZH',47.37,8.54,421878,'Zurich');
 insert into public.countries values ('00000000-0000-0000-0000-000000000001','CH','Switzerland');
-insert into public.cities values ('00000000-0000-0000-0000-000000000002','Zürich','Zurich','00000000-0000-0000-0000-000000000001',null,'ZH');
+insert into public.cities values ('00000000-0000-0000-0000-000000000002','Zürich',null,'00000000-0000-0000-0000-000000000001',null,'ZH');
 
 do $$
 declare
@@ -30,6 +30,7 @@ begin
   assert not public.bind_city_geonames(city,'Zürich',2657896);
   assert not public.bind_city_geonames(city,'Changed name',2657896,true);
   assert public.bind_city_geonames(city,'Zürich',2657896,true);
+  assert (select name_en from public.cities where id=city)='Zurich';
   assert exists(select 1 from public.search_bound_geonames_cities('Zuerich') where id=city and name='Zurich');
   insert into public.events(id,city,city_id) values(event,'Zuerich',city);
   assert (select city_raw from public.events where id=event)='Zuerich';

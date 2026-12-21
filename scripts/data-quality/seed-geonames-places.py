@@ -13,10 +13,25 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from pathlib import Path
 
 COLUMNS = ("id", "name", "ascii_name", "alternate_names", "country_code",
-           "admin1", "latitude", "longitude", "population")
+           "admin1", "latitude", "longitude", "population", "name_en")
 
 
-def write_report(source, report):
+def english_names(source):
+    preferred = {}
+    with zipfile.ZipFile(source) as archive, archive.open("alternateNamesV2.txt") as data:
+        for line in io.TextIOWrapper(data, encoding="utf-8"):
+            fields = line.rstrip("\r\n").split("\t")
+            if len(fields) < 8 or fields[2] != "en" or "1" in fields[5:8] or not fields[3]:
+                continue
+            place_id = fields[1]
+            rank = (fields[4] != "1", int(fields[0]))
+            if place_id not in preferred or rank < preferred[place_id][0]:
+                preferred[place_id] = (rank, fields[3])
+    return {place_id: name for place_id, (_, name) in preferred.items()}
+
+
+def write_report(source, report, names=None):
+    names = names or {}
     count = 0
     with zipfile.ZipFile(source) as archive, archive.open("cities1000.txt") as data:
         with report.open("w", encoding="utf-8", newline="") as output:
@@ -31,7 +46,7 @@ def write_report(source, report):
                     continue
                 aliases = json.dumps(list(dict.fromkeys(filter(None, fields[3].split(",")))), ensure_ascii=False)
                 writer.writerow((int(fields[0]), fields[1], fields[2], aliases, fields[8],
-                                 fields[10], float(fields[4]), float(fields[5]), population))
+                                 fields[10], float(fields[4]), float(fields[5]), population, names.get(fields[0])))
                 count += 1
     return count
 
@@ -86,6 +101,7 @@ def apply_supabase(report):
                 for column in ("latitude", "longitude"):
                     row[column] = float(row[column])
                 row["alternate_names"] = json.loads(row["alternate_names"])
+                row["name_en"] = row["name_en"] or None
             request = Request(base + "/rest/v1/geonames_places?on_conflict=id",
                               data=json.dumps(batch).encode("utf-8"), headers=headers)
             try:
@@ -100,11 +116,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--alternate-names", type=Path)
     apply_mode = parser.add_mutually_exclusive_group()
     apply_mode.add_argument("--apply", action="store_true")
     apply_mode.add_argument("--apply-supabase", action="store_true")
     args = parser.parse_args()
-    print(f"{write_report(args.archive, args.report)} eligible GeoNames places")
+    names = english_names(args.alternate_names) if args.alternate_names else None
+    print(f"{write_report(args.archive, args.report, names)} eligible GeoNames places")
     if args.apply:
         apply(args.report)
     if args.apply_supabase:

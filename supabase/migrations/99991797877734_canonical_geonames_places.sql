@@ -8,7 +8,8 @@ create table public.geonames_places (
   admin1 text,
   latitude double precision not null check (latitude between -90 and 90),
   longitude double precision not null check (longitude between -180 and 180),
-  population bigint not null check (population>=1000)
+  population bigint not null check (population>=1000),
+  name_en text
 );
 alter table public.geonames_places enable row level security;
 revoke all on public.geonames_places from public,anon,authenticated;
@@ -23,7 +24,7 @@ returns text[] language sql immutable set search_path='' as $$
 $$;
 create index geonames_places_country_idx on public.geonames_places(country_code);
 create index geonames_places_alias_idx on public.geonames_places
-  using gin (api_private.geonames_alias_keys(array[name,ascii_name]||alternate_names));
+  using gin (api_private.geonames_alias_keys(array[name,ascii_name,name_en]||alternate_names));
 create index geonames_places_ascii_trgm_idx on public.geonames_places using gin (lower(ascii_name) extensions.gin_trgm_ops);
 
 alter table public.cities add column geonames_id integer references public.geonames_places(id);
@@ -55,9 +56,10 @@ begin
     canonical_city_id := new.city_id;
   end if;
 
-  select c.geonames_id,coalesce(nullif(c.name_en,''),c.name),c.country_id,k.name
+  select c.geonames_id,coalesce(nullif(c.name_en,''),g.name_en,c.name),c.country_id,k.name
   into place_id,city_name,canonical_country_id,country_name
-  from public.cities c join public.countries k on k.id=c.country_id where c.id=canonical_city_id and c.duplicate_of_id is null;
+  from public.cities c join public.countries k on k.id=c.country_id
+  left join public.geonames_places g on g.id=c.geonames_id where c.id=canonical_city_id and c.duplicate_of_id is null;
   new.city_place_id := place_id;
 
   if payload ? 'city_raw' then
@@ -108,10 +110,10 @@ language sql stable set search_path='' as $$
   from batch b
   left join lateral (
     select hits.* from (
-      select g.id,g.name,case when b.name_key=any(array[lower(g.name),lower(g.ascii_name)]) then 'exact' else 'alias' end as method,
+      select g.id,g.name,case when b.name_key=any(array[lower(g.name),lower(g.ascii_name),lower(g.name_en)]) then 'exact' else 'alias' end as method,
              1::real as confidence
       from public.geonames_places g where g.country_code=b.code
-        and api_private.geonames_alias_keys(array[g.name,g.ascii_name]||g.alternate_names) @> array[b.name_key]
+        and api_private.geonames_alias_keys(array[g.name,g.ascii_name,g.name_en]||g.alternate_names) @> array[b.name_key]
       order by method desc,g.id limit 5
     ) hits
     union all
@@ -120,7 +122,7 @@ language sql stable set search_path='' as $$
       from public.geonames_places g where g.country_code=b.code and lower(g.ascii_name) operator(extensions.%) b.name_key
         and not exists (
           select 1 from public.geonames_places exact where exact.country_code=b.code
-          and api_private.geonames_alias_keys(array[exact.name,exact.ascii_name]||exact.alternate_names) @> array[b.name_key]
+          and api_private.geonames_alias_keys(array[exact.name,exact.ascii_name,exact.name_en]||exact.alternate_names) @> array[b.name_key]
         )
       order by confidence desc,g.id limit 3
     ) fuzzy
@@ -133,7 +135,7 @@ create function public.bind_city_geonames(
 returns boolean language plpgsql set search_path='' as $$
 begin
   if p_apply is distinct from true then return false; end if;
-  update public.cities c set geonames_id=p_geonames_id
+  update public.cities c set geonames_id=p_geonames_id,name_en=coalesce(nullif(c.name_en,''),p.name_en)
   from public.countries k,public.geonames_places p
   where c.id=p_city_id and c.name=p_expected_name and c.duplicate_of_id is null
     and c.geonames_id is null and c.country_id=k.id and p.id=p_geonames_id and p.country_code=k.code;
@@ -183,12 +185,12 @@ grant execute on function public.apply_canonical_content_city(text,uuid,uuid,uui
 create function public.search_bound_geonames_cities(p_query text,p_country_id uuid default null)
 returns table(id uuid,name text,country_id uuid,country_name text,country_code text,region_code text)
 language sql stable set search_path='' as $$
-  select c.id,coalesce(nullif(c.name_en,''),c.name),c.country_id,k.name,k.code,c.region_code
+  select c.id,coalesce(nullif(c.name_en,''),g.name_en,c.name),c.country_id,k.name,k.code,c.region_code
   from public.cities c join public.geonames_places g on g.id=c.geonames_id
   join public.countries k on k.id=c.country_id
   where char_length(btrim(p_query)) between 2 and 100 and c.duplicate_of_id is null
     and (p_country_id is null or c.country_id=p_country_id)
-    and (api_private.geonames_alias_keys(array[g.name,g.ascii_name]||g.alternate_names) @> array[lower(btrim(p_query))]
+    and (api_private.geonames_alias_keys(array[g.name,g.ascii_name,g.name_en]||g.alternate_names) @> array[lower(btrim(p_query))]
       or lower(g.ascii_name) like replace(replace(btrim(lower(p_query)),'%',chr(92)||'%'),'_',chr(92)||'_')||'%')
   order by (lower(g.ascii_name)=lower(btrim(p_query))) desc,g.population desc,g.id
   limit 20;
