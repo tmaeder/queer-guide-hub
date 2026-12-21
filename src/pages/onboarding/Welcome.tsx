@@ -1,5 +1,5 @@
 import { ChangePasswordPanel } from '@/components/profile/ChangePasswordPanel';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -23,7 +23,20 @@ import { TierUpgradeOverlay } from '@/components/ui/TierUpgradeOverlay';
 import { ProfileSetupStep } from '@/components/onboarding/ProfileSetupStep';
 import { useProfile, type Profile } from '@/hooks/useProfile';
 import { sanitizeRedirect } from '@/lib/authRedirect';
+import { saveAllUnsaved } from '@/lib/unsavedChanges';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
+import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
+import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
+import { lazyRetry } from '@/utils/lazyRetry';
+
+// The same editors as /settings/identity, /settings/body and /settings/dating,
+// so answers given here and in Settings are one code path.
+const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
+const DETAIL_STEPS = ['identity', 'body', 'dating'] as const;
+type DetailStep = (typeof DETAIL_STEPS)[number];
+const isDetailStep = (id: string | undefined): id is DetailStep =>
+  (DETAIL_STEPS as readonly string[]).includes(id ?? '');
 
 export default function Welcome() {
   const navigate = useLocalizedNavigate();
@@ -49,9 +62,7 @@ export default function Welcome() {
   // if it resolved after mount the step would open blank and "Continue" would
   // look like it was about to clear the user's handle.
   const [usernameOverride, setUsernameOverride] = useState<string | null>(null);
-  const [avatarOverride, setAvatarOverride] = useState<AvatarConfig | null>(null);
   const username = usernameOverride ?? px?.username ?? null;
-  const avatar = avatarOverride ?? (px?.avatar_config as unknown as AvatarConfig) ?? null;
 
   useEffect(() => {
     if (!loading && !user) {
@@ -73,7 +84,28 @@ export default function Welcome() {
         label: t('onboarding.steps.profile', 'Your handle'),
         description: t(
           'onboarding.steps.profileDesc',
-          'Pick a username and avatar, or keep the ones we assigned.',
+          'Pick a username and add a photo, or keep the ones we assigned.',
+        ),
+      },
+      {
+        id: 'identity',
+        label: t('onboarding.steps.identity', 'Identity'),
+        description: t(
+          'onboarding.steps.identityDesc',
+          'Gender, pronouns, orientation. Share what you want; you choose who sees it.',
+        ),
+      },
+      {
+        id: 'body',
+        label: t('onboarding.steps.body', 'Body & about'),
+        description: t('onboarding.steps.bodyDesc', 'Optional details for your profile.'),
+      },
+      {
+        id: 'dating',
+        label: t('onboarding.steps.dating', 'Dating & 18+'),
+        description: t(
+          'onboarding.steps.datingDesc',
+          'Turn on dating and intimate features, or leave them off.',
         ),
       },
       {
@@ -134,6 +166,7 @@ export default function Welcome() {
   };
 
   const stepId = steps[step]?.id;
+  const editorRef = useRef<ProfileEditorHandle>(null);
 
   const handleNext = async () => {
     // Persist the profile step before leaving it. Both values are already
@@ -142,14 +175,30 @@ export default function Welcome() {
     if (stepId === 'profile' && user) {
       // Only the overrides are a change; the derived values equal what the
       // trigger already stored.
-      const changed = usernameOverride !== null || avatarOverride !== null;
+      const changed = usernameOverride !== null;
       if (changed) {
         setProfileSaving(true);
         await updateProfile({
           ...(username ? { username } : {}),
-          ...(avatar ? { avatar_config: avatar, avatar_url: null, avatar_type: 'builder' } : {}),
         } as Partial<Profile>);
         setProfileSaving(false);
+      }
+    }
+
+    // Identity/body/dating autosave on a debounce; flush before leaving.
+    // Identity autosaves on a debounce; body and dating hold drafts behind a
+    // Save button the wizard hides. Save both before moving on, so an answer
+    // given here is never dropped by Continue.
+    if (isDetailStep(stepId)) {
+      if (editorRef.current && !(await editorRef.current.savePending())) return;
+      const error = await saveAllUnsaved();
+      if (error) {
+        toast({
+          title: t('onboarding.detailSaveFailed', 'Not saved'),
+          description: error,
+          variant: 'destructive',
+        });
+        return;
       }
     }
 
@@ -158,6 +207,25 @@ export default function Welcome() {
       return;
     }
     setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
+
+  const handleAvatarSave = async (data: AvatarSaveData) => {
+    const { error } = await updateProfile({
+      avatar_url: data.avatarUrl,
+      avatar_config: data.avatarConfig,
+      avatar_type: data.avatarType,
+      avatar_auto_assigned: false,
+    } as Partial<Profile>);
+    if (error) {
+      toast({
+        title: t('settings.editor.avatarNotSaved', 'Avatar not saved'),
+        description: error,
+        variant: 'destructive',
+      });
+      return false;
+    }
+    toast({ title: t('settings.editor.avatarUpdated', 'Avatar updated') });
+    return true;
   };
 
   const handlePrev = () => setStep((s) => Math.max(0, s - 1));
@@ -177,7 +245,13 @@ export default function Welcome() {
         current={step}
         onNext={handleNext}
         onPrev={handlePrev}
-        onSkip={() => void finish(true)}
+        // On an optional detail step Skip means "skip this question", not
+        // "leave onboarding".
+        onSkip={() =>
+          isDetailStep(stepId)
+            ? setStep((s) => Math.min(s + 1, steps.length - 1))
+            : void finish(true)
+        }
         // Handle and avatar are part of signing up, so that step cannot be
         // skipped (Continue keeps the assigned ones). Nor can the passkey step
         // when it is how this account signs in.
@@ -207,16 +281,68 @@ export default function Welcome() {
               <p className="text-muted-foreground leading-relaxed">
                 {t(
                   'onboarding.profileBlurb',
-                  'Choose your username and picture. We suggested a handle and an avatar to start from.',
+                  'Choose your username and add a profile photo. Until you do, you keep the avatar we picked.',
                 )}
               </p>
             </div>
             <ProfileSetupStep
+              only="username"
               username={username}
               onUsernameChange={setUsernameOverride}
-              avatar={avatar}
-              onAvatarChange={setAvatarOverride}
+              avatar={null}
+              onAvatarChange={() => {}}
             />
+            {/* Photo first: AvatarChooser opens on Upload; the generated
+                avatar (builder tab) is the fallback, and doing nothing keeps
+                the one handle_new_user assigned. Saves immediately. */}
+            <div className="mt-6">
+              <AvatarChooser
+                email={user?.email ?? ''}
+                currentUrl={px?.avatar_url}
+                currentConfig={px?.avatar_config as unknown as AvatarConfig | null}
+                onSave={handleAvatarSave}
+              />
+            </div>
+          </div>
+        )}
+
+        {isDetailStep(stepId) && (
+          <div className="max-w-2xl">
+            <h1 className="mb-2 text-headline font-bold tracking-tight">{steps[step].label}</h1>
+            <p className="mb-6 leading-relaxed text-muted-foreground">
+              {
+                {
+                  identity: t(
+                    'onboarding.identityBlurb',
+                    'How you describe yourself. Answer what you want; every field is optional and you decide who sees it.',
+                  ),
+                  body: t(
+                    'onboarding.bodyBlurb',
+                    'Optional. Private unless you switch on "Show on my profile".',
+                  ),
+                  dating: t(
+                    'onboarding.datingBlurb',
+                    'Off by default. Switch it on to be shown to other members who opted in; you can turn it off any time.',
+                  ),
+                }[stepId]
+              }
+            </p>
+            <Suspense fallback={<TrackLoader size={24} />}>
+              <ProfileEditor
+                key={stepId}
+                section={stepId}
+                editorRef={editorRef}
+                autoFocus={false}
+                essentials
+              />
+            </Suspense>
+            <p className="mt-6 text-13 text-muted-foreground">
+              {t('onboarding.moreInSettings', 'More questions are in')}{' '}
+              <LocalizedLink to={`/settings/${stepId}`}>
+                {t('onboarding.settingsLink', 'Settings')}
+              </LocalizedLink>
+              .
+            </p>
           </div>
         )}
 
