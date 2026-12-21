@@ -30,7 +30,7 @@ create function public.listing_source_kind(text) returns text language sql stabl
 $$;
 
 \ir ../../migrations/99991797875598_content_link_roles_and_tracking.sql
-\ir ../../migrations/99991797875600_bound_content_link_scan.sql
+\ir ../../migrations/99991797884713_bound_content_link_scan.sql
 
 insert into public.events (website,ticket_url) values
  ('https://dice.fm/show?utm_source=a&city=zurich#time',null),

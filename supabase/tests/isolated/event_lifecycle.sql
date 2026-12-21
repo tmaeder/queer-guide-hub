@@ -44,7 +44,7 @@ returns bigint language sql as $$
 $$;
 
 \ir ../../migrations/99991797875161_event_lifecycle_reports.sql
-\ir ../../migrations/99991797875599_bound_event_lifecycle_timezone_lookup.sql
+\ir ../../migrations/99991797884712_bound_event_lifecycle_timezone_lookup.sql
 
 insert into public.events(id,title,start_date,end_date,timezone,status,review_status) values
   ('00000000-0000-0000-0000-000000000001','Expired',now()-interval '3 days',null,'Europe/Zurich','active','approved'),
