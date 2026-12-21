@@ -72,7 +72,7 @@ export function CityAutocompleteField({
         if (currentCountryId) filters.push({ col: 'country_id', val: currentCountryId });
         const data = await listFromWhere<Record<string, unknown>>(
           'cities',
-          'id, name, country_id, region_code, countries!inner(name, code)',
+          'id, name, name_en, country_id, region_code, countries!inner(name, code)',
           filters,
           { order: { col: 'name', ascending: true } },
         );
@@ -80,7 +80,7 @@ export function CityAutocompleteField({
         setCities(
           data.map((c) => ({
             id: c.id as string,
-            name: c.name as string,
+            name: (c.name_en || c.name) as string,
             country_id: c.country_id as string,
             country_name: (c.countries as { name: string })?.name ?? '',
             country_code: cityCodesFromRow(c).countryCode ?? null,
@@ -109,7 +109,7 @@ export function CityAutocompleteField({
     if (currentCountryId) filters.push({ col: 'country_id', val: currentCountryId });
     void listFromWhere<Record<string, unknown>>(
       'cities',
-      'id, name, country_id, region_code, countries!inner(name, code)',
+      'id, name, name_en, country_id, region_code, countries!inner(name, code)',
       filters,
       { limit: 1 },
     )
@@ -122,7 +122,7 @@ export function CityAutocompleteField({
         }
         setLinkedCity({
           id: row.id as string,
-          name: row.name as string,
+          name: (row.name_en || row.name) as string,
           country_id: row.country_id as string,
           country_name: (row.countries as { name: string })?.name ?? '',
           country_code: cityCodesFromRow(row).countryCode ?? null,

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Canonical places
+- Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
+
 ### Flyer builder with per-city QR tracking (2026-12-11)
 - **Print flyers** on `/admin/content/redirects`: pick one of four designs (start page, events, venues, help), German or English, and the city (plus an optional spot) where the flyers will be handed out. It creates a tracked short link such as `queer.guide/go/flyer-events-zurich` and prints the flyer with its QR code, as A4 with four per page or A6 with 3 mm bleed for a print shop.
 - Scans are counted per city because each city gets its own short link. The destination also carries `utm_source=flyer`, `utm_medium=print`, `utm_content=<city>` and `utm_term=<spot>`.
