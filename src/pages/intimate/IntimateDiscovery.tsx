@@ -30,6 +30,7 @@ import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { IntimateDiscoveryFilters } from '@/components/intimate/IntimateDiscoveryFilters';
+import { avatarHasFace } from '@/lib/avatarLabels';
 import { buildInterestOptions } from '@/lib/intimate/discoveryFilters';
 import { FilterMenuRow } from '@/components/people/FilterMenu';
 
@@ -68,6 +69,7 @@ export default function IntimateDiscovery({
   const [bodies, setBodies] = useState<string[]>([]);
   const [genitalia, setGenitalia] = useState<string[]>([]);
   const [hanky, setHanky] = useState<Record<string, 'left' | 'right' | 'both'>>({});
+  const [facePhotoOnly, setFacePhotoOnly] = useState(false);
   const { data: myHanky } = useMyHankySignals();
   // Saved seeking filters remain server-side requirements.
   const seeking = seekingToFilters(me?.dating_prefs?.seeking);
@@ -155,9 +157,14 @@ export default function IntimateDiscovery({
   const visibleCards = useMemo(() => {
     const q = query?.trim().toLowerCase();
     return (cards ?? []).filter(
-      (c) => !passedSet.has(c.user_id) && (!q || (c.display_name ?? '').toLowerCase().includes(q)),
+      (c) =>
+        !passedSet.has(c.user_id) &&
+        (!q || (c.display_name ?? '').toLowerCase().includes(q)) &&
+        // Applied to the loaded page (up to 200, after the server-side
+        // filters): the face result lives in the avatar URL's fragment.
+        (!facePhotoOnly || avatarHasFace(c.avatar_url) === true),
     );
-  }, [cards, passedSet, query]);
+  }, [cards, passedSet, query, facePhotoOnly]);
 
   const seekingHanky = me?.dating_prefs?.seeking?.hanky;
   // Hanky matches per card: what you look for (saved + filter) and what you wear.
@@ -233,6 +240,8 @@ export default function IntimateDiscovery({
           onBodiesChange={setBodies}
           hanky={hanky}
           onHankyChange={setHanky}
+          facePhotoOnly={facePhotoOnly}
+          onFacePhotoOnlyChange={setFacePhotoOnly}
           leading={leading}
         />
         {/* One results bar under the filters: how many, then the view and
