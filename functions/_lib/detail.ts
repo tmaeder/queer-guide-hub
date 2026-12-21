@@ -3577,8 +3577,14 @@ export async function resolveSlugRedirect(env: Env, pathname: string): Promise<s
   }
   if (kindRaw.startsWith('venue') || kindRaw === 'spots') {
     try {
-      const [redirect] = await fetchRows(env, 'venue_reclassification_redirects', 'target_kind,target_slug',
-        `old_slug=eq.${encodeURIComponent(slug)}`, 1, 'old_slug.asc');
+      const [redirect] = await fetchRows(
+        env,
+        'venue_reclassification_redirects',
+        'target_kind,target_slug',
+        `old_slug=eq.${encodeURIComponent(slug)}`,
+        1,
+        'old_slug.asc',
+      );
       const kind = stringField(redirect ?? {}, 'target_kind');
       const targetSlug = stringField(redirect ?? {}, 'target_slug');
       if (targetSlug && (kind === 'organizations' || kind === 'festivals')) {
