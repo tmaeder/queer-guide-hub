@@ -36,6 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { formatCount, previewCount } from '@/lib/previewCount';
 import { detailHref, type EntityRef } from '@/lib/searchRoutes';
+import { categoryBySlug, categoryPath } from '@/lib/competitionCategories';
 
 /** Preview size per section; the full set is one search link away. */
 const PREVIEW = 6;
@@ -61,6 +62,21 @@ function catalogueHref(ref: EntityRef): string | null {
       return slug ? `/culture#${slug}` : null;
     case 'tour_departure':
       return ref.id ? `/events/tours/${ref.id}` : null;
+    case 'community_post':
+      return ref.id ? `/posts/${ref.id}` : null;
+    case 'trip':
+      return ref.id ? `/trips/${ref.id}` : null;
+    case 'competition':
+    case 'competition_edition': {
+      const [categorySlug, entrySlug] = ref.slug?.split('/') ?? [];
+      if (!categorySlug || !entrySlug) return null;
+      const category = categoryBySlug(categorySlug);
+      const path = category
+        ? categoryPath(category)
+        : `/competitions/types/${encodeURIComponent(categorySlug)}`;
+      const filter = ref.type === 'competition' ? 'competition' : 'season';
+      return `${path}?${filter}=${encodeURIComponent(entrySlug)}`;
+    }
     default:
       return detailHref(ref);
   }

@@ -87,6 +87,8 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
   const requested = params.get('view');
   const view: View = views.some((v) => v.id === requested) ? (requested as View) : 'seasons';
   const editionParam = params.get('edition') ?? undefined;
+  const competitionParam = params.get('competition');
+  const seasonParam = params.get('season');
 
   const overview = useCompetitionOverview();
   const roster = useCompetitionRoster();
@@ -97,6 +99,16 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
     () => (overview.data?.competitions ?? []).filter((c) => c.category === category),
     [overview.data?.competitions, category],
   );
+  const seasonCompetitions = useMemo(() => {
+    if (!competitionParam && !seasonParam) return competitions;
+    const selected = competitions
+      .filter((c) => !competitionParam || c.slug === competitionParam)
+      .map((c) =>
+        seasonParam ? { ...c, editions: c.editions.filter((e) => e.slug === seasonParam) } : c,
+      )
+      .filter((c) => c.editions.length > 0);
+    return selected.length ? selected : competitions;
+  }, [competitionParam, competitions, seasonParam]);
 
   const entries = useMemo(
     () => (roster.data ?? []).filter((r) => r.category === category),
@@ -135,6 +147,13 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
     const p = new URLSearchParams(params);
     p.set('view', 'grid');
     p.set('edition', slug);
+    setParams(p, { replace: true });
+  };
+
+  const clearSeasonFilter = () => {
+    const p = new URLSearchParams(params);
+    p.delete('competition');
+    p.delete('season');
     setParams(p, { replace: true });
   };
 
@@ -212,7 +231,16 @@ export default function CompetitionCategoryPage({ category }: { category: Compet
 
       {!loading && !failed && (
         <div className="mt-8">
-          {view === 'seasons' && <CompetitionSeasonTable competitions={competitions} />}
+          {view === 'seasons' && (
+            <>
+              {seasonCompetitions !== competitions && (
+                <Button variant="outline" size="sm" onClick={clearSeasonFilter}>
+                  {t('competitions.table.showAll', { n: totals.editions })}
+                </Button>
+              )}
+              <CompetitionSeasonTable competitions={seasonCompetitions} />
+            </>
+          )}
           {view === 'roster' && <CompetitionRoster entries={entries} />}
           {view === 'grid' && (
             <GridView
