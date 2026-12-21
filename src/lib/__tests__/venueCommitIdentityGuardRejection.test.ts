@@ -62,6 +62,6 @@ describe('venue commit identity-guard rejection', () => {
     expect(verify).toContain(
       "raise unique_violation using message='Matching content already exists'",
     );
-    expect(verify.match(/raise exception/g)).toHaveLength(2);
+    expect(verify.match(/raise exception/g)).toHaveLength(3);
   });
 });

@@ -25,15 +25,20 @@ set local lock_timeout = '5s';
 
 do $patch$
 declare
-  v_def text := pg_get_functiondef('public.commit_venue_staging_batch(integer)'::regprocedure);
   v_old constant text := $old$VALUES (r.id, 'commit', 'rejected', 'batch', jsonb_build_object('error', SQLERRM));$old$;
   v_new constant text := $new$VALUES (r.id, 'commit', 'rejected', 'batch', jsonb_build_object('error', SQLERRM,
         'expected_rejection', SQLSTATE = '23505' AND SQLERRM LIKE 'Matching content already exists%'));$new$;
+  v_def text;
+  v_code text;
 begin
-  if position(v_new in v_def) > 0 then
+  -- v_def is what gets rewritten; v_code (comments stripped) is what gets
+  -- searched, so prose in the function cannot satisfy or break a check.
+  v_def := pg_get_functiondef('public.commit_venue_staging_batch(integer)'::regprocedure);
+  v_code := regexp_replace(pg_get_functiondef('public.commit_venue_staging_batch(integer)'::regprocedure), '--[^\n]*', '', 'g');
+  if position(v_new in v_code) > 0 then
     return; -- already applied
   end if;
-  if (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old) <> 1 then
+  if (length(v_code) - length(replace(v_code, v_old, ''))) / length(v_old) <> 1 then
     raise exception 'commit_venue_staging_batch: expected exactly one commit ingestion_event insert';
   end if;
   execute replace(v_def, v_old, v_new);
@@ -48,17 +53,20 @@ where slug = 'venue_ingestion_queue'
 
 do $verify$
 declare
-  v_def text := pg_get_functiondef('public.commit_venue_staging_batch(integer)'::regprocedure);
+  v_code text := regexp_replace(pg_get_functiondef('public.commit_venue_staging_batch(integer)'::regprocedure), '--[^\n]*', '', 'g');
+  v_guard text;
 begin
-  if position($t$'expected_rejection', SQLSTATE = '23505' AND SQLERRM LIKE 'Matching content already exists%'$t$ in v_def) = 0 then
+  if position($t$'expected_rejection', SQLSTATE = '23505' AND SQLERRM LIKE 'Matching content already exists%'$t$ in v_code) = 0 then
     raise exception 'commit_venue_staging_batch: expected-rejection class missing after patch';
   end if;
   -- The guard being classified (api_private.guard_content_insert, from
   -- 20261211193750) must still raise unique_violation with this message, or
   -- the classification matches nothing.
-  if to_regprocedure('api_private.guard_content_insert()') is null
-     or position($t$raise unique_violation using message='Matching content already exists'$t$
-          in pg_get_functiondef('api_private.guard_content_insert()'::regprocedure)) = 0 then
+  if to_regprocedure('api_private.guard_content_insert()') is null then
+    raise exception 'api_private.guard_content_insert no longer exists';
+  end if;
+  v_guard := regexp_replace(pg_get_functiondef('api_private.guard_content_insert()'::regprocedure), '--[^\n]*', '', 'g');
+  if position($t$raise unique_violation using message='Matching content already exists'$t$ in v_guard) = 0 then
     raise exception 'api_private.guard_content_insert no longer raises the Matching content already exists unique_violation';
   end if;
 end $verify$;
