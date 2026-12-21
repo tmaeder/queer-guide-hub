@@ -51,20 +51,25 @@ Deno.test('probeLink: HEAD 404 → broken', async () => {
   assertEquals(await probeLink('http://x', { fetchImpl: mockFetch({ HEAD: 404 }) }), 'broken')
 })
 
-Deno.test('probeLink: HEAD 403 but GET 200 → ok (no false dead)', async () => {
-  assertEquals(await probeLink('http://x', { fetchImpl: mockFetch({ HEAD: 403, GET: 200 }) }), 'ok')
+Deno.test('probeLink: auth blocks and rate limits never fall back to GET', async () => {
+  for (const status of [401, 403, 429]) {
+    const calls: string[] = []
+    const fetchImpl: typeof fetch = (_url, init) => {
+      calls.push(init?.method ?? 'GET')
+      return Promise.resolve(new Response(null, { status }))
+    }
+    assertEquals(await probeLink('https://example.test', { fetchImpl }), 'blocked')
+    assertEquals(calls, ['HEAD'])
+  }
 })
 
-Deno.test('probeLink: HEAD 405 + GET 405 → blocked (alive, not dead)', async () => {
-  assertEquals(await probeLink('http://x', { fetchImpl: mockFetch({ HEAD: 405, GET: 405 }) }), 'blocked')
+Deno.test('probeLink: HEAD 405 can be confirmed with GET', async () => {
+  assertEquals(await probeLink('https://example.test', { fetchImpl: mockFetch({ HEAD: 405, GET: 200 }) }), 'ok')
+  assertEquals(await probeLink('https://example.test', { fetchImpl: mockFetch({ HEAD: 405, GET: 405 }) }), 'blocked')
 })
 
-Deno.test('probeLink: HEAD throws, GET 200 → ok', async () => {
-  assertEquals(await probeLink('http://x', { fetchImpl: mockFetch({ HEAD: 'throw', GET: 200 }) }), 'ok')
-})
-
-Deno.test('probeLink: both throw → timeout (never auto-dead)', async () => {
-  assertEquals(await probeLink('http://x', { fetchImpl: mockFetch({ HEAD: 'throw', GET: 'throw' }) }), 'timeout')
+Deno.test('probeLink: network failure is a timeout', async () => {
+  assertEquals(await probeLink('https://example.test', { fetchImpl: mockFetch({ HEAD: 'throw', GET: 200 }) }), 'timeout')
 })
 
 Deno.test('probeLink: SSRF targets → unsafe, never fetched', async () => {
