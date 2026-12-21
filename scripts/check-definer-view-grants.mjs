@@ -159,7 +159,14 @@ const readRows = await callRpc('definer_view_api_read_grants', true)
 // the very rows the projection exists to publish. Empty today, and a zero
 // invariant is only honest while it stays empty: adding a name means writing
 // down which columns are published and why that is safe.
-const DELIBERATELY_PUBLIC = new Set([])
+const DELIBERATELY_PUBLIC = new Set([
+  // Publishes old_slug, target_kind, target_slug only: the archived venue's former
+  // public slug and the public organization/festival it became. Rows are limited to
+  // non-gated venues, active non-gated organizations and listed festivals outside
+  // high-risk locations. The base table is service_role-only, so security_invoker
+  // would hide every redirect. Read by functions/_lib/detail.ts with the anon key.
+  'venue_reclassification_redirects',
+])
 
 if (readRows === null) {
   // Not deployed yet; callRpc already warned.
