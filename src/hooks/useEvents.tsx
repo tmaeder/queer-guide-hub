@@ -494,7 +494,10 @@ export function useEventsFeed(request: FeedRequest | null) {
         r.filters,
         r.paged ? { page: pageParam, pageSize: r.pageSize, signal } : { signal },
       );
-      return result ?? { events: [], count: null };
+      // null means the request was aborted, not that it found nothing: an
+      // empty answer here makes /events drop an automatic city that has events.
+      if (!result) throw new DOMException('Aborted', 'AbortError');
+      return result;
     },
     getNextPageParam: (last, _all, lastPage) => {
       const r = request;

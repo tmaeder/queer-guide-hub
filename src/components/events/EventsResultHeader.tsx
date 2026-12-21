@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { FilterChip } from '@/components/transit/FilterChip';
 import { TransitIcon } from '@/components/transit/TransitIcon';
 import { displayCityName } from '@/utils/cityDisplay';
@@ -14,6 +15,15 @@ interface EventsResultHeaderProps {
   autoLocationLabel: string | null;
   /** Set when the automatic city had no upcoming events and the list shows every city. */
   emptyAutoCity?: string | null;
+  /**
+   * Hold two lines for the count whenever an automatic city is in play. The
+   * line changes from "0 events near X" to the longer "No upcoming events
+   * listed near X…" note when the city turns out empty, while the loading
+   * skeleton is on screen, and a growing line pushed the controls and the
+   * skeleton down (CLS 0.013 on /events). The hold stays after a city with
+   * events settles too: dropping it then moves the controls up instead.
+   */
+  reserveNoteLines?: boolean;
   cities: string[];
   onShowWorldwide: () => void;
   sort: EventSort;
@@ -45,6 +55,7 @@ export function EventsResultHeader({
   totalCount,
   autoLocationLabel,
   emptyAutoCity = null,
+  reserveNoteLines = false,
   cities,
   onShowWorldwide,
   sort,
@@ -101,13 +112,16 @@ export function EventsResultHeader({
 
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-6 md:gap-4">
-      <p className="m-0 text-13 text-muted-foreground">
+      <p className={cn('m-0 text-13 text-muted-foreground', reserveNoteLines && 'min-h-[2lh]')}>
         {countText}
         {isAutoCity && (
           <button
             type="button"
             onClick={onShowWorldwide}
-            className="ml-2 underline hover:text-foreground"
+            // An inline control inside the sentence (WCAG 2.5.8 inline
+            // exception): without min-h-0 the global 44px button floor made
+            // this one line taller than the text around it.
+            className="ml-2 min-h-0 underline hover:text-foreground"
           >
             {t('pages.events.showWorldwide', 'Show worldwide')}
           </button>

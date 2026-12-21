@@ -59,7 +59,14 @@ export function useEventWindowCounts(city?: string | null) {
         }),
       ]);
 
-      const out: EventWindowCounts = { upcoming: upcomingRes.count ?? 0 };
+      // A failed count is not a zero: /events drops an automatic city whose
+      // upcoming count is 0, so reading an error as 0 swapped a city that has
+      // events for every city. Fail the query instead; the chips then show no
+      // counts, which they already handle.
+      if (upcomingRes.error || typeof upcomingRes.count !== 'number') {
+        throw upcomingRes.error ?? new Error('upcoming event count unavailable');
+      }
+      const out: EventWindowCounts = { upcoming: upcomingRes.count };
       WINDOW_PRESETS.forEach((id, i) => {
         const c = (windowRes[i] as { count: number | null })?.count;
         if (typeof c === 'number') out[id] = c;
