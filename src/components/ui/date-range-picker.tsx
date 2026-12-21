@@ -13,7 +13,7 @@ interface DatePickerWithRangeProps {
 
 export function DatePickerWithRange({ date, onSelect }: DatePickerWithRangeProps) {
   return (
-    <div className="grid gap-2">
+    <div className="flex">
       <Popover>
         <PopoverTrigger asChild>
           <Button
@@ -21,6 +21,8 @@ export function DatePickerWithRange({ date, onSelect }: DatePickerWithRangeProps
             variant={'outline'}
             style={{
               width: 300,
+              // Never wider than its container (the search filter rail is 248px).
+              maxWidth: '100%',
               justifyContent: 'flex-start',
               textAlign: 'left',
               fontWeight: 400,

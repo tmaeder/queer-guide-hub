@@ -62,6 +62,8 @@ interface SearchScopeChipsProps {
   counts?: Record<string, number | null>;
   /** Drop scopes whose count is a known 0 (the active scope always stays). */
   hideEmpty?: boolean;
+  /** Extra classes for the `row` scroller (e.g. to bleed it to the page gutter). */
+  className?: string;
 }
 
 function chipCount(counts: Record<string, number | null> | undefined, id: string) {
@@ -77,6 +79,7 @@ export function SearchScopeChips({
   variant = 'row',
   counts,
   hideEmpty = false,
+  className,
 }: SearchScopeChipsProps) {
   const { t } = useTranslation();
   const scopes = (variant === 'grid' ? GRID_SCOPES : SCOPE_ORDER)
@@ -151,7 +154,10 @@ export function SearchScopeChips({
       // One row that scrolls sideways; the fading edge (index.css) says "more this
       // way" instead of a scrollbar. Chips go flat in here: a soft shadow is
       // clipped at a scroller's edge.
-      className="flex snap-x items-center gap-2 overflow-x-auto scroll-px-6 px-6 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_.shadow-soft]:shadow-none [&_.shadow-soft]:ring-1 [&_.shadow-soft]:ring-surface-container-high"
+      className={cn(
+        'flex snap-x items-center gap-2 overflow-x-auto scroll-px-6 px-6 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_.shadow-soft]:shadow-none [&_.shadow-soft]:ring-1 [&_.shadow-soft]:ring-surface-container-high',
+        className,
+      )}
     >
       <ScopeChip
         label={allLabel}
