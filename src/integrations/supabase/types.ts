@@ -33672,6 +33672,15 @@ export type Database = {
         }[]
       }
       get_broken_marketplace_ids: { Args: never; Returns: string[] }
+      get_catalogue_knowledge_link_page: {
+        Args: { p_after_id?: string; p_after_type?: string; p_limit?: number; p_tag_id: string }
+        Returns: {
+          content_type: string
+          entity_id: string
+          slug: string | null
+          title: string
+        }[]
+      }
       get_catalogue_knowledge_links: {
         Args: { p_limit?: number; p_tag_id: string }
         Returns: {
@@ -34023,6 +34032,10 @@ export type Database = {
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Tables"]["profiles"]["Row"][]
+      }
+      get_public_profession_people: {
+        Args: { p_profession?: string }
+        Returns: Database["public"]["Tables"]["personalities"]["Row"][]
       }
       get_public_profile_safe: {
         Args: { target_user_id: string }

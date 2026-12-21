@@ -86,15 +86,18 @@ const Events = () => {
   // "0 events near" header never paint. Whichever answer arrives first decides:
   // the city's upcoming count, or an empty first page. PageSpeed runs from
   // Council Bluffs, Iowa, and this is what it kept landing on.
-  if (f.isAutoCityOnly && (windowCounts?.upcoming === 0 || (settled && events.length === 0))) {
-    f.fallBackToWorldwide();
-  }
+  const autoCityIsEmpty =
+    f.isAutoCityOnly && (windowCounts?.upcoming === 0 || (settled && events.length === 0));
+  if (autoCityIsEmpty) f.fallBackToWorldwide();
 
   const [_selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [openedAt] = useState(Date.now);
   // Latches once the first page of results has rendered (see ObservanceFacet).
+  // Not on an empty automatic city's page: that list is being replaced by every
+  // city, and latching there showed the facet under the loading skeleton, from
+  // where it jumped up 2000px when the results replaced it (CLS 0.082).
   const [listShown, setListShown] = useState(false);
-  if (!loading && !listShown) setListShown(true);
+  if (!loading && !autoCityIsEmpty && !listShown) setListShown(true);
   // Start the facet's query with the page, not when the facet mounts (after
   // the list): otherwise its answer always lands after the results and
   // pushes them down. The facet reads the same cached query.
@@ -280,6 +283,7 @@ const Events = () => {
             totalCount={totalCount}
             autoLocationLabel={f.autoLocationLabel}
             emptyAutoCity={f.worldwideBecauseEmpty}
+            reserveNoteLines={f.isAutoCityOnly || !!f.worldwideBecauseEmpty}
             cities={f.cities}
             onShowWorldwide={() => {
               f.setCities([]);
