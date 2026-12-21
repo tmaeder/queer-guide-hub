@@ -60,9 +60,11 @@ import { ResultCard } from '@/components/search/ResultCard';
 import { searchPointId } from '@/lib/searchHighlight';
 import { ZeroState } from './ZeroState';
 import { MemberMatches } from './MemberMatches';
+import { DatingToggle } from '@/components/people/DatingToggle';
 import { lazyRetry } from '@/utils/lazyRetry';
 
 const UserDirectory = lazyRetry(() => import('@/pages/UserDirectory'));
+const IntimateDiscovery = lazyRetry(() => import('@/pages/intimate/IntimateDiscovery'));
 
 const MAX_HEADING_QUERY_LEN = 80;
 /** Results follow the input after this pause; the URL and analytics follow later. */
@@ -154,6 +156,15 @@ export default function SearchPage() {
   // Members is not a content type: it is the /meet/members directory, with its
   // own filters, shown here for signed-in users (?scope=members).
   const membersScope = !!user && searchParams.get('scope') === 'members';
+  // Dating is a filter on Members, as on /meet: it switches to the opted-in,
+  // 18+ dating list with its own filters (roles, kinks, hanky, …).
+  const datingOn = membersScope && searchParams.get('dating') === '1';
+  const toggleDating = () => {
+    const p = new URLSearchParams(searchParams);
+    if (datingOn) p.delete('dating');
+    else p.set('dating', '1');
+    setSearchParams(p);
+  };
   const identity = { userId: user?.id ?? null, sessionId: getSessionId() };
   const fetchOptions = { debounceMs: LIVE_DEBOUNCE_MS, keepPrevious: true, count: committed };
 
@@ -553,7 +564,19 @@ export default function SearchPage() {
         {membersScope ? (
           <div className="pt-2">
             <Suspense fallback={<PageLoadingState count={6} />}>
-              <UserDirectory embedded query={urlQuery} />
+              {datingOn ? (
+                <IntimateDiscovery
+                  embedded
+                  query={urlQuery}
+                  leading={<DatingToggle on onToggle={toggleDating} />}
+                />
+              ) : (
+                <UserDirectory
+                  embedded
+                  query={urlQuery}
+                  leading={<DatingToggle on={false} onToggle={toggleDating} />}
+                />
+              )}
             </Suspense>
           </div>
         ) : (
