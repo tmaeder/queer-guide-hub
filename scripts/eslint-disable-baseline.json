@@ -1,5 +1,5 @@
 {
-  "total": 396,
+  "total": 394,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -367,10 +367,6 @@
     },
     "src/components/search/ResultsMapView.tsx": {
       "react-hooks/refs": 1
-    },
-    "src/components/search/SearchCalendarView.tsx": {
-      "react-hooks/exhaustive-deps": 1,
-      "react-hooks/set-state-in-effect": 1
     },
     "src/components/search/UniversalSearchBar.tsx": {
       "jsx-a11y/no-noninteractive-element-interactions": 1
