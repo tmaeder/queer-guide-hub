@@ -390,13 +390,7 @@ async function shadow(
 async function request(endpoint: PhotonEndpoint, params: URLSearchParams, caller: string, signal?: AbortSignal): Promise<PhotonResult> {
   const cfg = photonConfigFrom(getEnv)
   if (cfg.mode === 'retired') {
-    if (caller !== 'mapbox-geocoding') {
-      return { ok: false, status: 0, data: null, upstream: 'komoot', fallback: false, ms: 0, reason: 'batch_provider_unavailable' }
-    }
-    // Preserve occasional interactive lookup while automated jobs wait for a provider.
-    const result = await call({ ...cfg, fallbackUrl: KOMOOT }, 'komoot', endpoint, params, cfg.fallbackTimeoutMs, signal)
-    noteRequest(caller, endpoint, 'komoot', result)
-    return result
+    return { ok: false, status: 0, data: null, upstream: 'komoot', fallback: false, ms: 0, reason: 'batch_provider_unavailable' }
   }
   if (cfg.mode === 'primary' && (await selfAllowed())) {
     const r = await call(cfg, 'self', endpoint, params, cfg.primaryTimeoutMs, signal)

@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Location queue geocoder retirement
-- Add a retirement mode that pauses automated Photon lookups and preserves queued content while a batch provider is evaluated. Keep occasional interactive searches available.
+- Add a retirement mode that pauses Photon lookups and preserves queued content while a replacement provider is evaluated.
 - Claim approved venues with street evidence first, then upcoming events. Report queue counts and aggregate batch outcomes without recording addresses in error messages.
 
 ### Flyer builder with per-city QR tracking (2026-12-11)

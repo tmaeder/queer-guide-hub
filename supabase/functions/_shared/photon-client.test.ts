@@ -215,11 +215,9 @@ Deno.test('retired mode parks automated geocoding without contacting either upst
   assertEquals(h.calls.length, 0)
 })
 
-Deno.test('retired mode keeps occasional interactive searches on the demo', async () => {
-  const h = setup({ ...PRIMARY, PHOTON_MODE: 'retired', PHOTON_FALLBACK_URL: SELF }, ok)
+Deno.test('retired mode does not send interactive searches to the blocked demo', async () => {
+  const h = setup({ ...PRIMARY, PHOTON_MODE: 'retired' }, ok)
   const result = await photonSearch('example', { caller: 'mapbox-geocoding' })
-  assertEquals(result.ok, true)
-  assertEquals(h.calls.length, 1)
-  assertEquals(new URL(h.calls[0].url).hostname, 'photon.komoot.io')
-  assertEquals(h.calls[0].headers['CF-Access-Client-Id'], undefined)
+  assertEquals(result.reason, 'batch_provider_unavailable')
+  assertEquals(h.calls.length, 0)
 })

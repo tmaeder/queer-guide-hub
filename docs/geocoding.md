@@ -3,9 +3,9 @@
 ## Self-hosted Photon retirement
 
 After the retirement-capable Edge Functions deploy, set `PHOTON_MODE=retired`.
-Automated Photon callers stop making network requests, and the location
-completion worker leaves jobs queued. The interactive geocoder retains occasional
-demo lookups. Keep bulk work paused until a provider permits this workload and
+Photon callers stop making network requests, and location completion leaves
+jobs queued. Production interactive lookups also received HTTP 403 from the
+demo. Keep bulk work paused until a provider permits this workload and
 storage of the resulting geocodes. See [provider evaluation](data-quality-plan.md#nominatim-evaluation).
 
 Use `select * from public.entity_location_queue_health` as an operator to check
