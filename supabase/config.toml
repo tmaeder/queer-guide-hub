@@ -840,3 +840,7 @@ verify_jwt = false
 
 [functions.source-agenda-feeds]
 verify_jwt = false
+
+# The handler verifies internal job-runner or admin credentials.
+[functions.city-map-geocode]
+verify_jwt = false
