@@ -5477,7 +5477,9 @@
         "reset": "Zurücksetzen",
         "change": "Foto wechseln",
         "editCurrent": "Aktuelles Foto bearbeiten",
-        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut."
+        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut.",
+        "explicitWarning": "Dieses Foto wirkt explizit. Dein Profilbild wird überall angezeigt, wo du auf Queer Guide auftauchst. Trotzdem verwenden?",
+        "explicitUseAnyway": "Trotzdem verwenden"
       },
       "create": {
         "style": "Stil",

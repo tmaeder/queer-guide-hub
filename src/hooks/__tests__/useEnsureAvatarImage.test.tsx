@@ -18,7 +18,9 @@ beforeEach(() => {
   HTMLImageElement.prototype.decode = vi.fn().mockResolvedValue(undefined);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     drawImage: () => {},
-  } as unknown as CanvasRenderingContext2D);
+    // `as never`: with TF.js installed, getContext's last overload is the
+    // WebGPU one, which spyOn picks; the 2D mock is all these tests need.
+  } as never);
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) =>
     cb(new Blob(['x'], { type: 'image/webp' })),
   );

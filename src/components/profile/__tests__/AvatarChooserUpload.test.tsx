@@ -63,6 +63,11 @@ vi.mock('@/lib/imageCrop', async (orig) => ({
   ...(await orig<typeof import('@/lib/imageCrop')>()),
   cropToAvatarBlob: vi.fn(async () => new Blob(['x'], { type: 'image/webp' })),
 }));
+const mockCheckPhoto = vi.fn(async (_b: Blob) => ({ explicit: false, explicitScore: 0 }));
+vi.mock('@/lib/photoCheck', () => ({
+  preloadPhotoCheck: vi.fn(async () => ({})),
+  checkPhoto: (b: Blob) => mockCheckPhoto(b),
+}));
 const toast = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }) }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
@@ -231,6 +236,29 @@ describe('AvatarChooser photo editor', () => {
     expect(uploadImageToR2).toHaveBeenCalledWith(expect.any(Blob), 'avatars');
     await waitFor(() => expect(screen.queryByTestId('cropper')).not.toBeInTheDocument());
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+  });
+
+  it('warns on an explicit-looking photo and uploads only after "Use it anyway"', async () => {
+    const onSave = vi.fn();
+    mockCheckPhoto.mockResolvedValueOnce({ explicit: true, explicitScore: 0.9 });
+    await choosePhoto(onSave);
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    expect(await screen.findByText(/This photo looks explicit/)).toBeInTheDocument();
+    expect(uploadImageToR2).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use it anyway' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(mockCheckPhoto).toHaveBeenCalledTimes(1); // not re-checked after override
+  });
+
+  it('uploads when the photo check itself fails (advice, never a blocker)', async () => {
+    const onSave = vi.fn();
+    mockCheckPhoto.mockRejectedValueOnce(new Error('no WebGL'));
+    await choosePhoto(onSave);
+    fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
   });
 
   it('keeps the crop available when profile persistence fails', async () => {
