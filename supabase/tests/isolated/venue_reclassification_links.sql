@@ -68,6 +68,13 @@ begin
   update public.organizations set safety_gated=true where id=organization;
   assert not exists(select 1 from public.venue_reclassification_redirects where old_slug='sample-pride');
   assert not has_table_privilege('anon','public.venue_reclassification_links','select');
+  assert has_table_privilege('anon','public.venue_reclassification_redirects','select');
+  assert (select array_agg(column_name::text order by ordinal_position)
+            from information_schema.columns
+            where table_schema='public' and table_name='venue_reclassification_redirects')
+         = array['old_slug','target_kind','target_slug'];
+  update public.venues set safety_gated=true where id=ski_week;
+  assert not exists(select 1 from public.venue_reclassification_redirects where old_slug='sample-ski-week');
   assert not has_function_privilege('authenticated','public.apply_venue_reclassification(uuid,text,text,uuid,boolean)','execute');
 end;
 $$;
