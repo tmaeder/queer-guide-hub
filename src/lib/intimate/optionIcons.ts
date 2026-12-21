@@ -1,5 +1,11 @@
 import type { ComponentType } from 'react';
 import {
+  GenderAgender,
+  GenderFluid,
+  GenderMan,
+  GenderNonbinary,
+  GenderWoman,
+  MoreHorizontal,
   BookOpen,
   Camera,
   Film,
@@ -125,4 +131,14 @@ export const INTEREST_ICONS: Partial<Record<string, IconType>> = {
   Nature: Trees,
   Fashion: Shirt,
   Science: FlaskConical,
+};
+
+/** Member-directory gender identities (genderIdentities in useUserDirectoryQuery). */
+export const GENDER_ICONS: Partial<Record<string, IconType>> = {
+  Man: GenderMan,
+  Woman: GenderWoman,
+  'Non-binary': GenderNonbinary,
+  Genderfluid: GenderFluid,
+  Agender: GenderAgender,
+  Other: MoreHorizontal,
 };
