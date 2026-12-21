@@ -5477,7 +5477,9 @@
         "reset": "Reimposta",
         "change": "Cambia foto",
         "editCurrent": "Modifica foto attuale",
-        "loadFailed": "Impossibile caricare la foto attuale. Riprova."
+        "loadFailed": "Impossibile caricare la foto attuale. Riprova.",
+        "explicitWarning": "Questa foto sembra esplicita. La tua foto profilo è mostrata ovunque compari su Queer Guide. Usarla comunque?",
+        "explicitUseAnyway": "Usala comunque"
       },
       "create": {
         "style": "Stile",

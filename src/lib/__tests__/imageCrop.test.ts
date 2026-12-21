@@ -67,7 +67,8 @@ describe('cropToAvatarBlob', () => {
       this: HTMLCanvasElement,
     ) {
       if (!canvases.includes(this)) canvases.push(this);
-      return { drawImage, translate, rotate } as unknown as CanvasRenderingContext2D;
+      // `as never`: spyOn types against getContext's last (WebGPU) overload.
+      return { drawImage, translate, rotate } as never;
     });
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
       callback(new Blob(['crop'], { type: 'image/webp' }));

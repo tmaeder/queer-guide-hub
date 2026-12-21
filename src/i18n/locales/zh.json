@@ -5477,7 +5477,9 @@
         "reset": "重置",
         "change": "更换照片",
         "editCurrent": "编辑当前照片",
-        "loadFailed": "无法加载当前照片，请重试。"
+        "loadFailed": "无法加载当前照片，请重试。",
+        "explicitWarning": "这张照片看起来比较露骨。你的头像会在 Queer Guide 上所有显示你的地方出现。仍要使用吗？",
+        "explicitUseAnyway": "仍然使用"
       },
       "create": {
         "style": "风格",
