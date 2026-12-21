@@ -22,7 +22,7 @@ declare
   v_tag   uuid;
   v_ids   uuid[];
 begin
-  perform set_config('app.actor', 'migration:99991797838165_dv8_trans_friendly_override_machine_rejection', true);
+  perform set_config('app.actor', 'migration:99991797842093_dv8_trans_friendly_override_machine_rejection', true);
 
   if not exists (select 1 from public.venues where id = v_venue and duplicate_of_id is null) then
     raise notice 'dv8 % absent or merged; nothing to do', v_venue;
