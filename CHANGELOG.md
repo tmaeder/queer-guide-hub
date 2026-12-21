@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Canonical places
+- Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
+
 ### Non-venue reclassification
 - Preview streetless venue records that look like organizers or event series. Link reviewed rows to an existing organization or festival and retain redirects from old venue URLs.
 
