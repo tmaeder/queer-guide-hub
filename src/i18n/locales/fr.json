@@ -1589,7 +1589,8 @@
       "displayName": "Nom affiché",
       "pronouns": "Pronoms",
       "country": "Pays",
-      "language": "Langue préférée"
+      "language": "Langue préférée",
+      "dateOfBirth": "Date de naissance"
     },
     "placeholders": {
       "email": "toi@exemple.com",
@@ -1614,7 +1615,10 @@
       "emailNotConfirmed": "Confirme ton email avant de te connecter.",
       "alreadyRegistered": "Un compte avec cet email existe déjà. Essaie de te connecter.",
       "oauthFailed": "La connexion a échoué. Réessaie.",
-      "unexpected": "Une erreur inattendue est survenue. Réessaie."
+      "unexpected": "Une erreur inattendue est survenue. Réessaie.",
+      "dobRequired": "Indique ta date de naissance",
+      "dobInvalid": "Indique une date de naissance valide",
+      "under18": "Tu dois avoir 18 ans ou plus pour rejoindre Queer Guide."
     },
     "passwordStrength": {
       "veryWeak": "Très faible",
@@ -1669,7 +1673,8 @@
       "passkeyWhy": "Rien à retenir, rien à divulguer.",
       "usePassword": "Utiliser plutôt un mot de passe",
       "passkeyAfter": "Tu ajoutes ta clé d’accès à l’écran suivant.",
-      "benefits": "Enregistrez des lieux et événements, planifiez vos voyages et retrouvez vos favoris. Compte gratuit."
+      "benefits": "Enregistrez des lieux et événements, planifiez vos voyages et retrouvez vos favoris. Compte gratuit.",
+      "dobHint": "Queer Guide est réservé aux adultes. Ta date de naissance n’apparaît pas sur ton profil."
     },
     "pronouns": {
       "she/her": "elle",
