@@ -2,7 +2,6 @@ import tzlookup from 'npm:tz-lookup@6.1.25'
 import { getServiceClient, requireAdmin, corsResponse, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { canQueryNamedPlace, eventVenuePoint, selectFeature, type Feature } from './evidence.ts'
-import { countryContradicts, postalContradicts } from '../backfill-venue-cities/geocode-guard.ts'
 import { flushPhotonMetrics, photonBatchPaused, photonReverse, photonSearch, photonThrottleMs, type PhotonUpstream } from '../_shared/photon-client.ts'
 
 const CALLER = 'complete-entity-location'
