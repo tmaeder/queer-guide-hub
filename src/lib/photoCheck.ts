@@ -11,6 +11,7 @@
  * MB and only someone uploading a photo should pay for it.
  */
 import type { NSFWJS } from 'nsfwjs/core';
+import type { BlazeFaceModel } from '@tensorflow-models/blazeface';
 
 /**
  * Porn + Hentai at or above this counts as explicit. 'Sexy' (underwear,
@@ -23,9 +24,33 @@ export interface PhotoCheck {
   explicit: boolean;
   /** Porn + Hentai probability, 0..1. */
   explicitScore: number;
+  /** A face was found; null when face detection could not run. */
+  face: boolean | null;
 }
 
+/**
+ * BlazeFace, self-hosted under public/models/blazeface (Apache-2.0, from
+ * TensorFlow Hub). The package's default URL is tfhub.dev, which the CSP's
+ * connect-src does not allow, and the photo should not depend on Google anyway.
+ */
+export const BLAZEFACE_MODEL_URL = '/models/blazeface/model.json';
+/** Minimum detection confidence that counts as a face. */
+export const FACE_THRESHOLD = 0.85;
+
 let model: Promise<NSFWJS> | null = null;
+let faceModel: Promise<BlazeFaceModel> | null = null;
+
+function loadFaceModel(): Promise<BlazeFaceModel> {
+  faceModel ??= (async () => {
+    await import('@tensorflow/tfjs');
+    const blazeface = await import('@tensorflow-models/blazeface');
+    return blazeface.load({ modelUrl: BLAZEFACE_MODEL_URL, scoreThreshold: FACE_THRESHOLD });
+  })();
+  faceModel.catch(() => {
+    faceModel = null;
+  });
+  return faceModel;
+}
 
 /** Start loading the model early (e.g. when the crop screen opens). */
 export function preloadPhotoCheck(): Promise<NSFWJS> {
@@ -43,6 +68,7 @@ export function preloadPhotoCheck(): Promise<NSFWJS> {
   model.catch(() => {
     model = null;
   });
+  void loadFaceModel().catch(() => {});
   return model;
 }
 
@@ -61,7 +87,13 @@ export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
     canvas.height = bitmap.height;
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
     const score = explicitScore(await m.classify(canvas));
-    return { explicit: score >= EXPLICIT_THRESHOLD, explicitScore: score };
+    // Face detection is best-effort: a failure leaves `face` unknown rather
+    // than failing the whole check.
+    const face = await loadFaceModel()
+      .then((f) => f.estimateFaces(canvas, false))
+      .then((faces) => faces.length > 0)
+      .catch(() => null);
+    return { explicit: score >= EXPLICIT_THRESHOLD, explicitScore: score, face };
   } finally {
     bitmap.close();
   }

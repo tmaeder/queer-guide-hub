@@ -63,7 +63,15 @@ vi.mock('@/lib/imageCrop', async (orig) => ({
   ...(await orig<typeof import('@/lib/imageCrop')>()),
   cropToAvatarBlob: vi.fn(async () => new Blob(['x'], { type: 'image/webp' })),
 }));
-const mockCheckPhoto = vi.fn(async (_b: Blob) => ({ explicit: false, explicitScore: 0 }));
+const mockCheckPhoto = vi.fn(
+  async (
+    _b: Blob,
+  ): Promise<{ explicit: boolean; explicitScore: number; face: boolean | null }> => ({
+    explicit: false,
+    explicitScore: 0,
+    face: null,
+  }),
+);
 vi.mock('@/lib/photoCheck', () => ({
   preloadPhotoCheck: vi.fn(async () => ({})),
   checkPhoto: (b: Blob) => mockCheckPhoto(b),
@@ -240,14 +248,14 @@ describe('AvatarChooser photo editor', () => {
 
   it('labels an explicit-looking photo instead of refusing it', async () => {
     const onSave = vi.fn();
-    mockCheckPhoto.mockResolvedValueOnce({ explicit: true, explicitScore: 0.9 });
+    mockCheckPhoto.mockResolvedValueOnce({ explicit: true, explicitScore: 0.9, face: true });
     await choosePhoto(onSave);
     fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
     await waitFor(() =>
       expect(onSave).toHaveBeenCalledWith(
         expect.objectContaining({
-          avatarUrl: 'https://img.queer.guide/avatars/x.webp#qg-labels=porn',
+          avatarUrl: 'https://img.queer.guide/avatars/x.webp#qg-labels=porn&qg-face=1',
         }),
       ),
     );

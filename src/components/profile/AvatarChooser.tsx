@@ -29,7 +29,7 @@ import {
   type PixelCrop,
 } from '@/lib/imageCrop';
 import { cn } from '@/lib/utils';
-import { labelAvatarUrl } from '@/lib/avatarLabels';
+import { tagAvatarUrl } from '@/lib/avatarLabels';
 import { toR2ImageUrl } from '@/utils/imageHost';
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
@@ -351,7 +351,11 @@ export function AvatarChooser({
         .then((m) => m.checkPhoto(blob))
         .catch(() => null);
       const uploaded = await uploadImageToR2(blob, 'avatars');
-      const publicUrl = labelAvatarUrl(uploaded, check?.explicit ? ['porn'] : []);
+      // Whether a face was found is recorded too, for viewers who filter on it.
+      const publicUrl = tagAvatarUrl(uploaded, {
+        labels: check?.explicit ? ['porn'] : [],
+        face: check?.face ?? null,
+      });
       const saved = await onSave({
         avatarUrl: publicUrl,
         avatarConfig: null,

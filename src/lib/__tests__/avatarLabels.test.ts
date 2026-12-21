@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { avatarLabels, avatarVisibility, labelAvatarUrl } from '../avatarLabels';
+import {
+  avatarHasFace,
+  avatarLabels,
+  avatarVisibility,
+  labelAvatarUrl,
+  tagAvatarUrl,
+} from '../avatarLabels';
 
 const URL_ = 'https://img.queer.guide/avatars/a.webp';
 const on = { adultContentEnabled: true, labelPrefs: {} };
@@ -17,6 +23,18 @@ describe('avatar labels in the URL', () => {
     const labelled = labelAvatarUrl(URL_, ['porn']);
     expect(labelAvatarUrl(labelled, [])).toBe(URL_);
     expect(labelAvatarUrl(labelled, ['sexual'])).toBe(`${URL_}#qg-labels=sexual`);
+  });
+});
+
+describe('face result in the URL', () => {
+  it('records face found / not found next to the labels, and nothing when unknown', () => {
+    const both = tagAvatarUrl(URL_, { labels: ['porn'], face: true });
+    expect(both).toBe(`${URL_}#qg-labels=porn&qg-face=1`);
+    expect(avatarLabels(both)).toEqual(['porn']);
+    expect(avatarHasFace(both)).toBe(true);
+    expect(avatarHasFace(tagAvatarUrl(URL_, { face: false }))).toBe(false);
+    expect(tagAvatarUrl(URL_, { face: null })).toBe(URL_);
+    expect(avatarHasFace(URL_)).toBeNull();
   });
 });
 

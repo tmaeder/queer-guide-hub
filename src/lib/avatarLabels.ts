@@ -17,18 +17,40 @@
 import { SELF_LABELS, type LabelPreference, type SelfLabel } from '@/lib/atprotoModeration';
 
 const PARAM = 'qg-labels';
+const FACE_PARAM = 'qg-face';
 
-/** Append labels to an avatar URL (replacing any already there). */
-export function labelAvatarUrl(url: string, labels: SelfLabel[]): string {
+/**
+ * Write what the photo check found into the avatar URL's fragment, replacing
+ * any earlier result. `face` null (detection did not run) writes nothing.
+ */
+export function tagAvatarUrl(
+  url: string,
+  { labels = [], face = null }: { labels?: SelfLabel[]; face?: boolean | null },
+): string {
   const base = url.split('#')[0];
-  return labels.length ? `${base}#${PARAM}=${labels.join(',')}` : base;
+  const parts: string[] = [];
+  if (labels.length) parts.push(`${PARAM}=${labels.join(',')}`);
+  if (face !== null) parts.push(`${FACE_PARAM}=${face ? '1' : '0'}`);
+  return parts.length ? `${base}#${parts.join('&')}` : base;
+}
+
+/** Labels only. */
+export const labelAvatarUrl = (url: string, labels: SelfLabel[]) => tagAvatarUrl(url, { labels });
+
+function fragmentParam(url: string | null | undefined, name: string): string | null {
+  const hash = url?.split('#')[1];
+  return hash ? new URLSearchParams(hash).get(name) : null;
+}
+
+/** Whether the photo check found a face; null when the URL records nothing. */
+export function avatarHasFace(url: string | null | undefined): boolean | null {
+  const value = fragmentParam(url, FACE_PARAM);
+  return value === '1' ? true : value === '0' ? false : null;
 }
 
 /** The known labels on an avatar URL; [] when none. */
 export function avatarLabels(url: string | null | undefined): SelfLabel[] {
-  const hash = url?.split('#')[1];
-  if (!hash) return [];
-  const value = new URLSearchParams(hash).get(PARAM);
+  const value = fragmentParam(url, PARAM);
   if (!value) return [];
   return value
     .split(',')
