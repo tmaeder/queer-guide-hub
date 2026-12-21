@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { cn } from '@/lib/utils';
 import { PhotoDecor } from '@/components/people/PhotoDecor';
+import { MemberPhotoImg } from '@/components/people/MemberPhotoImg';
 
 /**
  * One person in a People grid, shared by the Everyone (member directory) and
@@ -117,6 +118,17 @@ export function PersonTile({
   );
 }
 
+function Initial({ name }: { name: string }) {
+  return (
+    <div
+      className="flex h-full w-full items-center justify-center text-headline font-bold text-muted-foreground"
+      aria-hidden
+    >
+      {name.charAt(0).toUpperCase()}
+    </div>
+  );
+}
+
 /** The square photo for the `photo` layout, with an initial when there is none. */
 export function PersonPhoto({
   name,
@@ -137,14 +149,14 @@ export function PersonPhoto({
   return (
     <div className="relative aspect-square bg-surface-container">
       {src ? (
-        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <MemberPhotoImg
+          src={src}
+          loading="lazy"
+          className="h-full w-full object-cover"
+          fallback={<Initial name={name} />}
+        />
       ) : (
-        <div
-          className="flex h-full w-full items-center justify-center text-headline font-bold text-muted-foreground"
-          aria-hidden
-        >
-          {name.charAt(0).toUpperCase()}
-        </div>
+        <Initial name={name} />
       )}
       {decorUserId && <PhotoDecor userId={decorUserId} />}
       {badge && (

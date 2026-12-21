@@ -12,6 +12,7 @@ import { kinkLabel } from '@/lib/kinks/types';
 import { SIDE_LABEL } from '@/components/kinks/kinkRatingMeta';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
+import { MemberPhotoImg } from '@/components/people/MemberPhotoImg';
 
 /**
  * Share-code landing: shows the owner's opted-in categories to signed-in,
@@ -113,10 +114,10 @@ export default function KinkShareView() {
     <PageContainer size="form">
       <header className="mb-6 flex items-center gap-4 pb-6">
         {owner.owner_avatar_url ? (
-          <img
+          <MemberPhotoImg
             src={owner.owner_avatar_url}
-            alt=""
             className="h-12 w-12 rounded-element object-cover"
+            fallback={<div className="h-12 w-12 rounded-element bg-muted" />}
           />
         ) : (
           <div className="h-12 w-12 rounded-element bg-muted" />

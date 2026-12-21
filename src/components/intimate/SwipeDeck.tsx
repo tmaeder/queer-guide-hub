@@ -5,6 +5,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Button } from '@/components/ui/button';
 import { deckBodyLine, tileMeta } from '@/lib/intimate/tileMeta';
 import { cn } from '@/lib/utils';
+import { MemberPhotoImg } from '@/components/people/MemberPhotoImg';
 
 export interface SwipeableCard {
   id: string;
@@ -137,11 +138,11 @@ export function SwipeDeck({ cards, onLike, onPass, className }: SwipeDeckProps) 
             >
               <div className="relative min-h-0 flex-1 bg-surface-container">
                 {card.avatar_url ? (
-                  <img
+                  <MemberPhotoImg
                     src={card.avatar_url}
-                    alt=""
                     className="h-full w-full object-cover"
                     draggable={false}
+                    fallback={null}
                   />
                 ) : (
                   <div
