@@ -34033,6 +34033,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Tables"]["profiles"]["Row"][]
       }
+      get_public_profession_people: {
+        Args: { p_profession?: string }
+        Returns: Database["public"]["Tables"]["personalities"]["Row"][]
+      }
       get_public_profile_safe: {
         Args: { target_user_id: string }
         Returns: Json
