@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { CONTENT_TYPES } from '@/lib/searchTaxonomy';
@@ -88,6 +89,21 @@ export function SearchScopeChips({
     .filter((c) => !hideEmpty || !counts || c.id === activeScope || chipCount(counts, c.id) !== 0);
   const labelFor = (scope: (typeof scopes)[number]) => scopeLabel(t, scope.id);
   const allLabel = t('search.scope.all', 'All');
+  const rowRef = useRef<HTMLDivElement>(null);
+  // Keep the selected chip in view: the row scrolls sideways and otherwise
+  // keeps whatever offset it last had, hiding the active scope. Moves the row
+  // only, never the page.
+  const scopeCount = scopes.length;
+  useEffect(() => {
+    const row = rowRef.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chip) return;
+    const c = chip.getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    if (c.left < r.left || c.right > r.right) {
+      row.scrollLeft += c.left - r.left - 16;
+    }
+  }, [activeScope, scopeCount]);
 
   if (variant === 'grid') {
     // Every scope stays visible and nothing scrolls sideways: a 5×2 grid of
@@ -149,6 +165,7 @@ export function SearchScopeChips({
 
   return (
     <div
+      ref={rowRef}
       role="group"
       aria-label={t('search.scopeLabel', 'Search scope')}
       // One row that scrolls sideways; the fading edge (index.css) says "more this
