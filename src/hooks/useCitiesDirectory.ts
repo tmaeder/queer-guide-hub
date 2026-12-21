@@ -1,5 +1,6 @@
-import { useDeferredValue, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useDeferredValue, useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import {
   continentFacetCounts,
@@ -320,16 +321,39 @@ export interface UseCitiesDirectoryResult {
 }
 
 const EMPTY_COUNTS: ReadonlyMap<string, number> = new Map();
+const DIRECTORY_QUERY_KEY = ['cities-directory'] as const;
 
 export function useCitiesDirectory(filterParams: CitiesFilterParams): UseCitiesDirectoryResult {
+  const queryClient = useQueryClient();
   const citiesQ = useQuery({
-    queryKey: ['cities-directory'],
+    queryKey: DIRECTORY_QUERY_KEY,
     queryFn: fetchCitiesDirectory,
     gcTime: CACHE_TIME,
     staleTime: STALE_TIME,
-    refetchOnWindowFocus: false,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
     retry: 2,
   });
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        void queryClient.invalidateQueries({ queryKey: DIRECTORY_QUERY_KEY });
+      }, 150);
+    };
+    const channel = supabase
+      .channel('cities-directory')
+      .on('broadcast', { event: 'directory_changed' }, refresh)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') refresh();
+      });
+    return () => {
+      clearTimeout(timer);
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   // The complete directory contains thousands of rows. Query notifications are
   // synchronous; prepare sorting, facets and their consumers in interruptible

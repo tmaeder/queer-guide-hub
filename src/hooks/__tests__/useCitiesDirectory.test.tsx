@@ -13,12 +13,25 @@
  * continent filter match nothing.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { waitFor, renderHook } from '@testing-library/react';
+import { act, waitFor, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 vi.mock('@/integrations/supabase/untyped', () => ({
   untypedRpc: vi.fn(),
+}));
+
+const realtime = vi.hoisted(() => ({
+  on: vi.fn().mockReturnThis(),
+  subscribe: vi.fn().mockReturnThis(),
+  removeChannel: vi.fn(),
+}));
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    channel: () => realtime,
+    removeChannel: realtime.removeChannel,
+  },
 }));
 
 import { useCitiesDirectory, decodeCitiesDirectory } from '@/hooks/useCitiesDirectory';
@@ -138,9 +151,37 @@ function payload(rows: Record<string, unknown>[], cols: readonly string[] = COLS
   return { countries, cols: [...cols], rows: encoded };
 }
 
-beforeEach(() => rpcMock.mockReset());
+beforeEach(() => {
+  rpcMock.mockReset();
+  realtime.on.mockClear();
+  realtime.subscribe.mockClear();
+  realtime.removeChannel.mockClear();
+});
 
 describe('useCitiesDirectory', () => {
+  it('refreshes an open directory when city visibility changes', async () => {
+    rpcMock
+      .mockResolvedValueOnce({ data: payload([row()]), error: null })
+      .mockResolvedValueOnce({ data: payload([]), error: null });
+    const { result, unmount } = renderHook(() => useCitiesDirectory(NEUTRAL_PARAMS), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() => expect(result.current.cities).toHaveLength(1));
+
+    expect(realtime.on).toHaveBeenCalledWith(
+      'broadcast', { event: 'directory_changed' }, expect.any(Function),
+    );
+    act(() => {
+      realtime.on.mock.calls[0][2]();
+      realtime.on.mock.calls[0][2]();
+    });
+    await waitFor(() => expect(result.current.cities).toHaveLength(0));
+    expect(rpcMock).toHaveBeenCalledTimes(2);
+
+    unmount();
+    expect(realtime.removeChannel).toHaveBeenCalledWith(realtime);
+  });
+
   it('reshapes the flat RPC row into the nested country/continent shape', async () => {
     rpcMock.mockResolvedValue({ data: payload([row()]), error: null });
 
