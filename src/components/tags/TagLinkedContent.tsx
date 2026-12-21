@@ -21,8 +21,10 @@
  * in step or the rail links to nothing.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  useCatalogueKnowledgeLinkPages,
   useCatalogueKnowledgeLinks,
   useTagContent,
   type TagContentResult,
@@ -32,6 +34,7 @@ import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { TagShopRail } from '@/components/tags/TagShopRail';
 import { DepartureRow } from '@/components/transit/DepartureRow';
 import { Roster } from '@/components/transit/Roster';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { formatCount, previewCount } from '@/lib/previewCount';
@@ -179,7 +182,13 @@ export function TagLinkedContent({
       : t('tags.detail.itemCount', '{{count}} items', { count: c.total });
   };
   const { data, isLoading } = useTagContent(tagId, tagName);
-  const { data: knowledgeLinks } = useCatalogueKnowledgeLinks(tagId);
+  const { data: knowledgeLinks, isError: previewFailed } = useCatalogueKnowledgeLinks(tagId);
+  const [expandedTagId, setExpandedTagId] = useState<string>();
+  const expanded = expandedTagId === tagId;
+  const cataloguePages = useCatalogueKnowledgeLinkPages(
+    tagId,
+    expanded || previewFailed || (knowledgeLinks !== undefined && knowledgeLinks.length <= PREVIEW),
+  );
 
   if (isLoading) {
     return (
@@ -205,13 +214,23 @@ export function TagLinkedContent({
     ...news.slice(0, PREVIEW).map(({ id }) => id),
     ...[organizations, personalities, villages, marketplace, groups].flat().map(({ id }) => id),
   ]);
-  const catalogue = (knowledgeLinks ?? []).flatMap(
-    ({ content_type: type, entity_id: id, title, slug }) => {
-      if (alreadyLinked.has(id)) return [];
-      const href = catalogueHref({ type, id, title, slug });
-      return href ? [{ type, id, title, href }] : [];
-    },
-  );
+  const catalogueLinks = [
+    ...(knowledgeLinks ?? []),
+    ...(cataloguePages.data?.pages.flatMap((page) => page.links) ?? []),
+  ];
+  const catalogue = catalogueLinks.flatMap(({ content_type: type, entity_id: id, title, slug }) => {
+    if (alreadyLinked.has(id)) return [];
+    const href = catalogueHref({ type, id, title, slug });
+    if (!href) return [];
+    alreadyLinked.add(id);
+    return [{ type, id, title, href }];
+  });
+  const loadingCatalogue = expanded && cataloguePages.isFetching;
+  const moreCatalogue = expanded
+    ? loadingCatalogue || cataloguePages.hasNextPage || cataloguePages.isError
+    : catalogue.length > PREVIEW ||
+      cataloguePages.hasNextPage ||
+      (knowledgeLinks?.length ?? 0) > PREVIEW;
 
   return (
     <>
@@ -405,13 +424,34 @@ export function TagLinkedContent({
           </div>
         </SingleSection>
       )}
-      {catalogue.length > 0 && (
+      {(catalogue.length > 0 || moreCatalogue) && (
         <SingleSection id="catalogue" title={t('tags.detail.relatedCatalogue', 'Related content')}>
           <div className={GRID}>
-            {catalogue.slice(0, PREVIEW).map(({ type, id, title, href }) => (
-              <NestedEntityCard key={`${type}:${id}`} type={type} name={title} href={href} />
-            ))}
+            {(expanded ? catalogue : catalogue.slice(0, PREVIEW)).map(
+              ({ type, id, title, href }) => (
+                <NestedEntityCard key={`${type}:${id}`} type={type} name={title} href={href} />
+              ),
+            )}
           </div>
+          {moreCatalogue && (
+            <Button
+              variant="outline"
+              className="mt-4"
+              disabled={loadingCatalogue}
+              onClick={() => {
+                if (!expanded) setExpandedTagId(tagId);
+                else if (cataloguePages.isError && !cataloguePages.isFetchNextPageError) {
+                  void cataloguePages.refetch();
+                } else void cataloguePages.fetchNextPage();
+              }}
+            >
+              {loadingCatalogue
+                ? t('common.loading', 'Loading…')
+                : cataloguePages.isError
+                  ? t('common.retry', 'Retry')
+                  : t('common.loadMore', 'Load more')}
+            </Button>
+          )}
         </SingleSection>
       )}
     </>
