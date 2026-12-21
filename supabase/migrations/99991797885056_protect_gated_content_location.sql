@@ -1,5 +1,8 @@
 -- A gated row is publishable only after its location has been made city-level.
 -- Existing rows stay quarantined until an explicit reviewed cleanup.
+-- Take all three locks up front, events first: live queries read events then venues,
+-- so locking venues first deadlocked db push three times.
+lock table public.events, public.venues, public.organizations in access exclusive mode;
 alter table public.venues alter column address drop not null;
 alter table public.venues add column gated_location_private boolean not null default false;
 alter table public.events add column gated_location_private boolean not null default false;
