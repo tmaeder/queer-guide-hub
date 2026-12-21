@@ -182,29 +182,4 @@ begin
 end
 $$;
 
--- Start one pass over canonical records with a location source, behind new writes.
-insert into public.entity_location_jobs as j (entity_table, entity_id, fingerprint, priority)
-select entity_table, entity_id, fingerprint, 20
-from (
-  select 'events' as entity_table, e.id as entity_id, public.entity_location_fingerprint(to_jsonb(e)) as fingerprint
-  from public.events e
-  where e.duplicate_of_id is null and (e.latitude is null or e.longitude is null)
-    and (e.venue_id is not null or e.is_public is true and nullif(btrim(e.address), '') is not null)
-  union all
-  select 'venues', v.id, public.entity_location_fingerprint(to_jsonb(v))
-  from public.venues v
-  where v.duplicate_of_id is null and v.review_status is distinct from 'archived'
-    and (v.latitude is null or v.longitude is null)
-    and (nullif(btrim(v.address), '') is not null or nullif(btrim(v.website), '') is not null)
-  union all
-  select 'organizations', o.id, public.entity_location_fingerprint(to_jsonb(o))
-  from public.organizations o
-  where o.duplicate_of_id is null and (o.latitude is null or o.longitude is null)
-    and (nullif(btrim(o.address), '') is not null or nullif(btrim(o.website), '') is not null)
-) candidates
-on conflict (entity_table, entity_id) do update
-set fingerprint = excluded.fingerprint, status = 'pending', priority = excluded.priority,
-    attempts = 0, next_attempt_at = now(), last_error = null, updated_at = now()
-where j.status in ('done', 'no_match', 'error');
-
 notify pgrst, 'reload schema';
