@@ -330,4 +330,3 @@ EXCEPTION WHEN OTHERS THEN
   UPDATE public.admin_automations SET last_run_at=v_started_at, last_run_status='error' WHERE id=v_automation_id;
   RAISE;
 END; $function$;
-;

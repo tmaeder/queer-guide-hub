@@ -213,4 +213,3 @@ update public.cities
 set enrichment_status = enrichment_status - 'disposition'
 where shell_status = 'ghost'
   and enrichment_status #>> '{disposition,signals,archive_reason}' = 'no_linked_content';
-;

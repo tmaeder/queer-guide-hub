@@ -299,4 +299,3 @@ select coalesce(live.id, cached.id)
 from live full join cached using (id)
 where live.id is null or cached.id is null
 on conflict (city_id) do nothing;
-;
