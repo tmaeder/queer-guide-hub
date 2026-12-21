@@ -909,7 +909,8 @@ export function buildBodyHtml(
     .map((l) => `<li><a href="${escape(l.href)}">${escape(l.label)}</a></li>`)
     .join('\n        ');
 
-  return `<main data-prerendered="bot-ua">
+  const previewFonts = clean === '/venues' ? ' data-preview-fonts="optional"' : '';
+  return `<main data-prerendered="bot-ua"${previewFonts}>
     <article>
       <h1>${escape(h1)}</h1>
       ${paragraphsHtml}
