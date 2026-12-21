@@ -9,6 +9,7 @@ import { BATCH_D } from './defs/batch-d.ts';
 import { BATCH_E } from './defs/batch-e.ts';
 import { BATCH_F } from './defs/batch-f.ts';
 import { BATCH_G } from './defs/batch-g.ts';
+import { BATCH_H } from './defs/batch-h.ts';
 
 const DEFS = {
   // ── Wayfinding ───────────────────────────────────────────────────────────
@@ -1976,6 +1977,7 @@ const DEFS = {
   ...BATCH_E,
   ...BATCH_F,
   ...BATCH_G,
+  ...BATCH_H,
 } satisfies Record<string, IconDef>;
 
 /** Every icon slug in the set, as a literal union. */

@@ -93,9 +93,10 @@ describe('Icon System v2 — spec compliance', () => {
   // glyphs so the map could drop lucide from its pins, 7 marketplace
   // department glyphs so department tiles could stop using a product photo as
   // category art, and 28 marketplace category glyphs so a category tile's
-  // icon names its own title rather than its department's.
+  // icon names its own title rather than its department's, plus 5 gender
+  // identity marks for the member filters.
   it('covers the whole set', () => {
-    if (!BATCH) expect(entries).toHaveLength(292);
+    if (!BATCH) expect(entries).toHaveLength(297);
     expect(entries.length).toBeGreaterThan(0);
   });
 
