@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 - Strip tracking parameters on save. Route recognized event sellers to the ticket field. Surface chain homepages and link health in Engine diagnostics.
 - Check public links through a rate-limited queue. Stop on access blocks and honor robots exclusions.
 
+### Event location review lifecycle
+- Stop showing past events in venue-location review. A Cloudflare scheduled Worker records each archive batch before completing expired events.
+
+### Location queue geocoder retirement
+- Add a retirement mode that pauses Photon lookups and preserves queued content while a replacement provider is evaluated.
+- Claim approved venues with street evidence first, then upcoming events. Report queue counts and aggregate batch outcomes without recording addresses in error messages.
+
 ### Flyer builder with per-city QR tracking (2026-12-11)
 - **Print flyers** on `/admin/content/redirects`: pick one of four designs (start page, events, venues, help), German or English, and the city (plus an optional spot) where the flyers will be handed out. It creates a tracked short link such as `queer.guide/go/flyer-events-zurich` and prints the flyer with its QR code, as A4 with four per page or A6 with 3 mm bleed for a print shop.
 - Scans are counted per city because each city gets its own short link. The destination also carries `utm_source=flyer`, `utm_medium=print`, `utm_content=<city>` and `utm_term=<spot>`.

@@ -42,6 +42,7 @@ interface UserDirectoryFiltersProps {
 const asIs = (value: string) => value;
 const VERIFIED = 'Verified profiles';
 const BUSINESS = 'Business accounts';
+const FACE_PHOTO = 'Face photos';
 
 /**
  * The Everyone view's toolbar: search, then the same menu-button row the
@@ -67,7 +68,8 @@ export const UserDirectoryFilters = ({
     (filters.occupation ? 1 : 0) +
     (filters.education && filters.education !== 'all' ? 1 : 0) +
     (filters.isVerified ? 1 : 0) +
-    (filters.isBusiness ? 1 : 0);
+    (filters.isBusiness ? 1 : 0) +
+    (filters.facePhotoOnly ? 1 : 0);
 
   const chips: FilterChip[] = [
     filters.location && {
@@ -116,6 +118,11 @@ export const UserDirectoryFilters = ({
       key: 'business',
       label: BUSINESS,
       remove: () => set('isBusiness', false),
+    },
+    filters.facePhotoOnly && {
+      key: 'face-photo',
+      label: FACE_PHOTO,
+      remove: () => set('facePhotoOnly', false),
     },
   ].filter(Boolean) as FilterChip[];
 
@@ -230,14 +237,16 @@ export const UserDirectoryFilters = ({
                 />
                 <InlineMultiSelect
                   label="Show only"
-                  values={[VERIFIED, BUSINESS]}
+                  values={[FACE_PHOTO, VERIFIED, BUSINESS]}
                   selected={[
+                    ...(filters.facePhotoOnly ? [FACE_PHOTO] : []),
                     ...(filters.isVerified ? [VERIFIED] : []),
                     ...(filters.isBusiness ? [BUSINESS] : []),
                   ]}
                   onChange={(v) =>
                     setFilters((prev) => ({
                       ...prev,
+                      facePhotoOnly: v.includes(FACE_PHOTO),
                       isVerified: v.includes(VERIFIED),
                       isBusiness: v.includes(BUSINESS),
                     }))

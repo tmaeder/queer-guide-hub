@@ -1,0 +1,36 @@
+name: Deploy event lifecycle worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - workers/event-lifecycle/**
+      - .github/workflows/deploy-event-lifecycle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-event-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: "24" }
+      - run: node --test workers/event-lifecycle/src/index.test.ts
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/event-lifecycle
+          wranglerVersion: "4.176.1"
+          command: deploy --var EVENT_LIFECYCLE_APPLY:${{ vars.EVENT_LIFECYCLE_APPLY == 'true' && 'true' || 'false' }}
+          secrets: SUPABASE_SERVICE_ROLE_KEY
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
