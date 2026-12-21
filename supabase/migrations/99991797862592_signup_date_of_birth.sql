@@ -68,7 +68,7 @@ $patch$;
 -- Postconditions: the live function stores the date and refuses under-18s.
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.handle_new_user'::regproc);
+  v_src text := regexp_replace(pg_get_functiondef('public.handle_new_user'::regproc), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('v_dob date' in v_src) = 0
      or position('date_of_birth = COALESCE(public.profiles.date_of_birth' in v_src) = 0
