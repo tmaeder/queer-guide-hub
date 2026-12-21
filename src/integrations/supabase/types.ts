@@ -26993,6 +26993,14 @@ export type Database = {
       }
     }
     Views: {
+      venue_reclassification_redirects: {
+        Row: {
+          old_slug: string | null
+          target_kind: string | null
+          target_slug: string | null
+        }
+        Relationships: []
+      }
       admin_media_unified: {
         Row: {
           access_level: string | null
