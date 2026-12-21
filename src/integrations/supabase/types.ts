@@ -3628,6 +3628,38 @@ export type Database = {
         }
         Relationships: []
       }
+      content_enrichment_suggestions: {
+        Row: {
+          id: string
+          record_type: string
+          record_id: string
+          field: string
+          value: Json
+          website: string
+          source_url: string
+          method: string
+          confidence: number
+          status: string
+          created_at: string
+          decided_at: string | null
+        }
+        Insert: {
+          id?: string
+          record_type: string
+          record_id: string
+          field: string
+          value: Json
+          website: string
+          source_url: string
+          method: string
+          confidence: number
+          status?: string
+          created_at?: string
+          decided_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["content_enrichment_suggestions"]["Row"]>
+        Relationships: []
+      }
       content_changes: {
         Row: {
           applied_at: string | null
@@ -6001,6 +6033,7 @@ export type Database = {
       }
       events: {
         Row: {
+          gated_location_private: boolean
           admission_rules: string | null
           dress_code: string | null
           accessibility_attributes: string[] | null
@@ -6087,6 +6120,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          gated_location_private?: boolean
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -6173,6 +6207,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          gated_location_private?: boolean
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -14722,6 +14757,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          gated_location_private: boolean
           address: string | null
           city_id: string | null
           claim_status: string
@@ -14768,6 +14804,7 @@ export type Database = {
           is_defunct: boolean
         }
         Insert: {
+          gated_location_private?: boolean
           address?: string | null
           city_id?: string | null
           claim_status?: string
@@ -14814,6 +14851,7 @@ export type Database = {
           is_defunct?: boolean
         }
         Update: {
+          gated_location_private?: boolean
           address?: string | null
           city_id?: string | null
           claim_status?: string
@@ -25889,10 +25927,11 @@ export type Database = {
       }
       venues: {
         Row: {
+          gated_location_private: boolean
           accessibility_attributes: string[] | null
           accessibility_notes: string | null
           accommodation_type: string | null
-          address: string
+          address: string | null
           address_extra: string | null
           address_normalized: string | null
           amenities: string[] | null
@@ -25987,10 +26026,11 @@ export type Database = {
           website_domain: string | null
         }
         Insert: {
+          gated_location_private?: boolean
           accessibility_attributes?: string[] | null
           accessibility_notes?: string | null
           accommodation_type?: string | null
-          address: string
+          address?: string | null
           address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
@@ -26085,10 +26125,11 @@ export type Database = {
           website_domain?: string | null
         }
         Update: {
+          gated_location_private?: boolean
           accessibility_attributes?: string[] | null
           accessibility_notes?: string | null
           accommodation_type?: string | null
-          address?: string
+          address?: string | null
           address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
@@ -29837,6 +29878,21 @@ export type Database = {
       }
     }
     Functions: {
+      decide_content_enrichment: {
+        Args: { p_ids: string[]; p_accept?: boolean }
+        Returns: Json
+      }
+      search_bound_geonames_cities: {
+        Args: { p_query: string; p_country_id?: string }
+        Returns: {
+          id: string
+          name: string
+          country_id: string
+          country_name: string
+          country_code: string
+          region_code: string | null
+        }[]
+      }
       _apply_review_value: {
         Args: {
           p_entity_id: string

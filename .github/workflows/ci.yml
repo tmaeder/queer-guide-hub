@@ -51,6 +51,16 @@ jobs:
         run: |
           node scripts/test-agent-html.mjs
           node --test tools/cli/package.test.mjs
+      - name: First-party website enrichment
+        run: |
+          npm --prefix scripts/data-quality/website-enrichment ci --ignore-scripts
+          npm --prefix scripts/data-quality/website-enrichment test
+          fixture=$(mktemp -d)
+          "$PG_BIN/initdb" -D "$fixture/data" -A trust -N >/dev/null
+          "$PG_BIN/pg_ctl" -D "$fixture/data" -o "-h '' -k $fixture" -l "$fixture/server.log" -w start >/dev/null
+          trap '"$PG_BIN/pg_ctl" -D "$fixture/data" -w stop >/dev/null' EXIT
+          migration=$(find supabase/migrations -name '*_content_enrichment_suggestions.sql')
+          "$PG_BIN/psql" -h "$fixture" -d postgres --set=migration="$migration" -f supabase/tests/isolated/content_enrichment_suggestions.sql
       - name: Tag referral summaries and navigation counts
         run: |
           python3 supabase/tests/isolated/run_tag_referral_summary_guard.py
