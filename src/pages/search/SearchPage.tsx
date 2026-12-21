@@ -437,7 +437,7 @@ export default function SearchPage() {
     <div className="relative">
       <PageContainer className="relative">
         {/* ── Query ─────────────────────────────────────────────────── */}
-        <header className="flex flex-col gap-4 pb-6">
+        <header className="flex flex-col gap-2 pb-2">
           <h1 className="sr-only">{t('search.resultsTitle', 'Search')}</h1>
           <form
             role="search"
@@ -449,7 +449,7 @@ export default function SearchPage() {
             className="relative"
           >
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <input
@@ -462,7 +462,7 @@ export default function SearchPage() {
               aria-describedby="search-count"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-16 w-full rounded-container border border-input bg-card pl-14 pr-24 text-title font-bold shadow-soft placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full rounded-container border border-input bg-card pl-12 pr-24 text-body-lg font-bold shadow-soft placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
             />
             <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
               {loading && hasQuery && <TrackLoader size={18} />}
@@ -486,11 +486,8 @@ export default function SearchPage() {
             </div>
           </form>
 
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-15">
-            <p id="search-count" className="font-bold tabular-nums">
-              {countLine}
-            </p>
-            {hasQuery && (cityFilter || filters.everywhere) && (
+          {hasQuery && (cityFilter || filters.everywhere) && (
+            <div className="text-13">
               <p className="text-muted-foreground">
                 {cityFilter
                   ? t('search.cityOnly', {
@@ -513,8 +510,8 @@ export default function SearchPage() {
                     : t('search.searchInCity', 'Only this city')}
                 </button>
               </p>
-            )}
-          </div>
+            </div>
+          )}
           <p className="sr-only" aria-live="polite">
             {announced}
           </p>
@@ -526,10 +523,13 @@ export default function SearchPage() {
             onScopeChange={changeScope}
             counts={scopeCounts}
             hideEmpty={!!scopeCounts}
+            // Bleed to the page gutter so the first chip lines up with the
+            // search box while the scroll fade still reaches the edge.
+            className="-mx-4 scroll-px-4 px-4 py-1 sm:-mx-6 sm:scroll-px-6 sm:px-6"
           />
         )}
 
-        <div className={cn('grid gap-8 pt-4', browsing && 'lg:grid-cols-[16rem_minmax(0,1fr)]')}>
+        <div className={cn('grid gap-8 pt-2', browsing && 'lg:grid-cols-[16rem_minmax(0,1fr)]')}>
           {browsing && (
             <aside className="hidden lg:block" aria-label={t('search.filters', 'Filters')}>
               <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8 pr-2">
@@ -542,122 +542,131 @@ export default function SearchPage() {
             {browsing && (
               <>
                 {/* ── Toolbar ─────────────────────────────────────── */}
-                <div className="mb-4 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="shrink-0 gap-2 lg:hidden"
-                    onClick={() => setFiltersOpen(true)}
+                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p
+                    id="search-count"
+                    className="basis-full text-15 font-bold tabular-nums sm:mr-auto sm:basis-auto"
                   >
-                    <Filter className="h-4 w-4" />
-                    {t('search.filters', 'Filters')}
-                    {activeFilterCount > 0 && (
-                      <span className="tabular-nums">· {activeFilterCount}</span>
-                    )}
-                  </Button>
-                  {!showOverview && (
-                    <Select value={sortId} onValueChange={changeSort}>
-                      <SelectTrigger
-                        className="h-9 w-auto shrink-0 gap-2"
-                        aria-label={t('search.sortBy', 'Sort')}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="z-50">
-                        {availableSorts.map((s) => {
-                          const meta = SORT_META[s];
-                          const publication = activeScope === 'news' || activeScope === 'milestone';
-                          const label =
-                            publication && s === 'date_asc'
-                              ? t('search.sort.oldestFirst', 'Oldest first')
-                              : publication && s === 'date_desc'
-                                ? t('search.sort.newestFirst', 'Newest first')
-                                : t(meta.labelKey, meta.label);
-                          return (
-                            <SelectItem key={s} value={s}>
-                              {label}
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {config.filters.includes('geo') && !geoActive && (
+                    {countLine}
+                  </p>
+                  <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-none [&::-webkit-scrollbar]:hidden">
                     <Button
                       variant="outline"
                       size="sm"
-                      className="shrink-0 gap-2"
-                      onClick={nearMe}
-                      disabled={geo === 'locating'}
-                      aria-label={t('search.nearMe', 'Near me')}
+                      className="shrink-0 gap-2 lg:hidden"
+                      onClick={() => setFiltersOpen(true)}
                     >
-                      {geo === 'locating' ? (
-                        <TrackLoader size={16} />
-                      ) : (
-                        <Navigation className="h-4 w-4" />
+                      <Filter className="h-4 w-4" />
+                      {t('search.filters', 'Filters')}
+                      {activeFilterCount > 0 && (
+                        <span className="tabular-nums">· {activeFilterCount}</span>
                       )}
-                      <span className="hidden sm:inline">{t('search.nearMe', 'Near me')}</span>
                     </Button>
-                  )}
-                  {geo === 'denied' && (
-                    <span role="status" className="shrink-0 text-xs text-muted-foreground">
-                      {t(
-                        'search.locationDenied',
-                        'Location is off. Pick a city in the filters instead.',
-                      )}
-                    </span>
-                  )}
-
-                  <div className="ml-auto flex shrink-0 items-center gap-2">
-                    {!showOverview && config.views.length > 1 && (
-                      <div
-                        role="group"
-                        aria-label={t('search.view', 'Result view')}
-                        className="flex rounded-element bg-muted p-0.5"
-                      >
-                        {config.views.map((v) => {
-                          const meta = VIEW_META[v];
-                          const Icon = meta.Icon;
-                          const on = view === v;
-                          return (
-                            <button
-                              key={v}
-                              type="button"
-                              aria-pressed={on}
-                              aria-label={t(meta.labelKey, meta.label)}
-                              onClick={() =>
-                                commit(filters, sortId, v === config.defaultView ? null : v)
-                              }
-                              className={cn(
-                                'grid min-h-8 min-w-8 place-items-center rounded-badge',
-                                on
-                                  ? 'bg-foreground text-background'
-                                  : 'text-muted-foreground hover:text-foreground',
-                              )}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </button>
-                          );
-                        })}
-                      </div>
+                    {!showOverview && (
+                      <Select value={sortId} onValueChange={changeSort}>
+                        <SelectTrigger
+                          className="h-9 w-auto shrink-0 gap-2"
+                          aria-label={t('search.sortBy', 'Sort')}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="z-50">
+                          {availableSorts.map((s) => {
+                            const meta = SORT_META[s];
+                            const publication =
+                              activeScope === 'news' || activeScope === 'milestone';
+                            const label =
+                              publication && s === 'date_asc'
+                                ? t('search.sort.oldestFirst', 'Oldest first')
+                                : publication && s === 'date_desc'
+                                  ? t('search.sort.newestFirst', 'Newest first')
+                                  : t(meta.labelKey, meta.label);
+                            return (
+                              <SelectItem key={s} value={s}>
+                                {label}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
                     )}
-                    <SavedSearchesMenu
-                      currentQueryString={searchParams.toString()}
-                      suggestedName={urlQuery}
-                      onLoad={(qs) => setSearchParams(new URLSearchParams(qs))}
-                    />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={openAsk}
-                      className="gap-2"
-                      aria-label={t('search.ask.title', 'Ask the guide')}
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      <span className="hidden sm:inline">
-                        {t('search.ask.title', 'Ask the guide')}
+                    {config.filters.includes('geo') && !geoActive && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 gap-2"
+                        onClick={nearMe}
+                        disabled={geo === 'locating'}
+                        aria-label={t('search.nearMe', 'Near me')}
+                      >
+                        {geo === 'locating' ? (
+                          <TrackLoader size={16} />
+                        ) : (
+                          <Navigation className="h-4 w-4" />
+                        )}
+                        <span className="hidden sm:inline">{t('search.nearMe', 'Near me')}</span>
+                      </Button>
+                    )}
+                    {geo === 'denied' && (
+                      <span role="status" className="shrink-0 text-xs text-muted-foreground">
+                        {t(
+                          'search.locationDenied',
+                          'Location is off. Pick a city in the filters instead.',
+                        )}
                       </span>
-                    </Button>
+                    )}
+
+                    <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
+                      {!showOverview && config.views.length > 1 && (
+                        <div
+                          role="group"
+                          aria-label={t('search.view', 'Result view')}
+                          className="flex rounded-element bg-muted p-0.5"
+                        >
+                          {config.views.map((v) => {
+                            const meta = VIEW_META[v];
+                            const Icon = meta.Icon;
+                            const on = view === v;
+                            return (
+                              <button
+                                key={v}
+                                type="button"
+                                aria-pressed={on}
+                                aria-label={t(meta.labelKey, meta.label)}
+                                onClick={() =>
+                                  commit(filters, sortId, v === config.defaultView ? null : v)
+                                }
+                                className={cn(
+                                  'grid min-h-8 min-w-8 place-items-center rounded-badge',
+                                  on
+                                    ? 'bg-foreground text-background'
+                                    : 'text-muted-foreground hover:text-foreground',
+                                )}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <SavedSearchesMenu
+                        currentQueryString={searchParams.toString()}
+                        suggestedName={urlQuery}
+                        onLoad={(qs) => setSearchParams(new URLSearchParams(qs))}
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={openAsk}
+                        className="gap-2"
+                        aria-label={t('search.ask.title', 'Ask the guide')}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span className="hidden sm:inline">
+                          {t('search.ask.title', 'Ask the guide')}
+                        </span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
