@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useImperativeHandle, useRef, type Ref } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -189,6 +190,7 @@ function ProfileSettingsContent({
   openCurrentPhotoKey,
 }: ContentProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const titles = useSettingsSectionTitles();
   const subtitles: Record<ProfileEditorSection, string> = {
     profile: t(
@@ -373,6 +375,10 @@ function ProfileSettingsContent({
           }
           setHasUnsavedChanges(false);
           setSaveStatus('saved');
+          // identity_flags and privacy_settings.decorate_avatar both feed the
+          // avatar ring/pin, whose query holds a 5-minute staleTime — without
+          // this the saver's own avatar keeps the pre-save decor for minutes.
+          queryClient.invalidateQueries({ queryKey: ['avatar-decor'] });
           return true;
         }
       })();
@@ -383,7 +389,7 @@ function ProfileSettingsContent({
         saving.current = null;
       }
     },
-    [formData, updateProfile, toast, t],
+    [formData, updateProfile, toast, t, queryClient],
   );
 
   // Auto-save with 3s debounce — skip when auth is broken
