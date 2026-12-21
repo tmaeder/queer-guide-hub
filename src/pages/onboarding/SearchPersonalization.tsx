@@ -17,7 +17,7 @@ import { ToggleChip } from '@/components/ui/ToggleChip';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { SPOKEN_LANGUAGES as LANGS, VIBES } from '@/lib/searchVibes';
+import { SPOKEN_LANGUAGES as LANGS, VIBES, vibeIcon } from '@/lib/searchVibes';
 import { sanitizeRedirect } from '@/lib/authRedirect';
 
 export default function SearchPersonalization() {
@@ -117,6 +117,7 @@ export default function SearchPersonalization() {
                     key={v}
                     pressed={vibes.includes(v)}
                     onPressedChange={() => toggleVibe(v)}
+                    icon={vibeIcon(v)}
                   >
                     {v}
                   </ToggleChip>
