@@ -5729,9 +5729,7 @@
         "reset": "Reset",
         "change": "Change photo",
         "editCurrent": "Edit current photo",
-        "loadFailed": "Couldn't load current photo. Try again.",
-        "explicitWarning": "This photo looks explicit. Your profile picture is shown wherever you appear on Queer Guide. Use it anyway?",
-        "explicitUseAnyway": "Use it anyway"
+        "loadFailed": "Couldn't load current photo. Try again."
       },
       "create": {
         "style": "Style",

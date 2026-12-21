@@ -5477,9 +5477,7 @@
         "reset": "リセット",
         "change": "写真を変更",
         "editCurrent": "現在の写真を編集",
-        "loadFailed": "現在の写真を読み込めませんでした。もう一度お試しください。",
-        "explicitWarning": "この写真は露骨な内容に見えます。プロフィール写真は Queer Guide 上のあなたが表示されるすべての場所に表示されます。それでも使いますか？",
-        "explicitUseAnyway": "それでも使う"
+        "loadFailed": "現在の写真を読み込めませんでした。もう一度お試しください。"
       },
       "create": {
         "style": "スタイル",

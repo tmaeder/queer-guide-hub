@@ -238,27 +238,33 @@ describe('AvatarChooser photo editor', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
   });
 
-  it('warns on an explicit-looking photo and uploads only after "Use it anyway"', async () => {
+  it('labels an explicit-looking photo instead of refusing it', async () => {
     const onSave = vi.fn();
     mockCheckPhoto.mockResolvedValueOnce({ explicit: true, explicitScore: 0.9 });
     await choosePhoto(onSave);
     fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
-    expect(await screen.findByText(/This photo looks explicit/)).toBeInTheDocument();
-    expect(uploadImageToR2).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Use it anyway' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(mockCheckPhoto).toHaveBeenCalledTimes(1); // not re-checked after override
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          avatarUrl: 'https://img.queer.guide/avatars/x.webp#qg-labels=porn',
+        }),
+      ),
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('uploads when the photo check itself fails (advice, never a blocker)', async () => {
+  it('uploads unlabelled when the photo check itself fails (never a blocker)', async () => {
     const onSave = vi.fn();
     mockCheckPhoto.mockRejectedValueOnce(new Error('no WebGL'));
     await choosePhoto(onSave);
     fireEvent.click(screen.getByRole('button', { name: 'Finish crop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ avatarUrl: 'https://img.queer.guide/avatars/x.webp' }),
+      ),
+    );
   });
 
   it('keeps the crop available when profile persistence fails', async () => {
