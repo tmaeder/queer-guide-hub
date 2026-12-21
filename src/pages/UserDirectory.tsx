@@ -34,6 +34,8 @@ const UserDirectory = ({
   const [filters, setFilters] = useState<UserFilters>({
     ...defaultUserFilters,
     location: initialLocation ?? '',
+    // /search links here with ?q= for "See all members".
+    searchQuery: new URLSearchParams(location.search).get('q') ?? '',
   });
 
   const activeFiltersCount = useMemo(() => {

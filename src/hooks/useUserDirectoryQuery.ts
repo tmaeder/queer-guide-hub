@@ -91,6 +91,8 @@ export const commonInterests = [
 
 interface UseUserDirectoryQueryArgs {
   filters: UserFilters;
+  /** Defaults to true. */
+  enabled?: boolean;
 }
 
 export const PROFILE_PAGE_SIZE = 60;
@@ -118,10 +120,11 @@ export const ANON_DIRECTORY_COLS =
 export const AUTHED_DIRECTORY_COLS =
   'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity, interests';
 
-export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
+export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['user-directory', filters, user?.id],
+    enabled,
     queryFn: async () => {
       // postgrest-js parses the select list at the TYPE level, and it cannot parse a
       // *union* of two literals — passing `user ? AUTHED : ANON` directly degrades the

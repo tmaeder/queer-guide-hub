@@ -59,6 +59,7 @@ import { FacetRail } from './FacetRail';
 import { ResultCard } from '@/components/search/ResultCard';
 import { searchPointId } from '@/lib/searchHighlight';
 import { ZeroState } from './ZeroState';
+import { MemberMatches } from './MemberMatches';
 
 const MAX_HEADING_QUERY_LEN = 80;
 /** Results follow the input after this pause; the URL and analytics follow later. */
@@ -685,6 +686,8 @@ export default function SearchPage() {
                 )}
               </>
             )}
+
+            {hasQuery && activeScope === null && <MemberMatches query={urlQuery} />}
 
             {/* ── Results ─────────────────────────────────────────── */}
             {showSkeleton ? (
