@@ -31,10 +31,48 @@ async function api(path, body) {
   return response.json();
 }
 
+async function listTargets() {
+  const sources = [
+    { table: 'venues', eligibility: { review_status: 'eq.approved', closed_at: 'is.null' }, after: null, due: [] },
+    { table: 'organizations', eligibility: { status: 'eq.active' }, after: null, due: [] },
+  ];
+  const targets = [];
+  while (targets.length < limit && sources.length) {
+    const source = sources.shift();
+    while (!source.due.length) {
+      const page = new URLSearchParams({
+        select: 'id',
+        order: 'id',
+        limit: '35',
+        safety_gated: 'not.is.true',
+        website: 'not.is.null',
+        duplicate_of_id: 'is.null',
+        ...source.eligibility,
+        ...(source.after ? { id: 'gt.' + source.after } : {}),
+      });
+      const records = await api(source.table + '?' + page);
+      if (!records.length) break;
+      source.after = records.at(-1).id;
+      const due = new URLSearchParams({
+        select: 'record_type,record_id,website,property_only',
+        record_type: 'eq.' + source.table,
+        record_id: 'in.(' + records.map(row => row.id).join(',') + ')',
+        order: 'record_id',
+      });
+      source.due = await api('content_enrichment_due?' + due);
+    }
+    if (source.due.length) {
+      targets.push(source.due.shift());
+      sources.push(source);
+    }
+  }
+  return targets;
+}
+
 const report = [];
 const visited = new Map();
 const blockedHosts = new Set();
-const targets = await api('content_enrichment_due?order=checked_at.asc.nullsfirst,record_id&limit=' + limit);
+const targets = await listTargets();
 for (const target of targets) {
   const cacheKey = JSON.stringify([target.website, target.property_only]);
   if (!visited.has(cacheKey)) {
