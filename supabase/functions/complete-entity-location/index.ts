@@ -1,7 +1,7 @@
 import tzlookup from 'npm:tz-lookup@6.1.25'
 import { getServiceClient, requireAdmin, corsResponse, jsonResponse, errorResponse, pgrstValue } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
-import { canQueryNamedPlace, selectFeature, type Feature } from './evidence.ts'
+import { canQueryNamedPlace, eventVenuePoint, selectFeature, type Feature } from './evidence.ts'
 import { fetchOfficialAddress } from './official-address.ts'
 import { countryContradicts, postalContradicts } from '../backfill-venue-cities/geocode-guard.ts'
 import { flushPhotonMetrics, photonReverse, photonSearch, photonThrottleMs, type PhotonUpstream } from '../_shared/photon-client.ts'
@@ -55,6 +55,8 @@ Deno.serve(async req => {
         if (typeof row[key] === 'string' && !row[key].trim()) row[key] = null
       }
       const patch: Record<string, unknown> = {}
+      const isEvent = job.entity_table === 'events'
+      let venueSource: string | null = null
       let cityName = row.city || null
       let code: string | null = null
       if (row.city_id) {
@@ -77,10 +79,31 @@ Deno.serve(async req => {
         const co = await db.from('countries').select('code').eq('id', countryId).maybeSingle()
         must(co); code = co.data?.code || null
       }
-      const coords = row.latitude != null && row.longitude != null
-      if (coords && !row.timezone) patch.timezone = tzlookup(Number(row.latitude), Number(row.longitude))
+      let latitude = row.latitude == null ? null : Number(row.latitude)
+      let longitude = row.longitude == null ? null : Number(row.longitude)
+      if (isEvent && row.venue_id && (latitude == null || longitude == null)) {
+        const venue = await db.from('venues').select('name,address,latitude,longitude,city_id,country_id,review_status')
+          .eq('id', row.venue_id).is('duplicate_of_id', null).maybeSingle()
+        must(venue)
+        if (venue.data && venue.data.review_status !== 'archived') {
+          const point = eventVenuePoint({ ...row, latitude, longitude }, {
+            ...venue.data,
+            latitude: venue.data.latitude == null ? null : Number(venue.data.latitude),
+            longitude: venue.data.longitude == null ? null : Number(venue.data.longitude),
+          })
+          if (point) {
+            patch.latitude = point.latitude
+            patch.longitude = point.longitude
+            latitude ??= point.latitude
+            longitude ??= point.longitude
+            venueSource = `linked-venue:${row.venue_id}`
+          }
+        }
+      }
+      const coords = latitude != null && longitude != null
+      if (coords && !row.timezone) patch.timezone = tzlookup(latitude!, longitude!)
       let official = null
-      if (!row.address && !coords && row.website) {
+      if (!isEvent && !row.address && !coords && row.website) {
         official = await fetchOfficialAddress(row.website)
         if (official) {
           const co = await db.from('countries').select('id,code').or(`code.eq.${official.country.toUpperCase().replace(/[^A-Z]/g, '')},name.eq.${pgrstValue(official.country)}`).is('duplicate_of_id', null).maybeSingle()
@@ -95,14 +118,15 @@ Deno.serve(async req => {
           }
         }
       }
-      const input = { ...row, address: row.address || official?.address, postal_code: row.postal_code || official?.postal_code, city: cityName }
+      const input = { ...row, latitude, longitude, address: row.address || official?.address,
+        postal_code: row.postal_code || official?.postal_code, city: cityName }
       let matched = false
-      if (!row.city_id || !row.country_id || !row.postal_code || !coords) {
+      if (!venueSource && (!isEvent || row.is_public === true) && (!row.city_id || !row.country_id || !row.postal_code || !coords)) {
         const query = [input.address, input.postal_code, cityName].filter(Boolean).join(', ')
         if (coords || canQueryNamedPlace(input, code)
           || (input.address && /\d/.test(input.address) && (cityName || input.postal_code || input.address.includes(',')))) {
           const res = coords
-            ? await photonReverse(Number(row.latitude), Number(row.longitude), { caller: CALLER, lang: 'en', limit: 5 })
+            ? await photonReverse(latitude!, longitude!, { caller: CALLER, lang: 'en', limit: 5 })
             : await photonSearch(query, { caller: CALLER, lang: 'en', limit: 5, countryCode: code || undefined })
           if (!res.ok) throw new Error(`photon_${res.status}`)
           const body = res.data as { features?: Feature[] }
@@ -120,7 +144,7 @@ Deno.serve(async req => {
             }
             if (!row.city_id && p.city) {
               const city = await db.rpc('city_resolve_or_create', { p_name: p.city, p_country_code: p.countrycode.toUpperCase(),
-                p_lat: coords ? Number(row.latitude) : lat, p_lng: coords ? Number(row.longitude) : lon,
+                p_lat: coords ? latitude : lat, p_lng: coords ? longitude : lon,
                 p_source_slug: 'photon-location', p_actor: 'entity-location-completion' })
               must(city)
               const result = Array.isArray(city.data) ? city.data[0] : city.data
@@ -131,7 +155,8 @@ Deno.serve(async req => {
         }
       }
       const applied = await db.rpc('apply_entity_location', { p_table: job.entity_table, p_id: job.entity_id,
-        p_fingerprint: job.fingerprint, p_patch: patch, p_source: official ? `official-website:${row.website};photon-openstreetmap` : matched ? 'photon-openstreetmap' : 'city/timezone-boundaries' })
+        p_fingerprint: job.fingerprint, p_patch: patch,
+        p_source: venueSource ?? (official ? `official-website:${row.website};photon-openstreetmap` : matched ? 'photon-openstreetmap' : 'city/timezone-boundaries') })
       must(applied)
       if (applied.data?.stale) {
         counts.stale++
