@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ensureProtocol } from '../ensureProtocol';
+import { ensureProtocol } from '../url';
 
 describe('ensureProtocol', () => {
   it('prepends https:// when no protocol present', () => {
