@@ -41,9 +41,9 @@ export function StepperShell({
   onPrev,
   onNext,
   onSkip,
-  nextLabel = 'Next',
-  prevLabel = 'Back',
-  skipLabel = 'Skip',
+  nextLabel: nextLabelProp,
+  prevLabel: prevLabelProp,
+  skipLabel: skipLabelProp,
   canGoNext = true,
   canGoPrev = true,
   showSkip = false,
@@ -53,6 +53,9 @@ export function StepperShell({
   className,
 }: StepperShellProps) {
   const { t } = useTranslation();
+  const nextLabel = nextLabelProp ?? t('common.next', 'Next');
+  const prevLabel = prevLabelProp ?? t('common.back', 'Back');
+  const skipLabel = skipLabelProp ?? t('common.skip', 'Skip');
   const total = steps.length;
   const active = steps[current];
   const progressPct = ((current + 1) / total) * 100;
