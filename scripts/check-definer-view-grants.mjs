@@ -156,9 +156,8 @@ const readRows = await callRpc('definer_view_api_read_grants', true)
 // Shrink-only, like KNOWN_NAME_MISMATCHES in check-migration-drift.mjs. A view
 // here must be a DELIBERATE public projection over a private table — the one
 // case that cannot be expressed with security_invoker, because RLS would hide
-// the very rows the projection exists to publish. Empty today, and a zero
-// invariant is only honest while it stays empty: adding a name means writing
-// down which columns are published and why that is safe.
+// the very rows the projection exists to publish. Keep it short: adding a name
+// means writing down which columns are published and why that is safe.
 const DELIBERATELY_PUBLIC = new Set([
   // Publishes old_slug, target_kind, target_slug only: the archived venue's former
   // public slug and the public organization/festival it became. Rows are limited to
