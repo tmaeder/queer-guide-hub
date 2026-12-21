@@ -34,6 +34,8 @@ export interface UserFilters {
   genderIdentity: string;
   isVerified: boolean;
   isBusiness: boolean;
+  /** Only members whose profile photo shows a face (the on-device check's result). */
+  facePhotoOnly: boolean;
   sortBy: 'newest' | 'oldest' | 'alphabetical' | 'match';
 }
 
@@ -47,6 +49,7 @@ export const defaultUserFilters: UserFilters = {
   genderIdentity: 'all',
   isVerified: false,
   isBusiness: false,
+  facePhotoOnly: false,
   sortBy: 'newest',
 };
 
@@ -181,6 +184,13 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
 
       if (filters.isVerified) {
         query = query.eq('verified_identity', true);
+      }
+
+      // The photo check writes `qg-face=1` into the avatar URL's fragment when
+      // it finds a face (src/lib/avatarLabels.ts). Photos uploaded before the
+      // check existed carry no result and are left out by this filter.
+      if (filters.facePhotoOnly) {
+        query = query.like('avatar_url', '%qg-face=1%');
       }
 
       switch (filters.sortBy) {
