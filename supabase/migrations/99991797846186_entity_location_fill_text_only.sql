@@ -252,7 +252,7 @@ revoke all on function public.run_entity_location_fill(integer) from public, ano
 grant execute on function public.run_entity_location_fill(integer) to service_role;
 
 do $verify$
-declare v_src text := pg_get_functiondef('public.run_entity_location_fill(integer)'::regprocedure);
+declare v_src text := regexp_replace(pg_get_functiondef('public.run_entity_location_fill(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('text_key' in v_src) = 0 or position($q$o.action = 'matched'$q$ in v_src) = 0 then
     raise exception 'P1 failed: text-only arm missing from run_entity_location_fill';
