@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { SFW_RATINGS } from '@/hooks/useMarketplace';
+import { resolveMarketplaceOccasionSlug, SFW_RATINGS } from '@/hooks/useMarketplace';
 import type { Database } from '@/integrations/supabase/types';
 
 type MarketplaceListing = Database['public']['Tables']['marketplace_listings']['Row'] & {
@@ -403,11 +403,12 @@ export function useMarketplaceListingsForOccasion(occasionSlug: string | undefin
     [occasionSlug, limit],
     async () => {
       if (!occasionSlug) return [];
+      const tagSlug = await resolveMarketplaceOccasionSlug(occasionSlug);
       const { data: tagRows } = await supabase
         .from('unified_tag_assignments')
         .select('entity_id, unified_tags!inner(slug)')
         .eq('entity_type', 'marketplace_listing')
-        .eq('unified_tags.slug', occasionSlug)
+        .eq('unified_tags.slug', tagSlug)
         .limit(500);
       const ids = Array.from(new Set((tagRows ?? []).map((r) => r.entity_id as string)));
       if (ids.length === 0) return [];
