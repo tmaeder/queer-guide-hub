@@ -1,17 +1,24 @@
 do $patch$
 declare
-  definition text:=pg_get_functiondef('api_private.literal_tag_excerpt(text,text,text,text)'::regprocedure);
+  target regprocedure;
+  definition text;
   marker constant text:='location more events in ';
-  anchor constant text:=$old$regexp_replace(regexp_replace(coalesce(p_description,''),$old$;
-  replacement constant text:=$new$regexp_replace(regexp_replace(coalesce(
+  anchor constant text:=$old$coalesce(p_description,'')$old$;
+  replacement constant text:=$new$coalesce(
       case when p_type='event' then
         left(p_description,nullif(strpos(lower(p_description),'location more events in '),0)-1)
-      end,p_description,''),$new$;
+      end,p_description,'')$new$;
 begin
-  if strpos(definition,anchor)=0 or strpos(definition,marker)>0 then
-    raise exception 'Literal tag description definition changed';
-  end if;
-  execute replace(definition,anchor,replacement);
+  foreach target in array array[
+    'api_private.literal_tag_excerpt(text,text,text,text)'::regprocedure,
+    'public.entity_tag_candidates(text,text,text,text)'::regprocedure
+  ] loop
+    definition:=pg_get_functiondef(target);
+    if strpos(definition,anchor)=0 or strpos(definition,marker)>0 then
+      raise exception 'Event tag description definition changed for %',target;
+    end if;
+    execute replace(definition,anchor,replacement);
+  end loop;
 end $patch$;
 
 do $test$
@@ -28,5 +35,16 @@ begin
     where (api_private.literal_tag_excerpt(kind,tag,title,body) is not null) is distinct from expected
   ) then
     raise exception 'Related listing tag evidence regression';
+  end if;
+  if exists (
+    select 1 from public.entity_tag_candidates('event','Equality March',
+      'Join the Rainbow25 flag contingent. Location More events in Washington DC. Karaoke at Freddie''s.',
+      'https://example.org/events/equality-march') where slug='karaoke'
+  ) or not exists (
+    select 1 from public.entity_tag_candidates('event','Open Mic',
+      'Join us for karaoke. Location More events in Washington DC.',
+      'https://example.org/events/open-mic') where slug='karaoke'
+  ) then
+    raise exception 'Related listing tag suggestion regression';
   end if;
 end $test$;
