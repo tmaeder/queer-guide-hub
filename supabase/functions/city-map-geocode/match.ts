@@ -17,7 +17,7 @@ function regionNames(value: string): string[] {
   return value.split('/').map((part) => normalise(part.trim().replace(/^(state|province|canton|region) of\s+/i, '')))
 }
 
-export function matchCityPoint(features: PhotonFeature[], city: CityIdentity) {
+export function assessCityPoint(features: PhotonFeature[], city: CityIdentity) {
   const names = new Set(city.names.map(normalise).filter(Boolean))
   const regions = new Set(city.regions.flatMap(regionNames).filter(Boolean))
   const candidates = features.flatMap((feature) => {
@@ -26,8 +26,8 @@ export function matchCityPoint(features: PhotonFeature[], city: CityIdentity) {
     if (String(properties.countrycode).toUpperCase() !== city.countryCode.toUpperCase()) return []
     if (typeof properties.name !== 'string' || !names.has(normalise(properties.name))) return []
     const resultRegions = ['state', 'county', 'district', 'statecode', 'state_code']
-      .flatMap((key) => typeof properties[key] === 'string' ? regionNames(properties[key] as string) : [])
-    if (regions.size && !resultRegions.some((part) => regions.has(part))) return []
+      .map((key) => properties[key]).filter((value): value is string => typeof value === 'string')
+    if (regions.size && !resultRegions.flatMap(regionNames).some((part) => regions.has(part))) return []
 
     const point = feature.geometry?.coordinates
     if (feature.geometry?.type !== 'Point' || !point) return []
@@ -45,13 +45,14 @@ export function matchCityPoint(features: PhotonFeature[], city: CityIdentity) {
     const sourceUrl = osmType && /^[1-9]\d*$/.test(osmId)
       ? `https://www.openstreetmap.org/${osmType}/${osmId}`
       : null
-    return [{ latitude, longitude, sourceUrl }]
+    return [{ latitude, longitude, sourceUrl, name: properties.name, regions: resultRegions }]
   })
 
   const candidate = candidates[0]
+  if (!candidate) return { status: 'no_verified_match' as const, candidates: [] }
   // Multiple representations of one settlement are common. Distinct locations are ambiguous.
-  return candidate && candidates.every((other) =>
-      (distanceKm(candidate, other) ?? Infinity) <= 1)
-    ? candidate
-    : null
+  if (candidates.some((other) => (distanceKm(candidate, other) ?? Infinity) > 1)) {
+    return { status: 'ambiguous_match' as const, candidates: candidates.slice(0, 6) }
+  }
+  return { status: 'matched' as const, point: candidate }
 }
