@@ -93,6 +93,23 @@ export function exportColumnsFor(
   ];
 }
 
+export function redactGatedExportLocation(row: Row): Row {
+  if (row.safety_gated !== true) return row;
+  const safe = { ...row };
+  for (const field of [
+    'address', 'street', 'house_number', 'address_extra', 'address_normalized',
+    'postal_code', 'city_raw', 'venue_address', 'location', 'coordinates', 'geometry',
+    'field_provenance', 'enrichment_status',
+  ]) {
+    if (field in safe) safe[field] = null;
+  }
+  if (row.gated_location_private !== true) {
+    if ('latitude' in safe) safe.latitude = null;
+    if ('longitude' in safe) safe.longitude = null;
+  }
+  return safe;
+}
+
 /** All records, independent of the current list view, with a total ordering. */
 export async function fetchContentRows(config: ContentTypeConfig) {
   const rows = await fetchAllRows<Row>(
@@ -113,7 +130,7 @@ export async function fetchContentRows(config: ContentTypeConfig) {
       `The ${config.tableName} export contains missing or duplicate record IDs. Please retry.`,
     );
   }
-  return rows;
+  return rows.map(redactGatedExportLocation);
 }
 
 export async function exportContentType(
@@ -172,12 +189,13 @@ export async function exportContentRecord(
   if (rows.length !== 1 || String(rows[0][config.primaryKey]) !== id) {
     throw new Error(`Unexpected records returned for ${config.tableName} id ${id}`);
   }
-  const columns = exportColumnsFor(config, rows);
+  const safeRows = rows.map(redactGatedExportLocation);
+  const columns = exportColumnsFor(config, safeRows);
   const filename = generateFilename(`${config.tableName}-${id}`);
   if (format === 'CSV') {
-    exportToCsv(rows, columns, filename.replace(/\.xlsx$/, '.csv'));
+    exportToCsv(safeRows, columns, filename.replace(/\.xlsx$/, '.csv'));
   } else {
-    await exportToExcel(rows, columns, filename);
+    await exportToExcel(safeRows, columns, filename);
   }
 }
 
