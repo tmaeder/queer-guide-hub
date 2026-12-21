@@ -48,6 +48,10 @@ test('does not follow off-site redirects or fetch private URLs', async () => {
     : { status: 302, headers: { location: 'https://other.example.org/' }, body: '' };
   await assert.rejects(crawlWebsite(url, { request, wait: noWait }), /off_site/);
   await assert.rejects(crawlWebsite('http://127.0.0.1/', { request, wait: noWait }), /unsafe/);
+  const withCredentials = new URL(url);
+  withCredentials.username = 'demo';
+  withCredentials.password = 'fixture';
+  await assert.rejects(crawlWebsite(withCredentials.href, { request, wait: noWait }), /unsafe/);
 });
 
 test('contacts stay bounded and a rate limit stops the crawl', async () => {

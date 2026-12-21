@@ -18,7 +18,8 @@ ipv6Global.addSubnet('2000::', 3, 'ipv6');
 for (const [base,bits] of [['2001::',23],['2001:db8::',32],['2002::',16]]) denied.addSubnet(base,bits,'ipv6');
 
 function publicUrl(url) {
-  if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port ||
+  if (url.username || url.password) throw new Error('unsafe');
+  if (!/^https?:$/.test(url.protocol) || url.port ||
       isIP(url.hostname.replace(/^\[|\]$/g,'')) || !url.hostname.includes('.') ||
       /(?:^|\.)(?:localhost|local|internal|onion)$/i.test(url.hostname)) throw new Error('unsafe');
 }
