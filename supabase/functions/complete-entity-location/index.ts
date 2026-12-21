@@ -1,8 +1,7 @@
 import tzlookup from 'npm:tz-lookup@6.1.25'
-import { getServiceClient, requireAdmin, corsResponse, jsonResponse, errorResponse, pgrstValue } from '../_shared/supabase-client.ts'
+import { getServiceClient, requireAdmin, corsResponse, jsonResponse, errorResponse } from '../_shared/supabase-client.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { canQueryNamedPlace, eventVenuePoint, selectFeature, type Feature } from './evidence.ts'
-import { fetchOfficialAddress } from './official-address.ts'
 import { countryContradicts, postalContradicts } from '../backfill-venue-cities/geocode-guard.ts'
 import { flushPhotonMetrics, photonReverse, photonSearch, photonThrottleMs, type PhotonUpstream } from '../_shared/photon-client.ts'
 
@@ -19,11 +18,15 @@ Deno.serve(async req => {
     const auth = await requireAdmin(req, db)
     if (auth instanceof Response) return auth
   }
+  if (Deno.env.get('PHOTON_MODE')?.trim().toLowerCase() === 'retired') {
+    console.info(JSON.stringify({ event: 'entity_location_batch_paused', reason: 'batch_provider_unavailable' }))
+    return jsonResponse({ success: true, paused: true, reason: 'batch_provider_unavailable' }, 200, req)
+  }
   const request = await req.json().catch(() => ({}))
   const bulk = request.bulk === true
   const budgetMs = bulk ? 100000 : 40000
   const started = Date.now()
-  const counts = { processed: 0, filled: 0, no_match: 0, failed: 0, stale: 0 }
+  const counts = { processed: 0, filled: 0, no_match: 0, failed: 0, stale: 0, blocked: 0 }
   // 21 keeps the bulk lease at three minutes while fitting the 100-second budget.
   const claim = await db.rpc('claim_entity_location_jobs', { p_limit: bulk ? 21 : 20 })
   if (claim.error) {
@@ -36,9 +39,13 @@ Deno.serve(async req => {
     return errorResponse(claim.error.message, 500, req)
   }
   const jobs = claim.data || []
+  let providerBlocked = false
   for (const job of jobs) {
-    if (Date.now() - started > budgetMs) {
-      must(await db.from('entity_location_jobs').update({ status: 'pending' }).eq('entity_table', job.entity_table).eq('entity_id', job.entity_id).eq('fingerprint', job.fingerprint).eq('status', 'running'))
+    if (providerBlocked || Date.now() - started > budgetMs) {
+      const patch = providerBlocked
+        ? { status: 'pending', next_attempt_at: new Date(Date.now() + 30 * 60_000).toISOString() }
+        : { status: 'pending' }
+      must(await db.from('entity_location_jobs').update(patch).eq('entity_table', job.entity_table).eq('entity_id', job.entity_id).eq('fingerprint', job.fingerprint).eq('status', 'running'))
       continue
     }
     counts.processed++
@@ -51,6 +58,11 @@ Deno.serve(async req => {
       must(loaded)
       const row = loaded.data
       if (!row || row.duplicate_of_id) { await finish({ status: 'done' }); continue }
+      if (row.safety_gated === true) {
+        await finish({ status: 'no_match', last_error: 'blocked_by_existing_location_policy' })
+        counts.no_match++
+        continue
+      }
       for (const key of ['address','postal_code','timezone','website','city','country']) {
         if (typeof row[key] === 'string' && !row[key].trim()) row[key] = null
       }
@@ -82,10 +94,10 @@ Deno.serve(async req => {
       let latitude = row.latitude == null ? null : Number(row.latitude)
       let longitude = row.longitude == null ? null : Number(row.longitude)
       if (isEvent && row.venue_id && (latitude == null || longitude == null)) {
-        const venue = await db.from('venues').select('name,address,latitude,longitude,city_id,country_id,review_status')
+        const venue = await db.from('venues').select('name,address,latitude,longitude,city_id,country_id,review_status,safety_gated')
           .eq('id', row.venue_id).is('duplicate_of_id', null).maybeSingle()
         must(venue)
-        if (venue.data && venue.data.review_status !== 'archived') {
+        if (venue.data && venue.data.review_status !== 'archived' && venue.data.safety_gated !== true) {
           const point = eventVenuePoint({ ...row, latitude, longitude }, {
             ...venue.data,
             latitude: venue.data.latitude == null ? null : Number(venue.data.latitude),
@@ -102,24 +114,7 @@ Deno.serve(async req => {
       }
       const coords = latitude != null && longitude != null
       if (coords && !row.timezone) patch.timezone = tzlookup(latitude!, longitude!)
-      let official = null
-      if (!isEvent && !row.address && !coords && row.website) {
-        official = await fetchOfficialAddress(row.website)
-        if (official) {
-          const co = await db.from('countries').select('id,code').or(`code.eq.${official.country.toUpperCase().replace(/[^A-Z]/g, '')},name.eq.${pgrstValue(official.country)}`).is('duplicate_of_id', null).maybeSingle()
-          must(co)
-          if (!co.data || countryContradicts(code, co.data.code) || postalContradicts(row.postal_code, official.postal_code)
-            || cityName && cityName.toLowerCase() !== official.city.toLowerCase()) official = null
-          else {
-            patch.address = official.address
-            if (!row.postal_code && official.postal_code) patch.postal_code = official.postal_code
-            if (!row.country_id) patch.country_id = co.data.id
-            code ||= co.data.code; cityName ||= official.city
-          }
-        }
-      }
-      const input = { ...row, latitude, longitude, address: row.address || official?.address,
-        postal_code: row.postal_code || official?.postal_code, city: cityName }
+      const input = { ...row, latitude, longitude, city: cityName }
       let matched = false
       if (!venueSource && (!isEvent || row.is_public === true) && (!row.city_id || !row.country_id || !row.postal_code || !coords)) {
         const query = [input.address, input.postal_code, cityName].filter(Boolean).join(', ')
@@ -128,6 +123,12 @@ Deno.serve(async req => {
           const res = coords
             ? await photonReverse(latitude!, longitude!, { caller: CALLER, lang: 'en', limit: 5 })
             : await photonSearch(query, { caller: CALLER, lang: 'en', limit: 5, countryCode: code || undefined })
+          if (res.status === 403 || res.status === 429) {
+            providerBlocked = true
+            counts.blocked++
+            await finish({ status: 'error', attempts: 4, last_error: `provider_blocked_${res.status}` })
+            continue
+          }
           if (!res.ok) throw new Error(`photon_${res.status}`)
           const body = res.data as { features?: Feature[] }
           const hit = selectFeature(input, code, body.features || [], coords)
@@ -156,7 +157,7 @@ Deno.serve(async req => {
       }
       const applied = await db.rpc('apply_entity_location', { p_table: job.entity_table, p_id: job.entity_id,
         p_fingerprint: job.fingerprint, p_patch: patch,
-        p_source: venueSource ?? (official ? `official-website:${row.website};photon-openstreetmap` : matched ? 'photon-openstreetmap' : 'city/timezone-boundaries') })
+        p_source: venueSource ?? (matched ? 'photon-openstreetmap' : 'city/timezone-boundaries') })
       must(applied)
       if (applied.data?.stale) {
         counts.stale++
@@ -179,7 +180,9 @@ Deno.serve(async req => {
         .eq('entity_table', job.entity_table).eq('entity_id', job.entity_id).in('fingerprint', [job.fingerprint, applied.data?.fingerprint || job.fingerprint]))
     } catch (e) {
       counts.failed++
-      await finish({ status: 'error', attempts: job.attempts + 1, last_error: String(e).slice(0, 500),
+      const message = e instanceof Error ? e.message : ''
+      const reason = /^photon_[0-9]{1,3}$/.test(message) ? message : 'location_processing_error'
+      await finish({ status: 'error', attempts: job.attempts + 1, last_error: reason,
         next_attempt_at: new Date(Date.now() + 60000 * 2 ** job.attempts).toISOString() })
     }
   }
@@ -193,5 +196,8 @@ Deno.serve(async req => {
     }
   }
   await flushPhotonMetrics()
+  console.info(JSON.stringify({ event: 'entity_location_batch', ...counts,
+    error_rate: counts.processed ? (counts.failed + counts.blocked) / counts.processed : 0,
+    finished_at: new Date().toISOString() }))
   return jsonResponse({ success: true, ...counts }, 200, req)
 })

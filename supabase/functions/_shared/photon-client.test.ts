@@ -206,3 +206,20 @@ Deno.test('agreement: far-apart top-1 or a missing side disagrees', () => {
   assertEquals(comparePhotonTop1(ZURICH, undefined).sameCountry, false)
   assertEquals(comparePhotonTop1(undefined, undefined).bothEmpty, true)
 })
+
+Deno.test('retired mode parks automated geocoding without contacting either upstream', async () => {
+  const h = setup({ ...PRIMARY, PHOTON_MODE: 'retired' }, ok)
+  const forward = await photonSearch('example', { caller: 'complete-entity-location' })
+  const reverse = await photonReverse(47.37, 8.54, { caller: 'backfill-venue-cities' })
+  assertEquals([forward.reason, reverse.reason], ['batch_provider_unavailable', 'batch_provider_unavailable'])
+  assertEquals(h.calls.length, 0)
+})
+
+Deno.test('retired mode keeps occasional interactive searches on the demo', async () => {
+  const h = setup({ ...PRIMARY, PHOTON_MODE: 'retired', PHOTON_FALLBACK_URL: SELF }, ok)
+  const result = await photonSearch('example', { caller: 'mapbox-geocoding' })
+  assertEquals(result.ok, true)
+  assertEquals(h.calls.length, 1)
+  assertEquals(new URL(h.calls[0].url).hostname, 'photon.komoot.io')
+  assertEquals(h.calls[0].headers['CF-Access-Client-Id'], undefined)
+})
