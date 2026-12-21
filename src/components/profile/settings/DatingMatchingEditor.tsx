@@ -460,9 +460,9 @@ export function DatingMatchingEditor({ essentials = false }: { essentials?: bool
             })}
           </p>
         ) : (
-          <label className="flex items-start gap-2 rounded-element bg-muted p-4 text-sm">
+          <label className="flex items-start gap-4 rounded-element bg-muted p-4 text-sm">
             <input
-              className="mt-1"
+              className="mt-0.5 size-4 shrink-0 accent-foreground"
               type="checkbox"
               checked={false}
               onChange={(e) =>
@@ -477,36 +477,39 @@ export function DatingMatchingEditor({ essentials = false }: { essentials?: bool
           </label>
         )}
 
-        <label className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-bold">
-            {t('settings.dating.discovery.visibleUntil', { defaultValue: 'Visible until' })}{' '}
-            <span className="font-normal text-muted-foreground">
-              {t('settings.dating.discovery.optional', { defaultValue: '(optional)' })}
+        {/* An expiry date is a refinement; onboarding asks only on/off. */}
+        {!essentials && (
+          <label className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="font-bold">
+              {t('settings.dating.discovery.visibleUntil', { defaultValue: 'Visible until' })}{' '}
+              <span className="font-normal text-muted-foreground">
+                {t('settings.dating.discovery.optional', { defaultValue: '(optional)' })}
+              </span>
             </span>
-          </span>
-          <span className="flex items-center gap-2">
-            <input
-              className={cn(inputClass, 'sm:w-auto')}
-              type="datetime-local"
-              value={settings.active_until ? localDateTime(settings.active_until) : ''}
-              onChange={(e) =>
-                change({
-                  active_until: e.target.value ? new Date(e.target.value).toISOString() : null,
-                })
-              }
-            />
-            {settings.active_until && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => change({ active_until: null })}
-              >
-                {t('common.clear', 'Clear')}
-              </Button>
-            )}
-          </span>
-        </label>
+            <span className="flex items-center gap-2">
+              <input
+                className={cn(inputClass, 'sm:w-auto')}
+                type="datetime-local"
+                value={settings.active_until ? localDateTime(settings.active_until) : ''}
+                onChange={(e) =>
+                  change({
+                    active_until: e.target.value ? new Date(e.target.value).toISOString() : null,
+                  })
+                }
+              />
+              {settings.active_until && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => change({ active_until: null })}
+                >
+                  {t('common.clear', 'Clear')}
+                </Button>
+              )}
+            </span>
+          </label>
+        )}
 
         <p className="text-13 text-muted-foreground">
           {t('settings.dating.discovery.visibilityNote', {

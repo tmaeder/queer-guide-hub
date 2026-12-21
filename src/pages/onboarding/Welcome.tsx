@@ -5,15 +5,7 @@ import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import {
-  Check,
-  Fingerprint,
-  Heart,
-  KeyRound,
-  Lock,
-  ShieldCheck,
-  Smartphone,
-} from '@/components/icons';
+import { Check, Fingerprint, Heart, KeyRound, Lock, Smartphone } from '@/components/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useSignupFunnel } from '@/hooks/useSignupFunnel';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +17,7 @@ import { useProfile, type Profile } from '@/hooks/useProfile';
 import { sanitizeRedirect } from '@/lib/authRedirect';
 import { saveAllUnsaved } from '@/lib/unsavedChanges';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { VibesEditor } from '@/components/profile/settings/VibesEditor';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
@@ -83,7 +76,7 @@ export default function Welcome() {
         id: 'profile',
         label: t('onboarding.steps.profile', 'Your handle'),
         description: t(
-          'onboarding.steps.profileDesc',
+          'onboarding.steps.profilePhotoDesc',
           'Pick a username and add a photo, or keep the ones we assigned.',
         ),
       },
@@ -92,7 +85,7 @@ export default function Welcome() {
         label: t('onboarding.steps.identity', 'Identity'),
         description: t(
           'onboarding.steps.identityDesc',
-          'Gender, pronouns, orientation. Share what you want; you choose who sees it.',
+          'Gender, orientation and flags. Share what you want; you choose who sees it.',
         ),
       },
       {
@@ -118,13 +111,11 @@ export default function Welcome() {
       },
       {
         id: 'personalize',
-        label: t('onboarding.steps.personalize', 'Personalize'),
-        description: t('onboarding.steps.personalizeDesc', 'Tell us what you want to discover.'),
-      },
-      {
-        id: 'trust',
-        label: t('onboarding.steps.trust', 'Trust tier'),
-        description: t('onboarding.steps.trustDesc', 'Your community standing begins here.'),
+        label: t('onboarding.steps.vibes', 'Your vibes'),
+        description: t(
+          'onboarding.steps.vibesDesc',
+          'What you look for, so search ranks it first.',
+        ),
       },
     ];
     if (!passkeyFirst) return all;
@@ -145,9 +136,7 @@ export default function Welcome() {
 
   const redirectTo = sanitizeRedirect(searchParams.get('redirect'));
 
-  // `to` overrides the destination: the personalize step leaves this flow for
-  // /onboarding/search, which must still count as finishing onboarding.
-  const finish = async (skipped: boolean, to?: string) => {
+  const finish = async (skipped: boolean) => {
     emit(skipped ? 'onboarding_skipped' : 'onboarding_completed');
     setShowUpgrade(false);
 
@@ -162,7 +151,7 @@ export default function Welcome() {
     }
 
     // Honour where the user was headed before being gated into auth.
-    navigate(to ?? redirectTo ?? '/', { replace: true });
+    navigate(redirectTo ?? '/', { replace: true });
   };
 
   const stepId = steps[step]?.id;
@@ -268,7 +257,7 @@ export default function Welcome() {
         nextLabel={
           step === steps.length - 1
             ? t('onboarding.finish', 'Enter Queer Guide')
-            : t('onboarding.continue', 'Continue')
+            : t('onboarding.next', 'Continue')
         }
         variant="celebrate"
       >
@@ -280,7 +269,7 @@ export default function Welcome() {
               </h1>
               <p className="text-muted-foreground leading-relaxed">
                 {t(
-                  'onboarding.profileBlurb',
+                  'onboarding.profilePhotoBlurb',
                   'Choose your username and add a profile photo. Until you do, you keep the avatar we picked.',
                 )}
               </p>
@@ -308,7 +297,15 @@ export default function Welcome() {
 
         {isDetailStep(stepId) && (
           <div className="max-w-2xl">
-            <h1 className="mb-2 text-headline font-bold tracking-tight">{steps[step].label}</h1>
+            <h1 className="mb-2 text-headline font-bold tracking-tight">
+              {
+                {
+                  identity: t('onboarding.identityTitle', 'How do you identify?'),
+                  body: t('onboarding.bodyTitle', 'About your body'),
+                  dating: t('onboarding.datingTitle', 'Use dating?'),
+                }[stepId]
+              }
+            </h1>
             <p className="mb-6 leading-relaxed text-muted-foreground">
               {
                 {
@@ -450,55 +447,23 @@ export default function Welcome() {
 
         {stepId === 'personalize' && (
           <div className="max-w-xl">
-            <h1 className="text-headline font-bold tracking-tight mb-2">
-              {t('onboarding.personalizeTitle', 'Personalize your discovery')}
+            <h1 className="mb-2 text-headline font-bold tracking-tight">
+              {t('onboarding.vibesTitle', 'What are you into?')}
             </h1>
-            <p className="text-muted-foreground leading-relaxed mb-6">
+            <p className="mb-6 leading-relaxed text-muted-foreground">
               {t(
-                'onboarding.personalizeBlurb',
-                'Pick vibes, home city, and languages so search results learn what you like. You can do this later.',
+                'onboarding.vibesBlurb',
+                'Pick a few. Search and recommendations rank these first. Saved as you tap.',
               )}
             </p>
-            <div className="flex gap-4">
-              <Button
-                variant="outline"
-                onClick={() =>
-                  void finish(
-                    false,
-                    `/onboarding/search${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`,
-                  )
-                }
-              >
-                {t('onboarding.openPersonalization', 'Open personalization')}
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {stepId === 'trust' && (
-          <div className="max-w-xl">
-            <ShieldCheck size={40} className="mb-4 text-foreground" />
-            <h1 className="text-headline font-bold tracking-tight mb-2">
-              {t('onboarding.trustTitle', 'Trust grows with you')}
-            </h1>
-            <p className="text-muted-foreground leading-relaxed mb-6">
-              {t(
-                'onboarding.trustBlurb',
-                'Everyone starts as a Visitor. Complete your profile and contribute to earn Explorer, Resident, and finally Guardian. Each tier opens more of the community.',
-              )}
+            <VibesEditor profile={profile} onUpdate={updateProfile} />
+            <p className="mt-6 text-13 text-muted-foreground">
+              {t('onboarding.vibesMore', 'Home city and languages are in')}{' '}
+              <LocalizedLink to="/settings/profile">
+                {t('onboarding.settingsLink', 'Settings')}
+              </LocalizedLink>
+              .
             </p>
-            <div className="space-y-4 text-sm">
-              {['Visitor', 'Explorer', 'Resident', 'Guardian'].map((tier, i) => (
-                <div key={tier} className="flex items-center gap-4 pt-4">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold bg-surface-container">
-                    {i + 1}
-                  </span>
-                  <span className="font-medium">
-                    {t(`onboarding.tierNames.${tier.toLowerCase()}`, tier)}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
         )}
       </StepperShell>
@@ -507,8 +472,8 @@ export default function Welcome() {
         open={showUpgrade}
         tierName={t('onboarding.tierVisitor', 'Visitor')}
         tagline={t(
-          'onboarding.tierVisitorTagline',
-          "You've joined Queer Guide. Welcome to the community.",
+          'onboarding.tierVisitorTaglineProgress',
+          'You start as a Visitor. Complete your profile and contribute to become Explorer, Resident and Guardian.',
         )}
         icon={<Heart size={42} style={{ fill: 'currentcolor' }} />}
         onDismiss={() => void finish(false)}
