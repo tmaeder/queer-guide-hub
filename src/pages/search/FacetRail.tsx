@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils';
 
 const VISIBLE = 6;
 const SEARCHABLE_FROM = 8;
+// Facet values arrive lowercased; CSS capitalize would print "Lgbtq".
+const ACRONYM = /^(lgbt[a-z+]*|bdsm|hiv|poc|bipoc|qtbipoc|qtpoc|tgnc)$/i;
 
 interface FacetRailProps {
   query: string;
@@ -156,7 +158,7 @@ export function FacetRail({
       />
 
       {show('category') && clusters.length > 0 && (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="mb-2 text-sm font-bold">{t('search.filter.topics', 'Topics')}</legend>
           {clusters.map((c) => (
             <CheckRow
@@ -190,12 +192,25 @@ function CheckRow({
   const id = useId();
   return (
     <div className="flex min-h-8 items-center gap-2">
-      <Checkbox id={id} checked={checked} onCheckedChange={onToggle} />
+      <Checkbox
+        id={id}
+        checked={checked}
+        onCheckedChange={onToggle}
+        className="size-5 bg-card shadow-none"
+      />
       <label
         htmlFor={id}
         className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-sm"
       >
-        <span className={cn('truncate capitalize', checked && 'font-bold')}>{label}</span>
+        <span
+          className={cn(
+            'truncate',
+            ACRONYM.test(label) ? 'uppercase' : 'capitalize',
+            checked && 'font-bold',
+          )}
+        >
+          {label}
+        </span>
         {count != null && (
           <span className="tabular-nums text-xs text-muted-foreground">
             {count.toLocaleString()}
@@ -247,7 +262,7 @@ function FacetList({
   const countOf = new Map(all.map(([v, c]) => [v.toLowerCase(), c]));
 
   return (
-    <fieldset className="flex flex-col gap-1">
+    <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className="mb-2 text-sm font-bold">{title}</legend>
       {all.length >= SEARCHABLE_FROM && (
         <div className="relative mb-2">
@@ -266,7 +281,7 @@ function FacetList({
               defaultValue: 'Find {{what}}',
               what: title.toLowerCase(),
             })}
-            className="h-9 pl-8 text-sm"
+            className="h-9 bg-card pl-8 text-sm shadow-none"
           />
         </div>
       )}
@@ -358,7 +373,7 @@ function PriceFacet({
       maximumFractionDigits: 0,
     }).format(n);
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 flex w-full items-center justify-between text-sm font-bold">
         {t('search.filter.price', 'Price')}
         {filters.priceRange && (
@@ -449,7 +464,7 @@ function DateFacet({
     a[0].toDateString() === current[0].toDateString() &&
     a[1].toDateString() === current[1].toDateString();
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-sm font-bold">{t('search.filter.dates', 'Dates')}</legend>
       <div className="flex flex-wrap gap-1">
         {datePresets().map((p) => {
