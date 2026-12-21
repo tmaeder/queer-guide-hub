@@ -155,7 +155,7 @@ jobs:
           # asset URLs. The site was blank for ~80 minutes off one transient
           # registry hiccup. Keep this string and the devDependency identical
           # or npx goes back to the network and the failure mode returns.
-          wranglerVersion: '4.173.1'
+          wranglerVersion: '4.176.0'
           # Pass an explicit ASCII commit message. Without it, wrangler derives
           # the message from git, and the Cloudflare Pages API rejects any
           # multibyte UTF-8 (e.g. — or →) with "Invalid commit message, it must
@@ -200,7 +200,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.173.1'
+          wranglerVersion: '4.176.0'
           command: pages deploy dist --project-name=queer-guide --branch=main --commit-hash=${{ github.sha }} --commit-message="re-upload ${{ github.sha }}" --commit-dirty=true
 
       # Hard-gated, unlike the first run: if the re-upload did not fix it, the
@@ -227,7 +227,7 @@ jobs:
         uses: ./.github/actions/setup-playwright
         timeout-minutes: 5
 
-      - name: Smoke-test public cruises, icon proportions and desktop navigation
+      - name: Smoke-test public routes, fonts, icons and desktop navigation
         timeout-minutes: 5
         env:
           E2E_BASE_URL: ${{ env.SITE_URL }}
@@ -248,6 +248,7 @@ jobs:
           # land in smoke-reports/ so the next step can upload them; without
           # them a one-off failure here cannot be explained after the fact.
           npx --no-install playwright test e2e/icon-proportions.spec.ts e2e/cruise-list-budget.spec.ts \
+            e2e/prerendered-body-hidden.spec.ts \
             --project=chromium --no-deps --workers=1 --retries=0 --reporter=list \
             --output=smoke-reports/test-results
           verify_build after

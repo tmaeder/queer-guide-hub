@@ -469,7 +469,9 @@
     "share": "Compartir",
     "showMore": "Mostrar más",
     "saving": "Guardando",
-    "filters": "Filtros"
+    "filters": "Filtros",
+    "stepOf": "Paso {{n}} de {{total}}",
+    "notSet": "Sin indicar"
   },
   "navigation": {
     "home": "Inicio",
@@ -1583,7 +1585,8 @@
       "displayName": "Nombre visible",
       "pronouns": "Pronombres",
       "country": "País",
-      "language": "Idioma preferido"
+      "language": "Idioma preferido",
+      "dateOfBirth": "Fecha de nacimiento"
     },
     "placeholders": {
       "email": "tu@ejemplo.com",
@@ -1608,7 +1611,10 @@
       "emailNotConfirmed": "Confirma tu correo antes de iniciar sesión.",
       "alreadyRegistered": "Ya existe una cuenta con este correo. Prueba a iniciar sesión.",
       "oauthFailed": "Error al iniciar sesión. Inténtalo de nuevo.",
-      "unexpected": "Ocurrió un error inesperado. Inténtalo de nuevo."
+      "unexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+      "dobRequired": "Introduce tu fecha de nacimiento",
+      "dobInvalid": "Introduce una fecha de nacimiento válida",
+      "under18": "Debes tener 18 años o más para unirte a Queer Guide."
     },
     "passwordStrength": {
       "veryWeak": "Muy débil",
@@ -1663,7 +1669,8 @@
       "passkeyWhy": "Nada que recordar, nada que filtrar.",
       "usePassword": "Usar una contraseña en su lugar",
       "passkeyAfter": "Añades tu llave de acceso en la siguiente pantalla.",
-      "benefits": "Guarda lugares y eventos, planifica viajes y reúne tus favoritos. Cuenta gratuita."
+      "benefits": "Guarda lugares y eventos, planifica viajes y reúne tus favoritos. Cuenta gratuita.",
+      "dobHint": "Queer Guide es para personas adultas. Tu fecha de nacimiento no se muestra en tu perfil."
     },
     "pronouns": {
       "she/her": "ella",
@@ -1770,8 +1777,19 @@
     "continue": "Continuar a Queer Guide",
     "skip": "Saltar por ahora",
     "steps": {
-      "profile": "[ES] Your handle",
-      "profileDesc": "[ES] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "Tu nombre de usuario",
+      "profileDesc": "[ES] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "Elige un nombre de usuario y añade una foto, o quédate con los que te asignamos.",
+      "identity": "Identidad",
+      "identityDesc": "Género, orientación y banderas. Comparte lo que quieras; tú decides quién lo ve.",
+      "body": "Cuerpo y más",
+      "bodyDesc": "Datos opcionales para tu perfil.",
+      "dating": "Citas y 18+",
+      "datingDesc": "Activa las citas y las funciones íntimas, o déjalas desactivadas.",
+      "passkey": "Acceso seguro",
+      "passkeyDesc": "Configura una llave de acceso para entrar más rápido y sin contraseña.",
+      "vibes": "Tus vibras",
+      "vibesDesc": "Lo que buscas, para que la búsqueda lo muestre primero."
     },
     "profileBlurb": "Elige tu nombre de usuario y tu foto. Te sugerimos un nombre y un avatar para empezar.",
     "passkeyFallback": "Establecer una contraseña en su lugar",
@@ -1779,7 +1797,36 @@
     "passkeyRequiredBlurb": "Así inicias sesión en tu nueva cuenta. Tarda unos segundos.",
     "passkeyWhy1": "Desbloquea con tu cara, tu huella o el PIN del dispositivo",
     "passkeyWhy2": "Nada que recordar, nada que suplantar ni filtrar",
-    "passkeyWhy3": "Se sincroniza en tus dispositivos con tu gestor de contraseñas"
+    "passkeyWhy3": "Se sincroniza en tus dispositivos con tu gestor de contraseñas",
+    "detailSaveFailed": "No se ha guardado",
+    "finish": "Entrar en Queer Guide",
+    "next": "Continuar",
+    "profilePhotoBlurb": "Elige tu nombre de usuario y añade una foto de perfil. Mientras tanto, mantienes el avatar que elegimos.",
+    "identityTitle": "¿Cómo te identificas?",
+    "bodyTitle": "Sobre tu cuerpo",
+    "datingTitle": "¿Usar citas?",
+    "identityBlurb": "Cómo te describes. Responde lo que quieras; todos los campos son opcionales y tú decides quién los ve.",
+    "bodyBlurb": "Opcional. Privado salvo que actives «Mostrar en mi perfil».",
+    "datingBlurb": "Desactivado por defecto. Actívalo para que te vean otros miembros que también lo activaron; puedes desactivarlo cuando quieras.",
+    "moreInSettings": "Hay más preguntas en",
+    "settingsLink": "Ajustes",
+    "vibesTitle": "¿Qué te gusta?",
+    "vibesBlurb": "Elige algunas. La búsqueda y las recomendaciones las muestran primero. Se guarda al tocar.",
+    "vibesMore": "La ciudad de origen y los idiomas están en",
+    "tierVisitor": "Visitante",
+    "tierVisitorTaglineProgress": "Empiezas como Visitante. Completa tu perfil y contribuye para llegar a Explorador, Residente y Guardián.",
+    "search": {
+      "title": "Personaliza tu búsqueda",
+      "progress": "Paso {{n}} de {{total}}",
+      "skip": "Omitir",
+      "vibes": "Elige hasta 5 vibras que describan lo que sueles buscar.",
+      "next": "Siguiente",
+      "city": "¿Cuál es tu ciudad de origen?",
+      "back": "Atrás",
+      "languages": "¿En qué idiomas buscamos?",
+      "saving": "Guardando…",
+      "finish": "Terminar"
+    }
   },
   "events": {
     "title": "Eventos",

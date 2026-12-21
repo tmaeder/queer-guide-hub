@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTurnstile } from '@/hooks/useTurnstile';
 import { useTranslation } from 'react-i18next';
 import Signup from '@/components/auth/Signup';
-import { OAuthButtons } from '@/components/auth/OAuthButtons';
+import { OAUTH_ENABLED, OAuthButtons } from '@/components/auth/OAuthButtons';
 import { PasskeyButton } from '@/components/auth/PasskeyButton';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { sanitizeRedirect } from '@/lib/authRedirect';
@@ -87,18 +87,22 @@ export default function Auth() {
   const [error, setError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
   const [loginData, setLoginData] = useState({ email: '', password: '' });
+  // Set by Signup the moment it submits. Only then is a signed-in `user` the
+  // account being created; a user who was already signed in when they opened
+  // ?mode=signup must be sent on, or they could create a second account.
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   // Navigating in the render body is a side effect during render: it warns,
   // and it re-fires on every render until the route actually changes.
   //
-  // Suppressed in signup mode: autoconfirm means signUp resolves with a live
+  // Suppressed while Signup is creating an account: autoconfirm means signUp resolves with a live
   // session, so `user` flips while Signup is still deciding where to go. This
   // effect would win the race and dump a brand-new account on "/" — which is
   // exactly how the old verification screen became unreachable. Signup owns
   // its own destination (onboarding).
   useEffect(() => {
-    if (user && !passwordRecovery && mode !== 'signup') navigate(redirectTo);
-  }, [user, passwordRecovery, mode, navigate, redirectTo]);
+    if (user && !passwordRecovery && !creatingAccount) navigate(redirectTo);
+  }, [user, passwordRecovery, creatingAccount, navigate, redirectTo]);
 
   // A recovery link mints a session, so this MUST come before the `user` check
   // below — otherwise the redirect wins and the user is bounced home with no
@@ -108,9 +112,9 @@ export default function Auth() {
     return <Navigate to="/auth/reset-password" replace />;
   }
 
-  // In signup mode a signed-in `user` is the account we just created; keep
-  // rendering so Signup can complete its navigation to onboarding.
-  if (user && mode !== 'signup') {
+  // While Signup is creating an account, a signed-in `user` is that account;
+  // keep rendering so Signup can complete its navigation to onboarding.
+  if (user && !creatingAccount) {
     return null;
   }
 
@@ -189,7 +193,11 @@ export default function Auth() {
               exit={{ opacity: 0, y: -8 }}
               transition={tweens.fast}
             >
-              <Signup onBack={() => setMode('signin')} redirectTo={redirectTo} />
+              <Signup
+                onBack={() => setMode('signin')}
+                redirectTo={redirectTo}
+                onSubmitStart={() => setCreatingAccount(true)}
+              />
             </motion.div>
           </AnimatePresence>
         </PageContainer>
@@ -245,7 +253,7 @@ export default function Auth() {
                       </Alert>
                     )}
 
-                    {mode === 'signin' && (
+                    {OAUTH_ENABLED && mode === 'signin' && (
                       <>
                         <OAuthButtons onError={setError} />
                         <div className="flex items-center gap-4" role="separator">

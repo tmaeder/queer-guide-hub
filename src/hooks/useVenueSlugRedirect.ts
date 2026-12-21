@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
  * Resolve a (possibly renamed) venue slug to its current slug via
  * `venue_slug_redirects`. Used by the 404 page as a client-side fallback —
  * the edge middleware handles the SEO-correct 301 for direct/bot hits.
- * Returns the new slug, or null when there's no redirect.
+ * Returns the destination path, or null when there's no redirect.
  *
  * Deliberately uses a plain effect (not react-query) so the 404 page renders
  * even outside a QueryClientProvider (early-boot / isolated tests). State is
@@ -14,7 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
  * slug is ignored.
  */
 export function useVenueSlugRedirect(oldSlug: string | null): string | null {
-  const [resolved, setResolved] = useState<{ key: string; slug: string } | null>(null);
+  const [resolved, setResolved] = useState<{ key: string; path: string } | null>(null);
 
   useEffect(() => {
     if (!oldSlug) return;
@@ -26,13 +26,28 @@ export function useVenueSlugRedirect(oldSlug: string | null): string | null {
           .select('venue_id')
           .eq('old_slug', oldSlug)
           .maybeSingle();
-        if (cancelled || !redirect?.venue_id) return;
-        const { data: venue } = await supabase
-          .from('venues')
-          .select('slug')
-          .eq('id', redirect.venue_id)
+        if (cancelled) return;
+        if (redirect?.venue_id) {
+          const { data: venue } = await supabase
+            .from('venues')
+            .select('slug')
+            .eq('id', redirect.venue_id)
+            .maybeSingle();
+          if (!cancelled && venue?.slug) {
+            setResolved({ key: oldSlug, path: `/venues/${encodeURIComponent(venue.slug)}` });
+            return;
+          }
+        }
+
+        const { data: reclassified } = await supabase
+          .from('venue_reclassification_redirects')
+          .select('target_kind, target_slug')
+          .eq('old_slug', oldSlug)
           .maybeSingle();
-        if (!cancelled && venue?.slug) setResolved({ key: oldSlug, slug: venue.slug });
+        const kind = reclassified?.target_kind;
+        if (!cancelled && reclassified?.target_slug && (kind === 'organizations' || kind === 'festivals')) {
+          setResolved({ key: oldSlug, path: `/${kind}/${encodeURIComponent(reclassified.target_slug)}` });
+        }
       } catch {
         /* best-effort — no redirect on failure */
       }
@@ -43,5 +58,5 @@ export function useVenueSlugRedirect(oldSlug: string | null): string | null {
   }, [oldSlug]);
 
   // Derived: only surface a result that matches the current slug.
-  return oldSlug && resolved?.key === oldSlug ? resolved.slug : null;
+  return oldSlug && resolved?.key === oldSlug ? resolved.path : null;
 }

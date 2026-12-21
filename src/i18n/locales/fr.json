@@ -469,7 +469,9 @@
     "share": "Partager",
     "showMore": "Afficher plus",
     "saving": "Enregistrement",
-    "filters": "Filtres"
+    "filters": "Filtres",
+    "stepOf": "Étape {{n}} sur {{total}}",
+    "notSet": "Non renseigné"
   },
   "navigation": {
     "home": "Accueil",
@@ -1587,7 +1589,8 @@
       "displayName": "Nom affiché",
       "pronouns": "Pronoms",
       "country": "Pays",
-      "language": "Langue préférée"
+      "language": "Langue préférée",
+      "dateOfBirth": "Date de naissance"
     },
     "placeholders": {
       "email": "toi@exemple.com",
@@ -1612,7 +1615,10 @@
       "emailNotConfirmed": "Confirme ton email avant de te connecter.",
       "alreadyRegistered": "Un compte avec cet email existe déjà. Essaie de te connecter.",
       "oauthFailed": "La connexion a échoué. Réessaie.",
-      "unexpected": "Une erreur inattendue est survenue. Réessaie."
+      "unexpected": "Une erreur inattendue est survenue. Réessaie.",
+      "dobRequired": "Indique ta date de naissance",
+      "dobInvalid": "Indique une date de naissance valide",
+      "under18": "Tu dois avoir 18 ans ou plus pour rejoindre Queer Guide."
     },
     "passwordStrength": {
       "veryWeak": "Très faible",
@@ -1667,7 +1673,8 @@
       "passkeyWhy": "Rien à retenir, rien à divulguer.",
       "usePassword": "Utiliser plutôt un mot de passe",
       "passkeyAfter": "Tu ajoutes ta clé d’accès à l’écran suivant.",
-      "benefits": "Enregistrez des lieux et événements, planifiez vos voyages et retrouvez vos favoris. Compte gratuit."
+      "benefits": "Enregistrez des lieux et événements, planifiez vos voyages et retrouvez vos favoris. Compte gratuit.",
+      "dobHint": "Queer Guide est réservé aux adultes. Ta date de naissance n’apparaît pas sur ton profil."
     },
     "pronouns": {
       "she/her": "elle",
@@ -1774,8 +1781,19 @@
     "continue": "Accéder à Queer Guide",
     "skip": "Passer pour l'instant",
     "steps": {
-      "profile": "[FR] Your handle",
-      "profileDesc": "[FR] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "Ton pseudo",
+      "profileDesc": "[FR] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "Choisis un nom d’utilisateur et ajoute une photo, ou garde ceux qu’on t’a attribués.",
+      "identity": "Identité",
+      "identityDesc": "Genre, orientation et drapeaux. Partage ce que tu veux ; tu choisis qui le voit.",
+      "body": "Corps et plus",
+      "bodyDesc": "Infos facultatives pour ton profil.",
+      "dating": "Rencontres et 18+",
+      "datingDesc": "Active les rencontres et les fonctions intimes, ou laisse-les désactivées.",
+      "passkey": "Accès sécurisé",
+      "passkeyDesc": "Configure une clé d’accès pour te connecter plus vite, sans mot de passe.",
+      "vibes": "Tes vibes",
+      "vibesDesc": "Ce que tu cherches, pour que la recherche le montre en premier."
     },
     "profileBlurb": "Choisis ton nom d’utilisateur et ta photo. Nous avons proposé un pseudo et un avatar pour commencer.",
     "passkeyFallback": "Définir plutôt un mot de passe",
@@ -1783,7 +1801,36 @@
     "passkeyRequiredBlurb": "C’est ainsi que tu te connectes à ton nouveau compte. Cela prend quelques secondes.",
     "passkeyWhy1": "Déverrouille avec ton visage, ton empreinte ou le code de ton appareil",
     "passkeyWhy2": "Rien à retenir, rien à hameçonner ni à divulguer",
-    "passkeyWhy3": "Synchronisée sur tes appareils avec ton gestionnaire de mots de passe"
+    "passkeyWhy3": "Synchronisée sur tes appareils avec ton gestionnaire de mots de passe",
+    "detailSaveFailed": "Non enregistré",
+    "finish": "Entrer dans Queer Guide",
+    "next": "Continuer",
+    "profilePhotoBlurb": "Choisis ton nom d’utilisateur et ajoute une photo de profil. En attendant, tu gardes l’avatar qu’on a choisi.",
+    "identityTitle": "Comment t’identifies-tu ?",
+    "bodyTitle": "À propos de ton corps",
+    "datingTitle": "Utiliser les rencontres ?",
+    "identityBlurb": "Comment tu te décris. Réponds à ce que tu veux ; chaque champ est facultatif et tu choisis qui le voit.",
+    "bodyBlurb": "Facultatif. Privé tant que tu n’actives pas « Afficher sur mon profil ».",
+    "datingBlurb": "Désactivé par défaut. Active-le pour être visible par les autres membres qui l’ont aussi activé ; tu peux le désactiver à tout moment.",
+    "moreInSettings": "D’autres questions sont dans les",
+    "settingsLink": "Paramètres",
+    "vibesTitle": "Qu’est-ce qui te plaît ?",
+    "vibesBlurb": "Choisis-en quelques-unes. La recherche et les recommandations les placent en premier. Enregistré à chaque tap.",
+    "vibesMore": "Ta ville et tes langues sont dans les",
+    "tierVisitor": "Visiteur·se",
+    "tierVisitorTaglineProgress": "Tu commences comme Visiteur·se. Complète ton profil et contribue pour devenir Explorateur·rice, Résident·e et Gardien·ne.",
+    "search": {
+      "title": "Personnalise ta recherche",
+      "progress": "Étape {{n}} sur {{total}}",
+      "skip": "Passer",
+      "vibes": "Choisis jusqu’à 5 vibes qui décrivent ce que tu cherches d’habitude.",
+      "next": "Suivant",
+      "city": "Quelle est ta ville ?",
+      "back": "Retour",
+      "languages": "Dans quelles langues chercher ?",
+      "saving": "Enregistrement…",
+      "finish": "Terminer"
+    }
   },
   "events": {
     "title": "Événements",

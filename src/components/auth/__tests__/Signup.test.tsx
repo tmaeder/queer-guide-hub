@@ -58,12 +58,21 @@ const onBack = vi.fn();
 
 const cont = () => fireEvent.click(screen.getByRole('button', { name: /Continue$/ }));
 
-/** Walks the wizard to the last step. */
-function toConfirm(email = 'alice@example.com', password = 'mypassword-strong') {
+const ADULT_DOB = '1990-05-17';
+const setDob = (v: string) =>
+  fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: v } });
+
+/** Walks the wizard to the last step and fills an adult date of birth. */
+function toConfirm(
+  email = 'alice@example.com',
+  password = 'mypassword-strong',
+  dob: string | null = ADULT_DOB,
+) {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: email } });
   cont();
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
   cont();
+  if (dob !== null) setDob(dob);
 }
 
 describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
@@ -72,11 +81,12 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
     mockSignUp.mockResolvedValue({ error: null });
   });
 
-  it('opens on the email step with Apple and no password field yet', () => {
+  it('opens on the email step with no password field and no OAuth yet', () => {
     render(<Signup onBack={onBack} />);
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
-    expect(screen.getByText('Continue with Apple')).toBeInTheDocument();
+    // Apple is hidden until its OAuth secret is configured (OAUTH_ENABLED).
+    expect(screen.queryByText('Continue with Apple')).not.toBeInTheDocument();
     expect(screen.queryByText('Continue with Google')).not.toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
@@ -115,6 +125,26 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+  it('refuses an under-18 date of birth', async () => {
+    render(<Signup onBack={onBack} />);
+    const now = new Date();
+    const seventeen = `${now.getFullYear() - 17}-01-01`;
+    toConfirm('a@b.co', 'mypassword-strong', seventeen);
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/18 or older/);
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
+  it('requires a date of birth', async () => {
+    render(<Signup onBack={onBack} />);
+    toConfirm('a@b.co', 'mypassword-strong', null);
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/date of birth/i);
+    expect(mockSignUp).not.toHaveBeenCalled();
+  });
+
   it('creates the account — no username or avatar step', async () => {
     render(<Signup onBack={onBack} />);
     toConfirm();
@@ -124,7 +154,7 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
     await waitFor(() => expect(mockSignUp).toHaveBeenCalledTimes(1));
   });
 
-  it('sends ONLY consent timestamps — everything else is derived server-side', async () => {
+  it('sends ONLY consent timestamps and the date of birth — the rest is derived server-side', async () => {
     render(<Signup onBack={onBack} />);
     toConfirm();
     fireEvent.click(screen.getByRole('checkbox'));
@@ -136,9 +166,11 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
     expect(password).toBe('mypassword-strong');
     expect(Object.keys(metadata).sort()).toEqual([
       'age_confirmed_at',
+      'date_of_birth',
       'privacy_accepted_at',
       'terms_accepted_at',
     ]);
+    expect(metadata.date_of_birth).toBe(ADULT_DOB);
   });
 
   it('shows the error and stays on the last step when signUp rejects', async () => {
@@ -196,6 +228,7 @@ describe('Signup (three-step wizard)', { timeout: 20000 }, () => {
       cont();
       expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Use a passkey/ }));
+      setDob(ADULT_DOB);
       fireEvent.click(screen.getByRole('checkbox'));
       fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
       await waitFor(() => expect(mockSignUp).toHaveBeenCalledTimes(1));

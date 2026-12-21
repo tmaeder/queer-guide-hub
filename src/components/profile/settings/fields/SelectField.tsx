@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -40,6 +41,7 @@ export function SelectField({
   icons,
   fieldIcon,
 }: SelectFieldProps) {
+  const { t } = useTranslation();
   const showFieldIcon = !!fieldIcon && !(value && icons?.[value]);
   return (
     <div className="flex flex-col gap-1">
@@ -53,7 +55,7 @@ export function SelectField({
               {fieldIcon}
             </span>
           )}
-          <SelectValue placeholder={placeholder || 'Not set'} />
+          <SelectValue placeholder={placeholder || t('common.notSet', 'Not set')} />
         </SelectTrigger>
         <SelectContent>
           {options.map((opt) => (

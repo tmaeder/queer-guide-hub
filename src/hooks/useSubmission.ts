@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import type { SubmissionTypeConfig } from '@/config/submissionRegistry';
-import { ensureProtocol } from '@/utils/ensureProtocol';
+import { ensureProtocol } from '@/utils/url';
 import { buildSubmissionSchema } from '@/hooks/submission/buildSubmissionSchema';
 import { zodFieldErrors } from '@/lib/zodFieldErrors';
 

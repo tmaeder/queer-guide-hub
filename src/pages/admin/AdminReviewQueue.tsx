@@ -1,3 +1,4 @@
+import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -102,6 +103,7 @@ const selectClass =
 const EMPTY_ITEMS: ReviewItem[] = [];
 export default function AdminReviewQueue() {
   const [params] = useSearchParams();
+  if (params.get('queue') === 'website-enrichment') return <WebsiteEnrichmentQueue />;
   return params.get('queue') === 'knowledge-editorial' ? (
     <KnowledgeReviewQueue />
   ) : (
@@ -522,6 +524,7 @@ function StandardReviewQueue() {
               >
                 <option value="all">All types</option>
                 <option value="knowledge-editorial">Knowledge drafts</option>
+                <option value="website-enrichment">Website enrichment</option>
                 <option value="family:tags">Tags & glossary</option>
                 <option value="family:merge">Duplicates & merges</option>
                 <option value="family:enrichment">AI & enrichment</option>

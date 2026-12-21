@@ -4,9 +4,37 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Safety-gated locations
+- Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
+
+### Location import validation
+- Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
+
+### Canonical places
+- Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
+
+### Non-venue reclassification
+- Preview streetless venue records that look like organizers or event series. Link reviewed rows to an existing organization or festival and retain redirects from old venue URLs.
+
+### Content link hygiene
+- Scan bounded link batches to keep scheduled work within the Worker request budget.
+- Strip tracking parameters on save. Route recognized event sellers to the ticket field. Surface chain homepages and link health in Engine diagnostics.
+- Check public links through a rate-limited queue. Stop on access blocks and honor robots exclusions.
+
+### Event location review lifecycle
+- Stop showing past events in venue-location review. A Cloudflare scheduled Worker records each archive batch before completing expired events.
+- Bound timezone resolution so expiry previews stay within the scheduled Worker's request budget.
+
+### Location queue geocoder retirement
+- Add a retirement mode that pauses Photon lookups and preserves queued content while a replacement provider is evaluated.
+- Claim approved venues with street evidence first, then upcoming events. Report queue counts and aggregate batch outcomes without recording addresses in error messages.
+
 ### Flyer builder with per-city QR tracking (2026-12-11)
 - **Print flyers** on `/admin/content/redirects`: pick one of four designs (start page, events, venues, help), German or English, and the city (plus an optional spot) where the flyers will be handed out. It creates a tracked short link such as `queer.guide/go/flyer-events-zurich` and prints the flyer with its QR code, as A4 with four per page or A6 with 3 mm bleed for a print shop.
 - Scans are counted per city because each city gets its own short link. The destination also carries `utm_source=flyer`, `utm_medium=print`, `utm_content=<city>` and `utm_term=<spot>`.
+
+### Website enrichment review
+- Review suggested contact details, addresses, canonical city links, and social profiles from first-party websites. Approval fills missing fields while preserving existing values.
 
 ### Personality portrait attribution (2026-12-04)
 - Show the photographer and licence beneath public profile portraits, linked to the original image source. Match the displayed image to an active, public, unflagged asset; preserve biography and publication evidence.

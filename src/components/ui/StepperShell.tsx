@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AnimatedBeamConnector } from '@/components/ui/AnimatedBeamConnector';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { useTranslation } from 'react-i18next';
 
 export interface StepperStep {
   id: string;
@@ -40,9 +41,9 @@ export function StepperShell({
   onPrev,
   onNext,
   onSkip,
-  nextLabel = 'Next',
-  prevLabel = 'Back',
-  skipLabel = 'Skip',
+  nextLabel: nextLabelProp,
+  prevLabel: prevLabelProp,
+  skipLabel: skipLabelProp,
   canGoNext = true,
   canGoPrev = true,
   showSkip = false,
@@ -51,6 +52,10 @@ export function StepperShell({
   footerExtra,
   className,
 }: StepperShellProps) {
+  const { t } = useTranslation();
+  const nextLabel = nextLabelProp ?? t('common.next', 'Next');
+  const prevLabel = prevLabelProp ?? t('common.back', 'Back');
+  const skipLabel = skipLabelProp ?? t('common.skip', 'Skip');
   const total = steps.length;
   const active = steps[current];
   const progressPct = ((current + 1) / total) * 100;
@@ -136,7 +141,8 @@ export function StepperShell({
                         status === 'done' && 'bg-foreground text-background',
                         status === 'active' &&
                           'text-foreground bg-card rounded-container shadow-soft',
-                        status === 'pending' && 'border-border text-muted-foreground bg-background',
+                        status === 'pending' &&
+                          'border border-border text-muted-foreground bg-background',
                       )}
                     >
                       {status === 'done' ? (
@@ -179,10 +185,15 @@ export function StepperShell({
                 />
               ))}
             </div>
+            {/* The step's own heading names it; repeating the label here
+                showed the same title twice on phones. */}
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
-              Step {current + 1} of {total}
+              {t('common.stepOf', {
+                defaultValue: 'Step {{n}} of {{total}}',
+                n: current + 1,
+                total,
+              })}
             </p>
-            <h2 className="text-lg font-semibold mt-1">{active?.label}</h2>
           </div>
 
           {/* Body */}
@@ -195,11 +206,18 @@ export function StepperShell({
               {children}
             </div>
 
-            <div className="mt-12 pt-6 flex flex-wrap items-center justify-between gap-4">
+            {/* One row on phones too: Back collapses to its arrow so Continue
+                never wraps onto a line of its own. */}
+            <div className="mt-12 pt-6 flex items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center gap-2">
-                <Button variant="ghost" onClick={onPrev} disabled={!canGoPrev || current === 0}>
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  {prevLabel}
+                <Button
+                  variant="ghost"
+                  onClick={onPrev}
+                  disabled={!canGoPrev || current === 0}
+                  aria-label={prevLabel}
+                >
+                  <ArrowLeft className="w-4 h-4 sm:mr-2" aria-hidden />
+                  <span className="hidden sm:inline">{prevLabel}</span>
                 </Button>
                 {onSkip && showSkip && (
                   <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
@@ -207,7 +225,7 @@ export function StepperShell({
                   </Button>
                 )}
               </div>
-              <div className="ml-auto flex flex-wrap items-center gap-4">
+              <div className="ml-auto flex items-center gap-4">
                 {footerExtra}
                 <Button onClick={onNext} disabled={!canGoNext}>
                   {nextLabel}

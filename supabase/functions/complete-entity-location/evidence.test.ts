@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { acceptFeature, canQueryNamedPlace, selectFeature } from './evidence.ts'
+import { acceptFeature, canQueryNamedPlace, eventVenuePoint, selectFeature } from './evidence.ts'
 
 const feature = (properties = {}, coordinates = [8.53, 47.37]) => ({ geometry: { coordinates }, properties: {
   countrycode: 'CH', city: 'Zürich', street: 'Kanzleistrasse', housenumber: '80', postcode: '8004', ...properties,
@@ -58,4 +58,19 @@ test('rejects distant same-name POIs instead of choosing an ambiguous point', ()
   const distant = { properties: props, geometry: { coordinates: [-79.1, 44.3] } }
   assert.equal(selectFeature(row, 'CA', [nearby, distant], false), undefined)
   assert.equal(selectFeature(row, 'CA', [nearby, { ...distant, geometry: { coordinates: [-79.3742, 44.1476] } }], false), nearby)
+})
+
+test('uses a compatible linked venue for event coordinates', () => {
+  const venue = { city_id: 'zurich', country_id: 'ch', address: 'Kanzleistrasse 80', latitude: 47.37, longitude: 8.53 }
+  assert.deepEqual(eventVenuePoint({ city_id: 'zurich', address: 'KANZLEISTRASSE 80' }, venue), { latitude: 47.37, longitude: 8.53 })
+  for (const event of [{ city_id: 'bern' }, { country_id: 'de' }, { address: 'Kanzleistrasse 81' }, { longitude: 8.6 }]) {
+    assert.equal(eventVenuePoint(event, venue), null)
+  }
+  assert.equal(eventVenuePoint({}, { ...venue, longitude: null }), null)
+})
+
+test('rejects ambiguous street matches and conflicts with an existing partial point', () => {
+  const row = { address: 'Kanzleistrasse 80', city: 'Zürich' }
+  assert.equal(selectFeature(row, 'CH', [feature(), feature({}, [8.6, 47.4])], false), undefined)
+  assert.equal(acceptFeature({ ...row, longitude: 8.6 }, 'CH', feature(), false), false)
 })

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useImperativeHandle, useRef, type Ref } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
@@ -65,6 +66,8 @@ interface EditorProps {
   editorRef?: Ref<ProfileEditorHandle>;
   focusField?: string;
   openCurrentPhotoKey?: string;
+  /** Onboarding: only the core questions, no section header; the wizard owns saving. */
+  essentials?: boolean;
   /** Move focus to the panel on open. Off on /settings, where the page itself is the editor. */
   autoFocus?: boolean;
 }
@@ -187,8 +190,10 @@ function ProfileSettingsContent({
   focusField,
   autoFocus = true,
   openCurrentPhotoKey,
+  essentials = false,
 }: ContentProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const titles = useSettingsSectionTitles();
   const subtitles: Record<ProfileEditorSection, string> = {
     profile: t(
@@ -373,6 +378,10 @@ function ProfileSettingsContent({
           }
           setHasUnsavedChanges(false);
           setSaveStatus('saved');
+          // identity_flags and privacy_settings.decorate_avatar both feed the
+          // avatar ring/pin, whose query holds a 5-minute staleTime — without
+          // this the saver's own avatar keeps the pre-save decor for minutes.
+          queryClient.invalidateQueries({ queryKey: ['avatar-decor'] });
           return true;
         }
       })();
@@ -383,7 +392,7 @@ function ProfileSettingsContent({
         saving.current = null;
       }
     },
-    [formData, updateProfile, toast, t],
+    [formData, updateProfile, toast, t, queryClient],
   );
 
   // Auto-save with 3s debounce — skip when auth is broken
@@ -499,8 +508,14 @@ function ProfileSettingsContent({
           onChange={handleInputChange}
           onComingOutChange={handleComingOutChange}
           onFlagsChange={handleIdentityFlagsChange}
+          essentials={essentials}
         />
       </>
+    ) : section === 'dating' && essentials ? (
+      // Saved by the wizard's Continue (saveAllUnsaved), so no Save bar here.
+      <SaveBarProvider>
+        <DatingMatchingEditor essentials />
+      </SaveBarProvider>
     ) : section === 'dating' ? (
       <SaveBarProvider>
         <div className="flex flex-col gap-6">
@@ -511,7 +526,7 @@ function ProfileSettingsContent({
         </div>
       </SaveBarProvider>
     ) : section === 'body' ? (
-      <BodyProfileEditor />
+      <BodyProfileEditor essentials={essentials} />
     ) : section === 'privacy' ? (
       <>
         <SettingsGroup label={t('settings.privacy.groupWhoSees', 'Who sees you')}>
@@ -587,7 +602,9 @@ function ProfileSettingsContent({
       aria-labelledby="profile-editor-title"
       className="flex min-w-0 max-w-reading flex-col gap-6 scroll-mt-[calc(var(--header-pinned-bottom)+1rem)] outline-none"
     >
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header
+        className={essentials ? 'sr-only' : 'flex flex-wrap items-center justify-between gap-4'}
+      >
         <div>
           <h2 id="profile-editor-title" className="font-sans text-title font-bold">
             {titles[section]}

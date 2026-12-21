@@ -147,12 +147,11 @@ describe('the gate script wires arm 3', () => {
     expect(arm).toMatch(/failed\s*=\s*true/);
   });
 
-  it('keeps the allowlist empty and shrink-only', () => {
-    // Empty today. A zero invariant is only honest while it stays empty, and an
-    // entry that stops leaking must fail so it gets deleted rather than rotting
-    // into an allowlist nobody re-reads.
-    expect(body).toMatch(/DELIBERATELY_PUBLIC\s*=\s*new Set\(\[\s*\]\)/);
-    expect(body).toMatch(/stale/);
+  it('allows only the public venue redirect projection and rejects stale entries', () => {
+    expect(body).toMatch(
+      /DELIBERATELY_PUBLIC\s*=\s*new Set\(\[\s*'venue_reclassification_redirects',\s*\]\)/,
+    );
+    expect(body).toMatch(/if\s*\(stale\.length\s*>\s*0\)\s*\{\s*failed\s*=\s*true/);
   });
 
   it('still runs arms 1 and 2', () => {

@@ -1,6 +1,16 @@
+import { BODY_ICONS, ROLE_ICONS } from '@/lib/intimate/optionIcons';
 import { useMemo, useState, type ReactNode } from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
-import { ArrowLeftRight, Cake, Check, Flame, Palette, Search, UserRound } from '@/components/icons';
+import {
+  ArrowLeftRight,
+  Cake,
+  Camera,
+  Check,
+  Flame,
+  Palette,
+  Search,
+  UserRound,
+} from '@/components/icons';
 import { Link } from 'react-router';
 import { AGE_BANDS, BODY_TYPES, ROLES } from '@/assets/intimate/options';
 import { Button } from '@/components/ui/button';
@@ -58,6 +68,9 @@ interface IntimateDiscoveryFiltersProps {
   /** Sought hanky colours, keyed by variant id → the pocket they wear it in. */
   hanky?: Record<string, Pocket>;
   onHankyChange?: (value: Record<string, Pocket>) => void;
+  /** Only people whose profile photo shows a face (the on-device photo check). */
+  facePhotoOnly?: boolean;
+  onFacePhotoOnlyChange?: (value: boolean) => void;
   /** Goes first in the filter row: the Dating toggle. */
   leading?: ReactNode;
 }
@@ -75,11 +88,18 @@ export function IntimateDiscoveryFilters({
   onBodiesChange,
   hanky = {},
   onHankyChange,
+  facePhotoOnly = false,
+  onFacePhotoOnlyChange,
   leading,
 }: IntimateDiscoveryFiltersProps) {
   const hankyCount = Object.keys(hanky).length;
   const activeCount =
-    roles.length + interests.length + bodies.length + hankyCount + (ages.length ? 1 : 0);
+    roles.length +
+    interests.length +
+    bodies.length +
+    hankyCount +
+    (ages.length ? 1 : 0) +
+    (facePhotoOnly ? 1 : 0);
   const interestById = useMemo(
     () => new Map(interestOptions.map((option) => [option.id, option])),
     [interestOptions],
@@ -112,6 +132,9 @@ export function IntimateDiscoveryFilters({
           },
         ]
       : []),
+    ...(facePhotoOnly && onFacePhotoOnlyChange
+      ? [{ key: 'face-photo', label: 'Face photos', remove: () => onFacePhotoOnlyChange(false) }]
+      : []),
   ];
 
   const clearAll = () => {
@@ -120,6 +143,7 @@ export function IntimateDiscoveryFilters({
     onAgesChange([]);
     onBodiesChange([]);
     onHankyChange?.({});
+    onFacePhotoOnlyChange?.(false);
   };
 
   return (
@@ -131,6 +155,7 @@ export function IntimateDiscoveryFilters({
           <InlineMultiSelect
             label="Role"
             values={ROLES}
+            icons={ROLE_ICONS}
             selected={roles}
             onChange={onRolesChange}
           />
@@ -148,6 +173,7 @@ export function IntimateDiscoveryFilters({
           <InlineMultiSelect
             label="Body"
             values={BODY_TYPES}
+            icons={BODY_ICONS}
             selected={bodies}
             onChange={onBodiesChange}
           />
@@ -171,6 +197,17 @@ export function IntimateDiscoveryFilters({
               help="Show people who wear these colours. Left: they give or top. Right: they receive or bottom."
             />
           </FilterPopover>
+        )}
+        {onFacePhotoOnlyChange && (
+          <FilterTrigger
+            label="Face photos"
+            summary="Face photos"
+            icon={Camera}
+            count={facePhotoOnly ? 1 : 0}
+            chevron={false}
+            aria-pressed={facePhotoOnly}
+            onClick={() => onFacePhotoOnlyChange(!facePhotoOnly)}
+          />
         )}
       </FilterMenuRow>
 

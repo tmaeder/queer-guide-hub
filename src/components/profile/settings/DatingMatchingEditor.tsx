@@ -242,7 +242,8 @@ function useOptionLabel() {
   return (value: string) => labels[value] ?? matchingLabel(value);
 }
 
-export function DatingMatchingEditor() {
+/** `essentials`: onboarding shows the on/off choice, and what you offer and want only once dating is on. */
+export function DatingMatchingEditor({ essentials = false }: { essentials?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const optionLabel = useOptionLabel();
   const { data, isLoading, error, refetch } = useDatingMatchingSettings();
@@ -255,11 +256,6 @@ export function DatingMatchingEditor() {
   const [hankyDraft, setHankyDraft] = useState<Record<string, HankySide> | null>(null);
   const settings = draft ?? data;
   const dirty = draft !== null || hankyDraft !== null;
-  useUnsavedChanges(
-    'dating-matching',
-    t('settings.dating.legend', { defaultValue: 'Matching preferences' }),
-    dirty,
-  );
 
   const groupTitles: Record<(typeof GROUPS)[number]['id'], string> = {
     basics: t('settings.dating.groups.basics', { defaultValue: 'Basics' }),
@@ -372,6 +368,12 @@ export function DatingMatchingEditor() {
           });
     }
   };
+  useUnsavedChanges(
+    'dating-matching',
+    t('settings.dating.legend', { defaultValue: 'Matching preferences' }),
+    dirty,
+    submit,
+  );
   useSaveBarPart(
     'dating-matching',
     t('settings.dating.legend', { defaultValue: 'Matching preferences' }),
@@ -458,9 +460,9 @@ export function DatingMatchingEditor() {
             })}
           </p>
         ) : (
-          <label className="flex items-start gap-2 rounded-element bg-muted p-4 text-sm">
+          <label className="flex items-start gap-4 rounded-element bg-muted p-4 text-sm">
             <input
-              className="mt-1"
+              className="mt-0.5 size-4 shrink-0 accent-foreground"
               type="checkbox"
               checked={false}
               onChange={(e) =>
@@ -475,36 +477,39 @@ export function DatingMatchingEditor() {
           </label>
         )}
 
-        <label className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-bold">
-            {t('settings.dating.discovery.visibleUntil', { defaultValue: 'Visible until' })}{' '}
-            <span className="font-normal text-muted-foreground">
-              {t('settings.dating.discovery.optional', { defaultValue: '(optional)' })}
+        {/* An expiry date is a refinement; onboarding asks only on/off. */}
+        {!essentials && (
+          <label className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="font-bold">
+              {t('settings.dating.discovery.visibleUntil', { defaultValue: 'Visible until' })}{' '}
+              <span className="font-normal text-muted-foreground">
+                {t('settings.dating.discovery.optional', { defaultValue: '(optional)' })}
+              </span>
             </span>
-          </span>
-          <span className="flex items-center gap-2">
-            <input
-              className={cn(inputClass, 'sm:w-auto')}
-              type="datetime-local"
-              value={settings.active_until ? localDateTime(settings.active_until) : ''}
-              onChange={(e) =>
-                change({
-                  active_until: e.target.value ? new Date(e.target.value).toISOString() : null,
-                })
-              }
-            />
-            {settings.active_until && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => change({ active_until: null })}
-              >
-                {t('common.clear', 'Clear')}
-              </Button>
-            )}
-          </span>
-        </label>
+            <span className="flex items-center gap-2">
+              <input
+                className={cn(inputClass, 'sm:w-auto')}
+                type="datetime-local"
+                value={settings.active_until ? localDateTime(settings.active_until) : ''}
+                onChange={(e) =>
+                  change({
+                    active_until: e.target.value ? new Date(e.target.value).toISOString() : null,
+                  })
+                }
+              />
+              {settings.active_until && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => change({ active_until: null })}
+                >
+                  {t('common.clear', 'Clear')}
+                </Button>
+              )}
+            </span>
+          </label>
+        )}
 
         <p className="text-13 text-muted-foreground">
           {t('settings.dating.discovery.visibilityNote', {
@@ -514,251 +519,270 @@ export function DatingMatchingEditor() {
         </p>
       </Panel>
 
-      {/* 2. What I offer. */}
-      <Panel
-        title={t('settings.dating.offer.title', { defaultValue: 'What I’m open to' })}
-        icon={Handshake}
-        description={t('settings.dating.offer.description', {
-          defaultValue: 'Shown on your dating profile.',
-        })}
-      >
-        <Choices
-          label={t('settings.dating.offer.goals', {
-            defaultValue: 'Connections I’m available for',
-          })}
-          icon={Handshake}
-          options={CONNECTION_GOALS}
-          selected={settings.connection_goals}
-          onChange={(connection_goals) => change({ connection_goals })}
-        />
-        <Choices
-          label={t('settings.dating.offer.practices', { defaultValue: 'Practices I can offer' })}
-          icon={Hand}
-          hint={t('settings.dating.offer.practicesHint', {
-            defaultValue:
-              'Pick what you can respect. Disability, neurodivergence and coming-out answers are never used to guess these.',
-          })}
-          options={CONNECTION_PRACTICES}
-          selected={settings.offered_practices}
-          onChange={(offered_practices) => change({ offered_practices })}
-        />
-      </Panel>
+      {(!essentials || settings.dating_enabled) && (
+        <>
+          {/* 2. What I offer. */}
+          <Panel
+            title={t('settings.dating.offer.title', { defaultValue: 'What I’m open to' })}
+            icon={Handshake}
+            description={t('settings.dating.offer.description', {
+              defaultValue: 'Shown on your dating profile.',
+            })}
+          >
+            <Choices
+              label={t('settings.dating.offer.goals', {
+                defaultValue: 'Connections I’m available for',
+              })}
+              icon={Handshake}
+              options={CONNECTION_GOALS}
+              selected={settings.connection_goals}
+              onChange={(connection_goals) => change({ connection_goals })}
+            />
+            <Choices
+              label={t('settings.dating.offer.practices', {
+                defaultValue: 'Practices I can offer',
+              })}
+              icon={Hand}
+              hint={t('settings.dating.offer.practicesHint', {
+                defaultValue:
+                  'Pick what you can respect. Disability, neurodivergence and coming-out answers are never used to guess these.',
+              })}
+              options={CONNECTION_PRACTICES}
+              selected={settings.offered_practices}
+              onChange={(offered_practices) => change({ offered_practices })}
+            />
+          </Panel>
 
-      {/* 3. Who I want to meet. */}
-      <Panel
-        title={t('settings.dating.meet.title', { defaultValue: 'Who I want to meet' })}
-        icon={Users}
-        description={t('settings.dating.meet.description', {
-          defaultValue:
-            'Must: only people who match, and their musts apply to you too. Prefer: they are shown first. Missing answers never count as a match.',
-        })}
-      >
-        <div className="flex flex-col gap-2">
-          {GROUPS.map((group, index) => {
-            const active =
-              group.keys.filter((k) => (settings.rules[k]?.strength ?? 'any') !== 'any').length +
-              (group.extra === 'basics'
-                ? Number(settings.distance_strength !== 'any') +
-                  Number(settings.height_strength !== 'any')
-                : 0) +
-              (group.extra === 'intimacy' && Object.keys(hanky).length > 0 ? 1 : 0);
-            return (
-              <Collapsible
-                key={group.id}
-                defaultOpen={index === 0}
-                className="rounded-element bg-muted"
-              >
-                <CollapsibleTrigger className="group flex w-full items-center justify-between gap-4 px-4 py-4 text-left">
-                  <span className="flex items-center gap-2.5 text-15 font-bold">
-                    <group.icon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                    {groupTitles[group.id]}
-                  </span>
-                  <span className="flex items-center gap-2 text-13 text-muted-foreground">
-                    {active > 0
-                      ? t('settings.dating.meet.activeCount', {
-                          defaultValue: '{{count}} set',
-                          count: active,
-                        })
-                      : t('settings.dating.meet.noPreferences', { defaultValue: 'No preferences' })}
-                    <ChevronDown
-                      size={16}
-                      aria-hidden
-                      className="transition-transform group-data-[state=open]:rotate-180"
-                    />
-                  </span>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-2 px-2 pb-2">
-                  {group.keys.map((key) => {
-                    const field = MATCHING_FIELDS.find((f) => f.key === key)!;
-                    const label = fieldLabels[key];
-                    const rule = settings.rules[key] ?? {
-                      strength: 'any' as const,
-                      values: [],
-                    };
-                    return (
-                      <Criterion
-                        key={key}
-                        label={label}
-                        icon={CRITERION_ICON[key]}
-                        strength={rule.strength}
-                        onStrength={(strength) => ruleChange(key, strength, rule.values)}
-                        summary={rule.values.map(optionLabel).join(', ')}
-                      >
-                        <Choices
-                          label={t('settings.dating.meet.optionsLabel', {
-                            defaultValue: '{{label}}: options',
-                            label,
-                          })}
-                          hideLabel
-                          hint={
-                            'all' in field && field.all
-                              ? t('settings.dating.meet.hintAll', {
-                                  defaultValue:
-                                    'Every selected option must be met when it is a must.',
-                                })
-                              : t('settings.dating.meet.hintAny', {
-                                  defaultValue: 'Any selected option counts.',
-                                })
-                          }
-                          options={field.options}
-                          selected={rule.values}
-                          onChange={(values) => ruleChange(key, rule.strength, values)}
+          {/* 3. Who I want to meet. */}
+          <Panel
+            title={t('settings.dating.meet.title', { defaultValue: 'Who I want to meet' })}
+            icon={Users}
+            description={t('settings.dating.meet.description', {
+              defaultValue:
+                'Must: only people who match, and their musts apply to you too. Prefer: they are shown first. Missing answers never count as a match.',
+            })}
+          >
+            <div className="flex flex-col gap-2">
+              {GROUPS.map((group, index) => {
+                const active =
+                  group.keys.filter((k) => (settings.rules[k]?.strength ?? 'any') !== 'any')
+                    .length +
+                  (group.extra === 'basics'
+                    ? Number(settings.distance_strength !== 'any') +
+                      Number(settings.height_strength !== 'any')
+                    : 0) +
+                  (group.extra === 'intimacy' && Object.keys(hanky).length > 0 ? 1 : 0);
+                return (
+                  <Collapsible
+                    key={group.id}
+                    defaultOpen={index === 0}
+                    className="rounded-element bg-muted"
+                  >
+                    <CollapsibleTrigger className="group flex w-full items-center justify-between gap-4 px-4 py-4 text-left">
+                      <span className="flex items-center gap-2.5 text-15 font-bold">
+                        <group.icon
+                          size={18}
+                          aria-hidden
+                          className="shrink-0 text-muted-foreground"
                         />
-                      </Criterion>
-                    );
-                  })}
-                  {group.extra === 'intimacy' && hankyAvailable && (
-                    <div className="flex flex-col gap-4 rounded-element bg-card p-4">
-                      <div>
-                        <p className="text-sm font-bold">
-                          {t('settings.dating.meet.hankyTitle', { defaultValue: 'Hanky code' })}
-                        </p>
-                        <p className="text-13 text-muted-foreground">
-                          {t('settings.dating.meet.hankyDescription', {
-                            defaultValue:
-                              'A must: people need to wear one of these. Left pocket for someone who gives or tops, right for someone who receives or bottoms.',
-                          })}
-                        </p>
-                      </div>
-                      <HankyCodePicker value={hanky} onChange={setHanky} />
-                      <HankyHints
-                        wanted={hanky}
-                        onFix={(variantId, side) => setHanky(variantId, side)}
-                      />
-                    </div>
-                  )}
-                  {group.extra === 'basics' && (
-                    <>
-                      <Criterion
-                        label={t('settings.dating.meet.distance', { defaultValue: 'Distance' })}
-                        icon={MapPin}
-                        strength={settings.distance_strength}
-                        onStrength={(distance_strength) => change({ distance_strength })}
-                        summary={settings.max_distance_km ? `${settings.max_distance_km} km` : ''}
-                      >
-                        <label className="flex items-center gap-2 text-sm">
-                          {t('settings.dating.meet.upTo', { defaultValue: 'Up to' })}
-                          <input
-                            className={cn(inputClass, 'w-28')}
-                            type="number"
-                            min={1}
-                            max={20000}
-                            value={settings.max_distance_km ?? ''}
-                            onChange={(e) =>
-                              change({ max_distance_km: numberOrNull(e.target.value) })
-                            }
-                          />
-                          km
-                        </label>
-                        <p className="text-13 text-muted-foreground">
-                          {t('settings.dating.meet.distanceNote', {
-                            defaultValue:
-                              'From your discovery, travel or home city, approximately. Exact GPS is never used.',
-                          })}
-                        </p>
-                      </Criterion>
-                      <Criterion
-                        label={t('settings.dating.meet.height', { defaultValue: 'Height' })}
-                        icon={ArrowUpDown}
-                        strength={settings.height_strength}
-                        onStrength={(height_strength) => change({ height_strength })}
-                        summary={
-                          settings.min_height_cm || settings.max_height_cm
-                            ? `${settings.min_height_cm ?? '…'}–${settings.max_height_cm ?? '…'} cm`
-                            : ''
-                        }
-                      >
-                        <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <input
-                            aria-label={t('settings.dating.meet.minHeight', {
-                              defaultValue: 'Minimum height (cm)',
+                        {groupTitles[group.id]}
+                      </span>
+                      <span className="flex items-center gap-2 text-13 text-muted-foreground">
+                        {active > 0
+                          ? t('settings.dating.meet.activeCount', {
+                              defaultValue: '{{count}} set',
+                              count: active,
+                            })
+                          : t('settings.dating.meet.noPreferences', {
+                              defaultValue: 'No preferences',
                             })}
-                            className={cn(inputClass, 'w-24')}
-                            type="number"
-                            min={50}
-                            max={300}
-                            value={settings.min_height_cm ?? ''}
-                            onChange={(e) =>
-                              change({ min_height_cm: numberOrNull(e.target.value) })
-                            }
+                        <ChevronDown
+                          size={16}
+                          aria-hidden
+                          className="transition-transform group-data-[state=open]:rotate-180"
+                        />
+                      </span>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="flex flex-col gap-2 px-2 pb-2">
+                      {group.keys.map((key) => {
+                        const field = MATCHING_FIELDS.find((f) => f.key === key)!;
+                        const label = fieldLabels[key];
+                        const rule = settings.rules[key] ?? {
+                          strength: 'any' as const,
+                          values: [],
+                        };
+                        return (
+                          <Criterion
+                            key={key}
+                            label={label}
+                            icon={CRITERION_ICON[key]}
+                            strength={rule.strength}
+                            onStrength={(strength) => ruleChange(key, strength, rule.values)}
+                            summary={rule.values.map(optionLabel).join(', ')}
+                          >
+                            <Choices
+                              label={t('settings.dating.meet.optionsLabel', {
+                                defaultValue: '{{label}}: options',
+                                label,
+                              })}
+                              hideLabel
+                              hint={
+                                'all' in field && field.all
+                                  ? t('settings.dating.meet.hintAll', {
+                                      defaultValue:
+                                        'Every selected option must be met when it is a must.',
+                                    })
+                                  : t('settings.dating.meet.hintAny', {
+                                      defaultValue: 'Any selected option counts.',
+                                    })
+                              }
+                              options={field.options}
+                              selected={rule.values}
+                              onChange={(values) => ruleChange(key, rule.strength, values)}
+                            />
+                          </Criterion>
+                        );
+                      })}
+                      {group.extra === 'intimacy' && hankyAvailable && (
+                        <div className="flex flex-col gap-4 rounded-element bg-card p-4">
+                          <div>
+                            <p className="text-sm font-bold">
+                              {t('settings.dating.meet.hankyTitle', { defaultValue: 'Hanky code' })}
+                            </p>
+                            <p className="text-13 text-muted-foreground">
+                              {t('settings.dating.meet.hankyDescription', {
+                                defaultValue:
+                                  'A must: people need to wear one of these. Left pocket for someone who gives or tops, right for someone who receives or bottoms.',
+                              })}
+                            </p>
+                          </div>
+                          <HankyCodePicker value={hanky} onChange={setHanky} />
+                          <HankyHints
+                            wanted={hanky}
+                            onFix={(variantId, side) => setHanky(variantId, side)}
                           />
-                          {t('settings.dating.meet.to', { defaultValue: 'to' })}
-                          <input
-                            aria-label={t('settings.dating.meet.maxHeight', {
-                              defaultValue: 'Maximum height (cm)',
-                            })}
-                            className={cn(inputClass, 'w-24')}
-                            type="number"
-                            min={50}
-                            max={300}
-                            value={settings.max_height_cm ?? ''}
-                            onChange={(e) =>
-                              change({ max_height_cm: numberOrNull(e.target.value) })
-                            }
-                          />
-                          cm
                         </div>
-                      </Criterion>
-                    </>
-                  )}
-                </CollapsibleContent>
-              </Collapsible>
-            );
-          })}
-        </div>
-        <p className="text-13 text-muted-foreground">
-          {t('settings.dating.meet.signalsNote', {
-            defaultValue:
-              'Orientation labels, pronouns and pride flags never imply attraction. Coming-out status and health information are never ranking signals. A match is never consent to an activity.',
-          })}
-        </p>
-      </Panel>
+                      )}
+                      {group.extra === 'basics' && (
+                        <>
+                          <Criterion
+                            label={t('settings.dating.meet.distance', { defaultValue: 'Distance' })}
+                            icon={MapPin}
+                            strength={settings.distance_strength}
+                            onStrength={(distance_strength) => change({ distance_strength })}
+                            summary={
+                              settings.max_distance_km ? `${settings.max_distance_km} km` : ''
+                            }
+                          >
+                            <label className="flex items-center gap-2 text-sm">
+                              {t('settings.dating.meet.upTo', { defaultValue: 'Up to' })}
+                              <input
+                                className={cn(inputClass, 'w-28')}
+                                type="number"
+                                min={1}
+                                max={20000}
+                                value={settings.max_distance_km ?? ''}
+                                onChange={(e) =>
+                                  change({ max_distance_km: numberOrNull(e.target.value) })
+                                }
+                              />
+                              km
+                            </label>
+                            <p className="text-13 text-muted-foreground">
+                              {t('settings.dating.meet.distanceNote', {
+                                defaultValue:
+                                  'From your discovery, travel or home city, approximately. Exact GPS is never used.',
+                              })}
+                            </p>
+                          </Criterion>
+                          <Criterion
+                            label={t('settings.dating.meet.height', { defaultValue: 'Height' })}
+                            icon={ArrowUpDown}
+                            strength={settings.height_strength}
+                            onStrength={(height_strength) => change({ height_strength })}
+                            summary={
+                              settings.min_height_cm || settings.max_height_cm
+                                ? `${settings.min_height_cm ?? '…'}–${settings.max_height_cm ?? '…'} cm`
+                                : ''
+                            }
+                          >
+                            <div className="flex flex-wrap items-center gap-2 text-sm">
+                              <input
+                                aria-label={t('settings.dating.meet.minHeight', {
+                                  defaultValue: 'Minimum height (cm)',
+                                })}
+                                className={cn(inputClass, 'w-24')}
+                                type="number"
+                                min={50}
+                                max={300}
+                                value={settings.min_height_cm ?? ''}
+                                onChange={(e) =>
+                                  change({ min_height_cm: numberOrNull(e.target.value) })
+                                }
+                              />
+                              {t('settings.dating.meet.to', { defaultValue: 'to' })}
+                              <input
+                                aria-label={t('settings.dating.meet.maxHeight', {
+                                  defaultValue: 'Maximum height (cm)',
+                                })}
+                                className={cn(inputClass, 'w-24')}
+                                type="number"
+                                min={50}
+                                max={300}
+                                value={settings.max_height_cm ?? ''}
+                                onChange={(e) =>
+                                  change({ max_height_cm: numberOrNull(e.target.value) })
+                                }
+                              />
+                              cm
+                            </div>
+                          </Criterion>
+                        </>
+                      )}
+                    </CollapsibleContent>
+                  </Collapsible>
+                );
+              })}
+            </div>
+            <p className="text-13 text-muted-foreground">
+              {t('settings.dating.meet.signalsNote', {
+                defaultValue:
+                  'Orientation labels, pronouns and pride flags never imply attraction. Coming-out status and health information are never ranking signals. A match is never consent to an activity.',
+              })}
+            </p>
+          </Panel>
+        </>
+      )}
 
-      {/* 4. What matching may read. */}
-      <Panel
-        title={t('settings.dating.use.title', { defaultValue: 'What matching may use' })}
-        icon={SlidersHorizontal}
-        description={t('settings.dating.use.description', {
-          defaultValue:
-            'Private: these answers sort your results but are never shown in match explanations. Shared chemistry needs both people to opt in.',
-        })}
-      >
-        <ul className="flex flex-col">
-          {PRIVACY_TOGGLES.map(({ key, icon: Icon }) => (
-            <li key={key} className="border-t border-border first:border-t-0">
-              <label className="flex min-h-11 items-center gap-4 py-2 text-sm">
-                <Icon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1">{privacyLabels[key]}</span>
-                <Switch
-                  checked={settings[key]}
-                  onCheckedChange={(value) => change({ [key]: value })}
-                  aria-label={privacyLabels[key]}
-                />
-              </label>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      {!essentials && (
+        <>
+          {/* 4. What matching may read. */}
+          <Panel
+            title={t('settings.dating.use.title', { defaultValue: 'What matching may use' })}
+            icon={SlidersHorizontal}
+            description={t('settings.dating.use.description', {
+              defaultValue:
+                'Private: these answers sort your results but are never shown in match explanations. Shared chemistry needs both people to opt in.',
+            })}
+          >
+            <ul className="flex flex-col">
+              {PRIVACY_TOGGLES.map(({ key, icon: Icon }) => (
+                <li key={key} className="border-t border-border first:border-t-0">
+                  <label className="flex min-h-11 items-center gap-4 py-2 text-sm">
+                    <Icon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">{privacyLabels[key]}</span>
+                    <Switch
+                      checked={settings[key]}
+                      onCheckedChange={(value) => change({ [key]: value })}
+                      aria-label={privacyLabels[key]}
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </>
+      )}
     </fieldset>
   );
 }

@@ -169,11 +169,11 @@ const NotFound = () => {
 
   // Client-side venue slug-redirect fallback (the edge middleware handles the
   // SEO-correct 301 for direct/bot hits; this covers in-app SPA navigation).
-  const redirectSlug = segs[0] === 'venues' && segs.length === 2 ? segs[1] : null;
-  const newVenueSlug = useVenueSlugRedirect(redirectSlug);
+  const redirectSlug = (segs[0] === 'venues' || segs[0] === 'spots') && segs.length === 2 ? segs[1] : null;
+  const venueTarget = useVenueSlugRedirect(redirectSlug);
   useEffect(() => {
-    if (newVenueSlug) navigate(`/venues/${newVenueSlug}`, { replace: true });
-  }, [newVenueSlug, navigate]);
+    if (venueTarget) navigate(venueTarget, { replace: true });
+  }, [venueTarget, navigate]);
 
   // "Did you mean?" — fuzzy-match the failed slug against real content.
   useEffect(() => {

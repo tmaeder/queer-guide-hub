@@ -157,6 +157,7 @@ export function ResultsMapView({
         initialCenter={initialCenterRef.current}
         initialZoom={stations.length === 1 ? 12 : 5}
         skipAutoFly
+        hideRail
         source={{ kind: 'points', stations, ordered: true }}
         {...(onSelectedIdChange ? { selectedId: selectedId ?? null, onSelectedIdChange } : {})}
         onViewportChange={

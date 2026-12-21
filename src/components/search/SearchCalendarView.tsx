@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar } from '@/components/ui/calendar';
+import { STICKY_UNDER_HEADER } from '@/components/layout/PageContainer';
 import { cn } from '@/lib/utils';
 import type { SearchResult } from '@/hooks/useSearch';
 import { ResultCard } from './ResultCard';
@@ -17,17 +17,18 @@ function dayKey(d: Date): string {
 }
 
 /**
- * Calendar view for dated search results (events). A month grid marks days that
- * have events; below it an agenda lists results grouped by day. Selecting a day
- * scrolls the agenda to it. Undated results fall into a trailing section.
- * Read-only over the current result set (no fetch of its own).
+ * Calendar view for dated search results (events): an agenda grouped by day,
+ * under a sticky one-row strip of the days that have results. A month grid was
+ * mostly empty cells and took a column beside the list; the strip holds only
+ * the days that matter and jumps the agenda to one. Undated results fall into a
+ * trailing section. Read-only over the current result set (no fetch of its own).
  */
 export function SearchCalendarView({ results, query, onActivate }: SearchCalendarViewProps) {
   const { t } = useTranslation();
   const agendaRef = useRef<HTMLDivElement>(null);
   const dayRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const { byDay, dayKeys, eventDates, undated } = useMemo(() => {
+  const { byDay, dayKeys, undated } = useMemo(() => {
     const map = new Map<string, SearchResult[]>();
     const undatedList: SearchResult[] = [];
     for (const r of results) {
@@ -49,26 +50,23 @@ export function SearchCalendarView({ results, query, onActivate }: SearchCalenda
     return {
       byDay: map,
       dayKeys: keys,
-      eventDates: keys.map((k) => new Date(`${k}T00:00:00`)),
       undated: undatedList,
     };
   }, [results]);
 
-  const [month, setMonth] = useState<Date>(() => eventDates[0] ?? new Date());
-  const [selected, setSelected] = useState<Date | undefined>(undefined);
-
-  // Keep the visible month anchored to the first event when results change.
-  const firstDayKey = dayKeys[0];
+  const [selected, setSelected] = useState<string | null>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const today = dayKey(new Date());
+  // Open the strip on the first upcoming day; past days stay reachable to the left.
+  const firstUpcoming = dayKeys.find((k) => k >= today) ?? null;
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync visible month to data.
-    if (eventDates[0]) setMonth(eventDates[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstDayKey]);
+    if (!firstUpcoming) return;
+    const chip = stripRef.current?.querySelector<HTMLElement>(`[data-day="${firstUpcoming}"]`);
+    if (chip && stripRef.current) stripRef.current.scrollLeft = chip.offsetLeft - 8;
+  }, [firstUpcoming]);
 
-  const handleSelect = (d: Date | undefined) => {
-    setSelected(d);
-    if (!d) return;
-    const k = dayKey(d);
+  const jumpTo = (k: string) => {
+    setSelected(k);
     dayRefs.current[k]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -80,18 +78,58 @@ export function SearchCalendarView({ results, query, onActivate }: SearchCalenda
     });
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-[auto_1fr]">
-      <div className="rounded-element md:self-start bg-surface-container">
-        <Calendar
-          mode="single"
-          month={month}
-          onMonthChange={setMonth}
-          selected={selected}
-          onSelect={handleSelect}
-          modifiers={{ hasEvents: eventDates }}
-          modifiersClassNames={{ hasEvents: 'font-bold underline underline-offset-4' }}
-        />
-      </div>
+    <div className="flex flex-col gap-4">
+      {dayKeys.length > 0 && (
+        <nav
+          aria-label={t('search.calendar.jump', 'Jump to a date')}
+          className={cn('sticky z-20 -mx-1 rounded-container sticky-glass', STICKY_UNDER_HEADER)}
+        >
+          <div
+            ref={stripRef}
+            className="flex items-center gap-2 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {dayKeys.map((k, i) => {
+              const d = new Date(`${k}T00:00:00`);
+              const newMonth = i === 0 || dayKeys[i - 1].slice(0, 7) !== k.slice(0, 7);
+              const on = selected === k;
+              const past = k < today;
+              return (
+                <Fragment key={k}>
+                  {newMonth && (
+                    <span className="shrink-0 ps-1 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
+                      {d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' })}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    data-day={k}
+                    aria-pressed={on}
+                    aria-label={fmtHeading(k)}
+                    onClick={() => jumpTo(k)}
+                    className={cn(
+                      'relative flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center rounded-element px-2 leading-none',
+                      on
+                        ? 'bg-foreground text-background'
+                        : 'bg-card shadow-soft hover:bg-foreground hover:text-background',
+                      past && !on && 'text-muted-foreground',
+                    )}
+                  >
+                    <span className="text-2xs font-bold uppercase">
+                      {d.toLocaleDateString(undefined, { weekday: 'short' })}
+                    </span>
+                    <span className="text-15 font-bold tabular-nums">{d.getDate()}</span>
+                    {byDay.get(k)!.length > 1 && (
+                      <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-track-yellow px-1 text-3xs font-bold text-track-ring ring-1 ring-track-ring">
+                        {byDay.get(k)!.length}
+                      </span>
+                    )}
+                  </button>
+                </Fragment>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <div ref={agendaRef} className="flex flex-col gap-6">
         {dayKeys.length === 0 && undated.length === 0 && (
@@ -111,7 +149,7 @@ export function SearchCalendarView({ results, query, onActivate }: SearchCalenda
             <h3
               className={cn(
                 'mb-2 text-13 font-semibold uppercase tracking-wider',
-                selected && dayKey(selected) === k ? 'text-foreground' : 'text-muted-foreground',
+                selected === k ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
               {fmtHeading(k)}

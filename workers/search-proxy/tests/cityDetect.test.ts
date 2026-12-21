@@ -10,7 +10,7 @@ type Rpc = { url: string; body: Record<string, unknown> };
  * Drives the real worker against a fake PostgREST in which
  * search_detect_city answers `detected` (or fails when `detectFails`).
  */
-async function search(body: object, opts: { detected?: string | null; detectFails?: boolean } = {}) {
+async function search(body: object, opts: { detected?: string | null; detectFails?: boolean; failWithCity?: boolean } = {}) {
 	const requests: Rpc[] = [];
 	const wait: Promise<unknown>[] = [];
 	const kv = { get: async () => null, put: async () => undefined };
@@ -34,6 +34,10 @@ async function search(body: object, opts: { detected?: string | null; detectFail
 				if (opts.detectFails) return new Response("boom", { status: 500 });
 				return Response.json(opts.detected ?? null);
 			}
+			const withCity = !!(rpcBody.p_filters as Record<string, unknown> | undefined)?.city;
+			if (opts.failWithCity && withCity && url.includes("/rpc/search_hybrid")) {
+				return new Response("canceling statement due to statement timeout", { status: 500 });
+			}
 			if (url.endsWith("/rpc/search_hybrid_by_type")) {
 				const out: Record<string, unknown> = {};
 				for (const t of rpcBody.p_types as string[]) out[t] = { total: 0, hits: [], filterContract: 2 };
@@ -55,7 +59,7 @@ async function search(body: object, opts: { detected?: string | null; detectFail
 		{ waitUntil: (p: Promise<unknown>) => wait.push(p) } as unknown as ExecutionContext,
 	);
 	await Promise.all(wait);
-	const data = (await response.json()) as { cityFilter?: string; code?: string };
+	const data = (await response.json()) as { cityFilter?: string; code?: string; hits?: unknown[]; groups?: unknown[] };
 	return { response, requests, data };
 }
 
@@ -103,6 +107,48 @@ describe("city named in the query becomes a filter", () => {
 		expect(detects(requests)).toHaveLength(0);
 		for (const c of hybrid(requests)) expect((c.body.p_filters as Record<string, unknown>).city).toBe("Dublin");
 		expect(data.cityFilter).toBeUndefined();
+	});
+});
+
+describe("a city filter never turns a search into an outage", () => {
+	it("re-runs the search without the city when every call with it fails", async () => {
+		for (const body of [{ query: "sauna belfast" }, { query: "sauna belfast", groupBy: "type" }]) {
+			const { response, requests, data } = await search(body, { detected: "Belfast", failWithCity: true });
+			expect(response.status).toBe(200);
+			expect(response.headers.get("X-QG-City-Failed")).toBeNull();
+			expect(data.cityFilter).toBeUndefined();
+			const calls = hybrid(requests);
+			// Tried with the city first, then without it.
+			expect(calls.some((c) => (c.body.p_filters as Record<string, unknown>).city === "Belfast")).toBe(true);
+			expect(calls.some((c) => (c.body.p_filters as Record<string, unknown>).city === undefined)).toBe(true);
+			// Detection runs once: the retry sends cityDetect: false.
+			expect(detects(requests)).toHaveLength(1);
+		}
+	});
+
+	it("does not retry a search that failed without a city", async () => {
+		vi.stubGlobal("fetch", vi.fn(async (input: unknown) => {
+			const url = String(input);
+			if (url.includes("/rpc/search_hybrid")) return new Response("down", { status: 500 });
+			return Response.json(url.endsWith("/rpc/search_facets") ? {} : []);
+		}));
+		const kv = { get: async () => null, put: async () => undefined };
+		const env = {
+			SUPABASE_URL: "https://fixture.supabase.co", SUPABASE_SERVICE_KEY: "test",
+			ALLOWED_ORIGINS: "https://queer.guide", EMBED_CACHE: kv, SESSION_CACHE: kv,
+			SESSION_SIGNING_KEY: "fixture-cookie-key", ENABLE_RERANKER: "0",
+			AI: { run: async () => ({ data: [[0.1, 0.2, 0.3]] }) },
+		} as unknown as Env;
+		const response = await worker.fetch(new Request("https://search.queer.guide/", {
+			method: "POST",
+			headers: { "Content-Type": "application/json", Origin: "https://queer.guide" },
+			body: JSON.stringify({ query: "sauna" }),
+		}), env, { waitUntil: () => undefined } as unknown as ExecutionContext);
+		expect(response.status).toBe(503);
+		expect(response.headers.get("X-QG-City-Failed")).toBeNull();
+		const calls = (fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls
+			.filter(([u]) => String(u).endsWith("/rpc/search_hybrid"));
+		expect(calls.length).toBe(1);
 	});
 });
 

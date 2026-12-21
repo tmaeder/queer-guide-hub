@@ -19,7 +19,14 @@ import { peopleContextHref, readPeopleContext } from '@/lib/peopleContext';
  *
  * Signed-out visitors cannot use dating, so they never see it.
  */
-export function DatingToggle({ on }: { on: boolean }) {
+export function DatingToggle({
+  on,
+  onToggle,
+}: {
+  on: boolean;
+  /** Switch in place (e.g. /search ?dating=1) instead of navigating to /meet. */
+  onToggle?: () => void;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { search } = useLocation();
@@ -35,7 +42,11 @@ export function DatingToggle({ on }: { on: boolean }) {
       summary={label}
       chevron={false}
       aria-pressed={on}
-      onClick={() => navigate(peopleContextHref(on ? '/meet/members' : '/meet/dating', context))}
+      onClick={() =>
+        onToggle
+          ? onToggle()
+          : navigate(peopleContextHref(on ? '/meet/members' : '/meet/dating', context))
+      }
     />
   );
 }

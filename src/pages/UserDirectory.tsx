@@ -21,11 +21,15 @@ const UserDirectory = ({
   embedded = false,
   initialLocation,
   leading,
+  query,
 }: {
   embedded?: boolean;
   initialLocation?: string;
   /** Goes first in the filter row: the Dating toggle on /meet/members. */
   leading?: ReactNode;
+  /** Search text owned by the page (/search). Set, it replaces the
+   *  directory's own search box. */
+  query?: string;
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -34,7 +38,11 @@ const UserDirectory = ({
   const [filters, setFilters] = useState<UserFilters>({
     ...defaultUserFilters,
     location: initialLocation ?? '',
+    // /search links here with ?q= for "See all members".
+    searchQuery: new URLSearchParams(location.search).get('q') ?? '',
   });
+
+  const effectiveFilters = query !== undefined ? { ...filters, searchQuery: query } : filters;
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -46,6 +54,7 @@ const UserDirectory = ({
     if (filters.genderIdentity && filters.genderIdentity !== 'all') count++;
     if (filters.isVerified) count++;
     if (filters.isBusiness) count++;
+    if (filters.facePhotoOnly) count++;
     return count;
   }, [filters]);
 
@@ -55,7 +64,7 @@ const UserDirectory = ({
     isError,
     refetch,
   } = useUserDirectoryQuery({
-    filters,
+    filters: effectiveFilters,
   });
 
   const clearAllFilters = () => {
@@ -69,7 +78,7 @@ const UserDirectory = ({
   // prompt, so the note and the search (which cannot find members a visitor
   // may not read) step aside.
   const signedOutEmpty =
-    !user && !isLoading && !isError && memberCount === 0 && !filters.searchQuery;
+    !user && !isLoading && !isError && memberCount === 0 && !effectiveFilters.searchQuery;
 
   const Container = embedded ? 'div' : PageContainer;
   return (
@@ -120,6 +129,7 @@ const UserDirectory = ({
           clearAllFilters={clearAllFilters}
           isAuthed={!!user}
           leading={leading}
+          hideSearch={query !== undefined}
         />
       )}
 
@@ -142,7 +152,7 @@ const UserDirectory = ({
       ) : (
         <UserDirectoryGrid
           profiles={profiles}
-          filters={filters}
+          filters={effectiveFilters}
           setFilters={setFilters}
           activeFiltersCount={activeFiltersCount}
           isAuthed={!!user}

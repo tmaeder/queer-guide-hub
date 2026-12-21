@@ -1,0 +1,7 @@
+{
+  "name": "queer-guide-location-enrichment",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test extract.test.mjs" },
+  "dependencies": { "parse5": "8.1.1", "robots-parser": "3.1.2" }
+}

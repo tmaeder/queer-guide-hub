@@ -5,13 +5,17 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
+const queryArgs = vi.hoisted(() => [] as unknown[]);
 const auth = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null }));
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/hooks/useIntimateProfile', () => ({ useDatingMarks: () => ({ data: undefined }) }));
 vi.mock('@/hooks/useUserDirectoryQuery', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/useUserDirectoryQuery')>()),
-  useUserDirectoryQuery: () => ({ data: [], isLoading: false }),
+  useUserDirectoryQuery: (args: unknown) => {
+    queryArgs.push(args);
+    return { data: [], isLoading: false };
+  },
 }));
 vi.mock('@/components/layout/PageLoadingState', () => ({
   PageLoadingState: () => <div>loading</div>,
@@ -44,5 +48,18 @@ describe('UserDirectory', () => {
     expect(screen.getAllByRole('button', { name: /sign in/i })).toHaveLength(1);
     expect(screen.queryByLabelText(/search members/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/browse public profiles/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('UserDirectory with a page-owned query (/search Members scope)', () => {
+  it('hides its own search box and filters by the page query', () => {
+    queryArgs.length = 0;
+    render(
+      <MemoryRouter>
+        <UserDirectory embedded query="quee" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Search members').closest('div')).toHaveClass('hidden');
+    expect(queryArgs.at(-1)).toMatchObject({ filters: { searchQuery: 'quee' } });
   });
 });

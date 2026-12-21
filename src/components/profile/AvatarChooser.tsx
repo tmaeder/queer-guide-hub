@@ -29,6 +29,7 @@ import {
   type PixelCrop,
 } from '@/lib/imageCrop';
 import { cn } from '@/lib/utils';
+import { tagAvatarUrl } from '@/lib/avatarLabels';
 import { toR2ImageUrl } from '@/utils/imageHost';
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
@@ -324,6 +325,8 @@ export function AvatarChooser({
         return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
       setCropSrc(URL.createObjectURL(imageFile));
       resetCrop();
+      // Warm the model while they crop, so Save is not the first download.
+      void import('@/lib/photoCheck').then((m) => m.preloadPhotoCheck()).catch(() => {});
     } catch {
       fail(
         t('submission.errors.unreadableFile', {
@@ -340,7 +343,19 @@ export function AvatarChooser({
     setBusy(true);
     try {
       const blob = await cropToAvatarBlob(cropSrc, cropPixels, rotation);
-      const publicUrl = await uploadImageToR2(blob, 'avatars');
+      // On-device check (src/lib/photoCheck.ts). An explicit photo is LABELLED,
+      // not refused: each viewer's moderation settings decide whether they see
+      // it, blurred or not at all (src/lib/avatarLabels.ts). A failed check
+      // (no WebGL, model load error) uploads unlabelled rather than blocking.
+      const check = await import('@/lib/photoCheck')
+        .then((m) => m.checkPhoto(blob))
+        .catch(() => null);
+      const uploaded = await uploadImageToR2(blob, 'avatars');
+      // Whether a face was found is recorded too, for viewers who filter on it.
+      const publicUrl = tagAvatarUrl(uploaded, {
+        labels: check?.explicit ? ['porn'] : [],
+        face: check?.face ?? null,
+      });
       const saved = await onSave({
         avatarUrl: publicUrl,
         avatarConfig: null,
@@ -626,7 +641,11 @@ export function AvatarChooser({
                 </label>
               </div>
               <div className="flex gap-2">
-                <Button onClick={saveCrop} disabled={busy || !cropPixels} className="flex-1">
+                <Button
+                  onClick={() => void saveCrop()}
+                  disabled={busy || !cropPixels}
+                  className="flex-1"
+                >
                   {busy && <TrackLoader size={16} className="mr-2" />}
                   {t('settings.avatar.upload.save', { defaultValue: 'Save photo' })}
                 </Button>

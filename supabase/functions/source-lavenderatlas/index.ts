@@ -6,7 +6,7 @@ import { citySlugs, cityRecords, getPage, SOURCE_ORIGIN } from './parse.ts'
 import { normalize, type StagedRecord } from './normalize.ts'
 
 const PIPELINE = 'lavenderatlas-weekly-sync'
-const COMMIT_BATCH_BUDGET_MS = 40_000
+const PROCESS_BATCH_BUDGET_MS = 40_000
 const finiteInt = (n: unknown, fallback: number, max: number) => typeof n === 'number' && Number.isInteger(n) && n >= 1 ? Math.min(n, max) : fallback
 const key = (v: unknown) => String(v ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 type Client = ReturnType<typeof getServiceClient>
@@ -37,7 +37,9 @@ async function deduplicate(client: Client, run: string, target: string, limit: n
     .order('created_at').limit(limit)
   if (error) throw new Error(`Dedup selection failed: ${error.message}`)
   let processed = 0
+  const started = performance.now()
   for (const row of rows ?? []) {
+    if (processed > 0 && performance.now() - started >= PROCESS_BATCH_BUDGET_MS) break
     const n = row.normalized_data, loc = n.location ?? {}
     let candidates: { entity_id: string; match_type: string; score: number; distance_m: number | null; country: string | null; city?: string; time_diff_hours?: number | null }[]
     if (target === 'venues') {
@@ -143,7 +145,7 @@ Deno.serve(withErrorReporting('source-lavenderatlas', async req => {
       // Each row gets its own database statement budget. A timed-out row
       // rolls back without undoing earlier commits in this continuation.
       const started = performance.now()
-      while (items < limit && performance.now() - started < COMMIT_BATCH_BUDGET_MS) {
+      while (items < limit && performance.now() - started < PROCESS_BATCH_BUDGET_MS) {
         const result = await rpc(client, 'commit_lavenderatlas_batch', { p_run: runId, p_target: target, p_limit: 1 })
         if (result.items_failed) throw new Error(`Scoped commit failed for ${result.items_failed} records; see ingestion audit`)
         if (!result.items_processed) break

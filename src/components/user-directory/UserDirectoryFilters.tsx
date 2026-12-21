@@ -1,3 +1,4 @@
+import { GENDER_ICONS, INTEREST_ICONS } from '@/lib/intimate/optionIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
@@ -34,11 +35,14 @@ interface UserDirectoryFiltersProps {
   isAuthed: boolean;
   /** Goes first in the filter row: the Dating toggle. */
   leading?: React.ReactNode;
+  /** Hide the search box when the page above already has one (/search). */
+  hideSearch?: boolean;
 }
 
 const asIs = (value: string) => value;
 const VERIFIED = 'Verified profiles';
 const BUSINESS = 'Business accounts';
+const FACE_PHOTO = 'Face photos';
 
 /**
  * The Everyone view's toolbar: search, then the same menu-button row the
@@ -53,6 +57,7 @@ export const UserDirectoryFilters = ({
   clearAllFilters,
   isAuthed,
   leading,
+  hideSearch = false,
 }: UserDirectoryFiltersProps) => {
   const { t } = useTranslation();
   const set = <K extends keyof UserFilters>(key: K, value: UserFilters[K]) =>
@@ -63,7 +68,8 @@ export const UserDirectoryFilters = ({
     (filters.occupation ? 1 : 0) +
     (filters.education && filters.education !== 'all' ? 1 : 0) +
     (filters.isVerified ? 1 : 0) +
-    (filters.isBusiness ? 1 : 0);
+    (filters.isBusiness ? 1 : 0) +
+    (filters.facePhotoOnly ? 1 : 0);
 
   const chips: FilterChip[] = [
     filters.location && {
@@ -113,6 +119,11 @@ export const UserDirectoryFilters = ({
       label: BUSINESS,
       remove: () => set('isBusiness', false),
     },
+    filters.facePhotoOnly && {
+      key: 'face-photo',
+      label: FACE_PHOTO,
+      remove: () => set('facePhotoOnly', false),
+    },
   ].filter(Boolean) as FilterChip[];
 
   return (
@@ -120,7 +131,7 @@ export const UserDirectoryFilters = ({
       aria-label={t('pages.members.filtersLabel', 'Member filters')}
       className="flex min-w-0 flex-col gap-2"
     >
-      <div className="relative min-w-0">
+      <div className={hideSearch ? 'hidden' : 'relative min-w-0'}>
         <Search
           aria-hidden
           className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -183,6 +194,7 @@ export const UserDirectoryFilters = ({
               <InlineMultiSelect
                 label="Gender identity"
                 values={genderIdentities}
+                icons={GENDER_ICONS}
                 selected={one(filters.genderIdentity)}
                 onChange={(v) => set('genderIdentity', v[0] ?? 'all')}
                 single
@@ -193,6 +205,7 @@ export const UserDirectoryFilters = ({
               <InlineMultiSelect
                 label="Interests"
                 values={commonInterests}
+                icons={INTEREST_ICONS}
                 selected={filters.interests}
                 onChange={(v) => set('interests', v)}
                 format={asIs}
@@ -224,14 +237,16 @@ export const UserDirectoryFilters = ({
                 />
                 <InlineMultiSelect
                   label="Show only"
-                  values={[VERIFIED, BUSINESS]}
+                  values={[FACE_PHOTO, VERIFIED, BUSINESS]}
                   selected={[
+                    ...(filters.facePhotoOnly ? [FACE_PHOTO] : []),
                     ...(filters.isVerified ? [VERIFIED] : []),
                     ...(filters.isBusiness ? [BUSINESS] : []),
                   ]}
                   onChange={(v) =>
                     setFilters((prev) => ({
                       ...prev,
+                      facePhotoOnly: v.includes(FACE_PHOTO),
                       isVerified: v.includes(VERIFIED),
                       isBusiness: v.includes(BUSINESS),
                     }))

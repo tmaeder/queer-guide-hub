@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Filter, Navigation, Search, Sparkles, X } from '@/components/icons';
@@ -59,6 +59,12 @@ import { FacetRail } from './FacetRail';
 import { ResultCard } from '@/components/search/ResultCard';
 import { searchPointId } from '@/lib/searchHighlight';
 import { ZeroState } from './ZeroState';
+import { MemberMatches } from './MemberMatches';
+import { DatingToggle } from '@/components/people/DatingToggle';
+import { lazyRetry } from '@/utils/lazyRetry';
+
+const UserDirectory = lazyRetry(() => import('@/pages/UserDirectory'));
+const IntimateDiscovery = lazyRetry(() => import('@/pages/intimate/IntimateDiscovery'));
 
 const MAX_HEADING_QUERY_LEN = 80;
 /** Results follow the input after this pause; the URL and analytics follow later. */
@@ -147,6 +153,18 @@ export default function SearchPage() {
   );
 
   const { user } = useAuth();
+  // Members is not a content type: it is the /meet/members directory, with its
+  // own filters, shown here for signed-in users (?scope=members).
+  const membersScope = !!user && searchParams.get('scope') === 'members';
+  // Dating is a filter on Members, as on /meet: it switches to the opted-in,
+  // 18+ dating list with its own filters (roles, kinks, hanky, …).
+  const datingOn = membersScope && searchParams.get('dating') === '1';
+  const toggleDating = () => {
+    const p = new URLSearchParams(searchParams);
+    if (datingOn) p.delete('dating');
+    else p.set('dating', '1');
+    setSearchParams(p);
+  };
   const identity = { userId: user?.id ?? null, sessionId: getSessionId() };
   const fetchOptions = { debounceMs: LIVE_DEBOUNCE_MS, keepPrevious: true, count: committed };
 
@@ -435,9 +453,9 @@ export default function SearchPage() {
 
   return (
     <div className="relative">
-      <PageContainer className="relative">
+      <PageContainer className="relative pt-4 md:pt-6">
         {/* ── Query ─────────────────────────────────────────────────── */}
-        <header className="flex flex-col gap-4 pb-6">
+        <header className="flex flex-col gap-2 pb-2">
           <h1 className="sr-only">{t('search.resultsTitle', 'Search')}</h1>
           <form
             role="search"
@@ -449,7 +467,7 @@ export default function SearchPage() {
             className="relative"
           >
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <input
@@ -462,7 +480,7 @@ export default function SearchPage() {
               aria-describedby="search-count"
               autoComplete="off"
               enterKeyHint="search"
-              className="h-16 w-full rounded-container border border-input bg-card pl-14 pr-24 text-title font-bold shadow-soft placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full rounded-container border border-input bg-card pl-12 pr-24 text-body-lg font-bold shadow-soft placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden"
             />
             <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
               {loading && hasQuery && <TrackLoader size={18} />}
@@ -486,11 +504,8 @@ export default function SearchPage() {
             </div>
           </form>
 
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-15">
-            <p id="search-count" className="font-bold tabular-nums">
-              {countLine}
-            </p>
-            {hasQuery && (cityFilter || filters.everywhere) && (
+          {hasQuery && (cityFilter || filters.everywhere) && (
+            <div className="text-13">
               <p className="text-muted-foreground">
                 {cityFilter
                   ? t('search.cityOnly', {
@@ -513,364 +528,428 @@ export default function SearchPage() {
                     : t('search.searchInCity', 'Only this city')}
                 </button>
               </p>
-            )}
-          </div>
+            </div>
+          )}
           <p className="sr-only" aria-live="polite">
             {announced}
           </p>
         </header>
 
-        {browsing && (
+        {(browsing || membersScope) && (
           <SearchScopeChips
-            activeScope={activeScope}
+            activeScope={membersScope ? null : activeScope}
             onScopeChange={changeScope}
             counts={scopeCounts}
             hideEmpty={!!scopeCounts}
+            extra={
+              user
+                ? {
+                    label: t('search.members', 'Members'),
+                    active: membersScope,
+                    onClick: () => {
+                      const p = new URLSearchParams();
+                      if (urlQuery) p.set('q', urlQuery);
+                      p.set('scope', 'members');
+                      setSearchParams(p);
+                    },
+                  }
+                : undefined
+            }
+            // Bleed to the page gutter so the first chip lines up with the
+            // search box while the scroll fade still reaches the edge.
+            className="-mx-4 scroll-px-4 px-4 py-1 sm:-mx-6 sm:scroll-px-6 sm:px-6"
           />
         )}
 
-        <div className={cn('grid gap-8 pt-4', browsing && 'lg:grid-cols-[16rem_minmax(0,1fr)]')}>
-          {browsing && (
-            <aside className="hidden lg:block" aria-label={t('search.filters', 'Filters')}>
-              <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8 pr-2">
-                {rail}
-              </div>
-            </aside>
-          )}
-
-          <main className="min-w-0">
+        {membersScope ? (
+          <div className="pt-2">
+            <Suspense fallback={<PageLoadingState count={6} />}>
+              {datingOn ? (
+                <IntimateDiscovery
+                  embedded
+                  query={urlQuery}
+                  leading={<DatingToggle on onToggle={toggleDating} />}
+                />
+              ) : (
+                <UserDirectory
+                  embedded
+                  query={urlQuery}
+                  leading={<DatingToggle on={false} onToggle={toggleDating} />}
+                />
+              )}
+            </Suspense>
+          </div>
+        ) : (
+          <div
+            className={cn(
+              'grid gap-8 pt-2',
+              browsing &&
+                // The rail column exists only while the rail has a filter group;
+                // an empty rail would otherwise hold 16rem of blank space.
+                'lg:has-[[data-facet-group]]:grid-cols-[16rem_minmax(0,1fr)]',
+            )}
+          >
             {browsing && (
-              <>
-                {/* ── Toolbar ─────────────────────────────────────── */}
-                <div className="mb-4 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="shrink-0 gap-2 lg:hidden"
-                    onClick={() => setFiltersOpen(true)}
-                  >
-                    <Filter className="h-4 w-4" />
-                    {t('search.filters', 'Filters')}
-                    {activeFilterCount > 0 && (
-                      <span className="tabular-nums">· {activeFilterCount}</span>
-                    )}
-                  </Button>
-                  {!showOverview && (
-                    <Select value={sortId} onValueChange={changeSort}>
-                      <SelectTrigger
-                        className="h-9 w-auto shrink-0 gap-2"
-                        aria-label={t('search.sortBy', 'Sort')}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="z-50">
-                        {availableSorts.map((s) => {
-                          const meta = SORT_META[s];
-                          const publication = activeScope === 'news' || activeScope === 'milestone';
-                          const label =
-                            publication && s === 'date_asc'
-                              ? t('search.sort.oldestFirst', 'Oldest first')
-                              : publication && s === 'date_desc'
-                                ? t('search.sort.newestFirst', 'Newest first')
-                                : t(meta.labelKey, meta.label);
-                          return (
-                            <SelectItem key={s} value={s}>
-                              {label}
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {config.filters.includes('geo') && !geoActive && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="shrink-0 gap-2"
-                      onClick={nearMe}
-                      disabled={geo === 'locating'}
-                      aria-label={t('search.nearMe', 'Near me')}
-                    >
-                      {geo === 'locating' ? (
-                        <TrackLoader size={16} />
-                      ) : (
-                        <Navigation className="h-4 w-4" />
-                      )}
-                      <span className="hidden sm:inline">{t('search.nearMe', 'Near me')}</span>
-                    </Button>
-                  )}
-                  {geo === 'denied' && (
-                    <span role="status" className="shrink-0 text-xs text-muted-foreground">
-                      {t(
-                        'search.locationDenied',
-                        'Location is off. Pick a city in the filters instead.',
-                      )}
-                    </span>
-                  )}
-
-                  <div className="ml-auto flex shrink-0 items-center gap-2">
-                    {!showOverview && config.views.length > 1 && (
-                      <div
-                        role="group"
-                        aria-label={t('search.view', 'Result view')}
-                        className="flex rounded-element bg-muted p-0.5"
-                      >
-                        {config.views.map((v) => {
-                          const meta = VIEW_META[v];
-                          const Icon = meta.Icon;
-                          const on = view === v;
-                          return (
-                            <button
-                              key={v}
-                              type="button"
-                              aria-pressed={on}
-                              aria-label={t(meta.labelKey, meta.label)}
-                              onClick={() =>
-                                commit(filters, sortId, v === config.defaultView ? null : v)
-                              }
-                              className={cn(
-                                'grid min-h-8 min-w-8 place-items-center rounded-badge',
-                                on
-                                  ? 'bg-foreground text-background'
-                                  : 'text-muted-foreground hover:text-foreground',
-                              )}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <SavedSearchesMenu
-                      currentQueryString={searchParams.toString()}
-                      suggestedName={urlQuery}
-                      onLoad={(qs) => setSearchParams(new URLSearchParams(qs))}
-                    />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={openAsk}
-                      className="gap-2"
-                      aria-label={t('search.ask.title', 'Ask the guide')}
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      <span className="hidden sm:inline">
-                        {t('search.ask.title', 'Ask the guide')}
-                      </span>
-                    </Button>
-                  </div>
+              <aside
+                className="hidden lg:has-[[data-facet-group]]:block"
+                aria-label={t('search.filters', 'Filters')}
+              >
+                <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8 pr-2">
+                  {rail}
                 </div>
-
-                {(activeFilterCount > 0 || (supportsPrice && prefChips.length > 0)) && (
-                  <div className="mb-4 flex min-w-0 flex-col gap-2">
-                    {supportsPrice && (
-                      <PreferenceChips
-                        chips={prefChips}
-                        onToggle={togglePrefChip}
-                        onForget={forgetPrefChip}
-                      />
-                    )}
-                    <ActiveFilterChips filters={filters} onFiltersChange={changeFilters} />
-                  </div>
-                )}
-              </>
+              </aside>
             )}
 
-            {/* ── Results ─────────────────────────────────────────── */}
-            {showSkeleton ? (
-              <PageLoadingState count={6} variant={view === 'grid' ? 'card' : 'list'} />
-            ) : tooShort ? (
-              <div className="py-12 text-center">
-                <h2 className="mb-2 text-title font-bold">
-                  {t('search.keepTyping', 'Keep typing')}
-                </h2>
-                <p className="text-muted-foreground">
-                  {t('search.minChars', 'Enter at least 2 characters to start searching.')}
-                </p>
-              </div>
-            ) : isEmpty ? (
-              <ZeroState
-                query={urlQuery}
-                errorKind={errorKind}
-                error={error}
-                hasFilters={activeFilterCount > 0}
-                onRetry={() => void refetch()}
-                dymTitle={(dymHit?.title || dymHit?.name) as string | undefined}
-                onSuggest={(s) => {
-                  setDraft(s);
-                  const params = new URLSearchParams();
-                  params.set('q', s);
-                  setSearchParams(params);
-                }}
-                onAsk={openAsk}
-                // The rail is on screen from lg up; below that, open it as a sheet.
-                onAdjustFilters={() =>
-                  window.matchMedia('(min-width: 1024px)').matches
-                    ? document.querySelector<HTMLElement>('aside input, aside button')?.focus()
-                    : setFiltersOpen(true)
-                }
-                onBrowse={(p) => navigate(p)}
-              />
-            ) : showOverview ? (
-              <div
-                className={cn('flex flex-col gap-10', loading && 'opacity-60')}
-                aria-busy={loading}
-              >
-                {overview.groups.map((group) => (
-                  <section
-                    key={group.type}
-                    aria-labelledby={`sec-${group.type}`}
-                    data-testid={`search-section-${group.type}`}
-                  >
-                    <div className="mb-4 flex items-baseline justify-between gap-4">
-                      <h2 id={`sec-${group.type}`} className="text-headline">
-                        {scopeLabel(t, group.type)}
-                        <span className="ml-2 text-15 font-normal tabular-nums text-muted-foreground">
-                          {group.total.toLocaleString()}
-                        </span>
-                      </h2>
-                      {group.total > group.hits.length && (
-                        <button
-                          type="button"
-                          className="shrink-0 rounded-badge text-sm font-bold underline underline-offset-2"
-                          onClick={() => changeScope(group.type)}
-                        >
-                          {t('search.seeAll', {
-                            defaultValue: 'See all {{count, number}}',
-                            count: group.total,
-                          })}
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-4">
-                      {group.hits.map((r, i) => (
-                        <ResultCard
-                          key={`${r.type}-${r.objectID}`}
-                          result={r}
-                          view="list"
-                          query={query}
-                          onActivate={() =>
-                            trackClick({ type: r.type, id: r.objectID }, 'search', {
-                              query,
-                              view: 'overview',
-                              section: group.type,
-                              position: i,
-                            })
-                          }
-                          onTagClick={refineByTag}
-                          activeTags={filters.tags}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ))}
-                {overview.failedTypes.length > 0 && (
-                  <p
-                    role="status"
-                    className="text-sm text-muted-foreground"
-                    data-testid="search-overview-partial"
-                  >
-                    {t('search.someSectionsFailed', {
-                      defaultValue: 'These did not load: {{types}}.',
-                      types: overview.failedTypes.map((type) => scopeLabel(t, type)).join(', '),
-                    })}{' '}
-                    <button
-                      type="button"
-                      className="font-bold underline"
-                      onClick={() => void overview.refetch()}
+            <main className="min-w-0">
+              {browsing && (
+                <>
+                  {/* ── Toolbar ─────────────────────────────────────── */}
+                  <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p
+                      id="search-count"
+                      className="basis-full text-15 font-bold tabular-nums sm:mr-auto sm:basis-auto"
                     >
-                      {t('search.retry', 'Retry')}
-                    </button>
-                  </p>
-                )}
-              </div>
-            ) : view === 'calendar' ? (
-              <div className={cn(loading && 'opacity-60')} aria-busy={loading}>
-                <SearchCalendarView results={results} query={query} onActivate={trackResultClick} />
-              </div>
-            ) : (
-              <div
-                className={cn(mapView && 'grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]')}
-              >
-                {/* In map view the list steps aside below xl and sits beside the map above it. */}
-                <div
-                  className={cn(
-                    'transition-opacity',
-                    loading && 'opacity-60',
-                    mapView && 'hidden xl:block',
+                      {countLine}
+                    </p>
+                    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-none [&::-webkit-scrollbar]:hidden">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 gap-2 lg:hidden"
+                        onClick={() => setFiltersOpen(true)}
+                      >
+                        <Filter className="h-4 w-4" />
+                        {t('search.filters', 'Filters')}
+                        {activeFilterCount > 0 && (
+                          <span className="tabular-nums">· {activeFilterCount}</span>
+                        )}
+                      </Button>
+                      {!showOverview && (
+                        <Select value={sortId} onValueChange={changeSort}>
+                          <SelectTrigger
+                            className="h-9 w-auto shrink-0 gap-2"
+                            aria-label={t('search.sortBy', 'Sort')}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="z-50">
+                            {availableSorts.map((s) => {
+                              const meta = SORT_META[s];
+                              const publication =
+                                activeScope === 'news' || activeScope === 'milestone';
+                              const label =
+                                publication && s === 'date_asc'
+                                  ? t('search.sort.oldestFirst', 'Oldest first')
+                                  : publication && s === 'date_desc'
+                                    ? t('search.sort.newestFirst', 'Newest first')
+                                    : t(meta.labelKey, meta.label);
+                              return (
+                                <SelectItem key={s} value={s}>
+                                  {label}
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      {config.filters.includes('geo') && !geoActive && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="shrink-0 gap-2"
+                          onClick={nearMe}
+                          disabled={geo === 'locating'}
+                          aria-label={t('search.nearMe', 'Near me')}
+                          title={t('search.nearMe', 'Near me')}
+                        >
+                          {geo === 'locating' ? (
+                            <TrackLoader size={16} />
+                          ) : (
+                            <Navigation className="h-4 w-4" />
+                          )}
+                          <span className="hidden xl:inline">{t('search.nearMe', 'Near me')}</span>
+                        </Button>
+                      )}
+                      {geo === 'denied' && (
+                        <span role="status" className="shrink-0 text-xs text-muted-foreground">
+                          {t(
+                            'search.locationDenied',
+                            'Location is off. Pick a city in the filters instead.',
+                          )}
+                        </span>
+                      )}
+
+                      <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
+                        {!showOverview && config.views.length > 1 && (
+                          <div
+                            role="group"
+                            aria-label={t('search.view', 'Result view')}
+                            className="flex rounded-element bg-muted p-0.5"
+                          >
+                            {config.views.map((v) => {
+                              const meta = VIEW_META[v];
+                              const Icon = meta.Icon;
+                              const on = view === v;
+                              return (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  aria-pressed={on}
+                                  aria-label={t(meta.labelKey, meta.label)}
+                                  onClick={() =>
+                                    commit(filters, sortId, v === config.defaultView ? null : v)
+                                  }
+                                  className={cn(
+                                    'grid min-h-8 min-w-8 place-items-center rounded-badge',
+                                    on
+                                      ? 'bg-foreground text-background'
+                                      : 'text-muted-foreground hover:text-foreground',
+                                  )}
+                                >
+                                  <Icon className="h-4 w-4" />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <SavedSearchesMenu
+                          currentQueryString={searchParams.toString()}
+                          suggestedName={urlQuery}
+                          onLoad={(qs) => setSearchParams(new URLSearchParams(qs))}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={openAsk}
+                          className="gap-2"
+                          aria-label={t('search.ask.title', 'Ask the guide')}
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          <span className="hidden sm:inline">
+                            {t('search.ask.title', 'Ask the guide')}
+                          </span>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {(activeFilterCount > 0 || (supportsPrice && prefChips.length > 0)) && (
+                    <div className="mb-4 flex min-w-0 flex-col gap-2">
+                      {supportsPrice && (
+                        <PreferenceChips
+                          chips={prefChips}
+                          onToggle={togglePrefChip}
+                          onForget={forgetPrefChip}
+                        />
+                      )}
+                      <ActiveFilterChips filters={filters} onFiltersChange={changeFilters} />
+                    </div>
                   )}
+                </>
+              )}
+
+              {hasQuery && activeScope === null && <MemberMatches query={urlQuery} />}
+
+              {/* ── Results ─────────────────────────────────────────── */}
+              {showSkeleton ? (
+                <PageLoadingState count={6} variant={view === 'grid' ? 'card' : 'list'} />
+              ) : tooShort ? (
+                <div className="py-12 text-center">
+                  <h2 className="mb-2 text-title font-bold">
+                    {t('search.keepTyping', 'Keep typing')}
+                  </h2>
+                  <p className="text-muted-foreground">
+                    {t('search.minChars', 'Enter at least 2 characters to start searching.')}
+                  </p>
+                </div>
+              ) : isEmpty ? (
+                <ZeroState
+                  query={urlQuery}
+                  errorKind={errorKind}
+                  error={error}
+                  hasFilters={activeFilterCount > 0}
+                  onRetry={() => void refetch()}
+                  dymTitle={(dymHit?.title || dymHit?.name) as string | undefined}
+                  onSuggest={(s) => {
+                    setDraft(s);
+                    const params = new URLSearchParams();
+                    params.set('q', s);
+                    setSearchParams(params);
+                  }}
+                  onAsk={openAsk}
+                  // The rail is on screen from lg up; below that, open it as a sheet.
+                  onAdjustFilters={() =>
+                    window.matchMedia('(min-width: 1024px)').matches
+                      ? document.querySelector<HTMLElement>('aside input, aside button')?.focus()
+                      : setFiltersOpen(true)
+                  }
+                  onBrowse={(p) => navigate(p)}
+                />
+              ) : showOverview ? (
+                <div
+                  className={cn('flex flex-col gap-10', loading && 'opacity-60')}
                   aria-busy={loading}
                 >
-                  <VirtualizedGrid
-                    items={results}
-                    columns={view === 'grid' ? gridColumns : 1}
-                    rowClassName={
-                      view === 'grid'
-                        ? 'grid grid-cols-1 gap-4 pb-4 md:grid-cols-2 xl:grid-cols-3'
-                        : 'flex flex-col gap-4 pb-4'
-                    }
-                    estimateRowHeight={view === 'grid' ? 400 : 150}
-                    itemKey={(r) => `${r.type}-${r.objectID}`}
-                    renderItem={(r) => (
-                      <ResultCard
-                        result={r}
-                        view={view === 'grid' ? 'grid' : 'list'}
-                        query={query}
-                        onActivate={trackResultClick}
-                        onTagClick={refineByTag}
-                        activeTags={filters.tags}
-                        selected={selectedPoint === searchPointId(r)}
-                      />
-                    )}
-                  />
-                  {errorKind && results.length > 0 && (
-                    <div role="alert" className="flex flex-wrap items-center gap-4 py-4">
-                      <p>{error ?? t('search.error', 'Something went wrong')}</p>
-                      <Button variant="outline" onClick={() => void refetch()}>
+                  {overview.groups.map((group) => (
+                    <section
+                      key={group.type}
+                      aria-labelledby={`sec-${group.type}`}
+                      data-testid={`search-section-${group.type}`}
+                    >
+                      <div className="mb-4 flex items-baseline justify-between gap-4">
+                        <h2 id={`sec-${group.type}`} className="text-headline">
+                          {scopeLabel(t, group.type)}
+                          <span className="ml-2 text-15 font-normal tabular-nums text-muted-foreground">
+                            {group.total.toLocaleString()}
+                          </span>
+                        </h2>
+                        {group.total > group.hits.length && (
+                          <button
+                            type="button"
+                            className="shrink-0 rounded-badge text-sm font-bold underline underline-offset-2"
+                            onClick={() => changeScope(group.type)}
+                          >
+                            {t('search.seeAll', {
+                              defaultValue: 'See all {{count, number}}',
+                              count: group.total,
+                            })}
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-4">
+                        {group.hits.map((r, i) => (
+                          <ResultCard
+                            key={`${r.type}-${r.objectID}`}
+                            result={r}
+                            view="list"
+                            query={query}
+                            onActivate={() =>
+                              trackClick({ type: r.type, id: r.objectID }, 'search', {
+                                query,
+                                view: 'overview',
+                                section: group.type,
+                                position: i,
+                              })
+                            }
+                            onTagClick={refineByTag}
+                            activeTags={filters.tags}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                  {overview.failedTypes.length > 0 && (
+                    <p
+                      role="status"
+                      className="text-sm text-muted-foreground"
+                      data-testid="search-overview-partial"
+                    >
+                      {t('search.someSectionsFailed', {
+                        defaultValue: 'These did not load: {{types}}.',
+                        types: overview.failedTypes.map((type) => scopeLabel(t, type)).join(', '),
+                      })}{' '}
+                      <button
+                        type="button"
+                        className="font-bold underline"
+                        onClick={() => void overview.refetch()}
+                      >
                         {t('search.retry', 'Retry')}
-                      </Button>
-                    </div>
+                      </button>
+                    </p>
                   )}
-                  <LoadMore
-                    hasMore={hasMore}
-                    loading={flat.loading}
-                    onLoadMore={() => setPage((p) => p + 1)}
-                    resetKey={resultsKey}
+                </div>
+              ) : view === 'calendar' ? (
+                <div className={cn(loading && 'opacity-60')} aria-busy={loading}>
+                  <SearchCalendarView
+                    results={results}
+                    query={query}
+                    onActivate={trackResultClick}
                   />
                 </div>
-                {mapView && (
-                  <div>
-                    <div
-                      ref={scrollToMobileMap}
-                      data-search-map
-                      className="h-[70dvh] overflow-hidden rounded-container shadow-soft md:sticky md:top-24 xl:h-[calc(100dvh-8rem)]"
-                    >
-                      <ResultsMapView
-                        key={resultsKey}
-                        results={results}
-                        height="100%"
-                        selectedId={selectedPoint}
-                        onSelectedIdChange={selectPoint}
-                        onSearchArea={(a) =>
-                          commit({
-                            ...filters,
-                            location: undefined,
-                            lat: +a.lat.toFixed(4),
-                            lng: +a.lng.toFixed(4),
-                            radius: a.radiusKm,
-                          })
-                        }
-                      />
-                    </div>
-                    <div data-inline-contribution className="mt-2 flex justify-end md:hidden">
-                      <FeedbackButton inline />
-                    </div>
+              ) : (
+                <div
+                  className={cn(mapView && 'grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]')}
+                >
+                  {/* In map view the list steps aside below xl and sits beside the map above it. */}
+                  <div
+                    className={cn(
+                      'transition-opacity',
+                      loading && 'opacity-60',
+                      mapView && 'hidden xl:block',
+                    )}
+                    aria-busy={loading}
+                  >
+                    <VirtualizedGrid
+                      items={results}
+                      columns={view === 'grid' ? gridColumns : 1}
+                      rowClassName={
+                        view === 'grid'
+                          ? 'grid grid-cols-1 gap-4 pb-4 md:grid-cols-2 xl:grid-cols-3'
+                          : 'flex flex-col gap-4 pb-4'
+                      }
+                      estimateRowHeight={view === 'grid' ? 400 : 150}
+                      itemKey={(r) => `${r.type}-${r.objectID}`}
+                      renderItem={(r) => (
+                        <ResultCard
+                          result={r}
+                          view={view === 'grid' ? 'grid' : 'list'}
+                          query={query}
+                          onActivate={trackResultClick}
+                          onTagClick={refineByTag}
+                          activeTags={filters.tags}
+                          selected={selectedPoint === searchPointId(r)}
+                        />
+                      )}
+                    />
+                    {errorKind && results.length > 0 && (
+                      <div role="alert" className="flex flex-wrap items-center gap-4 py-4">
+                        <p>{error ?? t('search.error', 'Something went wrong')}</p>
+                        <Button variant="outline" onClick={() => void refetch()}>
+                          {t('search.retry', 'Retry')}
+                        </Button>
+                      </div>
+                    )}
+                    <LoadMore
+                      hasMore={hasMore}
+                      loading={flat.loading}
+                      onLoadMore={() => setPage((p) => p + 1)}
+                      resetKey={resultsKey}
+                    />
                   </div>
-                )}
-              </div>
-            )}
-          </main>
-        </div>
+                  {mapView && (
+                    <div>
+                      <div
+                        ref={scrollToMobileMap}
+                        data-search-map
+                        className="h-[70dvh] overflow-hidden rounded-container shadow-soft md:sticky md:top-24 xl:h-[calc(100dvh-8rem)]"
+                      >
+                        <ResultsMapView
+                          key={resultsKey}
+                          results={results}
+                          height="100%"
+                          selectedId={selectedPoint}
+                          onSelectedIdChange={selectPoint}
+                          onSearchArea={(a) =>
+                            commit({
+                              ...filters,
+                              location: undefined,
+                              lat: +a.lat.toFixed(4),
+                              lng: +a.lng.toFixed(4),
+                              radius: a.radiusKm,
+                            })
+                          }
+                        />
+                      </div>
+                      <div data-inline-contribution className="mt-2 flex justify-end md:hidden">
+                        <FeedbackButton inline />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </main>
+          </div>
+        )}
       </PageContainer>
 
       <BackToTopButton />

@@ -1,0 +1,8 @@
+{
+  "name": "queer-guide-event-lifecycle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/index.test.ts"
+  }
+}

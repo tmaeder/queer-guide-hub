@@ -469,7 +469,9 @@
     "share": "分享",
     "showMore": "显示更多",
     "saving": "正在保存",
-    "filters": "筛选"
+    "filters": "筛选",
+    "stepOf": "第 {{n}} 步，共 {{total}} 步",
+    "notSet": "未设置"
   },
   "navigation": {
     "home": "首页",
@@ -1583,7 +1585,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "出生日期"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1608,7 +1611,10 @@
       "emailNotConfirmed": "登录前请先确认你的邮箱。",
       "alreadyRegistered": "此邮箱已注册账户，请尝试登录。",
       "oauthFailed": "登录失败，请重试。",
-      "unexpected": "发生意外错误，请重试。"
+      "unexpected": "发生意外错误，请重试。",
+      "dobRequired": "请输入你的出生日期",
+      "dobInvalid": "请输入有效的出生日期",
+      "under18": "你必须年满 18 岁才能加入 Queer Guide。"
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -1663,7 +1669,8 @@
       "passkeyWhy": "无需记忆，也不会泄露。",
       "usePassword": "改用密码",
       "passkeyAfter": "你将在下一个页面添加通行密钥。",
-      "benefits": "收藏场所和活动，规划旅行，将心仪之选汇集一处。账户免费。"
+      "benefits": "收藏场所和活动，规划旅行，将心仪之选汇集一处。账户免费。",
+      "dobHint": "Queer Guide 仅面向成年人。你的出生日期不会显示在个人资料中。"
     },
     "pronouns": {
       "she/her": "she/her",
@@ -1770,8 +1777,19 @@
     "continue": "Continue to Queer Guide",
     "skip": "Skip for now",
     "steps": {
-      "profile": "[ZH] Your handle",
-      "profileDesc": "[ZH] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "你的用户名",
+      "profileDesc": "[ZH] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "选择用户名并添加照片，或保留我们为你分配的。",
+      "identity": "身份",
+      "identityDesc": "性别、取向和旗帜。想分享什么都可以；谁能看到由你决定。",
+      "body": "身体与简介",
+      "bodyDesc": "个人资料的可选信息。",
+      "dating": "约会与 18+",
+      "datingDesc": "开启约会和亲密功能，或保持关闭。",
+      "passkey": "安全登录",
+      "passkeyDesc": "设置通行密钥，无需密码即可更快登录。",
+      "vibes": "你的氛围",
+      "vibesDesc": "你在找的东西，搜索会优先显示。"
     },
     "profileBlurb": "选择你的用户名和头像。我们已为你推荐了一个用户名和头像。",
     "passkeyFallback": "改为设置密码",
@@ -1779,7 +1797,36 @@
     "passkeyRequiredBlurb": "这是你登录新账户的方式，只需几秒钟。",
     "passkeyWhy1": "用面容、指纹或设备 PIN 解锁",
     "passkeyWhy2": "无需记忆，无法被钓鱼或泄露",
-    "passkeyWhy3": "通过密码管理器在你的设备间同步"
+    "passkeyWhy3": "通过密码管理器在你的设备间同步",
+    "detailSaveFailed": "未保存",
+    "finish": "进入 Queer Guide",
+    "next": "继续",
+    "profilePhotoBlurb": "选择用户名并添加头像照片。在此之前，你会保留我们挑选的头像。",
+    "identityTitle": "你如何认同自己？",
+    "bodyTitle": "关于你的身体",
+    "datingTitle": "使用约会功能？",
+    "identityBlurb": "你如何描述自己。想答哪些就答哪些；所有字段都是可选的，谁能看到由你决定。",
+    "bodyBlurb": "可选。除非你开启“在我的资料中显示”，否则仅自己可见。",
+    "datingBlurb": "默认关闭。开启后会向同样开启的其他成员展示；你可以随时关闭。",
+    "moreInSettings": "更多问题在",
+    "settingsLink": "设置",
+    "vibesTitle": "你喜欢什么？",
+    "vibesBlurb": "选几个吧。搜索和推荐会优先显示它们。点击即保存。",
+    "vibesMore": "家乡城市和语言在",
+    "tierVisitor": "访客",
+    "tierVisitorTaglineProgress": "你从访客开始。完善资料并参与贡献，即可成为探索者、居民和守护者。",
+    "search": {
+      "title": "个性化你的搜索",
+      "progress": "第 {{n}} 步，共 {{total}} 步",
+      "skip": "跳过",
+      "vibes": "选择最多 5 个描述你平时在找什么的氛围。",
+      "next": "下一步",
+      "city": "你的家乡城市是？",
+      "back": "返回",
+      "languages": "要用哪些语言搜索？",
+      "saving": "正在保存…",
+      "finish": "完成"
+    }
   },
   "events": {
     "title": "活动",

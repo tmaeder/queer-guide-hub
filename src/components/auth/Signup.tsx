@@ -15,19 +15,30 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useTurnstile } from '@/hooks/useTurnstile';
 import { useSignupFunnel } from '@/hooks/useSignupFunnel';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { OAuthButtons } from './OAuthButtons';
+import { OAUTH_ENABLED, OAuthButtons } from './OAuthButtons';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
+import { ageFromDob } from '@/lib/intimate/ageBand';
 
 interface Props {
   onBack: () => void;
   /** Where to send the user after onboarding, forwarded from ?redirect=. */
   redirectTo?: string;
+  /** Called right before signUp, so Auth can tell the new session from an old one. */
+  onSubmitStart?: () => void;
 }
 
 const MIN_PASSWORD_LEN = 8;
 
 const STEPS = ['email', 'password', 'confirm'] as const;
 type Step = (typeof STEPS)[number];
+const MIN_AGE = 18;
+
+/** The latest date of birth that is 18 today, as YYYY-MM-DD (the date input's max). */
+function latestAdultDob(now = new Date()) {
+  const d = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 const STEP_FIELD: Record<Step, 'email' | 'password' | 'consent'> = {
   email: 'email',
   password: 'password',
@@ -48,7 +59,7 @@ const STEP_FIELD: Record<Step, 'email' | 'password' | 'consent'> = {
  * already notified to onAuthStateChange — the old EmailVerificationScreen was
  * unreachable by construction and the user was simply bounced to "/".
  */
-export default function Signup({ onBack, redirectTo }: Props) {
+export default function Signup({ onBack, redirectTo, onSubmitStart }: Props) {
   const { t } = useTranslation();
   const navigate = useLocalizedNavigate();
   const { signUp } = useAuth();
@@ -86,6 +97,15 @@ export default function Signup({ onBack, redirectTo }: Props) {
         n: MIN_PASSWORD_LEN,
       }),
     ),
+    dateOfBirth: z
+      .string()
+      .min(1, t('auth.errors.dobRequired', 'Enter your date of birth'))
+      .refine((v) => ageFromDob(v) !== null && ageFromDob(v)! <= 120, {
+        message: t('auth.errors.dobInvalid', 'Enter a valid date of birth'),
+      })
+      .refine((v) => (ageFromDob(v) ?? 0) >= MIN_AGE, {
+        message: t('auth.errors.under18', 'You must be 18 or older to join Queer Guide.'),
+      }),
     consent: z.literal(true, {
       message: t(
         'auth.errors.consentRequired',
@@ -94,9 +114,15 @@ export default function Signup({ onBack, redirectTo }: Props) {
     }),
   });
 
-  const [values, setValues] = useState<{ email: string; password: string; consent: boolean }>({
+  const [values, setValues] = useState<{
+    email: string;
+    password: string;
+    dateOfBirth: string;
+    consent: boolean;
+  }>({
     email: '',
     password: '',
+    dateOfBirth: '',
     consent: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,6 +177,7 @@ export default function Signup({ onBack, redirectTo }: Props) {
 
     setSubmitError(null);
     const now = new Date().toISOString();
+    onSubmitStart?.();
     // Only the consent timestamps. display_name is derived by the trigger
     // (passing an email-derived one makes it look deliberate), username and
     // avatar are minted there too, and signup_provider comes from
@@ -162,6 +189,7 @@ export default function Signup({ onBack, redirectTo }: Props) {
         terms_accepted_at: now,
         privacy_accepted_at: now,
         age_confirmed_at: now,
+        date_of_birth: values.dateOfBirth,
       },
       captchaToken ?? undefined,
     );
@@ -213,7 +241,11 @@ export default function Signup({ onBack, redirectTo }: Props) {
 
   const step = STEPS[stepIndex];
   const stepField = STEP_FIELD[step];
-  const stepError = errors[stepField] ?? submitError ?? null;
+  // The confirm step holds two fields: date of birth first, then consent.
+  const stepError =
+    (step === 'confirm' ? (errors.dateOfBirth ?? errors.consent) : errors[stepField]) ??
+    submitError ??
+    null;
 
   // Validate only the current step's field, then move on. The final step
   // submits through handleFormSubmit, which re-checks everything.
@@ -317,7 +349,7 @@ export default function Signup({ onBack, redirectTo }: Props) {
 
       <CardContent>
         <div className="flex flex-col gap-6">
-          {step === 'email' && (
+          {OAUTH_ENABLED && step === 'email' && (
             <>
               <OAuthButtons onError={setSubmitError} />
               <div className="flex items-center gap-4" role="separator">
@@ -463,6 +495,31 @@ export default function Signup({ onBack, redirectTo }: Props) {
                   >
                     {t('auth.signup.change', 'Change')}
                   </Button>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="signup-dob">
+                    {t('auth.fields.dateOfBirth', 'Date of birth')}
+                  </Label>
+                  <Input
+                    id="signup-dob"
+                    name="bday"
+                    type="date"
+                    autoComplete="bday"
+                    max={latestAdultDob()}
+                    min="1900-01-01"
+                    required
+                    disabled={isSubmitting}
+                    aria-invalid={!!errors.dateOfBirth}
+                    aria-describedby="signup-dob-hint"
+                    value={values.dateOfBirth}
+                    onChange={(e) => update({ dateOfBirth: e.target.value })}
+                  />
+                  <p id="signup-dob-hint" className="text-13 text-muted-foreground">
+                    {t(
+                      'auth.signup.dobHint',
+                      'Queer Guide is for adults. Your date of birth is not shown on your profile.',
+                    )}
+                  </p>
                 </div>
                 <Label className="flex items-start gap-4 rounded-element bg-muted p-4 text-13 font-normal leading-relaxed text-muted-foreground">
                   <Checkbox

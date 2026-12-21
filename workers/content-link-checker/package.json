@@ -1,0 +1,11 @@
+{
+  "name": "queer-guide-content-link-checker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/probe.test.ts"
+  },
+  "dependencies": {
+    "robots-parser": "3.1.2"
+  }
+}

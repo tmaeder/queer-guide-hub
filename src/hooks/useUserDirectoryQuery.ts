@@ -34,6 +34,8 @@ export interface UserFilters {
   genderIdentity: string;
   isVerified: boolean;
   isBusiness: boolean;
+  /** Only members whose profile photo shows a face (the on-device check's result). */
+  facePhotoOnly: boolean;
   sortBy: 'newest' | 'oldest' | 'alphabetical' | 'match';
 }
 
@@ -47,6 +49,7 @@ export const defaultUserFilters: UserFilters = {
   genderIdentity: 'all',
   isVerified: false,
   isBusiness: false,
+  facePhotoOnly: false,
   sortBy: 'newest',
 };
 
@@ -91,6 +94,8 @@ export const commonInterests = [
 
 interface UseUserDirectoryQueryArgs {
   filters: UserFilters;
+  /** Defaults to true. */
+  enabled?: boolean;
 }
 
 export const PROFILE_PAGE_SIZE = 60;
@@ -118,10 +123,11 @@ export const ANON_DIRECTORY_COLS =
 export const AUTHED_DIRECTORY_COLS =
   'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity, interests';
 
-export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
+export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['user-directory', filters, user?.id],
+    enabled,
     queryFn: async () => {
       // postgrest-js parses the select list at the TYPE level, and it cannot parse a
       // *union* of two literals — passing `user ? AUTHED : ANON` directly degrades the
@@ -178,6 +184,13 @@ export function useUserDirectoryQuery({ filters }: UseUserDirectoryQueryArgs) {
 
       if (filters.isVerified) {
         query = query.eq('verified_identity', true);
+      }
+
+      // The photo check writes `qg-face=1` into the avatar URL's fragment when
+      // it finds a face (src/lib/avatarLabels.ts). Photos uploaded before the
+      // check existed carry no result and are left out by this filter.
+      if (filters.facePhotoOnly) {
+        query = query.like('avatar_url', '%qg-face=1%');
       }
 
       switch (filters.sortBy) {

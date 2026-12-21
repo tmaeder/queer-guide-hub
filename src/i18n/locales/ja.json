@@ -469,7 +469,9 @@
     "share": "共有",
     "showMore": "もっと見る",
     "saving": "保存中",
-    "filters": "フィルター"
+    "filters": "フィルター",
+    "stepOf": "ステップ {{n}}/{{total}}",
+    "notSet": "未設定"
   },
   "navigation": {
     "home": "ホーム",
@@ -1583,7 +1585,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "生年月日"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1608,7 +1611,10 @@
       "emailNotConfirmed": "ログインする前にメールアドレスを確認してください。",
       "alreadyRegistered": "このメールアドレスのアカウントは既に存在します。ログインしてみてください。",
       "oauthFailed": "ログインに失敗しました。もう一度お試しください。",
-      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。",
+      "dobRequired": "生年月日を入力してください",
+      "dobInvalid": "正しい生年月日を入力してください",
+      "under18": "Queer Guide に参加するには18歳以上である必要があります。"
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -1663,7 +1669,8 @@
       "passkeyWhy": "覚えるものも、漏れるものもありません。",
       "usePassword": "代わりにパスワードを使う",
       "passkeyAfter": "パスキーは次の画面で追加します。",
-      "benefits": "場所やイベントを保存し、旅行を計画して、お気に入りをまとめられます。アカウントは無料です。"
+      "benefits": "場所やイベントを保存し、旅行を計画して、お気に入りをまとめられます。アカウントは無料です。",
+      "dobHint": "Queer Guide は成人向けです。生年月日はプロフィールに表示されません。"
     },
     "pronouns": {
       "she/her": "she/her",
@@ -1770,8 +1777,19 @@
     "continue": "Continue to Queer Guide",
     "skip": "Skip for now",
     "steps": {
-      "profile": "[JA] Your handle",
-      "profileDesc": "[JA] Pick a username and avatar, or keep the ones we assigned."
+      "profile": "ユーザー名",
+      "profileDesc": "[JA] Pick a username and avatar, or keep the ones we assigned.",
+      "profilePhotoDesc": "ユーザー名を選んで写真を追加するか、割り当てられたものをそのまま使えます。",
+      "identity": "アイデンティティ",
+      "identityDesc": "ジェンダー、指向、フラッグ。好きなことだけ共有でき、誰に見せるかはあなたが決めます。",
+      "body": "体とプロフィール",
+      "bodyDesc": "プロフィール用の任意の情報です。",
+      "dating": "出会いと18+",
+      "datingDesc": "出会い機能と親密な機能をオンにするか、オフのままにできます。",
+      "passkey": "安全なログイン",
+      "passkeyDesc": "パスキーを設定すると、パスワードなしでより速くログインできます。",
+      "vibes": "あなたのバイブス",
+      "vibesDesc": "探しているものを、検索で優先して表示します。"
     },
     "profileBlurb": "ユーザー名と画像を選んでください。最初のハンドルとアバターは提案済みです。",
     "passkeyFallback": "代わりにパスワードを設定",
@@ -1779,7 +1797,36 @@
     "passkeyRequiredBlurb": "新しいアカウントへのサインイン方法です。数秒で完了します。",
     "passkeyWhy1": "顔、指紋、またはデバイスのPINでロック解除",
     "passkeyWhy2": "覚えるものも、盗まれたり漏れたりするものもありません",
-    "passkeyWhy3": "パスワードマネージャーでデバイス間に同期されます"
+    "passkeyWhy3": "パスワードマネージャーでデバイス間に同期されます",
+    "detailSaveFailed": "保存されませんでした",
+    "finish": "Queer Guide をはじめる",
+    "next": "続ける",
+    "profilePhotoBlurb": "ユーザー名を選んでプロフィール写真を追加しましょう。追加するまでは、こちらで選んだアバターが使われます。",
+    "identityTitle": "あなたのアイデンティティは？",
+    "bodyTitle": "あなたの体について",
+    "datingTitle": "出会い機能を使いますか？",
+    "identityBlurb": "あなた自身の表し方です。答えたい項目だけ回答できます。すべて任意で、誰に見せるかはあなたが決めます。",
+    "bodyBlurb": "任意です。「プロフィールに表示」をオンにしない限り非公開です。",
+    "datingBlurb": "初期設定はオフです。オンにすると、同じくオンにした他のメンバーに表示されます。いつでもオフにできます。",
+    "moreInSettings": "ほかの質問は次の場所にあります：",
+    "settingsLink": "設定",
+    "vibesTitle": "どんなものが好き？",
+    "vibesBlurb": "いくつか選んでください。検索とおすすめで優先して表示します。タップすると保存されます。",
+    "vibesMore": "地元の都市と言語は次の場所にあります：",
+    "tierVisitor": "ビジター",
+    "tierVisitorTaglineProgress": "最初はビジターです。プロフィールを完成させて貢献すると、エクスプローラー、レジデント、ガーディアンになれます。",
+    "search": {
+      "title": "検索をカスタマイズ",
+      "progress": "ステップ {{n}}/{{total}}",
+      "skip": "スキップ",
+      "vibes": "よく探すものを表すバイブスを5つまで選んでください。",
+      "next": "次へ",
+      "city": "地元の都市はどこですか？",
+      "back": "戻る",
+      "languages": "どの言語で検索しますか？",
+      "saving": "保存中…",
+      "finish": "完了"
+    }
   },
   "events": {
     "title": "イベント",
