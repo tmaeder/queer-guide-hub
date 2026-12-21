@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { useTranslation } from 'react-i18next';
-import { VIBES, vibeLabel } from '@/lib/searchVibes';
+import { VIBES, vibeIcon, vibeLabel } from '@/lib/searchVibes';
 import type { Profile } from '@/hooks/useProfile';
 
 function asList(value: unknown): string[] {
@@ -72,6 +72,7 @@ export function VibesEditor({
               <ToggleChip
                 key={v}
                 pressed={currentVibes.includes(v)}
+                icon={vibeIcon(v)}
                 onPressedChange={() => {
                   const next = toggle(currentVibes, v);
                   setVibes(next);

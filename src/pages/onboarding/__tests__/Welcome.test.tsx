@@ -59,8 +59,11 @@ vi.mock('@/components/auth/UsernameSelector', () => ({
     <div data-testid="username-selector">{value}</div>
   ),
 }));
-vi.mock('@/components/profile/AvatarQuickPick', () => ({
-  AvatarQuickPick: () => <div data-testid="avatar-pick" />,
+vi.mock('@/components/profile/AvatarChooser', () => ({
+  AvatarChooser: () => <div data-testid="avatar-pick" />,
+}));
+vi.mock('@/components/profile/ProfileEditor', () => ({
+  default: ({ section }: { section: string }) => <div data-testid={`editor-${section}`} />,
 }));
 
 import Welcome from '../Welcome';
@@ -97,7 +100,13 @@ describe('Welcome — finishing', () => {
     // It used to navigate away mid-flow: onboarding_completed_at was never
     // stamped and the destination was dropped for "/".
     renderAt('/onboarding/welcome?redirect=%2Ftravel');
-    fireEvent.click(screen.getByTestId('next')); // profile -> passkey
+    fireEvent.click(screen.getByTestId('next')); // profile -> identity
+    await screen.findByTestId('editor-identity');
+    fireEvent.click(screen.getByTestId('skip')); // identity -> body (skip = this step only)
+    await screen.findByTestId('editor-body');
+    fireEvent.click(screen.getByTestId('next')); // body -> dating
+    await screen.findByTestId('editor-dating');
+    fireEvent.click(screen.getByTestId('next')); // dating -> passkey
     fireEvent.click(await screen.findByTestId('next')); // passkey -> personalize
     fireEvent.click(await screen.findByText('Open personalization'));
 
