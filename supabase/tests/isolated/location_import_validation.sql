@@ -28,6 +28,7 @@ declare
   questionable uuid := gen_random_uuid();
   legacy uuid := gen_random_uuid();
   review record;
+  findings jsonb;
 begin
   assert api_private.repair_import_text('SoirÃ©e FPÃ–')='Soirée FPÖ';
   assert api_private.repair_import_text('Zürich')='Zürich';
@@ -56,6 +57,14 @@ begin
 
   insert into public.event_sources values (ordinary,'https://source.example/event'),(duplicate,'https://source.example/event?utm_source=x');
   assert exists(select 1 from public.content_import_findings where entity_id=duplicate and candidate_id=ordinary);
+
+  select jsonb_agg(to_jsonb(r)) into findings
+  from public.preview_historical_import_findings('events') r where r.issue<>'cursor';
+  assert jsonb_array_length(findings)=3;
+  delete from public.content_import_findings;
+  assert public.apply_historical_import_findings('events',findings)=0;
+  assert public.apply_historical_import_findings('events',findings,true)=3;
+  assert public.apply_historical_import_findings('events',findings,true)=0;
 
   alter table public.venues disable trigger a1_location_content_validation;
   insert into public.venues values (legacy,'SoirÃ©e',null,null);

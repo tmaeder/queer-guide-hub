@@ -148,36 +148,47 @@ revoke all on function api_private.flag_location_event_relevance() from public,a
 create trigger z_location_event_relevance after insert or update of title,description,ticket_url,website
   on public.events for each row execute function api_private.flag_location_event_relevance();
 
-create function api_private.flag_location_source_duplicate()
-returns trigger language plpgsql security definer set search_path='' as $$
-declare
-  current_id uuid;
-  other_id uuid;
-  content_table text;
-  url text := public.strip_content_url_tracking(new.source_url);
+create function api_private.location_merge_candidate(p_table text,p_id uuid,p_url text)
+returns uuid language plpgsql stable set search_path='' as $$
+declare other_id uuid;
 begin
-  if nullif(url,'') is null then return null; end if;
-  if tg_table_name='event_sources' then
-    current_id := new.event_id;
-    content_table := 'events';
+  if nullif(p_url,'') is null then return null; end if;
+  if p_table='events' then
     select other.id into other_id from public.events e
-    join public.event_sources s on s.source_url is not null and public.strip_content_url_tracking(s.source_url)=url and s.event_id<>e.id
+    join public.event_sources s on s.source_url is not null and public.strip_content_url_tracking(s.source_url)=p_url and s.event_id<>e.id
     join public.events other on other.id=s.event_id
-    where e.id=current_id and other.duplicate_of_id is null and other.start_date=e.start_date
+    where e.id=p_id and other.duplicate_of_id is null and other.start_date=e.start_date
       and lower(regexp_replace(btrim(other.title),'[[:space:]]+',' ','g'))
         =lower(regexp_replace(btrim(e.title),'[[:space:]]+',' ','g'))
     order by other.id limit 1;
-  else
-    current_id := new.venue_id;
-    content_table := 'venues';
+  elsif p_table='venues' then
     select other.id into other_id from public.venues v
-    join public.venue_sources s on s.source_url is not null and public.strip_content_url_tracking(s.source_url)=url and s.venue_id<>v.id
+    join public.venue_sources s on s.source_url is not null and public.strip_content_url_tracking(s.source_url)=p_url and s.venue_id<>v.id
     join public.venues other on other.id=s.venue_id
-    where v.id=current_id and other.duplicate_of_id is null
+    where v.id=p_id and other.duplicate_of_id is null
       and lower(regexp_replace(btrim(other.name),'[[:space:]]+',' ','g'))
         =lower(regexp_replace(btrim(v.name),'[[:space:]]+',' ','g'))
     order by other.id limit 1;
   end if;
+  return other_id;
+end;
+$$;
+revoke all on function api_private.location_merge_candidate(text,uuid,text) from public,anon,authenticated;
+grant execute on function api_private.location_merge_candidate(text,uuid,text) to service_role;
+
+create function api_private.flag_location_source_duplicate()
+returns trigger language plpgsql security definer set search_path='' as $$
+declare
+  content_table text := case when tg_table_name='event_sources' then 'events' else 'venues' end;
+  current_id uuid;
+  other_id uuid;
+begin
+  if tg_table_name='event_sources' then
+    current_id := new.event_id;
+  else
+    current_id := new.venue_id;
+  end if;
+  other_id := api_private.location_merge_candidate(content_table,current_id,public.strip_content_url_tracking(new.source_url));
   if other_id is not null then
     insert into public.content_import_findings(entity_table,entity_id,issue,candidate_id)
       values(content_table,current_id,'merge_suggestion',other_id)
@@ -246,3 +257,79 @@ revoke all on function public.preview_location_import_cleanup(text,uuid,integer)
   from public,anon,authenticated;
 grant execute on function public.preview_location_import_cleanup(text,uuid,integer),public.apply_location_import_cleanup(text,uuid,text,boolean)
   to service_role;
+
+create function public.preview_historical_import_findings(p_table text,p_after uuid default null,p_limit integer default 250)
+returns table(id uuid,issue text,candidate_id uuid)
+language plpgsql stable set search_path='' as $$
+declare source_table text; id_column text;
+begin
+  case p_table
+    when 'events' then source_table := 'event_sources'; id_column := 'event_id';
+    when 'venues' then source_table := 'venue_sources'; id_column := 'venue_id';
+    else raise exception 'Unknown source table';
+  end case;
+  return query execute format(
+    'with candidates as materialized (
+       select t.id from public.%1$I t where t.duplicate_of_id is null
+         and ($1 is null or t.id>$1)
+       order by t.id limit $2
+     )
+     select c.id,''merge_suggestion''::text,d.id
+     from candidates c cross join lateral (
+       select m.id from public.%2$I s
+       cross join lateral api_private.location_merge_candidate($3,c.id,public.strip_content_url_tracking(s.source_url)) m(id)
+       where s.%3$I=c.id and m.id is not null
+       order by m.id limit 1
+     ) d
+     union all
+     select c.id,''relevance_review''::text,null::uuid
+     from candidates c join public.events e on e.id=c.id and $3=''events''
+     where api_private.mainstream_event_for_review(coalesce(e.ticket_url,e.website),
+       concat_ws('' '',e.title,e.description,to_jsonb(e)->>''tags''))
+     union all
+     select c.id,''cursor''::text,null::uuid from (select id from candidates order by id desc limit 1) c
+     order by 1,2',
+    p_table,source_table,id_column)
+    using p_after,greatest(1,least(coalesce(p_limit,250),1000)),p_table;
+end;
+$$;
+
+create function public.apply_historical_import_findings(p_table text,p_rows jsonb,p_apply boolean default false)
+returns integer language plpgsql set search_path='' as $$
+declare suggested record; still_valid boolean; changed integer:=0; affected integer;
+begin
+  if p_apply is distinct from true then return 0; end if;
+  if p_table is null or p_table not in ('events','venues') then raise exception 'Unknown content table'; end if;
+  if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows)>250 then
+    raise exception 'Expected up to 250 reviewed findings';
+  end if;
+  for suggested in select * from jsonb_to_recordset(p_rows) as r(id uuid,issue text,candidate_id uuid) loop
+    if suggested.issue='relevance_review' and p_table='events' and suggested.candidate_id is null then
+      select exists(select 1 from public.events e where e.id=suggested.id and e.duplicate_of_id is null
+        and api_private.mainstream_event_for_review(coalesce(e.ticket_url,e.website),
+          concat_ws(' ',e.title,e.description,to_jsonb(e)->>'tags'))) into still_valid;
+    elsif suggested.issue='merge_suggestion' and suggested.candidate_id is not null then
+      execute format(
+        'select exists(select 1 from public.%I s where s.%I=$1 and
+          api_private.location_merge_candidate($2,$1,public.strip_content_url_tracking(s.source_url))=$3)',
+        case when p_table='events' then 'event_sources' else 'venue_sources' end,
+        case when p_table='events' then 'event_id' else 'venue_id' end)
+        into still_valid using suggested.id,p_table,suggested.candidate_id;
+    else
+      still_valid := false;
+    end if;
+    if still_valid then
+      insert into public.content_import_findings(entity_table,entity_id,issue,candidate_id)
+      values(p_table,suggested.id,suggested.issue,suggested.candidate_id)
+      on conflict(entity_table,entity_id,issue) do nothing;
+      get diagnostics affected=row_count;
+      changed:=changed+affected;
+    end if;
+  end loop;
+  return changed;
+end;
+$$;
+revoke all on function public.preview_historical_import_findings(text,uuid,integer),
+  public.apply_historical_import_findings(text,jsonb,boolean) from public,anon,authenticated;
+grant execute on function public.preview_historical_import_findings(text,uuid,integer),
+  public.apply_historical_import_findings(text,jsonb,boolean) to service_role;
