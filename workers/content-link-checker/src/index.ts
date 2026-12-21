@@ -37,7 +37,7 @@ async function db(env: Env, path: string, body?: object): Promise<Response> {
 export default {
   async scheduled(_event: unknown, env: Env) {
     if (env.LINK_CHECKS_ENABLED !== "true") return;
-    const response = await db(env, "content_link_checks_due?select=entity_type,entity_id,field&order=last_checked_at.asc.nullsfirst,entity_id,field&limit=75");
+    const response = await db(env, "rpc/next_content_link_scan", {});
     const candidates = await response.json() as LinkKey[];
     if (candidates.length) await env.LINK_QUEUE.sendBatch(candidates.map(body => ({ body })));
     console.info(JSON.stringify({ event: "content_links_queued", count: candidates.length }));

@@ -29,7 +29,7 @@ begin
 end;
 $$;
 
-\ir ../../migrations/99991797876712_venue_reclassification_links.sql
+\ir ../../migrations/99991797884786_venue_reclassification_links.sql
 
 insert into public.venues(id,name,slug,city,address) values
  ('00000000-0000-0000-0000-000000000001','Sample Pride','sample-pride','Sample','Sample'),

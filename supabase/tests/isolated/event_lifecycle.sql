@@ -44,6 +44,7 @@ returns bigint language sql as $$
 $$;
 
 \ir ../../migrations/99991797875161_event_lifecycle_reports.sql
+\ir ../../migrations/99991797884712_bound_event_lifecycle_timezone_lookup.sql
 
 insert into public.events(id,title,start_date,end_date,timezone,status,review_status) values
   ('00000000-0000-0000-0000-000000000001','Expired',now()-interval '3 days',null,'Europe/Zurich','active','approved'),
@@ -75,6 +76,15 @@ begin
   assert not has_table_privilege('anon','public.event_lifecycle_reports','select');
 end;
 $$;
+
+set local statement_timeout='3s';
+do $$
+begin
+  assert (select count(api_private.event_location_expires_at(t,null,'Europe/Zurich'))
+    from generate_series('2026-01-01'::timestamptz,'2026-12-01'::timestamptz,interval '30 minutes') t)>10000;
+end;
+$$;
+reset statement_timeout;
 
 set local role service_role;
 do $$

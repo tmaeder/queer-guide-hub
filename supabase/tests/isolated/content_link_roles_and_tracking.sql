@@ -6,19 +6,19 @@ create role service_role;
 create type public.app_role as enum ('admin');
 create function public.has_role_jwt(public.app_role) returns boolean language sql stable as $$select false$$;
 create table public.events (
-  id uuid default gen_random_uuid(),website text,ticket_url text,enrichment_status jsonb,
+  id uuid primary key default gen_random_uuid(),website text,ticket_url text,enrichment_status jsonb,
   status text default 'active',is_public boolean default true,safety_gated boolean default false,
   duplicate_of_id uuid,review_status text default 'approved'
 );
-create table public.event_sources (id uuid default gen_random_uuid(),event_id uuid,source_url text);
+create table public.event_sources (id uuid primary key default gen_random_uuid(),event_id uuid,source_url text);
 create table public.venues (
-  id uuid,website text,booking_url text,review_status text default 'approved',closed_at timestamptz,
+  id uuid primary key,website text,booking_url text,review_status text default 'approved',closed_at timestamptz,
   duplicate_of_id uuid,safety_gated boolean default false
 );
 create table public.organizations (
-  id uuid,website text,status text default 'active',duplicate_of_id uuid,safety_gated boolean default false
+  id uuid primary key,website text,status text default 'active',duplicate_of_id uuid,safety_gated boolean default false
 );
-create table public.marketplace_brands (id uuid,website text,sample_url text,organization_id uuid,publication_status text);
+create table public.marketplace_brands (id uuid primary key,website text,sample_url text,organization_id uuid,publication_status text);
 create function public.url_host(text) returns text language sql immutable as $$
   select regexp_replace(split_part(regexp_replace(lower($1),'^https?://',''), '/',1),'^www\.','')
 $$;
@@ -30,6 +30,7 @@ create function public.listing_source_kind(text) returns text language sql stabl
 $$;
 
 \ir ../../migrations/99991797875598_content_link_roles_and_tracking.sql
+\ir ../../migrations/99991797884713_bound_content_link_scan.sql
 
 insert into public.events (website,ticket_url) values
  ('https://dice.fm/show?utm_source=a&city=zurich#time',null),
@@ -69,6 +70,21 @@ begin
   assert exists(select 1 from public.events where website is null and ticket_url='https://dice.fm/show');
   update public.events set safety_gated=true where ticket_url='https://dice.fm/show';
   assert not exists(select 1 from public.content_link_targets where url='https://dice.fm/show');
+end;
+$$;
+
+insert into public.organizations(id,website)
+select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'https://example.test/contact'
+from generate_series(1,25) i;
+do $$
+begin
+  assert not has_function_privilege('anon','public.next_content_link_scan()','execute');
+  assert (select count(*) from public.next_content_link_scan() where entity_type='organization')=15;
+  assert (select count(*) from public.next_content_link_scan() where entity_type='organization')=10;
+  assert not exists(select 1 from public.next_content_link_scan() where entity_type='organization');
+  assert (select count(*) from public.next_content_link_scan() where entity_type='organization')=15;
+  assert not exists(select 1 from public.next_content_link_scan() where entity_type='venue'),
+    'Cursor scan must still enforce blocked-host suppression';
 end;
 $$;
 rollback;
