@@ -64,6 +64,9 @@ vi.mock('@/components/auth/UsernameSelector', () => ({
 vi.mock('@/components/profile/AvatarChooser', () => ({
   AvatarChooser: () => <div data-testid="avatar-pick" />,
 }));
+vi.mock('@/components/profile/settings/VibesEditor', () => ({
+  VibesEditor: () => <div data-testid="vibes-editor" />,
+}));
 vi.mock('@/components/profile/ProfileEditor', () => ({
   default: ({ section }: { section: string }) => <div data-testid={`editor-${section}`} />,
 }));
@@ -110,10 +113,10 @@ describe('Welcome — finishing', () => {
     expect(await screen.findByTestId('editor-body')).toBeInTheDocument();
   });
 
-  it('personalize hand-off counts as finishing and keeps ?redirect=', async () => {
-    // It used to navigate away mid-flow: onboarding_completed_at was never
-    // stamped and the destination was dropped for "/".
-    renderAt('/onboarding/welcome?redirect=%2Ftravel');
+  it('asks vibes inside the wizard and ends there (no separate trust step)', async () => {
+    // Personalize used to leave the wizard for /onboarding/search, and a
+    // content-free "Trust tier" step followed it.
+    renderAt();
     fireEvent.click(screen.getByTestId('next')); // profile -> identity
     await screen.findByTestId('editor-identity');
     fireEvent.click(screen.getByTestId('skip')); // identity -> body (skip = this step only)
@@ -121,15 +124,10 @@ describe('Welcome — finishing', () => {
     fireEvent.click(screen.getByTestId('next')); // body -> dating
     await screen.findByTestId('editor-dating');
     fireEvent.click(screen.getByTestId('next')); // dating -> passkey
-    fireEvent.click(await screen.findByTestId('next')); // passkey -> personalize
-    fireEvent.click(await screen.findByText('Open personalization'));
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('/onboarding/search?redirect=%2Ftravel', {
-        replace: true,
-      }),
-    );
-    expect(mockUpdateProfile.mock.calls.at(-1)![0]).toHaveProperty('onboarding_completed_at');
+    fireEvent.click(await screen.findByTestId('next')); // passkey -> vibes
+    expect(await screen.findByTestId('vibes-editor')).toBeInTheDocument();
+    expect(screen.queryByText('Open personalization')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trust grows with you/)).not.toBeInTheDocument();
   });
 
   it('stamps onboarding_completed_at when SKIPPED', async () => {
