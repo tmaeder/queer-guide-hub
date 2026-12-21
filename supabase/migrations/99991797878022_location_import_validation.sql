@@ -50,7 +50,7 @@ create function api_private.check_location_content_write()
 returns trigger language plpgsql set search_path='' as $$
 declare
   payload jsonb := to_jsonb(new);
-  name_field text := case when tg_table_name='events' then 'title' else 'name' end;
+  name_field text := case tg_table_name when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
   cleaned_name text;
   cleaned_description text;
   issue text;
@@ -74,7 +74,7 @@ create trigger a1_location_content_validation before insert or update of name,de
   for each row execute function api_private.check_location_content_write();
 create trigger a1_location_content_validation before insert or update of name,description on public.organizations
   for each row execute function api_private.check_location_content_write();
-create trigger a1_location_content_validation before insert or update of name on public.marketplace_brands
+create trigger a1_location_content_validation before insert or update of display_name on public.marketplace_brands
   for each row execute function api_private.check_location_content_write();
 
 create function api_private.validate_location_staging()
@@ -193,7 +193,7 @@ language plpgsql stable set search_path='' as $$
 declare name_field text;
 begin
   if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then raise exception 'Unknown content table'; end if;
-  name_field := case when p_table='events' then 'title' else 'name' end;
+  name_field := case p_table when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
   return query execute format(
     'select t.id,md5(jsonb_build_array(t.%1$I,to_jsonb(t)->>''description'')::text),
        coalesce(api_private.import_text_issue(api_private.repair_import_text(t.%1$I),
@@ -214,7 +214,7 @@ declare payload jsonb; name_field text; issue text; fingerprint text;
 begin
   if p_apply is distinct from true then return 'preview_only'; end if;
   if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then raise exception 'Unknown content table'; end if;
-  name_field := case when p_table='events' then 'title' else 'name' end;
+  name_field := case p_table when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
   execute format('select to_jsonb(t) from public.%I t where id=$1 for update',p_table) into payload using p_id;
   fingerprint := md5(jsonb_build_array(payload->>name_field,payload->>'description')::text);
   if payload is null or p_fingerprint is distinct from fingerprint then return 'stale'; end if;
