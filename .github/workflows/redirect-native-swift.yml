@@ -43,7 +43,7 @@ jobs:
       - name: Compile Swift package and run native URLSession contracts
         run: node scripts/test-redirect-swift.mjs
       - name: Initialize native CodeQL
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: swift
           build-mode: manual
@@ -52,6 +52,6 @@ jobs:
       - name: Build SDK for Swift CodeQL
         run: swift build --package-path sdk/redirects/swift --scratch-path tmp/native-swift-codeql -Xswiftc -warnings-as-errors
       - name: Analyze native client
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:swift/native-redirects
