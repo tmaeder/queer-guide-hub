@@ -73,7 +73,8 @@ begin
       enabled=a.enabled or a.lifecycle_state='auto_paused',
       consecutive_failures=case when a.lifecycle_state='auto_paused' then 0 else a.consecutive_failures end
   where a.slug='catalogue_knowledge_tag_check'
-    and a.action->>'command'=$job$set statement_timeout='65s'; select api_private.check_catalogue_tags(null,500,false);$job$
+    and (a.action->>'command'=$job$set statement_timeout='65s'; select api_private.check_catalogue_tags(null,500,false);$job$
+      or strpos(a.action->>'command','do $catalogue_recovery$')>0)
   returning a.* into automation;
 
   if found and automation.enabled then
