@@ -1,0 +1,12 @@
+name = "queer-guide-event-lifecycle"
+main = "src/index.ts"
+compatibility_date = "2026-12-21"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+SUPABASE_URL = "https://xqeacpakadqfxjxjcewc.supabase.co"
+EVENT_LIFECYCLE_APPLY = "false"
