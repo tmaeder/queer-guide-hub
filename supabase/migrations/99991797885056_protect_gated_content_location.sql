@@ -6,7 +6,7 @@ do $migration_locks$
 begin
   for attempt in 1..120 loop
     begin
-      lock table public.events, public.organizations, public.venues in access exclusive mode nowait;
+      lock table public.events, public.venues, public.organizations in access exclusive mode nowait;
       return;
     exception when lock_not_available then
       if attempt=120 then raise; end if;
