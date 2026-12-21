@@ -289,7 +289,41 @@ export default {
 // ─────────────────────────────────────────────
 // /search
 // ─────────────────────────────────────────────
+// Set (internally) on a 503 from a search that ran with a city read from the
+// query. handleSearch then runs the search once more without that city.
+const CITY_RETRY_HEADER = "X-QG-City-Failed";
+
+/**
+ * A city read from the query ("sauna belfast" -> Belfast) narrows the search.
+ * It must never be the reason a search fails: if every backend fails with the
+ * city applied, the same search runs once more without it, as before the city
+ * filter existed. Measured on prod 2026-12-21: "Sauna belfast" answered 503
+ * while "Sauna" answered normally.
+ */
 async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, cors: HeadersInit): Promise<Response> {
+	const copy = request.method === "POST" ? request.clone() : null;
+	const first = await handleSearchOnce(request, env, ctx, cors);
+	const city = first.headers.get(CITY_RETRY_HEADER);
+	if (!city || !copy) return first;
+	console.warn(`search with detected city "${city}" failed; retrying without the city filter`);
+	const body = await copy.json<Record<string, unknown>>().catch(() => null);
+	if (!body) return withoutRetryHeader(first);
+	const retry = new Request(copy.url, {
+		method: "POST",
+		headers: copy.headers,
+		body: JSON.stringify({ ...body, cityDetect: false }),
+	});
+	return withoutRetryHeader(await handleSearchOnce(retry, env, ctx, cors));
+}
+
+function withoutRetryHeader(response: Response): Response {
+	if (!response.headers.has(CITY_RETRY_HEADER)) return response;
+	const headers = new Headers(response.headers);
+	headers.delete(CITY_RETRY_HEADER);
+	return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function handleSearchOnce(request: Request, env: Env, ctx: ExecutionContext, cors: HeadersInit): Promise<Response> {
 	if (request.method !== "POST") return json({ error: "method", code: "method_not_allowed" }, 405, cors);
 	const started = Date.now();
 	const parsed = await parseJsonBody<Record<string, unknown>>(request);
@@ -511,7 +545,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 				facetsOnly ? 1 : hitsPerPage, facetsOnly ? 0 : page, !facetsOnly && groupBy === "type", perType)
 			: algoliaSearch(env, algolia!, q, types, pilotFilters, hitsPerPage, page, groupBy === "type", perType))
 			.catch((error: Error) => {
-				console.warn(`${backend} pilot search`, error.message);
+				console.warn(`${backend} pilot search${pilotCity ? ` (city "${pilotCity}")` : ""}`, error.message);
 				return null;
 			});
 		if (result) {
@@ -545,7 +579,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		}
 	}
 	// The fallback RPC cannot preserve Typesense's box or grouping semantics.
-	if (filters.bounds || filters.distinct) return searchUnavailable(cors);
+	if (filters.bounds || filters.distinct) return searchUnavailable(cors, (await detectedCityP) ?? undefined);
 
 	// Query rewrite: translates non-EN, extracts intent hints (city, type), adds synonyms.
 	// Enabled when lang != en OR query is short (< 3 words). Skipped for power queries.
@@ -924,7 +958,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		// can run close to the RPC timeout) the sections are still good:
 		// order them by total instead of throwing them all away. Only a
 		// search where every call failed is unavailable.
-		if (!mixed && perType_.every((r) => r === null)) return searchUnavailable(cors);
+		if (!mixed && perType_.every((r) => r === null)) return searchUnavailable(cors, autoCity);
 		if (mixed) {
 			timings.pgHybridMs = mixed.hybridMs;
 			if (!mixed.facetsPending) timings.pgFacetsMs = mixed.facetsMs;
@@ -987,7 +1021,7 @@ async function handleSearch(request: Request, env: Env, ctx: ExecutionContext, c
 		return null;
 	});
 	timings.pgMs = Date.now() - pgStart;
-	if (!pg) return searchUnavailable(cors);
+	if (!pg) return searchUnavailable(cors, autoCity);
 	if (!facetsOnly) timings.pgHybridMs = pg.hybridMs;
 	if (!pg.facetsPending) timings.pgFacetsMs = pg.facetsMs;
 	if (facetsOnly) {
@@ -1480,8 +1514,9 @@ function l2Normalize(v: number[]): number[] {
 	return v.map((x) => x / s);
 }
 
-function searchUnavailable(cors: HeadersInit): Response {
-	return json({ error: "Search is temporarily unavailable", code: "search_unavailable" }, 503, cors);
+function searchUnavailable(cors: HeadersInit, city?: string): Response {
+	return json({ error: "Search is temporarily unavailable", code: "search_unavailable" }, 503,
+		city ? { ...Object.fromEntries(new Headers(cors)), [CITY_RETRY_HEADER]: city } : cors);
 }
 
 /** True when the filters alone can drive a browse (no keyword needed). */
