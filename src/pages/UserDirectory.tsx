@@ -54,6 +54,7 @@ const UserDirectory = ({
     if (filters.genderIdentity && filters.genderIdentity !== 'all') count++;
     if (filters.isVerified) count++;
     if (filters.isBusiness) count++;
+    if (filters.facePhotoOnly) count++;
     return count;
   }, [filters]);
 
