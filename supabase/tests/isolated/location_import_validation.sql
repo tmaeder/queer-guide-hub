@@ -13,7 +13,7 @@ create function public.strip_content_url_tracking(p_url text) returns text langu
 create table public.events(id uuid primary key,title text,description text,ticket_url text,website text,start_date timestamptz,duplicate_of_id uuid);
 create table public.venues(id uuid primary key,name text,description text,duplicate_of_id uuid);
 create table public.organizations(id uuid primary key,name text,description text);
-create table public.marketplace_brands(id uuid primary key,name text);
+create table public.marketplace_brands(id uuid primary key,display_name text,story text);
 create table public.event_sources(event_id uuid,source_url text);
 create table public.venue_sources(venue_id uuid,source_url text);
 create table public.ingestion_staging(id uuid primary key,normalized_data jsonb,target_table text,entity_type text,disposition text,error_message text);
@@ -44,6 +44,8 @@ begin
     raise exception 'Expected encoding rejection';
   exception when check_violation then null;
   end;
+  insert into public.marketplace_brands values(gen_random_uuid(),'SoirÃ©e','FPÃ–');
+  assert exists(select 1 from public.marketplace_brands where display_name='Soirée' and story='FPÖ');
   insert into public.events values
     (ordinary,'SoirÃ©e','Pride','https://ticketmaster.com/one',null,now(),null),
     (duplicate,'Soirée','Pride',null,null,now(),null),

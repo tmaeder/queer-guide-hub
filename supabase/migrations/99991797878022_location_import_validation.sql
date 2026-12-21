@@ -50,18 +50,19 @@ create function api_private.check_location_content_write()
 returns trigger language plpgsql set search_path='' as $$
 declare
   payload jsonb := to_jsonb(new);
-  name_field text := case when tg_table_name='events' then 'title' else 'name' end;
+  name_field text := case tg_table_name when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
+  description_field text := case when tg_table_name='marketplace_brands' then 'story' else 'description' end;
   cleaned_name text;
   cleaned_description text;
   issue text;
 begin
   cleaned_name := api_private.repair_import_text(payload->>name_field);
-  cleaned_description := api_private.repair_import_text(payload->>'description');
+  cleaned_description := api_private.repair_import_text(payload->>description_field);
   issue := api_private.import_text_issue(cleaned_name,cleaned_description);
   if issue is not null then raise exception 'Content validation rejected %',issue using errcode='23514'; end if;
   payload := payload || jsonb_build_object(name_field,cleaned_name);
-  if payload ? 'description' then
-    payload := payload || jsonb_build_object('description',cleaned_description);
+  if payload ? description_field then
+    payload := payload || jsonb_build_object(description_field,cleaned_description);
   end if;
   new := jsonb_populate_record(new,payload);
   return new;
@@ -74,7 +75,7 @@ create trigger a1_location_content_validation before insert or update of name,de
   for each row execute function api_private.check_location_content_write();
 create trigger a1_location_content_validation before insert or update of name,description on public.organizations
   for each row execute function api_private.check_location_content_write();
-create trigger a1_location_content_validation before insert or update of name on public.marketplace_brands
+create trigger a1_location_content_validation before insert or update of display_name,story on public.marketplace_brands
   for each row execute function api_private.check_location_content_write();
 
 create function api_private.validate_location_staging()
@@ -83,6 +84,7 @@ declare
   original jsonb := new.normalized_data;
   title text;
   description text;
+  key text;
   issue text;
 begin
   if original is null or not coalesce(
@@ -90,11 +92,14 @@ begin
       or new.entity_type in ('event','venue','organization','marketplace_brand'),false
   ) then return new; end if;
 
-  title := api_private.repair_import_text(coalesce(original->>'name',original->>'title'));
-  description := api_private.repair_import_text(original->>'description');
-  if original ? 'name' then new.normalized_data := jsonb_set(new.normalized_data,'{name}',coalesce(to_jsonb(title),'null'::jsonb)); end if;
-  if original ? 'title' then new.normalized_data := jsonb_set(new.normalized_data,'{title}',coalesce(to_jsonb(title),'null'::jsonb)); end if;
-  if original ? 'description' then new.normalized_data := jsonb_set(new.normalized_data,'{description}',coalesce(to_jsonb(description),'null'::jsonb)); end if;
+  foreach key in array array['name','title','display_name','description','story'] loop
+    if original ? key then
+      new.normalized_data := jsonb_set(new.normalized_data,array[key],
+        coalesce(to_jsonb(api_private.repair_import_text(original->>key)),'null'::jsonb));
+    end if;
+  end loop;
+  title := coalesce(new.normalized_data->>'name',new.normalized_data->>'title',new.normalized_data->>'display_name');
+  description := coalesce(new.normalized_data->>'description',new.normalized_data->>'story');
   issue := api_private.import_text_issue(title,description);
   if issue is not null then
     new.disposition := 'rejected';
@@ -105,7 +110,7 @@ end;
 $$;
 
 create function api_private.flag_location_staging_relevance()
-returns trigger language plpgsql set search_path='' as $$
+returns trigger language plpgsql security definer set search_path='' as $$
 declare
   normalized jsonb := new.normalized_data;
 begin
@@ -121,6 +126,7 @@ begin
   return null;
 end;
 $$;
+revoke all on function api_private.flag_location_staging_relevance() from public,anon,authenticated;
 
 create trigger a1_location_staging_validation before insert or update of normalized_data on public.ingestion_staging
   for each row execute function api_private.validate_location_staging();
@@ -128,7 +134,7 @@ create trigger z_location_staging_relevance after insert or update of normalized
   for each row execute function api_private.flag_location_staging_relevance();
 
 create function api_private.flag_location_event_relevance()
-returns trigger language plpgsql set search_path='' as $$
+returns trigger language plpgsql security definer set search_path='' as $$
 begin
   if api_private.mainstream_event_for_review(coalesce(new.ticket_url,new.website),
       concat_ws(' ',new.title,new.description,to_jsonb(new)->>'tags')) then
@@ -138,11 +144,12 @@ begin
   return null;
 end;
 $$;
+revoke all on function api_private.flag_location_event_relevance() from public,anon,authenticated;
 create trigger z_location_event_relevance after insert or update of title,description,ticket_url,website
   on public.events for each row execute function api_private.flag_location_event_relevance();
 
 create function api_private.flag_location_source_duplicate()
-returns trigger language plpgsql set search_path='' as $$
+returns trigger language plpgsql security definer set search_path='' as $$
 declare
   current_id uuid;
   other_id uuid;
@@ -179,6 +186,7 @@ begin
   return null;
 end;
 $$;
+revoke all on function api_private.flag_location_source_duplicate() from public,anon,authenticated;
 
 create index if not exists event_sources_validation_url_idx on public.event_sources(public.strip_content_url_tracking(source_url)) where source_url is not null;
 create index if not exists venue_sources_validation_url_idx on public.venue_sources(public.strip_content_url_tracking(source_url)) where source_url is not null;
@@ -190,46 +198,46 @@ create trigger z_location_duplicate_review after insert or update of source_url 
 create function public.preview_location_import_cleanup(p_table text,p_after uuid default null,p_limit integer default 250)
 returns table(id uuid,fingerprint text,issue text)
 language plpgsql stable set search_path='' as $$
-declare name_field text;
+declare name_field text; description_field text;
 begin
   if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then raise exception 'Unknown content table'; end if;
-  name_field := case when p_table='events' then 'title' else 'name' end;
+  name_field := case p_table when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
+  description_field := case when p_table='marketplace_brands' then 'story' else 'description' end;
   return query execute format(
-    'select t.id,md5(jsonb_build_array(t.%1$I,to_jsonb(t)->>''description'')::text),
+    'select t.id,md5(jsonb_build_array(t.%1$I,t.%3$I)::text),
        coalesce(api_private.import_text_issue(api_private.repair_import_text(t.%1$I),
-         api_private.repair_import_text(to_jsonb(t)->>''description'')),''mojibake'')
+         api_private.repair_import_text(t.%3$I)),''mojibake'')
      from public.%2$I t where ($1 is null or t.id>$1)
        and (api_private.import_text_issue(api_private.repair_import_text(t.%1$I),
-         api_private.repair_import_text(to_jsonb(t)->>''description'')) is not null
+         api_private.repair_import_text(t.%3$I)) is not null
          or api_private.repair_import_text(t.%1$I) is distinct from t.%1$I
-         or api_private.repair_import_text(to_jsonb(t)->>''description'') is distinct from to_jsonb(t)->>''description'')
-     order by t.id limit $2',name_field,p_table)
+         or api_private.repair_import_text(t.%3$I) is distinct from t.%3$I)
+     order by t.id limit $2',name_field,p_table,description_field)
     using p_after,greatest(1,least(coalesce(p_limit,250),10000));
 end;
 $$;
 
 create function public.apply_location_import_cleanup(p_table text,p_id uuid,p_fingerprint text,p_apply boolean default false)
 returns text language plpgsql set search_path='' as $$
-declare payload jsonb; name_field text; issue text; fingerprint text;
+declare payload jsonb; name_field text; description_field text; issue text; fingerprint text;
 begin
   if p_apply is distinct from true then return 'preview_only'; end if;
   if p_table is null or p_table not in ('events','venues','organizations','marketplace_brands') then raise exception 'Unknown content table'; end if;
-  name_field := case when p_table='events' then 'title' else 'name' end;
+  name_field := case p_table when 'events' then 'title' when 'marketplace_brands' then 'display_name' else 'name' end;
+  description_field := case when p_table='marketplace_brands' then 'story' else 'description' end;
   execute format('select to_jsonb(t) from public.%I t where id=$1 for update',p_table) into payload using p_id;
-  fingerprint := md5(jsonb_build_array(payload->>name_field,payload->>'description')::text);
+  fingerprint := md5(jsonb_build_array(payload->>name_field,payload->>description_field)::text);
   if payload is null or p_fingerprint is distinct from fingerprint then return 'stale'; end if;
   issue := api_private.import_text_issue(api_private.repair_import_text(payload->>name_field),
-    api_private.repair_import_text(payload->>'description'));
+    api_private.repair_import_text(payload->>description_field));
   if issue is not null then
     insert into public.content_import_findings(entity_table,entity_id,issue)
       values(p_table,p_id,issue) on conflict do nothing;
     return 'review';
   end if;
-  if p_table='marketplace_brands' then
-    execute format('update public.%I set %I=api_private.repair_import_text(%I) where id=$1',p_table,name_field,name_field) using p_id;
-  else
-    execute format('update public.%I set %I=api_private.repair_import_text(%I),description=api_private.repair_import_text(description) where id=$1',p_table,name_field,name_field) using p_id;
-  end if;
+  execute format('update public.%I set %I=api_private.repair_import_text(%I),
+    %I=api_private.repair_import_text(%I) where id=$1',p_table,name_field,name_field,description_field,description_field)
+    using p_id;
   return 'cleaned';
 end;
 $$;
