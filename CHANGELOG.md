@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Safety-gated locations
+- Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
+
 ### Location import validation
 - Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
 

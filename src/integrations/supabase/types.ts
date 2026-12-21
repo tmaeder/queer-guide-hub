@@ -6001,6 +6001,7 @@ export type Database = {
       }
       events: {
         Row: {
+          gated_location_private: boolean
           admission_rules: string | null
           dress_code: string | null
           accessibility_attributes: string[] | null
@@ -6087,6 +6088,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          gated_location_private?: boolean
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -6173,6 +6175,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          gated_location_private?: boolean
           admission_rules?: string | null
           dress_code?: string | null
           accessibility_attributes?: string[] | null
@@ -14722,6 +14725,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          gated_location_private: boolean
           address: string | null
           city_id: string | null
           claim_status: string
@@ -14768,6 +14772,7 @@ export type Database = {
           is_defunct: boolean
         }
         Insert: {
+          gated_location_private?: boolean
           address?: string | null
           city_id?: string | null
           claim_status?: string
@@ -14814,6 +14819,7 @@ export type Database = {
           is_defunct?: boolean
         }
         Update: {
+          gated_location_private?: boolean
           address?: string | null
           city_id?: string | null
           claim_status?: string
@@ -25889,10 +25895,11 @@ export type Database = {
       }
       venues: {
         Row: {
+          gated_location_private: boolean
           accessibility_attributes: string[] | null
           accessibility_notes: string | null
           accommodation_type: string | null
-          address: string
+          address: string | null
           address_extra: string | null
           address_normalized: string | null
           amenities: string[] | null
@@ -25987,10 +25994,11 @@ export type Database = {
           website_domain: string | null
         }
         Insert: {
+          gated_location_private?: boolean
           accessibility_attributes?: string[] | null
           accessibility_notes?: string | null
           accommodation_type?: string | null
-          address: string
+          address?: string | null
           address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
@@ -26085,10 +26093,11 @@ export type Database = {
           website_domain?: string | null
         }
         Update: {
+          gated_location_private?: boolean
           accessibility_attributes?: string[] | null
           accessibility_notes?: string | null
           accommodation_type?: string | null
-          address?: string
+          address?: string | null
           address_extra?: string | null
           address_normalized?: string | null
           amenities?: string[] | null
