@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Content link hygiene
+- Scan bounded link batches to keep scheduled work within the Worker request budget.
 - Strip tracking parameters on save. Route recognized event sellers to the ticket field. Surface chain homepages and link health in Engine diagnostics.
 - Check public links through a rate-limited queue. Stop on access blocks and honor robots exclusions.
 
