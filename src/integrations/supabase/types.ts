@@ -27002,6 +27002,14 @@ export type Database = {
       }
     }
     Views: {
+      venue_reclassification_redirects: {
+        Row: {
+          old_slug: string | null
+          target_kind: string | null
+          target_slug: string | null
+        }
+        Relationships: []
+      }
       admin_media_unified: {
         Row: {
           access_level: string | null
@@ -29838,6 +29846,17 @@ export type Database = {
       }
     }
     Functions: {
+      search_bound_geonames_cities: {
+        Args: { p_query: string; p_country_id?: string }
+        Returns: {
+          id: string
+          name: string
+          country_id: string
+          country_name: string
+          country_code: string
+          region_code: string | null
+        }[]
+      }
       _apply_review_value: {
         Args: {
           p_entity_id: string
@@ -30131,6 +30150,18 @@ export type Database = {
         Returns: Json
       }
       admin_content_graph: { Args: never; Returns: Json }
+      admin_content_link_status: {
+        Args: { p_status?: string }
+        Returns: {
+          entity_type: string
+          entity_id: string
+          field: string
+          link_status: string
+          final_url: string | null
+          last_checked_at: string | null
+          suspicious: boolean
+        }[]
+      }
       admin_delete_marketplace_merchant: {
         Args: { p_id: string }
         Returns: Json

@@ -57,6 +57,13 @@ const panels = [
     ),
   },
   {
+    key: 'links',
+    label: 'Content links',
+    component: lazy(() =>
+      import('@/components/admin/ContentLinkHealthPanel').then((m) => ({ default: m.ContentLinkHealthPanel })),
+    ),
+  },
+  {
     key: 'addresses',
     label: 'Address coverage',
     component: lazy(() =>
