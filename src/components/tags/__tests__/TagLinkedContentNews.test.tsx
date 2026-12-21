@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 vi.mock('react-i18next', () => ({
@@ -13,7 +13,35 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+const { fetchNextPage } = vi.hoisted(() => ({ fetchNextPage: vi.fn() }));
+
 vi.mock('@/hooks/useTagContent', () => ({
+  useCatalogueKnowledgeLinkPages: (_tagId: string, enabled: boolean) => ({
+    hasNextPage: enabled,
+    fetchNextPage,
+    data: enabled
+      ? {
+          pages: [
+            {
+              links: [
+                {
+                  entity_id: 'g1',
+                  content_type: 'guide',
+                  slug: 'pride-travel',
+                  title: 'Pride travel guide',
+                },
+                {
+                  entity_id: 'g2',
+                  content_type: 'guide',
+                  slug: 'festival-guide',
+                  title: 'Festival guide',
+                },
+              ],
+            },
+          ],
+        }
+      : undefined,
+  }),
   useCatalogueKnowledgeLinks: () => ({
     data: [
       {
@@ -141,5 +169,24 @@ describe('TagLinkedContent — news handoff', () => {
       'href',
       '/trips/trip1',
     );
+  });
+
+  it('loads catalogue links beyond the preview and requests another page', () => {
+    render(
+      <MemoryRouter>
+        <TagLinkedContent tagId="t1" tagName="Pride" tagSlug="pride" />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('link', { name: 'Festival guide' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(screen.getByRole('link', { name: 'Festival guide' })).toHaveAttribute(
+      'href',
+      '/guides/festival-guide',
+    );
+    expect(screen.getAllByRole('link', { name: 'Pride travel guide' })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(fetchNextPage).toHaveBeenCalledOnce();
   });
 });
