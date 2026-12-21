@@ -29,6 +29,7 @@ import {
   type PixelCrop,
 } from '@/lib/imageCrop';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toR2ImageUrl } from '@/utils/imageHost';
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
@@ -217,6 +218,9 @@ export function AvatarChooser({
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [cropPixels, setCropPixels] = useState<PixelCrop | null>(null);
+  // On-device check (src/lib/photoCheck.ts): an explicit-looking photo gets a
+  // warning the member can override. Reset whenever a new photo is chosen.
+  const [explicitWarning, setExplicitWarning] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -284,6 +288,7 @@ export function AvatarChooser({
         return;
       }
       setCropSrc(URL.createObjectURL(blob));
+      setExplicitWarning(false);
       resetCrop();
     } catch {
       if (!controller.signal.aborted) {
@@ -323,7 +328,10 @@ export function AvatarChooser({
       if (!imageFile.type.startsWith('image/'))
         return fail(t('settings.avatar.notImage', { defaultValue: 'That file is not an image.' }));
       setCropSrc(URL.createObjectURL(imageFile));
+      setExplicitWarning(false);
       resetCrop();
+      // Warm the model while they crop, so Save is not the first download.
+      void import('@/lib/photoCheck').then((m) => m.preloadPhotoCheck()).catch(() => {});
     } catch {
       fail(
         t('submission.errors.unreadableFile', {
@@ -335,11 +343,23 @@ export function AvatarChooser({
     }
   };
 
-  const saveCrop = async () => {
+  const saveCrop = async (acceptExplicit = false) => {
     if (!cropSrc || !cropPixels || !user) return;
     setBusy(true);
     try {
       const blob = await cropToAvatarBlob(cropSrc, cropPixels, rotation);
+      if (!acceptExplicit) {
+        // A failed check (old browser, no WebGL, model load error) must not
+        // block an upload: it is advice, not enforcement.
+        const check = await import('@/lib/photoCheck')
+          .then((m) => m.checkPhoto(blob))
+          .catch(() => null);
+        if (check?.explicit) {
+          setExplicitWarning(true);
+          return;
+        }
+      }
+      setExplicitWarning(false);
       const publicUrl = await uploadImageToR2(blob, 'avatars');
       const saved = await onSave({
         avatarUrl: publicUrl,
@@ -625,8 +645,37 @@ export function AvatarChooser({
                   />
                 </label>
               </div>
+              {explicitWarning && (
+                <Alert role="alert">
+                  <AlertDescription className="flex flex-col gap-4">
+                    <span>
+                      {t('settings.avatar.upload.explicitWarning', {
+                        defaultValue:
+                          'This photo looks explicit. Your profile picture is shown wherever you appear on Queer Guide. Use it anyway?',
+                      })}
+                    </span>
+                    <span className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => void saveCrop(true)}
+                      >
+                        {t('settings.avatar.upload.explicitUseAnyway', {
+                          defaultValue: 'Use it anyway',
+                        })}
+                      </Button>
+                    </span>
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="flex gap-2">
-                <Button onClick={saveCrop} disabled={busy || !cropPixels} className="flex-1">
+                <Button
+                  onClick={() => void saveCrop()}
+                  disabled={busy || !cropPixels}
+                  className="flex-1"
+                >
                   {busy && <TrackLoader size={16} className="mr-2" />}
                   {t('settings.avatar.upload.save', { defaultValue: 'Save photo' })}
                 </Button>
