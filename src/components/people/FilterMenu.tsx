@@ -130,6 +130,7 @@ export function InlineMultiSelect({
   onChange,
   single = false,
   format = humanizeFilterValue,
+  icons,
 }: {
   label: string;
   values: readonly string[];
@@ -137,6 +138,10 @@ export function InlineMultiSelect({
   onChange: (values: string[]) => void;
   single?: boolean;
   format?: (value: string) => string;
+  /** Optional icon per value, shown before its label. */
+  icons?: Partial<
+    Record<string, ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' }>>
+  >;
 }) {
   const toggleValue = (value: string) => {
     const on = selected.includes(value);
@@ -150,6 +155,7 @@ export function InlineMultiSelect({
       <div className="flex flex-wrap gap-1.5">
         {values.map((value) => {
           const checked = selected.includes(value);
+          const Icon = icons?.[value];
           return (
             <button
               key={value}
@@ -157,10 +163,12 @@ export function InlineMultiSelect({
               onClick={() => toggleValue(value)}
               className={cn(
                 optionClass,
+                Icon && 'inline-flex items-center gap-1.5',
                 checked && 'bg-foreground text-background hover:bg-foreground/90',
               )}
               aria-pressed={checked}
             >
+              {Icon && <Icon size={14} aria-hidden />}
               {format(value)}
             </button>
           );

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement, SVGProps } from 'react';
+import type { ReactElement, SVGProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { ToggleChip } from '@/components/ui/ToggleChip';
@@ -21,103 +21,16 @@ import {
   penisPictograms,
   vaginaPictograms,
 } from '@/assets/intimate/pictograms';
-import {
-  Activity,
-  ArrowDown,
-  ArrowDownRight,
-  ArrowLeftRight,
-  ArrowUp,
-  ArrowUpDown,
-  ArrowUpRight,
-  BadgeCheck,
-  Circle,
-  CircleDashed,
-  Crown,
-  Drama,
-  Droplets,
-  Dumbbell,
-  EyeOff,
-  Flame,
-  Flower2,
-  Hand,
-  HandHeart,
-  Heart,
-  HeartHandshake,
-  Laugh,
-  Link,
-  MapPin,
-  PawPrint,
-  Pill,
-  Repeat,
-  Shield,
-  ShieldCheck,
-  Shirt,
-  Smile,
-  Sparkles,
-  Sun,
-  TestTube,
-  Timer,
-  User,
-  UserRound,
-  Users,
-  Waves,
-  Zap,
-} from '@/components/icons';
+import { EyeOff } from '@/components/icons';
 import type { Genitalia, IntimateProfile, WizardStep } from '@/lib/intimate/types';
+import {
+  BODY_ICONS,
+  KINK_ICONS,
+  ROLE_ICONS,
+  SAFER_ICONS,
+  type IconType,
+} from '@/lib/intimate/optionIcons';
 
-type IconType = ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' }>;
-
-const BODY_ICONS: Partial<Record<string, IconType>> = {
-  slim: User,
-  average: UserRound,
-  athletic: Activity,
-  muscular: Dumbbell,
-  bear: PawPrint,
-  chub: Smile,
-  twink: Sparkles,
-  otter: Waves,
-};
-const ROLE_ICONS: Partial<Record<string, IconType>> = {
-  top: ArrowUp,
-  bottom: ArrowDown,
-  vers: ArrowUpDown,
-  'vers-top': ArrowUpRight,
-  'vers-bottom': ArrowDownRight,
-  side: ArrowLeftRight,
-  switch: Repeat,
-  dom: Crown,
-  sub: Hand,
-};
-const KINK_ICONS: Partial<Record<string, IconType>> = {
-  oral: Smile,
-  anal: Circle,
-  kissing: Heart,
-  fisting: Hand,
-  rimming: CircleDashed,
-  toys: Sparkles,
-  roleplay: Drama,
-  public: MapPin,
-  group: Users,
-  cuddling: HeartHandshake,
-  massage: HandHeart,
-  sensual: Flower2,
-  rough: Zap,
-  bondage: Link,
-  spanking: Flame,
-  leather: Shirt,
-  rubber: Droplets,
-  edging: Timer,
-  tantra: Sun,
-  tickling: Laugh,
-};
-const SAFER_ICONS: Partial<Record<string, IconType>> = {
-  condoms_always: ShieldCheck,
-  condoms_sometimes: Shield,
-  prep: Pill,
-  doxypep: Pill,
-  undetectable: BadgeCheck,
-  tested_recently: TestTube,
-};
 const GENITALIA_ICONS: Partial<Record<string, ReactElement>> = {
   penis: penisPictograms['penis-1']({ width: 16, height: 16 }),
   vagina: vaginaPictograms['vagina-1']({ width: 16, height: 16 }),

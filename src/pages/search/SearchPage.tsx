@@ -580,9 +580,20 @@ export default function SearchPage() {
             </Suspense>
           </div>
         ) : (
-          <div className={cn('grid gap-8 pt-2', browsing && 'lg:grid-cols-[16rem_minmax(0,1fr)]')}>
+          <div
+            className={cn(
+              'grid gap-8 pt-2',
+              browsing &&
+                // The rail column exists only while the rail has a filter group;
+                // an empty rail would otherwise hold 16rem of blank space.
+                'lg:has-[[data-facet-group]]:grid-cols-[16rem_minmax(0,1fr)]',
+            )}
+          >
             {browsing && (
-              <aside className="hidden lg:block" aria-label={t('search.filters', 'Filters')}>
+              <aside
+                className="hidden lg:has-[[data-facet-group]]:block"
+                aria-label={t('search.filters', 'Filters')}
+              >
                 <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8 pr-2">
                   {rail}
                 </div>

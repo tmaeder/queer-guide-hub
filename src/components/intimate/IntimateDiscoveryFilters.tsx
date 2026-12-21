@@ -1,3 +1,4 @@
+import { BODY_ICONS, ROLE_ICONS } from '@/lib/intimate/optionIcons';
 import { useMemo, useState, type ReactNode } from 'react';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import { ArrowLeftRight, Cake, Check, Flame, Palette, Search, UserRound } from '@/components/icons';
@@ -131,6 +132,7 @@ export function IntimateDiscoveryFilters({
           <InlineMultiSelect
             label="Role"
             values={ROLES}
+            icons={ROLE_ICONS}
             selected={roles}
             onChange={onRolesChange}
           />
@@ -148,6 +150,7 @@ export function IntimateDiscoveryFilters({
           <InlineMultiSelect
             label="Body"
             values={BODY_TYPES}
+            icons={BODY_ICONS}
             selected={bodies}
             onChange={onBodiesChange}
           />
