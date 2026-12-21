@@ -1,4 +1,4 @@
-import { INTEREST_ICONS } from '@/lib/intimate/optionIcons';
+import { GENDER_ICONS, INTEREST_ICONS } from '@/lib/intimate/optionIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
@@ -187,6 +187,7 @@ export const UserDirectoryFilters = ({
               <InlineMultiSelect
                 label="Gender identity"
                 values={genderIdentities}
+                icons={GENDER_ICONS}
                 selected={one(filters.genderIdentity)}
                 onChange={(v) => set('genderIdentity', v[0] ?? 'all')}
                 single
