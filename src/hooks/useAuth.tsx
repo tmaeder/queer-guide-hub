@@ -36,6 +36,8 @@ interface SignUpMetadata {
   terms_accepted_at?: string;
   privacy_accepted_at?: string;
   age_confirmed_at?: string;
+  /** YYYY-MM-DD. handle_new_user stores it and refuses an account under 18. */
+  date_of_birth?: string;
 }
 
 type OAuthProvider = 'google' | 'apple';

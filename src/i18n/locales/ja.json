@@ -1585,7 +1585,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "生年月日"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1610,7 +1611,10 @@
       "emailNotConfirmed": "ログインする前にメールアドレスを確認してください。",
       "alreadyRegistered": "このメールアドレスのアカウントは既に存在します。ログインしてみてください。",
       "oauthFailed": "ログインに失敗しました。もう一度お試しください。",
-      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。",
+      "dobRequired": "生年月日を入力してください",
+      "dobInvalid": "正しい生年月日を入力してください",
+      "under18": "Queer Guide に参加するには18歳以上である必要があります。"
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -1665,7 +1669,8 @@
       "passkeyWhy": "覚えるものも、漏れるものもありません。",
       "usePassword": "代わりにパスワードを使う",
       "passkeyAfter": "パスキーは次の画面で追加します。",
-      "benefits": "場所やイベントを保存し、旅行を計画して、お気に入りをまとめられます。アカウントは無料です。"
+      "benefits": "場所やイベントを保存し、旅行を計画して、お気に入りをまとめられます。アカウントは無料です。",
+      "dobHint": "Queer Guide は成人向けです。生年月日はプロフィールに表示されません。"
     },
     "pronouns": {
       "she/her": "she/her",

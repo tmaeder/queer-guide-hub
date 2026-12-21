@@ -1585,7 +1585,8 @@
       "displayName": "Display name",
       "pronouns": "Pronouns",
       "country": "Country",
-      "language": "Preferred language"
+      "language": "Preferred language",
+      "dateOfBirth": "出生日期"
     },
     "placeholders": {
       "email": "you@example.com",
@@ -1610,7 +1611,10 @@
       "emailNotConfirmed": "登录前请先确认你的邮箱。",
       "alreadyRegistered": "此邮箱已注册账户，请尝试登录。",
       "oauthFailed": "登录失败，请重试。",
-      "unexpected": "发生意外错误，请重试。"
+      "unexpected": "发生意外错误，请重试。",
+      "dobRequired": "请输入你的出生日期",
+      "dobInvalid": "请输入有效的出生日期",
+      "under18": "你必须年满 18 岁才能加入 Queer Guide。"
     },
     "passwordStrength": {
       "veryWeak": "Very weak",
@@ -1665,7 +1669,8 @@
       "passkeyWhy": "无需记忆，也不会泄露。",
       "usePassword": "改用密码",
       "passkeyAfter": "你将在下一个页面添加通行密钥。",
-      "benefits": "收藏场所和活动，规划旅行，将心仪之选汇集一处。账户免费。"
+      "benefits": "收藏场所和活动，规划旅行，将心仪之选汇集一处。账户免费。",
+      "dobHint": "Queer Guide 仅面向成年人。你的出生日期不会显示在个人资料中。"
     },
     "pronouns": {
       "she/her": "she/her",
