@@ -28,6 +28,9 @@ declare
   unrelated_programme_id uuid:=gen_random_uuid();
   guide_attribute_id uuid:=gen_random_uuid();
   product_attribute_id uuid:=gen_random_uuid();
+  pending_review_id uuid:=gen_random_uuid();
+  legacy_venue_id uuid:=gen_random_uuid();
+  review_time timestamptz:=now()-interval '5 minutes';
   attribute_id uuid;
   drag_id uuid;
   result jsonb;
@@ -103,6 +106,34 @@ begin
       and linked_tags @> array[attribute_id])
   then raise exception 'Marketplace attribute escaped its scope or failed to link'; end if;
 
+  update api_private.catalogue_tag_checks set checked_at=review_time-interval '1 minute'
+  where entity_id in (body_programme_id,unrelated_programme_id);
+
+  insert into public.tag_suggestions(entity_type,entity_id,tag_id,suggested_tag_name,status,source,reviewed_at)
+  values
+    ('event',body_programme_id,drag_id,'drag','approved','catalogue-test',review_time),
+    ('event',unrelated_programme_id,drag_id,'drag','rejected','catalogue-test',review_time),
+    ('event',pending_review_id,drag_id,'drag','pending','catalogue-test',null),
+    ('venues',legacy_venue_id,drag_id,'drag','superseded','catalogue-test',review_time);
+
+  perform api_private.enqueue_recent_catalogue_tag_documents();
+  if (select count(*) from api_private.catalogue_tag_pending_documents
+    where content_type='event' and entity_id in (body_programme_id,unrelated_programme_id)
+      and due_at=review_time)<>2
+    or not exists(select 1 from api_private.catalogue_tag_pending_documents
+      where content_type='venue' and entity_id=legacy_venue_id and due_at=review_time)
+    or exists(select 1 from api_private.catalogue_tag_pending_documents where entity_id=pending_review_id)
+  then raise exception 'Tag decisions did not schedule the correct catalogue refresh'; end if;
+
+  update api_private.catalogue_tag_checks set checked_at=review_time
+  where entity_id in (body_programme_id,unrelated_programme_id);
+  delete from api_private.catalogue_tag_pending_documents
+  where content_type='event' and entity_id in (body_programme_id,unrelated_programme_id);
+  perform api_private.enqueue_recent_catalogue_tag_documents();
+  if exists(select 1 from api_private.catalogue_tag_pending_documents
+    where content_type='event' and entity_id in (body_programme_id,unrelated_programme_id))
+  then raise exception 'Reviewed tags were queued again after a fresh catalogue check'; end if;
+
   if exists(select 1 from public.get_catalogue_knowledge_links(term.id,100)
       where entity_id in (heading_id,incidental_id,structured_id,split_id,topic_id,negation_id))
     or has_table_privilege('anon','api_private.catalogue_tag_checks','select')
@@ -111,5 +142,5 @@ begin
 end
 $test$;
 
-select 'Catalogue evidence, phrase boundaries, dry run and publication checks passed' as result;
+select 'Catalogue evidence, review refresh, phrase boundaries, dry run and publication checks passed' as result;
 rollback;

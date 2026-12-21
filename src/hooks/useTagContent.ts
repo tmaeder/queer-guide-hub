@@ -1,5 +1,5 @@
 import { slugify } from '@/lib/slugify';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface TagVenue {
@@ -153,6 +153,34 @@ export function useCatalogueKnowledgeLinks(tagId: string) {
       if (error) throw error;
       return data;
     },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+interface CatalogueLinkCursor {
+  content_type: string;
+  entity_id: string;
+}
+
+const CATALOGUE_LINK_PAGE_SIZE = 24;
+
+export function useCatalogueKnowledgeLinkPages(tagId: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['catalogue-knowledge-link-pages', tagId],
+    enabled,
+    initialPageParam: null as CatalogueLinkCursor | null,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc('get_catalogue_knowledge_link_page', {
+        p_tag_id: tagId,
+        p_limit: CATALOGUE_LINK_PAGE_SIZE + 1,
+        ...(pageParam && { p_after_type: pageParam.content_type, p_after_id: pageParam.entity_id }),
+      });
+      if (error) throw error;
+      const rows = data ?? [];
+      const links = rows.slice(0, CATALOGUE_LINK_PAGE_SIZE);
+      return { links, nextCursor: rows.length > links.length ? links.at(-1) : undefined };
+    },
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 5 * 60 * 1000,
   });
 }
