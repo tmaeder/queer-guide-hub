@@ -5482,7 +5482,9 @@
         "reset": "초기화",
         "change": "사진 변경",
         "editCurrent": "현재 사진 편집",
-        "loadFailed": "현재 사진을 불러올 수 없습니다. 다시 시도하세요."
+        "loadFailed": "현재 사진을 불러올 수 없습니다. 다시 시도하세요.",
+        "explicitWarning": "이 사진은 노골적으로 보여요. 프로필 사진은 Queer Guide에서 내가 표시되는 모든 곳에 보여요. 그래도 사용할까요?",
+        "explicitUseAnyway": "그래도 사용"
       },
       "create": {
         "style": "스타일",
