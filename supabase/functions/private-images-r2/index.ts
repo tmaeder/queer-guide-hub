@@ -58,7 +58,16 @@ Deno.serve(async req => {
       return json({ success: true })
     }
     const expiresIn = typeof body.expiresIn === 'number' && Number.isFinite(body.expiresIn) ? body.expiresIn : 3600
-    return json({ url: await signPrivateImage(row, expiresIn) })
+    let viewerPreview = false
+    if (bucket === 'user-photos' && row.owner_id !== user.id) {
+      // Chat attachments share the bucket. Preserve opaque encrypted bytes unless an object
+      // is also used as a gallery photo, in which case protect the gallery original.
+      const { data: galleryPhoto, error: galleryError } = await service.from('user_photos')
+        .select('id').eq('storage_path', path).limit(1).maybeSingle()
+      if (galleryError) throw galleryError
+      viewerPreview = Boolean(galleryPhoto) || path.split('/')[1] !== 'chat-media'
+    }
+    return json({ url: await signPrivateImage(row, expiresIn, viewerPreview) })
   } catch (error) {
     console.error('private-images-r2 failed', error)
     return errorResponse(error instanceof Error && error.message === 'body_too_large' ? 'body_too_large' : 'private_image_failed', error instanceof Error && error.message === 'body_too_large' ? 413 : 500, req)

@@ -45,15 +45,16 @@ export async function deletePrivateImage(row: PrivateImageRecord, removeBackup =
   if (error) throw error
 }
 
-export async function signPrivateImage(row: PrivateImageRecord, expiresIn = 3600): Promise<string> {
+export async function signPrivateImage(row: PrivateImageRecord, expiresIn = 3600, preview = false): Promise<string> {
   const secret = Deno.env.get('IMAGE_CDN_ADMIN_SECRET')
   if (!secret) throw new Error('Private image delivery not configured')
-  const expires = Math.floor(Date.now() / 1000) + Math.max(1, Math.min(3600, Math.trunc(expiresIn)))
+  const expires = Math.floor(Date.now() / 1000) + Math.max(1, Math.min(preview ? 120 : 3600, Math.trunc(expiresIn)))
   const key = keyFor(row)
   const hmac = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const signature = await crypto.subtle.sign('HMAC', hmac, new TextEncoder().encode(`private-image\n${key}\n${expires}`))
+  const purpose = preview ? 'private-image-preview' : 'private-image'
+  const signature = await crypto.subtle.sign('HMAC', hmac, new TextEncoder().encode(`${purpose}\n${key}\n${expires}`))
   const hex = [...new Uint8Array(signature)].map(v => v.toString(16).padStart(2, '0')).join('')
-  return `${CDN}/private/${key}?expires=${expires}&signature=${hex}`
+  return `${CDN}/private/${key}?expires=${expires}&signature=${hex}${preview ? "&preview=1" : ""}`
 }
 
 export async function purgeUserPrivateImages(userId: string): Promise<void> {

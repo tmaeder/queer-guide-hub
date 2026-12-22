@@ -20,7 +20,7 @@ function fixture() {
   } as unknown as Parameters<typeof worker.fetch>[1];
   return { bucket, env };
 }
-async function signed(expires = Math.floor(Date.now() / 1000) + 60, sourceKey = key) {
+async function signed(expires = Math.floor(Date.now() / 1000) + 60, sourceKey = key, preview = false) {
   const hmac = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(secret),
@@ -31,10 +31,10 @@ async function signed(expires = Math.floor(Date.now() / 1000) + 60, sourceKey = 
   const signature = await crypto.subtle.sign(
     'HMAC',
     hmac,
-    new TextEncoder().encode(`private-image\n${sourceKey}\n${expires}`),
+    new TextEncoder().encode(`${preview ? 'private-image-preview' : 'private-image'}\n${sourceKey}\n${expires}`),
   );
   const hex = [...new Uint8Array(signature)].map((v) => v.toString(16).padStart(2, '0')).join('');
-  return `https://img.queer.guide/private/${sourceKey}?expires=${expires}&signature=${hex}`;
+  return `https://img.queer.guide/private/${sourceKey}?expires=${expires}&signature=${hex}${preview ? "&preview=1" : ""}`;
 }
 afterEach(() => vi.restoreAllMocks());
 describe('private R2 images', () => {
@@ -53,6 +53,35 @@ describe('private R2 images', () => {
       expect(response.headers.get('Content-Disposition')).toBe(expected);
       expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
     }
+  });
+
+  it('serves only watermarked preview bytes to a preview token', async () => {
+    const { bucket, env } = fixture();
+    const transformed = new Uint8Array([8, 9]);
+    const operation = {
+      transform: vi.fn().mockReturnThis(),
+      draw: vi.fn().mockReturnThis(),
+      output: vi.fn().mockResolvedValue({ response: () => new Response(transformed) }),
+    };
+    env.PRIVATE_PREVIEWS = { input: vi.fn(() => operation), text: vi.fn(() => operation) };
+    const url = await signed(undefined, key, true);
+    const rejected = await worker.fetch(new Request(url.replace('&preview=1', '')), env, context);
+    expect(rejected.status).toBe(403);
+    expect(bucket.get).not.toHaveBeenCalled();
+
+    const response = await worker.fetch(new Request(url), env, context);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(transformed);
+    expect(operation.transform).toHaveBeenCalledWith({ width: 960, height: 960, fit: 'scale-down' });
+    expect(env.PRIVATE_PREVIEWS.text).toHaveBeenCalledWith('queer.guide', expect.any(Object));
+  });
+
+  it('keeps originals private if preview generation is unavailable', async () => {
+    const { env } = fixture();
+    const response = await worker.fetch(new Request(await signed(undefined, key, true)), env, context);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toBe('');
   });
 
   it('denies unsigned requests without reading R2', async () => {
