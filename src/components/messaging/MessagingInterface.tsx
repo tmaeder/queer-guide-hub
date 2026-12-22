@@ -267,7 +267,7 @@ export const MessagingInterface = ({
         // The installed iOS app draws under the status bar, so the header needs
         // the top inset or its controls sit behind the clock.
         showPane &&
-          'max-md:rounded-none max-md:bg-surface-container max-md:pt-[env(safe-area-inset-top,0px)] max-md:fixed max-md:inset-x-0 max-md:top-[var(--inbox-viewport-top,0px)] max-md:z-50 max-md:h-[var(--inbox-viewport-height,100dvh)] max-md:min-h-0',
+          'max-md:rounded-none max-md:bg-surface-container max-md:pt-[var(--safe-top)] max-md:fixed max-md:inset-x-0 max-md:top-[var(--inbox-viewport-top,0px)] max-md:z-50 max-md:h-[var(--inbox-viewport-height,100dvh)] max-md:min-h-0',
       )}
     >
       {/* Merged inbox rail - full width on mobile, 1/3 on desktop */}

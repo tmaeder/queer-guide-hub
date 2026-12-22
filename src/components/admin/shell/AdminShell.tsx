@@ -269,7 +269,7 @@ export function AdminShell() {
             {/* Mobile top bar: menu + current page + ⌘K */}
             {isMobile && (
               <div
-                className={`sticky top-0 z-[1200] flex items-center gap-2 border-b border-border bg-background py-1 ${PAGE_GUTTER}`}
+                className={`sticky top-0 z-[1200] flex items-center gap-2 border-b border-border bg-background pb-1 pt-[calc(0.25rem+var(--safe-top))] ${PAGE_GUTTER}`}
               >
                 <Button
                   variant="ghost"

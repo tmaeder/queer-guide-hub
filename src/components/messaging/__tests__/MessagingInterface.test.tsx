@@ -144,7 +144,7 @@ describe('unified inbox behavior', () => {
       const pane = screen
         .getByRole('button', { name: 'Back to inbox' })
         .closest<HTMLElement>('[data-inbox-detail]')!.parentElement!;
-      expect(pane.className).toContain('max-md:pt-[env(safe-area-inset-top,0px)]');
+      expect(pane.className).toContain('max-md:pt-[var(--safe-top)]');
       expect(pane.style.getPropertyValue('--inbox-viewport-height')).toBe('500px');
       expect(pane.style.getPropertyValue('--inbox-viewport-top')).toBe('40px');
       Object.assign(viewport, { height: 400, offsetTop: 120, scale: 2 });

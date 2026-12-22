@@ -166,7 +166,7 @@ export function ShareTripDialog({ open, onClose, tripId }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="max-h-[calc(100dvh-4rem)] overflow-y-auto">
+        <DialogContent className="max-h-[calc(100dvh-2*max(2rem,var(--safe-top)))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('trips.share.title')}</DialogTitle>
             <DialogDescription>
