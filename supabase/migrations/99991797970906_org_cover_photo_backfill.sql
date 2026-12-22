@@ -45,7 +45,7 @@ declare
     end if;
 $arm$;
 begin
-  if position('when ''org_cover''' in v_src) > 0 then
+  if position('when ''org_cover''' in regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise notice 'org_cover arm already present';
     return;
   end if;
@@ -133,7 +133,7 @@ $cron$;
 
 do $verify$
 begin
-  if position('when ''org_cover''' in pg_get_functiondef('public._apply_review_value(public.review_field_registry, uuid, jsonb)'::regprocedure)) = 0 then
+  if position('when ''org_cover''' in regexp_replace(pg_get_functiondef('public._apply_review_value(public.review_field_registry, uuid, jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'org cover: apply arm missing';
   end if;
   if not exists (select 1 from public.review_field_registry
