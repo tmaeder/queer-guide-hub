@@ -28,7 +28,6 @@ const helper = sql.slice(
   sql.indexOf('$fn$;'),
 );
 const patch = sql.slice(sql.indexOf('do $patch$'), sql.indexOf('end $patch$'));
-const merge = sql.slice(sql.indexOf('do $merge$'), sql.indexOf('end $merge$'));
 const verify = sql.slice(sql.indexOf('do $verify$'), sql.indexOf('end $verify$'));
 
 describe('venue commit corroborated dedup match', () => {
@@ -74,11 +73,9 @@ describe('venue commit corroborated dedup match', () => {
     expect(sql).not.toMatch(/create or replace function public\.commit_venue_staging_item/i);
   });
 
-  it('merges only corroborated pairs, keeps the older venue and skips human-distinct pairs', () => {
-    expect(merge).toContain('api_private.staged_venue_match_corroborated(k.id, n.name');
-    expect(merge).toContain('k.created_at < n.created_at');
-    expect(merge).toContain("q.decision_kind = 'human_distinct'");
-    expect(merge).toContain('perform api_private.merge_venues(r.keep_id, r.drop_id)');
+  it('does not merge inside the migration (a bulk merge timed out db push)', () => {
+    expect(sql).not.toContain('merge_venues(');
+    expect(sql).not.toContain('do $merge$');
   });
 
   it('is not callable by clients and is verified after the patch', () => {

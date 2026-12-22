@@ -30,10 +30,12 @@
 -- Over the 104 live pairs this accepts 51, all read by hand as the same
 -- venue, and refuses all three chains.
 --
--- This file also merges the live duplicates that pass the same test (keeping
--- the older venue; merges are reversible with unmerge_venues). Pairs a human
--- marked distinct are skipped. Everything the test refuses is left to the
--- dedup sweep and review queue.
+-- The live duplicates are NOT merged here. A first version of this file did,
+-- in one transaction, and `db push` hit the statement timeout (57014) at
+-- about 2 minutes: each venue merge reparents events and reindexes search.
+-- They are merged in small batches after deploy with the same helper,
+-- keeping the older venue (reversible with unmerge_venues) and skipping any
+-- pair a human marked distinct.
 set local lock_timeout = '5s';
 
 create or replace function api_private.staged_venue_match_corroborated(
@@ -133,46 +135,6 @@ begin
   end if;
   execute replace(v_def, v_old, v_new);
 end $patch$;
-
--- Merge the live duplicates the commit should not have created.
-do $merge$
-declare
-  r record;
-  v_merged int := 0;
-  v_failed int := 0;
-begin
-  for r in
-    select distinct on (n.id) n.id as drop_id, k.id as keep_id
-      from public.ingestion_staging s
-      join public.venues n on n.id = s.target_record_id
-      join public.venues d on d.id = s.dedup_match_id
-      join public.venues k on k.id = coalesce(d.duplicate_of_id, d.id)
-     where s.target_table = 'venues'
-       and s.disposition = 'inserted'
-       and s.dedup_status in ('duplicate', 'merge_candidate')
-       and coalesce(s.dedup_match_table, 'venues') = 'venues'
-       and n.duplicate_of_id is null
-       and k.id <> n.id
-       and k.created_at < n.created_at
-       and api_private.staged_venue_match_corroborated(k.id, n.name, n.city, n.city_id, n.country_id,
-             n.address, n.latitude, n.longitude, n.phone_e164)
-       and not exists (
-         select 1 from public.dedup_review_queue q
-          where q.entity_type = 'venue' and q.status = 'rejected' and q.decision_kind = 'human_distinct'
-            and least(q.keep_id, q.drop_id) = least(k.id, n.id)
-            and greatest(q.keep_id, q.drop_id) = greatest(k.id, n.id))
-     order by n.id, k.created_at
-  loop
-    begin
-      perform api_private.merge_venues(r.keep_id, r.drop_id);
-      v_merged := v_merged + 1;
-    exception when others then
-      v_failed := v_failed + 1;
-      raise notice 'merge % into % failed: %', r.drop_id, r.keep_id, sqlerrm;
-    end;
-  end loop;
-  raise notice 'venue duplicates merged: %, failed: %', v_merged, v_failed;
-end $merge$;
 
 do $verify$
 declare

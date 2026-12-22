@@ -5526,8 +5526,12 @@
         "delete": "Eliminar carpeta",
         "confirmDelete": "¿Eliminar esta carpeta y todas sus fotos?",
         "unfiled": "Fotos",
-        "move": "Mover a carpeta"
-      }
+        "move": "Mover a carpeta",
+        "matches": "Mis matches",
+        "datingMembers": "Todos los miembros de citas"
+      },
+      "datingTitle": "Carpetas de fotos",
+      "datingEmptyOwn": "Crea una carpeta para fotos que solo quieres que vean los miembros de citas. Tú eliges quién ve cada carpeta."
     },
     "travelPrefs": {
       "interests": {

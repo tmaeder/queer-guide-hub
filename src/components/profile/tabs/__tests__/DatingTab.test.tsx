@@ -34,6 +34,7 @@ vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/components/kinks/KinkVisibleList', () => ({ KinkVisibleList: () => null }));
 vi.mock('@/hooks/useKinkVisibleList', () => ({ useKinkVisibleList: () => ({ data: [] }) }));
 vi.mock('@/components/kinks/KinkPeerActions', () => ({ KinkPeerActions: () => null }));
+vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
 vi.mock('@/assets/intimate/pictograms', () => ({
   getGenitalPictogramSet: () => ({}),
   bodyPictograms: {},

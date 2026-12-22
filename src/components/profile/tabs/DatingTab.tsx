@@ -18,6 +18,7 @@ import { KinkPeerActions } from '@/components/kinks/KinkPeerActions';
 import { HankyWorn } from '@/components/intimate/HankyWorn';
 import { LikePassActions } from '@/components/intimate/LikePassActions';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
+import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { useMemberHankySignals, useMyHankySignals } from '@/hooks/useHankySignals';
 import { useKinkVisibleList } from '@/hooks/useKinkVisibleList';
 import { hankyMatches } from '@/lib/intimate/hankyChecks';
@@ -241,6 +242,10 @@ export function DatingTab({
           />
         </Panel>
       )}
+
+      {/* Dating photo folders: only folders this viewer may open come back
+          (RLS, 99991797924241), and the gallery hides itself when there are none. */}
+      <PhotoGallery userId={userId} isOwnProfile={isOwnProfile} context="dating" hideWhenEmpty />
 
       {/* Like / Pass only once there is something to decide on: a member with
           no dating details gets the message above, not a commitment prompt. */}

@@ -159,4 +159,39 @@ describe('PhotoGallery', () => {
     expect(screen.queryByRole('button', { name: 'Loose' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New folder' })).not.toBeInTheDocument();
   });
+
+  it('dating context shows only dating folders, never loose photos', async () => {
+    state.albums = [
+      {
+        id: 'd1',
+        user_id: 'u1',
+        name: 'Hot',
+        visibility: 'matches',
+        context: 'dating',
+        display_order: 0,
+      },
+    ];
+    state.photos = [
+      { id: 'p1', storage_path: 'u1/loose.jpg', caption: 'Loose', album_id: null },
+      {
+        id: 'p2',
+        storage_path: 'u1/hot.jpg',
+        caption: 'Spicy',
+        album_id: 'd1',
+        content_labels: [],
+      },
+    ];
+    render(<PhotoGallery userId="u1" isOwnProfile={false} context="dating" hideWhenEmpty />);
+    expect(await screen.findByRole('button', { name: 'Spicy' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Loose' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Photos' })).not.toBeInTheDocument();
+  });
+
+  it('dating context renders nothing for a visitor with no dating folders', async () => {
+    state.photos = [{ id: 'p1', storage_path: 'u1/loose.jpg', caption: 'Loose', album_id: null }];
+    const { container } = render(
+      <PhotoGallery userId="u1" isOwnProfile={false} context="dating" hideWhenEmpty />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
 });
