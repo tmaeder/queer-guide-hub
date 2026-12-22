@@ -16,6 +16,15 @@ const MAX_PER_PAGE = 100
 const RATE_LIMIT_MAX = 60
 const RATE_LIMIT_WINDOW_SECONDS = 60
 
+// Refuge answers in 4-5s, so repeat views are served from a per-isolate cache.
+// The client rounds the query point to 0.1°, so nearby viewports share entries.
+// ponytail: per-isolate memory, cold isolates still pay the upstream cost; move
+// to a shared store if hit rate matters.
+const CACHE_TTL_MS = 30 * 60 * 1000
+const CACHE_MAX = 500
+const UPSTREAM_TIMEOUT_MS = 8000
+const cache = new Map<string, { at: number; body: string }>()
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req)
 
@@ -75,10 +84,17 @@ Deno.serve(async (req) => {
     }
 
     const apiUrl = `${basePath}?${params.toString()}`
+    const hit = cache.get(apiUrl)
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+      return new Response(hit.body, {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
     console.log('Calling Refuge API:', apiUrl)
 
     const response = await fetch(apiUrl, {
       headers: { 'User-Agent': 'Queer Guide App' },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     })
 
     // Refuge is an external, best-effort source. If it errors (4xx/5xx) or
@@ -120,7 +136,11 @@ Deno.serve(async (req) => {
       downvote: r.downvote,
     }))
 
-    return new Response(JSON.stringify(restrooms), {
+    const body = JSON.stringify(restrooms)
+    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!)
+    cache.set(apiUrl, { at: Date.now(), body })
+
+    return new Response(body, {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
