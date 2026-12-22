@@ -23,6 +23,15 @@
 --    and personality scores rarely change and event scores drift by days. Every
 --    6 hours is enough and costs a third.
 
+-- 4. The /map venue query (src/hooks/useViewportPoints.ts) spent 1.2 s of 1.6 s
+--    building two full-table bitmaps (duplicate_of_id is null, lat/lng not null)
+--    and ANDing them, then still read past anon's 3 s timeout under load. One
+--    partial index over exactly those conditions replaces the pair (hypopg
+--    estimate 893 against 2,699).
+create index if not exists venues_map_points_idx
+  on public.venues (latitude, longitude)
+  where duplicate_of_id is null and latitude is not null and longitude is not null;
+
 create index if not exists venues_hub_quality_slug_idx
   on public.venues (quality_score desc nulls last, slug) include (name)
   where seo_indexable and not safety_gated and duplicate_of_id is null;

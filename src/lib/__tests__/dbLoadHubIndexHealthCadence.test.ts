@@ -10,10 +10,8 @@ const sql = readFileSync(resolve(__dirname, '../../../supabase/migrations', MIGR
 const hub = readFileSync(resolve(__dirname, '../../../functions/_lib/hubLinks.ts'), 'utf8');
 
 describe(MIGRATION, () => {
-  const index = sql.slice(
-    sql.indexOf('create index'),
-    sql.indexOf(';', sql.indexOf('create index')),
-  );
+  const start = sql.indexOf('venues_hub_quality_slug_idx');
+  const index = sql.slice(start, sql.indexOf(';', start));
 
   it('indexes the /venues hub order', () => {
     expect(index).toMatch(/\(quality_score desc nulls last, slug\) include \(name\)/);
@@ -26,6 +24,12 @@ describe(MIGRATION, () => {
     // containing it can no longer be proven and the index goes unused.
     expect(index).not.toMatch(/slug is not null/);
     expect(hub).toContain('seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null');
+  });
+
+  it('adds one partial index for the map venue filters', () => {
+    expect(sql).toMatch(
+      /venues_map_points_idx\s+on public\.venues \(latitude, longitude\)\s+where duplicate_of_id is null and latitude is not null and longitude is not null;/,
+    );
   });
 
   it('refreshes entity popularity every 6 hours', () => {
