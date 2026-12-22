@@ -5778,8 +5778,12 @@
         "delete": "Delete folder",
         "confirmDelete": "Delete this folder and all photos in it?",
         "unfiled": "Photos",
-        "move": "Move to folder"
-      }
+        "move": "Move to folder",
+        "matches": "My matches",
+        "datingMembers": "All dating members"
+      },
+      "datingTitle": "Photo folders",
+      "datingEmptyOwn": "Create a folder for photos you only want dating members to see. You choose who sees each folder."
     },
     "travelPrefs": {
       "interests": {

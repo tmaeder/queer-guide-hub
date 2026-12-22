@@ -30,7 +30,7 @@ import {
   Users,
 } from '@/components/icons';
 import { useUserPhotos } from '@/hooks/useUserPhotos';
-import { usePhotoAlbums, type PhotoAlbum } from '@/hooks/usePhotoAlbums';
+import { usePhotoAlbums, type AlbumContext, type PhotoAlbum } from '@/hooks/usePhotoAlbums';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { MemberPhotoImg } from '@/components/people/MemberPhotoImg';
@@ -44,9 +44,20 @@ interface PhotoGalleryProps {
   isOwnProfile: boolean;
   /** Render nothing for visitors when there are no photos. */
   hideWhenEmpty?: boolean;
+  /**
+   * 'dating' shows only the member's dating folders (18+ access rules, see
+   * 99991797924241). There are no loose photos there: every photo is in a folder.
+   */
+  context?: AlbumContext;
 }
 
-export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalleryProps) {
+export function PhotoGallery({
+  userId,
+  isOwnProfile,
+  hideWhenEmpty,
+  context = 'profile',
+}: PhotoGalleryProps) {
+  const dating = context === 'dating';
   const { t } = useTranslation();
   const {
     photos: allPhotos,
@@ -57,20 +68,29 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     movePhoto,
     getSignedPhotoUrl,
   } = useUserPhotos(userId);
-  const { albums, createAlbum, updateAlbum, deleteAlbum } = usePhotoAlbums(userId);
+  const { albums, createAlbum, updateAlbum, deleteAlbum } = usePhotoAlbums(userId, context);
   // null = photos in no folder.
   const [folderId, setFolderId] = useState<string | null>(null);
   const [folderDialog, setFolderDialog] = useState<{ album?: PhotoAlbum } | null>(null);
   const currentFolder = albums.find((a) => a.id === folderId);
   // A folder that vanished (deleted, or access taken back) falls back to the
-  // unfiled photos instead of showing an empty grid.
-  const activeFolderId = currentFolder ? folderId : null;
+  // unfiled photos (dating: the first folder) instead of an empty grid.
+  const activeFolderId = currentFolder ? folderId : dating ? (albums[0]?.id ?? null) : null;
+  const activeFolder = albums.find((a) => a.id === activeFolderId);
   // Memoised: `photos` drives the signed-URL effect, and a fresh array each
   // render re-ran it (and its setState) forever.
   const photos = useMemo(
-    () => allPhotos?.filter((p) => (p.album_id ?? null) === activeFolderId),
-    [allPhotos, activeFolderId],
+    () =>
+      dating && !activeFolderId
+        ? []
+        : allPhotos?.filter((p) => (p.album_id ?? null) === activeFolderId),
+    [allPhotos, activeFolderId, dating],
   );
+  // Photos this gallery can show at all: loose ones (profile only) plus those
+  // in this context's folders. Photos in the other context's folders don't count.
+  const shownCount =
+    allPhotos?.filter((p) => (p.album_id ? albums.some((a) => a.id === p.album_id) : !dating))
+      .length ?? 0;
   const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
@@ -228,7 +248,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     );
   }
 
-  if (hideWhenEmpty && !isOwnProfile && !allPhotos?.length) return null;
+  if (hideWhenEmpty && !isOwnProfile && shownCount === 0) return null;
 
   return (
     <Card onContextMenu={protectVisitorPhoto} onDragStart={protectVisitorPhoto}>
@@ -237,7 +257,9 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-muted-foreground" />
             <h3 className="text-lg font-semibold leading-none tracking-tight">
-              {t('settings.photos.title', { defaultValue: 'Photos' })}
+              {dating
+                ? t('settings.photos.datingTitle', { defaultValue: 'Photo folders' })
+                : t('settings.photos.title', { defaultValue: 'Photos' })}
             </h3>
             {photos && photos.length > 0 && <Badge variant="secondary">{photos.length}</Badge>}
           </div>
@@ -249,7 +271,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
               </Button>
               <Dialog open={uploadOpen} onOpenChange={changeUploadOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm" variant="outline">
+                  <Button size="sm" variant="outline" disabled={dating && !activeFolderId}>
                     <Plus className="h-4 w-4" />
                     {t('settings.photos.add', { defaultValue: 'Add photo' })}
                   </Button>
@@ -341,9 +363,14 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
 
         {albums.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <ToggleChip pressed={activeFolderId === null} onPressedChange={() => setFolderId(null)}>
-              {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
-            </ToggleChip>
+            {!dating && (
+              <ToggleChip
+                pressed={activeFolderId === null}
+                onPressedChange={() => setFolderId(null)}
+              >
+                {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
+              </ToggleChip>
+            )}
             {albums.map((a) => (
               <ToggleChip
                 key={a.id}
@@ -364,11 +391,11 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                 {a.name}
               </ToggleChip>
             ))}
-            {isOwnProfile && currentFolder && (
+            {isOwnProfile && activeFolder && (
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => setFolderDialog({ album: currentFolder })}
+                onClick={() => setFolderDialog({ album: activeFolder })}
               >
                 <Settings2 className="h-4 w-4" />
                 {t('settings.photos.folders.edit', { defaultValue: 'Folder settings' })}
@@ -383,6 +410,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
             open
             onOpenChange={(open) => !open && setFolderDialog(null)}
             album={folderDialog.album}
+            context={context}
             onSave={async (values) => {
               if (folderDialog.album) {
                 await updateAlbum.mutateAsync({ id: folderDialog.album.id, ...values });
@@ -406,9 +434,16 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
             <ImageIcon className="h-8 w-8 shrink-0 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {isOwnProfile
-                ? t('settings.photos.emptyOwn', {
-                    defaultValue: 'No photos yet. They show on your profile beside your avatar.',
-                  })
+                ? dating
+                  ? activeFolderId
+                    ? t('settings.photos.empty', { defaultValue: 'No photos yet.' })
+                    : t('settings.photos.datingEmptyOwn', {
+                        defaultValue:
+                          'Create a folder for photos you only want dating members to see. You choose who sees each folder.',
+                      })
+                  : t('settings.photos.emptyOwn', {
+                      defaultValue: 'No photos yet. They show on your profile beside your avatar.',
+                    })
                 : t('settings.photos.empty', { defaultValue: 'No photos yet.' })}
             </p>
           </div>
@@ -498,7 +533,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                       >
                         <Edit3 className="w-3 h-3" />
                       </Button>
-                      {albums.length > 0 && (
+                      {albums.length > (dating ? 1 : 0) && (
                         <Select
                           value={photo.album_id ?? 'none'}
                           onValueChange={(v) =>
@@ -517,9 +552,11 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                             <Folder className="h-3 w-3" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="none">
-                              {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
-                            </SelectItem>
+                            {!dating && (
+                              <SelectItem value="none">
+                                {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
+                              </SelectItem>
+                            )}
                             {albums.map((a) => (
                               <SelectItem key={a.id} value={a.id}>
                                 {a.name}

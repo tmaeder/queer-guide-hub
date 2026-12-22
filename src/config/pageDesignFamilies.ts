@@ -148,6 +148,7 @@ const STATIC_PAGES = new Set([
   'Page',
   'ShareTarget',
   'SharedRedirectReport',
+  'SharedMediaFolder',
   'Sitemap',
   'Styleguide',
   'Technical',

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
+import { PasskeyButton } from '@/components/auth/PasskeyButton';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -106,7 +107,7 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden bg-card p-0">
+      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto bg-card p-0">
         {/* The four lines meeting: the brand's master-symbol moment, used as a
             thin stripe rather than a wash. */}
         <div aria-hidden className="intersection-gradient h-1.5 w-full" />
@@ -137,6 +138,8 @@ export function AuthDialog({ open, onOpenChange, defaultMode = 'signin' }: AuthD
               ))}
             </ul>
           </DialogHeader>
+
+          <PasskeyButton mode="signin" onSignedIn={() => onOpenChange(false)} />
 
           <div>
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">

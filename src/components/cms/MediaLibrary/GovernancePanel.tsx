@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/select';
 import { Lock, Tag as TagIcon, X, LayoutTemplate } from '@/components/icons';
 import { useMediaMutations } from '@/hooks/useMediaMutations';
+import { useTagAliasSearch } from '@/hooks/useTagAliasSearch';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { ACCESS_LEVELS, BRAND_CATEGORIES, TEMPLATE_STATUSES } from './types';
 import type { AccessLevel, BrandCategory, TemplateStatus, MediaDetailData } from './types';
 
@@ -24,16 +26,24 @@ export function GovernancePanel({ detail }: { detail: MediaDetailData }) {
   const mutations = useMediaMutations();
   const [tagDraft, setTagDraft] = useState('');
   const tags = detail.tags ?? [];
+  const { hits } = useTagAliasSearch(tagDraft);
+  const suggestions =
+    tagDraft.trim().length >= 2
+      ? hits.filter(({ slug }) => slug && !tags.includes(slug)).slice(0, 6)
+      : [];
   const nonPublicAlready = detail.access_level !== 'public';
   // cms_media bytes now relocate automatically on a tier flip (dam-relocate-asset);
   // only image_asset bytes live on the R2 CDN and are not per-object relocated.
   const bytesStayOnCdn = detail.source_type === 'image_asset';
   const isTemplate = detail.brand_category === 'template';
 
-  const addTag = () => {
-    const slug = tagDraft.trim().toLowerCase();
-    if (slug) mutations.addTag.mutate({ item: detail, slug });
-    setTagDraft('');
+  const addTag = (slug: string) => {
+    const canonicalSlug = slug.trim().toLowerCase();
+    if (!canonicalSlug || mutations.addTag.isPending) return;
+    mutations.addTag.mutate(
+      { item: detail, slug: canonicalSlug },
+      { onSuccess: () => setTagDraft('') },
+    );
   };
 
   return (
@@ -132,7 +142,9 @@ export function GovernancePanel({ detail }: { detail: MediaDetailData }) {
             {tags.length === 0 && <span className="text-sm text-muted-foreground">No tags.</span>}
             {tags.map((t) => (
               <Badge key={t} variant="secondary" className="gap-1">
-                {t}
+                <LocalizedLink to={`/tags/${encodeURIComponent(t)}`} className="hover:underline">
+                  {t}
+                </LocalizedLink>
                 <button
                   type="button"
                   aria-label={`Remove tag ${t}`}
@@ -148,14 +160,33 @@ export function GovernancePanel({ detail }: { detail: MediaDetailData }) {
             <Input
               value={tagDraft}
               onChange={(e) => setTagDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
-              placeholder="Add existing tag slug…"
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(tagDraft); } }}
+              disabled={mutations.addTag.isPending}
+              aria-label="Search glossary tags"
+              placeholder="Search glossary tags…"
               style={{ maxWidth: 240 }}
             />
-            <Button variant="outline" size="sm" onClick={addTag} disabled={mutations.addTag.isPending}>
+            <Button variant="outline" size="sm" onClick={() => addTag(tagDraft)} disabled={mutations.addTag.isPending || !tagDraft.trim()}>
               Add
             </Button>
           </div>
+          {suggestions.length > 0 && (
+            <ul aria-label="Matching glossary tags" className="flex flex-wrap gap-1">
+              {suggestions.map(({ id, name, slug }) => (
+                <li key={id}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={mutations.addTag.isPending}
+                    onClick={() => addTag(slug)}
+                  >
+                    {name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </CardContent>
     </Card>

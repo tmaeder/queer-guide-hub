@@ -514,7 +514,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   documentRequest.headers.delete('If-None-Match');
   documentRequest.headers.delete('If-Modified-Since');
   let response = await next(documentRequest);
-  if (basePath.startsWith('/share/redirect-report/')) {
+  if (basePath.startsWith('/share/redirect-report/') || basePath === '/share/media-folder') {
     response = new Response(response.body, response);
     setRedirectReportHeaders(response.headers);
   }
@@ -891,7 +891,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     rewritten.headers.set('Cache-Control', 'private, max-age=0, must-revalidate');
   }
 
-  if (basePath.startsWith('/share/redirect-report/')) {
+  if (basePath.startsWith('/share/redirect-report/') || basePath === '/share/media-folder') {
     setRedirectReportHeaders(rewritten.headers, indexable);
   }
   return publicDocumentDelivery(request, basePath, rewritten);
