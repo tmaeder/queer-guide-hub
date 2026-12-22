@@ -12,12 +12,30 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Trash2, X } from '@/components/icons';
-import { useAlbumShares, type AlbumVisibility, type PhotoAlbum } from '@/hooks/usePhotoAlbums';
+import {
+  useAlbumShares,
+  type AlbumContext,
+  type AlbumVisibility,
+  type PhotoAlbum,
+} from '@/hooks/usePhotoAlbums';
 
-const VISIBILITY_LABEL: Record<AlbumVisibility, { key: string; text: string }> = {
-  private: { key: 'settings.photos.folders.private', text: 'Only me and people I share it with' },
-  friends: { key: 'settings.photos.folders.friends', text: 'Friends' },
-  members: { key: 'settings.photos.folders.members', text: 'All members' },
+type Option = { value: AlbumVisibility; key: string; text: string };
+const PRIVATE: Option = {
+  value: 'private',
+  key: 'settings.photos.folders.private',
+  text: 'Only me and people I share it with',
+};
+const OPTIONS: Record<AlbumContext, Option[]> = {
+  profile: [
+    PRIVATE,
+    { value: 'friends', key: 'settings.photos.folders.friends', text: 'Friends' },
+    { value: 'members', key: 'settings.photos.folders.members', text: 'All members' },
+  ],
+  dating: [
+    PRIVATE,
+    { value: 'matches', key: 'settings.photos.folders.matches', text: 'My matches' },
+    { value: 'members', key: 'settings.photos.folders.datingMembers', text: 'All dating members' },
+  ],
 };
 
 interface Props {
@@ -25,12 +43,20 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   /** Editing an existing folder; omitted = create. */
   album?: PhotoAlbum;
+  context?: AlbumContext;
   onSave: (values: { name: string; visibility: AlbumVisibility }) => Promise<unknown>;
   onDelete?: () => Promise<unknown>;
 }
 
 /** Create or edit a picture folder: name, audience, and who it is unlocked for. */
-export function PhotoFolderDialog({ open, onOpenChange, album, onSave, onDelete }: Props) {
+export function PhotoFolderDialog({
+  open,
+  onOpenChange,
+  album,
+  context = 'profile',
+  onSave,
+  onDelete,
+}: Props) {
   const { t } = useTranslation();
   const [name, setName] = useState(album?.name ?? '');
   const [visibility, setVisibility] = useState<AlbumVisibility>(album?.visibility ?? 'private');
@@ -78,9 +104,9 @@ export function PhotoFolderDialog({ open, onOpenChange, album, onSave, onDelete 
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(VISIBILITY_LABEL) as AlbumVisibility[]).map((v) => (
-                  <SelectItem key={v} value={v}>
-                    {t(VISIBILITY_LABEL[v].key, { defaultValue: VISIBILITY_LABEL[v].text })}
+                {OPTIONS[context].map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {t(o.key, { defaultValue: o.text })}
                   </SelectItem>
                 ))}
               </SelectContent>

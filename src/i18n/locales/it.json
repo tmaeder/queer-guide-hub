@@ -5526,8 +5526,12 @@
         "delete": "Elimina cartella",
         "confirmDelete": "Eliminare questa cartella e tutte le sue foto?",
         "unfiled": "Foto",
-        "move": "Sposta nella cartella"
-      }
+        "move": "Sposta nella cartella",
+        "matches": "I miei match",
+        "datingMembers": "Tutti i membri dating"
+      },
+      "datingTitle": "Cartelle foto",
+      "datingEmptyOwn": "Crea una cartella per le foto che vuoi far vedere solo ai membri dating. Scegli tu chi vede ogni cartella."
     },
     "travelPrefs": {
       "interests": {

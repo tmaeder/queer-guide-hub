@@ -5526,8 +5526,12 @@
         "delete": "Ordner löschen",
         "confirmDelete": "Diesen Ordner und alle Fotos darin löschen?",
         "unfiled": "Fotos",
-        "move": "In Ordner verschieben"
-      }
+        "move": "In Ordner verschieben",
+        "matches": "Meine Matches",
+        "datingMembers": "Alle Dating-Mitglieder"
+      },
+      "datingTitle": "Fotoordner",
+      "datingEmptyOwn": "Lege einen Ordner für Fotos an, die nur Dating-Mitglieder sehen sollen. Du bestimmst für jeden Ordner, wer ihn sieht."
     },
     "travelPrefs": {
       "interests": {
