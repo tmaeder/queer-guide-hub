@@ -10,7 +10,7 @@ Deno.serve(async req => {
   try {
     const body = await req.json().catch(() => ({}))
     const table = typeof body.table === 'string' ? body.table : 'all'
-    const batchSize = Math.max(1, Math.min(4, Math.trunc(Number(body.batch_size) || 4)))
+    const batchSize = Math.max(1, Math.min(12, Math.trunc(Number(body.batch_size) || 4)))
     const dryRun = body.dry_run === true
     if (!dryRun && !logoMirrorConfigured()) return errorResponse('logo_mirror_unconfigured', 503, req)
     return jsonResponse(await processQualityLogoJobs(db, table, batchSize, dryRun, body.source_repair === true), 200, req)

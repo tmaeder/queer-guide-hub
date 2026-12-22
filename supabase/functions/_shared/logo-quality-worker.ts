@@ -2,7 +2,10 @@ import { getServiceClient } from './supabase-client.ts'
 import { loadDeniedMarks, loadPlatformRules, logoMarkSha256 } from './platform-domain.ts'
 import { probeRealLogo } from './logo-enrichment.ts'
 import { mirrorLogoToR2 } from './logo-mirror.ts'
-import { canonicalLogoWebsite, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, resolveQualityLogo } from './logo-quality.ts'
+import { canonicalLogoWebsite, facebookPageLogo, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, resolveQualityLogo } from './logo-quality.ts'
+
+/** Where each table keeps its social profile links. */
+const SOCIAL_COLUMN: Record<string, string> = { venues: 'social_links', events: 'social_links', organizations: 'social' }
 
 interface LogoJob {
   entity_table: string; entity_id: string; entity_name: string
@@ -92,6 +95,17 @@ export async function processQualityLogoJobs(
             const next = await resolutions.get(nextKey)!
             if (next.candidate?.automatic) { resolution = next; recoveredFrom = source; break }
           }
+        }
+        if (!resolution.candidate && !resolution.retry && SOCIAL_COLUMN[job.entity_table]) {
+          // No usable mark on the website (or no website): the page's own
+          // Facebook profile picture, always for review.
+          const column = SOCIAL_COLUMN[job.entity_table]
+          const social = await db.from(job.entity_table).select(column).eq('id', job.entity_id).maybeSingle()
+          if (social.error) throw new Error(`social: ${social.error.message}`)
+          const links = (social.data as Record<string, unknown> | null)?.[column] as Record<string, unknown> | null
+          const fb = typeof links?.facebook === 'string' ? links.facebook : null
+          const picture = fb ? await facebookPageLogo(fb, denied) : null
+          if (picture) resolution = { ...resolution, candidate: picture, reason: 'facebook_page_picture_requires_review' }
         }
         const candidate = resolution.candidate
         let candidateUrl: string | null = null

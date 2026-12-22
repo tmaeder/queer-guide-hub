@@ -1,6 +1,7 @@
 // Pure evidence selection shared by both event gap workers.
 import { assertPublicHttpUrl } from './ssrf-guard.ts'
 import { extractGaychEventArtwork } from './gaych-parse.ts'
+import { decodeEntities } from './html-entities.ts'
 
 export type GapLane = 'content' | 'image'
 export type GapEvent = Record<string, unknown> & { id: string; title: string }
@@ -117,6 +118,60 @@ export function imageCandidates(html: string, ev: GapEvent, pageUrl: string): st
     } catch { /* Invalid image URL. */ }
   }
   return [...new Set([...originals, ...candidates])].slice(0, 3)
+}
+
+/** First `<meta property|name=…>` content, attribute order independent. */
+export function metaContent(html: string, ...names: string[]): string | null {
+  for (const name of names) {
+    for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+      const key = tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase()
+      if (key !== name) continue
+      const value = tag.match(/\bcontent\s*=\s*["']([^"']*)["']/i)?.[1]
+      if (value?.trim()) return decodeEntities(value.trim())
+    }
+  }
+  return null
+}
+
+// Words every listing shares; they cannot tell one event page from another.
+const TITLE_NOISE = new Set(['the', 'and', 'with', 'for', 'from', 'gay', 'queer', 'lgbt', 'lgbtq', 'lgbtqia', 'pride',
+  'party', 'night', 'event', 'events', 'tickets', 'ticket', 'tour', 'tours', 'travel', 'und', 'mit', 'der', 'die',
+  'das', 'les', 'des', 'avec', 'del', 'los', 'las', 'una', 'une'])
+
+function titleTokens(value: unknown): Set<string> {
+  return new Set(text(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter(t => t.length >= 3 && !TITLE_NOISE.has(t)))
+}
+
+function samePicture(a: string, b: string): boolean {
+  try {
+    const x = new URL(a), y = new URL(b)
+    return x.hostname.replace(/^www\./, '') === y.hostname.replace(/^www\./, '') && x.pathname === y.pathname
+  } catch { return false }
+}
+
+/**
+ * The share image of an event's OWN page. `og:image` alone is a publisher
+ * card (a logo, a venue photo, a city cover), so it is accepted only when the
+ * page's `og:title` names this event (at least two distinctive title words,
+ * and most of them) and the image is not the card the site's homepage uses.
+ * `siteImage` undefined means the homepage could not be read: refuse.
+ */
+export function socialEventImage(html: string, ev: GapEvent, pageUrl: string, siteImage: string | null | undefined): string | null {
+  if (siteImage === undefined) return null
+  const wanted = titleTokens(ev.title)
+  const named = titleTokens(metaContent(html, 'og:title', 'twitter:title'))
+  const shared = [...wanted].filter(t => named.has(t)).length
+  if (shared < 2 || shared / wanted.size < 0.6) return null
+  const raw = metaContent(html, 'og:image:secure_url', 'og:image', 'twitter:image')
+  if (!raw) return null
+  try {
+    const u = assertPublicHttpUrl(new URL(raw, pageUrl).href)
+    if (u.username || u.password) return null
+    if (['images.pexels.com', 'images.unsplash.com'].includes(u.hostname)) return null
+    if (siteImage && samePicture(u.href, new URL(siteImage, pageUrl).href)) return null
+    return u.href
+  } catch { return null }
 }
 
 export function contentPatch(ev: GapEvent, ai: Record<string, unknown>): GapPatch {
