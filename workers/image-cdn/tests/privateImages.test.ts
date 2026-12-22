@@ -74,7 +74,10 @@ describe('private R2 images', () => {
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(transformed);
     expect(operation.transform).toHaveBeenCalledWith({ width: 960, height: 960, fit: 'scale-down' });
-    expect(env.PRIVATE_PREVIEWS.text).toHaveBeenCalledWith('queer.guide', expect.any(Object));
+    expect(env.PRIVATE_PREVIEWS.text).toHaveBeenCalledWith(
+      'queer.guide',
+      expect.objectContaining({ font: { url: expect.stringMatching(/^https:\/\/queer\.guide\/fonts\/.+\.woff2$/) } }),
+    );
   });
 
   it('falls back to an unwatermarked downscaled preview when the text overlay fails', async () => {
