@@ -296,7 +296,7 @@ describe('the admin review summary avoids a duplicate queue request', () => {
 
   it('keeps the page default shared and uses the summary RPC for badges', () => {
     expect(data).toMatch(/export const DEFAULT_REVIEW_SCOPE[^=]*=\s*'human'/);
-    expect(hook).toMatch(/export \{ DEFAULT_REVIEW_SCOPE, [^}]+\} from '\.\/adminReviewData'/);
+    expect(hook).toMatch(/export \{\s*DEFAULT_REVIEW_SCOPE,\s*[^}]+\} from '\.\/adminReviewData'/);
     const fetchSummary = data.slice(data.indexOf('export async function fetchReviewSummary'));
     expect(fetchSummary).toContain(".rpc('get_admin_review_work_summary')");
     expect(fetchSummary).not.toContain('get_admin_review_queue');

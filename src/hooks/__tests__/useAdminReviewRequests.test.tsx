@@ -301,6 +301,64 @@ describe('review requests', () => {
     });
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+  it.each([true, false])(
+    'refreshes open group details only when save fails (success=%s)',
+    async (success) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const id = '00000000-0000-4000-8000-000000000001';
+      const item = { id, queue_type: 'review-group', meta: {} } as ReviewItem;
+      const group = { item, fingerprint: 'current', members: [] };
+      const detailKey = ['review-proposal-group', 'staff', id];
+      const selectedKey = ['admin-review-item', 'staff', 'review-group', id];
+      client.setQueryData(detailKey, group);
+      client.setQueryData(selectedKey, item);
+      mocks.mutateRpc
+        .mockResolvedValueOnce(
+          success
+            ? { data: { ok: true }, error: null }
+            : { data: null, error: { message: 'Evidence changed' } },
+        )
+        .mockResolvedValue({ data: group, error: null });
+      mocks.rpc.mockReturnValue({
+        abortSignal: vi.fn().mockResolvedValue({ data: group, error: null }),
+      });
+      const { result } = renderHook(
+        () => {
+          useSelectedReviewItem('review-group:' + id, null, true);
+          useReviewProposalGroup(id);
+          return useReviewDecision();
+        },
+        {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      await act(async () => {
+        const save = result.current.mutateAsync({
+          item,
+          action: 'approve',
+          payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
+        });
+        if (success) await save;
+        else await expect(save).rejects.toThrow('Evidence changed');
+      });
+      if (success) {
+        expect(mocks.mutateRpc).toHaveBeenCalledTimes(1);
+        expect(mocks.rpc).not.toHaveBeenCalled();
+        expect(client.getQueryState(selectedKey)?.isInvalidated).toBe(true);
+        expect(client.getQueryState(detailKey)?.isInvalidated).toBe(true);
+      } else {
+        expect(mocks.mutateRpc).toHaveBeenCalledWith('get_admin_review_group_details', {
+          p_group_id: id,
+        });
+        expect(mocks.rpc).toHaveBeenCalledWith('get_admin_review_group_details', {
+          p_group_id: id,
+        });
+      }
+      client.clear();
+    },
+  );
   it('removes all resolved fallback siblings after a grouped decision', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const first = { id: 'one', queue_type: 'tags', meta: {} } as ReviewItem;
