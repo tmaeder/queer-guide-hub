@@ -103,3 +103,53 @@ it('batches selected tag writes after checking group, roles and canonical tags',
     await db.close();
   }
 }, 30000);
+
+it('reads authorized group rows once and preserves ordered evidence', async () => {
+  const db = new PGlite();
+  try {
+    const source = migration('99991797422424_review_grouped_proposals');
+    const spec = source.slice(
+      source.indexOf('create function api_private.review_proposal_group_spec('),
+      source.indexOf('create function api_private.review_proposal_group_title('),
+    );
+    const members = source.slice(
+      source.indexOf('create function api_private.review_proposal_group_members('),
+      source.indexOf('create function api_private.get_admin_review_group_details('),
+    );
+    await db.exec(`
+      create schema api_private;
+      create table admin_review_sources(queue_key text,view_name text,active boolean);
+      insert into admin_review_sources values ('tags','triage_src_tags',true),('quality-city','forbidden',true);
+      create function admin_review_authorized_source_keys() returns text[] language sql as $$select array['tags']$$;
+      create table ai_suggestions(id uuid);
+      create table entity_review_queue(id uuid);
+      create table unified_tags(id uuid,name text,status text,merged_into_id uuid,entity_kind text);
+      insert into unified_tags values(md5('tag')::uuid,'Music','active',null,'concept');
+      create table tag_suggestions(id uuid,entity_id uuid,entity_table text,reason text);
+      insert into tag_suggestions select md5(n::text)::uuid,md5(case when n=4 then 'other' else 'event' end)::uuid,
+        case when n=3 then 'venue' else 'event' end,'evidence' from generate_series(1,4)n;
+      create view triage_src_tags as select *, 'tags'::text queue_type,jsonb_build_object('tag_id',md5('tag')::uuid) meta from tag_suggestions;
+      create function admin_review_item(text,uuid) returns jsonb language sql stable as $$select to_jsonb(u) from public.triage_src_tags u where id=$2$$;
+      ${spec}
+      ${members}
+    `);
+    const read = async () =>
+      (
+        await db.query<{ items: unknown[] }>(
+          `select api_private.review_proposal_group_members(api_private.review_proposal_group_spec(to_jsonb(u))) items from triage_src_tags u where id=md5('1')::uuid`,
+        )
+      ).rows[0].items;
+    const before = await read();
+    expect(before).toHaveLength(2);
+    expect(before[0]).toMatchObject({
+      meta: { group_tag: { name: 'Music' }, group_source: { reason: 'evidence' } },
+    });
+    await db.exec(migration('99991797960045_review_group_member_reads'));
+    await db.exec('drop function admin_review_item(text,uuid)');
+    expect(await read()).toEqual(before);
+    await db.exec('update admin_review_sources set active=false');
+    expect(await read()).toEqual([]);
+  } finally {
+    await db.close();
+  }
+}, 30000);
