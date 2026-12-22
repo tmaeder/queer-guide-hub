@@ -59,7 +59,6 @@ export const hotelFields: FieldConfig[] = [
       country: 'country',
     },
   },
-  { name: 'state', label: 'State/Province', type: 'text', group: 'location' },
   {
     name: 'country',
     label: 'Country',
@@ -70,7 +69,17 @@ export const hotelFields: FieldConfig[] = [
       country_id: 'country_id',
       city: 'city',
       city_id: 'city_id',
+      state: 'state',
     },
+  },
+  {
+    // Only the first-level subdivisions of the chosen country; a stored value
+    // not on the list is kept and shown as its own option.
+    name: 'state',
+    label: 'State/Province',
+    type: 'subdivision_select',
+    group: 'location',
+    relatedFields: { country_id: 'country_id' },
   },
   { name: 'postal_code', label: 'Postal Code', type: 'text', group: 'location' },
   { name: 'timezone', label: 'Timezone', type: 'text', group: 'location', readOnly: true },

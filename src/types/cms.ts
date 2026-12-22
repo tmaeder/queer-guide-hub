@@ -37,6 +37,7 @@ export type FieldType =
   | 'social_links'
   | 'city_autocomplete'
   | 'country_autocomplete'
+  | 'subdivision_select'
   | 'unified_tag'
   | 'venue_autocomplete'
   | 'profession_autocomplete'

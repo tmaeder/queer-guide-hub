@@ -1,0 +1,1728 @@
+{
+  "mode": "preview-from-address",
+  "rules": "street-abbrev@1",
+  "role": "anon (safety-gated venues NOT included)",
+  "countries": "all",
+  "at": "2026-12-21T18:42:58.511Z",
+  "stats": {
+    "read": 43179,
+    "with_street": 10162,
+    "no_rule_country": 26497,
+    "unchanged": 5396,
+    "would_change": 4766,
+    "not_parsed": 6520
+  },
+  "by_rule": {
+    "en:st": 2136,
+    "en:ave": 1161,
+    "en:rd": 385,
+    "en:blvd": 373,
+    "en:dr": 236,
+    "de:str:word": 158,
+    "de:str:glued": 115,
+    "en:hwy": 65,
+    "en:pkwy": 31,
+    "en:pl": 28,
+    "en:ln": 27,
+    "en:cir": 14,
+    "ch:str:glued": 13,
+    "en:ct": 11,
+    "en:trl": 5,
+    "ch:str:word": 3,
+    "en:sq": 3,
+    "en:ter": 1,
+    "de:str:leading": 1
+  },
+  "by_country": {
+    "US": {
+      "streets": 6574,
+      "would_change": 4108
+    },
+    "DE": {
+      "streets": 1751,
+      "would_change": 265
+    },
+    "CH": {
+      "streets": 978,
+      "would_change": 16
+    },
+    "CA": {
+      "streets": 677,
+      "would_change": 368
+    },
+    "AT": {
+      "streets": 174,
+      "would_change": 9
+    },
+    "LI": {
+      "streets": 8,
+      "would_change": 0
+    }
+  },
+  "samples": {
+    "en:st": [
+      {
+        "id": "000323a0-d198-4f35-9bd2-3b0f5efa5df5",
+        "country": "US",
+        "from": "S 4th St",
+        "to": "S 4th Street"
+      },
+      {
+        "id": "0011c87b-8b54-4788-b373-212c374347bb",
+        "country": "US",
+        "from": "Butler St",
+        "to": "Butler Street"
+      },
+      {
+        "id": "0079f553-5a43-4dd1-9625-cb688e0bb0dd",
+        "country": "US",
+        "from": "Commercial St",
+        "to": "Commercial Street"
+      },
+      {
+        "id": "00aa776b-3820-4e69-bf79-5cbbbfe3fff4",
+        "country": "US",
+        "from": "Valencia St",
+        "to": "Valencia Street"
+      },
+      {
+        "id": "00ba5f84-8ccb-4780-af8c-19a5d3baef26",
+        "country": "US",
+        "from": "Main St",
+        "to": "Main Street"
+      },
+      {
+        "id": "00d670d8-f01f-44b9-b276-0dced462a3e8",
+        "country": "US",
+        "from": "Octavia St",
+        "to": "Octavia Street"
+      },
+      {
+        "id": "00d9342f-3b90-4062-b395-f6a158f92492",
+        "country": "US",
+        "from": "Boxwood St",
+        "to": "Boxwood Street"
+      },
+      {
+        "id": "00e32e4b-4a71-4ce2-a051-6cc3142c64bf",
+        "country": "CA",
+        "from": "Church St",
+        "to": "Church Street"
+      },
+      {
+        "id": "00f191ee-cfae-446e-81bc-333fa8aef7ab",
+        "country": "US",
+        "from": "N Halsted St",
+        "to": "N Halsted Street"
+      },
+      {
+        "id": "01552904-a339-476b-8d1e-b4279d7f6f2e",
+        "country": "US",
+        "from": "NW 40th St",
+        "to": "NW 40th Street"
+      },
+      {
+        "id": "019517ed-f6d7-4128-9c49-d4aaaa22b8aa",
+        "country": "US",
+        "from": "Butler St",
+        "to": "Butler Street"
+      },
+      {
+        "id": "01a35677-da45-46a3-8a97-d7129ed9aabd",
+        "country": "US",
+        "from": "E Pike St",
+        "to": "E Pike Street"
+      },
+      {
+        "id": "01af8364-18c3-489d-9f3b-ceb6631a6cf5",
+        "country": "US",
+        "from": "W 13th St",
+        "to": "W 13th Street"
+      },
+      {
+        "id": "01c33418-4890-44fa-a5f3-e368b095528e",
+        "country": "CA",
+        "from": "John St",
+        "to": "John Street"
+      },
+      {
+        "id": "01dad9f5-5172-4867-926b-9b6482efa889",
+        "country": "US",
+        "from": "N Cleveland St",
+        "to": "N Cleveland Street"
+      },
+      {
+        "id": "01efb74d-6d16-4875-ab11-bb09c675627d",
+        "country": "US",
+        "from": "Fatherland St",
+        "to": "Fatherland Street"
+      },
+      {
+        "id": "02045c15-88cc-479c-ab12-df4d12a90178",
+        "country": "US",
+        "from": "Front St",
+        "to": "Front Street"
+      },
+      {
+        "id": "022dff2c-9d2b-47b6-adb8-a23c157332d7",
+        "country": "US",
+        "from": "W Illinois St",
+        "to": "W Illinois Street"
+      },
+      {
+        "id": "02397813-0481-40b1-8281-8befa5c7b3ea",
+        "country": "US",
+        "from": "Main St",
+        "to": "Main Street"
+      },
+      {
+        "id": "027179fc-92d5-427e-bb11-ff1ecaf2fda9",
+        "country": "US",
+        "from": "West 19th St",
+        "to": "West 19th Street"
+      }
+    ],
+    "de:str:glued": [
+      {
+        "id": "002d8a83-0782-4cb4-9643-1ccb08f26c65",
+        "country": "DE",
+        "from": "Hauptstr.",
+        "to": "Hauptstraße"
+      },
+      {
+        "id": "01a457a3-ce1b-4e32-91a6-91c14002fdc2",
+        "country": "DE",
+        "from": "Leonhardstr.",
+        "to": "Leonhardstraße"
+      },
+      {
+        "id": "05339eb1-44e8-4031-a87d-9b6c3c94e398",
+        "country": "DE",
+        "from": "Motzstr.",
+        "to": "Motzstraße"
+      },
+      {
+        "id": "08618c66-c6c8-4926-a1a1-86084934eee1",
+        "country": "DE",
+        "from": "Mulackstr.",
+        "to": "Mulackstraße"
+      },
+      {
+        "id": "0a78b407-6585-48c4-aaf5-6821cc23f086",
+        "country": "DE",
+        "from": "Anzengruberstr.",
+        "to": "Anzengruberstraße"
+      },
+      {
+        "id": "11fffbc7-c7be-4ddb-9fba-b475ce3d1519",
+        "country": "DE",
+        "from": "Bornstr.",
+        "to": "Bornstraße"
+      },
+      {
+        "id": "126a67ce-31d1-4796-b1a2-a92c71346913",
+        "country": "DE",
+        "from": "Bornstr.",
+        "to": "Bornstraße"
+      },
+      {
+        "id": "15082423-2c0a-4aa7-9c1e-6ab4d6204e63",
+        "country": "DE",
+        "from": "Urachstr.",
+        "to": "Urachstraße"
+      },
+      {
+        "id": "16261aaf-e91e-4b8b-b67a-2a3f695f5a3a",
+        "country": "DE",
+        "from": "Talstr.",
+        "to": "Talstraße"
+      },
+      {
+        "id": "1770cd0b-6510-44a0-b506-691383ecf1fe",
+        "country": "DE",
+        "from": "Welserstr.",
+        "to": "Welserstraße"
+      },
+      {
+        "id": "1bdccb5d-9ddf-4724-b946-5d2660878885",
+        "country": "DE",
+        "from": "Chodowieckistr.",
+        "to": "Chodowieckistraße"
+      },
+      {
+        "id": "1ed8acf6-a3e2-4f02-aaf7-86582410de6a",
+        "country": "DE",
+        "from": "Pipinstr.",
+        "to": "Pipinstraße"
+      },
+      {
+        "id": "1f72abef-7dad-4e64-ab88-8a110f189d0e",
+        "country": "DE",
+        "from": "Kurfuerstenstr.",
+        "to": "Kurfuerstenstraße"
+      },
+      {
+        "id": "2119ed61-f2f1-4e6a-90f3-cee56ed69c83",
+        "country": "DE",
+        "from": "Rungestr.",
+        "to": "Rungestraße"
+      },
+      {
+        "id": "21c62ffa-5064-413d-804d-8b9732552928",
+        "country": "DE",
+        "from": "Katharinenstr.",
+        "to": "Katharinenstraße"
+      },
+      {
+        "id": "24e92bd8-83e2-4445-9713-7ee34afa83e6",
+        "country": "DE",
+        "from": "Admiralstr.",
+        "to": "Admiralstraße"
+      },
+      {
+        "id": "27296b05-d5cd-4569-a9d9-19d5b4903e42",
+        "country": "DE",
+        "from": "Keutmannstr.",
+        "to": "Keutmannstraße"
+      },
+      {
+        "id": "27d659ab-c4ac-4d96-a5fd-a5f6d4d4405c",
+        "country": "DE",
+        "from": "Weissenburgstr.",
+        "to": "Weissenburgstraße"
+      },
+      {
+        "id": "2a60ab60-111a-49fb-936a-22eff4634376",
+        "country": "DE",
+        "from": "Nollendorfstr.",
+        "to": "Nollendorfstraße"
+      },
+      {
+        "id": "2c0eb786-9160-4150-9467-1611dbfdb1f0",
+        "country": "DE",
+        "from": "Motzstr.",
+        "to": "Motzstraße"
+      }
+    ],
+    "en:rd": [
+      {
+        "id": "00430359-83b9-4576-9dfb-29c90b513619",
+        "country": "US",
+        "from": "Littleton Rd",
+        "to": "Littleton Road"
+      },
+      {
+        "id": "005e8fff-09b5-4fe5-a250-704920c75a30",
+        "country": "US",
+        "from": "E Indian School Rd",
+        "to": "E Indian School Road"
+      },
+      {
+        "id": "010504dc-3354-422d-8c2f-2f0b2b834bbf",
+        "country": "US",
+        "from": "Greenfield Rd",
+        "to": "Greenfield Road"
+      },
+      {
+        "id": "018e8a72-88f2-4efa-a2c3-0d4e875b68ca",
+        "country": "US",
+        "from": "S Oyster Bay Rd",
+        "to": "S Oyster Bay Road"
+      },
+      {
+        "id": "0218b05b-5e7f-49ed-b797-fd125bb3b3e2",
+        "country": "US",
+        "from": "E Thomas Rd",
+        "to": "E Thomas Road"
+      },
+      {
+        "id": "03173b8d-3030-4a76-809a-ea23819a6577",
+        "country": "US",
+        "from": "Folly Rd",
+        "to": "Folly Road"
+      },
+      {
+        "id": "03552467-28f4-42e9-8c10-356be2fde380",
+        "country": "US",
+        "from": "Spenard Rd",
+        "to": "Spenard Road"
+      },
+      {
+        "id": "036078ae-4738-4a46-8fc2-3a3766b215f7",
+        "country": "US",
+        "from": "SW Dash Point Rd",
+        "to": "SW Dash Point Road"
+      },
+      {
+        "id": "039f8ef4-a194-4786-b34b-dfd444862c02",
+        "country": "US",
+        "from": "South Colony Rd",
+        "to": "South Colony Road"
+      },
+      {
+        "id": "03b562a3-1b1e-41ce-acca-928656d4024c",
+        "country": "US",
+        "from": "Edgerly Rd",
+        "to": "Edgerly Road"
+      },
+      {
+        "id": "04ff71f8-01d1-4f7a-b485-b1a5943b0e06",
+        "country": "US",
+        "from": "Luther Rd",
+        "to": "Luther Road"
+      },
+      {
+        "id": "05203911-b992-4667-986e-c0e976dfe489",
+        "country": "US",
+        "from": "W Irving Park Rd",
+        "to": "W Irving Park Road"
+      },
+      {
+        "id": "05d1d219-ed37-405d-a5ea-e9326a8c3696",
+        "country": "US",
+        "from": "Sixes Rd",
+        "to": "Sixes Road"
+      },
+      {
+        "id": "05d2029e-6c65-4d61-88f6-4c96aeb225da",
+        "country": "US",
+        "from": "Westport Rd",
+        "to": "Westport Road"
+      },
+      {
+        "id": "0640f487-4f0e-48e7-ab1f-d3176f0dfc18",
+        "country": "CA",
+        "from": "Lochview Rd",
+        "to": "Lochview Road"
+      },
+      {
+        "id": "06ad2ccf-ed7e-4599-aa90-ea0431f04deb",
+        "country": "US",
+        "from": "Page Mill Rd",
+        "to": "Page Mill Road"
+      },
+      {
+        "id": "06ebaa58-f560-495c-968b-a9d7a9f4c38a",
+        "country": "US",
+        "from": "Spenard Rd",
+        "to": "Spenard Road"
+      },
+      {
+        "id": "07c9b5b1-8654-4c68-8400-84a7479b5067",
+        "country": "US",
+        "from": "Mission Gorge Rd",
+        "to": "Mission Gorge Road"
+      },
+      {
+        "id": "080752a3-ac92-4730-a05a-cd45b45aa233",
+        "country": "US",
+        "from": "W Newberry Rd",
+        "to": "W Newberry Road"
+      },
+      {
+        "id": "08de99ea-1aec-42af-818a-c008775bd238",
+        "country": "CA",
+        "from": "Barrows Rd",
+        "to": "Barrows Road"
+      }
+    ],
+    "en:dr": [
+      {
+        "id": "007f22b8-e35d-4371-97ed-8f3ce4294d5b",
+        "country": "US",
+        "from": "S Casino Dr",
+        "to": "S Casino Drive"
+      },
+      {
+        "id": "00f52146-f36b-4034-a700-0b2dedc04a9a",
+        "country": "US",
+        "from": "Zinfandel Dr",
+        "to": "Zinfandel Drive"
+      },
+      {
+        "id": "0159bc0d-8c78-4d98-bdfa-55dc69d0d645",
+        "country": "US",
+        "from": "Palos Verdes Dr S",
+        "to": "Palos Verdes Drive S"
+      },
+      {
+        "id": "01a9ad82-e79c-437f-9477-3f2433a5fb31",
+        "country": "US",
+        "from": "W University Dr",
+        "to": "W University Drive"
+      },
+      {
+        "id": "01edc15f-d05a-4717-b792-a53eb5065e10",
+        "country": "US",
+        "from": "George Wallace Dr",
+        "to": "George Wallace Drive"
+      },
+      {
+        "id": "0212d65a-90bf-47c7-905f-586fcd652ee4",
+        "country": "US",
+        "from": "Gay Resort Dr",
+        "to": "Gay Resort Drive"
+      },
+      {
+        "id": "024c4688-e113-4bff-b430-eda0b03da1e4",
+        "country": "US",
+        "from": "S Palm Canyon Dr",
+        "to": "S Palm Canyon Drive"
+      },
+      {
+        "id": "026c062a-8fec-4cc9-b847-2f3903e71602",
+        "country": "US",
+        "from": "Heisman Dr",
+        "to": "Heisman Drive"
+      },
+      {
+        "id": "02c92d0f-7cc6-4297-8750-74880d4dc7f6",
+        "country": "US",
+        "from": "Courthouse Dr.",
+        "to": "Courthouse Drive"
+      },
+      {
+        "id": "030af335-2457-461a-813f-0e374411d8b7",
+        "country": "US",
+        "from": "Rainbow Dr",
+        "to": "Rainbow Drive"
+      },
+      {
+        "id": "0387ca6d-4f80-4af8-8103-9fd62436def9",
+        "country": "US",
+        "from": "Ocean Dr",
+        "to": "Ocean Drive"
+      },
+      {
+        "id": "05161428-9b89-4cca-863f-2adf4e4366ef",
+        "country": "US",
+        "from": "N Palm Canyon Dr",
+        "to": "N Palm Canyon Drive"
+      },
+      {
+        "id": "0673decd-659b-4406-b7ce-3fefdf57919e",
+        "country": "US",
+        "from": "Highland Pointe Dr",
+        "to": "Highland Pointe Drive"
+      },
+      {
+        "id": "067cc17e-ed1e-41cb-a1ca-6b6d09aec6b8",
+        "country": "US",
+        "from": "Northside Dr NW",
+        "to": "Northside Drive NW"
+      },
+      {
+        "id": "06fc4fc4-1c36-4a42-a812-fc4825e8fd0b",
+        "country": "US",
+        "from": "Meade Dr",
+        "to": "Meade Drive"
+      },
+      {
+        "id": "0880bbd4-3e2e-445a-9ad8-4350f02e2bfb",
+        "country": "US",
+        "from": "S University Dr",
+        "to": "S University Drive"
+      },
+      {
+        "id": "08b4cd59-4eed-49c2-a98f-47e6410adc22",
+        "country": "US",
+        "from": "Christopher Columbus Dr",
+        "to": "Christopher Columbus Drive"
+      },
+      {
+        "id": "09890f35-600d-4da2-bec5-f55574fa0667",
+        "country": "US",
+        "from": "Memorial Dr SE",
+        "to": "Memorial Drive SE"
+      },
+      {
+        "id": "0c71f6e9-6590-4c23-be89-410f1c71bdcf",
+        "country": "US",
+        "from": "Wilton Dr",
+        "to": "Wilton Drive"
+      },
+      {
+        "id": "0cb3b464-de0b-4138-8c09-a097e83ee431",
+        "country": "US",
+        "from": "Carroll Dr NW",
+        "to": "Carroll Drive NW"
+      }
+    ],
+    "en:blvd": [
+      {
+        "id": "00823aee-d902-4ffe-a0e6-ea7b38f8d404",
+        "country": "US",
+        "from": "W Rosamond Blvd",
+        "to": "W Rosamond Boulevard"
+      },
+      {
+        "id": "00dd35d8-2e2c-46e3-8c28-7664f49bc35a",
+        "country": "US",
+        "from": "W Gate City Blvd",
+        "to": "W Gate City Boulevard"
+      },
+      {
+        "id": "010b9c6d-49f2-48df-9adb-90a903549d59",
+        "country": "US",
+        "from": "West TC Jester Blvd.",
+        "to": "West TC Jester Boulevard"
+      },
+      {
+        "id": "02f30bd0-785b-4fac-a54b-ac8bb5a9f23a",
+        "country": "US",
+        "from": "Winchester Blvd.",
+        "to": "Winchester Boulevard"
+      },
+      {
+        "id": "0381a190-3663-4f1f-bfc5-8d12e3e0c5b2",
+        "country": "US",
+        "from": "W Park Blvd.",
+        "to": "W Park Boulevard"
+      },
+      {
+        "id": "0516beb7-bbe8-4b20-a6cb-b32cefedd266",
+        "country": "US",
+        "from": "Reseda Blvd",
+        "to": "Reseda Boulevard"
+      },
+      {
+        "id": "072288e6-d263-4633-b209-7a86fb043c5f",
+        "country": "US",
+        "from": "Atlantic Blvd",
+        "to": "Atlantic Boulevard"
+      },
+      {
+        "id": "076fe0f6-52b4-4ed4-8d5d-3eb3799d4218",
+        "country": "CA",
+        "from": "St Laurent Blvd",
+        "to": "St Laurent Boulevard"
+      },
+      {
+        "id": "08e2b7d2-cc78-444f-bba4-8ebcdbacbd48",
+        "country": "US",
+        "from": "York Blvd",
+        "to": "York Boulevard"
+      },
+      {
+        "id": "09be0d89-76f5-4d3f-83a5-03a7fcce2b64",
+        "country": "US",
+        "from": "Beverly Blvd",
+        "to": "Beverly Boulevard"
+      },
+      {
+        "id": "0a804961-73af-4a5f-997c-b41bcea422d8",
+        "country": "US",
+        "from": "W Jackson Blvd",
+        "to": "W Jackson Boulevard"
+      },
+      {
+        "id": "0aa2f2cf-2db9-4d28-ba73-4fc4f49ede45",
+        "country": "US",
+        "from": "E Independence Blvd",
+        "to": "E Independence Boulevard"
+      },
+      {
+        "id": "0ad69c53-ec66-4f3e-b36b-0375dc4180b6",
+        "country": "US",
+        "from": "Biddle Farms Blvd",
+        "to": "Biddle Farms Boulevard"
+      },
+      {
+        "id": "108aad11-2489-448a-af97-1d6e7ebc2f2b",
+        "country": "US",
+        "from": "N Anthony Blvd",
+        "to": "N Anthony Boulevard"
+      },
+      {
+        "id": "10c1f0fb-b736-44cf-b60e-f5d6807de4a3",
+        "country": "US",
+        "from": "Las Vegas Blvd S",
+        "to": "Las Vegas Boulevard S"
+      },
+      {
+        "id": "117a5b9b-c439-43d8-9aa1-a64efe6931c5",
+        "country": "US",
+        "from": "N Drinkwater Blvd",
+        "to": "N Drinkwater Boulevard"
+      },
+      {
+        "id": "11f6f3ed-94bd-4a8d-ad49-265654d91360",
+        "country": "US",
+        "from": "Gulfport Blvd. S",
+        "to": "Gulfport Boulevard S"
+      },
+      {
+        "id": "1231d011-b22f-48de-832c-f924bb13ddd8",
+        "country": "US",
+        "from": "Milner Blvd",
+        "to": "Milner Boulevard"
+      },
+      {
+        "id": "12c14ffb-05e0-4aa9-b822-27d77a1bb06d",
+        "country": "US",
+        "from": "N Lamar Blvd",
+        "to": "N Lamar Boulevard"
+      },
+      {
+        "id": "130e37fc-b305-4693-b713-a8aa7e1c6e4e",
+        "country": "US",
+        "from": "Market Center Blvd",
+        "to": "Market Center Boulevard"
+      }
+    ],
+    "en:ave": [
+      {
+        "id": "009713e2-1d5b-4070-b7c1-510efe9658e0",
+        "country": "US",
+        "from": "N Michigan Ave",
+        "to": "N Michigan Avenue"
+      },
+      {
+        "id": "0163a560-35b7-4410-b69b-11405658e6db",
+        "country": "US",
+        "from": "Central Ave",
+        "to": "Central Avenue"
+      },
+      {
+        "id": "02d97a3d-96be-4632-ad4e-fbf37813dcde",
+        "country": "US",
+        "from": "Garrison Ave",
+        "to": "Garrison Avenue"
+      },
+      {
+        "id": "0301281a-df38-43fe-b9bb-c9731266838a",
+        "country": "US",
+        "from": "Virginia Ave",
+        "to": "Virginia Avenue"
+      },
+      {
+        "id": "03362a2f-8080-4409-be6a-3e50a3f7971f",
+        "country": "US",
+        "from": "W Ponce de Leon Ave",
+        "to": "W Ponce de Leon Avenue"
+      },
+      {
+        "id": "0360089f-3465-45ff-8deb-5bd19b9bde56",
+        "country": "US",
+        "from": "Washington Ave",
+        "to": "Washington Avenue"
+      },
+      {
+        "id": "03a8b51e-5152-41a3-91a4-6211bdd6158b",
+        "country": "US",
+        "from": "10th Ave E",
+        "to": "10th Avenue E"
+      },
+      {
+        "id": "03c000d0-a286-4edb-bceb-76ae4634f91c",
+        "country": "US",
+        "from": "W Rosecrans Ave",
+        "to": "W Rosecrans Avenue"
+      },
+      {
+        "id": "03ceb425-ce00-47af-8fbf-dc0d880ed995",
+        "country": "US",
+        "from": "Delaware Ave",
+        "to": "Delaware Avenue"
+      },
+      {
+        "id": "041fbaff-0a87-4bf1-9205-8fe8f810e3e6",
+        "country": "US",
+        "from": "Colley Ave",
+        "to": "Colley Avenue"
+      },
+      {
+        "id": "04663bd0-d8cb-49dd-8cc1-4f14831cb875",
+        "country": "US",
+        "from": "NE 2nd Ave",
+        "to": "NE 2nd Avenue"
+      },
+      {
+        "id": "0488f12c-bd5d-4b81-98f9-45fcfe9e5a83",
+        "country": "US",
+        "from": "E Brighton Ave",
+        "to": "E Brighton Avenue"
+      },
+      {
+        "id": "04b0f53c-103c-46f2-ab26-cbdd7c9d6bf7",
+        "country": "US",
+        "from": "S University Ave",
+        "to": "S University Avenue"
+      },
+      {
+        "id": "051b2a0f-3c47-45d9-9197-72cbc8bc3ab6",
+        "country": "US",
+        "from": "S Michigan Ave",
+        "to": "S Michigan Avenue"
+      },
+      {
+        "id": "05a653f7-3ece-4efd-bf34-86cf9061a1a5",
+        "country": "US",
+        "from": "Lake Ave",
+        "to": "Lake Avenue"
+      },
+      {
+        "id": "0626d1c4-f086-4367-9d12-dd5793af1e08",
+        "country": "US",
+        "from": "1st Ave",
+        "to": "1st Avenue"
+      },
+      {
+        "id": "062eab46-0b90-4d0a-858d-b2429b00d74f",
+        "country": "US",
+        "from": "West Charleston Ave",
+        "to": "West Charleston Avenue"
+      },
+      {
+        "id": "06414536-db48-4d25-b25b-81f8906fc2de",
+        "country": "US",
+        "from": "7th Ave S",
+        "to": "7th Avenue S"
+      },
+      {
+        "id": "066e2eca-66ec-44a9-9ef2-38e87aa2be27",
+        "country": "US",
+        "from": "S Milwaukee Ave",
+        "to": "S Milwaukee Avenue"
+      },
+      {
+        "id": "069840e7-b180-4a4e-8b83-69242aed3a6c",
+        "country": "US",
+        "from": "S Broadway Ave",
+        "to": "S Broadway Avenue"
+      }
+    ],
+    "de:str:word": [
+      {
+        "id": "01fc66b5-5e7a-4e3a-a02e-d0fcc4266ed2",
+        "country": "AT",
+        "from": "Reichenauer Str.",
+        "to": "Reichenauer Straße"
+      },
+      {
+        "id": "037be1e0-9557-4ae4-a8c0-e2ade743ee86",
+        "country": "DE",
+        "from": "Buttgener Str.",
+        "to": "Buttgener Straße"
+      },
+      {
+        "id": "0616b115-6075-4675-844d-2e98dce2ad17",
+        "country": "DE",
+        "from": "Alsterdorfer Str.",
+        "to": "Alsterdorfer Straße"
+      },
+      {
+        "id": "06170acf-a6c7-4173-b1a8-0d769daa4aac",
+        "country": "DE",
+        "from": "Budapester Str.",
+        "to": "Budapester Straße"
+      },
+      {
+        "id": "080acb6e-7e8f-4ea5-8f1e-fb145dee6a3b",
+        "country": "DE",
+        "from": "Schmidener Str.",
+        "to": "Schmidener Straße"
+      },
+      {
+        "id": "08f268e7-7ae6-46b0-91a9-5c887e667c09",
+        "country": "DE",
+        "from": "Simon-Dach-Str.",
+        "to": "Simon-Dach-Straße"
+      },
+      {
+        "id": "115814fa-4f65-4a0e-aea0-433ff4f1e6f2",
+        "country": "DE",
+        "from": "Neue Linner Str.",
+        "to": "Neue Linner Straße"
+      },
+      {
+        "id": "133a559b-4f5b-4fc2-a63e-896aa0b1ffb9",
+        "country": "AT",
+        "from": "Salurner Str.",
+        "to": "Salurner Straße"
+      },
+      {
+        "id": "15828550-e11e-415a-bbdf-37d3d295b17b",
+        "country": "DE",
+        "from": "Marburger Str.",
+        "to": "Marburger Straße"
+      },
+      {
+        "id": "160f75cc-c92d-4c06-995a-5985466296ed",
+        "country": "DE",
+        "from": "Flensburger Str.",
+        "to": "Flensburger Straße"
+      },
+      {
+        "id": "180c268e-893a-4adf-993a-220c87a83c0a",
+        "country": "DE",
+        "from": "Zschochersche Str.",
+        "to": "Zschochersche Straße"
+      },
+      {
+        "id": "19054784-f260-41d0-a03d-c118ab20abc0",
+        "country": "DE",
+        "from": "Charles-Eames-Str.",
+        "to": "Charles-Eames-Straße"
+      },
+      {
+        "id": "19bb570a-98f5-4ed0-bfcd-d3b634ba77f3",
+        "country": "DE",
+        "from": "Revaler Str.",
+        "to": "Revaler Straße"
+      },
+      {
+        "id": "1a7d10e2-2819-42cb-933a-9a596c7f5306",
+        "country": "DE",
+        "from": "Elisabeth-Abegg-Str.",
+        "to": "Elisabeth-Abegg-Straße"
+      },
+      {
+        "id": "1cb662b4-2493-48cb-9602-937c7845cc63",
+        "country": "DE",
+        "from": "Fehrbelliner Str.",
+        "to": "Fehrbelliner Straße"
+      },
+      {
+        "id": "1cdde6df-0ace-4a36-ae9f-b838defba031",
+        "country": "DE",
+        "from": "Budapester Str.",
+        "to": "Budapester Straße"
+      },
+      {
+        "id": "1eda4bee-653b-4d0e-939d-a62fe11aff31",
+        "country": "DE",
+        "from": "Rüdersdorfer Str.",
+        "to": "Rüdersdorfer Straße"
+      },
+      {
+        "id": "202c4ecd-a418-40e7-bf92-9c8947f96420",
+        "country": "DE",
+        "from": "Viehofer Str.",
+        "to": "Viehofer Straße"
+      },
+      {
+        "id": "22fbc23b-45e8-44b6-8d60-a60341d7ce47",
+        "country": "DE",
+        "from": "Königsbrücker Str.",
+        "to": "Königsbrücker Straße"
+      },
+      {
+        "id": "23af8348-fcca-4e2a-875c-09fc9790b3c8",
+        "country": "DE",
+        "from": "Grazer Str.",
+        "to": "Grazer Straße"
+      }
+    ],
+    "en:pkwy": [
+      {
+        "id": "029df885-18ca-46e4-ad46-ce3241b69cde",
+        "country": "US",
+        "from": "S Hurstbourne Pkwy",
+        "to": "S Hurstbourne Parkway"
+      },
+      {
+        "id": "140de246-f360-4bbb-9808-ba803d7978e7",
+        "country": "US",
+        "from": "E Valley View Pkwy",
+        "to": "E Valley View Parkway"
+      },
+      {
+        "id": "179e85ff-290d-477b-9d11-fae3ea2ff425",
+        "country": "US",
+        "from": "W Traverse Pkwy",
+        "to": "W Traverse Parkway"
+      },
+      {
+        "id": "1ff07ccd-1ee3-4324-95d0-67e950202bc7",
+        "country": "US",
+        "from": "Westerly Pkwy",
+        "to": "Westerly Parkway"
+      },
+      {
+        "id": "3f9e7b31-37d3-4864-965e-5454eede9f7e",
+        "country": "US",
+        "from": "SW Blue Pkwy",
+        "to": "SW Blue Parkway"
+      },
+      {
+        "id": "4651b37a-c64f-4df7-aa14-951e088b0e65",
+        "country": "US",
+        "from": "Mathis Airport Pkwy",
+        "to": "Mathis Airport Parkway"
+      },
+      {
+        "id": "47deb2b8-d960-49cc-9996-be86d43e8d50",
+        "country": "US",
+        "from": "Gaylord Pkwy",
+        "to": "Gaylord Parkway"
+      },
+      {
+        "id": "5119ef51-612a-4e9b-a442-f3cc5e921e56",
+        "country": "US",
+        "from": "Kennesaw North Industrial Pkwy",
+        "to": "Kennesaw North Industrial Parkway"
+      },
+      {
+        "id": "56d3fd2c-ccc2-4d7a-936d-b71d31228536",
+        "country": "US",
+        "from": "Cobb Pkwy NW",
+        "to": "Cobb Parkway NW"
+      },
+      {
+        "id": "5b8054dc-02f1-4a2e-9079-4981e462f8fa",
+        "country": "US",
+        "from": "Barranca Pkwy",
+        "to": "Barranca Parkway"
+      },
+      {
+        "id": "6ee93d59-fb9e-4550-ab3d-3af078111999",
+        "country": "US",
+        "from": "Lafayette Pkwy",
+        "to": "Lafayette Parkway"
+      },
+      {
+        "id": "77c3faf7-193f-44d8-9b87-a10561773105",
+        "country": "US",
+        "from": "Moody Pkwy",
+        "to": "Moody Parkway"
+      },
+      {
+        "id": "7a4f4283-424b-4f2d-b1a5-69a05d814aae",
+        "country": "US",
+        "from": "Cardinal OConnell Pkwy",
+        "to": "Cardinal OConnell Parkway"
+      },
+      {
+        "id": "7fdaf2af-be08-43d5-8229-650e8aa046a7",
+        "country": "US",
+        "from": "Bower Pkwy",
+        "to": "Bower Parkway"
+      },
+      {
+        "id": "865fd3bd-fc9e-4d07-a234-8fa17531409a",
+        "country": "US",
+        "from": "Lakeside Pkwy",
+        "to": "Lakeside Parkway"
+      },
+      {
+        "id": "924e78cf-33d1-4637-9d73-cb00dac2c963",
+        "country": "US",
+        "from": "W Grand Pkwy S",
+        "to": "W Grand Parkway S"
+      },
+      {
+        "id": "9ada6adf-344b-47f8-a255-93c4c2080a74",
+        "country": "US",
+        "from": "Clyde Fant Pkwy",
+        "to": "Clyde Fant Parkway"
+      },
+      {
+        "id": "9adb6754-ddab-4039-8ad1-77d382755884",
+        "country": "US",
+        "from": "Cobb Pkwy SE",
+        "to": "Cobb Parkway SE"
+      },
+      {
+        "id": "9d3c8831-5db7-4b71-bcdd-1b83b08da0fb",
+        "country": "US",
+        "from": "Mableton Pkwy SW",
+        "to": "Mableton Parkway SW"
+      },
+      {
+        "id": "ab9da460-a3d0-45cf-ad50-73b11547b263",
+        "country": "US",
+        "from": "E Valley View Pkwy",
+        "to": "E Valley View Parkway"
+      }
+    ],
+    "en:hwy": [
+      {
+        "id": "06f52553-8c36-42ba-bc53-e346270fcde8",
+        "country": "US",
+        "from": "Cumming Hwy",
+        "to": "Cumming Highway"
+      },
+      {
+        "id": "070b9b99-d132-495b-a7f4-796f4ce75165",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      },
+      {
+        "id": "0ac6eaad-183c-416d-8122-faea30c75b36",
+        "country": "US",
+        "from": "Matt Hwy.",
+        "to": "Matt Highway"
+      },
+      {
+        "id": "0ac80a7a-f353-40d5-9ae4-5ffffd7867d3",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      },
+      {
+        "id": "0bef3813-c7a0-4903-8935-fb33d5d75bc4",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      },
+      {
+        "id": "0e67061c-7c7a-4925-bbb9-ef932045480f",
+        "country": "US",
+        "from": "Buford Hwy",
+        "to": "Buford Highway"
+      },
+      {
+        "id": "13ecb911-1e5e-4703-83e1-dfa1c114a3d0",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      },
+      {
+        "id": "166e2b6f-5803-46e0-bc25-9462c40dc493",
+        "country": "US",
+        "from": "S Kings Hwy",
+        "to": "S Kings Highway"
+      },
+      {
+        "id": "2211354a-5fe3-4084-ad0b-eda7a6b56be7",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      },
+      {
+        "id": "246644b4-2bc3-4157-a774-9fd94377d714",
+        "country": "US",
+        "from": "Pacific Coast Hwy",
+        "to": "Pacific Coast Highway"
+      },
+      {
+        "id": "25f9095d-5beb-4488-92e6-d835159fe18a",
+        "country": "US",
+        "from": "A South Dixie Hwy",
+        "to": "A South Dixie Highway"
+      },
+      {
+        "id": "299d80db-4474-45e0-8fe7-09296a71dfc8",
+        "country": "US",
+        "from": "N Kings Hwy",
+        "to": "N Kings Highway"
+      },
+      {
+        "id": "36703bb1-e2da-4bcd-a20c-cb0c55778749",
+        "country": "US",
+        "from": "NFederal Hwy",
+        "to": "NFederal Highway"
+      },
+      {
+        "id": "38e7ca62-6303-4d4c-a242-86632b7faa8a",
+        "country": "US",
+        "from": "Pacific Coast Hwy",
+        "to": "Pacific Coast Highway"
+      },
+      {
+        "id": "3971b668-37e2-47f5-bd49-58dac06d52e0",
+        "country": "US",
+        "from": "N Federal Hwy",
+        "to": "N Federal Highway"
+      },
+      {
+        "id": "47b6d4f9-868f-4661-83fb-c0805b0aeb00",
+        "country": "US",
+        "from": "Lincoln Hwy",
+        "to": "Lincoln Highway"
+      },
+      {
+        "id": "485055e3-f7c9-424c-be87-0fa6f7aded2b",
+        "country": "CA",
+        "from": "Alaska Hwy",
+        "to": "Alaska Highway"
+      },
+      {
+        "id": "4b4b21ca-bf97-47c1-b831-d147f35038bd",
+        "country": "US",
+        "from": "Austin Hwy",
+        "to": "Austin Highway"
+      },
+      {
+        "id": "4bde20a2-b0ee-404d-8331-4f94324d8778",
+        "country": "US",
+        "from": "Buford Hwy NE",
+        "to": "Buford Highway NE"
+      },
+      {
+        "id": "55717024-a111-4358-9b0e-a83239d95e0d",
+        "country": "US",
+        "from": "S Coast Hwy",
+        "to": "S Coast Highway"
+      }
+    ],
+    "en:ln": [
+      {
+        "id": "073732a6-b214-4b37-a467-6824221cd18b",
+        "country": "US",
+        "from": "Railway Ln",
+        "to": "Railway Lane"
+      },
+      {
+        "id": "0ff09c88-1573-4fc2-b154-df5157acc6c2",
+        "country": "US",
+        "from": "San Ysidro Ln",
+        "to": "San Ysidro Lane"
+      },
+      {
+        "id": "202b6b9d-cbd4-490d-91a0-bd029ce063e2",
+        "country": "US",
+        "from": "W Cesar Chavez Ln",
+        "to": "W Cesar Chavez Lane"
+      },
+      {
+        "id": "23468c10-3077-4b90-93ae-3f3030d2c6b8",
+        "country": "US",
+        "from": "W Parkside Ln",
+        "to": "W Parkside Lane"
+      },
+      {
+        "id": "29212747-61c9-4864-a890-1056889f9c03",
+        "country": "US",
+        "from": "Laura Ln",
+        "to": "Laura Lane"
+      },
+      {
+        "id": "32aa0f88-a986-46c7-bf91-41ef72323f2f",
+        "country": "US",
+        "from": "W Park Ln",
+        "to": "W Park Lane"
+      },
+      {
+        "id": "332686cf-61e8-4b5d-9a08-a06ee988d72a",
+        "country": "US",
+        "from": "E Rosewood Ln",
+        "to": "E Rosewood Lane"
+      },
+      {
+        "id": "42dece95-d6a1-4486-afad-1a121e40c2b4",
+        "country": "US",
+        "from": "N. Parrish Ln.",
+        "to": "N. Parrish Lane"
+      },
+      {
+        "id": "50a04128-e43b-47a9-b525-39c088d19b89",
+        "country": "US",
+        "from": "Queensbury Ln",
+        "to": "Queensbury Lane"
+      },
+      {
+        "id": "66d5fb53-8a34-4401-8eee-f84fe4a2f487",
+        "country": "US",
+        "from": "Shoppers Ln",
+        "to": "Shoppers Lane"
+      },
+      {
+        "id": "6b51c270-24c9-45c4-a077-5d706cec2c52",
+        "country": "US",
+        "from": "Jordan Ln NW",
+        "to": "Jordan Lane NW"
+      },
+      {
+        "id": "6d1b47b1-db03-4f55-a69d-f5f150461fbd",
+        "country": "US",
+        "from": "Moeser Ln",
+        "to": "Moeser Lane"
+      },
+      {
+        "id": "795c1d08-181a-41c0-bd29-9941bd10a617",
+        "country": "US",
+        "from": "Mission Bay Ln",
+        "to": "Mission Bay Lane"
+      },
+      {
+        "id": "7e0e0f73-2a0f-4197-9e32-4670c0245a8f",
+        "country": "US",
+        "from": "Wanda Ln",
+        "to": "Wanda Lane"
+      },
+      {
+        "id": "9b579292-c3f6-4865-9174-a5bcb91e749a",
+        "country": "US",
+        "from": "Library Ln",
+        "to": "Library Lane"
+      },
+      {
+        "id": "9e5dfe7e-3e36-40f1-a3af-3314b880b191",
+        "country": "US",
+        "from": "N Harbor Ln",
+        "to": "N Harbor Lane"
+      },
+      {
+        "id": "9edb9b3d-c25b-483e-a4a9-3c1965249198",
+        "country": "US",
+        "from": "Maiden Ln",
+        "to": "Maiden Lane"
+      },
+      {
+        "id": "ac99e617-a078-4830-ae25-84c7799bfc99",
+        "country": "US",
+        "from": "W Koenig Ln",
+        "to": "W Koenig Lane"
+      },
+      {
+        "id": "bff48032-7ba9-4ca3-a43b-3205fc4a090a",
+        "country": "US",
+        "from": "W Anderson Ln.",
+        "to": "W Anderson Lane"
+      },
+      {
+        "id": "c66ce08a-dce0-4f05-8249-0b1aeb296781",
+        "country": "US",
+        "from": "Applegate Ln",
+        "to": "Applegate Lane"
+      }
+    ],
+    "en:ct": [
+      {
+        "id": "083f6e07-3ce5-413b-8341-21df56210669",
+        "country": "US",
+        "from": "NE 13th Ct",
+        "to": "NE 13th Court"
+      },
+      {
+        "id": "09b2005c-e25a-4f80-af6a-8646aac1bc35",
+        "country": "US",
+        "from": "Commercial Ct",
+        "to": "Commercial Court"
+      },
+      {
+        "id": "1cb86cb9-a4a6-403f-a267-dff285c0012f",
+        "country": "US",
+        "from": "Auto Ct",
+        "to": "Auto Court"
+      },
+      {
+        "id": "3aab8112-05ee-481f-8ee8-10c7fb48bc4c",
+        "country": "US",
+        "from": "Casey Ct",
+        "to": "Casey Court"
+      },
+      {
+        "id": "464f5537-40ec-4fb5-93da-44b5fd8cf4e7",
+        "country": "US",
+        "from": "Oakcliff Industrial Ct",
+        "to": "Oakcliff Industrial Court"
+      },
+      {
+        "id": "64d8a8bd-d29b-46bb-b026-c6a1f6bdebc9",
+        "country": "US",
+        "from": "Chick Hearn Ct",
+        "to": "Chick Hearn Court"
+      },
+      {
+        "id": "847ffb10-54d1-447f-b295-81cb58ee0778",
+        "country": "US",
+        "from": "NW Miami Ct",
+        "to": "NW Miami Court"
+      },
+      {
+        "id": "880f0914-c695-4fed-aa61-2975100a18b4",
+        "country": "US",
+        "from": "S Plymouth Ct",
+        "to": "S Plymouth Court"
+      },
+      {
+        "id": "e6c05efd-4890-47f8-844c-dd74f071ab0b",
+        "country": "US",
+        "from": "Katydid Ct",
+        "to": "Katydid Court"
+      },
+      {
+        "id": "fcbed840-00ac-4543-8c5a-735d82f9da55",
+        "country": "US",
+        "from": "Century Ct",
+        "to": "Century Court"
+      },
+      {
+        "id": "ff694647-6ad1-4461-bfe9-aa1feac78aa8",
+        "country": "US",
+        "from": "Hoover Ct",
+        "to": "Hoover Court"
+      }
+    ],
+    "en:trl": [
+      {
+        "id": "0deffc8a-fb2a-4c5e-a76d-d14148874d76",
+        "country": "US",
+        "from": "S Tamiami Trl",
+        "to": "S Tamiami Trail"
+      },
+      {
+        "id": "465e97ff-6b70-45ac-96b1-2444d89c00fb",
+        "country": "US",
+        "from": "S Tamiami Trl",
+        "to": "S Tamiami Trail"
+      },
+      {
+        "id": "4865db69-6089-4c85-82b5-87f509b51bdc",
+        "country": "CA",
+        "from": "Macleod Trl SW",
+        "to": "Macleod Trail SW"
+      },
+      {
+        "id": "53fd3e4d-0b7d-4d02-97a4-ea38b5234ad5",
+        "country": "US",
+        "from": "Tamiami Trl E",
+        "to": "Tamiami Trail E"
+      },
+      {
+        "id": "dbd409c3-11ba-4ba0-b107-1dfa991b3e3c",
+        "country": "US",
+        "from": "N Orange Blossom Trl",
+        "to": "N Orange Blossom Trail"
+      }
+    ],
+    "en:pl": [
+      {
+        "id": "102cbc75-1a0e-4f05-9809-58b43c569edc",
+        "country": "US",
+        "from": "Harvard Pl",
+        "to": "Harvard Place"
+      },
+      {
+        "id": "214fe81d-8574-4292-81dd-c72b419a3aac",
+        "country": "US",
+        "from": "Peachtree Pl. NW",
+        "to": "Peachtree Place NW"
+      },
+      {
+        "id": "2a24bc77-39f0-450e-af09-2c70d326e9db",
+        "country": "US",
+        "from": "Masonic Pl",
+        "to": "Masonic Place"
+      },
+      {
+        "id": "2def92a5-0f3a-484f-bf22-ca03d14a2b75",
+        "country": "US",
+        "from": "Nagle Pl",
+        "to": "Nagle Place"
+      },
+      {
+        "id": "31a0cf35-2b2b-454e-a1b1-0846c5f43c3d",
+        "country": "US",
+        "from": "Masonic Pl",
+        "to": "Masonic Place"
+      },
+      {
+        "id": "31b4ce96-6dbc-4648-a1b9-0fd9b0abde9f",
+        "country": "US",
+        "from": "Glenarm Pl",
+        "to": "Glenarm Place"
+      },
+      {
+        "id": "33a4c442-d831-419d-b673-80a78342a75c",
+        "country": "US",
+        "from": "University Pl",
+        "to": "University Place"
+      },
+      {
+        "id": "397f7caa-92cf-4e94-9900-0252d5ed20d0",
+        "country": "US",
+        "from": "Dunwoody Pl",
+        "to": "Dunwoody Place"
+      },
+      {
+        "id": "3b58c8ac-c168-4e96-bcd7-253b9599798a",
+        "country": "US",
+        "from": "Washington Pl",
+        "to": "Washington Place"
+      },
+      {
+        "id": "54b8bb96-1e4c-402d-b78f-b44284dd7727",
+        "country": "US",
+        "from": "E Wacker Pl",
+        "to": "E Wacker Place"
+      },
+      {
+        "id": "7a0a41e7-b209-411f-927b-bd0cd91b63ce",
+        "country": "US",
+        "from": "Boylston Pl",
+        "to": "Boylston Place"
+      },
+      {
+        "id": "840270b7-183c-4fec-8ccf-29af913259a7",
+        "country": "US",
+        "from": "Industrial Pl E",
+        "to": "Industrial Place E"
+      },
+      {
+        "id": "891e63f0-168f-4767-80d9-f7575657eaad",
+        "country": "US",
+        "from": "Masonic Pl",
+        "to": "Masonic Place"
+      },
+      {
+        "id": "8c349b96-0477-42df-afb5-de446a7fdfcd",
+        "country": "US",
+        "from": "Mansell Pl",
+        "to": "Mansell Place"
+      },
+      {
+        "id": "8dbad149-63cd-4b38-9cca-0c266e80ba01",
+        "country": "CA",
+        "from": "Ferntree Pl",
+        "to": "Ferntree Place"
+      },
+      {
+        "id": "9a049da0-41cc-4f95-82bd-ab859d7dbe24",
+        "country": "US",
+        "from": "Oceanview Pl",
+        "to": "Oceanview Place"
+      },
+      {
+        "id": "a0fbb701-58d7-4f87-bb54-ad4b2a30e530",
+        "country": "US",
+        "from": "Harlan Pl",
+        "to": "Harlan Place"
+      },
+      {
+        "id": "a56d232f-f7aa-469c-8fb8-f15f3c8119e7",
+        "country": "US",
+        "from": "Salem Pl",
+        "to": "Salem Place"
+      },
+      {
+        "id": "aebf7330-5a09-4223-8e6e-acd3df38b8fc",
+        "country": "US",
+        "from": "Garvin Pl",
+        "to": "Garvin Place"
+      },
+      {
+        "id": "afe15d74-5bae-48b0-8750-c8ca72338404",
+        "country": "US",
+        "from": "E Loretta Pl",
+        "to": "E Loretta Place"
+      }
+    ],
+    "ch:str:glued": [
+      {
+        "id": "123f1a2d-f6ae-479c-a932-063e8bbfd2f6",
+        "country": "CH",
+        "from": "Kernstr.",
+        "to": "Kernstrasse"
+      },
+      {
+        "id": "2d1cf9a8-9a6e-412a-ae52-f7072c1a9926",
+        "country": "CH",
+        "from": "Sevogelstr.",
+        "to": "Sevogelstrasse"
+      },
+      {
+        "id": "36f4cb83-4a8e-4fb4-94d2-2d2d480d948b",
+        "country": "CH",
+        "from": "Kasernenstr.",
+        "to": "Kasernenstrasse"
+      },
+      {
+        "id": "3bf4282b-be4e-47c1-8c16-5dcf601c39be",
+        "country": "CH",
+        "from": "Steinentorstr.",
+        "to": "Steinentorstrasse"
+      },
+      {
+        "id": "48cd11ec-69a6-4c3b-985b-33b00956a26b",
+        "country": "CH",
+        "from": "Bettingerstr.",
+        "to": "Bettingerstrasse"
+      },
+      {
+        "id": "4fb86ab4-4dd1-40d9-bdd5-a4a889d68d0e",
+        "country": "CH",
+        "from": "Pfingstweidstr.",
+        "to": "Pfingstweidstrasse"
+      },
+      {
+        "id": "5feb3993-d3dc-47a5-ba2d-5e7777d9fa9f",
+        "country": "CH",
+        "from": "Austr.",
+        "to": "Austrasse"
+      },
+      {
+        "id": "6878ecbf-9ffb-478b-966a-1ce9faa2e306",
+        "country": "CH",
+        "from": "Engelstr.",
+        "to": "Engelstrasse"
+      },
+      {
+        "id": "c5f2bdea-6cf0-4ffd-afb8-bc088a658e05",
+        "country": "CH",
+        "from": "Elisabethenstr.",
+        "to": "Elisabethenstrasse"
+      },
+      {
+        "id": "ce963647-cd0d-4b62-aafe-6f286a6f04af",
+        "country": "CH",
+        "from": "Wagistr.",
+        "to": "Wagistrasse"
+      },
+      {
+        "id": "d5c9258d-f0e4-4724-b8b9-0f3b68a1c24a",
+        "country": "CH",
+        "from": "Kernstr.",
+        "to": "Kernstrasse"
+      },
+      {
+        "id": "de403db5-23a1-4d9b-92ef-722b98747ea4",
+        "country": "CH",
+        "from": "Marzilistr.",
+        "to": "Marzilistrasse"
+      },
+      {
+        "id": "e5af1cce-e32c-473d-85b7-07ee09c2e9dc",
+        "country": "CH",
+        "from": "Margarethenstr.",
+        "to": "Margarethenstrasse"
+      }
+    ],
+    "en:cir": [
+      {
+        "id": "151d81f3-b0cd-4837-8f08-eb89a5776f0a",
+        "country": "US",
+        "from": "Broadway Cir",
+        "to": "Broadway Circle"
+      },
+      {
+        "id": "24430535-efff-4e63-9ecc-0ea17ca01e50",
+        "country": "US",
+        "from": "Piedmont Cir NE",
+        "to": "Piedmont Circle NE"
+      },
+      {
+        "id": "2837ae46-4437-42e0-8354-5041e6cabd1b",
+        "country": "US",
+        "from": "Columbiana Cir",
+        "to": "Columbiana Circle"
+      },
+      {
+        "id": "288c15d6-99e5-4c0a-8e42-b44ef0f4baab",
+        "country": "US",
+        "from": "Boaz Cir",
+        "to": "Boaz Circle"
+      },
+      {
+        "id": "2a448ea2-3988-4747-8dc4-4f42495d457f",
+        "country": "US",
+        "from": "Beck Cir",
+        "to": "Beck Circle"
+      },
+      {
+        "id": "2d6920bd-c494-4180-9040-7f3b215fb699",
+        "country": "US",
+        "from": "Overlook Cir",
+        "to": "Overlook Circle"
+      },
+      {
+        "id": "2d6969c1-d113-4f77-a84e-e9c024d8a75e",
+        "country": "US",
+        "from": "Reinhardt Cir",
+        "to": "Reinhardt Circle"
+      },
+      {
+        "id": "36626022-19e4-4e42-b08a-5f6e834b9cc9",
+        "country": "US",
+        "from": "Rufina Cir",
+        "to": "Rufina Circle"
+      },
+      {
+        "id": "475df4b2-f90a-4578-bb9e-a6448ecbcc48",
+        "country": "US",
+        "from": "Stony Cir",
+        "to": "Stony Circle"
+      },
+      {
+        "id": "61da60bb-319b-485b-9f66-7802558cf38b",
+        "country": "US",
+        "from": "N Beverly Glen Cir",
+        "to": "N Beverly Glen Circle"
+      },
+      {
+        "id": "6c738f47-ffca-4694-b8a6-62690f918ab0",
+        "country": "US",
+        "from": "Broadmoor Cir NW",
+        "to": "Broadmoor Circle NW"
+      },
+      {
+        "id": "94f62ba4-9d85-42d2-9bed-26a72f78c831",
+        "country": "US",
+        "from": "Industrial Cir W",
+        "to": "Industrial Circle W"
+      },
+      {
+        "id": "bf3eef69-5225-4877-8d46-2f888a248997",
+        "country": "US",
+        "from": "Columbus Cir",
+        "to": "Columbus Circle"
+      },
+      {
+        "id": "c41a18fe-4adf-416e-b045-f765e37a0496",
+        "country": "US",
+        "from": "Cedar Cir",
+        "to": "Cedar Circle"
+      }
+    ],
+    "ch:str:word": [
+      {
+        "id": "23aa08f6-4815-4e24-9796-92d70b32b86f",
+        "country": "CH",
+        "from": "St. Jakobs-Str.",
+        "to": "St. Jakobs-Strasse"
+      },
+      {
+        "id": "e9e4f682-1a03-4ab6-87b6-025ca622e6e7",
+        "country": "CH",
+        "from": "Ailinger Str.",
+        "to": "Ailinger Strasse"
+      },
+      {
+        "id": "f3630b91-cce0-4f39-8918-1b164347400a",
+        "country": "CH",
+        "from": "Freie Str.",
+        "to": "Freie Strasse"
+      }
+    ],
+    "en:sq": [
+      {
+        "id": "31e33ea5-8d8c-4333-8e35-05980acfd787",
+        "country": "US",
+        "from": "Union Sq W",
+        "to": "Union Square W"
+      },
+      {
+        "id": "530fa10e-8e75-4164-a07a-3ae851869002",
+        "country": "US",
+        "from": "W Court Sq",
+        "to": "W Court Square"
+      },
+      {
+        "id": "c99f5590-7522-4262-aa3c-442d521775bf",
+        "country": "US",
+        "from": "Cooper Sq",
+        "to": "Cooper Square"
+      }
+    ],
+    "en:ter": [
+      {
+        "id": "759eccae-7d71-4f77-a92f-fc563406391f",
+        "country": "US",
+        "from": "SE 47th Ter",
+        "to": "SE 47th Terrace"
+      }
+    ],
+    "de:str:leading": [
+      {
+        "id": "805de631-a0a2-4fd7-8bf1-f5a6148ab73d",
+        "country": "DE",
+        "from": "Str. d. Einheit",
+        "to": "Straße d. Einheit"
+      }
+    ]
+  }
+}

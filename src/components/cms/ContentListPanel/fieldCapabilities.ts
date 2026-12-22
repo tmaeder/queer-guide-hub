@@ -78,6 +78,7 @@ const PRESENCE: FilterOperator[] = ['is_empty', 'is_not_empty'];
 const AUTOCOMPLETE_TYPES: FieldType[] = [
   'city_autocomplete',
   'country_autocomplete',
+  'subdivision_select',
   'venue_autocomplete',
   'profession_autocomplete',
   'roles_autocomplete',

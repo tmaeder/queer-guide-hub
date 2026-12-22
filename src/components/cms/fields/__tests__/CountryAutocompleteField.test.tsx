@@ -9,10 +9,18 @@ vi.mock('@/components/ui/country-autocomplete', () => ({
     onCountrySelect?: (c: { id: string; name: string; code: string } | null) => void;
   }) => (
     <div>
-      <button type="button" data-testid="pick-fr" onClick={() => onCountrySelect?.({ id: 'fr', name: 'France', code: 'FR' })}>
+      <button
+        type="button"
+        data-testid="pick-fr"
+        onClick={() => onCountrySelect?.({ id: 'fr', name: 'France', code: 'FR' })}
+      >
         pick-fr
       </button>
-      <button type="button" data-testid="pick-de" onClick={() => onCountrySelect?.({ id: 'de', name: 'Germany', code: 'DE' })}>
+      <button
+        type="button"
+        data-testid="pick-de"
+        onClick={() => onCountrySelect?.({ id: 'de', name: 'Germany', code: 'DE' })}
+      >
         pick-de
       </button>
       <button type="button" data-testid="pick-null" onClick={() => onCountrySelect?.(null)}>
@@ -26,7 +34,7 @@ const baseField = {
   name: 'country',
   label: 'Country',
   type: 'country-autocomplete',
-  relatedFields: { country_id: 'country_id', city: 'city', city_id: 'city_id' },
+  relatedFields: { country_id: 'country_id', city: 'city', city_id: 'city_id', state: 'state' },
 } as unknown as Parameters<typeof CountryAutocompleteField>[0]['field'];
 
 function setup() {
@@ -60,6 +68,7 @@ describe('CountryAutocompleteField', () => {
     for (const call of setFields.mock.calls) {
       expect(call[0].city).toBeUndefined();
       expect(call[0].city_id).toBeUndefined();
+      expect(call[0].state).toBeUndefined();
     }
   });
 
@@ -72,5 +81,7 @@ describe('CountryAutocompleteField', () => {
     expect(last.country_id).toBe('de');
     expect(last.city).toBe('');
     expect(last.city_id).toBeNull();
+    // A state belongs to the old country.
+    expect(last.state).toBeNull();
   });
 });

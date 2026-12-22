@@ -411,3 +411,38 @@ Die Stichproben der neuen Länder fanden weitere Fehler, jetzt behoben:
 Für US, DE, CH, CA ändert sich dadurch fast nichts (je null bis eine Zeile
 weniger zerlegt). Die neuen Länder kommen erst dran, wenn sie nach Entscheidung 2
 an der Reihe sind, jedes mit eigener Stichprobe von Hand vor dem Schreiben.
+
+## 13. Abkürzungen in `street` ausschreiben (2026-12-21)
+
+Ziel ist eine einheitliche Schreibweise auf der Seite: „Oranienburger Straße“
+statt „Oranienburger Str.“, „13th Street“ statt „13th St“. Die Regeln stehen in
+`src/lib/streetAbbrev.ts` und schreiben nur eindeutige Fälle aus:
+
+| Länder | Regel | Beispiel |
+|---|---|---|
+| DE, AT | „Str.“ als eigenes Wort, mit Bindestrich, angehängt oder am Anfang (mit Punkt) | „Hauptstr.“ → „Hauptstraße“, „Str. d. Einheit“ → „Straße d. Einheit“ |
+| CH, LI | dasselbe, aber „Strasse“ | „Langstr.“ → „Langstrasse“ |
+| US, CA | nur das letzte Typwort, ggf. vor einer Himmelsrichtung (N, SW …) | „Richmond St W“ → „Richmond Street W“ |
+
+Bewusst **nicht**: ein „St“ am Anfang oder in der Mitte (Saint: „St Laurent
+Blvd“ → „St Laurent Boulevard“), Straßen ganz in Großbuchstaben, die Schreibweise
+bereits ausgeschriebener Wörter („Oberlohnstrasse“ in DE bleibt), andere Länder.
+
+Treiber: `scripts/data-quality/normalize-street-abbreviations.mjs`, Probelauf
+als Standard, `--apply` schreibt in Batches à 300, geschützt auf den gelesenen
+Wert, alter Wert in `enrichment_status.street_abbrev`. `--from-address` zeigt
+vorab, was die Regeln nach dem Backfill (Abschnitt 11) täten.
+
+### Vorschau (anon-Schlüssel, `street-abbrev-2026-12-21-preview-from-address.json`)
+
+Von 10.162 zerlegbaren Straßen in den sechs Ländern würden 4.766 ausgeschrieben:
+US 4.108 von 6.574, CA 368 von 677, DE 265 von 1.751, CH 16 von 978, AT 9 von
+174, LI 0 von 8. Alle 4.766 Änderungen wurden gelesen und auf auffällige Muster
+geprüft (Typwort am Anfang, „St“ vor dem Typwort, Zahl am Ende): kein Fehler
+gefunden. „St Clair St“ → „St Clair Street“ und „E. St. Louis St.“ → „E. St.
+Louis Street“ zeigen, dass das führende „St“ stehen bleibt.
+
+**Reihenfolge:** erst nach dem Backfill (Abschnitt 11, Nächste Schritte 2), dann
+pro Land mit eigenem Probelauf und `--apply`. Neue Venues aus Quellen mit
+Straße werden davon noch nicht erfasst; ob die Regeln auch beim Ingest greifen
+sollen, ist eine eigene Entscheidung.
