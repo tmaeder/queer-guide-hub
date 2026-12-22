@@ -13,7 +13,7 @@ Deno.serve(async req => {
     const table = typeof body.table === 'string' ? body.table : 'all'
     const tables = ['venues', 'events', 'organizations', 'marketplace_brands']
     if (table !== 'all' && !tables.includes(table)) return errorResponse('invalid_logo_table', 400, req)
-    const batchSize = Math.max(1, Math.min(4, Math.trunc(Number(body.batch_size) || 4)))
+    const batchSize = Math.max(1, Math.min(12, Math.trunc(Number(body.batch_size) || 4)))
     const dryRun = body.dry_run === true
     if (!dryRun && !logoMirrorConfigured()) return errorResponse('logo_mirror_unconfigured', 503, req)
     const results: Record<string, unknown> = {}
@@ -23,8 +23,13 @@ Deno.serve(async req => {
       if (!dryRun) {
         // Include pre-existing missing logos, while the database trigger captures
         // future writes. Existing jobs are not reset or repeatedly re-reviewed.
+        // A Facebook page link alone is enough: its profile picture is the
+        // fallback source when there is no website (always reviewed).
+        const social = t === 'organizations' ? 'social' : 'social_links'
         let missing = db.from(t).select('*').is('logo_url', null).is('logo_fetched_at', null)
-          .not('website', 'is', null)
+        missing = t === 'marketplace_brands'
+          ? missing.not('website', 'is', null)
+          : missing.or(`website.not.is.null,${social}->>facebook.not.is.null`)
         if (t === 'venues' || t === 'events') missing = missing.is('duplicate_of_id', null)
         const query = await missing.order('created_at').limit(perTable)
         if (query.error) throw new Error(query.error.message)
