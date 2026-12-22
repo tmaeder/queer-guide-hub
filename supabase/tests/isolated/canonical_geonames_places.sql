@@ -8,11 +8,12 @@ create schema extensions;
 create extension pg_trgm with schema extensions;
 create table public.countries(id uuid primary key,code text,name text);
 create table public.cities(id uuid primary key,name text,name_en text,country_id uuid,duplicate_of_id uuid,region_code text);
-create table public.events(id uuid primary key,city text,city_id uuid,country_id uuid,safety_gated boolean);
-create table public.venues(id uuid primary key,city text,city_id uuid,country_id uuid,safety_gated boolean);
+create table public.events(id uuid primary key,city text,country text check(country ~ '^[A-Z]{2}$'),city_id uuid,country_id uuid,safety_gated boolean);
+create table public.venues(id uuid primary key,city text,country text check(country ~ '^[A-Z]{2}$'),city_id uuid,country_id uuid,safety_gated boolean);
 create table public.organizations(id uuid primary key,city_id uuid,country_id uuid,safety_gated boolean);
 create table public.marketplace_brands(id uuid primary key,organization_id uuid);
 \ir ../../migrations/99991797885054_canonical_geonames_places.sql
+\ir ../../migrations/99991797922855_canonical_content_country_codes.sql
 
 insert into public.geonames_places values
  (2657896,'Zürich','Zurich',array['Zuerich'],'CH','ZH',47.37,8.54,421878,'Zurich');
@@ -35,6 +36,9 @@ begin
   insert into public.events(id,city,city_id) values(event,'Zuerich',city);
   assert (select city_raw from public.events where id=event)='Zuerich';
   assert (select e.city from public.events e where e.id=event)='Zurich';
+  assert (select country from public.events where id=event)='CH';
+  insert into public.venues(id,city,country,city_id) values(gen_random_uuid(),'Zuerich','CH',city);
+  assert (select country='CH' and city_raw='Zuerich' and city_place_id=2657896 from public.venues);
   assert (select city_place_id from public.events where id=event)=2657896;
   update public.events set country_id=null where id=event;
   assert (select country_id from public.events where id=event)='00000000-0000-0000-0000-000000000001';

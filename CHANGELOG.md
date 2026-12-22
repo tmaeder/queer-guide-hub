@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
 
 ### Canonical places
+- Keep ISO country codes when events and venues resolve a canonical city.
 - Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
 
 ### Non-venue reclassification

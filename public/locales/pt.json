@@ -5526,8 +5526,12 @@
         "delete": "Eliminar pasta",
         "confirmDelete": "Eliminar esta pasta e todas as fotos nela?",
         "unfiled": "Fotos",
-        "move": "Mover para pasta"
-      }
+        "move": "Mover para pasta",
+        "matches": "Os meus matches",
+        "datingMembers": "Todos os membros de encontros"
+      },
+      "datingTitle": "Pastas de fotos",
+      "datingEmptyOwn": "Cria uma pasta para fotos que só os membros de encontros devem ver. Tu escolhes quem vê cada pasta."
     },
     "travelPrefs": {
       "interests": {

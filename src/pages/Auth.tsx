@@ -253,9 +253,10 @@ export default function Auth() {
                       </Alert>
                     )}
 
-                    {OAUTH_ENABLED && mode === 'signin' && (
+                    {mode === 'signin' && (
                       <>
-                        <OAuthButtons onError={setError} />
+                        <PasskeyButton mode="signin" />
+                        {OAUTH_ENABLED && <OAuthButtons onError={setError} />}
                         <div className="flex items-center gap-4" role="separator">
                           <span className="h-px flex-1 bg-border-hairline" aria-hidden />
                           <span className="text-2xs uppercase tracking-label text-muted-foreground">
@@ -355,8 +356,6 @@ export default function Auth() {
                         </div>
                       </form>
                     )}
-
-                    {mode === 'signin' && <PasskeyButton mode="signin" />}
 
                     <div className="text-center pt-4">
                       {mode === 'forgot' ? (

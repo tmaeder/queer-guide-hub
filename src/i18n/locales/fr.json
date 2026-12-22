@@ -5530,8 +5530,12 @@
         "delete": "Supprimer le dossier",
         "confirmDelete": "Supprimer ce dossier et toutes ses photos ?",
         "unfiled": "Photos",
-        "move": "Déplacer vers un dossier"
-      }
+        "move": "Déplacer vers un dossier",
+        "matches": "Mes matchs",
+        "datingMembers": "Tous les membres dating"
+      },
+      "datingTitle": "Dossiers photo",
+      "datingEmptyOwn": "Crée un dossier pour les photos que seuls les membres dating doivent voir. Tu choisis qui voit chaque dossier."
     },
     "travelPrefs": {
       "interests": {
