@@ -14,10 +14,10 @@
  * `_shared/venue-image-guard.ts`. No category is ever eligible that would put
  * a cruising area, a toilet, or a venue hidden as high-risk on a photo.
  *
- * NO MISS COUNTER, deliberately. The tag pipeline stamps `enrichment_status`
- * on a miss; on `venues` every UPDATE fans out through the search reindex
- * trigger, so stamping 30k misses would reindex 30k venues for nothing. The
- * operator loop pages by offset, so one run visits each venue once.
+ * Misses are remembered in `venue_imagery_attempts`, not on `venues`: every
+ * venues UPDATE fans out through the search reindex trigger. Without `offset`
+ * the work list comes from `venue_imagery_candidates`, which skips venues tried
+ * recently, so the scheduled run advances instead of re-reading one page.
  */
 
 import {
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}))
   const tier: Tier = TIERS.includes(body.tier) ? body.tier : 'commons'
   const batchSize = Math.min(Math.max(Number(body.batch_size ?? 20), 1), 50)
-  const offset = Math.max(Number(body.offset ?? 0) || 0, 0)
+  const offset = typeof body.offset === 'number' ? Math.max(body.offset, 0) : null
   const dryRun = body.dry_run === true
   const onlySlug: string | null = typeof body.slug === 'string' ? body.slug : null
 
@@ -175,7 +175,14 @@ Deno.serve(async (req) => {
     .or('images.is.null,images.eq.{}')
     .order('quality_score', { ascending: false, nullsFirst: false })
     .order('id', { ascending: true })
-    .range(offset, offset + batchSize - 1)
+  if (offset !== null || onlySlug) q = q.range(offset ?? 0, (offset ?? 0) + batchSize - 1)
+  else {
+    const list = await supabase.rpc('venue_imagery_candidates', { p_tier: tier, p_limit: batchSize })
+    if (list.error) return errorResponse(list.error.message, 500, req)
+    const ids = (list.data ?? []) as string[]
+    if (!ids.length) return jsonResponse({ tier, dry_run: dryRun, considered: 0, queued: 0, refused: 0, errors: 0, results: [] }, 200, req)
+    q = q.in('id', ids)
+  }
   if (tier === 'commons') q = q.not('latitude', 'is', null).not('longitude', 'is', null)
   // NULL url_status means unchecked, not broken; a bare neq() would drop it.
   if (tier === 'website') q = q.not('website', 'is', null).or('url_status.is.null,url_status.neq.broken')
@@ -324,6 +331,15 @@ Deno.serve(async (req) => {
     } catch (err) {
       results.push({ slug: v.slug, tier, decision: 'error', why: String(err).slice(0, 160) })
       errors++
+    }
+  }
+
+  if (!dryRun) {
+    const attempted = venues.map((v, i) => ({ venue_id: v.id, tier, decision: results[i]?.decision ?? 'error', why: results[i]?.why?.slice(0, 200) ?? null, attempted_at: new Date().toISOString() }))
+      .filter(a => a.why !== 'open_proposal')
+    if (attempted.length) {
+      const saved = await supabase.from('venue_imagery_attempts').upsert(attempted, { onConflict: 'venue_id,tier' })
+      if (saved.error) console.warn('[venue-imagery] attempt memory', saved.error.message)
     }
   }
 
