@@ -5509,7 +5509,25 @@
       "empty": "Noch keine Fotos.",
       "open": "Foto öffnen",
       "photoAlt": "Mitgliedsfoto",
-      "preparing": "Foto wird vorbereitet…"
+      "preparing": "Foto wird vorbereitet…",
+      "hiddenByFilter": "Durch deine Inhaltseinstellungen ausgeblendet",
+      "folders": {
+        "new": "Neuer Ordner",
+        "edit": "Ordnereinstellungen",
+        "name": "Name",
+        "whoSees": "Wer ihn sehen kann",
+        "private": "Nur ich und Personen, für die ich ihn freigebe",
+        "friends": "Freund*innen",
+        "members": "Alle Mitglieder",
+        "shareWith": "Zusätzlich freigeben für",
+        "usernamePlaceholder": "@benutzername",
+        "unlock": "Freigeben",
+        "revoke": "Zugriff für {{name}} entziehen",
+        "delete": "Ordner löschen",
+        "confirmDelete": "Diesen Ordner und alle Fotos darin löschen?",
+        "unfiled": "Fotos",
+        "move": "In Ordner verschieben"
+      }
     },
     "travelPrefs": {
       "interests": {

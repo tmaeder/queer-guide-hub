@@ -5509,7 +5509,25 @@
       "empty": "Nenhuma foto ainda.",
       "open": "Abrir foto",
       "photoAlt": "Foto do membro",
-      "preparing": "A preparar fotografia…"
+      "preparing": "A preparar fotografia…",
+      "hiddenByFilter": "Oculta pelas suas definições de conteúdo",
+      "folders": {
+        "new": "Nova pasta",
+        "edit": "Definições da pasta",
+        "name": "Nome",
+        "whoSees": "Quem pode ver",
+        "private": "Só eu e as pessoas com quem partilho",
+        "friends": "Amizades",
+        "members": "Todos os membros",
+        "shareWith": "Desbloquear também para",
+        "usernamePlaceholder": "@utilizador",
+        "unlock": "Desbloquear",
+        "revoke": "Retirar o acesso a {{name}}",
+        "delete": "Eliminar pasta",
+        "confirmDelete": "Eliminar esta pasta e todas as fotos nela?",
+        "unfiled": "Fotos",
+        "move": "Mover para pasta"
+      }
     },
     "travelPrefs": {
       "interests": {
