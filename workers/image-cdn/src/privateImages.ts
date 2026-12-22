@@ -8,7 +8,7 @@ interface PreviewImage {
 
 export interface PhotoPreviewBinding {
   input(image: ReadableStream): PreviewImage;
-  text(value: string, options: { size: number; color: string }): PreviewImage;
+  text(value: string, options: { font: { url: string }; size: number; color: string }): PreviewImage;
 }
 
 interface PrivateEnv {
@@ -23,6 +23,13 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   'Referrer-Policy': 'no-referrer',
+};
+// The binding rejects a text overlay without a font ("Invalid text overlay:
+// missing field `font`"), so point it at the site's own self-hosted face.
+const WATERMARK_TEXT = {
+  font: { url: 'https://queer.guide/fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2' },
+  size: 20,
+  color: '#ffffff',
 };
 const KEY =
   /^(user-photos|trip-photos|trip-documents|dam-private|personality-attachments|mailbox-attachments)\/[a-f0-9-]{36}$/;
@@ -116,7 +123,7 @@ export async function handlePrivateImage(
         .input(new Response(bytes).body!)
         .transform({ width: 960, height: 960, fit: 'scale-down' });
       if (watermark) {
-        image = image.draw(transformer.text('queer.guide', { size: 20, color: '#ffffff' }), {
+        image = image.draw(transformer.text('queer.guide', WATERMARK_TEXT), {
           left: 16,
           bottom: 16,
           opacity: 0.75,
