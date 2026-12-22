@@ -42,7 +42,8 @@ $$;
 
 do $verify$
 declare
-  v_src text := pg_get_functiondef('public.auto_apply_ai_translation(uuid)'::regprocedure);
+  v_src text := regexp_replace(pg_get_functiondef('public.auto_apply_ai_translation(uuid)'::regprocedure),
+    '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position($q$'record',e)$q$ in v_src) > 0 or position($q$'record',coalesce(after_record,e)$q$ in v_src) > 0 then
     raise exception 'auto_apply_ai_translation still copies the whole record into the audit';
