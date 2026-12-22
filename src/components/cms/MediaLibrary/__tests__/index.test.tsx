@@ -5,17 +5,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
+const { useUnifiedMedia } = vi.hoisted(() => ({ useUnifiedMedia: vi.fn(() => ({})) }));
+
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: true, canManageContent: () => true }),
 }));
 vi.mock('@/hooks/useUnifiedMedia', () => ({
-  useUnifiedMedia: () => ({
-    items: [],
-    totalCount: 0,
-    loading: false,
-    error: null,
-    refresh: vi.fn(),
-  }),
+  useUnifiedMedia,
   PAGE_SIZE: 50,
 }));
 vi.mock('@/hooks/useMediaMutations', () => ({
@@ -47,4 +43,16 @@ describe('MediaLibrary', () => {
     );
     expect(container).toBeTruthy();
   });
+  it('opens the glossary tag as a media filter', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/media?tag=non-binary&tag=community']}>
+        <MediaLibrary />
+      </MemoryRouter>,
+    );
+
+    expect(useUnifiedMedia).toHaveBeenLastCalledWith(expect.objectContaining({
+      tagFilter: ['non-binary', 'community'],
+    }));
+  });
+
 });

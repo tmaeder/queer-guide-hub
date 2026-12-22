@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -53,7 +54,10 @@ export function MediaLibrary() {
   const [sourceTypeFilter, setSourceTypeFilter] = useState<SourceTypeFilter>('all');
   const [accessFilter, setAccessFilter] = useState<AccessLevelFilter>('all');
   const [brandCategoryFilter, setBrandCategoryFilter] = useState<BrandCategoryFilter>('all');
-  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tagFilter = [
+    ...new Set(searchParams.getAll('tag').map((tag) => tag.trim().toLowerCase()).filter(Boolean)),
+  ];
   const [sortBy, setSortBy] = useState<SortBy>('created_at');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -240,7 +244,12 @@ export function MediaLibrary() {
             }}
             tagFilter={tagFilter}
             onTagFilterChange={(v) => {
-              setTagFilter(v);
+              setSearchParams((previous) => {
+                const next = new URLSearchParams(previous);
+                next.delete('tag');
+                v.forEach((tag) => next.append('tag', tag));
+                return next;
+              }, { replace: true });
               setPage(0);
             }}
             sortBy={sortBy}

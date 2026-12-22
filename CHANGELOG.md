@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Media tags
+- Search glossary terms and aliases when tagging media. Glossary admins can open media filtered to the current tag.
+
 ### Safety-gated locations
 - Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
 

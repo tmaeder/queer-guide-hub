@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { Link } from 'react-router';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { Camera } from '@/components/icons';
+import { Camera, Images } from '@/components/icons';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 
 // Loaded on open, so visitors never download the editor.
@@ -20,6 +21,7 @@ const TagPhotoEditor = lazy(() =>
 interface TagPhotoAdminButtonProps {
   tagId: string;
   tagName: string;
+  tagSlug: string;
   hasPhoto: boolean;
 }
 
@@ -28,7 +30,7 @@ interface TagPhotoAdminButtonProps {
  * same editor as the CMS Photo tab, in place, so fixing a photo does not mean
  * finding the tag in the CMS first.
  */
-export function TagPhotoAdminButton({ tagId, tagName, hasPhoto }: TagPhotoAdminButtonProps) {
+export function TagPhotoAdminButton({ tagId, tagName, tagSlug, hasPhoto }: TagPhotoAdminButtonProps) {
   const { isAdmin, loading } = useAdminRoles();
   const [open, setOpen] = useState(false);
   if (loading || !isAdmin) return null;
@@ -37,6 +39,12 @@ export function TagPhotoAdminButton({ tagId, tagName, hasPhoto }: TagPhotoAdminB
 
   return (
     <>
+      <Button variant="outline" size="sm" asChild>
+        <Link to={`/admin/media?${new URLSearchParams({ tag: tagSlug })}`}>
+          <Images className="size-4" aria-hidden />
+          Tagged media
+        </Link>
+      </Button>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Camera className="size-4" aria-hidden />
         {label}

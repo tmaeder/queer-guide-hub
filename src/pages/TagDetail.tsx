@@ -1234,6 +1234,7 @@ export default function TagDetail() {
             <TagPhotoAdminButton
               tagId={tag.id}
               tagName={tag.name}
+              tagSlug={tag.slug}
               hasPhoto={Boolean(tag.image_url)}
             />
           </div>
