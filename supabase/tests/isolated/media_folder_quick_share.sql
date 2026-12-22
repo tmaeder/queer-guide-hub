@@ -22,7 +22,7 @@ create table public.cms_media_attachments(media_id uuid,source_table text,source
 create table public.venues(id uuid primary key,safety_gated boolean);
 create table public.events(id uuid primary key,safety_gated boolean);
 create table public.organizations(id uuid primary key,safety_gated boolean);
-\ir ../../migrations/99991797921456_media_folder_quick_share.sql
+\ir ../../migrations/99991797924552_media_folder_quick_share.sql
 
 insert into auth.users values ('00000000-0000-0000-0000-000000000001');
 insert into public.unified_tags values
