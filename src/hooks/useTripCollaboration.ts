@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { qk } from '@/lib/queryKeys';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -315,35 +316,23 @@ export function useTripRealtime(tripId: string | undefined) {
   useEffect(() => {
     if (!tripId || !user) return;
 
-    // Postgres changes channel for trip data
-    const dbChannel = supabase
-      .channel(`trip-db-${tripId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_places', filter: `trip_id=eq.${tripId}` },
-        () => queryClient.invalidateQueries({ queryKey: qk.trip.detail(tripId) }),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_days', filter: `trip_id=eq.${tripId}` },
-        () => queryClient.invalidateQueries({ queryKey: qk.trip.detail(tripId) }),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_notes', filter: `trip_id=eq.${tripId}` },
-        () => queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'notes') }),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_messages', filter: `trip_id=eq.${tripId}` },
-        () => queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'messages') }),
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'trip_polls', filter: `trip_id=eq.${tripId}` },
-        () => queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'polls') }),
-      )
-      .subscribe();
+    // Row changes arrive as database-sent Broadcast on the private trip topic
+    // (members only, see realtime.messages policy "trip topic: members receive").
+    const topic = `trip:${tripId}`;
+    const detail = () => queryClient.invalidateQueries({ queryKey: qk.trip.detail(tripId) });
+    const offRows = [
+      subscribeTopic(topic, 'trip_places', detail),
+      subscribeTopic(topic, 'trip_days', detail),
+      subscribeTopic(topic, 'trip_notes', () =>
+        queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'notes') }),
+      ),
+      subscribeTopic(topic, 'trip_messages', () =>
+        queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'messages') }),
+      ),
+      subscribeTopic(topic, 'trip_polls', () =>
+        queryClient.invalidateQueries({ queryKey: qk.trip.facet(tripId, 'polls') }),
+      ),
+    ];
 
     // Presence / broadcast channel
     const presenceChannel = supabase.channel(`trip-presence-${tripId}`, {
@@ -376,7 +365,7 @@ export function useTripRealtime(tripId: string | undefined) {
     channelRef.current = presenceChannel;
 
     return () => {
-      supabase.removeChannel(dbChannel);
+      offRows.forEach((off) => off());
       supabase.removeChannel(presenceChannel);
       channelRef.current = null;
     };

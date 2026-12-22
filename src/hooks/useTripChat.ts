@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { qk } from '@/lib/queryKeys';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 export interface TripMessage {
   id: string;
@@ -27,30 +28,16 @@ export function useTripChat(tripId: string | undefined) {
 
   useEffect(() => {
     if (!tripId) return;
-    const channel = supabase
-      .channel(`trip_messages:${tripId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'trip_messages',
-          filter: `trip_id=eq.${tripId}`,
-        },
-        (payload) => {
-          queryClient.setQueryData<TripMessage[]>(KEY(tripId), (prev) => {
-            const next = prev ? [...prev] : [];
-            const row = payload.new as TripMessage;
-            if (next.some((m) => m.id === row.id)) return next;
-            next.push(row);
-            return next;
-          });
-        },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    return subscribeTopic(`trip:${tripId}`, 'trip_messages', (payload) => {
+      if (payload.type !== 'INSERT' || !payload.new) return;
+      const row = payload.new as TripMessage;
+      queryClient.setQueryData<TripMessage[]>(KEY(tripId), (prev) => {
+        const next = prev ? [...prev] : [];
+        if (next.some((m) => m.id === row.id)) return next;
+        next.push(row);
+        return next;
+      });
+    });
   }, [tripId, queryClient]);
 
   return useQuery({
