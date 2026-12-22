@@ -20,7 +20,9 @@ import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const captureException = vi.fn();
-vi.mock('@/lib/sentryClient', () => ({ captureException: (...a: unknown[]) => captureException(...a) }));
+vi.mock('@/lib/sentryClient', () => ({
+  captureException: (...a: unknown[]) => captureException(...a),
+}));
 
 const PROD_MESSAGE =
   "WebSocket not available: Failed to construct 'WebSocket': Failed to create a WebSocket: the provided URL is invalid.";
@@ -129,7 +131,7 @@ describe('Feed — realtime transport failure', () => {
     ];
     expect(error.message).toBe(PROD_MESSAGE);
     expect(options.tags.subsystem).toBe('realtime');
-    expect(options.tags.realtime_context).toBe('useCommunityPosts');
+    expect(options.tags.realtime_context).toBe('broadcast:community');
   });
 
   it('does not try to remove a channel that never opened', async () => {
