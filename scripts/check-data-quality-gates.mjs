@@ -16,7 +16,13 @@ const criticalCeilings = JSON.parse(
   await readFile(new URL('./data-quality-gate-baseline.json', import.meta.url), 'utf8'),
 );
 
-import { callRpc, notEvaluated, readGateSnapshot, stallReason } from './lib/gate-rpc.mjs';
+import {
+  callRpc,
+  notEvaluated,
+  notEvaluatedMessage,
+  readGateSnapshot,
+  retryWhileNotEvaluated,
+} from './lib/gate-rpc.mjs';
 
 const BASE = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -72,26 +78,29 @@ const callGates = () =>
 // personality_quality_gate_checks failed the PR outright (#5209: the release
 // call timed out, retried and passed, then the event call timed out in the
 // same load window with no retry).
-const RETRY_DELAY_MS = 30_000;
+//
+// THE SCHEDULE IS PER CAUSE since 2026-12-22 (`retryDelaysFor` in gate-rpc.mjs).
+// A PostgREST schema-cache reload (503 PGRST002) follows every migration applied
+// to prod and was measured at 38-52s, so a single 30s retry landed inside it;
+// that cause alone retries at 15/30/45/60/60s (back-to-back
+// reloads from one `db push` were measured at up to ~180s). Every other non-evaluation keeps the
+// one 30s retry. A result that is STILL not evaluated exits 1 here, naming the
+// cause, so it can never fall through to the gate report as a breach or a pass.
 async function callWithRetry(rpc, callOnce) {
-  // Precomputed every 10 min by pg_cron; null (missing/stale) falls back to live.
-  const snap = await readGateSnapshot(BASE, KEY, rpc);
-  if (snap) return snap;
-  let res = await callOnce();
+  // Precomputed by pg_cron; null (missing/stale) falls back to live. Re-read on
+  // every attempt, since a snapshot may land during a retry wait.
+  const res = await retryWhileNotEvaluated(
+    async () => (await readGateSnapshot(BASE, KEY, rpc)) ?? (await callOnce()),
+    { label: rpc },
+  );
   if (notEvaluated(res)) {
-    console.warn(
-      `⚠ ${rpc} did not evaluate any gate — ${stallReason(res)}. ` +
-        `Retrying ONCE in ${RETRY_DELAY_MS / 1000}s, to sample a different load window.`,
+    console.error(notEvaluatedMessage(rpc, res));
+    console.error(
+      '  If it was a 57014, the RPC is near its 8s ceiling — re-measure per arm (see migration ' +
+        '20270401100400) rather than retrying harder. If there was no HTTP response or a PGRST002, ' +
+        'that is the network or the instance, not this query.',
     );
-    await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
-    const t0 = Date.now();
-    res = await readGateSnapshot(BASE, KEY, rpc) ?? await callOnce();
-    console.warn(
-      `⚠ ${rpc} retry ${res.ok ? 'SUCCEEDED' : 'FAILED'} after ${Date.now() - t0}ms. If it FAILED on the ` +
-        'statement timeout, the RPC is near its 8s ceiling — re-measure per arm (see migration ' +
-        '20270401100400) rather than retrying harder. If it FAILED with no HTTP response, that is ' +
-        'the network or the instance, not this query, and no amount of re-measuring the arms helps.',
-    );
+    process.exit(1);
   }
   return res;
 }
