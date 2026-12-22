@@ -25,7 +25,7 @@ as $fn$
 declare
   v_prefix text := tg_argv[0];
   v_key    text := tg_argv[1];
-  v_row    jsonb := to_jsonb(coalesce(new, old));
+  v_row    jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   v_cols   text[];
   v_new    jsonb;
   v_old    jsonb;
@@ -39,10 +39,11 @@ begin
    where a.attrelid = tg_relid and a.attnum > 0 and not a.attisdropped
      and has_column_privilege('authenticated', tg_relid, a.attnum, 'SELECT');
 
-  if new is not null then
+  -- TG_OP, not 'new is not null': a row IS NOT NULL only when every column is.
+  if tg_op <> 'DELETE' then
     select jsonb_object_agg(k, v) into v_new from jsonb_each(to_jsonb(new)) as e(k, v) where k = any(v_cols);
   end if;
-  if old is not null then
+  if tg_op <> 'INSERT' then
     select jsonb_object_agg(k, v) into v_old from jsonb_each(to_jsonb(old)) as e(k, v) where k = any(v_cols);
   end if;
 
