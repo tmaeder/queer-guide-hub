@@ -151,6 +151,10 @@ export function PhotoGallery({
     };
   }, [photos, getSignedPhotoUrl]);
 
+  const protectVisitorPhoto = (event: React.SyntheticEvent) => {
+    if (!isOwnProfile && event.target instanceof HTMLImageElement) event.preventDefault();
+  };
+
   const changeUploadOpen = (open: boolean) => {
     if (!open) {
       preparationId.current += 1;
@@ -247,7 +251,7 @@ export function PhotoGallery({
   if (hideWhenEmpty && !isOwnProfile && shownCount === 0) return null;
 
   return (
-    <Card>
+    <Card onContextMenu={protectVisitorPhoto} onDragStart={protectVisitorPhoto}>
       <CardContent className="flex flex-col gap-4 p-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -455,7 +459,7 @@ export function PhotoGallery({
                   }
                   onClick={async () => {
                     const existing = signedUrls[photo.storage_path];
-                    if (existing) {
+                    if (existing && isOwnProfile) {
                       setSelectedImage(existing);
                     } else {
                       const url = await getSignedPhotoUrl(photo.storage_path, 3600);
@@ -580,7 +584,11 @@ export function PhotoGallery({
         {/* Image Lightbox */}
         {selectedImage && (
           <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-            <DialogContent className="max-w-4xl">
+            <DialogContent
+              className="max-w-4xl"
+              onContextMenu={protectVisitorPhoto}
+              onDragStart={protectVisitorPhoto}
+            >
               <div className="relative">
                 <img src={selectedImage} alt="" className="w-full max-h-[80vh] object-contain" />
                 <Button

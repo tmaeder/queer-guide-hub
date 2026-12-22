@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Profile photos
+- Serve watermarked profile-photo previews to authorized visitors and keep originals owner-only.
+
 ### Media tags
 - Share public pictures in a tagged media folder for 3 or 24 hours.
 - Search glossary terms and aliases when tagging media. Glossary admins can open media filtered to the current tag.

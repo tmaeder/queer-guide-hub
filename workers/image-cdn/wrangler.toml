@@ -11,6 +11,9 @@ bucket_name = "queer-guide-images"
 binding = "PRIVATE_IMAGES"
 bucket_name = "queer-guide-private-images"
 
+[images]
+binding = "PRIVATE_PREVIEWS"
+
 [vars]
 ALLOWED_ORIGINS = "https://queer.guide,https://www.queer.guide,http://localhost:3000,http://localhost:8080"
 THUMB_WIDTH = "400"

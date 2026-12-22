@@ -11,7 +11,7 @@
  *                               (requires Supabase user JWT)
  */
 
-import { handlePrivateImage } from './privateImages';
+import { handlePrivateImage, type PhotoPreviewBinding } from './privateImages';
 import { handleAvatarResolve } from './avatarResolve';
 import { handleSocialResolve } from './socialCardResolve';
 import { decodeSource, handleRemote } from './remote';
@@ -20,6 +20,7 @@ import { timingSafeEqual } from '../../_shared/timing-safe';
 interface Env {
   IMAGES: R2Bucket;
   PRIVATE_IMAGES?: R2Bucket;
+  PRIVATE_PREVIEWS?: PhotoPreviewBinding;
   ALLOWED_ORIGINS: string;
   THUMB_WIDTH: string;
   THUMB_QUALITY: string;
@@ -90,7 +91,7 @@ export default {
     }
 
     if (path === '__health') {
-      return new Response(req.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3'] }), {
+      return new Response(req.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', capabilities: ['pexels-webp-v3', ...(env.PRIVATE_PREVIEWS ? ['protected-photo-previews'] : [])] }), {
         headers: { ...corsHeaders(req, env), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       });
     }

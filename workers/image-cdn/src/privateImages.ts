@@ -1,6 +1,18 @@
 import { timingSafeEqual } from '../../_shared/timing-safe';
 
+interface PreviewImage {
+  transform(options: { width: number; height: number; fit: 'scale-down' }): PreviewImage;
+  draw(overlay: PreviewImage, options: { left: number; bottom: number; opacity: number }): PreviewImage;
+  output(options: { format: 'image/webp'; quality: number; anim: false }): Promise<{ response(): Response }>;
+}
+
+export interface PhotoPreviewBinding {
+  input(image: ReadableStream): PreviewImage;
+  text(value: string, options: { size: number; color: string }): PreviewImage;
+}
+
 interface PrivateEnv {
+  PRIVATE_PREVIEWS?: PhotoPreviewBinding;
   PRIVATE_IMAGES?: R2Bucket;
   ADMIN_SECRET?: string;
   ALLOWED_ORIGINS?: string;
@@ -31,6 +43,7 @@ export async function handlePrivateImage(
   const reply = (status: number) => new Response(null, { status, headers: responseHeaders });
   if (!KEY.test(key)) return reply(400);
   if (!env.PRIVATE_IMAGES || !env.ADMIN_SECRET) return reply(503);
+  let preview = false;
   if (management) {
     if (!timingSafeEqual(req.headers.get('X-Admin-Secret'), env.ADMIN_SECRET)) return reply(401);
     if (req.method === 'DELETE') {
@@ -52,13 +65,15 @@ export async function handlePrivateImage(
     if (req.headers.get('Via')?.includes('image-resizing')) return reply(403);
     if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405);
     const url = new URL(req.url);
+    preview = url.searchParams.get('preview') === '1';
+    if (preview && !key.startsWith('user-photos/')) return reply(403);
     const expires = url.searchParams.get('expires') || '';
     const signature = url.searchParams.get('signature') || '';
     const now = Math.floor(Date.now() / 1000);
     if (
       !/^\d{10}$/.test(expires) ||
       Number(expires) <= now ||
-      Number(expires) > now + 3600 ||
+      Number(expires) > now + (preview ? 120 : 3600) ||
       !/^[a-f0-9]{64}$/.test(signature)
     )
       return reply(403);
@@ -74,7 +89,7 @@ export async function handlePrivateImage(
       'HMAC',
       hmac,
       bytes,
-      new TextEncoder().encode(`private-image\n${key}\n${expires}`),
+      new TextEncoder().encode(`${preview ? 'private-image-preview' : 'private-image'}\n${key}\n${expires}`),
     );
     if (!valid) return reply(403);
   }
@@ -88,6 +103,28 @@ export async function handlePrivateImage(
     body = stored?.body ?? null;
   }
   if (!object) return reply(404);
+  if (preview) {
+    if (req.method === 'HEAD') {
+      return new Response(null, { headers: { ...responseHeaders, 'Content-Type': 'image/webp' } });
+    }
+    if (!env.PRIVATE_PREVIEWS || !body) return reply(503);
+    try {
+      const transformer = env.PRIVATE_PREVIEWS;
+      const watermark = transformer.text('queer.guide', { size: 20, color: '#ffffff' });
+      const image = await transformer.input(body)
+        .transform({ width: 960, height: 960, fit: 'scale-down' })
+        .draw(watermark, { left: 16, bottom: 16, opacity: 0.75 })
+        .output({ format: 'image/webp', quality: 72, anim: false });
+      const response = image.response();
+      if (!response.ok) return reply(502);
+      return new Response(response.body, {
+        headers: { ...responseHeaders, 'Content-Type': 'image/webp' },
+      });
+    } catch {
+      // An unavailable transformer must never send the original as a fallback.
+      return reply(503);
+    }
+  }
   // Mail attachments come from strangers: always a download, never rendered.
   const stored = object.httpMetadata?.contentDisposition;
   const disposition = key.startsWith('mailbox-attachments/')
