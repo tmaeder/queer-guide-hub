@@ -9,9 +9,10 @@ import { useToast } from '@/hooks/use-toast';
 interface PasskeyButtonProps {
   mode: 'enroll' | 'signin';
   variant?: 'default' | 'outline' | 'secondary' | 'ghost';
+  onSignedIn?: () => void;
 }
 
-export const PasskeyButton = ({ mode, variant = 'outline' }: PasskeyButtonProps) => {
+export const PasskeyButton = ({ mode, variant = 'outline', onSignedIn }: PasskeyButtonProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const { enrollPasskey, signInWithPasskey, hasPasskey } = useAuth();
   const { toast } = useToast();
@@ -57,6 +58,7 @@ export const PasskeyButton = ({ mode, variant = 'outline' }: PasskeyButtonProps)
           });
         } else {
           toast({ title: t('auth.passkeyButton.signedIn', { defaultValue: 'Signed in.' }) });
+          onSignedIn?.();
         }
       }
     } catch (_error) {
@@ -91,6 +93,7 @@ export const PasskeyButton = ({ mode, variant = 'outline' }: PasskeyButtonProps)
   return (
     <div className="flex flex-col gap-2">
       <Button
+        type="button"
         variant={variant}
         onClick={handlePasskeyAction}
         disabled={isLoading}

@@ -4,16 +4,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
-const { useAuthMock, signInMock, useToastMock, toastFn, navigateMock } = vi.hoisted(() => {
-  const toastFn = vi.fn();
-  return {
+const { useAuthMock, signInMock, passkeySignInMock, useToastMock, toastFn, navigateMock } =
+  vi.hoisted(() => ({
     useAuthMock: vi.fn(),
     signInMock: vi.fn(),
+    passkeySignInMock: vi.fn(),
     useToastMock: vi.fn(),
-    toastFn,
+    toastFn: vi.fn(),
     navigateMock: vi.fn(),
-  };
-});
+  }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: useAuthMock }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: useToastMock }));
@@ -29,10 +28,11 @@ import { AuthDialog } from '../AuthDialog';
 beforeEach(() => {
   useAuthMock.mockReset();
   signInMock.mockReset();
+  passkeySignInMock.mockReset();
   useToastMock.mockReset();
   toastFn.mockReset();
   navigateMock.mockReset();
-  useAuthMock.mockReturnValue({ signIn: signInMock });
+  useAuthMock.mockReturnValue({ signIn: signInMock, signInWithPasskey: passkeySignInMock });
   useToastMock.mockReturnValue({ toast: toastFn });
 });
 
@@ -41,7 +41,19 @@ describe('AuthDialog — signin mode', () => {
     render(<AuthDialog open onOpenChange={vi.fn()} />);
     expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Sign In/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Sign In$/i })).toBeInTheDocument();
+  });
+
+  it('signs in with a passkey without email or password and closes on success', async () => {
+    passkeySignInMock.mockResolvedValueOnce({ error: null });
+    const onOpenChange = vi.fn();
+    render(<AuthDialog open onOpenChange={onOpenChange} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with a passkey' }));
+
+    expect(passkeySignInMock).toHaveBeenCalledOnce();
+    expect(signInMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
   it('toggles password visibility via the eye icon', () => {
@@ -68,7 +80,7 @@ describe('AuthDialog — signin mode', () => {
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 'secret' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
 
     await waitFor(() => expect(signInMock).toHaveBeenCalledWith('a@b.com', 'secret', undefined));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
@@ -80,7 +92,7 @@ describe('AuthDialog — signin mode', () => {
 
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'a@b.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } });
-    fireEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
 
     await waitFor(() =>
       expect(toastFn).toHaveBeenCalledWith(
@@ -99,7 +111,7 @@ describe('AuthDialog — signin mode', () => {
 
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'a@b.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } });
-    fireEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
 
     await waitFor(() =>
       expect(toastFn).toHaveBeenCalledWith(
@@ -114,7 +126,7 @@ describe('AuthDialog — signin mode', () => {
 
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'a@b.com' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } });
-    fireEvent.click(screen.getByRole('button', { name: /Sign In/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
 
     await waitFor(() =>
       expect(toastFn).toHaveBeenCalledWith(
