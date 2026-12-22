@@ -12,7 +12,8 @@ import {
 } from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 import { isNonRetryableError } from '@/utils/queryOptimizations';
-import type { ReviewProposalGroup } from '@/hooks/useReviewProposalGroup';
+import { useReviewCase } from '@/hooks/useReviewCase';
+import { useReviewProposalGroup, type ReviewProposalGroup } from '@/hooks/useReviewProposalGroup';
 import {
   adminReviewOptions,
   DEFAULT_REVIEW_SCOPE,
@@ -544,9 +545,15 @@ export function useSelectedReviewItem(
   const source = split > 0 ? selected!.slice(0, split) : queue;
   const id = split > 0 ? selected!.slice(split + 1) : selected;
   const valid = !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  // Direct links already return full details. Share the panel's cache and
+  // leave the polling timer to the panel.
+  const caseId = enabled && valid && source === 'review-case' ? id : null;
+  const groupId = enabled && valid && source === 'review-group' ? id : null;
+  const reviewCase = useReviewCase(caseId, false);
+  const group = useReviewProposalGroup(groupId);
   const query = useQuery({
     queryKey: ['admin-review-item', user?.id, source, id],
-    enabled: enabled && !!user?.id && !!source && valid,
+    enabled: enabled && !!user?.id && !!source && valid && !caseId && !groupId,
     queryFn: async (): Promise<ReviewItem | null> => {
       const withGroup = async (item: ReviewItem | null): Promise<ReviewItem | null> => {
         if (!item || !isGroupedProposalSource(item)) return item;
@@ -561,24 +568,6 @@ export function useSelectedReviewItem(
         return data?.item ?? item;
       };
       if (knownItem?.id === id && knownItem.queue_type === source) return withGroup(knownItem);
-      if (source === 'review-group') {
-        const { data, error } = await untypedRpc<ReviewProposalGroup>(
-          'get_admin_review_group_details',
-          { p_group_id: id },
-        );
-        if (error) throw new Error(error.message);
-        if (data?.fingerprint && data.members)
-          qc.setQueryData(['review-proposal-group', user?.id, data.item.id], data);
-        return data?.item ?? null;
-      }
-      if (source === 'review-case') {
-        const { data, error } = await untypedRpc<{ item: ReviewItem }>(
-          'get_admin_review_case_details',
-          { p_case_id: id },
-        );
-        if (error) throw new Error(error.message);
-        return withGroup(data?.item ?? null);
-      }
       const { data, error } = await untypedRpc<ReviewItem>('get_admin_review_item', {
         p_queue_type: source,
         p_item_id: id,
@@ -588,6 +577,8 @@ export function useSelectedReviewItem(
     },
     staleTime: 30_000,
   });
+  if (caseId) return { ...reviewCase, data: reviewCase.data?.item ?? null, members: undefined };
+  if (groupId) return { ...group, data: group.data?.item ?? null, members: group.data?.members };
   return {
     ...query,
     members:

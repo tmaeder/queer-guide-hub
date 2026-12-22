@@ -54,11 +54,11 @@ export interface BusinessMergeEvidence {
   field_transfer?: Record<string, unknown>;
 }
 export const reviewCaseInfo = (item: ReviewItem) => item.meta.review_case as ReviewCaseInfo;
-export function useReviewCase(id: string) {
+export function useReviewCase(id: string | null, poll = true) {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['review-case-details', user?.id, id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !!id,
     queryFn: async ({ signal }): Promise<ReviewCaseDetails | null> => {
       const { data, error } = await untypedSupabase
         .rpc('get_admin_review_case_details', { p_case_id: id })
@@ -67,7 +67,7 @@ export function useReviewCase(id: string) {
       return data as ReviewCaseDetails | null;
     },
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: poll ? 30_000 : false,
   });
 }
 export function useRetryReviewResearch() {
