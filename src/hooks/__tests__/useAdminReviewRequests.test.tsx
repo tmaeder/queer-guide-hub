@@ -34,6 +34,7 @@ import {
   useSelectedReviewItem,
   type ReviewItem,
 } from '../useAdminReview';
+import { useReviewCase } from '../useReviewCase';
 import { useReviewProposalGroup } from '../useReviewProposalGroup';
 import { prefetchInitialReviewLanding } from '@/initialRoute';
 import { getAppQueryClient } from '@/utils/queryOptimizations';
@@ -301,6 +302,37 @@ describe('review requests', () => {
     });
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+  it('shares a direct case link with the detail panel and refreshes both on retry', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const id = '00000000-0000-4000-8000-000000000001';
+    const item = { id, queue_type: 'review-case', meta: {} };
+    const data = { id, item, fingerprint: 'current', members: [] };
+    const updated = { ...data, item: { ...item, title: 'Updated' } };
+    mocks.mutateRpc.mockResolvedValue({ data, error: null });
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce({ data, error: null })
+      .mockResolvedValue({ data: updated, error: null });
+    mocks.rpc.mockReturnValue({ abortSignal: read });
+    const link = renderHook(() => useSelectedReviewItem('review-case:' + id, null, true), {
+      wrapper,
+    });
+    await waitFor(() => expect(link.result.current.data).toEqual(item));
+    const panel = renderHook(() => useReviewCase(id), { wrapper });
+    await waitFor(() => expect(panel.result.current.data).toEqual(data));
+    expect(mocks.mutateRpc).not.toHaveBeenCalled();
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_case_details', {
+      p_case_id: id,
+    });
+    await act(async () => {
+      await panel.result.current.refetch();
+    });
+    await waitFor(() => expect(link.result.current.data).toEqual(updated.item));
+    expect(read).toHaveBeenCalledTimes(2);
+  });
   it.each([true, false])(
     'refreshes open group details only when save fails (success=%s)',
     async (success) => {
@@ -309,9 +341,7 @@ describe('review requests', () => {
       const item = { id, queue_type: 'review-group', meta: {} } as ReviewItem;
       const group = { item, fingerprint: 'current', members: [] };
       const detailKey = ['review-proposal-group', 'staff', id];
-      const selectedKey = ['admin-review-item', 'staff', 'review-group', id];
       client.setQueryData(detailKey, group);
-      client.setQueryData(selectedKey, item);
       mocks.mutateRpc
         .mockResolvedValueOnce(
           success
@@ -346,13 +376,10 @@ describe('review requests', () => {
       if (success) {
         expect(mocks.mutateRpc).toHaveBeenCalledTimes(1);
         expect(mocks.rpc).not.toHaveBeenCalled();
-        expect(client.getQueryState(selectedKey)?.isInvalidated).toBe(true);
         expect(client.getQueryState(detailKey)?.isInvalidated).toBe(true);
       } else {
-        expect(mocks.mutateRpc).toHaveBeenCalledWith('get_admin_review_group_details', {
-          p_group_id: id,
-        });
-        expect(mocks.rpc).toHaveBeenCalledWith('get_admin_review_group_details', {
+        expect(mocks.mutateRpc).toHaveBeenCalledTimes(1);
+        expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_group_details', {
           p_group_id: id,
         });
       }
