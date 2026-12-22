@@ -16,7 +16,7 @@ create table public.unified_tag_assignments(tag_id uuid,entity_id uuid,entity_ty
 create table public.image_assets(id uuid primary key,thumbnail_url text,optimized_url text,url text,
   alt_text text,attribution text,license text,access_level text,status text,is_flagged boolean);
 create table public.image_asset_links(asset_id uuid,entity_type text,entity_id uuid);
-create table public.cms_media(id uuid primary key,storage_path text,alt_text text,attribution text,
+create table public.cms_media(id uuid primary key,storage_path text,alt_text jsonb,attribution text,
   license text,access_level text,storage_bucket text,mime_type text);
 create table public.cms_media_attachments(media_id uuid,source_table text,source_id uuid);
 create table public.venues(id uuid primary key,safety_gated boolean);
@@ -37,6 +37,10 @@ insert into public.image_asset_links values
   ('00000000-0000-0000-0000-000000000005','venue','00000000-0000-0000-0000-000000000010');
 insert into public.unified_tag_assignments select '00000000-0000-0000-0000-000000000002',id,'image_asset'
   from public.image_assets;
+insert into public.cms_media(id,storage_path,alt_text,access_level,storage_bucket,mime_type) values
+  ('00000000-0000-0000-0000-000000000011','public/example.webp','{"en":"Library picture"}','public','cms-media','image/webp');
+insert into public.unified_tag_assignments values
+  ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000011','cms_media');
 
 select set_config('test.actor','00000000-0000-0000-0000-000000000001',true);
 set local role authenticated;
@@ -67,8 +71,9 @@ begin
   assert not has_function_privilege(current_user,'public.create_media_folder_quick_share(text,integer)','execute');
   page:=public.read_media_folder_quick_share(current_setting('test.token'));
   assert page->>'name'='Community';
-  assert jsonb_array_length(page->'pictures')=1;
+  assert jsonb_array_length(page->'pictures')=2;
   assert page->'pictures'->0->>'alt'='Public';
+  assert page->'pictures'->1->>'alt'='Library picture';
   assert public.read_media_folder_quick_share(repeat('0',64)) is null;
 end $$;
 reset role;
