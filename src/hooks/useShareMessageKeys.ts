@@ -1,12 +1,9 @@
 import { useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 /** Backstop for missed realtime events: a visible tab checks once a minute. */
 export const SHARE_KEYS_INTERVAL_MS = 60_000;
-
-/** Counter that makes each subscription run's channel topic unique. */
-let run = 0;
 
 /**
  * Hands message keys to participants' new devices from any page, so "this
@@ -57,35 +54,28 @@ export function useShareMessageKeys() {
     const id = window.setInterval(poll, SHARE_KEYS_INTERVAL_MS);
     document.addEventListener('visibilitychange', poll);
 
-    // RLS limits both tables to this user's conversations. Wraps are not
-    // filtered by device: this tab's device may be created after mount (the
-    // first time messages open), and key changes are rare.
-    const onKeys = (payload: { new: unknown }) =>
-      void session
-        .then((m) => m.keysChanged((payload.new as { conversation_id: string }).conversation_id))
-        .catch(() => undefined);
-    const channel = supabase
-      .channel(`e2ee-keys:${userId}:${++run}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'e2ee_conversation_epochs' },
-        (payload) => {
-          onKeys(payload);
-          if ((payload.new as { created_by: string }).created_by !== userId) share();
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'e2ee_key_wraps' },
-        onKeys,
-      )
-      .subscribe();
+    // Key rows arrive on the private secure:<uid> topic, fanned out to the
+    // conversation's participants (the tables' RLS). Wraps are not filtered by
+    // device: this tab's device may be created after mount (the first time
+    // messages open), and key changes are rare.
+    const onKeys = (payload: Record<string, unknown>) => {
+      const row = payload.new as { conversation_id?: string } | null;
+      if (payload.type !== 'INSERT' || !row?.conversation_id) return;
+      void session.then((m) => m.keysChanged(row.conversation_id!)).catch(() => undefined);
+    };
+    const offEpochs = subscribeTopic(`secure:${userId}`, 'e2ee_conversation_epochs', (payload) => {
+      onKeys(payload);
+      const row = payload.new as { created_by?: string } | null;
+      if (payload.type === 'INSERT' && row?.created_by !== userId) share();
+    });
+    const offWraps = subscribeTopic(`secure:${userId}`, 'e2ee_key_wraps', onKeys);
 
     return () => {
       cancelled = true;
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', poll);
-      void supabase.removeChannel(channel);
+      offEpochs();
+      offWraps();
     };
   }, [userId]);
 }
