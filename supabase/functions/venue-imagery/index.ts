@@ -1,4 +1,3 @@
-import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
 /**
  * venue-imagery — proposes a real photograph of a specific venue (2026-11-30).
  *
@@ -21,7 +20,6 @@ import { r2PublicStorageUrl } from '../_shared/r2-mirror-warm.ts'
  * operator loop pages by offset, so one run visits each venue once.
  */
 
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import {
   corsResponse,
   errorResponse,
@@ -30,10 +28,16 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { WP_UA } from '../_shared/image-search.ts'
-import { decodeEntities } from '../_shared/html-entities.ts'
-import { canonicaliseUrl, sha256Hex } from '../_shared/image-assets.ts'
-import { logoMirrorConfigured, mirrorImageToR2 } from '../_shared/logo-mirror.ts'
-import { imageSize } from '../_shared/site-icon.ts'
+import { logoMirrorConfigured } from '../_shared/logo-mirror.ts'
+import {
+  fetchBytes,
+  fetchWithTimeout,
+  mirrorBytes,
+  PERSON_MIN_SCORE,
+  personScore,
+  registerAsset,
+  websitePool,
+} from '../_shared/website-photo.ts'
 import { depictsNamedPerson } from '../_shared/commons-depicts.ts'
 import {
   VENUE_COMMONS_MAX_M,
@@ -47,10 +51,6 @@ import {
 
 type Tier = 'commons' | 'website'
 const TIERS: Tier[] = ['commons', 'website']
-
-const MAX_BYTES = 6_000_000
-const MAX_HTML_BYTES = 600_000
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 interface Venue extends VenueRow {
   id: string
@@ -73,14 +73,6 @@ function stripHtml(value: string | undefined | null): string {
     s = s.replace(/<[^>]*>/g, '')
   } while (s !== prev)
   return s.replace(/[<>]/g, '').trim()
-}
-
-async function fetchWithTimeout(url: string, ms: number, init: RequestInit = {}): Promise<Response | null> {
-  try {
-    return await fetch(r2PublicStorageUrl(url), { ...init, signal: AbortSignal.timeout(ms), redirect: 'follow' })
-  } catch {
-    return null
-  }
 }
 
 /** Commons files geotagged near the venue, as guard candidates. */
@@ -129,61 +121,6 @@ async function commonsPool(v: Venue): Promise<VenueImageCandidate[]> {
   return pool
 }
 
-function metaContent(html: string, property: string): string | null {
-  const re = new RegExp(
-    `<meta[^>]+(?:property|name)=["']${property.replace(/[.*+?^${}()|[\]\\:]/g, '\\$&')}["'][^>]*>`,
-    'i',
-  )
-  const tag = html.match(re)?.[0]
-  if (!tag) return null
-  return tag.match(/content=["']([^"']+)["']/i)?.[1]?.trim() ?? null
-}
-
-/** The og:image the venue's own homepage declares, as one candidate. */
-async function websitePool(v: Venue): Promise<{ pool: VenueImageCandidate[]; bytes?: Uint8Array; type?: string }> {
-  const page = await fetchWithTimeout(v.website!, 10000, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; QueerGuideBot/1.0; +https://queer.guide)' },
-  })
-  if (!page?.ok) return { pool: [] }
-  const html = new TextDecoder().decode((await page.arrayBuffer()).slice(0, MAX_HTML_BYTES))
-  const raw = metaContent(html, 'og:image:secure_url') ?? metaContent(html, 'og:image') ?? metaContent(html, 'twitter:image')
-  if (!raw) return { pool: [] }
-  let imageUrl: string
-  try {
-    imageUrl = new URL(decodeEntities(raw), page.url || v.website!).toString()
-  } catch {
-    return { pool: [] }
-  }
-  // Read the bytes once: the guard needs the real pixel size, and the same
-  // bytes are what gets mirrored. A declared og:image:width is a claim.
-  const img = await fetchWithTimeout(imageUrl, 15000, { headers: { 'User-Agent': WP_UA } })
-  if (!img?.ok) return { pool: [] }
-  const type = (img.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
-  const bytes = new Uint8Array(await img.arrayBuffer())
-  const size = imageSize(bytes)
-  const host = (() => {
-    try {
-      return new URL(v.website!).hostname.replace(/^www\./, '')
-    } catch {
-      return null
-    }
-  })()
-  return {
-    bytes,
-    type,
-    pool: [{
-      url: imageUrl,
-      source: 'venue_website',
-      sourceRef: page.url || v.website!,
-      text: [metaContent(html, 'og:title'), metaContent(html, 'og:image:alt')].filter(Boolean).map((x) => decodeEntities(x!)).join(' '),
-      license: "Photo from the venue's website",
-      attribution: host,
-      width: size?.width,
-      height: size?.height,
-    }],
-  }
-}
-
 /** Candidates the guard would send to review, in pool order, plus the first refusal. */
 async function reviewable(
   v: Venue,
@@ -206,89 +143,8 @@ async function reviewable(
   return { ok, firstRefusal }
 }
 
-const CF_ACCOUNT_ID = Deno.env.get('CF_ACCOUNT_ID') || Deno.env.get('CLOUDFLARE_ACCOUNT_ID') || ''
-const CF_AI_TOKEN = Deno.env.get('CF_AI_API_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN') || ''
-const DETECT_MODEL = '@cf/facebook/detr-resnet-50'
-/** Any person box at or above this score refuses the photo. */
-const PERSON_MIN_SCORE = 0.5
 /** Most reviewable candidates per venue whose pixels are checked. */
 const MAX_PIXEL_CHECKS = 4
-
-/**
- * Highest "person" score an object detector finds in the image, or null when
- * the check could not run. Website images carry no description, so a text rule
- * cannot see the crowd in a club photo; the first dry run queued three such
- * photos (2026-11-30). A null is treated as a refusal by the caller: a venue
- * photo is only shown when it is known to contain no people.
- */
-async function personScore(bytes: Uint8Array): Promise<number | null> {
-  if (!CF_ACCOUNT_ID || !CF_AI_TOKEN) return null
-  try {
-    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/run/${DETECT_MODEL}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${CF_AI_TOKEN}`, 'Content-Type': 'application/octet-stream' },
-      body: bytes,
-      signal: AbortSignal.timeout(30_000),
-    })
-    if (!res.ok) {
-      console.warn('[venue-imagery] detector', res.status, (await res.text()).slice(0, 200))
-      return null
-    }
-    const data = await res.json()
-    const boxes = (data?.result ?? []) as Array<{ label?: string; score?: number }>
-    if (!Array.isArray(boxes)) return null
-    return boxes.reduce((m, b) => (b.label === 'person' && (b.score ?? 0) > m ? b.score ?? 0 : m), 0)
-  } catch (err) {
-    console.warn('[venue-imagery] detector failed', String(err).slice(0, 200))
-    return null
-  }
-}
-
-async function fetchBytes(url: string): Promise<{ bytes: Uint8Array; type: string } | null> {
-  const res = await fetchWithTimeout(url, 20000, { headers: { 'User-Agent': WP_UA } })
-  if (!res?.ok) return null
-  const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
-  return { bytes: new Uint8Array(await res.arrayBuffer()), type }
-}
-
-async function mirrorBytes(buf: Uint8Array, type: string): Promise<{ url: string; bytes: number } | null> {
-  if (!ALLOWED_TYPES.has(type)) return null
-  if (buf.byteLength < 1000 || buf.byteLength > MAX_BYTES) return null
-  const url = await mirrorImageToR2(buf, type, 'venue-images')
-  return url ? { url, bytes: buf.byteLength } : null
-}
-
-async function registerAsset(
-  supabase: SupabaseClient,
-  c: VenueImageCandidate,
-  mirrored: { url: string; bytes: number },
-  alt: string,
-): Promise<string | null> {
-  const canonical = canonicaliseUrl(mirrored.url)
-  if (!canonical) return null
-  const row: Record<string, unknown> = {
-    url_hash: await sha256Hex(canonical),
-    url: canonical,
-    source: c.source,
-    source_ref: c.sourceRef,
-    license: c.license,
-    attribution: c.attribution,
-    alt_text: alt,
-    alt_provenance: 'imported',
-    last_seen_at: new Date().toISOString(),
-    bytes: mirrored.bytes,
-  }
-  if (c.width) row.width = c.width
-  if (c.height) row.height = c.height
-  const { data, error } = await supabase.from('image_assets').upsert(row, { onConflict: 'url_hash' }).select('id').single()
-  if (error || !data) {
-    console.warn('[venue-imagery] asset upsert failed', error?.message)
-    return null
-  }
-  // The venue/cover link is claimed at APPROVAL by the apply arm, never here:
-  // a proposal nobody approved must not decorate the venue.
-  return data.id as string
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
@@ -365,7 +221,7 @@ Deno.serve(async (req) => {
           refused++
           continue
         }
-        const w = await websitePool(v)
+        const w = await websitePool(v.website!)
         pool = w.pool
         siteBytes = { bytes: w.bytes, type: w.type }
       }
@@ -424,7 +280,7 @@ Deno.serve(async (req) => {
         continue
       }
 
-      const mirrored = await mirrorBytes(img.bytes, img.type)
+      const mirrored = await mirrorBytes(img.bytes, img.type, 'venue-images')
       if (!mirrored) {
         results.push({ slug: v.slug, tier, decision: 'error', why: 'mirror_failed', url: c.url })
         errors++

@@ -166,6 +166,11 @@ verify_jwt = false
 # x-internal-secret, self-gated by requireInternalOrAdmin.
 verify_jwt = false
 
+[functions.org-imagery]
+# Same posture as venue-imagery: called through pg_net with only
+# x-internal-secret, self-gated by requireInternalOrAdmin.
+verify_jwt = false
+
 [functions.calendar-feed]
 verify_jwt = false
 
