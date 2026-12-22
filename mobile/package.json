@@ -83,6 +83,7 @@
   "overrides": {
     "minimatch@>=9.0.0 <11.0.1": "^11.0.3",
     "glob": "^14.0.3",
-    "deepmerge": "$deepmerge"
+    "deepmerge": "$deepmerge",
+    "plist": "5.0.1"
   }
 }
