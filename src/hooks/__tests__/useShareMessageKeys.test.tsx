@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 
-type Handler = (payload: { new: Record<string, unknown> }) => void;
+type Handler = (payload: Record<string, unknown>) => void;
 
 const h = vi.hoisted(() => ({
   user: { id: 'me' } as { id: string } | null,
@@ -21,16 +21,13 @@ vi.mock('@/lib/e2ee/session', () => ({
   keysChanged: h.keysChanged,
   ensureFirstDevice: h.firstDevice,
 }));
-vi.mock('@/integrations/supabase/client', () => {
-  const channel = {
-    on: (_t: string, opts: { table: string }, fn: Handler) => {
-      h.handlers[opts.table] = fn;
-      return channel;
-    },
-    subscribe: () => channel,
-  };
-  return { supabase: { channel: () => channel, removeChannel: h.removeChannel } };
-});
+vi.mock('@/lib/topicBroadcast', () => ({
+  subscribeTopic: (topic: string, event: string, fn: Handler) => {
+    if (topic !== `secure:${h.user?.id}`) throw new Error(`unexpected topic ${topic}`);
+    h.handlers[event] = fn;
+    return h.removeChannel;
+  },
+}));
 
 import { SHARE_KEYS_INTERVAL_MS, useShareMessageKeys } from '../useShareMessageKeys';
 
@@ -66,7 +63,10 @@ describe('useShareMessageKeys', () => {
     renderHook(() => useShareMessageKeys());
     await flush();
     h.share.mockClear();
-    h.handlers.e2ee_conversation_epochs({ new: { conversation_id: 'c1', created_by: 'them' } });
+    h.handlers.e2ee_conversation_epochs({
+      type: 'INSERT',
+      new: { conversation_id: 'c1', created_by: 'them' },
+    });
     await flush();
     expect(h.keysChanged).toHaveBeenCalledWith('c1');
     expect(h.share).toHaveBeenCalledWith('me');
@@ -76,13 +76,16 @@ describe('useShareMessageKeys', () => {
     renderHook(() => useShareMessageKeys());
     await flush();
     h.share.mockClear();
-    h.handlers.e2ee_conversation_epochs({ new: { conversation_id: 'c1', created_by: 'me' } });
+    h.handlers.e2ee_conversation_epochs({
+      type: 'INSERT',
+      new: { conversation_id: 'c1', created_by: 'me' },
+    });
     expect(h.share).not.toHaveBeenCalled();
   });
 
   it('a new wrap marks the conversation changed, so locked messages retry', async () => {
     renderHook(() => useShareMessageKeys());
-    h.handlers.e2ee_key_wraps({ new: { conversation_id: 'c2' } });
+    h.handlers.e2ee_key_wraps({ type: 'INSERT', new: { conversation_id: 'c2' } });
     await flush();
     expect(h.keysChanged).toHaveBeenCalledWith('c2');
   });
