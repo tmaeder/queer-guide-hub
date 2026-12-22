@@ -30,9 +30,9 @@ language sql stable set search_path='' as $$
       and a.access_level='public' and a.status='active' and a.is_flagged is not true
       and not exists (
         select 1 from public.image_asset_links l
-        left join public.venues v on l.entity_type='venue' and v.id=l.entity_id
-        left join public.events e on l.entity_type='event' and e.id=l.entity_id
-        left join public.organizations o on l.entity_type='organization' and o.id=l.entity_id
+        left join public.venues v on l.entity_type in ('venue','venues') and v.id=l.entity_id
+        left join public.events e on l.entity_type in ('event','events') and e.id=l.entity_id
+        left join public.organizations o on l.entity_type in ('organization','organizations') and o.id=l.entity_id
         where l.asset_id=a.id and (v.safety_gated or e.safety_gated or o.safety_gated
           or l.entity_type in ('user','user_photo','profile','dating_profile'))
       )
@@ -41,7 +41,7 @@ language sql stable set search_path='' as $$
     from public.unified_tag_assignments t
     join public.cms_media m on m.id=t.entity_id and t.entity_type='cms_media'
     where t.tag_id=p_tag_id and (p_after is null or m.id>p_after)
-      and m.access_level='public' and m.storage_bucket='cms-media'
+      and m.access_level='public' and coalesce(m.storage_bucket,'cms-media')='cms-media'
       and m.mime_type in ('image/jpeg','image/png','image/webp','image/avif','image/gif')
       and not exists (
         select 1 from public.cms_media_attachments l
