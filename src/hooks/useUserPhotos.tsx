@@ -1,4 +1,8 @@
-import { uploadPrivateImage, signPrivateImage, deletePrivateImage } from '@/lib/privateImageStorage';
+import {
+  uploadPrivateImage,
+  signPrivateImage,
+  deletePrivateImage,
+} from '@/lib/privateImageStorage';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -21,6 +25,11 @@ export interface UserPhoto {
   is_profile_picture: boolean;
   display_order: number;
   is_public?: boolean;
+  /** Folder (user_photo_albums); null = loose photo, governed by is_public. */
+  album_id?: string | null;
+  /** Labels from the on-device photo check (src/lib/photoCheck.ts). */
+  content_labels?: string[];
+  has_face?: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -45,7 +54,21 @@ export function useUserPhotos(userId: string) {
   });
 
   const uploadPhoto = useMutation({
-    mutationFn: async ({ file, caption }: { file: File; caption?: string }) => {
+    mutationFn: async ({
+      file,
+      caption,
+      albumId = null,
+    }: {
+      file: File;
+      caption?: string;
+      albumId?: string | null;
+    }) => {
+      // Same on-device check as profile pictures: an explicit photo is
+      // labelled for viewers' filters, never refused. A failed check uploads
+      // unlabelled.
+      const check = await import('@/lib/photoCheck')
+        .then((m) => m.checkPhoto(file))
+        .catch(() => null);
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `${userId}/${fileName}`;
@@ -64,7 +87,10 @@ export function useUserPhotos(userId: string) {
           file_size: file.size,
           content_type: file.type,
           display_order: (photos?.length || 0) + 1,
-        })
+          album_id: albumId,
+          content_labels: check?.explicit ? ['porn'] : [],
+          has_face: check?.face ?? null,
+        } as never)
         .select()
         .single();
 
@@ -141,8 +167,22 @@ export function useUserPhotos(userId: string) {
     },
   });
 
+  const movePhoto = useMutation({
+    mutationFn: async ({ photoId, albumId }: { photoId: string; albumId: string | null }) => {
+      const { error } = await supabase
+        .from('user_photos')
+        .update({ album_id: albumId } as never)
+        .eq('id', photoId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['user-photos', userId] }),
+    onError: (error) =>
+      toast({ title: 'Move failed', description: error.message, variant: 'destructive' }),
+  });
+
   return {
     photos,
+    movePhoto,
     isLoading,
     uploadPhoto,
     deletePhoto,
