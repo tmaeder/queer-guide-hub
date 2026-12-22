@@ -34,3 +34,35 @@ describe(MIGRATION, () => {
     );
   });
 });
+
+describe('99991797967057_review_inbox_cache_unlogged.sql', () => {
+  const unlogged = readFileSync(
+    resolve(
+      __dirname,
+      '../../../supabase/migrations/99991797967057_review_inbox_cache_unlogged.sql',
+    ),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n');
+  const list = unlogged.slice(unlogged.indexOf('foreach t in array'), unlogged.indexOf('] loop'));
+
+  it('converts all four cache tables, referencing table before referenced', () => {
+    const order = [
+      'api_private.review_inbox_source_top',
+      'api_private.review_inbox_source_state',
+      'api_private.review_inbox_dirty',
+      'public.admin_review_queue_top',
+    ].map((t) => list.indexOf(`'${t}'`));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    // source_top references source_state: an unlogged table may reference a
+    // logged one, not the reverse, so source_top must go first.
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(unlogged).toMatch(/execute format\('alter table %s set unlogged', t\)/);
+  });
+
+  it('postcondition raises when any table is still logged', () => {
+    expect(unlogged).toMatch(/c\.relpersistence <> 'u'[\s\S]*raise exception 'still logged/);
+  });
+});
