@@ -187,13 +187,18 @@ export const MessagingInterface = ({
     if (!detailOpen) return () => workspaceHost.remove();
     const viewport = window.visualViewport;
     const update = () => {
+      // The visual viewport shrinks for two reasons: the keyboard, which the
+      // conversation must follow, and pinch zoom, which it must not. Undo the
+      // zoom factor so magnifying enlarges the chat instead of re-cropping it.
+      const scale = viewport?.scale || 1;
+      const zoomed = scale > 1.01;
       workspaceRef.current?.style.setProperty(
         '--inbox-viewport-height',
-        `${viewport?.height ?? window.innerHeight}px`,
+        `${viewport ? Math.round(viewport.height * scale) : window.innerHeight}px`,
       );
       workspaceRef.current?.style.setProperty(
         '--inbox-viewport-top',
-        `${viewport?.offsetTop ?? 0}px`,
+        `${zoomed ? 0 : (viewport?.offsetTop ?? 0)}px`,
       );
     };
     const media = window.matchMedia('(max-width: 767px)');
@@ -259,8 +264,10 @@ export const MessagingInterface = ({
       className={cn(
         'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-container bg-card shadow-soft md:flex-row',
         className,
+        // The installed iOS app draws under the status bar, so the header needs
+        // the top inset or its controls sit behind the clock.
         showPane &&
-          'max-md:fixed max-md:inset-x-0 max-md:top-[var(--inbox-viewport-top,0px)] max-md:z-50 max-md:h-[var(--inbox-viewport-height,100dvh)] max-md:min-h-0',
+          'max-md:rounded-none max-md:bg-surface-container max-md:pt-[env(safe-area-inset-top,0px)] max-md:fixed max-md:inset-x-0 max-md:top-[var(--inbox-viewport-top,0px)] max-md:z-50 max-md:h-[var(--inbox-viewport-height,100dvh)] max-md:min-h-0',
       )}
     >
       {/* Merged inbox rail - full width on mobile, 1/3 on desktop */}

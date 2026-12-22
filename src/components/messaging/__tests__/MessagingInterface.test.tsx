@@ -135,6 +135,27 @@ describe('unified inbox behavior', () => {
       window.matchMedia = original;
     }
   });
+  it('follows the keyboard but not pinch zoom, and clears the iOS status bar', () => {
+    const viewport = Object.assign(new EventTarget(), { height: 500, offsetTop: 40, scale: 1 });
+    vi.stubGlobal('visualViewport', viewport);
+    try {
+      setup('chats');
+      fireEvent.click(screen.getByText('conv_match'));
+      const pane = screen
+        .getByRole('button', { name: 'Back to inbox' })
+        .closest<HTMLElement>('[data-inbox-detail]')!.parentElement!;
+      expect(pane.className).toContain('max-md:pt-[env(safe-area-inset-top,0px)]');
+      expect(pane.style.getPropertyValue('--inbox-viewport-height')).toBe('500px');
+      expect(pane.style.getPropertyValue('--inbox-viewport-top')).toBe('40px');
+      Object.assign(viewport, { height: 400, offsetTop: 120, scale: 2 });
+      act(() => void viewport.dispatchEvent(new Event('resize')));
+      expect(pane.style.getPropertyValue('--inbox-viewport-height')).toBe('800px');
+      expect(pane.style.getPropertyValue('--inbox-viewport-top')).toBe('0px');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('applies Unread across message kinds and can restore all items', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Unread' }));
