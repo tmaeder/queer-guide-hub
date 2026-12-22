@@ -1,3 +1,4 @@
+import { PGlite } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,3 +47,38 @@ describe('review summary snapshot cache', () => {
     );
   });
 });
+
+it('keeps counts through the ten-minute refresh without sharing roles or serving expired counts', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create schema api_private;
+      create table api_private.review_summary_cache(kind text, role_key text, result jsonb, computed_at timestamptz);
+      create function api_private.review_summary_role_key() returns text language sql as
+        $$select nullif(current_setting('test.review_role'),'')$$;
+      create function api_private.compute_review_grouped_summary() returns jsonb language sql as
+        $$select '"computed"'::jsonb$$;
+      insert into api_private.review_summary_cache values
+        ('grouped','admin','"admin"',now()-interval '10 minutes 30 seconds'),
+        ('grouped','moderator','"moderator"',now()-interval '7 minutes'),
+        ('grouped','editor','"expired"',now()-interval '12 minutes');
+    `);
+    await db.exec(
+      readFileSync(
+        join(process.cwd(), 'supabase/migrations/99991797963143_review_summary_expiry.sql'),
+        'utf8',
+      ),
+    );
+    for (const role of ['admin', 'moderator', 'editor', '']) {
+      await db.query("select set_config('test.review_role',$1,false)", [role]);
+      const { rows } = await db.query(
+        'select api_private.get_admin_review_grouped_summary() as result',
+      );
+      expect(rows).toEqual([
+        { result: role === 'admin' || role === 'moderator' ? role : 'computed' },
+      ]);
+    }
+  } finally {
+    await db.close();
+  }
+}, 30000);
