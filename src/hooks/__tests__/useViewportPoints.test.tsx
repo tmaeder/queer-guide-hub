@@ -45,6 +45,17 @@ function queryStub(result: { data: unknown; error: unknown }) {
         if (prop === 'then') return p.then.bind(p);
         if (prop === 'catch') return p.catch.bind(p);
         if (prop === 'finally') return p.finally.bind(p);
+        // The venue fetch splits on is_featured; filter like PostgREST would.
+        if (prop === 'eq')
+          return (col: string, val: unknown) =>
+            col === 'is_featured' && Array.isArray(result.data)
+              ? queryStub({
+                  ...result,
+                  data: result.data.filter(
+                    (r) => Boolean((r as { is_featured?: boolean }).is_featured) === val,
+                  ),
+                })
+              : proxy;
         return () => proxy;
       },
     },
@@ -104,7 +115,11 @@ describe('useViewportPoints', () => {
 
     const venue = result.current.geojson.features.find((f) => f.properties.pointType === 'venues');
     expect(venue?.properties.name).toBe('Venue v1');
-    expect(result.current.layerCounts.restrooms).toBe(0);
+    // Layers publish as they land: venues are on the map before the failing
+    // restroom layer (retried once, 1s later) has settled.
+    expect(result.current.layerCounts.restrooms).toBeUndefined();
+    await waitFor(() => expect(result.current.layerCounts.restrooms).toBe(0), { timeout: 6000 });
+    expect(result.current.layerCounts.venues).toBe(4);
   }, 10000);
 
   /**
