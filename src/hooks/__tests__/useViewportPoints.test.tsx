@@ -45,6 +45,17 @@ function queryStub(result: { data: unknown; error: unknown }) {
         if (prop === 'then') return p.then.bind(p);
         if (prop === 'catch') return p.catch.bind(p);
         if (prop === 'finally') return p.finally.bind(p);
+        // The venue fetch splits on is_featured; filter like PostgREST would.
+        if (prop === 'eq')
+          return (col: string, val: unknown) =>
+            col === 'is_featured' && Array.isArray(result.data)
+              ? queryStub({
+                  ...result,
+                  data: result.data.filter(
+                    (r) => Boolean((r as { is_featured?: boolean }).is_featured) === val,
+                  ),
+                })
+              : proxy;
         return () => proxy;
       },
     },
