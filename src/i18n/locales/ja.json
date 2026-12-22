@@ -5526,8 +5526,12 @@
         "delete": "フォルダを削除",
         "confirmDelete": "このフォルダと中の写真をすべて削除しますか？",
         "unfiled": "写真",
-        "move": "フォルダへ移動"
-      }
+        "move": "フォルダへ移動",
+        "matches": "マッチした相手",
+        "datingMembers": "すべてのデーティングメンバー"
+      },
+      "datingTitle": "写真フォルダ",
+      "datingEmptyOwn": "デーティングのメンバーだけに見せたい写真用のフォルダを作成します。各フォルダを見られる人はあなたが選べます。"
     },
     "travelPrefs": {
       "interests": {

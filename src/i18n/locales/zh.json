@@ -5526,8 +5526,12 @@
         "delete": "删除文件夹",
         "confirmDelete": "删除此文件夹及其中所有照片？",
         "unfiled": "照片",
-        "move": "移动到文件夹"
-      }
+        "move": "移动到文件夹",
+        "matches": "我的配对",
+        "datingMembers": "所有约会成员"
+      },
+      "datingTitle": "照片文件夹",
+      "datingEmptyOwn": "为只想让约会成员看到的照片创建文件夹。每个文件夹由你决定谁能查看。"
     },
     "travelPrefs": {
       "interests": {

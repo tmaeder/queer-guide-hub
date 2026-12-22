@@ -5526,8 +5526,12 @@
         "delete": "폴더 삭제",
         "confirmDelete": "이 폴더와 안의 사진을 모두 삭제할까요?",
         "unfiled": "사진",
-        "move": "폴더로 이동"
-      }
+        "move": "폴더로 이동",
+        "matches": "내 매치",
+        "datingMembers": "모든 데이팅 회원"
+      },
+      "datingTitle": "사진 폴더",
+      "datingEmptyOwn": "데이팅 회원에게만 보여 줄 사진을 위한 폴더를 만드세요. 폴더마다 볼 수 있는 사람을 직접 정합니다."
     },
     "travelPrefs": {
       "interests": {
