@@ -454,6 +454,13 @@ AT 74, CH 22, LI 0. Davon 915 nur ß → ss (`de:ss`), 161 „Str.“ als Wort, 
 angehängt, 1 am Anfang.
 
 **Reihenfolge:** erst nach dem Backfill (Abschnitt 11, Nächste Schritte 2), dann
-pro Land mit eigenem Probelauf und `--apply`. Neue Venues aus Quellen mit
-Straße werden davon noch nicht erfasst; ob die Regeln auch beim Ingest greifen
-sollen, ist eine eigene Entscheidung.
+pro Land mit eigenem Probelauf und `--apply`.
+
+**Neue Schreibvorgänge (2026-12-22):** Der Trigger `trg_venues_zz_street_spelling`
+(Migration `99991797979759`) wendet dieselben Regeln bei jedem Schreiben von
+`venues.street` an, egal ob aus dem Import, dem Editor oder dem Backfill. Die
+SQL-Fassung `normalize_street_spelling()` ist ein Zwilling von
+`src/lib/streetAbbrev.ts`; `streetSpellingSqlParity.test.ts` lässt alle
+Testfälle durch beide laufen und schlägt bei jedem Unterschied fehl. Bestehende
+Zeilen ändert der Trigger erst, wenn sie neu geschrieben werden; den Bestand
+bereinigt weiterhin das Skript.
