@@ -10,7 +10,13 @@
  * Harm-anchored gates from docs/audits/2026-06-05-trust-safety-audit.md §4.
  */
 
-import { callRpc, notEvaluated, readGateSnapshot, stallReason } from './lib/gate-rpc.mjs'
+import {
+  callRpc,
+  notEvaluated,
+  notEvaluatedMessage,
+  readGateSnapshot,
+  retryWhileNotEvaluated,
+} from './lib/gate-rpc.mjs'
 import { applyCanonicalPersonGate } from './lib/person-provenance-gate.mjs'
 
 const BASE = process.env.SUPABASE_URL
@@ -44,7 +50,9 @@ const callGates = () =>
 // concurrent bulk dedup cleanup), and the cheaper arm still measured 2.9-3.8s
 // against the 8s service_role ceiling. Its floor is ~45k block touches, so no
 // equivalent SQL leaves real headroom while the instance is that loaded.
-let res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (await callGates())
+// The snapshot is re-read on every attempt: one may land during a retry wait.
+const attemptGates = async () =>
+  (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (await callGates())
 
 // A gate script has THREE outcomes and only two are about the gate: it passed,
 // it was breached, or IT WAS NEVER EVALUATED. The third must read as neither of
@@ -82,7 +90,8 @@ let res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (aw
 // snapshot, arm blocks 95k -> 61k, venues arm ~2x and news arm ~5-25x faster on
 // the same starved instance. Contention still matters, so the retry stays.
 //
-// Deliberately LOUD, and the retry count stays at ONE. A retry that quietly
+// Deliberately LOUD, and the retry count stays at ONE (a schema-cache reload is
+// the one exception, see below). A retry that quietly
 // succeeds is how a function creeps back toward the ceiling unnoticed.
 //
 // THE RETRY IS DELAYED, AND THAT DELAY IS THE WHOLE FIX. It is the lesson #3996
@@ -97,23 +106,23 @@ let res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (aw
 // could not look" reading as "nothing found" is the vacuous green this repo
 // keeps recording. What changed is that the run now SAYS which of the three
 // happened instead of printing a stack trace.
-const RETRY_DELAY_MS = 30_000
-if (notEvaluated(res)) {
-  console.warn(
-    `⚠ trust_safety_gate_status() did not evaluate any gate — ${stallReason(res)}. ` +
-      `Retrying ONCE in ${RETRY_DELAY_MS / 1000}s, to sample a different load window.`,
-  )
-  await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
-  const t0 = Date.now()
-  // A snapshot may have landed during the delay (the refresh runs at :33).
-  res = (await readGateSnapshot(BASE, KEY, 'trust_safety_gate_status')) ?? (await callGates())
-  console.warn(
-    `⚠ retry ${res.ok ? 'SUCCEEDED' : 'FAILED'} after ${Date.now() - t0}ms. If it FAILED, the ` +
-      'database was busy for >30s or the function has genuinely regressed — measure it on a quiet ' +
-      'instance before concluding which.',
-  )
-}
+//
+// THE SCHEDULE IS PER CAUSE since 2026-12-22 (`retryDelaysFor` in gate-rpc.mjs).
+// A PostgREST schema-cache reload (503 PGRST002) follows every migration applied
+// to prod and was measured at 38-52s, so a single 30s retry landed inside it;
+// that cause alone retries at 15/30/45/60/60s (back-to-back
+// reloads from one `db push` were measured at up to ~180s). Every other non-evaluation keeps the
+// one 30s retry described above.
+const res = await retryWhileNotEvaluated(attemptGates, { label: 'trust_safety_gate_status()' })
 
+if (notEvaluated(res)) {
+  console.error(notEvaluatedMessage('trust_safety_gate_status()', res))
+  console.error(
+    '  If it was a 57014, the database was busy or the function has regressed — measure it on a ' +
+      'quiet instance before concluding which.',
+  )
+  process.exit(1)
+}
 if (!res.ok) {
   // The body is printed because without it this line read `HTTP 500` and named
   // no cause, so diagnosing the #4275 occurrence needed a query against prod
@@ -131,11 +140,13 @@ const callPersonGate = () => callRpc(`${BASE}/rest/v1/rpc/release_gate_checks`, 
   headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
   body: '{}',
 })
-let personReport = await readGateSnapshot(BASE, KEY, 'release_gate_checks') ?? await callPersonGate()
+const personReport = await retryWhileNotEvaluated(
+  async () => (await readGateSnapshot(BASE, KEY, 'release_gate_checks')) ?? (await callPersonGate()),
+  { label: 'Person provenance gate (release_gate_checks)' },
+)
 if (notEvaluated(personReport)) {
-  console.warn(`Person provenance gate did not evaluate — ${stallReason(personReport)}; retrying once.`)
-  await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
-  personReport = await readGateSnapshot(BASE, KEY, 'release_gate_checks') ?? await callPersonGate()
+  console.error(notEvaluatedMessage('Person provenance gate (release_gate_checks)', personReport))
+  process.exit(1)
 }
 if (!personReport.ok) {
   console.error(`Person provenance gate did not evaluate: HTTP ${personReport.status}`)

@@ -33,7 +33,12 @@
  * view `WITH (security_invoker = on)` so base-table RLS applies to writes.
  */
 
-import { callRpc as rpc, notEvaluated, stallReason } from './lib/gate-rpc.mjs'
+import {
+  callRpc as rpc,
+  notEvaluated,
+  notEvaluatedMessage,
+  retryWhileNotEvaluated,
+} from './lib/gate-rpc.mjs'
 
 const BASE = process.env.SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -68,12 +73,11 @@ async function callRpc(name, optional = false) {
   // security failure. A gate that could not look must not read as a breach —
   // and equally must not read as a pass, which is why a non-evaluation that
   // survives the retry still exits 1 below.
-  let res = await rpc(url, init)
-  if (notEvaluated(res)) {
-    console.warn(`⚠ ${name}() did not evaluate — ${stallReason(res)}. Retrying ONCE in 30s.`)
-    await new Promise((r) => setTimeout(r, 30_000))
-    res = await rpc(url, init)
-  }
+  //
+  // The wait schedule is per cause (`retryDelaysFor`): 15/30/45/60/60s for a
+  // schema-cache reload (38-55s per reload after every migration, up to ~180s
+  // when a push triggers several back to back), one 30s retry for anything else.
+  const res = await retryWhileNotEvaluated(() => rpc(url, init), { label: `${name}()` })
 
   if (!res.ok) {
     // PostgREST answers an unknown function with 404 PGRST202.
@@ -82,8 +86,7 @@ async function callRpc(name, optional = false) {
       return null
     }
     if (notEvaluated(res)) {
-      console.error(`✗ ${name}() did not evaluate after a retry — ${stallReason(res)}.`)
-      console.error('  This check measured NOTHING — it did not pass.')
+      console.error(notEvaluatedMessage(`${name}()`, res))
     } else {
       console.error(`${name} → HTTP ${res.status}: ${res.body}`)
     }

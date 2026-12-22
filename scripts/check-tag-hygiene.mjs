@@ -25,7 +25,13 @@ import { fileURLToPath } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const BASELINE = join(HERE, 'tag-hygiene-baseline.json')
 
-import { callRpc, notEvaluated, readGateSnapshot, stallReason } from './lib/gate-rpc.mjs'
+import {
+  callRpc,
+  notEvaluated,
+  notEvaluatedMessage,
+  readGateSnapshot,
+  retryWhileNotEvaluated,
+} from './lib/gate-rpc.mjs'
 
 const BASE = process.env.SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -45,7 +51,8 @@ const callStats = () =>
 
 // Precomputed every 10 min by pg_cron; null (missing/stale) falls back to live.
 // --update writes the baseline, so it always measures live.
-let res = (!UPDATE && (await readGateSnapshot(BASE, KEY, 'tag_hygiene_stats'))) || (await callStats())
+const attemptStats = async () =>
+  (!UPDATE && (await readGateSnapshot(BASE, KEY, 'tag_hygiene_stats'))) || (await callStats())
 
 // 57014 is Postgres's statement_timeout on `authenticator`, NOT a hygiene metric
 // growing. The RPC ran out of time, so NO metric was evaluated at all and the PR
@@ -59,7 +66,8 @@ let res = (!UPDATE && (await readGateSnapshot(BASE, KEY, 'tag_hygiene_stats'))) 
 // contention, not cost, which is why this retries rather than shaving arms: a 20%
 // optimisation does not survive a 6x spike.
 //
-// Deliberately LOUD, and the retry count stays at ONE. A retry that quietly
+// Deliberately LOUD, and the retry count stays at ONE (a schema-cache reload is
+// the one exception, see below). A retry that quietly
 // succeeds is how a function creeps back toward the ceiling unnoticed. If this
 // appears in the logs, re-measure per arm — measured per arm, not by reading the
 // plan tree, because EXPLAIN reports buffers CUMULATIVELY through nested nodes
@@ -81,7 +89,6 @@ let res = (!UPDATE && (await readGateSnapshot(BASE, KEY, 'tag_hygiene_stats'))) 
 // including three "optimisations" that looked 2-4x worse and were only contention.
 // Before trusting ANY timing here, re-run the unchanged baseline afterwards: if
 // the two baselines disagree, the measurement in between measured the instance.
-const RETRY_DELAY_MS = 30_000
 // TWO conditions count as "no metric was evaluated" and only one was handled
 // here until 2026-10-14: a Postgres 57014 (the server gave up mid-query) and a
 // TRANSPORT STALL, where `fetch` throws instead of returning a response — so a
@@ -92,21 +99,23 @@ const RETRY_DELAY_MS = 30_000
 // (scripts/lib/gate-rpc.mjs) owns which conditions count, so these scripts
 // cannot drift apart on it. A non-evaluation still exits 1 below; any other
 // non-ok status is the server answering and still fails at once.
-if (notEvaluated(res)) {
-  console.warn(
-    `⚠ tag_hygiene_stats() evaluated no metric — ${stallReason(res)}. ` +
-      `Retrying ONCE in ${RETRY_DELAY_MS / 1000}s, to sample a different load window.`,
-  )
-  await new Promise((r) => setTimeout(r, RETRY_DELAY_MS))
-  const t0 = Date.now()
-  res = await callStats()
-  console.warn(
-    `⚠ retry ${res.ok ? 'SUCCEEDED' : 'FAILED'} after ${Date.now() - t0}ms. If it FAILED, the ` +
-      'database was busy for >30s or the function has genuinely regressed — measure it on a quiet ' +
-      'instance before concluding which.',
-  )
-}
+//
+// THE SCHEDULE IS PER CAUSE since 2026-12-22 (`retryDelaysFor` in gate-rpc.mjs):
+// a PostgREST schema-cache reload (503 PGRST002, measured 38-52s after every
+// migration applied to prod, up to ~180s when a push triggers several) retries at
+// 15/30/45/60/60s; every other non-evaluation
+// keeps the one 30s retry. Each attempt re-reads the snapshot first (skipped
+// under --update), since one may land during a wait.
+const res = await retryWhileNotEvaluated(attemptStats, { label: 'tag_hygiene_stats()' })
 
+if (notEvaluated(res)) {
+  console.error(notEvaluatedMessage('tag_hygiene_stats()', res))
+  console.error(
+    '  If it was a 57014, the database was busy or the function has regressed — measure it on a ' +
+      'quiet instance before concluding which.',
+  )
+  process.exit(1)
+}
 if (!res.ok) {
   console.error(`✗ tag_hygiene_stats() → HTTP ${res.status}: ${res.body}`)
   process.exit(1)
