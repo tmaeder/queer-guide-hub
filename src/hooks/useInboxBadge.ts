@@ -15,17 +15,17 @@
  * is cheap (index on user_id + trip_id filter) and never 404s.
  */
 
-import { useEffect, useId } from 'react';
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 const KEY = (userId: string | undefined) => ['inbox-orphan-count', userId] as const;
 
 export function useInboxBadge(): number {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const instanceId = useId();
 
   const query = useQuery({
     queryKey: KEY(user?.id),
@@ -56,22 +56,13 @@ export function useInboxBadge(): number {
   // move the counter. Cheaper than polling at 5 s.
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel(`reservations:badge:${user.id}:${instanceId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'reservations', filter: `user_id=eq.${user.id}` },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: KEY(user.id) });
-          // The Hub's Plans tab badge reads the ids (usePlansBadge).
-          void queryClient.invalidateQueries({ queryKey: ['inbox-orphan-ids', user.id] });
-        },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [user, queryClient, instanceId]);
+    const userId = user.id;
+    return subscribeTopic(`user:${userId}`, 'reservations', () => {
+      void queryClient.invalidateQueries({ queryKey: KEY(userId) });
+      // The Hub's Plans tab badge reads the ids (usePlansBadge).
+      void queryClient.invalidateQueries({ queryKey: ['inbox-orphan-ids', userId] });
+    });
+  }, [user, queryClient]);
 
   return query.data ?? 0;
 }

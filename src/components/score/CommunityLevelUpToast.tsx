@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Sparkles } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '@/integrations/supabase/client';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -46,40 +46,24 @@ export function CommunityLevelUpToast() {
       if (lvl !== null) lastLevelRef.current = lvl;
     })();
 
-    const channel = supabase
-      .channel(`community-score-levelup-${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_community_score',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          const next = (payload.new as ScoreRow | null) ?? null;
-          if (!next) return;
-          const prev = lastLevelRef.current;
-          lastLevelRef.current = next.level;
-          if (prev === null || next.level <= prev) return;
-          const tier = communityTierName(next.level);
-          toast({
-            title: t('score.levelUp.title', {
-              level: next.level,
-              defaultValue: 'Level {{level}} unlocked',
-            }),
-            description: t('score.levelUp.body', {
-              tier,
-              defaultValue: 'You reached {{tier}}.',
-            }),
-          });
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return subscribeTopic(`user:${userId}`, 'user_community_score', (payload) => {
+      const next = (payload.new as ScoreRow | null) ?? null;
+      if (!next) return;
+      const prev = lastLevelRef.current;
+      lastLevelRef.current = next.level;
+      if (prev === null || next.level <= prev) return;
+      const tier = communityTierName(next.level);
+      toast({
+        title: t('score.levelUp.title', {
+          level: next.level,
+          defaultValue: 'Level {{level}} unlocked',
+        }),
+        description: t('score.levelUp.body', {
+          tier,
+          defaultValue: 'You reached {{tier}}.',
+        }),
+      });
+    });
   }, [user, toast, t]);
 
   // Decorative export so consumers can render the icon inline if needed; no DOM

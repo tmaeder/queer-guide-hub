@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useMemo, useState } from 'react';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -55,7 +55,6 @@ export function useCommunityScore(): {
   loading: boolean;
 } {
   const { user } = useAuth();
-  const instanceId = useId();
   const [row, setRow] = useState<CommunityScoreRow | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -82,28 +81,16 @@ export function useCommunityScore(): {
       setLoading(false);
     })();
 
-    const channel = supabase
-      .channel(`community-score:${user.id}:${instanceId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_community_score',
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          const next = (payload.new as CommunityScoreRow | null) ?? null;
-          if (next) setRow(next);
-        },
-      )
-      .subscribe();
+    const unsubscribe = subscribeTopic(`user:${user.id}`, 'user_community_score', (payload) => {
+      const next = (payload.new as CommunityScoreRow | null) ?? null;
+      if (next) setRow(next);
+    });
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
+      unsubscribe();
     };
-  }, [user, instanceId]);
+  }, [user]);
 
   const view = useMemo(() => (row ? enrich(row) : null), [row]);
   return { data: view, loading };
