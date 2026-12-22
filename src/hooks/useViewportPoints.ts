@@ -240,38 +240,53 @@ async function fetchVenuesInBbox(
   /** Leave cruising out when the cruising layer is toggled separately. */
   excludeCruising = false,
 ): Promise<PointFeature[]> {
-  let query = supabase
-    .from('venues')
-    .select(
-      'id, slug, name, category, latitude, longitude, city, country, is_featured, images, logo_url, hours, price_range',
-    )
-    .neq('data_source', 'refuge-restrooms')
-    .neq('review_status', 'archived')
-    .is('duplicate_of_id', null)
-    .not('latitude', 'is', null)
-    .not('longitude', 'is', null)
-    .gte('latitude', bbox.south)
-    .lte('latitude', bbox.north)
-    .gte('longitude', bbox.west)
-    .lte('longitude', bbox.east)
-    .order('is_featured', { ascending: false })
-    // PostgREST's db-max-rows silently caps this at 1000 with no error and no
-    // header, so at world zoom the map was showing 1000 arbitrary rows out of
-    // ~21k and reporting no truncation. Ask explicitly, so the cap is ours and
-    // callers can detect that they hit it.
-    .limit(VIEWPORT_POINT_LIMIT);
+  // Featured and the rest are fetched separately instead of one
+  // `order=is_featured.desc`: that sort forced Postgres to read every venue in
+  // the bbox (~33k at world zoom, ~9s under RLS) to keep the top 1000, and
+  // anon's 3s statement_timeout turned it into a 500 the map retried forever.
+  // Unordered + LIMIT stops after ~3k rows. Same result order as before:
+  // featured first, then the rest in arbitrary order (the old sort had no
+  // tiebreaker either).
+  const buildQuery = (featured: boolean) => {
+    let query = supabase
+      .from('venues')
+      .select(
+        'id, slug, name, category, latitude, longitude, city, country, is_featured, images, logo_url, hours, price_range',
+      )
+      .eq('is_featured', featured)
+      .neq('data_source', 'refuge-restrooms')
+      .neq('review_status', 'archived')
+      .is('duplicate_of_id', null)
+      .not('latitude', 'is', null)
+      .not('longitude', 'is', null)
+      .gte('latitude', bbox.south)
+      .lte('latitude', bbox.north)
+      .gte('longitude', bbox.west)
+      .lte('longitude', bbox.east)
+      // PostgREST's db-max-rows silently caps this at 1000 with no error and no
+      // header, so at world zoom the map was showing 1000 arbitrary rows out of
+      // ~21k and reporting no truncation. Ask explicitly, so the cap is ours and
+      // callers can detect that they hit it.
+      .limit(VIEWPORT_POINT_LIMIT);
 
-  if (filters?.category) query = query.eq('category', filters.category);
-  else if (excludeCruising) query = query.neq('category', 'cruising');
-  if (filters?.tags?.length) query = query.overlaps('tags', filters.tags);
-  if (filters?.search) {
-    query = query.or(
-      `name.ilike.%${filters.search}%,description.ilike.%${filters.search}%,address.ilike.%${filters.search}%`,
-    );
-  }
+    if (filters?.category) query = query.eq('category', filters.category);
+    else if (excludeCruising) query = query.neq('category', 'cruising');
+    if (filters?.tags?.length) query = query.overlaps('tags', filters.tags);
+    if (filters?.search) {
+      query = query.or(
+        `name.ilike.%${filters.search}%,description.ilike.%${filters.search}%,address.ilike.%${filters.search}%`,
+      );
+    }
+    return query;
+  };
 
-  const { data, error } = await query;
-  if (error) throw error;
+  const [featuredRes, restRes] = await Promise.all([buildQuery(true), buildQuery(false)]);
+  if (featuredRes.error) throw featuredRes.error;
+  if (restRes.error) throw restRes.error;
+  const data = [...(featuredRes.data ?? []), ...(restRes.data ?? [])].slice(
+    0,
+    VIEWPORT_POINT_LIMIT,
+  );
 
   const assets = await fetchOptimizedAssets(
     'venue',
@@ -560,8 +575,10 @@ async function fetchOrganizationsInBbox(bbox: Bbox): Promise<PointFeature[]> {
 }
 
 async function fetchRestroomsInBbox(bbox: Bbox): Promise<PointFeature[]> {
-  const lat = (bbox.south + bbox.north) / 2;
-  const lng = (bbox.west + bbox.east) / 2;
+  // Rounded to 0.1° (~11 km) so nearby viewports hit the edge function's cache
+  // instead of the slow upstream API.
+  const lat = Math.round(((bbox.south + bbox.north) / 2) * 10) / 10;
+  const lng = Math.round(((bbox.west + bbox.east) / 2) * 10) / 10;
 
   // Refuge API caps per_page at 100; higher values 400 (→ edge fn used to 500).
   const { data, error } = await supabase.functions.invoke('get-refuge-restrooms', {
@@ -646,9 +663,12 @@ export function useViewportPoints({
     mapDebug('fetch:start', { enabled, gen, bucket, bk });
     setIsFetching(true);
 
+    // Per-layer results, published as each layer lands. Waiting for every
+    // layer meant one slow source (the Refuge restrooms relay takes ~5s)
+    // held back every pin, and a pan during that wait discarded the lot.
+    const byLayer = new Map<LayerType, PointFeature[]>();
+
     try {
-      const allFeatures: PointFeature[] = [];
-      const counts: Partial<Record<LayerType, number>> = {};
       const promises: Promise<void>[] = [];
 
       for (const type of enabled) {
@@ -656,8 +676,7 @@ export function useViewportPoints({
         const ck = cacheKey(noCruising ? 'venues:nc' : type, bk, fh);
         const cached = featureCache.get(ck);
         if (cached) {
-          allFeatures.push(...cached);
-          counts[type] = cached.length;
+          byLayer.set(type, cached);
           continue;
         }
 
@@ -684,31 +703,47 @@ export function useViewportPoints({
               }
               return [];
             });
-            allFeatures.push(...features);
-            counts[type] = features.length;
+            byLayer.set(type, features);
           } catch (layerErr) {
             // Isolate per-layer failures. A single flaky source (e.g. the
             // get-refuge-restrooms edge function returning 500) must NOT blank
             // the whole map — previously one rejection failed the Promise.all
             // and discarded every layer's results. Count it as 0 and let the
             // other layers render.
-            counts[type] = 0;
+            byLayer.set(type, []);
             console.error(
               `[useViewportPoints] ${type} fetch failed:`,
               layerErr instanceof Error ? layerErr.message : layerErr,
             );
           }
+          publish();
         })();
 
         promises.push(p);
       }
 
+      // Show whatever is already available (cache hits) right away.
+      if (byLayer.size > 0) publish();
       await Promise.all(promises);
+      if (gen === genRef.current) lastRawBboxRef.current = bbox;
+    } catch (err: unknown) {
+      if (gen !== genRef.current) return; // Stale error — ignore
+      console.error('[useViewportPoints] fetch error:', err instanceof Error ? err.message : err);
+    } finally {
+      if (gen === genRef.current) setIsFetching(false);
+    }
 
+    function publish() {
       // Discard if a newer fetch has started while we were waiting
       if (gen !== genRef.current) {
         mapDebug('fetch:stale', { gen, current: genRef.current });
         return;
+      }
+      const allFeatures: PointFeature[] = [];
+      const counts: Partial<Record<LayerType, number>> = {};
+      for (const [type, features] of byLayer) {
+        allFeatures.push(...features);
+        counts[type] = features.length;
       }
 
       // Re-resolve every feature's colour, unconditionally.
@@ -779,12 +814,6 @@ export function useViewportPoints({
       });
       setGeojson({ type: 'FeatureCollection', features: finalFeatures });
       setLayerCounts(counts);
-      lastRawBboxRef.current = bbox;
-    } catch (err: unknown) {
-      if (gen !== genRef.current) return; // Stale error — ignore
-      console.error('[useViewportPoints] fetch error:', err instanceof Error ? err.message : err);
-    } finally {
-      if (gen === genRef.current) setIsFetching(false);
     }
   }, []);
 
