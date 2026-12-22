@@ -1,6 +1,6 @@
 name = "queer-guide-image-cdn"
 main = "src/index.ts"
-compatibility_date = "2026-05-01"
+compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [[r2_buckets]]
