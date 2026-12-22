@@ -8,8 +8,8 @@
 -- THE PLAN IS NOT THE PROBLEM. It is a Parallel Hash Anti Join feeding from a
 -- Parallel Index Only Scan on content_identity_cache_pkey (entity_type,
 -- entity_id) -- exactly the index that probe wants, total cost 46k. What makes
--- it take 18 s warm (and blow the 120 s cron ceiling cold) is that the
--- "Index Only" scan is not index-only:
+-- it blow the 120 s cron ceiling is that the "Index Only" scan is not
+-- index-only:
 --
 --     Parallel Index Only Scan using content_identity_cache_pkey
 --       Index Cond: (entity_type = 'venue')
@@ -18,7 +18,16 @@
 --
 -- All 10,205 of the query's disk reads come from that one leaf node (buffers
 -- roll up through the plan tree, so this is attributed on a leaf, where it is
--- valid). The cause is in pg_class, not pg_stat_user_tables:
+-- valid).
+--
+-- NO WALL TIME IS QUOTED HERE ON PURPOSE. A draft of this header said "18 s
+-- warm"; an A/B/A control retracted it -- 18,008 ms / 11,675 ms / 7,041 ms,
+-- where the two IDENTICAL-setting runs differ 2.6x purely from cache warming
+-- (read 10,205 -> 511). On this shared instance any timing measured minutes
+-- apart measures the instance. Heap Fetches, relallvisible and the threshold
+-- arithmetic below are load-independent; that is what this fix rests on.
+--
+-- The cause is in pg_class, not pg_stat_user_tables:
 --
 --     relpages 29298, relallvisible 7917  -> 27.0% all-visible
 --     n_dead_tup 37543, last autovacuum 2026-12-11 (10.5 days)
