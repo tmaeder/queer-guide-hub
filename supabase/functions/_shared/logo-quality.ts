@@ -380,3 +380,45 @@ export async function logoBytesHash(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes).buffer)
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
 }
+
+// Paths that name Facebook itself, not a page.
+const FACEBOOK_RESERVED = new Set(['groups', 'events', 'people', 'pages', 'sharer', 'sharer.php', 'share', 'watch',
+  'marketplace', 'login', 'login.php', 'home.php', 'hashtag', 'search', 'p', 'photo', 'photo.php', 'story.php', 'permalink.php'])
+
+/** The page id or vanity name in a stored Facebook page link, or null. */
+export function facebookPageId(value: string | null | undefined): string | null {
+  if (!value) return null
+  try {
+    const u = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
+    if (!/(^|\.)(facebook|fb)\.com$/i.test(u.hostname.replace(/\.$/, ''))) return null
+    const id = u.searchParams.get('id')
+    if (/^profile\.php$/i.test(u.pathname.split('/')[1] ?? '')) return id && /^\d{5,20}$/.test(id) ? id : null
+    const parts = u.pathname.split('/').filter(Boolean)
+    // /pages/<Name>/<numeric id> and /pages/category/<Category>/<Name>-<id>
+    if (parts[0]?.toLowerCase() === 'pages') {
+      const last = parts[parts.length - 1]?.match(/(\d{5,20})$/)?.[1]
+      return last ?? null
+    }
+    const name = parts[0]
+    if (!name || FACEBOOK_RESERVED.has(name.toLowerCase())) return null
+    return /^[A-Za-z0-9.\-]{2,80}$/.test(name) ? name : null
+  } catch { return null }
+}
+
+/**
+ * The profile picture of a Facebook page, from the public picture endpoint
+ * (no token; up to 720px). A profile picture is the page's own mark, but it
+ * can be a photo and the link is only as right as our record, so it is never
+ * automatic: it goes to review like the domain-provider fallback.
+ */
+export async function facebookPageLogo(link: string | null | undefined, denied: ReadonlySet<string>): Promise<LogoCandidate | null> {
+  const id = facebookPageId(link)
+  if (!id) return null
+  const sourceUrl = `https://graph.facebook.com/${encodeURIComponent(id)}/picture?width=720&height=720`
+  const img = await fetchLogoResource(sourceUrl, 2 * 1024 * 1024, 'image/*')
+  // Facebook answers a page with no picture with its static silhouette.
+  if (!img || /static\.xx\.fbcdn\.net|\/rsrc\.php\//.test(img.url)) return null
+  const inspected = await inspectLogoBytes(img)
+  if (!inspected.valid || denied.has(await logoBytesHash(img.bytes))) return null
+  return { ...img, ...inspected, source: 'facebook_page_picture', sourceUrl, automatic: false }
+}

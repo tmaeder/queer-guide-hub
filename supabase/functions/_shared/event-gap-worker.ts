@@ -10,7 +10,7 @@ import { readImageDimensions } from './image-dimensions.ts'
 import { evaluateCover } from './image-probe.ts'
 import { storedAgendaqDescription } from './event-source-copy.ts'
 import { confirmedQueerCalendarStartDate } from './queer-kalender-parse.ts'
-import { boundedInt, cleanDescription, hasUnverifiedLongRange, supportedContentPatch, imageCandidates, mapConcurrent, sourceArtwork, sourceCancellation, sourceUrls, storedDescription, structuredEvent, text, type GapEvent, type GapLane, type GapPatch, type SourceEvidence } from './event-gap-core.ts'
+import { boundedInt, cleanDescription, hasUnverifiedLongRange, supportedContentPatch, imageCandidates, mapConcurrent, metaContent, socialEventImage, sourceArtwork, sourceCancellation, sourceUrls, storedDescription, structuredEvent, text, type GapEvent, type GapLane, type GapPatch, type SourceEvidence } from './event-gap-core.ts'
 
 type Candidate = { event_id: string; event: GapEvent; sources: SourceEvidence[] }
 type Evidence = { source_url?: string; confidence?: number; previous_images?: unknown }
@@ -148,14 +148,25 @@ export function serveEventGaps(lane: GapLane) {
             reason: 'source_event_cancelled_or_postponed', source_status: cancellation,
           })
           if (lane === 'image') {
-            for (const image of gateImages(imageCandidates(html, c.event, fetched.url)).kept) {
+            let images = gateImages(imageCandidates(html, c.event, fetched.url)).kept
+            let method = 'source_artwork'
+            // The page's share image, only when it names this event and is not
+            // the site-wide card. The homepage is read (fail closed) only for a
+            // page whose title already names the event.
+            if (!images.length && socialEventImage(html, c.event, fetched.url, null)) {
+              const home = await page(new URL('/', fetched.url).href, c.event_id)
+              const siteImage = home ? metaContent(new TextDecoder().decode(home.bytes), 'og:image:secure_url', 'og:image', 'twitter:image') : undefined
+              const social = socialEventImage(html, c.event, fetched.url, siteImage)
+              if (social) { images = gateImages([social]).kept; method = 'event_page_social_image' }
+            }
+            for (const image of images) {
               if (Array.isArray(c.event.images) && c.event.images[0] === image) continue
               networkRequests++; stats.get(c.event_id)!.network_requests++
               const probe = await fetchPrefix(image, 65_536, true).catch(() => null)
               const dims = probe ? readImageDimensions(probe.bytes) : null
               // Same minimum as cover auditor; do not swap one poor image for another.
               if (!probe || probe.bytes.length < 20_000 || !dims || evaluateCover({ width: dims.width, height: dims.height, bytes: probe.totalBytes }, 'event_artwork')) continue
-              return await finish(c, { images: [image] }, { source_url: fetched.url, confidence: 1, previous_images: c.event.images }, 'updated', { method: 'source_artwork', width: dims.width, height: dims.height })
+              return await finish(c, { images: [image] }, { source_url: fetched.url, confidence: 1, previous_images: c.event.images }, 'updated', { method, width: dims.width, height: dims.height })
             }
             continue
           }
