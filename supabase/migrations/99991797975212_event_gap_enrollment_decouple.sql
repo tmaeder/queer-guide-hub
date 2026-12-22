@@ -84,7 +84,7 @@ end
 $cron$;
 
 do $verify$
-declare v_def text := pg_get_functiondef('public.claim_event_gaps(text,uuid,integer,uuid[],boolean)'::regprocedure);
+declare v_def text := regexp_replace(pg_get_functiondef('public.claim_event_gaps(text,uuid,integer,uuid[],boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('current_setting(''app.event_gap_enroll'', true)' in v_def) = 0 then
     raise exception 'event gap enrollment: claim still enrolls on every call';
