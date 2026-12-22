@@ -1,4 +1,4 @@
--- GDPR/nFADP export: picture folders (99991797921454_photo_folders).
+-- GDPR/nFADP export: picture folders (99991797921458_photo_folders).
 --
 -- Patched from the live definition rather than restated: the live body is not
 -- necessarily what any repo file says (99991790719601). The anchor is the
