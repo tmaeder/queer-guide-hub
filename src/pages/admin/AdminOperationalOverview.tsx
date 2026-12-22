@@ -37,7 +37,6 @@ import { roleAtLeast } from '@/config/adminRoles';
 import { useAdminCounts } from '@/hooks/useAdminCounts';
 import { useCockpitOps } from '@/hooks/useCockpitOps';
 import { useCockpitSections } from '@/hooks/useCockpitSections';
-import { useCockpitRealtime } from '@/hooks/useCockpitRealtime';
 import { useGranularRoles } from '@/hooks/useGranularRoles';
 import { useRegisterAdminCommandAction } from '@/components/admin/command-palette/useAdminCommandActions';
 
@@ -45,7 +44,6 @@ export default function AdminOperationalOverview() {
   const { effectiveRole, loading: rolesLoading } = useGranularRoles();
   const sections = useCockpitSections();
   const qc = useQueryClient();
-  useCockpitRealtime();
 
   const [sheetOpen, setSheetOpen] = useState(false);
 

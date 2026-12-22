@@ -60,7 +60,6 @@ vi.mock('@/hooks/useGranularRoles', () => ({ useGranularRoles: () => mockRole() 
 vi.mock('@/hooks/useCockpitOps', () => ({
   useCockpitOps: (enabled: boolean) => mockOps(enabled),
 }));
-vi.mock('@/hooks/useCockpitRealtime', () => ({ useCockpitRealtime: () => {} }));
 vi.mock('@/hooks/useCockpitSections', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/useCockpitSections')>();
   return {
