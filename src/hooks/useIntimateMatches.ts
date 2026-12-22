@@ -1,9 +1,9 @@
 import { MATCHING_QUERY_KEYS } from '@/lib/intimate/matching';
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 export interface IntimateMatch {
   viewer_id: string;
@@ -114,21 +114,10 @@ export function useIncomingLikeListener(onIncoming: (row: IntimateLikeRow) => vo
   const { user } = useAuth();
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel(`intimate-likes-in:${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'intimate_likes',
-          filter: `target_id=eq.${user.id}`,
-        },
-        (payload) => onIncoming(payload.new as IntimateLikeRow),
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    // Private Broadcast on secure:<uid>; the trigger resolves target_id (a
+    // profiles.id) to its user, which the old user_id filter never matched.
+    return subscribeTopic(`secure:${user.id}`, 'intimate_likes', (payload) => {
+      if (payload.type === 'INSERT' && payload.new) onIncoming(payload.new as IntimateLikeRow);
+    });
   }, [user, onIncoming]);
 }

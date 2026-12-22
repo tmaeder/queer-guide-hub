@@ -7,8 +7,7 @@ const mocks = vi.hoisted(() => ({
   owner: 'owner-a',
   session: 'owner-a',
   fetch: vi.fn(),
-  updates: [] as (() => void)[],
-  connects: [] as ((status: string) => void)[],
+  updates: [] as ((payload: Record<string, unknown>) => void)[],
   filters: [] as unknown[],
   removed: vi.fn(),
 }));
@@ -21,21 +20,17 @@ vi.mock('@/integrations/supabase/client', () => ({
         data: { session: { access_token: 'fixture-token', user: { id: mocks.session } } },
       }),
     },
-    channel: () => {
-      const channel = {
-        on: (_event: string, filter: unknown, callback: () => void) => {
-          mocks.filters.push(filter);
-          mocks.updates.push(callback);
-          return channel;
-        },
-        subscribe: (callback: (status: string) => void) => {
-          mocks.connects.push(callback);
-          return channel;
-        },
-      };
-      return channel;
-    },
-    removeChannel: mocks.removed,
+  },
+}));
+vi.mock('@/lib/topicBroadcast', () => ({
+  subscribeTopic: (
+    topic: string,
+    event: string,
+    callback: (payload: Record<string, unknown>) => void,
+  ) => {
+    mocks.filters.push({ topic, event });
+    mocks.updates.push(callback);
+    return mocks.removed;
   },
 }));
 import { fetchMailboxDelivery, useMailboxDelivery } from '../useMailboxDelivery';
@@ -56,7 +51,7 @@ beforeEach(() => {
   mocks.owner = mocks.session = 'owner-a';
   mocks.fetch.mockReset();
   mocks.removed.mockReset();
-  mocks.updates.length = mocks.connects.length = mocks.filters.length = 0;
+  mocks.updates.length = mocks.filters.length = 0;
   vi.stubGlobal('fetch', mocks.fetch);
 });
 afterEach(() => {
@@ -65,27 +60,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
-it('reads canonical receipts with GET and invalidates on a copy update and reconnect', async () => {
+it('reads canonical receipts with GET and invalidates when this copy updates', async () => {
   let status = 'accepted';
   mocks.fetch.mockImplementation(async () => receipt(status));
   const { result, unmount } = renderHook(() => useMailboxDelivery(email), { wrapper });
   await waitFor(() => expect(result.current.data).toBe('accepted'));
   expect(mocks.fetch.mock.calls[0][1].method).toBe('GET');
-  expect(mocks.filters[0]).toEqual({
-    event: 'UPDATE',
-    schema: 'public',
-    table: 'mailbox_emails',
-    filter: 'id=eq.copy-a',
-  });
+  expect(mocks.filters[0]).toEqual({ topic: 'secure:owner-a', event: 'mailbox_emails' });
   status = 'delivered';
-  act(() => mocks.updates[0]());
+  const count0 = mocks.fetch.mock.calls.length;
+  act(() => mocks.updates[0]({ type: 'UPDATE', new: { id: 'other-copy' } }));
+  expect(mocks.fetch).toHaveBeenCalledTimes(count0);
+  act(() => mocks.updates[0]({ type: 'UPDATE', new: { id: 'copy-a' } }));
   await waitFor(() => expect(result.current.data).toBe('delivered'));
-  status = 'complained';
-  act(() => mocks.connects[0]('SUBSCRIBED'));
-  await waitFor(() => expect(result.current.data).toBe('complained'));
   unmount();
   const count = mocks.fetch.mock.calls.length;
-  act(() => mocks.updates[0]());
+  act(() => mocks.updates[0]({ type: 'UPDATE', new: { id: 'copy-a' } }));
   expect(mocks.fetch).toHaveBeenCalledTimes(count);
   expect(mocks.removed).toHaveBeenCalledOnce();
 });
@@ -94,7 +84,7 @@ it('retains the last verified receipt on refresh failure and recovers without se
   const { result } = renderHook(() => useMailboxDelivery(email), { wrapper });
   await waitFor(() => expect(result.current.data).toBe('accepted'));
   mocks.fetch.mockImplementation(async () => new Response('', { status: 503 }));
-  act(() => mocks.updates[0]());
+  act(() => mocks.updates[0]({ type: 'UPDATE', new: { id: 'copy-a' } }));
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(result.current.data).toBe('accepted');
   mocks.fetch.mockImplementation(async () => receipt('delivered'));
