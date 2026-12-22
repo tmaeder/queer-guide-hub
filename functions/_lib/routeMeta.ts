@@ -663,7 +663,7 @@ export function isIndexable(pathname: string): boolean {
   if (CLIENT_REDIRECT_STUBS.has(clean)) return false;
 
   const noindex = [
-    /^\/share\/redirect-report(\/|$)/,
+    /^\/share\/(redirect-report|media-folder)(\/|$)/,
     /^\/links-workspace(\/|$)/,
     /^\/auth(\/|$)/,
     /^\/my-/,

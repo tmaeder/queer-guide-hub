@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-- Keep ISO country codes when events and venues resolve a canonical city.
+### Media tags
+- Share public pictures in a tagged media folder for 3 or 24 hours.
+- Search glossary terms and aliases when tagging media. Glossary admins can open media filtered to the current tag.
 
 ### Safety-gated locations
 - Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
@@ -13,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Repair common mojibake, reject QA names and replacement characters, and flag duplicate-source matches and mainstream events for review.
 
 ### Canonical places
+- Keep ISO country codes when events and venues resolve a canonical city.
 - Link existing city records to GeoNames without replacing city IDs. Keep original content city text and review ambiguous matches before applying them.
 
 ### Non-venue reclassification
