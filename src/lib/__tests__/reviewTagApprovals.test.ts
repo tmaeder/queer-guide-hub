@@ -46,7 +46,9 @@ it('batches selected tag writes after checking group, roles and canonical tags',
  update public.tag_suggestions set status='rejected' where id=$2;
  return '{"ok":true}';
  end $t$;
- create function admin_review_item(text,uuid) returns jsonb language sql as 'select to_jsonb(s) from public.tag_suggestions s where s.id=$2 and status=''pending''';
+ create table admin_review_sources(queue_key text,view_name name,active boolean);
+ insert into admin_review_sources values('tags','triage_src_tags',true);
+ create view triage_src_tags as select id,metadata from tag_suggestions where status='pending';
  create function reconcile_admin_review_cases(text,uuid[]) returns integer language sql as 'select 0';
  insert into venues values(md5('venue')::uuid,'{existing}','{"tagging_v1":{"previous_tags":[],"evidence":{"existing":"keep"}}}');
  insert into unified_tags select md5(n::text)::uuid,'slug'||n,'active',null,'concept',0 from generate_series(1,3)n;
@@ -56,6 +58,9 @@ it('batches selected tag writes after checking group, roles and canonical tags',
  set app.entity_tag_sync='off';
  ${group}`);
     await db.exec(migration('99991797940108_review_tag_approvals'));
+    await db.exec(migration('99991797971342_review_resolved_tag_checks'));
+    const lookup = () => db.query("select admin_review_item('tags',md5('1')::uuid) as item");
+    expect((await lookup()).rows).toMatchObject([{ item: { metadata: { context: 'reviewed' } } }]);
     const decide = (fp = 'current') =>
       db.query(
         `select api_private.decide_admin_review_group(md5('venue')::uuid,$1,array['tags:'||md5('1')::uuid,'tags:'||md5('2')::uuid],'approve')`,
@@ -73,6 +78,14 @@ it('batches selected tag writes after checking group, roles and canonical tags',
     expect((await db.query('select count(*)::int n from writes')).rows).toEqual([{ n: 0 }]);
     await db.exec('alter table admin_review_decisions drop constraint fail_audit');
     await decide();
+    // Resolved items no longer open the evidence view. Remapped sources still do.
+    await db.exec('alter view triage_src_tags rename to replacement_tags');
+    expect((await lookup()).rows).toEqual([{ item: null }]);
+    await db.exec(`create or replace view replacement_tags as select id,metadata from tag_suggestions;
+    update admin_review_sources set view_name='replacement_tags'`);
+    expect((await lookup()).rows).toMatchObject([{ item: { metadata: { context: 'reviewed' } } }]);
+    await db.exec('update admin_review_sources set active=false');
+    expect((await lookup()).rows).toEqual([{ item: null }]);
     expect(
       (
         await db.query(`select tags,enrichment_status#>>'{tagging_v1,evidence,existing}' evidence,
