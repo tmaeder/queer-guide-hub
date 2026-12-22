@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+- Keep ISO country codes when events and venues resolve a canonical city.
+
 ### Safety-gated locations
 - Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
 
