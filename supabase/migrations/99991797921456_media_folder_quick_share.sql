@@ -37,7 +37,7 @@ language sql stable set search_path='' as $$
           or l.entity_type in ('user','user_photo','profile','dating_profile'))
       )
     union all
-    select m.id,null::text,m.storage_path,m.alt_text,m.attribution,m.license
+    select m.id,null::text,m.storage_path,m.alt_text->>'en',m.attribution,m.license
     from public.unified_tag_assignments t
     join public.cms_media m on m.id=t.entity_id and t.entity_type='cms_media'
     where t.tag_id=p_tag_id and (p_after is null or m.id>p_after)
