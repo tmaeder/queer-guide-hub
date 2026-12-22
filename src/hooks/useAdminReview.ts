@@ -22,7 +22,11 @@ import {
   type ReviewSummary,
 } from './adminReviewData';
 
-export { DEFAULT_REVIEW_SCOPE, prefetchAdminReviewLanding, WORKLIST_SCOPES } from './adminReviewData';
+export {
+  DEFAULT_REVIEW_SCOPE,
+  prefetchAdminReviewLanding,
+  WORKLIST_SCOPES,
+} from './adminReviewData';
 
 export interface ReviewItem extends TriageItem {
   source_label: string;
@@ -464,13 +468,16 @@ export function useReviewDecision() {
         };
       });
     },
-    onSettled: () => {
+    onSettled: (_, error, { item }) => {
+      // Navigation follows onSettled. Mark both views of a resolved group stale
+      // without reloading the outgoing selection and detail panel.
+      const refetchType = !error && item.queue_type === 'review-group' ? 'none' : 'active';
       void qc.invalidateQueries({ queryKey: ['admin-review'] });
-      void qc.invalidateQueries({ queryKey: ['admin-review-item'] });
+      void qc.invalidateQueries({ queryKey: ['admin-review-item'], refetchType });
       void qc.invalidateQueries({ queryKey: ['review-context'] });
       void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
       void qc.invalidateQueries({ queryKey: ['review-case-details'] });
-      void qc.invalidateQueries({ queryKey: ['review-proposal-group'] });
+      void qc.invalidateQueries({ queryKey: ['review-proposal-group'], refetchType });
       void qc.invalidateQueries({ queryKey: ['admin-review-summary'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-machine'] });
       void qc.invalidateQueries({ queryKey: ['admin-counts'] });
