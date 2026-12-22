@@ -401,7 +401,7 @@ export function facebookPageId(value: string | null | undefined): string | null 
     }
     const name = parts[0]
     if (!name || FACEBOOK_RESERVED.has(name.toLowerCase())) return null
-    return /^[A-Za-z0-9.\-]{2,80}$/.test(name) ? name : null
+    return /^[A-Za-z0-9.-]{2,80}$/.test(name) ? name : null
   } catch { return null }
 }
 
