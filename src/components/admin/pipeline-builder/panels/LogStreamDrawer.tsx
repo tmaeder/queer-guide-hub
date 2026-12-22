@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { untypedFrom } from '@/integrations/supabase/untyped';
-import { supabase } from '@/integrations/supabase/client';
 
 interface LogEvent {
   id: string;
@@ -82,24 +81,6 @@ export default function LogStreamDrawer({ pipelineRunId, onClose }: LogStreamDra
     enabled: !!pipelineRunId && !paused,
     refetchInterval: paused ? false : 2_000,
   });
-
-  // Realtime subscription on ingestion_events (optional extra signal)
-  useEffect(() => {
-    if (!pipelineRunId || paused) return;
-    const channel = supabase
-      .channel(`log-stream-${pipelineRunId}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'ingestion_events' },
-        () => {
-          // Let the query refetch pick it up — just nudge the cache
-        },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [pipelineRunId, paused]);
 
   // Auto-scroll to bottom on new events, unless paused
   useEffect(() => {

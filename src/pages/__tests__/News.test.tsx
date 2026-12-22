@@ -36,9 +36,6 @@ vi.mock('@/hooks/useNewsFront', () => ({
     refetch: newsState.refetch,
   }),
 }));
-vi.mock('@/hooks/useRealtimeNewsInserts', () => ({
-  useRealtimeNewsInserts: () => ({ count: 0, reset: vi.fn() }),
-}));
 vi.mock('@/hooks/useNews', () => ({
   useNewsArticles: () => ({
     articles: newsState.articles,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import type { CommunityDomain } from '@/lib/score';
@@ -45,7 +45,9 @@ export function useRecentActivity(
     setLoading(true);
     (async () => {
       const { data } = await untypedFrom('user_activity_events')
-        .select('id, user_id, domain, event_type, target_kind, target_id, points_delta, metadata, created_at')
+        .select(
+          'id, user_id, domain, event_type, target_kind, target_id, points_delta, metadata, created_at',
+        )
         .eq('user_id', targetId)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -62,26 +64,15 @@ export function useRecentActivity(
       };
     }
 
-    const channel = supabase
-      .channel(`activity:${targetId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'user_activity_events',
-          filter: `user_id=eq.${targetId}`,
-        },
-        (payload) => {
-          const ev = payload.new as ActivityEventRow;
-          setEvents((prev) => [ev, ...prev].slice(0, limit));
-        },
-      )
-      .subscribe();
+    const unsubscribe = subscribeTopic(`user:${targetId}`, 'user_activity_events', (payload) => {
+      if (payload.type !== 'INSERT' || !payload.new) return;
+      const ev = payload.new as ActivityEventRow;
+      setEvents((prev) => [ev, ...prev].slice(0, limit));
+    });
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
+      unsubscribe();
     };
   }, [targetId, isSelf, limit]);
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '@/integrations/supabase/client';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -36,39 +36,26 @@ export function AchievementToast() {
       }
     })();
 
-    const channel = supabase
-      .channel(`user-achievements-${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'user_achievements',
-          filter: `user_id=eq.${userId}`,
-        },
-        async (payload) => {
-          const slug = (payload.new as { achievement_slug?: string }).achievement_slug;
-          if (!slug || seenRef.current.has(slug)) return;
-          seenRef.current.add(slug);
-          const { data: meta } = await untypedFrom('achievements')
-            .select('slug, name, description, points_reward')
-            .eq('slug', slug)
-            .maybeSingle();
-          const m = (meta as AchievementMeta | null) ?? null;
-          toast({
-            title: t('venues.achievementToast.unlocked', { name: m?.name ?? slug, defaultValue: 'Unlocked: {{name}}' }),
-            description:
-              m?.description
-                ? `${m.description} (+${m.points_reward} pts)`
-                : t('venues.achievementToast.fallback', 'New achievement earned'),
-          });
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return subscribeTopic(`user:${userId}`, 'user_achievements', async (payload) => {
+      if (payload.type !== 'INSERT') return;
+      const slug = (payload.new as { achievement_slug?: string } | null)?.achievement_slug;
+      if (!slug || seenRef.current.has(slug)) return;
+      seenRef.current.add(slug);
+      const { data: meta } = await untypedFrom('achievements')
+        .select('slug, name, description, points_reward')
+        .eq('slug', slug)
+        .maybeSingle();
+      const m = (meta as AchievementMeta | null) ?? null;
+      toast({
+        title: t('venues.achievementToast.unlocked', {
+          name: m?.name ?? slug,
+          defaultValue: 'Unlocked: {{name}}',
+        }),
+        description: m?.description
+          ? `${m.description} (+${m.points_reward} pts)`
+          : t('venues.achievementToast.fallback', 'New achievement earned'),
+      });
+    });
   }, [user, toast, t]);
 
   return null;
