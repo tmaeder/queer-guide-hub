@@ -5509,7 +5509,25 @@
       "empty": "Ancora nessuna foto.",
       "open": "Apri foto",
       "photoAlt": "Foto del membro",
-      "preparing": "Preparazione della foto…"
+      "preparing": "Preparazione della foto…",
+      "hiddenByFilter": "Nascosta dalle tue impostazioni dei contenuti",
+      "folders": {
+        "new": "Nuova cartella",
+        "edit": "Impostazioni cartella",
+        "name": "Nome",
+        "whoSees": "Chi può vederla",
+        "private": "Solo io e le persone con cui la condivido",
+        "friends": "Amici",
+        "members": "Tutti i membri",
+        "shareWith": "Sblocca anche per",
+        "usernamePlaceholder": "@nomeutente",
+        "unlock": "Sblocca",
+        "revoke": "Revoca l'accesso a {{name}}",
+        "delete": "Elimina cartella",
+        "confirmDelete": "Eliminare questa cartella e tutte le sue foto?",
+        "unfiled": "Foto",
+        "move": "Sposta nella cartella"
+      }
     },
     "travelPrefs": {
       "interests": {
