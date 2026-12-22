@@ -247,6 +247,13 @@ async function fetchVenuesInBbox(
   // Unordered + LIMIT stops after ~3k rows. Same result order as before:
   // featured first, then the rest in arbitrary order (the old sort had no
   // tiebreaker either).
+  // Signed-out visitors never see gated venues (RLS hides them). Saying so in
+  // the query changes no result for them, but lets Postgres use the partial
+  // index over public venues (venues_map_points_public_idx): ~38k index
+  // entries to scan instead of ~94k. Signed-in users keep the gated venues.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const buildQuery = (featured: boolean) => {
     let query = supabase
       .from('venues')
@@ -269,6 +276,7 @@ async function fetchVenuesInBbox(
       // callers can detect that they hit it.
       .limit(VIEWPORT_POINT_LIMIT);
 
+    if (!session) query = query.eq('safety_gated', false);
     if (filters?.category) query = query.eq('category', filters.category);
     else if (excludeCruising) query = query.neq('category', 'cruising');
     if (filters?.tags?.length) query = query.overlaps('tags', filters.tags);
