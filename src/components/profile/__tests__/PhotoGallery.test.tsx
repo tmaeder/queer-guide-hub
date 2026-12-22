@@ -5,7 +5,12 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const state = vi.hoisted(() => ({ upload: vi.fn(), convert: vi.fn() }));
+const state = vi.hoisted(() => ({
+  upload: vi.fn(),
+  convert: vi.fn(),
+  photos: [] as unknown[],
+  albums: [] as unknown[],
+}));
 vi.mock('heic-to/csp', () => ({ heicTo: state.convert }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -15,17 +20,29 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@/hooks/useUserPhotos', () => {
-  const photos: unknown[] = [];
-  const getSignedPhotoUrl = async () => null;
+  const getSignedPhotoUrl = async (path: string) => `https://signed.test/${path}`;
   return {
     useUserPhotos: () => ({
-      photos,
+      photos: state.photos,
       isLoading: false,
       uploadPhoto: { mutateAsync: state.upload, isPending: false },
       deletePhoto: {},
       updateCaption: {},
+      movePhoto: {},
       getSignedPhotoUrl,
     }),
+  };
+});
+
+vi.mock('@/hooks/usePhotoAlbums', () => {
+  return {
+    usePhotoAlbums: () => ({
+      albums: state.albums,
+      createAlbum: {},
+      updateAlbum: {},
+      deleteAlbum: {},
+    }),
+    useAlbumShares: () => ({ shares: [], addShare: {}, removeShare: {} }),
   };
 });
 
@@ -33,6 +50,8 @@ import { PhotoGallery } from '../PhotoGallery';
 
 describe('PhotoGallery', () => {
   beforeEach(() => {
+    state.photos = [];
+    state.albums = [];
     state.upload.mockReset().mockResolvedValue({});
     state.convert.mockReset().mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
     URL.createObjectURL = vi.fn(() => 'blob:photo-preview');
@@ -58,14 +77,13 @@ describe('PhotoGallery', () => {
       const input = await openUpload();
       const file = new File(['heic'], 'camera.HEIC', { type });
       fireEvent.change(input, { target: { files: [file] } });
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled(),
-      );
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled());
       expect(screen.getByAltText('Preview')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
       expect(state.upload).toHaveBeenCalledWith({
         file: expect.objectContaining({ name: 'camera.jpg', type: 'image/jpeg' }),
         caption: '',
+        albumId: null,
       });
     },
   );
@@ -74,12 +92,10 @@ describe('PhotoGallery', () => {
     const input = await openUpload();
     const file = new File(['jpeg'], 'photo.jpg', { type: 'image/jpeg' });
     fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled(),
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Upload' })).toBeEnabled());
     await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
     expect(state.convert).not.toHaveBeenCalled();
-    expect(state.upload).toHaveBeenCalledWith({ file, caption: '' });
+    expect(state.upload).toHaveBeenCalledWith({ file, caption: '', albumId: null });
   });
 
   it('shows a readable error when conversion fails instead of silently ignoring the photo', async () => {
@@ -119,5 +135,28 @@ describe('PhotoGallery', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add photo' }));
     expect(screen.queryByAltText('Preview')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled();
+  });
+
+  it("shows unfiled photos first and a folder's photos when its chip is chosen", async () => {
+    state.albums = [
+      { id: 'a1', user_id: 'u1', name: 'Beach', visibility: 'friends', display_order: 0 },
+    ];
+    state.photos = [
+      { id: 'p1', storage_path: 'u1/loose.jpg', caption: 'Loose', album_id: null },
+      {
+        id: 'p2',
+        storage_path: 'u1/beach.jpg',
+        caption: 'Sand',
+        album_id: 'a1',
+        content_labels: [],
+      },
+    ];
+    render(<PhotoGallery userId="u1" isOwnProfile={false} />);
+    expect(await screen.findByRole('button', { name: 'Loose' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sand' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Beach' }));
+    expect(await screen.findByRole('button', { name: 'Sand' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Loose' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New folder' })).not.toBeInTheDocument();
   });
 });

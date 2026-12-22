@@ -5509,7 +5509,25 @@
       "empty": "还没有照片。",
       "open": "打开照片",
       "photoAlt": "成员照片",
-      "preparing": "正在处理照片…"
+      "preparing": "正在处理照片…",
+      "hiddenByFilter": "已按你的内容设置隐藏",
+      "folders": {
+        "new": "新建文件夹",
+        "edit": "文件夹设置",
+        "name": "名称",
+        "whoSees": "谁可以查看",
+        "private": "仅我和我分享的人",
+        "friends": "好友",
+        "members": "所有成员",
+        "shareWith": "额外解锁给",
+        "usernamePlaceholder": "@用户名",
+        "unlock": "解锁",
+        "revoke": "收回 {{name}} 的访问权限",
+        "delete": "删除文件夹",
+        "confirmDelete": "删除此文件夹及其中所有照片？",
+        "unfiled": "照片",
+        "move": "移动到文件夹"
+      }
     },
     "travelPrefs": {
       "interests": {

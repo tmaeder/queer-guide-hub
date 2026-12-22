@@ -5761,7 +5761,25 @@
       "empty": "No photos yet.",
       "open": "Open photo",
       "photoAlt": "User photo",
-      "preparing": "Preparing photo…"
+      "preparing": "Preparing photo…",
+      "hiddenByFilter": "Hidden by your content settings",
+      "folders": {
+        "new": "New folder",
+        "edit": "Folder settings",
+        "name": "Name",
+        "whoSees": "Who can see it",
+        "private": "Only me and people I share it with",
+        "friends": "Friends",
+        "members": "All members",
+        "shareWith": "Also share with",
+        "usernamePlaceholder": "@username",
+        "unlock": "Share",
+        "revoke": "Take back access for {{name}}",
+        "delete": "Delete folder",
+        "confirmDelete": "Delete this folder and all photos in it?",
+        "unfiled": "Photos",
+        "move": "Move to folder"
+      }
     },
     "travelPrefs": {
       "interests": {
