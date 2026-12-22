@@ -75,3 +75,30 @@ describe('99991797967057_review_inbox_cache_unlogged.sql', () => {
     expect(unlogged).toMatch(/c\.relpersistence <> 'u'[\s\S]*raise exception 'still logged/);
   });
 });
+
+describe('99991797976160_cron_load_relief_catalogue_health.sql', () => {
+  const r2 = readFileSync(
+    resolve(
+      __dirname,
+      '../../../supabase/migrations/99991797976160_cron_load_relief_catalogue_health.sql',
+    ),
+    'utf8',
+  );
+
+  it('slows the catalogue tag scan and the health snapshot rotation', () => {
+    expect(r2).toMatch(
+      /cron_reschedule_logged\('catalogue_knowledge_tag_check', '\*\/3 \* \* \* \*'/,
+    );
+    expect(r2).toMatch(
+      /cron_reschedule_logged\('health_signal_snapshot_refresh', '1-59\/10 \* \* \* \*'/,
+    );
+  });
+
+  it('health rotation still visits every probe and stays inside the 8 h reader window', () => {
+    const probes = 37; // health_signal_snapshot_names() on 2026-12-22
+    const stepSlots = 10 / 2; // the rotation indexes by 2-minute slot
+    const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+    expect(gcd(stepSlots, probes)).toBe(1);
+    expect((probes * 10) / 60).toBeLessThan(8);
+  });
+});

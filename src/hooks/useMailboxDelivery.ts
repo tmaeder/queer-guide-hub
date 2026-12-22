@@ -4,6 +4,7 @@ import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { MailboxEmail } from '@/hooks/useMailbox';
 import { isMailboxDeliveryPending, isMailboxDeliveryStatus } from '@/lib/mailboxDelivery';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import { qk } from '@/lib/queryKeys';
 
 export async function fetchMailboxDelivery(emailId: string, ownerId: string, signal: AbortSignal) {
@@ -70,19 +71,14 @@ export function useMailboxDelivery(email: MailboxEmail | null) {
           exact: true,
         });
     };
-    const channel = supabase
-      .channel(`mailbox-delivery:${ownerId}:${emailId}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'mailbox_emails', filter: `id=eq.${emailId}` },
-        refresh,
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') refresh();
-      });
+    const off = subscribeTopic(`secure:${ownerId}`, 'mailbox_emails', (payload) => {
+      const row = payload.new as { id?: string } | null;
+      if (payload.type === 'UPDATE' && row?.id === emailId) refresh();
+    });
+    refresh();
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      off();
     };
   }, [client, enabled, ownerId, emailId]);
   return { ...query, enabled };
