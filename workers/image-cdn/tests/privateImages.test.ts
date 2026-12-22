@@ -77,6 +77,41 @@ describe('private R2 images', () => {
     expect(env.PRIVATE_PREVIEWS.text).toHaveBeenCalledWith('queer.guide', expect.any(Object));
   });
 
+  it('falls back to an unwatermarked downscaled preview when the text overlay fails', async () => {
+    const { env } = fixture();
+    const transformed = new Uint8Array([7]);
+    const operation = {
+      transform: vi.fn().mockReturnThis(),
+      draw: vi.fn().mockReturnThis(),
+      output: vi.fn().mockResolvedValue({ response: () => new Response(transformed) }),
+    };
+    env.PRIVATE_PREVIEWS = {
+      input: vi.fn(() => operation),
+      text: vi.fn(() => {
+        throw new Error('text unsupported');
+      }),
+    };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await worker.fetch(new Request(await signed(undefined, key, true)), env, context);
+    expect(response.status).toBe(200);
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(transformed);
+    expect(operation.transform).toHaveBeenCalledWith({ width: 960, height: 960, fit: 'scale-down' });
+  });
+
+  it('never serves the original when every preview attempt fails', async () => {
+    const { env } = fixture();
+    const operation = {
+      transform: vi.fn().mockReturnThis(),
+      draw: vi.fn().mockReturnThis(),
+      output: vi.fn().mockRejectedValue(new Error('transform failed')),
+    };
+    env.PRIVATE_PREVIEWS = { input: vi.fn(() => operation), text: vi.fn(() => operation) };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await worker.fetch(new Request(await signed(undefined, key, true)), env, context);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toBe('');
+  });
+
   it('keeps originals private if preview generation is unavailable', async () => {
     const { env } = fixture();
     const response = await worker.fetch(new Request(await signed(undefined, key, true)), env, context);

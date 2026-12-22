@@ -108,22 +108,41 @@ export async function handlePrivateImage(
       return new Response(null, { headers: { ...responseHeaders, 'Content-Type': 'image/webp' } });
     }
     if (!env.PRIVATE_PREVIEWS || !body) return reply(503);
-    try {
-      const transformer = env.PRIVATE_PREVIEWS;
-      const watermark = transformer.text('queer.guide', { size: 20, color: '#ffffff' });
-      const image = await transformer.input(body)
-        .transform({ width: 960, height: 960, fit: 'scale-down' })
-        .draw(watermark, { left: 16, bottom: 16, opacity: 0.75 })
-        .output({ format: 'image/webp', quality: 72, anim: false });
-      const response = image.response();
-      if (!response.ok) return reply(502);
-      return new Response(response.body, {
-        headers: { ...responseHeaders, 'Content-Type': 'image/webp' },
-      });
-    } catch {
-      // An unavailable transformer must never send the original as a fallback.
-      return reply(503);
+    const transformer = env.PRIVATE_PREVIEWS;
+    // A stream can be read once; keep the bytes so a second attempt can start over.
+    const bytes = await new Response(body).arrayBuffer();
+    const render = async (watermark: boolean) => {
+      let image = transformer
+        .input(new Response(bytes).body!)
+        .transform({ width: 960, height: 960, fit: 'scale-down' });
+      if (watermark) {
+        image = image.draw(transformer.text('queer.guide', { size: 20, color: '#ffffff' }), {
+          left: 16,
+          bottom: 16,
+          opacity: 0.75,
+        });
+      }
+      return (await image.output({ format: 'image/webp', quality: 72, anim: false })).response();
+    };
+    let response: Response | null = null;
+    for (const watermark of [true, false]) {
+      try {
+        response = await render(watermark);
+        if (response.ok) break;
+        console.error('private preview failed', { key, watermark, status: response.status });
+      } catch (error) {
+        // The text overlay is newer than the rest of the binding; a downscaled
+        // copy without it still never exposes the original.
+        console.error('private preview failed', { key, watermark, error: String(error) });
+        response = null;
+      }
     }
+    // An unavailable transformer must never send the original as a fallback.
+    if (!response) return reply(503);
+    if (!response.ok) return reply(502);
+    return new Response(response.body, {
+      headers: { ...responseHeaders, 'Content-Type': 'image/webp' },
+    });
   }
   // Mail attachments come from strangers: always a download, never rendered.
   const stored = object.httpMetadata?.contentDisposition;
