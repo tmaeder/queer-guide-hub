@@ -575,8 +575,10 @@ async function fetchOrganizationsInBbox(bbox: Bbox): Promise<PointFeature[]> {
 }
 
 async function fetchRestroomsInBbox(bbox: Bbox): Promise<PointFeature[]> {
-  const lat = (bbox.south + bbox.north) / 2;
-  const lng = (bbox.west + bbox.east) / 2;
+  // Rounded to 0.1° (~11 km) so nearby viewports hit the edge function's cache
+  // instead of the slow upstream API.
+  const lat = Math.round(((bbox.south + bbox.north) / 2) * 10) / 10;
+  const lng = Math.round(((bbox.west + bbox.east) / 2) * 10) / 10;
 
   // Refuge API caps per_page at 100; higher values 400 (→ edge fn used to 500).
   const { data, error } = await supabase.functions.invoke('get-refuge-restrooms', {
@@ -661,9 +663,12 @@ export function useViewportPoints({
     mapDebug('fetch:start', { enabled, gen, bucket, bk });
     setIsFetching(true);
 
+    // Per-layer results, published as each layer lands. Waiting for every
+    // layer meant one slow source (the Refuge restrooms relay takes ~5s)
+    // held back every pin, and a pan during that wait discarded the lot.
+    const byLayer = new Map<LayerType, PointFeature[]>();
+
     try {
-      const allFeatures: PointFeature[] = [];
-      const counts: Partial<Record<LayerType, number>> = {};
       const promises: Promise<void>[] = [];
 
       for (const type of enabled) {
@@ -671,8 +676,7 @@ export function useViewportPoints({
         const ck = cacheKey(noCruising ? 'venues:nc' : type, bk, fh);
         const cached = featureCache.get(ck);
         if (cached) {
-          allFeatures.push(...cached);
-          counts[type] = cached.length;
+          byLayer.set(type, cached);
           continue;
         }
 
@@ -699,31 +703,47 @@ export function useViewportPoints({
               }
               return [];
             });
-            allFeatures.push(...features);
-            counts[type] = features.length;
+            byLayer.set(type, features);
           } catch (layerErr) {
             // Isolate per-layer failures. A single flaky source (e.g. the
             // get-refuge-restrooms edge function returning 500) must NOT blank
             // the whole map — previously one rejection failed the Promise.all
             // and discarded every layer's results. Count it as 0 and let the
             // other layers render.
-            counts[type] = 0;
+            byLayer.set(type, []);
             console.error(
               `[useViewportPoints] ${type} fetch failed:`,
               layerErr instanceof Error ? layerErr.message : layerErr,
             );
           }
+          publish();
         })();
 
         promises.push(p);
       }
 
+      // Show whatever is already available (cache hits) right away.
+      if (byLayer.size > 0) publish();
       await Promise.all(promises);
+      if (gen === genRef.current) lastRawBboxRef.current = bbox;
+    } catch (err: unknown) {
+      if (gen !== genRef.current) return; // Stale error — ignore
+      console.error('[useViewportPoints] fetch error:', err instanceof Error ? err.message : err);
+    } finally {
+      if (gen === genRef.current) setIsFetching(false);
+    }
 
+    function publish() {
       // Discard if a newer fetch has started while we were waiting
       if (gen !== genRef.current) {
         mapDebug('fetch:stale', { gen, current: genRef.current });
         return;
+      }
+      const allFeatures: PointFeature[] = [];
+      const counts: Partial<Record<LayerType, number>> = {};
+      for (const [type, features] of byLayer) {
+        allFeatures.push(...features);
+        counts[type] = features.length;
       }
 
       // Re-resolve every feature's colour, unconditionally.
@@ -794,12 +814,6 @@ export function useViewportPoints({
       });
       setGeojson({ type: 'FeatureCollection', features: finalFeatures });
       setLayerCounts(counts);
-      lastRawBboxRef.current = bbox;
-    } catch (err: unknown) {
-      if (gen !== genRef.current) return; // Stale error — ignore
-      console.error('[useViewportPoints] fetch error:', err instanceof Error ? err.message : err);
-    } finally {
-      if (gen === genRef.current) setIsFetching(false);
     }
   }, []);
 

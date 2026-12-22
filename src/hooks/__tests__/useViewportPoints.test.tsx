@@ -115,7 +115,11 @@ describe('useViewportPoints', () => {
 
     const venue = result.current.geojson.features.find((f) => f.properties.pointType === 'venues');
     expect(venue?.properties.name).toBe('Venue v1');
-    expect(result.current.layerCounts.restrooms).toBe(0);
+    // Layers publish as they land: venues are on the map before the failing
+    // restroom layer (retried once, 1s later) has settled.
+    expect(result.current.layerCounts.restrooms).toBeUndefined();
+    await waitFor(() => expect(result.current.layerCounts.restrooms).toBe(0), { timeout: 6000 });
+    expect(result.current.layerCounts.venues).toBe(4);
   }, 10000);
 
   /**
