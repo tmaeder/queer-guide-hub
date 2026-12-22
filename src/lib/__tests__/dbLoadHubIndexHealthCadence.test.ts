@@ -54,6 +54,7 @@ describe('99991797967057_review_inbox_cache_unlogged.sql', () => {
       'api_private.review_inbox_source_state',
       'api_private.review_inbox_dirty',
       'public.admin_review_queue_top',
+      'public.search_reindex_queue',
     ].map((t) => list.indexOf(`'${t}'`));
     expect(order.every((i) => i >= 0)).toBe(true);
     // source_top references source_state: an unlogged table may reference a

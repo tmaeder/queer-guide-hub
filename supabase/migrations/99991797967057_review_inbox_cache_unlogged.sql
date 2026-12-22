@@ -12,6 +12,11 @@
 -- source "never built", which the refresh always rebuilds, so a crash costs one
 -- rebuild instead of leaving stale state pointing at empty slices.
 --
+-- search_reindex_queue goes too (3.3M row writes; every entity write appends
+-- and the drain deletes). It is a work queue, not a cache: a crash empties it,
+-- and entities edited since the last drain keep their old search document
+-- until their next write. Accepted for the WAL saving.
+--
 -- Order matters: source_top references source_state, and an unlogged table may
 -- reference a logged one but not the other way round.
 --
@@ -28,7 +33,8 @@ begin
     'api_private.review_inbox_source_top',
     'api_private.review_inbox_source_state',
     'api_private.review_inbox_dirty',
-    'public.admin_review_queue_top'
+    'public.admin_review_queue_top',
+    'public.search_reindex_queue'
   ] loop
     if to_regclass(t) is null then
       raise notice '% absent; skipped', t;
@@ -61,7 +67,8 @@ begin
     to_regclass('api_private.review_inbox_source_top'),
     to_regclass('api_private.review_inbox_source_state'),
     to_regclass('api_private.review_inbox_dirty'),
-    to_regclass('public.admin_review_queue_top')
+    to_regclass('public.admin_review_queue_top'),
+    to_regclass('public.search_reindex_queue')
   ) and c.relpersistence <> 'u';
   if v_bad is not null then
     raise exception 'still logged: %', v_bad;
