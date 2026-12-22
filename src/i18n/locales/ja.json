@@ -5509,7 +5509,25 @@
       "empty": "まだ写真はありません。",
       "open": "写真を開く",
       "photoAlt": "メンバーの写真",
-      "preparing": "写真を準備中…"
+      "preparing": "写真を準備中…",
+      "hiddenByFilter": "コンテンツ設定により非表示",
+      "folders": {
+        "new": "新しいフォルダ",
+        "edit": "フォルダ設定",
+        "name": "名前",
+        "whoSees": "表示できる人",
+        "private": "自分と共有した相手のみ",
+        "friends": "友達",
+        "members": "すべてのメンバー",
+        "shareWith": "追加で公開する相手",
+        "usernamePlaceholder": "@ユーザー名",
+        "unlock": "公開する",
+        "revoke": "{{name}}のアクセスを取り消す",
+        "delete": "フォルダを削除",
+        "confirmDelete": "このフォルダと中の写真をすべて削除しますか？",
+        "unfiled": "写真",
+        "move": "フォルダへ移動"
+      }
     },
     "travelPrefs": {
       "interests": {

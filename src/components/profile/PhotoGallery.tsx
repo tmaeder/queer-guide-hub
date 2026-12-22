@@ -14,8 +14,29 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Upload, X, Edit3, Trash2, Camera, ImageIcon, ZoomIn } from '@/components/icons';
+import {
+  Plus,
+  Upload,
+  X,
+  Edit3,
+  Trash2,
+  Camera,
+  ImageIcon,
+  ZoomIn,
+  Folder,
+  FolderPlus,
+  Settings2,
+  Lock,
+  Users,
+} from '@/components/icons';
 import { useUserPhotos } from '@/hooks/useUserPhotos';
+import { usePhotoAlbums, type PhotoAlbum } from '@/hooks/usePhotoAlbums';
+import { ToggleChip } from '@/components/ui/ToggleChip';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { MemberPhotoImg } from '@/components/people/MemberPhotoImg';
+import { tagAvatarUrl } from '@/lib/avatarLabels';
+import type { SelfLabel } from '@/lib/atprotoModeration';
+import { PhotoFolderDialog } from './PhotoFolderDialog';
 import { MAX_SOURCE_BYTES, preparePhotoFile } from '@/lib/imageCrop';
 
 interface PhotoGalleryProps {
@@ -27,8 +48,29 @@ interface PhotoGalleryProps {
 
 export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalleryProps) {
   const { t } = useTranslation();
-  const { photos, isLoading, uploadPhoto, deletePhoto, updateCaption, getSignedPhotoUrl } =
-    useUserPhotos(userId);
+  const {
+    photos: allPhotos,
+    isLoading,
+    uploadPhoto,
+    deletePhoto,
+    updateCaption,
+    movePhoto,
+    getSignedPhotoUrl,
+  } = useUserPhotos(userId);
+  const { albums, createAlbum, updateAlbum, deleteAlbum } = usePhotoAlbums(userId);
+  // null = photos in no folder.
+  const [folderId, setFolderId] = useState<string | null>(null);
+  const [folderDialog, setFolderDialog] = useState<{ album?: PhotoAlbum } | null>(null);
+  const currentFolder = albums.find((a) => a.id === folderId);
+  // A folder that vanished (deleted, or access taken back) falls back to the
+  // unfiled photos instead of showing an empty grid.
+  const activeFolderId = currentFolder ? folderId : null;
+  // Memoised: `photos` drives the signed-URL effect, and a fresh array each
+  // render re-ran it (and its setState) forever.
+  const photos = useMemo(
+    () => allPhotos?.filter((p) => (p.album_id ?? null) === activeFolderId),
+    [allPhotos, activeFolderId],
+  );
   const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
@@ -138,7 +180,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     if (!selectedFile) return;
 
     try {
-      await uploadPhoto.mutateAsync({ file: selectedFile, caption });
+      await uploadPhoto.mutateAsync({ file: selectedFile, caption, albumId: activeFolderId });
       changeUploadOpen(false);
     } catch (error) {
       console.error('Upload error:', error);
@@ -182,7 +224,7 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
     );
   }
 
-  if (hideWhenEmpty && !isOwnProfile && !photos?.length) return null;
+  if (hideWhenEmpty && !isOwnProfile && !allPhotos?.length) return null;
 
   return (
     <Card>
@@ -196,96 +238,164 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
             {photos && photos.length > 0 && <Badge variant="secondary">{photos.length}</Badge>}
           </div>
           {isOwnProfile && (
-            <Dialog open={uploadOpen} onOpenChange={changeUploadOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="outline">
-                  <Plus className="h-4 w-4" />
-                  {t('settings.photos.add', { defaultValue: 'Add photo' })}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>
-                    {t('settings.photos.uploadTitle', { defaultValue: 'Upload Photo' })}
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="flex flex-col gap-4">
-                  <div>
-                    <Label htmlFor="photo-upload">
-                      {t('settings.photos.choose', { defaultValue: 'Choose Photo' })}
-                    </Label>
-                    <div className="mt-2">
-                      <Input
-                        id="photo-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileSelect}
-                        disabled={preparingPhoto || uploadPhoto.isPending}
-                      />
-                    </div>
-                  </div>
-
-                  {preparingPhoto && (
-                    <p role="status">
-                      {t('settings.photos.preparing', { defaultValue: 'Preparing photo…' })}
-                    </p>
-                  )}
-                  {fileError && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {fileError}
-                    </p>
-                  )}
-
-                  {selectedFile && (
-                    <div className="flex flex-col gap-4">
-                      <div className="relative">
-                        {previewUrl && (
-                          <img
-                            src={previewUrl}
-                            alt={t('settings.photos.previewAlt', { defaultValue: 'Preview' })}
-                            className="w-full h-48 object-cover rounded-element"
-                          />
-                        )}
-                      </div>
-
-                      <div>
-                        <Label htmlFor="caption">
-                          {t('settings.photos.caption', { defaultValue: 'Caption (optional)' })}
-                        </Label>
-                        <Textarea
-                          id="caption"
-                          value={caption}
-                          onChange={(e) => setCaption(e.target.value)}
-                          placeholder={t('settings.photos.captionPlaceholder', {
-                            defaultValue: 'Add a caption to your photo...',
-                          })}
-                          className="mt-1"
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setFolderDialog({})}>
+                <FolderPlus className="h-4 w-4" />
+                {t('settings.photos.folders.new', { defaultValue: 'New folder' })}
+              </Button>
+              <Dialog open={uploadOpen} onOpenChange={changeUploadOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    <Plus className="h-4 w-4" />
+                    {t('settings.photos.add', { defaultValue: 'Add photo' })}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>
+                      {t('settings.photos.uploadTitle', { defaultValue: 'Upload Photo' })}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="flex flex-col gap-4">
+                    <div>
+                      <Label htmlFor="photo-upload">
+                        {t('settings.photos.choose', { defaultValue: 'Choose Photo' })}
+                      </Label>
+                      <div className="mt-2">
+                        <Input
+                          id="photo-upload"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileSelect}
+                          disabled={preparingPhoto || uploadPhoto.isPending}
                         />
                       </div>
                     </div>
-                  )}
 
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => changeUploadOpen(false)}>
-                      {t('common.cancel', 'Cancel')}
-                    </Button>
-                    <Button
-                      onClick={handleUpload}
-                      disabled={preparingPhoto || !selectedFile || uploadPhoto.isPending}
-                    >
-                      {uploadPhoto.isPending ? (
-                        <TrackLoader size={16} className="mr-2" />
-                      ) : (
-                        <Upload className="w-4 h-4 mr-2" />
-                      )}
-                      {t('settings.photos.upload', { defaultValue: 'Upload' })}
-                    </Button>
+                    {preparingPhoto && (
+                      <p role="status">
+                        {t('settings.photos.preparing', { defaultValue: 'Preparing photo…' })}
+                      </p>
+                    )}
+                    {fileError && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {fileError}
+                      </p>
+                    )}
+
+                    {selectedFile && (
+                      <div className="flex flex-col gap-4">
+                        <div className="relative">
+                          {previewUrl && (
+                            <img
+                              src={previewUrl}
+                              alt={t('settings.photos.previewAlt', { defaultValue: 'Preview' })}
+                              className="w-full h-48 object-cover rounded-element"
+                            />
+                          )}
+                        </div>
+
+                        <div>
+                          <Label htmlFor="caption">
+                            {t('settings.photos.caption', { defaultValue: 'Caption (optional)' })}
+                          </Label>
+                          <Textarea
+                            id="caption"
+                            value={caption}
+                            onChange={(e) => setCaption(e.target.value)}
+                            placeholder={t('settings.photos.captionPlaceholder', {
+                              defaultValue: 'Add a caption to your photo...',
+                            })}
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" onClick={() => changeUploadOpen(false)}>
+                        {t('common.cancel', 'Cancel')}
+                      </Button>
+                      <Button
+                        onClick={handleUpload}
+                        disabled={preparingPhoto || !selectedFile || uploadPhoto.isPending}
+                      >
+                        {uploadPhoto.isPending ? (
+                          <TrackLoader size={16} className="mr-2" />
+                        ) : (
+                          <Upload className="w-4 h-4 mr-2" />
+                        )}
+                        {t('settings.photos.upload', { defaultValue: 'Upload' })}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            </div>
           )}
         </div>
+
+        {albums.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <ToggleChip pressed={activeFolderId === null} onPressedChange={() => setFolderId(null)}>
+              {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
+            </ToggleChip>
+            {albums.map((a) => (
+              <ToggleChip
+                key={a.id}
+                pressed={activeFolderId === a.id}
+                onPressedChange={() => setFolderId(a.id)}
+                icon={
+                  isOwnProfile && a.visibility !== 'members' ? (
+                    a.visibility === 'private' ? (
+                      <Lock className="h-3 w-3" aria-hidden />
+                    ) : (
+                      <Users className="h-3 w-3" aria-hidden />
+                    )
+                  ) : (
+                    <Folder className="h-3 w-3" aria-hidden />
+                  )
+                }
+              >
+                {a.name}
+              </ToggleChip>
+            ))}
+            {isOwnProfile && currentFolder && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setFolderDialog({ album: currentFolder })}
+              >
+                <Settings2 className="h-4 w-4" />
+                {t('settings.photos.folders.edit', { defaultValue: 'Folder settings' })}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {folderDialog && (
+          <PhotoFolderDialog
+            key={folderDialog.album?.id ?? 'new'}
+            open
+            onOpenChange={(open) => !open && setFolderDialog(null)}
+            album={folderDialog.album}
+            onSave={async (values) => {
+              if (folderDialog.album) {
+                await updateAlbum.mutateAsync({ id: folderDialog.album.id, ...values });
+              } else {
+                setFolderId(await createAlbum.mutateAsync(values));
+              }
+            }}
+            onDelete={
+              folderDialog.album
+                ? async () => {
+                    await deleteAlbum.mutateAsync(folderDialog.album!.id);
+                    setFolderId(null);
+                  }
+                : undefined
+            }
+          />
+        )}
 
         {!photos || photos.length === 0 ? (
           <div className="flex items-center gap-4 rounded-element bg-muted p-4">
@@ -318,13 +428,27 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                     }
                   }}
                 >
-                  <img
-                    src={signedUrls[photo.storage_path] || ''}
-                    alt={
-                      photo.caption || t('settings.photos.photoAlt', { defaultValue: 'User photo' })
-                    }
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                  />
+                  {signedUrls[photo.storage_path] && (
+                    <MemberPhotoImg
+                      // Carries the photo-check labels so each viewer's
+                      // content settings blur or hide it, like profile pictures.
+                      src={tagAvatarUrl(signedUrls[photo.storage_path], {
+                        labels: (photo.content_labels ?? []) as SelfLabel[],
+                      })}
+                      alt={
+                        photo.caption ||
+                        t('settings.photos.photoAlt', { defaultValue: 'User photo' })
+                      }
+                      className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                      fallback={
+                        <span className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-muted-foreground">
+                          {t('settings.photos.hiddenByFilter', {
+                            defaultValue: 'Hidden by your content settings',
+                          })}
+                        </span>
+                      }
+                    />
+                  )}
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                     <ZoomIn className="w-6 h-6 text-primary-foreground" />
                   </div>
@@ -370,6 +494,36 @@ export function PhotoGallery({ userId, isOwnProfile, hideWhenEmpty }: PhotoGalle
                       >
                         <Edit3 className="w-3 h-3" />
                       </Button>
+                      {albums.length > 0 && (
+                        <Select
+                          value={photo.album_id ?? 'none'}
+                          onValueChange={(v) =>
+                            movePhoto.mutate({
+                              photoId: photo.id,
+                              albumId: v === 'none' ? null : v,
+                            })
+                          }
+                        >
+                          <SelectTrigger
+                            className="h-8 w-8 justify-center p-0 [&>svg:last-child]:hidden"
+                            aria-label={t('settings.photos.folders.move', {
+                              defaultValue: 'Move to folder',
+                            })}
+                          >
+                            <Folder className="h-3 w-3" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">
+                              {t('settings.photos.folders.unfiled', { defaultValue: 'Photos' })}
+                            </SelectItem>
+                            {albums.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {a.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                       <Button
                         size="sm"
                         variant="destructive"
