@@ -5513,7 +5513,25 @@
       "empty": "Aucune photo pour l’instant.",
       "open": "Ouvrir la photo",
       "photoAlt": "Photo de membre",
-      "preparing": "Préparation de la photo…"
+      "preparing": "Préparation de la photo…",
+      "hiddenByFilter": "Masquée par vos réglages de contenu",
+      "folders": {
+        "new": "Nouveau dossier",
+        "edit": "Réglages du dossier",
+        "name": "Nom",
+        "whoSees": "Qui peut le voir",
+        "private": "Moi et les personnes avec qui je le partage",
+        "friends": "Ami·es",
+        "members": "Tous les membres",
+        "shareWith": "Débloquer aussi pour",
+        "usernamePlaceholder": "@pseudo",
+        "unlock": "Débloquer",
+        "revoke": "Retirer l'accès à {{name}}",
+        "delete": "Supprimer le dossier",
+        "confirmDelete": "Supprimer ce dossier et toutes ses photos ?",
+        "unfiled": "Photos",
+        "move": "Déplacer vers un dossier"
+      }
     },
     "travelPrefs": {
       "interests": {
