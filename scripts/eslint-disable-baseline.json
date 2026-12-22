@@ -1,5 +1,5 @@
 {
-  "total": 394,
+  "total": 392,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -520,9 +520,6 @@
     "src/hooks/useChatGPTConnection.ts": {
       "react-hooks/set-state-in-effect": 1
     },
-    "src/hooks/useCockpitRealtime.ts": {
-      "@ts-expect-error": 1
-    },
     "src/hooks/useCommunityScore.ts": {
       "react-hooks/set-state-in-effect": 1
     },
@@ -638,9 +635,6 @@
     "src/hooks/useReadingStreak.ts": {
       "react-hooks/exhaustive-deps": 1,
       "react-hooks/set-state-in-effect": 1
-    },
-    "src/hooks/useRealtimeNewsInserts.ts": {
-      "react-hooks/purity": 1
     },
     "src/hooks/useRecentActivity.ts": {
       "react-hooks/set-state-in-effect": 1

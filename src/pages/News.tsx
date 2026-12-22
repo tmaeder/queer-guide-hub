@@ -7,7 +7,6 @@ import { useNewsStories } from '@/hooks/useNewsStories';
 import { useEntityImageAssets } from '@/hooks/useEntityImageAssets';
 import { useMeta } from '@/hooks/useMeta';
 import { useEditorsPick } from '@/hooks/useEditorsPick';
-import { useRealtimeNewsInserts } from '@/hooks/useRealtimeNewsInserts';
 import type { Tables } from '@/integrations/supabase/types';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -23,7 +22,6 @@ import { StoryCollectionsBand } from '@/components/news/editorial/StoryCollectio
 import { WeekInReview } from '@/components/news/editorial/WeekInReview';
 import { ReaderRail } from '@/components/news/editorial/ReaderRail';
 import { useAuth } from '@/hooks/useAuth';
-import { NewStoriesPill } from '@/components/news/editorial/NewStoriesPill';
 import { DeferredSection } from '@/components/home/DeferredSection';
 import { PageContainer } from '@/components/layout/PageContainer';
 
@@ -52,13 +50,10 @@ export default function News() {
     error: frontError,
     refetch: refetchFront,
   } = useNewsFront(40);
-  const { count: newCount, reset: resetNewCount } = useRealtimeNewsInserts();
 
-  const handleRefreshNew = () => {
+  const handleRetry = () => {
     void refetchArticles();
     void refetchFront();
-    resetNewCount();
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const featured = frontArticles as unknown as Article[];
@@ -168,7 +163,6 @@ export default function News() {
         </nav>
 
         <div className="min-w-0">
-          <NewStoriesPill count={newCount} onRefresh={handleRefreshNew} />
           {(frontError || articlesError) && (
             <div
               role="alert"
@@ -180,7 +174,7 @@ export default function News() {
                   'Some news could not be loaded. Try again to refresh the feed.',
                 )}
               </p>
-              <Button variant="outline" onClick={handleRefreshNew}>
+              <Button variant="outline" onClick={handleRetry}>
                 {t('common.retry', 'Try again')}
               </Button>
             </div>
