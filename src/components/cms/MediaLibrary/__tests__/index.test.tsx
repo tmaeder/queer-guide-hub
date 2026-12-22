@@ -26,6 +26,7 @@ vi.mock('../MediaGrid', () => ({ MediaGrid: () => null }));
 vi.mock('../StorageBreakdown', () => ({ StorageBreakdown: () => null }));
 vi.mock('../DuplicateFinderPanel', () => ({ DuplicateFinderPanel: () => null }));
 vi.mock('../MediaUploadZone', () => ({ MediaUploadZone: () => null }));
+vi.mock('../QuickShareMediaFolder', () => ({ QuickShareMediaFolder: () => null }));
 
 import { MediaLibrary } from '../index';
 

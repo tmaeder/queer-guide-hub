@@ -37,6 +37,7 @@ import { MediaToolbar } from './MediaToolbar';
 import { MediaGrid } from './MediaGrid';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { MediaUploadZone } from './MediaUploadZone';
+import { QuickShareMediaFolder } from './QuickShareMediaFolder';
 import { DuplicateFinderPanel } from './DuplicateFinderPanel';
 import { StorageBreakdown } from './StorageBreakdown';
 
@@ -175,6 +176,7 @@ export function MediaLibrary() {
         }
         actions={
           <>
+            {tagFilter.length === 1 && <QuickShareMediaFolder key={tagFilter[0]} tag={tagFilter[0]} />}
             <Button variant="ghost" size="sm" asChild>
               <a href="/brand" target="_blank" rel="noopener noreferrer">
                 Brand guidelines

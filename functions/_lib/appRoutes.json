@@ -352,6 +352,7 @@
     "/settings/travel",
     "/settings/verification",
     "/share-target",
+    "/share/media-folder",
     "/share/redirect-report/:reportId",
     "/shop",
     "/shop/*",
