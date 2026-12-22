@@ -28,6 +28,10 @@ describe(MIGRATION, () => {
     expect(hub).toContain('seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null');
   });
 
+  it('refreshes entity popularity every 6 hours', () => {
+    expect(sql).toMatch(/cron_reschedule_logged\('refresh-entity-popularity', '23 \*\/6 \* \* \*'/);
+  });
+
   it('reschedules the health snapshot rotation through the logged helper', () => {
     expect(sql).toMatch(
       /cron_reschedule_logged\('health_signal_snapshot_refresh', '1-59\/6 \* \* \* \*'/,

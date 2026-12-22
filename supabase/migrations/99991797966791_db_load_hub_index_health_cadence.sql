@@ -16,6 +16,12 @@
 --    Every 6 minutes refreshes each of the 37 probes every ~3.7 hours, twice per
 --    window. The rotation picks the probe by 2-minute slot, so a 6-minute step
 --    advances 3 slots per run; 37 is prime, so every probe is still visited.
+--
+-- 3. refresh_entity_popularity refreshed mv_entity_popularity every 2 hours
+--    (20 s, a concurrent diff over 83k rows). Its only reader is
+--    get_recommendations, which uses the score as a ranking prior; venue, city
+--    and personality scores rarely change and event scores drift by days. Every
+--    6 hours is enough and costs a third.
 
 create index if not exists venues_hub_quality_slug_idx
   on public.venues (quality_score desc nulls last, slug) include (name)
@@ -27,6 +33,16 @@ begin
     perform public.cron_reschedule_logged('health_signal_snapshot_refresh', '1-59/6 * * * *', 'db_load_relief_2026_12');
   else
     raise notice 'health_signal_snapshot_refresh automation absent; nothing rescheduled';
+  end if;
+end
+$$;
+
+do $$
+begin
+  if exists (select 1 from public.admin_automations where slug = 'refresh_entity_popularity') then
+    perform public.cron_reschedule_logged('refresh-entity-popularity', '23 */6 * * *', 'db_load_relief_2026_12');
+  else
+    raise notice 'refresh_entity_popularity automation absent; nothing rescheduled';
   end if;
 end
 $$;
