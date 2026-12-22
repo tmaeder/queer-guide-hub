@@ -48,7 +48,7 @@ function queryStub(result: { data: unknown; error: unknown }) {
         // The venue fetch splits on is_featured; filter like PostgREST would.
         if (prop === 'eq')
           return (col: string, val: unknown) =>
-            col === 'is_featured' && Array.isArray(result.data)
+            (eqCalls.push([col, val]), col === 'is_featured') && Array.isArray(result.data)
               ? queryStub({
                   ...result,
                   data: result.data.filter(
@@ -63,8 +63,12 @@ function queryStub(result: { data: unknown; error: unknown }) {
   return proxy;
 }
 
+const eqCalls: [string, unknown][] = [];
+const session = { current: null as null | { user: { id: string } } };
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    auth: { getSession: async () => ({ data: { session: session.current } }) },
     from: (table: string) =>
       queryStub(table === 'venues' ? { data: VENUE_ROWS, error: null } : { data: [], error: null }),
     // Restrooms layer — simulate the get-refuge-restrooms edge function 500ing.
@@ -172,5 +176,36 @@ describe('useViewportPoints', () => {
         expect(f.properties.entity, `${f.properties.id} has no entity`).toBe('venue');
       }
     }, 10000);
+  });
+
+  describe('public-venue filter', () => {
+    const run = async () => {
+      eqCalls.length = 0;
+      // A fresh search term per run so the module-level feature cache misses.
+      const filters = { search: String(Math.random()) };
+      const { result } = renderHook(
+        () => useViewportPoints({ enabledLayers: ['venues'], filters }),
+        { wrapper },
+      );
+      result.current.onViewportChange(BBOX, 12);
+      await waitFor(() => expect(result.current.layerCounts.venues).toBeDefined(), {
+        timeout: 6000,
+      });
+      return eqCalls.filter(([c]) => c === 'safety_gated');
+    };
+
+    it('signed out: asks only for non-gated venues', async () => {
+      session.current = null;
+      expect(await run()).toEqual([
+        ['safety_gated', false],
+        ['safety_gated', false],
+      ]);
+    });
+
+    it('signed in: does not filter gated venues', async () => {
+      session.current = { user: { id: 'u1' } };
+      expect(await run()).toEqual([]);
+      session.current = null;
+    });
   });
 });
