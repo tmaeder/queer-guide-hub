@@ -13,7 +13,7 @@ create table public.venues(id uuid primary key,city text,country text check(coun
 create table public.organizations(id uuid primary key,city_id uuid,country_id uuid,safety_gated boolean);
 create table public.marketplace_brands(id uuid primary key,organization_id uuid);
 \ir ../../migrations/99991797885054_canonical_geonames_places.sql
-\ir ../../migrations/99991797921455_canonical_content_country_codes.sql
+\ir ../../migrations/99991797922855_canonical_content_country_codes.sql
 
 insert into public.geonames_places values
  (2657896,'Zürich','Zurich',array['Zuerich'],'CH','ZH',47.37,8.54,421878,'Zurich');
