@@ -178,7 +178,7 @@ export function notEvaluated(result) {
   if (!result || result.ok) return false
   if (result.status === NO_RESPONSE) return true
   if (isCloudflareOriginError(result.status)) return true
-  if (result.body?.includes('PGRST002')) return true
+  if (isSchemaCacheReload(result)) return true
   return Boolean(result.body?.includes('57014'))
 }
 
@@ -189,8 +189,113 @@ export function stallReason(result) {
   if (isCloudflareOriginError(result.status)) {
     return `Cloudflare could not reach the origin (HTTP ${result.status})`
   }
-  if (result.body?.includes('PGRST002')) return 'PostgREST could not reach Postgres (PGRST002)'
+  if (isSchemaCacheReload(result)) return 'PostgREST schema cache reloading (PGRST002)'
   return 'Postgres statement_timeout (57014)'
+}
+
+/**
+ * PostgREST's schema cache is being (re)loaded, so it answers every request
+ * with 503 PGRST002 until the load finishes.
+ *
+ * MEASURED 2026-12-19 from production PostgREST logs: every schema reload —
+ * triggered by any DDL, i.e. every migration applied to prod, many per day —
+ * took **38-52 seconds** (`Schema cache queried in 40924.3 milliseconds`, etc.;
+ * reloads at 09:10, 10:52, 12:19, 12:52, 13:23, 13:59, 14:32, 17:19-17:25 and
+ * 18:36 UTC that day). The gate scripts' one retry waited 30s, which lands
+ * INSIDE that window, so #6892 and #6904 went red the same afternoon for a
+ * reload rather than for anything in their diffs.
+ *
+ * RE-MEASURED 2026-12-22 (postgrest_logs, PGRST002 counted per 10 s): one
+ * reload served PGRST002 for ~50-60 s, starting ~30 s after the reload message;
+ * the query itself took 42.7-55.1 s (940 relations, 883 relationships, 2,302
+ * functions). A `db push` sends SEVERAL reload messages, and those reloads run
+ * back to back: 07:44:30-07:46:50 (~140 s), 11:47:40-11:49:50 (~130 s) and
+ * 07:54:40-07:57:40 (~180 s, with one ~30 s gap). Not every reload produces
+ * PGRST002 at all — 08:23 and 12:38 produced none.
+ *
+ * Status AND code are both required. PGRST002 is only ever sent with a 503, and
+ * requiring the status keeps a body that merely MENTIONS the code (an error
+ * message quoting it, say) from buying the longer schedule below.
+ */
+export function isSchemaCacheReload(result) {
+  return Boolean(
+    result && !result.ok && result.status === 503 && result.body?.includes('PGRST002'),
+  )
+}
+
+/**
+ * How long to wait before each retry, by cause. The schedule is chosen from the
+ * cause of the MOST RECENT failure, so a reload that clears into a 57014 does
+ * not keep the reload's budget.
+ *
+ * - Schema-cache reload: 15s, 30s, 45s, 60s, 60s — 210s of waiting in total.
+ *   90s covers ONE reload, but the back-to-back reloads a `db push` triggers
+ *   were measured at up to ~180s, so 90s would still have lost those. It stops
+ *   as soon as one attempt evaluates, so a single short reload costs 15-45s.
+ *   Backoff rather than one long sleep for the same reason.
+ * - Everything else that counts as not evaluated (transport stall, 57014,
+ *   Cloudflare 52x): ONE retry after 30s, unchanged. Those scripts deliberately
+ *   keep that at one — a retry that quietly succeeds is how a function creeps
+ *   back toward its ceiling unnoticed — and a reload is the one cause whose
+ *   duration is known and has nothing to do with the gate's own cost.
+ * - A real server answer: no retry at all. Never widen this.
+ */
+export const SCHEMA_RELOAD_RETRY_DELAYS_MS = Object.freeze([15_000, 30_000, 45_000, 60_000, 60_000])
+export const DEFAULT_RETRY_DELAYS_MS = Object.freeze([30_000])
+
+export function retryDelaysFor(result) {
+  if (!notEvaluated(result)) return []
+  return isSchemaCacheReload(result) ? SCHEMA_RELOAD_RETRY_DELAYS_MS : DEFAULT_RETRY_DELAYS_MS
+}
+
+const realSleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Run `attempt()` (which must return a callRpc-shaped result) and retry it while
+ * the result is a NON-EVALUATION, on the schedule `retryDelaysFor` picks.
+ *
+ * Returns the last result unchanged. It never converts a non-evaluation into a
+ * pass: if every retry is spent the caller still sees `notEvaluated(res)` true
+ * and must exit non-zero naming `stallReason(res)`. Any other failure returns
+ * after the FIRST attempt, so a genuine breach is never retried into silence.
+ *
+ * `sleep` and `log` are injectable so the behaviour is tested without waiting.
+ */
+export async function retryWhileNotEvaluated(
+  attempt,
+  { label = 'RPC', sleep = realSleep, log = (m) => console.warn(m) } = {},
+) {
+  let res = await attempt()
+  let retries = 0
+  while (notEvaluated(res)) {
+    const delays = retryDelaysFor(res)
+    if (retries >= delays.length) break
+    const wait = delays[retries]
+    log(
+      `⚠ ${label} did not evaluate — ${stallReason(res)}. ` +
+        `Retry ${retries + 1}/${delays.length} in ${wait / 1000}s.`,
+    )
+    await sleep(wait)
+    retries += 1
+    const t0 = Date.now()
+    res = await attempt()
+    log(
+      `⚠ ${label} retry ${retries} ${notEvaluated(res) ? 'did NOT evaluate' : res.ok ? 'SUCCEEDED' : 'answered with an error'} ` +
+        `after ${Date.now() - t0}ms.`,
+    )
+  }
+  return res
+}
+
+/**
+ * The one line a script prints when it gives up on a non-evaluation, so every
+ * adopter says the same thing and none of them can read as a breach or a pass.
+ */
+export function notEvaluatedMessage(label, result) {
+  return (
+    `✗ ${label} — not evaluated: ${stallReason(result)}. This check measured NOTHING; ` +
+    'it neither passed nor found a breach. Re-run once the database is answering.'
+  )
 }
 
 /**

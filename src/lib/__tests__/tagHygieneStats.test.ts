@@ -491,24 +491,31 @@ describe('the tag-hygiene gate survives a statement timeout', () => {
   // which covers BOTH non-evaluations and is tested behaviourally in
   // gateRpcNotEvaluated.test.ts — a source assertion cannot tell a live guard
   // from a dead one, which is the defect itself.
-  it('retries once on a non-evaluation instead of failing the PR', () => {
-    // Anchored on the RETRY, not just the call: naming the helper in a comment
-    // also matches a bare mention.
-    expect(SCRIPT).toMatch(/notEvaluated\(res\)[\s\S]{0,900}?await callStats\(\)/);
+  it('retries on a non-evaluation instead of failing the PR', () => {
+    // Anchored on the RETRY CALL, not just a name: naming the helper in a
+    // comment also matches a bare mention. The wait schedule itself is tested
+    // behaviourally in gateRpcNotEvaluated.test.ts.
+    expect(SCRIPT).toMatch(/const res = await retryWhileNotEvaluated\(attemptStats/);
+    expect(SCRIPT).toMatch(/const attemptStats = async \(\) =>[\s\S]{0,200}?await callStats\(\)/);
     // A hand-rolled body match is the shape that could not see the throw.
     expect(SCRIPT).not.toContain("body?.includes('57014')");
     // And the call must not be a bare fetch, or it throws before any of this.
     expect(SCRIPT).toMatch(/callRpc\(`\$\{BASE\}\/rest\/v1\/rpc\/tag_hygiene_stats`/);
   });
 
-  it('retries exactly once', () => {
+  it('calls the RPC from one place only, so every retry goes through the schedule', () => {
     // A retry that quietly succeeds is how a function creeps back toward the
-    // ceiling unnoticed. Two calls total: the first and one retry.
-    expect(SCRIPT.match(/await callStats\(\)/g) ?? []).toHaveLength(2);
+    // ceiling unnoticed; the per-cause budget lives in gate-rpc.mjs, and a
+    // second call site here would be an untracked one.
+    expect(SCRIPT.match(/await callStats\(\)/g) ?? []).toHaveLength(1);
   });
 
   it('still fails when the timeout persists', () => {
-    // The retry must not swallow a real failure.
+    // The retry must not swallow a real failure, and a non-evaluation that
+    // outlives its budget exits 1 naming the cause.
+    expect(SCRIPT).toMatch(
+      /if \(notEvaluated\(res\)\) \{[\s\S]{0,300}?notEvaluatedMessage[\s\S]{0,400}?process\.exit\(1\)/,
+    );
     expect(SCRIPT).toMatch(/if \(!res\.ok\) \{[\s\S]{0,200}?process\.exit\(1\)/);
   });
 
@@ -519,21 +526,15 @@ describe('the tag-hygiene gate survives a statement timeout', () => {
   // instance (5.3x headroom under the 8s ceiling) and 4.2-19.4 s under 76
   // backends. So the delay, not the retry, is what makes this gate report
   // hygiene instead of load.
-  it('waits before retrying, so the retry samples a DIFFERENT load window', () => {
-    // Anchored from the 57014 branch THROUGH an awaited timer and INTO the retry
-    // call. A delay declared at the top of the file and never awaited, or awaited
-    // after the retry, does not satisfy this.
+  it('waits through the SHARED schedule, not a local timer', () => {
+    // The delay is what makes the retry sample a different load window (#3996).
+    // It now lives in gate-rpc.mjs (`retryDelaysFor`), where it is tested by
+    // behaviour; a local timer here is the 30 s shape that landed inside the
+    // 38-52 s schema-cache reload window on #6892 / #6904.
+    expect(SCRIPT).not.toMatch(/^\s*await new Promise\([\s\S]{0,80}?setTimeout/m);
     expect(SCRIPT).toMatch(
-      /notEvaluated\(res\)[\s\S]{0,900}?await new Promise[\s\S]{0,200}?setTimeout\([\s\S]{0,300}?await callStats\(\)/,
+      /import \{[^}]*retryWhileNotEvaluated[^}]*\} from '\.\/lib\/gate-rpc\.mjs'/,
     );
-  });
-
-  it('delays long enough to outlast a spike, not a token pause', () => {
-    // A 100ms sleep would satisfy the structural assertion above while changing
-    // nothing: the window that broke #3996 was >9s wide.
-    const m = SCRIPT.match(/RETRY_DELAY_MS\s*=\s*([0-9_]+)/);
-    expect(m, 'RETRY_DELAY_MS must be a literal so its magnitude is reviewable').not.toBeNull();
-    expect(Number(m![1].replace(/_/g, ''))).toBeGreaterThanOrEqual(10_000);
   });
 });
 

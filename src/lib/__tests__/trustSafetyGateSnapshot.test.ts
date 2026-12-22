@@ -130,11 +130,14 @@ describe('check-trust-safety-gates.mjs reads the snapshot first', () => {
   const SNAP_THEN_LIVE =
     /\(await readGateSnapshot\(BASE, KEY, 'trust_safety_gate_status'\)\) \?\? \(await callGates\(\)\)/g;
 
-  it('on the first attempt AND on the delayed retry, falling back to the live call', () => {
-    expect(CODE.match(SNAP_THEN_LIVE) ?? []).toHaveLength(2);
+  it('on every attempt, including each delayed retry, falling back to the live call', () => {
+    // ONE snapshot-then-live expression, and it is the attempt the retry helper
+    // re-runs — so the first try and every retry read the snapshot first.
+    expect(CODE.match(SNAP_THEN_LIVE) ?? []).toHaveLength(1);
     expect(CODE).toMatch(
-      /let res = \(await readGateSnapshot\(BASE, KEY, 'trust_safety_gate_status'\)\)/,
+      /const attemptGates = async \(\) =>\s*\(await readGateSnapshot\(BASE, KEY, 'trust_safety_gate_status'\)\)/,
     );
+    expect(CODE).toMatch(/await retryWhileNotEvaluated\(attemptGates/);
   });
 
   it('never calls the function live without trying the snapshot first', () => {

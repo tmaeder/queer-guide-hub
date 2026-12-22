@@ -41,6 +41,7 @@ const ADOPTERS = [
   // The retry lives in callWithRetry(), whose single-call parameter is callOnce.
   { file: 'scripts/check-data-quality-gates.mjs', call: 'callOnce', rpc: 'release_gate_checks' },
   { file: 'scripts/check-tag-hygiene.mjs', call: 'callStats', rpc: 'tag_hygiene_stats' },
+  { file: 'scripts/check-definer-view-grants.mjs', call: 'rpc', rpc: '${name}' },
 ] as const;
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), 'utf8');
@@ -63,41 +64,45 @@ describe.each(ADOPTERS)('$file — non-evaluation retry', ({ file, call, rpc }) 
     expect(CODE).toMatch(/import \{[^}]*callRpc[^}]*\} from '\.\/lib\/gate-rpc\.mjs'/);
     // The RPC call itself must go through callRpc. A bare `fetch` on this path
     // is the defect: it throws, and the retry below can never see it.
-    expect(CODE).toMatch(new RegExp(`callRpc\\(\`\\$\\{BASE\\}/rest/v1/rpc/${rpc}\``));
-    expect(CODE).not.toMatch(new RegExp(`fetch\\(\`\\$\\{BASE\\}/rest/v1/rpc/${rpc}\``));
+    expect(CODE).toMatch(/from '\.\/lib\/gate-rpc\.mjs'/);
+    expect(CODE).toContain(`/rest/v1/rpc/${rpc}`);
+    expect(CODE).not.toMatch(/[^.\w]fetch\(/);
   });
 
   it('gates the retry on notEvaluated(), not on a hand-rolled body match', () => {
     // A local `body?.includes('57014')` is the shape that missed the throw.
     // Keeping the decision in one place is why the helper exists.
-    expect(CODE).toMatch(new RegExp(`if \\(notEvaluated\\(res\\)\\)`));
     expect(CODE).not.toContain("body?.includes('57014')");
+    expect(CODE).not.toContain("includes('PGRST002')");
   });
 
-  it('retries exactly once, and the retry is DELAYED', () => {
-    // #3996 measured this: an immediate retry puts both attempts inside the
-    // SAME contention window and both fail seconds apart. The 2026-10-14 stall
-    // lasted about nine minutes. Anchored from the branch THROUGH an awaited
-    // timer and INTO the second call, so dropping any link fails here.
-    expect(CODE).toMatch(
-      new RegExp(
-        `notEvaluated\\(res\\)[\\s\\S]{0,900}?await new Promise[\\s\\S]{0,200}?setTimeout\\([\\s\\S]{0,300}?await ${call}\\(\\)`,
-      ),
+  it('retries through the shared schedule, not a local timer', () => {
+    // Since 2026-12-22 the WAIT is per cause (`retryDelaysFor`): a PostgREST
+    // schema-cache reload, measured at 38-52 s after every migration, retries at
+    // 15/30/45 s; everything else keeps one 30 s retry. That schedule and its
+    // magnitudes are tested BEHAVIOURALLY in gateRpcNotEvaluated.test.ts. What
+    // matters here is that no adopter keeps its own 30 s timer, which is the
+    // exact shape that lost the reload window on #6892 and #6904.
+    expect(CODE).toMatch(/await retryWhileNotEvaluated\(/);
+    expect(CODE).not.toMatch(/setTimeout\(/);
+    expect(CODE).not.toMatch(/RETRY_DELAY_MS\s*=/);
+  });
+
+  it('calls the RPC from exactly ONE place, inside the retried attempt', () => {
+    // A second call site outside the helper would be an untracked retry.
+    expect(CODE.match(new RegExp(`await ${call}\\(`, 'g')) ?? []).toHaveLength(
+      call === 'rpc' ? 0 : 1,
     );
-    // Exactly two call sites: two retries would double the window silently.
-    expect(CODE.match(new RegExp(`await ${call}\\(\\)`, 'g')) ?? []).toHaveLength(2);
-  });
-
-  it('keeps the delay a reviewable literal of at least 10s', () => {
-    const m = CODE.match(/RETRY_DELAY_MS\s*=\s*([0-9_]+)/);
-    expect(m, 'RETRY_DELAY_MS must be a literal so its magnitude is reviewable').not.toBeNull();
-    expect(Number((m ? m[1] : '0').replace(/_/g, ''))).toBeGreaterThanOrEqual(10_000);
   });
 
   it('a non-evaluation still FAILS the check — it never becomes a pass', () => {
     // "We could not look" reading as "nothing found" is the vacuous green this
-    // repo keeps recording. The retry must not have softened that.
-    expect(CODE).toMatch(/if \(!res\.ok\) \{[\s\S]{0,400}?process\.exit\(1\)/);
+    // repo keeps recording. A retry budget that runs out must exit 1 NAMING the
+    // cause, so it reads as neither a breach nor a pass.
+    expect(CODE).toMatch(
+      /if \(notEvaluated\(res\)\) \{[\s\S]{0,300}?notEvaluatedMessage\([\s\S]{0,500}?process\.exit\(1\)/,
+    );
+    expect(CODE).toMatch(/if \(!res\.ok\) \{[\s\S]{0,600}?process\.exit\(1\)/);
   });
 
   it('prints the response body on failure, not just the status', () => {

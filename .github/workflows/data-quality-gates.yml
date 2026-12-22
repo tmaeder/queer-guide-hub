@@ -23,7 +23,13 @@ jobs:
   gates:
     name: Critical data-quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 15, not 10: a gate script now waits up to 210 s (15/30/45/60/60) through a
+    # PostgREST schema-cache reload, which follows every migration applied to prod
+    # and lasts ~55 s, or ~180 s when one push triggers several back to back
+    # (scripts/lib/gate-rpc.mjs). Each script gives up at its first RPC that never
+    # evaluates, so three retrying scripts fit; if prod stays unreachable they
+    # must still get to print WHY they did not evaluate rather than be killed.
+    timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
