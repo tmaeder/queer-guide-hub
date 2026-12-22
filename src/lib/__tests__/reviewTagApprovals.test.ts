@@ -166,3 +166,58 @@ it('reads authorized group rows once and preserves ordered evidence', async () =
     await db.close();
   }
 }, 30000);
+
+it('records rejected imports without rewriting unrelated tags, but keeps cleanup and evidence writes', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated;
+      create schema api_private; create schema auth;
+      create function auth.uid() returns uuid language sql as $$select md5('staff')::uuid$$;
+      create table tag_suggestions(id int, entity_id uuid, entity_type text, tag_id uuid, status text, reviewed_by uuid, metadata jsonb);
+      create table unified_tags(id uuid, slug text);
+      create table entity_tag_rules(tag_id uuid);
+      create table unified_tag_assignments(entity_id uuid, tag_id uuid, entity_type text);
+      create table venue_tag_assignments(venue_id uuid, tag_id uuid);
+      create table venues(id uuid, tags text[], enrichment_status jsonb);
+      create table organizations(like venues);
+      create table writes(id uuid);
+      create function track_write() returns trigger language plpgsql as $t$
+        begin insert into public.writes values(new.id); return new; end $t$;
+      create trigger track after update on venues for each row execute function track_write();
+      create trigger track after update on organizations for each row execute function track_write();
+      insert into unified_tags values(md5('tag')::uuid,'music');
+      insert into tag_suggestions select n,md5(n::text)::uuid,case when n in (2,5) then 'organization' else 'venue' end,
+        md5('tag')::uuid,'pending',null,'{"origin":"imported-tag"}' from generate_series(1,8)n;
+      insert into venues select entity_id,case when id=3 then array['keep','music'] else array['keep'] end,
+        case when id=6 then '{"tagging_v1":{"previous_tags":[],"evidence":{"music":{}}}}'::jsonb
+        else '{"tagging_v1":{"previous_tags":[]}}'::jsonb end from tag_suggestions where entity_type='venue';
+      insert into organizations select entity_id,array['keep'],'{"tagging_v1":{"previous_tags":[]}}' from tag_suggestions where entity_type='organization';
+      insert into venue_tag_assignments values(md5('4')::uuid,md5('tag')::uuid);
+      insert into unified_tag_assignments values(md5('5')::uuid,md5('tag')::uuid,'organization');
+    `);
+    await db.exec(migration('99991797977350_review_skip_absent_imported_tags'));
+    await db.exec(`
+      create trigger review_changed after update of status on tag_suggestions for each row execute function api_private.entity_tag_review_changed();
+      update tag_suggestions set status='rejected',reviewed_by=auth.uid() where id<=6;
+      update tag_suggestions set status='rejected' where id=7;
+      insert into entity_tag_rules values(md5('tag')::uuid);
+      update tag_suggestions set status='rejected',reviewed_by=auth.uid() where id=8;
+    `);
+    expect(
+      (await db.query("select count(*)::int n from tag_suggestions where status='rejected'")).rows,
+    ).toEqual([{ n: 8 }]);
+    expect(
+      (
+        await db.query<{ id: number }>(
+          'select s.id from tag_suggestions s join writes w on s.entity_id=w.id order by s.id',
+        )
+      ).rows.map((r) => r.id),
+    ).toEqual([3, 4, 5, 6, 7, 8]);
+    expect((await db.query("select tags from venues where id=md5('3')::uuid")).rows).toEqual([
+      { tags: ['keep'] },
+    ]);
+  } finally {
+    await db.close();
+  }
+}, 30000);
