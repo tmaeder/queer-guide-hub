@@ -98,20 +98,29 @@ describe('actual trust gate process uses evaluated current provenance policy', (
     expect(result.code).toBe(1);
     expect(result.stderr).toContain('CRITICAL gate(s) breached');
   });
+  it('uses a fresh snapshot whose latest refresh attempt failed (computed_at is the last success)', async () => {
+    const result = await run(legacy(2), { error: 'must not call live' }, 403, [
+      {
+        result: canonical(0),
+        computed_at: new Date().toISOString(),
+        last_error: '57014: fixture timeout',
+      },
+    ]);
+    expect(result.code).toBe(0);
+    expect(result.requests).not.toContain('/rest/v1/rpc/release_gate_checks');
+  });
   it.each([
     { computed_at: new Date(Date.now() - 120 * 60_000).toISOString(), last_error: null },
-    { computed_at: new Date().toISOString(), last_error: '57014: fixture timeout' },
-    { computed_at: new Date(Date.now() + 60_000).toISOString(), last_error: null },
-  ])(
-    'rejects stale, failed or future snapshots and evaluates the live result',
-    async (metadata) => {
-      const result = await run(legacy(0), canonical(3), 200, [
-        { result: canonical(0), ...metadata },
-      ]);
-      expect(result.code).toBe(1);
-      expect(result.requests).toContain('/rest/v1/rpc/release_gate_checks');
+    {
+      computed_at: new Date(Date.now() - 120 * 60_000).toISOString(),
+      last_error: '57014: fixture timeout',
     },
-  );
+    { computed_at: new Date(Date.now() + 60_000).toISOString(), last_error: null },
+  ])('rejects stale or future snapshots and evaluates the live result', async (metadata) => {
+    const result = await run(legacy(0), canonical(3), 200, [{ result: canonical(0), ...metadata }]);
+    expect(result.code).toBe(1);
+    expect(result.requests).toContain('/rest/v1/rpc/release_gate_checks');
+  });
   it('fails closed on a malformed count in an otherwise fresh snapshot', async () => {
     const result = await run(legacy(0), canonical(0), 200, [
       { result: canonical('0'), computed_at: new Date().toISOString(), last_error: null },
