@@ -85,7 +85,7 @@ export function KinkFilterGroup({ target, selected, onToggle }: KinkFilterGroupP
           />
         )}
         {affirmed && (
-          <LocalizedLink to="/kinks" className="text-13">
+          <LocalizedLink to="/tags/sex-relationships#kinks-features" className="text-13">
             {t('kinkFilters.browseAll', 'Browse all kinks & features')}
           </LocalizedLink>
         )}
