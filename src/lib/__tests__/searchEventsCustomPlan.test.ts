@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const sql = readFileSync(
   join(
     process.cwd(),
-    'supabase/migrations/99991798012213_search_events_custom_plan_and_cities_hub_idx.sql',
+    'supabase/migrations/99991798015805_search_events_custom_plan_and_cities_hub_idx.sql',
   ),
   'utf8',
 )
