@@ -56,7 +56,7 @@ function queryStub(result: { data: unknown; error: unknown }) {
                   ),
                 })
               : proxy;
-        return () => proxy;
+        return (...args: unknown[]) => (rangeCalls.push([String(prop), args[0]]), proxy);
       },
     },
   );
@@ -64,6 +64,7 @@ function queryStub(result: { data: unknown; error: unknown }) {
 }
 
 const eqCalls: [string, unknown][] = [];
+const rangeCalls: [string, unknown][] = [];
 const session = { current: null as null | { user: { id: string } } };
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -207,5 +208,19 @@ describe('useViewportPoints', () => {
       expect(await run()).toEqual([]);
       session.current = null;
     });
+  });
+
+  it('filters venues by the double-precision columns, which RLS can index', async () => {
+    rangeCalls.length = 0;
+    const filters = { search: String(Math.random()) };
+    const { result } = renderHook(() => useViewportPoints({ enabledLayers: ['venues'], filters }), {
+      wrapper,
+    });
+    result.current.onViewportChange(BBOX, 12);
+    await waitFor(() => expect(result.current.layerCounts.venues).toBeDefined(), { timeout: 6000 });
+    const ranged = rangeCalls.filter(([m]) => m === 'gte' || m === 'lte').map(([, c]) => c);
+    expect(ranged).toContain('lat_f');
+    expect(ranged).toContain('lng_f');
+    expect(ranged).not.toContain('latitude');
   });
 });
