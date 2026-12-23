@@ -11,6 +11,7 @@ base=(MIGRATIONS/'99991797885056_protect_gated_content_location.sql').read_text(
 metadata=base[base.index('create function api_private.strip_gated_location_metadata'):base.index('create function api_private.gated_location_snapshot')]
 redactor=(MIGRATIONS/'99991798050927_redact_gated_revision_payload_once.sql').read_text()
 patch=(MIGRATIONS/'99991798060001_protect_gated_location_audits.sql').read_text()
+patch+=(MIGRATIONS/'99991798062001_redact_history_on_gate_transition.sql').read_text()
 schema="""
 create schema api_private;
 create role anon;create role authenticated;create role service_role;
@@ -21,14 +22,24 @@ create table hotels(id uuid primary key,safety_gated boolean);
 create table content_revisions(source_table text,source_id uuid,before jsonb,after jsonb);
 create table entity_location_audit(id bigint,entity_table text,entity_id uuid,before_data jsonb,patch jsonb,source text);
 create table venue_coord_fixes(venue_id uuid,old_lat numeric,old_lng numeric,new_lat numeric,new_lng numeric,km_before numeric,mode text);
-insert into venues values(md5('public')::uuid,false,false),(md5('gated')::uuid,true,true);
+insert into venues values(md5('public')::uuid,false,false),(md5('gated')::uuid,true,false);
 insert into content_revisions values('venues',md5('public')::uuid,
  '{"address":"private","name":"keep","nested":{"longitude":1,"keep":2}}','{"latitude":1,"city_id":"keep"}');
 insert into entity_location_audit values(1,'venues',md5('public')::uuid,
  '{"address":"private","name":"keep"}','{"latitude":1,"timezone":"keep"}','keep');
 insert into venue_coord_fixes values(md5('public')::uuid,1,2,3,4,5,'keep');
+insert into entity_location_audit values(5,'venues',md5('gated')::uuid,
+ '{"address":"private","name":"keep"}','{"latitude":1,"timezone":"keep"}','keep');
 """
 checks="""
+update venues set gated_location_private=true where id=md5('gated')::uuid;
+do $$begin
+ if (select before_data->>'address' from entity_location_audit where id=5) is distinct from 'private'
+ then raise exception 'Privacy flag promotion unexpectedly rewrote unreviewed history';end if;
+end$$;
+update entity_location_audit set before_data=api_private.redact_gated_revision_payload(before_data),
+ patch=api_private.redact_gated_revision_payload(patch) where id=5;
+
 create trigger redact_gated_revision_location before insert or update of before,after on content_revisions for each row execute function api_private.redact_gated_content_revision();
 insert into hotels values(md5('hotel')::uuid,true);
 insert into content_revisions values('hotels',md5('hotel')::uuid,'{"address":"private","name":"keep","nested":{"keep":2}}','{"latitude":1,"city_id":"keep"}');
