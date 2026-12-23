@@ -60,6 +60,12 @@ export interface AgendaFeedConfig {
   page_param?: string
   /** jsonld_links: listing pages to walk at most (default 10). */
   max_list_pages?: number
+  /**
+   * jsonld_links: also read Events published in the listing page's own JSON-LD
+   * (a place page that embeds its programme). Detail links are still followed
+   * when they match link_pattern; the same event is kept once.
+   */
+  listing_events?: boolean
   /** llm_page: fetch through Browser Rendering (JS sites, bot walls). */
   render?: boolean
   /** llm_page: read the page through Firecrawl (bot-walled sites). */

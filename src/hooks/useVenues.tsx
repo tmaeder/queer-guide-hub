@@ -90,18 +90,19 @@ export async function fetchVenuesPage(
 
       const offset = typeof page === 'number' ? (page - 1) * pageSize : 0;
 
-      const { data, error: rpcErr } = await queryWithRetry(() =>
-        untypedRpc<
-          Array<{ venue: Venue; score: number; distance_m: number | null; total_count: number }>
-        >('rpc_venues_ranked', {
-          p_user_id: options.userId ?? null,
-          p_lat: filters?.userLocation?.latitude ?? null,
-          p_lng: filters?.userLocation?.longitude ?? null,
-          p_filters: rpcFilters,
-          p_sort: options.sort ?? 'relevance',
-          p_limit: pageSize,
-          p_offset: offset,
-        }),
+      const { data, error: rpcErr } = await queryWithRetry(
+        () =>
+          untypedRpc<
+            Array<{ venue: Venue; score: number; distance_m: number | null; total_count: number }>
+          >('rpc_venues_ranked', {
+            p_user_id: options.userId ?? null,
+            p_lat: filters?.userLocation?.latitude ?? null,
+            p_lng: filters?.userLocation?.longitude ?? null,
+            p_filters: rpcFilters,
+            p_sort: options.sort ?? 'relevance',
+            p_limit: pageSize,
+            p_offset: offset,
+          }),
         // The indexed fallback is cheaper than repeating a timed-out ranking.
         { maxRetries: 1 },
       );
@@ -124,7 +125,9 @@ export async function fetchVenuesPage(
 
   let query = supabase
     .from('venues')
-    .select('*', { count: 'exact' })
+    // Only a paged feed needs the total (for hasNextPage). An exact count over
+    // ~44k RLS-filtered rows costs seconds, so unpaged lists skip it.
+    .select('*', typeof page === 'number' ? { count: 'exact' } : undefined)
     .neq('data_source', 'refuge-restrooms')
     .neq('review_status', 'archived')
     .is('duplicate_of_id', null)
@@ -357,7 +360,9 @@ export function useVenuesFeed(request: VenuesFeedRequest | null) {
     queryFn: async () => {
       const { count } = await supabase
         .from('venues')
-        .select('id', { head: true, count: 'exact' })
+        // Only read as "is the module empty?"; an estimate is enough and an
+        // exact count over ~44k RLS-filtered rows timed out for anon.
+        .select('id', { head: true, count: 'estimated' })
         .neq('data_source', 'refuge-restrooms')
         .neq('review_status', 'archived')
         .is('duplicate_of_id', null)
