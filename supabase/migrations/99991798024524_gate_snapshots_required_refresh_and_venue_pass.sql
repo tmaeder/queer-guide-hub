@@ -309,7 +309,8 @@ begin
     raise exception 'P5 failed: gate_snapshots_refresh command changed';
   end if;
   if position('''event_quality_gate_checks''' in
-              pg_get_functiondef('public.refresh_stalest_gate_snapshot()'::regprocedure)) = 0 then
+              regexp_replace(pg_get_functiondef('public.refresh_stalest_gate_snapshot()'::regprocedure),
+                             '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P5 failed: the zero-argument refresh lost an RPC';
   end if;
 
