@@ -377,7 +377,9 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
           test checks against the route manifest. */}
       {slug === 'press' && <LinkToUs />}
 
-      {childPages.length > 0 && (
+      {slug === 'blog' && <BlogPostList posts={childPages} />}
+
+      {slug !== 'blog' && childPages.length > 0 && (
         <div className="mt-12">
           <h2 className="mb-4 font-display text-headline leading-tight">Related pages</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -398,6 +400,47 @@ export default function CMSRoutePage({ slug }: CMSRoutePageProps) {
         </div>
       )}
     </CmsArticle>
+  );
+}
+
+/** /blog lists its posts newest first. Posts are not fixed routes, so they
+ *  open through /p/:slug; the generic child cards link to /<slug>. */
+function BlogPostList({ posts }: { posts: CMSPage[] }) {
+  const sorted = [...posts].sort((a, b) =>
+    (b.published_at ?? '').localeCompare(a.published_at ?? ''),
+  );
+  if (sorted.length === 0) return <p className="mt-12 text-muted-foreground">No posts yet.</p>;
+  return (
+    <section className="mt-12" aria-labelledby="blog-posts">
+      <h2 id="blog-posts" className="mb-4 font-display text-headline leading-tight">
+        Posts
+      </h2>
+      <ul className="grid grid-cols-1 gap-4">
+        {sorted.map((post) => (
+          <li key={post.slug}>
+            <LocalizedLink
+              to={`/p/${post.slug}`}
+              className="card-lift block rounded-container bg-card p-6 text-inherit no-underline shadow-soft"
+            >
+              {post.published_at && (
+                <time
+                  dateTime={post.published_at}
+                  className="text-2xs font-bold uppercase tracking-label text-muted-foreground"
+                >
+                  {formatCmsDate(post.published_at)}
+                </time>
+              )}
+              <h3 className="mt-1 font-display text-headline leading-tight">{post.title}</h3>
+              {(post.excerpt || post.subtitle) && (
+                <p className="mt-2 text-13 leading-relaxed text-muted-foreground">
+                  {post.excerpt || post.subtitle}
+                </p>
+              )}
+            </LocalizedLink>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

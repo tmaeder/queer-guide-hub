@@ -55,7 +55,7 @@ export function useCMSPage(slug: string | null | undefined) {
           // body_html is here so a hub can say how long each child document
           // is — the legal hub prints a station count per policy. A hub has a
           // handful of children, so this is tens of KB, not a payload problem.
-          .select('slug, title, subtitle, excerpt, category, body_html')
+          .select('slug, title, subtitle, excerpt, category, body_html, page_type, published_at')
           .eq('parent_slug', slug as string)
           .eq('workflow_state', 'published')
           .order('title'),
