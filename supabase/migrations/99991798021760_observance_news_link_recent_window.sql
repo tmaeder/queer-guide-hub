@@ -33,6 +33,7 @@ declare
   b1 constant text := E'      and (p_since is null or n.published_at >= p_since or n.created_at >= p_since)\n  )\n  select c.*,';
   n int;
 begin
+  -- functiondef-assert-ok: anchor counts and the patched-marker checks must run on the same raw source that replace() rewrites and executes; stripping comments could make them disagree.
   select pg_get_functiondef('public.run_observance_news_link(text,timestamp with time zone)'::regprocedure) into v_src;
   if position('or n.created_at >= p_since' in v_src) > 0 then
     raise notice 'run_observance_news_link already patched; skipping';
