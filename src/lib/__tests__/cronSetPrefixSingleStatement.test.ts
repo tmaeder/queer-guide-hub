@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sql = readFileSync(
-  join(process.cwd(), 'supabase/migrations/99991798015360_cron_set_prefix_single_statement.sql'),
+  join(process.cwd(), 'supabase/migrations/99991798015806_cron_set_prefix_single_statement.sql'),
   'utf8',
 )
   .split('\n')
