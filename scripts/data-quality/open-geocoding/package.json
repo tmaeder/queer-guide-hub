@@ -1,0 +1,15 @@
+{
+  "name": "queer-guide-open-geocoding",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "2.0.1-r.2",
+    "tz-lookup": "6.1.25"
+  }
+}

@@ -1,0 +1,36 @@
+# Open data batch geocoding
+
+Scheduled GitHub Actions replaces retired Photon batch geocoding. DuckDB reads
+official Overture Addresses releases in one projected pass and joins target keys.
+No geocoder account, API key, public Nominatim or Photon endpoint is used.
+
+Run `npm ci --ignore-scripts` and `npm test` here. Set `SUPABASE_ACCESS_TOKEN`
+to a project-authorized Management API token. `node run.mjs` runs read-only;
+`--apply` writes the dry-run report before atomic, fingerprint-checked updates.
+`--limit 500` bounds selection; `SUPABASE_PROJECT_REF` overrides the default project.
+
+Only current public, nonduplicate, nongated records in low-risk locations with
+canonical city and country links qualify. Archived and past events stay out.
+Street, house number and country must match exactly after limited Unicode and
+street-suffix normalization. Existing postcode must agree; absent postcode needs
+a verified nearby city and matching locality. Separated same-address points,
+conflicting coordinates, unknown licenses and unparseable addresses remain held.
+Existing values are never overwritten. City centroids only provide context;
+coordinates always come from actual address points.
+
+Accepted source licenses: CC0-1.0, CC-BY-4.0, CC-BY-3.0 and ODC-PDDL-1.0.
+Applied audits preserve release, address ID, source dataset and license, plus
+[Overture attribution](https://docs.overturemaps.org/attribution/). Address IDs
+are release-specific, not stable GERS identifiers. Coverage varies by country.
+Same-release terminal decisions stay held until source fingerprint changes.
+
+Reports contain IDs, fingerprints, decisions and hashes only. Source addresses
+and points stay in memory; workflows never upload or cache them. Local `--input`
+supports private offline validation and cannot apply writes. `--points-output`
+writes a private diagnostic candidate file. Do not publish either file.
+
+Provider failures leave jobs untouched. HTTP retries are disabled; 403/429 never
+trigger alternate endpoints. Unknown database write outcomes stop processing:
+reconcile source, queue and audit before rerun. Database guards remain active;
+any change to an approved point rolls back the transaction. Legacy edge worker
+stays paused while this scheduled runner uses the existing fill-only function.
