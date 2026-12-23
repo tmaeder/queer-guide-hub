@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const sql = readFileSync(
-  'supabase/migrations/999917980035332_kink_legacy_tags_without_evidence.sql',
+  'supabase/migrations/99991798035332_kink_legacy_tags_without_evidence.sql',
   'utf8',
 ).replace(/^\s*--.*$/gm, '');
 
