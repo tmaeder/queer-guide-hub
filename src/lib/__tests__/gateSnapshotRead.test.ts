@@ -51,9 +51,19 @@ describe('readGateSnapshot', () => {
     expect(await readGateSnapshot('https://x', 'k', 'tag_hygiene_stats')).toBeNull();
   });
 
-  it('falls back to live if the latest refresh failed even when the stored result is fresh', async () => {
+  it('uses a fresh result even when the latest refresh attempt failed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const rows = [{ gate: 'g', severity: 'critical', failures: 0, detail: {} }];
+    stubFetch(200, [{ result: rows, computed_at: minutesAgo(4), last_error: '57014: timeout' }]);
+    const res = await readGateSnapshot('https://x', 'k', 'event_quality_gate_checks');
+    expect(res?.data).toEqual(rows);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('latest refresh failed'))).toBe(true);
+  });
+
+  it('still falls back to live when the failed snapshot is also older than the limit', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    stubFetch(200, [{ result: [], computed_at: minutesAgo(4), last_error: '57014: timeout' }]);
+    stubFetch(200, [{ result: [], computed_at: minutesAgo(91), last_error: '57014: timeout' }]);
     expect(await readGateSnapshot('https://x', 'k', 'event_quality_gate_checks')).toBeNull();
   });
 
