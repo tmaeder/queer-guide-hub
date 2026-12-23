@@ -240,8 +240,8 @@ Deno.test('quality rubric keys reproduce pipeline-quality-score branch selection
     ['news_article', null, 'news'],       [null, 'news_articles', 'news'],
     ['venue', null, 'generic'],
     ['event', null, 'generic'],
-    ['city', null, 'generic'],
-    ['country', null, 'generic'],
+    ['city', null, 'place'],
+    ['country', null, 'place'],
     ['queer_village', null, 'generic'],
   ]
   for (const [et, table, expected] of cases) {
