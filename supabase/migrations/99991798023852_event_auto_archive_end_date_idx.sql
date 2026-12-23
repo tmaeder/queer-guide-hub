@@ -42,8 +42,9 @@ declare
   b1 constant text := E'      limit 300  -- no order: batching needs none, and it kept the planner on events_pkey\n';
   n int;
 begin
+  -- functiondef-assert-ok: v_src stays raw because it is re-executed; the check below strips comments itself
   select pg_get_functiondef('api_private.run_event_date_lifecycle()'::regprocedure) into v_src;
-  if position('kept the planner on events_pkey' in v_src) > 0 then
+  if position('order by id limit 300' in regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise notice 'run_event_date_lifecycle already patched; skipping';
     return;
   end if;
@@ -75,8 +76,9 @@ begin
   if not exists (select 1 from pg_indexes where schemaname = 'public' and indexname = 'events_indexable_ended_idx') then
     raise exception 'events_indexable_ended_idx missing';
   end if;
-  if position('kept the planner on events_pkey'
-              in (select prosrc from pg_proc where oid = 'api_private.run_event_date_lifecycle()'::regprocedure)) = 0 then
+  if position('order by id limit 300'
+              in regexp_replace((select prosrc from pg_proc where oid = 'api_private.run_event_date_lifecycle()'::regprocedure),
+                                '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'run_event_date_lifecycle was not patched';
   end if;
   if exists (select 1 from cron.job where jobname = 'event_auto_archive' and command ~* '^\s*set\s') then

@@ -102,7 +102,7 @@ grant execute on function public.logo_platform_signals() to service_role;
 
 do $verify$
 begin
-  if position('logo_platform_domain_matches(k.host' in pg_get_functiondef('public.logo_platform_signals()'::regprocedure)) = 0 then
+  if position('logo_platform_domain_matches(k.host' in regexp_replace(pg_get_functiondef('public.logo_platform_signals()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'logo_platform_signals does not confirm pairs with logo_platform_domain_matches';
   end if;
   if has_function_privilege('anon', 'public.logo_platform_signals()', 'EXECUTE')

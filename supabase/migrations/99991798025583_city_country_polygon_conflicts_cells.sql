@@ -94,10 +94,10 @@ $patch$;
 
 do $verify$
 begin
-  if position('geo_boundary_cells' in pg_get_functiondef('public.city_country_polygon_conflicts(numeric)'::regprocedure)) = 0 then
+  if position('geo_boundary_cells' in regexp_replace(pg_get_functiondef('public.city_country_polygon_conflicts(numeric)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'city_country_polygon_conflicts does not read geo_boundary_cells';
   end if;
-  if position('query_canceled' in pg_get_functiondef('public.refresh_health_signal_snapshot(text)'::regprocedure)) = 0 then
+  if position('query_canceled' in regexp_replace(pg_get_functiondef('public.refresh_health_signal_snapshot(text)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'refresh_health_signal_snapshot does not catch query_canceled';
   end if;
   if has_function_privilege('anon', 'public.city_country_polygon_conflicts(numeric)', 'EXECUTE') then

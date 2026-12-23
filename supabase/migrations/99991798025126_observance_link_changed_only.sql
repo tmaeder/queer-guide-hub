@@ -69,7 +69,7 @@ $cmd$;
 
 do $verify$
 begin
-  if position('ev as materialized' in pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure)) = 0 then
+  if position('ev as materialized' in regexp_replace(pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_observance_link was not patched';
   end if;
   if exists (select 1 from cron.job where jobname = 'observance_link'
