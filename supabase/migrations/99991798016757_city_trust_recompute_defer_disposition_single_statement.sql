@@ -24,6 +24,7 @@ declare
   b2 constant text := E'                   LIMIT 5) t) < 5)\n      )\n    OFFSET 0) cand\n    CROSS JOIN LATERAL (SELECT c2.enrichment_status #>> \'{disposition,state}\' AS disp\n                          FROM public.cities c2 WHERE c2.id = cand.id) d\n   WHERE coalesce(d.disp, \'\') <> \'not_a_city\';\n  v_armed_n := cardinality(v_ids);';
   n int;
 begin
+  -- functiondef-assert-ok: anchor counts must run on the same raw source that replace() patches below; stripping comments could make the count disagree with the rewrite.
   select pg_get_functiondef('public.run_city_trust_recompute(boolean)'::regprocedure) into v_src;
   if position('CROSS JOIN LATERAL (SELECT c2.enrichment_status' in v_src) > 0 then
     raise notice 'run_city_trust_recompute already patched; skipping';
