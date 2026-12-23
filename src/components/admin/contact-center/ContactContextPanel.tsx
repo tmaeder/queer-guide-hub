@@ -33,7 +33,11 @@ export default function ContactContextPanel({
     ticket.source_type === 'contact' ? ticket.sender.split('<', 1)[0].trim() : '',
   );
   const [showAccount, setShowAccount] = useState(false);
-  const { context, content, link } = useContactContext(ticket.id, useDebounce(search, 300));
+  const [confirming, setConfirming] = useState<string>();
+  const { context, content, link, invitations, invite } = useContactContext(
+    ticket.id,
+    useDebounce(search, 300),
+  );
   const account = context.data?.account;
   type AccountRow = NonNullable<Parameters<typeof UserDetailSheet>[0]['user']>;
   const accountDetail = useQuery({
@@ -108,6 +112,140 @@ export default function ContactContextPanel({
             ))}
           </ul>
         </div>
+      )}
+      {ticket.status !== 'spam' && (
+        <section aria-label="Management invitations" className="space-y-2 text-13">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-semibold">Management invitations</h3>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={invitations.isFetching}
+              onClick={() => void invitations.refetch()}
+            >
+              Refresh
+            </Button>
+          </div>
+          {invitations.isPending ? (
+            <AdminTextSkeleton lines={2} />
+          ) : invitations.isError ? (
+            <p role="alert">Could not load invitations. Try refreshing.</p>
+          ) : !invitations.data?.length ? (
+            <p className="text-xs text-muted-foreground">
+              Link a venue or organization below to invite its listed email. It must match the
+              requester.
+            </p>
+          ) : (
+            invitations.data.map((item) => {
+              const key = [ticket.id, item.doc_id, item.email].join(':');
+              const pending = item.status === 'sent';
+              const date = item.delivered_at ?? item.sent_at;
+              return (
+                <div
+                  key={key}
+                  className="space-y-2 rounded-element border border-border-hairline p-4 break-words"
+                >
+                  <p className="font-medium">
+                    {item.title}
+                    {item.city && ' · ' + item.city}
+                  </p>
+                  {item.status ? (
+                    <>
+                      <p>{item.email}</p>
+                      <p>
+                        Email ·{' '}
+                        {item.delivery === 'accepted'
+                          ? 'Accepted by mail provider'
+                          : (item.delivery ?? 'Unknown')}
+                        {date && (
+                          <span className="block text-xs text-muted-foreground">
+                            {item.delivered_at ? 'Delivered' : 'Queued'}{' '}
+                            {new Date(date).toLocaleString()}
+                          </span>
+                        )}
+                      </p>
+                      <p>
+                        Invitation ·{' '}
+                        {pending
+                          ? 'Awaiting acceptance'
+                          : item.status === 'claimed'
+                            ? 'Accepted'
+                            : item.status}
+                        {item.responded_at && ' · ' + new Date(item.responded_at).toLocaleString()}
+                      </p>
+                      {pending && item.expires_at && (
+                        <p className="text-xs text-muted-foreground">
+                          Expires {new Date(item.expires_at).toLocaleString()}
+                        </p>
+                      )}
+                      {item.claim && <p>Management access · {item.claim}</p>}
+                      {onInsert && pending && item.delivery === 'delivered' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            onInsert(
+                              'To manage ' +
+                                item.title +
+                                ', open the separate invitation email and sign in or create a Queer Guide account. Select “Take over this listing”. Once verified, visit https://queer.guide/hub/listings and choose “Edit listing”, then “Save changes”.',
+                            )
+                          }
+                        >
+                          Insert instructions in reply
+                        </Button>
+                      )}
+                    </>
+                  ) : !item.can_send ? (
+                    <p className="text-xs text-muted-foreground">
+                      Unavailable. Check the listed email matches the requester and the listing is
+                      eligible for outreach.
+                    </p>
+                  ) : confirming === key ? (
+                    <>
+                      <p>
+                        Send a separate 30-day management invitation to{' '}
+                        <strong>{item.email}</strong>? Access requires verification.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          disabled={invite.isPending}
+                          onClick={() =>
+                            invite.mutate(item, { onSuccess: () => setConfirming(undefined) })
+                          }
+                        >
+                          {invite.isPending ? 'Sending…' : 'Confirm send'}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={invite.isPending}
+                          onClick={() => setConfirming(undefined)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={invite.isPending}
+                      onClick={() => setConfirming(key)}
+                    >
+                      Invite to manage
+                    </Button>
+                  )}
+                </div>
+              );
+            })
+          )}
+          {invite.isError && (
+            <p role="alert" className="text-destructive">
+              {invite.error.message}
+            </p>
+          )}
+        </section>
       )}
       <div>
         <h3 className="text-13 font-semibold">Content context</h3>
