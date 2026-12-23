@@ -529,7 +529,8 @@
     "cookiePreferences": "Cookie-Einstellungen",
     "navigation": "Fußzeilen-Navigation",
     "legalNav": "Über uns und Rechtliches",
-    "technical": "Technische Seiten"
+    "technical": "Technische Seiten",
+    "whatsNew": "Neuigkeiten"
   },
   "trips": {
     "title": "Meine Reisen",
