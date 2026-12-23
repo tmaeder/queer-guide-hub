@@ -80,4 +80,35 @@ describe('CMSRoutePage', () => {
       '/verein',
     );
   });
+  it('lists blog posts newest first and links them through /p/', () => {
+    const post = (slug: string, title: string, published_at: string) => ({
+      slug,
+      title,
+      subtitle: null,
+      page_type: 'blog_post',
+      published_at,
+    });
+    useCMSPageMock.mockReturnValue({
+      data: {
+        page: { slug: 'blog', title: "What's new", subtitle: null, body_html: '' },
+        parent: null,
+        children: [
+          post('older', 'Older post', '2026-11-01T00:00:00Z'),
+          post('newer', 'Newer post', '2026-12-23T00:00:00Z'),
+        ],
+        notFound: false,
+      },
+      isLoading: false,
+    });
+    render(
+      <MemoryRouter>
+        <CMSRoutePage slug="blog" />
+      </MemoryRouter>,
+    );
+    const links = screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/p/'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/p/newer', '/p/older']);
+    expect(screen.queryByText('Related pages')).not.toBeInTheDocument();
+  });
 });

@@ -592,6 +592,7 @@ export const USER_MODES: { value: UserMode; icon: NavIcon; labelKey: string }[] 
 export const LEGAL_META_ROUTES = [
   '/claim-or-register',
   '/about',
+  '/blog',
   '/accessibility',
   '/contact',
   '/donate',

@@ -798,7 +798,8 @@
     "cookiePreferences": "Cookie preferences",
     "navigation": "Footer navigation",
     "legalNav": "About and legal",
-    "technical": "Technical pages"
+    "technical": "Technical pages",
+    "whatsNew": "What's new"
   },
   "auth": {
     "welcome": "Welcome!",
