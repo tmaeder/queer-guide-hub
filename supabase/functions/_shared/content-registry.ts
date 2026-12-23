@@ -35,7 +35,7 @@ type ValidatorKey =
   | 'event' | 'generic'
 
 /** Which pipeline-quality-score rubric scores this type (bodies live there). */
-type QualityRubricKey = 'personality' | 'marketplace' | 'news' | 'generic'
+type QualityRubricKey = 'personality' | 'marketplace' | 'news' | 'place' | 'generic'
 
 type CommitConfig =
   /** Dedicated SQL batch RPC (was pipeline-commit's SIMPLE_COMMIT_TARGETS). */
@@ -124,7 +124,7 @@ export const CONTENT_REGISTRY: Record<ContentType, ContentTypeConfig> = {
     commit: { kind: 'simple', rpc: 'commit_city_staging_batch', idColumn: 'city_id' },
     socialColumn: 'social_links',
     validator: 'city',
-    qualityRubric: 'generic',
+    qualityRubric: 'place',
   },
   country: {
     type: 'country',
@@ -135,7 +135,7 @@ export const CONTENT_REGISTRY: Record<ContentType, ContentTypeConfig> = {
     commit: { kind: 'simple', rpc: 'commit_country_staging_batch', idColumn: 'country_id' },
     socialColumn: null,
     validator: 'country',
-    qualityRubric: 'generic',
+    qualityRubric: 'place',
   },
   // Canonical entity_type is 'news_article' (110k prod staging rows spell it
   // that way; guessEntityType has always emitted it for news_articles).
