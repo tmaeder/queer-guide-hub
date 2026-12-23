@@ -5,7 +5,7 @@
 -- pg_cron here (1.6, libpq mode) launches no other job: on 2026-12-21..23
 -- nothing started 06:31-06:33, then 89 jobs launched at 06:34:00 and a dozen
 -- failed with "job startup timeout", gate_snapshots_refresh among them
--- (see 99991798014162).
+-- (see 99991798017234).
 --
 -- It spent that time on venues_misplaced(NULL), called twice: a nearest-city
 -- search for every venue > 8 km from its city (~10k rows), once to pick
