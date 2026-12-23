@@ -73,6 +73,10 @@ begin
 end
 $patch$;
 
+-- The retraction and the sentinel scan most of catalogue_tag_checks; db push's
+-- default statement timeout cancelled the first deploy at statement 3.
+set statement_timeout = '15min';
+
 -- B. Retract the links already written. Candidates are kept: they are the
 --    record of what matched, and nothing renders them.
 with bad as materialized (
@@ -162,3 +166,5 @@ begin
   end if;
 end
 $verify$;
+
+reset statement_timeout;
