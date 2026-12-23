@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 - Search glossary terms and aliases when tagging media. Glossary admins can open media filtered to the current tag.
 
 ### Safety-gated locations
-- Redact precise gated locations from revision history when records change or historical cleanup runs.
+- Redact precise gated locations from revision history when records change or historical cleanup runs; compute metadata scrubbing once per payload.
 - Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
 
 ### Location import validation

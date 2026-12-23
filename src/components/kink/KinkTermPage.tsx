@@ -21,7 +21,7 @@ export function KinkTermPage({ term }: { term: KinkFilterTermRow }) {
         )}
         <p className="text-13 text-muted-foreground">
           {t('kinkTerm.signInForEntry', 'Sign in to read the full glossary entry.')}{' '}
-          <LocalizedLink to="/kinks">
+          <LocalizedLink to="/tags/sex-relationships#kinks-features">
             {t('kinkFilters.browseAll', 'Browse all kinks & features')}
           </LocalizedLink>
         </p>

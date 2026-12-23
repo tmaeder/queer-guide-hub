@@ -469,6 +469,11 @@
       "localized": false,
       "preserveQuery": false
     },
+    "/kinks": {
+      "to": "/tags/sex-relationships#kinks-features",
+      "localized": true,
+      "preserveQuery": true
+    },
     "/venues/guides": {
       "to": "/guides?entity=venue",
       "localized": true,

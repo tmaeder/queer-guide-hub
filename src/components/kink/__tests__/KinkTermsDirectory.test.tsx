@@ -38,25 +38,25 @@ vi.mock('@/hooks/useKinkFilterTerms', () => ({
   }),
 }));
 
-import KinkHub from '../KinkHub';
+import { KinkTermsDirectory } from '../KinkTermsDirectory';
 
-describe('KinkHub', () => {
+describe('KinkTermsDirectory', () => {
   beforeEach(() => {
     ageState.affirmed = false;
   });
 
   it('without 18+ lists only public terms and asks for confirmation', () => {
-    renderWithProviders(<KinkHub />);
+    renderWithProviders(<KinkTermsDirectory />);
     expect(screen.getByText('Sauna')).toBeInTheDocument();
     expect(screen.queryByText('Fisting')).not.toBeInTheDocument();
-    expect(screen.getByTestId('age-affirmation-modal')).toBeInTheDocument();
+    expect(screen.getByTestId('kink-filter-unlock')).toBeInTheDocument();
   });
 
   it('with 18+ lists kinks, each linking to its tag page', () => {
     ageState.affirmed = true;
-    renderWithProviders(<KinkHub />);
+    renderWithProviders(<KinkTermsDirectory />);
     expect(screen.getByText('Fisting')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Fisting' })).toHaveAttribute('href', '/tags/fisting');
-    expect(screen.queryByTestId('age-affirmation-modal')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('kink-filter-unlock')).not.toBeInTheDocument();
   });
 });
