@@ -137,7 +137,12 @@ export default function ContactContextPanel({
             </p>
           ) : (
             invitations.data.map((item) => {
-              const key = [ticket.id, item.doc_id, item.email].join(':');
+              const key = [ticket.id, item.doc_id, item.email, item.invitation_id].join(':');
+              const resend =
+                item.can_resend &&
+                !!item.invitation_id &&
+                (item.status === 'sent' || item.status === 'expired');
+              const duration = item.origin === 'self_service' ? '24 hours' : '30 days';
               const pending = item.status === 'sent';
               const date = item.delivered_at ?? item.sent_at;
               return (
@@ -149,7 +154,7 @@ export default function ContactContextPanel({
                     {item.title}
                     {item.city && ' · ' + item.city}
                   </p>
-                  {item.status ? (
+                  {item.status && (
                     <>
                       <p>{item.email}</p>
                       <p>
@@ -195,47 +200,64 @@ export default function ContactContextPanel({
                         </Button>
                       )}
                     </>
-                  ) : !item.can_send ? (
+                  )}
+                  {!item.status && !item.can_send && (
                     <p className="text-xs text-muted-foreground">
                       Unavailable. Check the listed email matches the requester and the listing is
                       eligible for outreach.
                     </p>
-                  ) : confirming === key ? (
-                    <>
-                      <p>
-                        Send a separate 30-day management invitation to{' '}
-                        <strong>{item.email}</strong>? Access requires verification.
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          disabled={invite.isPending}
-                          onClick={() =>
-                            invite.mutate(item, { onSuccess: () => setConfirming(undefined) })
-                          }
-                        >
-                          {invite.isPending ? 'Sending…' : 'Confirm send'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={invite.isPending}
-                          onClick={() => setConfirming(undefined)}
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={invite.isPending}
-                      onClick={() => setConfirming(key)}
-                    >
-                      Invite to manage
-                    </Button>
                   )}
+                  {(resend || (!item.status && item.can_send)) &&
+                    (confirming === key ? (
+                      <>
+                        <p>
+                          {resend
+                            ? 'Resend management invitation to'
+                            : 'Send a separate 30-day management invitation to'}{' '}
+                          <strong>{item.email}</strong>?{' '}
+                          {resend
+                            ? 'The previous link will stop working. The new link expires in ' +
+                              duration +
+                              '.'
+                            : 'Access requires verification.'}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            disabled={invite.isPending}
+                            onClick={() =>
+                              invite.mutate(item, { onSuccess: () => setConfirming(undefined) })
+                            }
+                          >
+                            {invite.isPending
+                              ? 'Sending…'
+                              : resend
+                                ? 'Confirm resend'
+                                : 'Confirm send'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={invite.isPending}
+                            onClick={() => setConfirming(undefined)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={invite.isPending}
+                        onClick={() => {
+                          invite.reset();
+                          setConfirming(key);
+                        }}
+                      >
+                        {resend ? 'Resend invitation' : 'Invite to manage'}
+                      </Button>
+                    ))}
                 </div>
               );
             })
