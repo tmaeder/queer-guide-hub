@@ -3,7 +3,7 @@ import { hashKey, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useLoadingTimedOut } from '@/hooks/useLoadingTimedOut';
-import { untypedFrom, untypedSupabase } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 
 type NewsArticle = Record<string, unknown>;
 type NewsSource = Record<string, unknown>;
@@ -87,7 +87,23 @@ export async function fetchNewsArticles(filters?: NewsFilters): Promise<NewsArti
 
     // city_ids / country_ids are uuid[] columns — use array overlap, not scalar eq/in
     if (filters?.cityIds && filters.cityIds.length > 0) {
-      queryBuilder = (queryBuilder as typeof queryBuilder).overlaps('city_ids', filters.cityIds);
+      // Under RLS the planner cannot use the city_ids GIN index (&& is not
+      // leakproof), so this filter seq-scanned ~70k articles: 3.2 s for Berlin,
+      // over the anon 3 s limit. The RPC returns the ids of the city's
+      // published, non-archived articles via the index; the row read below
+      // still goes through RLS.
+      const { data: idRows, error: idErr } = await untypedRpc<Array<{ id: string }>>(
+        'news_article_ids_for_cities',
+        { p_city_ids: filters.cityIds },
+      );
+      if (idErr) {
+        // Function not deployed yet (or failed): the old filter still works, slowly.
+        queryBuilder = (queryBuilder as typeof queryBuilder).overlaps('city_ids', filters.cityIds);
+      } else {
+        const ids = (idRows ?? []).map((r) => r.id);
+        if (ids.length === 0) return [];
+        queryBuilder = (queryBuilder as typeof queryBuilder).in('id', ids);
+      }
     }
     if (filters?.countryIds && filters.countryIds.length > 0) {
       queryBuilder = (queryBuilder as typeof queryBuilder).overlaps(
