@@ -244,6 +244,10 @@ verify_jwt = false
 [functions.pipeline-deduplicate]
 verify_jwt = false
 
+# Internal: dispatched by dispatch_city_ingestion_pilot() with x-internal-secret only.
+[functions.city-ingestion-pilot]
+verify_jwt = false
+
 [functions.pipeline-quality-score]
 verify_jwt = false
 
