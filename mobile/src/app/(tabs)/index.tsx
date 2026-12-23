@@ -155,7 +155,13 @@ export default function ExploreScreen() {
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
         <QuickExitButton />
         <View style={styles.topActions}>
-          <Button tone="secondary" label={t('search.title')} onPress={() => router.push('/search')} />
+          {/* testID: Android's launcher also has a "Search" bar, which E2E can hit during launch. */}
+          <Button
+            testID="explore-search"
+            tone="secondary"
+            label={t('search.title')}
+            onPress={() => router.push('/search')}
+          />
           <Button tone="primary" label={t('explore.nearMe')} onPress={nearMe} />
         </View>
       </SafeAreaView>
