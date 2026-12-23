@@ -8,9 +8,12 @@ import { TestProviders } from '@/test/test-utils';
  * the query on the request instead.
  */
 
-const { limitMock } = vi.hoisted(() => ({ limitMock: vi.fn() }));
+const { limitMock, rpcMock } = vi.hoisted(() => ({ limitMock: vi.fn(), rpcMock: vi.fn() }));
 
-vi.mock('@/integrations/supabase/untyped', () => ({ untypedFrom: vi.fn() }));
+vi.mock('@/integrations/supabase/untyped', () => ({
+  untypedFrom: vi.fn(),
+  untypedRpc: (...a: unknown[]) => rpcMock(...a),
+}));
 vi.mock('@/integrations/supabase/client', () => {
   const make = () => {
     const calls: Array<[string, unknown[]]> = [];
@@ -54,7 +57,35 @@ const hasEq = (calls: Array<[string, unknown[]]>, col: string, val: unknown) =>
   calls.some(([m, a]) => m === 'eq' && a[0] === col && a[1] === val);
 
 describe('useNewsArticlesFeed', () => {
-  beforeEach(() => limitMock.mockReset());
+  beforeEach(() => {
+    limitMock.mockReset();
+    rpcMock.mockReset();
+  });
+
+  // Under RLS, `city_ids &&` seq-scanned ~70k articles (3.2 s for Berlin).
+  it('reads city news by the ids the index RPC returns', async () => {
+    rpcMock.mockResolvedValue({ data: [{ id: 'a1' }, { id: 'a2' }], error: null });
+    limitMock.mockResolvedValue({ data: [], error: null });
+    renderHook(() => useNewsArticlesFeed(() => ({ cityIds: ['berlin'] })), {
+      wrapper: TestProviders,
+    });
+    await waitFor(() => expect(limitMock).toHaveBeenCalled());
+    expect(rpcMock).toHaveBeenCalledWith('news_article_ids_for_cities', { p_city_ids: ['berlin'] });
+    const calls = limitMock.mock.calls[0][0] as Array<[string, unknown[]]>;
+    expect(calls).toContainEqual(['in', ['id', ['a1', 'a2']]]);
+    expect(calls.some(([m, a]) => m === 'overlaps' && a[0] === 'city_ids')).toBe(false);
+  });
+
+  it('falls back to the city_ids filter when the RPC fails', async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { message: 'not found' } });
+    limitMock.mockResolvedValue({ data: [], error: null });
+    renderHook(() => useNewsArticlesFeed(() => ({ cityIds: ['berlin'] })), {
+      wrapper: TestProviders,
+    });
+    await waitFor(() => expect(limitMock).toHaveBeenCalled());
+    const calls = limitMock.mock.calls[0][0] as Array<[string, unknown[]]>;
+    expect(calls).toContainEqual(['overlaps', ['city_ids', ['berlin']]]);
+  });
 
   it('sends the initial (URL) filters on the first request', async () => {
     limitMock.mockResolvedValue({ data: [], error: null });
