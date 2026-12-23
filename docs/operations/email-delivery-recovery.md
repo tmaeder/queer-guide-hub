@@ -12,6 +12,14 @@ Terminal messages preserve their opaque identity/provider receipt after body ret
 
 `queer-guide-email-events` retries ingestion ten times before routing to `queer-guide-email-events-dlq`. An unconsumed DLQ defaults to four days of retention, so inspect promptly. Read depth and oldest age in Admin → Email → Operations or Cloudflare; database unmatched-event counts do not establish queue depth. Operations uses authenticated native queue metrics. Counts are best-effort snapshots; unavailable is not zero, and a positive backlog without a timestamp has unknown age. [Cloudflare DLQ documentation](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/).
 
+**Alert:** the nightly pipeline health check (`scripts/check-pipeline-health.mjs`, section "Email event dead-letter queue") fails when the DLQ holds any message, and warns when the backlog cannot be read. A failed scheduled run notifies the repository owner. Nothing replays the DLQ automatically.
+
+**Inspect:** Admin → Email → Operations shows depth and oldest age. To read message bodies, use `wrangler queues` or the Cloudflare dashboard; keep any copy out of Git and logs.
+
+**Discard** only after the events are preserved or shown to be unrecoverable (for example, a payload that fails authentication by design): purge the DLQ in the Cloudflare dashboard and record the count and reason in the incident notes.
+
+**Replay:**
+
 1. Restore receiver availability and authentication first. A 401/503 does not justify weakening verification.
 2. Preserve the native event identity, provider ID, recipient and occurrence time. Keep any forensic copy in an access-controlled incident location, never Git or public logs.
 3. Configure a recovery consumer on the DLQ using the same authenticated event-ingestion handler. This Worker's handler is queue-name-independent. Check current Wrangler `queues consumer add --help` and `remove --help` before operating. Preserve failed events for investigation before retention expires; do not purge them to clear an alert.
