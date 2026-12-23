@@ -16,7 +16,6 @@ const NOISY_PATTERNS = [
   /Loading chunk .* failed/i,
   /Failed to fetch dynamically imported module/i,
   /Lock was stolen by another request/i,
-  /cannot add `postgres_changes` callbacks/i,
 ];
 
 function isNoisy(message: string): boolean {
