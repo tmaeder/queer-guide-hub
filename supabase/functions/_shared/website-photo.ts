@@ -172,7 +172,8 @@ export async function personScore(bytes: Uint8Array): Promise<number | null> {
     const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/run/${DETECT_MODEL}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${CF_AI_TOKEN}`, 'Content-Type': 'application/octet-stream' },
-      body: bytes,
+      // A copy is an ArrayBuffer-backed view, which fetch accepts as a body.
+      body: new Uint8Array(bytes),
       signal: AbortSignal.timeout(30_000),
     })
     if (!res.ok) {
