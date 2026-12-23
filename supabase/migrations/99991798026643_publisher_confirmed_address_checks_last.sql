@@ -47,7 +47,7 @@ $patch$;
 
 do $verify$
 declare
-  v_def text := pg_get_functiondef('api_private.publisher_confirmed_event_address(uuid)'::regprocedure);
+  v_def text := regexp_replace(pg_get_functiondef('api_private.publisher_confirmed_event_address(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('when not coalesce(api_private.jev_venue_automation_allowed' in v_def) = 0
      or position('else not exists(select 1 from api_private.jev_venue_candidate_ids(e.id))' in v_def) = 0 then
