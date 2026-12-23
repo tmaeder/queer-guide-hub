@@ -66,7 +66,7 @@ update public.admin_automations
 
 do $verify$
 begin
-  if position('(entity_table=''events'')' in pg_get_functiondef('public.logo_quality_claim(text,integer)'::regprocedure)) = 0 then
+  if position('(entity_table=''events'')' in regexp_replace(pg_get_functiondef('public.logo_quality_claim(text,integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'logo_quality_claim: events not ordered last';
   end if;
   if exists (select 1 from public.admin_automations where slug = 'logo_quality_repair')
