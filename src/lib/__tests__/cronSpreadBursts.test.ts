@@ -1,5 +1,5 @@
 /**
- * 99991798040875: the fixed-time jobs of hours 06, 07 and 10 are spread off
+ * 999917980035331: the fixed-time jobs of hours 06, 07 and 10 are spread off
  * the quarter-hour bursts. These rules are what keeps the move safe: nothing
  * runs earlier than before, the jobs keep their order, and no two jobs that
  * shared a minute before are reordered.
@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 const SQL = readFileSync(
   resolve(
     __dirname,
-    '../../../supabase/migrations/99991798040875_cron_spread_quarter_hour_bursts.sql',
+    '../../../supabase/migrations/999917980035331_cron_spread_quarter_hour_bursts.sql',
   ),
   'utf8',
 );
