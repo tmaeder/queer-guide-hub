@@ -655,7 +655,11 @@
      token directly now rather than restating either number as a literal, so
      there is one source again.) */
   --header-pinned-h: 52px;
-  --header-pinned-bottom: calc(var(--island-inset) + var(--header-pinned-h));
+  /* The installed iOS app draws under the status bar (viewport-fit=cover +
+     black-translucent). Header.tsx adds this inset to its own `top`, so every
+     bar pinned beneath it has to add it too. 0px everywhere else. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-pinned-bottom: calc(var(--safe-top) + var(--island-inset) + var(--header-pinned-h));
 
   --sidebar-background: 0 0% 100%;
   --sidebar-foreground: 0 0% 6.7%;
@@ -1468,7 +1472,7 @@ h2:not(.font-sans),
   overflow: hidden;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  padding: calc(var(--island-inset) + var(--header-pinned-h) + 2rem) 1rem 2rem;
+  padding: calc(var(--header-pinned-bottom) + 2rem) 1rem 2rem;
 }
 
 /* Placeholder for the header island, at the real header's geometry. */
@@ -1477,7 +1481,7 @@ h2:not(.font-sans),
   )::before {
   content: '';
   position: absolute;
-  top: var(--island-inset);
+  top: calc(var(--safe-top) + var(--island-inset));
   left: 50%;
   transform: translateX(-50%);
   width: min(var(--container-page), 100% - 2 * var(--island-inset));
