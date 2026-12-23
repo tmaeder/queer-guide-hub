@@ -18,6 +18,13 @@ Deno.serve(async req => {
     if (auth instanceof Response) return auth
   }
   if (photonBatchPaused()) {
+    // Hold the worker lease while paused. kick_due_entity_location_worker() and
+    // the wake triggers only enqueue while the lease is free, so without this
+    // they saw ~10k due rows and woke a paused worker every 30 s (2,300 idle
+    // runs a day while PHOTON_MODE=retired). One paused run per 6 h remains.
+    const pausedUntil = new Date(Date.now() + 6 * 3600_000).toISOString()
+    const hold = await db.from('entity_location_worker_lease').update({ until_at: pausedUntil }).eq('id', true)
+    if (hold.error) console.warn(JSON.stringify({ event: 'entity_location_pause_hold_failed', error: hold.error.message }))
     console.info(JSON.stringify({ event: 'entity_location_batch_paused', reason: 'batch_provider_unavailable' }))
     return jsonResponse({ success: true, paused: true, reason: 'batch_provider_unavailable' }, 200, req)
   }
