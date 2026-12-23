@@ -4,11 +4,11 @@ returns jsonb
 language sql immutable strict
 set search_path=''
 as $$
-  select api_private.strip_gated_location_metadata(p_value - 'city_raw')
+  select api_private.strip_gated_location_metadata(p_value - array['city_raw','lat_f','lng_f'])
     || coalesce((
       select jsonb_object_agg(key,'null'::jsonb)
       from jsonb_each(p_value)
-      where key='city_raw'
+      where key in ('city_raw','lat_f','lng_f')
         or not (api_private.strip_gated_location_metadata(p_value) ? key)
     ),'{}'::jsonb);
 $$;

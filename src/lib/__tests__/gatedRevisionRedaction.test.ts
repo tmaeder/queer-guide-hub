@@ -12,7 +12,7 @@ describe('gated revision location redaction', () => {
     expect(migration).toMatch(/before insert or update of before,after on public\.content_revisions/i);
     expect(migration).toContain('new.before:=api_private.redact_gated_revision_payload(new.before)');
     expect(migration).toContain('new.after:=api_private.redact_gated_revision_payload(new.after)');
-    expect(migration).toContain("p_value - 'city_raw'");
+    expect(migration).toContain("p_value - array['city_raw','lat_f','lng_f']");
     expect(migration).toContain('api_private.strip_gated_location_metadata');
   });
 

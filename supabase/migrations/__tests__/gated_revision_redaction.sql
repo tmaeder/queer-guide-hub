@@ -11,7 +11,7 @@ begin
     (source_table,source_id,op,before,after,changed_fields,actor_kind)
   values
     ('venues',source,'U',
-     '{"safety_gated":true,"address":"private address","latitude":12.3,"longitude":45.6,
+     '{"safety_gated":true,"address":"private address","latitude":12.3,"longitude":45.6,"lat_f":12.3,"lng_f":45.6,
        "city_raw":"private imported location","name":"Kept name",
        "enrichment_status":{"location":{"street":"private street"},"note":"keep"}}',
      '{"address":null,"latitude":11.1,"longitude":44.4,"gated_location_private":true}',
@@ -20,6 +20,7 @@ begin
   select before,after into old_data,new_data from public.content_revisions where id=history;
   if old_data->'address' is distinct from 'null'::jsonb or old_data->'latitude' is distinct from 'null'::jsonb
     or old_data->'longitude' is distinct from 'null'::jsonb or old_data->'city_raw' is distinct from 'null'::jsonb
+    or old_data->'lat_f' is distinct from 'null'::jsonb or old_data->'lng_f' is distinct from 'null'::jsonb
     or old_data->>'name' is distinct from 'Kept name' or old_data#>>'{enrichment_status,note}' is distinct from 'keep'
     or old_data#>'{enrichment_status,location}' is not null
     or new_data->'latitude' is distinct from 'null'::jsonb or new_data->'longitude' is distinct from 'null'::jsonb then
