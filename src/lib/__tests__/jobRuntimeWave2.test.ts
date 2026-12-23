@@ -1,6 +1,7 @@
 /**
  * Event-driven wave 2 (docs/plans/event-driven-wave-1.md §6), run against PGlite:
- *   99991798031916  DM push: ids-only queue, event wake, send-time checks
+ *   99991798031916  DM push: event wake and send-time checks, on top of #7125
+ *                   (99991798027290 / 99991798027295, applied first)
  *   99991798031998  a gating flip hides the search row in the same transaction
  *
  * Both migrations patch live function bodies, so the bodies they patch are
@@ -19,60 +20,6 @@ const STUBS = readFileSync(resolve(__dirname, 'fixtures/jobRuntimeStubs.sql'), '
 const A = '00000000-0000-0000-0000-00000000000a'; // sender
 const B = '00000000-0000-0000-0000-00000000000b'; // recipient
 const C = '00000000-0000-0000-0000-0000000000c1'; // conversation
-
-// Production body of notify_on_direct_message() as of 2026-12-23.
-const NOTIFY_PROD = `
-CREATE OR REPLACE FUNCTION public.notify_on_direct_message()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_sender text;
-  v_preview text;
-BEGIN
-  UPDATE public.conversations
-     SET last_message_id = NEW.id,
-         last_message_at = NEW.created_at,
-         updated_at = now()
-   WHERE id = NEW.conversation_id;
-
-  IF COALESCE(NEW.message_type, 'text') = 'system' THEN
-    RETURN NEW;
-  END IF;
-
-  SELECT display_name INTO v_sender FROM public.profiles WHERE user_id = NEW.sender_id;
-  v_preview := CASE COALESCE(NEW.message_type, 'text')
-    WHEN 'image' THEN '📷 Photo'
-    ELSE CASE WHEN NEW.ciphertext IS NOT NULL THEN '🔒 New message'
-                     ELSE left(COALESCE(NEW.content, ''), 140) END
-  END;
-
-  INSERT INTO public.notifications (user_id, type, title, content, related_id)
-  SELECT cp.user_id, 'dm', COALESCE(v_sender, 'New message'), v_preview, NEW.conversation_id
-  FROM public.conversation_participants cp
-  WHERE cp.conversation_id = NEW.conversation_id
-    AND cp.user_id <> NEW.sender_id
-    AND COALESCE(cp.is_muted, false) = false
-  ON CONFLICT (user_id, related_id) WHERE type = 'dm'
-  DO UPDATE SET content = EXCLUDED.content;
-
-  -- Enqueue web push for the same recipients
-  INSERT INTO public.dm_push_queue (recipient_id, conversation_id, sender_name, preview)
-  SELECT cp.user_id, NEW.conversation_id,
-         CASE WHEN rp.privacy_settings->>'discreet_notifications' = 'true' THEN NULL
-              ELSE COALESCE(v_sender, 'New message') END,
-         CASE WHEN rp.privacy_settings->>'discreet_notifications' = 'true' THEN NULL
-              ELSE v_preview END
-  FROM public.conversation_participants cp
-  LEFT JOIN public.profiles rp ON rp.user_id = cp.user_id
-  WHERE cp.conversation_id = NEW.conversation_id
-    AND cp.user_id <> NEW.sender_id
-    AND COALESCE(cp.is_muted, false) = false;
-
-  RETURN NEW;
-END $function$;`;
 
 // Production body of search_documents_sync() before wave 1/2 patches.
 const SYNC_PROD = `
@@ -130,7 +77,8 @@ beforeAll(async () => {
     create table public.messages (id uuid primary key default gen_random_uuid(), conversation_id uuid, sender_id uuid,
       content text not null default '', message_type text default 'text', ciphertext text,
       created_at timestamptz default now(), deleted_at timestamptz, expires_at timestamptz);
-    create table public.notifications (user_id uuid, type text, title text, content text, related_id uuid);
+    create table public.notifications (user_id uuid, type text, title text, content text, action_url text,
+      related_id uuid, read boolean, created_at timestamptz, updated_at timestamptz);
     create unique index on public.notifications (user_id, related_id) where type = 'dm';
     create table public.dm_push_queue (id uuid primary key default gen_random_uuid(), recipient_id uuid not null,
       conversation_id uuid not null, sender_name text, preview text, queued_at timestamptz default now(),
@@ -151,13 +99,14 @@ beforeAll(async () => {
     `insert into public.conversation_participants (conversation_id, user_id) values ($1, $2), ($1, $3)`,
     [C, A, B],
   );
-  await db.exec(NOTIFY_PROD);
+  await db.exec(mig('99991798027290_dm_push_queue_message_id.sql'));
+  await db.exec(mig('99991798027295_dm_notify_trigger_ids_only.sql'));
   await db.exec(`create trigger trg_notify_on_direct_message after insert on public.messages
     for each row execute function public.notify_on_direct_message()`);
-  // A pre-existing row from before the change, with text in it.
+  // A pending row from before #7125: text, no message id.
   await db.query(
-    `insert into public.dm_push_queue (recipient_id, conversation_id, sender_name, preview, processed_at)
-     values ($1, $2, 'Sender', 'old secret', now())`,
+    `insert into public.dm_push_queue (recipient_id, conversation_id, sender_name, preview)
+     values ($1, $2, 'Sender', 'old secret')`,
     [B, C],
   );
   const dm = mig('99991798031916_dm_push_ids_only_event_wake.sql');
@@ -184,11 +133,10 @@ afterAll(async () => {
 });
 
 describe('DM push queue holds ids only', () => {
-  it('clears the name and text already in the queue', async () => {
+  it('a row from before #7125 (text, no message id) is not sent', async () => {
+    expect(await claim()).toEqual([]);
     expect(
-      await one(
-        `select count(*)::int n from public.dm_push_queue where sender_name is not null or preview is not null`,
-      ),
+      await one(`select count(*)::int n from public.dm_push_queue where processed_at is null`),
     ).toEqual({ n: 0 });
   });
 
@@ -311,12 +259,6 @@ describe('disable and re-enable', () => {
     expect(
       await one(`select count(*)::int n from public.dm_push_queue where processed_at is null`),
     ).toEqual({ n: 0 });
-  });
-
-  it('processed rows older than a day are deleted', async () => {
-    await db.query(`update public.dm_push_queue set processed_at = now() - interval '2 days'`);
-    await claim();
-    expect(await one(`select count(*)::int n from public.dm_push_queue`)).toEqual({ n: 0 });
   });
 });
 

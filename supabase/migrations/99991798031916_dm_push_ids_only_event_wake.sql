@@ -1,27 +1,20 @@
--- DM push: the queue holds ids only; the push is built and checked at send time,
--- and a new message wakes the sender job instead of waiting for the 5-minute cron.
+-- DM push: a new message wakes the sender job, and the send-time check also
+-- refuses blocked, already-read and stale pushes.
 --
--- notify_on_direct_message() wrote the sender's display name and the first 140
--- characters of the message into dm_push_queue, and nothing ever pruned it:
--- on 2026-12-23 it held 85 rows back to 2026-09-20, 14 with plaintext message
--- text. push-dispatcher re-checked only discreet mode at send time, not a block,
--- a mute or a deleted/expired message.
---
--- Now:
---   * the trigger writes (recipient_id, conversation_id, message_id) and NULL
---     name/preview, then enqueues one runtime job (dedupe key `dm_push`,
---     priority 5, one attempt) for push-dispatcher {"kind":"dm"}. A burst of
---     messages coalesces into the open job. Skipped while push_realtime is
---     disabled, so the kill switch still works.
---   * claim_dm_push_batch() builds the title/body from the live message and
---     profile when it claims, and sends nothing when: the message is deleted or
---     expired; the recipient left, muted, blocked or is blocked by the sender,
---     or has already read past the message; push is off or DND is on; or the
---     row is older than 1 hour (so a disabled-then-re-enabled dispatcher never
---     releases a backlog of stale pushes). Discreet recipients get NULL name
---     and preview, as before. The returned columns are unchanged, so the
---     dispatcher needs no change to stay correct.
---   * processed rows are deleted after 1 day; existing name/preview are cleared.
+-- 99991798027290..27299 (#7125) already made dm_push_queue ids-only, made
+-- claim_dm_push_batch() build the text from the live message, and added
+-- retention. This adds what that left open:
+--   * notify_on_direct_message() enqueues one runtime job (dedupe key
+--     `dm_push`, priority 5, one attempt) for push-dispatcher {"kind":"dm"}
+--     after it queues recipients, so a push goes out within the 30 s tick
+--     instead of the 5-minute cron. A burst coalesces into the open job.
+--     Skipped while push_realtime is disabled, so the kill switch still works.
+--   * claim_dm_push_batch() also sends nothing when the recipient blocked or
+--     is blocked by the sender, has already read past the message, is the
+--     sender, or when the row is older than 1 hour (a disabled-then-re-enabled
+--     dispatcher never releases a backlog of stale pushes). Rows without a
+--     message_id (from before #7125) are no longer sent. Discreet recipients
+--     still get NULL name and preview; the returned columns are unchanged.
 --
 -- At-most-once is unchanged: the claim commits processed_at before sending,
 -- and the job has max_attempts 1.
@@ -31,12 +24,7 @@
 -- push_realtime cron (every 5 minutes) remains the sweep for anything left.
 --
 -- Rollback: restore notify_on_direct_message and claim_dm_push_batch from
--- 99991796688741 / 20260620081327 (the new column is unused without them).
-
-alter table public.dm_push_queue add column if not exists message_id uuid;
-
-update public.dm_push_queue set sender_name = null, preview = null
- where sender_name is not null or preview is not null;
+-- 99991798027295 / 99991798027290, then drop job_enqueue_dm_push().
 
 create or replace function public.job_enqueue_dm_push()
 returns bigint
@@ -67,27 +55,16 @@ grant execute on function public.job_enqueue_dm_push() to service_role;
 do $patch$
 declare
   v_src text;
-  a1 constant text := $s$  INSERT INTO public.dm_push_queue (recipient_id, conversation_id, sender_name, preview)
-  SELECT cp.user_id, NEW.conversation_id,
-         CASE WHEN rp.privacy_settings->>'discreet_notifications' = 'true' THEN NULL
-              ELSE COALESCE(v_sender, 'New message') END,
-         CASE WHEN rp.privacy_settings->>'discreet_notifications' = 'true' THEN NULL
-              ELSE v_preview END
-  FROM public.conversation_participants cp
-  LEFT JOIN public.profiles rp ON rp.user_id = cp.user_id
-  WHERE cp.conversation_id = NEW.conversation_id
-    AND cp.user_id <> NEW.sender_id
-    AND COALESCE(cp.is_muted, false) = false;$s$;
-  b1 constant text := $s$  -- Ids only: claim_dm_push_batch() builds the text at send time.
-  INSERT INTO public.dm_push_queue (recipient_id, conversation_id, message_id)
-  SELECT cp.user_id, NEW.conversation_id, NEW.id
-  FROM public.conversation_participants cp
-  WHERE cp.conversation_id = NEW.conversation_id
-    AND cp.user_id <> NEW.sender_id
-    AND COALESCE(cp.is_muted, false) = false;
-  IF FOUND THEN
-    PERFORM public.job_enqueue_dm_push();
-  END IF;$s$;
+  a1 constant text := $s$    and rp.dm_push_enabled = true;
+
+  return new;$s$;
+  b1 constant text := $s$    and rp.dm_push_enabled = true;
+
+  if found then
+    perform public.job_enqueue_dm_push();
+  end if;
+
+  return new;$s$;
   n int;
 begin
   -- functiondef-assert-ok: anchor counts and the patched-marker check must run on the same raw source that replace() rewrites and executes; stripping comments could make them disagree.
@@ -109,8 +86,6 @@ security definer
 set search_path to 'public'
 as $function$
 begin
-  delete from public.dm_push_queue q where q.processed_at < now() - interval '1 day';
-
   return query
   with pending as (
     select q.* from public.dm_push_queue q
@@ -164,12 +139,6 @@ declare v_src text := (select prosrc from pg_proc where oid = 'public.notify_on_
 begin
   if position('public.job_enqueue_dm_push()' in v_src) = 0 then
     raise exception 'notify_on_direct_message was not patched';
-  end if;
-  if position('v_preview END' in v_src) > 0 then
-    raise exception 'notify_on_direct_message still writes the preview into dm_push_queue';
-  end if;
-  if exists (select 1 from public.dm_push_queue where sender_name is not null or preview is not null) then
-    raise exception 'dm_push_queue still holds sender names or previews';
   end if;
   if has_function_privilege('authenticated', 'public.claim_dm_push_batch()', 'execute')
      or has_function_privilege('anon', 'public.job_enqueue_dm_push()', 'execute') then
