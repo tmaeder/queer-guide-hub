@@ -83,7 +83,6 @@ const DIRECTORY_PAGES = new Set([
   'Guides',
   'HistoryTimeline',
   'Hotels',
-  'KinkHub',
   'Marketplace',
   'News',
   'NewsArchive',

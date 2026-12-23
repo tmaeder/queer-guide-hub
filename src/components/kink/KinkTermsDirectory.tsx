@@ -1,46 +1,38 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageContainer } from '@/components/layout/PageContainer';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { AgeAffirmationModal } from '@/components/age-gate/AgeAffirmationModal';
 import { TrackLoader } from '@/components/transit/TrackLoader';
-import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
+import { FilterChip } from '@/components/transit/FilterChip';
 import { useAgeAffirmation } from '@/hooks/useAgeAffirmation';
 import { useKinkFilterTerms, type KinkFilterTerm } from '@/hooks/useKinkFilterTerms';
-import { useMeta } from '@/hooks/useMeta';
 
 /**
- * /kinks — every kink & feature filter term with live counts, each linking to
- * its glossary page (/tags/:slug), which lists the parties and venues. Not
- * indexed. Without the 18+ confirmation only the public feature terms show.
+ * Every kink & feature filter term with live counts, each linking to its
+ * glossary page (/tags/:slug), which lists the parties and venues. Lives on
+ * /tags/sex-relationships (#kinks-features); /kinks redirects there.
+ * Without the 18+ confirmation only the public feature terms show, plus one
+ * button that opens the shared age dialog.
  */
-export default function KinkHub() {
+export function KinkTermsDirectory({ id }: { id?: string }) {
   const { t } = useTranslation();
-  const navigate = useLocalizedNavigate();
-  const { affirmed, checking } = useAgeAffirmation();
+  const { affirmed } = useAgeAffirmation();
   const { data: terms, isLoading } = useKinkFilterTerms();
-
-  useMeta({
-    title: t('kinkHub.title', 'Kinks & features'),
-    description: t(
-      'kinkHub.description',
-      'Parties, events and venues by feature (darkroom, sling, sauna) and by kink.',
-    ),
-    canonicalPath: '/kinks',
-    noIndex: true,
-  });
+  const [asking, setAsking] = useState(false);
 
   const visible = (terms ?? []).filter((term) => affirmed || term.public_without_18);
+  const hasLocked = !affirmed && (terms ?? []).some((term) => !term.public_without_18);
 
   const group = (g: KinkFilterTerm['term_group'], title: string) => {
     const items = visible.filter((term) => term.term_group === g);
     if (items.length === 0) return null;
     return (
-      <section className="flex flex-col gap-4">
-        <h2 className="font-display text-headline">{title}</h2>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col gap-4">
+        <h3 className="text-title font-bold">{title}</h3>
+        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((term) => (
-            <li key={term.slug} className="relative rounded-container bg-card p-4 shadow-soft">
-              <h3 className="text-title font-bold">{term.label}</h3>
+            <li key={term.slug} className="relative rounded-container bg-background p-4">
+              <p className="m-0 text-body font-bold">{term.label}</p>
               {term.short_description && (
                 <p className="mt-1 text-13 text-muted-foreground">{term.short_description}</p>
               )}
@@ -58,15 +50,25 @@ export default function KinkHub() {
             </li>
           ))}
         </ul>
-      </section>
+      </div>
     );
   };
 
   return (
-    <PageContainer data-testid="kink-hub" className="flex flex-col gap-8">
+    <section
+      id={id}
+      data-testid="kink-terms-directory"
+      aria-labelledby="kinks-features-heading"
+      className="scroll-mt-40 flex flex-col gap-6 rounded-panel bg-card p-4 md:p-8"
+    >
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-display">{t('kinkHub.title', 'Kinks & features')}</h1>
-        <p className="text-body-lg text-muted-foreground">
+        <h2
+          id="kinks-features-heading"
+          className="text-balance font-display text-headline leading-tight"
+        >
+          {t('kinkHub.title', 'Kinks & features')}
+        </h2>
+        <p className="max-w-reading text-body leading-relaxed text-muted-foreground">
           {t(
             'kinkHub.lead',
             'Find parties and venues by what they have and what happens there. Each term opens its glossary page with upcoming events and venues.',
@@ -81,7 +83,18 @@ export default function KinkHub() {
           {group('kink', t('kinkFilters.kinks', 'Kinks'))}
         </>
       )}
-      <AgeAffirmationModal active={!checking && !affirmed} onDecline={() => navigate('/events')} />
-    </PageContainer>
+      {hasLocked && (
+        <div>
+          <FilterChip
+            active={false}
+            aria-pressed={undefined}
+            data-testid="kink-filter-unlock"
+            onClick={() => setAsking(true)}
+            label={t('kinkFilters.unlock', 'Show kink & fetish filters (18+)')}
+          />
+        </div>
+      )}
+      <AgeAffirmationModal active={asking} onDecline={() => setAsking(false)} />
+    </section>
   );
 }

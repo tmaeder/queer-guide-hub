@@ -1,6 +1,9 @@
 vi.mock('@/components/knowledge/KnowledgeTopics', () => ({
   KnowledgeTopics: () => <p>Full topic directory</p>,
 }));
+vi.mock('@/components/kink/KinkTermsDirectory', () => ({
+  KinkTermsDirectory: () => <p>Kinks and features directory</p>,
+}));
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
@@ -82,7 +85,12 @@ describe('Sex & relationships knowledge section', () => {
       ['Kink & BDSM', 'bdsm-power-exchange'],
       ['Consent & safer sex', 'safer-sex'],
     ];
-    expect(within(topics).getAllByRole('link')).toHaveLength(7);
+    expect(within(topics).getAllByRole('link')).toHaveLength(8);
+    // The eighth stop is the kinks & features directory (formerly /kinks).
+    expect(within(topics).getByRole('link', { name: 'Kinks & features' })).toHaveAttribute(
+      'href',
+      '#kinks-features',
+    );
     for (const [title, slug] of categories) {
       const region = screen.getByRole('region', { name: title });
       const anchor = within(topics).getByRole('link', { name: title });
