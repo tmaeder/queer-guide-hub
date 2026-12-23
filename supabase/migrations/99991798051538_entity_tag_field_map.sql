@@ -214,6 +214,7 @@ $blk$;
     AND v_row->'event_type' IS NOT DISTINCT FROM v_old->'event_type'
     AND v_row->'accessibility_attributes' IS NOT DISTINCT FROM v_old->'accessibility_attributes' THEN RETURN NEW;$blk$;
 begin
+  -- functiondef-assert-ok: the idempotency check and the anchor counts must run on the same raw source that replace() rewrites and executes.
   v_src := pg_get_functiondef('api_private.entity_tags_before_write()'::regprocedure);
   if position('public.entity_tag_field_map' in v_src) > 0 then
     raise notice 'entity_tags_before_write already reads entity_tag_field_map';
@@ -408,7 +409,7 @@ as $$
     'map_unsafe_rows', (select count(*) from public.entity_tag_field_map m join public.unified_tags t on t.id = m.tag_id
        where m.enabled and (t.is_adult or t.is_sensitive or t.status <> 'active' or t.merged_into_id is not null)),
     'trigger_reads_map', position('public.entity_tag_field_map' in
-       pg_get_functiondef('api_private.entity_tags_before_write()'::regprocedure)) > 0,
+       regexp_replace(pg_get_functiondef('api_private.entity_tags_before_write()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0,
     'last_run', (select last_run from api_private.entity_tag_field_state where id),
     'last_run_at', (select last_run_at from api_private.entity_tag_field_state where id),
     'review_open', (select count(*) from public.tag_suggestions where source = 'entity-tag-rules-v1'
