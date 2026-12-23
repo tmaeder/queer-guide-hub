@@ -7035,6 +7035,35 @@ console.log('Email event dead-letter queue')
   }
 }
 
+// Logos and photos (99991798063358). Coverage is advisory; a logo queue with
+// pending venue/organization jobs and nothing finished in 24 hours means the
+// worker stopped, which reads exactly like "nothing left to do" without this.
+// The probe is too slow for PostgREST and is normally read from a snapshot.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/media_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!res.ok) {
+    console.warn(`⚠ media_coverage_signals → HTTP ${res.status} — logo/photo coverage not measured this run`)
+  } else {
+    const m = (await res.json()) ?? {}
+    const pct = (part, whole) => (whole ? `${Math.round((100 * part) / whole)}%` : 'n/a')
+    const v = m.venues ?? {}, o = m.organizations ?? {}, e = m.events_upcoming ?? {}
+    console.log(`· media coverage: venues logo ${pct(v.with_logo, v.live)} photo ${pct(v.with_photo, v.live)}; organizations logo ${pct(o.with_logo, o.live)} photo ${pct(o.with_photo, o.live)}; upcoming events photo ${pct(e.with_photo, e.live)}; logo review backlog ${m.logo_jobs_review ?? '?'}`)
+    if (m.probe_ok !== true || !('logo_jobs_pending' in m)) {
+      console.error('✗ media_coverage_signals did not report probe_ok/logo_jobs_pending — the probe is broken')
+      FAILED = true
+    } else if (Number(m.logo_jobs_pending) > 0 && Number(m.logo_jobs_finished_24h ?? 0) === 0) {
+      console.error(`✗ ${m.logo_jobs_pending} venue/organization logo job(s) pending and none finished in 24 h — logo-quality-repair has stopped`)
+      FAILED = true
+    } else {
+      console.log(`✓ logo queue draining (${m.logo_jobs_pending} pending, ${m.logo_jobs_finished_24h} finished in 24 h)`)
+    }
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)
