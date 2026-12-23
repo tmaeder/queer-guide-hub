@@ -38,6 +38,15 @@ exactly one client wins a race; the loser reloads.
 - `notify_on_direct_message` previews encrypted rows as "🔒 New message". Before
   this change, 140 characters of every DM went to `notifications`,
   `dm_push_queue` and from there to push providers.
+- Since 99991798027290–99991798027299 neither table stores message text.
+  `dm_push_queue` holds recipient, conversation and message ids (`message_id`
+  cascades when the message is deleted or expires). `claim_dm_push_batch()`
+  builds the push text at send time and drops the push if the recipient turned
+  push off, is in do-not-disturb, muted or left the conversation, or the
+  message is gone; discreet recipients get no name and no text. DM rows in
+  `notifications` say "New message". `purge_expired_messages()` deletes
+  processed queue rows after 24 h and unprocessed rows after 7 days. Rollback
+  bodies: `docs/architecture/dm-push-rollback.sql`.
 - RPCs check that the caller is a participant, that the wrapping device is the
   caller's own, and that every recipient device belongs to a participant.
 
