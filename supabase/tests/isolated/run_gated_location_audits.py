@@ -10,7 +10,7 @@ MIGRATIONS=ROOT/'supabase/migrations'
 base=(MIGRATIONS/'99991797885056_protect_gated_content_location.sql').read_text()
 metadata=base[base.index('create function api_private.strip_gated_location_metadata'):base.index('create function api_private.gated_location_snapshot')]
 redactor=(MIGRATIONS/'99991798050927_redact_gated_revision_payload_once.sql').read_text()
-patch=(MIGRATIONS/'99991798054001_protect_gated_location_audits.sql').read_text()
+patch=(MIGRATIONS/'99991798060001_protect_gated_location_audits.sql').read_text()
 schema="""
 create schema api_private;
 create role anon;create role authenticated;create role service_role;
