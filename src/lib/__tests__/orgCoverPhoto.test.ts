@@ -91,7 +91,9 @@ describe('org-imagery work list', () => {
   it('the function re-applies the filters to a slug call and checks pixels for people', () => {
     expect(fn).toContain(".eq('safety_gated', false)");
     expect(fn).toContain(".eq('status', 'active')");
-    expect(fn).toMatch(/persons === null\) \{\s+fail\(/);
+    // An unavailable people check is a failure, never a refusal or a pass.
+    expect(fn).toMatch(/persons === null\) \{ unavailable = true/);
+    expect(fn).toMatch(/if \(unavailable\) \{\s+fail\(o, 'people_check_unavailable'/);
     expect(fn).toContain('persons >= PERSON_MIN_SCORE');
     expect(fn).toContain("entity_type: 'organization'");
   });
