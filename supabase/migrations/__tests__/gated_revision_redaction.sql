@@ -6,6 +6,7 @@ declare
   history uuid;
   old_data jsonb;
   new_data jsonb;
+  wide_data jsonb;
 begin
   insert into public.content_revisions
     (source_table,source_id,op,before,after,changed_fields,actor_kind)
@@ -44,6 +45,16 @@ begin
   select before,after into old_data,new_data from public.content_revisions where id=history;
   if old_data->>'address' is distinct from 'public address' or new_data->>'address' is distinct from 'public edit' then
     raise exception 'Ungated history was redacted';
+  end if;
+  select jsonb_object_agg('key_'||i,i)||'{"address":"private","city_raw":"private","lat_f":12.3}'
+    into wide_data from generate_series(1,1000) i;
+  old_data:=api_private.redact_gated_revision_payload(wide_data);
+  if old_data->'address' is distinct from 'null'::jsonb
+    or old_data->'city_raw' is distinct from 'null'::jsonb
+    or old_data->'lat_f' is distinct from 'null'::jsonb
+    or old_data->'key_1000' is distinct from '1000'::jsonb
+    or api_private.redact_gated_revision_payload(old_data) is distinct from old_data then
+    raise exception 'Wide audit redaction lost unrelated data or was not idempotent';
   end if;
 end;
 $test$;
