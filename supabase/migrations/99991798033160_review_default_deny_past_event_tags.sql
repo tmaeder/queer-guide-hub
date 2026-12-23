@@ -43,8 +43,9 @@ reset lock_timeout;
 
 do $verify$
 begin
-  if position('Tag proposals on events that are over' in
-       pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure)) = 0 then
+  -- Check a code token, not the comment above the block (a comment-only match proves nothing).
+  if position('e.status=''completed'' or e.duplicate_of_id is not null' in
+       regexp_replace(pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_review_default_deny: past-event tag block missing';
   end if;
 end $verify$;

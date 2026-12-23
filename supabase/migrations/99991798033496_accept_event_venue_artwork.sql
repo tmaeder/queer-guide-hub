@@ -100,9 +100,9 @@ from accepted a where q.event_id = a.event_id;
 do $verify$
 begin
   if position('event_artwork_is_single_place' in
-       pg_get_functiondef('public.event_quality_findings(uuid)'::regprocedure)) = 0
+       regexp_replace(pg_get_functiondef('public.event_quality_findings(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
      or position('auto_accepted_single_place_artwork' in
-       pg_get_functiondef('api_private.run_event_quality_scan(integer,text,boolean)'::regprocedure)) = 0 then
+       regexp_replace(pg_get_functiondef('api_private.run_event_quality_scan(integer,text,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'event artwork single-place gate not installed';
   end if;
 end $verify$;
