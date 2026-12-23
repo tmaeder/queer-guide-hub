@@ -152,7 +152,7 @@ begin
               and command is distinct from 'SELECT public.run_venue_coord_snap();') then
     raise exception 'P1 failed: cron.job command not updated';
   end if;
-  if position('venues_misplaced' in pg_get_functiondef('public.run_venue_coord_snap()'::regprocedure)) > 0 then
+  if position('venues_misplaced' in regexp_replace(pg_get_functiondef('public.run_venue_coord_snap()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'P2 failed: run_venue_coord_snap still scans venues_misplaced';
   end if;
 end
