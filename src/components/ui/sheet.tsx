@@ -111,11 +111,13 @@ interface SheetContentProps extends React.HTMLAttributes<HTMLDivElement> {
   side?: SheetSide;
 }
 
+// Edges, not padding: many callers pass their own `p-*`, which would drop a
+// safe-area padding and put the close button back under the iOS status bar.
 const sideClasses: Record<SheetSide, string> = {
-  right: 'inset-y-0 right-0 h-full w-full sm:w-[400px]',
-  left: 'inset-y-0 left-0 h-full w-full sm:w-[400px]',
-  top: 'inset-x-0 top-0 w-full',
-  bottom: 'inset-x-0 bottom-0 w-full',
+  right: 'bottom-0 right-0 top-[var(--safe-top)] w-full sm:w-[400px]',
+  left: 'bottom-0 left-0 top-[var(--safe-top)] w-full sm:w-[400px]',
+  top: 'inset-x-0 top-[var(--safe-top)] w-full',
+  bottom: 'inset-x-0 bottom-0 max-h-[calc(100dvh-var(--safe-top)-1rem)] w-full',
 };
 
 const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
