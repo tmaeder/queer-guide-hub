@@ -315,7 +315,7 @@ export function notEvaluatedMessage(label, result) {
  * cron degrades to the old live behaviour, not to a pass.
  */
 // gate_snapshots_refresh refreshes each RPC hourly and retries a missed run
-// 15 min later (99991798012330), so a snapshot peaks at ~75 min: inside this limit.
+// 15 min later (99991798014078), so a snapshot peaks at ~75 min: inside this limit.
 export const SNAPSHOT_MAX_AGE_MIN = 90
 
 export async function readGateSnapshot(base, key, rpc, maxAgeMin = SNAPSHOT_MAX_AGE_MIN) {

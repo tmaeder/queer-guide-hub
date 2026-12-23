@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards 99991798012330: gate_snapshots_refresh runs every 15 min and skips any
+ * Guards 99991798014078: gate_snapshots_refresh runs every 15 min and skips any
  * RPC whose snapshot is fresh, so one missed hourly run no longer pushes the
  * PR gates onto the live call (which cannot fit the 8s ceiling on this box).
  */
 const sql = readFileSync(
-  join(process.cwd(), 'supabase/migrations/99991798012330_gate_snapshots_self_heal.sql'),
+  join(process.cwd(), 'supabase/migrations/99991798014078_gate_snapshots_self_heal.sql'),
   'utf8',
 )
   .split('\n')
