@@ -215,24 +215,56 @@ Deno.serve(async (req) => {
     // with no source text, or already translated, filled the overscan on every
     // run and the same window was re-read forever. The JS filter below stays
     // as a second check.
-    let query = supabase
-      .from(body.table)
-      .select(selectCols)
-      .not(field, 'is', null)
-      .is(`${i18nCol}->>${body.locale}`, null)
-    // Translate only pages a reader can reach: deindexed city shells, closed
-    // or deindexed venues and past events (99% of the events table) are skipped.
-    if (body.table === 'cities') query = query.eq('seo_indexable', true)
-    if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
-    if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
-    if (body.table === 'tour_departures') query = query.eq('published', true)
-    if (body.table === 'personalities') query = query.eq('visibility', 'public')
-    if (body.table === 'unified_tags') query = query.is('merged_into_id', null)
-    else if (body.table !== 'tour_departures') query = query.is('duplicate_of_id', null)
-    query = qualityGated
-      ? query.order('quality_score', { ascending: false, nullsFirst: false })
-      : query.order('updated_at', { ascending: true, nullsFirst: false })
-    const { data: rows, error: fetchErr } = await query.limit(batchLimit * 4) // overscan; filter in JS
+    //
+    // Rows are read in id order after the target's stored cursor
+    // (i18n_translation_targets.scan_after). Any fixed order without one keeps
+    // every translated row at the front, and each run re-read all of them:
+    // 3,180 rows for 80 on marketplace titles, 7.7 s against the 8 s statement
+    // timeout (99991798031392). The quality-gated tag order stays as it was.
+    const keyset = !qualityGated
+    const overscan = batchLimit * 4
+    let targetId: string | null = null
+    let scanAfter: string | null = null
+    if (keyset) {
+      const { data: target, error: targetErr } = await supabase
+        .from('i18n_translation_targets')
+        .select('id, scan_after')
+        .eq('table_name', body.table)
+        .eq('field', field)
+        .eq('locale', body.locale)
+        .maybeSingle()
+      if (targetErr) console.error('translate-i18n-batch: reading scan cursor failed', targetErr.message)
+      targetId = (target?.id as string | undefined) ?? null
+      scanAfter = (target?.scan_after as string | null | undefined) ?? null
+    }
+    const fetchRows = (after: string | null) => {
+      let query = supabase
+        .from(body.table)
+        .select(selectCols)
+        .not(field, 'is', null)
+        .is(`${i18nCol}->>${body.locale}`, null)
+      // Translate only pages a reader can reach: deindexed city shells, closed
+      // or deindexed venues and past events (99% of the events table) are skipped.
+      if (body.table === 'cities') query = query.eq('seo_indexable', true)
+      if (body.table === 'venues') query = query.eq('seo_indexable', true).is('closed_at', null)
+      if (body.table === 'events') query = query.gte('start_date', new Date().toISOString())
+      if (body.table === 'tour_departures') query = query.eq('published', true)
+      if (body.table === 'personalities') query = query.eq('visibility', 'public')
+      if (body.table === 'unified_tags') query = query.is('merged_into_id', null)
+      else if (body.table !== 'tour_departures') query = query.is('duplicate_of_id', null)
+      if (after) query = query.gt(cfg.id_field, after)
+      query = qualityGated
+        ? query.order('quality_score', { ascending: false, nullsFirst: false })
+        : query.order(cfg.id_field, { ascending: true })
+      return query.limit(overscan) // overscan; filter in JS
+    }
+    let { data: rows, error: fetchErr } = await fetchRows(scanAfter)
+    // Nothing left after the cursor: start over from the beginning now rather
+    // than report an empty run (which backs the target off for hours).
+    if (!fetchErr && scanAfter && (rows ?? []).length === 0) {
+      scanAfter = null
+      ;({ data: rows, error: fetchErr } = await fetchRows(null))
+    }
     if (fetchErr) return errorResponse(fetchErr.message, 500, req)
 
     type Row = Record<string, unknown>
@@ -285,7 +317,29 @@ Deno.serve(async (req) => {
       pending = pending.filter((r: Row) => !skipIds.has(r[cfg.id_field] as string)).slice(0, batchLimit)
     }
 
+    // Where the next run starts. A full page continues after the last row this
+    // run takes (rows that fit the filters but not the batch come first next
+    // time); a short page means the end of the table, so the next run starts
+    // over and picks up rows added or skipped since.
+    const fetched = (rows ?? []) as unknown as Row[]
+    let nextScanAfter: string | null = null
+    if (fetched.length === overscan) {
+      const cut = pending.length >= batchLimit
+        ? Math.max(...pending.map((r) => fetched.indexOf(r)))
+        : fetched.length - 1
+      nextScanAfter = String(fetched[cut][cfg.id_field])
+    }
+    const saveScanCursor = async () => {
+      if (!keyset || !targetId || dryRun) return
+      const { error } = await supabase
+        .from('i18n_translation_targets')
+        .update({ scan_after: nextScanAfter })
+        .eq('id', targetId)
+      if (error) console.error('translate-i18n-batch: saving scan cursor failed', error.message)
+    }
+
     if (pending.length === 0) {
+      await saveScanCursor()
       return jsonResponse(
         { success: true, table: body.table, locale: body.locale, field, translated: 0, skipped: 0, errors: [], dry_run: dryRun },
         200,
@@ -417,6 +471,7 @@ Deno.serve(async (req) => {
       }
     }
 
+    await saveScanCursor()
     return jsonResponse(
       {
         success: true,
