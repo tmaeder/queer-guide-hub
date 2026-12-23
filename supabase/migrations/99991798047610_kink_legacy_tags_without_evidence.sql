@@ -24,7 +24,7 @@ declare
   r record;
   v_removed integer := 0;
 begin
-  perform set_config('app.actor', 'migration:99991798047575_kink_legacy_tags_without_evidence', true);
+  perform set_config('app.actor', 'migration:99991798047610_kink_legacy_tags_without_evidence', true);
   for r in
     select * from (values
       ('88e68ae2-3b35-4b77-a607-63bceaee6387'::uuid, 'leather'),
