@@ -28,6 +28,7 @@ create index if not exists logo_quality_jobs_entity_id_idx
 
 do $patch$
 declare
+  -- functiondef-assert-ok: the idempotency check and the anchor count must run on the same raw source that replace() rewrites and executes.
   d text := pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure);
   anchor text := $a$ if not pg_try_advisory_xact_lock(hashtext('review_autonomy')) then return '{"skipped":"already_running"}'; end if;$a$;
 begin
@@ -56,7 +57,7 @@ reset lock_timeout;
 do $verify$
 begin
   if position('app.ingestion_defer_dispatch' in
-       pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure)) = 0 then
+       regexp_replace(pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_review_autonomy does not defer the ingestion dispatch';
   end if;
   -- Only prod has the registry row; a fresh database (Critical paths) has none to enable.
