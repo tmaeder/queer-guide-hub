@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     return json({ error: 'context_type and context_id required' }, 400);
   }
 
-  let allowed = false;
+  let allowed: boolean;
   let title = '';
   if (contextType === 'group') {
     const { data: m } = await admin
