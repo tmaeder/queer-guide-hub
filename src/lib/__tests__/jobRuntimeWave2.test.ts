@@ -44,11 +44,17 @@ let db: PGlite;
 type Row = Record<string, unknown>;
 const one = async (q: string, p: unknown[] = []) => ((await db.query(q, p)).rows[0] ?? {}) as Row;
 const all = async (q: string, p: unknown[] = []) => (await db.query(q, p)).rows as Row[];
-const send = (content = 'hello') =>
-  db.query(
+/** Earlier queued rows are moved back a second first: two sends can share a
+ *  timestamp, and "latest per conversation" must not depend on a tie. */
+const send = async (content = 'hello') => {
+  await db.query(
+    `update public.dm_push_queue set queued_at = queued_at - interval '1 second' where processed_at is null`,
+  );
+  return db.query(
     `insert into public.messages (conversation_id, sender_id, content) values ($1, $2, $3)`,
     [C, A, content],
   );
+};
 const openJobs = async () =>
   Number(
     (
