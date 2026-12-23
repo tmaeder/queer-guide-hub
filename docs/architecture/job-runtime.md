@@ -350,7 +350,11 @@ between priorities. The limit is 12 since then.
     every priority-100 job and stopped when the runner was full (below).
     pg_net's 30s request timeout had been marking slow targets partial,
     and `translate-i18n-batch` now bisects a batch the model cannot answer
-    as JSON, which can take longer than that.
+    as JSON, which can take longer than that. Since `99991798029219` a
+    target waits until `next_run_at`: 2^failures minutes after a failure
+    (capped at 24 h) and 6 h after a run that translated nothing. Before
+    that, failing targets were re-dispatched every few minutes (465 failures
+    a day) and 1,537 of 2,572 successful runs had nothing to translate.
   - ingestion worker wakes (`99991797098173_job_runtime_ingestion_wakes.sql`):
     `dispatch_ingestion_domain_queue` keeps its capacity decision and
     enqueues one `ingestion-domain-worker` job per free wake slot (key
@@ -389,6 +393,24 @@ between priorities. The limit is 12 since then.
     dispatcher's newest job succeeded in the last 10 minutes, so a stalled
     runner stops the successes. The tick deletes its own succeeded jobs
     after a day. The `run_email_*()` functions stay as the manual path.
+    Since `99991798029207` a dispatcher is enqueued only when
+    `email_tick_due(slug)` finds work (its handler's own selection), or when
+    its last job is older than 60 minutes (15 for `email_operations`, whose
+    reminders are clock-driven). Before that the tick enqueued all five every
+    minute: 6,561 jobs a day for 24 outbox rows a week. The tick reports
+    skipped quiet dispatchers as `idle`; its `queued` list also names a slug
+    whose insert the open-job dedupe key turned away, so count job rows, not
+    that list. A sampled success needs a success in the last 90 minutes.
+- **Disabled automations** (`99991798029214`): `job_claim` closes a queued job
+  `partial` ("automation disabled before the job ran") when its automation
+  has been disabled since it was enqueued, and closes its run row the same
+  way. Re-enabling releases at most one job, because of the dedupe key.
+- **A paused worker must hold its lease.** `complete-entity-location` returns
+  "paused" while `PHOTON_MODE=retired`; it now sets the worker lease 6 hours
+  ahead, because the kick and wake triggers enqueue whenever due rows exist
+  and the lease is free. Without that it was woken every 30 s for nothing
+  (2,300 runs a day). Any worker that can refuse work it is woken for needs
+  the same: the guard must be able to see the refusal.
 - Every target must accept the internal secret the runner sends.
   `_tests/job-runtime-targets-accept-internal-secret.test.ts` reads every
   function a job runtime migration names and fails if its source never
