@@ -48,6 +48,11 @@ const CONNECT_SRC = [
   'https://api.open-meteo.com',
   'https://archive-api.open-meteo.com',
   'wss://*.supabase.co',
+  // Cloudflare RealtimeKit video calls (src/components/calls): signaling,
+  // UI Kit assets and chat file storage.
+  'https://*.realtime.cloudflare.com',
+  'wss://*.realtime.cloudflare.com',
+  'https://*.r2.cloudflarestorage.com',
 ];
 
 const SCRIPT_SRC_HOSTS = [
@@ -212,7 +217,8 @@ export const STATIC_SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self), payment=(self), usb=()',
+  'Permissions-Policy':
+    'camera=(self), microphone=(self), display-capture=(self), geolocation=(self), payment=(self), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'X-Permitted-Cross-Domain-Policies': 'none',
   'Reporting-Endpoints': `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`,

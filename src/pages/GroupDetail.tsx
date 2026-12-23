@@ -29,6 +29,7 @@ import { GroupPostCard } from '@/components/groups/GroupPostCard';
 import { GroupPostDialog } from '@/components/groups/GroupPostDialog';
 import { GroupMembersList } from '@/components/groups/GroupMembersList';
 import { AddMemberDialog } from '@/components/groups/AddMemberDialog';
+import { CallButton } from '@/components/calls/CallButton';
 import { InviteFriendsDialog } from '@/components/groups/InviteFriendsDialog';
 import { CreateGroupEventDialog } from '@/components/groups/CreateGroupEventDialog';
 import { GroupEventCard } from '@/components/groups/GroupEventCard';
@@ -340,6 +341,7 @@ export default function GroupDetail() {
                       {t('pages.groupDetail.opening.discussion', 'See group discussions')}
                     </Button>
                   )}
+                  <CallButton contextType="group" contextId={group.id} />
                   <InviteFriendsDialog groupId={group.id} />
                   {canManage && (
                     <Button variant="soft" onClick={() => openSection('members')}>
