@@ -25,6 +25,7 @@ declare
     || E'      AND e.stage IN (\'validate\', \'source\')  -- the only stages counted\n';
   n int;
 begin
+  -- functiondef-assert-ok: anchor counts and the patched-marker checks must run on the same raw source that replace() rewrites and executes; stripping comments could make them disagree.
   select pg_get_functiondef('public.refresh_source_reliability()'::regprocedure) into v_src;
   if position('the only stages counted' in v_src) > 0 then
     raise notice 'refresh_source_reliability already patched; skipping';
