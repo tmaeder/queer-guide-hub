@@ -12,7 +12,7 @@ import { jobRuntimeProblems } from './lib/job-runtime-signals.mjs'
 import { cityRecomputeProblems } from './lib/city-recompute-signals.mjs'
 import { i18nWriteProblems } from './lib/i18n-write-signals.mjs'
 
-// The admin review refreshes run every 3 hours (99991798035456; hourly before,
+// The admin review refreshes run every 3 hours (99991798048343; hourly before,
 // 99991796979417). One missed tick plus the ~90 s run is tolerated; two missed
 // ticks fail.
 const ADMIN_REFRESH_MAX_AGE_S = 6 * 3600 + 600
@@ -6033,7 +6033,7 @@ sourceYield: {
         FAILED = true
       } else {
         // STALENESS IS THE DEFECT THAT LOOKS LIKE HEALTH, so it gates on AGE and
-        // not on a level. The cron runs every 3 hours (99991798035456); one missed tick is
+        // not on a level. The cron runs every 3 hours (99991798048343); one missed tick is
         // noise, two are a dead refresher serving numbers nobody can tell are old.
         const age = Number(sig.oldest_age_seconds ?? 0)
         if (age > ADMIN_REFRESH_MAX_AGE_S) {
