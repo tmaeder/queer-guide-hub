@@ -67,12 +67,13 @@ describe('admin refreshes run hourly', () => {
     expect(verify).toMatch(/if v_bad <> 0 then\s+raise exception 'P1 failed/);
   });
 
-  it('health checks tolerate one missed hourly tick and fail on two', () => {
+  it('health checks tolerate one missed tick and fail on two', () => {
+    // The refreshes moved to every 3 hours in 99991798029165.
     const m = health.match(/const ADMIN_REFRESH_MAX_AGE_S = ([^\n]+)/);
     expect(m).not.toBeNull();
     const seconds = Function(`return (${m![1]})`)() as number;
-    expect(seconds).toBeGreaterThan(2 * 3600);
-    expect(seconds).toBeLessThan(3 * 3600);
+    expect(seconds).toBeGreaterThan(6 * 3600);
+    expect(seconds).toBeLessThan(9 * 3600);
     expect(health.match(/age > ADMIN_REFRESH_MAX_AGE_S/g)?.length).toBe(2);
     expect(health).not.toMatch(/age > 3600\)/);
   });
