@@ -10,7 +10,7 @@
 --
 -- The quality half (pipeline_quality_distribution) filters ingestion_staging
 -- on `enriched_data ? 'quality_score' and created_at > now() - 30 days`,
--- which ingestion_staging_quality_score_created_idx (99991798023264) serves.
+-- which ingestion_staging_quality_score_created_idx (99991798029814) serves.
 --
 -- The job ran p50 253 s, max 289 s. The cron command becomes the single
 -- statement `SELECT public.refresh_source_reliability();`.
