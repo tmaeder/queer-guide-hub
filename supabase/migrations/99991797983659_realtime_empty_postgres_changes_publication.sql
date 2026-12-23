@@ -8,7 +8,8 @@
 --
 -- Nothing reads this publication any more. Broadcast from the database uses
 -- the separate supabase_realtime_messages_publication (realtime.messages),
--- which is untouched. A reintroduced postgres_changes listener now receives
+-- which is untouched (and is created by the Realtime service, not by a
+-- migration, so it is absent from a rebuilt database). A reintroduced postgres_changes listener now receives
 -- nothing, which is loud in review rather than a silent 8% DB cost;
 -- src/lib/__tests__/noPostgresChanges.test.ts guards the source side.
 
@@ -28,11 +29,6 @@ do $verify$
 begin
   if exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime') then
     raise exception 'P1 failed: supabase_realtime still publishes tables';
-  end if;
-  if not exists (select 1 from pg_publication_tables
-                  where pubname = 'supabase_realtime_messages_publication'
-                    and schemaname = 'realtime' and tablename = 'messages') then
-    raise exception 'P2 failed: realtime.messages publication missing (Broadcast depends on it)';
   end if;
 end
 $verify$;
