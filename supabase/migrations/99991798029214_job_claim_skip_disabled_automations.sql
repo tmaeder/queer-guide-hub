@@ -55,6 +55,11 @@ begin
 end
 $patch$;
 
+-- Re-assert the runtime grant. Production already has exactly this; a database
+-- restored from a schema dump can come back with the default PUBLIC execute.
+revoke all on function public.job_claim(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.job_claim(text, integer, integer) to service_role;
+
 do $verify$
 begin
   if position('not a.enabled' in (select prosrc from pg_proc
