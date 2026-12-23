@@ -37,7 +37,9 @@ describe('required gate snapshot refresh', () => {
       'refresh_stalest_gate_snapshot(p_rpcs text[])',
       'refresh_stalest_gate_snapshot()\nreturns',
     );
-    expect(fn).toMatch(/not \(p_rpcs <@ array\[/);
+    expect(fn).toMatch(
+      /if p_rpcs is null or cardinality\(p_rpcs\) = 0\s+or not \(p_rpcs <@ array\[/,
+    );
     for (const r of FIVE) expect(fn).toContain(`'${r}'`);
     expect(fn).toMatch(/using errcode = '22023'/);
     expect(fn).toMatch(/from unnest\(p_rpcs\) r/);
