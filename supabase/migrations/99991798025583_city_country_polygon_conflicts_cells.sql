@@ -73,6 +73,9 @@ as $function$
   order by s.km_stored desc nulls last;
 $function$;
 
+revoke all on function public.city_country_polygon_conflicts(numeric) from public, anon, authenticated;
+grant execute on function public.city_country_polygon_conflicts(numeric) to service_role;
+
 do $patch$
 declare
   v_def text := pg_get_functiondef('public.refresh_health_signal_snapshot(text)'::regprocedure);

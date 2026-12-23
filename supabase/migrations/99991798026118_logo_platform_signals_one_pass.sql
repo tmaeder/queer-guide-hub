@@ -97,6 +97,9 @@ begin
 end
 $function$;
 
+revoke all on function public.logo_platform_signals() from public, anon, authenticated;
+grant execute on function public.logo_platform_signals() to service_role;
+
 do $verify$
 begin
   if position('logo_platform_domain_matches(k.host' in pg_get_functiondef('public.logo_platform_signals()'::regprocedure)) = 0 then
