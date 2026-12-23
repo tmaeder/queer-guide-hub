@@ -67,3 +67,25 @@ create trigger redact_source_location_history after update of safety_gated,gated
 for each row execute function api_private.redact_source_location_history();
 create trigger redact_source_location_history after update of safety_gated on public.hotels
 for each row execute function api_private.redact_source_location_history();
+
+create or replace function api_private.redact_gated_content_revision()
+returns trigger
+language plpgsql security definer
+set search_path=''
+as $$
+declare
+  gated boolean;
+begin
+  if new.source_table not in ('events','venues','organizations','hotels') then
+    return new;
+  end if;
+  execute format('select safety_gated from public.%I where id=$1',new.source_table)
+    into gated using new.source_id;
+  if gated is true or new.before->>'safety_gated'='true' or new.after->>'safety_gated'='true' then
+    new.before:=api_private.redact_gated_revision_payload(new.before);
+    new.after:=api_private.redact_gated_revision_payload(new.after);
+  end if;
+  return new;
+end;
+$$;
+

@@ -29,6 +29,10 @@ insert into entity_location_audit values(1,'venues',md5('public')::uuid,
 insert into venue_coord_fixes values(md5('public')::uuid,1,2,3,4,5,'keep');
 """
 checks="""
+create trigger redact_gated_revision_location before insert or update of before,after on content_revisions for each row execute function api_private.redact_gated_content_revision();
+insert into hotels values(md5('hotel')::uuid,true);
+insert into content_revisions values('hotels',md5('hotel')::uuid,'{"address":"private","name":"keep","nested":{"keep":2}}','{"latitude":1,"city_id":"keep"}');
+
 do $$begin
  if (select before_data->>'address' from entity_location_audit where id=1) is distinct from 'private'
  then raise exception 'Migration unexpectedly cleaned history';end if;
