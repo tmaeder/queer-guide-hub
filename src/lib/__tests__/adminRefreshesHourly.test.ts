@@ -68,7 +68,7 @@ describe('admin refreshes run hourly', () => {
   });
 
   it('health checks tolerate one missed tick and fail on two', () => {
-    // The refreshes moved to every 3 hours in 99991798035456.
+    // The refreshes moved to every 3 hours in 99991798048343.
     const m = health.match(/const ADMIN_REFRESH_MAX_AGE_S = ([^\n]+)/);
     expect(m).not.toBeNull();
     const seconds = Function(`return (${m![1]})`)() as number;
