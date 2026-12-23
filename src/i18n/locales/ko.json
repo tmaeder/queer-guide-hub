@@ -529,7 +529,8 @@
     "cookiePreferences": "쿠키 환경설정",
     "navigation": "푸터 내비게이션",
     "legalNav": "소개 및 법적 고지",
-    "technical": "기술 페이지"
+    "technical": "기술 페이지",
+    "whatsNew": "새로운 소식"
   },
   "trips": {
     "title": "내 여행",

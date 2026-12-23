@@ -529,7 +529,8 @@
     "cookiePreferences": "Cookie の設定",
     "navigation": "フッターナビゲーション",
     "legalNav": "概要と法的情報",
-    "technical": "技術ページ"
+    "technical": "技術ページ",
+    "whatsNew": "新着情報"
   },
   "trips": {
     "title": "マイトリップ",

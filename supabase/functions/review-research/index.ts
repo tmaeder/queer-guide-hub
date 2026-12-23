@@ -3,6 +3,7 @@ import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInt
 import { coordinateEvidence, ids, matchesName, values, type WikiEntity } from '../geography-verify/evidence.ts'
 import { canResearchCity, readEventSource } from './source-evidence.ts'
 import { automationRunId } from '../review-automation/run-id.ts'
+import { CLAIM_TIMEOUT_SKIPS, escalateClaimTimeout, isStatementTimeout } from './claim-timeout.ts'
 
 type Job = { case_id: string; lease_token: string; family: string; item: { entity_id: string; title: string } }
 type Outcome = Record<string, unknown>
@@ -35,7 +36,19 @@ Deno.serve(async req => {
     // row beside the one job_finish closes.
     runId = automationRunId(body, req)
     const batch = Math.min(8, Math.max(1, Number(body.batch) || 4))
-    const jobs = await rpc<Job[]>('claim_admin_review_research_jobs', { p_batch: batch })
+    let jobs: Job[]
+    try {
+      jobs = await rpc<Job[]>('claim_admin_review_research_jobs', { p_batch: batch })
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : ''
+      if (!isStatementTimeout(reason)) throw error
+      const prior = await db.from('admin_automation_runs').select('summary')
+        .eq('automation_slug', 'review_research').not('finished_at', 'is', null)
+        .order('started_at', { ascending: false }).limit(CLAIM_TIMEOUT_SKIPS)
+      if (prior.error || escalateClaimTimeout((prior.data ?? []).map(r => r.summary))) throw error
+      await rpc('record_admin_review_research_run', { p_started: started, p_summary: { ...summary, skipped: 'claim_timeout', reason }, p_failed: false, p_run_id: runId })
+      return jsonResponse({ success: true, skipped: 'claim_timeout', ...summary }, 200, req)
+    }
     for (const job of jobs) {
       summary.examined++
       let status = 'blocked'; let outcome: Outcome
