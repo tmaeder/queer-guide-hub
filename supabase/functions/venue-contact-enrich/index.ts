@@ -34,6 +34,7 @@ const DEFAULT_DAILY_CAP = 150
 const RECRAWL_DAYS = 90
 const GET_TIMEOUT = 10_000
 const MAX_BODY_BYTES = 400_000
+const MAX_REDIRECTS = 5
 const DETERMINISTIC_CONFIDENCE = 0.95
 const MIN_TEXT_FOR_LLM = 200
 const LLM_TEXT_CAP = 6_000
@@ -48,17 +49,28 @@ confidence is 0..1 for how certain you are the values belong to this venue.`
 
 // Raw-HTML fetch (same caps as enrich-harness fetchPageText, which strips tags
 // — mailto:/tel: hrefs only exist in the markup, so we need the HTML too).
+// Redirects are followed BY HAND so every hop is SSRF-checked: `redirect: 'follow'`
+// only vetted the first URL, so a venue site 302-ing to 169.254.169.254 was fetched.
 async function fetchHtml(rawUrl: string): Promise<string | null> {
-  const url = normalizeUrl(rawUrl)
+  let url = normalizeUrl(rawUrl)
   if (!url) return null
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), GET_TIMEOUT)
   try {
-    const resp = await fetch(url, {
-      method: 'GET', signal: controller.signal, redirect: 'follow',
-      headers: { 'User-Agent': UA, 'Accept': 'text/html,*/*' },
-    })
-    if (!resp.ok || !resp.body) return null
+    let resp: Response | null = null
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      assertPublicHttpUrl(url)
+      resp = await fetch(url, {
+        method: 'GET', signal: controller.signal, redirect: 'manual',
+        headers: { 'User-Agent': UA, 'Accept': 'text/html,*/*' },
+      })
+      const location = resp.status >= 300 && resp.status < 400 ? resp.headers.get('location') : null
+      if (!location) break
+      await resp.body?.cancel()
+      resp = null
+      url = new URL(location, url).toString()
+    }
+    if (!resp || !resp.ok || !resp.body) return null
     const reader = resp.body.getReader()
     const chunks: Uint8Array[] = []
     let total = 0
@@ -80,6 +92,9 @@ async function fetchHtml(rawUrl: string): Promise<string | null> {
 }
 
 const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi
+// Anchored, NON-global: `.test()` on the /g EMAIL_RE is stateful (lastIndex) and
+// rejected every other valid LLM email.
+const EMAIL_ONE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i
 // Junk that email regexes love to catch on real pages.
 const EMAIL_JUNK = /\.(png|jpe?g|gif|webp|svg|css|js)$|@(example\.|sentry\.|.*\.?wixpress\.com|.*\.?sentry\.io)/i
 
@@ -148,20 +163,26 @@ Deno.serve(async (req: Request) => {
   }
   const remaining = Math.min(limit, dailyCap - doneToday)
 
-  // Over-fetch, then drop venues crawled <90 days ago in JS: the recency stamp
-  // lives inside enrichment_status jsonb and a null-safe PostgREST json-path
-  // filter over it is not expressible in one .or().
+  // Round-robin on updated_at: every visit (success, miss or error) stamps
+  // updated_at, so a crawled venue moves to the BACK of the list. This replaced
+  // "top 200 by quality_score, drop recently-crawled in JS", which starved: once
+  // those 200 were crawled the work list was empty forever while 13k venues still
+  // lacked email or phone. Ordering by updated_at uses idx_venues_updated_at
+  // (58 ms); filtering the jsonb recency stamp in SQL was a 4.9 s seq scan.
+  // `description` is out of the predicate — this function never writes it.
+  // Venues the url checker found dead are skipped.
+  const cutoff = Date.now() - RECRAWL_DAYS * 86_400_000
   const { data: rows, error } = await supabase
     .from('venues')
-    .select('id, name, website, email, phone, description, instagram, enrichment_status, quality_score')
+    .select('id, name, website, email, phone, instagram, enrichment_status')
     .is('duplicate_of_id', null)
+    .is('closed_at', null)
     .not('website', 'is', null)
-    .or('email.is.null,phone.is.null,description.is.null')
-    .order('quality_score', { ascending: false, nullsFirst: false })
-    .limit(Math.min(remaining * 4, 200))
+    .or('email.is.null,phone.is.null')
+    .or('url_status.is.null,url_status.neq.broken')
+    .order('updated_at', { ascending: true })
+    .limit(remaining * 3)
   if (error) return jsonResponse({ error: error.message, success: false }, 500, req)
-
-  const cutoff = Date.now() - RECRAWL_DAYS * 86_400_000
   const venues = (rows ?? []).filter(v => {
     const at = ((v.enrichment_status ?? {}) as Record<string, { at?: string }>).contact_crawl?.at
     return !at || new Date(at).getTime() < cutoff
@@ -280,7 +301,7 @@ Deno.serve(async (req: Request) => {
         const conf = typeof ai?.confidence === 'number' ? Math.max(0, Math.min(1, ai.confidence as number)) : 0.5
         const aiEmail = typeof ai?.email === 'string' ? ai.email.trim().toLowerCase() : ''
         const aiPhone = typeof ai?.phone === 'string' ? cleanPhone(ai.phone as string) : null
-        if (needEmail && aiEmail && EMAIL_RE.test(aiEmail) && !EMAIL_JUNK.test(aiEmail) && await hasMxRecords(aiEmail.split('@')[1] ?? '')) {
+        if (needEmail && aiEmail && EMAIL_ONE.test(aiEmail) && !EMAIL_JUNK.test(aiEmail) && await hasMxRecords(aiEmail.split('@')[1] ?? '')) {
           proposals.push({ field: 'email', value: aiEmail, confidence: conf, source: 'llm', url: baseUrl.toString(), model: res.model })
         }
         if (needPhone && aiPhone) {
@@ -310,6 +331,7 @@ Deno.serve(async (req: Request) => {
       const at = new Date().toISOString()
       const update: Record<string, unknown> = {
         enrichment_status: { ...(v.enrichment_status ?? {}), contact_crawl: { at, outcome } },
+        updated_at: at, // the selector's round-robin cursor
       }
       for (const p of autoApply) update[p.field] = p.value
       if (toQueue.length) update.needs_attention = true
@@ -395,6 +417,7 @@ async function stamp(
   if (dryRun) return
   await supabase.from('venues').update({
     enrichment_status: { ...((v.enrichment_status ?? {}) as Record<string, unknown>), contact_crawl: { at: new Date().toISOString(), outcome } },
+    updated_at: new Date().toISOString(), // the selector's round-robin cursor
   }).eq('id', v.id).then(() => {}, () => {})
 }
 
