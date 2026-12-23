@@ -30,7 +30,7 @@ as $function$
   ),
   candidates as (
     -- identity: an exact name key in a known country
-    select c.id as cid, 'name_exact_country'::text as mt, 0.99::numeric as sc,
+    select c.id as cid, 'name_exact_country'::text AS mt, 0.99::numeric AS sc,
            public.haversine_m(p_lat, p_lng, c.latitude, c.longitude) as dm
     from public.cities c, q
     where p_country_id is not null and c.country_id = p_country_id
