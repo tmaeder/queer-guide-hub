@@ -27,6 +27,7 @@ declare
     || E'       and exists (';
   n int;
 begin
+  -- functiondef-assert-ok: anchor counts and the patched-marker checks must run on the same raw source that replace() rewrites and executes; stripping comments could make them disagree.
   select pg_get_functiondef('public.run_event_series_tag_fill(integer)'::regprocedure) into v_src;
   if position('tried and rejected by entity_tags_before_write' in v_src) > 0 then
     raise notice 'run_event_series_tag_fill already patched; skipping';
