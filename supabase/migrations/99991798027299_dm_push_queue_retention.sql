@@ -26,7 +26,7 @@ declare
 
   return jsonb_build_object('deleted', v_deleted, 'dm_push_queue', v_queue);$b$;
 begin
-  if position('dm_push_queue' in v_def) > 0 then
+  if position('dm_push_queue' in regexp_replace(v_def, '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     return; -- already patched
   end if;
   if (length(v_def) - length(replace(v_def, v_from, ''))) / length(v_from) <> 1 then
@@ -42,7 +42,7 @@ end $$;
 
 do $$
 begin
-  if position('dm_push_queue' in pg_get_functiondef('public.purge_expired_messages(integer)'::regprocedure)) = 0 then
+  if position('dm_push_queue' in regexp_replace(pg_get_functiondef('public.purge_expired_messages(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: purge_expired_messages does not purge dm_push_queue';
   end if;
 end $$;
