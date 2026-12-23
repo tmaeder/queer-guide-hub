@@ -3382,6 +3382,16 @@ export const deployedRedirectManifest = [
     "updatedAt": null
   },
   {
+    "id": "client:locale:%2Fkinks:%2Ftags%2Fsex-relationships%23kinks-features:LocalizedRedirect:0",
+    "source": "/kinks",
+    "target": "/tags/sex-relationships#kinks-features",
+    "origin": "Client router",
+    "kind": "Client",
+    "statusCode": null,
+    "state": "Enabled",
+    "updatedAt": null
+  },
+  {
     "id": "client:locale:%2Fvenues%2Fguides:%2Fguides%3Fentity%3Dvenue:LocalizedRedirect:0",
     "source": "/venues/guides",
     "target": "/guides?entity=venue",
