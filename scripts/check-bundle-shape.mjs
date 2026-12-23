@@ -74,7 +74,18 @@ for (const f of files) {
   }
 }
 
-const indexChunks = files.filter((f) => f.startsWith('index-') && f.endsWith('.js'));
+// The entry is the module script dist/index.html loads. Matching every
+// `index-*.js` file is not enough: dependencies ship their own lazy chunks
+// named index-* (RealtimeKit's UI kit does), which are never on first paint.
+const indexChunks = [
+  ...readFileSync('dist/index.html', 'utf8').matchAll(
+    /<script\b[^>]*type="module"[^>]*src="\/assets\/js\/([\w.-]+\.js)"/g,
+  ),
+].map((m) => m[1]);
+if (indexChunks.length === 0) {
+  console.error('::error::No module entry script found in dist/index.html');
+  process.exit(1);
+}
 for (const f of indexChunks) {
   // Strip asset-URL references first: the entry legitimately holds the lazy
   // dependency map ("assets/css/xyflow-*.css" etc.) for route-level dynamic
