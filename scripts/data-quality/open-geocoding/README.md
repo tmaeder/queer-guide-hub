@@ -11,6 +11,7 @@ to a project-authorized Management API token. `node run.mjs` runs read-only;
 
 Only current public, nonduplicate, nongated records in low-risk locations with
 canonical city and country links qualify. Archived and past events stay out.
+Approved venues precede upcoming events, followed by remaining eligible records.
 Street, house number and country must match exactly after limited Unicode and
 street-suffix normalization. Existing postcode must agree; absent postcode needs
 a verified nearby city and matching locality. Separated same-address points,

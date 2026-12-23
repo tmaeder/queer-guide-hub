@@ -18,9 +18,10 @@ export function eligible(table,alias='t',payload=`to_jsonb(${alias})`) {
     ${table==='events'?`and coalesce(nullif(${r}->>'end_date',''),nullif(${r}->>'start_date',''))::timestamptz>=now()`:''}`
 }
 
-export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000000000',limit=5000) {
+export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000000000',limit=5000,venueReview='all') {
   tableName(table)
   if (!/^[a-f0-9-]{36}$/.test(after) || !Number.isInteger(limit) || limit<1 || limit>5000) throw new Error('Invalid selection bounds')
+  if(!['all','approved','remaining'].includes(venueReview))throw new Error('Invalid venue review selection')
   return `select '${table}' entity_table,t.id,public.entity_location_fingerprint(t.payload) fingerprint,
     ${evidenceFingerprint.replaceAll('to_jsonb(t)','t.payload')} evidence_fingerprint,
     j.fingerprint job_fingerprint,t.address,t.payload->>'street' street,t.payload->>'house_number' house_number,
@@ -37,6 +38,7 @@ export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000
     join public.cities c on c.id=t.city_id and c.country_id=t.country_id and c.duplicate_of_id is null
     join public.countries k on k.id=t.country_id and k.duplicate_of_id is null
     where ${eligible(table,'t','t.payload')} and j.status<>'running'
+      ${venueReview==='all'?'':`and (t.payload->>'review_status') ${venueReview==='approved'?"='approved'":"is distinct from 'approved'"}`}
       and (t.latitude is null or t.longitude is null or nullif(btrim(t.postal_code),'') is null or nullif(btrim(t.timezone),'') is null)
       and coalesce(j.last_error,'') not like (${literal(`overture-addresses:${release}:`)}
         ||public.entity_location_fingerprint(t.payload)||':'||${evidenceFingerprint.replaceAll('to_jsonb(t)','t.payload')}||':%')
@@ -121,7 +123,8 @@ export function managementClient(token,project='xqeacpakadqfxjxjcewc') {
   return async query=>{
     // Never retry writes: a lost HTTP response can follow a committed transaction.
     const response=await fetch(`https://api.supabase.com/v1/projects/${project}/database/query`,{
-      method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',
+        'User-Agent':'queer.guide/location-quality (https://queer.guide)'},
       body:JSON.stringify({query}),signal:AbortSignal.timeout(90000)
     })
     if(!response.ok) throw new Error(`Database request failed (${response.status}); reconcile before retrying`)

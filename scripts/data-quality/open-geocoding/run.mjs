@@ -44,11 +44,11 @@ export async function main(argv=process.argv.slice(2)) {
   if(!/^20\d{2}-\d{2}-\d{2}\.\d+$/.test(release))throw new Error('Invalid release')
   const database=values.input?null:managementClient(process.env.SUPABASE_ACCESS_TOKEN,process.env.SUPABASE_PROJECT_REF)
   const rows=values.input?JSON.parse(await readFile(values.input,'utf8')):[]
-  if(database)for(const table of ['events','venues','organizations','hotels']) {
+  if(database)for(const [table,review] of [['venues','approved'],['events','all'],['venues','remaining'],['organizations','all'],['hotels','all']]) {
     let after='00000000-0000-0000-0000-000000000000'
     while(rows.length<limit) {
       const requested=Math.min(500,limit-rows.length)
-      const page=await database(selectionSQL(table,release,after,requested))
+      const page=await database(selectionSQL(table,release,after,requested,review))
       rows.push(...page)
       if(page.length<requested)break
       after=page.at(-1).id

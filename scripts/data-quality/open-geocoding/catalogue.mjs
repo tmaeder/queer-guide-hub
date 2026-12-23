@@ -2,7 +2,8 @@ import {DuckDBInstance} from '@duckdb/node-api'
 import {parseAddress} from './match.mjs'
 
 export async function latestRelease() {
-  const response=await fetch('https://stac.overturemaps.org/catalog.json',{signal:AbortSignal.timeout(30000)})
+  const response=await fetch('https://stac.overturemaps.org/catalog.json',{
+    headers:{'User-Agent':'queer.guide/location-quality (https://queer.guide)'},signal:AbortSignal.timeout(30000)})
   if (!response.ok) throw new Error(`Overture catalogue unavailable (${response.status})`)
   const catalogue=await response.json()
   const release=String(catalogue.latest || '')

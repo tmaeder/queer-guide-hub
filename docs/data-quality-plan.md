@@ -34,3 +34,16 @@ The repo includes admin review cases, `admin_review_research_jobs`, and `review-
 - Public Nominatim permits only tightly limited bulk use and discourages larger or recurring batches. The policy caps regular or day-long scripts at four requests per minute. Production already encountered HTTP 403 from that endpoint. At four requests per minute, 9,755 lookups would require almost 41 hours before retries, and throttling alone would not make this bulk use acceptable. [OSMF policy](https://operations.osmfoundation.org/policies/nominatim/)
 - Private Nominatim supports forward and reverse geocoding with OSM data. The current full-planet installation guide recommends at least 128 GB RAM for import and at least 1 TB disk, well beyond the old Photon host documented in this repo. Regional extracts lower that requirement but leave gaps in this global backlog. [Nominatim installation guide](https://nominatim.org/release-docs/latest/admin/Installation/)
 - Managed Nominatim-compatible geocoding avoids rebuilding the index. LocationIQ supports batch workloads within per-plan limits and distinguishes permanent storage of outputs from caching full request/response pairs. Confirm plan quotas, attribution and public redistribution rights for this map and its exports before enabling writes. Use public, non-gated test fixtures to measure street/city correctness before opening the backlog. [LocationIQ search](https://docs.locationiq.com/docs/search-forward-geocoding) · [Batch policy](https://help.locationiq.com/support/solutions/articles/36000216034-is-batch-geocoding-supported-) · [Terms](https://www.locationiq.org/tos)
+
+## Key-free batch replacement
+
+Use official [Overture Addresses](https://docs.overturemaps.org/guides/addresses/)
+releases through the isolated `scripts/data-quality/open-geocoding` Node runner.
+Scheduled GitHub Actions uses existing database credentials, with no geocoder
+subscription. Approved venues precede upcoming events. Exact numbered addresses
+need matching postcode or verified nearby city; ambiguous points and unknown
+licenses remain held. Source and city-context fingerprints protect fill-only
+writes, and current safety policy is checked inside the locked transaction.
+Dataset, license, release and attribution remain in location audit provenance.
+Same-release unresolved decisions settle in batches and reopen when source or
+city context changes. Photon remains retired; public Nominatim stays unused.

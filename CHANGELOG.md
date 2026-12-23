@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Batch geocoding
+- Fill missing locations from verified, licensed Overture address points with source attribution, dry-run reports, safety checks and scheduled queue processing.
+- Prioritize approved venues, then upcoming events; preserve existing coordinates and hold ambiguous matches for review.
+
 ### Profile photos
 - Serve watermarked profile-photo previews to authorized visitors and keep originals owner-only.
 

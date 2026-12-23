@@ -3,15 +3,17 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync,readFileSync,existsSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {selectionSQL,applySQL,settleSQL} from './database.mjs'
 
 test('Real PostgreSQL: stale evidence, safety gates, fill-only writes and atomic rollback',()=>{
   const pg=process.env.PG_BIN || (existsSync('/opt/homebrew/opt/postgresql@17/bin/initdb')?'/opt/homebrew/opt/postgresql@17/bin':execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim())
-  const root=mkdtempSync('/tmp/qg-open-geocoding-')
+  const root=mkdtempSync(join(tmpdir(),'qg-open-geocoding-'))
+  const socket=process.env.PG_TEST_SOCKET || root
   const run=(name,args,input)=>execFileSync(join(pg,name),args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe']})
-  const sql=query=>run('psql',['-XqAt','-h',root,'-p','55455','-d','postgres','-v','ON_ERROR_STOP=1'],query).trim()
+  const sql=query=>run('psql',['-XqAt','-h',socket,'-p','55455','-d','postgres','-v','ON_ERROR_STOP=1'],query).trim()
   run('initdb',['-D',join(root,'data'),'-A','trust','-N'])
-  run('pg_ctl',['-D',join(root,'data'),'-l',join(root,'postgres.log'),'-o',`-h "" -k ${root} -p 55455`,'-w','start'])
+  run('pg_ctl',['-D',join(root,'data'),'-l',join(root,'postgres.log'),'-o',`-h "" -k ${socket} -p 55455`,'-w','start'])
   try {
     const migration=readFileSync(new URL('../../../supabase/migrations/99991797870529_geocode_events_and_prioritize_location_work.sql',import.meta.url),'utf8')
     const rpc=migration.slice(migration.indexOf('CREATE OR REPLACE FUNCTION public.apply_entity_location'),migration.indexOf('CREATE OR REPLACE FUNCTION public.refresh_stale'))
