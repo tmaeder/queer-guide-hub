@@ -119,7 +119,7 @@ as $$
     'probe_ok', true,
     'linked_rows', (select count(*) from api_private.catalogue_tag_checks where cardinality(linked_tags) > 0),
     'matcher_gated', position('catalogue_tag_link_allowed' in
-      pg_get_functiondef('api_private.check_catalogue_tag_batch(uuid[],text,integer,boolean)'::regprocedure)) > 0,
+      regexp_replace(pg_get_functiondef('api_private.check_catalogue_tag_batch(uuid[],text,integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0,
     'restricted_unassigned_links', (select count(*) from bad),
     'examples', coalesce((select jsonb_agg(e) from (
       select content_type || ':' || slug || ' x' || count(*) e from bad
@@ -145,7 +145,10 @@ $names$;
 do $verify$
 declare s jsonb := public.catalogue_tag_link_signals();
 begin
-  if (s->>'linked_rows')::int < 100000 then
+  -- Only prod has catalogue checks; a fresh database (Critical paths, a11y suites) has none, so P1 cannot hold there.
+  if not exists (select 1 from api_private.catalogue_tag_checks) then
+    raise notice 'P1 skipped: no catalogue_tag_checks rows (fresh database)';
+  elsif (s->>'linked_rows')::int < 100000 then
     raise exception 'P1 failed: only % linked rows — measuring nothing', s->>'linked_rows';
   end if;
   if (s->>'matcher_gated')::boolean is not true then
