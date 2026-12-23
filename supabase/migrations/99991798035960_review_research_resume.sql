@@ -19,7 +19,9 @@ select cron.schedule('review_research', '2-59/5 * * * *',
 
 do $verify$
 begin
-  if not exists (select 1 from public.admin_automations where slug = 'review_research' and enabled) then
+  -- Only prod has the registry row; a fresh database (Critical paths) has none to enable.
+  if exists (select 1 from public.admin_automations where slug = 'review_research')
+     and not exists (select 1 from public.admin_automations where slug = 'review_research' and enabled) then
     raise exception 'review_research is not enabled';
   end if;
   if not exists (select 1 from cron.job where jobname = 'review_research' and active
