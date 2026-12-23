@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const MIGRATION = '99991798063822_event_shared_url_dedup';
+const raw = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8');
+// Comment-stripped: the header quotes the cases the rule must refuse.
+const sql = raw
+  .split('\n')
+  .filter((l) => !/^\s*--/.test(l))
+  .join('\n');
+
+const keyFn = sql.slice(
+  sql.indexOf('create or replace function api_private.event_url_key'),
+  sql.indexOf('create or replace function api_private.event_shared_url_pairs'),
+);
+const pairsFn = sql.slice(
+  sql.indexOf('create or replace function api_private.event_shared_url_pairs'),
+  sql.indexOf('create or replace function api_private.run_event_shared_url_dedup'),
+);
+const runFn = sql.slice(
+  sql.indexOf('create or replace function api_private.run_event_shared_url_dedup'),
+  sql.indexOf('create or replace function public.run_event_shared_url_dedup'),
+);
+const verify = sql.slice(sql.indexOf('do $verify$'));
+
+describe('event shared-URL dedup', () => {
+  it('URL key: trailing numeric id collapses slugs; date ids and short paths are refused', () => {
+    expect(keyFn).toMatch(/'\[-\/_\]\(\\d\{5,\}\)\(\?:\\\.html\?\)\?\$'/);
+    expect(keyFn).toMatch(/when id ~ '\^20\\d\{6\}\$' then null/);
+    expect(keyFn).toMatch(/when length\(path\) <= 3 then null/);
+    expect(keyFn).toMatch(/where position\('\/' in nu\) > 0/);
+  });
+
+  it('a key counts only when held by 2-4 events all within 12 hours', () => {
+    expect(pairsFn).toMatch(
+      /having count\(distinct k\.id\) between 2 and 4\s+and max\(ev\.start_date\) - min\(ev\.start_date\) <= interval '12 hours'/,
+    );
+  });
+
+  it('every candidate needs same city, no venue conflict and a shared rare title word', () => {
+    expect(pairsFn).toMatch(/abs\(extract\(epoch from a\.start_date - b\.start_date\)\) <= 43200/);
+    expect(pairsFn).toMatch(/coalesce\(a\.city_id = b\.city_id, false\) or a\.city = b\.city/);
+    expect(pairsFn).toMatch(/and not coalesce\(a\.venue_id <> b\.venue_id, false\)/);
+    expect(pairsFn).toMatch(
+      /and not \(not coalesce\(a\.venue_id = b\.venue_id, false\)\s+and a\.vn <> '' and b\.vn <> '' and position\(a\.vn in b\.vn\) = 0 and position\(b\.vn in a\.vn\) = 0\)/,
+    );
+    expect(pairsFn).toMatch(/having count\(\*\) <= 40(?!\d)/);
+    expect(pairsFn).toMatch(
+      /and exists \(select 1 from rtok x join rtok y on y\.t = x\.t where x\.id = p\.a_id and y\.id = p\.b_id\)/,
+    );
+  });
+
+  it('auto needs a URL key; differing starts need different, non-nested titles', () => {
+    expect(pairsFn).toMatch(
+      /when k is not null\s+and \(same_start\s+or \(fp <> '' and bfp <> '' and fp <> bfp\s+and position\(fp in bfp\) = 0 and position\(bfp in fp\) = 0\)\)\s+then 'auto'/,
+    );
+    expect(pairsFn).toMatch(
+      /when k is null and same_start and coalesce\(venue_same, false\) and fp <> bfp\s+then 'review'/,
+    );
+  });
+
+  it('merges reversibly, skips decided pairs, queues review only for upcoming events', () => {
+    expect(runFn).toMatch(
+      /q\.status in \('rejected', 'open'\)[\s\S]*v_blocked := v_blocked \+ 1; continue;/,
+    );
+    expect(runFn).toMatch(/merge_entities\(p_type => 'event'/);
+    expect(runFn).toMatch(
+      /if r\.class = 'review' then\s+if r\.a_start < now\(\) then continue; end if;\s+insert into public\.dedup_review_queue/,
+    );
+    expect(runFn).toMatch(/perform public\.assert_admin_or_internal\(\);/);
+  });
+
+  it('no anon access; scheduled with a registry row', () => {
+    expect(sql).toMatch(
+      /revoke all on function public\.run_event_shared_url_dedup\(boolean, integer\) from public, anon, authenticated;/,
+    );
+    expect(sql).toMatch(
+      /revoke all on function api_private\.run_event_shared_url_dedup\(boolean, integer\) from public, anon, authenticated;/,
+    );
+    expect(sql.indexOf('insert into public.admin_automations')).toBeLessThan(
+      sql.indexOf("select cron.schedule('event_shared_url_dedup'"),
+    );
+  });
+
+  it('postconditions raise', () => {
+    for (const p of ['P1', 'P2', 'P4'])
+      expect(verify).toMatch(new RegExp(`raise exception '${p} failed`));
+    expect(verify).toMatch(/if n <> 6 then raise warning 'P3/);
+  });
+});
