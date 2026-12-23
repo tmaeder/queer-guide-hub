@@ -174,20 +174,37 @@ async function fetchJsonLdLinks(feed: AgendaFeed): Promise<{ events: AgendaEvent
   const maxPages = feed.config.page_param ? (feed.config.max_list_pages ?? 10) : 1
   const links: string[] = []
   const seenLinks = new Set<string>()
+  const listings: { html: string; url: string }[] = []
   for (let n = 1; n <= maxPages; n++) {
-    const html = await getText(listingPageUrl(feed.url, feed.config.page_param ?? 'page', n), 'text/html', true)
+    const listingUrl = listingPageUrl(feed.url, feed.config.page_param ?? 'page', n)
+    const html = await getText(listingUrl, 'text/html', true)
+    if (feed.config.listing_events) listings.push({ html, url: listingUrl })
     const fresh = listingLinks(html, feed.url, pattern).filter((u) => !seenLinks.has(u))
     if (!fresh.length) break
     for (const u of fresh) { seenLinks.add(u); links.push(u) }
   }
-  // An empty listing is a broken page or a changed layout, never "no events".
-  if (!links.length) throw new Error(`no links matching ${pattern} on ${feed.url}`)
-  const urls = links.slice(0, feed.config.max_pages ?? 400)
   const notBefore = new Date(Date.now() - 86_400_000)
-  const budgetEnd = Date.now() + 80_000
   const events: AgendaEvent[] = []
   const venues: AgendaVenue[] = []
   const seen = new Set<string>()
+  // A listing that embeds its programme (a place page): each event carries its
+  // own detail url, so the url alone is its id; the start is added only when
+  // one url carries several dates. Detail pages below read the same event
+  // under the same id, so it is kept once.
+  for (const l of listings) {
+    const found = extractJsonLdEvents(l.html, l.url, notBefore)
+    for (const e of found) {
+      const ae = jsonLdToAgenda(e, feed)
+      if (found.filter((x) => x.url === e.url).length > 1) ae.id = `${ae.id}#${ae.start}`
+      if (seen.has(ae.id)) continue
+      seen.add(ae.id)
+      events.push(ae)
+    }
+  }
+  // An empty listing is a broken page or a changed layout, never "no events".
+  if (!links.length && !events.length) throw new Error(`no links matching ${pattern} on ${feed.url}`)
+  const urls = links.slice(0, feed.config.max_pages ?? 400)
+  const budgetEnd = Date.now() + 80_000
   let truncated = urls.length < links.length
   for (let i = 0; i < urls.length; i += 6) {
     if (Date.now() > budgetEnd) { truncated = true; break }

@@ -218,7 +218,7 @@ Deno.serve(async (req) => {
     }
     try {
       let pool: VenueImageCandidate[]
-      let siteBytes: { bytes?: Uint8Array; type?: string } = {}
+      let siteBytes = new Map<string, { bytes: Uint8Array; type: string }>()
       if (tier === 'commons') {
         pool = await commonsPool(v)
       } else {
@@ -230,7 +230,7 @@ Deno.serve(async (req) => {
         }
         const w = await websitePool(v.website!)
         pool = w.pool
-        siteBytes = { bytes: w.bytes, type: w.type }
+        siteBytes = w.bytes
       }
       if (pool.length === 0) {
         results.push({ slug: v.slug, tier, decision: 'refused', why: 'no_hits' })
@@ -250,9 +250,7 @@ Deno.serve(async (req) => {
       let lastWhy = ''
       let unavailable = false
       for (const cand of ok) {
-        const img = cand.c.source === 'venue_website' && siteBytes.bytes && siteBytes.type
-          ? { bytes: siteBytes.bytes, type: siteBytes.type }
-          : await fetchBytes(cand.c.url)
+        const img = siteBytes.get(cand.c.url) ?? await fetchBytes(cand.c.url)
         if (!img) {
           lastWhy = 'image_fetch_failed'
           continue

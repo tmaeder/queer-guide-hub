@@ -264,12 +264,16 @@ async function fetchVenuesInBbox(
       .neq('data_source', 'refuge-restrooms')
       .neq('review_status', 'archived')
       .is('duplicate_of_id', null)
-      .not('latitude', 'is', null)
-      .not('longitude', 'is', null)
-      .gte('latitude', bbox.south)
-      .lte('latitude', bbox.north)
-      .gte('longitude', bbox.west)
-      .lte('longitude', bbox.east)
+      // lat_f/lng_f are double-precision copies of latitude/longitude. Under
+      // RLS Postgres uses a filter as an index condition only if its operator
+      // is leakproof; numeric comparisons are not, float8 ones are. On the
+      // numeric columns a city-sized view read every venue (~94k signed in).
+      .not('lat_f', 'is', null)
+      .not('lng_f', 'is', null)
+      .gte('lat_f', bbox.south)
+      .lte('lat_f', bbox.north)
+      .gte('lng_f', bbox.west)
+      .lte('lng_f', bbox.east)
       // PostgREST's db-max-rows silently caps this at 1000 with no error and no
       // header, so at world zoom the map was showing 1000 arbitrary rows out of
       // ~21k and reporting no truncation. Ask explicitly, so the cap is ours and

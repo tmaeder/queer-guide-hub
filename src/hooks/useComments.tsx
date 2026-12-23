@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import type { Tables } from '@/integrations/supabase/types';
 
 export type PostComment = Tables<'post_comments'> & {
@@ -26,27 +27,30 @@ export const useComments = (postId: string) => {
   const queryClient = useQueryClient();
 
   // Fetch comments for a post
-  const { data: comments = [], isLoading, error } = useQuery({
+  const {
+    data: comments = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['post-comments', postId],
     queryFn: async () => {
       const commentsPromise = supabase
         .from('post_comments')
-        .select(`
+        .select(
+          `
           *,
           profiles (
             display_name,
             avatar_url,
             user_id
           )
-        `)
+        `,
+        )
         .eq('post_id', postId)
         .order('created_at', { ascending: true });
 
       const likesPromise = user
-        ? supabase
-            .from('comment_likes')
-            .select('comment_id')
-            .eq('user_id', user.id)
+        ? supabase.from('comment_likes').select('comment_id').eq('user_id', user.id)
         : Promise.resolve({ data: null });
 
       const [commentsResult, likesResult] = await Promise.all([commentsPromise, likesPromise]);
@@ -55,16 +59,16 @@ export const useComments = (postId: string) => {
       const data = commentsResult.data;
 
       if (user && data?.length && likesResult.data) {
-        const commentIds = new Set(data.map(c => c.id));
+        const commentIds = new Set(data.map((c) => c.id));
         const likedCommentIds = new Set(
           likesResult.data
-            .filter(like => commentIds.has(like.comment_id))
-            .map(like => like.comment_id)
+            .filter((like) => commentIds.has(like.comment_id))
+            .map((like) => like.comment_id),
         );
 
-        return data.map(comment => ({
+        return data.map((comment) => ({
           ...comment,
-          user_liked: likedCommentIds.has(comment.id)
+          user_liked: likedCommentIds.has(comment.id),
         })) as PostComment[];
       }
 
@@ -118,15 +122,15 @@ export const useComments = (postId: string) => {
       queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: "Comment added",
-        description: "Your comment has been posted successfully."
+        title: 'Comment added',
+        description: 'Your comment has been posted successfully.',
       });
     },
     onError: (error) => {
       toast({
-        title: "Failed to post comment",
+        title: 'Failed to post comment',
         description: error.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
@@ -136,12 +140,10 @@ export const useComments = (postId: string) => {
     mutationFn: async (commentId: string) => {
       if (!user) throw new Error('Must be logged in to like comments');
 
-      const { error } = await supabase
-        .from('comment_likes')
-        .insert({
-          comment_id: commentId,
-          user_id: user.id,
-        });
+      const { error } = await supabase.from('comment_likes').insert({
+        comment_id: commentId,
+        user_id: user.id,
+      });
 
       if (error) throw error;
 
@@ -213,51 +215,29 @@ export const useComments = (postId: string) => {
       queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
       toast({
-        title: "Comment deleted",
-        description: "Your comment has been deleted successfully."
+        title: 'Comment deleted',
+        description: 'Your comment has been deleted successfully.',
       });
     },
     onError: (error) => {
       toast({
-        title: "Failed to delete comment",
+        title: 'Failed to delete comment',
         description: error.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     },
   });
 
-  // Set up real-time subscriptions for comments
+  // Live refresh: data-free pings on the 'community' Broadcast topic.
   useEffect(() => {
-    const channel = supabase
-      .channel(`post-comments-${postId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'post_comments',
-          filter: `post_id=eq.${postId}`
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'comment_likes'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
+    const invalidate = () => {
+      queryClient.invalidateQueries({ queryKey: ['post-comments', postId] });
     };
+    const offs = [
+      subscribeTopic('community', 'post_comments', invalidate),
+      subscribeTopic('community', 'comment_likes', invalidate),
+    ];
+    return () => offs.forEach((off) => off());
   }, [postId, queryClient]);
 
   return {

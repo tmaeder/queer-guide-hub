@@ -3,6 +3,7 @@ import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 
 export type MailboxFolder = 'inbox' | 'sent' | 'drafts' | 'trash' | 'spam' | 'archive';
 
@@ -297,39 +298,21 @@ export const useMailbox = () => {
   useEffect(() => {
     if (!user) return;
 
-    const channel = supabase
-      .channel('mailbox-realtime')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'mailbox_emails',
-          filter: `owner_id=eq.${user.id}`,
-        },
-        (payload) => {
-          const newEmail = payload.new as unknown as MailboxEmail;
-          if (newEmail.folder === selectedFolder) {
-            setEmails((prev) => [newEmail, ...prev]);
-          }
-          if (
-            newEmail.folder === 'inbox' &&
-            !newEmail.is_read &&
-            newEmail.direction === 'inbound'
-          ) {
-            setUnreadCount((prev) => prev + 1);
-            toast({
-              title: `New email from ${newEmail.from_name || newEmail.from_address}`,
-              description: newEmail.subject,
-            });
-          }
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    // Private Broadcast on secure:<uid> (owner + mfa_ok(), as the table RLS).
+    return subscribeTopic(`secure:${user.id}`, 'mailbox_emails', (payload) => {
+      if (payload.type !== 'INSERT' || !payload.new) return;
+      const newEmail = payload.new as unknown as MailboxEmail;
+      if (newEmail.folder === selectedFolder) {
+        setEmails((prev) => [newEmail, ...prev]);
+      }
+      if (newEmail.folder === 'inbox' && !newEmail.is_read && newEmail.direction === 'inbound') {
+        setUnreadCount((prev) => prev + 1);
+        toast({
+          title: `New email from ${newEmail.from_name || newEmail.from_address}`,
+          description: newEmail.subject,
+        });
+      }
+    });
   }, [user, selectedFolder, toast]);
 
   return {

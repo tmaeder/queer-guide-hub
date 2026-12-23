@@ -380,14 +380,16 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
       {joy && <JoyBurst onDone={() => setJoy(false)} />}
       {/* Chat Header */}
       <div
-        className="relative shrink-0 border-b p-4 md:p-4"
+        className="relative shrink-0 border-b px-2 py-2 md:p-4"
         style={{
           backgroundColor: 'hsl(var(--background) / 0.5)',
           backdropFilter: 'blur(8px)',
         }}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex min-w-0 items-center gap-2 md:gap-4">
+        {/* Wraps the actions onto their own row when page zoom leaves too little
+            width, instead of pushing them off the screen. */}
+        <div className="flex flex-wrap items-center justify-between">
+          <div className="flex min-w-0 flex-1 basis-28 items-center gap-2 md:gap-4">
             {/* Back button for mobile */}
             <Button
               variant="ghost"
@@ -412,7 +414,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
               </svg>
             </Button>
 
-            <div className="relative">
+            <div className="relative shrink-0">
               <Avatar style={{ height: 40, width: 40 }}>
                 {isGroup ? (
                   <AvatarFallback>
@@ -453,7 +455,7 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="ml-auto flex max-w-full flex-wrap items-center md:gap-1">
             {user && !isTravelInbox && (
               <EncryptionStatus
                 me={user.id}

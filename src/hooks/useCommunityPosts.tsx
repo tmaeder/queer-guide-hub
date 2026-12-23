@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { subscribeSafely } from '@/lib/realtimeSubscribe';
+import { subscribeTopic } from '@/lib/topicBroadcast';
 import type { Tables } from '@/integrations/supabase/types';
 
 export type CommunityPost = Tables<'community_posts'> & {
@@ -40,10 +40,6 @@ export const useCommunityPosts = (userId?: string) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  // Unique per hook instance. Feed and CreatePostDialog both call this hook on
-  // the signed-in feed; a shared static channel topic made the second mount call
-  // `.on()` on an already-subscribed channel, which throws and crashed the page.
-  const instanceId = useId();
 
   const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery<Page>({
@@ -337,39 +333,27 @@ export const useCommunityPosts = (userId?: string) => {
     },
   });
 
-  // Set up real-time subscriptions.
-  // `subscribe()` opens the socket synchronously and rethrows whatever the
-  // WebSocket constructor threw, so an unguarded call here takes the whole Feed
-  // route down via the error boundary on any client that cannot open a socket
-  // (measured on prod 2026-09-08/09). Live refresh is a nicety; the Feed renders
-  // from the query cache without it.
+  // Live refresh via database-sent Broadcast (see topicBroadcast). Public
+  // activity arrives as data-free pings on 'community'; your own likes and
+  // non-public posts on your private 'user:<uid>' topic. The transport is
+  // contained by subscribeSafely: the Feed renders from the query cache without it.
+  const viewerId = user?.id;
   useEffect(() => {
-    return subscribeSafely({
-      context: 'useCommunityPosts',
-      subscribe: () => {
-        const invalidate = () => {
-          queryClient.invalidateQueries({ queryKey: ['community-posts'] });
-        };
-        return supabase
-          .channel(`community-posts-changes-${instanceId}`)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'community_posts' },
-            invalidate,
-          )
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'post_likes' }, invalidate)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'post_comments' },
-            invalidate,
-          )
-          .subscribe();
-      },
-      teardown: (channel) => {
-        supabase.removeChannel(channel);
-      },
-    });
-  }, [queryClient, instanceId]);
+    const invalidate = () => {
+      queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+    };
+    const offs = [
+      subscribeTopic('community', 'community_posts', invalidate),
+      subscribeTopic('community', 'post_comments', invalidate),
+    ];
+    if (viewerId) {
+      offs.push(
+        subscribeTopic(`user:${viewerId}`, 'community_posts', invalidate),
+        subscribeTopic(`user:${viewerId}`, 'post_likes', invalidate),
+      );
+    }
+    return () => offs.forEach((off) => off());
+  }, [queryClient, viewerId]);
 
   return {
     posts,
