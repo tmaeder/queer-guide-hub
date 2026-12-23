@@ -21,6 +21,7 @@ import {
   CalendarRange,
 } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
+import { CallButton } from '@/components/calls/CallButton';
 import { useTrip, canEditTrip, type TripWithDetails } from '@/hooks/useTrips';
 import { useAuth } from '@/hooks/useAuth';
 import { useOfflineTripSync } from '@/hooks/useOfflineTripSync';
@@ -134,6 +135,12 @@ export default function TripPlannerPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   const canEdit = trip ? canEditTrip(trip, user?.id) : false;
+  // Calls are for the owner and accepted members, the same rule call-join applies.
+  const canCall =
+    !!trip &&
+    !!user &&
+    (trip.owner_id === user.id ||
+      trip.trip_members.some((m) => m.user_id === user.id && m.accepted_at != null));
   const { pending: pendingOffline } = useOfflineTripSync();
 
   const handleSaveOffline = async () => {
@@ -247,6 +254,7 @@ export default function TripPlannerPage() {
             {t('trips.planner.booklet', 'Booklet')}
           </LocalizedLink>
         </Button>
+        {canCall && <CallButton contextType="trip" contextId={trip.id} variant="ghost" size="sm" />}
         <Button variant="ghost" size="sm" onClick={() => setShareOpen(true)}>
           <Share2 size={16} className="mr-1.5" />
           {t('trips.share.title')}
