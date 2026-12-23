@@ -11,7 +11,7 @@ import { SNAPSHOT_MAX_AGE_MIN } from '../../../scripts/lib/gate-rpc.mjs';
 const sql = readFileSync(
   join(
     process.cwd(),
-    'supabase/migrations/99991798024524_gate_snapshots_required_refresh_and_venue_pass.sql',
+    'supabase/migrations/99991798027287_gate_snapshots_required_refresh_and_venue_pass.sql',
   ),
   'utf8',
 )
