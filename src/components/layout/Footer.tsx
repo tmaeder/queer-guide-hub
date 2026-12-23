@@ -32,6 +32,7 @@ const legalLinks = [
   { href: '/about', labelKey: 'footer.about', fallback: 'About' },
   { href: '/verein', labelKey: 'footer.association', fallback: 'Association' },
   { href: '/contact', labelKey: 'footer.contact', fallback: 'Contact' },
+  { href: '/blog', labelKey: 'footer.whatsNew', fallback: "What's new" },
   { href: '/email-updates', labelKey: 'footer.emailUpdates', fallback: 'Email updates' },
   { href: '/donate', labelKey: 'footer.supportUs', fallback: 'Support Us' },
 ];
