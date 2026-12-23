@@ -1,5 +1,9 @@
 project_id = "xqeacpakadqfxjxjcewc"
 
+[functions.call-join]
+# The handler verifies the user JWT itself and checks group/trip membership.
+verify_jwt = false
+
 [functions.source-outxout]
 # The handler requires the internal secret, service-role bearer or an admin.
 verify_jwt = false
