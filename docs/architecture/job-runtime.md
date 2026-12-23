@@ -88,6 +88,18 @@ select public.job_runtime_revert_automation('<slug>');
 The kill switch is unchanged: `admin_automations.enabled = false` makes the
 enqueue return without creating a job, on the next firing.
 
+## Enqueue only when there is work
+
+A frequent automation whose work sits in a table should not wake the runner
+to find nothing. Give it a `body_fn` that returns `'{}'` when its claim would
+select something and NULL otherwise; on NULL `job_enqueue_automation` writes
+no job and no run row. Copy the handler's own claim predicate (a superset is
+fine, a subset is a missed run), and OR in
+`not job_runtime_ran_within('<slug>', interval '1 hour')` so work the handler
+does outside its selection (retention, pruning) still runs. Guarded so far
+(`99991798032609`): the four `redirect_*` jobs, `push_realtime`,
+`workflow_dispatcher_1min` (15-minute fallback) and `event_description_pending`.
+
 ## Watching it
 
 `job_runtime_signals()` (service_role) is checked by
