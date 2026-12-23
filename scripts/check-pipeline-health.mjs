@@ -1760,6 +1760,41 @@ reindexDrain: {
     }
   }
 
+  // Lost and poison reindexes (99991798029226). search_documents_sync() counts
+  // a failed enqueue instead of swallowing it, and the drain parks an entity in
+  // search_reindex_dead after 5 failed index attempts. Either means an entity
+  // whose search document is stale with nothing left to retry it.
+  // 400/404 = migration not applied yet (the nightly run reads the live DB).
+  const lossRes = await fetch(`${BASE}/rest/v1/search_reindex_drain_stats?select=enqueue_failed,last_enqueue_failure_at&limit=1`, { headers })
+  if (lossRes.ok) {
+    const [loss] = await lossRes.json()
+    const recentMin = loss?.last_enqueue_failure_at
+      ? (Date.now() - new Date(loss.last_enqueue_failure_at).getTime()) / 60000
+      : Infinity
+    if (recentMin < 24 * 60) {
+      console.error(`✗ search reindex enqueue failed ${loss.enqueue_failed} time(s) in total, last ${recentMin.toFixed(0)}min ago — see the Postgres WARNING 'search_documents_sync: reindex enqueue failed'`)
+      FAILED = true
+    }
+  } else if (lossRes.status !== 400 && lossRes.status !== 404) {
+    console.error(`✗ search_reindex_drain_stats enqueue probe → HTTP ${lossRes.status}`)
+    FAILED = true
+  }
+  const deadRes = await fetch(`${BASE}/rest/v1/search_reindex_dead?select=entity_type,entity_id,attempts,last_error&limit=5`, {
+    headers: { ...headers, Prefer: 'count=exact' },
+  })
+  if (deadRes.ok) {
+    const dead = Number(deadRes.headers.get('content-range')?.split('/')[1] ?? 0)
+    if (dead > 0) {
+      console.error(`✗ ${dead} entit(ies) in search_reindex_dead (failed to index 5 times):`)
+      for (const d of await deadRes.json()) console.error(`  ${d.entity_type} ${d.entity_id}: ${d.last_error}`)
+      console.error('  Fix the cause, then re-queue: insert into search_reindex_queue and delete the dead row.')
+      FAILED = true
+    }
+  } else if (deadRes.status !== 404) {
+    console.error(`✗ search_reindex_dead probe → HTTP ${deadRes.status}`)
+    FAILED = true
+  }
+
   const res = await fetch(`${BASE}/rest/v1/search_reindex_queue?select=created_at&order=id.asc&limit=1`, {
     headers: { ...headers, Prefer: 'count=exact' },
   })
