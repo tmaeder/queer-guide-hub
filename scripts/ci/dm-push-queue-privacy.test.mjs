@@ -81,6 +81,7 @@ function setup(sql) {
   sql(migration('_dm_push_queue_message_id.sql'));
   sql(migration('_dm_notify_trigger_ids_only.sql'));
   sql(migration('_dm_push_queue_retention.sql'));
+  sql(migration('_dm_push_queue_drop_text_columns.sql'));
 }
 
 const claim = (sql) =>
@@ -96,7 +97,8 @@ test('DM push queue stores ids only and builds text at send time', () => withIso
   assert.equal(sql(`select count(*) from dm_push_queue q where q::text like '%${SECRET}%' and q.message_id is not null`), '0');
   assert.equal(sql(`select count(*) from notifications n where n.related_id <> '${conv('old')}' and (n::text like '%${SECRET}%' or n::text like '%name-s%')`), '0',
     'notifications carry no preview and no sender name');
-  assert.equal(sql(`select count(*) from dm_push_queue where message_id is not null and (sender_name is not null or preview is not null)`), '0');
+  assert.equal(sql(`select count(*) from information_schema.columns where table_name = 'dm_push_queue' and column_name in ('sender_name', 'preview')`), '0', 'text columns dropped');
+  assert.equal(sql(`select count(*) from dm_push_queue where message_id is null`), '0', 'old-format rows removed');
   assert.equal(sql(`select count(*) from notifications where type = 'dm' and related_id <> '${conv('old')}'`), '11', 'pushoff still gets an in-app notification');
   assert.equal(sql(`select count(*) from dm_push_queue where recipient_id = '${uuid('pushoff')}'`), '0', 'no push queued when push is off');
 
@@ -115,11 +117,11 @@ test('DM push queue stores ids only and builds text at send time', () => withIso
   assert.equal(rows[uuid('plain')], `name-s|${SECRET} plain`, 'plain: name and preview built from the message');
   assert.equal(rows[uuid('enc')], 'name-s|🔒 New message', 'encrypted: placeholder');
   assert.equal(rows[uuid('discreet')], '<null>|<null>', 'discreet: no name, no preview');
-  assert.equal(rows[uuid('old')], `name-s|${SECRET} old`, 'old-format row still delivered unchanged');
+  assert.equal(rows[uuid('old')], undefined, 'old-format row (carried text) was deleted, not delivered');
   for (const u of ['pushoff', 'muted', 'dnd', 'removed', 'deleted', 'gone', 'expired', 'hardgone']) {
     assert.equal(rows[uuid(u)], undefined, `${u}: no push`);
   }
-  assert.equal(Object.keys(rows).length, 4);
+  assert.equal(Object.keys(rows).length, 3);
 
   // At-most-once: everything pending was marked, nothing is returned twice.
   assert.equal(sql(`select count(*) from dm_push_queue where processed_at is null`), '0');
@@ -129,7 +131,6 @@ test('DM push queue stores ids only and builds text at send time', () => withIso
 test('Two concurrent claims never return the same row', () => withIsolatedPostgres((sql) => {
   setup(sql);
   for (const u of ['plain', 'enc', 'discreet']) sql(send(u));
-  sql(`update dm_push_queue set processed_at = now() where message_id is null`);
   const socket = sql(`show unix_socket_directories`);
   const out = join(mkdtempSync('/tmp/qg-dm-claim-'), 'a.txt');
   const pg = process.env.PG_BIN || '/opt/homebrew/opt/postgresql@17/bin';
@@ -145,12 +146,14 @@ test('Two concurrent claims never return the same row', () => withIsolatedPostgr
 
 test('Retention deletes processed rows after 24 h and unprocessed rows after 7 days', () => withIsolatedPostgres((sql) => {
   setup(sql);
+  sql(send('plain'));
+  const mid = sql(`select id from messages where conversation_id = '${conv('plain')}'`);
   sql(`delete from dm_push_queue;
-    insert into dm_push_queue(recipient_id, conversation_id, queued_at, processed_at) values
-      ('${uuid('plain')}', '${conv('plain')}', now() - interval '2 days', now() - interval '25 hours'),
-      ('${uuid('plain')}', '${conv('plain')}', now() - interval '1 day', now() - interval '23 hours'),
-      ('${uuid('plain')}', '${conv('plain')}', now() - interval '8 days', null),
-      ('${uuid('plain')}', '${conv('plain')}', now() - interval '6 days', null);`);
+    insert into dm_push_queue(recipient_id, conversation_id, message_id, queued_at, processed_at) values
+      ('${uuid('plain')}', '${conv('plain')}', '${mid}', now() - interval '2 days', now() - interval '25 hours'),
+      ('${uuid('plain')}', '${conv('plain')}', '${mid}', now() - interval '1 day', now() - interval '23 hours'),
+      ('${uuid('plain')}', '${conv('plain')}', '${mid}', now() - interval '8 days', null),
+      ('${uuid('plain')}', '${conv('plain')}', '${mid}', now() - interval '6 days', null);`);
   assert.equal(sql(`select purge_expired_messages(1000)->>'dm_push_queue'`), '2');
   assert.equal(sql(`select count(*) from dm_push_queue`), '2');
   // Re-applying the migration is a no-op.
