@@ -1,5 +1,5 @@
 /**
- * 999917980035333: the news dedup sweep reads only (source, day) groups that
+ * 99991798035333: the news dedup sweep reads only (source, day) groups that
  * received an article recently, through a covering index, and compares bodies
  * only for title-key pairs. Asserted on comment-stripped SQL: the header quotes
  * the old query.
@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const raw = readFileSync(
-  resolve(__dirname, '../../../supabase/migrations/999917980035333_dedup_truth_news_timeout.sql'),
+  resolve(__dirname, '../../../supabase/migrations/99991798035333_dedup_truth_news_timeout.sql'),
   'utf8',
 );
 const sql = raw
