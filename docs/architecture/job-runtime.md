@@ -88,6 +88,18 @@ select public.job_runtime_revert_automation('<slug>');
 The kill switch is unchanged: `admin_automations.enabled = false` makes the
 enqueue return without creating a job, on the next firing.
 
+## Enqueue only when there is work
+
+A frequent automation whose work sits in a table should not wake the runner
+to find nothing. Give it a `body_fn` that returns `'{}'` when its claim would
+select something and NULL otherwise; on NULL `job_enqueue_automation` writes
+no job and no run row. Copy the handler's own claim predicate (a superset is
+fine, a subset is a missed run), and OR in
+`not job_runtime_ran_within('<slug>', interval '1 hour')` so work the handler
+does outside its selection (retention, pruning) still runs. Guarded so far
+(`99991798032609`): the four `redirect_*` jobs, `push_realtime`,
+`workflow_dispatcher_1min` (15-minute fallback) and `event_description_pending`.
+
 ## Watching it
 
 `job_runtime_signals()` (service_role) is checked by
@@ -218,6 +230,14 @@ between priorities. The limit is 12 since then.
     lease nor a failure is ever requeued, so a lost run closes `partial` and
     is never sent again. A postcondition fails if one of them is given
     retries.
+    `dm_push_queue` holds ids only and `claim_dm_push_batch()` builds the
+    title and preview from the live message (`99991798027290`, #7125).
+    Since `99991798031916` the message trigger also enqueues one job (key
+    `dm_push`, priority 5, one attempt; none while `push_realtime` is
+    disabled), and the claim sends nothing for a blocked, muted, deleted,
+    expired or already-read message, or a row older than an hour. The
+    dispatcher claims again until the queue is empty; `push_realtime` stays
+    the 5-minute sweep. Retention is in `purge_expired_messages`.
   - welcome emails (`99991797094289_job_runtime_welcome_email.sql`):
     `welcome_email_dispatch`. The cron's SQL helper posted once per due user,
     so the loop moved into `send-welcome-email`'s batch mode

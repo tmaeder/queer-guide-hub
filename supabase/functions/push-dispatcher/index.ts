@@ -182,24 +182,33 @@ async function handleDocExpiry(): Promise<number> {
   return sent;
 }
 
+// A new message wakes one runtime job (dedupe key `dm_push`); a message that
+// arrives while that job runs cannot enqueue another, so claim again until the
+// queue is empty. The push_realtime cron sweeps whatever lands after the last claim.
+const DM_CLAIM_ROUNDS = 5;
+
 async function handleDm(): Promise<number> {
-  const { data, error } = await admin.rpc('claim_dm_push_batch');
-  if (error) throw error;
   let sent = 0;
-  for (const row of (data ?? []) as Array<{
-    recipient_id: string;
-    conversation_id: string;
-    sender_name: string | null;
-    preview: string | null;
-  }>) {
-    await sendToUser(row.recipient_id, {
-      title: row.sender_name ?? 'New message',
-      body: row.preview ?? '',
-      url: `/messages?conversation=${row.conversation_id}`,
-      tag: `dm:${row.conversation_id}`,
-    });
-    await markSent(row.recipient_id, 'dm', row.conversation_id);
-    sent += 1;
+  for (let round = 0; round < DM_CLAIM_ROUNDS; round++) {
+    const { data, error } = await admin.rpc('claim_dm_push_batch');
+    if (error) throw error;
+    const rows = (data ?? []) as Array<{
+      recipient_id: string;
+      conversation_id: string;
+      sender_name: string | null;
+      preview: string | null;
+    }>;
+    if (rows.length === 0) break;
+    for (const row of rows) {
+      await sendToUser(row.recipient_id, {
+        title: row.sender_name ?? 'New message',
+        body: row.preview ?? '',
+        url: `/messages?conversation=${row.conversation_id}`,
+        tag: `dm:${row.conversation_id}`,
+      });
+      await markSent(row.recipient_id, 'dm', row.conversation_id);
+      sent += 1;
+    }
   }
   return sent;
 }
