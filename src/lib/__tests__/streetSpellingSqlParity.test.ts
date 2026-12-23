@@ -1,5 +1,5 @@
 /**
- * public.normalize_street_spelling (99991797979759) is the SQL twin of
+ * public.normalize_street_spelling (99991798022455) is the SQL twin of
  * expandStreetAbbreviation() in src/lib/streetAbbrev.ts. The trigger on venues
  * uses the SQL one; the backlog driver and its preview use the TS one. This
  * test runs every input the TS unit test uses (read from its source, so a new
@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expandStreetAbbreviation } from '../streetAbbrev';
 
 const ROOT = resolve(__dirname, '../../..');
-const MIGRATION = resolve(ROOT, 'supabase/migrations/99991797979759_venue_street_spelling.sql');
+const MIGRATION = resolve(ROOT, 'supabase/migrations/99991798022455_venue_street_spelling.sql');
 const TS_TEST = resolve(__dirname, 'streetAbbrev.test.ts');
 
 const DE = '00000000-0000-0000-0000-0000000000de';

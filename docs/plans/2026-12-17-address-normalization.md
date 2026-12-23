@@ -457,7 +457,7 @@ angehängt, 1 am Anfang.
 pro Land mit eigenem Probelauf und `--apply`.
 
 **Neue Schreibvorgänge (2026-12-22):** Der Trigger `trg_venues_zz_street_spelling`
-(Migration `99991797979759`) wendet dieselben Regeln bei jedem Schreiben von
+(Migration `99991798022455`) wendet dieselben Regeln bei jedem Schreiben von
 `venues.street` an, egal ob aus dem Import, dem Editor oder dem Backfill. Die
 SQL-Fassung `normalize_street_spelling()` ist ein Zwilling von
 `src/lib/streetAbbrev.ts`; `streetSpellingSqlParity.test.ts` lässt alle
