@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert'
-import { classifyHttpStatus, isDeadLink, probeLink } from '../_shared/link-health.ts'
+import { classifyHttpStatus, isDeadLink, probeLink, probeLinkDetailed } from '../_shared/link-health.ts'
 
 Deno.test('classifyHttpStatus: 2xx ok, 3xx redirect', () => {
   assertEquals(classifyHttpStatus(200), 'ok')
@@ -88,4 +88,47 @@ Deno.test('probeLink: SSRF targets → unsafe, never fetched', async () => {
     assertEquals(await probeLink(url, { fetchImpl: neverCalled }), 'unsafe')
     assertEquals(isDeadLink('unsafe'), false)
   }
+})
+
+function chainFetch(chain: Record<string, { status: number; location?: string }>): typeof fetch {
+  return ((url: string | URL | Request) => {
+    const hop = chain[String(url)]
+    if (!hop) return Promise.reject(new Error(`unexpected ${url}`))
+    const headers = hop.location ? { location: hop.location } : undefined
+    return Promise.resolve(new Response(null, { status: hop.status, headers }))
+  }) as unknown as typeof fetch
+}
+
+Deno.test('probeLink: follows redirects and classifies the terminal response', async () => {
+  const fetchImpl = chainFetch({
+    'http://a.test/': { status: 301, location: 'https://a.test/' },
+    'https://a.test/': { status: 200 },
+  })
+  const r = await probeLinkDetailed('http://a.test/', { fetchImpl })
+  assertEquals(r.status, 'ok')
+  assertEquals(r.finalUrl, 'https://a.test/')
+  assertEquals(r.hops, 1)
+})
+
+Deno.test('probeLink: a redirect into a 404 is broken, not alive', async () => {
+  const fetchImpl = chainFetch({
+    'https://a.test/': { status: 302, location: '/gone' },
+    'https://a.test/gone': { status: 404 },
+  })
+  assertEquals(await probeLink('https://a.test/', { fetchImpl }), 'broken')
+})
+
+Deno.test('probeLink: redirect into a private range is unsafe and never fetched', async () => {
+  const fetchImpl = chainFetch({ 'https://a.test/': { status: 302, location: 'http://169.254.169.254/' } })
+  assertEquals(await probeLink('https://a.test/', { fetchImpl }), 'unsafe')
+})
+
+Deno.test('probeLink: redirect loop and missing Location are unknown, never alive', async () => {
+  const loop = chainFetch({
+    'https://a.test/x': { status: 302, location: '/y' },
+    'https://a.test/y': { status: 302, location: '/x' },
+  })
+  assertEquals(await probeLink('https://a.test/x', { fetchImpl: loop }), 'unknown')
+  const bare = chainFetch({ 'https://a.test/': { status: 301 } })
+  assertEquals(await probeLink('https://a.test/', { fetchImpl: bare }), 'unknown')
 })
