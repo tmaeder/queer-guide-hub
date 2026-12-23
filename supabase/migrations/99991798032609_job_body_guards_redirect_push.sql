@@ -93,11 +93,20 @@ $$;
 -- The DAG stepper: only messages already visible (vt <= now()) can be read.
 -- Delayed retries become visible on their own, so the guard re-evaluates them
 -- each minute. 15-minute fallback: it is the sole stepper for every DAG.
+-- plpgsql, not sql: pgmq's queue table is created by the extension at run
+-- time and is absent from schema-only databases (the CI snapshot), where a sql
+-- body would fail at CREATE. A missing queue fails open: run the dispatcher.
 create or replace function public.job_body_workflow_dispatcher()
-returns jsonb language sql stable security definer set search_path = '' as $$
-  select case when exists (select 1 from pgmq.q_pipeline_steps where vt <= now())
-    or not public.job_runtime_ran_within('workflow_dispatcher_1min', interval '15 minutes')
-  then '{}'::jsonb end
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if exists (select 1 from pgmq.q_pipeline_steps where vt <= now())
+     or not public.job_runtime_ran_within('workflow_dispatcher_1min', interval '15 minutes') then
+    return '{}'::jsonb;
+  end if;
+  return null;
+exception when undefined_table then
+  return '{}'::jsonb;
+end
 $$;
 
 -- claim_event_description_jobs('pending', ...)'s own selection.
