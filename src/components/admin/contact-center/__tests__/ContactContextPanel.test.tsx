@@ -63,7 +63,7 @@ beforeEach(() => {
       ],
     },
     link: { mutate: mocks.link },
-    invite: { mutate: vi.fn() },
+    invite: { mutate: vi.fn(), reset: vi.fn() },
     invitations: { data: [], refetch: vi.fn() },
   });
 });
@@ -148,6 +148,40 @@ describe('Management invitations', () => {
     expect(mocks.insert).toHaveBeenCalledWith(expect.stringContaining('/hub/listings'));
     expect(screen.queryByText('Invite to manage')).toBeNull();
   });
+  it.each([
+    ['sent', 'outreach', '30 days'],
+    ['expired', 'self_service', '24 hours'],
+  ])('confirms replacement of %s invitations', (status, origin, duration) => {
+    const ctx = mocks.context();
+    const previous = {
+      ...item,
+      can_send: false,
+      can_resend: true,
+      invitation_id: 'prior',
+      status,
+      origin,
+    };
+    ctx.invitations.data = [previous];
+    mount();
+    fireEvent.click(screen.getByText('Resend invitation'));
+    expect(screen.getByText(/previous link will stop working/)).toHaveTextContent(duration);
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(ctx.invite.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Resend invitation'));
+    fireEvent.click(screen.getByText('Confirm resend'));
+    expect(ctx.invite.mutate).toHaveBeenCalledWith(previous, expect.any(Object));
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+  it.each(['claimed', 'declined', 'bounced', 'sent'])(
+    'hides resend for ineligible %s invitations',
+    (status) => {
+      mocks.context().invitations.data = [
+        { ...item, status, invitation_id: 'prior', can_resend: status !== 'sent' },
+      ];
+      mount();
+      expect(screen.queryByText('Resend invitation')).toBeNull();
+    },
+  );
   it('shows pending review after acceptance', () => {
     mocks.context().invitations.data = [{ ...item, status: 'claimed', claim: 'pending' }];
     mount();

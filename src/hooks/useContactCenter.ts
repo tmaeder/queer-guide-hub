@@ -205,14 +205,22 @@ export function useContactContext(ticketId: string, search: string) {
   });
   const invite = useMutation({
     mutationFn: async (item: ManagementInvitation) => {
-      const { error } = await untypedRpc('contact_center_invite', {
-        p_ticket: ticketId,
-        p_doc: item.doc_id,
-        p_email: item.email,
-      });
+      const { error } = item.invitation_id
+        ? await untypedRpc('contact_center_resend_invitation', {
+            p_ticket: ticketId,
+            p_invitation: item.invitation_id,
+          })
+        : await untypedRpc('contact_center_invite', {
+            p_ticket: ticketId,
+            p_doc: item.doc_id,
+            p_email: item.email,
+          });
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => toast.success('Management invitation queued'),
+    onSuccess: (_, item) =>
+      toast.success(
+        item.invitation_id ? 'Replacement invitation queued' : 'Management invitation queued',
+      ),
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: key }),
@@ -228,6 +236,9 @@ export interface ManagementInvitation {
   city: string | null;
   email: string;
   can_send: boolean;
+  invitation_id: string | null;
+  origin: 'outreach' | 'self_service' | null;
+  can_resend: boolean;
   status: 'sent' | 'claimed' | 'expired' | 'declined' | 'bounced' | null;
   delivery: string | null;
   claim: string | null;
