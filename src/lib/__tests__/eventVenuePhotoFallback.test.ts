@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const sql = readFileSync(
-  resolve(__dirname, '../../../supabase/migrations/99991798023709_event_venue_photo_fallback.sql'),
+  resolve(__dirname, '../../../supabase/migrations/99991798027281_event_venue_photo_fallback.sql'),
   'utf8',
 )
   .split('\n')
