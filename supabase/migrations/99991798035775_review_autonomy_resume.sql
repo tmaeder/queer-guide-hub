@@ -59,7 +59,9 @@ begin
        pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure)) = 0 then
     raise exception 'run_review_autonomy does not defer the ingestion dispatch';
   end if;
-  if not exists (select 1 from public.admin_automations where slug = 'review_autonomy' and enabled) then
+  -- Only prod has the registry row; a fresh database (Critical paths) has none to enable.
+  if exists (select 1 from public.admin_automations where slug = 'review_autonomy')
+     and not exists (select 1 from public.admin_automations where slug = 'review_autonomy' and enabled) then
     raise exception 'review_autonomy is not enabled';
   end if;
   if not exists (select 1 from cron.job where jobname = 'review_autonomy' and active
