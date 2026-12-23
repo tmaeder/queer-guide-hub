@@ -24,7 +24,7 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { logoMirrorConfigured } from '../_shared/logo-mirror.ts'
-import { isPlatformSite, venueImageVerdict, type VenueRow } from '../_shared/venue-image-guard.ts'
+import { isPlatformSite, venueImageVerdict, type VenueImageCandidate, type VenueRow } from '../_shared/venue-image-guard.ts'
 import { mirrorBytes, PERSON_MIN_SCORE, personScore, registerAsset, websitePool } from '../_shared/website-photo.ts'
 
 interface Org {
@@ -122,33 +122,43 @@ Deno.serve(async (req) => {
         continue
       }
       const w = await websitePool(o.website, "Photo from the organisation's website")
-      const c = w.pool[0]
-      if (!c || !w.bytes || !w.type) {
+      if (!w.pool.length) {
         refuse(o, 'no_hits')
         continue
       }
       const asVenue: VenueRow = { name: o.name, category: null, website: o.website, safety_gated: o.safety_gated, latitude: null, longitude: null }
-      const verdict = venueImageVerdict(asVenue, c)
-      if (verdict.decision !== 'review') {
-        refuse(o, verdict.why, c.url)
+      // The og:image first, then the page's own photos: the first that passes
+      // the guard and shows no people.
+      let chosen: { c: VenueImageCandidate; verdict: { why: string }; img: { bytes: Uint8Array; type: string } } | null = null
+      let lastWhy = ''
+      let lastUrl: string | undefined
+      let unavailable = false
+      for (const c of w.pool) {
+        const verdict = venueImageVerdict(asVenue, c)
+        if (verdict.decision !== 'review') { lastWhy ||= verdict.why; lastUrl ??= c.url; continue }
+        const img = w.bytes.get(c.url)!
+        const persons = await personScore(img.bytes)
+        if (persons === null) { unavailable = true; lastUrl = c.url; break }
+        if (persons >= PERSON_MIN_SCORE) { lastWhy = `people_detected:${persons.toFixed(2)}`; lastUrl = c.url; continue }
+        chosen = { c, verdict, img }
+        break
+      }
+      if (unavailable) {
+        fail(o, 'people_check_unavailable', lastUrl)
         continue
       }
-      const persons = await personScore(w.bytes)
-      if (persons === null) {
-        fail(o, 'people_check_unavailable', c.url)
+      if (!chosen) {
+        refuse(o, lastWhy || 'no_hits', lastUrl)
         continue
       }
-      if (persons >= PERSON_MIN_SCORE) {
-        refuse(o, `people_detected:${persons.toFixed(2)}`, c.url)
-        continue
-      }
+      const { c, verdict } = chosen
       if (dryRun) {
         results.push({ id: o.id, slug: o.slug, decision: 'queued', why: `dry_run:${verdict.why}`, url: c.url })
         queued++
         continue
       }
 
-      const mirrored = await mirrorBytes(w.bytes, w.type, 'org-images')
+      const mirrored = await mirrorBytes(chosen.img.bytes, chosen.img.type, 'org-images')
       if (!mirrored) {
         fail(o, 'mirror_failed', c.url)
         continue
