@@ -230,6 +230,14 @@ between priorities. The limit is 12 since then.
     lease nor a failure is ever requeued, so a lost run closes `partial` and
     is never sent again. A postcondition fails if one of them is given
     retries.
+    `dm_push_queue` holds ids only and `claim_dm_push_batch()` builds the
+    title and preview from the live message (`99991798027290`, #7125).
+    Since `99991798031916` the message trigger also enqueues one job (key
+    `dm_push`, priority 5, one attempt; none while `push_realtime` is
+    disabled), and the claim sends nothing for a blocked, muted, deleted,
+    expired or already-read message, or a row older than an hour. The
+    dispatcher claims again until the queue is empty; `push_realtime` stays
+    the 5-minute sweep. Retention is in `purge_expired_messages`.
   - welcome emails (`99991797094289_job_runtime_welcome_email.sql`):
     `welcome_email_dispatch`. The cron's SQL helper posted once per due user,
     so the loop moved into `send-welcome-email`'s batch mode
