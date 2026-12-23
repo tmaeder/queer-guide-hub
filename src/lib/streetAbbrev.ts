@@ -1,15 +1,16 @@
 /**
  * Expand abbreviated street-type words in venues.street, per country, so the
- * site shows one spelling ("Oranienburger Straße", "13th Street") instead of
+ * site shows one spelling ("Oranienburger Strasse", "13th Street") instead of
  * whatever each source delivered ("Oranienburger Str.", "13th St").
  *
  * UNAMBIGUOUS CASES ONLY. A rule may expand a token only where the token can
  * mean nothing else in that position:
- *   - DE/AT/CH/LI: "str." / "Str." is always Straße/Strasse. CH and LI write
- *     "Strasse" (no ß), DE and AT write "Straße". The spelling of an already
- *     written-out word is NOT touched: "Oberlohnstrasse" in DE may be a Swiss
- *     spelling or a typing habit, and changing it is a correction, not an
- *     expansion.
+ *   - DE/AT/CH/LI: "str." / "Str." is always the street-type word, and it is
+ *     written "Strasse" in all four countries (decided 2026-12-22: one
+ *     spelling on the whole site, the Swiss one). An already written-out
+ *     "Straße" / "straße" becomes "Strasse" / "strasse" as well, also inside
+ *     a compound ("Straßenbahnweg"). Only that word changes: "Große Freiheit"
+ *     keeps its ß.
  *   - US/CA: only the LAST street-type word, optionally followed by a
  *     directional (N, SW, …). "St" at the start is "Saint" ("St Laurent
  *     Blvd"), so a leading or middle "St" is never expanded. All-caps streets
@@ -28,22 +29,38 @@ export interface StreetAbbrevResult {
 
 type Rule = (street: string) => StreetAbbrevResult | null;
 
-/** German-language "Str." in its three positions. `word` is Straße or Strasse. */
-function germanStr(word: string, rulePrefix: string): Rule {
-  const lower = word.toLowerCase();
-  return (street) => {
-    // Glued: "Hauptstr." / "Hauptstr" -> "Hauptstraße". Needs a letter before.
-    let m = street.match(/^(.*\p{L})str\.?$/u);
-    if (m && !/\s$/.test(m[1])) return { street: `${m[1]}${lower}`, rule: `${rulePrefix}:glued` };
+/** "Straße" / "straße" anywhere in the street, as a word or inside a compound. */
+const ESZETT_STRASSE = /([Ss])traße/g;
+
+/**
+ * German-language street type: expand "Str." in its three positions, then
+ * write every "Straße" as "Strasse". The rule name says what fired:
+ * `de:str:<position>` for an expansion, `de:ss` for the spelling alone.
+ */
+const germanStrasse: Rule = (street) => {
+  let out = street;
+  let rule: string | null = null;
+  // Glued: "Hauptstr." / "Hauptstr" -> "Hauptstrasse". Needs a letter before.
+  let m = out.match(/^(.*\p{L})str\.?$/u);
+  if (m && !/\s$/.test(m[1])) {
+    out = `${m[1]}strasse`;
+    rule = 'de:str:glued';
+  } else if ((m = out.match(/^(.*\S)([\s-])Str\.?$/u))) {
     // Separate or hyphenated last word: "Berliner Str." / "Karl-Marx-Str."
-    m = street.match(/^(.*\S)([\s-])Str\.?$/u);
-    if (m) return { street: `${m[1]}${m[2]}${word}`, rule: `${rulePrefix}:word` };
-    // Leading: "Str. des 17. Juni" -> "Straße des 17. Juni". Needs the period.
-    m = street.match(/^Str\.\s+(\S.*)$/u);
-    if (m) return { street: `${word} ${m[1]}`, rule: `${rulePrefix}:leading` };
-    return null;
-  };
-}
+    out = `${m[1]}${m[2]}Strasse`;
+    rule = 'de:str:word';
+  } else if ((m = out.match(/^Str\.\s+(\S.*)$/u))) {
+    // Leading: "Str. des 17. Juni" -> "Strasse des 17. Juni". Needs the period.
+    out = `Strasse ${m[1]}`;
+    rule = 'de:str:leading';
+  }
+  const ss = out.replace(ESZETT_STRASSE, '$1trasse');
+  if (ss !== out) {
+    out = ss;
+    rule = rule ? `${rule}+ss` : 'de:ss';
+  }
+  return rule ? { street: out, rule } : null;
+};
 
 const EN_TYPES: Record<string, string> = {
   St: 'Street',
@@ -80,10 +97,10 @@ const englishTrailingType: Rule = (street) => {
 };
 
 const RULES: Record<string, Rule[]> = {
-  DE: [germanStr('Straße', 'de:str')],
-  AT: [germanStr('Straße', 'de:str')],
-  CH: [germanStr('Strasse', 'ch:str')],
-  LI: [germanStr('Strasse', 'ch:str')],
+  DE: [germanStrasse],
+  AT: [germanStrasse],
+  CH: [germanStrasse],
+  LI: [germanStrasse],
   US: [englishTrailingType],
   CA: [englishTrailingType],
 };

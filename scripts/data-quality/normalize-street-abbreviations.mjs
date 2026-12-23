@@ -2,8 +2,9 @@
 /**
  * Expand abbreviated street-type words in venues.street (variant 1 of the
  * address plan, docs/plans/2026-12-17-address-normalization.md §13), using the
- * per-country rules in src/lib/streetAbbrev.ts: "Oranienburger Str." ->
- * "Oranienburger Straße" (DE/AT), "Langstr." -> "Langstrasse" (CH/LI),
+ * per-country rules in src/lib/streetAbbrev.ts: "Oranienburger Str." and
+ * "Oranienburger Straße" -> "Oranienburger Strasse" (DE/AT/CH/LI, one
+ * spelling site-wide),
  * "13th St" -> "13th Street" (US/CA, trailing type word only, never a leading
  * "St" = Saint).
  *

@@ -1,0 +1,330 @@
+{
+  "mode": "preview-from-address",
+  "rules": "street-abbrev@1",
+  "role": "anon (safety-gated venues NOT included)",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "LI"
+  ],
+  "at": "2026-12-22T22:40:07.925Z",
+  "stats": {
+    "read": 4431,
+    "with_street": 2913,
+    "no_rule_country": 0,
+    "unchanged": 1708,
+    "would_change": 1205,
+    "not_parsed": 1518
+  },
+  "by_rule": {
+    "de:ss": 915,
+    "de:str:word": 161,
+    "de:str:glued": 128,
+    "de:str:leading": 1
+  },
+  "by_country": {
+    "DE": {
+      "streets": 1752,
+      "would_change": 1109
+    },
+    "CH": {
+      "streets": 979,
+      "would_change": 22
+    },
+    "AT": {
+      "streets": 174,
+      "would_change": 74
+    },
+    "LI": {
+      "streets": 8,
+      "would_change": 0
+    }
+  },
+  "samples": {
+    "de:ss": [
+      {
+        "id": "00098711-f059-4e1d-a17a-979da3ff8ba2",
+        "country": "DE",
+        "from": "Nansenstraße",
+        "to": "Nansenstrasse"
+      },
+      {
+        "id": "00cd8236-d5c5-4812-9bd3-b12c3914e0fe",
+        "country": "AT",
+        "from": "Mariahilfer Straße",
+        "to": "Mariahilfer Strasse"
+      },
+      {
+        "id": "00d16154-8a35-432a-97d8-9e10223ed411",
+        "country": "DE",
+        "from": "Schaafenstraße",
+        "to": "Schaafenstrasse"
+      },
+      {
+        "id": "0108862c-18ca-41c1-9530-0fdd4e398345",
+        "country": "DE",
+        "from": "Tauentzienstraße",
+        "to": "Tauentzienstrasse"
+      },
+      {
+        "id": "014873f3-be9a-4852-96e2-89454f5b0c33",
+        "country": "DE",
+        "from": "Preißlerstraße",
+        "to": "Preißlerstrasse"
+      },
+      {
+        "id": "0190854d-abaa-4008-9957-65379d989de8",
+        "country": "DE",
+        "from": "Rubensstraße",
+        "to": "Rubensstrasse"
+      },
+      {
+        "id": "01e4216e-491e-4f14-b4f3-5f92d418cd22",
+        "country": "DE",
+        "from": "Grebenstraße",
+        "to": "Grebenstrasse"
+      },
+      {
+        "id": "024ea05a-2ca0-41c7-a66b-61947681a28a",
+        "country": "DE",
+        "from": "Ratinger Straße",
+        "to": "Ratinger Strasse"
+      },
+      {
+        "id": "02bebd97-196c-4779-bf6d-7d7a1bf3f8e4",
+        "country": "DE",
+        "from": "Hohenstaufenstraße",
+        "to": "Hohenstaufenstrasse"
+      },
+      {
+        "id": "02de928a-08d9-4bf8-a0d0-195a588620c6",
+        "country": "DE",
+        "from": "Engelbertstraße",
+        "to": "Engelbertstrasse"
+      },
+      {
+        "id": "03edd9b9-8d8c-4d17-9ab9-0ee025482a0a",
+        "country": "DE",
+        "from": "Wolframstraße",
+        "to": "Wolframstrasse"
+      },
+      {
+        "id": "04187719-dac5-490c-b394-643a31efaa68",
+        "country": "DE",
+        "from": "Kalckreuthstraße",
+        "to": "Kalckreuthstrasse"
+      },
+      {
+        "id": "041b773b-eaea-4fac-a121-a5e353ea0bee",
+        "country": "DE",
+        "from": "Kleiststraße",
+        "to": "Kleiststrasse"
+      },
+      {
+        "id": "044efc06-6a4e-44da-8e6c-5eb93c4ac365",
+        "country": "DE",
+        "from": "Lilli-Henoch-Straße",
+        "to": "Lilli-Henoch-Strasse"
+      },
+      {
+        "id": "04a716c7-b009-4989-9861-57f791bcd766",
+        "country": "DE",
+        "from": "Möserstraße",
+        "to": "Möserstrasse"
+      }
+    ],
+    "de:str:glued": [
+      {
+        "id": "002d8a83-0782-4cb4-9643-1ccb08f26c65",
+        "country": "DE",
+        "from": "Hauptstr.",
+        "to": "Hauptstrasse"
+      },
+      {
+        "id": "01a457a3-ce1b-4e32-91a6-91c14002fdc2",
+        "country": "DE",
+        "from": "Leonhardstr.",
+        "to": "Leonhardstrasse"
+      },
+      {
+        "id": "05339eb1-44e8-4031-a87d-9b6c3c94e398",
+        "country": "DE",
+        "from": "Motzstr.",
+        "to": "Motzstrasse"
+      },
+      {
+        "id": "08618c66-c6c8-4926-a1a1-86084934eee1",
+        "country": "DE",
+        "from": "Mulackstr.",
+        "to": "Mulackstrasse"
+      },
+      {
+        "id": "0a78b407-6585-48c4-aaf5-6821cc23f086",
+        "country": "DE",
+        "from": "Anzengruberstr.",
+        "to": "Anzengruberstrasse"
+      },
+      {
+        "id": "11fffbc7-c7be-4ddb-9fba-b475ce3d1519",
+        "country": "DE",
+        "from": "Bornstr.",
+        "to": "Bornstrasse"
+      },
+      {
+        "id": "123f1a2d-f6ae-479c-a932-063e8bbfd2f6",
+        "country": "CH",
+        "from": "Kernstr.",
+        "to": "Kernstrasse"
+      },
+      {
+        "id": "126a67ce-31d1-4796-b1a2-a92c71346913",
+        "country": "DE",
+        "from": "Bornstr.",
+        "to": "Bornstrasse"
+      },
+      {
+        "id": "15082423-2c0a-4aa7-9c1e-6ab4d6204e63",
+        "country": "DE",
+        "from": "Urachstr.",
+        "to": "Urachstrasse"
+      },
+      {
+        "id": "16261aaf-e91e-4b8b-b67a-2a3f695f5a3a",
+        "country": "DE",
+        "from": "Talstr.",
+        "to": "Talstrasse"
+      },
+      {
+        "id": "1770cd0b-6510-44a0-b506-691383ecf1fe",
+        "country": "DE",
+        "from": "Welserstr.",
+        "to": "Welserstrasse"
+      },
+      {
+        "id": "1bdccb5d-9ddf-4724-b946-5d2660878885",
+        "country": "DE",
+        "from": "Chodowieckistr.",
+        "to": "Chodowieckistrasse"
+      },
+      {
+        "id": "1ed8acf6-a3e2-4f02-aaf7-86582410de6a",
+        "country": "DE",
+        "from": "Pipinstr.",
+        "to": "Pipinstrasse"
+      },
+      {
+        "id": "1f72abef-7dad-4e64-ab88-8a110f189d0e",
+        "country": "DE",
+        "from": "Kurfuerstenstr.",
+        "to": "Kurfuerstenstrasse"
+      },
+      {
+        "id": "2119ed61-f2f1-4e6a-90f3-cee56ed69c83",
+        "country": "DE",
+        "from": "Rungestr.",
+        "to": "Rungestrasse"
+      }
+    ],
+    "de:str:word": [
+      {
+        "id": "01fc66b5-5e7a-4e3a-a02e-d0fcc4266ed2",
+        "country": "AT",
+        "from": "Reichenauer Str.",
+        "to": "Reichenauer Strasse"
+      },
+      {
+        "id": "037be1e0-9557-4ae4-a8c0-e2ade743ee86",
+        "country": "DE",
+        "from": "Buttgener Str.",
+        "to": "Buttgener Strasse"
+      },
+      {
+        "id": "0616b115-6075-4675-844d-2e98dce2ad17",
+        "country": "DE",
+        "from": "Alsterdorfer Str.",
+        "to": "Alsterdorfer Strasse"
+      },
+      {
+        "id": "06170acf-a6c7-4173-b1a8-0d769daa4aac",
+        "country": "DE",
+        "from": "Budapester Str.",
+        "to": "Budapester Strasse"
+      },
+      {
+        "id": "080acb6e-7e8f-4ea5-8f1e-fb145dee6a3b",
+        "country": "DE",
+        "from": "Schmidener Str.",
+        "to": "Schmidener Strasse"
+      },
+      {
+        "id": "08f268e7-7ae6-46b0-91a9-5c887e667c09",
+        "country": "DE",
+        "from": "Simon-Dach-Str.",
+        "to": "Simon-Dach-Strasse"
+      },
+      {
+        "id": "115814fa-4f65-4a0e-aea0-433ff4f1e6f2",
+        "country": "DE",
+        "from": "Neue Linner Str.",
+        "to": "Neue Linner Strasse"
+      },
+      {
+        "id": "133a559b-4f5b-4fc2-a63e-896aa0b1ffb9",
+        "country": "AT",
+        "from": "Salurner Str.",
+        "to": "Salurner Strasse"
+      },
+      {
+        "id": "15828550-e11e-415a-bbdf-37d3d295b17b",
+        "country": "DE",
+        "from": "Marburger Str.",
+        "to": "Marburger Strasse"
+      },
+      {
+        "id": "160f75cc-c92d-4c06-995a-5985466296ed",
+        "country": "DE",
+        "from": "Flensburger Str.",
+        "to": "Flensburger Strasse"
+      },
+      {
+        "id": "180c268e-893a-4adf-993a-220c87a83c0a",
+        "country": "DE",
+        "from": "Zschochersche Str.",
+        "to": "Zschochersche Strasse"
+      },
+      {
+        "id": "19054784-f260-41d0-a03d-c118ab20abc0",
+        "country": "DE",
+        "from": "Charles-Eames-Str.",
+        "to": "Charles-Eames-Strasse"
+      },
+      {
+        "id": "19bb570a-98f5-4ed0-bfcd-d3b634ba77f3",
+        "country": "DE",
+        "from": "Revaler Str.",
+        "to": "Revaler Strasse"
+      },
+      {
+        "id": "1a7d10e2-2819-42cb-933a-9a596c7f5306",
+        "country": "DE",
+        "from": "Elisabeth-Abegg-Str.",
+        "to": "Elisabeth-Abegg-Strasse"
+      },
+      {
+        "id": "1cb662b4-2493-48cb-9602-937c7845cc63",
+        "country": "DE",
+        "from": "Fehrbelliner Str.",
+        "to": "Fehrbelliner Strasse"
+      }
+    ],
+    "de:str:leading": [
+      {
+        "id": "805de631-a0a2-4fd7-8bf1-f5a6148ab73d",
+        "country": "DE",
+        "from": "Str. d. Einheit",
+        "to": "Strasse d. Einheit"
+      }
+    ]
+  }
+}
