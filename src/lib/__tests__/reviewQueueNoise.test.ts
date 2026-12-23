@@ -5,7 +5,7 @@ const sql = (name: string) =>
   readFileSync(`supabase/migrations/${name}.sql`, 'utf8').replace(/^\s*--.*$/gm, '');
 
 describe('city dedup candidates', () => {
-  const f = sql('999917980035326_city_dedup_candidates_bbox');
+  const f = sql('99991798035326_city_dedup_candidates_bbox');
   it('bounds the cross-country arm with the indexed point expression before haversine', () => {
     const arm = f.slice(f.indexOf("'name_geo_proximity'"));
     expect(arm).toMatch(
@@ -16,7 +16,7 @@ describe('city dedup candidates', () => {
 });
 
 describe('GeoNames re-gate', () => {
-  const f = sql('999917980035327_geonames_city_staging_regate');
+  const f = sql('99991798035327_geonames_city_staging_regate');
   it('only touches undecided, validator-approved GeoNames city rows', () => {
     for (const c of [
       "source_type = 'geonames'",
@@ -30,7 +30,7 @@ describe('GeoNames re-gate', () => {
 });
 
 describe('default deny: tags on past events', () => {
-  const f = sql('999917980035328_review_default_deny_past_event_tags');
+  const f = sql('99991798035328_review_default_deny_past_event_tags');
   it('rejects only entity-tag-rules proposals on completed or merged events', () => {
     const block = f.slice(f.indexOf('with d as ('), f.indexOf('returning t.id'));
     expect(block).toContain("t.source='entity-tag-rules-v1'");
@@ -41,7 +41,7 @@ describe('default deny: tags on past events', () => {
 });
 
 describe('event artwork single owner', () => {
-  const f = sql('999917980035329_accept_event_venue_artwork');
+  const f = sql('99991798035329_accept_event_venue_artwork');
   const fn = f.slice(f.indexOf('create function'), f.indexOf('$$;'));
   it('requires two dates, then one publisher, or one venue or title in one city', () => {
     expect(fn).toContain('count(distinct (k.start_date at time zone');

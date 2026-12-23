@@ -38,7 +38,7 @@ update public.ingestion_staging s
        enriched_data = (coalesce(s.enriched_data, '{}'::jsonb) - 'review_reason')
                        || jsonb_build_object('quality_score', sc.place_score,
                                              'quality_rubric', 'place',
-                                             'regated_by', 'migration:999917980035327'),
+                                             'regated_by', 'migration:99991798035327'),
        updated_at = now()
   from scored sc
  where sc.id = s.id and sc.place_score >= 40;
