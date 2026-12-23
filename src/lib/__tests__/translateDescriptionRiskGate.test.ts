@@ -34,6 +34,15 @@ describe('translate-i18n-batch automatic application', () => {
     );
   });
 
+  // 99991798031392: a fixed order keeps translated rows at the front and each
+  // run re-read all of them (7.7 s against the 8 s statement timeout).
+  it('reads after the stored scan cursor in id order, never by updated_at', () => {
+    expect(src).toMatch(/if \(after\) query = query\.gt\(cfg\.id_field, after\)/);
+    expect(src).toMatch(/: query\.order\(cfg\.id_field, \{ ascending: true \}\)/);
+    expect(src).not.toMatch(/order\('updated_at'/);
+    expect(src).toMatch(/\.update\(\{ scan_after: nextScanAfter \}\)/);
+  });
+
   it('translates only reachable venues and upcoming events', () => {
     expect(src).toMatch(
       /body\.table === 'venues'\) query = query\.eq\('seo_indexable', true\)\.is\('closed_at', null\)/,
