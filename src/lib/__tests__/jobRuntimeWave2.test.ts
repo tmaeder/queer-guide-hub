@@ -1,7 +1,8 @@
 /**
  * Event-driven wave 2 (docs/plans/event-driven-wave-1.md §6), run against PGlite:
  *   99991798031916  DM push: event wake and send-time checks, on top of #7125
- *                   (99991798027290 / 99991798027295, applied first)
+ *                   (99991798027290 / 99991798027295, applied first), then
+ *                   99991798035325 and the 99991798040703 restore of its checks
  *   99991798031998  a gating flip hides the search row in the same transaction
  *
  * Both migrations patch live function bodies, so the bodies they patch are
@@ -112,6 +113,11 @@ beforeAll(async () => {
   const dm = mig('99991798031916_dm_push_ids_only_event_wake.sql');
   await db.exec(dm);
   await db.exec(dm); // idempotent
+  // #7139 re-created the claim without the send-time checks; 040703 puts them back.
+  await db.exec(mig('99991798035325_dm_push_queue_drop_text_columns.sql'));
+  const restore = mig('99991798040703_dm_push_send_checks_restore.sql');
+  await db.exec(restore);
+  await db.exec(restore); // idempotent
 
   await db.exec(`
     create table public.search_reindex_queue (id bigserial primary key, entity_type text, entity_id uuid,
@@ -145,7 +151,9 @@ describe('DM push queue holds ids only', () => {
     await send('first secret');
     const q = await all(`select * from public.dm_push_queue where processed_at is null`);
     expect(q).toHaveLength(1);
-    expect(q[0]).toMatchObject({ recipient_id: B, sender_name: null, preview: null });
+    expect(q[0]).toMatchObject({ recipient_id: B });
+    expect(q[0]).not.toHaveProperty('sender_name');
+    expect(q[0]).not.toHaveProperty('preview');
     expect(q[0].message_id).toBeTruthy();
     expect(await openJobs()).toBe(1);
   });
