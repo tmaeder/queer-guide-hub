@@ -40,18 +40,23 @@ describe('default deny: tags on past events', () => {
   });
 });
 
-describe('event artwork single place', () => {
+describe('event artwork single owner', () => {
   const f = sql('99991798033496_accept_event_venue_artwork');
-  it('requires two dates and one city, then one venue or one title', () => {
-    const fn = f.slice(f.indexOf('create function'), f.indexOf('$$;'));
-    expect(fn).toContain('count(distinct (e.start_date at time zone');
-    expect(fn).toMatch(
-      /count\(distinct coalesce\(e\.city_id::text, lower\(btrim\(e\.city\)\)\)\) = 1/,
-    );
-    expect(fn).toMatch(/dedup_despace\(e\.venue_name\)\)\) = 1/);
-    expect(fn).toMatch(/dedup_despace\(e\.title\)\) = 1/);
+  const fn = f.slice(f.indexOf('create function'), f.indexOf('$$;'));
+  it('requires two dates, then one publisher, or one venue or title in one city', () => {
+    expect(fn).toContain('count(distinct (k.start_date at time zone');
+    expect(fn).toMatch(/count\(distinct k\.data_source\) = 1/);
+    expect(fn).toMatch(/count\(distinct k\.ckey\) = 1/);
+    expect(fn).toMatch(/count\(distinct k\.vkey\) = 1/);
+    expect(fn).toMatch(/count\(distinct public\.dedup_despace\(k\.title\)\) = 1/);
   });
-  it('never auto-accepts on a safety-gated event', () => {
+  it('compares venue and city by name, not by id', () => {
+    expect(fn).toContain('public.dedup_despace(coalesce(v.name, e.venue_name))');
+    expect(fn).toContain('lower(btrim(coalesce(c.name, e.city)))');
+  });
+  it('gates both detectors and never auto-accepts on a safety-gated event', () => {
+    expect(f).toContain('and not api_private.event_artwork_has_single_owner(u)');
+    expect(f).toContain('or api_private.event_artwork_has_single_owner(p_image_url)');
     expect(f).toContain('not coalesce(e.safety_gated, false)');
   });
 });
