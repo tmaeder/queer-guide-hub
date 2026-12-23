@@ -6885,6 +6885,31 @@ unscheduledAutomations: {
   }
 }
 
+// ── Email event dead-letter queue ───────────────────────────────────
+// queer-guide-email-events-dlq has no consumer and keeps messages four days.
+// Any backlog means delivery events failed ten retries and need a person:
+// docs/operations/email-delivery-recovery.md (inspect, replay with a temporary
+// consumer, or discard). Never auto-replayed. Unavailable is not zero.
+console.log('')
+console.log('Email event dead-letter queue')
+{
+  let q = null
+  try {
+    const res = await fetch(`${BASE}/functions/v1/email-operations`, { headers })
+    if (res.ok) q = (await res.json())?.queues ?? null
+    else await res.body?.cancel()
+  } catch { /* reported below */ }
+  const dlq = q?.dead_letter
+  if (!dlq?.available) {
+    console.warn('⚠ email DLQ backlog unavailable (gateway or metrics route unreachable) — not a zero reading')
+  } else if (dlq.backlog_count > 0) {
+    console.error(`✗ email DLQ holds ${dlq.backlog_count} message(s), oldest ${dlq.oldest_message_at ?? 'unknown'}; follow docs/operations/email-delivery-recovery.md before the 4-day retention drops them`)
+    FAILED = true
+  } else {
+    console.log('✓ email DLQ empty')
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)
