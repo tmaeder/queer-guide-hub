@@ -309,10 +309,18 @@ export function notEvaluatedMessage(label, result) {
  * is a fact it has, rather than a cadence it would have to guess.
  *
  * Returns a callRpc-shaped success ({ ok, status, body, data }) when the row
- * is under `maxAgeMin` old, or null when it is missing, stale, failed to
- * refresh, or the table does not exist yet. Callers fall back to the live RPC
+ * is under `maxAgeMin` old, or null when it is missing, stale, has never
+ * succeeded, or the table does not exist yet. Callers fall back to the live RPC
  * on null, so a stopped
  * cron degrades to the old live behaviour, not to a pass.
+ *
+ * A failed refresh does NOT discard a fresh result. The refresh keeps the
+ * previous good `result` and `computed_at` and only writes `last_error`, so
+ * `computed_at` is always the time of the last SUCCESSFUL computation and the
+ * age check alone bounds how old the gate's answer is. Until 2026-12-23 any
+ * `last_error` forced the live call, so one failed attempt on a starved
+ * instance sent every open PR onto an RPC that cannot fit the 8 s ceiling,
+ * while a result computed minutes earlier sat unused.
  */
 // gate_snapshots_refresh refreshes each RPC hourly and retries a missed run
 // 15 min later (99991798017264), so a snapshot peaks at ~75 min: inside this limit.
@@ -327,9 +335,9 @@ export async function readGateSnapshot(base, key, rpc, maxAgeMin = SNAPSHOT_MAX_
   const shapeValid = rpc === 'tag_hygiene_stats'
     ? row?.result != null && typeof row.result === 'object' && !Array.isArray(row.result)
     : Array.isArray(row?.result)
-  if (!row || !shapeValid || !row.computed_at || row.last_error) {
+  if (!row || !shapeValid || !row.computed_at) {
     console.warn(
-      `⚠ ${rpc}: no usable snapshot (${row?.last_error ? 'last refresh failed' : res.ok ? 'missing or invalid data' : `HTTP ${res.status}`}) — calling it live.`,
+      `⚠ ${rpc}: no usable snapshot (${row?.last_error ? `never refreshed successfully: ${row.last_error}` : res.ok ? 'missing or invalid data' : `HTTP ${res.status}`}) — calling it live.`,
     )
     return null
   }
@@ -340,6 +348,12 @@ export async function readGateSnapshot(base, key, rpc, maxAgeMin = SNAPSHOT_MAX_
         ' — calling it live. Check the gate_snapshots_refresh cron.',
     )
     return null
+  }
+  if (row.last_error) {
+    console.warn(
+      `⚠ ${rpc}: the latest refresh failed (${row.last_error}); using the last successful` +
+        ` result, ${Math.round(ageMin)} min old. Check the gate_snapshots_refresh cron.`,
+    )
   }
   console.log(`${rpc}: using the ${Math.round(ageMin)} min old snapshot (limit ${maxAgeMin} min).`)
   return { ok: true, status: 200, body: null, data: row.result }
