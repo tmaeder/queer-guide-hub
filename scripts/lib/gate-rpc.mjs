@@ -322,8 +322,12 @@ export function notEvaluatedMessage(label, result) {
  * instance sent every open PR onto an RPC that cannot fit the 8 s ceiling,
  * while a result computed minutes earlier sat unused.
  */
-// gate_snapshots_refresh refreshes each RPC hourly and retries a missed run
-// 15 min later (99991798017264), so a snapshot peaks at ~75 min: inside this limit.
+// gate_snapshots_refresh refreshes the stalest of five snapshots every 12 min
+// (each ~hourly). The three the required gates read (release_gate_checks,
+// tag_hygiene_stats, trust_safety_gate_status) also get
+// gate_snapshots_refresh_required, stalest of three every 7 min (each ~20 min,
+// 99991798024524), so a few missed runs stay inside this limit. Do not widen it:
+// a stale snapshot falls back to the live RPC, it never passes.
 export const SNAPSHOT_MAX_AGE_MIN = 90
 
 export async function readGateSnapshot(base, key, rpc, maxAgeMin = SNAPSHOT_MAX_AGE_MIN) {
