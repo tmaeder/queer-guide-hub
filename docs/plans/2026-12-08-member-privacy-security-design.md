@@ -38,7 +38,7 @@ Approved 2026-12-08. Three slices, each its own PR, each verified on prod.
 
 - **The setting:** `profiles.privacy_settings.discreet_notifications` (boolean, default false). It appears in Settings → Privacy as "Discreet notifications".
 - **Push:**
-  - Enforced when the queue row is written, not when it is displayed: for a discreet recipient, `notify_on_direct_message` stores no sender name and no preview.
+  - Enforced at send time since 99991798027290: the queue stores ids only, and `claim_dm_push_batch` returns no sender name and no preview for a discreet recipient.
   - `push-dispatcher` sends every type as title "New notification", body "Open the app to read it."
 - **Email:**
   - Discreet recipients get sender `Notifications <noreply@kampa.app>`, subject "You have a new notification", and a body that names no person and quotes no text.
