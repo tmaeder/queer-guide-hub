@@ -6580,6 +6580,52 @@ sourceYield: {
   }
 }
 
+// Entity tags from structured fields (99991798051538). The tagging trigger maps
+// hand-read field values (venue category/amenities/accessibility, event_type,
+// organization roles) to glossary tags; entity_tag_field_backfill drains rows
+// written before the map. Denominators first: zero pending over an empty map,
+// or a trigger that no longer reads the map, is a check that measured nothing.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/entity_tag_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ entity_tag_coverage_signals → HTTP 404 — entity tag sentinel NOT DEPLOYED (migration 99991798051538). This is absence of a check, not absence of defects.')
+  } else if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`✗ entity_tag_coverage_signals → HTTP ${res.status} — the gate could not run. ${detail}`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.probe_ok !== true) {
+      console.error('✗ entity_tag_coverage_signals did not report probe_ok — the probe is broken')
+      FAILED = true
+    } else if (Number(s.map_rows ?? 0) < 60) {
+      console.error(`✗ entity_tag_field_map has ${s.map_rows ?? 0} enabled rows — structured tagging is measuring nothing`)
+      FAILED = true
+    } else if (s.trigger_reads_map !== true) {
+      console.error('✗ entity_tags_before_write no longer reads entity_tag_field_map — a CREATE OR REPLACE dropped the patch')
+      FAILED = true
+    } else if (Number(s.map_unsafe_rows ?? 0) > 0) {
+      console.error(`✗ ${s.map_unsafe_rows} enabled field map row(s) point at an adult, sensitive or inactive tag`)
+      FAILED = true
+    } else {
+      const run = s.last_run ?? {}
+      const pending = run.pending ?? {}
+      const ageH = s.last_run_at ? (Date.now() - Date.parse(s.last_run_at)) / 3.6e6 : null
+      if (ageH === null || ageH > 2) {
+        console.warn(`⚠ entity_tag_field_backfill last ran ${ageH === null ? 'never' : `${ageH.toFixed(1)}h ago`} — check the cron`)
+      }
+      if (Number(run.failed ?? 0) > 0 || Number(run.still_missing ?? 0) > 0) {
+        console.warn(`⚠ entity tag backfill: ${run.failed ?? 0} failed / ${run.still_missing ?? 0} still missing in the last batch`)
+      }
+      console.log(`✓ entity tags: ${s.map_rows} field mappings, last run pending ${JSON.stringify(pending)}, ${s.review_open ?? 0} linker proposals open`)
+    }
+  }
+}
+
 // Kink & feature filters (99991795359027 / 99991795361199). The filters read the
 // `tags` arrays while tag pages read unified_tag_assignments; a trigger keeps the
 // two in step for registry tags, and venue amenities (darkroom, steam room, …)

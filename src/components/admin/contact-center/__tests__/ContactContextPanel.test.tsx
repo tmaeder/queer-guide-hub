@@ -63,6 +63,8 @@ beforeEach(() => {
       ],
     },
     link: { mutate: mocks.link },
+    invite: { mutate: vi.fn() },
+    invitations: { data: [], refetch: vi.fn() },
   });
 });
 describe('Customer and content integration', () => {
@@ -114,5 +116,52 @@ describe('Customer and content integration', () => {
       expect(mocks.users).toHaveBeenCalledWith({ p_ids: ['member-1'], p_per_page: 1 }),
     );
     expect(await screen.findByRole('dialog')).toHaveTextContent('Account member-1');
+  });
+});
+
+describe('Management invitations', () => {
+  const item = { doc_id: 'venue:1', title: '101 Club', email: 'club@example.org', can_send: true };
+  it('requires confirmation for the matching destination and supports cancellation', () => {
+    const ctx = mocks.context();
+    ctx.invitations.data = [item];
+    mount();
+    fireEvent.click(screen.getByText('Invite to manage'));
+    expect(screen.getByText(item.email)).toBeVisible();
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(ctx.invite.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Invite to manage'));
+    fireEvent.click(screen.getByText('Confirm send'));
+    expect(ctx.invite.mutate).toHaveBeenCalledWith(item, expect.any(Object));
+  });
+  it('separates delivery from acceptance and inserts guidance without a token', () => {
+    const ctx = mocks.context();
+    ctx.invitations.data = [
+      { ...item, can_send: false, status: 'sent', delivery: 'delivered', expires_at: '2027-01-22' },
+    ];
+    mount();
+    expect(screen.getByText(/Email · delivered/)).toBeVisible();
+    expect(screen.getByText(/Awaiting acceptance/)).toBeVisible();
+    expect(screen.getByText(/Expires/)).toBeVisible();
+    fireEvent.click(screen.getByText('Refresh'));
+    expect(ctx.invitations.refetch).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Insert instructions in reply'));
+    expect(mocks.insert).toHaveBeenCalledWith(expect.stringContaining('/hub/listings'));
+    expect(screen.queryByText('Invite to manage')).toBeNull();
+  });
+  it('shows pending review after acceptance', () => {
+    mocks.context().invitations.data = [{ ...item, status: 'claimed', claim: 'pending' }];
+    mount();
+    expect(screen.getByText('Invitation · Accepted')).toBeVisible();
+    expect(screen.getByText('Management access · pending')).toBeVisible();
+    expect(screen.queryByText('Insert instructions in reply')).toBeNull();
+  });
+  it('hides actions for ineligible listings and spam', () => {
+    mocks.context().invitations.data = [{ ...item, can_send: false }];
+    const { unmount } = mount();
+    expect(screen.queryByText('Invite to manage')).toBeNull();
+    unmount();
+    mocks.context().invitations.data = [item];
+    mount({ ...ticket, status: 'spam' });
+    expect(screen.queryByText('Management invitations')).toBeNull();
   });
 });
