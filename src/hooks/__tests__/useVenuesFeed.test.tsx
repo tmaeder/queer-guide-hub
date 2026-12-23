@@ -136,6 +136,27 @@ describe('useVenuesFeed', () => {
     expect(result.current.hasMore).toBe(false);
   });
 
+  it('pages the unfiltered list without the exact total, one extra row deciding hasMore', async () => {
+    // The total over ~44k RLS-checked venues pushed the RPC past the anon timeout.
+    rpcMock.mockImplementation((_n: string, args: { p_offset: number }) =>
+      Promise.resolve({
+        data: rankedRows(args.p_offset === 0 ? ['a', 'b', 'c'] : ['c']),
+        error: null,
+      }),
+    );
+    const { result } = renderFeed(req({}, { pageSize: 2 }));
+    await waitFor(() => expect(result.current.venues.map((v) => v.id)).toEqual(['a', 'b']));
+    expect(rpcMock.mock.calls[0][1]).toMatchObject({ p_limit: 3, p_with_total: false });
+    expect(result.current.hasMore).toBe(true);
+    expect(result.current.filteredTotal).toBeNull();
+
+    await act(async () => {
+      await result.current.loadMore();
+    });
+    await waitFor(() => expect(result.current.venues.map((v) => v.id)).toEqual(['a', 'b', 'c']));
+    expect(result.current.hasMore).toBe(false);
+  });
+
   it('an equal request is the same query; refetch re-runs it (retry)', async () => {
     rpcMock.mockResolvedValue({ data: rankedRows(['a']), error: null });
     const { result, rerender } = renderFeed(req({ category: 'bar' }));
@@ -149,7 +170,10 @@ describe('useVenuesFeed', () => {
 
   it('falls back immediately after one database timeout, preserving filters and total', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    rpcMock.mockResolvedValue({ data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } });
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { code: '57014', message: 'canceling statement due to statement timeout' },
+    });
     fromResult.mockReturnValue({ data: [{ id: 'direct-1' }], error: null, count: 1 });
     const { result } = renderFeed(req({ category: 'bar' }));
     await waitFor(() => expect(result.current.venues.map((v) => v.id)).toEqual(['direct-1']));
