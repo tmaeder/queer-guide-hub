@@ -4,42 +4,59 @@ import { expandStreetAbbreviation } from '../streetAbbrev';
 const expand = (street: string, cc: string) => expandStreetAbbreviation(street, cc)?.street ?? null;
 
 describe('expandStreetAbbreviation — German-speaking countries', () => {
-  it('expands a separate "Str." to Straße in DE and AT', () => {
-    expect(expand('Oranienburger Str.', 'DE')).toBe('Oranienburger Straße');
-    expect(expand('Landsberger Str', 'DE')).toBe('Landsberger Straße');
-    expect(expand('Mariahilfer Str.', 'AT')).toBe('Mariahilfer Straße');
+  const rule = (street: string, cc: string) => expandStreetAbbreviation(street, cc)?.rule ?? null;
+
+  it('expands a separate "Str." to Strasse in all four countries', () => {
+    expect(expand('Oranienburger Str.', 'DE')).toBe('Oranienburger Strasse');
+    expect(expand('Landsberger Str', 'DE')).toBe('Landsberger Strasse');
+    expect(expand('Mariahilfer Str.', 'AT')).toBe('Mariahilfer Strasse');
+    expect(expand('Badener Str.', 'CH')).toBe('Badener Strasse');
   });
 
   it('expands a glued "str." keeping the lower case', () => {
-    expect(expand('Hauptstr.', 'DE')).toBe('Hauptstraße');
+    expect(expand('Hauptstr.', 'DE')).toBe('Hauptstrasse');
     expect(expand('Langstr.', 'CH')).toBe('Langstrasse');
+    expect(expand('Landstr.', 'LI')).toBe('Landstrasse');
   });
 
   it('expands a hyphenated last word', () => {
-    expect(expand('Karl-Marx-Str.', 'DE')).toBe('Karl-Marx-Straße');
+    expect(expand('Karl-Marx-Str.', 'DE')).toBe('Karl-Marx-Strasse');
     expect(expand('General-Guisan-Str.', 'CH')).toBe('General-Guisan-Strasse');
   });
 
   it('expands a leading "Str." only with its period', () => {
-    expect(expand('Str. des 17. Juni', 'DE')).toBe('Straße des 17. Juni');
+    expect(expand('Str. des 17. Juni', 'DE')).toBe('Strasse des 17. Juni');
     expect(expand('Str des 17. Juni', 'DE')).toBeNull();
   });
 
-  it('writes Strasse, not Straße, in CH and LI', () => {
-    expect(expand('Badener Str.', 'CH')).toBe('Badener Strasse');
-    expect(expand('Landstr.', 'LI')).toBe('Landstrasse');
+  it('writes an existing Straße as Strasse, as a word and inside a compound', () => {
+    expect(expand('Augsburger Straße', 'DE')).toBe('Augsburger Strasse');
+    expect(expand('Fichtenstraße', 'DE')).toBe('Fichtenstrasse');
+    expect(expand('Straße des 17. Juni', 'DE')).toBe('Strasse des 17. Juni');
+    expect(expand('Straßenbahnweg', 'AT')).toBe('Strassenbahnweg');
+    expect(rule('Fichtenstraße', 'DE')).toBe('de:ss');
+  });
+
+  it('changes only the street word, not other ß', () => {
+    expect(expand('Große Freiheit', 'DE')).toBeNull();
+    expect(expand('Große Str.', 'DE')).toBe('Große Strasse');
+    expect(expand('Große Straße', 'DE')).toBe('Große Strasse');
+  });
+
+  it('names the rule that fired', () => {
+    expect(rule('Hauptstr.', 'DE')).toBe('de:str:glued');
+    expect(rule('Berliner Str.', 'DE')).toBe('de:str:word');
+    expect(rule('Str. des 17. Juni', 'DE')).toBe('de:str:leading');
   });
 
   it('leaves "St." (Sankt) alone and only touches the Str.', () => {
-    expect(expand('St. Pauli Str.', 'DE')).toBe('St. Pauli Straße');
+    expect(expand('St. Pauli Str.', 'DE')).toBe('St. Pauli Strasse');
     expect(expand('St.-Georgs-Platz', 'DE')).toBeNull();
   });
 
-  it('does not touch written-out words or change their spelling', () => {
-    expect(expand('Fichtenstraße', 'DE')).toBeNull();
+  it('leaves a street already written with ss alone', () => {
     expect(expand('Oberlohnstrasse', 'DE')).toBeNull();
     expect(expand('Seestrasse', 'CH')).toBeNull();
-    expect(expand('Augsburger Straße', 'DE')).toBeNull();
   });
 
   it('refuses a lone "Str." with nothing to name', () => {
