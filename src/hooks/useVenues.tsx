@@ -59,7 +59,7 @@ export interface VenuesPageOptions {
 export async function fetchVenuesPage(
   filters: VenueFilters | undefined,
   options: VenuesPageOptions = {},
-): Promise<{ venues: Venue[]; count: number | null }> {
+): Promise<{ venues: Venue[]; count: number | null; hasMore?: boolean }> {
   const { signal } = options;
   const page = options.page;
   const pageSize = options.pageSize ?? 24;
@@ -89,6 +89,11 @@ export async function fetchVenuesPage(
       if (typeof filters?.priceLevel === 'number') rpcFilters.priceLevel = filters.priceLevel;
 
       const offset = typeof page === 'number' ? (page - 1) * pageSize : 0;
+      // The exact total of the unfiltered list (~44k RLS-checked rows) cost
+      // ~3.9 s and pushed the RPC past the 3 s anon timeout. Filtered lists
+      // are small, so they keep it; the unfiltered one fetches one extra row
+      // to know whether a next page exists.
+      const withTotal = Object.keys(rpcFilters).length > 0;
 
       const { data, error: rpcErr } = await queryWithRetry(
         () =>
@@ -100,21 +105,24 @@ export async function fetchVenuesPage(
             p_lng: filters?.userLocation?.longitude ?? null,
             p_filters: rpcFilters,
             p_sort: options.sort ?? 'relevance',
-            p_limit: pageSize,
+            p_limit: withTotal ? pageSize : pageSize + 1,
             p_offset: offset,
+            p_with_total: withTotal,
           }),
         // The indexed fallback is cheaper than repeating a timed-out ranking.
         { maxRetries: 1 },
       );
 
       if (rpcErr) throw rpcErr;
-      const rows = data ?? [];
+      const all = data ?? [];
+      const rows = withTotal ? all : all.slice(0, pageSize);
       const processed = rows.map((r) => ({
         ...(r.venue as Venue),
         distance: r.distance_m != null ? r.distance_m / 1000 : undefined,
         relevance_score: r.score,
       })) as Venue[];
 
+      if (!withTotal) return { venues: processed, count: null, hasMore: all.length > pageSize };
       return { venues: processed, count: rows[0]?.total_count ?? processed.length };
     } catch (rpcErr) {
       // Fall through to legacy path if RPC is unavailable.
@@ -123,11 +131,26 @@ export async function fetchVenuesPage(
     }
   }
 
+  const narrowed = Boolean(
+    filters?.search ||
+    filters?.category ||
+    filters?.city ||
+    filters?.cityId ||
+    filters?.countryId ||
+    filters?.queerVillageId ||
+    filters?.bounds ||
+    filters?.tags?.length ||
+    filters?.amenities?.length ||
+    filters?.services?.length ||
+    filters?.accessibilityAttributes?.length ||
+    filters?.targetGroups?.length,
+  );
   let query = supabase
     .from('venues')
-    // Only a paged feed needs the total (for hasNextPage). An exact count over
-    // ~44k RLS-filtered rows costs seconds, so unpaged lists skip it.
-    .select('*', typeof page === 'number' ? { count: 'exact' } : undefined)
+    // An exact count over the unfiltered ~44k RLS-checked rows costs seconds,
+    // so only a narrowed paged list asks for it; the unfiltered one fetches one
+    // extra row to know whether a next page exists.
+    .select('*', typeof page === 'number' && narrowed ? { count: 'exact' } : undefined)
     .neq('data_source', 'refuge-restrooms')
     .neq('review_status', 'archived')
     .is('duplicate_of_id', null)
@@ -221,8 +244,7 @@ export async function fetchVenuesPage(
 
   if (typeof page === 'number') {
     const from = (page - 1) * pageSize;
-    const to = from + pageSize - 1;
-    query = query.range(from, to);
+    query = query.range(from, narrowed ? from + pageSize - 1 : from + pageSize);
   }
 
   const { data, error, count } = (await queryWithRetry(() =>
@@ -235,7 +257,9 @@ export async function fetchVenuesPage(
 
   if (error) throw error;
 
-  let processedVenues = data || [];
+  const lookahead = typeof page === 'number' && !narrowed;
+  const hasMore = lookahead ? (data?.length ?? 0) > pageSize : undefined;
+  let processedVenues = lookahead ? (data ?? []).slice(0, pageSize) : data || [];
 
   // If nearMe filter is active and user location is available, sort by distance
   if (filters?.nearMe && filters?.userLocation) {
@@ -255,7 +279,11 @@ export async function fetchVenuesPage(
       .sort((a: { distance: number }, b: { distance: number }) => a.distance - b.distance); // Sort by distance
   }
 
-  return { venues: processedVenues as Venue[], count: typeof count === 'number' ? count : null };
+  return {
+    venues: processedVenues as Venue[],
+    count: typeof count === 'number' ? count : null,
+    hasMore,
+  };
 }
 
 // Stable empty fallback so consumers' memos/effects don't re-run every render.
@@ -330,7 +358,9 @@ export function useVenuesFeed(request: VenuesFeedRequest | null) {
     },
     getNextPageParam: (last, _all, lastPage) => {
       const r = request;
-      if (!r?.paged || typeof last.count !== 'number') return undefined;
+      if (!r?.paged) return undefined;
+      if (typeof last.hasMore === 'boolean') return last.hasMore ? lastPage + 1 : undefined;
+      if (typeof last.count !== 'number') return undefined;
       return (lastPage - 1) * r.pageSize + last.venues.length < last.count
         ? lastPage + 1
         : undefined;
