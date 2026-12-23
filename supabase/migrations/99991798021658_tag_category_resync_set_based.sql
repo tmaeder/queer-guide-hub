@@ -28,6 +28,7 @@ declare
     || E'                      a.created_at asc, a.category_id) w on w.tag_id = u.id\n';
   n int;
 begin
+  -- functiondef-assert-ok: anchor counts and the patched-marker checks must run on the same raw source that replace() rewrites and executes; stripping comments could make them disagree.
   select pg_get_functiondef('public.run_tag_category_resync(integer)'::regprocedure) into v_src;
   if position('same order as api_private.tag_category_mirror_want' in v_src) > 0 then
     raise notice 'run_tag_category_resync already patched; skipping';
