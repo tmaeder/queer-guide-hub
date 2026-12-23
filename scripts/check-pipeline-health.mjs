@@ -6966,6 +6966,50 @@ unscheduledAutomations: {
   }
 }
 
+// ── Restricted tags on tag pages (catalogue links) ──────────────────
+// api_private.check_catalogue_tag_batch resolved an entity's own labels to a
+// tag by name and published the link on /tags/:slug with no adult/sensitive
+// check: 1,800 public restrooms (category `toilet`) on the adult `toilet` role
+// page. 99991798053408 allows a restricted tag only with a reviewed assignment
+// (or the entity's own redirect). Zero-invariant; served from the snapshot
+// rotation because the scan is slow on a loaded instance.
+console.log('')
+console.log('Restricted tags in catalogue links')
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/catalogue_tag_link_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ catalogue_tag_link_signals → HTTP 404 — sentinel NOT DEPLOYED (migration 99991798053408). Absence of a check, not absence of defects.')
+  } else if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`✗ catalogue_tag_link_signals → HTTP ${res.status} — the gate could not run. ${detail}`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.probe_ok !== true) {
+      console.error('✗ catalogue_tag_link_signals did not report probe_ok — the probe is broken')
+      FAILED = true
+    } else if (Number(s.linked_rows ?? 0) < 100000) {
+      console.error(`✗ catalogue_tag_link_signals sees only ${s.linked_rows ?? 0} linked rows — it is measuring nothing, not passing`)
+      FAILED = true
+    } else if (s.matcher_gated !== true) {
+      console.error('✗ check_catalogue_tag_batch no longer calls catalogue_tag_link_allowed — a restatement dropped the adult/sensitive gate')
+      FAILED = true
+    } else if (!('restricted_unassigned_links' in s)) {
+      console.error("✗ catalogue_tag_link_signals has no 'restricted_unassigned_links' key — that check measured NOTHING")
+      FAILED = true
+    } else if (Number(s.restricted_unassigned_links) > 0) {
+      console.error(`✗ ${s.restricted_unassigned_links} adult/sensitive tag link(s) on tag pages without a reviewed assignment: ${(s.examples ?? []).join(', ')}`)
+      FAILED = true
+    } else {
+      console.log(`✓ 0 restricted catalogue links without assignment (${s.linked_rows} linked rows)`)
+    }
+  }
+}
+
 // ── Email event dead-letter queue ───────────────────────────────────
 // queer-guide-email-events-dlq has no consumer and keeps messages four days.
 // Any backlog means delivery events failed ten retries and need a person:
