@@ -6,6 +6,7 @@ import { gateImages } from '../_shared/image-gate.ts'
 import { resolveStagingContentType, type ContentType } from '../_shared/content-registry.ts'
 import { QUALITY_SCORE_ROW_FILTER, mayAdvanceEnrichmentStatus } from '../_shared/quality-score-gating.ts'
 import { personalityQualityDimensions } from '../_shared/personality-quality.ts'
+import { scorePlaceQuality } from '../_shared/place-quality.ts'
 
 /** Content types that carry a photo `images[]` array worth gating before commit
  *  (was the IMAGE_GATED_TYPES + IMAGE_GATED_TABLES string sets). */
@@ -86,7 +87,9 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
           ? scoreMarketplaceQuality(normalized)
           : rubric === 'news'
             ? computeNewsScore(normalized)
-            : computeScore(normalized)
+            : rubric === 'place'
+              ? scorePlaceQuality(normalized)
+              : computeScore(normalized)
 
       if (!dryRun) {
         const belowMin = score < minScore
