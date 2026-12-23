@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const sql = readFileSync(
-  'supabase/migrations/99991798050927_city_pilot_commit_time_budget.sql',
+  'supabase/migrations/99991798049420_city_pilot_commit_time_budget.sql',
   'utf8',
 ).replace(/^\s*--.*$/gm, '');
 

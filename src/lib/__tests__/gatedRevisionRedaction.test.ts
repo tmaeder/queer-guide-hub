@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const migration = readFileSync(
-  resolve('supabase/migrations/99991798048347_redact_gated_content_revisions.sql'),
-  'utf8',
-);
+const migration = [
+  '99991798048347_redact_gated_content_revisions.sql',
+  '99991798050927_redact_gated_revision_payload_once.sql',
+].map((name) => readFileSync(resolve('supabase/migrations', name), 'utf8')).join('\n');
 
 describe('gated revision location redaction', () => {
   it('redacts both sides before history is stored or repaired', () => {

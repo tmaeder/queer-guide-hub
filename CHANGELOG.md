@@ -4,9 +4,6 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Database deployment
-- Restore ordered migrations by moving the undeployed city-pilot budget change after current production history.
-
 ### Profile photos
 - Serve watermarked profile-photo previews to authorized visitors and keep originals owner-only.
 
