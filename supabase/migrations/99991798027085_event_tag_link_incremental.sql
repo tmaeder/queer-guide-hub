@@ -71,7 +71,7 @@ $patch$;
 
 do $verify$
 declare
-  v_def text := pg_get_functiondef('api_private.run_event_tag_link(integer)'::regprocedure);
+  v_def text := regexp_replace(pg_get_functiondef('api_private.run_event_tag_link(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('api_private.event_tag_link_state' in v_def) = 0
      or position('v_since is null or (e.updated_at > v_since' in v_def) = 0
