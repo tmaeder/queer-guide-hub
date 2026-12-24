@@ -406,7 +406,10 @@ export function KinkResults({
                     #{i + 1}
                   </span>
                 </span>
-                {roleTerm(key, 'self-start truncate text-sm font-bold sm:text-title')}
+                {roleTerm(
+                  key,
+                  'block max-w-full self-start break-words leading-tight text-sm font-bold sm:text-title',
+                )}
                 <span className="text-title font-bold sm:text-headline">{roles.get(key)}%</span>
                 <span className="hidden text-13 text-muted-foreground sm:block">
                   {roleBlurb(key)}
