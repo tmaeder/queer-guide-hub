@@ -288,4 +288,57 @@ test.describe('glossary photography contract (prod, anon role)', () => {
         'band-absence assertion checked nothing',
     ).toBeGreaterThan(0);
   });
+
+  test('a published photo renders on its own page, from R2, with its credit, ahead of shared topic media', async ({
+    page,
+    request,
+  }) => {
+    // The SPA half the REST and crawler checks above cannot see. Slugs are
+    // DERIVED from live data (non-adult, non-sensitive, published), never
+    // listed here, so this holds at any corpus size and checks something the
+    // day the first photo publishes. A term's own photo must win over
+    // knowledgeTopicMedia / the shared sex-and-relationships article photo
+    // (TagDetail.tsx `ownPhotoVisible`): asserting the rendered <img> IS this
+    // row's mirrored file pins that precedence without naming either source.
+    const res = await request.get(
+      `${SUPABASE_REST_URL}/rest/v1/unified_tags?select=slug,image_url,image_attribution` +
+        '&status=eq.active&image_url=not.is.null&is_adult=is.false&is_sensitive=is.false' +
+        '&image_explicit=is.false&order=usage_count.desc.nullslast&limit=3',
+      { headers: await anonHeaders(request) },
+    );
+    expect(res.ok(), `anon read failed (${res.status()})`).toBeTruthy();
+    const rows = (await res.json()) as {
+      slug: string;
+      image_url: string;
+      image_attribution: string;
+    }[];
+    test.skip(rows.length === 0, 'no non-adult published tag photo yet: nothing to render');
+
+    for (const row of rows) {
+      const file = row.image_url
+        .split('/')
+        .pop()!
+        .split('?')[0]
+        .replace(/\.[a-z]+$/i, '');
+      await page.goto(`https://queer.guide/tags/${row.slug}`);
+      const img = page.locator(`main img[src*="${TAG_IMAGE_PREFIX}"]`).first();
+      await expect(img, `/tags/${row.slug} rendered no tag photo`).toBeVisible({ timeout: 20_000 });
+      expect(
+        await img.getAttribute('src'),
+        `/tags/${row.slug} shows a different photo than its own`,
+      ).toContain(file);
+      // A broken R2 object still produces a visible <img>; naturalWidth is the
+      // evidence the bytes arrived (img.queer.guide gates on Referer).
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), {
+          timeout: 15_000,
+        })
+        .toBeGreaterThan(0);
+      // CC BY-SA needs a visible credit, not just a column.
+      const credit = row.image_attribution.split(' / ')[0].trim().slice(0, 20);
+      await expect(page.locator('main'), `/tags/${row.slug} hides the photo credit`).toContainText(
+        credit,
+      );
+    }
+  });
 });
