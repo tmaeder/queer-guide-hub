@@ -15,7 +15,7 @@
 // title names the place AND a queer subject (pride/CSD/gay village/...) wins over P18.
 // Rainbow-flag-only files are refused, so a pride photo stays the exception.
 //
-// Output: SQL files under --out, one UPDATE per row, guarded on `image_url is null` so a
+// Output: <out>/<entity>.sql, appended as it goes, one UPDATE per row, guarded on `image_url is null` so a
 // row filled meanwhile is never overwritten. Apply them in order.
 //
 // Usage: node scripts/data-quality/backfill-place-photos.mjs --out <dir> [--entity city|country|village] [--limit N]
@@ -34,7 +34,7 @@ const QUEER_MIN_VENUES = 10
 const MAX_KM = { country: 1500, city: 25, village: 3 }
 const GEO_RADIUS_M = { city: 3000, village: 800 }
 
-export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population)/i
+export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population|(^|[^a-z])iss\d*([^a-z]|$)|from iss|modis|terra-\d{4})/i
 const QUEER_TOKEN = /(\bpride\b|\bcsd\b|christopher[ _-]street|\bgay\b|\blgbt|\blesbian|\bqueer|\bdrag[ _-]?(queen|king)|\btrans(gender)? (march|pride)|\bdyke march|regenbogen|orgullo|parada gay|marche des fiert|gay[ _-]?village)/i
 const RAINBOW_ONLY = /^(file:)?(rainbow|gay|pride|lgbt)[ _-]?(flag|pride flag)/i
 
@@ -95,9 +95,10 @@ async function p18ByQid(qids) {
     const ids = qids.slice(i, i + 50).join('|')
     const data = await getJson(`https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims&ids=${ids}`)
     for (const [qid, ent] of Object.entries(data.entities ?? {})) {
-      const files = (ent.claims?.P18 ?? []).filter((c) => c.rank !== 'deprecated')
-        .sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred'))
-        .map((c) => c.mainsnak?.datavalue?.value).filter(Boolean)
+      // P18 image, then collage (P2716), aerial (P8592), night (P3451) and winter (P5252) views.
+      const claims = ['P18', 'P2716', 'P8592', 'P3451', 'P5252'].flatMap((p) => ent.claims?.[p] ?? [])
+      const files = claims.filter((c) => c.rank !== 'deprecated')
+                .map((c) => c.mainsnak?.datavalue?.value).filter(Boolean)
       const coord = ent.claims?.P625?.[0]?.mainsnak?.datavalue?.value
       out.set(qid, { files, point: coord ? [coord.latitude, coord.longitude] : null })
     }
@@ -184,7 +185,6 @@ async function main() {
 
   const p18 = await p18ByQid([...new Set(targets.map((r) => r.wikidata_qid).filter((q) => /^Q\d+$/.test(q ?? '')))])
   const stats = { p18: 0, queer: 0, geo: 0, miss: 0, qid_far: 0 }
-  const lines = { city: [], country: [], village: [] }
 
   for (const [i, row] of targets.entries()) {
     const point = row.latitude != null && row.longitude != null ? [Number(row.latitude), Number(row.longitude)] : null
@@ -233,13 +233,8 @@ async function main() {
       license: pick.license || 'unknown', retrieved_at: meta.photo_verification.at, confidence: method.startsWith('wikidata') ? 0.95 : 0.85,
     }
     const table = row.t === 'country' ? 'countries' : row.t === 'city' ? 'cities' : 'queer_villages'
-    lines[row.t].push(`update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null;`)
+    fs.appendFileSync(path.join(OUT, `${row.t}.sql`), `update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null;\n`)
     if (i % 100 === 0) console.error(`${i}/${targets.length}`, stats)
-  }
-  for (const [t, ls] of Object.entries(lines)) {
-    for (let i = 0; i < ls.length; i += 300) {
-      fs.writeFileSync(path.join(OUT, `${t}-${String(i / 300).padStart(3, '0')}.sql`), ls.slice(i, i + 300).join('\n') + '\n')
-    }
   }
   console.error('done', stats)
 }

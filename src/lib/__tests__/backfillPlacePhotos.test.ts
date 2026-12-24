@@ -25,5 +25,6 @@ describe('backfill-place-photos helpers', () => {
     expect(REJECT_TITLE.test('File:Worms Dom 2014.jpg')).toBe(false)
     expect(REJECT_TITLE.test('File:Gay Village Manchester.jpg')).toBe(false)
     expect(REJECT_TITLE.test('File:Cosmopolitan street.jpg')).toBe(false)
+    expect(REJECT_TITLE.test('File:Dominica from ISS.jpg')).toBe(true)
   })
 })
