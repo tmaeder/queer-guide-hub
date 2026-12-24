@@ -36,6 +36,11 @@ describe('You menu', () => {
     expect(sections.querySelectorAll('button')).toHaveLength(
       SETTINGS_GROUPS.flatMap((g) => g.sections).length,
     );
+    // One labelled list per group.
+    expect(screen.getAllByRole('list')).toHaveLength(SETTINGS_GROUPS.length);
+    expect(screen.getByRole('list', { name: 'Preferences' })).toContainElement(
+      screen.getByRole('button', { name: 'Notifications' }),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Notifications' }));
     expect(await screen.findByTestId('editor')).toHaveTextContent('notifications');
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }));

@@ -17,13 +17,15 @@ import { generateAvatarUrl } from '@/lib/avatar';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { lazyRetry } from '@/utils/lazyRetry';
 import { cn } from '@/lib/utils';
-import { SETTINGS_GROUPS, SETTINGS_NAV } from '@/components/profile/settingsNav';
+import {
+  SETTINGS_GROUPS,
+  SETTINGS_NAV,
+  useSettingsGroupLabels,
+} from '@/components/profile/settingsNav';
 import type { SettingsSection } from '@/lib/profileEditing';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
 
 const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
-const SECTIONS = SETTINGS_GROUPS.flatMap((g) => g.sections);
-
 // Save bars stick to the bottom of the menu's scroll box, not above the dock.
 const EDITOR_STYLE = { '--settings-sticky-bottom': '0px' } as CSSProperties;
 
@@ -46,6 +48,7 @@ export function YouMenuBody({
   const { user, requestSignOut } = useAuth();
   const { profile } = useProfile();
   const { isAdmin, isModerator } = useAdminRoles();
+  const groupLabels = useSettingsGroupLabels();
   const [section, setSection] = useState<SettingsSection | null>(null);
   const editorRef = useRef<ProfileEditorHandle>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -143,29 +146,48 @@ export function YouMenuBody({
         <ArrowRight size={16} aria-hidden className="shrink-0 opacity-60" />
       </LocalizedLink>
 
+      {/* Settings in their three groups, one column: scan by heading. */}
       <nav
         ref={listRef}
         aria-label={t('settings.sectionsLabel', 'Settings sections')}
-        className="rounded-container bg-muted p-1.5"
+        className="flex flex-col gap-2 rounded-container bg-muted p-1.5"
       >
-        <ul className="m-0 grid list-none grid-cols-2 gap-0.5 p-0">
-          {SECTIONS.map((s) => {
-            const Icon = SETTINGS_NAV[s].icon;
-            return (
-              <li key={s} className="min-w-0">
-                <button
-                  type="button"
-                  data-section={s}
-                  onClick={() => setSection(s)}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-element px-2.5 text-left text-13 font-bold transition-colors hover:bg-surface-container-high"
-                >
-                  <Icon size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 leading-tight">{label(s)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {SETTINGS_GROUPS.map((g) => (
+          <div key={g.label}>
+            <p
+              id={`you-group-${g.label}`}
+              className="m-0 px-2.5 pb-0.5 pt-1.5 text-2xs font-bold uppercase tracking-wide text-muted-foreground"
+            >
+              {groupLabels[g.label] ?? g.label}
+            </p>
+            <ul
+              aria-labelledby={`you-group-${g.label}`}
+              className="m-0 flex list-none flex-col p-0"
+            >
+              {g.sections.map((s) => {
+                const Icon = SETTINGS_NAV[s].icon;
+                return (
+                  <li key={s}>
+                    <button
+                      type="button"
+                      data-section={s}
+                      onClick={() => setSection(s)}
+                      className="group flex min-h-11 w-full items-center gap-2.5 rounded-element px-2.5 text-left text-13 font-bold transition-colors hover:bg-surface-container-high"
+                    >
+                      <Icon size={16} aria-hidden className="shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 truncate">{label(s)}</span>
+                      <ArrowRight
+                        size={14}
+                        aria-hidden
+                        className="shrink-0 opacity-0 transition-opacity group-hover:opacity-60 rtl:rotate-180"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       <div className="flex flex-wrap items-center gap-0.5">
