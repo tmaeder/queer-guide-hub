@@ -30,7 +30,7 @@
  */
 
 /** Sources that may illustrate a glossary entry, mirroring the DB vocabulary. */
-export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash'
+export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash' | 'envato'
 /**
  * Non-photographic Commons files. Narrower than queer-imagery-backfill's copy
  * on purpose: that one rejects `flag_of` and `.svg` because a milestone wants a
@@ -241,6 +241,13 @@ export function tagImageVerdict(
   tag: TagRow,
   candidate: TagImageCandidate,
   aliases: readonly string[] = [],
+  /**
+   * A person chose this exact file for this tag after looking at it. That
+   * replaces the keyword corroboration (which exists only to bound a search
+   * result set) and NOTHING else: licence, junk, size, named-person, identity
+   * and explicit checks all still run, and the result still queues for review.
+   */
+  curated = false,
 ): TagImageVerdict {
   if (!/^https:\/\//i.test(candidate.url)) {
     return { decision: 'refuse', why: 'not_https' }
@@ -251,6 +258,14 @@ export function tagImageVerdict(
   }
   if (!candidate.attribution || candidate.attribution.trim() === '') {
     return { decision: 'refuse', why: 'no_attribution' }
+  }
+  // Envato Elements, like Pexels and Unsplash, bars showing an identifiable
+  // person beside a sensitive subject. Its catalogue is full of object-only
+  // flat lays that suit adult terms, but nothing in the file metadata proves a
+  // picture has no people in it -- so an Envato file is accepted ONLY from the
+  // curated tier, where a person has looked at it.
+  if (candidate.source === 'envato' && !curated) {
+    return { decision: 'refuse', why: 'envato_requires_curation' }
   }
   if (!sourceAllowedForTag(candidate.source, tag)) {
     return { decision: 'refuse', why: `stock_on_adult:${candidate.source}` }
@@ -351,6 +366,10 @@ export function tagImageVerdict(
   // gone from the verdict union rather than left behind a flag.
   if (candidate.source === 'wikidata:p18') {
     return { decision: 'review', explicit: false, why: 'p18_review_gated' }
+  }
+
+  if (curated) {
+    return { decision: 'review', explicit: false, why: `curated:${candidate.source}` }
   }
 
   // Everything else is a keyword search. Corroboration bounds the candidate set

@@ -5815,6 +5815,49 @@ sourceYield: {
 }
 
 // ---------------------------------------------------------------------------
+// §  Glossary coverage: pictures and descriptions (2026-12-24, 99991798119310)
+// ---------------------------------------------------------------------------
+//
+//     tag_image_signals() counts defects in PUBLISHED photos, so a glossary
+//     with no photos reads clean there. This reports the backlog itself --
+//     overall and for the terms the interests & boundaries checklist links --
+//     and only WARNS on it: it can be driven down only by a person choosing
+//     each image. A broken probe hard-fails, because a dead probe and a
+//     covered corpus are both just numbers.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/tag_glossary_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ tag_glossary_coverage_signals not deployed yet (99991798119310)')
+  } else if (!res.ok) {
+    console.error(`✗ tag_glossary_coverage_signals → HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
+    FAILED = true
+  } else {
+    const g = (await res.json()) ?? {}
+    if (g.probe_ok !== true || !(Number(g.active_total) > 0)) {
+      console.error(`✗ tag_glossary_coverage_signals reported nothing: ${JSON.stringify(g).slice(0, 200)}`)
+      FAILED = true
+    } else {
+      console.log(
+        `✓ glossary coverage: ${g.no_image}/${g.active_total} without image, ` +
+          `${g.no_description} without description, ${g.thin_description} thin; ` +
+          `checklist ${g.checklist_no_image}/${g.checklist_total} without image, ` +
+          `${g.checklist_inactive_targets} links to inactive tags`,
+      )
+      if (Number(g.checklist_inactive_targets) > 0) {
+        console.warn('⚠ kink_items.glossary_tag_slug points at inactive tags — the checklist links to a page that does not render')
+      }
+      if (Number(g.no_description) > 0) {
+        console.warn(`⚠ ${g.no_description} active glossary terms have no description at all`)
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // §  A city is published when something OUTSIDE this database agrees it exists
 //     (2026-10-13, 99991791903202)
 // ---------------------------------------------------------------------------
