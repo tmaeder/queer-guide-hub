@@ -1017,8 +1017,8 @@
       "datingDesc": "Turn on dating and intimate features, or leave them off.",
       "passkey": "Secure access",
       "passkeyDesc": "Set up a passkey for faster, password-free sign-in.",
-      "vibes": "Your vibes",
-      "vibesDesc": "What you look for, so search ranks it first."
+      "interests": "Your interests",
+      "interestsDesc": "What you are into, so we suggest the right places, events and people."
     },
     "profileBlurb": "Choose your username and picture. We suggested a handle and an avatar to start from.",
     "passkeyFallback": "Set a password instead",
@@ -1039,8 +1039,6 @@
     "datingBlurb": "Off by default. Switch it on to be shown to other members who opted in; you can turn it off any time.",
     "moreInSettings": "More questions are in",
     "settingsLink": "Settings",
-    "vibesTitle": "What are you into?",
-    "vibesBlurb": "Pick a few. Search and recommendations rank these first. Saved as you tap.",
     "vibesMore": "Home city and languages are in",
     "tierVisitor": "Visitor",
     "tierVisitorTaglineProgress": "You start as a Visitor. Complete your profile and contribute to become Explorer, Resident and Guardian.",
@@ -7229,12 +7227,13 @@
     },
     "interests": {
       "title": "What are you into?",
-      "blurb": "Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Pick a few. They shape the places, events and people we suggest.",
       "blurbSignedOut": "Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "{{count}} selected",
       "signIn": "Sign in to pick interests",
       "limit": "{{count}} of {{max}} picked",
-      "atLimit": "That is the limit. Remove one to pick another."
+      "atLimit": "That is the limit. Remove one to pick another.",
+      "privateNote": "Only you see these. They tailor places and events and never appear on your profile or in matching."
     },
     "friends": {
       "discover": "Find people"
@@ -10507,7 +10506,8 @@
       "quieter": "Quieter",
       "culture": "Culture",
       "active": "Active",
-      "outInTheWorld": "Out in the world"
+      "outInTheWorld": "Out in the world",
+      "scene": "Your scene"
     }
   },
   "profileInterests": {

@@ -6,18 +6,6 @@ import {
   GenderNonbinary,
   GenderWoman,
   MoreHorizontal,
-  BookOpen,
-  Camera,
-  Film,
-  FlaskConical,
-  Monitor,
-  Music,
-  Palette,
-  Plane,
-  Puzzle,
-  Trees,
-  Trophy,
-  Utensils,
   Activity,
   ArrowDown,
   ArrowDownRight,
@@ -113,24 +101,6 @@ export const SAFER_ICONS: Partial<Record<string, IconType>> = {
   doxypep: Pill,
   undetectable: BadgeCheck,
   tested_recently: TestTube,
-};
-
-/** Member-directory interests (commonInterests in useUserDirectoryQuery). */
-export const INTEREST_ICONS: Partial<Record<string, IconType>> = {
-  Technology: Monitor,
-  Art: Palette,
-  Music: Music,
-  Sports: Trophy,
-  Travel: Plane,
-  Food: Utensils,
-  Books: BookOpen,
-  Movies: Film,
-  Gaming: Puzzle,
-  Fitness: Dumbbell,
-  Photography: Camera,
-  Nature: Trees,
-  Fashion: Shirt,
-  Science: FlaskConical,
 };
 
 /** Member-directory gender identities (genderIdentities in useUserDirectoryQuery). */

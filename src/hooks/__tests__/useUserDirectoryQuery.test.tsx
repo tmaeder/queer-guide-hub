@@ -54,7 +54,6 @@ import {
   ageRanges,
   educationLevels,
   genderIdentities,
-  commonInterests,
   parseAgeRange,
 } from '../useUserDirectoryQuery';
 
@@ -78,14 +77,12 @@ describe('Static constants', () => {
   it('defaultUserFilters has expected shape', () => {
     expect(defaultUserFilters.sortBy).toBe('newest');
     expect(defaultUserFilters.ageRange).toBe('all');
-    expect(defaultUserFilters.interests).toEqual([]);
   });
 
   it('exposes pickable lists', () => {
     expect(ageRanges.length).toBeGreaterThan(0);
     expect(educationLevels.length).toBeGreaterThan(0);
     expect(genderIdentities).toContain('Non-binary');
-    expect(commonInterests).toContain('Travel');
   });
 });
 
@@ -170,18 +167,12 @@ describe('useUserDirectoryQuery', () => {
     expect((order?.args[1] as { ascending: boolean }).ascending).toBe(asc);
   });
 
-  it('post-filters by interests (case-insensitive substring)', async () => {
-    withResults({
-      data: [
-        { user_id: 'u1', interests: ['Travel', 'Music'] },
-        { user_id: 'u2', interests: ['Cooking'] },
-        { user_id: 'u3', interests: null },
-      ],
-      error: null,
-    });
-    const { result } = run({ interests: ['travel'] });
-    await waitFor(() => expect(result.current.data).toBeDefined());
-    expect(result.current.data?.map((p) => p.user_id)).toEqual(['u1']);
+  it('never selects profiles.interests (a private mirror since 99991798139914)', async () => {
+    withResults({ data: [], error: null });
+    run();
+    await waitFor(() => expect(state.calls).toHaveLength(1));
+    const select = state.calls[0].chain.find((s) => s.method === 'select');
+    expect(String(select?.args[0])).not.toMatch(/\binterests\b/);
   });
 
   it('throws a wrapped error when the query fails', async () => {

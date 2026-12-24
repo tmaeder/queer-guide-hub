@@ -92,7 +92,7 @@ describe('SimilarMembersRail', () => {
   it('full variant: says what would fill an empty list', () => {
     wrap(<SimilarMembersRail />);
     expect(screen.getByText(/no members in common yet/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /add your vibes/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /add your interests/i })).toHaveAttribute(
       'href',
       '/settings/profile',
     );

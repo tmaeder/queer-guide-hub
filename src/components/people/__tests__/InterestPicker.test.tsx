@@ -28,6 +28,15 @@ const terms = [
   slug: t.slug,
   category: t.category,
   sortOrder: i,
+  isPrivate: false,
+}));
+const sceneTerms = ['cruising', 'leather'].map((slug, i) => ({
+  tagId: `scene-${i}`,
+  name: slug,
+  slug,
+  category: 'scene',
+  sortOrder: i,
+  isPrivate: true,
 }));
 const vocab = { data: terms as unknown[] };
 
@@ -39,7 +48,8 @@ vi.mock('@/hooks/useUserInterests', () => ({
     has: (id: string) => state.picked.has(id),
     toggle,
     signedIn: state.signedIn,
-    atLimit: state.picked.size >= 12,
+    sharedCount: [...state.picked].filter((id) => !id.startsWith('scene-')).length,
+    atLimit: [...state.picked].filter((id) => !id.startsWith('scene-')).length >= 12,
     isLoading: false,
   }),
 }));
@@ -53,7 +63,6 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
 }));
 
 import { InterestPicker } from '../InterestPicker';
-import { VibesEditor } from '@/components/profile/settings/VibesEditor';
 
 describe('InterestPicker', () => {
   it('renders one chip per term, grouped under every category heading', () => {
@@ -98,28 +107,27 @@ describe('InterestPicker', () => {
     vocab.data = terms;
   });
 
-  it('holds the Vibes section inside the same card, and saves a vibe tap', () => {
-    const onUpdate = vi.fn().mockResolvedValue(undefined);
-    render(
-      <InterestPicker>
-        <VibesEditor embedded profile={{ interests: [] } as never} onUpdate={onUpdate} />
-      </InterestPicker>,
-    );
-    const card = document.getElementById('settings-interests')!;
-    const vibes = screen.getByRole('region', { name: 'Vibes' });
-    expect(card).toContainElement(vibes);
-    fireEvent.click(screen.getByRole('button', { name: /cozy/i }));
-    expect(onUpdate).toHaveBeenCalledWith({ interests: ['cozy'] });
+  it('shows the private scene group last, with its note, and never disables it at the limit', () => {
+    vocab.data = [...terms, ...sceneTerms];
+    state.picked = new Set(terms.slice(0, 12).map((t) => t.tagId));
+    render(<InterestPicker />);
+    expect(screen.getByText('Your scene')).toBeInTheDocument();
+    expect(screen.getByText(/Only you see these/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'cruising' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'travel' })).toBeDisabled();
+    // The private group sits below every shared group.
+    const order = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(order.indexOf('cruising')).toBeGreaterThan(order.indexOf('gaming'));
+    state.picked = new Set();
+    vocab.data = terms;
   });
 
-  it('keeps Vibes visible when the interest vocabulary is empty', () => {
-    vocab.data = [];
-    render(
-      <InterestPicker>
-        <VibesEditor embedded profile={null} onUpdate={vi.fn()} />
-      </InterestPicker>,
-    );
-    expect(screen.getByRole('region', { name: 'Vibes' })).toBeInTheDocument();
+  it('counts only shared picks against the limit', () => {
+    vocab.data = [...terms, ...sceneTerms];
+    state.picked = new Set(['id-0', 'scene-0', 'scene-1']);
+    render(<InterestPicker />);
+    expect(screen.getByText('1 of 12 picked')).toBeInTheDocument();
+    state.picked = new Set();
     vocab.data = terms;
   });
 });

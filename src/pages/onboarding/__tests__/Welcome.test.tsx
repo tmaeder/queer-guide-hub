@@ -64,8 +64,8 @@ vi.mock('@/components/auth/UsernameSelector', () => ({
 vi.mock('@/components/profile/AvatarChooser', () => ({
   AvatarChooser: () => <div data-testid="avatar-pick" />,
 }));
-vi.mock('@/components/profile/settings/VibesEditor', () => ({
-  VibesEditor: () => <div data-testid="vibes-editor" />,
+vi.mock('@/components/people/InterestPicker', () => ({
+  InterestPicker: () => <div data-testid="interest-picker" />,
 }));
 vi.mock('@/components/profile/ProfileEditor', () => ({
   default: ({ section }: { section: string }) => <div data-testid={`editor-${section}`} />,
@@ -113,7 +113,7 @@ describe('Welcome — finishing', () => {
     expect(await screen.findByTestId('editor-body')).toBeInTheDocument();
   });
 
-  it('asks vibes inside the wizard and ends there (no separate trust step)', async () => {
+  it('asks interests inside the wizard and ends there (no separate trust step)', async () => {
     // Personalize used to leave the wizard for /onboarding/search, and a
     // content-free "Trust tier" step followed it.
     renderAt();
@@ -124,8 +124,8 @@ describe('Welcome — finishing', () => {
     fireEvent.click(screen.getByTestId('next')); // body -> dating
     await screen.findByTestId('editor-dating');
     fireEvent.click(screen.getByTestId('next')); // dating -> passkey
-    fireEvent.click(await screen.findByTestId('next')); // passkey -> vibes
-    expect(await screen.findByTestId('vibes-editor')).toBeInTheDocument();
+    fireEvent.click(await screen.findByTestId('next')); // passkey -> interests
+    expect(await screen.findByTestId('interest-picker')).toBeInTheDocument();
     expect(screen.queryByText('Open personalization')).not.toBeInTheDocument();
     expect(screen.queryByText(/Trust grows with you/)).not.toBeInTheDocument();
   });

@@ -13,7 +13,6 @@ function Harness({ isAuthed, initial }: { isAuthed: boolean; initial?: Partial<U
   const count =
     (filters.location ? 1 : 0) +
     (filters.ageRange !== 'all' ? 1 : 0) +
-    (filters.interests.length ? 1 : 0) +
     (filters.isVerified ? 1 : 0);
   return (
     <MemoryRouter>
@@ -39,14 +38,14 @@ describe('UserDirectoryFilters', () => {
 
   it('gives anonymous visitors search only: the filters need an account', () => {
     render(<Harness isAuthed={false} />);
-    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
+    for (const name of ['Location', 'Age', 'Gender', 'More']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });
 
   it('uses the same menu-button row as the Dating view', () => {
     render(<Harness isAuthed />);
-    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
+    for (const name of ['Location', 'Age', 'Gender', 'More']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     // No open-panel toggle any more.
@@ -67,10 +66,10 @@ describe('UserDirectoryFilters', () => {
 
   it('lists every active filter as a chip and clears them all', () => {
     render(
-      <Harness isAuthed initial={{ location: 'Berlin', interests: ['Art'], isVerified: true }} />,
+      <Harness isAuthed initial={{ location: 'Berlin', ageRange: '26-35', isVerified: true }} />,
     );
     expect(screen.getByRole('button', { name: 'Remove Berlin filter' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove Art filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove 26-35 filter' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Remove Verified profiles filter' }),
     ).toBeInTheDocument();

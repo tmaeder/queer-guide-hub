@@ -1795,8 +1795,8 @@
       "datingDesc": "فعّل المواعدة والميزات الحميمة، أو اتركها متوقفة.",
       "passkey": "دخول آمن",
       "passkeyDesc": "أعدّ مفتاح مرور لتسجيل دخول أسرع ومن دون كلمة مرور.",
-      "vibes": "أجواؤك",
-      "vibesDesc": "ما تبحث عنه، ليعرضه البحث أولًا."
+      "interests": "اهتماماتك",
+      "interestsDesc": "ما يهمك، لنقترح الأماكن والفعاليات والأشخاص المناسبين."
     },
     "profileBlurb": "اختر اسم المستخدم وصورتك. اقترحنا اسمًا وصورة رمزية للبدء.",
     "passkeyFallback": "تعيين كلمة مرور بدلًا من ذلك",
@@ -1817,8 +1817,6 @@
     "datingBlurb": "متوقف افتراضيًا. فعّله لتظهر لأعضاء آخرين فعّلوه أيضًا؛ يمكنك إيقافه في أي وقت.",
     "moreInSettings": "توجد أسئلة أخرى في",
     "settingsLink": "الإعدادات",
-    "vibesTitle": "ما الذي يعجبك؟",
-    "vibesBlurb": "اختر بعضها. يعرضها البحث والتوصيات أولًا. يُحفظ عند النقر.",
     "vibesMore": "مدينتك واللغات موجودة في",
     "tierVisitor": "زائر",
     "tierVisitorTaglineProgress": "تبدأ كزائر. أكمل ملفك الشخصي وساهم لتصبح مستكشفًا ثم مقيمًا ثم حارسًا.",
@@ -7207,12 +7205,13 @@
     },
     "interests": {
       "title": "[AR] What are you into?",
-      "blurb": "[AR] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "اختر بعضها. فهي تحدد الأماكن والفعاليات والأشخاص الذين نقترحهم.",
       "blurbSignedOut": "[AR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[AR] {{count}} selected",
       "signIn": "سجّل الدخول لاختيار الاهتمامات",
       "limit": "تم اختيار {{count}} من {{max}}",
-      "atLimit": "لقد وصلت إلى الحد الأقصى. أزل أحدها لاختيار غيره."
+      "atLimit": "لقد وصلت إلى الحد الأقصى. أزل أحدها لاختيار غيره.",
+      "privateNote": "أنت وحدك ترى هذه. تخصص الأماكن والفعاليات ولا تظهر أبدًا في ملفك الشخصي أو في المطابقة."
     },
     "friends": {
       "discover": "ابحث عن أشخاص"
@@ -10598,7 +10597,8 @@
       "quieter": "أكثر هدوءًا",
       "culture": "ثقافة",
       "active": "نشاط",
-      "outInTheWorld": "حول العالم"
+      "outInTheWorld": "حول العالم",
+      "scene": "مشهدك"
     }
   },
   "profileInterests": {

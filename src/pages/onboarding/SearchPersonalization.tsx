@@ -1,7 +1,7 @@
 /**
  * 3-step onboarding to seed personalization bias vector.
  * Routed at /onboarding/search.
- *   Step 1: pick 3 vibes
+ *   Step 1: pick interests (the shared InterestPicker, saved per tap)
  *   Step 2: pick home city (autocomplete)
  *   Step 3: pick languages
  */
@@ -17,7 +17,8 @@ import { ToggleChip } from '@/components/ui/ToggleChip';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageContainer } from '@/components/layout/PageContainer';
-import { SPOKEN_LANGUAGES as LANGS, VIBES, vibeIcon } from '@/lib/searchVibes';
+import { SPOKEN_LANGUAGES as LANGS } from '@/lib/searchVibes';
+import { InterestPicker } from '@/components/people/InterestPicker';
 import { sanitizeRedirect } from '@/lib/authRedirect';
 
 export default function SearchPersonalization() {
@@ -29,7 +30,6 @@ export default function SearchPersonalization() {
   const [searchParams] = useSearchParams();
   const done = () => navigate(sanitizeRedirect(searchParams.get('redirect')) ?? '/');
   const [step, setStep] = useState(1);
-  const [vibes, setVibes] = useState<string[]>([]);
   const [cityQuery, setCityQuery] = useState('');
   const [cityChoice, setCityChoice] = useState<{ id: string; title: string } | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -57,10 +57,6 @@ export default function SearchPersonalization() {
     return () => clearTimeout(timer);
   }, [cityQuery]);
 
-  const toggleVibe = (v: string) =>
-    setVibes((cur) =>
-      cur.includes(v) ? cur.filter((x) => x !== v) : cur.length < 5 ? [...cur, v] : cur,
-    );
   const toggleLang = (l: string) =>
     setLangs((cur) => (cur.includes(l) ? cur.filter((x) => x !== l) : [...cur, l]));
 
@@ -71,10 +67,9 @@ export default function SearchPersonalization() {
     }
     setSubmitting(true);
     try {
-      // Canonical store is the profile. Vibes live in `interests`; home city in
-      // `location`; languages in `languages`. Search reads these at query time.
+      // Interests were saved per tap in step 1 (user_interests); home city goes
+      // in `location`, languages in `languages`. Search reads these at query time.
       await updateProfile({
-        interests: vibes,
         languages: langs,
         ...(cityChoice?.title ? { location: cityChoice.title } : {}),
       } as Partial<Profile>);
@@ -105,28 +100,9 @@ export default function SearchPersonalization() {
         <CardContent className="space-y-6">
           {step === 1 && (
             <div className="space-y-4">
-              <p>
-                {t(
-                  'onboarding.search.vibes',
-                  'Pick up to 5 vibes that describe what you usually look for.',
-                )}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {VIBES.map((v) => (
-                  <ToggleChip
-                    key={v}
-                    pressed={vibes.includes(v)}
-                    onPressedChange={() => toggleVibe(v)}
-                    icon={vibeIcon(v)}
-                  >
-                    {v}
-                  </ToggleChip>
-                ))}
-              </div>
+              <InterestPicker className="p-0 shadow-none" />
               <div className="flex justify-end">
-                <Button onClick={() => setStep(2)} disabled={vibes.length === 0}>
-                  {t('onboarding.search.next', 'Next')}
-                </Button>
+                <Button onClick={() => setStep(2)}>{t('onboarding.search.next', 'Next')}</Button>
               </div>
             </div>
           )}

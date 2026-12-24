@@ -1,4 +1,4 @@
-import { Coffee, Globe, Mountain, Music, Palette } from '@/components/icons';
+import { Coffee, Globe, Mountain, Music, Palette, Sparkles } from '@/components/icons';
 
 /**
  * Interest groups, in display order. Keys match the CHECK on
@@ -10,6 +10,7 @@ export const INTEREST_CATEGORIES = [
   'culture',
   'active',
   'out_in_the_world',
+  'scene',
 ] as const;
 
 export type InterestCategory = (typeof INTEREST_CATEGORIES)[number];
@@ -27,6 +28,8 @@ export const INTEREST_CATEGORY_META: Record<
     label: 'Out in the world',
     icon: Globe,
   },
+  // Private group (interest_terms.is_private): tailors places and events, never shown.
+  scene: { labelKey: 'interests.category.scene', label: 'Your scene', icon: Sparkles },
 };
 
 /** Group items by category in display order; empty groups are left out. */

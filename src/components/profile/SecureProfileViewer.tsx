@@ -81,10 +81,6 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
   const genderIdentity = str('gender_identity');
   const sexualOrientation = str('sexual_orientation');
   const relationshipStatus = str('current_relationship_status');
-  const interests =
-    Array.isArray(profile.interests) && profile.interests.length > 0
-      ? (profile.interests as string[])
-      : null;
 
   const hasSensitive = genderIdentity || sexualOrientation || relationshipStatus;
   const locale = i18n.resolvedLanguage ?? 'en';
@@ -101,7 +97,7 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
     occupation || education || languages.length > 0 || website || phone || hasSensitive;
 
   // Empty sections are noise: the owner gets one prompt, visitors get nothing.
-  if (!hasFacts && !interests) {
+  if (!hasFacts) {
     return isOwnProfile ? (
       <p className="rounded-container bg-card p-6 text-muted-foreground shadow-soft">
         {t('profile.about.empty', { defaultValue: 'Nothing about you here yet.' })}{' '}
@@ -208,24 +204,6 @@ export function SecureProfileViewer({ profile, isOwnProfile, onEdit }: SecurePro
             </Row>
           )}
         </dl>
-      )}
-
-      {interests && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
-            {t('profile.about.vibes', { defaultValue: 'Vibes' })}
-          </h3>
-          <ul className="flex flex-wrap gap-2">
-            {interests.map((interest, index) => (
-              <li
-                key={`${interest}-${index}`}
-                className="rounded-full bg-muted px-2.5 py-1 text-13 font-bold"
-              >
-                {interest}
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
 
       {isOwnProfile && onEdit && (

@@ -1789,8 +1789,8 @@
       "datingDesc": "Activa las citas y las funciones íntimas, o déjalas desactivadas.",
       "passkey": "Acceso seguro",
       "passkeyDesc": "Configura una llave de acceso para entrar más rápido y sin contraseña.",
-      "vibes": "Tus vibras",
-      "vibesDesc": "Lo que buscas, para que la búsqueda lo muestre primero."
+      "interests": "Tus intereses",
+      "interestsDesc": "Lo que te gusta, para sugerirte lugares, eventos y personas adecuados."
     },
     "profileBlurb": "Elige tu nombre de usuario y tu foto. Te sugerimos un nombre y un avatar para empezar.",
     "passkeyFallback": "Establecer una contraseña en su lugar",
@@ -1811,8 +1811,6 @@
     "datingBlurb": "Desactivado por defecto. Actívalo para que te vean otros miembros que también lo activaron; puedes desactivarlo cuando quieras.",
     "moreInSettings": "Hay más preguntas en",
     "settingsLink": "Ajustes",
-    "vibesTitle": "¿Qué te gusta?",
-    "vibesBlurb": "Elige algunas. La búsqueda y las recomendaciones las muestran primero. Se guarda al tocar.",
     "vibesMore": "La ciudad de origen y los idiomas están en",
     "tierVisitor": "Visitante",
     "tierVisitorTaglineProgress": "Empiezas como Visitante. Completa tu perfil y contribuye para llegar a Explorador, Residente y Guardián.",
@@ -7157,12 +7155,13 @@
     },
     "interests": {
       "title": "[ES] What are you into?",
-      "blurb": "[ES] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Elige algunos. Definen los lugares, eventos y personas que te sugerimos.",
       "blurbSignedOut": "[ES] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[ES] {{count}} selected",
       "signIn": "Inicia sesión para elegir intereses",
       "limit": "{{count}} de {{max}} elegidos",
-      "atLimit": "Has llegado al límite. Quita uno para elegir otro."
+      "atLimit": "Has llegado al límite. Quita uno para elegir otro.",
+      "privateNote": "Solo tú los ves. Ajustan lugares y eventos y nunca aparecen en tu perfil ni en las coincidencias."
     },
     "friends": {
       "discover": "Encontrar gente"
@@ -10540,7 +10539,8 @@
       "quieter": "Más tranquilo",
       "culture": "Cultura",
       "active": "Activo",
-      "outInTheWorld": "Por el mundo"
+      "outInTheWorld": "Por el mundo",
+      "scene": "Tu escena"
     }
   },
   "profileInterests": {
