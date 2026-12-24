@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+// Place photos for countries, cities and queer villages from Wikidata / Wikimedia Commons.
+//
+// Accuracy: a photo is taken only when it is
+//   (a) the entity's own Wikidata image (P18) on the entity's own QID, and the QID's
+//       coordinates sit near our row's coordinates (a wrong QID cannot donate its photo), or
+//   (b) a Commons file geotagged within GEO_RADIUS_M of the row whose TITLE names the place.
+// Stock libraries (Pexels/Unsplash) are not used here: their captions name a country far
+// more often than a town, which is how one São Paulo pride photo ended up on 708 cities.
+//
+// Uniqueness: every photo key already used by any country/city/village is loaded first,
+// and a key is never assigned twice in one run either.
+//
+// Queer: for places with a real scene (>= QUEER_MIN_VENUES venues), a Commons file whose
+// title names the place AND a queer subject (pride/CSD/gay village/...) wins over P18.
+// Rainbow-flag-only files are refused, so a pride photo stays the exception.
+//
+// Output: SQL files under --out, one UPDATE per row, guarded on `image_url is null` so a
+// row filled meanwhile is never overwritten. Apply them in order.
+//
+// Usage: node scripts/data-quality/backfill-place-photos.mjs --out <dir> [--entity city|country|village] [--limit N]
+import fs from 'node:fs'
+import path from 'node:path'
+
+const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) =>
+  a.startsWith('--') ? [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true] : []).filter((x) => x.length))
+const OUT = args.out
+const ONLY = args.entity
+const LIMIT = args.limit ? Number(args.limit) : Infinity
+const SUPABASE_URL = process.env.SUPABASE_URL ?? 'https://xqeacpakadqfxjxjcewc.supabase.co'
+const ANON = process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY
+const UA = 'QueerGuidePlacePhotos/1.0 (https://queer.guide; hello@queer.guide)'
+const QUEER_MIN_VENUES = 10
+const MAX_KM = { country: 1500, city: 25, village: 3 }
+const GEO_RADIUS_M = { city: 3000, village: 800 }
+
+export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population)/i
+const QUEER_TOKEN = /(\bpride\b|\bcsd\b|christopher[ _-]street|\bgay\b|\blgbt|\blesbian|\bqueer|\bdrag[ _-]?(queen|king)|\btrans(gender)? (march|pride)|\bdyke march|regenbogen|orgullo|parada gay|marche des fiert|gay[ _-]?village)/i
+const RAINBOW_ONLY = /^(file:)?(rainbow|gay|pride|lgbt)[ _-]?(flag|pride flag)/i
+
+export function norm(s) {
+  return String(s ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+}
+export function titleNames(title, name) {
+  const t = ` ${norm(title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))} `
+  const n = norm(name)
+  return n.length >= 3 && t.includes(` ${n} `)
+}
+export function photoKey(url, meta) {
+  const m = meta ?? {}
+  if ((m.source === 'pexels' || m.source === 'unsplash') && m.source_id) return `${m.source}:${m.source_id}`
+  const src = String(m.thumbnail ?? url ?? '')
+  const commons = src.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/i)
+  if (commons) return `commons:${decodeURIComponent(commons[1]).replace(/ /g, '_').toLowerCase()}`
+  if (m.source === 'wikimedia' && m.photographer_url) {
+    const f = String(m.photographer_url).match(/File:([^?#]+)/)
+    if (f) return `commons:${decodeURIComponent(f[1]).replace(/ /g, '_').toLowerCase()}`
+  }
+  const px = String(url).match(/pexels\.com\/photos\/(\d+)/)
+  if (px) return `pexels:${px[1]}`
+  return String(url)
+}
+const km = (a, b) => {
+  const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function getJson(url, init = {}) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, ...(init.headers ?? {}) } })
+    if (res.status === 429 || res.status >= 500) { await sleep(2000 * (attempt + 1)); continue }
+    if (!res.ok) throw new Error(`${res.status} ${url.slice(0, 120)}`)
+    return res.json()
+  }
+  throw new Error(`gave up ${url.slice(0, 120)}`)
+}
+async function rest(table, select) {
+  const rows = []
+  for (let from = 0; ; from += 1000) {
+    const page = await getJson(`${SUPABASE_URL}/rest/v1/${table}?select=${select}`, {
+      headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, Range: `${from}-${from + 999}` },
+    })
+    rows.push(...page)
+    if (from % 5000 === 0) console.error(`  ${table}: ${rows.length}`)
+    if (page.length < 1000) return rows
+  }
+}
+const commonsApi = (params) => getJson(`https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&${new URLSearchParams(params)}`)
+
+async function p18ByQid(qids) {
+  const out = new Map()
+  for (let i = 0; i < qids.length; i += 50) {
+    const ids = qids.slice(i, i + 50).join('|')
+    const data = await getJson(`https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims&ids=${ids}`)
+    for (const [qid, ent] of Object.entries(data.entities ?? {})) {
+      const files = (ent.claims?.P18 ?? []).filter((c) => c.rank !== 'deprecated')
+        .sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred'))
+        .map((c) => c.mainsnak?.datavalue?.value).filter(Boolean)
+      const coord = ent.claims?.P625?.[0]?.mainsnak?.datavalue?.value
+      out.set(qid, { files, point: coord ? [coord.latitude, coord.longitude] : null })
+    }
+    await sleep(100)
+  }
+  return out
+}
+async function imageInfo(titles) {
+  const out = new Map()
+  for (let i = 0; i < titles.length; i += 50) {
+    const data = await commonsApi({
+      action: 'query', prop: 'imageinfo', iiprop: 'url|size|extmetadata|mime', iiurlwidth: '1280',
+      titles: titles.slice(i, i + 50).map((t) => (t.startsWith('File:') ? t : `File:${t}`)).join('|'),
+    })
+    const normalized = new Map((data.query?.normalized ?? []).map((n) => [n.to, n.from]))
+    for (const p of data.query?.pages ?? []) {
+      const ii = p.imageinfo?.[0]
+      if (!ii) continue
+      const md = ii.extmetadata ?? {}
+      const strip = (v) => String(v?.value ?? '').replace(/<[^>]+>/g, '').trim()
+      const info = {
+        title: p.title, mime: ii.mime, width: ii.width, height: ii.height,
+        thumb: ii.thumburl ?? ii.url, page: ii.descriptionurl,
+        license: strip(md.LicenseShortName), licenseUrl: strip(md.LicenseUrl) || null,
+        artist: strip(md.Artist).slice(0, 200), desc: strip(md.ImageDescription).slice(0, 300),
+      }
+      out.set(p.title, info)
+      if (normalized.has(p.title)) out.set(normalized.get(p.title), info)
+    }
+    await sleep(100)
+  }
+  return out
+}
+async function geoFiles(point, radius) {
+  const data = await commonsApi({
+    action: 'query', list: 'geosearch', gscoord: `${point[0]}|${point[1]}`,
+    gsradius: String(radius), gsnamespace: '6', gslimit: '100',
+  })
+  return (data.query?.geosearch ?? []).map((g) => g.title)
+}
+async function searchFiles(query) {
+  const data = await commonsApi({ action: 'query', list: 'search', srsearch: query, srnamespace: '6', srlimit: '40' })
+  return (data.query?.search ?? []).map((s) => s.title)
+}
+
+function usable(info, used) {
+  if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime)) return false
+  if (info.width < 1000 || info.height < 560 || info.width < info.height) return false
+  if (REJECT_TITLE.test(info.title) || RAINBOW_ONLY.test(info.title.replace(/^File:/, ''))) return false
+  return !used.has(photoKey(info.thumb))
+}
+
+function sqlLit(v) { return v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'` }
+
+async function main() {
+  if (!OUT) throw new Error('--out <dir> required')
+  if (!ANON) throw new Error('SUPABASE_ANON_KEY required (read-only)')
+  fs.mkdirSync(OUT, { recursive: true })
+  const [countries, cities, villages] = await Promise.all([
+    rest('countries', 'id,name,code,image_url,image_metadata,latitude,longitude'),
+    rest('cities', 'id,name,image_url,image_metadata,latitude,longitude,wikidata_qid,duplicate_of_id,shell_status'),
+    rest('queer_villages', 'id,name,image_url,image_metadata,latitude,longitude'),
+  ])
+  // --scene-cities: file of city ids with >= QUEER_MIN_VENUES venues (from SQL; deep REST offsets on venues time out).
+  const scene = new Set(args['scene-cities'] ? fs.readFileSync(args['scene-cities'], 'utf8').split(/\s+/).filter(Boolean) : [])
+  for (const c of cities) c.venue_count = scene.has(c.id) ? QUEER_MIN_VENUES : 0
+  // countries carry no QID column; resolve by ISO 3166-1 alpha-2 (P297).
+  const codes = countries.filter((c) => /^[A-Z]{2}$/.test(c.code ?? '')).map((c) => `"${c.code}"`).join(' ')
+  const sparql = await getJson(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(
+    `SELECT ?c ?code WHERE { VALUES ?code { ${codes} } ?c wdt:P297 ?code . }`)}`)
+  const qidByCode = new Map(sparql.results.bindings.map((b) => [b.code.value, b.c.value.split('/').pop()]))
+  for (const c of countries) c.wikidata_qid = qidByCode.get(c.code) ?? null
+  const used = new Set()
+  for (const r of [...countries, ...cities, ...villages]) if (r.image_url) used.add(photoKey(r.image_url, r.image_metadata))
+  console.error(`loaded ${countries.length} countries, ${cities.length} cities, ${villages.length} villages; ${used.size} photos in use`)
+
+  const targets = [
+    ...countries.filter((r) => !r.image_url).map((r) => ({ ...r, t: 'country' })),
+    ...villages.filter((r) => !r.image_url).map((r) => ({ ...r, t: 'village' })),
+    ...cities.filter((r) => !r.image_url && !r.duplicate_of_id && !['ghost', 'merged'].includes(r.shell_status))
+      .sort((a, b) => (b.venue_count ?? 0) - (a.venue_count ?? 0)).map((r) => ({ ...r, t: 'city' })),
+  ].filter((r) => !ONLY || r.t === ONLY).slice(0, LIMIT)
+  console.error(`targets: ${targets.length}`)
+
+  const p18 = await p18ByQid([...new Set(targets.map((r) => r.wikidata_qid).filter((q) => /^Q\d+$/.test(q ?? '')))])
+  const stats = { p18: 0, queer: 0, geo: 0, miss: 0, qid_far: 0 }
+  const lines = { city: [], country: [], village: [] }
+
+  for (const [i, row] of targets.entries()) {
+    const point = row.latitude != null && row.longitude != null ? [Number(row.latitude), Number(row.longitude)] : null
+    let pick = null, method = null
+
+    // 1. Queer, but only for a real scene and only when the title names the place.
+    if (row.t === 'city' && (row.venue_count ?? 0) >= QUEER_MIN_VENUES) {
+      const titles = (await searchFiles(`intitle:"${row.name}" pride OR csd OR gay OR lgbt OR queer`))
+        .filter((t) => titleNames(t, row.name) && QUEER_TOKEN.test(t))
+      const infos = await imageInfo(titles)
+      pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used)) ?? null
+      if (pick) method = 'commons_title_names_place_and_queer_subject'
+    }
+    // 2. The entity's own Wikidata image, if the QID really is this place.
+    const ent = row.wikidata_qid ? p18.get(row.wikidata_qid) : null
+    if (!pick && ent?.files.length) {
+      const far = point && ent.point && km(point, ent.point) > MAX_KM[row.t]
+      if (far) stats.qid_far++
+      else {
+        const infos = await imageInfo(ent.files)
+        pick = ent.files.map((f) => infos.get(`File:${f}`) ?? infos.get(f)).find((info) => usable(info, used)) ?? null
+        if (pick) method = 'wikidata_P18_own_qid'
+      }
+    }
+    // 3. A geotagged Commons photo near the row whose title names the place.
+    if (!pick && point && row.t !== 'country') {
+      const titles = (await geoFiles(point, GEO_RADIUS_M[row.t])).filter((t) => titleNames(t, row.name))
+      const infos = await imageInfo(titles)
+      pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used)) ?? null
+      if (pick) method = 'commons_geotag_and_title_names_place'
+    }
+    if (!pick) { stats.miss++; continue }
+
+    used.add(photoKey(pick.thumb))
+    const queer = method.startsWith('commons_title_names_place_and_queer')
+    stats[queer ? 'queer' : method.startsWith('wikidata') ? 'p18' : 'geo']++
+    const meta = {
+      source: 'wikimedia', source_id: pick.title.replace(/^File:/, ''), thumbnail: pick.thumb,
+      alt: pick.desc || pick.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' '),
+      photographer: pick.artist || null, photographer_url: pick.page, license: pick.license || null,
+      license_url: pick.licenseUrl, width: pick.width, height: pick.height, has_queer_content: queer,
+      photo_verification: { method, qid: row.wikidata_qid ?? null, actor: 'backfill-place-photos', at: new Date().toISOString() },
+    }
+    const prov = {
+      source: 'wikimedia', source_url: pick.page, source_identity: `commons:${meta.source_id}`,
+      license: pick.license || 'unknown', retrieved_at: meta.photo_verification.at, confidence: method.startsWith('wikidata') ? 0.95 : 0.85,
+    }
+    const table = row.t === 'country' ? 'countries' : row.t === 'city' ? 'cities' : 'queer_villages'
+    lines[row.t].push(`update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null;`)
+    if (i % 100 === 0) console.error(`${i}/${targets.length}`, stats)
+  }
+  for (const [t, ls] of Object.entries(lines)) {
+    for (let i = 0; i < ls.length; i += 300) {
+      fs.writeFileSync(path.join(OUT, `${t}-${String(i / 300).padStart(3, '0')}.sql`), ls.slice(i, i + 300).join('\n') + '\n')
+    }
+  }
+  console.error('done', stats)
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1) })
