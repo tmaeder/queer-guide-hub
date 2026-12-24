@@ -38,6 +38,15 @@ export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|l
 const QUEER_TOKEN = /(\bpride\b|\bcsd\b|christopher[ _-]street|\bgay\b|\blgbt|\blesbian|\bqueer|\bdrag[ _-]?(queen|king)|\btrans(gender)? (march|pride)|\bdyke march|regenbogen|orgullo|parada gay|marche des fiert|gay[ _-]?village)/i
 const RAINBOW_ONLY = /^(file:)?(rainbow|gay|pride|lgbt)[ _-]?(flag|pride flag)/i
 
+// Long tokens match inside compounds (Marktplatz); short ones need word edges ("burg" is in Oldenburg).
+export const SCENIC = /(panorama|panoramio|skyline|vista|ansicht|aerial|luftbild|old town|altstadt|centro|downtown|plaza|piazza|platz|square|cathedral|catedral|kathedrale|church|iglesia|kirche|eglise|église|igreja|chiesa|temple|mosque|castle|schloss|castillo|château|harbou?r|hafen|beach|playa|praia|plage|river|bridge|brücke|puente|strasse|straße|market|markt|mercado|town hall|rathaus|ayuntamiento|mairie|prefeitura|parque|promenade|waterfront|sunset|landscape|landschaft|paisaje|(^|[^\p{L}])(view|vue|blick|center|centre|place|port|lake|see|lago|rio|fluss|pont|street|calle|rue|rua|via|park|dusk|night|village|dorf|pueblo|burg)([^\p{L}]|$))/iu
+export function queerEventNames(title, name) {
+  const t = norm(title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))
+  const n = norm(name)
+  if (n.length < 4) return false
+  const ev = '(pride|csd|christopher street day|orgullo|gay pride|lgbt pride|regenbogenparade|marche des fiertes|parada lgbt|dyke march|trans march)'
+  return new RegExp(`(^| )${ev} (\\d{4} )?${n}( |$)|(^| )${n} (\\d{4} )?${ev}( |$)`).test(t)
+}
 export function norm(s) {
   return String(s ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
@@ -124,6 +133,7 @@ async function imageInfo(titles) {
         thumb: ii.thumburl ?? ii.url, page: ii.descriptionurl,
         license: strip(md.LicenseShortName), licenseUrl: strip(md.LicenseUrl) || null,
         artist: strip(md.Artist).slice(0, 200), desc: strip(md.ImageDescription).slice(0, 300),
+        point: md.GPSLatitude?.value && md.GPSLongitude?.value ? [Number(strip(md.GPSLatitude)), Number(strip(md.GPSLongitude))] : null,
       }
       out.set(p.title, info)
       if (normalized.has(p.title)) out.set(normalized.get(p.title), info)
@@ -160,7 +170,7 @@ async function main() {
   const [countries, cities, villages] = await Promise.all([
     rest('countries', 'id,name,code,image_url,image_metadata,latitude,longitude'),
     rest('cities', 'id,name,image_url,image_metadata,latitude,longitude,wikidata_qid,duplicate_of_id,shell_status'),
-    rest('queer_villages', 'id,name,image_url,image_metadata,latitude,longitude'),
+    rest('queer_villages', 'id,name,city_id,image_url,image_metadata,latitude,longitude'),
   ])
   // --scene-cities: file of city ids with >= QUEER_MIN_VENUES venues (from SQL; deep REST offsets on venues time out).
   const scene = new Set(args['scene-cities'] ? fs.readFileSync(args['scene-cities'], 'utf8').split(/\s+/).filter(Boolean) : [])
@@ -171,6 +181,7 @@ async function main() {
     `SELECT ?c ?code WHERE { VALUES ?code { ${codes} } ?c wdt:P297 ?code . }`)}`)
   const qidByCode = new Map(sparql.results.bindings.map((b) => [b.code.value, b.c.value.split('/').pop()]))
   for (const c of countries) c.wikidata_qid = qidByCode.get(c.code) ?? null
+  const cityName = new Map(cities.map((c) => [c.id, c.name]))
   const used = new Set()
   for (const r of [...countries, ...cities, ...villages]) if (r.image_url) used.add(photoKey(r.image_url, r.image_metadata))
   console.error(`loaded ${countries.length} countries, ${cities.length} cities, ${villages.length} villages; ${used.size} photos in use`)
@@ -184,7 +195,7 @@ async function main() {
   console.error(`targets: ${targets.length}`)
 
   const p18 = await p18ByQid([...new Set(targets.map((r) => r.wikidata_qid).filter((q) => /^Q\d+$/.test(q ?? '')))])
-  const stats = { p18: 0, queer: 0, geo: 0, miss: 0, qid_far: 0 }
+  const stats = { p18: 0, queer: 0, geo: 0, search: 0, miss: 0, qid_far: 0 }
 
   for (const [i, row] of targets.entries()) {
     const point = row.latitude != null && row.longitude != null ? [Number(row.latitude), Number(row.longitude)] : null
@@ -195,7 +206,10 @@ async function main() {
       const titles = (await searchFiles(`intitle:"${row.name}" pride OR csd OR gay OR lgbt OR queer`))
         .filter((t) => titleNames(t, row.name) && QUEER_TOKEN.test(t))
       const infos = await imageInfo(titles)
-      pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used)) ?? null
+      // A namesake ("Vic" the person, an aurora over "Aurora") is refused: the file must be
+      // geotagged near the city, or its title must read as that city's pride event.
+      pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used) &&
+        (info.point && point ? km(point, info.point) <= 25 : queerEventNames(info.title, row.name))) ?? null
       if (pick) method = 'commons_title_names_place_and_queer_subject'
     }
     // 2. The entity's own Wikidata image, if the QID really is this place.
@@ -211,16 +225,27 @@ async function main() {
     }
     // 3. A geotagged Commons photo near the row whose title names the place.
     if (!pick && point && row.t !== 'country') {
-      const titles = (await geoFiles(point, GEO_RADIUS_M[row.t])).filter((t) => titleNames(t, row.name))
+      // Right place is not enough: a cargo bike in Oldenburg is not a photo of Oldenburg.
+      const titles = (await geoFiles(point, GEO_RADIUS_M[row.t])).filter((t) => titleNames(t, row.name) && SCENIC.test(t))
       const infos = await imageInfo(titles)
       pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used)) ?? null
       if (pick) method = 'commons_geotag_and_title_names_place'
+    }
+    // 4. Countries and villages only: a Commons file whose title names the place
+    //    (a village with its city). Small sets, reviewed by eye before applying.
+    if (!pick && row.t !== 'city') {
+      const city = row.t === 'village' ? cityName.get(row.city_id) : null
+      const q = `intitle:"${row.name}"${city ? ` "${city}"` : ''} filemime:image/jpeg -map -flag -logo`
+      const titles = (await searchFiles(q)).filter((t) => titleNames(t, row.name) && !QUEER_TOKEN.test(t))
+      const infos = await imageInfo(titles)
+      pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used) && info.width >= 1600) ?? null
+      if (pick) method = 'commons_title_names_place'
     }
     if (!pick) { stats.miss++; continue }
 
     used.add(photoKey(pick.thumb))
     const queer = method.startsWith('commons_title_names_place_and_queer')
-    stats[queer ? 'queer' : method.startsWith('wikidata') ? 'p18' : 'geo']++
+    stats[queer ? 'queer' : method.startsWith('wikidata') ? 'p18' : method.includes('geotag') ? 'geo' : 'search']++
     const meta = {
       source: 'wikimedia', source_id: pick.title.replace(/^File:/, ''), thumbnail: pick.thumb,
       alt: pick.desc || pick.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' '),

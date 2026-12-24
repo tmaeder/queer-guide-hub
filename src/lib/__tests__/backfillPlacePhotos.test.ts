@@ -28,3 +28,16 @@ describe('backfill-place-photos helpers', () => {
     expect(REJECT_TITLE.test('File:Dominica from ISS.jpg')).toBe(true)
   })
 })
+
+describe('queer photos must be about the city', () => {
+  it('reads a pride title, refuses a namesake', async () => {
+    // @ts-expect-error untyped operator script
+    const { queerEventNames, SCENIC } = await import('../../../scripts/data-quality/backfill-place-photos.mjs')
+    expect(queerEventNames('File:CSD Köln 2019 (12).jpg', 'Köln')).toBe(true)
+    expect(queerEventNames('File:Tours Pride 2011.jpg', 'Tours')).toBe(true)
+    expect(queerEventNames('File:Queering Wiki 2026 - Vic Sfriso talk.jpg', 'Vic')).toBe(false)
+    expect(queerEventNames('File:NASA Has Pride Across the Universe (Aurora May2024).png', 'Aurora')).toBe(false)
+    expect(SCENIC.test('File:Ups Elektro-Lastenfahrrad in Oldenburg (Oldb).jpg')).toBe(false)
+    expect(SCENIC.test('File:Siegen - panoramio (9).jpg')).toBe(true)
+  })
+})
