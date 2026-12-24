@@ -85,7 +85,7 @@ const PASS_ONE: Case[] = [
   {
     slug: 'lgbti',
     was: 'an active row with 1,289 assignments and BOTH prose columns NULL',
-    present: /intersex people|lesbian, gay, bisexual, trans and intersex/i,
+    present: /lesbian, gay, bisexual, transgender and intersex/i,
     absent: [],
   },
 ];
