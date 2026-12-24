@@ -132,7 +132,7 @@ async function imageInfo(titles) {
       const ii = p.imageinfo?.[0]
       if (!ii) continue
       const md = ii.extmetadata ?? {}
-      const strip = (v) => String(v?.value ?? '').replace(/<[^>]+>/g, '').trim()
+      const strip = (v) => String(v?.value ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim()
       const info = {
         title: p.title, mime: ii.mime, width: ii.width, height: ii.height,
         thumb: ii.thumburl ?? ii.url, page: ii.descriptionurl,
