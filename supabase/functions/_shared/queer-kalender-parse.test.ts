@@ -153,3 +153,12 @@ Deno.test('qk: detail timestamp resolves only the same occurrence with swapped d
   assertEquals(confirmedQueerCalendarStartDate(page + date.replace('11-08T', '11-15T'), 'Karaoke Night', stored, '2026-08-11'), null)
   assertEquals(confirmedQueerCalendarStartDate('<h1>Karaoke Night</h1>', 'Karaoke Night', stored, '2026-08-11'), null)
 })
+
+// The site renamed the share popover to a save popover in late Nov 2026
+// (`id="save-cal-N"`); the parser read zero events for four weeks while every
+// run reported success.
+Deno.test('qk: the save-cal popover id (Dec 2026 markup) is read', () => {
+  const evs = parseQueerKalender(ARTICLE.replaceAll('share-cal-1225', 'save-cal-1225'))
+  assertEquals(evs.length, 1)
+  assertEquals(evs[0].id, '1225')
+})

@@ -157,7 +157,7 @@ export function parseQueerKalender(html: string): QkEvent[] {
   for (const m of [...html.matchAll(/<article class="c-calendar-item">([\s\S]*?)<\/article>/g)]) {
     const art = m[1]
 
-    const idM = /id="share-cal-(\d+)"/.exec(art)
+    const idM = /id="(?:share|save)-cal-(\d+)"/.exec(art)
     const titleM = /<h3 class="c-calendar-item__title">([\s\S]*?)<\/h3>/.exec(art)
     const timeM = /<time datetime="([^"]+)"/.exec(art)
     if (!idM || !titleM || !timeM) continue
