@@ -22,7 +22,9 @@ vi.mock('@/hooks/usePlansBadge', () => ({
   usePlansBadge: () => ({ count: 0, acknowledge: () => {} }),
 }));
 vi.mock('@/components/people/GoLiveSwitch', () => ({ GoLiveSwitch: () => null }));
-vi.mock('@/components/status/StatusEditor', () => ({ StatusEditor: () => null }));
+vi.mock('@/components/status/StatusEditor', () => ({
+  StatusEditor: () => <div data-testid="status-editor" />,
+}));
 vi.mock('@/components/notifications/MessagesPeek', () => ({
   MessagesPeek: () => <div data-testid="peek-messages" />,
 }));
@@ -33,9 +35,7 @@ vi.mock('../HubPeeks', () => {
   );
   return {
     PlansPeek: peek('plans'),
-    SavedPeek: peek('saved'),
     FriendsPeek: peek('friends'),
-    FeedPeek: peek('feed'),
     NextMissionRow: () => <div data-testid="next-mission" />,
   };
 });
@@ -100,20 +100,22 @@ describe('HeaderHub', () => {
     expect(h.realtime).toHaveBeenCalled();
   });
 
-  it('opens one menu with tabs for the inbox and the Hub sections (no Today, no Progress) and Contribute, in order', async () => {
+  it('opens one menu with four tabs, and the other Hub sections as links', async () => {
     renderHub();
     await userEvent.click(screen.getByRole('button', { name: 'Hub' }));
     const tabs = screen.getAllByRole('tab').map((el) => el.textContent);
-    expect(tabs).toEqual([
-      'Messages',
-      'Alerts',
-      'Plans',
-      'Saved',
-      'Friends',
-      'Feed',
-      'My listings',
-      'Contribute',
-    ]);
+    expect(tabs).toEqual(['Messages', 'Alerts', 'Plans', 'Friends']);
+    const more = screen.getByRole('navigation', { name: 'More in your Hub' });
+    const links = Array.from(more.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/hub/saved', '/hub/feed', '/hub/progress', '/submit']);
+  });
+
+  it('edits the vibe in place, replacing the status row', async () => {
+    renderHub();
+    await userEvent.click(screen.getByRole('button', { name: 'Hub' }));
+    await userEvent.click(screen.getByRole('button', { name: /Your vibe/ }));
+    expect(screen.getByTestId('status-editor')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Your vibe/ })).toBeNull();
   });
 
   it('has no Today tab; opens on Messages when nothing is unread; a tab shows its section', async () => {
@@ -121,8 +123,8 @@ describe('HeaderHub', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hub' }));
     expect(screen.queryByRole('tab', { name: 'Today' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Messages' })).toHaveAttribute('aria-selected', 'true');
-    await userEvent.click(screen.getByRole('tab', { name: 'Saved' }));
-    expect(screen.getByTestId('peek-saved')).toHaveTextContent('Saved');
+    await userEvent.click(screen.getByRole('tab', { name: 'Friends' }));
+    expect(screen.getByTestId('peek-friends')).toHaveTextContent('Friends');
     expect(screen.queryByTestId('peek-messages')).toBeNull();
   });
 

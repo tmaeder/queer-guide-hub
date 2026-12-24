@@ -1,36 +1,17 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
-import {
-  ArrowRight,
-  Award,
-  Bookmark,
-  Calendar as CalendarIcon,
-  Luggage,
-  MapPin,
-  Newspaper,
-  ShoppingBag,
-  type LucideIcon,
-} from '@/components/icons';
+import { ArrowRight, Award, Luggage, type LucideIcon } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getTripPhase } from '@/components/trips/tripPhase';
 import { useAuth } from '@/hooks/useAuth';
 import { useTrips } from '@/hooks/useTrips';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
-import { useCommunityPosts } from '@/hooks/useCommunityPosts';
-import {
-  buildPostValidationPayload,
-  extractMentionsAndTags,
-  preSubmitCheck,
-} from '@/components/posts/postValidation';
-import { useFormValidation } from '@/components/security/EnhancedFormValidator';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
+
 import { useMissions } from '@/hooks/useMissions';
-import { fetchAllUserFavorites, fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
+import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 
 /**
  * One short preview per Hub section, shown in the Hub menu's tabs: the
@@ -166,72 +147,6 @@ export function PlansPeek({ onNavigate, openLabel }: PeekProps & { openLabel: st
   );
 }
 
-type SavedRow = { key: string; to: string; icon: LucideIcon; title: string; subtitle?: string };
-
-export function SavedPeek({ onNavigate, openLabel }: PeekProps & { openLabel: string }) {
-  const { t } = useTranslation();
-  const { user } = useAuth();
-  const { data, isLoading } = useQuery({
-    queryKey: ['hub-menu', 'saved', user?.id],
-    enabled: !!user,
-    queryFn: () => fetchAllUserFavorites(user!.id),
-  });
-  const str = (v: unknown) => (typeof v === 'string' ? v : '');
-  const rows: SavedRow[] = data
-    ? [
-        ...data.venues.map((v) => ({
-          key: `v-${str(v.id)}`,
-          to: `/venues/${str(v.slug) || str(v.id)}`,
-          icon: MapPin,
-          title: str(v.name),
-          subtitle: str(v.category),
-        })),
-        ...data.events.map((e) => ({
-          key: `e-${str(e.id)}`,
-          to: `/events/${str(e.slug) || str(e.id)}`,
-          icon: CalendarIcon,
-          title: str(e.title),
-          subtitle: str(e.city),
-        })),
-        ...data.marketplace.map((m) => ({
-          key: `m-${str(m.id)}`,
-          to: `/marketplace/${str(m.slug) || str(m.id)}`,
-          icon: ShoppingBag,
-          title: str(m.title),
-          subtitle: str(m.business_name),
-        })),
-        ...data.news.map((n) => ({
-          key: `n-${str(n.id)}`,
-          to: `/news/${str(n.slug) || str(n.id)}`,
-          icon: Newspaper,
-          title: str(n.title),
-        })),
-      ].slice(0, LIMIT)
-    : [];
-  return (
-    <PeekFrame
-      loading={isLoading}
-      empty={
-        rows.length === 0 ? t('hub.menu.savedEmpty', { defaultValue: 'Nothing saved yet.' }) : null
-      }
-      to="/hub/saved"
-      openLabel={openLabel}
-      onNavigate={onNavigate}
-    >
-      {rows.map((r) => (
-        <PeekRow
-          key={r.key}
-          to={r.to}
-          icon={r.icon ?? Bookmark}
-          title={r.title}
-          subtitle={r.subtitle}
-          onNavigate={onNavigate}
-        />
-      ))}
-    </PeekFrame>
-  );
-}
-
 type FriendProfile = {
   user_id: string;
   display_name: string | null;
@@ -271,114 +186,6 @@ export function FriendsPeek({ onNavigate, openLabel }: PeekProps & { openLabel: 
           }}
           title={p.display_name || t('people.card.member', 'Member')}
           subtitle={p.location}
-          onNavigate={onNavigate}
-        />
-      ))}
-    </PeekFrame>
-  );
-}
-
-/**
- * A text post written right in the menu. Same checks as the Feed page's
- * composer (empty check, content validation, @mentions and #tags); photos,
- * links, polls and content labels stay on the Feed page.
- */
-function FeedComposer({
-  createPost,
-  posting,
-}: {
-  createPost: ReturnType<typeof useCommunityPosts>['createPost'];
-  posting: boolean;
-}) {
-  const { t } = useTranslation();
-  const { toast } = useToast();
-  const { validateFormData } = useFormValidation();
-  const [content, setContent] = useState('');
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const preErr = preSubmitCheck('text', { content });
-    if (preErr) {
-      toast({ title: 'Error', description: preErr.message, variant: 'destructive' });
-      return;
-    }
-    const { data, fields } = buildPostValidationPayload('text', { content });
-    const validation = await validateFormData(data, fields);
-    if (!validation.isValid) {
-      toast({
-        title: 'Content Validation Failed',
-        description: validation.errors.join(', '),
-        variant: 'destructive',
-      });
-      return;
-    }
-    createPost(
-      {
-        content: content.trim(),
-        post_type: 'text',
-        visibility: 'public',
-        ...extractMentionsAndTags(content),
-      },
-      { onSuccess: () => setContent('') },
-    );
-  };
-
-  return (
-    <form onSubmit={submit} className="mb-1 flex items-end gap-2 rounded-element bg-card p-1.5">
-      <Textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        onKeyDown={(e) => {
-          // Cmd/Ctrl+Enter posts; plain Enter makes a new line.
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-            e.preventDefault();
-            e.currentTarget.form?.requestSubmit();
-          }
-        }}
-        rows={2}
-        maxLength={5000}
-        aria-label={t(
-          'pages.feed.createPostPlaceholder',
-          "What's on your mind? Share with the community...",
-        )}
-        placeholder={t(
-          'pages.feed.createPostPlaceholder',
-          "What's on your mind? Share with the community...",
-        )}
-        className="max-h-24 min-h-14 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-13 shadow-none focus-visible:ring-0"
-      />
-      <Button type="submit" size="sm" loading={posting} disabled={!content.trim()}>
-        {t('hub.menu.post', 'Post')}
-      </Button>
-    </form>
-  );
-}
-
-export function FeedPeek({ onNavigate, openLabel }: PeekProps & { openLabel: string }) {
-  const { t } = useTranslation();
-  const { posts, isLoading, createPost, isCreatingPost } = useCommunityPosts();
-  // One row fewer than the other tabs: the composer takes its place, so the
-  // menu still fits without scrolling.
-  const rows = (posts ?? []).slice(0, LIMIT - 1);
-  return (
-    <PeekFrame
-      loading={isLoading}
-      empty={rows.length === 0 ? t('hub.menu.feedEmpty', { defaultValue: 'No posts yet.' }) : null}
-      to="/hub/feed"
-      openLabel={openLabel}
-      onNavigate={onNavigate}
-      top={<FeedComposer createPost={createPost} posting={isCreatingPost} />}
-    >
-      {rows.map((post) => (
-        <PeekRow
-          key={post.id}
-          to={`/posts/${post.id}`}
-          avatar={{
-            src: post.profiles?.avatar_url ?? null,
-            initial: (post.profiles?.display_name || '?').charAt(0).toUpperCase(),
-          }}
-          title={post.content}
-          subtitle={post.profiles?.display_name}
           onNavigate={onNavigate}
         />
       ))}
