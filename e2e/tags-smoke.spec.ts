@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-// Happy path for the glossary index.
+// Happy path for /tags.
 //
-// Rewritten for the 2026-08 rebuild. The two tests that went with it asserted
-// the old product: "overview renders topic hubs" (topic hubs are deleted) and
-// "/help renders" (that belongs to the help specs, and only lived here because
-// /tags used to duplicate the crisis directory).
+// Rewritten 2026-12-24 for the Knowledge hub (#6147 and later). Bare /tags is
+// now the hub: an h1 "Knowledge", a "Search Knowledge" form and an "Explore
+// sections" list. The glossary browse view (search box, display tabs, letter
+// rail) still exists, but only once a browse parameter is in the URL
+// (`KnowledgeIndex.tsx` BROWSE_PARAMS), so the hub's search form hands over to it.
 //
 // Detail tests live alongside each fix — see:
 //   e2e/tags-graph.spec.ts        (P0-1)
@@ -13,40 +14,72 @@ import { test, expect } from '@playwright/test';
 //   e2e/tags-not-found.spec.ts    (P1-4)
 //   e2e/tags-url-state.spec.ts    (P1-1)
 
+// Read in order from the live hub on 2026-12-24. A section added or removed is
+// a product change this spec should be told about.
+const SECTIONS = [
+  'Places',
+  'Identity',
+  'Sex & relationships',
+  'Health',
+  'Culture & community',
+  'Personalities',
+  'History',
+  'Awareness days',
+  'Rights & society',
+  'Safety & support',
+];
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('@smoke /tags happy path', () => {
-  test('browse and search are the page, not a disclosure', async ({ page }) => {
-    // The regression this guards: the glossary used to sit behind a COLLAPSED
-    // "Browse all topics & search" toggle, under a crisis strip, a topic-hub
-    // grid and an org directory.
+  test('the hub renders its sections and search', async ({ page }) => {
     await page.goto('/tags');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('searchbox', { name: /search the glossary/i })).toBeVisible();
-    await expect(page.locator('a[href*="/tags/"]').first()).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Knowledge', exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('searchbox', { name: 'Search Knowledge', exact: true }),
+    ).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Knowledge sections', exact: true });
+    await expect(nav.getByRole('heading', { level: 2, name: 'Explore sections' })).toBeVisible();
+    await expect(nav.getByRole('heading', { level: 3 })).toHaveText(SECTIONS);
   });
 
-  test('search round-trip', async ({ page }) => {
-    await page.goto('/tags?q=les');
-    const search = page.getByRole('searchbox', { name: /search the glossary/i }).first();
-    await expect(search).toBeVisible({ timeout: 15_000 });
-    await search.fill('lesbian');
-    await expect(page).toHaveURL(/q=lesbian/, { timeout: 5_000 });
+  test('search round-trip lands in the glossary', async ({ page }) => {
+    await page.goto('/tags');
+    const hubSearch = page.getByRole('searchbox', { name: 'Search Knowledge', exact: true });
+    await hubSearch.fill('lesbian');
+    await hubSearch.press('Enter');
+    await expect(page).toHaveURL(/\/tags\?q=lesbian$/, { timeout: 15_000 });
+    // The browse view owns the query from here.
+    await expect(page.getByRole('searchbox', { name: /search the glossary/i })).toHaveValue(
+      'lesbian',
+      { timeout: 45_000 },
+    );
+    await expect(page.locator('#main-content a[href="/tags/lesbian"]').first()).toBeVisible({
+      timeout: 30_000,
+    });
   });
 
-  test('all four display modes switch and persist', async ({ page }) => {
+  test('every section link resolves to a page', async ({ page }) => {
     await page.goto('/tags');
-    for (const mode of ['List', 'Chips', 'Graph', 'Grid']) {
-      await page.getByRole('tab', { name: new RegExp(mode, 'i') }).click({ timeout: 15_000 });
+    const links = page
+      .getByRole('navigation', { name: 'Knowledge sections', exact: true })
+      .locator('a[href^="/"]');
+    await expect(links).toHaveCount(SECTIONS.length, { timeout: 15_000 });
+    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    for (const href of hrefs) {
+      const response = await page.goto(href);
+      expect(response?.status(), href).toBeLessThan(400);
+      await expect(page.getByRole('heading', { level: 1 }).first(), href).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(page.getByTestId('tag-not-found'), href).toHaveCount(0);
       await expect(
-        page.getByRole('tab', { name: new RegExp(mode, 'i'), selected: true }),
-      ).toBeVisible();
+        page.getByRole('heading', { name: /no stop here|no such term/i }),
+        href,
+      ).toHaveCount(0);
     }
-    // Grid is the default, so it is omitted from the URL.
-    await expect(page).toHaveURL(/\/tags\??$/);
-  });
-
-  test('view-mode toggles persist in URL', async ({ page }) => {
-    await page.goto('/tags?view=list');
-    await expect(page).toHaveURL(/view=list/);
   });
 
   test('category route renders directly', async ({ page }) => {
@@ -55,36 +88,20 @@ test.describe('@smoke /tags happy path', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
   });
 
-  test('the taxonomy rail links every line', async ({ page }) => {
-    await page.goto('/tags');
-    const rail = page.getByRole('navigation', { name: /topic lines/i }).first();
-    await expect(rail).toBeVisible({ timeout: 15_000 });
-    // 8 lines (taxonomy v3) + "All terms".
-    await expect(rail.locator('a[href*="/tags"]')).toHaveCount(9);
-  });
-
   test('unknown slug is a dead end, never the index', async ({ page }) => {
     // Two correct answers depending on where this runs, and the assertion
     // accepts either: against Pages the middleware hard-404s an unknown detail
     // slug at the edge (tags-not-found.spec.ts asserts that status directly);
     // against a dev server there is no edge, so the SPA's own not-found branch
     // renders. What must NEVER happen — and what this actually guards — is
-    // silently falling back to the glossary index.
-    // The two surfaces use DIFFERENT copy, so the regex must accept both:
+    // silently falling back to the index.
     //   edge  — `functions/_middleware.ts` notFoundHtml → "No stop here."
     //   SPA   — `tags.detail.notFound.title` → "No such term"
-    //           (`src/pages/TagDetail.tsx`, the `isError || !tag` branch)
-    // #2762 narrowed this to the edge string alone on the premise that "no such
-    // term" existed nowhere in the product. It does — `en.json` →
-    // `tags.detail.notFound.title` — and it is exactly what a dev server renders,
-    // so dropping it broke the surface this test's own comment promises to cover.
-    // That change was verified on production only, where the edge answers first
-    // and the SPA branch never runs. Measured on a dev server: a hard load
-    // renders `tag-not-found` with `<h1>No such term</h1>` in ~50ms.
     await page.goto('/tags/asdfgibberish-not-real');
     await expect(
       page.getByRole('heading', { name: /no stop here|no such term/i }).first(),
     ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('searchbox', { name: /search knowledge/i })).toHaveCount(0);
     await expect(page.getByRole('searchbox', { name: /search the glossary/i })).toHaveCount(0);
   });
 
