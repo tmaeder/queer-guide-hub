@@ -173,3 +173,22 @@ describe('midnight placeholders (99991798079121)', () => {
     );
   });
 });
+
+describe('span guards (99991798083465)', () => {
+  const m = readFileSync(
+    join(process.cwd(), 'supabase/migrations', '99991798083465_event_shared_url_span_guards.sql'),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !/^\s*--/.test(l))
+    .join('\n');
+  it('equal starts never pass later_inside; the span is at most a day', () => {
+    expect(m).toMatch(/else false end later_inside/);
+    expect(m.match(/<= interval '24 hours'/g)?.length).toBe(2);
+  });
+  it('review candidates: same city, upcoming only', () => {
+    expect(m).toMatch(
+      /on b\.start_date = a\.start_date and b\.id > a\.id\s+and \(coalesce\(a\.city_id = b\.city_id, false\) or a\.city = b\.city\)\s+where a\.start_date >= now\(\)/,
+    );
+  });
+});
