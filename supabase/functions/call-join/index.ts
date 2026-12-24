@@ -48,19 +48,19 @@ async function canCallInConversation(
   admin: SupabaseClient,
   conversationId: string,
   userId: string,
-): Promise<boolean> {
+): Promise<string[] | null> {
   const { data: conv } = await admin
     .from('conversations')
     .select('conversation_type, system_kind')
     .eq('id', conversationId)
     .maybeSingle();
-  if (!conv || !['direct', 'match'].includes(conv.conversation_type) || conv.system_kind) return false;
+  if (!conv || !['direct', 'match'].includes(conv.conversation_type) || conv.system_kind) return null;
   const { data: parts } = await admin
     .from('conversation_participants')
     .select('user_id')
     .eq('conversation_id', conversationId);
   const ids: string[] = (parts ?? []).map((p) => String(p.user_id));
-  if (ids.length !== 2 || !ids.includes(userId)) return false;
+  if (ids.length !== 2 || !ids.includes(userId)) return null;
   const otherId = ids.find((id) => id !== userId)!;
   const { count } = await admin
     .from('user_relationships')
@@ -69,7 +69,7 @@ async function canCallInConversation(
     .or(
       `and(user_id.eq.${userId},target_user_id.eq.${otherId}),and(user_id.eq.${otherId},target_user_id.eq.${userId})`,
     );
-  return count === 0;
+  return count === 0 ? ids : null;
 }
 
 Deno.serve(async (req) => {
@@ -110,8 +110,15 @@ Deno.serve(async (req) => {
       title = g?.name ?? 'Group call';
     }
   } else if (contextType === 'conversation') {
-    allowed = await canCallInConversation(admin, contextId, userId);
-    title = 'Direct call';
+    const ids = await canCallInConversation(admin, contextId, userId);
+    allowed = ids !== null;
+    if (ids) {
+      const { data: people } = await admin
+        .from('profiles')
+        .select('display_name, username')
+        .in('user_id', ids);
+      title = (people ?? []).map((p) => p.display_name || p.username).filter(Boolean).join(' & ') || 'Call';
+    }
   } else {
     const access = await tripAccess(admin, contextId, userId);
     allowed = access === 'read' || access === 'edit';
