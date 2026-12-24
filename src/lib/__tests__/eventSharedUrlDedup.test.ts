@@ -94,3 +94,49 @@ describe('db push budget', () => {
     expect(verify).not.toMatch(/event_shared_url_pairs\(/);
   });
 });
+
+describe('history window (99991798075193)', () => {
+  const win = readFileSync(
+    join(process.cwd(), 'supabase/migrations', '99991798075193_event_shared_url_dedup_window.sql'),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !/^\s*--/.test(l))
+    .join('\n');
+
+  it('bounds the scan by p_from and p_to and passes both through', () => {
+    expect(win).toMatch(/and \(p_to is null or e\.start_date < p_to\)/);
+    expect(win).toMatch(/from api_private\.event_shared_url_pairs\(p_from, p_to\) p/);
+  });
+
+  it('drops the old signatures so named calls stay unambiguous', () => {
+    expect(win).toMatch(
+      /drop function if exists public\.run_event_shared_url_dedup\(boolean, integer\);/,
+    );
+    expect(win).toMatch(
+      /drop function if exists api_private\.event_shared_url_pairs\(timestamptz\);/,
+    );
+  });
+
+  it('review rows still only for upcoming events', () => {
+    expect(win).toMatch(
+      /if r\.class = 'review' then\s+if r\.a_start < now\(\) then continue; end if;/,
+    );
+  });
+});
+
+describe('different starts need span containment (99991798075193)', () => {
+  const win = readFileSync(
+    join(process.cwd(), 'supabase/migrations', '99991798075193_event_shared_url_dedup_window.sql'),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !/^\s*--/.test(l))
+    .join('\n');
+  it('auto with different starts requires later_inside', () => {
+    expect(win).toMatch(
+      /case when a\.start_date < b\.start_date then b\.start_date < a\.end_date\s+else a\.start_date < b\.end_date end later_inside/,
+    );
+    expect(win).toMatch(/or \(coalesce\(later_inside, false\)\s+and fp <> ''/);
+  });
+});
