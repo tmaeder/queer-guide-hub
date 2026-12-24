@@ -40,6 +40,15 @@ const TOP_ROLES = 8;
 /** Below this many answered items the results are labelled early. */
 const EARLY_RESULTS = 30;
 const TOP_GRID = ['', 'max-w-xs', 'grid-cols-2', 'grid-cols-3'];
+type TallyKey = 'favorite' | 'like' | 'curious' | 'limits';
+const tallyOf = (rating: ScoredRow['rating']): TallyKey =>
+  rating === 'favorite'
+    ? 'favorite'
+    : rating === 'like'
+      ? 'like'
+      : rating === 'curious' || rating === 'maybe'
+        ? 'curious'
+        : 'limits';
 const SECTION_TITLE = 'text-2xs uppercase tracking-wide text-muted-foreground';
 
 function Disc({ roleKey, size = 'md' }: { roleKey: string; size?: 'md' | 'lg' }) {
@@ -147,6 +156,7 @@ export function KinkResults({
   const { data: visible } = useKinkVisibleList(ownerId);
   const [openCat, setOpenCat] = useState<string | null>(null);
   const [hoverRole, setHoverRole] = useState<string | null>(null);
+  const [openTally, setOpenTally] = useState<TallyKey | null>(null);
   const [allRoles, setAllRoles] = useState(false);
 
   const model = useMemo(() => {
@@ -525,7 +535,7 @@ export function KinkResults({
 
       {!peerMode && (
         <div className="flex flex-col gap-2">
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
                 ['favorite', t('kinks.results.favorites', { defaultValue: 'Favorites' })],
@@ -533,16 +543,78 @@ export function KinkResults({
                 ['curious', t('kinks.results.curious', { defaultValue: 'Curious or maybe' })],
                 ['limits', t('kinks.results.limits', { defaultValue: "No's and limits" })],
               ] as const
-            ).map(([key, label]) => (
-              <div key={key} className="rounded-element bg-surface-container p-4">
-                <dt className="flex items-center gap-1 text-2xs uppercase tracking-wide text-muted-foreground">
-                  {key === 'limits' && <Lock className="h-3 w-3" aria-hidden="true" />}
-                  {label}
-                </dt>
-                <dd className="text-headline font-display">{counts[key]}</dd>
-              </div>
-            ))}
-          </dl>
+            ).map(([key, label]) => {
+              const open = openTally === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={counts[key] === 0}
+                  onClick={() => setOpenTally(open ? null : key)}
+                  aria-expanded={open}
+                  aria-controls="kink-results-tally"
+                  className={`flex flex-col items-start rounded-element p-4 text-left transition-colors disabled:cursor-default ${
+                    open ? 'bg-foreground text-background' : 'bg-surface-container hover:bg-muted'
+                  }`}
+                >
+                  <span
+                    className={`flex w-full items-center gap-1 text-2xs uppercase tracking-wide ${open ? 'text-background/80' : 'text-muted-foreground'}`}
+                  >
+                    {key === 'limits' && <Lock className="h-3 w-3" aria-hidden="true" />}
+                    {label}
+                    <ChevronDown
+                      className={`ml-auto h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="text-headline font-display">{counts[key]}</span>
+                </button>
+              );
+            })}
+          </div>
+          {openTally && (
+            <div
+              id="kink-results-tally"
+              className="flex flex-col gap-4 rounded-container bg-surface-container p-4"
+            >
+              {cats
+                .map((c) => ({
+                  c,
+                  rows: itemsIn(c.slug, mine).filter((r) => tallyOf(r.rating) === openTally),
+                }))
+                .filter((g) => g.rows.length > 0)
+                .map(({ c, rows }) => (
+                  <section key={c.slug} className="flex flex-col gap-1.5">
+                    <h5 className={SECTION_TITLE}>{kinkLabel(c, lang)}</h5>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {rows.map((r) => (
+                        <li key={`${r.item_slug}:${r.side}`}>
+                          <Badge
+                            variant={openTally === 'limits' ? 'outline' : 'secondary'}
+                            className="gap-1 rounded-badge"
+                          >
+                            {r.rating === 'hard_limit' && (
+                              <Ban className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {itemTerm(r.item_slug)}
+                            {r.side !== 'general' && (
+                              <span className="opacity-70">
+                                · {SIDE_LABEL[r.side].toLowerCase()}
+                              </span>
+                            )}
+                            {(openTally === 'curious' || openTally === 'limits') && (
+                              <span className="opacity-70">
+                                · {RATING_LABEL[r.rating]?.toLowerCase()}
+                              </span>
+                            )}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+            </div>
+          )}
           {counts.limits > 0 && (
             <p className="text-xs2 text-muted-foreground">
               {t('kinks.results.limitsPrivate', {

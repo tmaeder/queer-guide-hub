@@ -70,6 +70,19 @@ describe('KinkResults', () => {
     );
   });
 
+  it('own mode opens the list behind a count tile', () => {
+    render(
+      <MemoryRouter>
+        <KinkResults />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('Kissing')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /No's and limits/ }));
+    expect(screen.getByText('Kissing')).toBeInTheDocument();
+    // Favorites (Spanking) are not in the limits list.
+    expect(screen.queryByText('Spanking')).toBeNull();
+  });
+
   it('peer mode shows a match percentage and never my limits', () => {
     render(
       <MemoryRouter>
