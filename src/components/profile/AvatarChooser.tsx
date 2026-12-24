@@ -16,7 +16,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Camera, Upload, Globe, Palette, RefreshCw, RotateCw } from '@/components/icons';
+import {
+  Camera,
+  Crosshair,
+  Globe,
+  Minus,
+  Palette,
+  Plus,
+  RefreshCw,
+  RotateCw,
+  Upload,
+} from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,10 +34,13 @@ import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
 import {
   cropToAvatarBlob,
+  frameFace,
+  loadImage,
   MAX_SOURCE_BYTES,
   preparePhotoFile,
   type PixelCrop,
 } from '@/lib/imageCrop';
+import { CropPreview } from '@/components/profile/CropPreview';
 import { cn } from '@/lib/utils';
 import { tagAvatarUrl } from '@/lib/avatarLabels';
 import { toR2ImageUrl } from '@/utils/imageHost';
@@ -218,12 +231,76 @@ export function AvatarChooser({
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [cropPixels, setCropPixels] = useState<PixelCrop | null>(null);
+  // Decoded photo plus the square around its largest face (unrotated image
+  // pixels). Keyed by source, so a new photo never sees the old one's face.
+  const [detected, setDetected] = useState<{
+    src: string;
+    image: HTMLImageElement;
+    faceCrop: PixelCrop | null;
+  } | null>(null);
+  const current = detected && detected.src === cropSrc ? detected : null;
+  const cropImage = current?.image ?? null;
+  const faceCrop = current?.faceCrop ?? null;
+  // Bumping `frameKey` remounts the cropper; `frameOnFaceSrc` decides whether
+  // it starts on the face or centered.
+  const [frameKey, setFrameKey] = useState(0);
+  const [frameOnFaceSrc, setFrameOnFaceSrc] = useState<string | null>(null);
+  const frameOnFace = frameOnFaceSrc !== null && frameOnFaceSrc === cropSrc;
+  const setFrameOnFace = (on: boolean) => setFrameOnFaceSrc(on ? cropSrc : null);
+  // Set once the user drags, zooms or rotates: a late face detection must not
+  // move the photo out from under them.
+  const touchedCrop = useRef(false);
 
   useEffect(() => {
     return () => {
       if (cropSrc) URL.revokeObjectURL(cropSrc);
     };
   }, [cropSrc]);
+
+  useEffect(() => {
+    touchedCrop.current = false;
+    if (!cropSrc) return;
+    let active = true;
+    void loadImage(cropSrc)
+      .then(async (img) => {
+        if (!active) return;
+        setDetected({ src: cropSrc, image: img, faceCrop: null });
+        const face = await import('@/lib/photoCheck').then((m) => m.findLargestFace(img));
+        if (!active || !face) return;
+        setDetected({
+          src: cropSrc,
+          image: img,
+          faceCrop: frameFace(face, img.naturalWidth, img.naturalHeight),
+        });
+        if (!touchedCrop.current) {
+          setFrameOnFaceSrc(cropSrc);
+          setFrameKey((key) => key + 1);
+        }
+      })
+      // Detection is a convenience: any failure leaves the centered start.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [cropSrc]);
+
+  const touchCrop = () => {
+    touchedCrop.current = true;
+  };
+
+  const zoomBy = (delta: number) => {
+    touchCrop();
+    setCropPixels(null);
+    setZoom((value) => Math.min(4, Math.max(1, Math.round((value + delta) * 20) / 20)));
+  };
+
+  const centerOnFace = () => {
+    touchCrop();
+    setCropPixels(null);
+    setRotation(0);
+    setFrameOnFace(true);
+    setFrameKey((key) => key + 1);
+  };
 
   useEffect(() => () => photoRequest.current?.abort(), []);
 
@@ -232,6 +309,8 @@ export function AvatarChooser({
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setRotation(0);
+    setFrameOnFace(false);
+    setFrameKey((key) => key + 1);
   };
 
   // ---- Import state
@@ -548,13 +627,13 @@ export function AvatarChooser({
             <div className="flex flex-col gap-4">
               <div
                 className={cn(
-                  'relative w-full h-64 bg-muted rounded-element overflow-hidden',
+                  'relative w-full max-w-sm mx-auto aspect-square bg-muted rounded-element overflow-hidden',
                   busy && 'pointer-events-none',
                 )}
                 aria-busy={busy}
               >
                 <Cropper
-                  key={cropSrc}
+                  key={`${cropSrc}:${frameKey}`}
                   image={cropSrc}
                   rotation={rotation}
                   maxZoom={4}
@@ -563,6 +642,12 @@ export function AvatarChooser({
                   zoom={zoom}
                   aspect={1}
                   cropShape="round"
+                  objectFit="cover"
+                  keyboardStep={4}
+                  initialCroppedAreaPixels={
+                    frameOnFace && rotation === 0 && faceCrop ? faceCrop : undefined
+                  }
+                  onInteractionStart={touchCrop}
                   onCropChange={setCrop}
                   onZoomChange={(value) => {
                     if (value === zoom) return;
@@ -582,16 +667,47 @@ export function AvatarChooser({
                   }}
                   onCropAreaChange={(_area, pixels) => setCropPixels(pixels)}
                 />
+                {/* Placement guide: face oval plus center cross. Decoration only;
+                    drags pass through to the cropper underneath. */}
+                <svg
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full pointer-events-none text-white/60"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={0.5}
+                  strokeDasharray="2 2"
+                >
+                  <ellipse cx={50} cy={46} rx={15} ry={20} />
+                  <path d="M50 44v4M48 46h4" strokeDasharray="none" />
+                </svg>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t('settings.avatar.upload.drag', {
-                  defaultValue: 'Drag photo to reposition. Zoom or rotate to fit.',
-                })}
-              </p>
               <div className="flex items-center gap-4">
-                <Label htmlFor="avatar-zoom" className="text-xs text-muted-foreground shrink-0">
+                <CropPreview image={cropImage} crop={cropPixels} rotation={rotation} />
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.avatar.upload.drag', {
+                    defaultValue:
+                      'Drag to move. Put your face inside the oval. Arrow keys nudge the photo.',
+                  })}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label
+                  htmlFor="avatar-zoom"
+                  className="text-xs text-muted-foreground shrink-0 mr-2"
+                >
                   {t('settings.avatar.upload.zoom', { defaultValue: 'Zoom' })}
                 </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={busy || zoom <= 1}
+                  onClick={() => zoomBy(-0.1)}
+                  aria-label={t('settings.avatar.upload.zoomOut', { defaultValue: 'Zoom out' })}
+                >
+                  <Minus size={16} />
+                </Button>
                 <input
                   id="avatar-zoom"
                   type="range"
@@ -601,11 +717,22 @@ export function AvatarChooser({
                   value={zoom}
                   disabled={busy}
                   onChange={(e) => {
+                    touchCrop();
                     setCropPixels(null);
                     setZoom(Number(e.target.value));
                   }}
                   className="w-full accent-foreground"
                 />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={busy || zoom >= 4}
+                  onClick={() => zoomBy(0.1)}
+                  aria-label={t('settings.avatar.upload.zoomIn', { defaultValue: 'Zoom in' })}
+                >
+                  <Plus size={16} />
+                </Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -613,6 +740,7 @@ export function AvatarChooser({
                   variant="outline"
                   disabled={busy}
                   onClick={() => {
+                    touchCrop();
                     setCropPixels(null);
                     setCrop({ x: 0, y: 0 });
                     setRotation((value) => (value + 90) % 360);
@@ -621,10 +749,19 @@ export function AvatarChooser({
                   <RotateCw size={16} className="mr-2" />
                   {t('settings.avatar.upload.rotate', { defaultValue: 'Rotate' })}
                 </Button>
+                {faceCrop && (
+                  <Button type="button" variant="outline" disabled={busy} onClick={centerOnFace}>
+                    <Crosshair size={16} className="mr-2" />
+                    {t('settings.avatar.upload.centerFace', { defaultValue: 'Center on face' })}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={busy || (crop.x === 0 && crop.y === 0 && zoom === 1 && rotation === 0)}
+                  disabled={
+                    busy ||
+                    (!frameOnFace && crop.x === 0 && crop.y === 0 && zoom === 1 && rotation === 0)
+                  }
                   onClick={resetCrop}
                 >
                   {t('settings.avatar.upload.reset', { defaultValue: 'Reset' })}
