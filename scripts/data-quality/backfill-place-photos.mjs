@@ -34,7 +34,7 @@ const QUEER_MIN_VENUES = 10
 const MAX_KM = { country: 1500, city: 25, village: 3 }
 const GEO_RADIUS_M = { city: 3000, village: 800 }
 
-export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population|(^|[^a-z])iss\d*([^a-z]|$)|from iss|modis|terra-\d{4})/i
+export const REJECT_TITLE = /(\.svg|\.gif|\.tiff?|(^|[^a-z])(map|maps|osm|seal|logo|plan|chart|graph)([^a-z]|$)|karte|carte|mapa|locator|location[_ ]map|flag|flagge|bandera|drapeau|coat[_ ]of[_ ]arms|wappen|blason|escudo|stemma|emblem|signature|diagram|satellite|population|(^|[^a-z])iss\d*([^a-z]|$)|from iss|modis|terra-\d{4}|interior|innenraum|obres|obras|construction|baustelle|stuhl|chair|discoteca|nightclub|obstru)/i
 const QUEER_TOKEN = /(\bpride\b|\bcsd\b|christopher[ _-]street|\bgay\b|\blgbt|\blesbian|\bqueer|\bdrag[ _-]?(queen|king)|\btrans(gender)? (march|pride)|\bdyke march|regenbogen|orgullo|parada gay|marche des fiert|gay[ _-]?village)/i
 const RAINBOW_ONLY = /^(file:)?(rainbow|gay|pride|lgbt)[ _-]?(flag|pride flag)/i
 
@@ -96,7 +96,12 @@ async function rest(table, select) {
     if (page.length < 1000) return rows
   }
 }
-const commonsApi = (params) => getJson(`https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&${new URLSearchParams(params)}`)
+// POST: 50 long file titles overflow a GET URL (HTTP 414).
+const commonsApi = (params) => getJson('https://commons.wikimedia.org/w/api.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: new URLSearchParams({ format: 'json', formatversion: '2', ...params }),
+})
 
 async function p18ByQid(qids) {
   const out = new Map()
@@ -197,7 +202,15 @@ async function main() {
   const p18 = await p18ByQid([...new Set(targets.map((r) => r.wikidata_qid).filter((q) => /^Q\d+$/.test(q ?? '')))])
   const stats = { p18: 0, queer: 0, geo: 0, search: 0, miss: 0, qid_far: 0 }
 
+  // Resume: skip rows an earlier run already wrote.
+  const done = new Set()
+  for (const t of ['city', 'country', 'village']) {
+    const f = path.join(OUT, `${t}.sql`)
+    if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/where id = '([0-9a-f-]{36})'/g)) done.add(m[1])
+  }
   for (const [i, row] of targets.entries()) {
+    if (done.has(row.id)) continue
+    try {
     const point = row.latitude != null && row.longitude != null ? [Number(row.latitude), Number(row.longitude)] : null
     let pick = null, method = null
 
@@ -260,6 +273,10 @@ async function main() {
     const table = row.t === 'country' ? 'countries' : row.t === 'city' ? 'cities' : 'queer_villages'
     fs.appendFileSync(path.join(OUT, `${row.t}.sql`), `update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null;\n`)
     if (i % 100 === 0) console.error(`${i}/${targets.length}`, stats)
+    } catch (e) {
+      stats.miss++
+      console.error(`skip ${row.t} ${row.name}: ${e.message.slice(0, 120)}`)
+    }
   }
   console.error('done', stats)
 }
