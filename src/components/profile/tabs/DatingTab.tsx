@@ -13,7 +13,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getGenitalPictogramSet, bodyPictograms, angleOptions } from '@/assets/intimate/pictograms';
-import { KinkVisibleList } from '@/components/kinks/KinkVisibleList';
+import { KinkResults } from '@/components/kinks/KinkResults';
 import { KinkPeerActions } from '@/components/kinks/KinkPeerActions';
 import { HankyWorn } from '@/components/intimate/HankyWorn';
 import { LikePassActions } from '@/components/intimate/LikePassActions';
@@ -21,6 +21,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PhotoGallery } from '@/components/profile/PhotoGallery';
 import { useMemberHankySignals, useMyHankySignals } from '@/hooks/useHankySignals';
 import { useKinkVisibleList } from '@/hooks/useKinkVisibleList';
+import { useMyKinkRatings } from '@/hooks/useKinkRatings';
 import { hankyMatches } from '@/lib/intimate/hankyChecks';
 
 /** Stored values are slugs ("vers-top"); show them as words ("Vers top"). */
@@ -93,6 +94,7 @@ export function DatingTab({
   );
   const { data: hanky } = useMemberHankySignals(userId);
   const { data: kinkRows } = useKinkVisibleList(userId);
+  const { data: myKinkRatings } = useMyKinkRatings();
   const { data: myHanky } = useMyHankySignals();
   const { data: me } = useMyIntimateProfile();
   const { data: likedIds = [] } = useMyIntimateLikes();
@@ -168,6 +170,7 @@ export function DatingTab({
   const hasGlance = facts.length > 0 || pictos.length > 0 || into.length > 0 || safer.length > 0;
   const hasHanky = !!hanky && Object.keys(hanky).length > 0;
   const hasKinks = (kinkRows?.length ?? 0) > 0;
+  const hasOwnList = (myKinkRatings?.size ?? 0) > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -306,8 +309,8 @@ export function DatingTab({
                 })
         }
       >
-        <KinkVisibleList ownerId={userId} />
-        {isOwnProfile && !hasKinks && (
+        <KinkResults ownerId={isOwnProfile ? undefined : userId} otherName={displayName} />
+        {isOwnProfile && !hasOwnList && (
           <Button variant="outline" size="sm" className="self-start" asChild>
             <LocalizedLink to="/tools/checklist">
               {t('profile.dating.fillChecklist', { defaultValue: 'Fill in your checklist' })}
