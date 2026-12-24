@@ -40,12 +40,22 @@ const RAINBOW_ONLY = /^(file:)?(rainbow|gay|pride|lgbt)[ _-]?(flag|pride flag)/i
 
 // Long tokens match inside compounds (Marktplatz); short ones need word edges ("burg" is in Oldenburg).
 export const SCENIC = /(panorama|panoramio|skyline|vista|ansicht|aerial|luftbild|old town|altstadt|centro|downtown|plaza|piazza|platz|square|cathedral|catedral|kathedrale|church|iglesia|kirche|eglise|église|igreja|chiesa|temple|mosque|castle|schloss|castillo|château|harbou?r|hafen|beach|playa|praia|plage|river|bridge|brücke|puente|strasse|straße|market|markt|mercado|town hall|rathaus|ayuntamiento|mairie|prefeitura|parque|promenade|waterfront|sunset|landscape|landschaft|paisaje|(^|[^\p{L}])(view|vue|blick|center|centre|place|port|lake|see|lago|rio|fluss|pont|street|calle|rue|rua|via|park|dusk|night|village|dorf|pueblo|burg)([^\p{L}]|$))/iu
+const EVENT = /(^| )(pride|csd|christopher street day|orgullo|fiertes|regenbogenparade|lgbt|lgbtq|lgbtqia|dyke march|trans march|parada gay|gay pride)( |$)/
+const NOT_EVENT = /(^| )(tomb|tomba|tumba|grave|grab|hotel|hostel)( |$)/
+/** The title reads as an LGBTQ+ event in this place: names it, names an event, and is not a
+ *  street named after the place ("Rue de Metz") or a surname/hotel ("Pedro Gay", "Pride Hotel"). */
 export function queerEventNames(title, name) {
-  const t = norm(title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))
+  const t = ` ${norm(title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))} `
   const n = norm(name)
-  if (n.length < 4) return false
-  const ev = '(pride|csd|christopher street day|orgullo|gay pride|lgbt pride|regenbogenparade|marche des fiertes|parada lgbt|dyke march|trans march)'
-  return new RegExp(`(^| )${ev} (\\d{4} )?${n}( |$)|(^| )${n} (\\d{4} )?${ev}( |$)`).test(t)
+  if (n.length < 4 || !t.includes(` ${n} `)) return false
+  if (new RegExp(`(^| )(rue|calle|carrer|rua|via|street|strasse|avenue|avenida)( de| del| da| do)? ${n} `).test(t)) return false
+  if (!EVENT.test(t) || NOT_EVENT.test(t)) return false
+  // The event word sits next to the place ("Orgullo LGBT Toledo"), not across a sentence
+  // ("NASA Has Pride Across the Universe (Aurora …)").
+  const words = t.trim().split(' ')
+  const nw = n.split(' ')
+  const at = words.findIndex((_, i) => nw.every((w, j) => words[i + j] === w))
+  return words.some((w, i) => EVENT.test(` ${w} `) && Math.min(Math.abs(i - at), Math.abs(i - (at + nw.length - 1))) <= 3)
 }
 /** Commons metadata is HTML; keep the text. Repeat until stable so nested tags cannot reassemble. */
 export function stripTags(s) {
@@ -199,6 +209,9 @@ async function main() {
   const qidByCode = new Map(sparql.results.bindings.map((b) => [b.code.value, b.c.value.split('/').pop()]))
   for (const c of countries) c.wikidata_qid = qidByCode.get(c.code) ?? null
   const cityName = new Map(cities.map((c) => [c.id, c.name]))
+  const nameCount = new Map()
+  for (const c of cities) if (!c.duplicate_of_id) nameCount.set(norm(c.name), (nameCount.get(norm(c.name)) ?? 0) + 1)
+  const ambiguous = new Set([...nameCount].filter(([, n]) => n > 1).map(([k]) => k))
   const used = new Set()
   for (const r of [...countries, ...cities, ...villages]) {
     if (r.image_url) for (const k of photoKeys(r.image_url, r.image_metadata)) used.add(k)
@@ -234,10 +247,11 @@ async function main() {
       const titles = (await searchFiles(`intitle:"${row.name}" pride OR csd OR gay OR lgbt OR queer`))
         .filter((t) => titleNames(t, row.name) && QUEER_TOKEN.test(t))
       const infos = await imageInfo(titles)
-      // A namesake ("Vic" the person, an aurora over "Aurora") is refused: the file must be
-      // geotagged near the city, or its title must read as that city's pride event.
+      // The title must read as this city's LGBTQ+ event. A geotagged file must be within 25 km;
+      // without GPS the city name must be unique (Lincoln UK vs Nebraska, Guadalajara MX vs ES).
       pick = titles.map((t) => infos.get(t)).find((info) => usable(info, used) &&
-        (info.point && point ? km(point, info.point) <= 25 : queerEventNames(info.title, row.name))) ?? null
+        queerEventNames(info.title, row.name) &&
+        (info.point && point ? km(point, info.point) <= 25 : !ambiguous.has(norm(row.name)))) ?? null
       if (pick) method = 'commons_title_names_place_and_queer_subject'
     }
     // 2. The entity's own Wikidata image, if the QID really is this place.
