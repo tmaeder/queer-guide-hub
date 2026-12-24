@@ -2160,6 +2160,20 @@ async function villageDetail(
 
 // Tags — /tags/:slug
 
+/** The image a tag may put in og:image, or null for the site card. */
+export function tagOgImage(
+  row: {
+    image_url?: unknown;
+    image_explicit?: unknown;
+    is_adult?: unknown;
+  } | null,
+): string | null {
+  if (!row || row.is_adult === true || row.image_explicit === true) return null;
+  return typeof row.image_url === 'string' && /^https:\/\//.test(row.image_url)
+    ? row.image_url
+    : null;
+}
+
 /**
  * Mirror of the SQL `public.tag_is_anon_gated(is_sensitive, verification_status)`
  * (20261220113000), which is also what `unified_tags_public_gated_read` is
@@ -2179,16 +2193,6 @@ async function villageDetail(
  * denies on it (`= any(...)` yields NULL, not false), so the default here must
  * deny too.
  */
-/** The image a tag may put in og:image, or null for the site card. */
-export function tagOgImage(row: {
-  image_url?: unknown;
-  image_explicit?: unknown;
-  is_adult?: unknown;
-} | null): string | null {
-  if (!row || row.is_adult === true || row.image_explicit === true) return null;
-  return typeof row.image_url === 'string' && /^https:\/\//.test(row.image_url) ? row.image_url : null;
-}
-
 export function tagIsAnonGated(row: {
   is_sensitive?: unknown;
   verification_status?: unknown;
