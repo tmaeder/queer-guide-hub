@@ -2179,6 +2179,16 @@ async function villageDetail(
  * denies on it (`= any(...)` yields NULL, not false), so the default here must
  * deny too.
  */
+/** The image a tag may put in og:image, or null for the site card. */
+export function tagOgImage(row: {
+  image_url?: unknown;
+  image_explicit?: unknown;
+  is_adult?: unknown;
+} | null): string | null {
+  if (!row || row.is_adult === true || row.image_explicit === true) return null;
+  return typeof row.image_url === 'string' && /^https:\/\//.test(row.image_url) ? row.image_url : null;
+}
+
 export function tagIsAnonGated(row: {
   is_sensitive?: unknown;
   verification_status?: unknown;
@@ -2200,7 +2210,7 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
   const rows = await fetchRows(
     env,
     'unified_tags',
-    'id,name,slug,description,short_description,long_description,category,wikipedia_url,wikidata_id,seo_indexable,is_sensitive,verification_status,updated_at',
+    'id,name,slug,description,short_description,long_description,category,wikipedia_url,wikidata_id,seo_indexable,is_sensitive,verification_status,updated_at,image_url,image_explicit,is_adult',
     `slug=eq.${encodeURIComponent(slug)}&status=eq.active`,
     1,
   );
@@ -2308,9 +2318,10 @@ async function tagDetail(env: Env, slug: string, pathname: string): Promise<Deta
       summary || `Articles, venues and events about ${name} on Queer Guide.`,
       MAX_DESC,
     ),
-    // Glossary photography is retired (tags render drawn TagPlates); the SPA's
-    // useMeta emits no ogImage either, so both surfaces fall to the site card.
-    ogImage: safeOgImage(DEFAULT_OG_IMAGE),
+    // The term's own reviewed photo, mirroring the SPA's useMeta. Adult terms
+    // and images flagged explicit keep the site card: a link preview is shown
+    // outside the age gate.
+    ogImage: safeOgImage(tagOgImage(row) ?? DEFAULT_OG_IMAGE),
   };
 
   const [glossary, linkedContent] = await Promise.all([
