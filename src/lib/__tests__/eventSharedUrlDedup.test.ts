@@ -140,3 +140,24 @@ describe('different starts need span containment (99991798075193)', () => {
     expect(win).toMatch(/or \(coalesce\(later_inside, false\)\s+and fp <> ''/);
   });
 });
+
+describe('event_url_key plpgsql (99991798079121)', () => {
+  const m = readFileSync(
+    join(process.cwd(), 'supabase/migrations', '99991798079121_event_url_key_plpgsql.sql'),
+    'utf8',
+  )
+    .split('\n')
+    .filter((l) => !/^\s*--/.test(l))
+    .join('\n');
+  it('keeps the same refusals and calls the key once per URL', () => {
+    expect(m).toMatch(/returns text language plpgsql immutable/);
+    expect(m).toMatch(/if id ~ '\^20\\d\{6\}\$' then return null; end if;/);
+    expect(m).toMatch(
+      /if length\(substr\(nu, position\('\/' in nu\) \+ 1\)\) <= 3 then return null; end if;/,
+    );
+    expect(m).toMatch(
+      /select distinct id, k from \(select id, api_private\.event_url_key\(u\) k from urls\) x where k is not null/,
+    );
+    expect(m).toMatch(/and \(p_to is null or e\.start_date < p_to\)/);
+  });
+});
