@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-export type CallContextType = 'group' | 'trip';
+export type CallContextType = 'group' | 'trip' | 'conversation';
 
 /** Asks the `call-join` edge function for a RealtimeKit token. Members only. */
 export function useCallToken() {

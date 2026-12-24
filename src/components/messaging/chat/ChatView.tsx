@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle, Search, X, CalendarClock, Users, Lock, Trash2 } from '@/components/icons';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
+import { CallButton } from '@/components/calls/CallButton';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
 import { EncryptionStatus } from './EncryptionStatus';
 import { DisappearingTimer } from './DisappearingTimer';
@@ -492,6 +493,27 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
               <Search size={16} />
             </Button>
 
+            {otherParticipant &&
+              !isTravelInbox &&
+              (conv?.conversation_type === 'direct' || conv?.conversation_type === 'match') && (
+                <CallButton
+                  contextType="conversation"
+                  contextId={conversationId}
+                  variant="ghost"
+                  iconOnly
+                  // The message is the "ringing": it goes through the normal
+                  // DM notification and push path, which already skips blocks.
+                  onStarted={() =>
+                    void sendMessage(
+                      conversationId,
+                      t('calls.startedMessage', {
+                        defaultValue:
+                          'Started a video call. Tap the camera button at the top to join.',
+                      }),
+                    )
+                  }
+                />
+              )}
             {!isGroup && (
               <Button
                 variant={selfAvailable ? 'accent' : 'ghost'}
