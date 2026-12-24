@@ -10,8 +10,9 @@ export default function CallRoom({ authToken, onLeft }: { authToken: string; onL
   const [meeting, initMeeting] = useRealtimeKitClient();
 
   useEffect(() => {
-    // Camera and microphone start off; the setup screen lets people opt in.
-    initMeeting({ authToken, defaults: { audio: false, video: false } });
+    // No setup screen: the name comes from the profile and cannot be edited.
+    // Mic starts on, camera off; both are toggled inside the call.
+    initMeeting({ authToken, defaults: { audio: true, video: false } });
   }, [authToken, initMeeting]);
 
   useEffect(() => {
@@ -23,5 +24,5 @@ export default function CallRoom({ authToken, onLeft }: { authToken: string; onL
     };
   }, [meeting, onLeft]);
 
-  return <RtkMeeting mode="fill" meeting={meeting} showSetupScreen leaveOnUnmount />;
+  return <RtkMeeting mode="fill" meeting={meeting} showSetupScreen={false} leaveOnUnmount />;
 }
