@@ -9,7 +9,7 @@
  * entity carries, and it went on to refuse most of China. A gate tested only
  * against strings its author imagined is a gate tested against its author.
  */
-import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import { assertEquals, assertNotEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import {
   classifyExplicit,
   corroborates,
@@ -425,4 +425,17 @@ Deno.test('classifyExplicit: "sex work" is a rights subject, other uses of sex s
   assertEquals(classifyExplicit('Sex-work outreach leaflets'), false)
   assertEquals(classifyExplicit('sex work and sex toys'), true)
   assertEquals(classifyExplicit('Sex_shop_window.jpg'), true)
+})
+
+Deno.test('crystal refuses the icon sets, not every photo with the word', () => {
+  const icon = tagImageVerdict(
+    { slug: 'methamphetamine', name: 'Methamphetamine' },
+    licensed({ sourceRef: 'File:Crystal_Clear_app_kdict.png', text: 'Methamphetamine' }),
+  )
+  assertEquals(icon, { decision: 'refuse', why: 'junk_file' })
+  const photo = tagImageVerdict(
+    { slug: 'methamphetamine', name: 'Methamphetamine' },
+    licensed({ sourceRef: 'File:Crystal methamphetamine.jpg', text: 'Crystal methamphetamine' }),
+  )
+  assertNotEquals(photo, { decision: 'refuse', why: 'junk_file' })
 })
