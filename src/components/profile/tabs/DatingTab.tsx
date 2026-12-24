@@ -292,7 +292,7 @@ export function DatingTab({
       )}
 
       <Panel
-        title={t('profile.dating.kinkList', { defaultValue: 'Kink map' })}
+        title={t('profile.dating.kinkList', { defaultValue: 'Kink navigator' })}
         description={
           isOwnProfile
             ? t('profile.dating.kinkOwn', {
