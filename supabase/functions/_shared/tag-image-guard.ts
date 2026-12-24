@@ -53,9 +53,13 @@ export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash
 export const TAG_IMAGE_REJECT =
   /\.svg$|\.gif$|(?<![a-z])maps?(?![a-z])|locator|coat_of_arms|seal_of|\bcoin\b|banknote|\blogo\b/i
 
-/** UI chrome that litters Commons categories and article media lists. */
+/**
+ * UI chrome that litters Commons categories and article media lists.
+ * `crystal` names the Crystal Clear / Crystal Project icon sets only: a bare
+ * `crystal` also refused real photos such as `Crystal methamphetamine.jpg`.
+ */
 const TAG_IMAGE_JUNK =
-  /icon|stub|button|padlock|ambox|crystal|pictogram|commons-logo|wiki(?:media|news|quote|source|books)|\.ogg|\.webm|\.oga|\.pdf|\.tiff?|question_book|edit-|disambig|magnify|loudspeaker|star[_.-]|checkmark|placeholder|no[_-]?image/i
+  /icon|stub|button|padlock|ambox|crystal[_ -]?(?:clear|project)|pictogram|commons-logo|wiki(?:media|news|quote|source|books)|\.ogg|\.webm|\.oga|\.pdf|\.tiff?|question_book|edit-|disambig|magnify|loudspeaker|star[_.-]|checkmark|placeholder|no[_-]?image/i
 
 /**
  * Words that mark a Commons file as depicting explicit sexual activity.
