@@ -10,16 +10,7 @@ import { knowledgeEditorPath, knowledgeReviewState } from '@/lib/knowledge/revie
 import { stripHtmlTags, decodeHtmlEntities } from '@/utils/htmlDecode';
 import { WorkspaceRowMenu } from './WorkspaceRowMenu';
 import type { WorkspaceListOptions } from './workspaceTypes';
-import {
-  Plus,
-  Edit,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
-  Inbox,
-  X,
-  SquareArrowOutUpRight,
-} from '@/components/icons';
+import { Plus, ArrowUp, ArrowDown, ArrowUpDown, Inbox, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -301,8 +292,7 @@ function renderColumnValue(
 
 // ── Main table component ────────────────────────────────────────────
 
-import { RowLifecycleActions } from './RowLifecycleActions';
-import { livePath } from '@/lib/cmsLinks';
+import { RowActionsMenu } from './RowActionsMenu';
 import { isArchived } from '@/hooks/useEntityLifecycle';
 import { summarizeStructured } from '@/components/cms/fields/structured/structuredValue';
 
@@ -429,6 +419,12 @@ function ContentListTableBody({
                 />
               </TableHead>
 
+              {!workspace && (
+                <TableHead style={{ width: 48, padding: 0 }}>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              )}
+
               <SortableHeader
                 label={workspace ? 'Name' : 'Title'}
                 field="title"
@@ -475,12 +471,14 @@ function ContentListTableBody({
                 sorts={sorts}
               />
 
-              <TableHead
-                className={workspace ? 'sticky right-0 bg-card' : undefined}
-                style={{ width: workspace ? 72 : 200, textAlign: 'right' }}
-              >
-                Actions
-              </TableHead>
+              {workspace && (
+                <TableHead
+                  className="sticky right-0 bg-card"
+                  style={{ width: 72, textAlign: 'right' }}
+                >
+                  Actions
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -507,7 +505,6 @@ function ContentListTableBody({
                   ? config
                   : (getContentType(item.contentType) ?? config);
                 const isSelected = selected.has(itemKey);
-                const rowColor = item.contentTypeColor;
                 const statusColor = getStatusColor(item.status);
                 // Rows the public can't see are visually set apart so editors
                 // spot hidden/draft entries at a glance (feedback request).
@@ -539,6 +536,17 @@ function ContentListTableBody({
                         onCheckedChange={() => toggleSelect(itemKey)}
                       />
                     </TableCell>
+
+                    {!workspace && (
+                      <TableCell data-slot="actions" style={{ width: 48, padding: 0 }}>
+                        <RowActionsMenu
+                          item={item}
+                          config={rowConfig}
+                          onEdit={() => onEdit(item.contentType, item.id)}
+                          onDone={() => onRefresh?.()}
+                        />
+                      </TableCell>
+                    )}
 
                     <TableCell data-primary="" className="min-w-[240px]">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold leading-snug text-pretty text-foreground">
@@ -708,11 +716,8 @@ function ContentListTableBody({
                       )}
                     </TableCell>
 
-                    <TableCell
-                      data-slot={workspace ? 'actions' : undefined}
-                      className={workspace ? 'sticky right-0 bg-card text-right' : 'text-right'}
-                    >
-                      {workspace ? (
+                    {workspace && (
+                      <TableCell data-slot="actions" className="sticky right-0 bg-card text-right">
                         <WorkspaceRowMenu
                           item={item}
                           config={rowConfig}
@@ -721,90 +726,8 @@ function ContentListTableBody({
                           refresh={() => onRefresh?.()}
                           actions={rowActions?.(item.raw ?? {}, () => onRefresh?.()) ?? []}
                         />
-                      ) : (
-                        <div
-                          className={`flex items-center gap-2 ${stacked ? 'justify-start' : 'justify-end'}`}
-                        >
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-10 gap-2 px-2"
-                                aria-label="Edit"
-                                onClick={() => onEdit(item.contentType, item.id)}
-                                style={{ ['--tw-color' as never]: rowColor } as never}
-                              >
-                                <Edit size={15} aria-hidden="true" /> Edit
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Edit</TooltipContent>
-                          </Tooltip>
-                          <div className="admin-row-secondary flex items-center gap-1 transition-opacity">
-                            {(rowConfig?.rowActions ?? [])
-                              .filter((a) => !a.visible || a.visible(item.raw ?? {}))
-                              .map((action) => {
-                                const ActionIcon = action.icon;
-                                return (
-                                  <Tooltip key={action.id}>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-10 w-10 p-0"
-                                        aria-label={action.label}
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          action.onSelect(item.raw ?? {});
-                                        }}
-                                      >
-                                        <ActionIcon size={15} />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>{action.label}</TooltipContent>
-                                  </Tooltip>
-                                );
-                              })}
-
-                            {rowConfig?.lifecycle && (
-                              <RowLifecycleActions
-                                lifecycle={rowConfig.lifecycle}
-                                row={item.raw ?? {}}
-                                id={item.id}
-                                title={item.title || item.id}
-                                onDone={() => onRefresh?.()}
-                              />
-                            )}
-
-                            {/* The list is where an editor decides what to work
-                            on, so it is where "what does this look like on the
-                            site" belongs. Rendered only when the row actually
-                            has a public page — an unsaved/unpublishable row and
-                            a type with no page at all both resolve to null. */}
-                            {(() => {
-                              const href = livePath(item.contentType, item.raw ?? {});
-                              if (!href) return null;
-                              return (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-10 w-10 p-0"
-                                      aria-label="View live"
-                                      onClick={() => window.open(href, '_blank', 'noopener')}
-                                    >
-                                      <SquareArrowOutUpRight size={15} />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>View live</TooltipContent>
-                                </Tooltip>
-                              );
-                            })()}
-                          </div>
-                        </div>
-                      )}
-                    </TableCell>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })
