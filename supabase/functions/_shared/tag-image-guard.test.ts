@@ -385,3 +385,37 @@ Deno.test('despace and significantTokens', () => {
   // Single letters drop out, so "Hepatitis A" cannot corroborate on "a".
   assertEquals(significantTokens('Hepatitis A'), ['hepatitis'])
 })
+
+// The curated tier: a person chose `File:Nippleclamps.jpg` for `nipple-clamps`
+// after looking at it (2026-12-24). Curation replaces keyword corroboration and
+// nothing else, so the licence, named-person and junk refusals must still fire.
+Deno.test('curated: skips corroboration only, still queues, still refuses on licence and named person', () => {
+  const tag = { slug: 'tickling', name: 'Tickling', category: 'Practices & Play', is_adult: false }
+  const feather = licensed({ sourceRef: 'File:2020080501 Eichelhaeherfeder 2020.jpg', text: 'Jay feather' })
+  assertEquals(tagImageVerdict(tag, feather).decision, 'refuse') // no corroboration without curation
+  assertEquals(tagImageVerdict(tag, feather, [], true), { decision: 'review', explicit: false, why: 'curated:wikimedia' })
+  assertEquals(tagImageVerdict(tag, { ...feather, license: null }, [], true).decision, 'refuse')
+  assertEquals(tagImageVerdict(tag, { ...feather, depictsNamedPerson: true }, [], true).decision, 'refuse')
+  assertEquals(tagImageVerdict(tag, { ...feather, sourceRef: 'File:Commons-logo.svg' }, [], true).decision, 'refuse')
+  // On an adult tag curation does not lift the explicit precaution.
+  const adult = { slug: 'nipple-clamps', name: 'Nipple Clamps', category: 'Gear', is_adult: true }
+  const clamps = licensed({ sourceRef: 'File:Nippleclamps.jpg', text: 'Nipple clamps' })
+  assertEquals(tagImageVerdict(adult, clamps, [], true).decision, 'review')
+  assertEquals((tagImageVerdict(adult, clamps, [], true) as { explicit: boolean }).explicit, true)
+})
+
+Deno.test('envato: only through curation, then gated like any adult Commons file', () => {
+  const adult = { slug: 'paddling', name: 'Paddling', category: 'Practices & Play', is_adult: true }
+  const paddles = licensed({
+    url: 'https://img.queer.guide/tag-images/x.jpg',
+    source: 'envato',
+    sourceRef: 'envato:92c8b71a-0b3e-4023-a0e1-b8dee4c4f122',
+    text: 'Leather spanking paddles on a yellow surface',
+    license: 'Envato Elements License',
+    attribution: 'nikolast1 / Envato Elements',
+  })
+  assertEquals(tagImageVerdict(adult, paddles), { decision: 'refuse', why: 'envato_requires_curation' })
+  const v = tagImageVerdict(adult, paddles, [], true)
+  assertEquals(v.decision, 'review')
+  assertEquals((v as { explicit: boolean }).explicit, true)
+})
