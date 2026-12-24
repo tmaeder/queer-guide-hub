@@ -2,7 +2,7 @@ import { getServiceClient } from './supabase-client.ts'
 import { loadDeniedMarks, loadPlatformRules, logoMarkSha256 } from './platform-domain.ts'
 import { probeRealLogo } from './logo-enrichment.ts'
 import { mirrorLogoToR2 } from './logo-mirror.ts'
-import { blueskyAvatarLogo, canonicalLogoWebsite, facebookPageLogo, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, resolveQualityLogo, socialAvatarAutomatic } from './logo-quality.ts'
+import { blueskyAvatarLogo, canonicalLogoWebsite, facebookPageLogo, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, classifyLogoImage, resolveQualityLogo, socialAvatarAutomatic } from './logo-quality.ts'
 import { PERSON_MIN_SCORE, personScore } from './website-photo.ts'
 
 /** Where each table keeps its social profile links. */
@@ -110,10 +110,15 @@ export async function processQualityLogoJobs(
           if (picture) {
             const platform = picture.source === 'bluesky_avatar' ? 'bluesky' : 'facebook'
             const score = await personScore(picture.bytes)
-            const automatic = socialAvatarAutomatic(score, PERSON_MIN_SCORE)
+            const kind = score !== null && score < PERSON_MIN_SCORE ? await classifyLogoImage(picture.bytes, picture.contentType) : null
+            const automatic = socialAvatarAutomatic(score, PERSON_MIN_SCORE, kind)
             resolution = {
               ...resolution, candidate: { ...picture, automatic },
-              reason: automatic ? `social_avatar:${platform}` : score === null ? `social_avatar_person_check_unavailable:${platform}` : `social_avatar_shows_person:${platform}`,
+              reason: automatic ? `social_avatar:${platform}`
+                : score === null ? `social_avatar_person_check_unavailable:${platform}`
+                : score >= PERSON_MIN_SCORE ? `social_avatar_shows_person:${platform}`
+                : kind === 'other' ? `social_avatar_not_a_logo:${platform}`
+                : `social_avatar_logo_check_unavailable:${platform}`,
             }
           }
         }

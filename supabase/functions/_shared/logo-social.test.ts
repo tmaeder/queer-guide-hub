@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { blueskyHandle, socialAvatarAutomatic } from './logo-quality.ts'
+import { blueskyHandle, parseLogoKind, socialAvatarAutomatic } from './logo-quality.ts'
 
 Deno.test('blueskyHandle reads profile links, bare handles and DIDs', () => {
   assertEquals(blueskyHandle('https://bsky.app/profile/Queer.Guide'), 'queer.guide')
@@ -10,11 +10,25 @@ Deno.test('blueskyHandle reads profile links, bare handles and DIDs', () => {
   assertEquals(blueskyHandle(''), null)
 })
 
-Deno.test('a social avatar is automatic only when the detector ran and saw no person', () => {
-  assertEquals(socialAvatarAutomatic(0, 0.5), true)
-  assertEquals(socialAvatarAutomatic(0.49, 0.5), true)
-  assertEquals(socialAvatarAutomatic(0.5, 0.5), false)
-  assertEquals(socialAvatarAutomatic(0.98, 0.5), false)
-  // Detector unavailable: fail closed, to review.
-  assertEquals(socialAvatarAutomatic(null, 0.5), false)
+Deno.test('a social avatar is automatic only with no person AND a brand-mark verdict', () => {
+  assertEquals(socialAvatarAutomatic(0, 0.5, 'logo'), true)
+  assertEquals(socialAvatarAutomatic(0.49, 0.5, 'logo'), true)
+  assertEquals(socialAvatarAutomatic(0.5, 0.5, 'logo'), false)
+  assertEquals(socialAvatarAutomatic(0.98, 0.5, 'logo'), false)
+  // A poster, card or drawing goes to review.
+  assertEquals(socialAvatarAutomatic(0, 0.5, 'other'), false)
+  // Either check unavailable: fail closed, to review.
+  assertEquals(socialAvatarAutomatic(null, 0.5, 'logo'), false)
+  assertEquals(socialAvatarAutomatic(0, 0.5, null), false)
+  assertEquals(socialAvatarAutomatic(0, 0.5), false)
+})
+
+Deno.test('parseLogoKind reads only a leading LOGO or OTHER', () => {
+  assertEquals(parseLogoKind('LOGO'), 'logo')
+  assertEquals(parseLogoKind(' logo.'), 'logo')
+  assertEquals(parseLogoKind('OTHER'), 'other')
+  assertEquals(parseLogoKind('Logo: a brand logo'), 'logo')
+  assertEquals(parseLogoKind('LOGOTYPE'), null)
+  assertEquals(parseLogoKind('It is a logo'), null)
+  assertEquals(parseLogoKind(undefined), null)
 })
