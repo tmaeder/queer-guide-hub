@@ -57,22 +57,29 @@ function renderTable(config: Partial<ContentTypeConfig>, onEdit = vi.fn()) {
       />
     </TooltipProvider>,
   );
+  // Radix opens the menu on keydown; jsdom has no real pointer events.
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for /old-path' }), {
+    key: 'Enter',
+  });
   return onEdit;
 }
+
+const menuItem = (name: string) => screen.getByRole('menuitem', { name });
+const queryMenuItem = (name: string) => screen.queryByRole('menuitem', { name });
 
 describe('ContentListTable rowActions', () => {
   it('renders nothing extra when a type declares no actions', () => {
     renderTable({});
     // Edit is always present; nothing else should be.
-    expect(screen.getByLabelText('Edit')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Test Redirect')).not.toBeInTheDocument();
+    expect(menuItem('Edit')).toBeInTheDocument();
+    expect(queryMenuItem('Test Redirect')).not.toBeInTheDocument();
   });
 
   it('renders a declared action with an accessible name', () => {
     renderTable({
       rowActions: [{ id: 'test', label: 'Test Redirect', icon: ExternalLink, onSelect: vi.fn() }],
     });
-    expect(screen.getByLabelText('Test Redirect')).toBeInTheDocument();
+    expect(menuItem('Test Redirect')).toBeInTheDocument();
   });
 
   it('passes the raw row to onSelect', () => {
@@ -81,7 +88,7 @@ describe('ContentListTable rowActions', () => {
       rowActions: [{ id: 'copy', label: 'Copy Short URL', icon: Copy, onSelect }],
     });
 
-    fireEvent.click(screen.getByLabelText('Copy Short URL'));
+    fireEvent.click(menuItem('Copy Short URL'));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     // The raw DB row, not the display projection — actions need real columns
@@ -90,13 +97,11 @@ describe('ContentListTable rowActions', () => {
   });
 
   it('does not open the editor when an action is clicked', () => {
-    // The row itself is clickable; without stopPropagation every action would
-    // fire and then immediately navigate away from the result.
     const onEdit = renderTable({
       rowActions: [{ id: 'copy', label: 'Copy Short URL', icon: Copy, onSelect: vi.fn() }],
     });
 
-    fireEvent.click(screen.getByLabelText('Copy Short URL'));
+    fireEvent.click(menuItem('Copy Short URL'));
 
     expect(onEdit).not.toHaveBeenCalled();
   });
@@ -121,17 +126,39 @@ describe('ContentListTable rowActions', () => {
       ],
     });
 
-    expect(screen.queryByLabelText('Copy Short URL')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Test Redirect')).toBeInTheDocument();
+    expect(queryMenuItem('Copy Short URL')).not.toBeInTheDocument();
+    expect(menuItem('Test Redirect')).toBeInTheDocument();
   });
 
-  it('still opens the editor from the Edit button', () => {
+  it('still opens the editor from the Edit item', () => {
     const onEdit = renderTable({
       rowActions: [{ id: 'test', label: 'Test Redirect', icon: ExternalLink, onSelect: vi.fn() }],
     });
 
-    fireEvent.click(screen.getByLabelText('Edit'));
+    fireEvent.click(menuItem('Edit'));
 
     expect(onEdit).toHaveBeenCalledWith('redirects', 'r1');
+  });
+
+  it('places the menu directly after the checkbox, before the title', () => {
+    renderTable({});
+    const cells = document.querySelectorAll('tbody tr:first-child td');
+    expect(cells[0]).toHaveAttribute('data-slot', 'select');
+    expect(cells[1]).toHaveAttribute('data-slot', 'actions');
+    expect(cells[2]).toHaveAttribute('data-primary');
+    // One cell per column header, or the columns shift against their labels.
+    expect(cells).toHaveLength(document.querySelectorAll('thead th').length);
+  });
+
+  it('offers archive and delete, and asks before deleting', () => {
+    renderTable({
+      lifecycle: {
+        type: 'redirects',
+        archive: { column: 'state', value: 'archived', label: 'Archived' },
+      },
+    });
+    expect(menuItem('Archive')).toBeInTheDocument();
+    fireEvent.click(menuItem('Delete…'));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 });

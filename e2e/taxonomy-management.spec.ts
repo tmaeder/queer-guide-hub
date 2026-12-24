@@ -128,7 +128,8 @@ async function reopenAfterReload(page: Page, family: TaxonomyFamily, name: strin
       url.searchParams.get('id') === `eq.${id}`
     );
   });
-  await row.getByRole('button', { name: 'Edit', exact: true }).press('Enter');
+  await row.getByRole('button', { name: /^Actions for / }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).press('Enter');
   const response = await freshRead;
   expect(response.ok()).toBe(true);
   const data = await response.json();

@@ -3204,17 +3204,6 @@ label a:hover {
   border-color: transparent !important;
 }
 
-/* Supporting record actions recede for a mouse, and remain visible for touch and keyboard. */
-@media (hover: hover) and (pointer: fine) {
-  .admin-row-secondary {
-    opacity: 0;
-  }
-  [data-admin-row]:hover .admin-row-secondary,
-  [data-admin-row]:focus-within .admin-row-secondary {
-    opacity: 1;
-  }
-}
-
 /* User-assigned tag colors are data markers, separate from workspace chrome. */
 .redirect-tag-swatch {
   background: hsl(var(--muted-foreground));

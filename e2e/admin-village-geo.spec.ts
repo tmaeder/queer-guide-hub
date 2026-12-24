@@ -39,7 +39,7 @@ async function isAuthed(page: Page): Promise<boolean> {
 /**
  * Open the first village in the record editor, on its Location tab.
  *
- * Via the row's "Edit" button, not a row click: a row click lands on whichever
+ * Via "Edit" in the row's action menu, not a row click: a row click lands on whichever
  * cell is under it and opens that cell's INLINE editor instead.
  *
  * The tab regex is deliberately unanchored at the end — every tab carries a
@@ -53,8 +53,9 @@ async function openFirstRecord(page: Page): Promise<void> {
     .first()
     .locator('tbody tr')
     .first()
-    .getByRole('button', { name: /^edit$/i })
+    .getByRole('button', { name: /^Actions for / })
     .click();
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
 
   const location = page.locator('[role="tab"][data-field-group="location"]');
   await expect(location).toBeVisible({ timeout: 20_000 });
