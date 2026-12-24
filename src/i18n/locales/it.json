@@ -10546,5 +10546,21 @@
     "edit": "Modifica interessi",
     "sharedCount": "{{count}} in comune con te",
     "sharedLabel": "(in comune)"
+  },
+  "calls": {
+    "join": "Videochiamata",
+    "joinLive": "Partecipa · {{count}} in chiamata",
+    "title": "Videochiamata",
+    "loading": "Connessione…",
+    "expand": "Ingrandisci la chiamata",
+    "shrink": "Riduci la chiamata",
+    "error": "Impossibile avviare la chiamata. Riprova.",
+    "full": "Questa chiamata è piena (8 persone).",
+    "rateLimited": "Troppe chiamate avviate. Riprova tra qualche minuto.",
+    "incoming": "{{name}} ti sta chiamando",
+    "accept": "Partecipa",
+    "decline": "Rifiuta",
+    "endedNotice": "Videochiamata · {{minutes}} min",
+    "endedNoticeShort": "Videochiamata terminata"
   }
 }

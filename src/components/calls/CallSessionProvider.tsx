@@ -2,6 +2,10 @@ import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from '
 import { CallSessionContext } from '@/hooks/useCallSession';
 
 const CallPanel = lazy(() => import('./CallPanel'));
+// Lazy so its icon and the `calls` strings stay out of the startup bundle.
+const IncomingCallBanner = lazy(() =>
+  import('./IncomingCallBanner').then((m) => ({ default: m.IncomingCallBanner })),
+);
 
 /**
  * Holds the active video call above the routes, like the audio mini-bar, so a
@@ -15,6 +19,9 @@ export function CallSessionProvider({ children }: { children: ReactNode }) {
   return (
     <CallSessionContext.Provider value={value}>
       {children}
+      <Suspense fallback={null}>
+        <IncomingCallBanner />
+      </Suspense>
       {token && (
         <Suspense fallback={null}>
           <CallPanel key={token} token={token} onEnd={end} />
