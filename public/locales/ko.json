@@ -10546,5 +10546,21 @@
     "edit": "관심사 편집",
     "sharedCount": "공통 관심사 {{count}}개",
     "sharedLabel": "(공통)"
+  },
+  "calls": {
+    "join": "영상 통화",
+    "joinLive": "통화 참여 · {{count}}명 참여 중",
+    "title": "영상 통화",
+    "loading": "연결 중…",
+    "expand": "통화 크게 보기",
+    "shrink": "통화 작게 보기",
+    "error": "통화를 시작할 수 없습니다. 다시 시도하세요.",
+    "full": "이 통화는 가득 찼습니다(8명).",
+    "rateLimited": "통화를 너무 많이 시작했습니다. 몇 분 후에 다시 시도하세요.",
+    "incoming": "{{name}}님의 전화",
+    "accept": "참여",
+    "decline": "거절",
+    "endedNotice": "영상 통화 · {{minutes}}분",
+    "endedNoticeShort": "영상 통화 종료"
   }
 }

@@ -74,7 +74,9 @@ async function sendToIos(userId: string, payload: PushPayload): Promise<void> {
   if (error) throw error;
   const alert = payload.tag?.startsWith('dm:')
     ? { title: 'New message', body: 'Open the app to read it.' }
-    : { title: 'Reminder', body: 'Open the app to see it.' };
+    : payload.tag?.startsWith('call:')
+      ? { title: 'Incoming call', body: 'Open the app to answer.' }
+      : { title: 'Reminder', body: 'Open the app to see it.' };
   await Promise.all(
     (rows ?? []).map(async (row: { id: string; token: string }) => {
       const result = await sendApns(APNS, row.token, alert, { url: payload.url }).catch(

@@ -1,9 +1,8 @@
 import { Video } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
-import { useCallToken, type CallContextType } from '@/hooks/useCallToken';
-import { useCallSession } from '@/hooks/useCallSession';
+import { useCallStatus, type CallContextType } from '@/hooks/useCallToken';
+import { useJoinCall } from '@/hooks/useJoinCall';
 
 interface CallButtonProps {
   contextType: CallContextType;
@@ -12,63 +11,63 @@ interface CallButtonProps {
   size?: ButtonProps['size'];
   /** Icon-only button, for dense headers like the chat header. */
   iconOnly?: boolean;
-  /** Runs once the caller has a token, e.g. to tell the other person. */
-  onStarted?: () => void;
 }
 
-/** Opens a group, trip or 1:1 video call. Render it only for members. */
+/**
+ * Starts or joins a group, trip or 1:1 video call. Render it only for members.
+ * While a call is running it says so ("Join call · 2") so members know.
+ */
 export function CallButton({
   contextType,
   contextId,
   variant = 'soft',
   size,
   iconOnly = false,
-  onStarted,
 }: CallButtonProps) {
   const { t } = useTranslation();
-  const { toast } = useToast();
-  const { mutateAsync, isPending } = useCallToken();
-  const { startCall } = useCallSession();
+  const { join, isPending } = useJoinCall();
+  const { data: inCall = 0 } = useCallStatus(contextType, contextId);
+  const live = inCall > 0;
+  const label = live
+    ? t('calls.joinLive', { count: inCall, defaultValue: 'Join call · {{count}} in it' })
+    : t('calls.join', 'Video call');
+  const start = () => void join(contextType, contextId);
 
-  const start = async () => {
-    try {
-      startCall(await mutateAsync({ contextType, contextId }));
-      onStarted?.();
-    } catch {
-      toast({
-        title: t('calls.error', 'Could not start the call. Try again.'),
-        variant: 'destructive',
-      });
-    }
-  };
+  if (iconOnly) {
+    return (
+      <Button
+        variant={live ? 'default' : variant}
+        size="sm"
+        className="relative rounded-element p-0"
+        style={{ height: 36, width: 36 }}
+        onClick={start}
+        disabled={isPending}
+        aria-label={label}
+        title={label}
+      >
+        <Video size={16} aria-hidden="true" />
+        {live && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-foreground bg-background px-1 text-3xs font-bold text-foreground"
+          >
+            {inCall}
+          </span>
+        )}
+      </Button>
+    );
+  }
 
   return (
-    <>
-      {iconOnly ? (
-        <Button
-          variant={variant}
-          size="sm"
-          className="rounded-element p-0"
-          style={{ height: 36, width: 36 }}
-          onClick={start}
-          disabled={isPending}
-          aria-label={t('calls.join', 'Video call')}
-          title={t('calls.join', 'Video call')}
-        >
-          <Video size={16} aria-hidden="true" />
-        </Button>
-      ) : (
-        <Button
-          variant={variant}
-          size={size}
-          onClick={start}
-          loading={isPending}
-          disabled={isPending}
-        >
-          <Video size={16} aria-hidden="true" />
-          {t('calls.join', 'Video call')}
-        </Button>
-      )}
-    </>
+    <Button
+      variant={live ? 'default' : variant}
+      size={size}
+      onClick={start}
+      loading={isPending}
+      disabled={isPending}
+    >
+      <Video size={16} aria-hidden="true" />
+      {label}
+    </Button>
   );
 }

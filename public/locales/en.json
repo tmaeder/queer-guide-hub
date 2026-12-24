@@ -10513,5 +10513,21 @@
     "edit": "Edit interests",
     "sharedCount": "{{count}} in common with you",
     "sharedLabel": "(shared)"
+  },
+  "calls": {
+    "join": "Video call",
+    "joinLive": "Join call · {{count}} in it",
+    "title": "Video call",
+    "loading": "Connecting…",
+    "expand": "Make the call bigger",
+    "shrink": "Make the call smaller",
+    "error": "Could not start the call. Try again.",
+    "full": "This call is full (8 people).",
+    "rateLimited": "Too many calls started. Try again in a few minutes.",
+    "incoming": "{{name}} is calling",
+    "accept": "Join",
+    "decline": "Decline",
+    "endedNotice": "Video call · {{minutes}} min",
+    "endedNoticeShort": "Video call ended"
   }
 }
