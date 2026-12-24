@@ -4684,7 +4684,8 @@
       "filtersLabel": "成员筛选",
       "signedOutEmptyTitle": "登录后查看成员",
       "signedOutEmptyBody": "登录后即可查看成员资料。",
-      "ageFilterHint": "只显示在个人资料中公开年龄的成员。"
+      "ageFilterHint": "只显示在个人资料中公开年龄的成员。",
+      "interestFilterHint": "选择了其中任意一项并公开兴趣的成员。"
     },
     "friends": {
       "eyebrow": "社区",

@@ -201,3 +201,28 @@ describe('private scene picks', () => {
     );
   });
 });
+
+/**
+ * Directory "members into X" (99991798143643): must match shared picks only,
+ * respect the interests visibility gate and blocks, and stay closed to anon.
+ */
+describe('member_ids_by_interests', () => {
+  const dir = readFileSync(
+    join(process.cwd(), 'supabase/migrations', '99991798143643_member_ids_by_interests.sql'),
+    'utf8',
+  ).replace(/--[^\n]*/g, '');
+
+  it('matches shared picks only, behind the visibility gate and blocks', () => {
+    expect(dir).toContain('and it.is_active and not it.is_private');
+    expect(dir).toMatch(/api_private\.get_public_profile_safe\(c\.user_id\) \? 'interests'/);
+    expect(dir).toMatch(/not public\.intimate_is_blocked\(/);
+    expect(dir).toMatch(/\(select auth\.uid\(\)\) is not null/);
+  });
+
+  it('is not callable by anon', () => {
+    expect(dir).toMatch(
+      /revoke all on function public\.member_ids_by_interests\(uuid\[\]\) from public, anon/,
+    );
+    expect(dir).not.toMatch(/grant execute[^;]*member_ids_by_interests[^;]*anon/);
+  });
+});

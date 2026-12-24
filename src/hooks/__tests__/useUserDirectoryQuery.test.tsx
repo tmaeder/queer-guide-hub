@@ -247,4 +247,32 @@ describe('useUserDirectoryQuery', () => {
       expect(result.current.data).toEqual([]);
     });
   });
+
+  describe('useUserDirectoryQuery: interests', () => {
+    it('narrows to member_ids_by_interests and never reads profiles.interests', async () => {
+      state.rpc.member_ids_by_interests = ['u2'];
+      withResults({ data: [{ user_id: 'u2' }], error: null });
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, interests: ['tag-a'] } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      const call = state.rpcCalls.find((c) => c.fn === 'member_ids_by_interests');
+      expect(call?.args).toEqual({ p_tag_ids: ['tag-a'] });
+      const chain = state.calls[0].chain;
+      expect(chain.find((c) => c.method === 'in')?.args).toEqual(['user_id', ['u2']]);
+      const select = chain.find((c) => c.method === 'select');
+      expect(String(select?.args[0])).not.toMatch(/\binterests\b/);
+    });
+
+    it('returns nobody when no visible member picked them', async () => {
+      state.rpc.member_ids_by_interests = [];
+      const { result } = renderHook(
+        () => useUserDirectoryQuery({ filters: { ...defaultUserFilters, interests: ['tag-a'] } }),
+        { wrapper },
+      );
+      await waitFor(() => expect(result.current.data).toBeDefined());
+      expect(result.current.data).toEqual([]);
+    });
+  });
 });

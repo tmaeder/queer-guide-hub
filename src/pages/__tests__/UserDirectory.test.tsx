@@ -10,6 +10,7 @@ const auth = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null }))
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/hooks/useIntimateProfile', () => ({ useDatingMarks: () => ({ data: undefined }) }));
+vi.mock('@/hooks/useUserInterests', () => ({ useInterestVocabulary: () => ({ data: [] }) }));
 vi.mock('@/hooks/useUserDirectoryQuery', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/useUserDirectoryQuery')>()),
   useUserDirectoryQuery: (args: unknown) => {

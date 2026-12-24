@@ -4684,7 +4684,8 @@
       "filtersLabel": "メンバーの絞り込み",
       "signedOutEmptyTitle": "ログインしてメンバーを見る",
       "signedOutEmptyBody": "メンバーのプロフィールはログインすると表示されます。",
-      "ageFilterHint": "プロフィールに年齢を表示しているメンバーのみが表示されます。"
+      "ageFilterHint": "プロフィールに年齢を表示しているメンバーのみが表示されます。",
+      "interestFilterHint": "これらのいずれかを選び、興味を公開しているメンバー。"
     },
     "friends": {
       "eyebrow": "コミュニティ",
