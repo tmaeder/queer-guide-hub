@@ -5478,12 +5478,16 @@
         "hint": "Ritagliata sul tuo dispositivo, caricata come piccolo quadrato",
         "zoom": "Zoom",
         "save": "Salva foto",
-        "drag": "Trascina la foto per riposizionarla. Regola lo zoom o ruotala.",
+        "drag": "Trascina per spostare. Metti il viso nell'ovale. Le frecce spostano la foto.",
         "rotate": "Ruota",
         "reset": "Reimposta",
         "change": "Cambia foto",
         "editCurrent": "Modifica foto attuale",
-        "loadFailed": "Impossibile caricare la foto attuale. Riprova."
+        "loadFailed": "Impossibile caricare la foto attuale. Riprova.",
+        "zoomIn": "Ingrandisci",
+        "zoomOut": "Riduci",
+        "centerFace": "Centra sul viso",
+        "preview": "Anteprima della tua foto"
       },
       "create": {
         "style": "Stile",

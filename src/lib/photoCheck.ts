@@ -98,3 +98,43 @@ export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
     bitmap.close();
   }
 }
+
+/** Longest side the face detector sees; BlazeFace works at 128px anyway. */
+const FACE_SCAN_SIZE = 640;
+
+/**
+ * Largest face in the image, in the image's own pixel coordinates, or null
+ * when none is found or detection cannot run. Used to auto-frame the avatar
+ * editor; never blocks it.
+ */
+export async function findLargestFace(
+  img: HTMLImageElement,
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  const scale = Math.min(1, FACE_SCAN_SIZE / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !canvas.width || !canvas.height) return null;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const faces = await (await loadFaceModel()).estimateFaces(canvas, false);
+  let best: { x: number; y: number; width: number; height: number } | null = null;
+  for (const face of faces) {
+    const [x1, y1] = face.topLeft as [number, number];
+    const [x2, y2] = face.bottomRight as [number, number];
+    const box = {
+      x: x1 / scale,
+      y: y1 / scale,
+      width: (x2 - x1) / scale,
+      height: (y2 - y1) / scale,
+    };
+    if (
+      box.width > 0 &&
+      box.height > 0 &&
+      (!best || box.width * box.height > best.width * best.height)
+    ) {
+      best = box;
+    }
+  }
+  return best;
+}

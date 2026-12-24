@@ -5730,12 +5730,16 @@
         "hint": "Cropped on your device, uploaded as a small square",
         "zoom": "Zoom",
         "save": "Save photo",
-        "drag": "Drag photo to reposition. Zoom or rotate to fit.",
+        "drag": "Drag to move. Put your face inside the oval. Arrow keys nudge the photo.",
         "rotate": "Rotate",
         "reset": "Reset",
         "change": "Change photo",
         "editCurrent": "Edit current photo",
-        "loadFailed": "Couldn't load current photo. Try again."
+        "loadFailed": "Couldn't load current photo. Try again.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "centerFace": "Center on face",
+        "preview": "Preview of your photo"
       },
       "create": {
         "style": "Style",

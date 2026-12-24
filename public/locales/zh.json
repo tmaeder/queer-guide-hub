@@ -5478,12 +5478,16 @@
         "hint": "在你的设备上裁剪，以小正方形上传",
         "zoom": "缩放",
         "save": "保存照片",
-        "drag": "拖动照片调整位置，缩放或旋转以适应裁剪区域。",
+        "drag": "拖动以移动。把脸放进椭圆内。方向键可微调照片。",
         "rotate": "旋转",
         "reset": "重置",
         "change": "更换照片",
         "editCurrent": "编辑当前照片",
-        "loadFailed": "无法加载当前照片，请重试。"
+        "loadFailed": "无法加载当前照片，请重试。",
+        "zoomIn": "放大",
+        "zoomOut": "缩小",
+        "centerFace": "以脸部为中心",
+        "preview": "照片预览"
       },
       "create": {
         "style": "风格",
