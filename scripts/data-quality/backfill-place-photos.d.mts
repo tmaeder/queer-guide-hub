@@ -9,3 +9,4 @@ export function photoKey(
 export const SCENIC: RegExp
 export function queerEventNames(title: string, name: string): boolean
 export function stripTags(s: string): string
+export function photoKeys(url: string | null | undefined, meta?: Record<string, unknown> | null): string[]
