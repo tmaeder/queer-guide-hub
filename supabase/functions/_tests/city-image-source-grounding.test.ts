@@ -55,6 +55,8 @@ Deno.test('actual image handlers reject namesakes and missing city points withou
         raceLogs.push(await request.json())
         return new Response(null, { status: 201 })
       }
+      // photoUsedElsewhere's count probes: reads, and no other place holds this photo.
+      if (request.method === 'HEAD') return new Response(null, { status: 200, headers: { 'Content-Range': '*/0' } })
       if (request.method !== 'GET') attemptedWrites.push(request.method + ' ' + url.pathname)
       assert.equal(request.method, 'GET', 'Miss or dry-run changed source image evidence')
       assert.equal(url.pathname, '/rest/v1/cities')
