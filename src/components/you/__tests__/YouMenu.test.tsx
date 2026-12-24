@@ -33,19 +33,20 @@ describe('You menu', () => {
       </MemoryRouter>,
     );
     const sections = screen.getByRole('navigation', { name: 'Settings sections' });
-    expect(sections.querySelectorAll('button')).toHaveLength(
+    // One line per group plus one station per section, all in the DOM.
+    expect(sections.querySelectorAll('[data-section]')).toHaveLength(
       SETTINGS_GROUPS.flatMap((g) => g.sections).length,
     );
-    // One labelled list per group.
-    expect(screen.getAllByRole('list')).toHaveLength(SETTINGS_GROUPS.length);
-    expect(screen.getByRole('list', { name: 'Preferences' })).toContainElement(
-      screen.getByRole('button', { name: 'Notifications' }),
-    );
+    expect(sections.querySelectorAll('[aria-expanded]')).toHaveLength(SETTINGS_GROUPS.length);
+    // Lines start collapsed; opening one reveals its stations.
+    expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /^Preferences/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Notifications' }));
     expect(await screen.findByTestId('editor')).toHaveTextContent('notifications');
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(savePending).toHaveBeenCalled();
     expect(screen.queryByTestId('editor')).toBeNull();
+    // Back returns to the same open line.
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
   });
 });

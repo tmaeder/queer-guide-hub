@@ -1,6 +1,16 @@
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, LogOut, Shield } from '@/components/icons';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  LogOut,
+  Shield,
+  SlidersHorizontal,
+  User,
+} from '@/components/icons';
+import { StationRing } from '@/components/transit/StationRing';
+import { TRACK_BG, TRACK_TEXT, type Track } from '@/components/transit/routeBulletMap';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -26,6 +36,13 @@ import type { SettingsSection } from '@/lib/profileEditing';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
 
 const ProfileEditor = lazyRetry(() => import('@/components/profile/ProfileEditor'));
+/** Each settings group is drawn as a line, like the Browse sheet. */
+const GROUP_LINE: Record<string, { icon: typeof User; track: Track }> = {
+  You: { icon: User, track: 'pink' },
+  Preferences: { icon: SlidersHorizontal, track: 'blue' },
+  Account: { icon: Shield, track: 'green' },
+};
+
 // Save bars stick to the bottom of the menu's scroll box, not above the dock.
 const EDITOR_STYLE = { '--settings-sticky-bottom': '0px' } as CSSProperties;
 
@@ -50,6 +67,9 @@ export function YouMenuBody({
   const { isAdmin, isModerator } = useAdminRoles();
   const groupLabels = useSettingsGroupLabels();
   const [section, setSection] = useState<SettingsSection | null>(null);
+  // Survives opening a section, so Back lands on the same open line.
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const baseId = useId();
   const editorRef = useRef<ProfileEditorHandle>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLElement>(null);
@@ -146,48 +166,81 @@ export function YouMenuBody({
         <ArrowRight size={16} aria-hidden className="shrink-0 opacity-60" />
       </LocalizedLink>
 
-      {/* Settings in their three groups, one column: scan by heading. */}
-      <nav
-        ref={listRef}
-        aria-label={t('settings.sectionsLabel', 'Settings sections')}
-        className="flex flex-col gap-2 rounded-container bg-muted p-1.5"
-      >
-        {SETTINGS_GROUPS.map((g) => (
-          <div key={g.label}>
-            <p
-              id={`you-group-${g.label}`}
-              className="m-0 px-2.5 pb-0.5 pt-1.5 text-2xs font-bold uppercase tracking-wide text-muted-foreground"
-            >
-              {groupLabels[g.label] ?? g.label}
-            </p>
-            <ul
-              aria-labelledby={`you-group-${g.label}`}
-              className="m-0 flex list-none flex-col p-0"
-            >
-              {g.sections.map((s) => {
-                const Icon = SETTINGS_NAV[s].icon;
-                return (
-                  <li key={s}>
-                    <button
-                      type="button"
-                      data-section={s}
-                      onClick={() => setSection(s)}
-                      className="group flex min-h-11 w-full items-center gap-2.5 rounded-element px-2.5 text-left text-13 font-bold transition-colors hover:bg-surface-container-high"
-                    >
-                      <Icon size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1 truncate">{label(s)}</span>
-                      <ArrowRight
-                        size={14}
-                        aria-hidden
-                        className="shrink-0 opacity-0 transition-opacity group-hover:opacity-60 rtl:rotate-180"
-                      />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      {/* Settings groups as lines, the Browse sheet's pattern: a collapsed
+          line names what is inside; open, its sections are stations. */}
+      <nav ref={listRef} aria-label={t('settings.sectionsLabel', 'Settings sections')}>
+        <ul className="m-0 flex list-none flex-col p-0">
+          {SETTINGS_GROUPS.map((g) => {
+            const { icon: Icon, track } = GROUP_LINE[g.label] ?? GROUP_LINE.You;
+            const expanded = openGroup === g.label;
+            const panelId = `${baseId}-${g.label}`;
+            return (
+              <li key={g.label}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => setOpenGroup(expanded ? null : g.label)}
+                  className="flex min-h-14 w-full items-center gap-2.5 rounded-element px-1.5 py-1.5 text-start transition-colors hover:bg-muted"
+                >
+                  {/* Track disc: ink ring gates the fill (WCAG 1.4.11). */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'grid size-8 shrink-0 place-items-center rounded-full border-2 border-track-ring',
+                      TRACK_BG[track],
+                      TRACK_TEXT[track],
+                    )}
+                  >
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-15 font-bold">{groupLabels[g.label] ?? g.label}</span>
+                    {!expanded && (
+                      <span className="truncate text-13 text-muted-foreground">
+                        {g.sections.map(label).join(' · ')}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden
+                    className={cn(
+                      'shrink-0 transition-transform motion-reduce:transition-none',
+                      expanded && 'rotate-180',
+                    )}
+                  />
+                </button>
+                <ol id={panelId} hidden={!expanded} className="relative m-0 list-none p-0 pb-2">
+                  {/* The route, from under the disc to the last station. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'absolute bottom-[1.875rem] start-5 -top-3 w-1 rounded-full',
+                      TRACK_BG[track],
+                    )}
+                  />
+                  {g.sections.map((s) => (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        data-section={s}
+                        onClick={() => setSection(s)}
+                        className="relative flex min-h-11 w-full items-center rounded-element pe-2 ps-12 text-start text-15 font-medium transition-colors hover:bg-muted"
+                      >
+                        <StationRing
+                          state="open"
+                          className="absolute start-3.5 top-1/2 -translate-y-1/2"
+                        />
+                        {label(s)}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
       <div className="flex flex-wrap items-center gap-0.5">
