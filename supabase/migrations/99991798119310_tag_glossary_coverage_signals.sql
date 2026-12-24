@@ -44,7 +44,7 @@ declare
             || E'      select 1 from public.unified_tags t join public.image_assets a on a.id = image_asset_links.asset_id\n'
             || E'       where t.id = image_asset_links.entity_id and t.image_url = a.url)),\n';
 begin
-  if position('role is distinct from ''cover''' in v_src) > 0 then
+  if position('role is distinct from ''cover''' in regexp_replace(v_src, '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise notice 'legacy_tag_links already scoped; skipping';
   elsif (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
     raise exception 'tag_image_signals anchor (legacy_tag_links) not found exactly once';
@@ -103,7 +103,7 @@ begin
   if coalesce((v->>'probe_ok')::boolean, false) is not true or (v->>'active_total')::int <= 0 then
     raise exception 'P1 failed: coverage probe returned nothing: %', v;
   end if;
-  if position('role is distinct from ''cover''' in pg_get_functiondef('public.tag_image_signals()'::regprocedure)) = 0 then
+  if position('role is distinct from ''cover''' in regexp_replace(pg_get_functiondef('public.tag_image_signals()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P2 failed: legacy_tag_links is still unscoped';
   end if;
   if has_function_privilege('anon', 'public.tag_glossary_coverage_signals()', 'EXECUTE')
