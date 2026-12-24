@@ -53,6 +53,7 @@ vi.mock('@/components/routing/LocalizedLink', () => ({
 }));
 
 import { InterestPicker } from '../InterestPicker';
+import { VibesEditor } from '@/components/profile/settings/VibesEditor';
 
 describe('InterestPicker', () => {
   it('renders one chip per term, grouped under every category heading', () => {
@@ -94,6 +95,31 @@ describe('InterestPicker', () => {
     vocab.data = [];
     const { container } = render(<InterestPicker />);
     expect(container).toBeEmptyDOMElement();
+    vocab.data = terms;
+  });
+
+  it('holds the Vibes section inside the same card, and saves a vibe tap', () => {
+    const onUpdate = vi.fn().mockResolvedValue(undefined);
+    render(
+      <InterestPicker>
+        <VibesEditor embedded profile={{ interests: [] } as never} onUpdate={onUpdate} />
+      </InterestPicker>,
+    );
+    const card = document.getElementById('settings-interests')!;
+    const vibes = screen.getByRole('region', { name: 'Vibes' });
+    expect(card).toContainElement(vibes);
+    fireEvent.click(screen.getByRole('button', { name: /cozy/i }));
+    expect(onUpdate).toHaveBeenCalledWith({ interests: ['cozy'] });
+  });
+
+  it('keeps Vibes visible when the interest vocabulary is empty', () => {
+    vocab.data = [];
+    render(
+      <InterestPicker>
+        <VibesEditor embedded profile={null} onUpdate={vi.fn()} />
+      </InterestPicker>,
+    );
+    expect(screen.getByRole('region', { name: 'Vibes' })).toBeInTheDocument();
     vocab.data = terms;
   });
 });
