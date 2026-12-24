@@ -62,7 +62,7 @@ export function GoLiveSwitch() {
       <label
         htmlFor={id}
         title={g.status}
-        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-element bg-background px-2.5"
+        className="flex min-h-11 cursor-pointer items-center gap-2 px-2"
       >
         <MapPin size={16} aria-hidden className="shrink-0" />
         <span className="min-w-0 flex-1 truncate text-13 font-bold">{g.label}</span>

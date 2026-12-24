@@ -100,7 +100,7 @@ export function HubMenuBody({
             aria-expanded={statusOpen}
             title={t('hub.vibeHint', 'How you feel and what you’re here for')}
             className={cn(
-              'flex min-h-11 min-w-0 items-center gap-2 rounded-element bg-muted px-2.5 text-left hover:bg-surface-container-high',
+              'flex min-h-11 min-w-0 items-center gap-2 rounded-element px-2 text-left transition-colors hover:bg-muted',
               besideClose && 'me-12',
             )}
           >
@@ -122,7 +122,7 @@ export function HubMenuBody({
             />
           </button>
           {statusOpen && (
-            <div className="flex flex-col gap-4 rounded-container bg-muted p-4">
+            <div className="flex flex-col gap-2 rounded-container bg-muted p-2">
               <GoLiveSwitch />
               <StatusEditor onDone={() => setStatusOpen(false)} />
             </div>
