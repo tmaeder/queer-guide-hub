@@ -1,0 +1,52 @@
+name: Open data batch geocoding
+on:
+  pull_request:
+    paths:
+      - 'scripts/data-quality/open-geocoding/**'
+      - '.github/workflows/open-data-geocoding.yml'
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply verified matches after dry-run checks
+        type: boolean
+        default: false
+      limit:
+        description: Maximum eligible records
+        default: '20000'
+permissions:
+  contents: read
+concurrency:
+  group: open-data-geocoding-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+jobs:
+  geocode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.22.2'
+      - name: Install isolated batch dependencies
+        working-directory: scripts/data-quality/open-geocoding
+        run: npm ci --ignore-scripts --no-audit
+      - name: Test matching and real PostgreSQL transactions
+        working-directory: scripts/data-quality/open-geocoding
+        run: npm test
+      - name: Resolve and optionally apply
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: scripts/data-quality/open-geocoding
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: xqeacpakadqfxjxjcewc
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          LIMIT: ${{ inputs.limit || '20000' }}
+        run: |
+          set -euo pipefail
+          args=(--limit "$LIMIT" --report "$RUNNER_TEMP/open-geocoding-report.csv")
+          if [ "$APPLY" = 'true' ]; then args+=(--apply); fi
+          node run.mjs "${args[@]}"
