@@ -5478,12 +5478,16 @@
         "hint": "Recortada en tu dispositivo, subida como un cuadrado pequeño",
         "zoom": "Zoom",
         "save": "Guardar foto",
-        "drag": "Arrastra la foto para recolocarla. Ajusta el zoom o gírala.",
+        "drag": "Arrastra para mover. Coloca tu cara dentro del óvalo. Las flechas mueven la foto.",
         "rotate": "Girar",
         "reset": "Restablecer",
         "change": "Cambiar foto",
         "editCurrent": "Editar foto actual",
-        "loadFailed": "No se pudo cargar la foto actual. Inténtalo de nuevo."
+        "loadFailed": "No se pudo cargar la foto actual. Inténtalo de nuevo.",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "centerFace": "Centrar en la cara",
+        "preview": "Vista previa de tu foto"
       },
       "create": {
         "style": "Estilo",

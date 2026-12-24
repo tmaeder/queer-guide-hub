@@ -5482,12 +5482,16 @@
         "hint": "Recadrée sur ton appareil, envoyée en petit carré",
         "zoom": "Zoom",
         "save": "Enregistrer la photo",
-        "drag": "Faites glisser la photo pour la repositionner. Ajustez le zoom ou faites-la pivoter.",
+        "drag": "Faites glisser pour déplacer. Placez votre visage dans l'ovale. Les flèches déplacent la photo.",
         "rotate": "Pivoter",
         "reset": "Réinitialiser",
         "change": "Changer de photo",
         "editCurrent": "Modifier la photo actuelle",
-        "loadFailed": "Impossible de charger la photo actuelle. Réessayez."
+        "loadFailed": "Impossible de charger la photo actuelle. Réessayez.",
+        "zoomIn": "Zoomer",
+        "zoomOut": "Dézoomer",
+        "centerFace": "Centrer sur le visage",
+        "preview": "Aperçu de votre photo"
       },
       "create": {
         "style": "Style",

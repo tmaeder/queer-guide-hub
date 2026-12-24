@@ -5478,12 +5478,16 @@
         "hint": "Auf deinem Gerät zugeschnitten, als kleines Quadrat hochgeladen",
         "zoom": "Zoom",
         "save": "Foto speichern",
-        "drag": "Foto zum Verschieben ziehen. Mit Zoom und Drehen anpassen.",
+        "drag": "Ziehen zum Verschieben. Gesicht ins Oval setzen. Pfeiltasten verschieben das Foto.",
         "rotate": "Drehen",
         "reset": "Zurücksetzen",
         "change": "Foto wechseln",
         "editCurrent": "Aktuelles Foto bearbeiten",
-        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut."
+        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut.",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "centerFace": "Auf Gesicht zentrieren",
+        "preview": "Vorschau deines Fotos"
       },
       "create": {
         "style": "Stil",

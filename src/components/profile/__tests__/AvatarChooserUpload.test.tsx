@@ -38,17 +38,28 @@ vi.mock('react-easy-crop', () => ({
     zoom,
     onCropAreaChange,
     mediaProps,
+    initialCroppedAreaPixels,
+    onInteractionStart,
   }: {
     image: string;
     rotation: number;
     zoom: number;
+    initialCroppedAreaPixels?: { x: number; y: number; width: number; height: number };
+    onInteractionStart?: () => void;
     onCropAreaChange: (
       area: unknown,
       pixels: { x: number; y: number; width: number; height: number },
     ) => void;
     mediaProps: { onError: () => void };
   }) => (
-    <div data-testid="cropper" data-image={image} data-rotation={rotation} data-zoom={zoom}>
+    <div
+      data-testid="cropper"
+      data-image={image}
+      data-rotation={rotation}
+      data-zoom={zoom}
+      data-initial={initialCroppedAreaPixels ? JSON.stringify(initialCroppedAreaPixels) : ''}
+    >
+      <button onClick={onInteractionStart}>Drag photo</button>
       <button onClick={() => onCropAreaChange({}, { x: 10, y: 20, width: 200, height: 200 })}>
         Finish crop
       </button>
@@ -62,6 +73,8 @@ vi.mock('@/lib/uploadImageToR2', () => ({
 vi.mock('@/lib/imageCrop', async (orig) => ({
   ...(await orig<typeof import('@/lib/imageCrop')>()),
   cropToAvatarBlob: vi.fn(async () => new Blob(['x'], { type: 'image/webp' })),
+  // jsdom never decodes images; a fixed 1000×1000 photo stands in.
+  loadImage: vi.fn(async () => ({ naturalWidth: 1000, naturalHeight: 1000 })),
 }));
 const mockCheckPhoto = vi.fn(
   async (
@@ -72,9 +85,14 @@ const mockCheckPhoto = vi.fn(
     face: null,
   }),
 );
+const mockFindFace = vi.fn(
+  async (_img: unknown): Promise<{ x: number; y: number; width: number; height: number } | null> =>
+    null,
+);
 vi.mock('@/lib/photoCheck', () => ({
   preloadPhotoCheck: vi.fn(async () => ({})),
   checkPhoto: (b: Blob) => mockCheckPhoto(b),
+  findLargestFace: (img: unknown) => mockFindFace(img),
 }));
 const toast = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }) }));
@@ -219,6 +237,46 @@ describe('AvatarChooser photo editor', () => {
     expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '2');
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '0');
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1');
+  });
+
+  it('starts framed on the detected face and can re-center on it', async () => {
+    mockFindFace.mockResolvedValueOnce({ x: 600, y: 200, width: 110, height: 110 });
+    await choosePhoto();
+    const framed = JSON.stringify({ x: 555, y: 165, width: 200, height: 200 });
+    await waitFor(() =>
+      expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', framed),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Center on face' }));
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-rotation', '0');
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', framed);
+  });
+
+  it('does not move the photo when the face is found after the user started dragging', async () => {
+    let resolveFace!: (box: { x: number; y: number; width: number; height: number }) => void;
+    mockFindFace.mockReturnValueOnce(new Promise((r) => (resolveFace = r)));
+    await choosePhoto();
+    fireEvent.click(screen.getByRole('button', { name: 'Drag photo' }));
+    resolveFace({ x: 600, y: 200, width: 110, height: 110 });
+    await screen.findByRole('button', { name: 'Center on face' });
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', '');
+  });
+
+  it('offers no face button when no face is found', async () => {
+    await choosePhoto();
+    await waitFor(() => expect(mockFindFace).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Center on face' })).not.toBeInTheDocument();
+  });
+
+  it('zooms with the minus and plus buttons within 1 to 4', async () => {
+    await choosePhoto();
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1.1');
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
     expect(screen.getByTestId('cropper')).toHaveAttribute('data-zoom', '1');
   });
 
