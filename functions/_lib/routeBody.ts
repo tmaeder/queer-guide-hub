@@ -689,15 +689,12 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
   },
 
   '/blog': {
-    h1: 'Queer Guide Blog — stories from the community',
-    paragraphs: [
-      'Original essays, reportage and field notes from queer writers around the world. Long-form pieces that we publish because they matter, not because they perform.',
-      'Pitches welcome. Read a few pieces to see the kind of work we publish, then send us yours.',
-    ],
+    h1: "What's new on Queer Guide",
+    paragraphs: ['Product updates, new features and improvements to Queer Guide, newest first.'],
     links: [
-      { href: '/news', label: 'Daily news feed' },
-      { href: '/tags', label: 'Reference material' },
-      { href: '/contact', label: 'Pitch us' },
+      { href: '/p/whats-new-december-2026', label: 'December 2026 update' },
+      { href: '/submit/feedback', label: 'Share feedback' },
+      { href: '/about', label: 'About Queer Guide' },
     ],
   },
 
