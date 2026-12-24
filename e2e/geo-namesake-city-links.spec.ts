@@ -84,10 +84,10 @@ const REPAIRED = [
 //   Salisbury, North Carolina -> Salisbury / Massachusetts   4 km   (state Massachusetts)
 //   Sanford, North Carolina   -> Sanford / Florida           3 km   (state Florida)
 //
-// The one that is STILL `block` is Arlington, Virginia -> 77bcbdab, and it is blocked
-// deliberately: 99991792215136 unlinked it this week because no Arlington, Texas row
-// exists, so it is the remedy working rather than a leftover. That it survives as the
-// single `block` is also what keeps this branch of the test non-vacuous.
+// Arlington, Virginia -> 77bcbdab was the last `block`: 99991792215136 unlinked it
+// because no Arlington, Texas row existed. On 2026-12-19 one was created and the
+// event was relinked to it (Arlington / Texas, ~3 km from its own coordinates), so it
+// is `relink` now and the `block` branch below currently has no entries.
 const SWEPT = [
   {
     // REMEDY CHANGED block -> relink ON 2026-10-17, and this is the THIRD time this
@@ -141,7 +141,7 @@ const SWEPT = [
   },
   {
     id: '77bcbdab-b20d-4f7d-a87e-de14f05bd18a',
-    remedy: 'block',
+    remedy: 'relink',
     lat: 32.68074,
     lon: -97.107349,
     was: 'Arlington, Virginia',
