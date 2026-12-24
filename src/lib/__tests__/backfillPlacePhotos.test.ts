@@ -30,7 +30,6 @@ describe('backfill-place-photos helpers', () => {
 
 describe('queer photos must be about the city', () => {
   it('reads a pride title, refuses a namesake', async () => {
-    // @ts-expect-error untyped operator script
     const { queerEventNames, SCENIC } = await import('../../../scripts/data-quality/backfill-place-photos.mjs')
     expect(queerEventNames('File:CSD Köln 2019 (12).jpg', 'Köln')).toBe(true)
     expect(queerEventNames('File:Tours Pride 2011.jpg', 'Tours')).toBe(true)

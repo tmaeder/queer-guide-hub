@@ -6,3 +6,5 @@ export function photoKey(
   url: string | null | undefined,
   meta?: { source?: string; source_id?: string | number; thumbnail?: string; photographer_url?: string } | null,
 ): string
+export const SCENIC: RegExp
+export function queerEventNames(title: string, name: string): boolean
