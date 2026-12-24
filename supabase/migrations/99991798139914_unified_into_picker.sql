@@ -221,6 +221,12 @@ end $$;
 -- returns the owner's.
 revoke select (interests), insert (interests), update (interests) on public.profiles from authenticated;
 
+-- interest_terms is readable column by column (anon/authenticated), and
+-- interest_vocabulary() is SECURITY INVOKER: the new column needs its grant or
+-- every vocabulary read fails 42501 (it did on prod; repaired live by
+-- 20261224195908, repeated here so a rebuild from zero gets it too).
+grant select (is_private) on public.interest_terms to anon, authenticated;
+
 -- Postconditions (structural; the CI database has no rows).
 do $$
 begin

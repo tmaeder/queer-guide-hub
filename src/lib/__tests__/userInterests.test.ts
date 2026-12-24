@@ -192,4 +192,12 @@ describe('private scene picks', () => {
     );
     expect(unifiedCode).toMatch(/create trigger user_interests_mirror\s+after insert or delete/);
   });
+
+  it('grants the new column to the roles that read the vocabulary', () => {
+    // interest_terms has COLUMN grants and interest_vocabulary() is INVOKER:
+    // without this the picker read 42501 and rendered nothing on prod.
+    expect(unifiedCode).toContain(
+      'grant select (is_private) on public.interest_terms to anon, authenticated',
+    );
+  });
 });
