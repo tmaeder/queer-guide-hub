@@ -385,3 +385,21 @@ Deno.test('despace and significantTokens', () => {
   // Single letters drop out, so "Hepatitis A" cannot corroborate on "a".
   assertEquals(significantTokens('Hepatitis A'), ['hepatitis'])
 })
+
+// The curated tier: a person chose `File:Nippleclamps.jpg` for `nipple-clamps`
+// after looking at it (2026-12-24). Curation replaces keyword corroboration and
+// nothing else, so the licence, named-person and junk refusals must still fire.
+Deno.test('curated: skips corroboration only, still queues, still refuses on licence and named person', () => {
+  const tag = { slug: 'tickling', name: 'Tickling', category: 'Practices & Play', is_adult: false }
+  const feather = licensed({ sourceRef: 'File:2020080501 Eichelhaeherfeder 2020.jpg', text: 'Jay feather' })
+  assertEquals(tagImageVerdict(tag, feather).decision, 'refuse') // no corroboration without curation
+  assertEquals(tagImageVerdict(tag, feather, [], true), { decision: 'review', explicit: false, why: 'curated:wikimedia' })
+  assertEquals(tagImageVerdict(tag, { ...feather, license: null }, [], true).decision, 'refuse')
+  assertEquals(tagImageVerdict(tag, { ...feather, depictsNamedPerson: true }, [], true).decision, 'refuse')
+  assertEquals(tagImageVerdict(tag, { ...feather, sourceRef: 'File:Commons-logo.svg' }, [], true).decision, 'refuse')
+  // On an adult tag curation does not lift the explicit precaution.
+  const adult = { slug: 'nipple-clamps', name: 'Nipple Clamps', category: 'Gear', is_adult: true }
+  const clamps = licensed({ sourceRef: 'File:Nippleclamps.jpg', text: 'Nipple clamps' })
+  assertEquals(tagImageVerdict(adult, clamps, [], true).decision, 'review')
+  assertEquals((tagImageVerdict(adult, clamps, [], true) as { explicit: boolean }).explicit, true)
+})

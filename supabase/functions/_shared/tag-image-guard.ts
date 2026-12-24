@@ -241,6 +241,13 @@ export function tagImageVerdict(
   tag: TagRow,
   candidate: TagImageCandidate,
   aliases: readonly string[] = [],
+  /**
+   * A person chose this exact file for this tag after looking at it. That
+   * replaces the keyword corroboration (which exists only to bound a search
+   * result set) and NOTHING else: licence, junk, size, named-person, identity
+   * and explicit checks all still run, and the result still queues for review.
+   */
+  curated = false,
 ): TagImageVerdict {
   if (!/^https:\/\//i.test(candidate.url)) {
     return { decision: 'refuse', why: 'not_https' }
@@ -351,6 +358,10 @@ export function tagImageVerdict(
   // gone from the verdict union rather than left behind a flag.
   if (candidate.source === 'wikidata:p18') {
     return { decision: 'review', explicit: false, why: 'p18_review_gated' }
+  }
+
+  if (curated) {
+    return { decision: 'review', explicit: false, why: `curated:${candidate.source}` }
   }
 
   // Everything else is a keyword search. Corroboration bounds the candidate set
