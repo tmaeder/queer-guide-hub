@@ -6,6 +6,7 @@ import { BreadcrumbProvider } from '@/contexts/BreadcrumbContext';
 import { PageEntityProvider } from '@/contexts/PageEntityContext';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import { AudioPlayerProvider } from '@/hooks/useAudioPlayer';
+import { CallSessionProvider } from '@/hooks/useCallSession';
 import { ScrollManager } from '@/components/routing/ScrollManager';
 import { AppRoutes } from './routes';
 import { ExternalNavigationNotice } from '@/components/routing/ExternalNavigationNotice';
@@ -31,9 +32,12 @@ const App = () => (
                   it needs a routing context. AppProviders sits OUTSIDE the
                   router, which is why the audio provider cannot live there. */}
               <AudioPlayerProvider>
-                <LayoutShell>
-                  <AppRoutes />
-                </LayoutShell>
+                {/* A video call outlives navigation the same way. */}
+                <CallSessionProvider>
+                  <LayoutShell>
+                    <AppRoutes />
+                  </LayoutShell>
+                </CallSessionProvider>
               </AudioPlayerProvider>
             </PageEntityProvider>
           </BreadcrumbProvider>

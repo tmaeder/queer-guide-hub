@@ -28,6 +28,9 @@ vi.mock('@/hooks/useGroupEvents', () => ({
   usePublicGroupMeetup: hooks.publicMeetup,
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: hooks.auth }));
+vi.mock('@/hooks/useCallSession', () => ({
+  useCallSession: () => ({ startCall: vi.fn(), inCall: false }),
+}));
 vi.mock('@/hooks/useGroupCollections', () => ({
   useGroupCollections: () => ({ data: [], isLoading: false }),
 }));
