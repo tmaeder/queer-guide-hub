@@ -46,7 +46,8 @@ describe('MobileYouSheet', () => {
     expect(document.querySelector('a[href="/user/u-1"]')).not.toBeNull();
     expect(document.querySelector('a[href="/settings"]')).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Settings sections' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
+    // In a collapsed group: in the DOM, hidden until its group is opened.
+    expect(screen.getByRole('button', { name: 'Notifications', hidden: true })).toBeInTheDocument();
     expect(screen.getByText('Sign Out')).toBeInTheDocument();
   });
 
