@@ -59,4 +59,13 @@ describe('CurrencySelector', () => {
     await user.selectOptions(select, 'USD');
     expect(select).toHaveValue('USD');
   });
+
+  // The closed control is sized by the selected code, not the longest option.
+  it('shows only the selected code while closed', async () => {
+    const user = setup();
+    const select = screen.getByRole('combobox', { name: 'Select currency' });
+    expect(select.parentElement?.querySelector('span')).toHaveTextContent(/^USD$/);
+    await user.selectOptions(select, 'EUR');
+    expect(select.parentElement?.querySelector('span')).toHaveTextContent(/^EUR$/);
+  });
 });
