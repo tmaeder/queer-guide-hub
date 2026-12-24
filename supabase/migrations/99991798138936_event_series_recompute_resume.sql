@@ -38,6 +38,12 @@ declare
   v_enabled boolean;
   v_cmd text;
 begin
+  -- A database rebuilt from zero (the PR "Critical paths" replay) has no
+  -- registry row, so the UPDATE above matched nothing; there is nothing to
+  -- verify there. Only a database that carries the row must end in this state.
+  if not exists (select 1 from public.admin_automations where slug = 'event_series_recompute') then
+    return;
+  end if;
   select enabled, action->>'command' into v_enabled, v_cmd
     from public.admin_automations where slug = 'event_series_recompute';
   if v_enabled is distinct from true then
