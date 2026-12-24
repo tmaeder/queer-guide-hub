@@ -352,6 +352,17 @@ async function findQueerImage(
   return null
 }
 
+/** True when another country, city, village or milestone already shows this photo. */
+async function photoUsedElsewhere(supabase: SupabaseClient, id: string, img: ImageResult): Promise<boolean> {
+  if (!img.source_id) return false
+  for (const table of ['countries', 'cities', 'queer_villages', 'milestones']) {
+    const { count } = await supabase.from(table).select('id', { head: true, count: 'exact' })
+      .eq('image_metadata->>source', img.source).eq('image_metadata->>source_id', String(img.source_id)).neq('id', id)
+    if ((count ?? 0) > 0) return true
+  }
+  return false
+}
+
 async function logProcessed(
   supabase: SupabaseClient,
   t: EntityType,
@@ -510,7 +521,9 @@ Deno.serve(withErrorReporting('queer-imagery-backfill', async (req) => {
     for (const row of due) {
       const started = Date.now()
       try {
-        const best = await findQueerImage(entityType, row, pK, uK)
+        const found = await findQueerImage(entityType, row, pK, uK)
+        // A photo is used once: one pride photo on 708 towns is how this went wrong before.
+        const best = found && !(await photoUsedElsewhere(supabase, row.id, found)) ? found : null
         const accepted = best && (dryRun || await applyHit(supabase, entityType, row, best))
         if (accepted) hits++; else misses++
         if (!dryRun) await logProcessed(supabase, entityType, row.id, accepted ? 'done' : 'skipped', Date.now() - started)
