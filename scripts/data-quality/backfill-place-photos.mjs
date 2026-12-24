@@ -61,20 +61,26 @@ export function titleNames(title, name) {
   const n = norm(name)
   return n.length >= 3 && t.includes(` ${n} `)
 }
-export function photoKey(url, meta) {
+const commonsKey = (file) => `commons:${decodeURIComponent(file).replace(/ /g, '_').toLowerCase()}`
+/** Every identity a stored photo has: its URL, and the source it was copied from. Two places
+ *  sharing ANY key share a photo (an R2 mirror and a Wikimedia thumb of one file are one photo). */
+export function photoKeys(url, meta) {
   const m = meta ?? {}
-  if ((m.source === 'pexels' || m.source === 'unsplash') && m.source_id) return `${m.source}:${m.source_id}`
-  const src = String(m.thumbnail ?? url ?? '')
-  const commons = src.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/i)
-  if (commons) return `commons:${decodeURIComponent(commons[1]).replace(/ /g, '_').toLowerCase()}`
-  if (m.source === 'wikimedia' && m.photographer_url) {
-    const f = String(m.photographer_url).match(/File:([^?#]+)/)
-    if (f) return `commons:${decodeURIComponent(f[1]).replace(/ /g, '_').toLowerCase()}`
-  }
-  const px = String(url).match(/pexels\.com\/photos\/(\d+)/)
-  if (px) return `pexels:${px[1]}`
-  return String(url)
+  const keys = new Set()
+  const u = String(url ?? '')
+  const commons = u.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/i)
+  const px = u.match(/pexels\.com\/photos\/(\d+)/)
+  const us = u.match(/unsplash\.com\/photo-([0-9a-z-]+)/i)
+  keys.add(commons ? commonsKey(commons[1]) : px ? `pexels:${px[1]}` : us ? `unsplash:${us[1]}` : u.split(/[?#]/)[0])
+  if (['pexels', 'unsplash', 'envato'].includes(m.source) && m.source_id) keys.add(`${m.source}:${m.source_id}`)
+  const thumb = String(m.thumbnail ?? '').match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/i)
+  if (thumb) keys.add(commonsKey(thumb[1]))
+  const file = m.source === 'wikimedia' && String(m.photographer_url ?? '').match(/File:([^?#]+)/)
+  if (file) keys.add(commonsKey(file[1]))
+  return [...keys]
 }
+/** The primary key, for logs and tests. */
+export const photoKey = (url, meta) => photoKeys(url, meta)[0]
 const km = (a, b) => {
   const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) ** 2
@@ -169,7 +175,7 @@ function usable(info, used) {
   if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime)) return false
   if (info.width < 1000 || info.height < 560 || info.width < info.height) return false
   if (REJECT_TITLE.test(info.title) || RAINBOW_ONLY.test(info.title.replace(/^File:/, ''))) return false
-  return !used.has(photoKey(info.thumb))
+  return !photoKeys(info.thumb).some((k) => used.has(k))
 }
 
 function sqlLit(v) { return v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'` }
@@ -180,7 +186,7 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true })
   const [countries, cities, villages] = await Promise.all([
     rest('countries', 'id,name,code,image_url,image_metadata,latitude,longitude'),
-    rest('cities', 'id,name,image_url,image_metadata,latitude,longitude,wikidata_qid,duplicate_of_id,shell_status'),
+    rest('cities', 'id,name,image_url,curated_image_url,image_metadata,latitude,longitude,wikidata_qid,duplicate_of_id,shell_status'),
     rest('queer_villages', 'id,name,city_id,image_url,image_metadata,latitude,longitude'),
   ])
   // --scene-cities: file of city ids with >= QUEER_MIN_VENUES venues (from SQL; deep REST offsets on venues time out).
@@ -194,13 +200,16 @@ async function main() {
   for (const c of countries) c.wikidata_qid = qidByCode.get(c.code) ?? null
   const cityName = new Map(cities.map((c) => [c.id, c.name]))
   const used = new Set()
-  for (const r of [...countries, ...cities, ...villages]) if (r.image_url) used.add(photoKey(r.image_url, r.image_metadata))
+  for (const r of [...countries, ...cities, ...villages]) {
+    if (r.image_url) for (const k of photoKeys(r.image_url, r.image_metadata)) used.add(k)
+    if (r.curated_image_url) for (const k of photoKeys(r.curated_image_url)) used.add(k)
+  }
   console.error(`loaded ${countries.length} countries, ${cities.length} cities, ${villages.length} villages; ${used.size} photos in use`)
 
   const targets = [
     ...countries.filter((r) => !r.image_url).map((r) => ({ ...r, t: 'country' })),
     ...villages.filter((r) => !r.image_url).map((r) => ({ ...r, t: 'village' })),
-    ...cities.filter((r) => !r.image_url && !r.duplicate_of_id && !['ghost', 'merged'].includes(r.shell_status))
+    ...cities.filter((r) => !r.image_url && !r.curated_image_url && !r.duplicate_of_id && !['ghost', 'merged'].includes(r.shell_status))
       .sort((a, b) => (b.venue_count ?? 0) - (a.venue_count ?? 0)).map((r) => ({ ...r, t: 'city' })),
   ].filter((r) => !ONLY || r.t === ONLY).slice(0, LIMIT)
   console.error(`targets: ${targets.length}`)
@@ -262,7 +271,7 @@ async function main() {
     }
     if (!pick) { stats.miss++; continue }
 
-    used.add(photoKey(pick.thumb))
+    for (const k of photoKeys(pick.thumb)) used.add(k)
     const queer = method.startsWith('commons_title_names_place_and_queer')
     stats[queer ? 'queer' : method.startsWith('wikidata') ? 'p18' : method.includes('geotag') ? 'geo' : 'search']++
     const meta = {
@@ -277,7 +286,7 @@ async function main() {
       license: pick.license || 'unknown', retrieved_at: meta.photo_verification.at, confidence: method.startsWith('wikidata') ? 0.95 : 0.85,
     }
     const table = row.t === 'country' ? 'countries' : row.t === 'city' ? 'cities' : 'queer_villages'
-    fs.appendFileSync(path.join(OUT, `${row.t}.sql`), `update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null;\n`)
+    fs.appendFileSync(path.join(OUT, `${row.t}.sql`), `update public.${table} set image_url = ${sqlLit(pick.thumb)}, image_metadata = coalesce(image_metadata,'{}'::jsonb) || ${sqlLit(JSON.stringify(meta))}::jsonb, field_provenance = coalesce(field_provenance,'{}'::jsonb) || jsonb_build_object('image_url', ${sqlLit(JSON.stringify(prov))}::jsonb) where id = ${sqlLit(row.id)} and image_url is null${row.t === 'city' ? " and coalesce(curated_image_url, '') = ''" : ''};\n`)
     if (i % 100 === 0) console.error(`${i}/${targets.length}`, stats)
     } catch (e) {
       stats.miss++
