@@ -466,8 +466,9 @@ export function socialAvatarAutomatic(score: number | null, minPersonScore: numb
   return score !== null && score < minPersonScore && kind === 'logo'
 }
 
-const VISION_ACCOUNT = Deno.env.get('CF_ACCOUNT_ID') || Deno.env.get('CLOUDFLARE_ACCOUNT_ID') || ''
-const VISION_TOKEN = Deno.env.get('CF_AI_API_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN') || ''
+// Read when the check runs, not at import: Node tests import this module too.
+const envValue = (...names: string[]) =>
+  names.map((n) => (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get(n)).find(Boolean) ?? ''
 // Measured 2026-12-24: 10/10 on the first Facebook avatars (4 posters, cards or
 // drawings rejected); on 15 published official logos it rejected 4, two of them
 // photos. llama-3.2-11b-vision called a poster a logo, so it is not used.
@@ -484,6 +485,8 @@ export function parseLogoKind(answer: unknown): 'logo' | 'other' | null {
 
 /** 'logo' / 'other' from the vision model, or null when it could not run. Null never publishes. */
 export async function classifyLogoImage(bytes: Uint8Array, contentType: string): Promise<'logo' | 'other' | null> {
+  const VISION_ACCOUNT = envValue('CF_ACCOUNT_ID', 'CLOUDFLARE_ACCOUNT_ID')
+  const VISION_TOKEN = envValue('CF_AI_API_TOKEN', 'CLOUDFLARE_API_TOKEN')
   if (!VISION_ACCOUNT || !VISION_TOKEN || !/^image\/(png|jpeg|webp|gif)$/.test(contentType)) return null
   try {
     let bin = ''
