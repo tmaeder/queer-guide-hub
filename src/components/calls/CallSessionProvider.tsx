@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { CallSessionContext } from '@/hooks/useCallSession';
+import { IncomingCallBanner } from './IncomingCallBanner';
 
 const CallPanel = lazy(() => import('./CallPanel'));
 
@@ -15,6 +16,7 @@ export function CallSessionProvider({ children }: { children: ReactNode }) {
   return (
     <CallSessionContext.Provider value={value}>
       {children}
+      <IncomingCallBanner />
       {token && (
         <Suspense fallback={null}>
           <CallPanel key={token} token={token} onEnd={end} />

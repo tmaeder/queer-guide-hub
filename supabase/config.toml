@@ -1,5 +1,9 @@
 project_id = "xqeacpakadqfxjxjcewc"
 
+[functions.call-webhook]
+# Called by Cloudflare RealtimeKit; the handler verifies the rtk-signature.
+verify_jwt = false
+
 [functions.call-join]
 # The handler verifies the user JWT itself and checks group/trip membership.
 verify_jwt = false

@@ -10546,5 +10546,21 @@
     "edit": "興味を編集",
     "sharedCount": "あなたと共通: {{count}}",
     "sharedLabel": "(共通)"
+  },
+  "calls": {
+    "join": "ビデオ通話",
+    "joinLive": "通話に参加 · {{count}}人が参加中",
+    "title": "ビデオ通話",
+    "loading": "接続中…",
+    "expand": "通話を大きく表示",
+    "shrink": "通話を小さく表示",
+    "error": "通話を開始できませんでした。もう一度お試しください。",
+    "full": "この通話は満員です（8人）。",
+    "rateLimited": "通話の開始が多すぎます。数分後にもう一度お試しください。",
+    "incoming": "{{name}}さんから着信",
+    "accept": "参加",
+    "decline": "拒否",
+    "endedNotice": "ビデオ通話 · {{minutes}}分",
+    "endedNoticeShort": "ビデオ通話が終了しました"
   }
 }
