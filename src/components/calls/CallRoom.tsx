@@ -14,8 +14,9 @@ export default function CallRoom({ authToken, onLeft }: { authToken: string; onL
 
   useEffect(() => {
     // No setup screen: the name comes from the profile and cannot be edited.
-    // Mic starts on, camera off; both are toggled inside the call.
-    initMeeting({ authToken, defaults: { audio: true, video: false } });
+    // It is a video call: camera and mic start on (the browser asks for
+    // permission first); both can be turned off from the control bar.
+    initMeeting({ authToken, defaults: { audio: true, video: true } });
   }, [authToken, initMeeting]);
 
   // The kit's own design system loads Inter from Google Fonts, which our CSP
