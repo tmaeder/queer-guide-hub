@@ -1,10 +1,9 @@
-import { useCallback, useState } from 'react';
 import { Video } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useCallToken, type CallContextType } from '@/hooks/useCallToken';
-import { CallDialog } from './CallDialog';
+import { useCallSession } from '@/hooks/useCallSession';
 
 interface CallButtonProps {
   contextType: CallContextType;
@@ -29,12 +28,11 @@ export function CallButton({
   const { t } = useTranslation();
   const { toast } = useToast();
   const { mutateAsync, isPending } = useCallToken();
-  const [token, setToken] = useState<string | null>(null);
-  const close = useCallback(() => setToken(null), []);
+  const { startCall } = useCallSession();
 
   const start = async () => {
     try {
-      setToken(await mutateAsync({ contextType, contextId }));
+      startCall(await mutateAsync({ contextType, contextId }));
       onStarted?.();
     } catch {
       toast({
@@ -71,7 +69,6 @@ export function CallButton({
           {t('calls.join', 'Video call')}
         </Button>
       )}
-      <CallDialog token={token} onClose={close} />
     </>
   );
 }
