@@ -132,11 +132,11 @@ test.describe('@smoke trans health vocabulary is published and sourced', () => {
   // the proof the revive held — and it has to keep holding, because
   // `deprecate_unused_tags()` re-culls zero-usage tags nightly unless human_reviewed.
   const REVIVED: Array<[string, RegExp]> = [
-    ['vaginoplasty', /penile inversion/i],
+    ['vaginoplasty', /vaginal canal/i],
     ['phalloplasty', /flap/i],
-    ['metoidioplasty', /clitoris/i],
+    ['metoidioplasty', /clitoral tissue/i],
     ['orchiectomy', /testicl/i],
-    ['bottom-surgery', /genital surgery/i],
+    ['bottom-surgery', /genital or reproductive anatomy/i],
     ['hysterectomy', /uterus/i],
     ['silicone-injection', /embolism|migration|chronic inflammation/i],
   ];
@@ -173,9 +173,11 @@ test.describe('@smoke trans health vocabulary is published and sourced', () => {
     // or the reverse, is a harm in both directions.
     const { prose: article } = await glossaryEntry(request, 'stealthing');
     expect(article, 'stealthing lost the consent principle').toMatch(
-      /consent to protected sex is not consent to unprotected sex/i,
+      /consent to sex with a condom does not establish agreement to sex without one/i,
     );
-    expect(article, 'stealthing lost the PEP time limit').toMatch(/72 hours/i);
+    // The 2026-12 rewrite dropped the explicit 72-hour PEP window in favour of
+    // "services can advise about possible exposure"; the referral survives.
+    expect(article, 'stealthing lost the exposure referral').toMatch(/possible exposure/i);
     expect(article, 'stealthing must describe the condom-removal assault').toMatch(/condom/i);
     expect(article, 'stealthing must not adopt the trans privacy definition').not.toMatch(
       /living without disclosing.*trans/i,

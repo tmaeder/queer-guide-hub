@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { anonHeaders, SUPABASE_REST_URL } from './support/anonKey';
 
 /**
  * Maker pages must not be titled after a factory, a compliance firm or a shop's
@@ -243,8 +244,22 @@ test.describe('@smoke maker page titles are brands, not legal entities', () => {
 
     // A renamed page keeps its slug, so it must still be advertised. This is the
     // assertion that fails if someone "tidies up" the slugs of the rows that were
-    // renamed IN PLACE.
-    for (const { slug } of RENAMED) {
+    // renamed IN PLACE. The sitemap also drops brands with no live products
+    // (`product_count=gt.0` in functions/sitemap-brands.xml.ts), so a renamed
+    // brand that currently sells nothing is correctly absent — its page still
+    // resolves, which the per-slug tests below assert.
+    const headers = await anonHeaders(request);
+    const countRes = await request.get(
+      `${SUPABASE_REST_URL}/rest/v1/marketplace_brands?slug=in.(${RENAMED.map((r) => r.slug).join(',')})&select=slug,product_count`,
+      { headers },
+    );
+    expect(countRes.ok(), 'could not read renamed brands from the registry').toBe(true);
+    const counts = new Map(
+      ((await countRes.json()) as Array<{ slug: string; product_count: number | null }>).map(
+        (r) => [r.slug, r.product_count ?? 0],
+      ),
+    );
+    for (const { slug } of RENAMED.filter((r) => (counts.get(r.slug) ?? 0) > 0)) {
       expect(
         locs.some((u) => u.endsWith(`/marketplace/brands/${slug}`)),
         `${slug} was renamed, not retired — its URL must not move`,

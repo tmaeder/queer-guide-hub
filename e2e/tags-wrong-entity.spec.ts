@@ -73,7 +73,7 @@ const CASES: Case[] = [
   {
     slug: 'simp',
     was: 'Simple English Wikipedia',
-    present: /sympath|devoted admirer/i,
+    present: /excessively attentive|deferential/i,
     absent: [/Simple English Wikipedia/i, /Basic English/i],
   },
   {
@@ -163,10 +163,10 @@ test.describe('@smoke glossary entries do not publish another entity', () => {
     // wrong layer is worse than no control, because the alarming reading of a red
     // control here is that every negative assertion in this file has gone vacuous.
     //
-    // `music` → Q638: active, indexable, human-reviewed, 1,470 assignments, and a
-    // concept whose identity is not the kind that gets re-dispositioned. Verified
-    // against prod: <article> present, link inside it, no robots noindex.
-    const res = await request.get('/tags/music', { headers: { 'User-Agent': BOT_UA } });
+    // `bisexual` → en.wikipedia.org/wiki/Bisexuality: active, indexable article,
+    // ~3,850 assignments. Was `music` until 2026-12, when music was demoted to a
+    // utility tag and stopped emitting an <article>. Verified against prod.
+    const res = await request.get('/tags/bisexual', { headers: { 'User-Agent': BOT_UA } });
     expect(res.status()).toBe(200);
     const article = articleOf(await res.text());
 
@@ -176,10 +176,10 @@ test.describe('@smoke glossary entries do not publish another entity', () => {
     // entirely the wrong reason.
     expect(
       article,
-      '/tags/music emits no <article>: the CONTROL TAG was deindexed. Pick another active, indexable tag with a wikipedia_url — do not conclude the template broke.',
+      '/tags/bisexual emits no <article>: the CONTROL TAG was deindexed. Pick another active, indexable tag with a wikipedia_url — do not conclude the template broke.',
     ).not.toBe('');
 
-    expect(article).toMatch(/music/i);
+    expect(article).toMatch(/bisexual/i);
     expect(article, 'the crawler template no longer emits Wikipedia links at all').toMatch(
       /wikipedia\.org/i,
     );
