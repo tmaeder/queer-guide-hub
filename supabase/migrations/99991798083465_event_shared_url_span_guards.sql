@@ -96,7 +96,7 @@ $$;
 revoke all on function api_private.event_shared_url_pairs(timestamptz, timestamptz) from public, anon, authenticated;
 
 do $verify$
-declare d text := pg_get_functiondef('api_private.event_shared_url_pairs(timestamptz, timestamptz)'::regprocedure);
+declare d text := regexp_replace(pg_get_functiondef('api_private.event_shared_url_pairs(timestamptz, timestamptz)'::regprocedure), '--[^\n]*', '', 'g');
 begin
   if position('else false end later_inside' in d) = 0 or position('interval ''24 hours''' in d) = 0 then
     raise exception 'P1 failed: later_inside guards missing';
