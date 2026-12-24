@@ -16,10 +16,10 @@ const code = (p: string) =>
     .filter((l) => !/^\s*--/.test(l))
     .join('\n');
 
-const INHERIT = code('supabase/migrations/99991798062804_media_inheritance.sql');
-const BACKLOG = code('supabase/migrations/99991798063179_logo_backlog_and_priority.sql');
-const COMMONS = code('supabase/migrations/99991798063291_venue_imagery_commons_auto.sql');
-const SIGNALS = code('supabase/migrations/99991798063358_media_coverage_signals.sql');
+const INHERIT = code('supabase/migrations/99991798070914_media_inheritance.sql');
+const BACKLOG = code('supabase/migrations/99991798070918_logo_backlog_and_priority.sql');
+const COMMONS = code('supabase/migrations/99991798070922_venue_imagery_commons_auto.sql');
+const SIGNALS = code('supabase/migrations/99991798070925_media_coverage_signals.sql');
 const HEALTH = read('scripts/check-pipeline-health.mjs');
 const IMAGERY = read('supabase/functions/venue-imagery/index.ts');
 

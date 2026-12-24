@@ -7035,7 +7035,7 @@ console.log('Email event dead-letter queue')
   }
 }
 
-// Logos and photos (99991798063358). Coverage is advisory; a logo queue with
+// Logos and photos (99991798070925). Coverage is advisory; a logo queue with
 // pending venue/organization jobs and nothing finished in 24 hours means the
 // worker stopped, which reads exactly like "nothing left to do" without this.
 // The probe is too slow for PostgREST and is normally read from a snapshot.
