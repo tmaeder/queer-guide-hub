@@ -692,8 +692,7 @@ export const STATIC_ROUTE_BODY: Record<string, RouteBody> = {
     h1: "What's new on Queer Guide",
     paragraphs: ['Product updates, new features and improvements to Queer Guide, newest first.'],
     links: [
-      { href: '/p/whats-new-december-2026', label: 'December 2026 update' },
-      { href: '/submit/feedback', label: 'Share feedback' },
+      { href: '/feedback', label: 'Share feedback' },
       { href: '/about', label: 'About Queer Guide' },
     ],
   },

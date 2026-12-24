@@ -109,8 +109,7 @@ describe('public content and discovery', () => {
     for (const html of [raw, noscript]) {
       expect(html).toContain("What's new on Queer Guide");
       expect(html).toContain('Product updates, new features and improvements');
-      expect(html).toContain('href="/p/whats-new-december-2026"');
-      expect(html).toContain('href="/submit/feedback"');
+      expect(html).toContain('href="/feedback"');
       expect(html).not.toMatch(/Pitch us|Pitches welcome|Original essays/);
     }
   });
