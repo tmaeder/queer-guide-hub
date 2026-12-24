@@ -107,7 +107,7 @@ describe('HeaderHub', () => {
     expect(tabs).toEqual(['Messages', 'Alerts', 'Plans', 'Friends']);
     const more = screen.getByRole('navigation', { name: 'More in your Hub' });
     const links = Array.from(more.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/hub/saved', '/hub/feed', '/hub/progress']);
+    expect(links).toEqual(['/hub/saved', '/hub/feed', '/hub/progress', '/submit']);
   });
 
   it('edits the vibe in place, replacing the status row', async () => {

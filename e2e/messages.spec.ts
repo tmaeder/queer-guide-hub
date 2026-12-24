@@ -333,7 +333,7 @@ test.describe('/messages — unified inbox (signed in)', () => {
     await expect(menu.getByRole('tab', { name: /^messages\b/i })).toBeVisible();
     // Every tab fits without the menu scrolling: each shows a short list,
     // never a scroll area.
-    for (const name of ['Messages', 'Alerts', 'Plans', 'Saved', 'Friends', 'Feed', 'Contribute']) {
+    for (const name of ['Messages', 'Alerts', 'Plans', 'Friends']) {
       await menu.getByRole('tab', { name: new RegExp(`^${name}\\b`, 'i') }).click();
       await expect(menu.getByText('Loading…')).toHaveCount(0, { timeout: 15_000 });
       await expect
@@ -342,11 +342,13 @@ test.describe('/messages — unified inbox (signed in)', () => {
         })
         .toBeLessThanOrEqual(1);
     }
-    await menu.getByRole('tab', { name: /^saved\b/i }).click();
-    await expect(menu.getByRole('link', { name: /^saved\b/i })).toHaveAttribute(
-      'href',
-      /\/hub\/saved$/,
-    );
+    // Saved, Feed and Progress are links below the four tabs.
+    await expect(menu.getByRole('tab', { name: /^saved\b/i })).toHaveCount(0);
+    await expect(
+      menu
+        .getByRole('navigation', { name: /more in your hub/i })
+        .getByRole('link', { name: /^saved\b/i }),
+    ).toHaveAttribute('href', /\/hub\/saved$/);
     await menu.getByRole('tab', { name: /^alerts\b/i }).click();
     await expect(menu.getByRole('link', { name: /all notifications/i })).toHaveAttribute(
       'href',

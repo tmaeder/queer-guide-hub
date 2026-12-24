@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { NavSheetTile } from '@/components/layout/bottom-nav/BottomNavSheet';
 import { getActiveHubModule, HUB_MENU_TAB_SECTIONS, HUB_MODULES } from '@/config/hubModules';
-import { ArrowRight, Camera, Sparkles } from '@/components/icons';
+import { ArrowRight, Camera, MessageSquarePlus, Sparkles } from '@/components/icons';
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { GoLiveSwitch } from '@/components/people/GoLiveSwitch';
 import { TransitIcon } from '@/components/transit/TransitIcon';
@@ -122,7 +122,7 @@ export function HubMenuBody({
           </section>
           <nav
             aria-label={t('hub.moreSections', 'More in your Hub')}
-            className="grid grid-cols-3 gap-1.5"
+            className="grid grid-cols-4 gap-1.5"
           >
             {LINK_SECTIONS.map((module) => (
               <NavSheetTile
@@ -135,6 +135,15 @@ export function HubMenuBody({
                 onClick={onNavigate}
               />
             ))}
+            {/* Signed-in members have no floating Contribute button: this is
+                their way to report, fix or add (the /submit chooser). */}
+            <NavSheetTile
+              variant="tile"
+              to="/submit"
+              icon={MessageSquarePlus}
+              label={t('header.contribute', 'Contribute')}
+              onClick={onNavigate}
+            />
           </nav>
         </>
       ) : (
