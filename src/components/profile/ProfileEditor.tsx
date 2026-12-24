@@ -44,7 +44,6 @@ import { TravelPreferencesEditor } from '@/components/profile/TravelPreferencesE
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import { UsernamePanel } from '@/components/profile/UsernamePanel';
-import { VibesEditor } from '@/components/profile/settings/VibesEditor';
 import { InterestPicker } from '@/components/people/InterestPicker';
 import { cleanLanguageCodes } from '@/lib/spokenLanguages';
 import { ASSOCIATION_MEMBERSHIP_ENABLED } from '@/lib/featureFlags';
@@ -498,13 +497,7 @@ function ProfileSettingsContent({
           onLanguagesChange={handleLanguagesChange}
           onPrivacyChange={handlePrivacyChange}
         />
-        <InterestPicker>
-          <VibesEditor
-            embedded
-            profile={profile}
-            onUpdate={(u) => updateProfile(u as Partial<Profile>)}
-          />
-        </InterestPicker>
+        <InterestPicker />
         <LinkPageSettings username={username} />
       </>
     ) : section === 'identity' ? (

@@ -1958,8 +1958,8 @@
       "datingDesc": "Schalte Dating und intime Funktionen ein oder lass sie aus.",
       "passkey": "Sicherer Zugang",
       "passkeyDesc": "Richte einen Passkey ein, um dich schneller und ohne Passwort anzumelden.",
-      "vibes": "Deine Vibes",
-      "vibesDesc": "Wonach du suchst, damit die Suche es zuerst zeigt."
+      "interests": "Deine Interessen",
+      "interestsDesc": "Was dich interessiert, damit wir passende Orte, Events und Menschen vorschlagen."
     },
     "profileBlurb": "Wähle deinen Benutzernamen und dein Bild. Ein Handle und ein Avatar sind schon vorgeschlagen.",
     "passkeyFallback": "Stattdessen ein Passwort festlegen",
@@ -1980,8 +1980,6 @@
     "datingBlurb": "Standardmäßig aus. Schalte es ein, um anderen Mitgliedern gezeigt zu werden, die ebenfalls zugestimmt haben; du kannst es jederzeit ausschalten.",
     "moreInSettings": "Weitere Fragen findest du in den",
     "settingsLink": "Einstellungen",
-    "vibesTitle": "Worauf stehst du?",
-    "vibesBlurb": "Wähle ein paar aus. Suche und Empfehlungen zeigen diese zuerst. Wird beim Antippen gespeichert.",
     "vibesMore": "Heimatstadt und Sprachen findest du in den",
     "tierVisitor": "Besucher:in",
     "tierVisitorTaglineProgress": "Du startest als Besucher:in. Vervollständige dein Profil und trage etwas bei, um Entdecker:in, Bewohner:in und Guardian zu werden.",
@@ -7157,12 +7155,13 @@
     },
     "interests": {
       "title": "[DE] What are you into?",
-      "blurb": "[DE] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Wähle ein paar aus. Sie bestimmen, welche Orte, Events und Menschen wir vorschlagen.",
       "blurbSignedOut": "[DE] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[DE] {{count}} selected",
       "signIn": "Anmelden, um Interessen auszuwählen",
       "limit": "{{count}} von {{max}} ausgewählt",
-      "atLimit": "Das Limit ist erreicht. Entferne eines, um ein anderes auszuwählen."
+      "atLimit": "Das Limit ist erreicht. Entferne eines, um ein anderes auszuwählen.",
+      "privateNote": "Nur du siehst diese. Sie passen Orte und Events für dich an und erscheinen nie auf deinem Profil oder beim Matching."
     },
     "friends": {
       "discover": "Leute finden"
@@ -10540,7 +10539,8 @@
       "quieter": "Ruhiger",
       "culture": "Kultur",
       "active": "Aktiv",
-      "outInTheWorld": "Unterwegs"
+      "outInTheWorld": "Unterwegs",
+      "scene": "Deine Szene"
     }
   },
   "profileInterests": {

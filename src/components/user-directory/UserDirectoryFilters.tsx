@@ -1,17 +1,9 @@
-import { GENDER_ICONS, INTEREST_ICONS } from '@/lib/intimate/optionIcons';
+import { GENDER_ICONS } from '@/lib/intimate/optionIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Briefcase,
-  Cake,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  Users,
-} from '@/components/icons';
+import { Briefcase, Cake, MapPin, Search, SlidersHorizontal, Users } from '@/components/icons';
 import {
   ActiveFilterChips,
   FilterMenuRow,
@@ -24,7 +16,6 @@ import {
   ageRanges,
   educationLevels,
   genderIdentities,
-  commonInterests,
 } from '@/hooks/useUserDirectoryQuery';
 
 interface UserDirectoryFiltersProps {
@@ -89,15 +80,6 @@ export const UserDirectoryFilters = ({
         label: filters.genderIdentity,
         remove: () => set('genderIdentity', 'all'),
       },
-    ...filters.interests.map((interest) => ({
-      key: `interest:${interest}`,
-      label: interest,
-      remove: () =>
-        set(
-          'interests',
-          filters.interests.filter((i) => i !== interest),
-        ),
-    })),
     filters.occupation && {
       key: 'occupation',
       label: filters.occupation,
@@ -198,16 +180,6 @@ export const UserDirectoryFilters = ({
                 selected={one(filters.genderIdentity)}
                 onChange={(v) => set('genderIdentity', v[0] ?? 'all')}
                 single
-                format={asIs}
-              />
-            </FilterPopover>
-            <FilterPopover label="Interests" icon={Sparkles} count={filters.interests.length} wide>
-              <InlineMultiSelect
-                label="Interests"
-                values={commonInterests}
-                icons={INTEREST_ICONS}
-                selected={filters.interests}
-                onChange={(v) => set('interests', v)}
                 format={asIs}
               />
             </FilterPopover>

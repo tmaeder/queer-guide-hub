@@ -8,8 +8,10 @@ import type { InterestCategory } from '@/lib/interestCategories';
  * Member interests (migration 99991797221737).
  *
  * One vocabulary (`interest_terms`, a registry over `unified_tags`) and one
- * store (`user_interests`). People matching reads these picks; the place
- * "vibes" in `profiles.interests` are a separate list for ranking places.
+ * store (`user_interests`). Shared picks feed people matching and show on the
+ * profile; private picks (the `scene` group) only tailor places and events.
+ * `profiles.interests` is a trigger-kept mirror of all picks, read by ranking
+ * (migration 99991798139914).
  *
  * Other members' interests come only through `get_member_interests`, which
  * applies the member's interests visibility server-side and marks the ones the
@@ -25,6 +27,8 @@ export interface InterestTerm {
   name: string;
   category: InterestCategory;
   sortOrder: number;
+  /** Never shown to other members or matched on; does not count toward the limit. */
+  isPrivate: boolean;
 }
 
 export interface MemberInterest extends InterestTerm {
@@ -38,6 +42,7 @@ interface TermRow {
   name: string;
   category: InterestCategory;
   sort_order: number;
+  is_private?: boolean;
 }
 
 const toTerm = (r: TermRow): InterestTerm => ({
@@ -46,6 +51,7 @@ const toTerm = (r: TermRow): InterestTerm => ({
   name: r.name,
   category: r.category,
   sortOrder: r.sort_order,
+  isPrivate: r.is_private ?? false,
 });
 
 export function useInterestVocabulary() {
@@ -60,8 +66,11 @@ export function useInterestVocabulary() {
   });
 }
 
-/** The signed-in member's own picks, with add/remove. */
-export function useMyInterests() {
+/**
+ * The signed-in member's own picks, with add/remove. Pass the vocabulary so
+ * private picks are left out of the limit, as the database does.
+ */
+export function useMyInterests(terms: readonly InterestTerm[] = []) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -107,11 +116,14 @@ export function useMyInterests() {
     },
   });
 
+  const privateIds = new Set(terms.filter((t) => t.isPrivate).map((t) => t.tagId));
+  const sharedCount = tagIds.filter((id) => !privateIds.has(id)).length;
+  const atLimit = sharedCount >= MAX_INTERESTS;
   const has = (tagId: string) => tagIds.includes(tagId);
   const toggle = (tagId: string) => {
     if (!user) return;
     const add = !has(tagId);
-    if (add && tagIds.length >= MAX_INTERESTS) return;
+    if (add && atLimit && !privateIds.has(tagId)) return;
     mutation.mutate({ tagId, add });
   };
 
@@ -121,7 +133,8 @@ export function useMyInterests() {
     toggle,
     isLoading,
     signedIn: !!user,
-    atLimit: tagIds.length >= MAX_INTERESTS,
+    sharedCount,
+    atLimit,
   };
 }
 

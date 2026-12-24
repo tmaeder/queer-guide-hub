@@ -6,7 +6,6 @@ import {
   getSessionId,
   trackSearchEvent,
   submitFeedback,
-  submitOnboarding,
   fetchSimilar,
   fetchTrending,
   fetchRecommendations,
@@ -181,19 +180,6 @@ describe('submitFeedback', () => {
     await expect(submitFeedback({ type: 'venue', id: 'v1' }, 'up')).rejects.toThrow(
       /\/feedback 500/,
     );
-  });
-});
-
-describe('submitOnboarding', () => {
-  it('POSTs to /onboarding with user_id and prefs', async () => {
-    await submitOnboarding('u1', { vibes: ['queer', 'art'], home_city: 'Berlin' });
-    const [url, opts] = fetchSpy.mock.calls[0];
-    expect(url).toBe(`${SEARCH_URL}/onboarding`);
-    expect(JSON.parse(opts.body)).toEqual({
-      user_id: 'u1',
-      vibes: ['queer', 'art'],
-      home_city: 'Berlin',
-    });
   });
 });
 

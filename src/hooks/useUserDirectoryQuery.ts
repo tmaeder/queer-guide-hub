@@ -21,7 +21,6 @@ export type Profile = {
   created_at?: string | null;
   gender_identity?: string | null;
   website?: string | null;
-  interests?: string[] | null;
 };
 
 export interface UserFilters {
@@ -30,7 +29,6 @@ export interface UserFilters {
   ageRange: string;
   occupation: string;
   education: string;
-  interests: string[];
   genderIdentity: string;
   isVerified: boolean;
   isBusiness: boolean;
@@ -45,7 +43,6 @@ export const defaultUserFilters: UserFilters = {
   ageRange: 'all',
   occupation: '',
   education: 'all',
-  interests: [],
   genderIdentity: 'all',
   isVerified: false,
   isBusiness: false,
@@ -75,22 +72,6 @@ export const educationLevels = [
   'Trade School',
 ];
 export const genderIdentities = ['Man', 'Woman', 'Non-binary', 'Genderfluid', 'Agender', 'Other'];
-export const commonInterests = [
-  'Technology',
-  'Art',
-  'Music',
-  'Sports',
-  'Travel',
-  'Food',
-  'Books',
-  'Movies',
-  'Gaming',
-  'Fitness',
-  'Photography',
-  'Nature',
-  'Fashion',
-  'Science',
-];
 
 interface UseUserDirectoryQueryArgs {
   filters: UserFilters;
@@ -121,7 +102,7 @@ export const ANON_DIRECTORY_COLS =
  * cast below. Keep both as plain literals.
  */
 export const AUTHED_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity, interests';
+  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity';
 
 export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
@@ -223,8 +204,7 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
         (filters.education && filters.education !== 'all') ||
         (filters.genderIdentity && filters.genderIdentity !== 'all') ||
         filters.isBusiness ||
-        filters.isVerified ||
-        filters.interests.length > 0;
+        filters.isVerified;
       if (user && !attributeFilterActive) {
         const { data: cards, error: cardsError } = await untypedRpc<Partial<Profile>[]>(
           'member_cards',
@@ -246,16 +226,6 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
             );
           else if (filters.sortBy !== 'match') filteredData.sort(byCreated);
         }
-      }
-      if (filters.interests.length > 0) {
-        filteredData = filteredData.filter((profile) => {
-          const profileInterests = (profile.interests as string[]) || [];
-          return filters.interests.some((interest) =>
-            profileInterests.some((profileInterest) =>
-              profileInterest.toLowerCase().includes(interest.toLowerCase()),
-            ),
-          );
-        });
       }
 
       // Compatibility sort: re-order the already-filtered set by the shared

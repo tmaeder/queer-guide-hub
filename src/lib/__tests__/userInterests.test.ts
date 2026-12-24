@@ -7,6 +7,11 @@ const MIGRATION = '99991797221737_user_interests';
 const sql = readFileSync(join(process.cwd(), 'supabase/migrations', `${MIGRATION}.sql`), 'utf8');
 // Comments quote the old code and the rules; assertions read statements only.
 const code = sql.replace(/--[^\n]*/g, '');
+const UNIFIED = '99991798139914_unified_into_picker';
+const unifiedCode = readFileSync(
+  join(process.cwd(), 'supabase/migrations', `${UNIFIED}.sql`),
+  'utf8',
+).replace(/--[^\n]*/g, '');
 
 const seedBlock = code.slice(
   code.indexOf('with seed(slug, category, sort_order)'),
@@ -67,7 +72,11 @@ describe('interest vocabulary seed', () => {
 
   it('only uses categories the frontend knows, and the CHECK agrees', () => {
     for (const s of seeded) expect(INTEREST_CATEGORIES).toContain(s.category);
-    for (const c of INTEREST_CATEGORIES) expect(code).toContain(`'${c}'`);
+    // The latest CHECK (99991798139914 added the private `scene` group).
+    const check = unifiedCode.slice(
+      unifiedCode.indexOf('add constraint interest_terms_category_check'),
+    );
+    for (const c of INTEREST_CATEGORIES) expect(check.slice(0, 300)).toContain(`'${c}'`);
   });
 
   it('has no duplicate slugs', () => {
@@ -145,5 +154,42 @@ describe('groupByCategory', () => {
       { category: 'going_out' as const, id: 2 },
     ]);
     expect(groups.map((g) => g.category)).toEqual(['going_out', 'active']);
+  });
+});
+
+/**
+ * One list (99991798139914): the old place "vibes" became the private `scene`
+ * group. A private pick must never reach another member, so every
+ * people-facing reader is patched to drop it. Removing any patch must fail.
+ */
+describe('private scene picks', () => {
+  it('seeds the scene group as private', () => {
+    expect(unifiedCode).toMatch(/select t\.id, 'scene', s\.ord, true/);
+    expect(unifiedCode).toContain("('cruising',1)");
+  });
+
+  it('patches every people-facing reader to drop private picks', () => {
+    for (const fn of [
+      'api_private.get_member_interests(uuid)',
+      'api_private.shared_interests_with(uuid[])',
+      'api_private.compute_compatibility(uuid,uuid)',
+      'api_private.similar_members(integer)',
+      'dating_private.rank_pair(uuid,uuid)',
+      'api_private.get_public_profile_safe(uuid)',
+    ]) {
+      expect(unifiedCode).toContain(`array['${fn}',`);
+    }
+    expect(unifiedCode).toMatch(/if v_n <> 1 then\s+raise exception/);
+  });
+
+  it('keeps private picks out of the 12-pick limit', () => {
+    expect(unifiedCode).toMatch(/if not v_private and \(/);
+  });
+
+  it('takes profiles.interests away from members (it holds private picks)', () => {
+    expect(unifiedCode).toContain(
+      'revoke select (interests), insert (interests), update (interests) on public.profiles from authenticated',
+    );
+    expect(unifiedCode).toMatch(/create trigger user_interests_mirror\s+after insert or delete/);
   });
 });

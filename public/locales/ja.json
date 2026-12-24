@@ -1789,8 +1789,8 @@
       "datingDesc": "出会い機能と親密な機能をオンにするか、オフのままにできます。",
       "passkey": "安全なログイン",
       "passkeyDesc": "パスキーを設定すると、パスワードなしでより速くログインできます。",
-      "vibes": "あなたのバイブス",
-      "vibesDesc": "探しているものを、検索で優先して表示します。"
+      "interests": "あなたの興味",
+      "interestsDesc": "好きなことを選ぶと、ぴったりの場所・イベント・人を提案します。"
     },
     "profileBlurb": "ユーザー名と画像を選んでください。最初のハンドルとアバターは提案済みです。",
     "passkeyFallback": "代わりにパスワードを設定",
@@ -1811,8 +1811,6 @@
     "datingBlurb": "初期設定はオフです。オンにすると、同じくオンにした他のメンバーに表示されます。いつでもオフにできます。",
     "moreInSettings": "ほかの質問は次の場所にあります：",
     "settingsLink": "設定",
-    "vibesTitle": "どんなものが好き？",
-    "vibesBlurb": "いくつか選んでください。検索とおすすめで優先して表示します。タップすると保存されます。",
     "vibesMore": "地元の都市と言語は次の場所にあります：",
     "tierVisitor": "ビジター",
     "tierVisitorTaglineProgress": "最初はビジターです。プロフィールを完成させて貢献すると、エクスプローラー、レジデント、ガーディアンになれます。",
@@ -7157,12 +7155,13 @@
     },
     "interests": {
       "title": "[JA] What are you into?",
-      "blurb": "[JA] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "いくつか選んでください。おすすめする場所・イベント・人に反映されます。",
       "blurbSignedOut": "[JA] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[JA] {{count}} selected",
       "signIn": "ログインして興味を選ぶ",
       "limit": "{{max}}件中{{count}}件を選択",
-      "atLimit": "上限に達しました。別のものを選ぶには一つ削除してください。"
+      "atLimit": "上限に達しました。別のものを選ぶには一つ削除してください。",
+      "privateNote": "これはあなただけに表示されます。場所やイベントの提案に使われ、プロフィールやマッチングには表示されません。"
     },
     "friends": {
       "discover": "人を探す"
@@ -10540,7 +10539,8 @@
       "quieter": "のんびり",
       "culture": "カルチャー",
       "active": "アクティブ",
-      "outInTheWorld": "世界へ"
+      "outInTheWorld": "世界へ",
+      "scene": "あなたのシーン"
     }
   },
   "profileInterests": {

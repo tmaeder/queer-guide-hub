@@ -66,7 +66,7 @@ export function SimilarMembersRail({
         <p className="text-sm text-muted-foreground">
           {t('people.similar.empty', 'No members in common yet.')}{' '}
           <LocalizedLink to="/settings/profile">
-            {t('people.similar.addVibes', 'Add your vibes and languages')}
+            {t('people.similar.addInterests', 'Add your interests and languages')}
           </LocalizedLink>
         </p>
       ) : (
