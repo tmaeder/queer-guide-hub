@@ -456,7 +456,55 @@ export async function blueskyAvatarLogo(link: string | null | undefined, denied:
   } catch { return null }
 }
 
-/** A social profile picture stands as the logo on its own only when a detector ran and saw no person. */
-export function socialAvatarAutomatic(score: number | null, minPersonScore: number): boolean {
-  return score !== null && score < minPersonScore
+/**
+ * A social profile picture stands as the logo on its own only when the person
+ * detector ran and saw nobody AND a vision model read it as a brand mark.
+ * Profile pictures are often campaign graphics: of the first 10 published from
+ * Facebook, 3 were posters or holiday cards and 1 a drawing of a woman.
+ */
+export function socialAvatarAutomatic(score: number | null, minPersonScore: number, kind: 'logo' | 'other' | null = null): boolean {
+  return score !== null && score < minPersonScore && kind === 'logo'
+}
+
+const VISION_ACCOUNT = Deno.env.get('CF_ACCOUNT_ID') || Deno.env.get('CLOUDFLARE_ACCOUNT_ID') || ''
+const VISION_TOKEN = Deno.env.get('CF_AI_API_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN') || ''
+// Measured 2026-12-24: 10/10 on the first Facebook avatars (4 posters, cards or
+// drawings rejected); on 15 published official logos it rejected 4, two of them
+// photos. llama-3.2-11b-vision called a poster a logo, so it is not used.
+const LOGO_VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct'
+const LOGO_VISION_PROMPT = "You are checking whether a social media profile picture can be used as an organization's logo. " +
+  'Answer exactly one word: LOGO if the image is a clean brand mark (logo, emblem, monogram or wordmark, at most a short tagline). ' +
+  'Answer OTHER if it is a poster or flyer, contains dates or lists or long text, is a holiday, anniversary or campaign graphic, a photo, or a drawing of a person.'
+
+/** Reads a model answer. Anything but a leading LOGO or OTHER is null (unreadable). */
+export function parseLogoKind(answer: unknown): 'logo' | 'other' | null {
+  const m = String(answer ?? '').trim().match(/^(LOGO|OTHER)\b/i)
+  return m ? (m[1].toLowerCase() as 'logo' | 'other') : null
+}
+
+/** 'logo' / 'other' from the vision model, or null when it could not run. Null never publishes. */
+export async function classifyLogoImage(bytes: Uint8Array, contentType: string): Promise<'logo' | 'other' | null> {
+  if (!VISION_ACCOUNT || !VISION_TOKEN || !/^image\/(png|jpeg|webp|gif)$/.test(contentType)) return null
+  try {
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${VISION_ACCOUNT}/ai/run/${LOGO_VISION_MODEL}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${VISION_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: [
+          { type: 'text', text: LOGO_VISION_PROMPT },
+          { type: 'image_url', image_url: { url: `data:${contentType};base64,${btoa(bin)}` } },
+        ] }],
+        max_tokens: 5, temperature: 0,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (!res.ok) { console.warn('[logo-vision]', res.status, (await res.text()).slice(0, 200)); return null }
+    const data = await res.json()
+    return parseLogoKind(data?.result?.response ?? data?.result?.choices?.[0]?.message?.content)
+  } catch (err) {
+    console.warn('[logo-vision] failed', String(err).slice(0, 200))
+    return null
+  }
 }
