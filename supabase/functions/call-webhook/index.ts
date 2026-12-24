@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
   if (!signature) return new Response('missing signature', { status: 400 });
   const raw = await req.arrayBuffer();
 
-  let valid = false;
+  let valid: boolean;
   try {
     valid = await crypto.subtle.verify(
       'RSASSA-PKCS1-v1_5',
