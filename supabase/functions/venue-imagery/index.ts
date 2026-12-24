@@ -1,10 +1,11 @@
 /**
  * venue-imagery — proposes a real photograph of a specific venue (2026-11-30).
  *
- * Two tiers, both REVIEW-GATED. Nothing here publishes; a human approves each
- * proposal in the "Venue quality" inbox queue, and `_apply_review_value`'s
- * `venue_cover` arm puts the photo first in `venues.images` and links the asset
- * that carries its credit.
+ * Two tiers. Website proposals are REVIEW-GATED: a human approves each in the
+ * "Venue quality" inbox queue. Commons proposals are applied at once through
+ * `auto_apply_media_review` (same apply path, reviewer_id NULL). Either way
+ * `_apply_review_value`'s `venue_cover` arm puts the photo first in
+ * `venues.images` and links the asset that carries its credit.
  *
  *   commons  Wikimedia files geotagged within 150 m of the venue whose own
  *            title or description names it. Free licence, credited.
@@ -60,7 +61,7 @@ interface Venue extends VenueRow {
 interface RowResult {
   slug: string | null
   tier: Tier
-  decision: 'queued' | 'refused' | 'skipped' | 'error'
+  decision: 'queued' | 'applied' | 'refused' | 'skipped' | 'error'
   why: string
   url?: string
 }
@@ -299,7 +300,7 @@ Deno.serve(async (req) => {
         continue
       }
 
-      const { error: qErr } = await supabase.from('entity_review_queue').insert({
+      const { data: qRow, error: qErr } = await supabase.from('entity_review_queue').insert({
         entity_type: 'venue',
         entity_id: v.id,
         field: 'cover_photo',
@@ -314,15 +315,26 @@ Deno.serve(async (req) => {
           source_ref: c.sourceRef,
           why: verdict.why,
         },
-        confidence: 0.6,
+        confidence: tier === 'commons' ? 0.9 : 0.6,
         model: `venue-imagery:${tier}`,
         status: 'open',
-      })
+      }).select('id').single()
       if (qErr) {
         const dup = qErr.message.includes('duplicate key')
         results.push({ slug: v.slug, tier, decision: dup ? 'skipped' : 'error', why: dup ? 'already_queued' : qErr.message.slice(0, 160) })
         if (!dup) errors++
         continue
+      }
+      // A Commons file is licensed, near the venue, names it, and shows no
+      // people: it is applied without waiting for a reviewer.
+      if (tier === 'commons' && qRow?.id) {
+        const { data: applied, error: aErr } = await supabase.rpc('auto_apply_media_review', { p_id: qRow.id })
+        if (!aErr && applied?.applied) {
+          results.push({ slug: v.slug, tier, decision: 'applied', why: verdict.why, url: mirrored.url })
+          queued++
+          continue
+        }
+        if (aErr) console.warn('[venue-imagery] auto apply failed', v.slug, aErr.message)
       }
       results.push({ slug: v.slug, tier, decision: 'queued', why: verdict.why, url: mirrored.url })
       queued++

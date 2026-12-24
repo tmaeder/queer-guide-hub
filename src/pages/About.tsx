@@ -424,6 +424,16 @@ export default function About() {
       licence: 'CC BY 4.0',
     },
     {
+      key: 'overture',
+      name: 'Overture Maps & OpenAddresses',
+      href: 'https://docs.overturemaps.org/attribution/',
+      used: t(
+        'about.sources.overture',
+        'Verified street address points fill missing coordinates and postal codes. Original datasets, source licenses and release identifiers are preserved with each correction.',
+      ),
+      licence: 'CC BY 4.0 · CC BY 3.0 · CC0 · PDDL (by source)',
+    },
+    {
       key: 'worldbank',
       name: 'World Bank Open Data',
       href: 'https://data.worldbank.org/',
