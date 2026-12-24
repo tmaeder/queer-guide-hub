@@ -172,7 +172,11 @@ export function showsPeople(candidateText: string): boolean {
 
 /** True when the candidate's text reads as explicit sexual activity. */
 export function classifyExplicit(candidateText: string): boolean {
-  const hay = candidateText.toLowerCase()
+  // "Sex work" names a labour-rights subject, not sexual activity: the red
+  // umbrella of the sex workers' rights movement read as explicit only because
+  // `sex` matched as a substring. Only that phrase is removed; every other use
+  // of `sex` still counts.
+  const hay = candidateText.toLowerCase().replace(/\bsex[\s-]?work(?:ers?|ing)?\b/g, ' ')
   return EXPLICIT_LEXICON.some((w) => hay.includes(w))
 }
 

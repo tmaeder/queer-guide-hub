@@ -419,3 +419,10 @@ Deno.test('envato: only through curation, then gated like any adult Commons file
   assertEquals(v.decision, 'review')
   assertEquals((v as { explicit: boolean }).explicit, true)
 })
+
+Deno.test('classifyExplicit: "sex work" is a rights subject, other uses of sex still count', () => {
+  assertEquals(classifyExplicit('A red umbrella, the symbol of the sex workers\u2019 rights movement.'), false)
+  assertEquals(classifyExplicit('Sex-work outreach leaflets'), false)
+  assertEquals(classifyExplicit('sex work and sex toys'), true)
+  assertEquals(classifyExplicit('Sex_shop_window.jpg'), true)
+})

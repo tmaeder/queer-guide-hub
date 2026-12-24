@@ -429,10 +429,20 @@ export default function TagDetail() {
     return names.some((n) => safeMode.isAdultCategory(n));
   }, [tag, safeMode]);
 
-  // Contextual section photography can accompany instructional diagrams.
-  // Other terms retain the existing published-photo visibility rules.
-  const articlePhoto = sexRelationshipArticlePhoto(tag?.slug ?? '');
-  const topicMedia = knowledgeTopicMediaForSlug(tag?.slug ?? '');
+  // A term's own published photo wins over the shared topic photo and the
+  // section article photo: it was chosen for this term, they for a family of
+  // terms. Without this the static media hid the term's own image entirely.
+  const ownPhotoVisible =
+    Boolean(tag) &&
+    shouldShowTagFigure({
+      imageUrl: tag!.image_url,
+      imageExplicit: tag!.image_explicit,
+      pageAlreadyGated: isAdult,
+      safeMode: safeMode.enabled,
+      hasFigure: figures.length > 0,
+    });
+  const articlePhoto = ownPhotoVisible ? null : sexRelationshipArticlePhoto(tag?.slug ?? '');
+  const topicMedia = ownPhotoVisible ? undefined : knowledgeTopicMediaForSlug(tag?.slug ?? '');
   const hasArticleMedia = Boolean(topicMedia || articlePhoto);
   const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
   const primaryCategory =
@@ -441,7 +451,7 @@ export default function TagDetail() {
   // health and drug terms it reads as a claim about the term (green leaves on
   // PrEP, a glass of water on ketamine), so those pages show no photo unless
   // the term has its own.
-  const categoryPhoto = showsCategoryPhotoOnTerm(primaryCategory?.slug, isAdult)
+  const categoryPhoto = !ownPhotoVisible && showsCategoryPhotoOnTerm(primaryCategory?.slug, isAdult)
     ? (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
       KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture']
     : null;
