@@ -317,11 +317,22 @@ Deno.serve(async (req) => {
     let queued = 0
     let refused = 0
     let errors = 0
-    for (const pick of picks as Array<{ slug?: string; file?: string; alt?: string }>) {
+    for (const pick of picks as Array<{
+      slug?: string
+      file?: string
+      alt?: string
+      source?: string
+      item_uuid?: string
+      author?: string
+      license_id?: string
+      image_base64?: string
+      content_type?: string
+    }>) {
       const slug = String(pick.slug ?? '')
       const file = String(pick.file ?? '')
       const alt = String(pick.alt ?? '').trim()
-      if (!slug || !file.startsWith('File:') || alt.length < 8) {
+      const isEnvato = pick.source === 'envato'
+      if (!slug || alt.length < 8 || (isEnvato ? !pick.item_uuid || !pick.image_base64 || !pick.author : !file.startsWith('File:'))) {
         results.push({ slug, tier: 'curated', decision: 'refused', why: 'bad_pick' })
         refused++
         continue
@@ -336,6 +347,51 @@ Deno.serve(async (req) => {
           .maybeSingle()
         if (!tag) {
           results.push({ slug, tier: 'curated', decision: 'skipped', why: 'not_active_or_has_image' })
+          continue
+        }
+        if (isEnvato) {
+          // Envato's licensed-download link expires in minutes, so the operator
+          // passes the licensed file's BYTES, not a URL. Mirrored first because
+          // the review row must point at our copy, never at Envato's.
+          const type = String(pick.content_type ?? 'image/jpeg').toLowerCase()
+          const bytes = Uint8Array.from(atob(String(pick.image_base64)), (ch) => ch.charCodeAt(0))
+          if (!ALLOWED_TYPES.has(type) || bytes.byteLength < 1000 || bytes.byteLength > MAX_BYTES) {
+            results.push({ slug, tier: 'curated', decision: 'refused', why: `bad_envato_file:${type}:${bytes.byteLength}` })
+            refused++
+            continue
+          }
+          const candidate: TagImageCandidate = {
+            url: 'https://pending-mirror.invalid/',
+            source: 'envato',
+            sourceRef: `envato:${pick.item_uuid}${pick.license_id ? `#license:${pick.license_id}` : ''}`,
+            text: alt,
+            license: 'Envato Elements License',
+            attribution: `${pick.author} / Envato Elements`,
+          }
+          const verdict = tagImageVerdict(tag as TagRow, candidate, [], true)
+          if (verdict.decision === 'refuse') {
+            results.push({ slug, tier: 'curated', decision: 'refused', why: verdict.why })
+            refused++
+            continue
+          }
+          if (dryRun) {
+            results.push({ slug, tier: 'curated', decision: 'queued', why: `dry_run:${verdict.why}` })
+            queued++
+            continue
+          }
+          const mirroredUrl = await mirrorImageToR2(bytes, type, 'tag-images')
+          if (!mirroredUrl) {
+            results.push({ slug, tier: 'curated', decision: 'error', why: 'mirror_failed' })
+            errors++
+            continue
+          }
+          candidate.url = mirroredUrl
+          const outcome = await mirrorAndQueue(
+            supabase, tag as TagRow, 'curated', candidate, verdict, results, alt,
+            { url: mirroredUrl, bytes: bytes.byteLength },
+          )
+          if (outcome === 'queued') queued++
+          else if (outcome === 'error') errors++
           continue
         }
         const info = await commonsFileInfo(file)
@@ -617,8 +673,9 @@ async function mirrorAndQueue(
   verdict: Extract<TagImageVerdict, { decision: 'review' }>,
   results: RowResult[],
   altOverride?: string,
+  premirrored?: { url: string; bytes: number },
 ): Promise<'queued' | 'skipped' | 'error'> {
-  const mirrored = await mirror(candidate.url)
+  const mirrored = premirrored ?? (await mirror(candidate.url))
   if (!mirrored) {
     // Deliberately NOT a miss. A mirror failure is about transport, not
     // about whether the tag has a picture, and stamping it would write the

@@ -30,7 +30,7 @@
  */
 
 /** Sources that may illustrate a glossary entry, mirroring the DB vocabulary. */
-export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash'
+export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash' | 'envato'
 /**
  * Non-photographic Commons files. Narrower than queer-imagery-backfill's copy
  * on purpose: that one rejects `flag_of` and `.svg` because a milestone wants a
@@ -258,6 +258,14 @@ export function tagImageVerdict(
   }
   if (!candidate.attribution || candidate.attribution.trim() === '') {
     return { decision: 'refuse', why: 'no_attribution' }
+  }
+  // Envato Elements, like Pexels and Unsplash, bars showing an identifiable
+  // person beside a sensitive subject. Its catalogue is full of object-only
+  // flat lays that suit adult terms, but nothing in the file metadata proves a
+  // picture has no people in it -- so an Envato file is accepted ONLY from the
+  // curated tier, where a person has looked at it.
+  if (candidate.source === 'envato' && !curated) {
+    return { decision: 'refuse', why: 'envato_requires_curation' }
   }
   if (!sourceAllowedForTag(candidate.source, tag)) {
     return { decision: 'refuse', why: `stock_on_adult:${candidate.source}` }

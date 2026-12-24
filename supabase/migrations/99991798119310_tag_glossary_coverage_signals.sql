@@ -34,6 +34,16 @@
 --    on the next migration that runs this, and a link someone already fixed is
 --    left alone.
 
+-- 4. Envato Elements becomes an image source. Its licence, like Pexels' and
+--    Unsplash's, bars showing an identifiable person beside a sensitive
+--    subject, so it is NOT added to the stock-on-adult refusal -- the catalogue
+--    is full of object-only flat lays that suit adult terms -- and is accepted
+--    instead ONLY through tag-imagery's curated tier, where a person has looked
+--    at the picture (tag-image-guard.ts refuses an uncurated Envato file).
+--    tag_image_signals().unknown_source carried its own copy of the vocabulary
+--    and had already drifted: it lacked 'editorial', which the contract
+--    accepts. Both copies are patched to the same list here.
+
 set local lock_timeout = '5s';
 
 do $$
@@ -50,6 +60,30 @@ begin
     raise exception 'tag_image_signals anchor (legacy_tag_links) not found exactly once';
   else
     execute replace(v_src, v_from, v_to);
+  end if;
+end $$;
+
+do $$
+declare
+  v_src text;
+  v_from text;
+begin
+  if position('''envato''' in regexp_replace(pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
+    v_src := pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure);
+    v_from := $q$('wikidata:p18', 'wikimedia', 'pexels', 'unsplash', 'editorial')$q$;
+    if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
+      raise exception 'enforce_tag_image_contract source-list anchor not found exactly once';
+    end if;
+    execute replace(v_src, v_from, $q$('wikidata:p18', 'wikimedia', 'pexels', 'unsplash', 'editorial', 'envato')$q$);
+  end if;
+
+  if position('''envato''' in regexp_replace(pg_get_functiondef('public.tag_image_signals()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
+    v_src := pg_get_functiondef('public.tag_image_signals()'::regprocedure);
+    v_from := $q$('wikidata:p18', 'wikimedia', 'pexels', 'unsplash')$q$;
+    if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
+      raise exception 'tag_image_signals source-list anchor not found exactly once';
+    end if;
+    execute replace(v_src, v_from, $q$('wikidata:p18', 'wikimedia', 'pexels', 'unsplash', 'editorial', 'envato')$q$);
   end if;
 end $$;
 
@@ -115,6 +149,10 @@ begin
                join public.unified_tags m on m.id = t.merged_into_id and m.status = 'active'
               where t.status = 'merged') then
     raise exception 'P5 failed: a kink_item still links to a merged tag with an active target';
+  end if;
+  if position('''envato''' in regexp_replace(pg_get_functiondef('public.enforce_tag_image_contract()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('''envato''' in regexp_replace(pg_get_functiondef('public.tag_image_signals()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
+    raise exception 'P6 failed: envato is not in both copies of the image-source vocabulary';
   end if;
   if l->>'legacy_tag_links' is null then
     raise exception 'P4 failed: tag_image_signals lost legacy_tag_links';

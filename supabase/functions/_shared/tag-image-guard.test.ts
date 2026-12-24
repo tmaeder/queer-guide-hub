@@ -403,3 +403,19 @@ Deno.test('curated: skips corroboration only, still queues, still refuses on lic
   assertEquals(tagImageVerdict(adult, clamps, [], true).decision, 'review')
   assertEquals((tagImageVerdict(adult, clamps, [], true) as { explicit: boolean }).explicit, true)
 })
+
+Deno.test('envato: only through curation, then gated like any adult Commons file', () => {
+  const adult = { slug: 'paddling', name: 'Paddling', category: 'Practices & Play', is_adult: true }
+  const paddles = licensed({
+    url: 'https://img.queer.guide/tag-images/x.jpg',
+    source: 'envato',
+    sourceRef: 'envato:92c8b71a-0b3e-4023-a0e1-b8dee4c4f122',
+    text: 'Leather spanking paddles on a yellow surface',
+    license: 'Envato Elements License',
+    attribution: 'nikolast1 / Envato Elements',
+  })
+  assertEquals(tagImageVerdict(adult, paddles), { decision: 'refuse', why: 'envato_requires_curation' })
+  const v = tagImageVerdict(adult, paddles, [], true)
+  assertEquals(v.decision, 'review')
+  assertEquals((v as { explicit: boolean }).explicit, true)
+})
