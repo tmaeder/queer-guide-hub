@@ -1,23 +1,7 @@
-import {
-  createContext,
-  lazy,
-  Suspense,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { CallSessionContext } from '@/hooks/useCallSession';
 
-const CallPanel = lazy(() => import('@/components/calls/CallPanel'));
-
-interface CallSession {
-  /** Opens the floating call panel with a RealtimeKit token from call-join. */
-  startCall: (token: string) => void;
-  inCall: boolean;
-}
-
-const CallSessionContext = createContext<CallSession | null>(null);
+const CallPanel = lazy(() => import('./CallPanel'));
 
 /**
  * Holds the active video call above the routes, like the audio mini-bar, so a
@@ -38,10 +22,4 @@ export function CallSessionProvider({ children }: { children: ReactNode }) {
       )}
     </CallSessionContext.Provider>
   );
-}
-
-export function useCallSession(): CallSession {
-  const ctx = useContext(CallSessionContext);
-  if (!ctx) throw new Error('useCallSession must be used inside CallSessionProvider');
-  return ctx;
 }

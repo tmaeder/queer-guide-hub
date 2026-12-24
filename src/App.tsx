@@ -6,7 +6,7 @@ import { BreadcrumbProvider } from '@/contexts/BreadcrumbContext';
 import { PageEntityProvider } from '@/contexts/PageEntityContext';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import { AudioPlayerProvider } from '@/hooks/useAudioPlayer';
-import { CallSessionProvider } from '@/hooks/useCallSession';
+import { CallSessionProvider } from '@/components/calls/CallSessionProvider';
 import { ScrollManager } from '@/components/routing/ScrollManager';
 import { AppRoutes } from './routes';
 import { ExternalNavigationNotice } from '@/components/routing/ExternalNavigationNotice';
