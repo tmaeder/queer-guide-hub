@@ -164,12 +164,15 @@ declare
   ];
   i int;
   v_src text;
+  v_code text;
   v_n int;
 begin
   for i in 1 .. array_length(patches, 1) loop
+    -- Count anchors in comment-stripped code; patch the real definition.
     v_src := pg_get_functiondef(patches[i][1]::regprocedure);
-    v_n := (length(v_src) - length(replace(v_src, patches[i][2], ''))) / length(patches[i][2]);
-    if v_n = 0 and position(patches[i][3] in v_src) > 0 then
+    v_code := regexp_replace(pg_get_functiondef(patches[i][1]::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+    v_n := (length(v_code) - length(replace(v_code, patches[i][2], ''))) / length(patches[i][2]);
+    if v_n = 0 and position(patches[i][3] in v_code) > 0 then
       continue; -- already applied
     end if;
     if v_n <> 1 then
@@ -230,12 +233,12 @@ begin
                 and column_name = 'interests' and grantee = 'authenticated') then
     raise exception 'authenticated still holds a privilege on profiles.interests';
   end if;
-  if position('not it.is_private' in pg_get_functiondef('api_private.get_member_interests(uuid)'::regprocedure)) = 0
-     or position('not it.is_private' in pg_get_functiondef('api_private.compute_compatibility(uuid,uuid)'::regprocedure)) = 0
-     or position('not it.is_private' in pg_get_functiondef('api_private.shared_interests_with(uuid[])'::regprocedure)) = 0
-     or position('it.is_private' in pg_get_functiondef('api_private.similar_members(integer)'::regprocedure)) = 0
-     or position('shared_interest_slugs' in pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure)) = 0
-     or position('public.user_interests' in pg_get_functiondef('dating_private.rank_pair(uuid,uuid)'::regprocedure)) > 0 then
+  if position('not it.is_private' in regexp_replace(pg_get_functiondef('api_private.get_member_interests(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('not it.is_private' in regexp_replace(pg_get_functiondef('api_private.compute_compatibility(uuid,uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('not it.is_private' in regexp_replace(pg_get_functiondef('api_private.shared_interests_with(uuid[])'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('it.is_private' in regexp_replace(pg_get_functiondef('api_private.similar_members(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('shared_interest_slugs' in regexp_replace(pg_get_functiondef('api_private.get_public_profile_safe(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
+     or position('public.user_interests' in regexp_replace(pg_get_functiondef('dating_private.rank_pair(uuid,uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'a people-facing reader still sees private picks';
   end if;
 end $$;
