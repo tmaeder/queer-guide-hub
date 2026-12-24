@@ -252,14 +252,7 @@ export function KinkResults({
     description: roleBlurb(a.key),
     href: ARCHETYPE_META[a.key] ? `/tags/${ARCHETYPE_META[a.key].tag}` : undefined,
   }));
-  const series: {
-    name: string;
-    values: number[];
-    className: string;
-    dotClassName: string;
-    dashed?: boolean;
-    dotsByAxis?: boolean;
-  }[] = peerMode
+  const series = peerMode
     ? [
         {
           name,
