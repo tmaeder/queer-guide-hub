@@ -33,6 +33,19 @@ for (const width of [1440, 390, 320]) {
 
       const destinations = footer.locator('.footer-destination');
       await expect(destinations).toHaveCount(7);
+      if (width < 768) {
+        // Phones: the dock's Browse sheet owns the sections, so the footer
+        // drops its destination row and keeps safety and settings.
+        for (const link of await destinations.all()) await expect(link).toBeHidden();
+        for (const name of ['Report', 'Crisis support', 'Privacy']) {
+          await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
+        }
+        await expect(footer.getByRole('combobox', { name: 'Select language' })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+        return;
+      }
       for (const link of await destinations.all()) {
         await link.click({ trial: true });
         const contrast = await link.locator('.footer-destination-icon').evaluate((badge) => {
@@ -48,7 +61,10 @@ for (const width of [1440, 390, 320]) {
             return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
           };
           let surface: Element | null = badge;
-          while (surface && /rgba\(.*,\s*0\)|transparent/.test(getComputedStyle(surface).backgroundColor)) {
+          while (
+            surface &&
+            /rgba\(.*,\s*0\)|transparent/.test(getComputedStyle(surface).backgroundColor)
+          ) {
             surface = surface.parentElement;
           }
           const ground = luminance(getComputedStyle(surface ?? document.body).backgroundColor);

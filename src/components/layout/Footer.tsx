@@ -42,6 +42,12 @@ const REPORT_HREF = '/submit/feedback?category=safety';
 const footerLink =
   'inline-flex min-h-11 min-w-11 items-center text-13 md:min-w-0 no-underline underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current';
 
+const safetyLink = cn(footerLink, 'text-15 font-bold md:text-13 md:font-normal');
+const secondaryLink = cn(
+  footerLink,
+  'text-muted-foreground hover:text-foreground md:text-background/75 md:hover:text-background',
+);
+
 export interface FooterProps {
   variant?: 'full' | 'compact';
 }
@@ -90,18 +96,18 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
           route's first render. Without IntersectionObserver it mounts at once. */}
       <DeferredSection
         rootMargin="0px"
-        fallback={<div aria-hidden="true" className="h-96 md:h-48" />}
+        fallback={<div aria-hidden="true" className="h-60 md:h-48" />}
       >
+        {/* Phones: a quiet paper card without the destination row. The dock and
+            its Browse sheet already carry every section there, and a second ink
+            island right above the ink dock read as a duplicate menu. */}
         <div
           className={cn(
-            'island-capped rounded-panel bg-foreground py-2 text-background md:py-4',
+            'island-capped rounded-panel bg-card py-2 text-foreground md:bg-foreground md:py-4 md:text-background',
             PAGE_GUTTER,
           )}
         >
-          <nav
-            aria-label="Footer navigation"
-            className="grid grid-cols-2 gap-x-4 gap-y-0 md:flex md:flex-wrap md:gap-x-6"
-          >
+          <nav aria-label="Footer navigation" className="hidden md:flex md:flex-wrap md:gap-x-6">
             {[...INTENT_NAV, ...FOOTER_ONLY_DESTINATIONS].map((intent) => (
               <LocalizedLink
                 key={intent.to}
@@ -110,7 +116,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
                 aria-current={isIntentActive(intent, localePath) ? 'page' : undefined}
                 className={cn(
                   footerLink,
-                  'footer-destination gap-2.5 text-15 font-bold leading-snug text-background md:gap-4 md:text-title aria-[current=page]:underline',
+                  'footer-destination gap-4 font-bold leading-snug text-background md:text-title aria-[current=page]:underline',
                 )}
               >
                 <span
@@ -123,13 +129,16 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               </LocalizedLink>
             ))}
           </nav>
-          <div className="mt-2 flex flex-wrap items-start gap-x-2 md:gap-x-6">
-            <LocalizedLink to={REPORT_HREF} className={footerLink}>
-              {t('footer.report', 'Report')}
-            </LocalizedLink>
-            <LocalizedLink to="/help" className={footerLink}>
-              {t('footer.crisisSupport', 'Crisis support')}
-            </LocalizedLink>
+          <div className="flex flex-wrap items-start gap-x-4 md:mt-2 md:gap-x-6">
+            {/* Safety leads on phones, on its own line. */}
+            <div className="flex basis-full flex-wrap gap-x-6 md:contents">
+              <LocalizedLink to={REPORT_HREF} className={safetyLink}>
+                {t('footer.report', 'Report')}
+              </LocalizedLink>
+              <LocalizedLink to="/help" className={safetyLink}>
+                {t('footer.crisisSupport', 'Crisis support')}
+              </LocalizedLink>
+            </div>
             <LocalizedLink to="/privacy" className={footerLink}>
               {t('footer.privacy', 'Privacy')}
             </LocalizedLink>
@@ -139,13 +148,16 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COOKIE_PREFERENCES_EVENT))}
-              className={cn(footerLink, 'text-start text-background')}
+              className={cn(footerLink, 'text-start text-foreground md:text-background')}
             >
               {t('footer.cookiePreferences', 'Cookie preferences')}
             </button>
             <details className="group min-w-0 max-w-full open:basis-full">
               <summary
-                className={cn(footerLink, 'flex w-fit cursor-pointer gap-2 text-background/75')}
+                className={cn(
+                  footerLink,
+                  'flex w-fit cursor-pointer gap-2 text-muted-foreground md:text-background/75',
+                )}
               >
                 {t('footer.siteInformation', 'Site information')}
                 <ChevronDown aria-hidden className="shrink-0 group-open:rotate-180" />
@@ -161,21 +173,18 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
                       key={link.href}
                       to={link.href}
                       aria-current={localePath === link.href ? 'page' : undefined}
-                      className={cn(footerLink, 'text-background/75 hover:text-background')}
+                      className={secondaryLink}
                     >
                       {t(link.labelKey, link.fallback)}
                     </LocalizedLink>
                   ))}
-                <a
-                  href="/docs"
-                  className={cn(footerLink, 'text-background/75 hover:text-background')}
-                >
+                <a href="/docs" className={secondaryLink}>
                   {t('footer.apiDocs', 'API & agents')}
                 </a>
                 <LocalizedLink
                   to="/technical"
                   aria-current={localePath === '/technical' ? 'page' : undefined}
-                  className={cn(footerLink, 'text-background/75 hover:text-background')}
+                  className={secondaryLink}
                 >
                   {t('footer.technical', 'Technical pages')}
                 </LocalizedLink>
@@ -183,13 +192,17 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             </details>
           </div>
           <div className="flex flex-col gap-0 md:mt-2 md:flex-row md:items-center md:justify-between md:gap-x-8">
-            <div className="flex flex-wrap items-center gap-0 sm:gap-2 [&_button]:!px-1 sm:[&_button]:!px-2 [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:text-background [&_button:hover]:underline">
+            <div className="flex flex-wrap items-center gap-0 sm:gap-2 [&_button]:!px-1 sm:[&_button]:!px-2 [&_button]:min-h-11 [&_button]:min-w-11 md:[&_button]:text-background [&_button:hover]:underline">
               <LanguageSwitcher />
               <CurrencySelector />
               <ThemeToggle />
               <AdultContentToggle />
             </div>
-            <LocalizedLink to="/" className={cn(footerLink, 'text-background hover:no-underline')}>
+            {/* The sticky header already shows the wordmark on phones. */}
+            <LocalizedLink
+              to="/"
+              className={cn(footerLink, 'hidden text-background hover:no-underline md:inline-flex')}
+            >
               <Wordmark className="text-title text-background" />
             </LocalizedLink>
           </div>
