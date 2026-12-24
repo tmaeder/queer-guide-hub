@@ -4,20 +4,25 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, Maximize2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const CallRoom = lazy(() => import('./CallRoom'));
 
 /**
  * The call as a floating panel, not a modal: the page underneath (the
  * conversation, the group, the trip) stays usable, so people talk in the
- * normal chat instead of a separate in-call chat. Small by default, docked
- * top-right on phones (clear of the chat composer) and bottom-right on wider
- * screens; one button expands it. Leaving happens through the call's own
- * Leave button.
+ * normal chat instead of a separate in-call chat. Leaving happens through the
+ * call's own Leave button.
+ *
+ * Phones start full screen, like any phone call, and minimise to a
+ * full-width strip at the top (over the site header, not the chat), which
+ * leaves the conversation and its composer usable. Wider screens start as a
+ * small panel bottom-right and expand to nearly full screen.
  */
 export default function CallPanel({ token, onEnd }: { token: string; onEnd: () => void }) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
+  const isMobile = useIsMobile();
+  const [expanded, setExpanded] = useState(isMobile);
   const label = expanded
     ? t('calls.shrink', 'Make the call smaller')
     : t('calls.expand', 'Make the call bigger');
@@ -26,10 +31,14 @@ export default function CallPanel({ token, onEnd }: { token: string; onEnd: () =
     <section
       aria-label={t('calls.title', 'Video call')}
       className={cn(
-        'fixed z-50 flex flex-col overflow-hidden rounded-panel bg-card shadow-soft-lg',
-        expanded
-          ? 'inset-2 sm:inset-6'
-          : 'right-2 top-16 h-[42dvh] w-[min(22rem,calc(100vw-1rem))] md:bottom-4 md:right-4 md:top-auto md:h-96 md:w-[28rem]',
+        'fixed z-50 flex flex-col overflow-hidden bg-card shadow-soft-lg',
+        isMobile
+          ? expanded
+            ? 'inset-0 pb-[env(safe-area-inset-bottom)] pt-[var(--safe-top)]'
+            : 'inset-x-0 top-0 h-[calc(40dvh+var(--safe-top))] rounded-b-panel pt-[var(--safe-top)]'
+          : expanded
+            ? 'inset-6 rounded-panel'
+            : 'bottom-4 right-4 h-96 w-[28rem] rounded-panel',
       )}
     >
       <div className="flex items-center justify-end px-2 pt-1">
@@ -37,7 +46,7 @@ export default function CallPanel({ token, onEnd }: { token: string; onEnd: () =
           variant="ghost"
           size="sm"
           className="rounded-element p-0"
-          style={{ height: 32, width: 32 }}
+          style={{ height: 44, width: 44 }}
           onClick={() => setExpanded((v) => !v)}
           aria-label={label}
           title={label}
