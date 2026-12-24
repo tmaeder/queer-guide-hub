@@ -1,5 +1,5 @@
 import { AdultContentToggle } from '@/components/age-gate/AdultContentToggle';
-import { ChevronDown } from '@/components/icons';
+import { ChevronDown, Flag, LifeBuoy } from '@/components/icons';
 import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
@@ -42,7 +42,11 @@ const REPORT_HREF = '/submit/feedback?category=safety';
 const footerLink =
   'inline-flex min-h-11 min-w-11 items-center text-13 md:min-w-0 no-underline underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current';
 
-const safetyLink = cn(footerLink, 'text-15 font-bold md:text-13 md:font-normal');
+// Two equal buttons on phones, plain links in the row from md up.
+const safetyLink = cn(
+  footerLink,
+  'justify-center gap-2 rounded-element bg-muted px-2 text-center text-15 font-bold leading-tight md:justify-start md:rounded-none md:bg-transparent md:px-0 md:text-13 md:font-normal',
+);
 const secondaryLink = cn(
   footerLink,
   'text-muted-foreground hover:text-foreground md:text-background/75 md:hover:text-background',
@@ -96,14 +100,14 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
           route's first render. Without IntersectionObserver it mounts at once. */}
       <DeferredSection
         rootMargin="0px"
-        fallback={<div aria-hidden="true" className="h-60 md:h-48" />}
+        fallback={<div aria-hidden="true" className="h-52 md:h-48" />}
       >
         {/* Phones: a quiet paper card without the destination row. The dock and
             its Browse sheet already carry every section there, and a second ink
             island right above the ink dock read as a duplicate menu. */}
         <div
           className={cn(
-            'island-capped rounded-panel bg-card py-2 text-foreground md:bg-foreground md:py-4 md:text-background',
+            'island-capped rounded-panel bg-card pb-1 pt-4 text-foreground md:bg-foreground md:pb-4 md:pt-4 md:text-background',
             PAGE_GUTTER,
           )}
         >
@@ -130,12 +134,22 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             ))}
           </nav>
           <div className="flex flex-wrap items-start gap-x-4 md:mt-2 md:gap-x-6">
-            {/* Safety leads on phones, on its own line. */}
-            <div className="flex basis-full flex-wrap gap-x-6 md:contents">
+            {/* Safety leads on phones, as two buttons. */}
+            <div className="mb-1 grid basis-full grid-cols-2 gap-2 md:contents">
               <LocalizedLink to={REPORT_HREF} className={safetyLink}>
+                <Flag
+                  size={16}
+                  aria-hidden="true"
+                  className="shrink-0 max-[359px]:hidden md:hidden"
+                />
                 {t('footer.report', 'Report')}
               </LocalizedLink>
               <LocalizedLink to="/help" className={safetyLink}>
+                <LifeBuoy
+                  size={16}
+                  aria-hidden="true"
+                  className="shrink-0 max-[359px]:hidden md:hidden"
+                />
                 {t('footer.crisisSupport', 'Crisis support')}
               </LocalizedLink>
             </div>
@@ -156,10 +170,13 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
               <summary
                 className={cn(
                   footerLink,
-                  'flex w-fit cursor-pointer gap-2 text-muted-foreground md:text-background/75',
+                  'flex w-fit cursor-pointer gap-1 md:gap-2 text-muted-foreground md:text-background/75',
                 )}
               >
-                {t('footer.siteInformation', 'Site information')}
+                <span className="md:hidden">{t('common.more', 'More')}</span>
+                <span className="hidden md:inline">
+                  {t('footer.siteInformation', 'Site information')}
+                </span>
                 <ChevronDown aria-hidden className="shrink-0 group-open:rotate-180" />
               </summary>
               <nav
@@ -192,7 +209,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
             </details>
           </div>
           <div className="flex flex-col gap-0 md:mt-2 md:flex-row md:items-center md:justify-between md:gap-x-8">
-            <div className="flex flex-wrap items-center gap-0 sm:gap-2 [&_button]:!px-1 sm:[&_button]:!px-2 [&_button]:min-h-11 [&_button]:min-w-11 md:[&_button]:text-background [&_button:hover]:underline">
+            <div className="-mx-1 flex flex-wrap items-center justify-between sm:justify-start sm:gap-2 [&_button]:!px-1 sm:[&_button]:!px-2 [&_button]:min-h-11 [&_button]:min-w-11 md:[&_button]:text-background [&_button:hover]:underline">
               <LanguageSwitcher />
               <CurrencySelector />
               <ThemeToggle />
@@ -209,7 +226,7 @@ export function Footer({ variant = 'full' }: FooterProps = {}) {
         </div>
         {/* Copyright sits on the page ground, below the ink island, at the
             island's own inset so it lines up with the text inside it. */}
-        <p className={cn('island-capped py-4 text-2xs text-muted-foreground', PAGE_GUTTER)}>
+        <p className={cn('island-capped py-2 text-2xs md:py-4 text-muted-foreground', PAGE_GUTTER)}>
           &copy; {currentYear} Queer Guide
         </p>
       </DeferredSection>
