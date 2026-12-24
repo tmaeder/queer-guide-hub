@@ -36,6 +36,8 @@ import {
 const RATING_LABEL = Object.fromEntries(RATING_META.map((m) => [m.value, m.label]));
 const ME_POLY = 'fill-foreground/15 stroke-foreground';
 const THEM_POLY = 'fill-track-pink/30 stroke-track-ring';
+/** Own view: one shape, so it can carry the accent. */
+const SOLO_POLY = 'fill-track-pink/25 stroke-track-ring';
 const TOP_ROLES = 8;
 /** Below this many answered items the results are labelled early. */
 const EARLY_RESULTS = 30;
@@ -270,8 +272,9 @@ export function KinkResults({
         {
           name: meLabel,
           values: axes.map((a) => roles.get(a.key) ?? 0),
-          className: ME_POLY,
+          className: SOLO_POLY,
           dotClassName: 'fill-foreground',
+          dotsByAxis: true,
         },
       ];
 
@@ -416,7 +419,7 @@ export function KinkResults({
 
       <div className="flex flex-col items-center gap-2">
         <KinkRadar axes={axes} series={series} selected={hoverRole} onSelect={setHoverRole} />
-        <ul className="flex flex-wrap justify-center gap-4 text-13">
+        <ul className="mt-6 flex flex-wrap justify-center gap-4 text-13 sm:mt-0">
           {series.map((s) => (
             <li key={s.name} className="flex items-center gap-1.5">
               <svg width="20" height="10" aria-hidden="true">
