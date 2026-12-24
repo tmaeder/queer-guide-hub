@@ -136,6 +136,19 @@ describe('Footer', () => {
     }
   });
 
+  // jsdom applies no Tailwind, so the breakpoint contract is asserted on the
+  // class; e2e/footer-icons.spec.ts checks the rendered result.
+  it('leaves the section links to the dock on phones', () => {
+    renderFooter();
+    expect(screen.getByRole('navigation', { name: 'Footer navigation' })).toHaveClass(
+      'hidden',
+      'md:flex',
+    );
+    for (const name of ['Report', 'Crisis support']) {
+      expect(screen.getByRole('link', { name }).closest('.hidden')).toBeNull();
+    }
+  });
+
   it('lists Support in the footer row only, after the header intents', () => {
     renderFooter();
     const nav = screen.getByRole('navigation', { name: 'Footer navigation' });
