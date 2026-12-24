@@ -271,7 +271,7 @@ describe('AvatarChooser photo editor', () => {
     expect(screen.queryByRole('button', { name: 'Center on face' })).not.toBeInTheDocument();
   });
 
-  it('zooms with the minus and plus buttons within 1 to 4', async () => {
+  it('zooms with the minus and plus buttons within 1 to 6', async () => {
     await choosePhoto();
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
@@ -560,5 +560,14 @@ describe('editing the current profile photo', () => {
     expect(requestSignal?.aborted).toBe(true);
     await waitFor(() => expect(URL.createObjectURL).not.toHaveBeenCalled());
     expect(toast).not.toHaveBeenCalled();
+  });
+});
+
+// The cropper's runtime <style> injection is blocked by the site CSP; without
+// its stylesheet the crop area is unpositioned, unmasked and drags badly.
+describe('cropper stylesheet', () => {
+  it('bundles react-easy-crop.css and turns off runtime injection', () => {
+    expect(SRC).toMatch(/^import 'react-easy-crop\/react-easy-crop\.css';$/m);
+    expect(SRC).toMatch(/^\s+disableAutomaticStylesInjection$/m);
   });
 });

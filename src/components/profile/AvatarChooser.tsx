@@ -3,6 +3,9 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
+// Bundled, not injected: the library's runtime <style> tag is blocked by the
+// site CSP, which left the cropper unpositioned with no mask or touch handling.
+import 'react-easy-crop/react-easy-crop.css';
 import { BigHead } from '@bigheads/core';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +47,9 @@ import { CropPreview } from '@/components/profile/CropPreview';
 import { cn } from '@/lib/utils';
 import { tagAvatarUrl } from '@/lib/avatarLabels';
 import { toR2ImageUrl } from '@/utils/imageHost';
+
+/** Enough to frame one face in a group photo. */
+const MAX_ZOOM = 6;
 
 const RESOLVE_ENDPOINT = 'https://img.queer.guide/avatar/resolve';
 
@@ -291,7 +297,7 @@ export function AvatarChooser({
   const zoomBy = (delta: number) => {
     touchCrop();
     setCropPixels(null);
-    setZoom((value) => Math.min(4, Math.max(1, Math.round((value + delta) * 20) / 20)));
+    setZoom((value) => Math.min(MAX_ZOOM, Math.max(1, Math.round((value + delta) * 20) / 20)));
   };
 
   const centerOnFace = () => {
@@ -636,13 +642,14 @@ export function AvatarChooser({
                   key={`${cropSrc}:${frameKey}`}
                   image={cropSrc}
                   rotation={rotation}
-                  maxZoom={4}
+                  maxZoom={MAX_ZOOM}
+                  zoomSpeed={0.2}
+                  disableAutomaticStylesInjection
                   showGrid={false}
                   crop={crop}
                   zoom={zoom}
                   aspect={1}
                   cropShape="round"
-                  objectFit="cover"
                   keyboardStep={4}
                   initialCroppedAreaPixels={
                     frameOnFace && rotation === 0 && faceCrop ? faceCrop : undefined
@@ -712,8 +719,8 @@ export function AvatarChooser({
                   id="avatar-zoom"
                   type="range"
                   min={1}
-                  max={4}
-                  step={0.05}
+                  max={MAX_ZOOM}
+                  step={0.01}
                   value={zoom}
                   disabled={busy}
                   onChange={(e) => {
@@ -727,7 +734,7 @@ export function AvatarChooser({
                   type="button"
                   variant="outline"
                   size="icon"
-                  disabled={busy || zoom >= 4}
+                  disabled={busy || zoom >= MAX_ZOOM}
                   onClick={() => zoomBy(0.1)}
                   aria-label={t('settings.avatar.upload.zoomIn', { defaultValue: 'Zoom in' })}
                 >
