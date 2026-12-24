@@ -466,8 +466,10 @@ export function socialAvatarAutomatic(score: number | null, minPersonScore: numb
   return score !== null && score < minPersonScore && kind === 'logo'
 }
 
-const VISION_ACCOUNT = Deno.env.get('CF_ACCOUNT_ID') || Deno.env.get('CLOUDFLARE_ACCOUNT_ID') || ''
-const VISION_TOKEN = Deno.env.get('CF_AI_API_TOKEN') || Deno.env.get('CLOUDFLARE_API_TOKEN') || ''
+// Read through globalThis: scripts/data-quality/logo-quality.test.mjs imports this module under Node.
+const env = (k: string) => (globalThis as { Deno?: typeof Deno }).Deno?.env.get(k)
+const VISION_ACCOUNT = env('CF_ACCOUNT_ID') || env('CLOUDFLARE_ACCOUNT_ID') || ''
+const VISION_TOKEN = env('CF_AI_API_TOKEN') || env('CLOUDFLARE_API_TOKEN') || ''
 // Measured 2026-12-24: 10/10 on the first Facebook avatars (4 posters, cards or
 // drawings rejected); on 15 published official logos it rejected 4, two of them
 // photos. llama-3.2-11b-vision called a poster a logo, so it is not used.
