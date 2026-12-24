@@ -419,7 +419,10 @@ export function DatingMatchingEditor({ essentials = false }: { essentials?: bool
   };
 
   return (
-    <fieldset disabled={save.isPending || upsertIntimate.isPending} className="flex flex-col gap-6">
+    <fieldset
+      disabled={save.isPending || upsertIntimate.isPending}
+      className="flex min-w-0 flex-col gap-6"
+    >
       <legend className="sr-only">
         {t('settings.dating.legend', { defaultValue: 'Matching preferences' })}
       </legend>
@@ -906,7 +909,7 @@ function Choices({
 }) {
   const optionLabel = useOptionLabel();
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend
         className={cn('mb-2 flex items-center gap-2 text-sm font-bold', hideLabel && 'sr-only')}
       >

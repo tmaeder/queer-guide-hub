@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { useMyKinkRatings } from '@/hooks/useKinkRatings';
 import { useKinkVisibleList } from '@/hooks/useKinkVisibleList';
-import { KinkRadar } from '@/components/kinks/KinkRadar';
+import { KinkRadar, type RadarSeries } from '@/components/kinks/KinkRadar';
 import { KinkTerm } from '@/components/kinks/KinkTerm';
 import { ARCHETYPE_META, CATEGORY_TAGS } from '@/components/kinks/kinkArchetypeMeta';
 import { KINK_CATEGORY_ICONS } from '@/components/kinks/kinkCategoryIcons';
@@ -252,7 +252,7 @@ export function KinkResults({
     description: roleBlurb(a.key),
     href: ARCHETYPE_META[a.key] ? `/tags/${ARCHETYPE_META[a.key].tag}` : undefined,
   }));
-  const series = peerMode
+  const series: RadarSeries[] = peerMode
     ? [
         {
           name,
@@ -406,7 +406,10 @@ export function KinkResults({
                     #{i + 1}
                   </span>
                 </span>
-                {roleTerm(key, 'self-start truncate text-sm font-bold sm:text-title')}
+                {roleTerm(
+                  key,
+                  'block max-w-full self-start break-words leading-tight text-sm font-bold sm:text-title',
+                )}
                 <span className="text-title font-bold sm:text-headline">{roles.get(key)}%</span>
                 <span className="hidden text-13 text-muted-foreground sm:block">
                   {roleBlurb(key)}

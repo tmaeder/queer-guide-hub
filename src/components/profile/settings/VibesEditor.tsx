@@ -18,9 +18,12 @@ function asList(value: unknown): string[] {
 export function VibesEditor({
   profile,
   onUpdate,
+  embedded = false,
 }: {
   profile: Profile | null | undefined;
   onUpdate: (updates: Record<string, unknown>) => Promise<unknown>;
+  /** Render as a section inside another card (the "What are you into?" card). */
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const vibeLabels: Record<string, string> = {
@@ -51,42 +54,48 @@ export function VibesEditor({
   const toggle = (list: string[], v: string) =>
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
+  const heading = t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' });
+  const description = t('settings.vibes.description', {
+    defaultValue: 'Used to rank places and events for you. Saved as you tap.',
+  });
+  const chips = (
+    <div role="group" aria-label={heading} className="flex flex-wrap gap-1.5">
+      {VIBES.map((v) => (
+        <ToggleChip
+          key={v}
+          pressed={currentVibes.includes(v)}
+          icon={vibeIcon(v)}
+          onPressedChange={() => {
+            const next = toggle(currentVibes, v);
+            setVibes(next);
+            void onUpdate({ interests: next });
+          }}
+        >
+          <span className="inline-block first-letter:uppercase">
+            {vibeLabels[v] ?? vibeLabel(v)}
+          </span>
+        </ToggleChip>
+      ))}
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <section aria-label={heading} className="flex flex-col gap-2">
+        <h4 className="text-xs font-bold text-muted-foreground">{heading}</h4>
+        <p className="text-13 text-muted-foreground">{description}</p>
+        {chips}
+      </section>
+    );
+  }
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t('settings.vibes.description', {
-            defaultValue: 'Used to rank places and events for you. Saved as you tap.',
-          })}
-        </p>
+        <CardTitle>{heading}</CardTitle>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <section className="flex flex-col gap-2">
-          <div
-            role="group"
-            aria-label={t('settings.vibes.vibesHeading', { defaultValue: 'Vibes' })}
-            className="flex flex-wrap gap-1.5"
-          >
-            {VIBES.map((v) => (
-              <ToggleChip
-                key={v}
-                pressed={currentVibes.includes(v)}
-                icon={vibeIcon(v)}
-                onPressedChange={() => {
-                  const next = toggle(currentVibes, v);
-                  setVibes(next);
-                  void onUpdate({ interests: next });
-                }}
-              >
-                <span className="inline-block first-letter:uppercase">
-                  {vibeLabels[v] ?? vibeLabel(v)}
-                </span>
-              </ToggleChip>
-            ))}
-          </div>
-        </section>
-      </CardContent>
+      <CardContent>{chips}</CardContent>
     </Card>
   );
 }
