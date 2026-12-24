@@ -32,6 +32,8 @@ export interface HubModule {
   icon: LucideIcon;
   labelKey: string;
   defaultLabel: string;
+  /** Pages folded into this section: they light its tab but have no entry of their own. */
+  subPaths?: string[];
 }
 
 export const HUB_MODULES: HubModule[] = [
@@ -56,6 +58,8 @@ export const HUB_MODULES: HubModule[] = [
     icon: Bookmark,
     labelKey: 'hub.modules.saved',
     defaultLabel: 'Saved',
+    // My listings lives on its own page (claim links point there) but is part of Saved.
+    subPaths: ['/hub/listings'],
   },
   {
     id: 'friends',
@@ -78,20 +82,19 @@ export const HUB_MODULES: HubModule[] = [
     labelKey: 'hub.modules.progress',
     defaultLabel: 'Progress',
   },
-  {
-    id: 'listings',
-    path: '/hub/listings',
-    icon: Bookmark,
-    labelKey: 'ownership.title',
-    defaultLabel: 'My listings',
-  },
 ];
 
 export function getActiveHubModule(pathname: string) {
   const path = trimTrailingSlashes(stripLocale(pathname));
+  const under = (base: string) => path === base || path.startsWith(`${base}/`);
   return HUB_MODULES.find((module) =>
     module.id === 'overview'
       ? path === module.path
-      : path === module.path || path.startsWith(`${module.path}/`),
+      : under(module.path) || (module.subPaths ?? []).some(under),
   );
 }
+
+/** Hub sections that get a preview tab in the Hub menu (after Messages and
+ *  Alerts). The rest are one-tap links below the tabs: four tabs fit one row
+ *  on the narrowest phone. */
+export const HUB_MENU_TAB_SECTIONS = ['plans', 'friends'] as const satisfies readonly HubModuleId[];

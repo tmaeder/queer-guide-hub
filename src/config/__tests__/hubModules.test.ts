@@ -19,7 +19,6 @@ describe('hubModules registry', () => {
       'friends',
       'feed',
       'progress',
-      'listings',
     ]);
     expect(HUB_MODULES[0].defaultLabel).toBe('Today');
     // Public discovery lives in Meet, never in the Hub.
@@ -47,7 +46,7 @@ describe('hubModules registry', () => {
     expect(getActiveHubModule('/hub')?.id).toBe('overview');
     expect(getActiveHubModule('/de/hub/feed')?.id).toBe('feed');
     expect(getActiveHubModule('/hub/plans/')?.id).toBe('plans');
-    expect(getActiveHubModule('/de/hub/listings')?.id).toBe('listings');
+    expect(getActiveHubModule('/de/hub/listings')?.id).toBe('saved');
     expect(getActiveHubModule('/hub/people')).toBeUndefined();
   });
 

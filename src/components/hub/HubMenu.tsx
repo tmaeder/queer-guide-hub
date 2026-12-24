@@ -3,8 +3,8 @@ import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { NavSheetTile } from '@/components/layout/bottom-nav/BottomNavSheet';
-import { getActiveHubModule, HUB_MODULES } from '@/config/hubModules';
-import { ArrowRight, Camera, ChevronRight, Sparkles } from '@/components/icons';
+import { getActiveHubModule, HUB_MENU_TAB_SECTIONS, HUB_MODULES } from '@/config/hubModules';
+import { ArrowRight, Camera, ChevronRight, MapPin, Sparkles } from '@/components/icons';
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { GoLiveSwitch } from '@/components/people/GoLiveSwitch';
 import { TransitIcon } from '@/components/transit/TransitIcon';
@@ -19,6 +19,7 @@ import {
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
+import { useNearMe } from '@/hooks/useNearMe';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
 import { useOnlineFriendIds } from '@/hooks/useFriendIds';
 import { HubPanel } from './HubPanel';
@@ -55,9 +56,16 @@ function HubSectionLinks({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+/** Hub sections that are not tabs: one tap to their page. Today is excluded
+ *  (the popover header and the dock already lead there). */
+const LINK_SECTIONS = HUB_MODULES.filter(
+  (m) => m.id !== 'overview' && !(HUB_MENU_TAB_SECTIONS as readonly string[]).includes(m.id),
+);
+
 /**
- * The Hub menu: tabs for your inbox and every Hub section (each showing its own
- * items), then your status. One body for the phone sheet (dock → Hub) and the
+ * The Hub menu: your status, then tabs for Messages, Alerts, Plans and Friends
+ * (each showing its own items), links to the other Hub sections, and the
+ * photo-scan shortcut. One body for the phone sheet (dock → Hub) and the
  * desktop header popover.
  */
 export function HubMenuBody({
@@ -65,89 +73,103 @@ export function HubMenuBody({
   besideClose = false,
 }: {
   onNavigate: () => void;
-  /** Phone sheet: no visible title, so the status row leads, beside the close button. */
+  /** Phone sheet: no visible title, so the status row shares the close button's row. */
   besideClose?: boolean;
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { profile } = useProfile();
-  const [vibeOpen, setVibeOpen] = useState(false);
-  // A Contribute form is open: give it the room, hide the status row.
-  const [focused, setFocused] = useState(false);
+  const activeModule = getActiveHubModule(useLocation().pathname);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const { supported: nearMeSupported, liveStatus } = useNearMe();
+  const isLive = !!liveStatus;
   const vibe = profile as { vibe_emoji?: string | null; vibe_text?: string | null } | null;
   const vibeLabel = vibe?.vibe_text
     ? `${vibe.vibe_emoji ?? '✨'} ${vibe.vibe_text}`
     : t('chat.vibe.title', 'Your vibe');
 
-  // Status: your vibe and whether you're visible nearby, side by side on one
-  // compact row; the vibe editor opens full width below it. On the phone sheet
-  // it leads, sharing the close button's row (DOM order = visual order).
-  const status = user && !focused && (
-    <div className={cn('flex flex-col gap-1.5', besideClose && '-mt-12 me-12')}>
-      <div className={cn('flex items-start', besideClose ? 'gap-1' : 'gap-1.5')}>
-        <button
-          type="button"
-          onClick={() => setVibeOpen((open) => !open)}
-          aria-expanded={vibeOpen}
-          title={t('hub.vibeHint', 'How you feel and what you’re here for')}
-          className={cn(
-            'flex min-h-11 min-w-0 max-w-1/2 flex-none items-center gap-2 rounded-element bg-muted text-left hover:bg-surface-container-high',
-            besideClose ? 'px-2' : 'px-2.5',
-          )}
-        >
-          <Sparkles size={16} aria-hidden className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-13 font-bold">{vibeLabel}</span>
-          {!besideClose && (
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      {/* Status: one button that says how you feel and whether you're visible
+          nearby; it opens one panel with both controls. Always first. */}
+      {user && (
+        <div className={cn('flex flex-col gap-1.5', besideClose && '-mt-12')}>
+          <button
+            type="button"
+            onClick={() => setStatusOpen((open) => !open)}
+            aria-expanded={statusOpen}
+            title={t('hub.vibeHint', 'How you feel and what you’re here for')}
+            className={cn(
+              'flex min-h-11 min-w-0 items-center gap-2 rounded-element bg-muted px-2.5 text-left hover:bg-surface-container-high',
+              besideClose && 'me-12',
+            )}
+          >
+            <Sparkles size={16} aria-hidden className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate text-13 font-bold">{vibeLabel}</span>
+            {nearMeSupported && (
+              <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-muted-foreground">
+                <MapPin size={14} aria-hidden />
+                {isLive ? t('hub.status.visible', 'Visible') : t('hub.status.hidden', 'Hidden')}
+              </span>
+            )}
             <ChevronRight
               size={16}
               aria-hidden
               className={cn(
                 'shrink-0 text-muted-foreground transition-transform',
-                vibeOpen && 'rotate-90',
+                statusOpen && 'rotate-90',
               )}
             />
+          </button>
+          {statusOpen && (
+            <div className="flex flex-col gap-4 rounded-container bg-muted p-4">
+              <GoLiveSwitch />
+              <StatusEditor onDone={() => setStatusOpen(false)} />
+            </div>
           )}
-        </button>
-        <GoLiveSwitch />
-      </div>
-      {vibeOpen && (
-        <div className="rounded-container bg-muted p-4">
-          <StatusEditor onDone={() => setVibeOpen(false)} />
         </div>
       )}
-    </div>
-  );
-
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {besideClose && status}
-      {/* Your inbox and every Hub section as tabs, each with its own items. */}
       {user ? (
-        <section
-          aria-label={t('header.mobileNav.hub', 'Hub')}
-          className="overflow-hidden rounded-container bg-muted"
-        >
-          <HubPanel onNavigate={onNavigate} onFocusChange={setFocused} />
-        </section>
+        <>
+          <section
+            aria-label={t('header.mobileNav.hub', 'Hub')}
+            className="overflow-hidden rounded-container bg-muted"
+          >
+            <HubPanel onNavigate={onNavigate} />
+          </section>
+          <nav
+            aria-label={t('hub.moreSections', 'More in your Hub')}
+            className="grid grid-cols-3 gap-1.5"
+          >
+            {LINK_SECTIONS.map((module) => (
+              <NavSheetTile
+                key={module.id}
+                variant="tile"
+                to={module.path}
+                icon={module.icon}
+                label={t(module.labelKey, module.defaultLabel)}
+                active={module === activeModule}
+                onClick={onNavigate}
+              />
+            ))}
+          </nav>
+        </>
       ) : (
         <HubSectionLinks onNavigate={onNavigate} />
       )}
       {/* The fastest way to contribute, one tap from every Hub surface. Signed-out
       visitors land on the sign-in gate, which returns them to /submit/scan. */}
-      {!focused && (
-        <LocalizedLink
-          to="/submit/scan"
-          onClick={onNavigate}
-          className="flex min-h-12 items-center gap-2.5 rounded-container bg-foreground px-4 py-2 text-background no-underline transition-shadow hover:shadow-soft-hover"
-        >
-          <Camera size={18} aria-hidden className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-sm font-bold">
-            {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
-          </span>
-          <ArrowRight size={16} aria-hidden className="shrink-0" />
-        </LocalizedLink>
-      )}
-      {!besideClose && status}
+      <LocalizedLink
+        to="/submit/scan"
+        onClick={onNavigate}
+        className="flex min-h-12 items-center gap-2.5 rounded-container bg-foreground px-4 py-2 text-background no-underline transition-shadow hover:shadow-soft-hover"
+      >
+        <Camera size={18} aria-hidden className="shrink-0" />
+        <span className="min-w-0 flex-1 truncate text-sm font-bold">
+          {t('contribute.chooser.scanTitle', 'Add from a photo, file or link')}
+        </span>
+        <ArrowRight size={16} aria-hidden className="shrink-0" />
+      </LocalizedLink>
     </div>
   );
 }
