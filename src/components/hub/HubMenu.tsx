@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { NavSheetTile } from '@/components/layout/bottom-nav/BottomNavSheet';
 import { getActiveHubModule, HUB_MENU_TAB_SECTIONS, HUB_MODULES } from '@/config/hubModules';
-import { ArrowRight, Camera, ChevronRight, MapPin, Sparkles } from '@/components/icons';
+import { ArrowRight, Camera, Sparkles } from '@/components/icons';
 import { StatusEditor } from '@/components/status/StatusEditor';
 import { GoLiveSwitch } from '@/components/people/GoLiveSwitch';
 import { TransitIcon } from '@/components/transit/TransitIcon';
@@ -19,7 +19,6 @@ import {
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
-import { useNearMe } from '@/hooks/useNearMe';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
 import { useOnlineFriendIds } from '@/hooks/useFriendIds';
 import { HubPanel } from './HubPanel';
@@ -80,9 +79,7 @@ export function HubMenuBody({
   const { user } = useAuth();
   const { profile } = useProfile();
   const activeModule = getActiveHubModule(useLocation().pathname);
-  const [statusOpen, setStatusOpen] = useState(false);
-  const { supported: nearMeSupported, liveStatus } = useNearMe();
-  const isLive = !!liveStatus;
+  const [editingVibe, setEditingVibe] = useState(false);
   const vibe = profile as { vibe_emoji?: string | null; vibe_text?: string | null } | null;
   const vibeLabel = vibe?.vibe_text
     ? `${vibe.vibe_emoji ?? '✨'} ${vibe.vibe_text}`
@@ -90,42 +87,28 @@ export function HubMenuBody({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {/* Status: one button that says how you feel and whether you're visible
-          nearby; it opens one panel with both controls. Always first. */}
+      {/* Status: one row. Your vibe (tap to edit in place) and a compact
+          "visible nearby" switch. Always first; on the phone sheet it shares
+          the close button's row. */}
       {user && (
-        <div className={cn('flex flex-col gap-1.5', besideClose && '-mt-12')}>
-          <button
-            type="button"
-            onClick={() => setStatusOpen((open) => !open)}
-            aria-expanded={statusOpen}
-            title={t('hub.vibeHint', 'How you feel and what you’re here for')}
-            className={cn(
-              'flex min-h-11 min-w-0 items-center gap-2 rounded-element px-2 text-left transition-colors hover:bg-muted',
-              besideClose && 'me-12',
-            )}
-          >
-            <Sparkles size={16} aria-hidden className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-13 font-bold">{vibeLabel}</span>
-            {nearMeSupported && (
-              <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-muted-foreground">
-                <MapPin size={14} aria-hidden />
-                {isLive ? t('hub.status.visible', 'Visible') : t('hub.status.hidden', 'Hidden')}
-              </span>
-            )}
-            <ChevronRight
-              size={16}
-              aria-hidden
-              className={cn(
-                'shrink-0 text-muted-foreground transition-transform',
-                statusOpen && 'rotate-90',
-              )}
-            />
-          </button>
-          {statusOpen && (
-            <div className="flex flex-col gap-2 rounded-container bg-muted p-2">
-              <GoLiveSwitch />
-              <StatusEditor onDone={() => setStatusOpen(false)} />
+        <div className={cn('flex min-h-11 items-center gap-2', besideClose && '-mt-12 me-12')}>
+          {editingVibe ? (
+            <div className="min-w-0 flex-1">
+              <StatusEditor onDone={() => setEditingVibe(false)} />
             </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setEditingVibe(true)}
+                title={t('hub.vibeHint', 'How you feel and what you’re here for')}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-element px-2 text-left transition-colors hover:bg-muted"
+              >
+                <Sparkles size={16} aria-hidden className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-13 font-bold">{vibeLabel}</span>
+              </button>
+              <GoLiveSwitch compact />
+            </>
           )}
         </div>
       )}

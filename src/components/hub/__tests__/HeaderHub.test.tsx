@@ -17,15 +17,14 @@ vi.mock('@/hooks/useInboxFeed', () => ({
 vi.mock('@/hooks/useFriendIds', () => ({ useOnlineFriendIds: () => h.online }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-1' } }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
-vi.mock('@/hooks/useNearMe', () => ({
-  useNearMe: () => ({ supported: true, liveStatus: null }),
-}));
 vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));
 vi.mock('@/hooks/usePlansBadge', () => ({
   usePlansBadge: () => ({ count: 0, acknowledge: () => {} }),
 }));
 vi.mock('@/components/people/GoLiveSwitch', () => ({ GoLiveSwitch: () => null }));
-vi.mock('@/components/status/StatusEditor', () => ({ StatusEditor: () => null }));
+vi.mock('@/components/status/StatusEditor', () => ({
+  StatusEditor: () => <div data-testid="status-editor" />,
+}));
 vi.mock('@/components/notifications/MessagesPeek', () => ({
   MessagesPeek: () => <div data-testid="peek-messages" />,
 }));
@@ -111,12 +110,12 @@ describe('HeaderHub', () => {
     expect(links).toEqual(['/hub/saved', '/hub/feed', '/hub/progress']);
   });
 
-  it('shows vibe and nearby visibility in one status button', async () => {
+  it('edits the vibe in place, replacing the status row', async () => {
     renderHub();
     await userEvent.click(screen.getByRole('button', { name: 'Hub' }));
-    const status = screen.getByRole('button', { name: /Your vibe/ });
-    expect(status).toHaveTextContent('Hidden');
-    expect(status).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(screen.getByRole('button', { name: /Your vibe/ }));
+    expect(screen.getByTestId('status-editor')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Your vibe/ })).toBeNull();
   });
 
   it('has no Today tab; opens on Messages when nothing is unread; a tab shows its section', async () => {
