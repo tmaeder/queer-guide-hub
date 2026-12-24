@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
 import { useMyKinkRatings } from '@/hooks/useKinkRatings';
 import { useKinkVisibleList } from '@/hooks/useKinkVisibleList';
-import { KinkRadar } from '@/components/kinks/KinkRadar';
+import { KinkRadar, type RadarSeries } from '@/components/kinks/KinkRadar';
 import { KinkTerm } from '@/components/kinks/KinkTerm';
 import { ARCHETYPE_META, CATEGORY_TAGS } from '@/components/kinks/kinkArchetypeMeta';
 import { KINK_CATEGORY_ICONS } from '@/components/kinks/kinkCategoryIcons';
@@ -252,7 +252,7 @@ export function KinkResults({
     description: roleBlurb(a.key),
     href: ARCHETYPE_META[a.key] ? `/tags/${ARCHETYPE_META[a.key].tag}` : undefined,
   }));
-  const series = peerMode
+  const series: RadarSeries[] = peerMode
     ? [
         {
           name,
