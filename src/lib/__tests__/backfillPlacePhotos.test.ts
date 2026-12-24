@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error untyped operator script
 import { photoKey, REJECT_TITLE, titleNames } from '../../../scripts/data-quality/backfill-place-photos.mjs'
 
 describe('backfill-place-photos helpers', () => {
