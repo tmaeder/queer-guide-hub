@@ -86,6 +86,11 @@ describe('event shared-URL dedup', () => {
   it('postconditions raise', () => {
     for (const p of ['P1', 'P2', 'P4'])
       expect(verify).toMatch(new RegExp(`raise exception '${p} failed`));
-    expect(verify).toMatch(/if n <> 6 then raise warning 'P3/);
+  });
+});
+
+describe('db push budget', () => {
+  it('the verify block does not run the pair scan', () => {
+    expect(verify).not.toMatch(/event_shared_url_pairs\(/);
   });
 });
