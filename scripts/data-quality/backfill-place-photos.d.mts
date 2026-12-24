@@ -8,3 +8,4 @@ export function photoKey(
 ): string
 export const SCENIC: RegExp
 export function queerEventNames(title: string, name: string): boolean
+export function stripTags(s: string): string

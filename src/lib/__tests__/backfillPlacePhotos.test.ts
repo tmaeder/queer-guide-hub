@@ -39,3 +39,11 @@ describe('queer photos must be about the city', () => {
     expect(SCENIC.test('File:Siegen - panoramio (9).jpg')).toBe(true)
   })
 })
+
+describe('stripTags', () => {
+  it('leaves text, never a tag', async () => {
+    const { stripTags } = await import('../../../scripts/data-quality/backfill-place-photos.mjs')
+    expect(stripTags('<a href="x">Jane Doe</a>')).toBe('Jane Doe')
+    expect(stripTags('<scr<script>ipt>alert(1)')).not.toMatch(/[<>]/)
+  })
+})

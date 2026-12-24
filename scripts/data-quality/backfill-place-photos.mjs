@@ -47,6 +47,12 @@ export function queerEventNames(title, name) {
   const ev = '(pride|csd|christopher street day|orgullo|gay pride|lgbt pride|regenbogenparade|marche des fiertes|parada lgbt|dyke march|trans march)'
   return new RegExp(`(^| )${ev} (\\d{4} )?${n}( |$)|(^| )${n} (\\d{4} )?${ev}( |$)`).test(t)
 }
+/** Commons metadata is HTML; keep the text. Repeat until stable so nested tags cannot reassemble. */
+export function stripTags(s) {
+  let prev
+  do { prev = s; s = s.replace(/<[^<>]*>/g, '') } while (s !== prev)
+  return s.replace(/[<>]/g, '').trim()
+}
 export function norm(s) {
   return String(s ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
@@ -132,7 +138,7 @@ async function imageInfo(titles) {
       const ii = p.imageinfo?.[0]
       if (!ii) continue
       const md = ii.extmetadata ?? {}
-      const strip = (v) => String(v?.value ?? '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim()
+      const strip = (v) => stripTags(String(v?.value ?? ''))
       const info = {
         title: p.title, mime: ii.mime, width: ii.width, height: ii.height,
         thumb: ii.thumburl ?? ii.url, page: ii.descriptionurl,
