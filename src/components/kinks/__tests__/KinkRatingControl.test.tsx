@@ -52,10 +52,7 @@ describe('KinkRatingControl', () => {
         />,
       ),
     );
-    expect(screen.getByRole('radio', { name: 'Favorite' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(screen.getByRole('radio', { name: 'Favorite' })).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(screen.getByRole('radio', { name: 'Favorite' }));
     expect(onRate).toHaveBeenLastCalledWith(null);
   });

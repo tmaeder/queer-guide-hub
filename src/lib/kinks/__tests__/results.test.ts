@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { categoryScores, peerMatch, roleLeans, type ScoredRow } from '@/lib/kinks/results';
+import {
+  archetypeScores,
+  categoryScores,
+  peerMatch,
+  roleLeans,
+  type ScoredRow,
+} from '@/lib/kinks/results';
 import type { KinkCategory, KinkItem } from '@/lib/kinks/types';
 
 const cat = (id: string, slug: string) =>
@@ -64,5 +70,28 @@ describe('peerMatch', () => {
 
   it('has no percentage when they show nothing', () => {
     expect(peerMatch([row('a', 'b', 'like')], []).percent).toBeNull();
+  });
+});
+
+describe('archetypeScores', () => {
+  it('reads roles off the matching side and derives switch', () => {
+    const cats = [cat('c1', 'power-dynamics'), cat('c2', 'romance-x')];
+    const items = new Map([
+      ['c1', [item('c1', 'orders'), item('c1', 'collar')]],
+      ['c2', [item('c2', 'kiss')]],
+    ]);
+    const s = archetypeScores(
+      [
+        row('power-dynamics', 'orders', 'favorite', 'dominant'),
+        row('power-dynamics', 'collar', 'favorite', 'dominant'),
+        row('power-dynamics', 'orders', 'like', 'submissive'),
+      ],
+      cats,
+      items,
+    );
+    expect(s.get('dominant')).toBe(100);
+    expect(s.get('submissive')).toBe(38); // 0.75 / 2
+    expect(s.get('switch')).toBe(62); // sqrt(100 * 38)
+    expect(s.get('adventurer')).toBe(50); // 1 of 2 categories
   });
 });

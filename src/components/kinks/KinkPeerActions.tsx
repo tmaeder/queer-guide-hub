@@ -2,12 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Lock, Scale, Unlock } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyKinkGrants, useSetKinkGrant, useKinkCompareStatus } from '@/hooks/useKinkGrants';
@@ -46,7 +41,8 @@ export function KinkPeerActions({
 
   const hasList = (myRatings?.size ?? 0) > 0;
   const viewGrantActive = (grants ?? []).some(
-    (g) => g.grantor_id === user.id && g.grantee_id === otherId && g.kind === 'view' && !g.revoked_at,
+    (g) =>
+      g.grantor_id === user.id && g.grantee_id === otherId && g.kind === 'view' && !g.revoked_at,
   );
 
   if (!hasList) {
@@ -148,8 +144,8 @@ export function KinkPeerActions({
             <DialogTitle>Shared interests</DialogTitle>
           </DialogHeader>
           <p className="text-13 text-muted-foreground">
-            Only what you BOTH marked positively, with giving/receiving matched. Nothing
-            one-sided is ever shown.
+            Only what you BOTH marked positively, with giving/receiving matched. Nothing one-sided
+            is ever shown.
           </p>
           <KinkCompareView
             otherId={otherId}
