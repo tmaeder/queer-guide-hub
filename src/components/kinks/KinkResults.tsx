@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, Ban, ChevronDown, Lock, MessageCircle, Star } from '@/components/icons';
+import {
+  ArrowLeftRight,
+  Ban,
+  ChevronDown,
+  Lock,
+  MessageCircle,
+  Sparkles,
+  Star,
+} from '@/components/icons';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useKinkTaxonomy } from '@/hooks/useKinkTaxonomy';
@@ -28,6 +37,9 @@ const RATING_LABEL = Object.fromEntries(RATING_META.map((m) => [m.value, m.label
 const ME_POLY = 'fill-foreground/15 stroke-foreground';
 const THEM_POLY = 'fill-track-pink/30 stroke-track-ring';
 const TOP_ROLES = 8;
+/** Below this many answered items the results are labelled early. */
+const EARLY_RESULTS = 30;
+const TOP_GRID = ['', 'max-w-xs', 'grid-cols-2', 'grid-cols-3'];
 const SECTION_TITLE = 'text-2xs uppercase tracking-wide text-muted-foreground';
 
 function Disc({ roleKey, size = 'md' }: { roleKey: string; size?: 'md' | 'lg' }) {
@@ -46,11 +58,17 @@ function Disc({ roleKey, size = 'md' }: { roleKey: string; size?: 'md' | 'lg' })
   );
 }
 
-function Bar({ pct, tone }: { pct: number; tone: 'me' | 'them' }) {
+/** `fill` overrides the tone colour (a role's family track); track fills carry the ring. */
+function Bar({ pct, tone, fill }: { pct: number; tone: 'me' | 'them'; fill?: string }) {
+  const color = fill
+    ? `border border-track-ring ${fill}`
+    : tone === 'them'
+      ? 'border border-track-ring bg-track-pink'
+      : 'bg-foreground';
   return (
     <span className="block h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
       <span
-        className={`block h-full rounded-full ${tone === 'them' ? 'border border-track-ring bg-track-pink' : 'bg-foreground'}`}
+        className={`block h-full rounded-full ${pct > 0 ? color : ''}`}
         style={{ width: `${pct}%` }}
       />
     </span>
@@ -206,27 +224,46 @@ export function KinkResults({
     (x, y) => (roles.get(y) ?? 0) - (roles.get(x) ?? 0),
   );
   const topThree = rankedRoles.filter((k) => (roles.get(k) ?? 0) > 0).slice(0, 3);
-  const visibleRoles = allRoles ? rankedRoles : rankedRoles.slice(0, TOP_ROLES);
+  const nonZeroRoles = rankedRoles.filter((k) => (roles.get(k) ?? 0) > 0);
+  const defaultRoles = nonZeroRoles.slice(0, TOP_ROLES);
+  const visibleRoles = allRoles ? rankedRoles : defaultRoles;
+  const answered = new Set(mine.map((r) => r.item_slug)).size;
+  const totalItems = taxonomy.items.length;
+  const early = !peerMode && answered < EARLY_RESULTS;
 
   // Radar axes follow the archetype order so neighbours stay related.
   const axes = ARCHETYPES.map((a) => ({
     key: a.key,
     label: roleLabel(a.key),
     icon: ARCHETYPE_META[a.key]?.icon,
+    disc: ARCHETYPE_META[a.key]?.disc,
     description: roleBlurb(a.key),
     href: ARCHETYPE_META[a.key] ? `/tags/${ARCHETYPE_META[a.key].tag}` : undefined,
   }));
   const series = peerMode
     ? [
-        { name, values: axes.map((a) => roles.get(a.key) ?? 0), className: THEM_POLY },
+        {
+          name,
+          values: axes.map((a) => roles.get(a.key) ?? 0),
+          className: THEM_POLY,
+          dotClassName: 'fill-track-pink',
+        },
         {
           name: meLabel,
           values: axes.map((a) => myRoles.get(a.key) ?? 0),
           className: ME_POLY,
+          dotClassName: 'fill-foreground',
           dashed: true,
         },
       ]
-    : [{ name: meLabel, values: axes.map((a) => roles.get(a.key) ?? 0), className: ME_POLY }];
+    : [
+        {
+          name: meLabel,
+          values: axes.map((a) => roles.get(a.key) ?? 0),
+          className: ME_POLY,
+          dotClassName: 'fill-foreground',
+        },
+      ];
 
   // Where one of you leans into what the other leans into.
   const fits = peerMode
@@ -302,30 +339,65 @@ export function KinkResults({
         </div>
       )}
 
+      {!peerMode && (
+        <div className="flex flex-col gap-2 rounded-container bg-surface-container p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm">
+              <span className="font-bold">
+                {t('kinks.results.answeredTotal', {
+                  defaultValue: '{{answered}} of {{total}} answered',
+                  answered,
+                  total: totalItems,
+                })}
+              </span>
+              {early && (
+                <span className="text-muted-foreground">
+                  {' · '}
+                  {t('kinks.results.early', {
+                    defaultValue: 'Early results. They sharpen as you answer more.',
+                  })}
+                </span>
+              )}
+            </p>
+            <Button asChild variant={early ? 'default' : 'outline'} size="sm" className="gap-1.5">
+              <LocalizedLink to="/tools/checklist">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                {answered < totalItems
+                  ? t('kinks.results.continue', { defaultValue: 'Continue the checklist' })
+                  : t('kinks.results.edit', { defaultValue: 'Edit answers' })}
+              </LocalizedLink>
+            </Button>
+          </div>
+          <Bar pct={totalItems ? Math.round((answered / totalItems) * 100) : 0} tone="me" />
+        </div>
+      )}
+
       {topThree.length > 0 && (
         <section className="flex flex-col gap-4">
           <h4 className={SECTION_TITLE}>
             {peerMode
-              ? t('kinks.results.theirTop', { defaultValue: '{{name}} in three roles', name })
-              : t('kinks.results.yourTop', { defaultValue: 'You in three roles' })}
+              ? t('kinks.results.theirTop', { defaultValue: '{{name}}’s strongest roles', name })
+              : t('kinks.results.yourTop', { defaultValue: 'Your strongest roles' })}
           </h4>
-          <ol className="grid gap-2 sm:grid-cols-3">
+          <ol className={`grid gap-2 ${TOP_GRID[topThree.length]}`}>
             {topThree.map((key, i) => (
               <li
                 key={key}
                 onMouseEnter={() => setHoverRole(key)}
                 onMouseLeave={() => setHoverRole(null)}
-                className="flex flex-col gap-2 rounded-container bg-surface-container p-4"
+                className="flex min-w-0 flex-col gap-1 rounded-container bg-surface-container p-2 sm:gap-2 sm:p-4"
               >
                 <span className="flex items-center justify-between gap-2">
                   <Disc roleKey={key} size="lg" />
-                  <span className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
+                  <span className="hidden text-2xs font-bold uppercase tracking-wide text-muted-foreground sm:inline">
                     #{i + 1}
                   </span>
                 </span>
-                {roleTerm(key, 'text-title font-bold')}
-                <span className="text-headline font-display">{roles.get(key)}%</span>
-                <span className="text-13 text-muted-foreground">{roleBlurb(key)}</span>
+                {roleTerm(key, 'self-start truncate text-sm font-bold sm:text-title')}
+                <span className="text-title font-display sm:text-headline">{roles.get(key)}%</span>
+                <span className="hidden text-13 text-muted-foreground sm:block">
+                  {roleBlurb(key)}
+                </span>
               </li>
             ))}
           </ol>
@@ -375,14 +447,23 @@ export function KinkResults({
                       {peerMode ? `${score}% · ${meLabel} ${mineScore}%` : `${score}%`}
                     </span>
                   </span>
-                  <Bar pct={score} tone={peerMode ? 'them' : 'me'} />
+                  <Bar
+                    pct={score}
+                    tone={peerMode ? 'them' : 'me'}
+                    fill={peerMode ? undefined : ARCHETYPE_META[key]?.disc}
+                  />
                   {peerMode && <Bar pct={mineScore} tone="me" />}
                 </span>
               </li>
             );
           })}
         </ol>
-        {rankedRoles.length > TOP_ROLES && (
+        {visibleRoles.length === 0 && (
+          <p className="text-13 text-muted-foreground">
+            {t('kinks.results.noRoles', { defaultValue: 'No roles yet. Rate a few more items.' })}
+          </p>
+        )}
+        {rankedRoles.length > defaultRoles.length && (
           <Button
             variant="ghost"
             size="sm"
