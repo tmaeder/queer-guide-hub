@@ -174,13 +174,23 @@ export function showsPeople(candidateText: string): boolean {
   return tokenize(candidateText).some((t) => PERSON_WORDS.has(t))
 }
 
+/** Ordinary words that contain an EXPLICIT_LEXICON term as a substring. */
+const INNOCENT_CONTAINERS =
+  /\b(?:cocktails?|peacocks?|hancock|hitchcock|analy\w*|canals?|banal|document\w*|cucumbers?|cumul\w*|circum\w*|essex|sussex|middlesex|wessex)\b/g
+
 /** True when the candidate's text reads as explicit sexual activity. */
 export function classifyExplicit(candidateText: string): boolean {
   // "Sex work" names a labour-rights subject, not sexual activity: the red
   // umbrella of the sex workers' rights movement read as explicit only because
   // `sex` matched as a substring. Only that phrase is removed; every other use
   // of `sex` still counts.
-  const hay = candidateText.toLowerCase().replace(/\bsex[\s-]?work(?:ers?|ing)?\b/g, ' ')
+  const hay = candidateText
+    .toLowerCase()
+    .replace(/\bsex[\s-]?work(?:ers?|ing)?\b/g, ' ')
+    // The lexicon matches substrings, so ordinary words that merely contain a
+    // listed term were refused too: a cocktail bar read as `cock`, a document
+    // as `cum`, Essex as `sex`. Only these whole words are removed.
+    .replace(INNOCENT_CONTAINERS, ' ')
   return EXPLICIT_LEXICON.some((w) => hay.includes(w))
 }
 
