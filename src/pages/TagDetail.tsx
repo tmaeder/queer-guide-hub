@@ -679,6 +679,10 @@ export default function TagDetail() {
       // own, and two of them racing on effect order is why the old page carried
       // a five-line comment about re-asserting noIndex from the parent.
       noIndex: tag.seo_indexable === false || isAdult,
+      // Same rule as tagOgImage in functions/_lib/detail.ts: a link preview is
+      // shown outside the age gate, so adult terms and explicit images keep the
+      // site card.
+      ogImage: !isAdult && !tag.image_explicit && tag.image_url ? tag.image_url : undefined,
     };
     // `publishedSources` MUST stay in this list. It arrives with the same fetch as
     // `tag`, but omitting it is the useMeta-freezing bug: the memo would keep the
