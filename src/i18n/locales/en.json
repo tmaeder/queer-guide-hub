@@ -2068,7 +2068,7 @@
       "matchedHint": "You both liked each other. Say hello.",
       "likeHint": "Like them. If they like you back, it’s a match and you both see it in your matches.",
       "message": "Message",
-      "kinkList": "Kink list",
+      "kinkList": "Kink map",
       "kinkOwn": "Each category shows to the people you chose in your checklist.",
       "kinkShared": "What {{name}} shares with you.",
       "kinkNotShared": "{{name}} hasn’t shared their kink list with you. Share yours, or ask to compare: compare shows only what you both like.",

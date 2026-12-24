@@ -2847,7 +2847,7 @@
       "matchedHint": "Os gustasteis mutuamente. Saluda.",
       "likeHint": "Dale like. Si te devuelve el like, es un match y lo veréis en vuestros matches.",
       "message": "Mensaje",
-      "kinkList": "Lista de kinks",
+      "kinkList": "Mapa de kinks",
       "kinkOwn": "Cada categoría se muestra a las personas que elegiste en tu checklist.",
       "kinkShared": "Lo que {{name}} comparte contigo.",
       "kinkNotShared": "{{name}} no ha compartido su lista de kinks contigo. Comparte la tuya o pide comparar: la comparación solo muestra lo que os gusta a ambos.",

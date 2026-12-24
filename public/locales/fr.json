@@ -2851,7 +2851,7 @@
       "matchedHint": "Vous vous êtes plu mutuellement. Dis bonjour.",
       "likeHint": "Like cette personne. Si elle te like en retour, c’est un match et vous le verrez toustes les deux dans vos matchs.",
       "message": "Message",
-      "kinkList": "Liste de kinks",
+      "kinkList": "Carte des kinks",
       "kinkOwn": "Chaque catégorie s’affiche aux personnes choisies dans ta checklist.",
       "kinkShared": "Ce que {{name}} partage avec toi.",
       "kinkNotShared": "{{name}} n’a pas partagé sa liste de kinks avec toi. Partage la tienne ou propose de comparer : la comparaison ne montre que ce que vous aimez toustes les deux.",
