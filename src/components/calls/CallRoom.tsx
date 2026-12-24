@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRealtimeKitClient } from '@cloudflare/realtimekit-react';
 import { RtkMeeting } from '@cloudflare/realtimekit-react-ui';
+import { provideRtkDesignSystem } from '@cloudflare/realtimekit-ui';
+import { siteDesignTokens } from './callDesignTokens';
 
 /**
  * The RealtimeKit call UI. Loaded lazily by CallButton: the SDK is large and
@@ -8,12 +10,19 @@ import { RtkMeeting } from '@cloudflare/realtimekit-react-ui';
  */
 export default function CallRoom({ authToken, onLeft }: { authToken: string; onLeft: () => void }) {
   const [meeting, initMeeting] = useRealtimeKitClient();
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // No setup screen: the name comes from the profile and cannot be edited.
     // Mic starts on, camera off; both are toggled inside the call.
     initMeeting({ authToken, defaults: { audio: true, video: false } });
   }, [authToken, initMeeting]);
+
+  // The kit's own design system loads Inter from Google Fonts, which our CSP
+  // blocks. It is turned off below; our tokens apply to this container only.
+  useEffect(() => {
+    if (containerRef.current) provideRtkDesignSystem(containerRef.current, siteDesignTokens());
+  }, []);
 
   useEffect(() => {
     if (!meeting) return;
@@ -24,5 +33,15 @@ export default function CallRoom({ authToken, onLeft }: { authToken: string; onL
     };
   }, [meeting, onLeft]);
 
-  return <RtkMeeting mode="fill" meeting={meeting} showSetupScreen={false} leaveOnUnmount />;
+  return (
+    <div ref={containerRef} className="h-full">
+      <RtkMeeting
+        mode="fill"
+        meeting={meeting}
+        showSetupScreen={false}
+        applyDesignSystem={false}
+        leaveOnUnmount
+      />
+    </div>
+  );
 }
