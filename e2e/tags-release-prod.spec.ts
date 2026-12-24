@@ -73,18 +73,20 @@ test('every hub section link resolves to a page', async ({ page }) => {
 test('the kind filter separates terms from labels and survives reload', async ({ page }) => {
   // The default kind is now All (DEFAULT_TAGS_STATE). The claim kept from the
   // old test is the DISCRIMINATION: a label-kind term is withheld from Terms
-  // and included in All and Labels.
-  await openGlossary(page, '/tags?q=size+m');
+  // and included in All and Labels. The fixture must be a PUBLISHED label:
+  // the browse view lists only Knowledge articles (isKnowledgeArticle), so an
+  // unpublished utility tag such as size-m never appears under any filter.
+  const label = 'main a[href="/tags/clothing-optional"]';
+  await openGlossary(page, '/tags?q=clothing-optional');
   const kinds = page.getByRole('group', { name: 'Filters', exact: true });
-  await expect(page.locator('main a[href^="/tags/size-m"]').first()).toBeVisible({
+  await expect(page.locator(label).first()).toBeVisible({
     timeout: 30_000,
   });
   await kinds.getByRole('button', { name: 'Terms', exact: true }).click();
   await expect(page).toHaveURL(/kind=/);
-  await expect(page.locator('main a[href^="/tags/size-m"]')).toHaveCount(0);
+  await expect(page.locator(label)).toHaveCount(0);
   await kinds.getByRole('button', { name: 'Labels', exact: true }).click();
-  await expect(page.locator('main a[href^="/tags/size-m"]').first()).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('thirteenth letter');
+  await expect(page.locator(label).first()).toBeVisible();
   await page.reload();
   await expect(kinds.getByRole('button', { name: 'Labels', exact: true })).toHaveAttribute(
     'aria-pressed',
