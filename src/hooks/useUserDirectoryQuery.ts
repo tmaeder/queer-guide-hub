@@ -29,6 +29,8 @@ export interface UserFilters {
   ageRange: string;
   occupation: string;
   education: string;
+  /** Shared interest tag ids (user_interests); any of them matches. */
+  interests: string[];
   genderIdentity: string;
   isVerified: boolean;
   isBusiness: boolean;
@@ -43,6 +45,7 @@ export const defaultUserFilters: UserFilters = {
   ageRange: 'all',
   occupation: '',
   education: 'all',
+  interests: [],
   genderIdentity: 'all',
   isVerified: false,
   isBusiness: false,
@@ -147,6 +150,19 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
         query = query.in('user_id', ids);
       }
 
+      // Members who picked any of these interests (shared picks only, and only
+      // members whose interests the viewer may see: member_ids_by_interests).
+      if (filters.interests.length > 0) {
+        if (!user) return [];
+        const { data: ids, error: idsError } = await untypedRpc<string[]>(
+          'member_ids_by_interests',
+          { p_tag_ids: filters.interests },
+        );
+        if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
+        if (!ids || ids.length === 0) return [];
+        query = query.in('user_id', ids);
+      }
+
       if (filters.occupation) {
         query = query.ilike('occupation', `%${filters.occupation}%`);
       }
@@ -204,7 +220,8 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
         (filters.education && filters.education !== 'all') ||
         (filters.genderIdentity && filters.genderIdentity !== 'all') ||
         filters.isBusiness ||
-        filters.isVerified;
+        filters.isVerified ||
+        filters.interests.length > 0;
       if (user && !attributeFilterActive) {
         const { data: cards, error: cardsError } = await untypedRpc<Partial<Profile>[]>(
           'member_cards',

@@ -4684,7 +4684,8 @@
       "filtersLabel": "Mitgliederfilter",
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
       "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
-      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen."
+      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen.",
+      "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen."
     },
     "friends": {
       "eyebrow": "Community",

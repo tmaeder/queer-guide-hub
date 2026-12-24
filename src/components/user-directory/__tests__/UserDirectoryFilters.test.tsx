@@ -1,10 +1,33 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
+vi.mock('@/hooks/useUserInterests', () => ({
+  useInterestVocabulary: () => ({
+    data: [
+      {
+        tagId: 't-hike',
+        name: 'Hiking',
+        slug: 'hiking',
+        category: 'active',
+        sortOrder: 0,
+        isPrivate: false,
+      },
+      {
+        tagId: 't-kink',
+        name: 'Kink',
+        slug: 'kink',
+        category: 'scene',
+        sortOrder: 0,
+        isPrivate: true,
+      },
+    ],
+  }),
+}));
+
 import { UserDirectoryFilters } from '../UserDirectoryFilters';
 import { defaultUserFilters, type UserFilters } from '@/hooks/useUserDirectoryQuery';
 
@@ -13,6 +36,7 @@ function Harness({ isAuthed, initial }: { isAuthed: boolean; initial?: Partial<U
   const count =
     (filters.location ? 1 : 0) +
     (filters.ageRange !== 'all' ? 1 : 0) +
+    (filters.interests.length ? 1 : 0) +
     (filters.isVerified ? 1 : 0);
   return (
     <MemoryRouter>
@@ -38,14 +62,14 @@ describe('UserDirectoryFilters', () => {
 
   it('gives anonymous visitors search only: the filters need an account', () => {
     render(<Harness isAuthed={false} />);
-    for (const name of ['Location', 'Age', 'Gender', 'More']) {
+    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });
 
   it('uses the same menu-button row as the Dating view', () => {
     render(<Harness isAuthed />);
-    for (const name of ['Location', 'Age', 'Gender', 'More']) {
+    for (const name of ['Location', 'Age', 'Gender', 'Interests', 'More']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     // No open-panel toggle any more.
@@ -75,5 +99,14 @@ describe('UserDirectoryFilters', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(state()).toEqual(defaultUserFilters);
+  });
+
+  it('offers shared interests only, by name, and stores tag ids', () => {
+    render(<Harness isAuthed />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interests' }));
+    expect(screen.queryByRole('button', { name: 'Kink' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Hiking' }));
+    expect(state().interests).toEqual(['t-hike']);
+    expect(screen.getByRole('button', { name: 'Remove Hiking filter' })).toBeInTheDocument();
   });
 });
