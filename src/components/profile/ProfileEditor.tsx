@@ -498,7 +498,13 @@ function ProfileSettingsContent({
           onLanguagesChange={handleLanguagesChange}
           onPrivacyChange={handlePrivacyChange}
         />
-        <InterestPicker />
+        <InterestPicker>
+          <VibesEditor
+            embedded
+            profile={profile}
+            onUpdate={(u) => updateProfile(u as Partial<Profile>)}
+          />
+        </InterestPicker>
         <LinkPageSettings username={username} />
       </>
     ) : section === 'identity' ? (
@@ -558,7 +564,6 @@ function ProfileSettingsContent({
     ) : section === 'travel' ? (
       <>
         <TravelPreferencesEditor />
-        <VibesEditor profile={profile} onUpdate={(u) => updateProfile(u as Partial<Profile>)} />
         <TravelForwardingSettings username={username} />
       </>
     ) : section === 'security' ? (

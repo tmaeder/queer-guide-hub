@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Heart, LogIn } from '@/components/icons';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
@@ -18,13 +19,20 @@ export { MAX_INTERESTS };
  * another member) is enforced where it is seeded and tested in
  * src/lib/__tests__/userInterests.test.ts.
  */
-export function InterestPicker({ className }: { className?: string }) {
+export function InterestPicker({
+  className,
+  children,
+}: {
+  className?: string;
+  /** Extra section rendered at the bottom of the card (settings puts Vibes here). */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const { data: terms = [] } = useInterestVocabulary();
   const { has, toggle, tagIds, atLimit, signedIn } = useMyInterests();
 
   // A module with no data does not render: empty headings would be worse.
-  if (terms.length === 0) return null;
+  if (terms.length === 0 && !children) return null;
 
   const blurb = t(
     'people.interests.blurb',
@@ -130,6 +138,8 @@ export function InterestPicker({ className }: { className?: string }) {
           {t('people.interests.atLimit', 'That is the limit. Remove one to pick another.')}
         </p>
       )}
+
+      {children && <div className="mt-6 border-t border-border pt-6">{children}</div>}
     </section>
   );
 }
