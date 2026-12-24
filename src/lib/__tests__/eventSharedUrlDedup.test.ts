@@ -161,3 +161,15 @@ describe('event_url_key plpgsql (99991798079121)', () => {
     expect(m).toMatch(/and \(p_to is null or e\.start_date < p_to\)/);
   });
 });
+
+describe('midnight placeholders (99991798079121)', () => {
+  it('two 00:00 stamps are not the same instant', () => {
+    const m = readFileSync(
+      join(process.cwd(), 'supabase/migrations', '99991798079121_event_url_key_plpgsql.sql'),
+      'utf8',
+    );
+    expect(m).toMatch(
+      /a\.start_date = b\.start_date\s+and \(a\.start_date at time zone 'UTC'\)::time <> time '00:00' same_start/,
+    );
+  });
+});

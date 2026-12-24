@@ -4,6 +4,10 @@
 -- 18 s for one month of past events (9,278 source URLs). As plpgsql (cached plan) the same
 -- 9,278 URLs take ~2.7 s with identical keys (0 mismatches, measured 2026-12-24 on prod).
 -- event_shared_url_pairs called it twice per URL (select list + WHERE); now once.
+--
+-- Also: two rows both stamped 00:00 UTC no longer count as the same instant. Over the
+-- past part of 2026 the rule found 9 auto pairs; the one wrong pair was two different
+-- Chicago Market Days events on one umbrella page, both date-only (00:00).
 
 create or replace function api_private.event_url_key(p_url text)
 returns text language plpgsql immutable parallel safe set search_path = '' as $$
@@ -63,7 +67,9 @@ language sql stable set search_path = '' as $$
      where not exists (select 1 from url_pairs up where up.a_id = a.id and up.b_id = b.id)
   ), cand as (
     select p.a_id, p.b_id, p.k,
-           a.start_date = b.start_date same_start, a.fp, b.fp bfp,
+           -- two midnight stamps are a date with no time, not the same instant (as in the main sweep)
+           a.start_date = b.start_date
+             and (a.start_date at time zone 'UTC')::time <> time '00:00' same_start, a.fp, b.fp bfp,
            -- the later start falls inside the earlier row's own span (a party and its late part)
            case when a.start_date < b.start_date then b.start_date < a.end_date
                 else a.start_date < b.end_date end later_inside,
