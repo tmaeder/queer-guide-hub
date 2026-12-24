@@ -10546,5 +10546,21 @@
     "edit": "Interessen bearbeiten",
     "sharedCount": "{{count}} gemeinsam mit dir",
     "sharedLabel": "(gemeinsam)"
+  },
+  "calls": {
+    "join": "Videoanruf",
+    "joinLive": "Anruf beitreten · {{count}} dabei",
+    "title": "Videoanruf",
+    "loading": "Verbinde…",
+    "expand": "Anruf vergrößern",
+    "shrink": "Anruf verkleinern",
+    "error": "Der Anruf konnte nicht gestartet werden. Versuch es noch einmal.",
+    "full": "Dieser Anruf ist voll (8 Personen).",
+    "rateLimited": "Zu viele Anrufe gestartet. Versuch es in ein paar Minuten noch einmal.",
+    "incoming": "{{name}} ruft an",
+    "accept": "Beitreten",
+    "decline": "Ablehnen",
+    "endedNotice": "Videoanruf · {{minutes}} Min.",
+    "endedNoticeShort": "Videoanruf beendet"
   }
 }

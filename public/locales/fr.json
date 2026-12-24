@@ -10550,5 +10550,21 @@
     "edit": "Modifier les centres d’intérêt",
     "sharedCount": "{{count}} en commun avec vous",
     "sharedLabel": "(en commun)"
+  },
+  "calls": {
+    "join": "Appel vidéo",
+    "joinLive": "Rejoindre l'appel · {{count}} présents",
+    "title": "Appel vidéo",
+    "loading": "Connexion…",
+    "expand": "Agrandir l'appel",
+    "shrink": "Réduire l'appel",
+    "error": "Impossible de démarrer l'appel. Réessaie.",
+    "full": "Cet appel est complet (8 personnes).",
+    "rateLimited": "Trop d'appels lancés. Réessaie dans quelques minutes.",
+    "incoming": "{{name}} t’appelle",
+    "accept": "Rejoindre",
+    "decline": "Refuser",
+    "endedNotice": "Appel vidéo · {{minutes}} min",
+    "endedNoticeShort": "Appel vidéo terminé"
   }
 }

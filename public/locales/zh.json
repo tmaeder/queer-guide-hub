@@ -10546,5 +10546,21 @@
     "edit": "编辑兴趣",
     "sharedCount": "与你相同的有 {{count}} 个",
     "sharedLabel": "(共同)"
+  },
+  "calls": {
+    "join": "视频通话",
+    "joinLive": "加入通话 · {{count}} 人在线",
+    "title": "视频通话",
+    "loading": "正在连接…",
+    "expand": "放大通话窗口",
+    "shrink": "缩小通话窗口",
+    "error": "无法开始通话，请重试。",
+    "full": "此通话已满（8 人）。",
+    "rateLimited": "发起的通话过多，请几分钟后再试。",
+    "incoming": "{{name}} 来电",
+    "accept": "加入",
+    "decline": "拒绝",
+    "endedNotice": "视频通话 · {{minutes}} 分钟",
+    "endedNoticeShort": "视频通话已结束"
   }
 }

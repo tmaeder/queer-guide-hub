@@ -10546,5 +10546,21 @@
     "edit": "Editar interesses",
     "sharedCount": "{{count}} em comum com você",
     "sharedLabel": "(em comum)"
+  },
+  "calls": {
+    "join": "Videochamada",
+    "joinLive": "Entrar · {{count}} na chamada",
+    "title": "Videochamada",
+    "loading": "Conectando…",
+    "expand": "Aumentar a chamada",
+    "shrink": "Diminuir a chamada",
+    "error": "Não foi possível iniciar a chamada. Tente de novo.",
+    "full": "Esta chamada está cheia (8 pessoas).",
+    "rateLimited": "Muitas chamadas iniciadas. Tente de novo em alguns minutos.",
+    "incoming": "{{name}} está ligando",
+    "accept": "Entrar",
+    "decline": "Recusar",
+    "endedNotice": "Videochamada · {{minutes}} min",
+    "endedNoticeShort": "Videochamada encerrada"
   }
 }
