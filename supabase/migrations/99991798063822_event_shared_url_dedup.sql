@@ -247,7 +247,6 @@ select cron.schedule('event_shared_url_dedup', '11,41 * * * *',
 do $verify$
 declare
   t text;
-  n int;
 begin
   -- URL keys: an eventfrog id survives a slug change; date ids, homepages and /en are refused.
   if api_private.event_url_key('https://eventfrog.ch/de/p/partys/lgbtiq/boyahkasha-holy-queermas-zuerich-7528164373413523588.html')
@@ -261,27 +260,8 @@ begin
     || coalesce(api_private.event_url_key('https://hkpride.net/en'), '');
   if t <> '' then raise exception 'P2 failed: a non-event URL produced key %', t; end if;
 
-  -- The live example clusters, when present (the CI database holds no rows).
-  select count(*) into n from public.events
-   where slug in ('queermess-tilt', 'queermess-tilt-alternative-weihnachtsfeier', 'tilt-51-queermess',
-                  'boyahkasha-queer-christmas', 'boyahkasha-x-mas-4', 'boyahkasha-holy-queermas')
-     and duplicate_of_id is null;
-  if n = 6 then
-    -- every example row is in an auto pair (X-Mas/Holy Queermas pair through Queer Christmas)
-    select count(distinct x.id) into n
-      from api_private.event_shared_url_pairs() p
-      cross join lateral (values (p.a_id), (p.b_id)) x(id)
-      join public.events a on a.id = p.a_id join public.events b on b.id = p.b_id
-     where p.class = 'auto'
-       and a.slug in ('queermess-tilt', 'queermess-tilt-alternative-weihnachtsfeier', 'tilt-51-queermess',
-                      'boyahkasha-queer-christmas', 'boyahkasha-x-mas-4', 'boyahkasha-holy-queermas')
-       and b.slug in ('queermess-tilt', 'queermess-tilt-alternative-weihnachtsfeier', 'tilt-51-queermess',
-                      'boyahkasha-queer-christmas', 'boyahkasha-x-mas-4', 'boyahkasha-holy-queermas');
-    -- a warning, not an abort: live data may move before db push applies this file
-    if n <> 6 then raise warning 'P3: % of the 6 example rows are in an auto pair', n; end if;
-  else
-    raise notice 'P3 skipped: example events absent or already merged (% live)', n;
-  end if;
+  -- No pair scan here: it takes about a minute on prod and the default statement timeout
+  -- cancelled db push (2026-12-23). The first cron run is the live check.
 
   if not exists (select 1 from cron.job where jobname = 'event_shared_url_dedup' and active) then
     raise exception 'P4 failed: event_shared_url_dedup cron missing';

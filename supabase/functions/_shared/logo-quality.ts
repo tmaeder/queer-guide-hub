@@ -407,9 +407,9 @@ export function facebookPageId(value: string | null | undefined): string | null 
 
 /**
  * The profile picture of a Facebook page, from the public picture endpoint
- * (no token; up to 720px). A profile picture is the page's own mark, but it
- * can be a photo and the link is only as right as our record, so it is never
- * automatic: it goes to review like the domain-provider fallback.
+ * (no token; up to 720px). A profile picture is usually the page's own mark,
+ * but it can be a photo of people, so it is not automatic here: the worker
+ * makes it automatic only when the person detector ran and found nobody.
  */
 export async function facebookPageLogo(link: string | null | undefined, denied: ReadonlySet<string>): Promise<LogoCandidate | null> {
   const id = facebookPageId(link)
@@ -421,4 +421,42 @@ export async function facebookPageLogo(link: string | null | undefined, denied: 
   const inspected = await inspectLogoBytes(img)
   if (!inspected.valid || denied.has(await logoBytesHash(img.bytes))) return null
   return { ...img, ...inspected, source: 'facebook_page_picture', sourceUrl, automatic: false }
+}
+
+/** The handle or DID in a stored Bluesky profile link (or a bare handle), or null. */
+export function blueskyHandle(value: string | null | undefined): string | null {
+  if (!value) return null
+  const v = value.trim().replace(/^@/, '')
+  if (/^did:plc:[a-z0-9]{10,64}$/i.test(v)) return v
+  if (/^[a-z0-9][a-z0-9.-]{1,252}\.[a-z]{2,}$/i.test(v) && !v.includes('/')) return v.toLowerCase()
+  try {
+    const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`)
+    if (!/(^|\.)bsky\.app$/i.test(u.hostname)) return null
+    const parts = u.pathname.split('/').filter(Boolean)
+    if (parts[0] !== 'profile' || !parts[1]) return null
+    return blueskyHandle(decodeURIComponent(parts[1]))
+  } catch { return null }
+}
+
+/** The avatar of a Bluesky profile, from the public AppView (no token). Not automatic on its own. */
+export async function blueskyAvatarLogo(link: string | null | undefined, denied: ReadonlySet<string>): Promise<LogoCandidate | null> {
+  const actor = blueskyHandle(link)
+  if (!actor) return null
+  try {
+    const res = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(actor)}`,
+      { signal: AbortSignal.timeout(7000), headers: { Accept: 'application/json' } })
+    if (!res.ok) return null
+    const avatar = (await res.json())?.avatar
+    if (typeof avatar !== 'string' || !/^https:\/\/cdn\.bsky\.app\//.test(avatar)) return null
+    const img = await fetchLogoResource(avatar, 2 * 1024 * 1024, 'image/*')
+    if (!img) return null
+    const inspected = await inspectLogoBytes(img)
+    if (!inspected.valid || denied.has(await logoBytesHash(img.bytes))) return null
+    return { ...img, ...inspected, source: 'bluesky_avatar', sourceUrl: avatar, automatic: false }
+  } catch { return null }
+}
+
+/** A social profile picture stands as the logo on its own only when a detector ran and saw no person. */
+export function socialAvatarAutomatic(score: number | null, minPersonScore: number): boolean {
+  return score !== null && score < minPersonScore
 }
