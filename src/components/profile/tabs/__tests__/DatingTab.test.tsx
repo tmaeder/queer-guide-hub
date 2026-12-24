@@ -31,7 +31,8 @@ vi.mock('@/hooks/useHankySignals', () => ({
   useMyHankySignals: () => ({ data: {} }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
-vi.mock('@/components/kinks/KinkVisibleList', () => ({ KinkVisibleList: () => null }));
+vi.mock('@/components/kinks/KinkResults', () => ({ KinkResults: () => null }));
+vi.mock('@/hooks/useKinkRatings', () => ({ useMyKinkRatings: () => ({ data: new Map() }) }));
 vi.mock('@/hooks/useKinkVisibleList', () => ({ useKinkVisibleList: () => ({ data: [] }) }));
 vi.mock('@/components/kinks/KinkPeerActions', () => ({ KinkPeerActions: () => null }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
