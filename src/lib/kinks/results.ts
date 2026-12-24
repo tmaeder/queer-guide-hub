@@ -149,3 +149,153 @@ export function peerMatch(mine: ScoredRow[], theirs: ScoredRow[]): PeerMatch {
     byCategory,
   };
 }
+
+interface ArchetypePart {
+  category: string;
+  /** null = strongest rating on any side. */
+  side: KinkSide | null;
+}
+
+/**
+ * Roles read off the checklist, bdsmtest-style. Each is built only from
+ * categories whose meaning is unambiguous for that side; `switch` and
+ * `adventurer` are derived below. Labels are English defaults for i18n.
+ */
+export const ARCHETYPES: { key: string; label: string; parts: ArchetypePart[] }[] = [
+  {
+    key: 'dominant',
+    label: 'Dominant',
+    parts: [
+      { category: 'power-dynamics', side: 'dominant' },
+      { category: 'cnc-scenarios', side: 'dominant' },
+    ],
+  },
+  {
+    key: 'submissive',
+    label: 'Submissive',
+    parts: [
+      { category: 'power-dynamics', side: 'submissive' },
+      { category: 'cnc-scenarios', side: 'submissive' },
+    ],
+  },
+  { key: 'switch', label: 'Switch', parts: [] },
+  {
+    key: 'top',
+    label: 'Top',
+    parts: [
+      { category: 'penetration', side: 'giving' },
+      { category: 'anal-play', side: 'giving' },
+    ],
+  },
+  {
+    key: 'bottom',
+    label: 'Bottom',
+    parts: [
+      { category: 'penetration', side: 'receiving' },
+      { category: 'anal-play', side: 'receiving' },
+    ],
+  },
+  {
+    key: 'sadist',
+    label: 'Sadist',
+    parts: [
+      { category: 'pain-intensity', side: 'giving' },
+      { category: 'impact-play', side: 'giving' },
+    ],
+  },
+  {
+    key: 'masochist',
+    label: 'Masochist',
+    parts: [
+      { category: 'pain-intensity', side: 'receiving' },
+      { category: 'impact-play', side: 'receiving' },
+    ],
+  },
+  { key: 'rigger', label: 'Rigger', parts: [{ category: 'bondage-restraints', side: 'giving' }] },
+  {
+    key: 'rope_bunny',
+    label: 'Rope bunny',
+    parts: [{ category: 'bondage-restraints', side: 'receiving' }],
+  },
+  // voyeur-exhib is a self/partner axis: "on me" = being watched.
+  {
+    key: 'exhibitionist',
+    label: 'Exhibitionist',
+    parts: [{ category: 'voyeur-exhib', side: 'self' }],
+  },
+  { key: 'voyeur', label: 'Voyeur', parts: [{ category: 'voyeur-exhib', side: 'partner' }] },
+  {
+    key: 'tease',
+    label: 'Tease',
+    parts: [
+      { category: 'sensation-tease', side: 'giving' },
+      { category: 'orgasm-control', side: 'giving' },
+    ],
+  },
+  {
+    key: 'non_monogamist',
+    label: 'Non-monogamist',
+    parts: [{ category: 'group-social', side: null }],
+  },
+  { key: 'roleplayer', label: 'Roleplayer', parts: [{ category: 'roleplay-fantasy', side: null }] },
+  {
+    key: 'fetishist',
+    label: 'Fetishist',
+    parts: [
+      { category: 'materials-fetish', side: null },
+      { category: 'clothing-gear', side: null },
+      { category: 'fluids-mess', side: null },
+    ],
+  },
+  { key: 'romantic', label: 'Romantic', parts: [{ category: 'affection-romance', side: null }] },
+  { key: 'adventurer', label: 'Adventurer', parts: [] },
+];
+
+/** Pairs where one person's role meets the other's, for the role-fit view. */
+export const COMPLEMENTARY_ROLES: readonly (readonly [string, string])[] = [
+  ['dominant', 'submissive'],
+  ['top', 'bottom'],
+  ['sadist', 'masochist'],
+  ['rigger', 'rope_bunny'],
+  ['exhibitionist', 'voyeur'],
+];
+
+/** 0-100 per archetype key. */
+export function archetypeScores(
+  rows: ScoredRow[],
+  categories: KinkCategory[],
+  itemsByCategory: Map<string, KinkItem[]>,
+): Map<string, number> {
+  const best = new Map<string, number>(); // `${item}:${side}` and `${item}:*`
+  for (const r of rows) {
+    const w = RATING_WEIGHT[r.rating];
+    for (const k of [`${r.item_slug}:${r.side}`, `${r.item_slug}:*`])
+      best.set(k, Math.max(best.get(k) ?? 0, w));
+  }
+  const bySlug = new Map(categories.map((c) => [c.slug, c]));
+  const out = new Map<string, number>();
+  for (const a of ARCHETYPES) {
+    let sum = 0;
+    let n = 0;
+    for (const p of a.parts) {
+      const cat = bySlug.get(p.category);
+      for (const it of (cat && itemsByCategory.get(cat.id)) ?? []) {
+        sum += best.get(`${it.slug}:${p.side ?? '*'}`) ?? 0;
+        n++;
+      }
+    }
+    if (a.parts.length) out.set(a.key, n ? Math.round((sum / n) * 100) : 0);
+  }
+  // Switch: high only when both sides are high (geometric mean).
+  out.set(
+    'switch',
+    Math.round(Math.sqrt((out.get('dominant') ?? 0) * (out.get('submissive') ?? 0))),
+  );
+  // Adventurer: share of categories with anything positive or curious in them.
+  const touched = new Set(rows.filter((r) => isPositive(r.rating)).map((r) => r.category_slug));
+  out.set(
+    'adventurer',
+    categories.length ? Math.round((touched.size / categories.length) * 100) : 0,
+  );
+  return out;
+}

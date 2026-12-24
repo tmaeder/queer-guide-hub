@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 const cats = [
   { id: 'c1', slug: 'impact', label: 'Impact play', label_i18n: {}, axis: 'give_receive' },
@@ -53,16 +54,31 @@ import { KinkResults } from '@/components/kinks/KinkResults';
 
 describe('KinkResults', () => {
   it('own mode shows private limit count and expands a category to its items', () => {
-    render(<KinkResults />);
+    render(
+      <MemoryRouter>
+        <KinkResults />
+      </MemoryRouter>,
+    );
     expect(screen.getByText("No's and limits")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Romance/ }));
+    // Categories rank by score: impact (favorite) first, romance (limit only) next.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Items in/ })[1]);
     expect(screen.getByText('Kissing')).toBeInTheDocument();
+    // Roles are glossary links.
+    expect(screen.getAllByRole('link', { name: 'Sadist' })[0]).toHaveAttribute(
+      'href',
+      '/tags/sadist',
+    );
   });
 
   it('peer mode shows a match percentage and never my limits', () => {
-    render(<KinkResults ownerId="other" otherName="Sam" />);
+    render(
+      <MemoryRouter>
+        <KinkResults ownerId="other" otherName="Sam" />
+      </MemoryRouter>,
+    );
     expect(screen.getByText(/in common with/)).toBeInTheDocument();
     expect(screen.queryByText("No's and limits")).toBeNull();
-    expect(screen.queryByRole('button', { name: /Romance/ })).toBeNull();
+    // Only categories they show are listed: impact, not romance.
+    expect(screen.getAllByRole('button', { name: /^Items in/ })).toHaveLength(1);
   });
 });
