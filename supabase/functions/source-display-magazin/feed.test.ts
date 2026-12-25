@@ -100,3 +100,15 @@ Deno.test('Display preserves an inconsistent publisher end for review without in
 Deno.test('Display excludes locationless calendar observances without inventing a venue', () => {
   assertEquals(displayFeedItems(feed([event, { ...event, id: 12346, venue: null }]), options).length, 1)
 })
+
+Deno.test('Display keeps a dated session with no start time as a whole day instead of dropping it', () => {
+  const session = { date: '2026-11-19', start: '', venue: 'Lichtspiel', city: 'Bern', address: 'Sandrainstrasse 3' }
+  const rows = displayFeedItems(feed([{ ...event, sessions: [session] }]), options)
+  assertEquals(rows.length, 1)
+  const normalized = eventAdapter.normalize(rows[0]) as import('./index.ts').StagedItem
+  assertEquals(normalized.start_date, '2026-11-18T23:00:00.000Z')
+  assertEquals(normalized.end_date, '2026-11-19T22:59:00.000Z')
+  assertEquals(normalized.venue_name, 'Lichtspiel')
+  // A malformed time is still refused rather than read as a whole day.
+  assertThrows(() => displayFeedItems(feed([{ ...event, sessions: [{ ...session, start: '29:00' }] }]), options))
+})
