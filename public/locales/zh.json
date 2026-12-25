@@ -2363,6 +2363,26 @@
       "seniors": "长者",
       "bipoc": "BIPOC",
       "everyone": "所有人"
+    },
+    "statusCheck": {
+      "title": "你最近来过这里吗？营业还是已关闭？",
+      "privacy": "我们不确定这个地方是否还在。你的回答不会公开：我们会核实，但绝不显示是谁回答的。",
+      "label": "你的回答",
+      "open": "营业",
+      "closed": "已关闭",
+      "notSure": "不确定",
+      "note": "你看到了什么？（可选）",
+      "noteHint": "请不要填写姓名或其他个人信息。",
+      "link": "可证明的链接（可选）",
+      "submit": "发送回答",
+      "update": "修改回答",
+      "withdraw": "删除回答",
+      "saving": "正在保存…",
+      "saved": "谢谢。我们会核实。",
+      "withdrawn": "你的回答已删除。",
+      "error": "无法保存你的回答，请重试。",
+      "invalidLink": "请输入以 https:// 开头的完整网址。",
+      "rateLimited": "你今天已就 10 个地点作答，请明天再试。"
     }
   },
   "marketplace": {
