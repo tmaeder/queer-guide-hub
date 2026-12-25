@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Guards 99991798212130: Geneva Frontrunners moves from venue to organization. */
+/** Guards 99991798217741: Geneva Frontrunners moves from venue to organization. */
 
-const MIGRATION = '99991798212130_geneva_frontrunners_venue_to_organization';
+const MIGRATION = '99991798217741_geneva_frontrunners_venue_to_organization';
 const raw = readFileSync(join(process.cwd(), 'supabase', 'migrations', `${MIGRATION}.sql`), 'utf8');
 const sql = raw
   .split('\n')

@@ -32,7 +32,7 @@ insert into _queer_orgs values
 do $mig$
 declare r record; v_id uuid; v_country uuid; v_added int := 0;
 begin
-  perform set_config('app.actor', 'migration:99991798213194_agenda_360_queer_associations_orgs', true);
+  perform set_config('app.actor', 'migration:99991798217747_agenda_360_queer_associations_orgs', true);
   for r in select * from _queer_orgs loop
     if exists (select 1 from public.organizations o
                 where o.duplicate_of_id is null
@@ -48,7 +48,7 @@ begin
       continue;
     end if;
     v_id := public.org_mint(r.name, r.website, r.city_id, v_country, null, r.role,
-      jsonb_build_object('source', 'agenda-360-ch', 'by', 'migration:99991798213194'));
+      jsonb_build_object('source', 'agenda-360-ch', 'by', 'migration:99991798217747'));
     update public.organizations set description = coalesce(description, r.description) where id = v_id;
     v_added := v_added + 1;
   end loop;
