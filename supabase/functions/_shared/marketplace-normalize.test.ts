@@ -6,6 +6,7 @@ import {
   classifyMerchantType,
   contentTierRank,
   normalizeMarketplaceProduct,
+  resolveAttributeTags,
   scoreRelevance,
   slugifySubcat,
 } from './marketplace-normalize.ts'
@@ -154,4 +155,24 @@ Deno.test('contentTierRank mirrors SQL rating tiers', () => {
   assertEquals(contentTierRank('apparel_and_accessories', 'Cotton tee'), 1)
   // keyword escalation overrides a SFW department slug
   assertEquals(contentTierRank('apparel_and_accessories', 'Strap-on harness dildo'), 4)
+})
+
+Deno.test('resolveAttributeTags: merged attribute tags resolve to their live target', () => {
+  const m = resolveAttributeTags([
+    { id: 'a', slug: 'mat-cotton', status: 'active', merged_into_id: null },
+    { id: 'b', slug: 'occ-pride', status: 'merged', merged_into_id: 'c' },
+    { id: 'c', slug: 'news-pride', status: 'active', merged_into_id: null },
+    { id: 'd', slug: 'occ-drag', status: 'merged', merged_into_id: 'e' },
+    { id: 'e', slug: 'drag-old', status: 'merged', merged_into_id: 'f' },
+    { id: 'f', slug: 'drag', status: 'active', merged_into_id: null },
+    { id: 'g', slug: 'occ-gone', status: 'merged', merged_into_id: 'h' },
+    { id: 'h', slug: 'dead', status: 'deprecated', merged_into_id: null },
+    { id: 'i', slug: 'vibe-loop', status: 'merged', merged_into_id: 'i' },
+  ])
+  assertEquals(m.get('mat-cotton'), 'a')
+  assertEquals(m.get('occ-pride'), 'c')
+  assertEquals(m.get('occ-drag'), 'f')
+  assertEquals(m.has('occ-gone'), false)
+  assertEquals(m.has('vibe-loop'), false)
+  assertEquals(m.has('news-pride'), false) // non-attribute rows are targets only
 })
