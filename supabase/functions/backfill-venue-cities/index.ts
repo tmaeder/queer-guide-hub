@@ -146,6 +146,10 @@ async function matchCity(
   countryCode: string | null,
   coords?: { lat: number; lon: number } | null,
   sourceSlug: 'photon-geocode' | 'nominatim-geocode' = 'nominatim-geocode',
+  // The venue this answer is for. Queued with the refusal so the drain can
+  // link the venue once the city resolves; without it a resolved row links
+  // nothing (147 venues sat city-less behind resolvable rows, 2026-12-25).
+  venueId?: string,
 ): Promise<{ id: string; country_id: string } | null> {
   const { name: cityName, allowCreate, reason: createBlock } = classifyGeocodedCityName(rawCityName)
   const { data, error } = await supabase.rpc('city_resolve_or_create', {
@@ -182,6 +186,7 @@ async function matchCity(
       const { error: qErr } = await supabase.rpc('city_resolve_enqueue', {
         p_name: cityName,
         p_country_id: countryId,
+        p_requester_ref: venueId ?? null,
         p_lat: coords?.lat ?? null,
         p_lng: coords?.lon ?? null,
         // A create we blocked reads better in the queue under its real cause.
@@ -645,7 +650,7 @@ async function processReverse(
     try {
       const { city: cityName, countryCode } = await photonReverseCity(Number(venue.latitude), Number(venue.longitude))
       const cityMatch = cityName
-        ? await matchCity(supabase, cityName, countryCode, { lat: Number(venue.latitude), lon: Number(venue.longitude) }, 'photon-geocode')
+        ? await matchCity(supabase, cityName, countryCode, { lat: Number(venue.latitude), lon: Number(venue.longitude) }, 'photon-geocode', venue.id)
         : null
       const { data: status, error: applyErr } = await supabase.rpc('venue_apply_reverse_city', {
         p_venue_id: venue.id,
@@ -819,7 +824,7 @@ async function processForward(
       if (cityName) {
         if (!venue.city) update.city = cityName
         const fwdCoords = (lat && lon) ? { lat, lon } : null
-        const cityMatch = await matchCity(supabase, cityName, countryCode, fwdCoords, 'photon-geocode')
+        const cityMatch = await matchCity(supabase, cityName, countryCode, fwdCoords, 'photon-geocode', venue.id)
         if (cityMatch) {
           // Only ever FILL a missing city — never re-link one that exists.
           // This pass now also sees venues that already have a city_id (their
@@ -1032,7 +1037,7 @@ async function processSingleVenue(
         ? { lat: Number(venue.latitude), lon: Number(venue.longitude) }
         : (nominatimData.lat && nominatimData.lon ? { lat: parseFloat(nominatimData.lat), lon: parseFloat(nominatimData.lon) } : null)
       const cityMatch = await matchCity(supabase, cityName, countryCode, venueCoords,
-        hasCoords ? 'nominatim-geocode' : 'photon-geocode')
+        hasCoords ? 'nominatim-geocode' : 'photon-geocode', venue.id)
       if (cityMatch) {
         update.city_id = cityMatch.id
         if (!venue.country_id) update.country_id = cityMatch.country_id
