@@ -350,7 +350,7 @@ async function fetchLlmPage(
     return { events: [], dropped: 0, chunks: 0, hash, unchanged: true }
   }
   const today = new Date().toISOString().slice(0, 10)
-  const chunks = chunkText(text, 9_000, feed.config.max_chunks ?? 6)
+  const chunks = chunkText(text, feed.config.chunk_chars ?? 9_000, feed.config.max_chunks ?? 6)
   const rows: LlmEventRow[] = []
   // Chunks run in parallel: the whole invocation has to answer inside the
   // edge gateway's 150 s idle limit, and sequential 30-60 s model calls do not.

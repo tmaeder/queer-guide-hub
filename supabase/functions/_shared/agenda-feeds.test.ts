@@ -321,3 +321,12 @@ Deno.test('jsonLdToAgenda reads offset-less times in the feed zone and rolls a p
   const off = jsonLdToAgenda({ url: 'https://x/f', title: 'A', start: '2027-01-08T19:00:00+01:00' } as never, feed)
   assertEquals(off.start, '2027-01-08T19:00:00+01:00')
 })
+
+Deno.test('llmRowsToAgenda keeps past events only when include_past is set', () => {
+  const now = Date.parse('2026-12-25T12:00:00Z')
+  const rows = [{ title: 'Feito Pipa', start: '2026-11-05T20:30' }]
+  assertEquals(llmRowsToAgenda(rows, feed('llm_page', { timezone: 'Europe/Zurich' }), now).events.length, 0)
+  const kept = llmRowsToAgenda(rows, feed('llm_page', { timezone: 'Europe/Zurich', include_past: true }), now)
+  assertEquals(kept.events.length, 1)
+  assertEquals(kept.events[0].start, '2026-11-05T19:30:00.000Z')
+})

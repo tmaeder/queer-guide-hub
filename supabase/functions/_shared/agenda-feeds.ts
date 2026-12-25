@@ -74,6 +74,10 @@ export interface AgendaFeedConfig {
   date_only?: boolean
   /** llm_page: max text chunks sent to the model per run. */
   max_chunks?: number
+  /** Characters per LLM chunk; smaller for dense listings whose answer would overflow the output budget. */
+  chunk_chars?: number
+  /** Keep past events from an llm_page read: a one-time archive import of a finished edition. */
+  include_past?: boolean
   /** Page cap for paginated APIs and detail fetches. */
   max_pages?: number
   /**
@@ -772,7 +776,7 @@ export function llmRowsToAgenda(
       end = (dateOnly ? endRaw.slice(0, 10) : localToIso(endRaw, tz)) ?? undefined
       if (end && Date.parse(end) < Date.parse(start)) end = undefined
     }
-    if (Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
+    if (!feed.config.include_past && Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
     const city = clean(r.city) ?? feed.config.default_city
     out.push({
       // Identity = title + LOCAL date: stable across runs for the same listing.
