@@ -117,6 +117,14 @@ load)
   done
   begin 'neutralize dangling references'
   psql "$db" -X -q -v ON_ERROR_STOP=1 -f "$(dirname "$0")/neutralize-dangling-redirects.sql"
+  # /cities lists api_private.cities_directory_members, which triggers maintain.
+  # The snapshot copies public rows only and loads with triggers off, so seed it
+  # with production's own refresh. Snapshots older than the function skip this:
+  # its migration seeds the table when it is applied afterwards.
+  begin 'city directory'
+  if [ "$(psqlq -q -At -c "select to_regprocedure('api_private.cities_directory_refresh()') is not null")" = t ]; then
+    psqlq -q -At -c 'select api_private.cities_directory_refresh()' > /dev/null
+  fi
   ;;
 
 *) echo "usage: $0 dump|load <db-url> <dir>" >&2; exit 2 ;;
