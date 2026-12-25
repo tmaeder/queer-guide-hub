@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const strip = (s: string) => s.replace(/^\s*--.*$/gm, '').replace(/^\s*\/\/.*$/gm, '');
 const sql = strip(
-  readFileSync('supabase/migrations/99991798228455_city_resolve_drain_country_from_coords.sql', 'utf8'),
+  readFileSync('supabase/migrations/99991798237543_city_resolve_drain_country_from_coords.sql', 'utf8'),
 );
 const drain = sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION public.run_city_resolve_drain'), sql.indexOf('$function$;'));
 const oneshot = sql.slice(sql.indexOf('do $oneshot$'), sql.indexOf('end $oneshot$'));

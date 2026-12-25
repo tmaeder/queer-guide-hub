@@ -238,7 +238,7 @@ declare
   n_venues int := 0; n_left int := 0; n_pers int := 0; v_pass int;
   strip   text := '\m(city of|city|town of|municipality of|subdistrict|pueblo|cercado de|township)\M';
 begin
-  perform set_config('app.actor', 'migration:99991798228455_city_resolve_drain_country_from_coords', true);
+  perform set_config('app.actor', 'migration:99991798237543_city_resolve_drain_country_from_coords', true);
 
   create temp table _hand (cc text, raw text, action text, name text, region text) on commit drop;
   insert into _hand values
