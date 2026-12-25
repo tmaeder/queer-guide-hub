@@ -28,7 +28,7 @@ declare
   old_a text := $a$array['venue_id','latitude','longitude','city_id','city','state','updated_at','field_provenance','geo_linked_at','safety_gated']$a$;
   new_a text := $a$array['venue_id','latitude','longitude','city_id','city','state','city_raw','city_place_id','updated_at','field_provenance','geo_linked_at','safety_gated']$a$;
 begin
-  d := pg_get_functiondef('api_private.reconcile_outxout_event_venues(integer,boolean)'::regprocedure);
+  d := regexp_replace(pg_get_functiondef('api_private.reconcile_outxout_event_venues(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position(new_a in d) > 0 then
     raise notice 'reconcile_outxout_event_venues already excludes city_raw/city_place_id; skipping';
     return;
@@ -58,7 +58,7 @@ $rearm$;
 do $verify$
 declare d text;
 begin
-  d := pg_get_functiondef('api_private.reconcile_outxout_event_venues(integer,boolean)'::regprocedure);
+  d := regexp_replace(pg_get_functiondef('api_private.reconcile_outxout_event_venues(integer,boolean)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if (length(d) - length(replace(d, '''city_raw'',''city_place_id''', ''))) / length('''city_raw'',''city_place_id''') <> 2 then
     raise exception 'P1 failed: both guard arrays must exclude city_raw and city_place_id';
   end if;
