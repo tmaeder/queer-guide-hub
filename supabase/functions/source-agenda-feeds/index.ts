@@ -18,6 +18,10 @@
 // Body: { feeds?: string[], dry_run?: boolean, force?: boolean,
 //         budget_ms?: number, max_feeds?: number }
 //   feeds  — run exactly these slugs (ignores min_interval_hours)
+//   config_override — with `feeds` only: merged over each feed's config for
+//           this run (e.g. a tribe start_date/end_date slice to backfill an
+//           archive). Such a run does not write the feed's status row, so a
+//           one-off slice never reads as the calendar's daily result.
 //   force  — llm_page: re-ask the model even if the page text is unchanged
 //   budget_ms — no NEW feed starts after this (capped at 40 s). The edge
 //           gateway abandons a request after 150 s without a response
@@ -107,7 +111,17 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
   const maxPages = feed.config.max_pages ?? 40
   const events: AgendaEvent[] = []
   const venues = new Map<string, AgendaVenue>()
-  let next: string | null = `${origin}/wp-json/tribe/events/v1/events?per_page=50&page=1`
+  const day = (offsetYears: number) => {
+    const d = new Date()
+    d.setUTCFullYear(d.getUTCFullYear() + offsetYears)
+    return d.toISOString().slice(0, 10)
+  }
+  const first = new URL(`${origin}/wp-json/tribe/events/v1/events`)
+  first.searchParams.set('per_page', '50')
+  first.searchParams.set('page', '1')
+  first.searchParams.set('start_date', feed.config.start_date ?? day(0))
+  first.searchParams.set('end_date', feed.config.end_date ?? day(5))
+  let next: string | null = first.toString()
   for (let page = 0; next && page < maxPages; page++) {
     const json = await getJson(next) as { next_rest_url?: string }
     const parsed = parseTribePage(json, feed)
@@ -503,6 +517,9 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
     const hardDeadline = Date.now() + 125_000
     const maxFeeds = Math.min(Number(body.max_feeds) || 50, 50)
     const only: string[] | null = Array.isArray(body.feeds) ? body.feeds.map(String) : null
+    const override = only && body.config_override && typeof body.config_override === 'object'
+      ? body.config_override as Record<string, unknown>
+      : null
     const t0 = Date.now()
 
     const { data, error } = await supabase
@@ -526,12 +543,12 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
       if (Date.now() - t0 > budgetMs) break
       let r: FeedResult & { hash?: string }
       try {
-        r = await runFeed(supabase, { ...feed, config: feed.config ?? {} }, { dryRun, force, deadline: hardDeadline })
+        r = await runFeed(supabase, { ...feed, config: { ...(feed.config ?? {}), ...(override ?? {}) } }, { dryRun, force, deadline: hardDeadline })
       } catch (e) {
         r = { feed: feed.slug, adapter: feed.adapter, status: 'error', events_found: 0, venues_found: 0, staged: 0, error: (e as Error).message.slice(0, 500) }
       }
       results.push(r)
-      if (!dryRun) {
+      if (!dryRun && !override) {
         const patch: Record<string, unknown> = {
           last_run_at: new Date().toISOString(),
           last_status: r.status,
