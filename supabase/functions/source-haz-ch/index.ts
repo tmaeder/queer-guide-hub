@@ -223,10 +223,18 @@ async function getJson(url: string): Promise<Record<string, unknown>> {
 }
 
 /** `total_pages` is authoritative; an empty page ends the walk defensively. */
-async function fetchAllEvents(cap: number): Promise<Record<string, unknown>[]> {
+/**
+ * Without start_date/end_date The Events Calendar answers only its default
+ * window (upcoming events): 653 of the 842 on 2026-12-25, none of the past.
+ * Default here: 7 days back to 5 years ahead; a manual run may pass
+ * `start_date` to import the archive.
+ */
+async function fetchAllEvents(cap: number, start?: string): Promise<Record<string, unknown>[]> {
+  const day = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10)
+  const window = `&start_date=${start ?? day(-7)}&end_date=${day(5 * 365)}`
   const out: Record<string, unknown>[] = []
   for (let page = 1; out.length < cap; page++) {
-    const d = await getJson(`${BASE}/events?per_page=50&page=${page}&status=publish`)
+    const d = await getJson(`${BASE}/events?per_page=50&page=${page}&status=publish${window}`)
     const items = (d.events as Record<string, unknown>[]) ?? []
     if (!items.length) break
     out.push(...items)
@@ -241,7 +249,8 @@ const eventAdapter: SourceAdapter = {
 
   async fetch(config: AdapterConfig): Promise<RawItem[]> {
     const items: RawItem[] = []
-    for (const row of await fetchAllEvents(config.batchSize)) {
+    const start = typeof config.filters?.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(config.filters.startDate) ? config.filters.startDate : undefined
+    for (const row of await fetchAllEvents(config.batchSize, start)) {
       const parsed = parseEvent(row)
       // A row missing title/start is dropped here rather than staged: commit
       // RAISEs event_missing_title / event_missing_start_date on it anyway,
@@ -343,6 +352,7 @@ Deno.serve(withErrorReporting('source-haz-ch', async (req) => {
       // fetchAllEvents always restarts at page 1, so a cap below the window
       // size would re-read the same head every run and never reach the tail.
       batchSize: body.limit ?? body.batch_size ?? 500,
+      filters: { startDate: body.start_date },
       dryRun: body.dry_run ?? body.dryRun ?? false,
       pipelineRunId: body.pipeline_run_id,
       nodeId: body.node_id,
