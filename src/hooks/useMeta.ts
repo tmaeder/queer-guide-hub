@@ -36,7 +36,7 @@ export function canonicalPathFor(pathname: string): string {
 const DEFAULT_TITLE = 'Queer Guide';
 const DEFAULT_DESCRIPTION =
   'Connecting the LGBTQ+ community with safe spaces, events, businesses, and each other.';
-const DEFAULT_OG_IMAGE = '/images/og-image.png';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/images/og-image.png`;
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -174,19 +174,25 @@ export function useMeta(options: MetaOptions = {}): void {
         : `${title} | ${DEFAULT_TITLE}`;
     const desc = description || DEFAULT_DESCRIPTION;
     const canonical = `${BASE_URL}${selfCanonical ? pathname : (canonicalPath ?? canonicalPathFor(pathname))}`;
+    // Unlike an inline image, a share-card image must be a fully qualified URL.
+    // Keep already-selected public images and the existing R2/age-gate policy.
+    const image = ogImage || DEFAULT_OG_IMAGE;
+    const cardImage = toR2ImageUrl(
+      image.startsWith('/') && !image.startsWith('//') ? `${BASE_URL}${image}` : image,
+    );
 
     document.title = fullTitle;
 
     setMetaTag('name', 'description', desc);
     setMetaTag('property', 'og:title', ogTitle || fullTitle);
     setMetaTag('property', 'og:description', ogDescription || desc);
-    setMetaTag('property', 'og:image', toR2ImageUrl(ogImage || DEFAULT_OG_IMAGE));
+    setMetaTag('property', 'og:image', cardImage);
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:url', canonical);
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', ogTitle || fullTitle);
     setMetaTag('name', 'twitter:description', ogDescription || desc);
-    setMetaTag('name', 'twitter:image', toR2ImageUrl(ogImage || DEFAULT_OG_IMAGE));
+    setMetaTag('name', 'twitter:image', cardImage);
 
     setCanonical(canonical);
 
