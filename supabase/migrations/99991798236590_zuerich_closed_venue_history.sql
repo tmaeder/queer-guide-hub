@@ -133,7 +133,8 @@ $zh$;
 -- Patched from the live definition: other migrations have changed this function.
 do $fn$
 declare
-  v_def  text := pg_get_functiondef('public.nearby_map_points(double precision, double precision, double precision, integer)'::regprocedure);
+  v_def  text := regexp_replace(pg_get_functiondef('public.nearby_map_points(double precision, double precision, double precision, integer)'::regprocedure),
+                                '--[^' || chr(10) || ']*', '', 'g');
   v_from constant text := 'and (b.signed_in or v.category is distinct from ''cruising'')';
 begin
   if position('v.closed_at is null' in v_def) > 0 then
@@ -173,8 +174,9 @@ begin
     raise exception 'P2 failed: % closed venue(s) still read as trading or indexable', v_bad;
   end if;
 
-  if position('v.closed_at is null' in pg_get_functiondef(
-       'public.nearby_map_points(double precision, double precision, double precision, integer)'::regprocedure)) = 0 then
+  if position('v.closed_at is null' in regexp_replace(pg_get_functiondef(
+       'public.nearby_map_points(double precision, double precision, double precision, integer)'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P3 failed: nearby_map_points still returns closed venues';
   end if;
 end
