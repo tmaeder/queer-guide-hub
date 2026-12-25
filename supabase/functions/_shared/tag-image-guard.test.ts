@@ -441,10 +441,11 @@ Deno.test('crystal refuses the icon sets, not every photo with the word', () => 
 })
 
 Deno.test('ordinary words containing a listed term are not explicit', () => {
-  for (const text of ['A cocktail bar', 'Canal Street at night', 'A document of the march', 'Pub in Essex']) {
+  for (const text of ['A cocktail bar', 'Canal Street at night', 'A document of the march', 'Pub in Essex', 'Intersex flag at Helsinki Pride', 'Unisex toilet sign']) {
     assertEquals(classifyExplicit(text), false, text)
   }
   // The listed words themselves still count, including next to an exempted one.
   assertEquals(classifyExplicit('cock ring'), true)
   assertEquals(classifyExplicit('cocktail bar with a nude mural'), true)
+  assertEquals(classifyExplicit('intersex sex party'), true)
 })
