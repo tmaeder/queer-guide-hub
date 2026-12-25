@@ -13,7 +13,7 @@
 -- the venue through the tag writer (legacy mode) and closes the proposal.
 -- Human-reviewed and held rows are never touched.
 
-select set_config('app.actor', 'migration:99991798228656_entity_tag_machine_verdict_sweep', true);
+select set_config('app.actor', 'migration:99991798235935_entity_tag_machine_verdict_sweep', true);
 
 create or replace function api_private.run_entity_tag_machine_verdicts(p_batch integer default 100)
 returns jsonb
