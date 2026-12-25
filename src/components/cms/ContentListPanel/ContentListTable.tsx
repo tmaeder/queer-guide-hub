@@ -30,10 +30,10 @@ import { Editable } from '@/components/admin/inline/Editable';
 import { getContentType } from '@/config/contentTypes';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { ListPagination } from './ListPagination';
+import { StatusSelect } from './StatusSelect';
 import {
-  getStatusColor,
-  getStatusLabel,
   relativeTime,
+  resolveRowStatus,
   resolveStatusField,
   tintOf,
   type ListItem,
@@ -49,7 +49,7 @@ function TableSkeleton({ columns }: { columns: number }) {
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
         <TableRow key={i}>
           <TableCell style={{ width: 42 }}>
-            <Skeleton style={{ width: 18, height: 18, borderRadius: 'var(--radius-badge)' }} />
+            <Skeleton className="rounded-full" style={{ width: 24, height: 24 }} />
           </TableCell>
           <TableCell>
             <Skeleton style={{ width: `${55 + (i % 3) * 15}%`, height: 20 }} />
@@ -60,9 +60,6 @@ function TableSkeleton({ columns }: { columns: number }) {
               <Skeleton style={{ width: 70, height: 20 }} />
             </TableCell>
           )}
-          <TableCell>
-            <Skeleton className="rounded-full inline-block" style={{ width: 8, height: 8 }} />
-          </TableCell>
           <TableCell>
             <Skeleton style={{ width: 60, height: 16 }} />
           </TableCell>
@@ -384,11 +381,13 @@ function ContentListTableBody({
   );
   const open = (item: ListItem) =>
     onEditRow ? onEditRow(item.raw ?? {}) : onEdit(item.contentType, item.id);
-  const colCount = (contentTypeId ? 5 : 6) + extraColumns.length;
   // Phones: rows render as stacked cards (`.admin-table-cards` in index.css),
   // the same layout AdminDataTable and AdminSimpleTable use. A sideways-scrolling
   // grid showed only the checkbox and the title on a 390px screen.
   const stacked = useIsMobile();
+  // Desktop shows the status inside the selection mark; a phone has no tooltip
+  // to name it, so its cards keep the labelled Status line.
+  const colCount = (contentTypeId ? 4 : 5) + (stacked ? 1 : 0) + extraColumns.length;
 
   return (
     <div
@@ -414,6 +413,7 @@ function ContentListTableBody({
               <TableHead style={{ width: 60, padding: '0 8px' }}>
                 <Checkbox
                   aria-label="Select all rows"
+                  className="rounded-full"
                   checked={someSelected && !allSelected ? 'indeterminate' : allSelected}
                   onCheckedChange={toggleSelectAll}
                 />
@@ -458,9 +458,7 @@ function ContentListTableBody({
 
               {!contentTypeId && <TableHead className="font-semibold">Type</TableHead>}
 
-              <TableHead className="font-semibold" style={{ width: 90 }}>
-                Status
-              </TableHead>
+              {stacked && <TableHead className="font-semibold">Status</TableHead>}
 
               <SortableHeader
                 label="Updated"
@@ -505,7 +503,6 @@ function ContentListTableBody({
                   ? config
                   : (getContentType(item.contentType) ?? config);
                 const isSelected = selected.has(itemKey);
-                const statusColor = getStatusColor(item.status);
                 // Rows the public can't see are visually set apart so editors
                 // spot hidden/draft entries at a glance (feedback request).
                 const rawVisibility = (item.raw as Record<string, unknown> | undefined)
@@ -521,6 +518,17 @@ function ContentListTableBody({
                 const archived = isArchived(item.raw ?? {}, rowConfig?.lifecycle);
                 const titleField = rowConfig?.titleField;
                 const statusField = resolveStatusField(item.raw, rowConfig);
+                const status = resolveRowStatus(item.status, {
+                  archivedLabel: archived
+                    ? (rowConfig?.lifecycle?.archive?.label ?? 'Archived')
+                    : undefined,
+                  hiddenLabel: isHidden
+                    ? rawVisibility && rawVisibility !== 'public'
+                      ? rawVisibility
+                      : 'hidden'
+                    : undefined,
+                });
+                const dimmed = isHidden || status.tone === 'off';
 
                 return (
                   <TableRow
@@ -530,10 +538,11 @@ function ContentListTableBody({
                     className={`focus-within:bg-muted/60 ${isHidden ? 'bg-muted/40' : ''}`}
                   >
                     <TableCell data-slot="select" style={{ width: 60, padding: '0 8px' }}>
-                      <Checkbox
-                        aria-label={`Select ${item.title}`}
+                      <StatusSelect
+                        title={item.title}
+                        status={status}
                         checked={isSelected}
-                        onCheckedChange={() => toggleSelect(itemKey)}
+                        onToggle={() => toggleSelect(itemKey)}
                       />
                     </TableCell>
 
@@ -553,7 +562,7 @@ function ContentListTableBody({
                         {workspace ? (
                           <button
                             type="button"
-                            className="text-left font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-element"
+                            className={`text-left font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-element ${dimmed ? 'text-muted-foreground' : ''}`}
                             onClick={() => open(item)}
                           >
                             {item.title}
@@ -566,7 +575,7 @@ function ContentListTableBody({
                             value={titleField ? item.raw?.[titleField] : item.title}
                             requireAltClick={false}
                             as="div"
-                            className={isHidden ? 'text-muted-foreground' : undefined}
+                            className={dimmed ? 'text-muted-foreground' : undefined}
                             onSaved={onRefresh}
                           >
                             <span>{item.title}</span>
@@ -599,7 +608,7 @@ function ContentListTableBody({
                         editorialByEntity.has(item.id) &&
                         (() => {
                           const review = editorialByEntity.get(item.id)!;
-                          const status = knowledgeReviewState(review);
+                          const reviewState = knowledgeReviewState(review);
                           return (
                             <Link
                               to={knowledgeEditorPath(review.entry)}
@@ -608,14 +617,14 @@ function ContentListTableBody({
                               // index.css, which forces display:inline and drops the
                               // 24px min-height (axe target-size).
                               className="no-underline mt-2 block min-h-6 max-w-prose text-xs"
-                              title={status.detail || undefined}
+                              title={reviewState.detail || undefined}
                             >
                               <span className="underline underline-offset-4">
-                                Editorial: {status.label}
+                                Editorial: {reviewState.label}
                               </span>
-                              {status.detail && (
+                              {reviewState.detail && (
                                 <span className="mt-1 block truncate text-muted-foreground">
-                                  {status.detail}
+                                  {reviewState.detail}
                                 </span>
                               )}
                             </Link>
@@ -672,32 +681,22 @@ function ContentListTableBody({
                       </TableCell>
                     )}
 
-                    <TableCell data-label="Status">
-                      <Editable
-                        disabled={workspace}
-                        contentType={item.contentType}
-                        recordId={item.id}
-                        field={statusField ?? '__status'}
-                        value={statusField ? item.raw?.[statusField] : item.status}
-                        requireAltClick={false}
-                        as="div"
-                        onSaved={onRefresh}
-                      >
-                        {item.status ? (
-                          <div className="flex items-center gap-1.5">
-                            <div
-                              className="rounded-full flex-shrink-0"
-                              style={{ width: 8, height: 8, backgroundColor: statusColor }}
-                            />
-                            <span className="text-xs font-medium" style={{ color: statusColor }}>
-                              {getStatusLabel(item.status)}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/60">--</span>
-                        )}
-                      </Editable>
-                    </TableCell>
+                    {stacked && (
+                      <TableCell data-label="Status">
+                        <Editable
+                          disabled={workspace}
+                          contentType={item.contentType}
+                          recordId={item.id}
+                          field={statusField ?? '__status'}
+                          value={statusField ? item.raw?.[statusField] : item.status}
+                          requireAltClick={false}
+                          as="div"
+                          onSaved={onRefresh}
+                        >
+                          <span className="text-xs font-medium">{status.label}</span>
+                        </Editable>
+                      </TableCell>
+                    )}
 
                     <TableCell data-label="Updated">
                       {item.updatedAt ? (
