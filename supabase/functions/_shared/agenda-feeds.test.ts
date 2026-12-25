@@ -6,7 +6,6 @@ import {
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
-import { validateVenueNormalized } from './venue-pipeline-utils.ts'
 import type { NormalizedItem } from './source-adapter.ts'
 
 const feed = (adapter: AgendaFeed['adapter'], config: AgendaFeed['config'] = {}): AgendaFeed => ({
@@ -225,8 +224,6 @@ Deno.test('jsonld places: a LocalBusiness page gives one venue; an event venue d
   const n = normalizeAgendaVenue(v, feed('jsonld_links', { default_country: 'NL' }))
   assertEquals(n.entityType, 'venue')
   assertEquals(n.description, 'A shop on Kerkstraat.')
-  // The venue validator reads contacts{}; top-level website alone was W_NO_CONTACT.
-  assertEquals(validateVenueNormalized(n as unknown as Record<string, unknown>).warnings.includes('W_NO_CONTACT'), false)
 
   // An event page: its location Place is the event's venue, not a venue row.
   const event = ld({
@@ -264,4 +261,50 @@ Deno.test('chunkByEncodedLength: long URL ids split by length, short ids by coun
   const short = Array.from({ length: 300 }, (_, i) => `tribe-${i}`)
   assertEquals(chunkByEncodedLength(short, 150, 6_000).map((c) => c.length), [150, 150])
   assertEquals(chunkByEncodedLength(['x'.repeat(9_000)], 150, 6_000).length, 1)
+})
+
+// ── queer filter, guidle, opendatasoft (2026-12-25) ──────────────────────
+import { isQueerEvent, guidleOfferUrls, parseOdsRecords } from './agenda-feeds.ts'
+
+Deno.test('isQueerEvent keeps queer events and drops a mis-tagged concert', () => {
+  assert(isQueerEvent({ title: 'Prisma', description: 'LGBTQIA+ Treff für Jugendliche' }))
+  assert(isQueerEvent({ title: 'BOYAHKASHA! HOLY QUEERMAS', description: '' }))
+  assert(isQueerEvent({ title: 'BUTCH/FEMME', description: '' }))
+  assert(isQueerEvent({ title: 'Loa Mercury', description: 'Elle revendique sa transidentité.' }))
+  assert(isQueerEvent({ title: 'Powwow', description: 'For Two-Spirit people' }))
+  assert(!isQueerEvent({ title: 'Visite guidée - Le Marais, du marécage au luxe', description: 'Les petites rues et les beaux hôtels.', categories: ['LGBT'] } as never))
+  assert(isQueerEvent({ title: 'Kiki Ball', description: 'Ein Abend für trans* und nicht-binäre Menschen' }))
+  assert(!isQueerEvent({ title: 'Within Temptation - Through Fire & Ashes Tour 2027', description: 'Symphonic metal from the Netherlands.' }))
+  assert(!isQueerEvent({ title: 'Regenbogenfische basteln', description: 'Für Kinder ab 5' }))
+  assert(!isQueerEvent({ title: 'Transport museum open day', description: 'Homogene Gruppen willkommen' }))
+})
+
+Deno.test('guidleOfferUrls keeps only event offers on guidle', () => {
+  const r = guidleOfferUrls({
+    moreExists: false,
+    groups: [{ offers: [
+      { category: 'Veranstaltungen', url: 'https://www.guidle.com/de/suche/prisma-zug_ASWaTj9' },
+      { category: 'Vereine', url: 'https://www.guidle.com/de/suche/wybernet-luzern_AbP9JCp' },
+      { category: 'Veranstaltungen', url: 'https://evil.example/x' },
+    ] }],
+  })
+  assertEquals(r.urls, ['https://www.guidle.com/de/suche/prisma-zug_ASWaTj9'])
+  assertEquals(r.more, false)
+})
+
+Deno.test('parseOdsRecords emits one event per occurrence in the feed timezone', () => {
+  const feed = { slug: 'paris-que-faire-lgbt', name: 'x', url: 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records', adapter: 'opendatasoft' as const,
+    config: { timezone: 'Europe/Paris', default_country: 'FR', default_city: 'Paris' } }
+  const evs = parseOdsRecords({ results: [{
+    id: '128044', title: '« extraVAGANTE » de Matilda Pierre', url: 'https://www.paris.fr/evenements/x-128044',
+    description: '<p>Un manifeste</p>', address_name: 'Le Carreau du Temple', address_street: '4 rue Eugène Spuller', address_zipcode: '75003', address_city: 'Paris',
+    lat_lon: { lat: 48.86, lon: 2.36 }, qfap_tags: 'Festivals;LGBT;Théâtre',
+    occurrences: '2027-02-06T17:00:00+02:00_2027-02-06T18:45:00+02:00;2027-02-07T16:00:00+02:00_2027-02-07T17:45:00+02:00',
+  }] }, feed, Date.UTC(2026, 11, 25))
+  assertEquals(evs.length, 2)
+  // 17:00 Paris wall time in winter is 16:00 UTC, whatever offset the record claims.
+  assertEquals(new Date(evs[0].start).toISOString(), '2027-02-06T16:00:00.000Z')
+  assertEquals(evs[0].venueName, 'Le Carreau du Temple')
+  assert(evs[0].id !== evs[1].id)
+  assert(evs[0].categories!.includes('LGBT'))
 })

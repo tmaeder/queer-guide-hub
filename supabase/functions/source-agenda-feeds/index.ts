@@ -49,6 +49,7 @@ import {
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
+  guidleOfferUrls, parseOdsRecords, isQueerEvent,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 
@@ -121,6 +122,7 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
   first.searchParams.set('page', '1')
   first.searchParams.set('start_date', feed.config.start_date ?? day(0))
   first.searchParams.set('end_date', feed.config.end_date ?? day(5))
+  if (feed.config.tribe_categories) first.searchParams.set('categories', feed.config.tribe_categories)
   let next: string | null = first.toString()
   for (let page = 0; next && page < maxPages; page++) {
     const json = await getJson(next) as { next_rest_url?: string }
@@ -128,8 +130,62 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
     events.push(...parsed.events)
     for (const v of parsed.venues) venues.set(v.id, v)
     next = typeof json?.next_rest_url === 'string' ? json.next_rest_url : null
+    // The API's next_rest_url drops `categories` (measured on nowtoronto.com:
+    // page 1 filtered, pages 2+ the whole city calendar), so carry it over.
+    if (next && feed.config.tribe_categories) {
+      const u = new URL(next)
+      u.searchParams.set('categories', feed.config.tribe_categories)
+      next = u.toString()
+    }
   }
   return { events, venues: [...venues.values()] }
+}
+
+/**
+ * guidle: the portal search API filtered by `config.guidle_filter`, then each
+ * event's own page for its JSON-LD (time, venue, address — the list carries
+ * only a date and a town).
+ */
+async function fetchGuidle(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const filter = feed.config.guidle_filter
+  if (!filter) throw new Error('guidle needs config.guidle_filter')
+  const api = 'https://www.guidle.com/api/rest/2.0/portals/search-offers/1117461845?portalName=guidle&pageOfferId=1117461855&sectionId=938&language=de'
+  const urls: string[] = []
+  for (let page = 1; page <= (feed.config.max_pages ?? 10); page++) {
+    const r = guidleOfferUrls(await getJson(`${api}&currentPageNumber=${page}&filters=${encodeURIComponent(filter)}`))
+    urls.push(...r.urls)
+    if (!r.more) break
+  }
+  const notBefore = new Date(Date.now() - 86_400_000)
+  const events: AgendaEvent[] = []
+  for (let i = 0; i < urls.length; i += 6) {
+    const pages = await Promise.allSettled(urls.slice(i, i + 6).map((u) => getText(u, 'text/html', true)))
+    pages.forEach((r, j) => {
+      if (r.status !== 'fulfilled') return
+      const found = extractJsonLdEvents(r.value, urls[i + j], notBefore)
+      for (const e of found) {
+        const ae = jsonLdToAgenda(e, feed)
+        if (found.length > 1) ae.id = `${ae.id}#${ae.start}`
+        events.push(ae)
+      }
+    })
+  }
+  return events
+}
+
+/** opendatasoft: the records API with `config.ods_where`, 100 per page. */
+async function fetchOds(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const events: AgendaEvent[] = []
+  for (let offset = 0; offset < 1000; offset += 100) {
+    const u = new URL(feed.url)
+    u.searchParams.set('limit', '100')
+    u.searchParams.set('offset', String(offset))
+    if (feed.config.ods_where) u.searchParams.set('where', feed.config.ods_where)
+    const json = await getJson(u.toString()) as { results?: unknown[] }
+    events.push(...parseOdsRecords(json, feed))
+    if ((json.results ?? []).length < 100) break
+  }
+  return events
 }
 
 async function fetchSquarespace(feed: AgendaFeed): Promise<AgendaEvent[]> {
@@ -367,6 +423,8 @@ async function runFeed(
     case 'squarespace': events = await fetchSquarespace(feed); break
     case 'ics': events = await fetchIcs(feed); break
     case 'sociablekit': events = await fetchSociableKit(feed); break
+    case 'guidle': events = await fetchGuidle(feed); break
+    case 'opendatasoft': events = await fetchOds(feed); break
     case 'jsonld_itemlist': events = await fetchJsonLdItemList(feed); break
     case 'jsonld_links': {
       const r = await fetchJsonLdLinks(feed)
@@ -385,6 +443,11 @@ async function runFeed(
       break
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
+  }
+  if (feed.config.queer_terms_required) {
+    const kept = events.filter(isQueerEvent)
+    result.dropped = (result.dropped ?? 0) + (events.length - kept.length)
+    events = kept
   }
   if (!feed.config.stage_venues) venues = []
   result.events_found = events.length
