@@ -61,3 +61,14 @@ Deno.test('a one-line US address yields city/state only with a ZIP', () => {
   assertEquals(usCityFromLine('Kiel, Schleswig-Holstein'), {})
   assertEquals(usCityFromLine(''), {})
 })
+
+Deno.test('ScreeningEvent without a name takes the presented film', () => {
+  const html = `<script type="application/ld+json">{"@type":"ScreeningEvent","url":"https://k.ch/f?show=1",
+    "location":{"@type":"MovieTheater","name":"Riffraff Kino/Bar","address":{"addressLocality":"Zürich","streetAddress":"Neugasse 57/63"}},
+    "workPresented":{"@type":"Movie","name":"Club Kid","image":"https://k.ch/i.jpg"},
+    "startDate":"2027-01-20T20:30+0100"}</script>`
+  const [e] = extractJsonLdEvents(html, 'https://k.ch/')
+  assertEquals(e.title, 'Club Kid')
+  assertEquals(e.image, 'https://k.ch/i.jpg')
+  assertEquals(e.venueName, 'Riffraff Kino/Bar')
+})

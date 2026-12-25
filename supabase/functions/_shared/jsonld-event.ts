@@ -122,7 +122,9 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
       const o = x as Obj
       for (const v of Object.values(o)) if (v && typeof v === 'object') stack.push(v)
       if (!isEvent(o)) continue
-      const title = str(o.name)
+      // A ScreeningEvent often names only the film it presents.
+      const work = o.workPresented as Obj | undefined
+      const title = str(o.name) ?? (work && typeof work === 'object' ? str(work.name) : null)
       const start = normaliseIsoDate(o.startDate)
       if (!title || !start || Date.parse(start) < notBefore.getTime()) continue
       const url = firstUrl(o.url) ?? pageUrl
@@ -135,7 +137,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
         end: normaliseIsoDate(o.endDate),
         description: str(o.description),
         url,
-        image: firstUrl(o.image),
+        image: firstUrl(o.image) ?? (work && typeof work === 'object' ? firstUrl(work.image) : null),
         ...(str(o.eventStatus) ? { status: str(o.eventStatus) } : {}),
         ...place(o.location),
       })

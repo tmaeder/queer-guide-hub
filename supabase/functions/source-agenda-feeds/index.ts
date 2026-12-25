@@ -214,6 +214,8 @@ async function fetchJsonLdItemList(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const listing = await getText(feed.url, 'text/html', true)
   const urls = itemListUrls(listing, feed.url).slice(0, feed.config.max_pages ?? 150)
   const notBefore = new Date(Date.now() - 86_400_000)
+  // No ItemList: the listing page carries the events itself.
+  if (!urls.length) return extractJsonLdEvents(listing, feed.url, notBefore).map((e) => jsonLdToAgenda(e, feed))
   const out: AgendaEvent[] = []
   const seen = new Set<string>()
   // Small, sequential batches: these are a magazine's own pages, not an API.
