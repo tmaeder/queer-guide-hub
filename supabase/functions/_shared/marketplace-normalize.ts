@@ -129,16 +129,23 @@ const DEPARTMENT_RULES: Array<{ slug: string; rx: RegExp; conf: number }> = [
   { slug: 'swimwear', rx: /\b(swimwear|swimsuit|swim ?trunk|swim ?brief|board ?short|bikini|speedo)\b/i, conf: 0.85 },
   { slug: 'underwear_and_swimwear', rx: /\b(jockstrap|jock ?strap|\bthong\b|boxer ?brief|\bbriefs?\b|underwear|lingerie|bralette|harness brief|long ?john)\b/i, conf: 0.85 },
   { slug: 'jewelry_and_pins', rx: /\b(necklace|bracelet|earring|pendant|\bbrooch\b|\bbadge\b|enamel ?pin|lapel ?pin|\bring\b|\bchain\b|cufflink|anklet)\b/i, conf: 0.78 },
-  { slug: 'books_and_art', rx: /\b(book|novel|memoir|zine|magazine|poster|art ?print|\bprint\b|painting|calendar|postcard|greeting ?card|comic|graphic ?novel)\b/i, conf: 0.78 },
-  { slug: 'apparel_and_accessories', rx: /\b(t-?shirt|\btee\b|hoodie|sweatshirt|sweater|jumper|jacket|\bcoat\b|\bdress\b|\bskirt\b|\bpants\b|trousers|\bshorts\b|\bsocks\b|\bhat\b|\bcap\b|beanie|\bbag\b|\btote\b|backpack|keychain|lanyard|\bflag\b|\bmug\b|\bpatch\b|sticker|\bscarf\b|\bgloves\b|apparel|\bcloth)\b/i, conf: 0.7 },
+  // No bare "print": garment copy says "Y2K print" / "screen print" and this rule runs
+  // before apparel (measured 2026-12-25: ~367 garments filed under Books and Art).
+  { slug: 'books_and_art', rx: /\b(book|novel|memoir|zine|magazine|poster|art ?print|painting|calendar|postcard|greeting ?card|comic|graphic ?novel)\b/i, conf: 0.78 },
+  { slug: 'apparel_and_accessories', rx: /\b(t-?shirt|\btee\b|shirt|tank ?tops?|tanks?|cami(sole)?|jersey|crop ?top|bodysuit|halter|singlet|leggings|hoodie|sweatshirt|sweater|jumper|jacket|\bcoat\b|\bdress\b|\bskirt\b|\bpants\b|trousers|\bshorts\b|\bsocks\b|\bhat\b|\bcap\b|beanie|\bbag\b|\btote\b|backpack|keychain|lanyard|\bflag\b|\bmug\b|\bpatch\b|sticker|\bscarf\b|\bgloves\b|apparel|\bcloth)\b/i, conf: 0.7 },
 ]
 
 /** Choose the canonical fine department for a product. Falls back to the existing
  *  subcategory (no evidence -> confidence 0.4) so we never blank a known bucket. */
 export function classifyDepartment(input: NormalizeInput): { slug: string; display: string; confidence: number } {
-  const txt = `${input.title ?? ''} ${input.description ?? ''}`.toLowerCase()
-  for (const r of DEPARTMENT_RULES) {
-    if (r.rx.test(txt)) return { slug: r.slug, display: DEPARTMENTS[r.slug], confidence: r.conf }
+  // Title first: it names the product, while descriptions mention other things
+  // ("pairs with our book", "screen print"). Description only fills a title gap.
+  const title = (input.title ?? '').toLowerCase()
+  const full = `${title} ${input.description ?? ''}`.toLowerCase()
+  for (const txt of [title, full]) {
+    for (const r of DEPARTMENT_RULES) {
+      if (r.rx.test(txt)) return { slug: r.slug, display: DEPARTMENTS[r.slug], confidence: r.conf }
+    }
   }
   // No keyword evidence — keep the current subcategory unchanged.
   const existing = slugifySubcat(input.subcategory ?? '')

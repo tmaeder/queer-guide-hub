@@ -176,3 +176,12 @@ Deno.test('resolveAttributeTags: merged attribute tags resolve to their live tar
   assertEquals(m.has('vibe-loop'), false)
   assertEquals(m.has('news-pride'), false) // non-attribute rows are targets only
 })
+
+Deno.test('classifyDepartment: garments stay apparel; title beats description', () => {
+  // Real titles the 2026-12-25 run filed under Books and Art.
+  assertEquals(classifyDepartment({ title: 'Solid & Mesh Tanktop - White', description: 'Screen print on the back.' }).slug, 'apparel_and_accessories')
+  assertEquals(classifyDepartment({ title: 'Bisexual Flame Pride Y2K Print Halter Deep V Neck Cami' }).slug, 'apparel_and_accessories')
+  assertEquals(classifyDepartment({ title: "'94 Tokyo Athletic Club + Ceremony home jersey", description: 'Inspired by the book.' }).slug, 'apparel_and_accessories')
+  assertEquals(classifyDepartment({ title: 'Fellow Creatures - Signed Copy', description: 'A novel about grief.' }).slug, 'books_and_art')
+  assertEquals(classifyDepartment({ title: 'Rainbow Art Print A3' }).slug, 'books_and_art')
+})
