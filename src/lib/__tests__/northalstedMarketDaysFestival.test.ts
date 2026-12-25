@@ -46,6 +46,6 @@ describe(MIGRATION, () => {
 
   it('postconditions raise', () => {
     expect(verify).toMatch(/mirror not patched/);
-    expect(verify).toMatch(/date '2027-08-06' and end_date::date = date '2027-08-08';\s+if v_n <> 1 then\s+raise exception/);
+    expect(verify).toMatch(/date '2027-08-06' and end_date::date = date '2027-08-08';\s+if v_n <> 1 and exists[\s\S]*?then\s+raise exception 'northalsted-market-days: brand dates/);
   });
 });

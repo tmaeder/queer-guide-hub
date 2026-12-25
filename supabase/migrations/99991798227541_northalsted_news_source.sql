@@ -25,11 +25,14 @@ select 'Northalsted Business Alliance', 'northalsted', 'https://northalsted.com/
        'rss', 'news', 'community', 1440, true, false, false,
        (select o.id from public.organizations o
          where o.id = '3d0a8e79-545a-4333-9221-ebbbc78c4733' and o.duplicate_of_id is null)
- where not exists (select 1 from public.news_sources where url ilike '%northalsted.com/news/feed%' or slug = 'northalsted');
+ where exists (select 1 from public.organizations o
+                where o.id = '3d0a8e79-545a-4333-9221-ebbbc78c4733' and o.duplicate_of_id is null)
+   and not exists (select 1 from public.news_sources where url ilike '%northalsted.com/news/feed%' or slug = 'northalsted');
 
 do $verify$
 begin
-  if not exists (select 1 from public.news_sources where url = 'https://northalsted.com/news/feed/' and is_active) then
+  if exists (select 1 from public.organizations where id = '3d0a8e79-545a-4333-9221-ebbbc78c4733' and duplicate_of_id is null)
+     and not exists (select 1 from public.news_sources where url = 'https://northalsted.com/news/feed/' and is_active) then
     raise exception 'northalsted news source missing';
   end if;
 end $verify$;

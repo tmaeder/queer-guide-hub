@@ -121,7 +121,8 @@ update public.events
 do $verify$
 declare v_n int;
 begin
-  if pg_get_functiondef('public.run_festival_brand_link(integer)'::regprocedure)
+  if regexp_replace(pg_get_functiondef('public.run_festival_brand_link(integer)'::regprocedure),
+                    '--[^' || chr(10) || ']*', '', 'g')
      not like '%festival_edition_local_date(start_date, timezone) s,%' then
     raise exception 'run_festival_brand_link: mirror not patched';
   end if;
@@ -134,7 +135,8 @@ begin
   select count(*) into v_n from public.festivals
    where id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19'
      and start_date::date = date '2027-08-06' and end_date::date = date '2027-08-08';
-  if v_n <> 1 then
+  if v_n <> 1 and exists (select 1 from public.festivals where id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19')
+     and exists (select 1 from public.events where id = '70164470-14c4-44d0-8de4-ac7e4b82c39e' and festival_id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19') then
     raise exception 'northalsted-market-days: brand dates still disagree with the 6-8 Aug 2027 edition';
   end if;
 
@@ -142,7 +144,7 @@ begin
    where id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19'
      and website like '%/main-events/northalsted-market-days/%'
      and description is not null and latitude <> 41.8781;
-  if v_n <> 1 then
+  if v_n <> 1 and exists (select 1 from public.festivals where id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19') then
     raise exception 'northalsted-market-days not updated';
   end if;
 end $verify$;

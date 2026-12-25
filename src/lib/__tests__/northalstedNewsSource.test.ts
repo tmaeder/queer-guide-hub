@@ -19,7 +19,7 @@ describe(MIGRATION, () => {
   it('registers the news feed once, daily, not auto-published', () => {
     expect(sql).toContain("'https://northalsted.com/news/feed/'");
     expect(sql).toMatch(/'rss', 'news', 'community', 1440, true, false, false/);
-    expect(sql).toMatch(/where not exists \(select 1 from public\.news_sources/);
+    expect(sql).toMatch(/and not exists \(select 1 from public\.news_sources/);
   });
 
   it('postcondition raises', () => {

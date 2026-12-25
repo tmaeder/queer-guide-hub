@@ -34,7 +34,7 @@ describe(MIGRATION, () => {
   });
 
   it('postconditions raise', () => {
-    expect(verify).toMatch(/if v_n < 7 then\s+raise exception/);
+    expect(verify).toMatch(/and v_n <> v_expected then\s+raise exception/);
     expect(verify).toMatch(/not on 31 October/);
     expect(verify).toMatch(/downtown centroid/);
   });
