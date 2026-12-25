@@ -10472,7 +10472,11 @@
       "complained": "Quejas",
       "poolUpdated": "Lista de candidatos actualizada {{time}}.",
       "poolHelp": "Se actualiza cada 6 horas; los listados ya contactados o reclamados desaparecen al instante.",
-      "poolBuilding": "La lista de candidatos se está creando. Estará lista en un plazo de 6 horas."
+      "poolBuilding": "La lista de candidatos se está creando. Estará lista en un plazo de 6 horas.",
+      "quality": "Calidad",
+      "high": "Alta calidad",
+      "normal": "Otros",
+      "highLeft": "Fichas de alta calidad restantes: {{count}}"
     },
     "cruises": {
       "toggle": "Nuestros cruceros",

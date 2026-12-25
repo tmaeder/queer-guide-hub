@@ -10472,7 +10472,11 @@
       "complained": "投诉",
       "poolUpdated": "候选列表更新于 {{time}}。",
       "poolHelp": "每 6 小时更新一次；已发送邮件或已认领的条目会立即移出。",
-      "poolBuilding": "候选列表正在生成，将在 6 小时内就绪。"
+      "poolBuilding": "候选列表正在生成，将在 6 小时内就绪。",
+      "quality": "质量",
+      "high": "高质量",
+      "normal": "其他",
+      "highLeft": "剩余高质量条目：{{count}}"
     },
     "cruises": {
       "toggle": "我们的邮轮",

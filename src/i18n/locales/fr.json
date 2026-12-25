@@ -10476,7 +10476,11 @@
       "complained": "Plaintes",
       "poolUpdated": "Liste des candidats mise à jour {{time}}.",
       "poolHelp": "Elle est mise à jour toutes les 6 heures ; les fiches déjà contactées ou revendiquées en sortent aussitôt.",
-      "poolBuilding": "La liste des candidats est en cours de création. Elle sera prête d’ici 6 heures."
+      "poolBuilding": "La liste des candidats est en cours de création. Elle sera prête d’ici 6 heures.",
+      "quality": "Qualité",
+      "high": "Haute qualité",
+      "normal": "Autres",
+      "highLeft": "Fiches de haute qualité restantes : {{count}}"
     },
     "cruises": {
       "toggle": "Nos croisières",

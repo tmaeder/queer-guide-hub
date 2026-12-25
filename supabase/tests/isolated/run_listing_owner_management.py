@@ -63,10 +63,12 @@ create table public.countries(id uuid primary key, code text, name text);
 create table public.cities(id uuid primary key, name text);
 alter table public.organizations add column roles text[] not null default '{}', add column primary_venue_id uuid,
   add column needs_attention boolean not null default false, add column enrichment_status jsonb not null default '{}',
-  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now();
+  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now(),
+  add column completeness_score smallint not null default 0;
 alter table public.venues add column city text, add column review_status text, add column closed_at timestamptz,
   add column needs_attention boolean default false, add column enrichment_status jsonb default '{}',
-  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now();
+  add column country_id uuid, add column city_id uuid, add column created_at timestamptz not null default now(),
+  add column quality_score smallint, add column seo_indexable boolean not null default false, add column url_status text;
 alter table public.hotels add column city text, add column country_id uuid, add column city_id uuid,
   add column created_at timestamptz not null default now(), add column enrichment_status jsonb not null default '{}',
   add column hotel_type text, add column closure_status text not null default 'open';
@@ -100,6 +102,7 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         migration += next(migrations_dir.glob('*_listing_claim_outreach.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_website_proof.sql')).read_text()
         migration += next(migrations_dir.glob('*_listing_claim_emails_branded.sql')).read_text()
+        migration += next(migrations_dir.glob('*_listing_claim_outreach_quality_tier.sql')).read_text()
         checks = (ROOT / 'supabase/tests/listing_owner_management.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_owner_domain_claims.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
