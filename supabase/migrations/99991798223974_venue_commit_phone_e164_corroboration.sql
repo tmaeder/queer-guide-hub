@@ -32,6 +32,7 @@ declare
   v_new constant text := $new$  v_phone_n := public.canonicalize_phone(v_phone, v_country_code)->>'e164';
 
   v_payload := jsonb_build_object('raw', v_stage.raw_data$new$;
+  -- functiondef-assert-ok: v_def (raw) is only rewritten by replace() and executed; every check runs on comment-stripped v_code.
   v_def text;
   v_code text;
 begin
