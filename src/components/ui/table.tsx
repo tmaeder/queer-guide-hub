@@ -135,6 +135,13 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 );
 TableRow.displayName = 'TableRow';
 
+/**
+ * Admin rows are one continuous fill painted on the <tr>. The global th/td
+ * radius (index.css) clips that fill at every cell corner, which shows as light
+ * notches between cells. Inline because `rounded-none` is aliased to 12px.
+ */
+const ADMIN_CELL_SHAPE: React.CSSProperties = { borderRadius: 0 };
+
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
   React.ThHTMLAttributes<HTMLTableCellElement>
@@ -156,6 +163,7 @@ const TableHead = React.forwardRef<
         verticalAlign: 'middle',
         fontWeight: admin ? 600 : 500,
         color: 'hsl(var(--muted-foreground))',
+        ...(admin && ADMIN_CELL_SHAPE),
         ...style,
       }}
       {...props}
@@ -173,7 +181,12 @@ const TableCell = React.forwardRef<
     <td
       ref={ref}
       className={className}
-      style={{ padding: admin ? '12px 16px' : 16, verticalAlign: 'middle', ...style }}
+      style={{
+        padding: admin ? '12px 16px' : 16,
+        verticalAlign: 'middle',
+        ...(admin && ADMIN_CELL_SHAPE),
+        ...style,
+      }}
       {...props}
     />
   );

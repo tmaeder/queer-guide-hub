@@ -27,7 +27,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -109,7 +108,6 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
               <SquareArrowOutUpRight size={15} aria-hidden="true" /> View live
             </DropdownMenuItem>
           )}
-          {(canArchive || canDelete) && <DropdownMenuSeparator />}
           {canArchive && !archived && (
             <DropdownMenuItem
               className="gap-2"
