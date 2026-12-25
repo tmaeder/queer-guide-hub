@@ -7,6 +7,7 @@ import {
   contentTierRank,
   normalizeMarketplaceProduct,
   resolveAttributeTags,
+  subcategoryAction,
   scoreRelevance,
   slugifySubcat,
 } from './marketplace-normalize.ts'
@@ -184,4 +185,53 @@ Deno.test('classifyDepartment: garments stay apparel; title beats description', 
   assertEquals(classifyDepartment({ title: "'94 Tokyo Athletic Club + Ceremony home jersey", description: 'Inspired by the book.' }).slug, 'apparel_and_accessories')
   assertEquals(classifyDepartment({ title: 'Fellow Creatures - Signed Copy', description: 'A novel about grief.' }).slug, 'books_and_art')
   assertEquals(classifyDepartment({ title: 'Rainbow Art Print A3' }).slug, 'books_and_art')
+})
+
+Deno.test('classifyMerchantType: raw merchant labels seen on prod (2026-12-25)', () => {
+  const d = (l: string) => classifyMerchantType(l)?.slug ?? null
+  assertEquals(d('cock_rings'), 'cock_rings_and_stretchers')
+  assertEquals(d('pup_play'), 'pup_and_pet_play')
+  assertEquals(d('hoods_masks'), 'fetish_wear')
+  assertEquals(d('Tops'), 'apparel_and_accessories')
+  assertEquals(d('Bottoms'), 'apparel_and_accessories')
+  assertEquals(d('Pride > Baby Tees'), 'apparel_and_accessories')
+  assertEquals(d('Bodysuits'), 'apparel_and_accessories')
+  assertEquals(d('Earrings'), 'jewelry_and_pins')
+  assertEquals(d('Rings'), 'jewelry_and_pins')
+  assertEquals(d('Cock Ring'), 'cock_rings_and_stretchers')
+  assertEquals(d('Film'), 'books_and_art')
+  // "Pants" is trousers at mr-riegillio/bigbudpress; must not become underwear.
+  assertEquals(d('Pants') === 'underwear_and_swimwear', false)
+  assertEquals(d('Hotpants'), 'underwear_and_swimwear')
+  assertEquals(d('Pride > Print > Print Cami'), 'apparel_and_accessories')
+  assertEquals(d('Pride > Print > Print Mini Skirt'), 'apparel_and_accessories')
+  assertEquals(d('Adult Art Prints'), 'books_and_art')
+  assertEquals(d('Pride > Print > Satin Slip Dress'), 'apparel_and_accessories')
+  assertEquals(d('Slip'), 'underwear_and_swimwear')
+  assertEquals(d('Pride > Panties > Bikini String Thong'), 'underwear_and_swimwear')
+  assertEquals(d('Bikini'), 'swimwear')
+  assertEquals(d('String Tank'), 'apparel_and_accessories')
+  assertEquals(d('Body Jewelry'), 'jewelry_and_pins')
+  assertEquals(d('Pride > Mesh > Mesh Long Sleeve Crop Top'), 'apparel_and_accessories')
+  assertEquals(d('Penis Sleeve'), 'sex_toys')
+  assertEquals(d('Sleeveless Crop'), 'apparel_and_accessories')
+  assertEquals(d('Short-Sleeve Button-Up Shirt'), 'apparel_and_accessories')
+  assertEquals(d('Panty vibe'), 'sex_toys')
+  assertEquals(d('Pride > Shorts > Drawstring Mini Shorts'), 'apparel_and_accessories')
+  // "hood" must not catch "hoodie".
+  assertEquals(d('Hoodie'), 'apparel_and_accessories')
+})
+
+Deno.test('subcategoryAction: write only when the content rating rises', () => {
+  assertEquals(subcategoryAction(1, 4), 'apply')  // apparel -> sex toys: stricter gating
+  assertEquals(subcategoryAction(2, 2), 'skip')   // same rank: keep the merchant label
+  assertEquals(subcategoryAction(4, 1), 'gate')   // lowering: human review
+})
+
+Deno.test('marketplace-tag-backfill writes subcategory only through subcategoryAction', async () => {
+  const src = await Deno.readTextFile(new URL('../marketplace-tag-backfill/index.ts', import.meta.url))
+  const writes = src.match(/nextSubcategory = (?!null)/g) ?? []
+  assertEquals(writes.length, 2)
+  assertEquals(/\} else if \(action === 'apply'\) \{\s*nextSubcategory = candidate\.display/.test(src), true)
+  assertEquals(/aiAction === 'apply' && \(ai\.confidence \?\? 0\) >= AUTO_APPLY_CONFIDENCE\) \{\s*nextSubcategory = DISPLAY/.test(src), true)
 })
