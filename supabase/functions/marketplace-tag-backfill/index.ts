@@ -119,7 +119,8 @@ Deno.serve(async (req: Request) => {
   try {
     ({ vocab, tagIdBySlug } = await loadAttributeTags(supabase))
   } catch (e) {
-    return jsonResponse({ error: e instanceof Error ? e.message : String(e), success: false }, 500, req)
+    console.error('loadAttributeTags failed:', e)
+    return jsonResponse({ error: 'vocab_load_failed', success: false }, 500, req)
   }
 
   // Tier-1 evidence: merchant type labels per listing (one batched query).
