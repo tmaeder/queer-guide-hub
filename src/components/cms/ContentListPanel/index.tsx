@@ -526,7 +526,12 @@ function ContentListPanelBody(props: ContentListPanelProps) {
                 onChange={c.setFilters}
               />
 
-              <SortBuilder fields={config.fields} sorts={c.sorts} onChange={c.setSorts} />
+              <SortBuilder
+                fields={config.fields}
+                sorts={c.sorts}
+                defaultSortField={config.defaultSort?.field}
+                onChange={c.setSorts}
+              />
 
               {v.views.length === 0 && viewBar}
 
