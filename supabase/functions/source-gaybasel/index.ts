@@ -57,6 +57,22 @@ async function getText(url: string): Promise<string> {
   return await res.text()
 }
 
+/**
+ * The agenda feed, asked for the way the site's own /events page asks for it.
+ * Without these headers the edge runtime was answered with an HTML page
+ * (2026-12-25) although the same URL returns JSON elsewhere.
+ */
+async function getAgendaJson(url: string): Promise<unknown> {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': UA, Accept: 'application/json, text/javascript, */*; q=0.01', 'X-Requested-With': 'XMLHttpRequest', Referer: 'https://www.gaybasel.org/events' },
+  })
+  const text = await res.text()
+  if (!res.ok || !text.trimStart().startsWith('{')) {
+    throw new Error(`gaybasel agenda ${res.status} ${res.headers.get('content-type')}: ${text.slice(0, 120).replace(/\s+/g, ' ')}`)
+  }
+  return JSON.parse(text)
+}
+
 /** `resolvedCountry` is attached to the parsed venue after the batch lookup. */
 type MaybeCountry = GbVenue & { resolvedCountry?: string | null }
 
@@ -153,11 +169,20 @@ async function eventUrls(o: { start: string; end: string; offset: number; limit:
   const urls = new Set<string>()
   let next: string | null =
     `https://www.gaybasel.org/events/all.json?start=${o.start}&end=${o.end}&location=0&limit=100&offset=${o.offset}`
-  while (next && urls.size < o.limit) {
-    const page = urlsFromAgenda(JSON.parse(await getText(next)))
-    if (!page.events.length) break
-    for (const u of page.events) if (urls.size < o.limit) urls.add(u)
-    next = page.next
+  try {
+    while (next && urls.size < o.limit) {
+      const page = urlsFromAgenda(await getAgendaJson(next))
+      if (!page.events.length) break
+      for (const u of page.events) if (urls.size < o.limit) urls.add(u)
+      next = page.next
+    }
+  } catch (e) {
+    // The site's bot protection answers the edge runtime 403 on this feed
+    // (2026-12-25). The cron then keeps its sitemap events and its venues
+    // rather than failing the whole run; a backfill slice has nothing else
+    // to fall back to, so it fails.
+    if (!o.sitemap) throw e
+    console.warn(`source-gaybasel agenda feed unavailable: ${(e as Error).message}`)
   }
   if (o.sitemap) for (const u of urlsFromSitemap(await getText(SITEMAP)).events) urls.add(u)
   return [...urls]
