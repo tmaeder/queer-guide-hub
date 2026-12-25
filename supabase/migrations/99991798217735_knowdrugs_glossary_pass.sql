@@ -37,7 +37,7 @@
 
 begin;
 
-select set_config('app.actor', 'migration:99991798209620_knowdrugs_glossary_pass', true);
+select set_config('app.actor', 'migration:99991798217735_knowdrugs_glossary_pass', true);
 
 create temporary table _new (
   slug text primary key, name text not null, descr text not null,

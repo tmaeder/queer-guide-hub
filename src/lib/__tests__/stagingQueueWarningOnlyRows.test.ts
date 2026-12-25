@@ -9,7 +9,7 @@ import { join } from 'node:path';
  * review_autonomy was left disabled after an auto-pause, 360.ch staged ~540
  * host venues (cinemas, parks, churches), and pipeline-deduplicate overwrote
  * existing approvals with 'auto', so the review gate re-parked them.
- * Migration 99991798214074 + three function edits.
+ * Migration 99991798217750 + three function edits.
  */
 
 const ROOT = process.cwd();
@@ -49,8 +49,8 @@ describe('agenda venues carry contacts{}', () => {
   });
 });
 
-describe('migration 99991798214074', () => {
-  const m = sql(read('supabase/migrations/99991798214074_staging_queue_warning_only_rows.sql'));
+describe('migration 99991798217750', () => {
+  const m = sql(read('supabase/migrations/99991798217750_staging_queue_warning_only_rows.sql'));
   it('keeps event-source host venues out of the autonomy approval', () => {
     expect(m).toContain(`and not (s.target_table='venues' and (coalesce(s.source_type,'') like 'agenda-%' or s.source_type='eventfrog'))`);
     expect(m).toMatch(/raise exception 'run_review_autonomy: source exclusion line not found exactly once'/);

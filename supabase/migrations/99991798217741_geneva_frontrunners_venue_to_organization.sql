@@ -23,7 +23,7 @@ declare
   v_country uuid;
   v_events int;
 begin
-  perform set_config('app.actor', 'migration:99991798212130_geneva_frontrunners_venue_to_organization', true);
+  perform set_config('app.actor', 'migration:99991798217741_geneva_frontrunners_venue_to_organization', true);
 
   select city_id, country_id into v_city, v_country from public.venues where id = v_venue;
   if not found then
@@ -37,7 +37,7 @@ begin
     v_org := public.org_mint('Geneva Frontrunners', 'https://www.frontrunnersgeneva.com/',
       v_city, v_country, null, 'community',
       jsonb_build_object('source', 'agenda-360-ch', 'url', 'https://360.ch/lieu/geneva-frontrunners/',
-                         'by', 'migration:99991798212130'));
+                         'by', 'migration:99991798217741'));
   end if;
 
   update public.organizations set
@@ -54,7 +54,7 @@ begin
     venue_name = 'Parc des Bastions',
     organizer_name = coalesce(e.organizer_name, 'Geneva Frontrunners'),
     enrichment_status = coalesce(e.enrichment_status, '{}'::jsonb) || jsonb_build_object(
-      'nonvenue_link_repair', jsonb_build_object('at', now(), 'by', 'migration:99991798212130', 'before', f.before_row)),
+      'nonvenue_link_repair', jsonb_build_object('at', now(), 'by', 'migration:99991798217741', 'before', f.before_row)),
     updated_at = now()
   from _fr_events f where f.id = e.id;
 
