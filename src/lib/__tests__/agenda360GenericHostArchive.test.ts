@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards 99991798211558: 14 generic event hosts the 360.ch agenda feed
- * inserted as venues are soft-archived; the queer ones and hosts with linked
- * events are kept. Comments are stripped, because the header names every kept
+ * Guards 99991798211558: 18 generic event hosts the 360.ch agenda feed
+ * inserted as venues are soft-archived; the queer ones and a few hosts with
+ * linked events are kept. Comments are stripped, because the header names every kept
  * venue and an unstripped search would match the prose.
  */
 
@@ -31,6 +31,10 @@ const ARCHIVE = [
   '1d8da18c-6005-4e28-8302-cda50c4e5b3b', // Christ Church
   '5a91436a-625c-43cc-bff5-75c5631a8ebc', // Parc des Bastions
   'de80e131-8dbb-450a-8b29-3595818e097b', // Le Klub
+  'f77f9ee5-a51d-42d1-917f-a858b1de79b4', // Piscine du Lignon
+  'ae0c1fae-e42e-4230-9087-745faee7b79c', // Vidy
+  '77a82b9f-4146-4b5e-8ea0-dd16b9211da5', // RKC
+  'c46a169d-3de2-463b-82e6-591d982cec56', // Loco Factory
 ];
 
 const KEEP = [
@@ -41,7 +45,7 @@ const KEEP = [
   '206d536e-ce03-46a0-a611-bcd189508e59', // Pink Beach Sauna
   'e51d3889-810e-4f26-bd32-4b3727d2257d', // Juragai
   'f8346084-0907-4a83-8a9c-98374e2075a9', // MAD
-  'f77f9ee5-a51d-42d1-917f-a858b1de79b4', // Piscine du Lignon
+  '8ef5aa59-f130-49f8-a32c-b7ce6e7a9e64', // Aqualis
 ];
 
 const list = sql.slice(sql.indexOf('insert into _host_archive'), sql.indexOf('do $pre$'));
@@ -49,8 +53,8 @@ const update = sql.slice(sql.indexOf('update public.venues'), sql.indexOf('do $v
 const verify = sql.slice(sql.indexOf('do $verify$'));
 
 describe(MIGRATION, () => {
-  it('archives exactly the 14 hand-read generic hosts', () => {
-    expect(list.match(/'[0-9a-f-]{36}'/g)?.length).toBe(14);
+  it('archives exactly the 18 hand-read generic hosts', () => {
+    expect(list.match(/'[0-9a-f-]{36}'/g)?.length).toBe(18);
     for (const id of ARCHIVE) expect(list).toContain(`'${id}'`);
   });
 
@@ -68,7 +72,7 @@ describe(MIGRATION, () => {
   it('skips rows that moved since review', () => {
     expect(update).toMatch(/and v\.review_status = 'approved'/);
     expect(update).toMatch(/and v\.duplicate_of_id is null/);
-    expect(update).toMatch(/not exists \(select 1 from public\.events e where e\.venue_id = v\.id\)/);
+    expect(update).not.toMatch(/events/);
   });
 
   it('postconditions raise on a still-published host, a missing snapshot, or a swept keeper', () => {

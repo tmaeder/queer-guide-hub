@@ -2,21 +2,22 @@
 -- the producer). Of the 36 venues it INSERTED (2026-12-19..25), each was read
 -- against its 360.ch /lieu/ page:
 --
--- Archived here (14): generic event hosts with no queer description on 360.ch,
--- no linked events, no guide pick, no organization link:
+-- Archived here (18): generic event hosts with no queer description on 360.ch,
+-- no guide pick, no organization link:
 --   La Canopée, Le Cube, Zelig, Turnhalle, Süd, Alhambra, Plan B, L'Usine,
---   Gannet, Audio Club, D!Club, Christ Church, Parc des Bastions, Le Klub.
+--   Gannet, Audio Club, D!Club, Christ Church, Parc des Bastions, Le Klub
+--   (no linked events), and, on the owner's decision, Piscine du Lignon, Vidy,
+--   RKC, Loco Factory (public pool / theatre / clubs that host queer events).
+--   Their events keep venue_id: the event still happened there.
 --
 -- Kept, deliberately:
 --   * queer venues per their 360.ch page: Lestime (lesbian centre), Livresse
 --     (LGBT café-bookshop), Nathan (gay bar), Cruising Canyon (gay sex club),
 --     Pink Beach Sauna, Juragai, Groupe Santé Genève (HIV association),
 --     MAD (hosts the weekly gay tea dance GameBoy).
---   * hosts with linked queer events (same convention as Kino Rex / Rote
---     Fabrik): Piscine du Lignon (129 upcoming H2O Genève swims), Aqualis
---     (Friday Sex Party), Hôtel MOXY, Pavillon ADC, Loco Factory, RKC, Vidy,
---     Le Romandie. Archiving them would leave their events pointing at a
---     hidden venue.
+--   * Aqualis (gay sex-party club), and hosts with linked queer events
+--     (same convention as Kino Rex / Rote Fabrik): Hôtel MOXY, Pavillon ADC,
+--     Le Romandie.
 --   * Geneva Frontrunners is a running club, not a place (107 upcoming
 --     sessions). Organization disposition is a separate change.
 --   * the 4 inserted rows already merged away, and the 43 pre-existing venues
@@ -24,7 +25,7 @@
 --
 -- Reversible: review_status/seo_indexable before values are stamped at
 -- enrichment_status.agenda_360_host_archive. Undo = restore those two columns.
--- Rows that moved since review (no longer approved, merged, or gained events)
+-- Rows that moved since review (no longer approved, or merged)
 -- are skipped, not forced.
 
 create temp table _host_archive(id uuid primary key, name text) on commit drop;
@@ -42,18 +43,21 @@ insert into _host_archive values
  ('bfa5fdab-ae59-4b54-939d-1a682626447c','D!Club'),
  ('1d8da18c-6005-4e28-8302-cda50c4e5b3b','Christ Church'),
  ('5a91436a-625c-43cc-bff5-75c5631a8ebc','Parc des Bastions'),
- ('de80e131-8dbb-450a-8b29-3595818e097b','Le Klub');
+ ('de80e131-8dbb-450a-8b29-3595818e097b','Le Klub'),
+ ('f77f9ee5-a51d-42d1-917f-a858b1de79b4','Piscine du Lignon'),
+ ('ae0c1fae-e42e-4230-9087-745faee7b79c','Vidy'),
+ ('77a82b9f-4146-4b5e-8ea0-dd16b9211da5','RKC'),
+ ('c46a169d-3de2-463b-82e6-591d982cec56','Loco Factory');
 
 do $pre$
 declare r record;
 begin
-  for r in select h.name, v.review_status, v.duplicate_of_id,
-                  (select count(*) from public.events e where e.venue_id = h.id) nev
+  for r in select h.name, v.review_status, v.duplicate_of_id
            from _host_archive h left join public.venues v on v.id = h.id
   loop
-    if r.review_status is distinct from 'approved' or r.duplicate_of_id is not null or r.nev > 0 then
-      raise notice 'agenda_360_host_archive: skipping % (status %, merged %, events %)',
-        r.name, r.review_status, r.duplicate_of_id is not null, r.nev;
+    if r.review_status is distinct from 'approved' or r.duplicate_of_id is not null then
+      raise notice 'agenda_360_host_archive: skipping % (status %, merged %)',
+        r.name, r.review_status, r.duplicate_of_id is not null;
     end if;
   end loop;
 end $pre$;
@@ -73,8 +77,7 @@ update public.venues v set
 from _host_archive h
 where v.id = h.id
   and v.review_status = 'approved'
-  and v.duplicate_of_id is null
-  and not exists (select 1 from public.events e where e.venue_id = v.id);
+  and v.duplicate_of_id is null;
 
 do $verify$
 declare v_bad int; v_done int;
@@ -82,8 +85,7 @@ begin
   -- P1: no listed row is still published.
   select count(*) into v_bad
   from _host_archive h join public.venues v on v.id = h.id
-  where v.duplicate_of_id is null and v.review_status = 'approved'
-    and not exists (select 1 from public.events e where e.venue_id = v.id);
+  where v.duplicate_of_id is null and v.review_status = 'approved';
   if v_bad <> 0 then
     raise exception 'agenda_360_host_archive P1 failed: % generic hosts still approved', v_bad;
   end if;
@@ -102,7 +104,7 @@ begin
   where v.id in ('43f5d6cf-b880-4110-9993-fdb35a59fbdd','da6a8425-f6c6-48eb-bb87-c76460af6306',
                  'c755edcb-2e12-4869-a867-f8325332ddc0','95d5804a-3868-45eb-9e9b-dbfdaef9da01',
                  '206d536e-ce03-46a0-a611-bcd189508e59','e51d3889-810e-4f26-bd32-4b3727d2257d',
-                 'f8346084-0907-4a83-8a9c-98374e2075a9','f77f9ee5-a51d-42d1-917f-a858b1de79b4')
+                 'f8346084-0907-4a83-8a9c-98374e2075a9','8ef5aa59-f130-49f8-a32c-b7ce6e7a9e64')
     and v.enrichment_status ? 'agenda_360_host_archive';
   if v_bad <> 0 then
     raise exception 'agenda_360_host_archive P3 failed: % kept venues were archived', v_bad;
@@ -110,5 +112,5 @@ begin
 
   select count(*) into v_done from public.venues v
   where v.id in (select id from _host_archive) and v.review_status = 'archived';
-  raise notice 'agenda_360_host_archive: % of 14 archived', v_done;
+  raise notice 'agenda_360_host_archive: % of 18 archived', v_done;
 end $verify$;
