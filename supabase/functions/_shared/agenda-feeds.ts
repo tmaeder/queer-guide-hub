@@ -374,14 +374,14 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
     const { city, region, postal } = splitAddressLine2(loc.addressLine2)
     out.push({
       id: `sqs-${it.id}`,
-      title: clean(it.title)!,
+      title: cleanText(it.title) ?? clean(it.title)!,
       start: minute(it.startDate),
       end: typeof it.endDate === 'number' && it.endDate > it.startDate ? minute(it.endDate) : undefined,
       description: htmlToText(it.excerpt) ?? htmlToText(it.body)?.slice(0, 4000),
       url: httpUrl(it.fullUrl, base) ?? feed.url,
       image: httpUrl(it.assetUrl),
-      venueName: clean(loc.addressTitle),
-      address: clean(loc.addressLine1),
+      venueName: cleanText(loc.addressTitle),
+      address: cleanText(loc.addressLine1),
       city: city ?? feed.config.default_city,
       region,
       postalCode: postal,
