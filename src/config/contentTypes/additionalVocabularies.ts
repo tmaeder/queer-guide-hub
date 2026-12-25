@@ -1,4 +1,4 @@
-import { validateReferenceTerm } from '@/lib/referenceTaxonomyDefinitions';
+import { validateReferenceTerm } from '@/lib/referenceTaxonomyValidation';
 import { ListTree } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { CLASSIFICATION_LABELS } from '@/config/taxonomyCatalog';
