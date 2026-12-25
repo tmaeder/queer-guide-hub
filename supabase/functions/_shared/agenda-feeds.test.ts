@@ -6,6 +6,7 @@ import {
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
+import { validateVenueNormalized } from './venue-pipeline-utils.ts'
 import type { NormalizedItem } from './source-adapter.ts'
 
 const feed = (adapter: AgendaFeed['adapter'], config: AgendaFeed['config'] = {}): AgendaFeed => ({
@@ -224,6 +225,8 @@ Deno.test('jsonld places: a LocalBusiness page gives one venue; an event venue d
   const n = normalizeAgendaVenue(v, feed('jsonld_links', { default_country: 'NL' }))
   assertEquals(n.entityType, 'venue')
   assertEquals(n.description, 'A shop on Kerkstraat.')
+  // The venue validator reads contacts{}; top-level website alone was W_NO_CONTACT.
+  assertEquals(validateVenueNormalized(n as unknown as Record<string, unknown>).warnings.includes('W_NO_CONTACT'), false)
 
   // An event page: its location Place is the event's venue, not a venue row.
   const event = ld({
