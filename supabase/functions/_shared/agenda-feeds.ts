@@ -589,12 +589,25 @@ export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
 
 // ------------------------------------------------------------ json-ld
 
+/** A JSON-LD time with no offset ("2027-01-08T19:00") is wall time in the feed's zone. */
+const NAIVE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/
+
 export function jsonLdToAgenda(e: JsonLdEvent, feed: AgendaFeed): AgendaEvent {
+  const tz = feed.config.timezone
+  let end = e.end ?? undefined
+  // guidle writes the closing time of a night that runs past midnight on the
+  // start date ("19:00" to "05:00" the same day): it ends the next day.
+  if (end && NAIVE_TIME.test(end) && NAIVE_TIME.test(e.start) && end <= e.start) {
+    const d = new Date(`${end.slice(0, 10)}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + 1)
+    end = d.toISOString().slice(0, 10) + end.slice(10)
+  }
+  const wall = (v: string) => (NAIVE_TIME.test(v) ? localToIso(v, tz) ?? v : v)
   return {
     id: `url-${e.url}`,
     title: e.title,
-    start: e.start,
-    end: e.end ?? undefined,
+    start: wall(e.start),
+    end: end ? wall(end) : undefined,
     description: e.description ?? undefined,
     url: e.url,
     image: e.image ?? undefined,

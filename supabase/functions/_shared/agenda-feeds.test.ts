@@ -308,3 +308,13 @@ Deno.test('parseOdsRecords emits one event per occurrence in the feed timezone',
   assert(evs[0].id !== evs[1].id)
   assert(evs[0].categories!.includes('LGBT'))
 })
+
+Deno.test('jsonLdToAgenda reads offset-less times in the feed zone and rolls a past-midnight end', async () => {
+  const { jsonLdToAgenda } = await import('./agenda-feeds.ts')
+  const feed = { config: { timezone: 'Europe/Zurich' } } as never
+  const e = jsonLdToAgenda({ url: 'https://x/e', title: 'Prisma', start: '2027-01-08T19:00', end: '2027-01-08T00:00' } as never, feed)
+  assert(new Date(e.start).toISOString() === '2027-01-08T18:00:00.000Z')
+  assert(new Date(e.end!).toISOString() === '2027-01-08T23:00:00.000Z')
+  const off = jsonLdToAgenda({ url: 'https://x/f', title: 'A', start: '2027-01-08T19:00:00+01:00' } as never, feed)
+  assertEquals(off.start, '2027-01-08T19:00:00+01:00')
+})
