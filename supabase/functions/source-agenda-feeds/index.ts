@@ -144,7 +144,8 @@ async function fetchSociableKit(feed: AgendaFeed): Promise<AgendaEvent[]> {
 
 async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const body = await getText(feed.url, 'text/calendar')
-  if (!body.includes('BEGIN:VCALENDAR')) throw new Error('response is not an iCalendar document')
+  // Name what came back instead: a bot wall and a moved feed need different fixes.
+  if (!body.includes('BEGIN:VCALENDAR')) throw new Error(`response is not an iCalendar document (${body.length} bytes): ${body.slice(0, 160).replace(/\s+/g, ' ')}`)
   const { events, unsupported } = parseIcs(body)
   for (const u of unsupported) console.warn(`agenda ${feed.slug}: unsupported RRULE on ${u.uid}: ${u.reason}`)
   const cutoff = Date.now() - 86_400_000
