@@ -1967,6 +1967,52 @@ pausedDrains: {
   }
 }
 
+// 6d. Umbrella automations (2026-12-25). Some admin_automations rows are GATES:
+//    ~29 api_private reconcile_*/retire_* functions return {"skipped":"paused"}
+//    while review_automatic_resolution is disabled. When that umbrella auto-paused
+//    on 2026-12-23 (one failing sub-reconciler) every gated function stopped while
+//    their own crons kept recording success; 326 classified tag proposals waited
+//    two days. 6b only WARNS on "auto-paused and still failing", which is right
+//    for a leaf job and wrong for a gate. An umbrella (a slug that >= 2 functions
+//    test for `not enabled`) in lifecycle_state='auto_paused' hard-fails here;
+//    a deliberate disable is lifecycle_state='paused' and is not reported.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/automation_umbrella_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ automation_umbrella_signals → HTTP 404 — umbrella sentinel NOT DEPLOYED (migration 99991798212631). This is absence of a check, not absence of defects.')
+  } else if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`✗ automation_umbrella_signals → HTTP ${res.status} — the gate could not run. ${detail}`)
+    FAILED = true
+  } else {
+    const u = (await res.json()) ?? {}
+    const paused = Array.isArray(u.auto_paused) ? u.auto_paused : null
+    if (u.probe_ok !== true || paused === null) {
+      console.error('✗ automation_umbrella_signals returned no probe_ok/auto_paused — that check measured NOTHING')
+      FAILED = true
+    } else if (Number(u.umbrellas_total ?? 0) < 1) {
+      // Positive control: review_automatic_resolution alone gates ~29 functions.
+      console.error(`✗ automation_umbrella_signals found 0 umbrellas over ${u.gate_functions_scanned} gate functions — the probe matches nothing`)
+      FAILED = true
+    } else if (paused.length) {
+      console.error(
+        `✗ ${paused.length} umbrella automation(s) AUTO-paused — every function they gate is returning "paused" while its own cron reads green: ` +
+          paused.map((a) => `${a.slug} (${a.gated_functions} fns, since ${String(a.since ?? '?').slice(0, 10)})`).join(', '),
+      )
+      console.error('  Find the failing sub-job in admin_automation_runs (summary/error of the auto_paused run), fix it,')
+      console.error('  then re-arm: enabled=true, consecutive_failures=0, lifecycle_state=active. To keep one off on')
+      console.error("  purpose, set lifecycle_state='paused' — that is a deliberate disable and is not reported here.")
+      FAILED = true
+    } else {
+      console.log(`✓ No umbrella automation auto-paused (${u.umbrellas_total} umbrellas over ${u.gate_functions_scanned} gate functions)`)
+    }
+  }
+}
+
 // 7. Embedding drain (2026-08). `workers/ingest` is the ONLY writer of the
 //    1024-dim vectors in content_embeddings, which feed search_embeddings — the
 //    vector arm of search_hybrid. Nothing checked it, and it had been starving
