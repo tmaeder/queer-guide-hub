@@ -124,6 +124,8 @@ create function pg_temp.outreach_fixtures() returns void language sql as $$
     ('40000000-0000-0000-0000-000000000022','Guesthouse','guesthouse','guest@x.example',now()-interval '30 days','guesthouse');
   insert into public.hotels(id,name,slug,email,created_at,closure_status) values
     ('40000000-0000-0000-0000-000000000023','Closed hotel','closed-hotel','closedhotel@x.example',now()-interval '30 days','permanently_closed');
+  -- the automatic sender only sends the high tier
+  update public.venues set quality_score=90, seo_indexable=true where id='40000000-0000-0000-0000-000000000001';
 $$;
 
 -- Candidates read the 6-hourly cache: empty until a refresh, filled after one.
@@ -182,6 +184,32 @@ set local role authenticated;
 do $$declare v_names text[];begin
   select array_agg(name order by name) into v_names from public.listing_claim_outreach_candidates(p_limit => 200);
   if v_names <> array['Test hotel','Test venue','Young venue'] then raise exception 'stale cache rows listed: %', v_names; end if;
+end$$;
+rollback;
+
+-- Quality tier: venues by score + indexable + live website; organizations by completeness + matching email.
+begin;
+select pg_temp.outreach_fixtures();
+update public.venues set quality_score=85, seo_indexable=true where slug='young-venue';
+update public.venues set quality_score=95, seo_indexable=false where slug='dup-older';
+update public.venues set quality_score=95, seo_indexable=true, url_status='broken' where slug='test-venue';
+update public.organizations set completeness_score=95 where slug='normal-org';
+select public.refresh_listing_claim_outreach_pool();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+do $$declare v_names text[]; s jsonb;begin
+  select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_tier => 'high', p_limit => 200);
+  if v_names is distinct from array['Auto venue','Young venue'] then raise exception 'high tier wrong: %', v_names; end if;
+  select array_agg(name) into v_names from public.listing_claim_outreach_candidates(p_limit => 2);
+  if v_names is distinct from array['Auto venue','Young venue'] then raise exception 'high tier not listed first: %', v_names; end if;
+  if (select quality from public.listing_claim_outreach_candidates(p_limit => 200) where name='Auto venue') <> 90 then
+    raise exception 'quality not returned'; end if;
+  if (select tier from public.listing_claim_outreach_candidates(p_limit => 200) where name='Normal org') <> 'normal' then
+    raise exception 'org without matching email ranked high'; end if;
+  s := public.listing_claim_outreach_state();
+  if (s->>'high_rows')::int <> 2 then raise exception 'high_rows wrong: %', s; end if;
+  begin perform public.listing_claim_outreach_candidates(p_tier => 'best'); raise exception 'bad tier accepted';
+  exception when invalid_parameter_value then null; end;
 end$$;
 rollback;
 
@@ -293,7 +321,7 @@ end$$;
 rollback;
 do $$begin
   if has_function_privilege('anon','public.send_listing_claim_invitations(jsonb,text)','execute')
-     or has_function_privilege('anon','public.listing_claim_outreach_candidates(text,text,text,integer,integer,interval)','execute')
+     or has_function_privilege('anon','public.listing_claim_outreach_candidates(text,text,text,integer,integer,interval,text)','execute')
      or has_function_privilege('authenticated','public.listing_claim_outreach_eligible(text,uuid)','execute')
      or has_function_privilege('authenticated','public.listing_claim_outreach_email(text,uuid,text)','execute') then
     raise exception 'outreach function grants leaked'; end if;

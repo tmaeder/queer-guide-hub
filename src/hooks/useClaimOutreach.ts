@@ -3,6 +3,7 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 
 export type OutreachListingType = 'organizations' | 'venues' | 'hotels';
 export type OutreachTrust = 'auto' | 'review';
+export type OutreachTier = 'high' | 'normal';
 
 export interface OutreachState {
   sent_24h: number;
@@ -16,6 +17,8 @@ export interface OutreachState {
   /** When the candidate cache was last rebuilt; null until the first rebuild. */
   pool_refreshed_at: string | null;
   pool_rows: number;
+  /** High-quality candidates left in the cache. */
+  high_rows: number;
 }
 
 export interface OutreachCandidate {
@@ -27,6 +30,9 @@ export interface OutreachCandidate {
   country_code: string | null;
   email_masked: string;
   trust: OutreachTrust;
+  tier: OutreachTier;
+  /** Venue quality_score or organization completeness_score; null for hotels. */
+  quality: number | null;
 }
 
 export interface OutreachBatch {
@@ -47,6 +53,7 @@ export interface OutreachFilters {
   type: OutreachListingType | null;
   trust: OutreachTrust | null;
   country: string | null;
+  tier: OutreachTier | null;
 }
 
 export interface OutreachItem {
@@ -86,6 +93,7 @@ export function useClaimOutreachCandidates(filters: OutreachFilters, page: numbe
         p_type: filters.type,
         p_trust: filters.trust,
         p_country_code: filters.country,
+        p_tier: filters.tier,
         p_limit: OUTREACH_PAGE_SIZE,
         p_offset: page * OUTREACH_PAGE_SIZE,
       })) ?? [],

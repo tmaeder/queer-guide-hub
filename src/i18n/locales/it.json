@@ -10472,7 +10472,11 @@
       "complained": "Reclami",
       "poolUpdated": "Elenco dei candidati aggiornato {{time}}.",
       "poolHelp": "Si aggiorna ogni 6 ore; le schede già contattate o rivendicate escono subito.",
-      "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore."
+      "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore.",
+      "quality": "Qualità",
+      "high": "Alta qualità",
+      "normal": "Altri",
+      "highLeft": "Schede di alta qualità rimaste: {{count}}"
     },
     "cruises": {
       "toggle": "Le nostre crociere",
