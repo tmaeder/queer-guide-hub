@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards 99991798214145: 18 generic event hosts the 360.ch agenda feed
+ * Guards 99991798217753: 18 generic event hosts the 360.ch agenda feed
  * inserted as venues are soft-archived; the queer ones and a few hosts with
  * linked events are kept. Comments are stripped, because the header names every kept
  * venue and an unstripped search would match the prose.
  */
 
-const MIGRATION = '99991798214145_agenda_360_generic_host_venues_archive';
+const MIGRATION = '99991798217753_agenda_360_generic_host_venues_archive';
 const raw = readFileSync(join(process.cwd(), 'supabase', 'migrations', `${MIGRATION}.sql`), 'utf8');
 const sql = raw
   .split('\n')

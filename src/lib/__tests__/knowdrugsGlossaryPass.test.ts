@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Guards the KnowDrugs comparison pass (99991798209620). Text checks against
+ * Guards the KnowDrugs comparison pass (99991798217735). Text checks against
  * the migration, so this runs without credentials.
  *
  * Properties: every missing substance is created as its own published entry
@@ -13,7 +13,7 @@ import { join } from 'node:path';
  */
 
 const sql = readFileSync(
-  join(process.cwd(), 'supabase', 'migrations', '99991798209620_knowdrugs_glossary_pass.sql'),
+  join(process.cwd(), 'supabase', 'migrations', '99991798217735_knowdrugs_glossary_pass.sql'),
   'utf8',
 );
 const code = sql
