@@ -76,6 +76,13 @@ export interface AgendaFeedConfig {
   max_chunks?: number
   /** Page cap for paginated APIs and detail fetches. */
   max_pages?: number
+  /**
+   * tribe: date window sent to the API (YYYY-MM-DD). Without one The Events
+   * Calendar answers only its default window: on 360.ch that was 1,045 of the
+   * 2,269 upcoming events. Defaults: today .. today + 5 years.
+   */
+  start_date?: string
+  end_date?: string
   /** Extra tags for every event of this feed. */
   tags?: string[]
   /** llm_page: extra instruction for this site (e.g. what to skip). */
