@@ -358,3 +358,15 @@ Deno.test('squarespace: include_past keeps past rows and reads the past list', (
   assertEquals(out.length, upcoming.length + 1)
   assert(out.some((e) => e.title === 'Old night'))
 })
+
+Deno.test('squarespace: default New York pin is not a location; times round to the minute', () => {
+  const f: AgendaFeed = { ...feed('squarespace', { include_past: true, default_country: 'CH' }), url: 'https://www.kiki.events/' }
+  const out = parseSquarespace({ upcoming: [{
+    id: 'a', title: 'KIKI x HIVE', startDate: Date.parse('2026-05-22T21:00:00Z') + 258, endDate: Date.parse('2026-05-23T05:00:00Z') + 12,
+    location: { addressTitle: 'Hive', addressLine1: 'Geroldstrasse 5', addressLine2: 'Zürich', markerLat: 40.7207559, markerLng: -74.0007613 },
+  }] }, f, 0)
+  assertEquals(out[0].lat, undefined)
+  assertEquals(out[0].lng, undefined)
+  assertEquals(out[0].start, '2026-05-22T21:00:00.000Z')
+  assertEquals(out[0].end, '2026-05-23T05:00:00.000Z')
+})

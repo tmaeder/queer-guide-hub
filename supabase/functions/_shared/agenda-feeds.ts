@@ -363,13 +363,20 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
     const loc = it.location ?? {}
     const lat = loc.markerLat ?? loc.mapLat
     const lng = loc.markerLng ?? loc.mapLng
-    const hasGeo = typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0)
+    // Squarespace fills a venue that was never placed on the map with its own
+    // default pin (New York, 40.7207559 / -74.0007613): not a location.
+    const sqsDefault = typeof lat === 'number' && typeof lng === 'number' &&
+      Math.abs(lat - 40.7207559) < 1e-4 && Math.abs(lng + 74.0007613) < 1e-4
+    const hasGeo = typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0) && !sqsDefault
+    // Squarespace stores stray milliseconds (23:55:00.228); a minute is the
+    // precision anyone published, and identical instants are what dedup keys on.
+    const minute = (ms: number) => new Date(Math.round(ms / 60_000) * 60_000).toISOString()
     const { city, region, postal } = splitAddressLine2(loc.addressLine2)
     out.push({
       id: `sqs-${it.id}`,
       title: clean(it.title)!,
-      start: new Date(it.startDate).toISOString(),
-      end: typeof it.endDate === 'number' && it.endDate > it.startDate ? new Date(it.endDate).toISOString() : undefined,
+      start: minute(it.startDate),
+      end: typeof it.endDate === 'number' && it.endDate > it.startDate ? minute(it.endDate) : undefined,
       description: htmlToText(it.excerpt) ?? htmlToText(it.body)?.slice(0, 4000),
       url: httpUrl(it.fullUrl, base) ?? feed.url,
       image: httpUrl(it.assetUrl),
