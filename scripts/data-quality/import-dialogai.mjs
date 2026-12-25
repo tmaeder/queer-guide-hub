@@ -60,8 +60,8 @@ const decode = (s) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
     .replace(/&rsquo;/g, '’')
-    .replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
     .replace(/[ \t]+/g, ' ')
     .trim();
 
