@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * `99991798230270_city_resolver_name_match_distance_guard.sql` refuses a NAME
+ * `99991798236559_city_resolver_name_match_distance_guard.sql` refuses a NAME
  * match (arms c-g of city_resolve_or_create) whose city sits more than 30 km
  * from the caller's coordinates. Repro: 'Augst' (Basel-Landschaft) matched
  * Aeugst am Albis (Zurich) by alias, 65 km away, because the only coordinate
@@ -13,7 +13,7 @@ import { join } from 'node:path';
  * the arm names.
  */
 const SQL = readFileSync(
-  join(process.cwd(), 'supabase', 'migrations', '99991798230270_city_resolver_name_match_distance_guard.sql'),
+  join(process.cwd(), 'supabase', 'migrations', '99991798236559_city_resolver_name_match_distance_guard.sql'),
   'utf8',
 )
   .split('\n')
