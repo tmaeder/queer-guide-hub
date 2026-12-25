@@ -49,7 +49,7 @@ import {
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
-  guidleOfferUrls, parseOdsRecords, isQueerEvent,
+  guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 
@@ -162,9 +162,8 @@ async function fetchGuidle(feed: AgendaFeed): Promise<AgendaEvent[]> {
     const pages = await Promise.allSettled(urls.slice(i, i + 6).map((u) => getText(u, 'text/html', true)))
     pages.forEach((r, j) => {
       if (r.status !== 'fulfilled') return
-      const found = extractJsonLdEvents(r.value, urls[i + j], notBefore)
-      for (const e of found) {
-        const ae = jsonLdToAgenda(e, feed)
+      const found = collapseDailyRun(extractJsonLdEvents(r.value, urls[i + j], notBefore).map((e) => jsonLdToAgenda(e, feed)))
+      for (const ae of found) {
         if (found.length > 1) ae.id = `${ae.id}#${ae.start}`
         events.push(ae)
       }

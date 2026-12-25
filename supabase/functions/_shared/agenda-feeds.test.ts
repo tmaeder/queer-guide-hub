@@ -2,7 +2,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
@@ -329,4 +329,23 @@ Deno.test('llmRowsToAgenda keeps past events only when include_past is set', () 
   const kept = llmRowsToAgenda(rows, feed('llm_page', { timezone: 'Europe/Zurich', include_past: true }), now)
   assertEquals(kept.events.length, 1)
   assertEquals(kept.events[0].start, '2026-11-05T19:30:00.000Z')
+})
+
+Deno.test('collapseDailyRun joins contiguous whole-day occurrences and leaves anything else', () => {
+  const day = (s: string, e: string) => ({ id: 'x', title: 'Arosa Gay Ski Week 2027', start: s, end: e, url: 'https://g/', origin: 'jsonld' })
+  const run = [
+    day('2027-01-16T23:00:00.000Z', '2027-01-17T23:00:00.000Z'),
+    day('2027-01-15T23:00:00.000Z', '2027-01-16T23:00:00.000Z'),
+    day('2027-01-17T23:00:00.000Z', '2027-01-18T23:00:00.000Z'),
+  ]
+  const one = collapseDailyRun(run)
+  assertEquals(one.length, 1)
+  assertEquals([one[0].start, one[0].end], ['2027-01-15T23:00:00.000Z', '2027-01-18T23:00:00.000Z'])
+  const gap = [run[1], day('2027-01-17T23:00:00.000Z', '2027-01-18T23:00:00.000Z')]
+  assertEquals(collapseDailyRun(gap).length, 2)
+  const evenings = [
+    { id: 'x', title: 'Quiz', start: '2027-01-15T19:00:00.000Z', end: '2027-01-15T22:00:00.000Z', url: 'https://g/', origin: 'jsonld' },
+    { id: 'x', title: 'Quiz', start: '2027-01-22T19:00:00.000Z', end: '2027-01-22T22:00:00.000Z', url: 'https://g/', origin: 'jsonld' },
+  ]
+  assertEquals(collapseDailyRun(evenings).length, 2)
 })

@@ -408,6 +408,24 @@ export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description'>): boo
 interface GuidleOffer { id?: number; title?: string; url?: string; category?: string }
 
 /**
+ * guidle publishes a multi-day event as one whole-day occurrence per day.
+ * When every occurrence spans exactly one day and each starts where the
+ * previous ended, they are one event: return it once, first start to last
+ * end. Anything else (a weekly evening, a gap) is left as separate dates.
+ */
+export function collapseDailyRun(events: AgendaEvent[]): AgendaEvent[] {
+  if (events.length < 2) return events
+  const DAY = 86_400_000
+  const sorted = [...events].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+  for (let k = 0; k < sorted.length; k++) {
+    const e = sorted[k]
+    if (!e.end || Date.parse(e.end) - Date.parse(e.start) !== DAY) return events
+    if (k && Date.parse(e.start) !== Date.parse(sorted[k - 1].end!)) return events
+  }
+  return [{ ...sorted[0], end: sorted[sorted.length - 1].end }]
+}
+
+/**
  * One page of guidle's portal search API (`/api/rest/2.0/portals/search-offers`).
  * Only offers in the "Veranstaltungen" group are events; the same filter also
  * returns associations ("Vereine"), which have no date.
