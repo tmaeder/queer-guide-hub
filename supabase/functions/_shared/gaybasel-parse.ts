@@ -96,6 +96,21 @@ export function urlsFromSitemap(xml: unknown): { events: string[]; locations: st
   }
 }
 
+/**
+ * One page of the agenda feed behind /events (`/events/all.json`): event detail
+ * URLs plus the next page. The sitemap lists only the handful of events the
+ * homepage features (9 of 28 upcoming, measured 2026-12-25), while this feed
+ * pages through the whole agenda back to 2005. Banner tiles are skipped.
+ */
+export function urlsFromAgenda(json: unknown): { events: string[]; next: string | null } {
+  const d = (json ?? {}) as { elements?: { type?: string; url?: string }[]; loadmore?: string }
+  const events = (d.elements ?? [])
+    .filter((e) => e?.type === 'event' && /^\/events\/\d+\//.test(String(e.url ?? '')))
+    .map((e) => `https://www.gaybasel.org${e.url}`)
+  const next = typeof d.loadmore === 'string' && d.loadmore.startsWith('/events/') ? `https://www.gaybasel.org${d.loadmore}` : null
+  return { events, next }
+}
+
 export const idFromUrl = (url: unknown, kind: 'events' | 'locations'): string | null =>
   String(url ?? '').match(new RegExp(`/${kind}/(\\d+)/`))?.[1] ?? null
 

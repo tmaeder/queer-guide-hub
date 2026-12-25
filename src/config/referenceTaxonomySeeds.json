@@ -2410,6 +2410,15 @@
     "sort_order": 9
   },
   {
+    "id": "5f0c2a7e-9d41-4b8a-8e3c-1a6b7d2f4c90",
+    "taxonomy": "marketplace_browse",
+    "value": "fine:poppers_accessories",
+    "name": "Sniffers & accessories",
+    "metadata": {},
+    "parent_id": "bb467ff0-1928-8ffc-a070-239f602c95bf",
+    "sort_order": 0
+  },
+  {
     "id": "6a138686-bcbb-8284-a82f-a514f133f9f6",
     "taxonomy": "marketplace_browse",
     "value": "group:safer_sex",
