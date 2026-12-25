@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { tintOf } from './types';
 import { ContentListTable } from './ContentListTable';
+import { StatusLegend } from './StatusLegend';
 import { ArchivedViewToggle } from './ArchivedViewToggle';
 import { MergedViewToggle } from './MergedViewToggle';
 import { ContentListGallery } from './ContentListGallery';
@@ -479,6 +480,9 @@ function ContentListPanelBody(props: ContentListPanelProps) {
         className="mb-4 border-y border-border-hairline py-2"
       >
         {v.views.length > 0 && viewBar}
+
+        {/* Only the table draws the marks; gallery, board and date views do not. */}
+        {(props.operational || !c.view || c.view === 'table') && <StatusLegend />}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 basis-full flex-1 lg:basis-64">
