@@ -49,7 +49,7 @@ describe('run_city_resolve_drain', () => {
   });
 
   it('refuses a match 30 km from the row before linking anything', () => {
-    const guard = drain.indexOf('> 30000');
+    const guard = drain.search(/> 30000(?!\d)/);
     const link = drain.indexOf('UPDATE public.venues v');
     expect(guard).toBeGreaterThan(0);
     expect(link).toBeGreaterThan(guard);
@@ -64,7 +64,7 @@ describe('one-shot resolution', () => {
   });
 
   it('guards matches by distance and never fills a venue that has a city', () => {
-    expect(oneshot).toContain('> 30000');
+    expect(oneshot).toMatch(/> 30000(?!\d)/);
     expect(oneshot).toMatch(/update public\.venues set city_id = v_city where id = r\.vid and city_id is null/);
   });
 
