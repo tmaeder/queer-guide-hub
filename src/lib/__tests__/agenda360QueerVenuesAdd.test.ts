@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Guards 99991798212849: three queer 360.ch places added as venues. */
+/** Guards 99991798217744: three queer 360.ch places added as venues. */
 
-const MIGRATION = '99991798212849_agenda_360_queer_venues_add';
+const MIGRATION = '99991798217744_agenda_360_queer_venues_add';
 const raw = readFileSync(join(process.cwd(), 'supabase', 'migrations', `${MIGRATION}.sql`), 'utf8');
 const sql = raw
   .split('\n')
