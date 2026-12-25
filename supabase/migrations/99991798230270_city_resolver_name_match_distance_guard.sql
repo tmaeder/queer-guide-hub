@@ -32,12 +32,15 @@
 -- of evidence is not disagreement). Refusal, never fall-through to create: a
 -- far match is as likely a mis-placed caller as a missing city, and creating
 -- would mint a duplicate of the first.
+-- functiondef-assert-ok: every assertion reads a comment-stripped copy; the raw
+-- body is fetched only to be patched and executed, so its comments survive.
 set local lock_timeout = '5s';
 
 do $patch$
 declare
   sig constant regprocedure := 'public.city_resolve_or_create(text,uuid,text,text,numeric,numeric,text,text,text,boolean,text,text,uuid,text)'::regprocedure;
   d text;
+  s text;
   anchor constant text := $a$      RETURN QUERY SELECT NULL::uuid,'refused',v_mt,0::numeric,'city_coordinate_or_country_conflict',NULL::jsonb; RETURN;
     END IF;
 $a$;
@@ -54,17 +57,19 @@ $a$;
     END IF;
 $g$;
 begin
-  d := pg_get_functiondef(sig);
-  if position('name_match_too_far' in d) > 0 then
+  -- Assertions run on a comment-stripped copy; the executed body keeps its comments.
+  s := regexp_replace(pg_get_functiondef(sig), '--[^' || chr(10) || ']*', '', 'g');
+  if position('name_match_too_far' in s) > 0 then
     raise notice 'city_resolve_or_create already carries the name-distance guard; skipping';
     return;
   end if;
-  if (length(d) - length(replace(d, anchor, ''))) / length(anchor) <> 1 then
+  if (length(s) - length(replace(s, anchor, ''))) / length(anchor) <> 1 then
     raise exception 'city_resolve_or_create: name-hit refusal anchor not found exactly once';
   end if;
-  if position('  v_overseas    text;' in d) = 0 then
+  if position('  v_overseas    text;' in s) = 0 then
     raise exception 'city_resolve_or_create: declare anchor not found';
   end if;
+  d := pg_get_functiondef(sig);
   d := replace(d, anchor, anchor || guard);
   d := replace(d, '  v_overseas    text;', '  v_overseas    text;' || chr(10) || '  v_name_dm     double precision;');
   execute d;
@@ -74,8 +79,9 @@ $patch$;
 do $verify$
 declare r record;
 begin
-  if position('name_match_too_far' in pg_get_functiondef(
-       'public.city_resolve_or_create(text,uuid,text,text,numeric,numeric,text,text,text,boolean,text,text,uuid,text)'::regprocedure)) = 0 then
+  if position('name_match_too_far' in regexp_replace(pg_get_functiondef(
+       'public.city_resolve_or_create(text,uuid,text,text,numeric,numeric,text,text,text,boolean,text,text,uuid,text)'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: guard not installed';
   end if;
   -- Behavioural check where the data exists (prod); a schema-only CI database
