@@ -85,28 +85,30 @@ const MERCHANT_TYPE_RULES: Array<{ slug: string; rx: RegExp }> = [
   { slug: 'anal_toys', rx: /(anal|prostata|p-?punkt)/i },
   { slug: 'chastity', rx: /(keuschheit|peniskäfig|käfig|chastity|cock ?cage)/i },
   { slug: 'cock_rings_and_stretchers', rx: /(penisring|hodenring|penisschlaufe|penismanschette|eichelschlaufe|penisriemen|cock ?ring|ball ?stretch)/i },
+  { slug: 'pup_and_pet_play', rx: /(pup ?play|puppy ?play|pet ?play|pup ?hood)/i },
   { slug: 'pumps_and_enlargement', rx: /(penispumpe|vaginapumpe|nippelpumpe|vakuum|extender|vergrößerung|verlängerung|penis ?pump|enlarg|\bpumpe\b)/i },
   { slug: 'bdsm_and_bondage', rx: /(handschellen|fessel|peitsche|gerte|knebel|bondage|bdsm|flogger|padd(le|el)|spreiz|pranger|halsband|halsfessel|leine|klemme|klammer|nippel|zaumzeug|hog.?tie|rohrstock|nervenrad|nadelrad|bondageband|manschette|reizstrom|elektrostim|e-?stim|elektroden|restraint|handcuff|\bgag\b|whip|collar)/i },
-  { slug: 'fetish_wear', rx: /(catsuit|wetlook|lack|latex|gummi|chaps|geschirr|harness|kopfmaske|augenmaske|maske|windel|fetish|pup ?hood|gimp)/i },
-  { slug: 'sex_toys', rx: /(vibrator|vibro|vibrations?-?ei|dildo|masturbator|fleshlight|strap.?on|umschnall|penishülle|sleeve|liebespuppe|puppe|torso|vagina|liebeskugel|bullet|sexmaschine|liebesmaschine|liebesschaukel|stimulator|sauger|pulsator|massagestab|federstab|heizstab|dilator|spekulum|g-?punkt|klitoris|sexmöbel|sexhocker|liebeskissen|sex ?toy|spielzeug|toy)/i },
+  { slug: 'fetish_wear', rx: /(catsuit|wetlook|lack|latex|gummi|chaps|geschirr|harness|kopfmaske|augenmaske|maske|windel|fetish|gimp|\bhoods?\b)/i },
+  { slug: 'sex_toys', rx: /(vibrator|vibro|\bvibes?\b|vibrations?-?ei|dildo|masturbator|fleshlight|strap.?on|umschnall|penishülle|(?<!(long|short)[ -]?)sleeve(?!less)|liebespuppe|puppe|torso|vagina|liebeskugel|bullet|sexmaschine|liebesmaschine|liebesschaukel|stimulator|sauger|pulsator|massagestab|federstab|heizstab|dilator|spekulum|g-?punkt|klitoris|sexmöbel|sexhocker|liebeskissen|sex ?toy|spielzeug|toy)/i },
   { slug: 'hygiene_and_care', rx: /(gleitgel|gleitmittel|gleitcreme|kondom|massage|\böl\b|creme|lotion|spray|\bgel\b|seife|duschgel|shampoo|reinig|enthaarung|wachs|parf(u|ü)m|pheromon|tampon|periodentasse|intimdusche|intimgel|verzögerung|stimulations|orgasmus|aphrodisiakum|kapsel|nahrungsergänzung|stimulanzien|lutscher|zucker|süßigkeit|kaugummi|essbare|desinfektion|pflege|kosmetik|lipgloss|bräunung|kühlgel|mundspray|räucherstäbchen|raumspray|lufterfrischer|kerze|lube|lubricant|condom)/i },
-  { slug: 'swimwear', rx: /(bademode|bikini|badeanzug|swim)/i },
-  { slug: 'underwear_and_swimwear', rx: /(slip|string|tanga|thong|panty|pants|jock|boxer|unterwäsche|unterhose|\bbh\b|dessous|babydoll|neglig(é|e)|bodystocking|\bbody\b|straps|strumpf|strümpfe|cors(age|et)|korsett|korsage|bustier|mieder|teddy|chemise|peignoir|unterrock|ouvert|\brio\b|hotpants|underwear|briefs|lingerie)/i },
-  { slug: 'jewelry_and_pins', rx: /(kette|schmuck|armband|anklet|necklace|bracelet|jewel|pendant|\bpins?\b(?!-)|brooch)/i },
+  { slug: 'swimwear', rx: /(bademode|bikini(?! ?(string|thong|brief|panty))|badeanzug|swim)/i },
+  { slug: 'underwear_and_swimwear', rx: /(slip(?! ?dress)|(?<!draw)string(?! ?tank)|tanga|thong|pant(y|ies)|jock|boxer|unterwäsche|unterhose|\bbh\b|dessous|babydoll|neglig(é|e)|bodystocking|\bbody\b(?! ?jewel)|straps|strumpf|strümpfe|cors(age|et)|korsett|korsage|bustier|mieder|teddy|chemise|peignoir|unterrock|ouvert|\brio\b|hotpants|underwear|briefs|lingerie)/i },
+  { slug: 'jewelry_and_pins', rx: /(kette|schmuck|armband|anklet|necklace|bracelet|jewel|pendant|earrings?|ohrring|\brings?\b|\bpins?\b(?!-)|brooch)/i },
   // Book-trade type labels (Paperback/Hardback/Taschenbuch/…) must resolve HERE at
   // 0.95, not fall through to Tier 2 — there `jewelry_and_pins` (\bring\b, \bchain\b)
   // and `bdsm_and_bondage` (\bgag\b, whip) are tested BEFORE books_and_art, so a
   // novel whose blurb mentions a ring gets retyped to Jewelry at 0.78.
   // `buch` already covers Taschenbuch/Hörbuch/Sachbuch by substring, but NOT the
   // umlauted plural `bücher`, which is why it is listed separately.
-  { slug: 'books_and_art', rx: /(buch|bücher|gebunden|roman|belletristik|\bdvd\b|kalender|spiel|würfel|karten|book|paperback|hardback|hardcover|audiobook|ebook|calendar|poster|\bprint\b|\bzine\b|game)/i },
-  { slug: 'apparel_and_accessories', rx: /(kleid|rock|\btop\b|shirt|hose|leggings|shorts|overall|kimono|mantel|tunika|schürze|handschuh|socken|\bhut\b|kostüm|perücke|stulpen|hemd|gürtel|tasche|schuh|apparel|hoodie|jacket|dress|skirt)/i },
+  { slug: 'books_and_art', rx: /(buch|bücher|gebunden|roman|belletristik|\bdvd\b|kalender|spiel|würfel|karten|book|paperback|hardback|hardcover|audiobook|ebook|calendar|poster|art ?prints?|\bzine\b|game|\bfilms?\b|\bmovies?\b)/i },
+  { slug: 'apparel_and_accessories', rx: /(kleid|rock|\btops?\b|\bcami(sole)?s?\b|halter|\bcrop\b|\bbottoms\b|\btees?\b|bodysuits?|\btanks?\b|shirt|hose|leggings|shorts|overall|kimono|mantel|tunika|schürze|handschuh|socken|\bhut\b|kostüm|perücke|stulpen|hemd|gürtel|tasche|schuh|apparel|hoodie|jacket|dress|skirt)/i },
 ]
 
 /** Tier 1: classify the merchant's own type label. Null when no rule fires —
  *  fall through to Tier 2 text classification. */
 export function classifyMerchantType(raw: string | null | undefined): { slug: string; display: string; confidence: number } | null {
-  const s = String(raw ?? '').trim()
+  // Underscore slugs ('cock_rings', 'pup_play') read as words.
+  const s = String(raw ?? '').replace(/_/g, ' ').trim()
   if (!s || s.length > 120) return null
   for (const r of MERCHANT_TYPE_RULES) {
     if (r.rx.test(s)) return { slug: r.slug, display: DEPARTMENTS[r.slug], confidence: 0.95 }
@@ -354,6 +356,18 @@ export async function loadAttributeTags(
   }
   const tagIdBySlug = resolveAttributeTags(rows)
   return { vocab: buildAttributeVocab([...tagIdBySlug.keys()].map((slug) => ({ slug }))), tagIdBySlug }
+}
+
+/** What the tag engine may do with a proposed department.
+ *  `subcategory` feeds the v4 taxonomy trigger, which reads the raw merchant label as
+ *  evidence: rewriting it to a coarse department erased the fine category on 31% of a
+ *  2,000-product sample (2026-12-25) while changing department on 0.2%. So the engine
+ *  only writes it when that RAISES the content rating (adult gating reads it);
+ *  a lowering stays a review proposal, and an equal rank is left alone. */
+export function subcategoryAction(currentRank: number, candidateRank: number): 'apply' | 'gate' | 'skip' {
+  if (candidateRank > currentRank) return 'apply'
+  if (candidateRank < currentRank) return 'gate'
+  return 'skip'
 }
 
 /** Tier rank mirroring marketplace_content_rating() — for the edge fn's downgrade gate. */
