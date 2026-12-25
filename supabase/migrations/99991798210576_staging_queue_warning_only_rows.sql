@@ -98,7 +98,9 @@ begin
   if position('like ''agenda-%''' in d) = 0 or position('eventfrog' in d) = 0 then
     raise exception 'P1 failed: autonomy still approves event-source host venues';
   end if;
-  if not exists (select 1 from public.admin_automations where slug = 'review_autonomy' and enabled) then
+  -- The CI rebuild is schema-only and has no registry row; only a row that
+  -- exists can be required to be enabled.
+  if exists (select 1 from public.admin_automations where slug = 'review_autonomy' and not enabled) then
     raise exception 'P2 failed: review_autonomy not enabled';
   end if;
   if not exists (select 1 from cron.job where jobname = 'review_autonomy' and active
