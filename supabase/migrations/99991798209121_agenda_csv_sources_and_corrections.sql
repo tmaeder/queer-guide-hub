@@ -269,7 +269,8 @@ begin
   end if;
 
   if position('at time zone coalesce(timezone' in
-       pg_get_functiondef('public.run_festival_brand_link(integer)'::regprocedure)) = 0 then
+       regexp_replace(pg_get_functiondef('public.run_festival_brand_link(integer)'::regprocedure),
+                      '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'run_festival_brand_link still mirrors the UTC date';
   end if;
 
