@@ -17,6 +17,7 @@ import {
 import { publicPages } from '../api/v1/pages';
 import { homepageJsonLd } from './jsonLd';
 import { buildBodyHtml, buildNoscriptHtml } from './routeBody';
+import { resolveMeta } from './routeMeta';
 import { onRequest as apiMiddleware } from '../api/_middleware';
 import { onRequest as siteMiddleware } from '../_middleware';
 
@@ -103,7 +104,9 @@ describe('public content and discovery', () => {
     },
   );
   it('describes the updates hub consistently in raw HTML and the no-JavaScript fallback', () => {
-    const fallback = { title: "What's new | Queer Guide", description: '' };
+    const fallback = resolveMeta('/blog');
+    expect(fallback.title).toBe("What's new | Queer Guide");
+    expect(fallback.description).toBe('Changes and new features on Queer Guide, newest first.');
     const raw = buildBodyHtml('/blog', fallback);
     const noscript = buildNoscriptHtml('/blog');
     for (const html of [raw, noscript]) {
