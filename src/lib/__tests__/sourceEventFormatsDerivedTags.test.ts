@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991798218182_source_event_formats_allow_derived_tags';
+const MIGRATION = '99991798221296_source_event_formats_allow_derived_tags';
 const sql = readFileSync(resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`), 'utf8');
 const code = sql.replace(/^\s*--.*$/gm, '');
 const section = (tag: string) => code.slice(code.indexOf(`$${tag}$`), code.lastIndexOf(`$${tag}$`));
