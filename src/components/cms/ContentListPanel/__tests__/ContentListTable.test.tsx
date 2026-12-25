@@ -8,8 +8,9 @@ vi.mock('@/hooks/useAdminEditMode', () => ({
   useAdminEditMode: () => ({ isAdmin: true, editMode: true }),
 }));
 
+const save = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useInlineSave', () => ({
-  useInlineSave: () => ({ save: vi.fn(), saving: false }),
+  useInlineSave: () => ({ save, saving: false }),
 }));
 
 const mobile = vi.hoisted(() => ({ value: false }));
@@ -112,7 +113,7 @@ describe('ContentListTable', () => {
   });
 
   it('badges an archived row with the registry label, and leaves a live row alone', () => {
-    const { getByText, queryAllByText } = render(
+    const { getByText, getAllByTestId } = render(
       <TooltipProvider>
         <ContentListTable
           {...baseProps}
@@ -125,7 +126,7 @@ describe('ContentListTable', () => {
     expect(getByText('Live Bar')).toBeTruthy();
     // Exactly one badge: the archived row's. Two would mean the predicate is
     // matching everything; zero would mean it is rendering nothing.
-    expect(queryAllByText('Archived')).toHaveLength(1);
+    expect(getAllByTestId('archived-badge').map((b) => b.textContent)).toEqual(['Archived']);
   });
 
   it('stacks rows as labelled cards on phones and stays a table on desktop', () => {
@@ -149,6 +150,36 @@ describe('ContentListTable', () => {
     expect(renderTable().container.querySelector('table')).not.toHaveClass('admin-table-cards');
   });
 
+  it('shows the status inside the selection control instead of a column', () => {
+    const toggleSelect = vi.fn();
+    const rows = [
+      { ...item('1', 'Waiting', 'pending'), status: 'pending' },
+      { ...item('2', 'Picked', 'rejected'), status: 'rejected' },
+    ];
+    const { container } = render(
+      <TooltipProvider>
+        <ContentListTable
+          {...baseProps}
+          config={config}
+          items={rows}
+          selected={new Set(['venues-2'])}
+          toggleSelect={toggleSelect}
+        />
+      </TooltipProvider>,
+    );
+    expect(screen.queryByRole('columnheader', { name: 'Status' })).toBeNull();
+    const waiting = screen.getByRole('checkbox', { name: 'Select Waiting' });
+    expect(waiting).toHaveAccessibleDescription('Pending');
+    // A selected row shows the tick alone, but still announces its status.
+    expect(screen.getByRole('checkbox', { name: 'Select Picked' })).toHaveAccessibleDescription(
+      'Rejected',
+    );
+    const marks = container.querySelectorAll('[data-status-tone]');
+    expect([...marks].map((m) => m.getAttribute('data-status-tone'))).toEqual(['review']);
+    fireEvent.click(waiting);
+    expect(toggleSelect).toHaveBeenCalledWith('venues-1');
+  });
+
   it('uses the type-specific word rather than flattening to "Archived"', () => {
     // A ghost city is not an archived place — it is not a place. Collapsing the
     // per-type vocabulary would misdescribe the row.
@@ -159,7 +190,7 @@ describe('ContentListTable', () => {
         archive: { column: 'shell_status', value: 'ghost', label: 'Not a place' },
       },
     } as never;
-    const { queryAllByText } = render(
+    const { queryAllByText, getAllByTestId } = render(
       <TooltipProvider>
         <ContentListTable
           {...baseProps}
@@ -177,7 +208,7 @@ describe('ContentListTable', () => {
         />
       </TooltipProvider>,
     );
-    expect(queryAllByText('Not a place')).toHaveLength(1);
+    expect(getAllByTestId('archived-badge').map((b) => b.textContent)).toEqual(['Not a place']);
     expect(queryAllByText('Archived')).toHaveLength(0);
   });
 
@@ -204,7 +235,7 @@ describe('ContentListTable', () => {
     expect(onEdit).toHaveBeenCalledWith('venues', '2');
   });
 
-  it('exposes the configured title and writable status as the same inline interaction', async () => {
+  it('edits the title in place and the writable status from the row menu', async () => {
     const eventConfig = getContentType('events')!;
     render(
       <TooltipProvider>
@@ -228,8 +259,19 @@ describe('ContentListTable', () => {
     );
 
     expect(await screen.findByRole('button', { name: /^Edit Title/ })).toBeInTheDocument();
-    // Events name it "Event status" — the event's lifecycle, not publication.
-    expect(await screen.findByRole('button', { name: /^Edit Event status/ })).toBeInTheDocument();
+
+    // The status has no column on desktop; the row menu sets it. Events name it
+    // "Event status": the event's lifecycle, not publication.
+    save.mockResolvedValue({ success: true });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for Community Night' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Event status' }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Cancelled' }));
+    expect(save).toHaveBeenCalledWith({
+      field: expect.objectContaining({ name: 'status' }),
+      value: 'cancelled',
+    });
   });
 
   it('renders computed properties without a false editing affordance', async () => {
