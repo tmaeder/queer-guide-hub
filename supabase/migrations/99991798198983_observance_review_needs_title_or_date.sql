@@ -20,14 +20,16 @@
 do $patch$
 declare
   v_def text;
+  v_code text;
   v_from text;
   v_to text;
 begin
   -- events
   v_def := pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure);
+  v_code := regexp_replace(pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_from := E'  from pg_temp._obs_s s\n  on conflict (event_id, observance_id)';
   v_to := E'  from pg_temp._obs_s s\n  where s.title_term is not null or coalesce(s.date_sig, false)\n  on conflict (event_id, observance_id)';
-  if position('where s.title_term is not null or coalesce(s.date_sig, false)' in v_def) = 0 then
+  if position('where s.title_term is not null or coalesce(s.date_sig, false)' in v_code) = 0 then
     if (length(v_def) - length(replace(v_def, v_from, ''))) / length(v_from) <> 1 then
       raise exception 'observance_link patch: insert anchor does not match exactly once';
     end if;
@@ -36,9 +38,10 @@ begin
 
   -- news
   v_def := pg_get_functiondef('public.run_observance_news_link(text,timestamptz)'::regprocedure);
+  v_code := regexp_replace(pg_get_functiondef('public.run_observance_news_link(text,timestamptz)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   v_from := E'  from pg_temp._obs_n s\n  on conflict (article_id, observance_id)';
   v_to := E'  from pg_temp._obs_n s\n  where s.title_term is not null or coalesce(s.date_sig, false)\n  on conflict (article_id, observance_id)';
-  if position('where s.title_term is not null or coalesce(s.date_sig, false)' in v_def) = 0 then
+  if position('where s.title_term is not null or coalesce(s.date_sig, false)' in v_code) = 0 then
     if (length(v_def) - length(replace(v_def, v_from, ''))) / length(v_from) <> 1 then
       raise exception 'observance_news_link patch: insert anchor does not match exactly once';
     end if;
@@ -70,9 +73,9 @@ declare
   v_bad int;
 begin
   if position('where s.title_term is not null or coalesce(s.date_sig, false)'
-              in pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure)) = 0
+              in regexp_replace(pg_get_functiondef('public.run_observance_link(text,timestamptz)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
      or position('where s.title_term is not null or coalesce(s.date_sig, false)'
-              in pg_get_functiondef('public.run_observance_news_link(text,timestamptz)'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.run_observance_news_link(text,timestamptz)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'observance review: a linker still inserts undated description-only matches';
   end if;
 
