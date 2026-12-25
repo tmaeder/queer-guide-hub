@@ -116,27 +116,30 @@ begin
    where v.duplicate_of_id is null and v.closure_status = 'presumed_closed'
   on conflict (source_slug, source_entity_id) do nothing;
 
+  -- One UPDATE per venue: a second update of the same row in a transaction makes
+  -- Postgres re-check its foreign keys. Closing had taken City Lights and
+  -- Giovanni's Room out of the search index; both have real descriptions.
   update public.venues v
-     set closure_status = 'open', needs_attention = false, updated_at = now()
+     set closure_status = 'open', needs_attention = false, updated_at = now(),
+         website = case
+           when v.id = '88081ba8-06d4-488c-b0fd-596a1dcd5873'
+                and v.website = 'http://www.phillyaidsthriftatgiovannisroom.com' then 'https://queerbooks.com/'
+           when v.website like '%"' then rtrim(v.website, '"')
+           else v.website end,
+         url_status = case
+           when v.website = 'http://www.phillyaidsthriftatgiovannisroom.com' or v.website like '%"' then null
+           else v.url_status end,
+         seo_indexable = v.seo_indexable
+           or v.id in ('df96ea22-0672-4cd5-a85d-925163402196', '88081ba8-06d4-488c-b0fd-596a1dcd5873')
     from public.venue_sources s
    where s.source_slug = 'web-check-2026-12' and s.venue_id = v.id
      and v.duplicate_of_id is null and v.closure_status = 'presumed_closed';
 
-  -- Two links were stored with a trailing quote, which is why their checks failed.
+  -- The Canvas Bar: the link was stored with a trailing quote, so its check failed.
   update public.venues
-     set website = rtrim(website, '"'), url_status = null, updated_at = now(),
-         closure_status = case when closure_status = 'presumed_closed' then 'unknown' else closure_status end
-   where id in ('df96ea22-0672-4cd5-a85d-925163402196', 'f7cb97b8-1f37-4580-a1b3-e914e6e17d92')
-     and website like '%"';
-
-  update public.venues set website = 'https://queerbooks.com/', url_status = null, updated_at = now()
-   where id = '88081ba8-06d4-488c-b0fd-596a1dcd5873'
-     and website = 'http://www.phillyaidsthriftatgiovannisroom.com';
-
-  -- Closing had taken these out of the search index; both have real descriptions.
-  update public.venues set seo_indexable = true, updated_at = now()
-   where id in ('df96ea22-0672-4cd5-a85d-925163402196', '88081ba8-06d4-488c-b0fd-596a1dcd5873')
-     and closure_status = 'open' and duplicate_of_id is null;
+     set website = rtrim(website, '"'), url_status = null, closure_status = 'unknown', updated_at = now()
+   where id = 'f7cb97b8-1f37-4580-a1b3-e914e6e17d92' and duplicate_of_id is null
+     and website like '%"' and closure_status = 'presumed_closed';
 end
 $pc$;
 
