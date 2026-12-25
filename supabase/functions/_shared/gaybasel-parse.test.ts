@@ -1,7 +1,7 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
 import {
   idFromUrl, isRealDetailPage, parseEvent, parseLocation, plausibleCoord,
-  slugFromUrl, splitLocality, stripTags, urlsFromSitemap,
+  slugFromUrl, splitLocality, stripTags, urlsFromAgenda, urlsFromSitemap,
 } from './gaybasel-parse.ts'
 
 // ────────────────────────────────────────────────────────────
@@ -228,4 +228,20 @@ Deno.test('a variable event location has no standalone venue import', () => {
 Deno.test('stripTags decodes &amp; last so escaped markup stays escaped', () => {
   assertEquals(stripTags('<p>Bar &amp; Club</p>'), 'Bar & Club')
   assertEquals(stripTags('a &amp;lt;b&amp;gt;'), 'a &lt;b&gt;')
+})
+
+Deno.test('urlsFromAgenda keeps event tiles, drops banners, and follows loadmore', () => {
+  const page = {
+    elements: [
+      { type: 'event', title: 'pink.friday #51', url: '/events/13359/pink-friday-51', text: 'Fr, 25.12.26, 20:00' },
+      { type: 'banner', size: 'big', url: '/link/448', img: '/cache/x.jpg' },
+      { type: 'event', title: 'Merry Gayties', url: '/events/13103/merry-gayties' },
+      { type: 'event', title: 'broken', url: 'https://elsewhere.example/events/1/x' },
+    ],
+    loadmore: '/events/all.json?start=2026-12-25&end=2028-12-25&location=0&limit=100&offset=100',
+  }
+  const { events, next } = urlsFromAgenda(page)
+  assertEquals(events, ['https://www.gaybasel.org/events/13359/pink-friday-51', 'https://www.gaybasel.org/events/13103/merry-gayties'])
+  assertEquals(next, 'https://www.gaybasel.org/events/all.json?start=2026-12-25&end=2028-12-25&location=0&limit=100&offset=100')
+  assertEquals(urlsFromAgenda({ elements: [] }).next, null)
 })

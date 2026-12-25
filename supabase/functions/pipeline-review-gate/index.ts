@@ -150,6 +150,31 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
       }
     }
 
+    // A marketplace row that dedup matched exactly (score >= 0.99) to a live
+    // listing is a refresh of that listing (price, stock, source junction). Its
+    // ai_confidence_score is the relevance model's opinion of a listing that is
+    // already published, so routing it to a human asks nothing about this row.
+    // Measured 2026-12-25: 7 such rows (autostraddle, ohmyfantasy) waited at
+    // `low_confidence` while 3,215 sibling duplicates had been approved.
+    const exactRefresh = new Set<string>()
+    const mpIds = items.filter(i => i.target_table === 'marketplace_listings').map(i => i.id)
+    if (mpIds.length > 0) {
+      const { data: dups } = await supabase
+        .from('ingestion_staging')
+        .select('id, dedup_match_id, dedup_match_score')
+        .in('id', mpIds)
+        .eq('dedup_status', 'duplicate')
+        .gte('dedup_match_score', 0.99)
+        .not('dedup_match_id', 'is', null)
+      const matchIds = [...new Set((dups ?? []).map(d => d.dedup_match_id as string))]
+      if (matchIds.length > 0) {
+        const { data: live } = await supabase
+          .from('marketplace_listings').select('id').in('id', matchIds).eq('status', 'active')
+        const liveIds = new Set((live ?? []).map(l => l.id as string))
+        for (const d of dups ?? []) if (liveIds.has(d.dedup_match_id as string)) exactRefresh.add(d.id as string)
+      }
+    }
+
     function isMinorEdit(item: Record<string, unknown>): boolean {
       const enriched = (item.enriched_data || {}) as Record<string, unknown>
       const normalized = (item as Record<string, unknown>).normalized_data as Record<string, unknown> | undefined
@@ -283,6 +308,18 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
         })
         if (ok) sentToReview++
         else failed++
+        continue
+      }
+
+      if (exactRefresh.has(item.id) && !forceReview) {
+        if (!dryRun) {
+          const { error: e } = await supabase
+            .from('ingestion_staging')
+            .update({ review_status: 'approved', review_notes: 'auto: exact duplicate of a live listing (refresh)' })
+            .eq('id', item.id)
+          if (e) { failed++; console.error(`approve refresh ${item.id}: ${e.message}`); continue }
+        }
+        approved++
         continue
       }
 
