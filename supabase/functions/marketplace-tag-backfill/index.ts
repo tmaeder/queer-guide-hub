@@ -25,7 +25,7 @@ import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker.ts'
 import {
   classifyMerchantType,
-  loadAttributeVocabulary,
+  loadAttributeTags,
   normalizeMarketplaceProduct,
   contentTierRank,
   attributeSlug,
@@ -113,15 +113,14 @@ Deno.serve(async (req: Request) => {
   }
   if (!listings.length) return jsonResponse({ processed: 0, message: 'no listings due' }, 200, req)
 
-  // Controlled vocab (bare slugs) + namespaced tag ids for assignments.
-  // Prefix-keyed: `category` is glossary-derived since the tag-category
-  // consolidation and matches zero attribute rows (measured 2026-08-23).
-  const vocab = await loadAttributeVocabulary(supabase, true)
-  const { data: tagRows, error: tagErr } = await supabase
-    .from('unified_tags').select('id, slug, category')
-    .or('slug.like.mat-%,slug.like.occ-%,slug.like.vibe-%').eq('status', 'active')
-  if (tagErr) return jsonResponse({ error: tagErr.message, success: false }, 500, req)
-  const tagIdBySlug = new Map<string, string>((tagRows ?? []).map((t) => [t.slug, t.id]))
+  // Controlled vocab (bare slugs) + slug -> assignable tag id. Merged attribute tags
+  // resolve to their live merge target (occ-pride -> news-pride) instead of dropping out.
+  let vocab, tagIdBySlug: Map<string, string>
+  try {
+    ({ vocab, tagIdBySlug } = await loadAttributeTags(supabase))
+  } catch (e) {
+    return jsonResponse({ error: e instanceof Error ? e.message : String(e), success: false }, 500, req)
+  }
 
   // Tier-1 evidence: merchant type labels per listing (one batched query).
   const ids = listings.map((l) => l.id)

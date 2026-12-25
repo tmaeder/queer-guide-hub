@@ -291,22 +291,62 @@ export function buildAttributeVocab(rows: Array<{ slug: string; category?: strin
   return v
 }
 
-let _cache: AttributeVocab | null = null
+export interface AttributeTagRow {
+  id: string
+  slug: string
+  status: string
+  merged_into_id: string | null
+}
 
-/** Load + cache the marketplace attribute vocabulary from unified_tags.
+/** Resolve namespaced attribute slugs to the tag id they should be assigned as.
+ *  A merged attribute tag (occ-pride -> news-pride, occ-drag -> drag, …) points at its
+ *  live merge target instead of dropping out of the vocabulary: six of ten occasion
+ *  terms were merged into global tags and the engine had silently stopped assigning
+ *  them. `rows` must include every merge target reachable from the attribute rows.
+ *  A chain that never reaches an active tag (or loops) resolves to nothing. */
+export function resolveAttributeTags(rows: AttributeTagRow[]): Map<string, string> {
+  const byId = new Map(rows.map((r) => [r.id, r]))
+  const out = new Map<string, string>()
+  for (const r of rows) {
+    if (!/^(mat|occ|vibe)-/.test(r.slug)) continue
+    let cur: AttributeTagRow | undefined = r
+    for (let hop = 0; cur && cur.status !== 'active' && hop < 5; hop++) {
+      cur = cur.status === 'merged' && cur.merged_into_id ? byId.get(cur.merged_into_id) : undefined
+    }
+    if (cur?.status === 'active') out.set(r.slug, cur.id)
+  }
+  return out
+}
+
+/** Load the attribute vocabulary AND the slug -> assignable tag id map in one pass.
  *  Prefix-keyed: the category-keyed load matched ZERO rows after the tag-category
  *  consolidation rewrote `category` (measured 2026-08-23 — the engine was silently
  *  running on an empty vocabulary). */
-export async function loadAttributeVocabulary(supabase: SupabaseClient, force = false): Promise<AttributeVocab> {
-  if (_cache && !force) return _cache
+export async function loadAttributeTags(
+  supabase: SupabaseClient,
+): Promise<{ vocab: AttributeVocab; tagIdBySlug: Map<string, string> }> {
+  const cols = 'id, slug, status, merged_into_id'
   const { data, error } = await supabase
     .from('unified_tags')
-    .select('slug, category')
+    .select(cols)
     .or('slug.like.mat-%,slug.like.occ-%,slug.like.vibe-%')
-    .eq('status', 'active')
-  if (error) throw new Error(`loadAttributeVocabulary: ${error.message}`)
-  _cache = buildAttributeVocab((data ?? []) as Array<{ slug: string; category: string }>)
-  return _cache
+    .in('status', ['active', 'merged'])
+  if (error) throw new Error(`loadAttributeTags: ${error.message}`)
+  const rows = (data ?? []) as AttributeTagRow[]
+  // Fetch merge targets (and their targets) — bounded hops.
+  const seen = new Set(rows.map((r) => r.id))
+  let pending = rows.filter((r) => r.status === 'merged' && r.merged_into_id && !seen.has(r.merged_into_id))
+    .map((r) => r.merged_into_id as string)
+  for (let hop = 0; pending.length && hop < 5; hop++) {
+    const { data: t, error: tErr } = await supabase.from('unified_tags').select(cols).in('id', [...new Set(pending)])
+    if (tErr) throw new Error(`loadAttributeTags targets: ${tErr.message}`)
+    const fresh = ((t ?? []) as AttributeTagRow[]).filter((r) => !seen.has(r.id))
+    fresh.forEach((r) => { seen.add(r.id); rows.push(r) })
+    pending = fresh.filter((r) => r.status === 'merged' && r.merged_into_id && !seen.has(r.merged_into_id))
+      .map((r) => r.merged_into_id as string)
+  }
+  const tagIdBySlug = resolveAttributeTags(rows)
+  return { vocab: buildAttributeVocab([...tagIdBySlug.keys()].map((slug) => ({ slug }))), tagIdBySlug }
 }
 
 /** Tier rank mirroring marketplace_content_rating() — for the edge fn's downgrade gate. */

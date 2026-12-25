@@ -731,6 +731,9 @@ export function normalizeAgendaVenue(v: AgendaVenue, feed: AgendaFeed): StagedIt
     category: 'unknown',
     website: v.website,
     phone: v.phone,
+    // validateVenueNormalized and pipeline-deduplicate read contacts{}, not the
+    // top-level fields; without it every agenda venue carried W_NO_CONTACT.
+    contacts: v.phone || v.website ? { phone: v.phone || undefined, website: v.website || undefined } : undefined,
     location: {
       lat: v.lat != null && v.lng != null ? v.lat : undefined,
       lng: v.lat != null && v.lng != null ? v.lng : undefined,
