@@ -24,7 +24,7 @@ insert into public.event_agenda_feeds (slug, name, url, adapter, config, enabled
    '{"ods_where":"qfap_tags like \"%LGBT%\"","queer_terms_required":true,"default_country":"FR","default_city":"Paris","timezone":"Europe/Paris"}', true,
    'City of Paris open data, the city''s own LGBT tag.'),
   ('muenchen-lgbtiq', 'Stadt München – LGBTIQ* Termine', 'https://stadt.muenchen.de/infos/kgl-termine-veranstaltungen-community.html', 'llm_page',
-   '{"default_country":"DE","default_city":"München","timezone":"Europe/Berlin","plain":true,"max_chunks":6,"hint":"Each entry lists Zeit, Ort, Eintritt and Veranstalter*in. Skip entries that say dates will be announced later."}', true,
+   '{"default_country":"DE","default_city":"München","timezone":"Europe/Berlin","plain":true,"max_chunks":6,"hint":"Each entry lists Zeit, Ort, Eintritt and Veranstalter*in. Include an entry ONLY if its own text shows it is queer: a queer or LGBTIQ* organiser, a queer audience, or a queer subject. Leave out general events that merely donate to a queer cause, and entries whose dates are still to be announced."}', true,
    'City LGBTIQ* coordination office community calendar, HTML list.'),
   ('auckland-pride', 'Auckland Pride Festival', 'https://aucklandpride.ssboxoffice.com/events/', 'llm_page',
    '{"default_country":"NZ","default_city":"Auckland","timezone":"Pacific/Auckland","plain":true,"max_chunks":4}', true,
