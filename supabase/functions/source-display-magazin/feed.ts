@@ -51,12 +51,20 @@ export function displayFeedItems(payload: unknown, options: { now: number; daysB
         const session = value as Record<string, unknown>
         const day = date(session.date)
         const start = text(session.start)
-        if (!day || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start)) continue
+        if (!day) continue
+        // A session with a date but no start time (e.g. a screening announced
+        // before its time) is kept as a whole day, the same 00:00–23:59 span
+        // the publisher's own event record uses, instead of being dropped.
+        const timed = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start)
+        if (start && !timed) continue
         const city = text(session.city)
         const venue = text(session.venue)
         const identity = JSON.stringify([event.id, day, start, city, venue, text(session.address)])
         add(`session:${identity}`, {
-          ...event, start_date: `${day} ${start}:00`, end_date: null, all_day: false,
+          ...event,
+          start_date: timed ? `${day} ${start}:00` : `${day} 00:00:00`,
+          end_date: timed ? null : `${day} 23:59:00`,
+          all_day: !timed,
           venue: { venue, city, address: text(session.address) },
           tickets: text(session.tickets), cost: session.price,
           source_session: { date: day, start, city, venue },
