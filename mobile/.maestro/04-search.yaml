@@ -4,7 +4,11 @@ tags: [smoke]
 ---
 - launchApp:
     clearState: true
-- tapOn: "Search"
+# By id, not "Search": right after launch the Android launcher is still on
+# screen and its Google bar is also labelled "Search". Maestro picked that one
+# and the tap then landed on the app's Saved tab.
+- tapOn:
+    id: "explore-search"
 # The field, by its placeholder ("Search places and events") without pinning the wording.
 - tapOn: "Search .*"
 - inputText: "Mylord"
