@@ -44,7 +44,7 @@ begin
   insert into public.tag_change_log (tag_id, action_type, before_data, actor, reason, created_at)
   values (v_tag, 'assignments_removed',
           jsonb_build_object('entity_type', 'marketplace_listing', 'entity_ids', to_jsonb(v_ids)),
-          'migration:99991798213612',
+          'migration:99991798214903',
           'Pride tag on products with no Pride wording in title, description or merchant data',
           now());
 
