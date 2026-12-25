@@ -129,6 +129,13 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
     events.push(...parsed.events)
     for (const v of parsed.venues) venues.set(v.id, v)
     next = typeof json?.next_rest_url === 'string' ? json.next_rest_url : null
+    // The API's next_rest_url drops `categories` (measured on nowtoronto.com:
+    // page 1 filtered, pages 2+ the whole city calendar), so carry it over.
+    if (next && feed.config.tribe_categories) {
+      const u = new URL(next)
+      u.searchParams.set('categories', feed.config.tribe_categories)
+      next = u.toString()
+    }
   }
   return { events, venues: [...venues.values()] }
 }
