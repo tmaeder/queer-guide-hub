@@ -98,6 +98,11 @@ load)
   begin 'table data'
   psql "$db" -X -q -f /tmp/copy-in.sql 2>&1 | grep -iE 'error|connection' || true
   psqlq -q -At -c 'select 1' > /dev/null
+  # Fresh rows have no planner statistics yet. Without them the refresh of
+  # api_private.catalogue_tag_terms rescans every alias and translation once per
+  # tag, and the server is OOM-killed at 15 GB (2026-12-25). With them: ~0.5 s.
+  begin 'planner statistics'
+  psqlq -q -c 'set client_min_messages = error' -c 'analyze'
   # A schema-only dump creates materialized views WITH NO DATA; populate them
   # now that the rows are in. Two passes: a view reading another view refreshes
   # on the second pass. Every schema: tag_usage_summary lives in api_cache.
