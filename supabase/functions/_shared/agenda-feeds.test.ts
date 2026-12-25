@@ -269,7 +269,10 @@ import { isQueerEvent, guidleOfferUrls, parseOdsRecords } from './agenda-feeds.t
 Deno.test('isQueerEvent keeps queer events and drops a mis-tagged concert', () => {
   assert(isQueerEvent({ title: 'Prisma', description: 'LGBTQIA+ Treff für Jugendliche' }))
   assert(isQueerEvent({ title: 'BOYAHKASHA! HOLY QUEERMAS', description: '' }))
-  assert(isQueerEvent({ title: 'Golden Tolerdance', description: '', categories: ['LGBT', 'Théâtre'] }))
+  assert(isQueerEvent({ title: 'BUTCH/FEMME', description: '' }))
+  assert(isQueerEvent({ title: 'Loa Mercury', description: 'Elle revendique sa transidentité.' }))
+  assert(isQueerEvent({ title: 'Powwow', description: 'For Two-Spirit people' }))
+  assert(!isQueerEvent({ title: 'Visite guidée - Le Marais, du marécage au luxe', description: 'Les petites rues et les beaux hôtels.', categories: ['LGBT'] } as never))
   assert(isQueerEvent({ title: 'Kiki Ball', description: 'Ein Abend für trans* und nicht-binäre Menschen' }))
   assert(!isQueerEvent({ title: 'Within Temptation - Through Fire & Ashes Tour 2027', description: 'Symphonic metal from the Netherlands.' }))
   assert(!isQueerEvent({ title: 'Regenbogenfische basteln', description: 'Für Kinder ab 5' }))

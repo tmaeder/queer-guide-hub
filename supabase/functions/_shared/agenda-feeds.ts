@@ -90,9 +90,11 @@ export interface AgendaFeedConfig {
    */
   tribe_categories?: string
   /**
-   * Keep only events whose title, description or categories name a queer
-   * term (QUEER_TERMS). For a general calendar filtered by a tag someone
-   * else sets: guidle's LGBTQ+ target group also held a metal concert.
+   * Keep only events whose title or description names a queer term
+   * (QUEER_TERMS). For a general calendar filtered by a tag someone else
+   * sets: guidle's LGBTQ+ target group also held a metal concert. Categories
+   * are not read: on a tag-filtered feed they ARE the tag (Paris marks every
+   * row "LGBT", including a Marais history walk), so they prove nothing.
    */
   queer_terms_required?: boolean
   /** guidle: the portal filter value, e.g. "L279289161:-120231664298894" (Zielgruppe LGBTQ+). */
@@ -391,10 +393,10 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
  * words like rainbow/Regenbogen (children's events) or vogue.
  */
 export const QUEER_TERMS =
-  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*)\b/i
+  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|two-?spirit\w*|butch|transidentit\w*|coming[- ]out|ballroom|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*)\b/i
 
-export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description' | 'categories'>): boolean {
-  return QUEER_TERMS.test([e.title, e.description ?? '', ...(e.categories ?? [])].join(' \n '))
+export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description'>): boolean {
+  return QUEER_TERMS.test(`${e.title} \n ${e.description ?? ''}`)
 }
 
 // ------------------------------------------------------------ guidle
