@@ -117,7 +117,8 @@ update public.dedup_review_queue q
 do $verify$
 begin
   if position('prog and not (coalesce(same_start, false) and fp = bfp)'
-              in pg_get_functiondef('api_private.event_shared_url_pairs(timestamptz, timestamptz)'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('api_private.event_shared_url_pairs(timestamptz, timestamptz)'::regprocedure),
+                                 '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: event_shared_url_pairs lacks the programme/series rule';
   end if;
   if exists (select 1 from public.dedup_review_queue q

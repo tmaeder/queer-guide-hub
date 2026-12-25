@@ -36,7 +36,7 @@ describe('event shared-URL dedup: programme items and series dates', () => {
   });
 
   it('postconditions check the live function and the queue, and raise', () => {
-    expect(verify).toMatch(/pg_get_functiondef\('api_private\.event_shared_url_pairs\(timestamptz, timestamptz\)'/);
+    expect(verify).toMatch(/regexp_replace\(pg_get_functiondef\('api_private\.event_shared_url_pairs\(timestamptz, timestamptz\)'/);
     expect(verify).toMatch(/= 0 then\s+raise exception 'P1 failed/);
     expect(verify).toMatch(/e\.parent_event_id is not null\)\) then\s+raise exception 'P2 failed/);
   });
