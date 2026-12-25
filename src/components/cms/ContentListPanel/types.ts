@@ -146,6 +146,77 @@ export function resolveStatusField(
   );
 }
 
+export type StatusTone = 'live' | 'review' | 'blocked' | 'off' | 'none';
+
+export interface RowStatus {
+  tone: StatusTone;
+  label: string;
+}
+
+const STATUS_TONES: Record<Exclude<StatusTone, 'none'>, readonly string[]> = {
+  live: [
+    'active',
+    'published',
+    'public',
+    'approved',
+    'verified',
+    'listed',
+    'live',
+    'confirmed',
+    'reviewed',
+  ],
+  review: [
+    'pending',
+    'review',
+    'in_review',
+    'under_review',
+    'needs_review',
+    'restricted',
+    'postponed',
+    'unverified',
+    'unconfirmed',
+    'new',
+    'open',
+    'planned',
+    'in_progress',
+  ],
+  blocked: ['rejected', 'cancelled'],
+  off: [
+    'draft',
+    'archived',
+    'unlisted',
+    'private',
+    'hidden',
+    'inactive',
+    'expired',
+    'sold',
+    'sold_out',
+    'completed',
+    'resolved',
+    'deprecated',
+    'merged',
+  ],
+};
+
+/**
+ * The one status a list row shows. Archived wins over everything, and a row the
+ * public cannot see never reads as live. A value nobody has classified gets the
+ * neutral `none` mark with its own word, not a false "live".
+ */
+export function resolveRowStatus(
+  status: string | undefined,
+  { archivedLabel, hiddenLabel }: { archivedLabel?: string; hiddenLabel?: string } = {},
+): RowStatus {
+  if (archivedLabel) return { tone: 'off', label: archivedLabel };
+  const value = status?.toLowerCase();
+  const tones = Object.keys(STATUS_TONES) as (keyof typeof STATUS_TONES)[];
+  const tone = (value && tones.find((t) => STATUS_TONES[t].includes(value))) || 'none';
+  if (hiddenLabel && (tone === 'live' || tone === 'none')) {
+    return { tone: 'off', label: getStatusLabel(hiddenLabel) };
+  }
+  return { tone, label: getStatusLabel(status) || 'No status' };
+}
+
 /**
  * The token expression for a status, WITHOUT the hsl() wrapper, so callers can
  * compose an alpha instead of concatenating one onto a finished colour.
@@ -195,5 +266,5 @@ export function tintOf(color: string | undefined): string {
 
 export function getStatusLabel(status: string | undefined): string {
   if (!status) return '';
-  return status.charAt(0).toUpperCase() + status.slice(1);
+  return (status.charAt(0).toUpperCase() + status.slice(1)).replace(/_/g, ' ');
 }
