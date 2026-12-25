@@ -292,7 +292,7 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, source_name, normalized_data, entity_type, target_table, dedup_details')
+      .select('id, source_name, normalized_data, entity_type, target_table, dedup_details, review_status')
       .eq('ai_validation_status', 'approved')
       .eq('dedup_status', 'pending')
       .eq('disposition', 'pending')
@@ -587,7 +587,7 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
 // ── Persistence (unchanged semantics; shared by the generic + legacy paths) ──
 
 interface PersistArgs {
-  item: { id: string; dedup_details?: unknown }
+  item: { id: string; dedup_details?: unknown; review_status?: string | null }
   table: string | null | undefined
   entityType: string
   verdict: ReturnType<typeof decideCandidate>
@@ -609,7 +609,14 @@ async function persistVerdict(supabase: ReturnType<typeof getServiceClient>, a: 
   if (dryRun) return
 
   const matchId = verdict.matchId
-  const reviewStatus = verdict.decision === 'merge_candidate' ? 'pending_review' : 'auto'
+  // An approval made before dedup ran (a human, or review_autonomy) must
+  // survive it. Writing 'auto' here handed the row back to pipeline-review-gate,
+  // which re-parked it at its validate confidence (0.5) as `low_confidence`:
+  // measured 2026-12-25, a lavenderatlas event a human approved on 12-20 and a
+  // gay-ch venue approved by review_autonomy both sat in the inbox again. A
+  // merge candidate is a new question and still goes to a human.
+  const reviewStatus = verdict.decision === 'merge_candidate' ? 'pending_review'
+    : item.review_status === 'approved' ? 'approved' : 'auto'
 
   const { error: decisionErr } = await supabase.rpc('record_dedup_decision', {
     p_entity_type: decisionEntityType,
