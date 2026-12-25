@@ -273,8 +273,9 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
       'Press contact, usage guidelines, link snippets and a data badge for anyone writing about or linking to Queer Guide.',
   },
   '/blog': {
-    title: 'Queer Guide Blog — Stories from the Community',
-    description: 'Personal essays, reportage and field notes from queer writers around the world.',
+    title: "What's new on Queer Guide | Product updates",
+    description:
+      'See the latest Queer Guide releases, new features and improvements across the site.',
   },
   '/sustainability': {
     title: 'Sustainability at Queer Guide',
