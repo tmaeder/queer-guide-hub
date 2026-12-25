@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import seeds from '@/config/referenceTaxonomySeeds.json';
 import { replaceReferenceTaxonomy, type ReferenceTerm } from '../referenceTaxonomyStore';
-import { prideFlagDefinition, validateReferenceTerm } from '../referenceTaxonomyDefinitions';
+import { prideFlagDefinition } from '../referenceTaxonomyDefinitions';
+import { validateReferenceTerm } from '../referenceTaxonomyValidation';
 import { flagById, flagByTagSlug, HANKY_CODE } from '../flags';
 import { categoryById, categoryPath, COMPETITION_CATEGORIES } from '../competitionCategories';
 import {
