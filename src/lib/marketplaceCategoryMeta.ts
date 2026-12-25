@@ -185,6 +185,8 @@ export const TOY_FINE_BLURBS: Record<string, string> = {
   penis_sleeves: 'Sleeves, sheaths and girth extenders worn over the shaft.',
 
   // chastity / pumps / lubes / poppers / safer_sex
+  poppers_accessories:
+    'Sniffers, double caps and bottle stations. They hold the bottle; none of them reduces the vapour reaching you.',
   douching_enemas:
     'Bulbs, shower attachments and nozzles for anal rinsing. Plain warm water only; frequent douching irritates the lining.',
 
