@@ -28,6 +28,7 @@ import {
   loadAttributeTags,
   normalizeMarketplaceProduct,
   contentTierRank,
+  subcategoryAction,
   attributeSlug,
   type AttributeKind,
 } from '../_shared/marketplace-normalize.ts'
@@ -199,7 +200,8 @@ Deno.serve(async (req: Request) => {
         : null)
       if (candidate && candidate.slug !== currentSlug) {
         const candidateRank = contentTierRank(candidate.slug, l.title, l.description)
-        if (candidateRank < currentRank) {
+        const action = subcategoryAction(currentRank, candidateRank)
+        if (action === 'gate') {
           // ANY rating downgrade is review-gated, even merchant-truth: a generic label
           // ("Kleid") on a fetish item (latex dress) would under-gate it to SFW —
           // wrong-SFW is the harmful direction. Upgrades/same-rank auto-apply.
@@ -207,7 +209,7 @@ Deno.serve(async (req: Request) => {
             value: { subcategory: candidate.display, from_rating: l.content_rating, to_rank: candidateRank, rationale: `${tier1 ? 'merchant-type' : 'text'} reclassification lowers content rating` },
             cite: [], confidence: candidate.confidence, model: tier1 ? 'merchant' : 'extract',
           })
-        } else {
+        } else if (action === 'apply') {
           nextSubcategory = candidate.display
           deptSource = tier1 ? 'merchant' : 'extract'
         }
@@ -253,12 +255,13 @@ Deno.serve(async (req: Request) => {
           }
           if (thinDept && !nextSubcategory && ai.department && ai.department !== currentSlug) {
             const aiRank = contentTierRank(ai.department, l.title, l.description)
-            if (aiRank < currentRank) {
+            const aiAction = subcategoryAction(currentRank, aiRank)
+            if (aiAction === 'gate') {
               gatedProposals.push({
                 value: { subcategory: DISPLAY[ai.department], from_rating: l.content_rating, to_rank: aiRank, rationale: 'llm reclassification lowers content rating' },
                 cite: ai.citations ?? [], confidence: ai.confidence ?? 0.5, model: 'llm',
               })
-            } else if ((ai.confidence ?? 0) >= AUTO_APPLY_CONFIDENCE) {
+            } else if (aiAction === 'apply' && (ai.confidence ?? 0) >= AUTO_APPLY_CONFIDENCE) {
               nextSubcategory = DISPLAY[ai.department]
               deptSource = 'llm'
             }
