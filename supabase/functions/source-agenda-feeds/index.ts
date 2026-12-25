@@ -121,6 +121,7 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
   first.searchParams.set('page', '1')
   first.searchParams.set('start_date', feed.config.start_date ?? day(0))
   first.searchParams.set('end_date', feed.config.end_date ?? day(5))
+  if (feed.config.tribe_categories) first.searchParams.set('categories', feed.config.tribe_categories)
   let next: string | null = first.toString()
   for (let page = 0; next && page < maxPages; page++) {
     const json = await getJson(next) as { next_rest_url?: string }

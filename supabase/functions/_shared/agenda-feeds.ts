@@ -83,6 +83,12 @@ export interface AgendaFeedConfig {
    */
   start_date?: string
   end_date?: string
+  /**
+   * tribe: only these event categories (comma-separated slugs, sent as the
+   * API's `categories` parameter). For a general city calendar with a queer
+   * category, e.g. NOW Toronto's "slgbtq".
+   */
+  tribe_categories?: string
   /** Extra tags for every event of this feed. */
   tags?: string[]
   /** llm_page: extra instruction for this site (e.g. what to skip). */
