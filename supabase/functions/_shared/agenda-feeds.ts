@@ -76,7 +76,7 @@ export interface AgendaFeedConfig {
   max_chunks?: number
   /** Characters per LLM chunk; smaller for dense listings whose answer would overflow the output budget. */
   chunk_chars?: number
-  /** Keep past events from an llm_page read: a one-time archive import of a finished edition. */
+  /** Keep past events (llm_page, squarespace's `past` list): a one-time archive import. */
   include_past?: boolean
   /** Page cap for paginated APIs and detail fetches. */
   max_pages?: number
@@ -353,13 +353,13 @@ export function splitAddressLine2(line: string | undefined): { city?: string; re
 }
 
 export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
-  const d = json as { upcoming?: SqsItem[]; items?: SqsItem[] }
-  const list = d?.upcoming ?? d?.items ?? []
+  const d = json as { upcoming?: SqsItem[]; past?: SqsItem[]; items?: SqsItem[] }
+  const list = [...(d?.upcoming ?? d?.items ?? []), ...(feed.config.include_past ? d?.past ?? [] : [])]
   const base = new URL(feed.url).origin
   const out: AgendaEvent[] = []
   for (const it of list) {
     if (!it?.id || !it.title || typeof it.startDate !== 'number') continue
-    if ((it.endDate ?? it.startDate) < nowMs - 86_400_000) continue
+    if (!feed.config.include_past && (it.endDate ?? it.startDate) < nowMs - 86_400_000) continue
     const loc = it.location ?? {}
     const lat = loc.markerLat ?? loc.mapLat
     const lng = loc.markerLng ?? loc.mapLng

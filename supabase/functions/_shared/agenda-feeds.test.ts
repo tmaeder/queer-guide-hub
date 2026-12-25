@@ -349,3 +349,12 @@ Deno.test('collapseDailyRun joins contiguous whole-day occurrences and leaves an
   ]
   assertEquals(collapseDailyRun(evenings).length, 2)
 })
+
+Deno.test('squarespace: include_past keeps past rows and reads the past list', () => {
+  const f: AgendaFeed = { ...feed('squarespace', { include_past: true }), url: 'https://queersocialclub.com/events-portland' }
+  const upcoming = (SQS as { upcoming: unknown[] }).upcoming
+  const withPast = { upcoming, past: [{ ...(upcoming[0] as object), id: 'old', title: 'Old night' }] }
+  const out = parseSquarespace(withPast, f, 1797000000000)
+  assertEquals(out.length, upcoming.length + 1)
+  assert(out.some((e) => e.title === 'Old night'))
+})
