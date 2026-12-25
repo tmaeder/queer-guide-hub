@@ -131,11 +131,13 @@ begin
                       where q.entity_type = 'venue' and q.entity_id = v_union
                         and q.field = 'accessibility_attributes' and q.status = 'open');
 
-  -- 4. The Maverick <- Maverick Belfast
-  select * into v_keep from public.venues where slug = 'the-maverick' and city_id = v_city;
-  select * into v_drop from public.venues where slug = 'maverick-belfast' and city_id = v_city;
-  if v_keep.id is null or v_drop.id is null
-     or v_keep.duplicate_of_id is not null or v_drop.duplicate_of_id is not null
+  -- 4. The Maverick <- Maverick Belfast. Slugs are unique; the street address is
+  --    the check that these are the two rows that were read.
+  select * into v_keep from public.venues where slug = 'the-maverick';
+  select * into v_drop from public.venues where slug = 'maverick-belfast';
+  if v_keep.id is null or v_drop.id is null then
+    raise notice 'belfast: a Maverick row is absent (partial database), merge skipped';
+  elsif v_keep.duplicate_of_id is not null or v_drop.duplicate_of_id is not null
      or v_keep.closed_at is not null or v_drop.closed_at is not null
      or coalesce(v_keep.address, '') !~* '^1 Union St' or coalesce(v_drop.address, '') !~* '^1 Union St' then
     raise notice 'belfast: Maverick pair is not the one that was read, merge skipped';
@@ -168,7 +170,7 @@ begin
   end if;
 
   if (select count(*) from public.venues
-       where city_id = v_city and slug in ('the-maverick', 'maverick-belfast')
+       where slug in ('the-maverick', 'maverick-belfast')
          and duplicate_of_id is null and closed_at is null
          and address ~* '^1 Union St') > 1 then
     raise exception 'belfast: both Maverick rows still live';
