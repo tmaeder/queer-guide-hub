@@ -176,8 +176,12 @@ async function matchCity(
     // venue whose address has no country at all, it is not about this city, and
     // queueing it would drown the queue in rows nobody can action.
     if (row.reason && row.reason !== 'no_country') {
+      // Without the country the drain can only ever answer `no_country`: all
+      // 1,624 venue rows queued before 2026-12-25 were parked that way.
+      const countryId = countryCode ? await resolveCountryId(supabase, countryCode) : null
       const { error: qErr } = await supabase.rpc('city_resolve_enqueue', {
         p_name: cityName,
+        p_country_id: countryId,
         p_lat: coords?.lat ?? null,
         p_lng: coords?.lon ?? null,
         // A create we blocked reads better in the queue under its real cause.
