@@ -426,12 +426,12 @@ begin
      or has_function_privilege('authenticated', 'api_private.decide_venue_status_reports(uuid,text,text,text)', 'execute') then
     raise exception 'P2 failed: a member-check function is granted too widely';
   end if;
-  if position('api_private.decide_venue_status_reports(' in pg_get_functiondef(
-       'api_private.admin_review_action(text,uuid,text,text,boolean,jsonb)'::regprocedure)) = 0 then
+  if position('api_private.decide_venue_status_reports(' in regexp_replace(pg_get_functiondef(
+       'api_private.admin_review_action(text,uuid,text,text,boolean,jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P3 failed: the review inbox cannot decide member checks';
   end if;
-  if position('api_private.venue_status_reports x where x.user_id = p_user_id' in pg_get_functiondef(
-       'api_private.export_my_data(uuid)'::regprocedure)) = 0 then
+  if position('api_private.venue_status_reports x where x.user_id = p_user_id' in regexp_replace(pg_get_functiondef(
+       'api_private.export_my_data(uuid)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P4 failed: member answers are missing from the data export';
   end if;
 end
