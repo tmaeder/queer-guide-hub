@@ -274,7 +274,8 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   },
   '/blog': {
     title: "What's new on Queer Guide | Product updates",
-    description: 'See the latest Queer Guide releases, new features and improvements across the site.',
+    description:
+      'See the latest Queer Guide releases, new features and improvements across the site.',
   },
   '/sustainability': {
     title: 'Sustainability at Queer Guide',
