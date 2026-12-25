@@ -15,6 +15,7 @@ import { useState } from 'react';
 import {
   Archive,
   ArchiveRestore,
+  CircleCheck,
   Edit,
   Menu,
   SquareArrowOutUpRight,
@@ -27,6 +28,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -39,9 +45,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useEntityLifecycle, isArchived, TRASH_RETENTION_DAYS } from '@/hooks/useEntityLifecycle';
+import { useAdminEditMode } from '@/hooks/useAdminEditMode';
+import { useInlineSave } from '@/hooks/useInlineSave';
 import { livePath } from '@/lib/cmsLinks';
 import type { ContentTypeConfig } from '@/types/cms';
-import type { ListItem } from './types';
+import { resolveStatusField, type ListItem } from './types';
 
 interface RowActionsMenuProps {
   item: ListItem;
@@ -57,6 +65,13 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
   const [reason, setReason] = useState('');
 
   const { id } = item;
+  const { isAdmin } = useAdminEditMode();
+  const { save, saving } = useInlineSave(item.contentType, id);
+  // The list has no Status column on desktop, so its inline edit lives here.
+  const statusName = resolveStatusField(item.raw, config);
+  const statusField = config?.fields?.find((f) => f.name === statusName);
+  const canSetStatus =
+    isAdmin && !!statusField?.options?.length && !statusField.readOnly && !statusField.virtual;
   const row = item.raw ?? {};
   const title = item.title || id;
   const archived = isArchived(row, lifecycle);
@@ -88,6 +103,27 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
           <DropdownMenuItem className="gap-2" onSelect={onEdit}>
             <Edit size={15} aria-hidden="true" /> Edit
           </DropdownMenuItem>
+          {canSetStatus && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="gap-2" disabled={saving}>
+                <CircleCheck size={15} aria-hidden="true" /> {statusField.label}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={String(row[statusField.name] ?? '')}
+                  onValueChange={(value) =>
+                    void run(save({ field: statusField, value }).then((r) => r.success))
+                  }
+                >
+                  {statusField.options!.map((option) => (
+                    <DropdownMenuRadioItem key={option.value} value={option.value}>
+                      {option.label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           {customActions.map((action) => {
             const ActionIcon = action.icon;
             return (

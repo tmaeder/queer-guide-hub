@@ -7,6 +7,7 @@ import {
   resolveStatusField,
   getStatusColor,
   getStatusLabel,
+  resolveRowStatus,
   getStatusTint,
   tintOf,
 } from '../types';
@@ -88,6 +89,28 @@ describe('ContentListPanel/types', () => {
   it('getStatusColor returns a color', () => {
     expect(typeof getStatusColor('published')).toBe('string');
     expect(typeof getStatusColor(undefined)).toBe('string');
+  });
+
+  it('resolveRowStatus maps a status to one tone', () => {
+    expect(resolveRowStatus('Approved')).toEqual({ tone: 'live', label: 'Approved' });
+    expect(resolveRowStatus('pending').tone).toBe('review');
+    expect(resolveRowStatus('rejected').tone).toBe('blocked');
+    expect(resolveRowStatus('sold_out')).toEqual({ tone: 'off', label: 'Sold out' });
+    expect(resolveRowStatus(undefined)).toEqual({ tone: 'none', label: 'No status' });
+    expect(resolveRowStatus('brand_new_word')).toEqual({ tone: 'none', label: 'Brand new word' });
+  });
+
+  it('resolveRowStatus never reads an archived or hidden row as live', () => {
+    expect(resolveRowStatus('active', { archivedLabel: 'Ghost' })).toEqual({
+      tone: 'off',
+      label: 'Ghost',
+    });
+    expect(resolveRowStatus('active', { hiddenLabel: 'draft' })).toEqual({
+      tone: 'off',
+      label: 'Draft',
+    });
+    // Hidden must not swallow a status that needs work.
+    expect(resolveRowStatus('pending', { hiddenLabel: 'hidden' }).tone).toBe('review');
   });
 
   it('getStatusLabel returns a label', () => {
