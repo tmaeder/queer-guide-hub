@@ -9,7 +9,7 @@ import { join } from 'node:path';
  * review_autonomy was left disabled after an auto-pause, 360.ch staged ~540
  * host venues (cinemas, parks, churches), and pipeline-deduplicate overwrote
  * existing approvals with 'auto', so the review gate re-parked them.
- * Migration 99991798210576 + three function edits.
+ * Migration 99991798214074 + three function edits.
  */
 
 const ROOT = process.cwd();
@@ -49,8 +49,8 @@ describe('agenda venues carry contacts{}', () => {
   });
 });
 
-describe('migration 99991798210576', () => {
-  const m = sql(read('supabase/migrations/99991798210576_staging_queue_warning_only_rows.sql'));
+describe('migration 99991798214074', () => {
+  const m = sql(read('supabase/migrations/99991798214074_staging_queue_warning_only_rows.sql'));
   it('keeps event-source host venues out of the autonomy approval', () => {
     expect(m).toContain(`and not (s.target_table='venues' and (coalesce(s.source_type,'') like 'agenda-%' or s.source_type='eventfrog'))`);
     expect(m).toMatch(/raise exception 'run_review_autonomy: source exclusion line not found exactly once'/);
@@ -66,6 +66,7 @@ describe('migration 99991798210576', () => {
   it('restores only uncontradicted approvals', () => {
     expect(m).toContain("s.review_notes is null or s.review_notes like 'auto-autonomy:v1 approved%'");
     expect(m).toContain("s.dedup_status is distinct from 'merge_candidate'");
+    expect(m).toContain("and not (s.target_table = 'venues' and (coalesce(s.source_type,'') like 'agenda-%' or s.source_type = 'eventfrog'))");
   });
   it('every postcondition raises', () => {
     for (const p of ['P1', 'P2', 'P3', 'P4', 'P5']) expect(m).toMatch(new RegExp(`raise exception '${p} failed`));

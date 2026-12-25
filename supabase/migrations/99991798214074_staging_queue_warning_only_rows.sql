@@ -73,6 +73,9 @@ with latest as (
        order by e.created_at desc limit 1) ev
    where s.review_status = 'pending_review' and s.disposition = 'pending'
      and s.dedup_status is distinct from 'merge_candidate'
+     -- review_autonomy approved event-source host venues before step 1 existed
+     -- (re-enabled elsewhere 2026-12-25 15:51); those stay with a human.
+     and not (s.target_table = 'venues' and (coalesce(s.source_type,'') like 'agenda-%' or s.source_type = 'eventfrog'))
      and (ev.new_status = 'rejected'
           or (ev.new_status = 'approved'
               and (s.review_notes is null or s.review_notes like 'auto-autonomy:v1 approved%')))
