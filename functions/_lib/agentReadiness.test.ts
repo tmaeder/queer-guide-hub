@@ -105,8 +105,8 @@ describe('public content and discovery', () => {
   );
   it('describes the updates hub consistently in raw HTML and the no-JavaScript fallback', () => {
     const fallback = resolveMeta('/blog');
-    expect(fallback.title).toBe("What's new | Queer Guide");
-    expect(fallback.description).toBe('Changes and new features on Queer Guide, newest first.');
+    expect(fallback.title).toBe("What's new on Queer Guide | Product updates");
+    expect(fallback.description).toBe('See the latest Queer Guide releases, new features and improvements across the site.');
     const raw = buildBodyHtml('/blog', fallback);
     const noscript = buildNoscriptHtml('/blog');
     for (const html of [raw, noscript]) {
