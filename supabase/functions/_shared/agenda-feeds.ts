@@ -39,7 +39,7 @@ import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
 import type { JsonLdEvent, JsonLdPlace } from './jsonld-event.ts'
 import { decodeEntities } from './html-entities.ts'
 
-export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit'
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit' | 'guidle' | 'opendatasoft'
 
 export interface AgendaFeedConfig {
   /** ISO-2 country used only when an event carries no country of its own. */
@@ -89,6 +89,16 @@ export interface AgendaFeedConfig {
    * category, e.g. NOW Toronto's "slgbtq".
    */
   tribe_categories?: string
+  /**
+   * Keep only events whose title, description or categories name a queer
+   * term (QUEER_TERMS). For a general calendar filtered by a tag someone
+   * else sets: guidle's LGBTQ+ target group also held a metal concert.
+   */
+  queer_terms_required?: boolean
+  /** guidle: the portal filter value, e.g. "L279289161:-120231664298894" (Zielgruppe LGBTQ+). */
+  guidle_filter?: string
+  /** opendatasoft: ODSQL `where` for the records API, e.g. qfap_tags like "%LGBT%". */
+  ods_where?: string
   /** Extra tags for every event of this feed. */
   tags?: string[]
   /** llm_page: extra instruction for this site (e.g. what to skip). */
@@ -369,6 +379,100 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
       categories: [...(it.categories ?? []), ...(it.tags ?? [])],
       origin: 'squarespace',
     })
+  }
+  return out
+}
+
+// ------------------------------------------------------------ queer filter
+
+/**
+ * Words that make an event queer by its own description. Deliberately
+ * narrow: whole words only ("trans" is not "transport"), and no generic
+ * words like rainbow/Regenbogen (children's events) or vogue.
+ */
+export const QUEER_TERMS =
+  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*)\b/i
+
+export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description' | 'categories'>): boolean {
+  return QUEER_TERMS.test([e.title, e.description ?? '', ...(e.categories ?? [])].join(' \n '))
+}
+
+// ------------------------------------------------------------ guidle
+
+interface GuidleOffer { id?: number; title?: string; url?: string; category?: string }
+
+/**
+ * One page of guidle's portal search API (`/api/rest/2.0/portals/search-offers`).
+ * Only offers in the "Veranstaltungen" group are events; the same filter also
+ * returns associations ("Vereine"), which have no date.
+ */
+export function guidleOfferUrls(json: unknown): { urls: string[]; more: boolean } {
+  const d = (json ?? {}) as { groups?: { offers?: GuidleOffer[] }[]; moreExists?: boolean }
+  const urls: string[] = []
+  for (const g of d.groups ?? []) {
+    for (const o of g.offers ?? []) {
+      if (o?.category !== 'Veranstaltungen') continue
+      const u = httpUrl(o.url)
+      if (u && u.startsWith('https://www.guidle.com/')) urls.push(u)
+    }
+  }
+  return { urls, more: d.moreExists === true }
+}
+
+// ------------------------------------------------------------ opendatasoft
+
+interface OdsRecord {
+  id?: string; url?: string; title?: string; lead_text?: string; description?: string
+  date_start?: string; date_end?: string; occurrences?: string
+  address_name?: string; address_street?: string; address_zipcode?: string; address_city?: string
+  lat_lon?: { lat?: number; lon?: number } | null; cover_url?: string; access_link?: string
+  qfap_tags?: string; price_detail?: string
+}
+
+/**
+ * Records from an Opendatasoft dataset shaped like Paris's "Que faire à Paris"
+ * (`/api/explore/v2.1/catalog/datasets/<id>/records`). One event per listed
+ * occurrence (`start_end;start_end`). The offsets in that field are not
+ * trustworthy (+02:00 on January dates), so the wall time is kept and the
+ * feed's timezone applied.
+ */
+export function parseOdsRecords(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
+  const list = ((json ?? {}) as { results?: OdsRecord[] }).results ?? []
+  const tz = feed.config.timezone
+  const wall = (s: string) => localToIso(s.slice(0, 19).replace('T', ' '), tz)
+  const out: AgendaEvent[] = []
+  for (const r of list) {
+    const title = clean(r.title)
+    if (!r.id || !title) continue
+    const occ = (r.occurrences ?? '').split(';').map((x) => x.split('_')).filter((x) => x.length === 2 && x[0])
+    const spans = occ.length ? occ.slice(0, 60) : (r.date_start ? [[r.date_start, r.date_end ?? '']] : [])
+    const lat = r.lat_lon?.lat, lng = r.lat_lon?.lon
+    for (const [a, b] of spans) {
+      const start = wall(a)
+      if (!start) continue
+      const end = b ? wall(b) ?? undefined : undefined
+      if (Date.parse(end ?? start) < nowMs - 86_400_000) continue
+      out.push({
+        id: spans.length > 1 ? `ods-${r.id}#${a.slice(0, 16)}` : `ods-${r.id}`,
+        title,
+        start,
+        end,
+        description: htmlToText(r.description)?.slice(0, 4000) ?? clean(r.lead_text),
+        url: httpUrl(r.url) ?? feed.url,
+        image: httpUrl(r.cover_url),
+        venueName: clean(r.address_name),
+        address: clean(r.address_street),
+        postalCode: clean(r.address_zipcode),
+        city: clean(r.address_city) ?? feed.config.default_city,
+        country: feed.config.default_country,
+        lat: typeof lat === 'number' ? lat : undefined,
+        lng: typeof lng === 'number' ? lng : undefined,
+        timezone: tz,
+        ticketUrl: httpUrl(r.access_link),
+        categories: (r.qfap_tags ?? '').split(';').map((t) => t.trim()).filter(Boolean),
+        origin: 'opendatasoft',
+      })
+    }
   }
   return out
 }
