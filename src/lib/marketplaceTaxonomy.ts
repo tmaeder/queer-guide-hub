@@ -239,6 +239,7 @@ export let GROUP_FINE: Record<string, string[]> = {
   ],
   cock_rings: ['penis_sleeves'],
   impact_play: ['cbt'],
+  poppers: ['poppers_accessories'],
   safer_sex: ['douching_enemas'],
   bondage: ['rope', 'cuffs_restraints', 'spreader_bars', 'slings_furniture'],
   fetish_gear: ['latex', 'leather', 'rubber_neoprene', 'uniforms'],
@@ -339,6 +340,7 @@ export let FINE_LABELS: Record<string, string> = {
   couples_dp: 'Couples & double',
   cbt: 'CBT',
   douching_enemas: 'Douching & enemas',
+  poppers_accessories: 'Sniffers & accessories',
   aphrodisiacs: 'Aphrodisiacs & libido',
   edible_massage: 'Edible & massage',
 };
