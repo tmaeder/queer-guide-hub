@@ -62,7 +62,7 @@ begin
   end loop;
 end $pre$;
 
-select set_config('app.actor', 'migration:99991798211558_agenda_360_generic_host_venues_archive', true);
+select set_config('app.actor', 'migration:99991798214145_agenda_360_generic_host_venues_archive', true);
 
 update public.venues v set
   review_status = 'archived',
@@ -71,7 +71,7 @@ update public.venues v set
     'agenda_360_host_archive', jsonb_build_object(
       'at', now(),
       'reason', 'generic_event_host_from_agenda_360_ch',
-      'by', 'migration:99991798211558',
+      'by', 'migration:99991798214145',
       'before', jsonb_build_object('review_status', v.review_status, 'seo_indexable', v.seo_indexable))),
   updated_at = now()
 from _host_archive h
