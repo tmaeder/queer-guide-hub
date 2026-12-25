@@ -407,9 +407,9 @@ export function facebookPageId(value: string | null | undefined): string | null 
 
 /**
  * The profile picture of a Facebook page, from the public picture endpoint
- * (no token; up to 720px). A profile picture is the page's own mark, but it
- * can be a photo and the link is only as right as our record, so it is never
- * automatic: it goes to review like the domain-provider fallback.
+ * (no token; up to 720px). A profile picture is usually the page's own mark,
+ * but it can be a photo of people, so it is not automatic here: the worker
+ * makes it automatic only when the person detector ran and found nobody.
  */
 export async function facebookPageLogo(link: string | null | undefined, denied: ReadonlySet<string>): Promise<LogoCandidate | null> {
   const id = facebookPageId(link)
@@ -421,4 +421,92 @@ export async function facebookPageLogo(link: string | null | undefined, denied: 
   const inspected = await inspectLogoBytes(img)
   if (!inspected.valid || denied.has(await logoBytesHash(img.bytes))) return null
   return { ...img, ...inspected, source: 'facebook_page_picture', sourceUrl, automatic: false }
+}
+
+/** The handle or DID in a stored Bluesky profile link (or a bare handle), or null. */
+export function blueskyHandle(value: string | null | undefined): string | null {
+  if (!value) return null
+  const v = value.trim().replace(/^@/, '')
+  if (/^did:plc:[a-z0-9]{10,64}$/i.test(v)) return v
+  if (/^[a-z0-9][a-z0-9.-]{1,252}\.[a-z]{2,}$/i.test(v) && !v.includes('/')) return v.toLowerCase()
+  try {
+    const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`)
+    if (!/(^|\.)bsky\.app$/i.test(u.hostname)) return null
+    const parts = u.pathname.split('/').filter(Boolean)
+    if (parts[0] !== 'profile' || !parts[1]) return null
+    return blueskyHandle(decodeURIComponent(parts[1]))
+  } catch { return null }
+}
+
+/** The avatar of a Bluesky profile, from the public AppView (no token). Not automatic on its own. */
+export async function blueskyAvatarLogo(link: string | null | undefined, denied: ReadonlySet<string>): Promise<LogoCandidate | null> {
+  const actor = blueskyHandle(link)
+  if (!actor) return null
+  try {
+    const res = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(actor)}`,
+      { signal: AbortSignal.timeout(7000), headers: { Accept: 'application/json' } })
+    if (!res.ok) return null
+    const avatar = (await res.json())?.avatar
+    if (typeof avatar !== 'string' || !/^https:\/\/cdn\.bsky\.app\//.test(avatar)) return null
+    const img = await fetchLogoResource(avatar, 2 * 1024 * 1024, 'image/*')
+    if (!img) return null
+    const inspected = await inspectLogoBytes(img)
+    if (!inspected.valid || denied.has(await logoBytesHash(img.bytes))) return null
+    return { ...img, ...inspected, source: 'bluesky_avatar', sourceUrl: avatar, automatic: false }
+  } catch { return null }
+}
+
+/**
+ * A social profile picture stands as the logo on its own only when the person
+ * detector ran and saw nobody AND a vision model read it as a brand mark.
+ * Profile pictures are often campaign graphics: of the first 10 published from
+ * Facebook, 3 were posters or holiday cards and 1 a drawing of a woman.
+ */
+export function socialAvatarAutomatic(score: number | null, minPersonScore: number, kind: 'logo' | 'other' | null = null): boolean {
+  return score !== null && score < minPersonScore && kind === 'logo'
+}
+
+// Read through globalThis: scripts/data-quality/logo-quality.test.mjs imports this module under Node.
+const env = (k: string) => (globalThis as { Deno?: typeof Deno }).Deno?.env.get(k)
+const VISION_ACCOUNT = env('CF_ACCOUNT_ID') || env('CLOUDFLARE_ACCOUNT_ID') || ''
+const VISION_TOKEN = env('CF_AI_API_TOKEN') || env('CLOUDFLARE_API_TOKEN') || ''
+// Measured 2026-12-24: 10/10 on the first Facebook avatars (4 posters, cards or
+// drawings rejected); on 15 published official logos it rejected 4, two of them
+// photos. llama-3.2-11b-vision called a poster a logo, so it is not used.
+const LOGO_VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct'
+const LOGO_VISION_PROMPT = "You are checking whether a social media profile picture can be used as an organization's logo. " +
+  'Answer exactly one word: LOGO if the image is a clean brand mark (logo, emblem, monogram or wordmark, at most a short tagline). ' +
+  'Answer OTHER if it is a poster or flyer, contains dates or lists or long text, is a holiday, anniversary or campaign graphic, a photo, or a drawing of a person.'
+
+/** Reads a model answer. Anything but a leading LOGO or OTHER is null (unreadable). */
+export function parseLogoKind(answer: unknown): 'logo' | 'other' | null {
+  const m = String(answer ?? '').trim().match(/^(LOGO|OTHER)\b/i)
+  return m ? (m[1].toLowerCase() as 'logo' | 'other') : null
+}
+
+/** 'logo' / 'other' from the vision model, or null when it could not run. Null never publishes. */
+export async function classifyLogoImage(bytes: Uint8Array, contentType: string): Promise<'logo' | 'other' | null> {
+  if (!VISION_ACCOUNT || !VISION_TOKEN || !/^image\/(png|jpeg|webp|gif)$/.test(contentType)) return null
+  try {
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${VISION_ACCOUNT}/ai/run/${LOGO_VISION_MODEL}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${VISION_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: [
+          { type: 'text', text: LOGO_VISION_PROMPT },
+          { type: 'image_url', image_url: { url: `data:${contentType};base64,${btoa(bin)}` } },
+        ] }],
+        max_tokens: 5, temperature: 0,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (!res.ok) { console.warn('[logo-vision]', res.status, (await res.text()).slice(0, 200)); return null }
+    const data = await res.json()
+    return parseLogoKind(data?.result?.response ?? data?.result?.choices?.[0]?.message?.content)
+  } catch (err) {
+    console.warn('[logo-vision] failed', String(err).slice(0, 200))
+    return null
+  }
 }

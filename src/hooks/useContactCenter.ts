@@ -189,5 +189,61 @@ export function useContactContext(ticketId: string, search: string) {
     },
     onSuccess: () => client.invalidateQueries({ queryKey: key }),
   });
-  return { context, content, link };
+  const invitations = useQuery({
+    queryKey: [...key, 'invitations', ticketId],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await untypedRpc<ManagementInvitation[]>(
+        'contact_center_invitations',
+        {
+          p_ticket: ticketId,
+        },
+      );
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+  const invite = useMutation({
+    mutationFn: async (item: ManagementInvitation) => {
+      const { error } = item.invitation_id
+        ? await untypedRpc('contact_center_resend_invitation', {
+            p_ticket: ticketId,
+            p_invitation: item.invitation_id,
+          })
+        : await untypedRpc('contact_center_invite', {
+            p_ticket: ticketId,
+            p_doc: item.doc_id,
+            p_email: item.email,
+          });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_, item) =>
+      toast.success(
+        item.invitation_id ? 'Replacement invitation queued' : 'Management invitation queued',
+      ),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({ queryKey: ['claim-outreach'] }),
+      ]),
+  });
+  return { context, content, link, invitations, invite };
+}
+
+export interface ManagementInvitation {
+  doc_id: string;
+  title: string;
+  city: string | null;
+  email: string;
+  can_send: boolean;
+  invitation_id: string | null;
+  origin: 'outreach' | 'self_service' | null;
+  can_resend: boolean;
+  status: 'sent' | 'claimed' | 'expired' | 'declined' | 'bounced' | null;
+  delivery: string | null;
+  claim: string | null;
+  sent_at: string | null;
+  delivered_at: string | null;
+  responded_at: string | null;
+  expires_at: string | null;
 }

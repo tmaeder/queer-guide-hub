@@ -21,7 +21,6 @@ export type Profile = {
   created_at?: string | null;
   gender_identity?: string | null;
   website?: string | null;
-  interests?: string[] | null;
 };
 
 export interface UserFilters {
@@ -30,6 +29,7 @@ export interface UserFilters {
   ageRange: string;
   occupation: string;
   education: string;
+  /** Shared interest tag ids (user_interests); any of them matches. */
   interests: string[];
   genderIdentity: string;
   isVerified: boolean;
@@ -75,22 +75,6 @@ export const educationLevels = [
   'Trade School',
 ];
 export const genderIdentities = ['Man', 'Woman', 'Non-binary', 'Genderfluid', 'Agender', 'Other'];
-export const commonInterests = [
-  'Technology',
-  'Art',
-  'Music',
-  'Sports',
-  'Travel',
-  'Food',
-  'Books',
-  'Movies',
-  'Gaming',
-  'Fitness',
-  'Photography',
-  'Nature',
-  'Fashion',
-  'Science',
-];
 
 interface UseUserDirectoryQueryArgs {
   filters: UserFilters;
@@ -121,7 +105,7 @@ export const ANON_DIRECTORY_COLS =
  * cast below. Keep both as plain literals.
  */
 export const AUTHED_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity, interests';
+  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity';
 
 export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
@@ -161,6 +145,19 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
           p_min_age: ageBounds.min,
           p_max_age: ageBounds.max,
         });
+        if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
+        if (!ids || ids.length === 0) return [];
+        query = query.in('user_id', ids);
+      }
+
+      // Members who picked any of these interests (shared picks only, and only
+      // members whose interests the viewer may see: member_ids_by_interests).
+      if (filters.interests.length > 0) {
+        if (!user) return [];
+        const { data: ids, error: idsError } = await untypedRpc<string[]>(
+          'member_ids_by_interests',
+          { p_tag_ids: filters.interests },
+        );
         if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
         if (!ids || ids.length === 0) return [];
         query = query.in('user_id', ids);
@@ -246,16 +243,6 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
             );
           else if (filters.sortBy !== 'match') filteredData.sort(byCreated);
         }
-      }
-      if (filters.interests.length > 0) {
-        filteredData = filteredData.filter((profile) => {
-          const profileInterests = (profile.interests as string[]) || [];
-          return filters.interests.some((interest) =>
-            profileInterests.some((profileInterest) =>
-              profileInterest.toLowerCase().includes(interest.toLowerCase()),
-            ),
-          );
-        });
       }
 
       // Compatibility sort: re-order the already-filtered set by the shared

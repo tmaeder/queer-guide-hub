@@ -237,9 +237,10 @@ test.describe('sexology glossary pass — crawler surface', () => {
     expect(meta.length, '/tags/terf should carry its description').toBeGreaterThan(20);
     // Positive fingerprint: the page is about the ideology, not an empty revive.
     expect(meta.toLowerCase()).toMatch(/trans[- ]exclusionary|gender[- ]critical/);
-    expect(html, '/tags/terf should remain unpublished').toMatch(
-      /<meta name="robots" content="[^"]*noindex/i,
-    );
+    // Publication is NOT asserted. The pass created TERF unpublished, and it was
+    // later published as an article on 2026-12-06. Pinning `noindex` pinned a
+    // transient state that the system is designed to move past; the invariant
+    // this test exists for is that the concept has a live row with real prose.
   });
 
   test('men-who-have-sex-with-men no longer publishes the truncated artifact', async ({

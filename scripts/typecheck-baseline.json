@@ -1,6 +1,6 @@
 {
   "project": "tsconfig.app.json",
-  "total": 540,
+  "total": 539,
   "files": {
     "src/assets/intimate/pictograms.tsx": {
       "TS2503": 2
@@ -409,9 +409,6 @@
     "src/hooks/useCentralizedTags.tsx": {
       "TS2322": 3,
       "TS2345": 2
-    },
-    "src/hooks/useCockpitRealtime.ts": {
-      "TS2578": 1
     },
     "src/hooks/useCommunityPosts.tsx": {
       "TS2322": 1

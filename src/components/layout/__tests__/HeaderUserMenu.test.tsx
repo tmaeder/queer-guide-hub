@@ -51,7 +51,12 @@ describe('Header user menu', () => {
     expect(hrefs).not.toContain('/settings');
     expect(hrefs).not.toContain('/hub');
     expect(hrefs).not.toContain('/hub/friends');
-    expect(within(menu).getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
-    expect(within(menu).getByRole('button', { name: 'Your account' })).toBeInTheDocument();
+    // Sections sit inside collapsed groups: in the DOM, hidden until opened.
+    expect(
+      within(menu).getByRole('button', { name: 'Notifications', hidden: true }),
+    ).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('button', { name: 'Your account', hidden: true }),
+    ).toBeInTheDocument();
   });
 });

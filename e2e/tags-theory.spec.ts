@@ -69,12 +69,13 @@ const CASES: Case[] = [
     present: /transgender/i,
     fact: /Stryker|1990s|on their own terms/i,
   },
-  // Revived, not created. Their prose predates this pass, so these facts are
-  // quoted from what the rows actually hold.
+  // Revived, not created. Facts are quoted from what the rows hold; both were
+  // rewritten by the 2026-12 user-requested theory pass, which replaced the
+  // old definitions with sourced ones (Duggan 2002; the Trans PULSE study).
   {
     slug: 'homonormativity',
     present: /homonormativ/i,
-    fact: /adoption of heterosexual norms|privileging/i,
+    fact: /Duggan|neoliberal sexual politics/i,
   },
   {
     slug: 'homonationalism',
@@ -84,7 +85,7 @@ const CASES: Case[] = [
   {
     slug: 'cisnormativity',
     present: /cisnormativ/i,
-    fact: /ought to be, cisgender|cissexual assumption/i,
+    fact: /are, or should be, cisgender/i,
   },
   // NOT fact-checked: `gender-performativity`. Its stored description is the
   // SOCIAL CONSTRUCTION OF GENDER text ("The social construction of gender is a

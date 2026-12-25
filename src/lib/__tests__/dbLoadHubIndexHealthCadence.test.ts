@@ -95,7 +95,7 @@ describe('99991797976160_cron_load_relief_catalogue_health.sql', () => {
   });
 
   it('health rotation still visits every probe and stays inside the 8 h reader window', () => {
-    const probes = 37; // health_signal_snapshot_names() on 2026-12-22
+    const probes = 38; // health_signal_snapshot_names() on 2026-12-23 (+catalogue_tag_link_signals)
     const stepSlots = 10 / 2; // the rotation indexes by 2-minute slot
     const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
     expect(gcd(stepSlots, probes)).toBe(1);

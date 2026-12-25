@@ -108,8 +108,8 @@ export type TrackEvent =
  * them hardened — "the table is gated" was true of the half that was read.
  *
  * `trackSearchUx` delegates here, so this is the single chokepoint for every
- * analytics path. `submitFeedback` and `submitOnboarding` are deliberately
- * NOT gated: both are user-initiated actions, not passive telemetry.
+ * analytics path. `submitFeedback` is deliberately NOT gated: it is a
+ * user-initiated action, not passive telemetry.
  */
 export async function trackSearchEvent(
   event: TrackEvent,
@@ -165,14 +165,6 @@ export async function submitFeedback(
     vote,
     query,
   });
-}
-
-/** Persist initial preferences at signup. */
-export async function submitOnboarding(
-  userId: string,
-  prefs: { vibes?: string[]; home_city?: string; languages?: string[] },
-): Promise<void> {
-  await post('/onboarding', { user_id: userId, ...prefs });
 }
 
 /**

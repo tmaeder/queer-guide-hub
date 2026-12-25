@@ -446,7 +446,7 @@ export function PrivacyTab({ formData, onPrivacyChange, focusField }: PrivacyTab
               })}
               description={t('settings.privacy.similar.description', {
                 defaultValue:
-                  'Signed-in members who share vibes, languages, hobbies, a home city, groups or events with you see your name, avatar and what you share. Places, events and trips only ever show as a number. Off by default.',
+                  'Signed-in members who share interests, languages, hobbies, a home city, groups or events with you see your name, avatar and what you share. Places, events and trips only ever show as a number. Off by default.',
               })}
               checked={similarOn}
               disabled={similarImplied}

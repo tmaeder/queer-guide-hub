@@ -17,7 +17,7 @@ import { useProfile, type Profile } from '@/hooks/useProfile';
 import { sanitizeRedirect } from '@/lib/authRedirect';
 import { saveAllUnsaved } from '@/lib/unsavedChanges';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
-import { VibesEditor } from '@/components/profile/settings/VibesEditor';
+import { InterestPicker } from '@/components/people/InterestPicker';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
 import { AvatarChooser, type AvatarSaveData } from '@/components/profile/AvatarChooser';
 import type { ProfileEditorHandle } from '@/components/profile/ProfileEditor';
@@ -111,10 +111,10 @@ export default function Welcome() {
       },
       {
         id: 'personalize',
-        label: t('onboarding.steps.vibes', 'Your vibes'),
+        label: t('onboarding.steps.interests', 'Your interests'),
         description: t(
-          'onboarding.steps.vibesDesc',
-          'What you look for, so search ranks it first.',
+          'onboarding.steps.interestsDesc',
+          'What you are into, so we suggest the right places, events and people.',
         ),
       },
     ];
@@ -446,17 +446,8 @@ export default function Welcome() {
         )}
 
         {stepId === 'personalize' && (
-          <div className="max-w-xl">
-            <h1 className="mb-2 text-headline font-bold tracking-tight">
-              {t('onboarding.vibesTitle', 'What are you into?')}
-            </h1>
-            <p className="mb-6 leading-relaxed text-muted-foreground">
-              {t(
-                'onboarding.vibesBlurb',
-                'Pick a few. Search and recommendations rank these first. Saved as you tap.',
-              )}
-            </p>
-            <VibesEditor profile={profile} onUpdate={updateProfile} />
+          <div className="max-w-3xl">
+            <InterestPicker />
             <p className="mt-6 text-13 text-muted-foreground">
               {t('onboarding.vibesMore', 'Home city and languages are in')}{' '}
               <LocalizedLink to="/settings/profile">

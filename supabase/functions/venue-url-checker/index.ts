@@ -1,6 +1,6 @@
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin, boundedInt } from '../_shared/supabase-client.ts'
 import { logPipelineError } from '../_shared/pipeline-error-log.ts'
-import { probeLink, isDeadLink } from '../_shared/link-health.ts'
+import { probeLinkDetailed, isDeadLink } from '../_shared/link-health.ts'
 import { httpStatusSignal, insertSignals, type ExistenceSignal } from '../_shared/existence-probe.ts'
 
 // ============================================================
@@ -16,6 +16,10 @@ const DEFAULT_BATCH = 500
 const DEFAULT_STALE = 30   // re-check after N days
 const CONCURRENCY   = 25   // parallel probes — 500/25 × ~2s keeps a run under the edge wall-clock
 
+const hostOf = (u: string) => {
+  try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase() } catch { return '' }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return corsResponse(req)
   const supabase = getServiceClient()
@@ -30,22 +34,32 @@ Deno.serve(async (req) => {
     // Pick venues whose url hasn't been checked for staleDays, or never
     const staleThreshold = new Date(Date.now() - staleDays * 86_400_000).toISOString()
 
-    const { data: venues, error: fetchErr } = await supabase
+    const { data: head, error: fetchErr } = await supabase
       .from('venues')
-      .select('id, website, booking_url, url_status')
+      .select('id, website, booking_url, url_status, url_checked_at')
+      // Merged duplicates render nothing; probing them was ~20% of every batch
+      // and set needs_attention on rows no reviewer will ever open.
+      .is('duplicate_of_id', null)
       // A venue whose only link is a booking page (e.g. misterb&b) is checked
       // through it; url_status then describes that link.
       .or('website.not.is.null,booking_url.not.is.null')
-      .or(`url_checked_at.is.null,url_checked_at.lt.${staleThreshold}`)
+      // No staleness filter in SQL: `is.null OR lt.X` cannot be an index
+      // condition, so with nothing due it filtered every venue (1.6-3.9 s,
+      // 500s under load). In this order the due rows are always a PREFIX, so
+      // reading the first batchSize from venues_url_check_due_idx and dropping
+      // the fresh ones in JS returns exactly the same set.
       .order('url_checked_at', { ascending: true, nullsFirst: true })
       .limit(batchSize)
 
     if (fetchErr) return errorResponse(`load: ${fetchErr.message}`, 500, req)
+    const venues = (head ?? []).filter(
+      (v) => v.url_checked_at == null || Date.parse(v.url_checked_at as string) < Date.parse(staleThreshold),
+    )
     if (!venues || venues.length === 0) {
       return jsonResponse({ success: true, items: 0, message: 'nothing to check' }, 200, req)
     }
 
-    let ok = 0, broken = 0, redirect = 0, timeout = 0, skipped = 0
+    let ok = 0, broken = 0, redirect = 0, timeout = 0, skipped = 0, moved = 0
     const sigs: ExistenceSignal[] = []
 
     // Probe in concurrent chunks. Sequential probing (1 venue at a time, up to an
@@ -67,7 +81,12 @@ Deno.serve(async (req) => {
         // HEAD→GET probe. Only an explicit 404/410 is 'broken'; 401/403/405/429 are
         // 'blocked' (alive, bot-protected), network errors are 'timeout' — neither
         // demotes a venue (false positives previously paused the marketplace cron).
-        const status = await probeLink(url, { timeoutMs: TIMEOUT_MS })
+        const { status, finalUrl } = await probeLinkDetailed(url, { timeoutMs: TIMEOUT_MS })
+        // Redirects are followed now; a chain that leaves the original host is a
+        // MOVE (new domain, or a parked/expired one) — recorded on the existence
+        // ledger signal; the stored website is never rewritten from a redirect alone.
+        const movedTo = hostOf(finalUrl) !== hostOf(url) ? finalUrl : null
+        if (movedTo) moved++
         if (status === 'ok') ok++
         else if (status === 'redirect') redirect++
         else if (status === 'broken') broken++
@@ -76,7 +95,14 @@ Deno.serve(async (req) => {
         // Feed the Existence Truth Engine ledger (http_status signal; decision is
         // made later by run_existence_decision, never here).
         const sig = httpStatusSignal('venue', venue.id as string, status)
-        if (sig) sigs.push(sig)
+        if (sig) {
+          if (movedTo) {
+            sig.details = { ...sig.details, url, final_url: movedTo, moved: true }
+            // A 200 on a DIFFERENT domain may be a parking page; it is weak alive evidence.
+            if (sig.verdict === 'alive') sig.weight = Math.min(sig.weight, 0.3)
+          }
+          sigs.push(sig)
+        }
 
         if (!dryRun) {
           const update: Record<string, unknown> = {
@@ -87,10 +113,7 @@ Deno.serve(async (req) => {
           // recheck. A dead website never auto-closes a venue alone (the closure
           // engine needs >=2 signals) but it must not sit silently.
           if (isDeadLink(status)) update.needs_attention = true
-          await supabase
-            .from('venues')
-            .update(update)
-            .eq('id', venue.id)
+          await supabase.from('venues').update(update).eq('id', venue.id)
         }
       }))
     }
@@ -100,7 +123,7 @@ Deno.serve(async (req) => {
     return jsonResponse({
       success:    true,
       items:      venues.length,
-      ok, broken, redirect, timeout, skipped,
+      ok, broken, redirect, timeout, skipped, moved,
       dry_run:    dryRun,
     }, 200, req)
   } catch (error) {

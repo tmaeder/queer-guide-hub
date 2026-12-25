@@ -30,7 +30,7 @@
  */
 
 /** Sources that may illustrate a glossary entry, mirroring the DB vocabulary. */
-export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash'
+export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash' | 'envato'
 /**
  * Non-photographic Commons files. Narrower than queer-imagery-backfill's copy
  * on purpose: that one rejects `flag_of` and `.svg` because a milestone wants a
@@ -53,9 +53,13 @@ export type TagImageSource = 'wikidata:p18' | 'wikimedia' | 'pexels' | 'unsplash
 export const TAG_IMAGE_REJECT =
   /\.svg$|\.gif$|(?<![a-z])maps?(?![a-z])|locator|coat_of_arms|seal_of|\bcoin\b|banknote|\blogo\b/i
 
-/** UI chrome that litters Commons categories and article media lists. */
+/**
+ * UI chrome that litters Commons categories and article media lists.
+ * `crystal` names the Crystal Clear / Crystal Project icon sets only: a bare
+ * `crystal` also refused real photos such as `Crystal methamphetamine.jpg`.
+ */
 const TAG_IMAGE_JUNK =
-  /icon|stub|button|padlock|ambox|crystal|pictogram|commons-logo|wiki(?:media|news|quote|source|books)|\.ogg|\.webm|\.oga|\.pdf|\.tiff?|question_book|edit-|disambig|magnify|loudspeaker|star[_.-]|checkmark|placeholder|no[_-]?image/i
+  /icon|stub|button|padlock|ambox|crystal[_ -]?(?:clear|project)|pictogram|commons-logo|wiki(?:media|news|quote|source|books)|\.ogg|\.webm|\.oga|\.pdf|\.tiff?|question_book|edit-|disambig|magnify|loudspeaker|star[_.-]|checkmark|placeholder|no[_-]?image/i
 
 /**
  * Words that mark a Commons file as depicting explicit sexual activity.
@@ -170,9 +174,23 @@ export function showsPeople(candidateText: string): boolean {
   return tokenize(candidateText).some((t) => PERSON_WORDS.has(t))
 }
 
+/** Ordinary words that contain an EXPLICIT_LEXICON term as a substring. */
+const INNOCENT_CONTAINERS =
+  /\b(?:cocktails?|peacocks?|hancock|hitchcock|analy\w*|canals?|banal|document\w*|cucumbers?|cumul\w*|circum\w*|essex|sussex|middlesex|wessex)\b/g
+
 /** True when the candidate's text reads as explicit sexual activity. */
 export function classifyExplicit(candidateText: string): boolean {
-  const hay = candidateText.toLowerCase()
+  // "Sex work" names a labour-rights subject, not sexual activity: the red
+  // umbrella of the sex workers' rights movement read as explicit only because
+  // `sex` matched as a substring. Only that phrase is removed; every other use
+  // of `sex` still counts.
+  const hay = candidateText
+    .toLowerCase()
+    .replace(/\bsex[\s-]?work(?:ers?|ing)?\b/g, ' ')
+    // The lexicon matches substrings, so ordinary words that merely contain a
+    // listed term were refused too: a cocktail bar read as `cock`, a document
+    // as `cum`, Essex as `sex`. Only these whole words are removed.
+    .replace(INNOCENT_CONTAINERS, ' ')
   return EXPLICIT_LEXICON.some((w) => hay.includes(w))
 }
 
@@ -241,6 +259,13 @@ export function tagImageVerdict(
   tag: TagRow,
   candidate: TagImageCandidate,
   aliases: readonly string[] = [],
+  /**
+   * A person chose this exact file for this tag after looking at it. That
+   * replaces the keyword corroboration (which exists only to bound a search
+   * result set) and NOTHING else: licence, junk, size, named-person, identity
+   * and explicit checks all still run, and the result still queues for review.
+   */
+  curated = false,
 ): TagImageVerdict {
   if (!/^https:\/\//i.test(candidate.url)) {
     return { decision: 'refuse', why: 'not_https' }
@@ -251,6 +276,14 @@ export function tagImageVerdict(
   }
   if (!candidate.attribution || candidate.attribution.trim() === '') {
     return { decision: 'refuse', why: 'no_attribution' }
+  }
+  // Envato Elements, like Pexels and Unsplash, bars showing an identifiable
+  // person beside a sensitive subject. Its catalogue is full of object-only
+  // flat lays that suit adult terms, but nothing in the file metadata proves a
+  // picture has no people in it -- so an Envato file is accepted ONLY from the
+  // curated tier, where a person has looked at it.
+  if (candidate.source === 'envato' && !curated) {
+    return { decision: 'refuse', why: 'envato_requires_curation' }
   }
   if (!sourceAllowedForTag(candidate.source, tag)) {
     return { decision: 'refuse', why: `stock_on_adult:${candidate.source}` }
@@ -351,6 +384,10 @@ export function tagImageVerdict(
   // gone from the verdict union rather than left behind a flag.
   if (candidate.source === 'wikidata:p18') {
     return { decision: 'review', explicit: false, why: 'p18_review_gated' }
+  }
+
+  if (curated) {
+    return { decision: 'review', explicit: false, why: `curated:${candidate.source}` }
   }
 
   // Everything else is a keyword search. Corroboration bounds the candidate set

@@ -76,7 +76,9 @@ vi.mock('@/components/profile/settings/RemovePasskeyButton', () => ({
   RemovePasskeyButton: () => null,
 }));
 vi.mock('@/components/profile/PhotoGallery', () => ({ PhotoGallery: () => null }));
-vi.mock('@/components/people/InterestPicker', () => ({ InterestPicker: () => null }));
+vi.mock('@/components/people/InterestPicker', () => ({
+  InterestPicker: () => <section aria-label="What are you into?" />,
+}));
 vi.mock('@/components/profile/settings/LinkPageSettings', () => ({ LinkPageSettings: () => null }));
 vi.mock('@/components/kinks/KinkVisibilitySettings', () => ({
   KinkVisibilitySettings: () => null,
@@ -195,9 +197,15 @@ describe('Settings workspace', () => {
     expect(document.getElementById('settings-username')).toBeTruthy();
   });
 
-  it('shows vibes on Travel without a disclosure, and no mirror card', () => {
+  it('asks "What are you into?" once, in Profile', () => {
+    renderAt('/user/u1?edit=profile');
+    expect(screen.getAllByRole('region', { name: 'What are you into?' })).toHaveLength(1);
+  });
+
+  it('keeps Travel free of vibes, interests and the mirror card', () => {
     renderAt('/user/u1?edit=travel');
-    expect(screen.getByText('Vibes')).toBeVisible();
+    expect(screen.queryByText('Vibes')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'What are you into?' })).toBeNull();
     // Spoken languages moved to the Details card of the profile section.
     expect(screen.queryByText('Languages I speak')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Review search preferences' })).toBeNull();

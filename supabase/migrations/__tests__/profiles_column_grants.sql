@@ -218,7 +218,7 @@ declare
     'is_business','location','presence_visibility',
     'status_emoji','status_expires_at','status_text','travel_mode','user_id','user_mode',
     'username','verified_identity','website','age_range','education','gender_identity',
-    'has_children','has_pets','interests','occupation','pronouns','relationship_status',
+    'has_children','has_pets','occupation','pronouns','relationship_status',
     'onboarding_completed_at','body_type','height_cm','moderation_status',
     'privacy_settings','sexual_orientation','social_links','updated_at',
     'vibe_emoji','vibe_text','vibe_expires_at'
@@ -227,7 +227,7 @@ declare
   sensitive text[] := array['last_seen_at','last_active_at',
     'email','phone','phone_encrypted','date_of_birth',
     'kink_interests','kink_experience_level','verified_email','verified_phone',
-    'emergency_contact_phone','emergency_contact_phone_encrypted'];
+    'emergency_contact_phone','emergency_contact_phone_encrypted','interests'];
   leaked text;
 begin
   select array_agg(column_name order by column_name) into granted
@@ -265,7 +265,9 @@ declare
     'avatar_url','avatar_config','avatar_type','avatar_auto_assigned','username',
     'vibe_emoji','vibe_text','vibe_set_at','vibe_expires_at',
     'status_emoji','status_text','status_expires_at','availability_tags','dnd_until',
-    'travel_mode','presence_visibility','onboarding_completed_at','interests','languages',
+    'travel_mode','presence_visibility','onboarding_completed_at','languages',
+    -- 99991798139914: interests is a derived mirror of user_interests (it holds
+    -- private picks), so members neither read it nor write it.
     'looking_for','dm_push_enabled','preferences','mailbox_address','travel_preferences',
     'updated_at','user_id',
     -- 99991793214012: /profile/settings -> Social Links could not save at all.
@@ -301,7 +303,7 @@ begin
       raise exception 'FAIL(10): self-escalation column(s) writable via %: %', priv, leaked;
     end if;
   end loop;
-  raise notice 'PASS 10: authenticated writes exactly the 54-column allowlist (UPDATE + INSERT)';
+  raise notice 'PASS 10: authenticated writes exactly the 53-column allowlist (UPDATE + INSERT)';
 end $$;
 
 rollback;

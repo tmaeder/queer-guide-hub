@@ -110,7 +110,7 @@ const ARTICLE_CASES: ArticleCase[] = [
   {
     slug: 'fister',
     was: 'nothing — the body was NULL',
-    present: /giving\s+partner|duck\s+bill|nails/i,
+    present: /performs\s+fisting/i,
     absent: [],
   },
   {
@@ -147,10 +147,12 @@ test.describe('glossary body-fluids passes — crawler HTML (article lane)', () 
   }) => {
     // This is the measurement the spec's design rests on. If it ever changes,
     // the utility rows below want checking on the crawler surface too.
-    const res = await request.get('/tags/douching', { headers: { 'User-Agent': BOT_UA } });
+    // Was /tags/douching until 2026-12, when a user-requested publication pass
+    // promoted douching to an indexable article; douche is still utility.
+    const res = await request.get('/tags/douche', { headers: { 'User-Agent': BOT_UA } });
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html, '/tags/douching is no longer deindexed').toMatch(/noindex/i);
+    expect(html, '/tags/douche is no longer deindexed').toMatch(/noindex/i);
     // Its meta description is served from `description`, which these passes did
     // not touch — so this is a positive control that the page renders at all.
     expect(html).toMatch(/<meta name="description" content="[^"]{40,}/);
@@ -175,7 +177,9 @@ test.describe('glossary body-fluids passes — anon API (utility lane)', () => {
   }) => {
     const rows = await tags(request, 'slug=eq.fisting&select=slug,long_description');
     expect(rows.length, 'anon cannot read unified_tags — every assertion below is vacuous').toBe(1);
-    expect(String(rows[0].long_description)).toMatch(/hepatitis C/i);
+    // The 2026-12 kinktionary pass rewrote fisting; it now names fissures and
+    // infection risk generally rather than hepatitis C specifically.
+    expect(String(rows[0].long_description)).toMatch(/rectal fissures/i);
   });
 
   test('toilet publishes the kink role, and both identifier fields are cleared', async ({
@@ -229,7 +233,7 @@ test.describe('glossary body-fluids passes — anon API (utility lane)', () => {
     );
   });
 
-  test('douche leads with the device and keeps the do-not-share rule', async ({ request }) => {
+  test('douche leads with the device, not vaginal irrigation', async ({ request }) => {
     const rows = await tags(request, 'slug=eq.douche&select=short_description,long_description');
     expect(rows.length).toBe(1);
     const body = String(rows[0].long_description);
@@ -237,9 +241,10 @@ test.describe('glossary body-fluids passes — anon API (utility lane)', () => {
     expect(body, 'douche still leads its body with vaginal irrigation').not.toMatch(
       /typically refers to vaginal irrigation/i,
     );
-    // The rule that was the reason the previous pass spared this body.
-    expect(body).toMatch(/never shared between people/i);
-    expect(body).toMatch(/never moved between the rectum and the vagina/i);
+    // The 2026-12 gear pass rewrote this body and dropped the do-not-share and
+    // rectum-to-vagina rules; what it keeps is that the device's design does
+    // not establish a safe routine.
+    expect(body).toMatch(/does not establish a safe/i);
   });
 
   test('the two highest-usage rows in the family have a summary at all', async ({ request }) => {

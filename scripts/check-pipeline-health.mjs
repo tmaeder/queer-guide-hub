@@ -12,7 +12,7 @@ import { jobRuntimeProblems } from './lib/job-runtime-signals.mjs'
 import { cityRecomputeProblems } from './lib/city-recompute-signals.mjs'
 import { i18nWriteProblems } from './lib/i18n-write-signals.mjs'
 
-// The admin review refreshes run every 3 hours (99991798035456; hourly before,
+// The admin review refreshes run every 3 hours (99991798048343; hourly before,
 // 99991796979417). One missed tick plus the ~90 s run is tolerated; two missed
 // ticks fail.
 const ADMIN_REFRESH_MAX_AGE_S = 6 * 3600 + 600
@@ -5815,6 +5815,49 @@ sourceYield: {
 }
 
 // ---------------------------------------------------------------------------
+// §  Glossary coverage: pictures and descriptions (2026-12-24, 99991798119310)
+// ---------------------------------------------------------------------------
+//
+//     tag_image_signals() counts defects in PUBLISHED photos, so a glossary
+//     with no photos reads clean there. This reports the backlog itself --
+//     overall and for the terms the interests & boundaries checklist links --
+//     and only WARNS on it: it can be driven down only by a person choosing
+//     each image. A broken probe hard-fails, because a dead probe and a
+//     covered corpus are both just numbers.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/tag_glossary_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ tag_glossary_coverage_signals not deployed yet (99991798119310)')
+  } else if (!res.ok) {
+    console.error(`✗ tag_glossary_coverage_signals → HTTP ${res.status} ${(await res.text()).slice(0, 200)}`)
+    FAILED = true
+  } else {
+    const g = (await res.json()) ?? {}
+    if (g.probe_ok !== true || !(Number(g.active_total) > 0)) {
+      console.error(`✗ tag_glossary_coverage_signals reported nothing: ${JSON.stringify(g).slice(0, 200)}`)
+      FAILED = true
+    } else {
+      console.log(
+        `✓ glossary coverage: ${g.no_image}/${g.active_total} without image, ` +
+          `${g.no_description} without description, ${g.thin_description} thin; ` +
+          `checklist ${g.checklist_no_image}/${g.checklist_total} without image, ` +
+          `${g.checklist_inactive_targets} links to inactive tags`,
+      )
+      if (Number(g.checklist_inactive_targets) > 0) {
+        console.warn('⚠ kink_items.glossary_tag_slug points at inactive tags — the checklist links to a page that does not render')
+      }
+      if (Number(g.no_description) > 0) {
+        console.warn(`⚠ ${g.no_description} active glossary terms have no description at all`)
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // §  A city is published when something OUTSIDE this database agrees it exists
 //     (2026-10-13, 99991791903202)
 // ---------------------------------------------------------------------------
@@ -6033,7 +6076,7 @@ sourceYield: {
         FAILED = true
       } else {
         // STALENESS IS THE DEFECT THAT LOOKS LIKE HEALTH, so it gates on AGE and
-        // not on a level. The cron runs every 3 hours (99991798035456); one missed tick is
+        // not on a level. The cron runs every 3 hours (99991798048343); one missed tick is
         // noise, two are a dead refresher serving numbers nobody can tell are old.
         const age = Number(sig.oldest_age_seconds ?? 0)
         if (age > ADMIN_REFRESH_MAX_AGE_S) {
@@ -6580,6 +6623,52 @@ sourceYield: {
   }
 }
 
+// Entity tags from structured fields (99991798051538). The tagging trigger maps
+// hand-read field values (venue category/amenities/accessibility, event_type,
+// organization roles) to glossary tags; entity_tag_field_backfill drains rows
+// written before the map. Denominators first: zero pending over an empty map,
+// or a trigger that no longer reads the map, is a check that measured nothing.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/entity_tag_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ entity_tag_coverage_signals → HTTP 404 — entity tag sentinel NOT DEPLOYED (migration 99991798051538). This is absence of a check, not absence of defects.')
+  } else if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`✗ entity_tag_coverage_signals → HTTP ${res.status} — the gate could not run. ${detail}`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.probe_ok !== true) {
+      console.error('✗ entity_tag_coverage_signals did not report probe_ok — the probe is broken')
+      FAILED = true
+    } else if (Number(s.map_rows ?? 0) < 60) {
+      console.error(`✗ entity_tag_field_map has ${s.map_rows ?? 0} enabled rows — structured tagging is measuring nothing`)
+      FAILED = true
+    } else if (s.trigger_reads_map !== true) {
+      console.error('✗ entity_tags_before_write no longer reads entity_tag_field_map — a CREATE OR REPLACE dropped the patch')
+      FAILED = true
+    } else if (Number(s.map_unsafe_rows ?? 0) > 0) {
+      console.error(`✗ ${s.map_unsafe_rows} enabled field map row(s) point at an adult, sensitive or inactive tag`)
+      FAILED = true
+    } else {
+      const run = s.last_run ?? {}
+      const pending = run.pending ?? {}
+      const ageH = s.last_run_at ? (Date.now() - Date.parse(s.last_run_at)) / 3.6e6 : null
+      if (ageH === null || ageH > 2) {
+        console.warn(`⚠ entity_tag_field_backfill last ran ${ageH === null ? 'never' : `${ageH.toFixed(1)}h ago`} — check the cron`)
+      }
+      if (Number(run.failed ?? 0) > 0 || Number(run.still_missing ?? 0) > 0) {
+        console.warn(`⚠ entity tag backfill: ${run.failed ?? 0} failed / ${run.still_missing ?? 0} still missing in the last batch`)
+      }
+      console.log(`✓ entity tags: ${s.map_rows} field mappings, last run pending ${JSON.stringify(pending)}, ${s.review_open ?? 0} linker proposals open`)
+    }
+  }
+}
+
 // Kink & feature filters (99991795359027 / 99991795361199). The filters read the
 // `tags` arrays while tag pages read unified_tag_assignments; a trigger keeps the
 // two in step for registry tags, and venue amenities (darkroom, steam room, …)
@@ -6920,6 +7009,50 @@ unscheduledAutomations: {
   }
 }
 
+// ── Restricted tags on tag pages (catalogue links) ──────────────────
+// api_private.check_catalogue_tag_batch resolved an entity's own labels to a
+// tag by name and published the link on /tags/:slug with no adult/sensitive
+// check: 1,800 public restrooms (category `toilet`) on the adult `toilet` role
+// page. 99991798053408 allows a restricted tag only with a reviewed assignment
+// (or the entity's own redirect). Zero-invariant; served from the snapshot
+// rotation because the scan is slow on a loaded instance.
+console.log('')
+console.log('Restricted tags in catalogue links')
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/catalogue_tag_link_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ catalogue_tag_link_signals → HTTP 404 — sentinel NOT DEPLOYED (migration 99991798053408). Absence of a check, not absence of defects.')
+  } else if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`✗ catalogue_tag_link_signals → HTTP ${res.status} — the gate could not run. ${detail}`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.probe_ok !== true) {
+      console.error('✗ catalogue_tag_link_signals did not report probe_ok — the probe is broken')
+      FAILED = true
+    } else if (Number(s.linked_rows ?? 0) < 100000) {
+      console.error(`✗ catalogue_tag_link_signals sees only ${s.linked_rows ?? 0} linked rows — it is measuring nothing, not passing`)
+      FAILED = true
+    } else if (s.matcher_gated !== true) {
+      console.error('✗ check_catalogue_tag_batch no longer calls catalogue_tag_link_allowed — a restatement dropped the adult/sensitive gate')
+      FAILED = true
+    } else if (!('restricted_unassigned_links' in s)) {
+      console.error("✗ catalogue_tag_link_signals has no 'restricted_unassigned_links' key — that check measured NOTHING")
+      FAILED = true
+    } else if (Number(s.restricted_unassigned_links) > 0) {
+      console.error(`✗ ${s.restricted_unassigned_links} adult/sensitive tag link(s) on tag pages without a reviewed assignment: ${(s.examples ?? []).join(', ')}`)
+      FAILED = true
+    } else {
+      console.log(`✓ 0 restricted catalogue links without assignment (${s.linked_rows} linked rows)`)
+    }
+  }
+}
+
 // ── Email event dead-letter queue ───────────────────────────────────
 // queer-guide-email-events-dlq has no consumer and keeps messages four days.
 // Any backlog means delivery events failed ten retries and need a person:
@@ -6942,6 +7075,35 @@ console.log('Email event dead-letter queue')
     FAILED = true
   } else {
     console.log('✓ email DLQ empty')
+  }
+}
+
+// Logos and photos (99991798070925). Coverage is advisory; a logo queue with
+// pending venue/organization jobs and nothing finished in 24 hours means the
+// worker stopped, which reads exactly like "nothing left to do" without this.
+// The probe is too slow for PostgREST and is normally read from a snapshot.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/media_coverage_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!res.ok) {
+    console.warn(`⚠ media_coverage_signals → HTTP ${res.status} — logo/photo coverage not measured this run`)
+  } else {
+    const m = (await res.json()) ?? {}
+    const pct = (part, whole) => (whole ? `${Math.round((100 * part) / whole)}%` : 'n/a')
+    const v = m.venues ?? {}, o = m.organizations ?? {}, e = m.events_upcoming ?? {}
+    console.log(`· media coverage: venues logo ${pct(v.with_logo, v.live)} photo ${pct(v.with_photo, v.live)}; organizations logo ${pct(o.with_logo, o.live)} photo ${pct(o.with_photo, o.live)}; upcoming events photo ${pct(e.with_photo, e.live)}; logo review backlog ${m.logo_jobs_review ?? '?'}`)
+    if (m.probe_ok !== true || !('logo_jobs_pending' in m)) {
+      console.error('✗ media_coverage_signals did not report probe_ok/logo_jobs_pending — the probe is broken')
+      FAILED = true
+    } else if (Number(m.logo_jobs_pending) > 0 && Number(m.logo_jobs_finished_24h ?? 0) === 0) {
+      console.error(`✗ ${m.logo_jobs_pending} venue/organization logo job(s) pending and none finished in 24 h — logo-quality-repair has stopped`)
+      FAILED = true
+    } else {
+      console.log(`✓ logo queue draining (${m.logo_jobs_pending} pending, ${m.logo_jobs_finished_24h} finished in 24 h)`)
+    }
   }
 }
 

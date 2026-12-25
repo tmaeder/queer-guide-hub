@@ -141,6 +141,7 @@ export async function glossaryEntry(
   expect(row.ok(), `could not read /tags/${slug} from the registry`).toBe(true);
   type RegistryRow = {
     publication_role: string | null;
+    seo_indexable: boolean | null;
     status: string;
     is_sensitive: boolean;
     description: string | null;
@@ -162,7 +163,7 @@ export async function glossaryEntry(
     );
     rows = await reviewerTagRows<RegistryRow>(
       request,
-      `slug=eq.${encodeURIComponent(slug)}&select=status,is_sensitive,publication_role,description,short_description,long_description`,
+      `slug=eq.${encodeURIComponent(slug)}&select=status,is_sensitive,publication_role,seo_indexable,description,short_description,long_description`,
     );
     expect(rows.length, `/tags/${slug} must exist for the reviewer`).toBe(1);
     expect(rows[0].status).toBe('active');
@@ -171,12 +172,16 @@ export async function glossaryEntry(
   }
   expect(rows.length, `/tags/${slug} has no registry row at all`).toBe(1);
 
+  // An article the registry itself marks seo_indexable=false is a DECLARED
+  // deindex (editorial or user-directed visibility decisions do this), so the
+  // missing body is expected. Only an article that is still indexable in the
+  // registry yet serves no body is the accidental case.
   if (!signInGate) {
     expect(
-      rows[0].publication_role,
-      `/tags/${slug} is still publication_role='article' but serves no crawler ` +
-        `<article> — this is an ACCIDENTAL deindex, not the correctness-first gate`,
-    ).not.toBe('article');
+      rows[0].publication_role === 'article' && rows[0].seo_indexable !== false,
+      `/tags/${slug} is still an indexable publication_role='article' but serves no ` +
+        `crawler <article> — this is an ACCIDENTAL deindex, not a declared one`,
+    ).toBe(false);
   }
 
   const prose = [rows[0].description, rows[0].short_description, rows[0].long_description]

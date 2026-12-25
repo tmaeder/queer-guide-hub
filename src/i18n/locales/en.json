@@ -1017,8 +1017,8 @@
       "datingDesc": "Turn on dating and intimate features, or leave them off.",
       "passkey": "Secure access",
       "passkeyDesc": "Set up a passkey for faster, password-free sign-in.",
-      "vibes": "Your vibes",
-      "vibesDesc": "What you look for, so search ranks it first."
+      "interests": "Your interests",
+      "interestsDesc": "What you are into, so we suggest the right places, events and people."
     },
     "profileBlurb": "Choose your username and picture. We suggested a handle and an avatar to start from.",
     "passkeyFallback": "Set a password instead",
@@ -1039,8 +1039,6 @@
     "datingBlurb": "Off by default. Switch it on to be shown to other members who opted in; you can turn it off any time.",
     "moreInSettings": "More questions are in",
     "settingsLink": "Settings",
-    "vibesTitle": "What are you into?",
-    "vibesBlurb": "Pick a few. Search and recommendations rank these first. Saved as you tap.",
     "vibesMore": "Home city and languages are in",
     "tierVisitor": "Visitor",
     "tierVisitorTaglineProgress": "You start as a Visitor. Complete your profile and contribute to become Explorer, Resident and Guardian.",
@@ -2068,7 +2066,7 @@
       "matchedHint": "You both liked each other. Say hello.",
       "likeHint": "Like them. If they like you back, it’s a match and you both see it in your matches.",
       "message": "Message",
-      "kinkList": "Kink list",
+      "kinkList": "Kink navigator",
       "kinkOwn": "Each category shows to the people you chose in your checklist.",
       "kinkShared": "What {{name}} shares with you.",
       "kinkNotShared": "{{name}} hasn’t shared their kink list with you. Share yours, or ask to compare: compare shows only what you both like.",
@@ -4856,7 +4854,8 @@
       "filtersLabel": "Member filters",
       "signedOutEmptyTitle": "Sign in to see members",
       "signedOutEmptyBody": "Member profiles are visible once you sign in.",
-      "ageFilterHint": "Only members who show their age on their profile match."
+      "ageFilterHint": "Only members who show their age on their profile match.",
+      "interestFilterHint": "Members who picked any of these and show their interests."
     },
     "friends": {
       "eyebrow": "Community",
@@ -5730,12 +5729,16 @@
         "hint": "Cropped on your device, uploaded as a small square",
         "zoom": "Zoom",
         "save": "Save photo",
-        "drag": "Drag photo to reposition. Zoom or rotate to fit.",
+        "drag": "Drag to move. Put your face inside the oval. Arrow keys nudge the photo.",
         "rotate": "Rotate",
         "reset": "Reset",
         "change": "Change photo",
         "editCurrent": "Edit current photo",
-        "loadFailed": "Couldn't load current photo. Try again."
+        "loadFailed": "Couldn't load current photo. Try again.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "centerFace": "Center on face",
+        "preview": "Preview of your photo"
       },
       "create": {
         "style": "Style",
@@ -7225,12 +7228,13 @@
     },
     "interests": {
       "title": "What are you into?",
-      "blurb": "Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Pick a few. They shape the places, events and people we suggest.",
       "blurbSignedOut": "Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "{{count}} selected",
       "signIn": "Sign in to pick interests",
       "limit": "{{count}} of {{max}} picked",
-      "atLimit": "That is the limit. Remove one to pick another."
+      "atLimit": "That is the limit. Remove one to pick another.",
+      "privateNote": "Only you see these. They tailor places and events and never appear on your profile or in matching."
     },
     "friends": {
       "discover": "Find people"
@@ -10435,7 +10439,11 @@
       "complained": "Complaints",
       "poolUpdated": "Candidate list updated {{time}}.",
       "poolHelp": "It updates every 6 hours; listings already emailed or claimed drop out at once.",
-      "poolBuilding": "The candidate list is being built. It is ready within 6 hours."
+      "poolBuilding": "The candidate list is being built. It is ready within 6 hours.",
+      "quality": "Quality",
+      "high": "High quality",
+      "normal": "Other",
+      "highLeft": "High-quality listings left: {{count}}"
     },
     "cruises": {
       "toggle": "Our cruises",
@@ -10503,7 +10511,8 @@
       "quieter": "Quieter",
       "culture": "Culture",
       "active": "Active",
-      "outInTheWorld": "Out in the world"
+      "outInTheWorld": "Out in the world",
+      "scene": "Your scene"
     }
   },
   "profileInterests": {
@@ -10513,5 +10522,21 @@
     "edit": "Edit interests",
     "sharedCount": "{{count}} in common with you",
     "sharedLabel": "(shared)"
+  },
+  "calls": {
+    "join": "Video call",
+    "joinLive": "Join call · {{count}} in it",
+    "title": "Video call",
+    "loading": "Connecting…",
+    "expand": "Make the call bigger",
+    "shrink": "Make the call smaller",
+    "error": "Could not start the call. Try again.",
+    "full": "This call is full (8 people).",
+    "rateLimited": "Too many calls started. Try again in a few minutes.",
+    "incoming": "{{name}} is calling",
+    "accept": "Join",
+    "decline": "Decline",
+    "endedNotice": "Video call · {{minutes}} min",
+    "endedNoticeShort": "Video call ended"
   }
 }

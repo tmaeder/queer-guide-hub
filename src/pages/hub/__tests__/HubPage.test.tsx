@@ -57,7 +57,7 @@ describe('HubPage', () => {
     authState.user = { id: 'u1', email: 'u@example.com' };
   });
 
-  it('renders one row of the six personal tabs with Today as default', () => {
+  it('renders one row of the personal tabs with Today as default', () => {
     renderPage();
     expect(screen.getByTestId('module-overview')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Hub sections' });
@@ -69,7 +69,6 @@ describe('HubPage', () => {
       'Friends',
       'Feed',
       'Progress',
-      'My listings',
     ]);
     expect(nav.querySelectorAll('ul')).toHaveLength(1);
     const active = [...nav.querySelectorAll('a[aria-current="page"]')];

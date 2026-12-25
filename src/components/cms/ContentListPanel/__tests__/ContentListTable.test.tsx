@@ -197,7 +197,10 @@ describe('ContentListTable', () => {
     fireEvent.click(screen.getByText('Live Bar'));
     expect(onEdit).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for Live Bar' }), {
+      key: 'Enter',
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
     expect(onEdit).toHaveBeenCalledWith('venues', '2');
   });
 

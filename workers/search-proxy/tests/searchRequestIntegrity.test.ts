@@ -118,7 +118,7 @@ describe("search request integrity", () => {
 	it.each([[false, otherAccount, 401], [true, otherAccount, 403], [true, account, 200]] as const)(
 		"restricts profile updates to the verified account (auth %s, body ID %s)",
 		async (auth, user_id, status) => {
-			const { response, requests } = await search({ user_id, vibes: ["art"] }, { path: "/onboarding", auth });
+			const { response, requests } = await search({ user_id, languages: ["en"] }, { path: "/onboarding", auth });
 			expect(response.status).toBe(status);
 			expect(requests.filter(({ url }) => url.includes("/profiles?")).map(({ url }) => url))
 				.toEqual(status === 200 ? [`https://fixture.supabase.co/rest/v1/profiles?user_id=eq.${account}`] : []);

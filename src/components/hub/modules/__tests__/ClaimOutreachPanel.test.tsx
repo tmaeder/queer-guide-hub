@@ -7,6 +7,7 @@ import type { OutreachBatch, OutreachCandidate, OutreachState } from '@/hooks/us
 
 const state = vi.hoisted(() => ({
   candidates: [] as OutreachCandidate[],
+  filters: [] as unknown[],
   outreach: null as OutreachState | null,
   send: vi.fn(),
   resume: vi.fn(),
@@ -29,7 +30,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/hooks/useClaimOutreach', () => ({
   OUTREACH_PAGE_SIZE: 50,
   useClaimOutreachState: () => ({ data: state.outreach, error: null }),
-  useClaimOutreachCandidates: () => ({ data: state.candidates, isPending: false, error: null }),
+  useClaimOutreachCandidates: (filters: unknown) => {
+    state.filters.push(filters);
+    return { data: state.candidates, isPending: false, error: null };
+  },
   useClaimOutreachBatches: () => ({ data: state.batches, error: null }),
   useClaimOutreachSend: () => ({
     mutate: state.send,
@@ -60,6 +64,8 @@ const candidate = (n: number): OutreachCandidate => ({
   country_code: 'DE',
   email_masked: `v***@example${n}.org`,
   trust: n % 2 ? 'auto' : 'review',
+  tier: n === 1 ? 'high' : 'normal',
+  quality: n === 1 ? 92 : null,
 });
 const renderPanel = () =>
   render(
@@ -81,7 +87,9 @@ beforeEach(() => {
     window: 3,
     pool_refreshed_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
     pool_rows: 2,
+    high_rows: 805,
   };
+  state.filters = [];
   state.send.mockReset();
   state.resume.mockReset();
   state.resumeError = null;
@@ -103,6 +111,18 @@ describe('ClaimOutreachPanel', () => {
     expect(screen.getByText('v***@example1.org')).toBeInTheDocument();
     expect(screen.getByText('Instant')).toBeInTheDocument();
     expect(screen.getByText('Review')).toBeInTheDocument();
+  });
+
+  it('starts on high-quality listings and shows how many are left', () => {
+    renderPanel();
+    expect(state.filters.at(-1)).toMatchObject({ tier: 'high' });
+    expect(screen.getByText('High-quality listings left: 805')).toBeInTheDocument();
+    const row = screen.getByRole('row', { name: /Venue 1/ });
+    expect(within(row).getByText('High quality')).toBeInTheDocument();
+    expect(within(row).getByText('92')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('row', { name: /Venue 2/ })).queryByText('High quality'),
+    ).toBeNull();
   });
 
   it('says when the candidate list was built', () => {

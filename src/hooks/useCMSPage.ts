@@ -32,6 +32,18 @@ async function fetchTranslations(ids: string[], lang: string | null) {
 
 function overlay<T extends Partial<CMSPage>>(page: T, tr: Translation | undefined): T {
   if (!tr) return page;
+  // The changelog has authored translations of the title, subtitle and full
+  // body, but no translated SEO columns. For a complete public translation,
+  // use its own title/subtitle rather than advertising the English article.
+  // Partial translations and other CMS pages retain their authored metadata.
+  const translatedChangelog = Boolean(
+    page.workflow_state === 'published' &&
+      page.visibility_level === 'public' &&
+      (page.slug === 'blog' || (page.parent_slug === 'blog' && page.page_type === 'blog_post')) &&
+      tr.title?.trim() &&
+      tr.subtitle?.trim() &&
+      tr.body_html?.trim(),
+  );
   return {
     ...page,
     title: tr.title || page.title,
@@ -39,6 +51,10 @@ function overlay<T extends Partial<CMSPage>>(page: T, tr: Translation | undefine
     // The excerpt has no translated column; the translated subtitle stands in.
     excerpt: tr.subtitle || page.excerpt,
     body_html: tr.body_html || page.body_html,
+    ...(translatedChangelog && {
+      meta_title: tr.title?.trim(),
+      meta_description: tr.subtitle?.trim(),
+    }),
   };
 }
 

@@ -119,6 +119,8 @@ jobs:
             run_destination_guide_introductions.py \
             run_review_cleanup_composition.py \
             run_dedup_review_field_choices.py \
+            run_gated_centroid_storage_precision.py \
+            run_gated_location_audits.py \
             run_snapshot_backend_grants.py; do
             python3 "supabase/tests/isolated/$fixture"
           done

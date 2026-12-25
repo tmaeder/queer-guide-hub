@@ -75,8 +75,8 @@ const SPLIT_CASES = [
     // under test, not which slug carries it. See e2e/support/glossaryProse.ts.
     path: '/tags/silicone-injection',
     why: 'blank line — the plain case, and the one with the most rows behind it',
-    first: 'rarely means medical silicone',
-    second: 'People turn to it because it works immediately',
+    first: 'Barriers to other gender-affirming care',
+    second: 'The US FDA has not approved',
   },
   {
     path: '/city/key-west',

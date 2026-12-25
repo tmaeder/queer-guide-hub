@@ -604,13 +604,33 @@ describe('Editorial topic layout', () => {
 });
 
 describe('Sex & relationships article photography', () => {
-  it('pairs the credited photograph with the introduction without duplicating the published photo', async () => {
+  it('a term\'s own published photo wins over the shared article photo', async () => {
     tagRow = {
       ...BASE,
       slug: 'communication',
       name: 'Communication',
       long_description: 'Talk openly about what feels right for you.',
-      image_url: 'https://example.com/previous-photo.jpg',
+      image_url: 'https://example.com/own-photo.jpg',
+      image_alt: 'Two mugs on a table.',
+      image_source: 'wikimedia',
+      image_license: 'CC BY-SA 4.0',
+      image_attribution: 'Someone',
+      image_explicit: false,
+    };
+    const { container } = renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Communication' });
+    const srcs = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src') ?? '');
+    expect(srcs.some((s) => s.includes('own-photo.jpg'))).toBe(true);
+    expect(srcs.some((s) => s.includes('/images/knowledge/topics/communication'))).toBe(false);
+  });
+
+  it('pairs the credited photograph with the introduction when the term has no photo of its own', async () => {
+    tagRow = {
+      ...BASE,
+      slug: 'communication',
+      name: 'Communication',
+      long_description: 'Talk openly about what feels right for you.',
+      image_url: null,
     };
     const { container } = renderPage();
     await screen.findByRole('heading', { level: 1, name: 'Communication' });

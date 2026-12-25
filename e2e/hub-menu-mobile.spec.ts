@@ -62,7 +62,7 @@ test.describe('Hub menu on phones', () => {
     await expect(sheet.getByRole('tab', { name: /^messages\b/i })).toBeVisible();
     // Every tab fits without the menu scrolling: each shows a short list,
     // never a scroll area.
-    for (const name of ['Messages', 'Alerts', 'Plans', 'Saved', 'Friends', 'Feed', 'Contribute']) {
+    for (const name of ['Messages', 'Alerts', 'Plans', 'Friends']) {
       await sheet.getByRole('tab', { name: new RegExp(`^${name}\\b`, 'i') }).click();
       await expect(sheet.getByText('Loading…')).toHaveCount(0, { timeout: 15_000 });
       await expect
@@ -71,11 +71,13 @@ test.describe('Hub menu on phones', () => {
         })
         .toBeLessThanOrEqual(1);
     }
-    await sheet.getByRole('tab', { name: /^saved\b/i }).click();
-    await expect(sheet.getByRole('link', { name: /^saved\b/i })).toHaveAttribute(
-      'href',
-      /\/hub\/saved$/,
-    );
+    // Saved, Feed and Progress are links below the four tabs.
+    await expect(sheet.getByRole('tab', { name: /^saved\b/i })).toHaveCount(0);
+    await expect(
+      sheet
+        .getByRole('navigation', { name: /more in your hub/i })
+        .getByRole('link', { name: /^saved\b/i }),
+    ).toHaveAttribute('href', /\/hub\/saved$/);
     await sheet.getByRole('tab', { name: /^alerts\b/i }).click();
     await expect(sheet.getByRole('link', { name: /all notifications/i })).toHaveAttribute(
       'href',
@@ -87,32 +89,21 @@ test.describe('Hub menu on phones', () => {
     await expect(sheet).toBeHidden();
   });
 
-  test('Contribute is a Hub tab, not a dock button; its forms fit without scrolling', async ({
-    page,
-  }) => {
+  test('Contribute lives in the Hub menu, not the dock', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await declineConsent(page);
     await expect(dock(page).getByRole('button', { name: /contribute/i })).toHaveCount(0);
     await hubTab(page).click();
     const sheet = page.getByRole('dialog', { name: /^hub$/i });
-    await sheet.getByRole('tab', { name: /^contribute\b/i }).click();
     // Signed in, the floating Contribute button is gone: the Hub menu replaces it.
     await expect(page.getByRole('button', { name: 'Contribute to Queer Guide' })).toHaveCount(0);
-    for (const choice of [/report a problem or idea/i, /fix something on this page/i]) {
-      await sheet.getByRole('button', { name: choice }).click();
-      await expect(sheet.getByRole('button', { name: /^submit$/i })).toBeVisible({
-        timeout: 15_000,
-      });
-      await expect
-        .poll(() => sheet.evaluate((el) => el.scrollHeight - el.clientHeight))
-        .toBeLessThanOrEqual(1);
-      await sheet
-        .getByRole('button', { name: /^back$/i })
-        .first()
-        .click();
-    }
-    await sheet.getByRole('button', { name: /add something new/i }).click();
-    await expect(sheet.locator('a[href$="/submit/event"]')).toBeVisible();
+    await expect(sheet.getByRole('link', { name: /^contribute$/i })).toHaveAttribute(
+      'href',
+      /\/submit$/,
+    );
+    await expect(
+      sheet.getByRole('link', { name: /add from a photo, file or link/i }),
+    ).toHaveAttribute('href', /\/submit\/scan$/);
   });
 
   test('a new alert raises the dock Hub badge and removing it lowers it, without a reload', async ({

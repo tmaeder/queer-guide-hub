@@ -1958,8 +1958,8 @@
       "datingDesc": "Schalte Dating und intime Funktionen ein oder lass sie aus.",
       "passkey": "Sicherer Zugang",
       "passkeyDesc": "Richte einen Passkey ein, um dich schneller und ohne Passwort anzumelden.",
-      "vibes": "Deine Vibes",
-      "vibesDesc": "Wonach du suchst, damit die Suche es zuerst zeigt."
+      "interests": "Deine Interessen",
+      "interestsDesc": "Was dich interessiert, damit wir passende Orte, Events und Menschen vorschlagen."
     },
     "profileBlurb": "Wähle deinen Benutzernamen und dein Bild. Ein Handle und ein Avatar sind schon vorgeschlagen.",
     "passkeyFallback": "Stattdessen ein Passwort festlegen",
@@ -1980,8 +1980,6 @@
     "datingBlurb": "Standardmäßig aus. Schalte es ein, um anderen Mitgliedern gezeigt zu werden, die ebenfalls zugestimmt haben; du kannst es jederzeit ausschalten.",
     "moreInSettings": "Weitere Fragen findest du in den",
     "settingsLink": "Einstellungen",
-    "vibesTitle": "Worauf stehst du?",
-    "vibesBlurb": "Wähle ein paar aus. Suche und Empfehlungen zeigen diese zuerst. Wird beim Antippen gespeichert.",
     "vibesMore": "Heimatstadt und Sprachen findest du in den",
     "tierVisitor": "Besucher:in",
     "tierVisitorTaglineProgress": "Du startest als Besucher:in. Vervollständige dein Profil und trage etwas bei, um Entdecker:in, Bewohner:in und Guardian zu werden.",
@@ -3030,7 +3028,7 @@
       "matchedHint": "Ihr habt euch gegenseitig geliked. Sag Hallo.",
       "likeHint": "Like die Person. Liked sie dich zurück, ist es ein Match und ihr seht es beide unter euren Matches.",
       "message": "Nachricht",
-      "kinkList": "Kink-Liste",
+      "kinkList": "Kink-Navigator",
       "kinkOwn": "Jede Kategorie ist für die Leute sichtbar, die du in deiner Checkliste ausgewählt hast.",
       "kinkShared": "Was {{name}} mit dir teilt.",
       "kinkNotShared": "{{name}} hat die Kink-Liste nicht mit dir geteilt. Teile deine oder frag nach einem Vergleich: Der Vergleich zeigt nur, was ihr beide mögt.",
@@ -4686,7 +4684,8 @@
       "filtersLabel": "Mitgliederfilter",
       "signedOutEmptyTitle": "Melde dich an, um Mitglieder zu sehen",
       "signedOutEmptyBody": "Mitgliederprofile sind sichtbar, sobald du angemeldet bist.",
-      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen."
+      "ageFilterHint": "Es erscheinen nur Mitglieder, die ihr Alter im Profil zeigen.",
+      "interestFilterHint": "Mitglieder, die eines davon gewählt haben und ihre Interessen zeigen."
     },
     "friends": {
       "eyebrow": "Community",
@@ -5478,12 +5477,16 @@
         "hint": "Auf deinem Gerät zugeschnitten, als kleines Quadrat hochgeladen",
         "zoom": "Zoom",
         "save": "Foto speichern",
-        "drag": "Foto zum Verschieben ziehen. Mit Zoom und Drehen anpassen.",
+        "drag": "Ziehen zum Verschieben. Gesicht ins Oval setzen. Pfeiltasten verschieben das Foto.",
         "rotate": "Drehen",
         "reset": "Zurücksetzen",
         "change": "Foto wechseln",
         "editCurrent": "Aktuelles Foto bearbeiten",
-        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut."
+        "loadFailed": "Aktuelles Foto konnte nicht geladen werden. Versuche es erneut.",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "centerFace": "Auf Gesicht zentrieren",
+        "preview": "Vorschau deines Fotos"
       },
       "create": {
         "style": "Stil",
@@ -7153,12 +7156,13 @@
     },
     "interests": {
       "title": "[DE] What are you into?",
-      "blurb": "[DE] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Wähle ein paar aus. Sie bestimmen, welche Orte, Events und Menschen wir vorschlagen.",
       "blurbSignedOut": "[DE] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[DE] {{count}} selected",
       "signIn": "Anmelden, um Interessen auszuwählen",
       "limit": "{{count}} von {{max}} ausgewählt",
-      "atLimit": "Das Limit ist erreicht. Entferne eines, um ein anderes auszuwählen."
+      "atLimit": "Das Limit ist erreicht. Entferne eines, um ein anderes auszuwählen.",
+      "privateNote": "Nur du siehst diese. Sie passen Orte und Events für dich an und erscheinen nie auf deinem Profil oder beim Matching."
     },
     "friends": {
       "discover": "Leute finden"
@@ -10468,7 +10472,11 @@
       "complained": "Beschwerden",
       "poolUpdated": "Kandidatenliste aktualisiert {{time}}.",
       "poolHelp": "Sie wird alle 6 Stunden aktualisiert; bereits angeschriebene oder übernommene Einträge fallen sofort heraus.",
-      "poolBuilding": "Die Kandidatenliste wird gerade erstellt. Sie ist innerhalb von 6 Stunden fertig."
+      "poolBuilding": "Die Kandidatenliste wird gerade erstellt. Sie ist innerhalb von 6 Stunden fertig.",
+      "quality": "Qualität",
+      "high": "Hohe Qualität",
+      "normal": "Andere",
+      "highLeft": "Einträge hoher Qualität übrig: {{count}}"
     },
     "cruises": {
       "toggle": "Unsere Kreuzfahrten",
@@ -10536,7 +10544,8 @@
       "quieter": "Ruhiger",
       "culture": "Kultur",
       "active": "Aktiv",
-      "outInTheWorld": "Unterwegs"
+      "outInTheWorld": "Unterwegs",
+      "scene": "Deine Szene"
     }
   },
   "profileInterests": {
@@ -10546,5 +10555,21 @@
     "edit": "Interessen bearbeiten",
     "sharedCount": "{{count}} gemeinsam mit dir",
     "sharedLabel": "(gemeinsam)"
+  },
+  "calls": {
+    "join": "Videoanruf",
+    "joinLive": "Anruf beitreten · {{count}} dabei",
+    "title": "Videoanruf",
+    "loading": "Verbinde…",
+    "expand": "Anruf vergrößern",
+    "shrink": "Anruf verkleinern",
+    "error": "Der Anruf konnte nicht gestartet werden. Versuch es noch einmal.",
+    "full": "Dieser Anruf ist voll (8 Personen).",
+    "rateLimited": "Zu viele Anrufe gestartet. Versuch es in ein paar Minuten noch einmal.",
+    "incoming": "{{name}} ruft an",
+    "accept": "Beitreten",
+    "decline": "Ablehnen",
+    "endedNotice": "Videoanruf · {{minutes}} Min.",
+    "endedNoticeShort": "Videoanruf beendet"
   }
 }

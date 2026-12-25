@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageCircle, Search, X, CalendarClock, Users, Lock, Trash2 } from '@/components/icons';
 import { supabase } from '@/integrations/supabase/client';
 import { useMessaging, type Message } from '@/hooks/useMessaging';
+import { CallButton } from '@/components/calls/CallButton';
 import { useChatImageUpload, type ChatImage } from '@/hooks/useChatImageUpload';
 import { EncryptionStatus } from './EncryptionStatus';
 import { DisappearingTimer } from './DisappearingTimer';
@@ -492,6 +493,16 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
               <Search size={16} />
             </Button>
 
+            {otherParticipant &&
+              !isTravelInbox &&
+              (conv?.conversation_type === 'direct' || conv?.conversation_type === 'match') && (
+                <CallButton
+                  contextType="conversation"
+                  contextId={conversationId}
+                  variant="ghost"
+                  iconOnly
+                />
+              )}
             {!isGroup && (
               <Button
                 variant={selfAvailable ? 'accent' : 'ghost'}
@@ -697,6 +708,26 @@ export const ChatView = ({ conversationId, onBack }: ChatViewProps) => {
                               defaultValue: '{{who}} turned off disappearing messages',
                               who,
                             })}
+                      </p>
+                    );
+                  }
+                  if (
+                    rawMessage.message_type === 'system' &&
+                    rawMessage.metadata?.kind === 'call_ended'
+                  ) {
+                    // Posted by call-webhook when a 1:1 call ends.
+                    const seconds = (rawMessage.metadata.seconds as number | null) ?? null;
+                    return (
+                      <p
+                        key={rawMessage.id}
+                        className="my-4 text-center text-2xs text-muted-foreground"
+                      >
+                        {seconds
+                          ? t('calls.endedNotice', {
+                              defaultValue: 'Video call · {{minutes}} min',
+                              minutes: Math.max(1, Math.round(seconds / 60)),
+                            })
+                          : t('calls.endedNoticeShort', { defaultValue: 'Video call ended' })}
                       </p>
                     );
                   }

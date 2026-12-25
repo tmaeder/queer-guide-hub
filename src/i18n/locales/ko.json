@@ -1789,8 +1789,8 @@
       "datingDesc": "데이팅과 친밀한 기능을 켜거나, 꺼진 상태로 두세요.",
       "passkey": "안전한 로그인",
       "passkeyDesc": "패스키를 설정하면 비밀번호 없이 더 빠르게 로그인할 수 있어요.",
-      "vibes": "나의 바이브",
-      "vibesDesc": "찾는 것을 검색에서 먼저 보여줘요."
+      "interests": "나의 관심사",
+      "interestsDesc": "좋아하는 것을 알려주면 맞는 장소, 이벤트, 사람을 추천해요."
     },
     "profileBlurb": "사용자 이름과 사진을 선택하세요. 시작용 핸들과 아바타를 제안해 두었습니다.",
     "passkeyFallback": "대신 비밀번호 설정",
@@ -1811,8 +1811,6 @@
     "datingBlurb": "기본값은 꺼짐이에요. 켜면 똑같이 켠 다른 회원에게 보여요. 언제든 끌 수 있어요.",
     "moreInSettings": "더 많은 질문은 여기에 있어요:",
     "settingsLink": "설정",
-    "vibesTitle": "무엇을 좋아하나요?",
-    "vibesBlurb": "몇 개 골라 주세요. 검색과 추천에서 먼저 보여줘요. 누르면 저장돼요.",
     "vibesMore": "거주 도시와 언어는 여기에 있어요:",
     "tierVisitor": "방문자",
     "tierVisitorTaglineProgress": "방문자로 시작해요. 프로필을 완성하고 기여하면 탐험가, 주민, 가디언이 될 수 있어요.",
@@ -2847,7 +2845,7 @@
       "matchedHint": "서로 좋아요를 눌렀습니다. 인사해 보세요.",
       "likeHint": "좋아요를 눌러 보세요. 상대도 좋아요를 누르면 매치가 되어 둘 다 매치 목록에서 볼 수 있습니다.",
       "message": "메시지",
-      "kinkList": "킨크 리스트",
+      "kinkList": "킨크 내비게이터",
       "kinkOwn": "각 카테고리는 체크리스트에서 선택한 사람에게만 표시됩니다.",
       "kinkShared": "{{name}} 님이 나와 공유한 내용입니다.",
       "kinkNotShared": "{{name}} 님은 킨크 리스트를 나와 공유하지 않았습니다. 내 리스트를 공유하거나 비교를 요청해 보세요. 비교에서는 둘 다 좋아하는 것만 표시됩니다.",
@@ -4686,7 +4684,8 @@
       "filtersLabel": "회원 필터",
       "signedOutEmptyTitle": "로그인하고 회원 보기",
       "signedOutEmptyBody": "회원 프로필은 로그인하면 볼 수 있습니다.",
-      "ageFilterHint": "프로필에 나이를 표시한 회원만 표시됩니다."
+      "ageFilterHint": "프로필에 나이를 표시한 회원만 표시됩니다.",
+      "interestFilterHint": "이 중 하나를 고르고 관심사를 공개한 회원."
     },
     "friends": {
       "eyebrow": "커뮤니티",
@@ -5478,12 +5477,16 @@
         "hint": "기기에서 잘라서 작은 정사각형으로 업로드돼요",
         "zoom": "확대",
         "save": "사진 저장",
-        "drag": "사진을 드래그해 위치를 조정하세요. 확대하거나 회전해 맞출 수 있어요.",
+        "drag": "드래그해서 이동하세요. 얼굴을 타원 안에 맞추세요. 화살표 키로 미세 조정할 수 있어요.",
         "rotate": "회전",
         "reset": "초기화",
         "change": "사진 변경",
         "editCurrent": "현재 사진 편집",
-        "loadFailed": "현재 사진을 불러올 수 없습니다. 다시 시도하세요."
+        "loadFailed": "현재 사진을 불러올 수 없습니다. 다시 시도하세요.",
+        "zoomIn": "확대",
+        "zoomOut": "축소",
+        "centerFace": "얼굴에 맞추기",
+        "preview": "사진 미리보기"
       },
       "create": {
         "style": "스타일",
@@ -7153,12 +7156,13 @@
     },
     "interests": {
       "title": "무엇에 관심이 있나요?",
-      "blurb": "몇 개 골라 보세요. 고른 관심사가 추천을 결정하고, 다른 멤버가 공통점을 찾아 서로를 발견하는 통로가 돼요.",
+      "blurb": "몇 가지 골라 주세요. 추천하는 장소, 이벤트, 사람에 반영돼요.",
       "blurbSignedOut": "로그인하고 몇 개 골라 보세요. 고른 관심사가 추천을 결정하고, 다른 멤버가 공통점을 찾아 서로를 발견하는 통로가 돼요.",
       "count": "{{count}} 개 선택됨",
       "signIn": "로그인하여 관심사 선택",
       "limit": "{{max}}개 중 {{count}}개 선택",
-      "atLimit": "선택 한도에 도달했습니다. 다른 항목을 선택하려면 하나를 해제하세요."
+      "atLimit": "선택 한도에 도달했습니다. 다른 항목을 선택하려면 하나를 해제하세요.",
+      "privateNote": "나만 볼 수 있어요. 장소와 이벤트 추천에 쓰이며 프로필이나 매칭에는 절대 표시되지 않아요."
     },
     "friends": {
       "discover": "사람 찾기"
@@ -10468,7 +10472,11 @@
       "complained": "신고",
       "poolUpdated": "후보 목록 업데이트: {{time}}.",
       "poolHelp": "6시간마다 업데이트되며, 이미 이메일을 보냈거나 클레임된 목록은 즉시 제외됩니다.",
-      "poolBuilding": "후보 목록을 만드는 중입니다. 6시간 이내에 준비됩니다."
+      "poolBuilding": "후보 목록을 만드는 중입니다. 6시간 이내에 준비됩니다.",
+      "quality": "품질",
+      "high": "고품질",
+      "normal": "기타",
+      "highLeft": "남은 고품질 목록: {{count}}"
     },
     "cruises": {
       "toggle": "우리 크루즈",
@@ -10536,7 +10544,8 @@
       "quieter": "조용한 활동",
       "culture": "문화",
       "active": "활동적",
-      "outInTheWorld": "세상 밖으로"
+      "outInTheWorld": "세상 밖으로",
+      "scene": "나의 씬"
     }
   },
   "profileInterests": {
@@ -10546,5 +10555,21 @@
     "edit": "관심사 편집",
     "sharedCount": "공통 관심사 {{count}}개",
     "sharedLabel": "(공통)"
+  },
+  "calls": {
+    "join": "영상 통화",
+    "joinLive": "통화 참여 · {{count}}명 참여 중",
+    "title": "영상 통화",
+    "loading": "연결 중…",
+    "expand": "통화 크게 보기",
+    "shrink": "통화 작게 보기",
+    "error": "통화를 시작할 수 없습니다. 다시 시도하세요.",
+    "full": "이 통화는 가득 찼습니다(8명).",
+    "rateLimited": "통화를 너무 많이 시작했습니다. 몇 분 후에 다시 시도하세요.",
+    "incoming": "{{name}}님의 전화",
+    "accept": "참여",
+    "decline": "거절",
+    "endedNotice": "영상 통화 · {{minutes}}분",
+    "endedNoticeShort": "영상 통화 종료"
   }
 }

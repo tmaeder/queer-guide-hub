@@ -1293,7 +1293,7 @@ async function handleOnboarding(request: Request, env: Env, cors: HeadersInit): 
 	if (!parsed.ok) return errorResponse(parsed, cors);
 	const body = parsed.value;
 
-	const knownCheck = rejectUnknown(body, ["user_id", "vibes", "home_city", "languages"], "body");
+	const knownCheck = rejectUnknown(body, ["user_id", "home_city", "languages"], "body");
 	if (!knownCheck.ok) return errorResponse(knownCheck, cors);
 
 	const userIdR = validUuid(await authenticatedUserId(request, env), "user_id");
@@ -1316,8 +1316,6 @@ async function handleOnboarding(request: Request, env: Env, cors: HeadersInit): 
 		return { ok: true, value: out };
 	};
 
-	const vibesR = sanitisedArray(body.vibes, "vibes");
-	if (!vibesR.ok) return errorResponse(vibesR, cors);
 	const langsR = sanitisedArray(body.languages, "languages", 8);
 	if (!langsR.ok) return errorResponse(langsR, cors);
 	let home_city: string | null = null;
@@ -1327,8 +1325,9 @@ async function handleOnboarding(request: Request, env: Env, cors: HeadersInit): 
 		home_city = r.value;
 	}
 
+	// Interests are not written here: profiles.interests mirrors user_interests
+	// (migration 99991798139914) and is maintained by a trigger.
 	const patch = {
-		interests: vibesR.value,
 		location: home_city,
 		languages: langsR.value.length ? langsR.value : ["en"],
 	};

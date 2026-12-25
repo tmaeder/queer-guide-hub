@@ -1,10 +1,33 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
+vi.mock('@/hooks/useUserInterests', () => ({
+  useInterestVocabulary: () => ({
+    data: [
+      {
+        tagId: 't-hike',
+        name: 'Hiking',
+        slug: 'hiking',
+        category: 'active',
+        sortOrder: 0,
+        isPrivate: false,
+      },
+      {
+        tagId: 't-kink',
+        name: 'Kink',
+        slug: 'kink',
+        category: 'scene',
+        sortOrder: 0,
+        isPrivate: true,
+      },
+    ],
+  }),
+}));
+
 import { UserDirectoryFilters } from '../UserDirectoryFilters';
 import { defaultUserFilters, type UserFilters } from '@/hooks/useUserDirectoryQuery';
 
@@ -67,14 +90,23 @@ describe('UserDirectoryFilters', () => {
 
   it('lists every active filter as a chip and clears them all', () => {
     render(
-      <Harness isAuthed initial={{ location: 'Berlin', interests: ['Art'], isVerified: true }} />,
+      <Harness isAuthed initial={{ location: 'Berlin', ageRange: '26-35', isVerified: true }} />,
     );
     expect(screen.getByRole('button', { name: 'Remove Berlin filter' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove Art filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove 26-35 filter' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Remove Verified profiles filter' }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(state()).toEqual(defaultUserFilters);
+  });
+
+  it('offers shared interests only, by name, and stores tag ids', () => {
+    render(<Harness isAuthed />);
+    fireEvent.click(screen.getByRole('button', { name: 'Interests' }));
+    expect(screen.queryByRole('button', { name: 'Kink' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Hiking' }));
+    expect(state().interests).toEqual(['t-hike']);
+    expect(screen.getByRole('button', { name: 'Remove Hiking filter' })).toBeInTheDocument();
   });
 });

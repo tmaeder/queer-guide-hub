@@ -8,8 +8,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/searchClient', () => ({
-  submitOnboarding: vi.fn().mockResolvedValue({}),
   fetchAutocomplete: vi.fn().mockResolvedValue([]),
+}));
+vi.mock('@/components/people/InterestPicker', () => ({
+  InterestPicker: () => <div data-testid="interest-picker" />,
 }));
 
 import SearchPersonalization from '../SearchPersonalization';
@@ -40,8 +42,8 @@ describe('SearchPersonalization', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    // Vibes are real toggle buttons now (keyboard reachable).
-    expect(screen.getAllByRole('button', { pressed: false }).length).toBeGreaterThan(0);
+    // Step 1 is the shared interest picker (one list, saved per tap).
+    expect(screen.getByTestId('interest-picker')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
     expect(screen.getByText('travel page')).toBeInTheDocument();
   });

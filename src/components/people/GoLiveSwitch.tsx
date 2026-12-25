@@ -4,6 +4,7 @@ import { MapPin } from '@/components/icons';
 import { Switch } from '@/components/ui/switch';
 import { useNearMe } from '@/hooks/useNearMe';
 import { GO_LIVE_ERRORS } from '@/lib/goLiveErrors';
+import { cn } from '@/lib/utils';
 
 /**
  * "Visible nearby" on/off: the same go-live / go-invisible as the Nearby page.
@@ -50,25 +51,27 @@ function useGoLive() {
 }
 
 /**
- * Hub menu cell: icon, label and switch on one line. The switch shows on/off;
- * the longer status (e.g. time left) is the cell's tooltip.
+ * Hub menu control: pin icon and switch. `compact` hides the label visually
+ * (it stays the accessible name); the longer status is the tooltip.
  */
-export function GoLiveSwitch() {
+export function GoLiveSwitch({ compact = false }: { compact?: boolean }) {
   const g = useGoLive();
   const id = useId();
   if (!g.supported) return null;
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div className={cn('flex min-w-0 flex-col gap-1', !compact && 'flex-1')}>
       <label
         htmlFor={id}
         title={g.status}
-        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-element bg-muted px-2.5"
+        className="flex min-h-11 cursor-pointer items-center gap-2 px-2"
       >
         <MapPin size={16} aria-hidden className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-13 font-bold">{g.label}</span>
+        <span className={cn('min-w-0 flex-1 truncate text-13 font-bold', compact && 'sr-only')}>
+          {g.label}
+        </span>
         <Switch id={id} checked={g.isLive} disabled={g.pending} onCheckedChange={g.toggle} />
       </label>
-      {g.errorText && <p className="px-2.5 text-13 text-destructive">{g.errorText}</p>}
+      {g.errorText && <p className="px-2 text-13 text-destructive">{g.errorText}</p>}
     </div>
   );
 }

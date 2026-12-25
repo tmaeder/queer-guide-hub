@@ -1,4 +1,5 @@
-import { GENDER_ICONS, INTEREST_ICONS } from '@/lib/intimate/optionIcons';
+import { GENDER_ICONS } from '@/lib/intimate/optionIcons';
+import { useInterestVocabulary } from '@/hooks/useUserInterests';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
@@ -24,7 +25,6 @@ import {
   ageRanges,
   educationLevels,
   genderIdentities,
-  commonInterests,
 } from '@/hooks/useUserDirectoryQuery';
 
 interface UserDirectoryFiltersProps {
@@ -60,6 +60,10 @@ export const UserDirectoryFilters = ({
   hideSearch = false,
 }: UserDirectoryFiltersProps) => {
   const { t } = useTranslation();
+  // Shared picks only: the private `scene` group never matches other members.
+  const { data: vocabulary = [] } = useInterestVocabulary();
+  const interestTerms = vocabulary.filter((term) => !term.isPrivate);
+  const interestName = (id: string) => interestTerms.find((term) => term.tagId === id)?.name ?? id;
   const set = <K extends keyof UserFilters>(key: K, value: UserFilters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
   const one = (value: string) => (value && value !== 'all' ? [value] : []);
@@ -89,13 +93,13 @@ export const UserDirectoryFilters = ({
         label: filters.genderIdentity,
         remove: () => set('genderIdentity', 'all'),
       },
-    ...filters.interests.map((interest) => ({
-      key: `interest:${interest}`,
-      label: interest,
+    ...filters.interests.map((id) => ({
+      key: `interest:${id}`,
+      label: interestName(id),
       remove: () =>
         set(
           'interests',
-          filters.interests.filter((i) => i !== interest),
+          filters.interests.filter((i) => i !== id),
         ),
     })),
     filters.occupation && {
@@ -201,16 +205,27 @@ export const UserDirectoryFilters = ({
                 format={asIs}
               />
             </FilterPopover>
-            <FilterPopover label="Interests" icon={Sparkles} count={filters.interests.length} wide>
-              <InlineMultiSelect
+            {interestTerms.length > 0 && (
+              <FilterPopover
                 label="Interests"
-                values={commonInterests}
-                icons={INTEREST_ICONS}
-                selected={filters.interests}
-                onChange={(v) => set('interests', v)}
-                format={asIs}
-              />
-            </FilterPopover>
+                icon={Sparkles}
+                count={filters.interests.length}
+                wide
+              >
+                <InlineMultiSelect
+                  label="Interests"
+                  values={interestTerms.map((term) => term.tagId)}
+                  selected={filters.interests}
+                  onChange={(v) => set('interests', v)}
+                  format={interestName}
+                />
+                <p className="mt-2 text-13 text-muted-foreground">
+                  {t('pages.members.interestFilterHint', {
+                    defaultValue: 'Members who picked any of these and show their interests.',
+                  })}
+                </p>
+              </FilterPopover>
+            )}
             <FilterPopover label="More" icon={SlidersHorizontal} count={moreCount} wide>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">

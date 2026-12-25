@@ -50,8 +50,8 @@ const UserDirectory = ({
     if (filters.ageRange && filters.ageRange !== 'all') count++;
     if (filters.occupation) count++;
     if (filters.education && filters.education !== 'all') count++;
-    if (filters.interests.length > 0) count++;
     if (filters.genderIdentity && filters.genderIdentity !== 'all') count++;
+    if (filters.interests.length > 0) count++;
     if (filters.isVerified) count++;
     if (filters.isBusiness) count++;
     if (filters.facePhotoOnly) count++;

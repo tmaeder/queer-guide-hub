@@ -42,6 +42,7 @@ import {
   type OutreachCandidate,
   type OutreachItem,
   type OutreachListingType,
+  type OutreachTier,
   type OutreachTrust,
 } from '@/hooks/useClaimOutreach';
 import { listingPublicPath } from '@/lib/listingOwnership';
@@ -73,11 +74,13 @@ export function ClaimOutreachPanel() {
   const [type, setType] = useState<OutreachListingType | null>(null);
   const [trust, setTrust] = useState<OutreachTrust | null>(null);
   const [country, setCountry] = useState('');
+  // Each listing gets one email ever: start with the strongest listings.
+  const [tier, setTier] = useState<OutreachTier | null>('high');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Map<string, OutreachItem>>(new Map());
   const stateQuery = useClaimOutreachState();
   const candidates = useClaimOutreachCandidates(
-    { type, trust, country: country.length === 2 ? country.toUpperCase() : null },
+    { type, trust, tier, country: country.length === 2 ? country.toUpperCase() : null },
     page,
   );
   const batches = useClaimOutreachBatches();
@@ -142,6 +145,13 @@ export function ClaimOutreachPanel() {
             })}
           </p>
         )}
+        {outreach && (
+          <p>
+            {t('ownership.outreach.highLeft', 'High-quality listings left: {{count}}', {
+              count: outreach.high_rows ?? 0,
+            })}
+          </p>
+        )}
         {outreach?.pool_refreshed_at && (
           <p className="text-sm text-muted-foreground">
             {t('ownership.outreach.poolUpdated', 'Candidate list updated {{time}}.', {
@@ -199,6 +209,26 @@ export function ClaimOutreachPanel() {
       <ErrorLine error={resume.error} />
 
       <div className="flex flex-wrap items-end gap-4">
+        <label className="grid gap-2 text-sm">
+          {t('ownership.outreach.quality', 'Quality')}
+          <Select
+            value={tier ?? 'all'}
+            onValueChange={(value) => {
+              setTier(value === 'all' ? null : (value as OutreachTier));
+              setPage(0);
+              resetSelection();
+            }}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="high">{t('ownership.outreach.high', 'High quality')}</SelectItem>
+              <SelectItem value="normal">{t('ownership.outreach.normal', 'Other')}</SelectItem>
+              <SelectItem value="all">{t('ownership.outreach.all', 'All')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </label>
         <label className="grid gap-2 text-sm">
           {t('ownership.outreach.type', 'Type')}
           <Select
@@ -354,6 +384,7 @@ export function ClaimOutreachPanel() {
               <TableHead>{t('ownership.outreach.place', 'Place')}</TableHead>
               <TableHead>{t('ownership.outreach.email', 'Email')}</TableHead>
               <TableHead>{t('ownership.outreach.trust', 'Verification')}</TableHead>
+              <TableHead>{t('ownership.outreach.quality', 'Quality')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -392,6 +423,18 @@ export function ClaimOutreachPanel() {
                       ? t('ownership.outreach.instant', 'Instant')
                       : t('ownership.outreach.review', 'Review')}
                   </Badge>
+                </TableCell>
+                <TableCell>
+                  {row.tier === 'high' && (
+                    <Badge variant="mark-solid">
+                      {t('ownership.outreach.high', 'High quality')}
+                    </Badge>
+                  )}
+                  {row.quality != null && (
+                    <span className="block text-sm tabular-nums text-muted-foreground">
+                      {row.quality}
+                    </span>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

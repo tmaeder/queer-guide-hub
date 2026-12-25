@@ -1789,8 +1789,8 @@
       "datingDesc": "Attiva gli incontri e le funzioni intime, oppure lasciali disattivati.",
       "passkey": "Accesso sicuro",
       "passkeyDesc": "Configura una passkey per accedere più velocemente, senza password.",
-      "vibes": "Le tue vibe",
-      "vibesDesc": "Cosa cerchi, così la ricerca lo mostra per primo."
+      "interests": "I tuoi interessi",
+      "interestsDesc": "Ciò che ti piace, per suggerirti luoghi, eventi e persone giusti."
     },
     "profileBlurb": "Scegli il tuo nome utente e la tua immagine. Ti abbiamo suggerito un nome e un avatar da cui partire.",
     "passkeyFallback": "Imposta invece una password",
@@ -1811,8 +1811,6 @@
     "datingBlurb": "Disattivato di default. Attivalo per essere mostrato ad altri membri che l’hanno attivato; puoi disattivarlo quando vuoi.",
     "moreInSettings": "Altre domande sono nelle",
     "settingsLink": "Impostazioni",
-    "vibesTitle": "Cosa ti piace?",
-    "vibesBlurb": "Scegline qualcuna. Ricerca e consigli le mettono al primo posto. Si salva a ogni tocco.",
     "vibesMore": "Città e lingue sono nelle",
     "tierVisitor": "Visitatore",
     "tierVisitorTaglineProgress": "Inizi come Visitatore. Completa il profilo e contribuisci per diventare Esploratore, Residente e Guardiano.",
@@ -2847,7 +2845,7 @@
       "matchedHint": "Vi piacete a vicenda. Saluta.",
       "likeHint": "Metti like. Se ricambia, è un match e lo vedete entrambi tra i vostri match.",
       "message": "Messaggio",
-      "kinkList": "Lista kink",
+      "kinkList": "Navigatore kink",
       "kinkOwn": "Ogni categoria è visibile alle persone che hai scelto nella tua checklist.",
       "kinkShared": "Cosa {{name}} condivide con te.",
       "kinkNotShared": "{{name}} non ha condiviso la sua lista kink con te. Condividi la tua o chiedi di confrontarle: il confronto mostra solo ciò che piace a entrambi.",
@@ -4686,7 +4684,8 @@
       "filtersLabel": "Filtri membri",
       "signedOutEmptyTitle": "Accedi per vedere i membri",
       "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
-      "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo."
+      "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo.",
+      "interestFilterHint": "Membri che hanno scelto uno di questi e mostrano i propri interessi."
     },
     "friends": {
       "eyebrow": "Community",
@@ -5478,12 +5477,16 @@
         "hint": "Ritagliata sul tuo dispositivo, caricata come piccolo quadrato",
         "zoom": "Zoom",
         "save": "Salva foto",
-        "drag": "Trascina la foto per riposizionarla. Regola lo zoom o ruotala.",
+        "drag": "Trascina per spostare. Metti il viso nell'ovale. Le frecce spostano la foto.",
         "rotate": "Ruota",
         "reset": "Reimposta",
         "change": "Cambia foto",
         "editCurrent": "Modifica foto attuale",
-        "loadFailed": "Impossibile caricare la foto attuale. Riprova."
+        "loadFailed": "Impossibile caricare la foto attuale. Riprova.",
+        "zoomIn": "Ingrandisci",
+        "zoomOut": "Riduci",
+        "centerFace": "Centra sul viso",
+        "preview": "Anteprima della tua foto"
       },
       "create": {
         "style": "Stile",
@@ -7153,12 +7156,13 @@
     },
     "interests": {
       "title": "[IT] What are you into?",
-      "blurb": "[IT] Pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurb": "Scegline alcuni. Orientano i luoghi, gli eventi e le persone che ti suggeriamo.",
       "blurbSignedOut": "[IT] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
       "count": "[IT] {{count}} selected",
       "signIn": "Accedi per scegliere gli interessi",
       "limit": "{{count}} di {{max}} selezionati",
-      "atLimit": "Hai raggiunto il limite. Rimuovine uno per sceglierne un altro."
+      "atLimit": "Hai raggiunto il limite. Rimuovine uno per sceglierne un altro.",
+      "privateNote": "Solo tu li vedi. Adattano luoghi ed eventi e non compaiono mai sul tuo profilo né negli abbinamenti."
     },
     "friends": {
       "discover": "Trova persone"
@@ -10468,7 +10472,11 @@
       "complained": "Reclami",
       "poolUpdated": "Elenco dei candidati aggiornato {{time}}.",
       "poolHelp": "Si aggiorna ogni 6 ore; le schede già contattate o rivendicate escono subito.",
-      "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore."
+      "poolBuilding": "L’elenco dei candidati è in preparazione. Sarà pronto entro 6 ore.",
+      "quality": "Qualità",
+      "high": "Alta qualità",
+      "normal": "Altri",
+      "highLeft": "Schede di alta qualità rimaste: {{count}}"
     },
     "cruises": {
       "toggle": "Le nostre crociere",
@@ -10536,7 +10544,8 @@
       "quieter": "Più tranquillo",
       "culture": "Cultura",
       "active": "Attivo",
-      "outInTheWorld": "In giro per il mondo"
+      "outInTheWorld": "In giro per il mondo",
+      "scene": "La tua scena"
     }
   },
   "profileInterests": {
@@ -10546,5 +10555,21 @@
     "edit": "Modifica interessi",
     "sharedCount": "{{count}} in comune con te",
     "sharedLabel": "(in comune)"
+  },
+  "calls": {
+    "join": "Videochiamata",
+    "joinLive": "Partecipa · {{count}} in chiamata",
+    "title": "Videochiamata",
+    "loading": "Connessione…",
+    "expand": "Ingrandisci la chiamata",
+    "shrink": "Riduci la chiamata",
+    "error": "Impossibile avviare la chiamata. Riprova.",
+    "full": "Questa chiamata è piena (8 persone).",
+    "rateLimited": "Troppe chiamate avviate. Riprova tra qualche minuto.",
+    "incoming": "{{name}} ti sta chiamando",
+    "accept": "Partecipa",
+    "decline": "Rifiuta",
+    "endedNotice": "Videochiamata · {{minutes}} min",
+    "endedNoticeShort": "Videochiamata terminata"
   }
 }

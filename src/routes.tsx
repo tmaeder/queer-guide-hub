@@ -32,7 +32,6 @@ const EntityDetail = lazyRetry(() => import('./pages/EntityDetail'));
 const SpotDetail = lazyRetry(() => import('./pages/SpotDetail'));
 const Spots = lazyRetry(() => import('./pages/Spots'));
 const Guides = lazyRetry(() => import('./pages/Guides'));
-const KinkHub = lazyRetry(() => import('./pages/KinkHub'));
 const GuideDetail = lazyRetry(() => import('./pages/GuideDetail'));
 const ObservanceDetail = lazyRetry(() => import('./pages/ObservanceDetail'));
 const Observances = lazyRetry(() => import('./pages/Observances'));
@@ -760,7 +759,10 @@ export const AppRoutes = () => {
           <Route path="venues/leaderboard" element={<Navigate to="/me/progress" replace />} />
           <Route path="venues/passport" element={<Navigate to="/me/progress" replace />} />
           <Route path="guides" element={<Guides />} />
-          <Route path="kinks" element={<KinkHub />} />
+          <Route
+            path="kinks"
+            element={<LocalizedRedirect to="/tags/sex-relationships#kinks-features" />}
+          />
           <Route path="guides/:slug" element={<GuideDetail />} />
           <Route path="venues/guides" element={<LocalizedRedirect to="/guides?entity=venue" />} />
           <Route path="venues/guides/:slug" element={<SlugAliasRedirect toBase="guides" />} />

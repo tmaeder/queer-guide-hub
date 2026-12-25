@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 /**
  * The two DORMANT queue writers — `venue-accessibility-osm` (disabled and unscheduled)
- * and `venue-contact-enrich` (no registry row, no cron). Dormant is why they were done
+ * and `venue-contact-enrich` (no registry row, no cron — scheduled 2026-12 by 99991798056770). Dormant is why they were done
  * last; it is not a reason to leave them broken, because the defect fires the moment
  * either is switched on.
  *

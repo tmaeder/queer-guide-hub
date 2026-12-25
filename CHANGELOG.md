@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Batch geocoding
+- Fill missing locations from verified, licensed Overture address points with source attribution, dry-run reports, safety checks and scheduled queue processing.
+- Prioritize approved venues, then upcoming events; preserve existing coordinates and hold ambiguous matches for review.
+
 ### Profile photos
 - Serve watermarked profile-photo previews to authorized visitors and keep originals owner-only.
 
@@ -12,6 +16,9 @@ All notable changes to this project will be documented in this file.
 - Search glossary terms and aliases when tagging media. Glossary admins can open media filtered to the current tag.
 
 ### Safety-gated locations
+- Redact geocoding and coordinate-fix audit history; run automatic historical redaction only when a source becomes gated. Existing gated history uses reviewed bulk cleanup.
+- Accept city-centroid rounding at stored coordinate precision while retaining street and metadata privacy checks.
+- Redact precise gated locations from revision history when records change or historical cleanup runs; compute metadata scrubbing once per payload.
 - Store city-level locations on gated writes. Shield legacy precise locations from client reads and redact address columns from gated exports.
 
 ### Location import validation

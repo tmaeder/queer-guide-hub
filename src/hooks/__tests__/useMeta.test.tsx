@@ -25,6 +25,45 @@ describe('useMeta', () => {
     expect(document.title).toBe('About Queer Guide | Queer Guide');
   });
 
+  it('uses an absolute branded card on a noindex fallback and after unmount', () => {
+    const image = 'https://queer.guide/images/og-image.png';
+    const { unmount } = renderHook(() => useMeta({ title: 'Gated term', noIndex: true }), {
+      wrapper: w,
+    });
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      image,
+    );
+    expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      image,
+    );
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex,nofollow',
+    );
+    unmount();
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      image,
+    );
+    expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      image,
+    );
+  });
+
+  it.each([
+    ['/images/og-image.png', 'https://queer.guide/images/og-image.png'],
+    [
+      'https://img.queer.guide/tag-images/example.jpg',
+      'https://img.queer.guide/tag-images/example.jpg',
+    ],
+  ])('writes absolute card tags for %s', (ogImage, expected) => {
+    renderHook(() => useMeta({ ogImage }), { wrapper: w });
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      expected,
+    );
+    expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      expected,
+    );
+  });
+
   it('canonicalises a locale-prefixed path to the English URL', () => {
     renderHook(() => useMeta({ title: 'Berlin' }), {
       wrapper: ({ children }: { children: ReactNode }) => (

@@ -116,7 +116,7 @@ export default function Settings({ section: sectionProp }: { section?: SettingsS
           </p>
         </header>
 
-        <div className="grid gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[15rem_minmax(0,1fr)]">
           <nav
             aria-label={t('settings.sectionsLabel', 'Settings sections')}
             className={cn(

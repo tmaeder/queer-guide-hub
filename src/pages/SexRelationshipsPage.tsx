@@ -3,6 +3,7 @@ import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIn
 import { KNOWLEDGE_SECTION_PHOTOS } from '@/config/knowledgeEditorial';
 import { KnowledgeTopics } from '@/components/knowledge/KnowledgeTopics';
 import type { FormEvent } from 'react';
+import { KinkTermsDirectory } from '@/components/kink/KinkTermsDirectory';
 import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
 import { useTranslation } from 'react-i18next';
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
@@ -138,6 +139,14 @@ export default function SexRelationshipsPage() {
                 </a>
               </li>
             ))}
+            <li className="shrink-0">
+              <a
+                href="#kinks-features"
+                className="inline-flex min-h-11 items-center text-body text-track-ring no-underline hover:underline underline-offset-4"
+              >
+                {t('kinkHub.title', 'Kinks & features')}
+              </a>
+            </li>
           </ul>
         </nav>
 
@@ -193,6 +202,8 @@ export default function SexRelationshipsPage() {
             </section>
           ))}
         </div>
+
+        <KinkTermsDirectory id="kinks-features" />
 
         <section
           aria-labelledby="related-health-heading"

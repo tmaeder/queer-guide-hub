@@ -20,14 +20,11 @@ import { test, expect } from '@playwright/test';
 // and every negative is paired with a POSITIVE CONTROL — "does not say
 // index,follow" is vacuously true of a 404 or an empty body.
 
-const BOT_UA =
-  'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+const BOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
 /** `<meta name="robots" content="...">`, lower-cased, or '' when absent. */
 function robotsOf(html: string): string {
-  const m = html.match(
-    /<meta[^>]+name=["']robots["'][^>]*content=["']([^"']*)["']/i,
-  );
+  const m = html.match(/<meta[^>]+name=["']robots["'][^>]*content=["']([^"']*)["']/i);
   return m ? m[1].toLowerCase() : '';
 }
 
@@ -45,7 +42,9 @@ function robotsOf(html: string): string {
  * `human_reviewed=false`, so the gate governs all of those.
  */
 const GATED = [
-  'missionary', // plain base position
+  // 'missionary' left this list on 2026-12-04: the user-directed sensitive-
+  // visibility pass (actor admin:user-directed-sensitive-visibility-2026-12-04)
+  // made the plain base position an indexable article on purpose.
   'spit-roast', // group
   'squatting-cowboy', // renamed away from the source's "Asian Cowboy"
   'butterfly-position', // disambiguated from the Slang tag
@@ -96,9 +95,7 @@ test.describe('Positions did not hijack the tags it collides with', () => {
   // Butterfly is the readable case: it is a Slang tag (a flirty gay man), it is
   // NOT adult, and it stays indexable, so its prose is visible to this surface.
   // If the import had reused the bare name, this page would have moved.
-  test('/tags/butterfly is still the Slang sense, not the position', async ({
-    request,
-  }) => {
+  test('/tags/butterfly is still the Slang sense, not the position', async ({ request }) => {
     const res = await request.get('/tags/butterfly', {
       headers: { 'User-Agent': BOT_UA },
     });
@@ -106,17 +103,15 @@ test.describe('Positions did not hijack the tags it collides with', () => {
     const html = await res.text();
 
     // Positive fingerprint: the surviving Slang definition.
-    expect(
-      html,
-      '/tags/butterfly lost its own prose — it may have been overwritten',
-    ).toMatch(/flirt/i);
+    expect(html, '/tags/butterfly lost its own prose — it may have been overwritten').toMatch(
+      /flirt/i,
+    );
 
     // Negative: none of the position's vocabulary leaked onto it.
     for (const bad of [/kneels upright between/i, /legs wrapped around/i]) {
-      expect(
-        html,
-        `/tags/butterfly is publishing the POSITION sense (matched ${bad})`,
-      ).not.toMatch(bad);
+      expect(html, `/tags/butterfly is publishing the POSITION sense (matched ${bad})`).not.toMatch(
+        bad,
+      );
     }
   });
 });

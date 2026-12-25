@@ -17,6 +17,7 @@ import {
 import { publicPages } from '../api/v1/pages';
 import { homepageJsonLd } from './jsonLd';
 import { buildBodyHtml, buildNoscriptHtml } from './routeBody';
+import { resolveMeta } from './routeMeta';
 import { onRequest as apiMiddleware } from '../api/_middleware';
 import { onRequest as siteMiddleware } from '../_middleware';
 
@@ -102,6 +103,21 @@ describe('public content and discovery', () => {
       expect(pageMarkdown(PUBLIC_PAGES[slug])).toContain('# ' + page.title);
     },
   );
+  it('describes the updates hub consistently in raw HTML and the no-JavaScript fallback', () => {
+    const fallback = resolveMeta('/blog');
+    expect(fallback.title).toBe("What's new on Queer Guide | Product updates");
+    expect(fallback.description).toBe(
+      'See the latest Queer Guide releases, new features and improvements across the site.',
+    );
+    const raw = buildBodyHtml('/blog', fallback);
+    const noscript = buildNoscriptHtml('/blog');
+    for (const html of [raw, noscript]) {
+      expect(html).toContain("What's new on Queer Guide");
+      expect(html).toContain('Product updates, new features and improvements');
+      expect(html).toContain('href="/feedback"');
+      expect(html).not.toMatch(/Pitch us|Pitches welcome|Original essays/);
+    }
+  });
   it('links docs and machine-readable discovery from the homepage', () => {
     expect(pageRecord('home')?.links.map((link) => link.href)).toContain(
       'https://queer.guide/docs',

@@ -2,7 +2,8 @@ import { getServiceClient } from './supabase-client.ts'
 import { loadDeniedMarks, loadPlatformRules, logoMarkSha256 } from './platform-domain.ts'
 import { probeRealLogo } from './logo-enrichment.ts'
 import { mirrorLogoToR2 } from './logo-mirror.ts'
-import { canonicalLogoWebsite, facebookPageLogo, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, resolveQualityLogo } from './logo-quality.ts'
+import { blueskyAvatarLogo, canonicalLogoWebsite, facebookPageLogo, fetchLogoResource, genericLogoAsset, inspectLogoBytes, LOGO_QUALITY_VERSION, classifyLogoImage, resolveQualityLogo, socialAvatarAutomatic } from './logo-quality.ts'
+import { PERSON_MIN_SCORE, personScore } from './website-photo.ts'
 
 /** Where each table keeps its social profile links. */
 const SOCIAL_COLUMN: Record<string, string> = { venues: 'social_links', events: 'social_links', organizations: 'social' }
@@ -97,15 +98,29 @@ export async function processQualityLogoJobs(
           }
         }
         if (!resolution.candidate && !resolution.retry && SOCIAL_COLUMN[job.entity_table]) {
-          // No usable mark on the website (or no website): the page's own
-          // Facebook profile picture, always for review.
+          // No usable mark on the website (or no website): the profile picture
+          // of the row's own Facebook page, then Bluesky profile. Automatic only
+          // when the person detector ran and saw nobody; otherwise review.
           const column = SOCIAL_COLUMN[job.entity_table]
           const social = await db.from(job.entity_table).select(column).eq('id', job.entity_id).maybeSingle()
           if (social.error) throw new Error(`social: ${social.error.message}`)
           const links = (social.data as Record<string, unknown> | null)?.[column] as Record<string, unknown> | null
-          const fb = typeof links?.facebook === 'string' ? links.facebook : null
-          const picture = fb ? await facebookPageLogo(fb, denied) : null
-          if (picture) resolution = { ...resolution, candidate: picture, reason: 'facebook_page_picture_requires_review' }
+          const link = (k: string) => typeof links?.[k] === 'string' ? links[k] as string : null
+          const picture = await facebookPageLogo(link('facebook'), denied) ?? await blueskyAvatarLogo(link('bluesky'), denied)
+          if (picture) {
+            const platform = picture.source === 'bluesky_avatar' ? 'bluesky' : 'facebook'
+            const score = await personScore(picture.bytes)
+            const kind = score !== null && score < PERSON_MIN_SCORE ? await classifyLogoImage(picture.bytes, picture.contentType) : null
+            const automatic = socialAvatarAutomatic(score, PERSON_MIN_SCORE, kind)
+            resolution = {
+              ...resolution, candidate: { ...picture, automatic },
+              reason: automatic ? `social_avatar:${platform}`
+                : score === null ? `social_avatar_person_check_unavailable:${platform}`
+                : score >= PERSON_MIN_SCORE ? `social_avatar_shows_person:${platform}`
+                : kind === 'other' ? `social_avatar_not_a_logo:${platform}`
+                : `social_avatar_logo_check_unavailable:${platform}`,
+            }
+          }
         }
         const candidate = resolution.candidate
         let candidateUrl: string | null = null

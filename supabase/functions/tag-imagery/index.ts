@@ -65,7 +65,7 @@ import {
   type TagImageVerdict,
 } from '../_shared/tag-image-guard.ts'
 
-type Tier = 'p18' | 'commons' | 'stock'
+type Tier = 'p18' | 'commons' | 'stock' | 'curated'
 const TIERS: Tier[] = ['p18', 'commons', 'stock']
 
 const MAX_BYTES = 6_000_000
@@ -305,6 +305,136 @@ Deno.serve(async (req) => {
     )
   }
 
+  // ── Curated tier ──────────────────────────────────────────────────────────
+  // An operator names the exact Commons file for a tag after looking at it.
+  // It bypasses the work list's `seo_indexable` filter on purpose: the tags a
+  // reader meets in the interests & boundaries checklist are mostly not
+  // indexable, and the search tiers can never reach them. Every other guard
+  // still runs and every pick still QUEUES -- nothing here publishes.
+  if (body.tier === 'curated') {
+    const picks = Array.isArray(body.picks) ? body.picks.slice(0, 50) : []
+    const results: RowResult[] = []
+    let queued = 0
+    let refused = 0
+    let errors = 0
+    for (const pick of picks as Array<{
+      slug?: string
+      file?: string
+      alt?: string
+      source?: string
+      item_uuid?: string
+      author?: string
+      license_id?: string
+      image_base64?: string
+      content_type?: string
+    }>) {
+      const slug = String(pick.slug ?? '')
+      const file = String(pick.file ?? '')
+      const alt = String(pick.alt ?? '').trim()
+      const isEnvato = pick.source === 'envato'
+      if (!slug || alt.length < 8 || (isEnvato ? !pick.item_uuid || !pick.image_base64 || !pick.author : !file.startsWith('File:'))) {
+        results.push({ slug, tier: 'curated', decision: 'refused', why: 'bad_pick' })
+        refused++
+        continue
+      }
+      try {
+        const { data: tag } = await supabase
+          .from('unified_tags')
+          .select('id, slug, name, category, is_adult, is_sensitive, wikidata_id, enrichment_status')
+          .eq('slug', slug)
+          .eq('status', 'active')
+          .is('image_url', null)
+          .maybeSingle()
+        if (!tag) {
+          results.push({ slug, tier: 'curated', decision: 'skipped', why: 'not_active_or_has_image' })
+          continue
+        }
+        if (isEnvato) {
+          // Envato's licensed-download link expires in minutes, so the operator
+          // passes the licensed file's BYTES, not a URL. Mirrored first because
+          // the review row must point at our copy, never at Envato's.
+          const type = String(pick.content_type ?? 'image/jpeg').toLowerCase()
+          const bytes = Uint8Array.from(atob(String(pick.image_base64)), (ch) => ch.charCodeAt(0))
+          if (!ALLOWED_TYPES.has(type) || bytes.byteLength < 1000 || bytes.byteLength > MAX_BYTES) {
+            results.push({ slug, tier: 'curated', decision: 'refused', why: `bad_envato_file:${type}:${bytes.byteLength}` })
+            refused++
+            continue
+          }
+          const candidate: TagImageCandidate = {
+            url: 'https://pending-mirror.invalid/',
+            source: 'envato',
+            sourceRef: `envato:${pick.item_uuid}${pick.license_id ? `#license:${pick.license_id}` : ''}`,
+            text: alt,
+            license: 'Envato Elements License',
+            attribution: `${pick.author} / Envato Elements`,
+          }
+          const verdict = tagImageVerdict(tag as TagRow, candidate, [], true)
+          if (verdict.decision === 'refuse') {
+            results.push({ slug, tier: 'curated', decision: 'refused', why: verdict.why })
+            refused++
+            continue
+          }
+          if (dryRun) {
+            results.push({ slug, tier: 'curated', decision: 'queued', why: `dry_run:${verdict.why}` })
+            queued++
+            continue
+          }
+          const mirroredUrl = await mirrorImageToR2(bytes, type, 'tag-images')
+          if (!mirroredUrl) {
+            results.push({ slug, tier: 'curated', decision: 'error', why: 'mirror_failed' })
+            errors++
+            continue
+          }
+          candidate.url = mirroredUrl
+          const outcome = await mirrorAndQueue(
+            supabase, tag as TagRow, 'curated', candidate, verdict, results, alt,
+            { url: mirroredUrl, bytes: bytes.byteLength },
+          )
+          if (outcome === 'queued') queued++
+          else if (outcome === 'error') errors++
+          continue
+        }
+        const info = await commonsFileInfo(file)
+        if (!info) {
+          results.push({ slug, tier: 'curated', decision: 'error', why: 'commons_unreadable' })
+          errors++
+          continue
+        }
+        const candidate: TagImageCandidate = {
+          url: info.url,
+          source: 'wikimedia',
+          sourceRef: file,
+          text: info.description,
+          license: info.license,
+          attribution: info.attribution,
+          width: info.width,
+          height: info.height,
+        }
+        if ((await depictsNamedPerson(file)) === true) candidate.depictsNamedPerson = true
+        const verdict = tagImageVerdict(tag as TagRow, candidate, [], true)
+        if (verdict.decision === 'refuse') {
+          results.push({ slug, tier: 'curated', decision: 'refused', why: verdict.why, url: info.url })
+          refused++
+          continue
+        }
+        if (dryRun) {
+          results.push({ slug, tier: 'curated', decision: 'queued', why: `dry_run:${verdict.why}`, url: info.url })
+          queued++
+          continue
+        }
+        const outcome = await mirrorAndQueue(
+          supabase, tag as TagRow, 'curated', candidate, verdict, results, alt,
+        )
+        if (outcome === 'queued') queued++
+        else if (outcome === 'error') errors++
+      } catch (err) {
+        results.push({ slug, tier: 'curated', decision: 'error', why: String(err).slice(0, 160) })
+        errors++
+      }
+    }
+    return jsonResponse({ tier: 'curated', dry_run: dryRun, considered: picks.length, queued, refused, errors, results }, 200, req)
+  }
+
   // ── Work list ─────────────────────────────────────────────────────────────
   // Indexable, active, no image yet, highest usage first -- the pages a reader
   // actually meets. A tag whose enrichment_status records a terminal
@@ -498,101 +628,9 @@ Deno.serve(async (req) => {
         continue
       }
 
-      const mirrored = await mirror(candidate.url)
-      if (!mirrored) {
-        // Deliberately NOT a miss. A mirror failure is about transport, not
-        // about whether the tag has a picture, and stamping it would write the
-        // tag off for a reason that has nothing to do with it -- the mistake
-        // that stamped 6,498 venues `logo_fetched_at` while the token was dead.
-        results.push({
-          slug: tag.slug,
-          tier: requestedTier,
-          decision: 'error',
-          why: 'mirror_failed',
-          url: candidate.url,
-        })
-        errors++
-        continue
-      }
-
-      const alt = candidate.text.slice(0, 300) || `${tag.name}.`
-      const assetId = await registerAsset(
-        supabase,
-        {
-          url: mirrored.url,
-          source: candidate.source,
-          sourceRef: candidate.sourceRef,
-          license: candidate.license,
-          attribution: candidate.attribution,
-          alt,
-          width: candidate.width,
-          height: candidate.height,
-          bytes: mirrored.bytes,
-        },
-      )
-      if (!assetId) {
-        results.push({
-          slug: tag.slug,
-          tier: requestedTier,
-          decision: 'error',
-          why: 'asset_register_failed',
-          url: mirrored.url,
-        })
-        errors++
-        continue
-      }
-
-      // EVERY TIER QUEUES. The guard has no `publish` verdict since 2026-10-11,
-      // so there is no branch here and no call to `tag_image_apply` -- the
-      // approval path (`_apply_review_value`'s `tag_image` arm, 99991791617122)
-      // writes all six columns and claims the asset link when a human approves.
-      // `tag_image_apply` stays in the database unused rather than being dropped
-      // in the same change that stopped calling it.
-      const { error: qErr } = await supabase.from('entity_review_queue').insert({
-        entity_type: 'tag',
-        entity_id: tag.id,
-        field: 'image_url',
-        proposed_value: {
-          url: mirrored.url,
-          alt,
-          source: candidate.source,
-          license: candidate.license,
-          attribution: candidate.attribution,
-          explicit: verdict.explicit,
-          asset_id: assetId,
-          upstream: candidate.url,
-          source_ref: candidate.sourceRef,
-        },
-        // A flat 0.6, not a per-tier score. The tier-1 measurement is what
-        // retired auto-publish, so ranking P18 above a keyword hit would put
-        // the worst-performing tier at the top of a reviewer's queue.
-        confidence: 0.6,
-        model: `tag-imagery:${requestedTier}`,
-        status: 'open',
-      })
-      if (qErr) {
-        // 23505 against uq_erq_open means a proposal is already open for this
-        // tag -- a skip, not a failure. The database enforcing the invariant
-        // the pre-check could not see.
-        const skip = qErr.message.includes('duplicate key')
-        results.push({
-          slug: tag.slug,
-          tier: requestedTier,
-          decision: skip ? 'skipped' : 'error',
-          why: skip ? 'already_queued' : `queue_failed:${qErr.message.slice(0, 120)}`,
-          url: mirrored.url,
-        })
-        if (!skip) errors++
-        continue
-      }
-      results.push({
-        slug: tag.slug,
-        tier: requestedTier,
-        decision: 'queued',
-        why: verdict.why,
-        url: mirrored.url,
-      })
-      queued++
+      const outcome = await mirrorAndQueue(supabase, tag, requestedTier, candidate, verdict, results)
+      if (outcome === 'queued') queued++
+      else if (outcome === 'error') errors++
     } catch (err) {
       results.push({
         slug: tag.slug,
@@ -621,6 +659,115 @@ Deno.serve(async (req) => {
     results,
   }, 200, req)
 })
+
+/**
+ * Mirror a candidate to R2, register it, and open ONE review row. Shared by
+ * the search tiers and the curated tier so both write the identical proposal
+ * shape `_apply_review_value`'s `tag_image` arm reads.
+ */
+async function mirrorAndQueue(
+  supabase: SupabaseClient,
+  tag: TagRow,
+  tier: Tier,
+  candidate: TagImageCandidate,
+  verdict: Extract<TagImageVerdict, { decision: 'review' }>,
+  results: RowResult[],
+  altOverride?: string,
+  premirrored?: { url: string; bytes: number },
+): Promise<'queued' | 'skipped' | 'error'> {
+  const mirrored = premirrored ?? (await mirror(candidate.url))
+  if (!mirrored) {
+    // Deliberately NOT a miss. A mirror failure is about transport, not
+    // about whether the tag has a picture, and stamping it would write the
+    // tag off for a reason that has nothing to do with it -- the mistake
+    // that stamped 6,498 venues `logo_fetched_at` while the token was dead.
+    results.push({
+      slug: tag.slug,
+      tier,
+      decision: 'error',
+      why: 'mirror_failed',
+      url: candidate.url,
+    })
+    return 'error'
+  }
+
+  const alt = altOverride ?? (candidate.text.slice(0, 300) || `${tag.name}.`)
+  const assetId = await registerAsset(
+    supabase,
+    {
+      url: mirrored.url,
+      source: candidate.source,
+      sourceRef: candidate.sourceRef,
+      license: candidate.license,
+      attribution: candidate.attribution,
+      alt,
+      width: candidate.width,
+      height: candidate.height,
+      bytes: mirrored.bytes,
+    },
+  )
+  if (!assetId) {
+    results.push({
+      slug: tag.slug,
+      tier,
+      decision: 'error',
+      why: 'asset_register_failed',
+      url: mirrored.url,
+    })
+    return 'error'
+  }
+
+  // EVERY TIER QUEUES. The guard has no `publish` verdict since 2026-10-11,
+  // so there is no branch here and no call to `tag_image_apply` -- the
+  // approval path (`_apply_review_value`'s `tag_image` arm, 99991791617122)
+  // writes all six columns and claims the asset link when a human approves.
+  // `tag_image_apply` stays in the database unused rather than being dropped
+  // in the same change that stopped calling it.
+  const { error: qErr } = await supabase.from('entity_review_queue').insert({
+    entity_type: 'tag',
+    entity_id: tag.id,
+    field: 'image_url',
+    proposed_value: {
+      url: mirrored.url,
+      alt,
+      source: candidate.source,
+      license: candidate.license,
+      attribution: candidate.attribution,
+      explicit: verdict.explicit,
+      asset_id: assetId,
+      upstream: candidate.url,
+      source_ref: candidate.sourceRef,
+    },
+    // A flat 0.6, not a per-tier score. The tier-1 measurement is what
+    // retired auto-publish, so ranking P18 above a keyword hit would put
+    // the worst-performing tier at the top of a reviewer's queue.
+    confidence: 0.6,
+    model: `tag-imagery:${tier}`,
+    status: 'open',
+  })
+  if (qErr) {
+    // 23505 against uq_erq_open means a proposal is already open for this
+    // tag -- a skip, not a failure. The database enforcing the invariant
+    // the pre-check could not see.
+    const skip = qErr.message.includes('duplicate key')
+    results.push({
+      slug: tag.slug,
+      tier,
+      decision: skip ? 'skipped' : 'error',
+      why: skip ? 'already_queued' : `queue_failed:${qErr.message.slice(0, 120)}`,
+      url: mirrored.url,
+    })
+    return skip ? 'skipped' : 'error'
+  }
+  results.push({
+    slug: tag.slug,
+    tier,
+    decision: 'queued',
+    why: verdict.why,
+    url: mirrored.url,
+  })
+  return 'queued'
+}
 
 /**
  * Record a decision ABOUT THE TAG, and only that.

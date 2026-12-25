@@ -23,13 +23,13 @@ Deno.serve(async req => {
       if (!dryRun) {
         // Include pre-existing missing logos, while the database trigger captures
         // future writes. Existing jobs are not reset or repeatedly re-reviewed.
-        // A Facebook page link alone is enough: its profile picture is the
-        // fallback source when there is no website (always reviewed).
+        // A Facebook or Bluesky link alone is enough: its profile picture is the
+        // fallback source when there is no website (automatic only when no person).
         const social = t === 'organizations' ? 'social' : 'social_links'
         let missing = db.from(t).select('*').is('logo_url', null).is('logo_fetched_at', null)
         missing = t === 'marketplace_brands'
           ? missing.not('website', 'is', null)
-          : missing.or(`website.not.is.null,${social}->>facebook.not.is.null`)
+          : missing.or(`website.not.is.null,${social}->>facebook.not.is.null,${social}->>bluesky.not.is.null`)
         if (t === 'venues' || t === 'events') missing = missing.is('duplicate_of_id', null)
         const query = await missing.order('created_at').limit(perTable)
         if (query.error) throw new Error(query.error.message)

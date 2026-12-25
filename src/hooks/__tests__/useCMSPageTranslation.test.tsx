@@ -18,6 +18,10 @@ const rows: Record<string, unknown> = {
     title: "What's new",
     subtitle: 'EN sub',
     body_html: '<p>EN</p>',
+    meta_title: "What's new | Queer Guide",
+    meta_description: 'English authored description',
+    workflow_state: 'published',
+    visibility_level: 'public',
   },
   children: [{ id: 'c1', slug: 'post', title: 'EN post', excerpt: 'EN excerpt' }],
   cms_pages_translations: [
@@ -58,6 +62,8 @@ describe('useCMSPage translations', () => {
     await waitFor(() => expect(result.current.data).toBeTruthy());
     expect(result.current.data?.page?.title).toBe('Neuigkeiten');
     expect(result.current.data?.page?.body_html).toBe('<p>DE</p>');
+    expect(result.current.data?.page?.meta_title).toBe('Neuigkeiten');
+    expect(result.current.data?.page?.meta_description).toBe('DE sub');
     expect(result.current.data?.children[0].title).toBe('DE Beitrag');
     expect(result.current.data?.children[0].excerpt).toBe('DE Auszug');
   });
@@ -67,5 +73,46 @@ describe('useCMSPage translations', () => {
     const { result } = renderHook(() => useCMSPage('blog'), { wrapper });
     await waitFor(() => expect(result.current.data).toBeTruthy());
     expect(result.current.data?.page?.title).toBe("What's new");
+    expect(result.current.data?.page?.meta_title).toBe("What's new | Queer Guide");
+    expect(result.current.data?.page?.meta_description).toBe('English authored description');
   });
+
+  it.each([
+    ['blog_post', 'blog', 'public', '<p>DE post</p>', 'DE post title', 'DE post subtitle'],
+    ['blog_post', 'blog', 'public', null, 'EN post title', 'EN post description'],
+    ['blog_post', 'blog', 'members', '<p>DE post</p>', 'EN post title', 'EN post description'],
+    ['page', null, 'public', '<p>DE post</p>', 'EN post title', 'EN post description'],
+  ])(
+    'uses translated SEO only for a complete public changelog post (%s, %s, %s)',
+    async (pageType, parentSlug, visibility, body, expectedTitle, expectedDescription) => {
+      const originalPage = rows.cms_pages;
+      const originalTranslations = rows.cms_pages_translations;
+      lang.value = 'de';
+      rows.cms_pages = {
+        id: 'p1',
+        slug: 'post',
+        page_type: pageType,
+        parent_slug: parentSlug,
+        workflow_state: 'published',
+        visibility_level: visibility,
+        title: 'EN post',
+        subtitle: 'EN subtitle',
+        body_html: '<p>EN post</p>',
+        meta_title: 'EN post title',
+        meta_description: 'EN post description',
+      };
+      rows.cms_pages_translations = [
+        { page_id: 'p1', title: 'DE post title', subtitle: 'DE post subtitle', body_html: body },
+      ];
+      try {
+        const { result } = renderHook(() => useCMSPage('post'), { wrapper });
+        await waitFor(() => expect(result.current.data).toBeTruthy());
+        expect(result.current.data?.page?.meta_title).toBe(expectedTitle);
+        expect(result.current.data?.page?.meta_description).toBe(expectedDescription);
+      } finally {
+        rows.cms_pages = originalPage;
+        rows.cms_pages_translations = originalTranslations;
+      }
+    },
+  );
 });

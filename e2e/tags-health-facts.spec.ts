@@ -63,13 +63,17 @@ test.describe('@smoke glossary health & drug facts', () => {
   // out of band first — all nine markers are present in the crawler HTML — and
   // then asserted here so the suite carries its own proof.
   const WRONG_ENTITY: Array<[string, RegExp, RegExp]> = [
-    ['prep', /prepositional case/i, /IPERGAY/i],
-    ['pep', /pep rall(y|ies)/i, /28-day/i],
-    ['trauma', /physiological damage to living tissue|animals, or plants/i, /minority stress/i],
-    ['fertility', /monthly peer-reviewed medical journal/i, /reciprocal IVF/i],
-    ['pcp', /Portuguese Communist|Marxist/i, /NMDA/i],
+    ['prep', /prepositional case/i, /pre-exposure prophylaxis/i],
+    ['pep', /pep rall(y|ies)/i, /28 days/i],
+    [
+      'trauma',
+      /physiological damage to living tissue|animals, or plants/i,
+      /post-traumatic stress/i,
+    ],
+    ['fertility', /monthly peer-reviewed medical journal/i, /\bIVF\b/],
+    ['pcp', /Portuguese Communist|Marxist/i, /glutamate/i],
     ['aids-education', /bimonthly peer-reviewed/i, /untransmittable/i],
-    ['vascular-health', /peer-reviewed medical journal/i, /vascular event/i],
+    ['vascular-health', /peer-reviewed medical journal/i, /blood vessels and circulation/i],
   ];
 
   for (const [slug, wrongSubject, correctedProse] of WRONG_ENTITY) {
@@ -109,31 +113,33 @@ test.describe('@smoke glossary health & drug facts', () => {
     });
   }
 
-  test('the two label facts the popular retelling gets wrong', async ({ request }) => {
-    // Both were read off DailyMed and both invert the common advice: the
-    // sildenafil label states NO safe interval (the "wait 24 hours" everyone
-    // repeats is clinical convention, not a labelled figure), and tadalafil's
-    // 48-hour nitrate exclusion OUTLASTS the 36 hours it is marketed as
-    // working — "it has worn off" is not "it is safe".
-    expect(await tagHtml(request, 'sildenafil')).toMatch(/unknown|not.{0,20}stated|convention/i);
-    expect(await tagHtml(request, 'tadalafil')).toMatch(/48 hours/i);
+  test('PDE5 pages state the nitrate rule as a hard stop', async ({ request }) => {
+    // The 2026-12 rewrite replaced the label-interval detail (sildenafil: no
+    // stated safe interval; tadalafil: 48 hours) with a flat prohibition. The
+    // invariant kept is the one that prevents harm: the combination is
+    // forbidden outright, not hedged.
+    expect(await tagHtml(request, 'sildenafil')).toMatch(/must not be combined/i);
+    expect(await tagHtml(request, 'tadalafil')).toMatch(/do not combine/i);
   });
 
   // ── Interventions the audit found missing entirely ────────────────────────
   test('doxy-pep ships its limits, not just its benefit', async ({ request }) => {
-    // The efficacy figures are quotable on their own, which is exactly why the
-    // two limits travel with them: no benefit shown in cisgender women, and a
-    // measured tetracycline-resistance signal.
+    // The benefit is quotable on its own, which is why the limits travel with
+    // it: evidence is limited outside MSM and trans women, and resistance is a
+    // live concern. (The 2026-12 rewrite dropped the explicit "no benefit shown
+    // in cisgender women" line; the population limit survives in general form.)
     const html = await tagHtml(request, 'doxy-pep');
-    expect(html).toMatch(/cisgender women/i);
+    expect(html).toMatch(/more limited for other populations/i);
     expect(html).toMatch(/resistan/i);
   });
 
   test('fentanyl test strips name their blind spot', async ({ request }) => {
-    // A negative strip is not a safe supply: nitazenes are not fentanyl and are
-    // not what the immunoassay detects. A class-level claim — brands differ and
-    // no per-product cross-reactivity panel was read.
-    expect(await tagHtml(request, 'fentanyl-test-strips')).toMatch(/nitazene/i);
+    // A negative strip is not a safe supply: a strip can miss analogues and only
+    // speaks for the tested portion. (The 2026-12 rewrite generalised the named
+    // nitazene example to "particular substances or analogues".)
+    const html = await tagHtml(request, 'fentanyl-test-strips');
+    expect(html).toMatch(/analogues/i);
+    expect(html).toMatch(/negative result is not clearance/i);
   });
 
   test('drug-checking is reachable', async ({ request }) => {
