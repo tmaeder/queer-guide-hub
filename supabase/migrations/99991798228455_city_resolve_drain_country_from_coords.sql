@@ -408,7 +408,7 @@ begin
 end $oneshot$;
 
 do $verify$
-declare v_src text := pg_get_functiondef('public.run_city_resolve_drain(integer)'::regprocedure);
+declare v_src text := regexp_replace(pg_get_functiondef('public.run_city_resolve_drain(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
 begin
   if position('geo_country_at' in v_src) = 0 or position('match_kind = ''contains''' in v_src) = 0 then
     raise exception 'P1 failed: drain does not derive a country from contained coordinates';
@@ -423,7 +423,7 @@ begin
     raise exception 'P4 failed: drain does not link the requesting venue';
   end if;
   if position(E'min(updated_at)) / 3600)::int, 0)\n        FROM public.city_resolve_queue'
-              in pg_get_functiondef('public.pipeline_hygiene_stats()'::regprocedure)) = 0 then
+              in regexp_replace(pg_get_functiondef('public.pipeline_hygiene_stats()'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise notice 'P5: resolve queue age still keyed on created_at (anchor drifted)';
   end if;
   -- A created city must sit in its venue's country.
