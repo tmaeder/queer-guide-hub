@@ -27,13 +27,21 @@ describe(MIGRATION, () => {
 
   it('patches both mirror expressions exactly once and refuses otherwise', () => {
     expect(patch).toMatch(/<> 1 then\s+raise exception/);
-    expect(patch).toContain('execute replace(replace(v_src, v_from, v_to), v_from2, v_to2)');
+    expect(patch).toContain('execute replace(replace(replace(v_src, v_from, v_to), v_from2, v_to2), v_from3, v_to3)');
+    expect(patch).toContain("'order by festival_id, start_date desc, coalesce(end_date, start_date) desc, id) x'");
   });
 
   it('gives Market Days its festival page, VIP pass link and Halsted Street location', () => {
     expect(sql).toContain("website = 'https://northalsted.com/main-events/northalsted-market-days/'");
     expect(sql).toContain("coalesce(ticket_url, 'https://northalsted.com/main-events/market-days-vip-pass/')");
     expect(sql).toContain('latitude = 41.9437, longitude = -87.6494');
+  });
+
+  it('links the weekend parties but not the Furball rows with scrape-timestamp dates', () => {
+    expect(sql).toContain("'5074b039-9b18-4f26-af95-47a3fa1ef86d'");
+    expect(sql).toContain("'60af7f21-da2f-47e2-af90-34ac082ca562'");
+    expect(sql).not.toContain('e611f249-efde-402f-985b-e6d311f3ccbc');
+    expect(sql).not.toContain('eba23db7-c632-4103-be85-f070a4f3ce38');
   });
 
   it('postconditions raise', () => {

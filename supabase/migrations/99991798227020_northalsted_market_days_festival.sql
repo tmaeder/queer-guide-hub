@@ -22,6 +22,12 @@
 --    6–8 Aug (Fri–Sun, like 7–9 Aug 2026) is left as stored, not confirmed.
 --    Three past editions sat unlinked because the linker only attaches
 --    'active' events; they are attached here.
+--    Twelve Market Days weekend parties by other organizers (2011-2027) are
+--    linked too. Not linked: two "Furball Market Days Chicago" rows whose
+--    dates are scrape timestamps in February 2026, not the party.
+--    MEAT 2027 starts at the same instant as the 2027 edition, so the mirror
+--    now breaks a start tie by the longer event (then id): before, the brand
+--    could take a one-night party's end date.
 --    Ticket link: entry is through the gates; the paid product is the VIP pass
 --    (lounge, private bar, restrooms), sold each year from the same page,
 --    /main-events/market-days-vip-pass/ (2026: $35 single day to $120
@@ -49,12 +55,15 @@ declare
   v_to text := 'public.festival_edition_local_date(start_date, timezone) s,';
   v_from2 text := '(coalesce(end_date, start_date) at time zone coalesce(timezone, ''UTC''))::date e';
   v_to2 text := 'public.festival_edition_local_date(coalesce(end_date, start_date), timezone) e';
+  v_from3 text := 'order by festival_id, start_date desc) x';
+  v_to3 text := 'order by festival_id, start_date desc, coalesce(end_date, start_date) desc, id) x';
 begin
   if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1
-     or (length(v_src) - length(replace(v_src, v_from2, ''))) / length(v_from2) <> 1 then
+     or (length(v_src) - length(replace(v_src, v_from2, ''))) / length(v_from2) <> 1
+     or (length(v_src) - length(replace(v_src, v_from3, ''))) / length(v_from3) <> 1 then
     raise exception 'run_festival_brand_link: expected one date mirror expression of each kind';
   end if;
-  execute replace(replace(v_src, v_from, v_to), v_from2, v_to2);
+  execute replace(replace(replace(v_src, v_from, v_to), v_from2, v_to2), v_from3, v_to3);
 end $patch$;
 
 update public.festivals f
@@ -64,7 +73,7 @@ update public.festivals f
                public.festival_edition_local_date(coalesce(end_date, start_date), timezone) e
           from public.events
          where festival_id is not null and duplicate_of_id is null
-         order by festival_id, start_date desc) x
+         order by festival_id, start_date desc, coalesce(end_date, start_date) desc, id) x
  where f.id = x.festival_id
    and (f.start_date is distinct from x.s or f.end_date is distinct from x.e);
 
@@ -91,7 +100,20 @@ update public.events
    set festival_id = '268d3fac-dfc0-476d-a9d3-cf4eee52cb19', updated_at = now()
  where id in ('4842a263-96e0-440a-b538-aef0c9513a24',   -- Market Days, Aug 2024
               '30c141b2-c351-42c9-a197-13ec16f4c428',   -- Northalsted Market Days, Aug 2019
-              '5e23782b-a942-421f-8f3a-5b950580fb39')   -- Market Days, Aug 2015
+              '5e23782b-a942-421f-8f3a-5b950580fb39',   -- Market Days, Aug 2015
+              -- weekend parties of other organizers, listed under the festival
+              '3662f95d-2f87-4b98-88c1-4ddaed7dcdcd',   -- Moonlight Cruise, 2011
+              '7b65ec05-87c6-411c-ab06-651508197457',   -- REVOLUTION circuit party, 2011
+              'd14b8460-1a73-4593-a9f9-dbdd93c966af',   -- Chicago Spirit Brigade, 2012
+              '153dd9a2-b570-4791-a577-159e29a063e9',   -- Superstar Sunday, 2012
+              '112d9871-0273-4cf9-90f2-64f769d315bc',   -- Neverland Plastics Ball, 2013
+              'e5aa6c70-ce42-49fb-8afd-f3756ce30e85',   -- Yacht Party, 2013
+              '392e3335-ccb7-47bb-925b-e2d7d1667ac8',   -- FLEISCH XXL, 2025
+              '0d0cb6be-cf91-427b-adf6-dfe3ff27af59',   -- Brut, 2026
+              '6a145e24-267a-4648-b223-bf3de3c47623',   -- Charlie's After Hours, 2026
+              '9f8ce73d-9312-4720-917d-3ed63b9d45a2',   -- MEAT XXL, 2026
+              '60af7f21-da2f-47e2-af90-34ac082ca562',   -- Circuit Mom, 2026
+              '5074b039-9b18-4f26-af95-47a3fa1ef86d')   -- MEAT XXL, 2027
    and festival_id is null
    and duplicate_of_id is null;
 
