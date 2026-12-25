@@ -5,7 +5,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { normalizeVenueCategory } from '../_shared/venue-category.ts'
 import { cityLookupCandidates } from '../_shared/city-name-normalize.ts'
 import {
-  parseEvent, parseLocation, urlsFromSitemap,
+  parseEvent, parseLocation, urlsFromAgenda, urlsFromSitemap,
   type GbEvent, type GbVenue,
 } from '../_shared/gaybasel-parse.ts'
 
@@ -136,14 +136,38 @@ async function resolveCountriesByCity(
   return out
 }
 
-const eventAdapter: SourceAdapter = {
-  name: 'gaybasel',
-  entityType: 'event',
+const today = (plusYears: number) => {
+  const d = new Date()
+  d.setUTCFullYear(d.getUTCFullYear() + plusYears)
+  return d.toISOString().slice(0, 10)
+}
 
-  async fetch(config: AdapterConfig): Promise<RawItem[]> {
-    const { events } = urlsFromSitemap(await getText(SITEMAP))
-    const items: RawItem[] = []
-    for (const url of events.slice(0, config.batchSize)) {
+/**
+ * Event detail URLs from the agenda feed (`/events/all.json`) for [start, end],
+ * skipping `offset` and taking at most `limit`. The feed is date-ascending, so
+ * offset/limit is a stable slice for an archive backfill. The sitemap lists
+ * only the few events the homepage features (9 of 28 upcoming, measured
+ * 2026-12-25); the cron still unions it, which costs one request.
+ */
+async function eventUrls(o: { start: string; end: string; offset: number; limit: number; sitemap: boolean }): Promise<string[]> {
+  const urls = new Set<string>()
+  let next: string | null =
+    `https://www.gaybasel.org/events/all.json?start=${o.start}&end=${o.end}&location=0&limit=100&offset=${o.offset}`
+  while (next && urls.size < o.limit) {
+    const page = urlsFromAgenda(JSON.parse(await getText(next)))
+    if (!page.events.length) break
+    for (const u of page.events) if (urls.size < o.limit) urls.add(u)
+    next = page.next
+  }
+  if (o.sitemap) for (const u of urlsFromSitemap(await getText(SITEMAP)).events) urls.add(u)
+  return [...urls]
+}
+
+/** Detail pages, five at a time. */
+async function fetchEvents(urls: string[]): Promise<RawItem[]> {
+  const items: RawItem[] = []
+  for (let i = 0; i < urls.length; i += 5) {
+    await Promise.all(urls.slice(i, i + 5).map(async (url) => {
       try {
         const parsed = parseEvent(await getText(url), url)
         // null means the soft-404 shell, or a row commit would RAISE on.
@@ -151,8 +175,17 @@ const eventAdapter: SourceAdapter = {
       } catch (e) {
         console.warn(`source-gaybasel event ${url}: ${(e as Error).message}`)
       }
-    }
-    return items
+    }))
+  }
+  return items
+}
+
+const eventAdapter: SourceAdapter = {
+  name: 'gaybasel',
+  entityType: 'event',
+
+  async fetch(config: AdapterConfig): Promise<RawItem[]> {
+    return fetchEvents(await eventUrls({ start: today(0), end: today(2), offset: 0, limit: config.batchSize, sitemap: true }))
   },
 
   getSourceId: (raw) => String(raw.sourceId),
@@ -262,8 +295,19 @@ Deno.serve(withErrorReporting('source-gaybasel', async (req) => {
       nodeId: body.node_id,
     }
 
-    const rawEvents = await eventAdapter.fetch(config)
-    const rawVenues = await venueAdapter.fetch(config)
+    // Archive backfill: `events_start` (YYYY-MM-DD) selects an offset/limit
+    // slice of the agenda instead of the upcoming window; `skip_venues` leaves
+    // the 544 location pages to the weekly run.
+    const rawEvents = typeof body.events_start === 'string'
+      ? await fetchEvents(await eventUrls({
+        start: body.events_start,
+        end: typeof body.events_end === 'string' ? body.events_end : today(2),
+        offset: Math.max(0, Number(body.events_offset) || 0),
+        limit: Math.min(200, Math.max(1, Number(body.events_limit) || 100)),
+        sitemap: false,
+      }))
+      : await eventAdapter.fetch(config)
+    const rawVenues = body.skip_venues === true ? [] : await venueAdapter.fetch(config)
 
     // One lookup for the whole batch (~30 distinct cities), then stamped onto
     // each parsed venue so the synchronous normalize() can read it.
