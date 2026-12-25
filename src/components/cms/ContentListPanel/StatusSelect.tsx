@@ -8,7 +8,7 @@
  */
 import { useId } from 'react';
 import { AdminSelectionCheckbox } from '@/components/admin/primitives/AdminSelectionCheckbox';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { RowStatus } from './types';
 
 export function StatusSelect({
@@ -24,26 +24,28 @@ export function StatusSelect({
 }) {
   const descriptionId = useId();
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="relative inline-flex">
-          <AdminSelectionCheckbox
-            // The name stays "Select <title>"; the status is the description.
-            aria-label={`Select ${title}`}
-            aria-describedby={descriptionId}
-            checked={checked}
-            onCheckedChange={onToggle}
-            className="rounded-full"
-          />
-          <span id={descriptionId} className="sr-only">
-            {status.label}
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="relative inline-flex">
+            <AdminSelectionCheckbox
+              // The name stays "Select <title>"; the status is the description.
+              aria-label={`Select ${title}`}
+              aria-describedby={descriptionId}
+              checked={checked}
+              onCheckedChange={onToggle}
+              className="rounded-full"
+            />
+            <span id={descriptionId} className="sr-only">
+              {status.label}
+            </span>
+            {!checked && (
+              <span aria-hidden="true" className="status-mark" data-status-tone={status.tone} />
+            )}
           </span>
-          {!checked && (
-            <span aria-hidden="true" className="status-mark" data-status-tone={status.tone} />
-          )}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="right">{status.label}</TooltipContent>
-    </Tooltip>
+        </TooltipTrigger>
+        <TooltipContent side="right">{status.label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
