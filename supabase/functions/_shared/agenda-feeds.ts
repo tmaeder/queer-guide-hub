@@ -67,9 +67,11 @@ export interface AgendaFeedConfig {
    * JSON-LD Event or Place.
    */
   link_pattern?: string
-  /** jsonld_links: query parameter for listing pages 2..n (e.g. "page"). */
+  /** jsonld_links, jsonld_itemlist: query parameter for listing pages 2..n (e.g. "page"). */
   page_param?: string
-  /** jsonld_links: listing pages to walk at most (default 10). */
+  /** Number of the FIRST page in page_param's scheme (Drupal: 0). Default 1. */
+  page_base?: number
+  /** jsonld_links (default 10), jsonld_itemlist (default 5): listing pages to walk at most. */
   max_list_pages?: number
   /**
    * jsonld_links: also read Events published in the listing page's own JSON-LD
@@ -460,7 +462,7 @@ export function parseVisitBerlin(html: string, feed: AgendaFeed): AgendaEvent[] 
  * words like rainbow/Regenbogen (children's events) or vogue.
  */
 export const QUEER_TERMS =
-  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|two-?spirit\w*|butch|transidentit\w*|coming[- ]out|ballroom|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*)\b/i
+  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|two-?spirit\w*|butch|transidentit\w*|coming[- ]out|ballroom|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*|bi\+)(?!\w)/i
 
 export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description'>): boolean {
   return QUEER_TERMS.test(`${e.title} \n ${e.description ?? ''}`)

@@ -247,7 +247,17 @@ async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
 
 async function fetchJsonLdItemList(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const listing = await getText(feed.url, 'text/html', true)
-  const urls = itemListUrls(listing, feed.url).slice(0, feed.config.max_pages ?? 150)
+  const found = itemListUrls(listing, feed.url)
+  // A paginated search (Eventbrite ?page=2): walk until a page adds no new link.
+  if (feed.config.page_param) {
+    for (let n = 2; n <= (feed.config.max_list_pages ?? 5); n++) {
+      const more = itemListUrls(await getText(listingPageUrl(feed.url, feed.config.page_param, n, feed.config.page_base), 'text/html', true).catch(() => ''), feed.url)
+        .filter((u) => !found.includes(u))
+      if (!more.length) break
+      found.push(...more)
+    }
+  }
+  const urls = found.slice(0, feed.config.max_pages ?? 150)
   const notBefore = new Date(Date.now() - 86_400_000)
   // No ItemList: the listing page carries the events itself.
   if (!urls.length) return extractJsonLdEvents(listing, feed.url, notBefore).map((e) => jsonLdToAgenda(e, feed))

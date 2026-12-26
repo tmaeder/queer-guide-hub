@@ -413,3 +413,10 @@ Deno.test('ics: an end at 00:00 on the start date means midnight after', () => {
   const a = icsToAgenda(parseIcs(ics).events[0], feed('ics', { timezone: 'Europe/Vienna' }))
   assertEquals([a.start, a.end], ['2026-12-30T20:00:00.000Z', '2026-12-30T23:00:00.000Z'])
 })
+
+Deno.test('isQueerEvent: Bi+ counts; a word merely starting with bi does not', () => {
+  const ev = (title: string) => ({ id: 'x', title, start: '2027-01-06T18:00:00Z', url: 'https://e/', origin: 'jsonld' })
+  assert(isQueerEvent(ev('International Bi+ Meet Up')))
+  assert(!isQueerEvent(ev('Bingo Night')))
+  assert(!isQueerEvent(ev('Big Bike Tour')))
+})
