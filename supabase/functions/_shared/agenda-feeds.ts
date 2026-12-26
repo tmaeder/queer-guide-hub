@@ -696,14 +696,19 @@ export function jsonLdToAgenda(e: JsonLdEvent, feed: AgendaFeed): AgendaEvent {
     d.setUTCDate(d.getUTCDate() + 1)
     end = d.toISOString().slice(0, 10) + end.slice(10)
   }
-  const wall = (v: string) => (NAIVE_TIME.test(v) ? localToIso(v, tz) ?? v : v)
+  // A worldwide list with no offsets (PinkUk): one feed zone cannot be right
+  // for all of it, so date_only keeps the date and drops the clock.
+  const wall = (v: string) => feed.config.date_only ? v.slice(0, 10) : (NAIVE_TIME.test(v) ? localToIso(v, tz) ?? v : v)
+  // PinkUk publishes "/events//events/<path>": an empty segment followed by a
+  // repeat of the one before it. Collapse it, or every link is a 404.
+  const url = e.url.replace(/\/([^/]+)\/\/\1\//, '/$1/')
   return {
-    id: `url-${e.url}`,
+    id: `url-${url}`,
     title: e.title,
     start: wall(e.start),
     end: end ? wall(end) : undefined,
     description: e.description ?? undefined,
-    url: e.url,
+    url,
     image: e.image ?? undefined,
     venueName: e.venueName && e.venueName !== e.city ? e.venueName : undefined,
     address: e.street ?? undefined,

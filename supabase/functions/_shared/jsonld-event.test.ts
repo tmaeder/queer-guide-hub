@@ -72,3 +72,13 @@ Deno.test('ScreeningEvent without a name takes the presented film', () => {
   assertEquals(e.image, 'https://k.ch/i.jpg')
   assertEquals(e.venueName, 'Riffraff Kino/Bar')
 })
+
+Deno.test('template placeholders: "null" strings and a bare-origin image are absent', () => {
+  const html = `<script type="application/ld+json">{"@type":"Event","name":"Kenora Pride 2028","startDate":"2028-06-24T12:00",
+    "url":"https://pinkuk.com/events/x","image":"https://pinkuk.com",
+    "location":{"@type":"Place","name":"The Muse","address":{"addressLocality":"Kenora","postalCode":"null","addressCountry":"CA"}}}</script>`
+  const [e] = extractJsonLdEvents(html, 'https://pinkuk.com/')
+  assertEquals(e.image, null)
+  assertEquals(e.postal, null)
+  assertEquals(e.city, 'Kenora')
+})

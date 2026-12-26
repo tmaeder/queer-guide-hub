@@ -2,7 +2,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin, icsToAgenda,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin, icsToAgenda, jsonLdToAgenda,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { parseIcs } from './ics-parse.ts'
@@ -419,4 +419,14 @@ Deno.test('isQueerEvent: Bi+ counts; a word merely starting with bi does not', (
   assert(isQueerEvent(ev('International Bi+ Meet Up')))
   assert(!isQueerEvent(ev('Bingo Night')))
   assert(!isQueerEvent(ev('Big Bike Tour')))
+})
+
+Deno.test('jsonLdToAgenda: date_only keeps dates; a doubled path segment collapses', () => {
+  const e = { title: 'Vanlife Pride 2027', start: '2027-01-07T12:00', end: '2027-01-10T20:00', description: null,
+    url: 'https://pinkuk.com/events//events/north-america/usa/arizona/quartzsite/vanlife-pride-2027', image: null,
+    venueName: 'Quartzsite', street: null, city: 'Quartzsite', region: null, postal: null, country: 'US', lat: null, lng: null }
+  const a = jsonLdToAgenda(e as never, feed('jsonld_itemlist', { date_only: true }))
+  assertEquals([a.start, a.end], ['2027-01-07', '2027-01-10'])
+  assertEquals(a.url, 'https://pinkuk.com/events/north-america/usa/arizona/quartzsite/vanlife-pride-2027')
+  assertEquals(jsonLdToAgenda({ ...e, url: 'https://x.org/a/b/c' } as never, feed('jsonld_itemlist')).url, 'https://x.org/a/b/c')
 })

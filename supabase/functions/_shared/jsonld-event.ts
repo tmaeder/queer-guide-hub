@@ -35,7 +35,8 @@ type Obj = Record<string, unknown>
 const str = (v: unknown): string | null => {
   if (typeof v !== 'string') return null
   const s = decodeEntities(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  return s || null
+  // Templates that print an empty field as the word (PinkUk's postalCode "null").
+  return s && !/^(null|undefined)$/i.test(s) ? s : null
 }
 const num = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN
@@ -52,6 +53,12 @@ export function normaliseIsoDate(v: unknown): string | null {
   if (typeof v !== 'string') return null
   const s = v.trim().replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
   return Number.isNaN(Date.parse(s)) ? null : s
+}
+
+/** An image URL; a bare origin ("https://pinkuk.com") is a template's empty value, not an image. */
+function imageUrl(v: unknown): string | null {
+  const u = firstUrl(v)
+  try { return u && new URL(u).pathname.length > 1 ? u : null } catch { return null }
 }
 
 function firstUrl(v: unknown): string | null {
@@ -137,7 +144,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
         end: normaliseIsoDate(o.endDate),
         description: str(o.description),
         url,
-        image: firstUrl(o.image) ?? (work && typeof work === 'object' ? firstUrl(work.image) : null),
+        image: imageUrl(o.image) ?? (work && typeof work === 'object' ? imageUrl(work.image) : null),
         ...(str(o.eventStatus) ? { status: str(o.eventStatus) } : {}),
         ...place(o.location),
       })
