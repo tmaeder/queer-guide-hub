@@ -7181,6 +7181,61 @@ console.log('Email event dead-letter queue')
   }
 }
 
+// Review worklist (99991798304832). It stopped for two days in December 2026 while every page
+// still loaded: finished cases stayed listed and no new case appeared.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/get_admin_review_sync_status`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ get_admin_review_sync_status missing — migration 99991798304832 not applied yet')
+  } else if (!res.ok) {
+    console.error(`✗ get_admin_review_sync_status → HTTP ${res.status} — review list sync was not measured`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.state === 'current' || s.state === 'catching_up') {
+      console.log(`✓ review list sync ${s.state} (${s.source_cases} source cases, ${s.pending_cases} waiting)`)
+    } else {
+      console.error(`✗ review list sync is ${s.state ?? 'unknown'}${s.auto_paused ? ' (auto-paused after failures)' : ''}; last run ${s.last_run_at ?? 'never'}`)
+      FAILED = true
+    }
+  }
+}
+
+// Facts that go wrong without an error: a corrected value overwritten by a job, and an event whose
+// own source now gives another date. Counts are advisory, a person decides which side is right.
+for (const [fn, checked, count, label] of [
+  ['human_value_regressions', 'changes_checked', 'regressions', 'corrected value(s) overwritten by an automatic job'],
+  ['event_source_date_conflicts', 'events_checked', 'conflicts', 'upcoming event(s) whose source gives another date'],
+]) {
+  const res = await fetch(`${BASE}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!res.ok) {
+    console.warn(`⚠ ${fn} → HTTP ${res.status} — not measured this run`)
+    continue
+  }
+  const s = (await res.json()) ?? {}
+  if (s.probe_ok !== true || !Number(s[checked])) {
+    console.error(`✗ ${fn} checked ${s[checked] ?? 'no'} rows — it is measuring nothing, not passing`)
+    FAILED = true
+  } else if (Number(s[count]) > 0) {
+    console.warn(`⚠ ${s[count]} ${label} (of ${s[checked]} checked)`)
+    for (const x of (s.examples ?? []).slice(0, 10)) {
+      console.warn(x.field
+        ? `    ${x.source_table}/${x.source_id} ${x.field}: ${JSON.stringify(x.human_value)} → ${JSON.stringify(x.machine_value)}`
+        : `    ${x.title} [${x.data_source}]: ours ${x.start_date}, source ${x.source_date} ${x.source_url ?? ''}`)
+    }
+  } else {
+    console.log(`✓ 0 ${label} (${s[checked]} checked)`)
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)

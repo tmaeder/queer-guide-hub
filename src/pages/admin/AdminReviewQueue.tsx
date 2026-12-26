@@ -29,6 +29,8 @@ import { ReviewCaseDetail } from '@/components/admin/review-workspace/ReviewCase
 import { ProposalGroupDetail } from '@/components/admin/review-workspace/ProposalGroupDetail';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
 import { ReviewAutomationPanel } from '@/components/admin/review-workspace/ReviewAutomationPanel';
+import { ReviewSyncNotice } from '@/components/admin/review-workspace/ReviewSyncNotice';
+import { VenueBundleQueue } from '@/components/admin/review-workspace/VenueBundleQueue';
 import { JevReviewStatus } from '@/components/admin/review-workspace/JevReviewStatus';
 import {
   MERGE_REVIEW_SOURCES,
@@ -128,7 +130,8 @@ function StandardReviewQueue() {
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
   const [cohort, setCohort] = useState<ReviewItem[]>([]);
   const cohortNotes = '';
-  const view = params.get('view') === 'automation' ? 'automation' : 'review';
+  const viewRaw = params.get('view');
+  const view = viewRaw === 'automation' || viewRaw === 'places' ? viewRaw : 'review';
   const family = params.get('family');
   const queue = params.get('queue');
   const scopeRaw = params.get('scope');
@@ -412,6 +415,7 @@ function StandardReviewQueue() {
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],
+              ['places', 'By venue'],
               ['automation', 'Automation'],
             ] as const
           ).map(([key, label]) => (
@@ -445,27 +449,30 @@ function StandardReviewQueue() {
           >
             <Keyboard size={17} />
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              if (view === 'automation') void machine.refetch();
-              else void query.refetch();
-            }}
-            disabled={refreshing || busy}
-            aria-label="Refresh review queue"
-            aria-busy={refreshing}
-          >
-            {refreshing ? (
-              <TrackLoader size={16} label="Refreshing review queue" />
-            ) : (
-              <RefreshCw size={16} aria-hidden="true" />
-            )}
-          </Button>
+          {view !== 'places' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (view === 'automation') void machine.refetch();
+                else void query.refetch();
+              }}
+              disabled={refreshing || busy}
+              aria-label="Refresh review queue"
+              aria-busy={refreshing}
+            >
+              {refreshing ? (
+                <TrackLoader size={16} label="Refreshing review queue" />
+              ) : (
+                <RefreshCw size={16} aria-hidden="true" />
+              )}
+            </Button>
+          )}
         </div>
       </header>
       {view === 'review' && !detailOpen && (
         <div className="shrink-0 px-4 md:px-6">
+          <ReviewSyncNotice />
           <JevReviewStatus
             alertOnly
             inspectionDisabled={busy}
@@ -488,6 +495,8 @@ function StandardReviewQueue() {
             })
           }
         />
+      ) : view === 'places' ? (
+        <VenueBundleQueue />
       ) : (
         <>
           <div

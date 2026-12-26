@@ -52,6 +52,7 @@ import {
   guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun, parseVisitBerlin,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
+import { flagSeriesAnomalies } from '../_shared/series-anomaly.ts'
 import { knownSourceAnomaly } from './known-source-anomalies.ts'
 
 const UA = 'Mozilla/5.0 (compatible; QueerGuideBot/1.0; +https://queer.guide)'
@@ -600,6 +601,9 @@ async function stageBulk(
       normalized_data: normalized,
       job_id: '00000000-0000-0000-0000-000000000000',
     })
+  }
+  if (entityType === 'event') {
+    flagSeriesAnomalies(adapter.name, [...rows.values()].map((r) => r.normalized_data as NormalizedItem))
   }
   const ids = [...rows.keys()]
   const existing = new Map<string, { id: string; normalized_data: unknown; disposition: string }>()
