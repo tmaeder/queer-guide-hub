@@ -2,7 +2,7 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
@@ -370,4 +370,24 @@ Deno.test('squarespace: default New York pin is not a location; times round to t
   assertEquals(out[0].lng, undefined)
   assertEquals(out[0].start, '2026-05-22T21:00:00.000Z')
   assertEquals(out[0].end, '2026-05-23T05:00:00.000Z')
+})
+
+Deno.test('visitberlin: cards parse to their next date; ads and exhibitions skipped', async () => {
+  const html = await Deno.readTextFile(new URL('./__fixtures__/visitberlin-listing.html', import.meta.url))
+  const f: AgendaFeed = { ...feed('visitberlin', { default_city: 'Berlin', default_country: 'DE', timezone: 'Europe/Berlin' }), url: 'https://www.visitberlin.de/de/events-lgbti-berlin' }
+  const out = parseVisitBerlin(html, f)
+  assertEquals(out.map((e) => e.title).sort(), ['Berlin Uncensored: A History of Sex & Freedom', 'Gayhane'])
+  const g = out.find((e) => e.title === 'Gayhane')!
+  assertEquals(g.start, '2026-12-26T21:00:00.000Z')
+  assertEquals(g.venueName, 'SO36')
+  assertEquals(g.url, 'https://www.visitberlin.de/de/event/gayhane')
+  const tour = out.find((e) => e.title.startsWith('Berlin Uncensored'))!
+  assertEquals([tour.start, tour.end], ['2026-12-26T10:30:00.000Z', '2026-12-26T14:00:00.000Z'])
+})
+
+Deno.test('listingPageUrl: zero-based pager', () => {
+  const u = 'https://www.visitberlin.de/de/events-lgbti-berlin'
+  assertEquals(listingPageUrl(u, 'page', 1, 0), u)
+  assertEquals(listingPageUrl(u, 'page', 2, 0), `${u}?page=1`)
+  assertEquals(listingPageUrl(u, 'page', 2), `${u}?page=2`)
 })

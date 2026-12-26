@@ -49,7 +49,7 @@ import {
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
-  guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun,
+  guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun, parseVisitBerlin,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 
@@ -139,6 +139,18 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
     }
   }
   return { events, venues: [...venues.values()] }
+}
+
+/** visitBerlin's Drupal listing: pages ?page=0.. until one adds no new card. */
+async function fetchVisitBerlin(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const seen = new Map<string, AgendaEvent>()
+  for (let n = 1; n <= (feed.config.max_list_pages ?? 6); n++) {
+    const html = await getText(listingPageUrl(feed.url, 'page', n, 0), 'text/html', true)
+    const before = seen.size
+    for (const e of parseVisitBerlin(html, feed)) seen.set(e.id, e)
+    if (seen.size === before) break
+  }
+  return [...seen.values()]
 }
 
 /**
@@ -425,6 +437,7 @@ async function runFeed(
     case 'ics': events = await fetchIcs(feed); break
     case 'sociablekit': events = await fetchSociableKit(feed); break
     case 'guidle': events = await fetchGuidle(feed); break
+    case 'visitberlin': events = await fetchVisitBerlin(feed); break
     case 'opendatasoft': events = await fetchOds(feed); break
     case 'jsonld_itemlist': events = await fetchJsonLdItemList(feed); break
     case 'jsonld_links': {

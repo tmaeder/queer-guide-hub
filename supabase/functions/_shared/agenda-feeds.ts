@@ -39,7 +39,7 @@ import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
 import type { JsonLdEvent, JsonLdPlace } from './jsonld-event.ts'
 import { decodeEntities } from './html-entities.ts'
 
-export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit' | 'guidle' | 'opendatasoft'
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit' | 'guidle' | 'opendatasoft' | 'visitberlin'
 
 export interface AgendaFeedConfig {
   /** ISO-2 country used only when an event carries no country of its own. */
@@ -396,6 +396,51 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
   return out
 }
 
+// ------------------------------------------------------------ visitBerlin
+
+/** Card categories that are not events of the listing: paid ads, and exhibitions,
+ * which the listing shows under today's date every day. */
+const VISITBERLIN_SKIP = /^(Anzeige|Ausstellungen)$/
+
+/**
+ * One page of visitBerlin's Drupal event listing (`/de/events-lgbti-berlin`).
+ * Each `teaser-tile--event` card carries its category tag, title, teaser, the
+ * next occurrence as an ISO `datetime` with offset, and the venue name. The
+ * detail pages' JSON-LD collapses a recurring event into one first-to-last
+ * span, so the card's own next date is the one taken.
+ */
+export function parseVisitBerlin(html: string, feed: AgendaFeed): AgendaEvent[] {
+  const base = new URL(feed.url).origin
+  const out: AgendaEvent[] = []
+  for (const m of html.matchAll(/<article[^>]*teaser-tile--event[^>]*>([\s\S]*?)<\/article>/g)) {
+    const a = m[1]
+    const tag = cleanText(/teaser-tile__tag[^>]*>([\s\S]*?)<\/div>/.exec(a)?.[1])
+    if (tag && VISITBERLIN_SKIP.test(tag)) continue
+    const title = cleanText(/heading-highlight__inner">([\s\S]*?)<\/span>/.exec(a)?.[1])
+    const span = /teaser-tile__timespan">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/.exec(a)?.[1] ?? ''
+    const times = [...span.matchAll(/datetime="([^"]+)"/g)].map((t) => t[1])
+    const start = times[0] ?? /teaser-tile__duration">\s*<time[^>]*datetime="([^"]+)"/.exec(a)?.[1]
+    const href = /teaser-tile__link"[^>]*href="([^"]+)"/.exec(a)?.[1]
+    if (!title || !start || !href || Number.isNaN(Date.parse(start))) continue
+    const end = times[1] && Date.parse(times[1]) > Date.parse(start) ? times[1] : undefined
+    out.push({
+      id: `visitberlin-${href.replace(/^.*\/event\//, '')}-${start.slice(0, 10)}`,
+      title,
+      start: new Date(start).toISOString(),
+      end: end ? new Date(end).toISOString() : undefined,
+      description: cleanText(/teaser-tile__description">([\s\S]*?)<\/div>/.exec(a)?.[1]),
+      url: httpUrl(href, base) ?? feed.url,
+      venueName: cleanText(/teaser-tile__location">\s*<span class="address">([\s\S]*?)<\/span>/.exec(a)?.[1]),
+      city: feed.config.default_city,
+      country: feed.config.default_country,
+      timezone: feed.config.timezone,
+      categories: tag ? [tag] : [],
+      origin: 'visitberlin',
+    })
+  }
+  return out
+}
+
 // ------------------------------------------------------------ queer filter
 
 /**
@@ -716,9 +761,10 @@ export function chunkByEncodedLength(values: string[], maxCount: number, maxChar
 }
 
 /** Listing page n (1-based) of a paginated listing; page 1 is the feed URL itself. */
-export function listingPageUrl(feedUrl: string, param: string, n: number): string {
+/** Listing page n (1-based) under a `param` pager whose first page is numbered `base` (Drupal: 0). */
+export function listingPageUrl(feedUrl: string, param: string, n: number, base = 1): string {
   const u = new URL(feedUrl)
-  if (n > 1) u.searchParams.set(param, String(n))
+  if (n > 1) u.searchParams.set(param, String(n - 1 + base))
   return u.href
 }
 
