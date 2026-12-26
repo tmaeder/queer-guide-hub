@@ -436,16 +436,8 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
     description:
       'Queer city guides with rights and safety context, venues, events, neighborhoods and local history for cities worldwide.',
   },
-  '/organizations': {
-    title: 'LGBTQ+ Organizations and Support Groups',
-    description:
-      'A directory of LGBTQ+ support organizations, advocacy groups, publishers and sellers, searchable by role and country.',
-  },
-  '/spots': {
-    title: 'Queer Places and Organizations | Queer Guide',
-    description:
-      'Queer places and organizations in one directory: bars, saunas, community centres, support groups, advocacy and shops.',
-  },
+  '/organizations': HUB_META['/organizations'],
+  '/spots': HUB_META['/spots'],
   '/culture': {
     title: 'Queer Symbols and Their History | Queer Guide',
     description:

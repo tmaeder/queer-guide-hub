@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CardHoverEffect } from '@/components/effects/CardHoverEffect';
 import { useMeta } from '@/hooks/useMeta';
+import { HUB_META } from '@/lib/seoMeta';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { useSpotsList, SPOTS_PAGE_SIZE, type SpotListItem } from '@/hooks/useSpotsList';
@@ -78,9 +79,7 @@ export default function Spots() {
   const setPage = (next: number) => setPaging({ key: filterKey, page: next });
 
   useMeta({
-    title: 'Spots',
-    description:
-      'Queer places and organizations in one directory: bars, saunas, community centres, support groups, advocacy and shops.',
+    ...HUB_META['/spots'],
     canonicalPath: '/spots',
   });
   useBreadcrumbs([{ label: 'Spots' }]);

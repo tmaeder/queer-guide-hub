@@ -19,6 +19,7 @@ import { OrganizationCard } from '@/components/organizations/OrganizationCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useMeta } from '@/hooks/useMeta';
+import { HUB_META } from '@/lib/seoMeta';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import {
@@ -137,9 +138,7 @@ export default function Organizations() {
   const countryName = countries.find((c) => c.code.toUpperCase() === country)?.name ?? country;
 
   useMeta({
-    title: 'Organizations',
-    description:
-      'LGBTQ+ support organizations, advocacy groups, news outlets, and shops — profiles, locations, and how to reach them.',
+    ...HUB_META['/organizations'],
     canonicalPath: '/organizations',
   });
   useBreadcrumbs([{ label: 'Organizations' }]);
