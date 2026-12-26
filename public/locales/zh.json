@@ -9877,7 +9877,15 @@
     "goHome": "前往首页",
     "sitemap": "查看所有页面",
     "updated": "更新",
-    "published": "发布"
+    "published": "发布",
+    "statusLegend": {
+      "title": "状态标记",
+      "live": "已发布",
+      "review": "待审核",
+      "blocked": "已拒绝或已取消",
+      "off": "草稿或已归档",
+      "none": "其他状态"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "管理你的隐私",

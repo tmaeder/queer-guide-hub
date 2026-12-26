@@ -9877,7 +9877,15 @@
     "goHome": "Vai alla home page",
     "sitemap": "Vedi tutte le pagine",
     "updated": "Aggiornato",
-    "published": "Pubblicato"
+    "published": "Pubblicato",
+    "statusLegend": {
+      "title": "Simboli di stato",
+      "live": "Online",
+      "review": "Da verificare",
+      "blocked": "Rifiutato o annullato",
+      "off": "Bozza o archiviato",
+      "none": "Altro stato"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gestisci la tua privacy",

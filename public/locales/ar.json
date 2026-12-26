@@ -9927,7 +9927,15 @@
     "goHome": "الانتقال إلى الصفحة الرئيسية",
     "sitemap": "عرض كل الصفحات",
     "updated": "حُدّثت",
-    "published": "نُشرت"
+    "published": "نُشرت",
+    "statusLegend": {
+      "title": "رموز الحالة",
+      "live": "منشور",
+      "review": "بحاجة إلى مراجعة",
+      "blocked": "مرفوض أو ملغى",
+      "off": "مسودة أو مؤرشف",
+      "none": "حالة أخرى"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "أدر خصوصيتك",

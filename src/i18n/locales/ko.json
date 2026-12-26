@@ -9877,7 +9877,15 @@
     "goHome": "홈페이지로 가기",
     "sitemap": "모든 페이지 보기",
     "updated": "업데이트",
-    "published": "게시"
+    "published": "게시",
+    "statusLegend": {
+      "title": "상태 표시",
+      "live": "게시됨",
+      "review": "검토 필요",
+      "blocked": "거부 또는 취소됨",
+      "off": "초안 또는 보관됨",
+      "none": "기타 상태"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "개인정보 관리",
