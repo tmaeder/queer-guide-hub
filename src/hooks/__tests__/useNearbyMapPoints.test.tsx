@@ -15,7 +15,7 @@ const tableRows: Record<string, unknown[]> = {};
 function chain(table: string) {
   const result = Promise.resolve({ data: tableRows[table] ?? [], error: null });
   const q: Record<string, unknown> = {};
-  for (const m of ['select', 'gte', 'lte', 'not', 'limit', 'eq', 'or']) q[m] = () => q;
+  for (const m of ['select', 'gte', 'lte', 'not', 'limit', 'eq', 'or', 'is']) q[m] = () => q;
   q.then = result.then.bind(result);
   q.catch = result.catch.bind(result);
   return q;

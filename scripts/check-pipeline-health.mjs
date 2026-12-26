@@ -497,6 +497,34 @@ if (!hygieneRes.ok) {
     console.error('  Expected job: city_resolve_drain (*/15). Check admin_automations.enabled and cron.job.')
     FAILED = true
   }
+  // Parked rows: the dead-drain check above only asks whether the drain RUNS.
+  // 1,624 venue rows parked for months behind one cause (the producer dropped
+  // the country) while the drain ran every 15 minutes and read healthy. Warn on
+  // any parked rows, grouped by reason, so one dominant cause is visible.
+  {
+    const res = await fetch(
+      `${BASE}/rest/v1/city_resolve_queue?state=eq.data_unavailable&select=requester,last_error&limit=5000`,
+      { headers },
+    )
+    if (!res.ok) {
+      console.warn(`⚠ city_resolve_queue parked rows unreadable → HTTP ${res.status}`)
+    } else {
+      const rows = await res.json()
+      if (rows.length > 25) {
+        const byReason = {}
+        for (const r of rows) {
+          const k = `${r.requester ?? 'personality'}:${r.last_error ?? '?'}`
+          byReason[k] = (byReason[k] ?? 0) + 1
+        }
+        const top = Object.entries(byReason).sort((a, b) => b[1] - a[1]).slice(0, 5)
+        console.warn(`⚠ city_resolve_queue: ${rows.length} rows parked as data_unavailable`)
+        for (const [k, n] of top) console.warn(`    ${n}  ${k}`)
+        console.warn('  Review at /admin/geography → Unresolved city names. A single dominant reason usually means the producer, not the places.')
+      } else {
+        console.log(`✓ city_resolve_queue: ${rows.length} parked rows`)
+      }
+    }
+  }
   // Warnings only: these are the machinery that makes prevention structural,
   // and they improve over nights, not over one CI run. A stall is worth saying
   // out loud — city-factual-backfill once filled nothing for 36 days without

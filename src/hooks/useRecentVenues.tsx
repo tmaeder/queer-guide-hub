@@ -32,15 +32,18 @@ export function useRecentVenues(limit = 8, enabled = true) {
         .neq('data_source', 'refuge-restrooms')
         .neq('category', 'other')
         .is('duplicate_of_id', null)
+        .is('closed_at', null)
         .order('created_at', { ascending: false })
         .limit(limit * 4);
       if (!cancelled) {
-        const filtered = (data ?? []).filter((v) => {
-          const hasImage =
-            (Array.isArray((v as Venue).images) && (v as Venue).images!.length > 0) ||
-            !!(v as Venue).logo_url;
-          return hasImage;
-        }).slice(0, limit);
+        const filtered = (data ?? [])
+          .filter((v) => {
+            const hasImage =
+              (Array.isArray((v as Venue).images) && (v as Venue).images!.length > 0) ||
+              !!(v as Venue).logo_url;
+            return hasImage;
+          })
+          .slice(0, limit);
         setVenues(filtered as unknown as Venue[]);
         setLoading(false);
       }

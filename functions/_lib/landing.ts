@@ -235,7 +235,7 @@ export async function identityLandingVenues(env: Env, tag: string, limit = 100) 
     'name,slug,city,country,venue_subtype,foursquare_rating',
     // Safety layer — exclude high-risk-country venues from the prerendered
     // facet landing list/JSON-LD (service-role fetch bypasses RLS).
-    `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&order=foursquare_rating.desc.nullslast`,
+    `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&closed_at=is.null&order=foursquare_rating.desc.nullslast`,
     limit,
   ).catch(() => []);
 }

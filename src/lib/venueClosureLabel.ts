@@ -23,3 +23,14 @@ export function venueClosureLabel(venue: {
   if (status) return 'permanently_closed';
   return closedByDate ? 'permanently_closed' : null;
 }
+
+/**
+ * Confirmed closures are kept as history and shown in the CMS only: they have
+ * no public page. This is the one place to change if they are published later
+ * (functions/_lib/detail.ts imports it too). A temporary closure keeps its
+ * page, and so does `presumed_closed`, which is a machine guess rather than a
+ * known closure; both are already left out of public lists via `closed_at`.
+ */
+export function isAdminOnlyClosedVenue(venue: Parameters<typeof venueClosureLabel>[0]): boolean {
+  return venueClosureLabel(venue) === 'permanently_closed';
+}
