@@ -8,6 +8,7 @@ import {
   normalizeMarketplaceProduct,
   resolveAttributeTags,
   subcategoryAction,
+  ratingRank,
   scoreRelevance,
   slugifySubcat,
 } from './marketplace-normalize.ts'
@@ -234,4 +235,14 @@ Deno.test('marketplace-tag-backfill writes subcategory only through subcategoryA
   assertEquals(writes.length, 2)
   assertEquals(/\} else if \(action === 'apply'\) \{\s*nextSubcategory = candidate\.display/.test(src), true)
   assertEquals(/aiAction === 'apply' && \(ai\.confidence \?\? 0\) >= AUTO_APPLY_CONFIDENCE\) \{\s*nextSubcategory = DISPLAY/.test(src), true)
+})
+
+Deno.test('subcategoryAction: fills an empty label; ratingRank reads the stored rating', () => {
+  assertEquals(subcategoryAction(1, 1, false), 'apply')
+  assertEquals(subcategoryAction(4, 1, false), 'gate')
+  assertEquals(ratingRank('explicit'), 4)
+  assertEquals(ratingRank('sfw'), 1)
+  assertEquals(ratingRank(null), 1)
+  // "bondage" label on an explicit product -> BDSM and Bondage (rank 4): no rise, keep the label.
+  assertEquals(subcategoryAction(Math.max(ratingRank('explicit'), 1), 4), 'skip')
 })

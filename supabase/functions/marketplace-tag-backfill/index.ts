@@ -27,8 +27,8 @@ import {
   classifyMerchantType,
   loadAttributeTags,
   normalizeMarketplaceProduct,
-  contentTierRank,
   subcategoryAction,
+  ratingRank,
   attributeSlug,
   type AttributeKind,
 } from '../_shared/marketplace-normalize.ts'
@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let retyped = 0, attrsAdded = 0, gated = 0, relevanceUpdated = 0
-  let queued = 0, queueSkipped = 0, queueRejected = 0, queueErrors = 0
+  let queued = 0, queueSkipped = 0, queueRejected = 0, queueErrors = 0, ratingLookupFailed = 0
   const results: Array<Record<string, unknown>> = []
 
   // Listings already awaiting a decision on this field, read ONCE per run.
@@ -179,7 +179,18 @@ Deno.serve(async (req: Request) => {
     let status: string
     try {
       const currentSlug = l.subcategory_slug ?? ''
-      const currentRank = contentTierRank(currentSlug, l.title, l.description)
+      // Both sides of the rating comparison come from marketplace_content_rating(), the
+      // function that generates the column: contentTierRank() is a narrower TS mirror and
+      // saw "rises" the real rating did not make. A failed lookup returns null -> no write.
+      const currentRank = ratingRank(l.content_rating)
+      const sqlRank = async (subcategory: string): Promise<number | null> => {
+        const { data, error } = await supabase.rpc('marketplace_content_rating', {
+          p_subcategory: subcategory, p_title: l.title, p_description: l.description,
+        })
+        if (error || typeof data !== 'string') { ratingLookupFailed++; return null }
+        return ratingRank(data)
+      }
+      const hasLabel = !!(l.subcategory ?? '').trim()
 
       // --- Tier 1: merchant truth ---
       const merchantLabel = merchantTypeByListing.get(l.id) ?? null
@@ -199,8 +210,8 @@ Deno.serve(async (req: Request) => {
         ? { slug: ex.departmentSlug, display: ex.department, confidence: ex.departmentConfidence }
         : null)
       if (candidate && candidate.slug !== currentSlug) {
-        const candidateRank = contentTierRank(candidate.slug, l.title, l.description)
-        const action = subcategoryAction(currentRank, candidateRank)
+        const candidateRank = await sqlRank(candidate.display)
+        const action = candidateRank === null ? 'skip' : subcategoryAction(currentRank, candidateRank, hasLabel)
         if (action === 'gate') {
           // ANY rating downgrade is review-gated, even merchant-truth: a generic label
           // ("Kleid") on a fetish item (latex dress) would under-gate it to SFW —
@@ -254,8 +265,8 @@ Deno.serve(async (req: Request) => {
             }
           }
           if (thinDept && !nextSubcategory && ai.department && ai.department !== currentSlug) {
-            const aiRank = contentTierRank(ai.department, l.title, l.description)
-            const aiAction = subcategoryAction(currentRank, aiRank)
+            const aiRank = await sqlRank(DISPLAY[ai.department])
+            const aiAction = aiRank === null ? 'skip' : subcategoryAction(currentRank, aiRank, hasLabel)
             if (aiAction === 'gate') {
               gatedProposals.push({
                 value: { subcategory: DISPLAY[ai.department], from_rating: l.content_rating, to_rank: aiRank, rationale: 'llm reclassification lowers content rating' },
@@ -351,6 +362,7 @@ Deno.serve(async (req: Request) => {
 
   return jsonResponse({
     processed: listings.length, retyped, attrs_added: attrsAdded, gated,
-    relevance_updated: relevanceUpdated, ...queueSummary(), dry_run: dryRun, sources, results,
+    relevance_updated: relevanceUpdated, ...queueSummary(),
+    ...(ratingLookupFailed ? { rating_lookup_failed: ratingLookupFailed } : {}), dry_run: dryRun, sources, results,
   }, 200, req)
 })
