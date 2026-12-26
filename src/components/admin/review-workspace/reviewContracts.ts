@@ -56,6 +56,7 @@ export const SPECIAL_REVIEW_SOURCES = new Set([
   'tag-merges',
   'venue-category',
   'venue-kind',
+  'venue-status-reports',
   'event-quality',
   'liveness',
   'group-requests',
@@ -150,6 +151,13 @@ export function reviewContract(item: ReviewItem): ReviewContract {
         approve: 'Apply category',
         reject: 'Reject suggestion',
         consequence: 'Apply the category you choose to this venue.',
+      };
+    case 'venue-status-reports':
+      return {
+        approve: 'Confirm status',
+        reject: 'Still unclear',
+        consequence:
+          'Sets the closure status you choose. "Still unclear" keeps the venue as presumed closed until a member answers again.',
       };
     case 'venue-kind':
       return {
@@ -426,6 +434,7 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
 };
 
 export function reviewQuestion(item: ReviewItem): string {
+  if (item.queue_type === 'venue-status-reports') return 'Is this venue open or closed?';
   if (item.queue_type === 'review-group') {
     const group = item.meta.review_group as { kind?: string; locale?: string } | undefined;
     if (group?.kind === 'tags') return 'Which tags fit this content?';
