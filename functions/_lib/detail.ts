@@ -210,6 +210,40 @@ const eventDateField = (row: Record<string, unknown>, key: string): string | und
     ? value?.slice(0, 10)
     : value;
 };
+// Keep date-only imports on their recorded calendar day, matching isDateOnlyEvent
+// in src/lib/event-time.ts. Timed instants are displayed in the venue's timezone;
+// its absence or invalidity must not make the crawler's own timezone leak in.
+function eventDisplayCalendarDate(
+  value: string | undefined,
+  timezone: string | undefined,
+  dateOnly: boolean,
+): string | undefined {
+  if (!value || dateOnly || !timezone) return value?.slice(0, 10);
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(value));
+    const part = (type: string) => parts.find((p) => p.type === type)?.value;
+    return `${part('year')}-${part('month')}-${part('day')}`;
+  } catch {
+    return value.slice(0, 10);
+  }
+}
+
+function eventHasDateOnlyBounds(startDate: string, endDate?: string): boolean {
+  const start = new Date(startDate);
+  if (start.getUTCHours() !== 0 || start.getUTCMinutes() !== 0 || start.getUTCSeconds() !== 0)
+    return false;
+  if (!endDate) return true;
+  const end = new Date(endDate);
+  return (
+    (end.getUTCHours() === 0 && end.getUTCMinutes() === 0) ||
+    (end.getUTCHours() === 23 && end.getUTCMinutes() === 59)
+  );
+}
 const numField = (row: Record<string, unknown>, k: string): number | undefined => {
   const v = row[k];
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
@@ -938,6 +972,10 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const timePending = row.start_date_precision === 'day' && row.start_time_status === 'pending';
   const startDate = eventDateField(row, 'start_date');
   const endDate = eventDateField(row, 'end_date');
+  const dateOnly = timePending || (!!startDate && eventHasDateOnlyBounds(startDate, endDate));
+  const timezone = stringField(row, 'timezone');
+  const startCalendarDate = eventDisplayCalendarDate(startDate, timezone, dateOnly);
+  const endCalendarDate = eventDisplayCalendarDate(endDate, timezone, dateOnly);
   // A projected date is a listing site's guess, not the organiser's: publish the month only.
   const expectedMonth =
     startDate && row.date_status === 'projected'
@@ -954,7 +992,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
           expectedMonth
             ? `, expected ${expectedMonth}`
             : startDate
-              ? ` on ${startDate.slice(0, 10)}`
+              ? ` on ${startCalendarDate}`
               : ''
         } on Queer Guide.`,
       MAX_DESC,
@@ -966,7 +1004,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(title)}</h1>
-      ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startDate.slice(0, 10))}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endDate.slice(0, 10))}</time>` : ''}</p>` : ''}
+      ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startCalendarDate ?? startDate)}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endCalendarDate ?? endDate)}</time>` : ''}</p>` : ''}
       ${timePending ? `<p>${row.status === 'completed' ? 'Start time unknown' : 'Time to be announced'}.</p>` : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}

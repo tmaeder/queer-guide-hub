@@ -27,7 +27,7 @@ function jsonLdBodies(html: string): string[] {
   }
 }
 
-async function edgeBlock(path: string, type: string, tables: Record<string, Row[]>) {
+async function edgeDetail(path: string, tables: Record<string, Row[]>) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -37,13 +37,72 @@ async function edgeBlock(path: string, type: string, tables: Record<string, Row[
       return new Response(JSON.stringify(tables[table] ?? []), { status: 200 });
     }),
   );
-  const detail = await resolveDetailRoute(ENV, path);
+  return resolveDetailRoute(ENV, path);
+}
+
+async function edgeBlock(path: string, type: string, tables: Record<string, Row[]>) {
+  const detail = await edgeDetail(path, tables);
   const blocks = jsonLdBodies(detail?.jsonLd ?? '')
     .map((b) => JSON.parse(b) as Row)
     .filter((b) => b['@type'] === type);
   expect(blocks).toHaveLength(1);
   return blocks[0];
 }
+
+describe('event crawler calendar labels', () => {
+  it.each([
+    {
+      timezone: 'Pacific/Auckland',
+      start: '2027-03-04T17:00:00Z',
+      end: '2027-03-04T18:00:00Z',
+      startLabel: '2027-03-05',
+      endLabel: '2027-03-05',
+    },
+    {
+      timezone: 'America/Chicago',
+      start: '2027-08-07T02:00:00Z',
+      end: '2027-08-07T04:00:00Z',
+      startLabel: '2027-08-06',
+      endLabel: '2027-08-06',
+    },
+    {
+      timezone: 'America/Chicago',
+      start: '2027-08-06T00:00:00Z',
+      end: '2027-08-08T00:00:00Z',
+      startLabel: '2027-08-06',
+      endLabel: '2027-08-08',
+    },
+    {
+      timezone: 'Invalid/Zone',
+      start: '2027-03-04T17:00:00Z',
+      end: '2027-03-04T18:00:00Z',
+      startLabel: '2027-03-04',
+      endLabel: '2027-03-04',
+    },
+  ])('uses calendar labels without changing timestamps: $timezone $start', async (fixture) => {
+    const detail = await edgeDetail('/events/calendar-fixture', {
+      events: [
+        {
+          title: 'Calendar Fixture',
+          slug: 'calendar-fixture',
+          start_date: fixture.start,
+          end_date: fixture.end,
+          timezone: fixture.timezone,
+          safety_gated: false,
+        },
+      ],
+    });
+    expect(detail?.meta.description).toContain(`on ${fixture.startLabel}`);
+    expect(detail?.body).toContain(
+      `<time datetime="${fixture.start}">${fixture.startLabel}</time>`,
+    );
+    expect(detail?.body).toContain(`<time datetime="${fixture.end}">${fixture.endLabel}</time>`);
+    const event = jsonLdBodies(detail?.jsonLd ?? '')
+      .map((b) => JSON.parse(b) as Row)
+      .find((b) => b['@type'] === 'Event');
+    expect(event).toMatchObject({ startDate: fixture.start, endDate: fixture.end });
+  });
+});
 
 describe('edge JSON-LD carries what the SPA block had', () => {
   it('Event (events): sameAs from social_links', async () => {
