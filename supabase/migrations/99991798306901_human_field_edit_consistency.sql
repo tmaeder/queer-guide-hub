@@ -48,8 +48,8 @@ begin
  foreach t in array array['cities','countries','venues','events','hotels','queer_villages','personalities',
   'marketplace_listings','unified_tags','news_articles','tour_departures'] loop
   if to_regclass('public.'||t) is null then continue;end if;
-  execute format('drop trigger if exists zzzy_human_field_edit on public.%I',t);
-  execute format('create trigger zzzy_human_field_edit before update on public.%I for each row
+  -- "or replace" instead of a drop: a drop would block readers of eleven live tables.
+  execute format('create or replace trigger zzzy_human_field_edit before update on public.%I for each row
    when (current_user=''authenticated'') execute function api_private.sync_human_field_edit()',t);
  end loop;
  if not exists(select 1 from pg_trigger where tgrelid='public.cities'::regclass and tgname='zzzy_human_field_edit' and tgenabled='O') then
