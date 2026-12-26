@@ -1,6 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, it, expect, vi } from 'vitest';
+vi.mock('@/hooks/useReviewSyncStatus', () => ({
+  useReviewSyncStatus: () => ({
+    data: { state: 'current', last_complete_at: '2026-12-26T17:12:00Z', pending_cases: 0 },
+    isError: false,
+    isLoading: false,
+  }),
+}));
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: true, isModerator: false, loading: false }),
 }));
