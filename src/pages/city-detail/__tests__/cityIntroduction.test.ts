@@ -51,6 +51,30 @@ describe('cityIntroduction', () => {
   });
 });
 
+describe('abbreviations do not end the lead', () => {
+  const more = ' It has bars and a beach. '.repeat(20);
+  it.each([
+    ['en', 'St. Augustine is a city in Florida, United States.'],
+    ['de', 'St. Gallen ist eine Stadt in der Schweiz.'],
+    ['en', 'Saint Paul, often written St. Paul, is the capital of Minnesota.'],
+    ['fr', 'Ste. Anne est une ville du Manitoba.'],
+    ['en', 'Ft. Lauderdale is a city north of Miami.'],
+    ['en', 'Mt. Pleasant is a town near Charleston.'],
+    ['en', 'Washington, D.C. is the capital of the United States.'],
+    ['en', 'Charlotte Amalie is the capital of the U.S. Virgin Islands.'],
+    ['en', 'Named after John F. Kennedy, it lies on the coast.'],
+    ['de', 'Die Stadt wurde am 3. Mai gegründet.'],
+    ['de', 'Köln hat ca. 1,1 Millionen Einwohner.'],
+  ])('%s: %s', (locale, sentence) => {
+    expect(cityIntroduction(sentence + more, null, locale).lead).toBe(sentence);
+  });
+  it('still ends a sentence that closes with an abbreviation', () => {
+    expect(cityIntroduction(`Portland is a city in the U.S.${more}`, null).lead).toBe(
+      'Portland is a city in the U.S.',
+    );
+  });
+});
+
 describe('plainDescription', () => {
   it('turns editor HTML into paragraphs', () => {
     expect(
