@@ -1,3 +1,24 @@
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
+import { stripHtmlTags } from '@/utils/htmlDecode';
+
+/**
+ * City descriptions are shown as text. Some rows were saved by a rich-text editor and carry HTML;
+ * their tags become paragraph breaks or disappear. Text without markup is returned unchanged.
+ */
+export function plainDescription(text: string | null | undefined): string | null {
+  if (!text) return null;
+  if (!/<\/?[a-z][^<>]*>/i.test(text)) return text;
+  const broken = text
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|h[1-6]|li|ul|ol)>/gi, '\n\n');
+  return (
+    decodeHtmlEntities(stripHtmlTags(broken))
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim() || null
+  );
+}
+
 /** A short opening excerpt; the complete description stays in About. */
 export function cityIntroduction(
   description: string | null | undefined,

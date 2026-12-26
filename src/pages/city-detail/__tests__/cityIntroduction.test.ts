@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cityIntroduction } from '../cityIntroduction';
+import { cityIntroduction, plainDescription } from '../cityIntroduction';
 
 describe('cityIntroduction', () => {
   it('uses a short description once, without an empty lead', () => {
@@ -48,5 +48,22 @@ describe('cityIntroduction', () => {
     );
     expect(result.lead).toBe('街の紹介です。');
     expect(result.showDescription).toBe(true);
+  });
+});
+
+describe('plainDescription', () => {
+  it('turns editor HTML into paragraphs', () => {
+    expect(
+      plainDescription(
+        '<p>Geneva is a <strong>city</strong>.</p><p>Bars &amp; caf&eacute;s<br>open late.</p>',
+      ),
+    ).toBe('Geneva is a city.\n\nBars & cafés\nopen late.');
+  });
+  it('leaves plain text and comparison signs alone', () => {
+    const text = 'Under < 5 km from the station > 3 bars.\n\nR&B nights.';
+    expect(plainDescription(text)).toBe(text);
+  });
+  it('returns null for empty markup', () => {
+    expect(plainDescription('<p></p>')).toBeNull();
   });
 });

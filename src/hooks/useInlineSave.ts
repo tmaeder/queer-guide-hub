@@ -23,6 +23,10 @@ interface SaveResult {
  *   on the blocklist fails loudly in the UI instead of silently NULL.
  * - Writes directly to the source table (RLS gates the admin role).
  *
+ * Dependent data is NOT written here either: the database trigger
+ * `zzzy_human_field_edit` drops the outdated machine translations and updates
+ * `field_provenance` in the same statement as the edit.
+ *
  * The audit trail is NOT written here. This used to insert into
  * `admin_edit_log` inside a bare `catch {}`, and that table held 0 rows for
  * its entire life: RLS was enabled with a SELECT-only policy and no INSERT
