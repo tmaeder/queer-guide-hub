@@ -4,6 +4,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SortBuilder, SortRows } from '../filters/SortBuilder';
+import { sortOptions } from '../fieldCapabilities';
 import type { FieldConfig } from '@/types/cms';
 import type { SortSpec } from '../viewSpec';
 
@@ -120,5 +121,48 @@ describe('direction labels', () => {
   it('reads 1→9 for a number', () => {
     setup([{ field: 'price', dir: 'asc' }]);
     expect(screen.getByText('1 → 9')).toBeInTheDocument();
+  });
+});
+
+describe('sorts that are not form fields', () => {
+  const noTimestamp = fields.filter((x) => x.name !== 'updated_at');
+  const show = (sorts: SortSpec[], defaultSortField?: string) => {
+    const onChange = vi.fn();
+    render(
+      <SortRows
+        fields={noTimestamp}
+        sorts={sorts}
+        defaultSortField={defaultSortField}
+        onChange={onChange}
+      />,
+    );
+    return { onChange };
+  };
+
+  it('names the default updated_at sort and reads it as a date', () => {
+    show([{ field: 'updated_at', dir: 'desc' }]);
+    expect(screen.getByLabelText('Sort field')).toHaveTextContent('Last updated');
+    expect(screen.getByLabelText('Sort direction')).toHaveTextContent('Newest first');
+  });
+
+  it('offers Last updated when it is not the active sort', () => {
+    const { onChange } = show([
+      { field: 'name', dir: 'asc' },
+      { field: 'price', dir: 'asc' },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Add sort/ }));
+    expect(onChange.mock.calls[0][0][2]).toEqual({ field: 'updated_at', dir: 'asc' });
+  });
+
+  it('names the title alias the table header sorts by', () => {
+    show([{ field: 'title', dir: 'asc' }]);
+    expect(screen.getByLabelText('Sort field')).toHaveTextContent('Title');
+  });
+
+  it('never offers updated_at to a type sorted by its own timestamp', () => {
+    // community_submissions has submitted_at and no updated_at column.
+    const names = sortOptions(noTimestamp, [], 'submitted_at').map((x) => x.name);
+    expect(names).toContain('submitted_at');
+    expect(names).not.toContain('updated_at');
   });
 });

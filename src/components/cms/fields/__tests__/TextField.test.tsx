@@ -25,4 +25,12 @@ describe('TextField', () => {
     fireEvent.blur(screen.getByLabelText('Title'));
     expect(onChange).toHaveBeenCalledWith('https://example.com');
   });
+  it('reserves space for the character counter only when there is one', () => {
+    const limited = { ...(field as object), maxLength: 255 } as never;
+    const { rerender } = render(<TextField field={limited} value="Pride" onChange={vi.fn()} />);
+    expect(screen.getByText('5/255')).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toHaveClass('pr-20');
+    rerender(<TextField field={field} value="Pride" onChange={vi.fn()} />);
+    expect(screen.getByLabelText('Title')).not.toHaveClass('pr-20');
+  });
 });

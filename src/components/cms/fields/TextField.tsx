@@ -40,6 +40,8 @@ export function TextField({ field, value, onChange, error, disabled }: FieldProp
           disabled={disabled}
           maxLength={field.maxLength}
           minLength={field.minLength}
+          // Keeps long values clear of the counter overlaid on the right.
+          className={field.maxLength ? 'pr-20' : undefined}
           aria-invalid={!!error}
           aria-describedby={
             error ? `${field.name}-error` : field.helpText ? `${field.name}-help` : undefined
