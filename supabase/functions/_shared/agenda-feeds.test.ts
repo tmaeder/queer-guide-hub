@@ -2,9 +2,10 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin, icsToAgenda, jsonLdToAgenda,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
+import { parseIcs } from './ics-parse.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
 import { validateVenueNormalized } from './venue-pipeline-utils.ts'
 import type { NormalizedItem } from './source-adapter.ts'
@@ -264,4 +265,168 @@ Deno.test('chunkByEncodedLength: long URL ids split by length, short ids by coun
   const short = Array.from({ length: 300 }, (_, i) => `tribe-${i}`)
   assertEquals(chunkByEncodedLength(short, 150, 6_000).map((c) => c.length), [150, 150])
   assertEquals(chunkByEncodedLength(['x'.repeat(9_000)], 150, 6_000).length, 1)
+})
+
+// ── queer filter, guidle, opendatasoft (2026-12-25) ──────────────────────
+import { isQueerEvent, guidleOfferUrls, parseOdsRecords } from './agenda-feeds.ts'
+
+Deno.test('isQueerEvent keeps queer events and drops a mis-tagged concert', () => {
+  assert(isQueerEvent({ title: 'Prisma', description: 'LGBTQIA+ Treff für Jugendliche' }))
+  assert(isQueerEvent({ title: 'BOYAHKASHA! HOLY QUEERMAS', description: '' }))
+  assert(isQueerEvent({ title: 'BUTCH/FEMME', description: '' }))
+  assert(isQueerEvent({ title: 'Loa Mercury', description: 'Elle revendique sa transidentité.' }))
+  assert(isQueerEvent({ title: 'Powwow', description: 'For Two-Spirit people' }))
+  assert(!isQueerEvent({ title: 'Visite guidée - Le Marais, du marécage au luxe', description: 'Les petites rues et les beaux hôtels.', categories: ['LGBT'] } as never))
+  assert(isQueerEvent({ title: 'Kiki Ball', description: 'Ein Abend für trans* und nicht-binäre Menschen' }))
+  assert(!isQueerEvent({ title: 'Within Temptation - Through Fire & Ashes Tour 2027', description: 'Symphonic metal from the Netherlands.' }))
+  assert(!isQueerEvent({ title: 'Regenbogenfische basteln', description: 'Für Kinder ab 5' }))
+  assert(!isQueerEvent({ title: 'Transport museum open day', description: 'Homogene Gruppen willkommen' }))
+})
+
+Deno.test('guidleOfferUrls keeps only event offers on guidle', () => {
+  const r = guidleOfferUrls({
+    moreExists: false,
+    groups: [{ offers: [
+      { category: 'Veranstaltungen', url: 'https://www.guidle.com/de/suche/prisma-zug_ASWaTj9' },
+      { category: 'Vereine', url: 'https://www.guidle.com/de/suche/wybernet-luzern_AbP9JCp' },
+      { category: 'Veranstaltungen', url: 'https://evil.example/x' },
+    ] }],
+  })
+  assertEquals(r.urls, ['https://www.guidle.com/de/suche/prisma-zug_ASWaTj9'])
+  assertEquals(r.more, false)
+})
+
+Deno.test('parseOdsRecords emits one event per occurrence in the feed timezone', () => {
+  const feed = { slug: 'paris-que-faire-lgbt', name: 'x', url: 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records', adapter: 'opendatasoft' as const,
+    config: { timezone: 'Europe/Paris', default_country: 'FR', default_city: 'Paris' } }
+  const evs = parseOdsRecords({ results: [{
+    id: '128044', title: '« extraVAGANTE » de Matilda Pierre', url: 'https://www.paris.fr/evenements/x-128044',
+    description: '<p>Un manifeste</p>', address_name: 'Le Carreau du Temple', address_street: '4 rue Eugène Spuller', address_zipcode: '75003', address_city: 'Paris',
+    lat_lon: { lat: 48.86, lon: 2.36 }, qfap_tags: 'Festivals;LGBT;Théâtre',
+    occurrences: '2027-02-06T17:00:00+02:00_2027-02-06T18:45:00+02:00;2027-02-07T16:00:00+02:00_2027-02-07T17:45:00+02:00',
+  }] }, feed, Date.UTC(2026, 11, 25))
+  assertEquals(evs.length, 2)
+  // 17:00 Paris wall time in winter is 16:00 UTC, whatever offset the record claims.
+  assertEquals(new Date(evs[0].start).toISOString(), '2027-02-06T16:00:00.000Z')
+  assertEquals(evs[0].venueName, 'Le Carreau du Temple')
+  assert(evs[0].id !== evs[1].id)
+  assert(evs[0].categories!.includes('LGBT'))
+})
+
+Deno.test('jsonLdToAgenda reads offset-less times in the feed zone and rolls a past-midnight end', async () => {
+  const { jsonLdToAgenda } = await import('./agenda-feeds.ts')
+  const feed = { config: { timezone: 'Europe/Zurich' } } as never
+  const e = jsonLdToAgenda({ url: 'https://x/e', title: 'Prisma', start: '2027-01-08T19:00', end: '2027-01-08T00:00' } as never, feed)
+  assert(new Date(e.start).toISOString() === '2027-01-08T18:00:00.000Z')
+  assert(new Date(e.end!).toISOString() === '2027-01-08T23:00:00.000Z')
+  const off = jsonLdToAgenda({ url: 'https://x/f', title: 'A', start: '2027-01-08T19:00:00+01:00' } as never, feed)
+  assertEquals(off.start, '2027-01-08T19:00:00+01:00')
+})
+
+Deno.test('llmRowsToAgenda keeps past events only when include_past is set', () => {
+  const now = Date.parse('2026-12-25T12:00:00Z')
+  const rows = [{ title: 'Feito Pipa', start: '2026-11-05T20:30' }]
+  assertEquals(llmRowsToAgenda(rows, feed('llm_page', { timezone: 'Europe/Zurich' }), now).events.length, 0)
+  const kept = llmRowsToAgenda(rows, feed('llm_page', { timezone: 'Europe/Zurich', include_past: true }), now)
+  assertEquals(kept.events.length, 1)
+  assertEquals(kept.events[0].start, '2026-11-05T19:30:00.000Z')
+})
+
+Deno.test('collapseDailyRun joins contiguous whole-day occurrences and leaves anything else', () => {
+  const day = (s: string, e: string) => ({ id: 'x', title: 'Arosa Gay Ski Week 2027', start: s, end: e, url: 'https://g/', origin: 'jsonld' })
+  const run = [
+    day('2027-01-16T23:00:00.000Z', '2027-01-17T23:00:00.000Z'),
+    day('2027-01-15T23:00:00.000Z', '2027-01-16T23:00:00.000Z'),
+    day('2027-01-17T23:00:00.000Z', '2027-01-18T23:00:00.000Z'),
+  ]
+  const one = collapseDailyRun(run)
+  assertEquals(one.length, 1)
+  assertEquals([one[0].start, one[0].end], ['2027-01-15T23:00:00.000Z', '2027-01-18T23:00:00.000Z'])
+  const gap = [run[1], day('2027-01-17T23:00:00.000Z', '2027-01-18T23:00:00.000Z')]
+  assertEquals(collapseDailyRun(gap).length, 2)
+  const evenings = [
+    { id: 'x', title: 'Quiz', start: '2027-01-15T19:00:00.000Z', end: '2027-01-15T22:00:00.000Z', url: 'https://g/', origin: 'jsonld' },
+    { id: 'x', title: 'Quiz', start: '2027-01-22T19:00:00.000Z', end: '2027-01-22T22:00:00.000Z', url: 'https://g/', origin: 'jsonld' },
+  ]
+  assertEquals(collapseDailyRun(evenings).length, 2)
+})
+
+Deno.test('squarespace: include_past keeps past rows and reads the past list', () => {
+  const f: AgendaFeed = { ...feed('squarespace', { include_past: true }), url: 'https://queersocialclub.com/events-portland' }
+  const upcoming = (SQS as { upcoming: unknown[] }).upcoming
+  const withPast = { upcoming, past: [{ ...(upcoming[0] as object), id: 'old', title: 'Old night' }] }
+  const out = parseSquarespace(withPast, f, 1797000000000)
+  assertEquals(out.length, upcoming.length + 1)
+  assert(out.some((e) => e.title === 'Old night'))
+})
+
+Deno.test('squarespace: default New York pin is not a location; times round to the minute', () => {
+  const f: AgendaFeed = { ...feed('squarespace', { include_past: true, default_country: 'CH' }), url: 'https://www.kiki.events/' }
+  const out = parseSquarespace({ upcoming: [{
+    id: 'a', title: 'KIKI x HIVE', startDate: Date.parse('2026-05-22T21:00:00Z') + 258, endDate: Date.parse('2026-05-23T05:00:00Z') + 12,
+    location: { addressTitle: 'Frieda&#39;s Büxe', addressLine1: 'Geroldstrasse 5', addressLine2: 'Zürich', markerLat: 40.7207559, markerLng: -74.0007613 },
+  }] }, f, 0)
+  assertEquals(out[0].venueName, "Frieda's Büxe")
+  assertEquals(out[0].lat, undefined)
+  assertEquals(out[0].lng, undefined)
+  assertEquals(out[0].start, '2026-05-22T21:00:00.000Z')
+  assertEquals(out[0].end, '2026-05-23T05:00:00.000Z')
+})
+
+Deno.test('visitberlin: cards parse to their next date; ads and exhibitions skipped', async () => {
+  const html = await Deno.readTextFile(new URL('./__fixtures__/visitberlin-listing.html', import.meta.url))
+  const f: AgendaFeed = { ...feed('visitberlin', { default_city: 'Berlin', default_country: 'DE', timezone: 'Europe/Berlin' }), url: 'https://www.visitberlin.de/de/events-lgbti-berlin' }
+  const out = parseVisitBerlin(html, f)
+  assertEquals(out.map((e) => e.title).sort(), ['Berlin Uncensored: A History of Sex & Freedom', 'Gayhane'])
+  const g = out.find((e) => e.title === 'Gayhane')!
+  assertEquals(g.start, '2026-12-26T21:00:00.000Z')
+  assertEquals(g.venueName, 'SO36')
+  assertEquals(g.url, 'https://www.visitberlin.de/de/event/gayhane')
+  const tour = out.find((e) => e.title.startsWith('Berlin Uncensored'))!
+  assertEquals([tour.start, tour.end], ['2026-12-26T10:30:00.000Z', '2026-12-26T14:00:00.000Z'])
+})
+
+Deno.test('listingPageUrl: zero-based pager', () => {
+  const u = 'https://www.visitberlin.de/de/events-lgbti-berlin'
+  assertEquals(listingPageUrl(u, 'page', 1, 0), u)
+  assertEquals(listingPageUrl(u, 'page', 2, 0), `${u}?page=1`)
+  assertEquals(listingPageUrl(u, 'page', 2), `${u}?page=2`)
+})
+
+Deno.test('ics: an event with no LOCATION takes the feed default venue; RRULE weekly expands', () => {
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:6b2f41d19a1bb', 'SUMMARY:BuntBar', 'RRULE:FREQ=WEEKLY',
+    'EXDATE;TZID=Europe/Vienna;VALUE=DATE-TIME:20261224T000000',
+    'DTSTART;TZID=Europe/Vienna:20261217T180000', 'DTEND;TZID=Europe/Vienna:20261218T000000', 'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n')
+  const { events } = parseIcs(ics)
+  assert(events.length >= 3)
+  const f = feed('ics', { default_city: 'Wien', default_country: 'AT', timezone: 'Europe/Vienna', default_venue: 'Das Gugg', default_address: 'Heumühlgasse 14/1', default_postal_code: '1040' })
+  const a = icsToAgenda(events[0], f)
+  assertEquals([a.venueName, a.address, a.postalCode, a.city], ['Das Gugg', 'Heumühlgasse 14/1', '1040', 'Wien'])
+  assert(!events.some((e) => e.start.iso.startsWith('2026-12-24')), 'EXDATE at midnight still removes the 18:00 occurrence')
+})
+
+Deno.test('ics: an end at 00:00 on the start date means midnight after', () => {
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:x', 'SUMMARY:LesBiFem Karaoke',
+    'DTSTART;TZID=Europe/Vienna:20261230T210000', 'DTEND;TZID=Europe/Vienna:20261230T000000', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const a = icsToAgenda(parseIcs(ics).events[0], feed('ics', { timezone: 'Europe/Vienna' }))
+  assertEquals([a.start, a.end], ['2026-12-30T20:00:00.000Z', '2026-12-30T23:00:00.000Z'])
+})
+
+Deno.test('isQueerEvent: Bi+ counts; a word merely starting with bi does not', () => {
+  const ev = (title: string) => ({ id: 'x', title, start: '2027-01-06T18:00:00Z', url: 'https://e/', origin: 'jsonld' })
+  assert(isQueerEvent(ev('International Bi+ Meet Up')))
+  assert(!isQueerEvent(ev('Bingo Night')))
+  assert(!isQueerEvent(ev('Big Bike Tour')))
+})
+
+Deno.test('jsonLdToAgenda: date_only keeps dates; a doubled path segment collapses', () => {
+  const e = { title: 'Vanlife Pride 2027', start: '2027-01-07T12:00', end: '2027-01-10T20:00', description: null,
+    url: 'https://pinkuk.com/events//events/north-america/usa/arizona/quartzsite/vanlife-pride-2027', image: null,
+    venueName: 'Quartzsite', street: null, city: 'Quartzsite', region: null, postal: null, country: 'US', lat: null, lng: null }
+  const a = jsonLdToAgenda(e as never, feed('jsonld_itemlist', { date_only: true }))
+  assertEquals([a.start, a.end], ['2027-01-07', '2027-01-10'])
+  assertEquals(a.url, 'https://pinkuk.com/events/north-america/usa/arizona/quartzsite/vanlife-pride-2027')
+  assertEquals(jsonLdToAgenda({ ...e, url: 'https://x.org/a/b/c' } as never, feed('jsonld_itemlist')).url, 'https://x.org/a/b/c')
 })

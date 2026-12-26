@@ -329,11 +329,11 @@ Deno.test('an unbounded RRULE yields the seed only and cannot hang the run', () 
 Deno.test('an unimplemented FREQ is REPORTED, and its seed date is still kept', () => {
   const { events, unsupported } = parseIcs(ics(
     'BEGIN:VEVENT\r\nUID:w@google.com\r\nSUMMARY:Weekly thing\r\n' +
-    'DTSTART;TZID=Europe/Berlin:20260114T190000\r\nRRULE:FREQ=WEEKLY;COUNT=5\r\nEND:VEVENT',
+    'DTSTART;TZID=Europe/Berlin:20260114T190000\r\nRRULE:FREQ=YEARLY;COUNT=5\r\nEND:VEVENT',
   ))
   assertEquals(unsupported.length, 1)
   assertEquals(unsupported[0].uid, 'w@google.com')
-  assert(unsupported[0].reason.includes('WEEKLY'))
+  assert(unsupported[0].reason.includes('YEARLY'))
   // Silence would lose a real date while reporting nothing actionable.
   assertEquals(events.length, 1)
 })
@@ -596,4 +596,43 @@ Deno.test('parseLocation: a hyphenated city name survives intact', () => {
     parseLocation('Welserstraße 27, 10777 Berlin-Bezirk Tempelhof-Schöneberg, Deutschland').city,
     'Berlin',
   )
+})
+
+// FREQ=WEEKLY — shapes from the Queer on the Street NYC Google Calendar.
+const NOW = Date.UTC(2026, 11, 25, 12) // Fri 2026-12-25
+const day = (e: { instanceKey: string }) => e.instanceKey.split('::')[1]
+
+Deno.test('an open-ended weekly series yields only the next 90 days, never its past', () => {
+  const { events, unsupported } = parseIcs(ics(
+    'BEGIN:VEVENT\r\nUID:wk@google.com\r\nSUMMARY:Thursday social\r\n' +
+    'DTSTART;TZID=America/New_York:20250605T190000\r\nRRULE:FREQ=WEEKLY;BYDAY=TH\r\nEND:VEVENT',
+  ), NOW)
+  assertEquals(unsupported.length, 0)
+  assertEquals(day(events[0]), '20261224')
+  assert(events.every((e) => day(e) >= '20261224' && day(e) <= '20270325'))
+  assertEquals(events.length, 14)
+  assertEquals(new Set(events.map((e) => e.instanceKey)).size, 14)
+})
+
+Deno.test('weekly UNTIL and COUNT are honoured, so a finished series yields nothing', () => {
+  const ended = parseIcs(ics(
+    'BEGIN:VEVENT\r\nUID:u@google.com\r\nSUMMARY:Summer series\r\n' +
+    'DTSTART;TZID=America/New_York:20250605T190000\r\nRRULE:FREQ=WEEKLY;UNTIL=20250901T000000Z;BYDAY=TH\r\nEND:VEVENT',
+  ), NOW)
+  assertEquals(ended.events.length, 0)
+  const counted = parseIcs(ics(
+    'BEGIN:VEVENT\r\nUID:c@google.com\r\nSUMMARY:Five weeks\r\n' +
+    'DTSTART;TZID=America/New_York:20261217T190000\r\nRRULE:FREQ=WEEKLY;COUNT=5;BYDAY=TH\r\nEND:VEVENT',
+  ), NOW)
+  // Dec 17, 24, 31, Jan 7, 14: the first two are past.
+  assertEquals(counted.events.map((e) => day(e)), ['20261224', '20261231', '20270107', '20270114'])
+})
+
+Deno.test('weekly BYDAY lists, INTERVAL and EXDATE combine', () => {
+  const { events } = parseIcs(ics(
+    'BEGIN:VEVENT\r\nUID:m@google.com\r\nSUMMARY:Biweekly\r\n' +
+    'DTSTART;TZID=America/New_York:20261228T190000\r\nRRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=MO,WE\r\n' +
+    'EXDATE;TZID=America/New_York:20261230T190000\r\nEND:VEVENT',
+  ), NOW)
+  assertEquals(events.map((e) => day(e)), ['20261228', '20270111', '20270113'])
 })
