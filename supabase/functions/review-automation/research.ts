@@ -1,10 +1,25 @@
 import { fetchEvidence, sourceUrl } from './evidence.ts'
 import { isDescriptionTranslation, type Context, type Evidence } from './policy.ts'
+import { SourceChallengeError } from './security-challenge.ts'
 
 const MAX_ATTEMPTS = 4
 const MAX_EVIDENCE = 2
+const INDEX_PAGE = /^(?:home|index|program(?:m|me|ma)?|events?|agenda|kalender|calendar|calendrier|termine|veranstaltungen|whats-?on|tickets?|parties)(?:\.\w+)?$/i
+const fold = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** For an event, its own page (title or date in the path) comes first and an organiser's front page last. */
+function eventPageRank(raw: string, record: Record<string, unknown> | null): number {
+  if (typeof record?.start_date !== 'string') return 1
+  const segments = new URL(raw).pathname.split('/').filter(Boolean)
+  const last = segments.at(-1)
+  if (!last || INDEX_PAGE.test(last)) return 2
+  const path = fold(segments.join('/'))
+  const words = fold(typeof record.title === 'string' ? record.title : '').match(/[\p{L}\p{N}]{5,}/gu) ?? []
+  return path.includes(record.start_date.slice(0, 10)) || words.some(word => path.includes(word)) ? 0 : 1
+}
+
 /** Discover only explicit URLs from the public context; never guess a domain or trust a search snippet. */
-export function sourceCandidates(context: Context): string[] {
+function rankedSources(context: Context): string[] {
   const urls = new Set<string>()
   const add = (value: unknown) => {
     if (typeof value !== 'string' || value.length > 2048) return
@@ -40,7 +55,11 @@ export function sourceCandidates(context: Context): string[] {
   }
   // These are service-projected public fields. Do not crawl item metadata, raw payloads or free text.
   for (const value of [context.record, context.proposal, context.related, context.research]) walk(value)
-  return [...urls].slice(0, MAX_ATTEMPTS)
+  return [...urls].map((url, order) => ({ url, order, rank: eventPageRank(url, context.record) }))
+    .sort((a, b) => a.rank - b.rank || a.order - b.order).map(({ url }) => url)
+}
+export function sourceCandidates(context: Context): string[] {
+  return rankedSources(context).slice(0, MAX_ATTEMPTS)
 }
 
 /** Native SQL qualifies the immutable capture and binds it into the apply-time context hash. */
@@ -111,13 +130,19 @@ export async function recoverSources(context: Context, fetcher: typeof fetch = f
   const captured = capturedCategoryEvidence(context)
   if (captured) return { evidence: [captured], errors: [], attempted: 0 }
   const evidence: Evidence[] = [], errors: string[] = []
-  const urls = sourceCandidates(context)
+  const challenged = new Set<string>()
   let attempted = 0
-  for (const url of urls) {
+  for (const url of rankedSources(context)) {
+    if (attempted === MAX_ATTEMPTS || evidence.length === MAX_EVIDENCE) break
+    const { hostname } = new URL(url)
+    // A host that asked for a bot check asks again; spend the attempt on another publisher.
+    if (challenged.has(hostname)) continue
     attempted++
     try { evidence.push(await fetchEvidence(url, fetcher)) }
-    catch (error) { errors.push(error instanceof Error ? error.message : 'Source fetch failed') }
-    if (evidence.length === MAX_EVIDENCE) break
+    catch (error) {
+      if (error instanceof SourceChallengeError) challenged.add(hostname)
+      errors.push(error instanceof Error ? error.message : 'Source fetch failed')
+    }
   }
   return { evidence, errors, attempted }
 }
