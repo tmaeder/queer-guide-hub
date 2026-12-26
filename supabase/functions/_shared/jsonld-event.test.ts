@@ -61,3 +61,24 @@ Deno.test('a one-line US address yields city/state only with a ZIP', () => {
   assertEquals(usCityFromLine('Kiel, Schleswig-Holstein'), {})
   assertEquals(usCityFromLine(''), {})
 })
+
+Deno.test('ScreeningEvent without a name takes the presented film', () => {
+  const html = `<script type="application/ld+json">{"@type":"ScreeningEvent","url":"https://k.ch/f?show=1",
+    "location":{"@type":"MovieTheater","name":"Riffraff Kino/Bar","address":{"addressLocality":"Zürich","streetAddress":"Neugasse 57/63"}},
+    "workPresented":{"@type":"Movie","name":"Club Kid","image":"https://k.ch/i.jpg"},
+    "startDate":"2027-01-20T20:30+0100"}</script>`
+  const [e] = extractJsonLdEvents(html, 'https://k.ch/')
+  assertEquals(e.title, 'Club Kid')
+  assertEquals(e.image, 'https://k.ch/i.jpg')
+  assertEquals(e.venueName, 'Riffraff Kino/Bar')
+})
+
+Deno.test('template placeholders: "null" strings and a bare-origin image are absent', () => {
+  const html = `<script type="application/ld+json">{"@type":"Event","name":"Kenora Pride 2028","startDate":"2028-06-24T12:00",
+    "url":"https://pinkuk.com/events/x","image":"https://pinkuk.com",
+    "location":{"@type":"Place","name":"The Muse","address":{"addressLocality":"Kenora","postalCode":"null","addressCountry":"CA"}}}</script>`
+  const [e] = extractJsonLdEvents(html, 'https://pinkuk.com/')
+  assertEquals(e.image, null)
+  assertEquals(e.postal, null)
+  assertEquals(e.city, 'Kenora')
+})

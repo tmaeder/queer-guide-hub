@@ -39,13 +39,24 @@ import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
 import type { JsonLdEvent, JsonLdPlace } from './jsonld-event.ts'
 import { decodeEntities } from './html-entities.ts'
 
-export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit'
+export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit' | 'guidle' | 'opendatasoft' | 'visitberlin'
 
 export interface AgendaFeedConfig {
   /** ISO-2 country used only when an event carries no country of its own. */
   default_country?: string
   /** City used only when an event carries no city of its own. */
   default_city?: string
+  /** ics: venue for events whose iCalendar carries no LOCATION (a single-venue organisation). */
+  default_venue?: string
+  default_address?: string
+  default_postal_code?: string
+  /**
+   * ics: the feed URL is an HTML page linking one .ics per event; fetch every
+   * link whose PATH matches this pattern (query strings kept, e.g. ?event-id=).
+   */
+  ics_link_pattern?: string
+  /** Drop entries whose title matches this (case-insensitive): closures, opening hours. */
+  exclude_title_pattern?: string
   /** IANA zone for local wall times the source prints without an offset. */
   timezone?: string
   /** Stage the platform's venue records too (tribe, jsonld_links). */
@@ -56,9 +67,11 @@ export interface AgendaFeedConfig {
    * JSON-LD Event or Place.
    */
   link_pattern?: string
-  /** jsonld_links: query parameter for listing pages 2..n (e.g. "page"). */
+  /** jsonld_links, jsonld_itemlist: query parameter for listing pages 2..n (e.g. "page"). */
   page_param?: string
-  /** jsonld_links: listing pages to walk at most (default 10). */
+  /** Number of the FIRST page in page_param's scheme (Drupal: 0). Default 1. */
+  page_base?: number
+  /** jsonld_links (default 10), jsonld_itemlist (default 5): listing pages to walk at most. */
   max_list_pages?: number
   /**
    * jsonld_links: also read Events published in the listing page's own JSON-LD
@@ -74,6 +87,10 @@ export interface AgendaFeedConfig {
   date_only?: boolean
   /** llm_page: max text chunks sent to the model per run. */
   max_chunks?: number
+  /** Characters per LLM chunk; smaller for dense listings whose answer would overflow the output budget. */
+  chunk_chars?: number
+  /** Keep past events (llm_page, squarespace's `past` list): a one-time archive import. */
+  include_past?: boolean
   /** Page cap for paginated APIs and detail fetches. */
   max_pages?: number
   /**
@@ -83,6 +100,24 @@ export interface AgendaFeedConfig {
    */
   start_date?: string
   end_date?: string
+  /**
+   * tribe: only these event categories (comma-separated slugs, sent as the
+   * API's `categories` parameter). For a general city calendar with a queer
+   * category, e.g. NOW Toronto's "slgbtq".
+   */
+  tribe_categories?: string
+  /**
+   * Keep only events whose title or description names a queer term
+   * (QUEER_TERMS). For a general calendar filtered by a tag someone else
+   * sets: guidle's LGBTQ+ target group also held a metal concert. Categories
+   * are not read: on a tag-filtered feed they ARE the tag (Paris marks every
+   * row "LGBT", including a Marais history walk), so they prove nothing.
+   */
+  queer_terms_required?: boolean
+  /** guidle: the portal filter value, e.g. "L279289161:-120231664298894" (Zielgruppe LGBTQ+). */
+  guidle_filter?: string
+  /** opendatasoft: ODSQL `where` for the records API, e.g. qfap_tags like "%LGBT%". */
+  ods_where?: string
   /** Extra tags for every event of this feed. */
   tags?: string[]
   /** llm_page: extra instruction for this site (e.g. what to skip). */
@@ -331,28 +366,35 @@ export function splitAddressLine2(line: string | undefined): { city?: string; re
 }
 
 export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
-  const d = json as { upcoming?: SqsItem[]; items?: SqsItem[] }
-  const list = d?.upcoming ?? d?.items ?? []
+  const d = json as { upcoming?: SqsItem[]; past?: SqsItem[]; items?: SqsItem[] }
+  const list = [...(d?.upcoming ?? d?.items ?? []), ...(feed.config.include_past ? d?.past ?? [] : [])]
   const base = new URL(feed.url).origin
   const out: AgendaEvent[] = []
   for (const it of list) {
     if (!it?.id || !it.title || typeof it.startDate !== 'number') continue
-    if ((it.endDate ?? it.startDate) < nowMs - 86_400_000) continue
+    if (!feed.config.include_past && (it.endDate ?? it.startDate) < nowMs - 86_400_000) continue
     const loc = it.location ?? {}
     const lat = loc.markerLat ?? loc.mapLat
     const lng = loc.markerLng ?? loc.mapLng
-    const hasGeo = typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0)
+    // Squarespace fills a venue that was never placed on the map with its own
+    // default pin (New York, 40.7207559 / -74.0007613): not a location.
+    const sqsDefault = typeof lat === 'number' && typeof lng === 'number' &&
+      Math.abs(lat - 40.7207559) < 1e-4 && Math.abs(lng + 74.0007613) < 1e-4
+    const hasGeo = typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0) && !sqsDefault
+    // Squarespace stores stray milliseconds (23:55:00.228); a minute is the
+    // precision anyone published, and identical instants are what dedup keys on.
+    const minute = (ms: number) => new Date(Math.round(ms / 60_000) * 60_000).toISOString()
     const { city, region, postal } = splitAddressLine2(loc.addressLine2)
     out.push({
       id: `sqs-${it.id}`,
-      title: clean(it.title)!,
-      start: new Date(it.startDate).toISOString(),
-      end: typeof it.endDate === 'number' && it.endDate > it.startDate ? new Date(it.endDate).toISOString() : undefined,
+      title: cleanText(it.title) ?? clean(it.title)!,
+      start: minute(it.startDate),
+      end: typeof it.endDate === 'number' && it.endDate > it.startDate ? minute(it.endDate) : undefined,
       description: htmlToText(it.excerpt) ?? htmlToText(it.body)?.slice(0, 4000),
       url: httpUrl(it.fullUrl, base) ?? feed.url,
       image: httpUrl(it.assetUrl),
-      venueName: clean(loc.addressTitle),
-      address: clean(loc.addressLine1),
+      venueName: cleanText(loc.addressTitle),
+      address: cleanText(loc.addressLine1),
       city: city ?? feed.config.default_city,
       region,
       postalCode: postal,
@@ -363,6 +405,163 @@ export function parseSquarespace(json: unknown, feed: AgendaFeed, nowMs = Date.n
       categories: [...(it.categories ?? []), ...(it.tags ?? [])],
       origin: 'squarespace',
     })
+  }
+  return out
+}
+
+// ------------------------------------------------------------ visitBerlin
+
+/** Card categories that are not events of the listing: paid ads, and exhibitions,
+ * which the listing shows under today's date every day. */
+const VISITBERLIN_SKIP = /^(Anzeige|Ausstellungen)$/
+
+/**
+ * One page of visitBerlin's Drupal event listing (`/de/events-lgbti-berlin`).
+ * Each `teaser-tile--event` card carries its category tag, title, teaser, the
+ * next occurrence as an ISO `datetime` with offset, and the venue name. The
+ * detail pages' JSON-LD collapses a recurring event into one first-to-last
+ * span, so the card's own next date is the one taken.
+ */
+export function parseVisitBerlin(html: string, feed: AgendaFeed): AgendaEvent[] {
+  const base = new URL(feed.url).origin
+  const out: AgendaEvent[] = []
+  for (const m of html.matchAll(/<article[^>]*teaser-tile--event[^>]*>([\s\S]*?)<\/article>/g)) {
+    const a = m[1]
+    const tag = cleanText(/teaser-tile__tag[^>]*>([\s\S]*?)<\/div>/.exec(a)?.[1])
+    if (tag && VISITBERLIN_SKIP.test(tag)) continue
+    const title = cleanText(/heading-highlight__inner">([\s\S]*?)<\/span>/.exec(a)?.[1])
+    const span = /teaser-tile__timespan">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/.exec(a)?.[1] ?? ''
+    const times = [...span.matchAll(/datetime="([^"]+)"/g)].map((t) => t[1])
+    const start = times[0] ?? /teaser-tile__duration">\s*<time[^>]*datetime="([^"]+)"/.exec(a)?.[1]
+    const href = /teaser-tile__link"[^>]*href="([^"]+)"/.exec(a)?.[1]
+    if (!title || !start || !href || Number.isNaN(Date.parse(start))) continue
+    const end = times[1] && Date.parse(times[1]) > Date.parse(start) ? times[1] : undefined
+    out.push({
+      id: `visitberlin-${href.replace(/^.*\/event\//, '')}-${start.slice(0, 10)}`,
+      title,
+      start: new Date(start).toISOString(),
+      end: end ? new Date(end).toISOString() : undefined,
+      description: cleanText(/teaser-tile__description">([\s\S]*?)<\/div>/.exec(a)?.[1]),
+      url: httpUrl(href, base) ?? feed.url,
+      venueName: cleanText(/teaser-tile__location">\s*<span class="address">([\s\S]*?)<\/span>/.exec(a)?.[1]),
+      city: feed.config.default_city,
+      country: feed.config.default_country,
+      timezone: feed.config.timezone,
+      categories: tag ? [tag] : [],
+      origin: 'visitberlin',
+    })
+  }
+  return out
+}
+
+// ------------------------------------------------------------ queer filter
+
+/**
+ * Words that make an event queer by its own description. Deliberately
+ * narrow: whole words only ("trans" is not "transport"), and no generic
+ * words like rainbow/Regenbogen (children's events) or vogue.
+ */
+export const QUEER_TERMS =
+  /\b(lgbt\w*|lgbtq\w*|lgbtiq\w*|lgbtqia\w*|2slgbtq\w*|queer\w*|gay|gays|lesb\w*|bisex\w*|trans\*?|transgender\w*|trans\s?(?:people|personen|menschen|women|men|frauen|männer)|non-?binary|nonbinär\w*|nicht-?binär\w*|intersex\w*|inter\*|two-?spirit\w*|butch|transidentit\w*|coming[- ]out|ballroom|drag|pride|csd|christopher street day|tunten\w*|schwul\w*|homosex\w*|fierté|orgullo|sapph\w*|bi\+)(?!\w)/i
+
+export function isQueerEvent(e: Pick<AgendaEvent, 'title' | 'description'>): boolean {
+  return QUEER_TERMS.test(`${e.title} \n ${e.description ?? ''}`)
+}
+
+// ------------------------------------------------------------ guidle
+
+interface GuidleOffer { id?: number; title?: string; url?: string; category?: string }
+
+/**
+ * guidle publishes a multi-day event as one whole-day occurrence per day.
+ * When every occurrence spans exactly one day and each starts where the
+ * previous ended, they are one event: return it once, first start to last
+ * end. Anything else (a weekly evening, a gap) is left as separate dates.
+ */
+export function collapseDailyRun(events: AgendaEvent[]): AgendaEvent[] {
+  if (events.length < 2) return events
+  const DAY = 86_400_000
+  const sorted = [...events].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+  for (let k = 0; k < sorted.length; k++) {
+    const e = sorted[k]
+    if (!e.end || Date.parse(e.end) - Date.parse(e.start) !== DAY) return events
+    if (k && Date.parse(e.start) !== Date.parse(sorted[k - 1].end!)) return events
+  }
+  return [{ ...sorted[0], end: sorted[sorted.length - 1].end }]
+}
+
+/**
+ * One page of guidle's portal search API (`/api/rest/2.0/portals/search-offers`).
+ * Only offers in the "Veranstaltungen" group are events; the same filter also
+ * returns associations ("Vereine"), which have no date.
+ */
+export function guidleOfferUrls(json: unknown): { urls: string[]; more: boolean } {
+  const d = (json ?? {}) as { groups?: { offers?: GuidleOffer[] }[]; moreExists?: boolean }
+  const urls: string[] = []
+  for (const g of d.groups ?? []) {
+    for (const o of g.offers ?? []) {
+      if (o?.category !== 'Veranstaltungen') continue
+      const u = httpUrl(o.url)
+      if (u && u.startsWith('https://www.guidle.com/')) urls.push(u)
+    }
+  }
+  return { urls, more: d.moreExists === true }
+}
+
+// ------------------------------------------------------------ opendatasoft
+
+interface OdsRecord {
+  id?: string; url?: string; title?: string; lead_text?: string; description?: string
+  date_start?: string; date_end?: string; occurrences?: string
+  address_name?: string; address_street?: string; address_zipcode?: string; address_city?: string
+  lat_lon?: { lat?: number; lon?: number } | null; cover_url?: string; access_link?: string
+  qfap_tags?: string; price_detail?: string
+}
+
+/**
+ * Records from an Opendatasoft dataset shaped like Paris's "Que faire à Paris"
+ * (`/api/explore/v2.1/catalog/datasets/<id>/records`). One event per listed
+ * occurrence (`start_end;start_end`). The offsets in that field are not
+ * trustworthy (+02:00 on January dates), so the wall time is kept and the
+ * feed's timezone applied.
+ */
+export function parseOdsRecords(json: unknown, feed: AgendaFeed, nowMs = Date.now()): AgendaEvent[] {
+  const list = ((json ?? {}) as { results?: OdsRecord[] }).results ?? []
+  const tz = feed.config.timezone
+  const wall = (s: string) => localToIso(s.slice(0, 19).replace('T', ' '), tz)
+  const out: AgendaEvent[] = []
+  for (const r of list) {
+    const title = clean(r.title)
+    if (!r.id || !title) continue
+    const occ = (r.occurrences ?? '').split(';').map((x) => x.split('_')).filter((x) => x.length === 2 && x[0])
+    const spans = occ.length ? occ.slice(0, 60) : (r.date_start ? [[r.date_start, r.date_end ?? '']] : [])
+    const lat = r.lat_lon?.lat, lng = r.lat_lon?.lon
+    for (const [a, b] of spans) {
+      const start = wall(a)
+      if (!start) continue
+      const end = b ? wall(b) ?? undefined : undefined
+      if (Date.parse(end ?? start) < nowMs - 86_400_000) continue
+      out.push({
+        id: spans.length > 1 ? `ods-${r.id}#${a.slice(0, 16)}` : `ods-${r.id}`,
+        title,
+        start,
+        end,
+        description: htmlToText(r.description)?.slice(0, 4000) ?? clean(r.lead_text),
+        url: httpUrl(r.url) ?? feed.url,
+        image: httpUrl(r.cover_url),
+        venueName: clean(r.address_name),
+        address: clean(r.address_street),
+        postalCode: clean(r.address_zipcode),
+        city: clean(r.address_city) ?? feed.config.default_city,
+        country: feed.config.default_country,
+        lat: typeof lat === 'number' ? lat : undefined,
+        lng: typeof lng === 'number' ? lng : undefined,
+        timezone: tz,
+        ticketUrl: httpUrl(r.access_link),
+        categories: (r.qfap_tags ?? '').split(';').map((t) => t.trim()).filter(Boolean),
+        origin: 'opendatasoft',
+      })
+    }
   }
   return out
 }
@@ -458,17 +657,24 @@ export function parseSociableKit(json: unknown, feed: AgendaFeed, nowMs = Date.n
 export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
   const loc = parseLocation(e.location)
   const link = e.url ?? undefined
+  // "Until midnight" is sometimes written as 00:00 on the START date (HOSI
+  // Wien: 21:00 -> 00:00); a day later is what it means. Past that, drop it.
+  let end = e.end?.iso
+  if (end && Date.parse(end) <= Date.parse(e.start.iso)) {
+    const next = new Date(Date.parse(end) + 86_400_000).toISOString()
+    end = Date.parse(next) > Date.parse(e.start.iso) ? next : undefined
+  }
   return {
     id: `ics-${e.instanceKey}`,
     title: e.summary.trim(),
     start: e.start.iso,
-    end: e.end?.iso,
+    end,
     description: htmlToText(e.description),
     url: httpUrl(link) ?? feed.url,
-    venueName: loc.venueName,
-    address: loc.address,
+    venueName: loc.venueName ?? (e.location ? undefined : feed.config.default_venue),
+    address: loc.address ?? (e.location ? undefined : feed.config.default_address),
     city: loc.city ?? feed.config.default_city,
-    postalCode: loc.postalCode,
+    postalCode: loc.postalCode ?? (e.location ? undefined : feed.config.default_postal_code),
     country: loc.countryCode ?? feed.config.default_country,
     timezone: e.start.tzid ?? feed.config.timezone,
     origin: `ics:${e.origin}`,
@@ -477,14 +683,32 @@ export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
 
 // ------------------------------------------------------------ json-ld
 
+/** A JSON-LD time with no offset ("2027-01-08T19:00") is wall time in the feed's zone. */
+const NAIVE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/
+
 export function jsonLdToAgenda(e: JsonLdEvent, feed: AgendaFeed): AgendaEvent {
+  const tz = feed.config.timezone
+  let end = e.end ?? undefined
+  // guidle writes the closing time of a night that runs past midnight on the
+  // start date ("19:00" to "05:00" the same day): it ends the next day.
+  if (end && NAIVE_TIME.test(end) && NAIVE_TIME.test(e.start) && end <= e.start) {
+    const d = new Date(`${end.slice(0, 10)}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + 1)
+    end = d.toISOString().slice(0, 10) + end.slice(10)
+  }
+  // A worldwide list with no offsets (PinkUk): one feed zone cannot be right
+  // for all of it, so date_only keeps the date and drops the clock.
+  const wall = (v: string) => feed.config.date_only ? v.slice(0, 10) : (NAIVE_TIME.test(v) ? localToIso(v, tz) ?? v : v)
+  // PinkUk publishes "/events//events/<path>": an empty segment followed by a
+  // repeat of the one before it. Collapse it, or every link is a 404.
+  const url = e.url.replace(/\/([^/]+)\/\/\1\//, '/$1/')
   return {
-    id: `url-${e.url}`,
+    id: `url-${url}`,
     title: e.title,
-    start: e.start,
-    end: e.end ?? undefined,
+    start: wall(e.start),
+    end: end ? wall(end) : undefined,
     description: e.description ?? undefined,
-    url: e.url,
+    url,
     image: e.image ?? undefined,
     venueName: e.venueName && e.venueName !== e.city ? e.venueName : undefined,
     address: e.street ?? undefined,
@@ -562,9 +786,10 @@ export function chunkByEncodedLength(values: string[], maxCount: number, maxChar
 }
 
 /** Listing page n (1-based) of a paginated listing; page 1 is the feed URL itself. */
-export function listingPageUrl(feedUrl: string, param: string, n: number): string {
+/** Listing page n (1-based) under a `param` pager whose first page is numbered `base` (Drupal: 0). */
+export function listingPageUrl(feedUrl: string, param: string, n: number, base = 1): string {
   const u = new URL(feedUrl)
-  if (n > 1) u.searchParams.set(param, String(n))
+  if (n > 1) u.searchParams.set(param, String(n - 1 + base))
   return u.href
 }
 
@@ -647,7 +872,7 @@ export function llmRowsToAgenda(
       end = (dateOnly ? endRaw.slice(0, 10) : localToIso(endRaw, tz)) ?? undefined
       if (end && Date.parse(end) < Date.parse(start)) end = undefined
     }
-    if (Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
+    if (!feed.config.include_past && Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
     const city = clean(r.city) ?? feed.config.default_city
     out.push({
       // Identity = title + LOCAL date: stable across runs for the same listing.
