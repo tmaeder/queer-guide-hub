@@ -57,6 +57,8 @@ export interface AgendaFeedConfig {
   ics_link_pattern?: string
   /** Drop entries whose title matches this (case-insensitive): closures, opening hours. */
   exclude_title_pattern?: string
+  /** Remove the part of each title matching this (case-insensitive), e.g. a venue and date suffix. */
+  title_strip_pattern?: string
   /** IANA zone for local wall times the source prints without an offset. */
   timezone?: string
   /** Stage the platform's venue records too (tribe, jsonld_links). */
