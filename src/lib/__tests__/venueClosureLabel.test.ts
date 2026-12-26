@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { venueClosureLabel } from '@/lib/venueClosureLabel';
+import { isAdminOnlyClosedVenue, venueClosureLabel } from '@/lib/venueClosureLabel';
 
 const past = '2026-01-01T00:00:00Z';
 
@@ -30,5 +30,19 @@ describe('venueClosureLabel', () => {
     expect(venueClosureLabel({ closed_at: past })).toBe('permanently_closed');
     expect(venueClosureLabel({ closed_at: '2999-01-01T00:00:00Z' })).toBeNull();
     expect(venueClosureLabel({})).toBeNull();
+  });
+});
+
+describe('isAdminOnlyClosedVenue', () => {
+  it('hides confirmed closures, not temporary or merely presumed ones', () => {
+    for (const s of ['permanently_closed', 'relocated', 'renamed', 'demolished']) {
+      expect(isAdminOnlyClosedVenue({ closure_status: s, closed_at: past })).toBe(true);
+    }
+    for (const s of ['open', 'unknown']) {
+      expect(isAdminOnlyClosedVenue({ closure_status: s, closed_at: null })).toBe(false);
+    }
+    for (const s of ['temporarily_closed', 'presumed_closed']) {
+      expect(isAdminOnlyClosedVenue({ closure_status: s, closed_at: past })).toBe(false);
+    }
   });
 });

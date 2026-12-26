@@ -44,6 +44,7 @@ export async function fetchBookingAssistantVenues(
     )
     .in('city_id', cityIds)
     .neq('review_status', 'archived')
+    .is('closed_at', null)
     .order('foursquare_rating', { ascending: false, nullsFirst: false })
     .limit(20);
   if (error) throw error;

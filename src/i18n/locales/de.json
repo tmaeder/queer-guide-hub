@@ -2546,6 +2546,26 @@
       "seniors": "Senior*innen",
       "bipoc": "BIPoC",
       "everyone": "Alle"
+    },
+    "statusCheck": {
+      "title": "Warst du kürzlich hier? Offen oder geschlossen?",
+      "privacy": "Wir sind nicht sicher, ob es diesen Ort noch gibt. Deine Antwort bleibt privat: Wir prüfen sie und zeigen nie, wer geantwortet hat.",
+      "label": "Deine Antwort",
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "notSure": "Nicht sicher",
+      "note": "Was hast du gesehen? (optional)",
+      "noteHint": "Bitte keine Namen oder andere persönliche Angaben.",
+      "link": "Link, der es belegt (optional)",
+      "submit": "Antwort senden",
+      "update": "Antwort ändern",
+      "withdraw": "Antwort löschen",
+      "saving": "Wird gespeichert…",
+      "saved": "Danke. Wir prüfen das.",
+      "withdrawn": "Deine Antwort ist gelöscht.",
+      "error": "Deine Antwort konnte nicht gespeichert werden. Versuche es erneut.",
+      "invalidLink": "Gib eine vollständige Webadresse ein, die mit https:// beginnt.",
+      "rateLimited": "Du hast heute schon für 10 Orte geantwortet. Versuche es morgen wieder."
     }
   },
   "marketplace": {

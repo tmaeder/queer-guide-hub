@@ -265,6 +265,27 @@ describe('AvatarChooser photo editor', () => {
     expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', '');
   });
 
+  it('keeps a drag that starts the moment the editor appears', async () => {
+    // The drag lands right after the editor is in the DOM, before React has run
+    // its passive effects. Resetting the "touched" flag there forgot the drag.
+    let resolveFace!: (box: { x: number; y: number; width: number; height: number }) => void;
+    mockFindFace.mockReturnValueOnce(new Promise((r) => (resolveFace = r)));
+    let dragged = false;
+    const observer = new MutationObserver(() => {
+      const drag = screen.queryByRole('button', { name: 'Drag photo' });
+      if (!drag || dragged) return;
+      dragged = true;
+      drag.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    await choosePhoto();
+    observer.disconnect();
+    expect(dragged).toBe(true);
+    resolveFace({ x: 600, y: 200, width: 110, height: 110 });
+    await screen.findByRole('button', { name: 'Center on face' });
+    expect(screen.getByTestId('cropper')).toHaveAttribute('data-initial', '');
+  });
+
   it('offers no face button when no face is found', async () => {
     await choosePhoto();
     await waitFor(() => expect(mockFindFace).toHaveBeenCalled());
