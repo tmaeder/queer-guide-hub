@@ -49,6 +49,7 @@ import {
   parseTribePage, parseSquarespace, parseSociableKit, icsToAgenda, jsonLdToAgenda, itemListUrls,
   listingLinks, listingPageUrl, placeToAgendaVenue, chunkByEncodedLength,
   llmRowsToAgenda, chunkText, LLM_SYSTEM, normalizeAgendaEvent, normalizeAgendaVenue, sourceNameFor,
+  guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun, parseVisitBerlin,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 
@@ -121,6 +122,7 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
   first.searchParams.set('page', '1')
   first.searchParams.set('start_date', feed.config.start_date ?? day(0))
   first.searchParams.set('end_date', feed.config.end_date ?? day(5))
+  if (feed.config.tribe_categories) first.searchParams.set('categories', feed.config.tribe_categories)
   let next: string | null = first.toString()
   for (let page = 0; next && page < maxPages; page++) {
     const json = await getJson(next) as { next_rest_url?: string }
@@ -128,8 +130,73 @@ async function fetchTribe(feed: AgendaFeed): Promise<{ events: AgendaEvent[]; ve
     events.push(...parsed.events)
     for (const v of parsed.venues) venues.set(v.id, v)
     next = typeof json?.next_rest_url === 'string' ? json.next_rest_url : null
+    // The API's next_rest_url drops `categories` (measured on nowtoronto.com:
+    // page 1 filtered, pages 2+ the whole city calendar), so carry it over.
+    if (next && feed.config.tribe_categories) {
+      const u = new URL(next)
+      u.searchParams.set('categories', feed.config.tribe_categories)
+      next = u.toString()
+    }
   }
   return { events, venues: [...venues.values()] }
+}
+
+/** visitBerlin's Drupal listing: pages ?page=0.. until one adds no new card. */
+async function fetchVisitBerlin(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const seen = new Map<string, AgendaEvent>()
+  for (let n = 1; n <= (feed.config.max_list_pages ?? 6); n++) {
+    const html = await getText(listingPageUrl(feed.url, 'page', n, 0), 'text/html', true)
+    const before = seen.size
+    for (const e of parseVisitBerlin(html, feed)) seen.set(e.id, e)
+    if (seen.size === before) break
+  }
+  return [...seen.values()]
+}
+
+/**
+ * guidle: the portal search API filtered by `config.guidle_filter`, then each
+ * event's own page for its JSON-LD (time, venue, address — the list carries
+ * only a date and a town).
+ */
+async function fetchGuidle(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const filter = feed.config.guidle_filter
+  if (!filter) throw new Error('guidle needs config.guidle_filter')
+  const api = 'https://www.guidle.com/api/rest/2.0/portals/search-offers/1117461845?portalName=guidle&pageOfferId=1117461855&sectionId=938&language=de'
+  const urls: string[] = []
+  for (let page = 1; page <= (feed.config.max_pages ?? 10); page++) {
+    const r = guidleOfferUrls(await getJson(`${api}&currentPageNumber=${page}&filters=${encodeURIComponent(filter)}`))
+    urls.push(...r.urls)
+    if (!r.more) break
+  }
+  const notBefore = new Date(Date.now() - 86_400_000)
+  const events: AgendaEvent[] = []
+  for (let i = 0; i < urls.length; i += 6) {
+    const pages = await Promise.allSettled(urls.slice(i, i + 6).map((u) => getText(u, 'text/html', true)))
+    pages.forEach((r, j) => {
+      if (r.status !== 'fulfilled') return
+      const found = collapseDailyRun(extractJsonLdEvents(r.value, urls[i + j], notBefore).map((e) => jsonLdToAgenda(e, feed)))
+      for (const ae of found) {
+        if (found.length > 1) ae.id = `${ae.id}#${ae.start}`
+        events.push(ae)
+      }
+    })
+  }
+  return events
+}
+
+/** opendatasoft: the records API with `config.ods_where`, 100 per page. */
+async function fetchOds(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  const events: AgendaEvent[] = []
+  for (let offset = 0; offset < 1000; offset += 100) {
+    const u = new URL(feed.url)
+    u.searchParams.set('limit', '100')
+    u.searchParams.set('offset', String(offset))
+    if (feed.config.ods_where) u.searchParams.set('where', feed.config.ods_where)
+    const json = await getJson(u.toString()) as { results?: unknown[] }
+    events.push(...parseOdsRecords(json, feed))
+    if ((json.results ?? []).length < 100) break
+  }
+  return events
 }
 
 async function fetchSquarespace(feed: AgendaFeed): Promise<AgendaEvent[]> {
@@ -142,7 +209,31 @@ async function fetchSociableKit(feed: AgendaFeed): Promise<AgendaEvent[]> {
   return parseSociableKit(await getJson(feed.url), feed)
 }
 
+/**
+ * An HTML page linking one .ics per event (HOSI Wien's calendar). Each file's
+ * UID is regenerated on every request there, so the event key is the link
+ * plus the occurrence date, which is stable across runs.
+ */
+async function fetchIcsLinks(feed: AgendaFeed, pattern: string): Promise<AgendaEvent[]> {
+  const page = await getText(feed.url, 'text/html', true)
+  const links = listingLinks(page, feed.url, pattern).slice(0, feed.config.max_pages ?? 150)
+  const cutoff = Date.now() - 86_400_000
+  const out: AgendaEvent[] = []
+  for (let i = 0; i < links.length; i += 6) {
+    const bodies = await Promise.allSettled(links.slice(i, i + 6).map((u) => getText(u, 'text/calendar')))
+    bodies.forEach((r, j) => {
+      if (r.status !== 'fulfilled' || !r.value.includes('BEGIN:VCALENDAR')) return
+      for (const e of parseIcs(r.value).events) {
+        if (Date.parse(e.end?.iso ?? e.start.iso) < cutoff) continue
+        out.push({ ...icsToAgenda(e, feed), id: `ics-${links[i + j]}::${e.start.iso.slice(0, 10)}`, url: feed.url })
+      }
+    })
+  }
+  return out
+}
+
 async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  if (feed.config.ics_link_pattern) return fetchIcsLinks(feed, feed.config.ics_link_pattern)
   const body = await getText(feed.url, 'text/calendar')
   // Name what came back instead: a bot wall and a moved feed need different fixes.
   if (!body.includes('BEGIN:VCALENDAR')) throw new Error(`response is not an iCalendar document (${body.length} bytes): ${body.slice(0, 160).replace(/\s+/g, ' ')}`)
@@ -156,8 +247,20 @@ async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
 
 async function fetchJsonLdItemList(feed: AgendaFeed): Promise<AgendaEvent[]> {
   const listing = await getText(feed.url, 'text/html', true)
-  const urls = itemListUrls(listing, feed.url).slice(0, feed.config.max_pages ?? 150)
+  const found = itemListUrls(listing, feed.url)
+  // A paginated search (Eventbrite ?page=2): walk until a page adds no new link.
+  if (feed.config.page_param) {
+    for (let n = 2; n <= (feed.config.max_list_pages ?? 5); n++) {
+      const more = itemListUrls(await getText(listingPageUrl(feed.url, feed.config.page_param, n, feed.config.page_base), 'text/html', true).catch(() => ''), feed.url)
+        .filter((u) => !found.includes(u))
+      if (!more.length) break
+      found.push(...more)
+    }
+  }
+  const urls = found.slice(0, feed.config.max_pages ?? 150)
   const notBefore = new Date(Date.now() - 86_400_000)
+  // No ItemList: the listing page carries the events itself.
+  if (!urls.length) return extractJsonLdEvents(listing, feed.url, notBefore).map((e) => jsonLdToAgenda(e, feed))
   const out: AgendaEvent[] = []
   const seen = new Set<string>()
   // Small, sequential batches: these are a magazine's own pages, not an API.
@@ -292,7 +395,7 @@ async function fetchLlmPage(
     return { events: [], dropped: 0, chunks: 0, hash, unchanged: true }
   }
   const today = new Date().toISOString().slice(0, 10)
-  const chunks = chunkText(text, 9_000, feed.config.max_chunks ?? 6)
+  const chunks = chunkText(text, feed.config.chunk_chars ?? 9_000, feed.config.max_chunks ?? 6)
   const rows: LlmEventRow[] = []
   // Chunks run in parallel: the whole invocation has to answer inside the
   // edge gateway's 150 s idle limit, and sequential 30-60 s model calls do not.
@@ -367,6 +470,9 @@ async function runFeed(
     case 'squarespace': events = await fetchSquarespace(feed); break
     case 'ics': events = await fetchIcs(feed); break
     case 'sociablekit': events = await fetchSociableKit(feed); break
+    case 'guidle': events = await fetchGuidle(feed); break
+    case 'visitberlin': events = await fetchVisitBerlin(feed); break
+    case 'opendatasoft': events = await fetchOds(feed); break
     case 'jsonld_itemlist': events = await fetchJsonLdItemList(feed); break
     case 'jsonld_links': {
       const r = await fetchJsonLdLinks(feed)
@@ -385,6 +491,18 @@ async function runFeed(
       break
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
+  }
+  // Calendar entries that are not events (an office closure, opening hours).
+  if (feed.config.exclude_title_pattern) {
+    const re = new RegExp(feed.config.exclude_title_pattern, 'i')
+    const kept = events.filter((e) => !re.test(e.title))
+    result.dropped = (result.dropped ?? 0) + (events.length - kept.length)
+    events = kept
+  }
+  if (feed.config.queer_terms_required) {
+    const kept = events.filter(isQueerEvent)
+    result.dropped = (result.dropped ?? 0) + (events.length - kept.length)
+    events = kept
   }
   if (!feed.config.stage_venues) venues = []
   result.events_found = events.length
