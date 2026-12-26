@@ -307,3 +307,32 @@ export function useGeoIntegrityViolations() {
     },
   });
 }
+
+export interface CityResolveQueueRow {
+  id: string;
+  raw_name: string | null;
+  birth_place: string | null;
+  requester: string | null;
+  state: string;
+  last_error: string | null;
+  attempts: number;
+  updated_at: string;
+  candidates: Array<{ name?: string; distance_m?: number }> | null;
+}
+
+/** City names the resolver could not place: pending or parked rows only. */
+export function useCityResolveQueue() {
+  return useQuery({
+    queryKey: ['city-resolve-queue'],
+    queryFn: async (): Promise<CityResolveQueueRow[]> => {
+      const { data, error } = await supabase
+        .from('city_resolve_queue')
+        .select('id, raw_name, birth_place, requester, state, last_error, attempts, updated_at, candidates')
+        .in('state', ['pending', 'data_unavailable'])
+        .order('updated_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as CityResolveQueueRow[];
+    },
+  });
+}

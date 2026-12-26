@@ -186,7 +186,8 @@ describe('the geocoder names its real provider', () => {
     expect(calls.length).toBe(4);
     for (const c of calls) expect(c).toMatch(/'(photon|nominatim)-geocode'/);
     // Two Photon batch sites, and the single-venue site picks by which provider it actually used.
-    expect((SRC.match(/'photon-geocode'\)/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    // The venue id rides after the provider (city_resolve_queue links the venue on resolve).
+    expect((SRC.match(/'photon-geocode'(?:, venue\.id)?\)/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(SRC).toMatch(/hasCoords \? 'nominatim-geocode' : 'photon-geocode'/);
   });
 });

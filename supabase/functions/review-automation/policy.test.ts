@@ -153,7 +153,7 @@ test('lower approval threshold does not lower rejection thresholds', () => {
   assert.equal(decide(translationContext, parseEvaluation(translated, translationContext.candidates)).candidate, null)
 })
 test('all 41 source policies have an explicit decision or refuse protected model traffic', () => {
-  assert.equal(Object.keys(SOURCES).length, 41)
+  assert.equal(Object.keys(SOURCES).length, 42)
   for (const [queue_type, kind] of Object.entries(SOURCES)) {
     const build = () => buildQuestions({ ...context, item: { queue_type, title: 'Example' } }, [])
     if (kind === 'private' || kind === 'human') assert.throws(build, /Protected Review context/)

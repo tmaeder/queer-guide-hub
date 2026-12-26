@@ -1,5 +1,5 @@
 import { uploadImageToR2 } from '@/lib/uploadImageToR2';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import Cropper from 'react-easy-crop';
@@ -263,8 +263,13 @@ export function AvatarChooser({
     };
   }, [cropSrc]);
 
-  useEffect(() => {
+  // A layout effect, so the reset happens before the user can reach the new
+  // cropper. In a passive effect it could run after a quick drag and forget it.
+  useLayoutEffect(() => {
     touchedCrop.current = false;
+  }, [cropSrc]);
+
+  useEffect(() => {
     if (!cropSrc) return;
     let active = true;
     void loadImage(cropSrc)
