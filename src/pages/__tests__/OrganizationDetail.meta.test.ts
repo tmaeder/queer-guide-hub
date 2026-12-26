@@ -29,7 +29,9 @@ async function edge(path: string, row: Record<string, unknown> = ORG) {
     }),
   );
   const r = await resolveDetailRoute(ENV, path);
-  const json = r?.jsonLd.match(/<script[^>]*>(.*)<\/script>/s)?.[1];
+  const json = new DOMParser()
+    .parseFromString(r?.jsonLd ?? '', 'text/html')
+    .querySelector('script')?.textContent;
   return { meta: r?.meta, jsonLd: json ? JSON.parse(json) : null };
 }
 
