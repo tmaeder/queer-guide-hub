@@ -157,6 +157,13 @@ export const MIN_LANDING_EVENTS = 3;
 export const PUBLIC_PRIDE_FILTER =
   'event_type=eq.pride&safety_gated=eq.false&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)';
 
+/**
+ * Row ceiling for pages that print totals; fetchRows pages up to it. The year
+ * page stopped at 200 of 908 events for 2027 and the Americas page at 300 of
+ * 340, so both published wrong counts. Same value as sitemap-landings.
+ */
+const MAX_PRIDE_ROWS = 5000;
+
 const layoutHtml = ({
   title,
   description,
@@ -353,9 +360,9 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
   const events = await fetchRows(
     env,
     'events',
-    'title,slug,city,country,start_date',
-    `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
-    200,
+    'title,slug,city,country,start_date,cities(slug,name)',
+    `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
+    MAX_PRIDE_ROWS,
   ).catch(() => []);
 
   const basePath = `/pride/${year}`;
@@ -363,21 +370,29 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
   const title = `Pride ${year} — global LGBTQ+ events | Queer Guide`;
   const description = `LGBTQ+ Pride events around the world for ${year}: dates, cities, and trusted local listings curated by Queer Guide.`;
 
-  const byCity = new Map<string, Array<Record<string, unknown>>>();
+  // Grouped by the linked city, not by the event's own text: the text has several
+  // spellings per city, and a slug guessed from it 404s ("d-sseldorf").
+  const byCity = new Map<string, { name: string; slug: string | null; count: number }>();
   for (const e of events) {
-    const c = typeof e.city === 'string' ? e.city : 'Other';
-    if (!byCity.has(c)) byCity.set(c, []);
-    byCity.get(c)!.push(e);
+    const linked = e.cities as { slug?: unknown; name?: unknown } | null | undefined;
+    const slug = typeof linked?.slug === 'string' ? linked.slug : null;
+    const text = typeof e.city === 'string' && e.city ? e.city : 'Other';
+    const name = slug && typeof linked?.name === 'string' ? linked.name : text;
+    const key = slug ?? `text:${text.toLowerCase()}`;
+    const entry = byCity.get(key) ?? { name, slug, count: 0 };
+    entry.count += 1;
+    byCity.set(key, entry);
   }
 
   const cityListHtml = byCity.size
-    ? [...byCity.entries()]
-        .sort((a, b) => b[1].length - a[1].length)
-        .slice(0, 50)
-        .map(
-          ([city, evs]) =>
-            `<li><a href="/pride/${year}/${escape(city.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">${escape(city)}</a> — ${evs.length} event${evs.length === 1 ? '' : 's'}</li>`,
-        )
+    ? [...byCity.values()]
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en'))
+        .map(({ name, slug, count }) => {
+          const label = slug
+            ? `<a href="/pride/${year}/${escape(encodeURIComponent(slug))}">${escape(name)}</a>`
+            : escape(name);
+          return `<li>${label} — ${count} event${count === 1 ? '' : 's'}</li>`;
+        })
         .join('\n')
     : '<li class="muted">We have no Pride events on file for this year yet.</li>';
 
@@ -641,8 +656,8 @@ async function prideRegionLanding(
     env,
     'events',
     'title,slug,city,country,start_date,end_date,is_featured',
-    `${PUBLIC_PRIDE_FILTER}&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
-    300,
+    `${PUBLIC_PRIDE_FILTER}&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc,id.asc`,
+    MAX_PRIDE_ROWS,
   ).catch(() => []);
 
   const basePath = `/pride/${year}/region/${regionSlug}`;
