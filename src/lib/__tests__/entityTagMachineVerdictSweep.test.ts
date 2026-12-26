@@ -3,12 +3,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Guards 99991798235935: proposals queued before a new venue's source row
+ * Guards 99991798280794: proposals queued before a new venue's source row
  * existed are decided later by a 15-minute sweep. Comment lines are stripped
  * so the header cannot satisfy an assertion.
  */
 const sql = readFileSync(
-  join(__dirname, '../../../supabase/migrations/99991798235935_entity_tag_machine_verdict_sweep.sql'),
+  join(__dirname, '../../../supabase/migrations/99991798280794_entity_tag_machine_verdict_sweep.sql'),
   'utf8',
 )
   .split('\n')
