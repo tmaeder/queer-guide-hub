@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { withSiteName } from '@/lib/siteTitle';
 
 interface NotFoundMetaProps {
-  /** Document title for the 404 page (suffix " — Queer Guide" appended). */
+  /** Document title for the 404 page (the site name is appended). */
   title?: string;
 }
 
@@ -40,7 +41,7 @@ export function NotFoundMeta({ title }: NotFoundMetaProps = {}) {
     let prevTitle: string | null = null;
     if (title) {
       prevTitle = document.title;
-      document.title = `${title} — Queer Guide`;
+      document.title = withSiteName(title);
     }
 
     return () => {

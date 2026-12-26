@@ -6,6 +6,7 @@ import { HUB_META, MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
  * Titles ≤ 60 chars, descriptions ≤ 155 chars (Google snippet limits).
  */
 
+import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 
 export type RouteMeta = {
@@ -504,7 +505,6 @@ export const STATIC_ROUTE_META: Record<string, RouteMeta> = {
   },
 };
 
-const TITLE_SUFFIX = ' | Queer Guide';
 const MAX_TITLE = 60;
 const MAX_DESC = 155;
 

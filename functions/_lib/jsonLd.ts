@@ -10,6 +10,20 @@ const escapeJsonLd = (s: string) =>
 export const renderLd = (obj: unknown) =>
   `<script type="application/ld+json">${escapeJsonLd(JSON.stringify(obj))}</script>`;
 
+/**
+ * Mark JSON-LD with the path it describes. The SPA drops marked blocks once it
+ * navigates away and adds no second block of the same @type (src/hooks/useMeta.ts).
+ */
+export const markEdgeJsonLd = (html: string, pathname: string) =>
+  html.replaceAll(
+    '<script type="application/ld+json">',
+    `<script type="application/ld+json" data-qg-edge="${pathname
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')}">`,
+  );
+
 /** Optional DB-driven identity overrides (site_branding.meta). */
 export type OrgOverrides = {
   site_name?: string;

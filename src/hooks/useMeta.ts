@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { toR2ImageUrl } from '@/utils/imageHost';
 import { isSupportedLocale } from '@/i18n/languages';
+import { SITE_NAME, withSiteName } from '@/lib/siteTitle';
 
 export interface MetaOptions {
   title?: string;
@@ -33,7 +34,7 @@ export function canonicalPathFor(pathname: string): string {
   if (!first || !isSupportedLocale(first)) return pathname;
   return `/${rest.join('/')}`;
 }
-const DEFAULT_TITLE = 'Queer Guide';
+const DEFAULT_TITLE = SITE_NAME;
 const DEFAULT_DESCRIPTION =
   'Connecting the LGBTQ+ community with safe spaces, events, businesses, and each other.';
 const DEFAULT_OG_IMAGE = `${BASE_URL}/images/og-image.png`;
@@ -74,6 +75,9 @@ const EDGE_CANONICAL_TYPES = new Set([
   // functions/_lib/detail.ts) with rating, hours and sameAs; the app's is a
   // plain LocalBusiness subset. Subtypes are folded in by typeFamily().
   'LocalBusiness',
+  // Organisations: both sides build it with src/lib/organizationMeta.ts; the
+  // edge row also has address and founding date.
+  'Organization',
 ]);
 
 /** schema.org LocalBusiness subtypes the edge emits for venues. */
@@ -165,13 +169,8 @@ export function useMeta(options: MetaOptions = {}): void {
       noIndex,
     } = options;
 
-    // Pages following the routeMeta convention already carry the "| Queer
-    // Guide" suffix (client and edge stay byte-identical) — don't double it.
-    const fullTitle = !title
-      ? DEFAULT_TITLE
-      : title.endsWith(`| ${DEFAULT_TITLE}`)
-        ? title
-        : `${title} | ${DEFAULT_TITLE}`;
+    // Titles may arrive with or without the brand; it is printed once.
+    const fullTitle = withSiteName(title);
     const desc = description || DEFAULT_DESCRIPTION;
     const canonical = `${BASE_URL}${selfCanonical ? pathname : (canonicalPath ?? canonicalPathFor(pathname))}`;
     // Unlike an inline image, a share-card image must be a fully qualified URL.
