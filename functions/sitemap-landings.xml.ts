@@ -17,6 +17,7 @@ import {
   identityLandingVenues,
   MIN_LANDING_VENUES,
   MIN_LANDING_EVENTS,
+  PUBLIC_PRIDE_FILTER,
   prideYears,
   PRIDE_REGION_SLUGS,
   prideRegionCountries,
@@ -65,14 +66,14 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env }) => {
     env,
     'events',
     'start_date,country,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
-    `event_type=eq.pride&duplicate_of_id=is.null&safety_gated=eq.false&city_id=not.is.null&start_date=gte.${years[0]}-01-01&start_date=lt.${years[years.length - 1] + 1}-01-01`,
+    `${PUBLIC_PRIDE_FILTER}&city_id=not.is.null&start_date=gte.${years[0]}-01-01&start_date=lt.${years[years.length - 1] + 1}-01-01`,
     5000,
   ).catch(() => []);
 
   // Every landing below MIN_LANDING_EVENTS renders noindex (landing.ts), so
   // only advertise the ones that clear it. Counted from the same rows as the
   // pages' own queries; this set is a SUBSET of what each page counts (it
-  // additionally requires city_id and excludes duplicates), so a URL listed
+  // additionally requires city_id), so a URL listed
   // here can never render noindex — the error can only be omitting one.
   const yearCount = new Map<number, number>();
   const regionCount = new Map<string, number>();
