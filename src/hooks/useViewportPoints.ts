@@ -264,6 +264,7 @@ async function fetchVenuesInBbox(
       .neq('data_source', 'refuge-restrooms')
       .neq('review_status', 'archived')
       .is('duplicate_of_id', null)
+      .is('closed_at', null)
       // lat_f/lng_f are double-precision copies of latitude/longitude. Under
       // RLS Postgres uses a filter as an index condition only if its operator
       // is leakproof; numeric comparisons are not, float8 ones are. On the

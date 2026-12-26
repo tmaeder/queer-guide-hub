@@ -11,6 +11,7 @@ import { useAbortableQuery } from '@/hooks/useAbortableQuery';
 import type { Tables } from '@/integrations/supabase/types';
 import { logCmsAudit } from '@/lib/admin-audit';
 import { UUID_RE } from '@/lib/uuid';
+import { isAdminOnlyClosedVenue } from '@/lib/venueClosureLabel';
 
 const STALE = 5 * 60_000;
 const STALE_LONG = 30 * 60_000;
@@ -398,6 +399,9 @@ export async function fetchVenueWithReviews<TVenue, TReview>(
   if (!venueData) return { venue: null, reviews: [], notFound: true };
   // Archived rows (e.g. soft-removed non-venue records) are not publicly viewable.
   if ((venueData as { review_status?: string }).review_status === 'archived') {
+    return { venue: null, reviews: [], notFound: true };
+  }
+  if (isAdminOnlyClosedVenue(venueData as { closure_status?: string; closed_at?: string })) {
     return { venue: null, reviews: [], notFound: true };
   }
   const venue = venueData as TVenue & { id: string };

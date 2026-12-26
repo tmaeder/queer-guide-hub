@@ -205,6 +205,27 @@ export function validateVenue(data: Record<string, unknown>): ValidationResult {
     ]),
   );
 
+  // Mirrors venues_date_precision_ck, which would otherwise fail the save with a raw error.
+  for (const [field, label] of [
+    ['opened_on', 'Opening date'],
+    ['closed_on', 'Closing date'],
+  ] as const) {
+    if (Boolean(data[field]) !== Boolean(data[`${field}_precision`])) {
+      errors.push({
+        field: data[field] ? `${field}_precision` : field,
+        message: `${label} and how exact it is must be set together`,
+        severity: 'error',
+      });
+    }
+  }
+  if (data.opened_on && data.closed_on && String(data.closed_on) < String(data.opened_on)) {
+    errors.push({
+      field: 'closed_on',
+      message: 'Closing date must be after opening date',
+      severity: 'error',
+    });
+  }
+
   return toResult(errors);
 }
 
