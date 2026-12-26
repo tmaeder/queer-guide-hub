@@ -13,6 +13,7 @@ const event = (slug: string, date: string, extra: Record<string, unknown> = {}) 
   slug,
   title: `Title ${slug}`,
   city: 'São Paulo',
+  cities: { slug: 's-o-paulo', name: 'São Paulo' },
   country: 'BR',
   start_date: date,
   is_featured: true,
@@ -95,5 +96,50 @@ describe('landing pages list each event and venue once', () => {
   it('leaves merged and archived venues out of the identity lists', async () => {
     const html = await (await resolveLandingRoute(env, '/spaces/lesbian'))!.text();
     expect(cards(html)).toEqual(['/venues/bar']);
+  });
+});
+
+describe('totals and city links', () => {
+  const serve = (rows: Record<string, unknown>[]) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string) => {
+        const q = new URL(input).searchParams;
+        const from = Number(q.get('offset') ?? 0);
+        return new Response(JSON.stringify(rows.slice(from, from + Number(q.get('limit')))));
+      }),
+    );
+
+  it('counts every event, past the old limits and past one database page', async () => {
+    serve(
+      Array.from({ length: 2300 }, (_, i) =>
+        event(`e${i}`, '2027-06-01', {
+          city: `Town ${i % 400}`,
+          cities: { slug: `town-${i % 400}`, name: `Town ${i % 400}` },
+        }),
+      ),
+    );
+    const year = await (await resolveLandingRoute(env, '/pride/2027'))!.text();
+    expect(year).toContain('Pride by city (400)');
+    expect(year.match(/href="\/pride\/2027\/town-/g)).toHaveLength(400);
+    const region = await (await resolveLandingRoute(env, '/pride/2027/region/americas'))!.text();
+    expect(region).toContain('<strong>2300</strong> prides');
+  });
+
+  it('links the stored city slug, merges spellings and does not link unknown cities', async () => {
+    serve([
+      event('a', '2027-06-01', {
+        city: 'Dusseldorf',
+        cities: { slug: 'duesseldorf', name: 'Düsseldorf' },
+      }),
+      event('b', '2027-06-02', {
+        city: 'Düsseldorf',
+        cities: { slug: 'duesseldorf', name: 'Düsseldorf' },
+      }),
+      event('c', '2027-06-03', { city: 'Snowshoe', cities: null }),
+    ]);
+    const html = await (await resolveLandingRoute(env, '/pride/2027'))!.text();
+    expect(html).toContain('<a href="/pride/2027/duesseldorf">Düsseldorf</a> — 2 events');
+    expect(html).toContain('<li>Snowshoe — 1 event</li>');
   });
 });
