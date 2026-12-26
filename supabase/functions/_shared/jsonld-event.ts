@@ -35,7 +35,8 @@ type Obj = Record<string, unknown>
 const str = (v: unknown): string | null => {
   if (typeof v !== 'string') return null
   const s = decodeEntities(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  return s || null
+  // Templates that print an empty field as the word (PinkUk's postalCode "null").
+  return s && !/^(null|undefined)$/i.test(s) ? s : null
 }
 const num = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN
@@ -52,6 +53,12 @@ export function normaliseIsoDate(v: unknown): string | null {
   if (typeof v !== 'string') return null
   const s = v.trim().replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
   return Number.isNaN(Date.parse(s)) ? null : s
+}
+
+/** An image URL; a bare origin ("https://pinkuk.com") is a template's empty value, not an image. */
+function imageUrl(v: unknown): string | null {
+  const u = firstUrl(v)
+  try { return u && new URL(u).pathname.length > 1 ? u : null } catch { return null }
 }
 
 function firstUrl(v: unknown): string | null {
@@ -122,7 +129,9 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
       const o = x as Obj
       for (const v of Object.values(o)) if (v && typeof v === 'object') stack.push(v)
       if (!isEvent(o)) continue
-      const title = str(o.name)
+      // A ScreeningEvent often names only the film it presents.
+      const work = o.workPresented as Obj | undefined
+      const title = str(o.name) ?? (work && typeof work === 'object' ? str(work.name) : null)
       const start = normaliseIsoDate(o.startDate)
       if (!title || !start || Date.parse(start) < notBefore.getTime()) continue
       const url = firstUrl(o.url) ?? pageUrl
@@ -135,7 +144,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
         end: normaliseIsoDate(o.endDate),
         description: str(o.description),
         url,
-        image: firstUrl(o.image),
+        image: imageUrl(o.image) ?? (work && typeof work === 'object' ? imageUrl(work.image) : null),
         ...(str(o.eventStatus) ? { status: str(o.eventStatus) } : {}),
         ...place(o.location),
       })
