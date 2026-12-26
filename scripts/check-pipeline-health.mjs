@@ -7236,6 +7236,36 @@ for (const [fn, checked, count, label] of [
   }
 }
 
+// Content rules stopped by their volume alarm (99991798320443), and rules running without their guard.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/content_rule_signals`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ content_rule_signals missing — migration 99991798320443 not applied yet')
+  } else if (!res.ok) {
+    console.error(`✗ content_rule_signals → HTTP ${res.status} — content rules were not measured`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.probe_ok !== true || !Number(s.rules)) {
+      console.error('✗ content_rule_signals found no guarded rules — it is measuring nothing, not passing')
+      FAILED = true
+    }
+    for (const r of s.halted ?? []) {
+      console.error(`✗ content rule ${r.slug} stopped by its volume alarm since ${r.since} — decide at /admin/automation/list?automation=${r.slug}`)
+      FAILED = true
+    }
+    for (const slug of s.unguarded ?? []) {
+      console.error(`✗ content rule ${slug} runs without its guard — run api_private.content_rule_adopt('${slug}')`)
+      FAILED = true
+    }
+    if (!s.halted?.length && !s.unguarded?.length) console.log(`✓ ${s.rules} content rules guarded, none stopped`)
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)

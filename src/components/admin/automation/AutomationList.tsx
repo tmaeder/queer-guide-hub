@@ -53,6 +53,8 @@ import {
 import { StructuredValueView } from '@/components/cms/fields/structured/StructuredValueView';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useRegisterAdminCommandAction } from '@/components/admin/command-palette/useAdminCommandActions';
+import { useContentRules } from '@/hooks/useContentRules';
+import { ContentRulePanel } from './ContentRulePanel';
 import { formatNextFire } from '@/lib/nextCronFire';
 import {
   DOMAINS,
@@ -212,6 +214,9 @@ export default function AutomationList() {
     refetchInterval: 60_000,
   });
   const items = useMemo(() => listQ.data ?? [], [listQ.data]);
+  const rulesQ = useContentRules(isAdmin);
+  const openRule = rulesQ.data?.find((r) => r.slug === openSlug);
+  const haltedRules = (rulesQ.data ?? []).filter((r) => r.mode === 'halted');
 
   const counts = useMemo(() => {
     const c: Record<StatusFilter, number> = {
@@ -507,6 +512,29 @@ export default function AutomationList() {
         </p>
       )}
       {listQ.isLoading && <AdminTextSkeleton lines={4} />}
+      {haltedRules.length > 0 && (
+        <div role="alert" className="flex flex-col gap-2 rounded-container bg-muted p-4 text-13">
+          <p className="m-0 font-bold text-destructive">
+            {haltedRules.length === 1 ? 'One rule' : `${haltedRules.length} rules`} stopped:
+            unusually many changes. Nothing from the stopped run was saved.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {haltedRules.map((r) => {
+              const item = items.find((a) => a.slug === r.slug);
+              return (
+                <Button
+                  key={r.slug}
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setParam('automation', r.slug)}
+                >
+                  Decide: {item ? plainWhat(item) : r.slug}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {!listQ.isLoading && !listQ.error && view === 'overview' && (
         <>
@@ -681,14 +709,16 @@ export default function AutomationList() {
                   >
                     <Play size={14} aria-hidden="true" /> Run now
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => void testRun(open)}
-                    disabled={busy !== null}
-                    loading={busy === `dry:${open.slug}`}
-                  >
-                    <FlaskConical size={14} aria-hidden="true" /> Test run
-                  </Button>
+                  {!openRule && (
+                    <Button
+                      variant="outline"
+                      onClick={() => void testRun(open)}
+                      disabled={busy !== null}
+                      loading={busy === `dry:${open.slug}`}
+                    >
+                      <FlaskConical size={14} aria-hidden="true" /> Test run
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() => void setEnabled(open, !open.enabled)}
@@ -698,7 +728,8 @@ export default function AutomationList() {
                   </Button>
                 </div>
               )}
-              {isAdmin && (
+              {openRule && <ContentRulePanel key={openRule.slug} rule={openRule} />}
+              {isAdmin && !openRule && (
                 <p className="-mt-4 m-0 text-xs2 text-muted-foreground">
                   A test run shows what would change and changes nothing.
                 </p>
