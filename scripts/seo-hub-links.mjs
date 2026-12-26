@@ -39,7 +39,9 @@ const HUBS = [
   { path: '/tags/rights-by-country', prefix: '/country/', min: 20 },
   { path: '/tags', prefix: '/tags/', min: 20 },
   { path: '/marketplace', prefix: '/marketplace/', min: 20 },
-  { path: '/hotels', prefix: '/hotels/', min: 20 },
+  // 12 public hotels since 2026-12-26, when private guest rooms became CMS-only
+  // (99991798256874). All of them are linked; raise this as the catalogue grows.
+  { path: '/hotels', prefix: '/hotels/', min: 8 },
   // /events is upcoming-only, so its count is genuinely seasonal — a low floor
   // here is honest rather than lax. It is still far above the zero it was.
   { path: '/events', prefix: '/events/', min: 5 },
