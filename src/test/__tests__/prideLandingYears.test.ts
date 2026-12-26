@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { prideYears, isOwnedLandingShape } from '../../../functions/_lib/landing';
+import {
+  prideYears,
+  isOwnedLandingShape,
+  PUBLIC_PRIDE_FILTER,
+} from '../../../functions/_lib/landing';
 
 /**
  * /pride/:year/:city was advertised for years that hold no Pride events, and
@@ -62,7 +66,15 @@ describe('pride landing years', () => {
     expect(code).not.toContain('slice(-3)');
     // …and it derives the pairs from events that exist.
     expect(code).toContain("'events'");
-    expect(code).toContain('event_type=eq.pride');
+    // …through the filter the pages themselves use.
+    expect(code).toContain('${PUBLIC_PRIDE_FILTER}&city_id=not.is.null');
+    expect(PUBLIC_PRIDE_FILTER.split('&')).toEqual(
+      expect.arrayContaining([
+        'event_type=eq.pride',
+        'safety_gated=eq.false',
+        'duplicate_of_id=is.null',
+      ]),
+    );
     // …and lists only landings that clear the same noindex bar the pages use
     // (~490 noindex pride URLs were submitted before 2026-11-22).
     expect(code.match(/< MIN_LANDING_EVENTS\) continue/g)?.length).toBe(3);
