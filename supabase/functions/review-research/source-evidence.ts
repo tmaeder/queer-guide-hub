@@ -1,4 +1,6 @@
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
+import { readableSource } from '../review-automation/readable-source.ts'
+import { isSecurityChallenge, SourceChallengeError } from '../review-automation/security-challenge.ts'
 
 const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 export function canResearchCity(city: { shell_status?: string; duplicate_of_id?: string | null } | null): boolean {
@@ -49,7 +51,9 @@ export async function readEventSource(rawUrl: string, title: string): Promise<No
     }
     const bytes = new Uint8Array(size); let offset = 0
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
-    const facts = eventEvidence(new TextDecoder().decode(bytes), title)
+    const html = new TextDecoder().decode(bytes)
+    const facts = eventEvidence(html, title)
+    if (!facts.length && isSecurityChallenge(readableSource(html, 'text/html'))) throw new SourceChallengeError()
     return { source_url: url, retrieved_at: new Date().toISOString(), events: facts,
       reason: facts.length ? 'Publisher supplied structured facts for this event' : 'No structured event facts match this event title' }
   }

@@ -1,6 +1,7 @@
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
 import type { Evidence } from './policy.ts'
 import { readableSource } from './readable-source.ts'
+import { isSecurityChallenge, SourceChallengeError } from './security-challenge.ts'
 export function sourceUrl(raw: string): URL {
   const url = assertPublicHttpUrl(raw)
   const hasCredentials = Boolean(url.username) || Boolean(url.password)
@@ -31,6 +32,7 @@ export async function fetchEvidence(raw: string, fetcher: typeof fetch = fetch):
     try { while (true) { const part = await reader.read(); if (part.done) break; bytes += part.value.byteLength; if (bytes > 2097152) throw new Error('Source exceeds 2 MiB limit'); text += decoder.decode(part.value, { stream: true }) } text += decoder.decode() }
     finally { await reader.cancel().catch(() => {}) }
     text = readableSource(text, type)
+    if (isSecurityChallenge(text)) throw new SourceChallengeError()
     if (text.length < 100) throw new Error('Source has insufficient readable text')
     return { url: url.href, retrieved_at: new Date().toISOString(), text }
   }

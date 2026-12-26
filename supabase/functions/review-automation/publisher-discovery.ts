@@ -7,6 +7,7 @@ const PUBLISHERS = {
     qcal: ['qcal.app', /^\/event\/[^/]+\/?$/],
     siegessaeule: ['www.siegessaeule.de', /^\/termine\/[^/]+\/[^/]+\/\d{4}-\d{2}-\d{2}(?:\/[^/]+)?\/?$/],
     'display-magazin': ['www.display-magazin.ch', /^\/event\/[^/]+\/?$/],
+    'agenda-360-ch': ['360.ch', /^\/agenda\/[^/]+(?:\/\d{4}-\d{2}-\d{2})?\/?$/],
     'gay-ch': ['gay.ch', /^\/parties\/[^/]+\/?$/],
     'haz-ch': ['haz.ch', /^\/event\/[^/]+\/?$/],
     lgbtnetwork: ['lgbtnetwork.org', /^\/events\/[^/]+\/?$/],
