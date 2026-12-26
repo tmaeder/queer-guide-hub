@@ -208,6 +208,16 @@ describe('shared Meet experience', () => {
     expect(screen.getByRole('heading', { name: 'Meetups to join' })).toBeInTheDocument();
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
+  it('keeps explicit event link dates and manual edits ahead of seeded dates', () => {
+    mount(`cityId=${cityId}&eventId=${tripId}&start=2099-07-10&end=2099-07-11`);
+    const start = document.getElementById('meet-start') as HTMLInputElement;
+    const end = document.getElementById('meet-end') as HTMLInputElement;
+    expect(start).toHaveValue('2099-07-10');
+    expect(end).toHaveValue('2099-07-11');
+    fireEvent.change(start, { target: { value: '2099-07-09' } });
+    expect(start).toHaveValue('2099-07-09');
+    expect(end).toHaveValue('2099-07-11');
+  });
   it('keeps existing travel entry links on the same meetup experience', () => {
     mount(context, '/meet/travel');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find queer company.');
