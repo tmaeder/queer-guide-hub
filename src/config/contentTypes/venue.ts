@@ -2,6 +2,14 @@ import { Building } from '@/components/icons';
 import type { ContentTypeConfig, FieldConfig } from '@/types/cms';
 import { validateVenue } from '@/utils/contentValidation';
 import { VENUE_CATEGORY_OPTIONS } from '@/lib/venueCategories';
+import { isAdminOnlyClosedVenue } from '@/lib/venueClosureLabel';
+
+const DATE_PRECISION_OPTIONS = [
+  { value: 'day', label: 'Day' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+  { value: 'decade', label: 'Decade' },
+];
 
 export const venueFields: FieldConfig[] = [
   // Basic
@@ -227,11 +235,58 @@ export const venueFields: FieldConfig[] = [
   { name: 'verified', label: 'Verified', type: 'boolean', group: 'settings' },
   { name: 'star_rating', label: 'Star Rating', type: 'number', group: 'settings', min: 1, max: 5 },
   {
+    name: 'closure_status',
+    label: 'Closure status',
+    type: 'select',
+    group: 'settings',
+    filterable: true,
+    // Vocabulary: public.location_closure_statuses (FK).
+    options: [
+      { value: 'open', label: 'Open' },
+      { value: 'unknown', label: 'Unknown' },
+      { value: 'presumed_closed', label: 'Presumed closed' },
+      { value: 'temporarily_closed', label: 'Temporarily closed' },
+      { value: 'permanently_closed', label: 'Permanently closed' },
+      { value: 'relocated', label: 'Relocated' },
+      { value: 'renamed', label: 'Renamed' },
+      { value: 'demolished', label: 'Demolished' },
+    ],
+    helpText:
+      'Permanently closed, relocated, renamed and demolished venues are kept as history and shown in the CMS only.',
+  },
+  { name: 'opened_on', label: 'Opened on', type: 'date', group: 'settings' },
+  {
+    name: 'opened_on_precision',
+    label: 'Opened: how exact',
+    type: 'select',
+    group: 'settings',
+    options: DATE_PRECISION_OPTIONS,
+    helpText:
+      'Required with an opening date. If only the year is known, enter 1 January and pick Year.',
+  },
+  { name: 'closed_on', label: 'Closed on', type: 'date', group: 'settings' },
+  {
+    name: 'closed_on_precision',
+    label: 'Closed: how exact',
+    type: 'select',
+    group: 'settings',
+    options: DATE_PRECISION_OPTIONS,
+    helpText: 'Required with a closing date.',
+  },
+  {
+    name: 'closure_source',
+    label: 'Closure source',
+    type: 'text',
+    group: 'settings',
+    helpText: 'Link to the report of the closure.',
+  },
+  {
     name: 'closed_at',
-    label: 'Closed At',
+    label: 'Marked closed at',
     type: 'datetime',
     group: 'settings',
-    helpText: 'Set when this venue permanently closed. Leave empty if still open.',
+    readOnly: true,
+    helpText: 'When this record was marked closed. Set from the closure status.',
   },
   // External (read-only)
   {
@@ -367,5 +422,5 @@ export const venueContentType: ContentTypeConfig = {
     type: 'venue',
     archive: { column: 'review_status', value: 'archived', label: 'Archived' },
   },
-  publicPath: (row) => (row.slug ? `/venues/${row.slug}` : null),
+  publicPath: (row) => (row.slug && !isAdminOnlyClosedVenue(row) ? `/venues/${row.slug}` : null),
 };

@@ -2367,6 +2367,26 @@
       "seniors": "Seniors",
       "bipoc": "BIPOC",
       "everyone": "Tout le monde"
+    },
+    "statusCheck": {
+      "title": "Êtes-vous venu·e ici récemment ? Ouvert ou fermé ?",
+      "privacy": "Nous ne savons pas si ce lieu existe encore. Votre réponse reste privée : nous la vérifions et ne montrons jamais qui a répondu.",
+      "label": "Votre réponse",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "notSure": "Pas sûr·e",
+      "note": "Qu’avez-vous vu ? (facultatif)",
+      "noteHint": "N’indiquez ni noms ni autres données personnelles.",
+      "link": "Lien qui le montre (facultatif)",
+      "submit": "Envoyer la réponse",
+      "update": "Modifier la réponse",
+      "withdraw": "Supprimer la réponse",
+      "saving": "Enregistrement…",
+      "saved": "Merci. Nous allons vérifier.",
+      "withdrawn": "Votre réponse est supprimée.",
+      "error": "Votre réponse n’a pas pu être enregistrée. Réessayez.",
+      "invalidLink": "Saisissez une adresse web complète commençant par https://.",
+      "rateLimited": "Vous avez déjà répondu pour 10 lieux aujourd’hui. Réessayez demain."
     }
   },
   "marketplace": {
@@ -9861,7 +9881,15 @@
     "goHome": "Aller à la page d'accueil",
     "sitemap": "Voir toutes les pages",
     "updated": "Mis à jour",
-    "published": "Publié"
+    "published": "Publié",
+    "statusLegend": {
+      "title": "Signes de statut",
+      "live": "En ligne",
+      "review": "À vérifier",
+      "blocked": "Refusé ou annulé",
+      "off": "Brouillon ou archivé",
+      "none": "Autre statut"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gérer votre vie privée",

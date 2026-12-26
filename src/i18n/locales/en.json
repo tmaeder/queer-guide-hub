@@ -1584,6 +1584,26 @@
       "seniors": "Seniors",
       "bipoc": "BIPOC",
       "everyone": "Everyone"
+    },
+    "statusCheck": {
+      "title": "Were you here recently? Open or closed?",
+      "privacy": "We are not sure this place still exists. Your answer is private: we check it and never show who answered.",
+      "label": "Your answer",
+      "open": "Open",
+      "closed": "Closed",
+      "notSure": "Not sure",
+      "note": "What did you see? (optional)",
+      "noteHint": "Leave out names and other personal details.",
+      "link": "Link that shows it (optional)",
+      "submit": "Send answer",
+      "update": "Update answer",
+      "withdraw": "Delete answer",
+      "saving": "Saving…",
+      "saved": "Thank you. We will check it.",
+      "withdrawn": "Your answer is deleted.",
+      "error": "Your answer could not be saved. Try again.",
+      "invalidLink": "Enter a full web address, starting with https://.",
+      "rateLimited": "You have answered for 10 places today. Try again tomorrow."
     }
   },
   "marketplace": {
@@ -9824,7 +9844,15 @@
     "goHome": "Go to the homepage",
     "sitemap": "See all pages",
     "updated": "Updated",
-    "published": "Published"
+    "published": "Published",
+    "statusLegend": {
+      "title": "Status marks",
+      "live": "Live",
+      "review": "Needs review",
+      "blocked": "Rejected or cancelled",
+      "off": "Draft or archived",
+      "none": "Other status"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Manage your privacy",

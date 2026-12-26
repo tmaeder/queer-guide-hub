@@ -2363,6 +2363,26 @@
       "seniors": "シニア",
       "bipoc": "BIPOC",
       "everyone": "どなたでも"
+    },
+    "statusCheck": {
+      "title": "最近ここに行きましたか？営業中ですか、閉店していますか？",
+      "privacy": "この場所が今もあるか確認できていません。回答は非公開です。内容を確認しますが、誰が回答したかは表示しません。",
+      "label": "あなたの回答",
+      "open": "営業中",
+      "closed": "閉店",
+      "notSure": "わからない",
+      "note": "見たこと（任意）",
+      "noteHint": "名前などの個人情報は書かないでください。",
+      "link": "確認できるリンク（任意）",
+      "submit": "回答を送信",
+      "update": "回答を変更",
+      "withdraw": "回答を削除",
+      "saving": "保存中…",
+      "saved": "ありがとうございます。確認します。",
+      "withdrawn": "回答を削除しました。",
+      "error": "回答を保存できませんでした。もう一度お試しください。",
+      "invalidLink": "https:// で始まる完全なURLを入力してください。",
+      "rateLimited": "今日はすでに10か所について回答しました。明日もう一度お試しください。"
     }
   },
   "marketplace": {
@@ -9857,7 +9877,15 @@
     "goHome": "ホームページへ",
     "sitemap": "すべてのページを見る",
     "updated": "更新",
-    "published": "公開"
+    "published": "公開",
+    "statusLegend": {
+      "title": "ステータスの記号",
+      "live": "公開中",
+      "review": "要確認",
+      "blocked": "却下または中止",
+      "off": "下書きまたはアーカイブ",
+      "none": "その他のステータス"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "プライバシーを管理する",

@@ -4012,62 +4012,6 @@ export type Database = {
         }
         Relationships: []
       }
-      content_threads: {
-        Row: {
-          body: string
-          comment_type: string
-          content_id: string
-          content_type: string
-          created_at: string
-          created_by: string | null
-          id: string
-          parent_comment_id: string | null
-          resolved: boolean
-          resolved_at: string | null
-          resolved_by: string | null
-          thread_kind: string
-          updated_at: string
-        }
-        Insert: {
-          body: string
-          comment_type?: string
-          content_id: string
-          content_type: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          parent_comment_id?: string | null
-          resolved?: boolean
-          resolved_at?: string | null
-          resolved_by?: string | null
-          thread_kind?: string
-          updated_at?: string
-        }
-        Update: {
-          body?: string
-          comment_type?: string
-          content_id?: string
-          content_type?: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          parent_comment_id?: string | null
-          resolved?: boolean
-          resolved_at?: string | null
-          resolved_by?: string | null
-          thread_kind?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "content_threads_parent_comment_id_fkey"
-            columns: ["parent_comment_id"]
-            isOneToOne: false
-            referencedRelation: "content_threads"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       content_translations: {
         Row: {
           created_at: string
@@ -8276,35 +8220,6 @@ export type Database = {
           },
         ]
       }
-      group_comment_likes: {
-        Row: {
-          comment_id: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          comment_id: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          comment_id?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "group_comment_likes_comment_id_fkey"
-            columns: ["comment_id"]
-            isOneToOne: false
-            referencedRelation: "group_post_comments"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       group_invites: {
         Row: {
           accepted_at: string | null
@@ -10561,63 +10476,6 @@ export type Database = {
             columns: ["ended_by"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      itinerary_draft_cache: {
-        Row: {
-          created_at: string
-          destination_ids: string[]
-          draft: Json
-          end_date: string
-          expires_at: string
-          id: string
-          model: string | null
-          preferences: Json
-          snapshot_hash: string
-          start_date: string
-          trip_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          destination_ids: string[]
-          draft: Json
-          end_date: string
-          expires_at?: string
-          id?: string
-          model?: string | null
-          preferences?: Json
-          snapshot_hash: string
-          start_date: string
-          trip_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          destination_ids?: string[]
-          draft?: Json
-          end_date?: string
-          expires_at?: string
-          id?: string
-          model?: string | null
-          preferences?: Json
-          snapshot_hash?: string
-          start_date?: string
-          trip_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "itinerary_draft_cache_trip_id_fkey"
-            columns: ["trip_id"]
-            isOneToOne: false
-            referencedRelation: "mv_trip_similarity_inputs"
-            referencedColumns: ["trip_id"]
-          },
-          {
-            foreignKeyName: "itinerary_draft_cache_trip_id_fkey"
-            columns: ["trip_id"]
-            isOneToOne: false
-            referencedRelation: "trips"
             referencedColumns: ["id"]
           },
         ]
@@ -14662,45 +14520,6 @@ export type Database = {
           title?: string
           type?: string
           updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      ntfy_subscriptions: {
-        Row: {
-          access_token: string
-          created_at: string
-          failure_count: number
-          id: string
-          last_failure_at: string | null
-          last_success_at: string | null
-          ntfy_username: string
-          topic: string
-          user_agent: string | null
-          user_id: string
-        }
-        Insert: {
-          access_token: string
-          created_at?: string
-          failure_count?: number
-          id?: string
-          last_failure_at?: string | null
-          last_success_at?: string | null
-          ntfy_username: string
-          topic: string
-          user_agent?: string | null
-          user_id: string
-        }
-        Update: {
-          access_token?: string
-          created_at?: string
-          failure_count?: number
-          id?: string
-          last_failure_at?: string | null
-          last_success_at?: string | null
-          ntfy_username?: string
-          topic?: string
-          user_agent?: string | null
           user_id?: string
         }
         Relationships: []
@@ -21883,85 +21702,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      trip_collection_items: {
-        Row: {
-          added_at: string
-          collection_id: string
-          sort_order: number
-          trip_id: string
-        }
-        Insert: {
-          added_at?: string
-          collection_id: string
-          sort_order?: number
-          trip_id: string
-        }
-        Update: {
-          added_at?: string
-          collection_id?: string
-          sort_order?: number
-          trip_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "trip_collection_items_collection_id_fkey"
-            columns: ["collection_id"]
-            isOneToOne: false
-            referencedRelation: "trip_collections"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "trip_collection_items_trip_id_fkey"
-            columns: ["trip_id"]
-            isOneToOne: false
-            referencedRelation: "mv_trip_similarity_inputs"
-            referencedColumns: ["trip_id"]
-          },
-          {
-            foreignKeyName: "trip_collection_items_trip_id_fkey"
-            columns: ["trip_id"]
-            isOneToOne: false
-            referencedRelation: "trips"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      trip_collections: {
-        Row: {
-          cover_image_url: string | null
-          created_at: string
-          description: string | null
-          id: string
-          is_active: boolean
-          slug: string
-          sort_order: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          cover_image_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          slug: string
-          sort_order?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          cover_image_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          slug?: string
-          sort_order?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       trip_concierge_messages: {
         Row: {

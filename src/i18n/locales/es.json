@@ -2363,6 +2363,26 @@
       "seniors": "Personas mayores",
       "bipoc": "BIPOC",
       "everyone": "Todo el mundo"
+    },
+    "statusCheck": {
+      "title": "¿Has estado aquí hace poco? ¿Abierto o cerrado?",
+      "privacy": "No sabemos si este lugar sigue existiendo. Tu respuesta es privada: la comprobamos y nunca mostramos quién respondió.",
+      "label": "Tu respuesta",
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "notSure": "No lo sé",
+      "note": "¿Qué viste? (opcional)",
+      "noteHint": "No incluyas nombres ni otros datos personales.",
+      "link": "Enlace que lo demuestre (opcional)",
+      "submit": "Enviar respuesta",
+      "update": "Cambiar respuesta",
+      "withdraw": "Eliminar respuesta",
+      "saving": "Guardando…",
+      "saved": "Gracias. Lo comprobaremos.",
+      "withdrawn": "Tu respuesta se ha eliminado.",
+      "error": "No se pudo guardar tu respuesta. Inténtalo de nuevo.",
+      "invalidLink": "Escribe una dirección web completa que empiece por https://.",
+      "rateLimited": "Hoy ya has respondido sobre 10 lugares. Inténtalo mañana."
     }
   },
   "marketplace": {
@@ -9857,7 +9877,15 @@
     "goHome": "Ir a la página de inicio",
     "sitemap": "Ver todas las páginas",
     "updated": "Actualizado",
-    "published": "Publicado"
+    "published": "Publicado",
+    "statusLegend": {
+      "title": "Marcas de estado",
+      "live": "En línea",
+      "review": "Por revisar",
+      "blocked": "Rechazado o cancelado",
+      "off": "Borrador o archivado",
+      "none": "Otro estado"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gestiona tu privacidad",

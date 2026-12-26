@@ -2363,6 +2363,26 @@
       "seniors": "Anziani",
       "bipoc": "BIPOC",
       "everyone": "Tutti"
+    },
+    "statusCheck": {
+      "title": "Sei stato/a qui di recente? Aperto o chiuso?",
+      "privacy": "Non sappiamo se questo posto esiste ancora. La tua risposta è privata: la verifichiamo e non mostriamo mai chi ha risposto.",
+      "label": "La tua risposta",
+      "open": "Aperto",
+      "closed": "Chiuso",
+      "notSure": "Non so",
+      "note": "Che cosa hai visto? (facoltativo)",
+      "noteHint": "Non inserire nomi o altri dati personali.",
+      "link": "Link che lo dimostra (facoltativo)",
+      "submit": "Invia risposta",
+      "update": "Modifica risposta",
+      "withdraw": "Elimina risposta",
+      "saving": "Salvataggio…",
+      "saved": "Grazie. Verificheremo.",
+      "withdrawn": "La tua risposta è stata eliminata.",
+      "error": "Non è stato possibile salvare la risposta. Riprova.",
+      "invalidLink": "Inserisci un indirizzo web completo che inizi con https://.",
+      "rateLimited": "Oggi hai già risposto per 10 posti. Riprova domani."
     }
   },
   "marketplace": {
@@ -9857,7 +9877,15 @@
     "goHome": "Vai alla home page",
     "sitemap": "Vedi tutte le pagine",
     "updated": "Aggiornato",
-    "published": "Pubblicato"
+    "published": "Pubblicato",
+    "statusLegend": {
+      "title": "Simboli di stato",
+      "live": "Online",
+      "review": "Da verificare",
+      "blocked": "Rifiutato o annullato",
+      "off": "Bozza o archiviato",
+      "none": "Altro stato"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gestisci la tua privacy",

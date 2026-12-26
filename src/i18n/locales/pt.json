@@ -2363,6 +2363,26 @@
       "seniors": "Pessoas idosas",
       "bipoc": "BIPOC",
       "everyone": "Todos"
+    },
+    "statusCheck": {
+      "title": "Estiveste aqui recentemente? Aberto ou fechado?",
+      "privacy": "Não sabemos se este lugar ainda existe. A tua resposta é privada: verificamo-la e nunca mostramos quem respondeu.",
+      "label": "A tua resposta",
+      "open": "Aberto",
+      "closed": "Fechado",
+      "notSure": "Não sei",
+      "note": "O que viste? (opcional)",
+      "noteHint": "Não incluas nomes nem outros dados pessoais.",
+      "link": "Link que o comprove (opcional)",
+      "submit": "Enviar resposta",
+      "update": "Alterar resposta",
+      "withdraw": "Eliminar resposta",
+      "saving": "A guardar…",
+      "saved": "Obrigado. Vamos verificar.",
+      "withdrawn": "A tua resposta foi eliminada.",
+      "error": "Não foi possível guardar a tua resposta. Tenta novamente.",
+      "invalidLink": "Introduz um endereço web completo que comece por https://.",
+      "rateLimited": "Hoje já respondeste sobre 10 lugares. Tenta novamente amanhã."
     }
   },
   "marketplace": {
@@ -9857,7 +9877,15 @@
     "goHome": "Ir para a página inicial",
     "sitemap": "Ver todas as páginas",
     "updated": "Atualizado",
-    "published": "Publicado"
+    "published": "Publicado",
+    "statusLegend": {
+      "title": "Marcas de estado",
+      "live": "No ar",
+      "review": "Por rever",
+      "blocked": "Rejeitado ou cancelado",
+      "off": "Rascunho ou arquivado",
+      "none": "Outro estado"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gerencie sua privacidade",

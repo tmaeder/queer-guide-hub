@@ -2363,6 +2363,26 @@
       "seniors": "노년층",
       "bipoc": "BIPOC",
       "everyone": "모두"
+    },
+    "statusCheck": {
+      "title": "최근에 여기에 가셨나요? 영업 중인가요, 문을 닫았나요?",
+      "privacy": "이 장소가 아직 있는지 확실하지 않습니다. 답변은 비공개입니다. 내용을 확인하지만 누가 답했는지는 표시하지 않습니다.",
+      "label": "내 답변",
+      "open": "영업 중",
+      "closed": "문 닫음",
+      "notSure": "잘 모름",
+      "note": "무엇을 보셨나요? (선택)",
+      "noteHint": "이름 등 개인정보는 적지 마세요.",
+      "link": "확인할 수 있는 링크 (선택)",
+      "submit": "답변 보내기",
+      "update": "답변 수정",
+      "withdraw": "답변 삭제",
+      "saving": "저장 중…",
+      "saved": "감사합니다. 확인하겠습니다.",
+      "withdrawn": "답변이 삭제되었습니다.",
+      "error": "답변을 저장하지 못했습니다. 다시 시도해 주세요.",
+      "invalidLink": "https://로 시작하는 전체 웹 주소를 입력하세요.",
+      "rateLimited": "오늘 이미 10곳에 답변했습니다. 내일 다시 시도해 주세요."
     }
   },
   "marketplace": {
@@ -9857,7 +9877,15 @@
     "goHome": "홈페이지로 가기",
     "sitemap": "모든 페이지 보기",
     "updated": "업데이트",
-    "published": "게시"
+    "published": "게시",
+    "statusLegend": {
+      "title": "상태 표시",
+      "live": "게시됨",
+      "review": "검토 필요",
+      "blocked": "거부 또는 취소됨",
+      "off": "초안 또는 보관됨",
+      "none": "기타 상태"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "개인정보 관리",
