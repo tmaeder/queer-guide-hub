@@ -14,6 +14,7 @@ import {
   type VenueBundleMember,
   type VenueBundleResult,
 } from '@/hooks/useVenueBundles';
+import type { NoVenueReason } from '@/hooks/useReviewOutcome';
 import { cn } from '@/lib/utils';
 import { VenueBundleDetail } from './VenueBundleDetail';
 
@@ -28,10 +29,11 @@ export function VenueBundleQueue() {
   const [source, setSource] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [chosen, setChosen] = useState<VenueBundle | null>(null);
-  const [last, setLast] = useState<(VenueBundleResult & { venue: string }) | null>(null);
+  /** `venue` is null when the events were saved without a venue. */
+  const [last, setLast] = useState<(VenueBundleResult & { venue: string | null }) | null>(null);
   const query = useVenueBundles(useDebounce(search, 300), source, page);
-  const { link, undo, handled } = useVenueBundleActions();
-  const busy = link.isPending || undo.isPending;
+  const { link, undo, noVenue, handled } = useVenueBundleActions();
+  const busy = link.isPending || undo.isPending || noVenue.isPending;
   const items = query.data?.items ?? [];
   const active = chosen ?? (mobile ? null : (items[0] ?? null));
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 25));
@@ -52,18 +54,36 @@ export function VenueBundleQueue() {
       },
     );
   }
+  function saveWithoutVenue(kind: NoVenueReason, members: VenueBundleMember[]) {
+    noVenue.mutate(
+      { kind, members },
+      {
+        onSuccess: ({ saved, ...result }) => {
+          setLast({ ...result, linked: saved, venue: null });
+          if (!result.failed.length && !result.interrupted) {
+            toast.success(`${count(saved, 'event', 'events')} saved without a venue`);
+            setChosen(null);
+          }
+        },
+        onError: (error) => toast.error(error.message),
+      },
+    );
+  }
   function revert() {
     if (!last) return;
-    undo.mutate(last.batchId, {
-      onSuccess: (result) => {
-        setLast(null);
-        const text = `${count(result.undone, 'link', 'links')} undone`;
-        if (result.skipped.length)
-          toast.warning(`${text}. ${result.skipped.length} kept: ${result.skipped[0].error}`);
-        else toast.success(text);
+    undo.mutate(
+      { batchId: last.batchId, linked: last.venue !== null },
+      {
+        onSuccess: (result) => {
+          setLast(null);
+          const text = `${count(result.undone, 'decision', 'decisions')} undone`;
+          if (result.skipped.length)
+            toast.warning(`${text}. ${result.skipped.length} kept: ${result.skipped[0].error}`);
+          else toast.success(text);
+        },
+        onError: (error) => toast.error(error.message),
       },
-      onError: (error) => toast.error(error.message),
-    });
+    );
   }
 
   if (query.isError && !query.data)
@@ -88,8 +108,9 @@ export function VenueBundleQueue() {
         >
           <div className="min-w-0">
             <p>
-              {count(last.linked, 'event', 'events')} linked to {last.venue}
-              {last.failed.length > 0 && `, ${last.failed.length} not linked`}.
+              {count(last.linked, 'event', 'events')}{' '}
+              {last.venue === null ? 'saved without a venue' : `linked to ${last.venue}`}
+              {last.failed.length > 0 && `, ${last.failed.length} not saved`}.
               {last.interrupted && ` Stopped early: ${last.interrupted}`}
             </p>
             {last.failed.length > 0 && (
@@ -104,7 +125,7 @@ export function VenueBundleQueue() {
           </div>
           {last.linked > 0 && (
             <Button variant="outline" size="sm" disabled={busy} onClick={revert}>
-              {undo.isPending ? 'Undoing…' : `Undo ${count(last.linked, 'link', 'links')}`}
+              {undo.isPending ? 'Undoing…' : `Undo ${count(last.linked, 'decision', 'decisions')}`}
             </Button>
           )}
         </div>
@@ -245,6 +266,7 @@ export function VenueBundleQueue() {
               busy={busy}
               handled={handled}
               onLink={save}
+              onNoVenue={saveWithoutVenue}
               onBack={mobile ? () => setChosen(null) : undefined}
             />
           </div>

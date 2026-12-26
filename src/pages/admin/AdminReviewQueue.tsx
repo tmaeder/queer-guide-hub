@@ -25,6 +25,8 @@ import {
   type TriageAnswers,
 } from '@/components/admin/triage/resolveDecision';
 import { ReviewTaskDetail } from '@/components/admin/review-workspace/ReviewTaskDetail';
+import { ReviewOutcomeOption } from '@/components/admin/review-workspace/ReviewOutcomeOption';
+import { undoReviewOutcome } from '@/hooks/useReviewOutcome';
 import { ReviewCaseDetail } from '@/components/admin/review-workspace/ReviewCaseDetail';
 import { ProposalGroupDetail } from '@/components/admin/review-workspace/ProposalGroupDetail';
 import { ReviewDecisionHeader } from '@/components/admin/review-workspace/ReviewDecisionHeader';
@@ -120,6 +122,8 @@ function StandardReviewQueue() {
   const search = params.get('q') ?? '';
   const debouncedSearch = useDebounce(search, 300);
   const [lastActed, setLastActed] = useState<ReviewItem | null>(null);
+  const [lastOutcome, setLastOutcome] = useState<string | null>(null);
+  const [undoingOutcome, setUndoingOutcome] = useState(false);
   const [lastViewedKey, setLastViewedKey] = useState<string | null>(null);
   const [inlineEditing, setInlineEditing] = useState(false);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
@@ -257,9 +261,10 @@ function StandardReviewQueue() {
           ? undefined
           : (items[index + 1] ?? items[index - 1]);
       mutation.mutate(decision, {
-        onSuccess: () => {
+        onSuccess: (batchId) => {
           toast.success(`Decision saved: ${decision.item.title}`);
-          setLastActed(decision.item.can_reopen ? decision.item : null);
+          setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
+          setLastOutcome(batchId ?? null);
           changeParams({ selected: next ? reviewKey(next) : null }, false);
         },
         onError: (err) => toast.error(err.message),
@@ -315,6 +320,21 @@ function StandardReviewQueue() {
       },
     );
   }, [lastActed, mutation]);
+  async function undoOutcome() {
+    if (!lastOutcome) return;
+    setUndoingOutcome(true);
+    try {
+      const result = await undoReviewOutcome(lastOutcome);
+      if (result.skipped.length) toast.warning(`Not undone: ${result.skipped[0].error}`);
+      else toast.success('Decision undone');
+      setLastOutcome(null);
+      void query.refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Undo failed');
+    } finally {
+      setUndoingOutcome(false);
+    }
+  }
   const openKey = selected ? reviewKey(selected) : null;
   useEffect(() => {
     // On phones the page itself scrolls (this column is not a scroll container, or the decision
@@ -435,8 +455,13 @@ function StandardReviewQueue() {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          {lastActed && (
-            <Button variant="outline" size="sm" onClick={undo} disabled={busy}>
+          {(lastActed || lastOutcome) && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={lastOutcome ? () => void undoOutcome() : undo}
+              disabled={busy || undoingOutcome}
+            >
               Undo
             </Button>
           )}
@@ -788,6 +813,12 @@ function StandardReviewQueue() {
                           item={selected}
                           busy={busy}
                           onBack={mobile ? () => choose() : undefined}
+                        />
+                        <ReviewOutcomeOption
+                          key={`outcome:${reviewKey(selected)}`}
+                          item={selected}
+                          busy={busy || inlineEditing}
+                          onDecision={decide}
                         />
                         <div className="flex-1 md:min-h-0">
                           {selected.queue_type === 'review-group' ? (

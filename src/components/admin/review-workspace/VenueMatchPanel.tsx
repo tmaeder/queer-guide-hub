@@ -9,6 +9,8 @@ import type { ReviewItem } from '@/hooks/useAdminReview';
 import { GovernanceLocationField } from '@/components/admin/triage/GovernanceFieldControls';
 import { LANDMARK_KINDS } from '@/lib/landmarkKinds';
 import { VENUE_CATEGORY_OPTIONS } from '@/lib/venueCategories';
+import type { OutcomeDecision } from '@/hooks/useReviewOutcome';
+import { NoFixedVenueOption } from './ReviewOutcomeOption';
 
 type LocationKind = 'venue' | 'landmark' | 'outdoor';
 export interface EventLocationDecision {
@@ -45,6 +47,7 @@ export function VenueMatchPanel({
   onEditingChange,
   decisionPending = busy,
   linkingBlocked = false,
+  onOutcome,
 }: {
   item: ReviewItem;
   busy: boolean;
@@ -55,6 +58,7 @@ export function VenueMatchPanel({
   onEditingChange?: (editing: boolean) => void;
   decisionPending?: boolean;
   linkingBlocked?: boolean;
+  onOutcome?: (outcome: OutcomeDecision) => void;
 }) {
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -383,6 +387,18 @@ export function VenueMatchPanel({
               </Button>
             )}
           </div>
+          {onOutcome && event && !event.venue_id && !event.landmark_id && (
+            <NoFixedVenueOption
+              busy={decisionPending || busy || loading || linkingBlocked || dirty || stale}
+              onSave={(kind) =>
+                onOutcome({
+                  outcome: 'no_fixed_venue',
+                  kind,
+                  targets: [{ id: item.entity_id!, updated_at: event.updated_at }],
+                })
+              }
+            />
+          )}
         </>
       )}
       {kind !== null && (

@@ -584,6 +584,9 @@ export function ReviewCaseDetail({
                 }
                 decisionPending={decisionPending}
                 onEditingChange={onEditingChange}
+                onOutcome={(outcome) =>
+                  onDecision({ item, action: 'reject', payload: { outcome } })
+                }
                 onReload={() => void query.refetch()}
                 onConfirm={(selection) => {
                   if (decisionPending || query.isFetching || query.isError || members.length === 0)
