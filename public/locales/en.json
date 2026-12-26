@@ -9824,7 +9824,15 @@
     "goHome": "Go to the homepage",
     "sitemap": "See all pages",
     "updated": "Updated",
-    "published": "Published"
+    "published": "Published",
+    "statusLegend": {
+      "title": "Status marks",
+      "live": "Live",
+      "review": "Needs review",
+      "blocked": "Rejected or cancelled",
+      "off": "Draft or archived",
+      "none": "Other status"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Manage your privacy",

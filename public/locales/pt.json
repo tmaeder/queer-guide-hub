@@ -9857,7 +9857,15 @@
     "goHome": "Ir para a página inicial",
     "sitemap": "Ver todas as páginas",
     "updated": "Atualizado",
-    "published": "Publicado"
+    "published": "Publicado",
+    "statusLegend": {
+      "title": "Marcas de estado",
+      "live": "No ar",
+      "review": "Por rever",
+      "blocked": "Rejeitado ou cancelado",
+      "off": "Rascunho ou arquivado",
+      "none": "Outro estado"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gerencie sua privacidade",
