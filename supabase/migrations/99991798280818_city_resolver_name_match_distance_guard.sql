@@ -77,21 +77,40 @@ end
 $patch$;
 
 do $verify$
-declare r record;
+declare r record; p record;
 begin
   if position('name_match_too_far' in regexp_replace(pg_get_functiondef(
        'public.city_resolve_or_create(text,uuid,text,text,numeric,numeric,text,text,text,boolean,text,text,uuid,text)'::regprocedure),
        '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P1 failed: guard not installed';
   end if;
-  -- Behavioural check where the data exists (prod); a schema-only CI database
-  -- has no Aeugst alias, so the probe is skipped there rather than failed.
-  if exists (select 1 from public.city_aliases a join public.cities c on c.id = a.city_id
-              where c.name = 'Aeugst am Albis' and a.alias_key = public.city_canonical_key('Augst')) then
-    select * into r from public.city_resolve_or_create(p_name => 'Augst', p_country_code => 'CH',
-      p_lat => 47.5345, p_lng => 7.7186, p_source_slug => 'migration-verify', p_allow_create => false, p_actor => 'migration');
-    if r.action <> 'refused' or r.reason <> 'name_match_too_far' then
-      raise exception 'P2 failed: Augst still resolves (% / %)', r.action, r.reason;
+  -- Behavioural probe, derived from the data rather than one named place: the
+  -- Augst repro itself stopped being a refusal once the city_resolve_queue
+  -- one-shot (99991798237543) created a real Augst row. Take an alias that is
+  -- the only city with that key in its country and matches no city name there,
+  -- and ask for it from another city of the same country 60-200 km away. A
+  -- schema-only CI database has no such pair and skips the probe.
+  select a.alias, co.code, d.latitude::numeric lat, d.longitude::numeric lng into p
+    from public.city_aliases a
+    join public.cities c on c.id = a.city_id and c.duplicate_of_id is null and c.latitude is not null
+    join public.countries co on co.id = c.country_id
+    join public.cities d on d.country_id = c.country_id and d.duplicate_of_id is null and d.latitude is not null
+   where length(a.alias_key) >= 4
+     and a.alias ~ '^[A-Za-z ]+$'
+     and not exists (select 1 from public.cities x where x.country_id = c.country_id
+                      and (x.canonical_key = a.alias_key or lower(x.name) = lower(a.alias)
+                           or x.name_normalized = public.normalize_name(a.alias)))
+     and not exists (select 1 from public.city_aliases b join public.cities y on y.id = b.city_id
+                      where b.alias_key = a.alias_key and y.country_id = c.country_id and b.city_id <> a.city_id)
+     and public.haversine_m(d.latitude::numeric, d.longitude::numeric, c.latitude::numeric, c.longitude::numeric)
+         between 60000 and 200000
+   order by a.alias_key, d.id
+   limit 1;
+  if found then
+    select * into r from public.city_resolve_or_create(p_name => p.alias, p_country_code => p.code,
+      p_lat => p.lat, p_lng => p.lng, p_source_slug => 'migration-verify', p_allow_create => false, p_actor => 'migration');
+    if r.action <> 'refused' or r.reason is distinct from 'name_match_too_far' then
+      raise exception 'P2 failed: alias % (%) resolved from > 60 km (% / %)', p.alias, p.code, r.action, r.reason;
     end if;
   end if;
 end
