@@ -34,6 +34,7 @@ import { categoryLabel, categoryLabelTitle } from './categoryLabels';
 import { buildProfileUrl, normalizeHandle, socialSameAs } from '../../src/lib/social/registry';
 import { cityOrCountryHeroUrl, destinationHeroPreload } from './heroPreload';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
+import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
 import {
   formatAddressInline,
@@ -626,7 +627,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     // every venue in Victoria, BC pointed at Victoria, SEYCHELLES, and Grad Hvar
     // (Croatia) at a French commune. That is the same-name-city collision class
     // recorded in CLAUDE.md, reached through a link rather than a resolver.
-    'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
+    'name,slug,description,address,street,house_number,address_extra,city,city_id,state,country,postal_code,latitude,longitude,phone,website,social_links,instagram,images,category,venue_subtype,foursquare_rating,tripadvisor_rating,tomtom_rating,price_range,hours,updated_at,safety_gated,review_status,seo_indexable,closure_status,closed_at,cities(slug,seo_indexable,duplicate_of_id,shell_status),countries(code)',
     // review_status=neq.archived: fetchRows runs with the service role, so the
     // SPA's own archived filter (usePageFetchers → notFound) never applies here;
     // without it every soft-archived venue kept serving full meta + JSON-LD to
@@ -636,6 +637,8 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
   );
   const row = rows[0] ?? null;
   if (!row) return (await isGatedEntity(env, 'venue', slug)) ? gatedDetailResult() : null;
+  // Same rule as the SPA (fetchVenueWithReviews): a confirmed closure is history, CMS only.
+  if (isAdminOnlyClosedVenue(row as { closure_status?: string; closed_at?: string })) return null;
   if (row.safety_gated === true) return gatedDetailResult();
 
   const name = stringField(row, 'name') ?? slug;

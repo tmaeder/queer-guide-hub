@@ -12,7 +12,7 @@ import { test, expect } from '@playwright/test';
 const RESULT_CARDS = '[data-testid="hotel-results"] a[href^="/hotels/"]';
 
 test.describe('Hotels — Phase 1 quick wins', () => {
-  test('apartment filter returns at least one card and reflects in the URL', async ({ page }) => {
+  test('resort filter returns at least one card and reflects in the URL', async ({ page }) => {
     await page.goto('/hotels', { waitUntil: 'domcontentloaded' });
     await expect(page.locator(RESULT_CARDS).first()).toBeVisible({ timeout: 15_000 });
 
@@ -21,20 +21,20 @@ test.describe('Hotels — Phase 1 quick wins', () => {
     await expect(typeSelect).toBeVisible({ timeout: 10_000 });
     await typeSelect.click();
 
-    const apartmentOption = page.getByRole('option', { name: 'Apartment' });
-    await expect(apartmentOption).toBeVisible({ timeout: 15_000 });
-    await apartmentOption.click();
+    const resortOption = page.getByRole('option', { name: 'Resort' });
+    await expect(resortOption).toBeVisible({ timeout: 15_000 });
+    await resortOption.click();
 
-    await expect(page).toHaveURL(/[?&]type=apartment/);
+    await expect(page).toHaveURL(/[?&]type=resort/);
 
     // Wait for filtered cards, rather than unrelated background requests or
     // a skeleton/editorial grid that can render before results arrive.
     const cards = page.locator(RESULT_CARDS);
-    await expect(cards.first().getByText('Apartment', { exact: true })).toBeVisible({
+    await expect(cards.first().getByText('Resort', { exact: true })).toBeVisible({
       timeout: 15_000,
     });
     await expect(
-      cards.filter({ hasNot: page.getByText('Apartment', { exact: true }) }),
+      cards.filter({ hasNot: page.getByText('Resort', { exact: true }) }),
     ).toHaveCount(0);
   });
 
@@ -118,11 +118,11 @@ test.describe('Hotels — Phase 1 quick wins', () => {
     expect(new Set(afterIds).size).toBe(afterIds.length);
   });
 
-  test('searching "Berlin" returns only Berlin-y results', async ({ page }) => {
-    await page.goto('/hotels?q=Berlin', { waitUntil: 'domcontentloaded' });
+  test('searching "Maspalomas" returns only Maspalomas results', async ({ page }) => {
+    await page.goto('/hotels?q=Maspalomas', { waitUntil: 'domcontentloaded' });
 
     // Card subtitles include "City, Country" — every visible card should
-    // mention Berlin somewhere (city OR country prefix matches).
+    // mention Maspalomas somewhere (city OR country prefix matches).
     const cards = page.locator(RESULT_CARDS);
     await expect(cards.first()).toBeVisible({ timeout: 15_000 });
     const count = await cards.count();
@@ -131,7 +131,7 @@ test.describe('Hotels — Phase 1 quick wins', () => {
 
     for (let i = 0; i < Math.min(count, 10); i++) {
       const text = (await cards.nth(i).innerText()).toLowerCase();
-      expect(text).toContain('berlin');
+      expect(text).toContain('maspalomas');
     }
   });
 });

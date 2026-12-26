@@ -42,6 +42,8 @@ vi.mock('../ReviewEvidencePanel', () => ({
     </div>
   ),
 }));
+// Loads member answers itself; covered in VenueStatusReports.test.tsx.
+vi.mock('../VenueStatusReportsPanel', () => ({ VenueStatusReportsPanel: () => null }));
 const cruiseRow = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('@/hooks/useCruiseSubmission', () => ({
   useCruiseSubmission: (id: string | null) => ({
