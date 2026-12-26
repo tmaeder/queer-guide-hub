@@ -2,9 +2,10 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   type AgendaFeed, chunkText, countryCode, itemListUrls, llmRowsToAgenda, normalizeAgendaEvent,
   parseSquarespace, parseTribePage, splitAddressLine2, localToIso, parseSociableKit, splitFacebookLocation,
-  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin,
+  listingLinks, listingPageUrl, placeToAgendaVenue, normalizeAgendaVenue, chunkByEncodedLength, collapseDailyRun, parseVisitBerlin, icsToAgenda,
 } from './agenda-feeds.ts'
 import { extractJsonLdEvents, extractJsonLdPlaces } from './jsonld-event.ts'
+import { parseIcs } from './ics-parse.ts'
 import { validateEventSourceContract } from './event-source-contract.ts'
 import { validateVenueNormalized } from './venue-pipeline-utils.ts'
 import type { NormalizedItem } from './source-adapter.ts'
@@ -390,4 +391,18 @@ Deno.test('listingPageUrl: zero-based pager', () => {
   assertEquals(listingPageUrl(u, 'page', 1, 0), u)
   assertEquals(listingPageUrl(u, 'page', 2, 0), `${u}?page=1`)
   assertEquals(listingPageUrl(u, 'page', 2), `${u}?page=2`)
+})
+
+Deno.test('ics: an event with no LOCATION takes the feed default venue; RRULE weekly expands', () => {
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:6b2f41d19a1bb', 'SUMMARY:BuntBar', 'RRULE:FREQ=WEEKLY',
+    'EXDATE;TZID=Europe/Vienna;VALUE=DATE-TIME:20261224T000000',
+    'DTSTART;TZID=Europe/Vienna:20261217T180000', 'DTEND;TZID=Europe/Vienna:20261218T000000', 'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n')
+  const { events } = parseIcs(ics)
+  assert(events.length >= 3)
+  const f = feed('ics', { default_city: 'Wien', default_country: 'AT', timezone: 'Europe/Vienna', default_venue: 'Das Gugg', default_address: 'Heumühlgasse 14/1', default_postal_code: '1040' })
+  const a = icsToAgenda(events[0], f)
+  assertEquals([a.venueName, a.address, a.postalCode, a.city], ['Das Gugg', 'Heumühlgasse 14/1', '1040', 'Wien'])
+  assert(!events.some((e) => e.start.iso.startsWith('2026-12-24')), 'EXDATE at midnight still removes the 18:00 occurrence')
 })

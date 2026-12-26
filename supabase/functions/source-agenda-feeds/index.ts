@@ -209,7 +209,31 @@ async function fetchSociableKit(feed: AgendaFeed): Promise<AgendaEvent[]> {
   return parseSociableKit(await getJson(feed.url), feed)
 }
 
+/**
+ * An HTML page linking one .ics per event (HOSI Wien's calendar). Each file's
+ * UID is regenerated on every request there, so the event key is the link
+ * plus the occurrence date, which is stable across runs.
+ */
+async function fetchIcsLinks(feed: AgendaFeed, pattern: string): Promise<AgendaEvent[]> {
+  const page = await getText(feed.url, 'text/html', true)
+  const links = listingLinks(page, feed.url, pattern).slice(0, feed.config.max_pages ?? 150)
+  const cutoff = Date.now() - 86_400_000
+  const out: AgendaEvent[] = []
+  for (let i = 0; i < links.length; i += 6) {
+    const bodies = await Promise.allSettled(links.slice(i, i + 6).map((u) => getText(u, 'text/calendar')))
+    bodies.forEach((r, j) => {
+      if (r.status !== 'fulfilled' || !r.value.includes('BEGIN:VCALENDAR')) return
+      for (const e of parseIcs(r.value).events) {
+        if (Date.parse(e.end?.iso ?? e.start.iso) < cutoff) continue
+        out.push({ ...icsToAgenda(e, feed), id: `ics-${links[i + j]}::${e.start.iso.slice(0, 10)}`, url: feed.url })
+      }
+    })
+  }
+  return out
+}
+
 async function fetchIcs(feed: AgendaFeed): Promise<AgendaEvent[]> {
+  if (feed.config.ics_link_pattern) return fetchIcsLinks(feed, feed.config.ics_link_pattern)
   const body = await getText(feed.url, 'text/calendar')
   // Name what came back instead: a bot wall and a moved feed need different fixes.
   if (!body.includes('BEGIN:VCALENDAR')) throw new Error(`response is not an iCalendar document (${body.length} bytes): ${body.slice(0, 160).replace(/\s+/g, ' ')}`)
@@ -457,6 +481,13 @@ async function runFeed(
       break
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
+  }
+  // Calendar entries that are not events (an office closure, opening hours).
+  if (feed.config.exclude_title_pattern) {
+    const re = new RegExp(feed.config.exclude_title_pattern, 'i')
+    const kept = events.filter((e) => !re.test(e.title))
+    result.dropped = (result.dropped ?? 0) + (events.length - kept.length)
+    events = kept
   }
   if (feed.config.queer_terms_required) {
     const kept = events.filter(isQueerEvent)

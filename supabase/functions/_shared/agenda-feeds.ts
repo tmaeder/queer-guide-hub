@@ -46,6 +46,17 @@ export interface AgendaFeedConfig {
   default_country?: string
   /** City used only when an event carries no city of its own. */
   default_city?: string
+  /** ics: venue for events whose iCalendar carries no LOCATION (a single-venue organisation). */
+  default_venue?: string
+  default_address?: string
+  default_postal_code?: string
+  /**
+   * ics: the feed URL is an HTML page linking one .ics per event; fetch every
+   * link whose PATH matches this pattern (query strings kept, e.g. ?event-id=).
+   */
+  ics_link_pattern?: string
+  /** Drop entries whose title matches this (case-insensitive): closures, opening hours. */
+  exclude_title_pattern?: string
   /** IANA zone for local wall times the source prints without an offset. */
   timezone?: string
   /** Stage the platform's venue records too (tribe, jsonld_links). */
@@ -651,10 +662,10 @@ export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
     end: e.end?.iso,
     description: htmlToText(e.description),
     url: httpUrl(link) ?? feed.url,
-    venueName: loc.venueName,
-    address: loc.address,
+    venueName: loc.venueName ?? (e.location ? undefined : feed.config.default_venue),
+    address: loc.address ?? (e.location ? undefined : feed.config.default_address),
     city: loc.city ?? feed.config.default_city,
-    postalCode: loc.postalCode,
+    postalCode: loc.postalCode ?? (e.location ? undefined : feed.config.default_postal_code),
     country: loc.countryCode ?? feed.config.default_country,
     timezone: e.start.tzid ?? feed.config.timezone,
     origin: `ics:${e.origin}`,
