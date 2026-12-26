@@ -1,5 +1,6 @@
 // event-liveness-checker — continuous freshness/liveness sweep for events.
-// Re-fetches ticket_url / website, reads JSON-LD Event.eventStatus + offers.availability,
+// Re-fetches ticket_url / website and looks for THIS event on it (_shared/event-occurrence-match.ts),
+// then reads its JSON-LD eventStatus + offers.availability,
 // maps to a liveness_status, writes a `liveness` quality signal, and (hybrid-by-confidence)
 // auto-applies certain changes (404 → dead_link, EventCancelled → cancelled) while routing
 // ambiguous degradations to triage (needs_attention=true). No LLM.
@@ -10,6 +11,7 @@ import { getCorsHeaders, getServiceClient, requireInternalOrAdmin, jsonResponse 
 import { normalizeUrl } from '../_shared/enrich-harness.ts'
 import { hasValidWebhookSecret } from '../_shared/webhook-auth.ts'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
+import { readOccurrence, type Occurrence } from '../_shared/event-occurrence-match.ts'
 import { insertSignals, type ExistenceSignal, type Verdict } from '../_shared/existence-probe.ts'
 
 // Map a liveness verdict to an existence-engine signal (kind + verdict + weight).
@@ -32,7 +34,7 @@ const GET_TIMEOUT = 10_000
 const MAX_BODY_BYTES = 600_000
 const BETWEEN_CHECK_DELAY = 400
 const DEFAULT_BATCH_LIMIT = 50
-const UPCOMING_WINDOW_DAYS = 60
+const UPCOMING_WINDOW_DAYS = 14
 const RUN_BUDGET_MS = 95_000
 
 type Liveness = 'live' | 'sold_out' | 'cancelled' | 'postponed' | 'moved_online' | 'dead_link' | 'unknown'
@@ -104,45 +106,7 @@ function concat(chunks: Uint8Array[]): Uint8Array {
   return out
 }
 
-// Pull every JSON-LD block and surface any Event eventStatus / offer availability.
-function parseJsonLd(html: string): { eventStatus: string | null; availability: string | null } {
-  let eventStatus: string | null = null
-  let availability: string | null = null
-  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-  let m: RegExpExecArray | null
-  while ((m = re.exec(html)) !== null) {
-    let parsed: unknown
-    try { parsed = JSON.parse(m[1].trim()) } catch { continue }
-    for (const node of flattenLd(parsed)) {
-      const t = String((node as Record<string, unknown>)['@type'] ?? '').toLowerCase()
-      if (!t.includes('event')) continue
-      const es = (node as Record<string, unknown>)['eventStatus']
-      if (typeof es === 'string') eventStatus = es
-      const offers = (node as Record<string, unknown>)['offers']
-      for (const off of Array.isArray(offers) ? offers : offers ? [offers] : []) {
-        const av = (off as Record<string, unknown>)?.['availability']
-        if (typeof av === 'string') availability = av
-      }
-    }
-  }
-  return { eventStatus, availability }
-}
-
-function flattenLd(parsed: unknown): Record<string, unknown>[] {
-  const out: Record<string, unknown>[] = []
-  const visit = (n: unknown) => {
-    if (Array.isArray(n)) { n.forEach(visit); return }
-    if (n && typeof n === 'object') {
-      out.push(n as Record<string, unknown>)
-      const graph = (n as Record<string, unknown>)['@graph']
-      if (Array.isArray(graph)) graph.forEach(visit)
-    }
-  }
-  visit(parsed)
-  return out
-}
-
-function classify(httpStatus: number | null, ld: { eventStatus: string | null; availability: string | null }): Liveness {
+function classify(httpStatus: number | null, ld: Occurrence): Liveness {
   const es = (ld.eventStatus ?? '').toLowerCase()
   if (es.includes('cancel')) return 'cancelled'
   if (es.includes('postpon')) return 'postponed'
@@ -151,7 +115,8 @@ function classify(httpStatus: number | null, ld: { eventStatus: string | null; a
   if (av.includes('soldout') || av.includes('sold_out')) return 'sold_out'
   if (httpStatus === null) return 'unknown'        // timeout / network — inconclusive
   if (httpStatus === 404 || httpStatus === 410) return 'dead_link'
-  if (httpStatus >= 200 && httpStatus < 300) return 'live'
+  // A venue's front page answering 200 says nothing about one evening.
+  if (httpStatus >= 200 && httpStatus < 300) return ld.confirmed ? 'live' : 'unknown'
   if (httpStatus === 401 || httpStatus === 403) return 'unknown' // blocked, not necessarily dead
   return 'unknown'
 }
@@ -174,7 +139,7 @@ Deno.serve(async (req: Request) => {
 
   let query = supabase
     .from('events')
-    .select('id, ticket_url, website, status, start_date, end_date, liveness_status, liveness_checked_at')
+    .select('id, title, timezone, ticket_url, website, status, start_date, end_date, liveness_status, liveness_checked_at')
     .is('duplicate_of_id', null)
 
   if (eventIds?.length) {
@@ -224,7 +189,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const { httpStatus, body: html, error: fetchErr } = await fetchBody(target)
-      const ld = html ? parseJsonLd(html) : { eventStatus: null, availability: null }
+      const ld = readOccurrence(html ?? '', ev)
       const ongoing = Date.parse(ev.start_date) <= startedAt
         && ev.end_date != null && Date.parse(ev.end_date) >= startedAt
       const verdict = classify(httpStatus, ld)
@@ -237,14 +202,16 @@ Deno.serve(async (req: Request) => {
       counts[liveness] = (counts[liveness] ?? 0) + 1
 
       const detail = { url: target, http_status: httpStatus, event_status: ld.eventStatus, availability: ld.availability,
-        fetch_error: fetchErr, ...(ongoing ? { scope: 'ongoing', occurrence_verified: false } : {}) }
+        fetch_error: fetchErr, occurrence_verified: !ongoing && ld.confirmed, ...(ongoing ? { scope: 'ongoing' } : {}) }
 
       if (!dryRun) {
         await supabase.from('event_quality_signals').insert({
           event_id: ev.id, signal_type: 'liveness', value: LIVENESS_VALUE[liveness], source: 'event-liveness-checker', details: detail,
         })
         const now = new Date().toISOString()
-        const update: Record<string, unknown> = { liveness_status: liveness, last_verified_at: now, liveness_checked_at: now }
+        const update: Record<string, unknown> = { liveness_status: liveness, liveness_checked_at: now }
+        // Only the event itself on the page counts as a verification.
+        if (!ongoing && ld.confirmed) update.last_verified_at = now
         if (AUTO_STATUS[liveness]) update.status = AUTO_STATUS[liveness]
         if (FLAG_ATTENTION.includes(liveness)) update.needs_attention = true
         await supabase.from('events').update(update).eq('id', ev.id)

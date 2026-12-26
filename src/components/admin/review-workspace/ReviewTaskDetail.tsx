@@ -36,6 +36,7 @@ import {
 } from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { reviewEntityTable } from './reviewEvidence';
 import { RepairSteps } from './RepairSteps';
 import { VenueStatusReportsPanel, type VenueStatusOutcome } from './VenueStatusReportsPanel';
 import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
@@ -185,6 +186,10 @@ export function ReviewTaskDetail({
   const previewUnavailable =
     !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isError);
   const publicationRecord = publicationContext.data?.record;
+  // After "next", the previous record can still be on screen or in the cache. Neither button acts until
+  // the record of this case has arrived.
+  const recordLoading =
+    !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isFetching);
   const utilityTag =
     workflow === 'sensitive-tags' &&
     (publicationRecord?.publication_role ?? meta.publication_role) === 'utility';
@@ -237,28 +242,30 @@ export function ReviewTaskDetail({
       publicationContext.isError ||
       publicationContext.isFetching ||
       publicationMissing.length > 0);
-  const approvalBlockReason = previewUnavailable
-    ? 'Load the current record before approving.'
-    : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
-        (!publicationRecord || !publicationContext.data?.related?.record)
-      ? 'Load both sides of this review before approving.'
-      : utilityTag
-        ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
-        : publicationBlocked
-          ? 'Complete the profile and its source evidence before publishing.'
-          : livenessConfirmation && !publicationRecord?.updated_at
-            ? 'Load the current event before confirming it.'
-            : descriptionRepair && !descriptionReady
-              ? 'Save a usable description before resolving this finding.'
-              : venueMatch && !venueSelection
-                ? 'Select a verified venue match below.'
-                : cruise && !cruiseReady
-                  ? 'Choose the target event and resolve every itinerary port.'
-                  : workflow === 'venue-status-reports' && !closureStatus
-                    ? 'Choose open or permanently closed.'
-                    : contract.approveDisabled
-                      ? 'Correct the required fields using Edit before approving.'
-                      : null;
+  const approvalBlockReason = recordLoading
+    ? 'Loading the current record…'
+    : previewUnavailable
+      ? 'Load the current record before approving.'
+      : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
+          (!publicationRecord || !publicationContext.data?.related?.record)
+        ? 'Load both sides of this review before approving.'
+        : utilityTag
+          ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
+          : publicationBlocked
+            ? 'Complete the profile and its source evidence before publishing.'
+            : livenessConfirmation && !publicationRecord?.updated_at
+              ? 'Load the current event before confirming it.'
+              : descriptionRepair && !descriptionReady
+                ? 'Save a usable description before resolving this finding.'
+                : venueMatch && !venueSelection
+                  ? 'Select a verified venue match below.'
+                  : cruise && !cruiseReady
+                    ? 'Choose the target event and resolve every itinerary port.'
+                    : workflow === 'venue-status-reports' && !closureStatus
+                      ? 'Choose open or permanently closed.'
+                      : contract.approveDisabled
+                        ? 'Correct the required fields using Edit before approving.'
+                        : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -304,7 +311,7 @@ export function ReviewTaskDetail({
     );
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
-    if (decisionPending || (busy && !venueChoice?.event_location)) return;
+    if (decisionPending || recordLoading || (busy && !venueChoice?.event_location)) return;
     if (action === 'approve' && (publicationBlocked || utilityTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
@@ -341,6 +348,15 @@ export function ReviewTaskDetail({
       confirm:
         (action === 'approve' || Boolean(item.risk_flags?.confirm_rejection)) && requiresConfirm,
       payload: {
+        ...(publicationRecord?.updated_at && item.entity_id
+          ? {
+              record_version: {
+                table: reviewEntityTable(item.entity_table),
+                id: item.entity_id,
+                updated_at: publicationRecord.updated_at,
+              },
+            }
+          : {}),
         ...(livenessConfirmation ? { expected_updated_at: publicationRecord?.updated_at } : {}),
         ...(venueMatch ? venueChoice : {}),
         ...(cruise && cruiseData
@@ -687,7 +703,7 @@ export function ReviewTaskDetail({
                 variant="outline"
                 data-review-action="reject"
                 onClick={() => decide('reject')}
-                disabled={busy}
+                disabled={busy || recordLoading}
                 className="min-h-10 min-w-0 whitespace-normal px-2"
               >
                 <span>{contract.reject}</span>

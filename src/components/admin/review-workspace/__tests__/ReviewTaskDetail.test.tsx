@@ -142,6 +142,43 @@ describe('inline decisions', () => {
       }),
     );
   });
+  it('accepts no decision while the record of this case is still loading', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { updated_at: '2026-12-15T16:00:00Z' } },
+      isError: false,
+      isFetching: true,
+    });
+    const decide = renderTask('event-quality', { meta: { issue_code: 'DESCRIPTION_SHORT' } });
+    const buttons = screen
+      .getAllByRole('button')
+      .filter((b) => /approve|confirm|reject|accept|dismiss|not a problem/i.test(b.textContent!));
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+    }
+    expect(decide).not.toHaveBeenCalled();
+  });
+  it('names the record version the reviewer saw', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { updated_at: '2026-12-15T16:00:00Z' } },
+      isError: false,
+      isFetching: false,
+    });
+    const decide = renderTask('event-quality', {
+      entity_table: 'event',
+      entity_id: 'event-1',
+      meta: { issue_code: 'LIVENESS_STALE' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm event is current' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          record_version: { table: 'events', id: 'event-1', updated_at: '2026-12-15T16:00:00Z' },
+        }),
+      }),
+    );
+  });
   it('requires a loaded event version before confirmation', () => {
     const decide = renderTask('event-quality', { meta: { issue_code: 'LIVENESS_STALE' } });
     expect(screen.getByRole('button', { name: 'Confirm event is current' })).toBeDisabled();
