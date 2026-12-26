@@ -126,12 +126,15 @@ select cron.schedule('review_worklist_refresh',schedule,
  public.admin_automation_effective_command(slug,action->>'command'))
 from public.admin_automations where slug='review_worklist_refresh';
 
+-- A rebuilt or CI database has no registry rows, so there is nothing to resume there.
 do $verify$
 begin
- if not exists(select 1 from public.admin_automations where slug='review_worklist_refresh'
-  and enabled and lifecycle_state='active') then raise exception 'worklist refresh is not enabled';end if;
- if not exists(select 1 from cron.job where jobname='review_worklist_refresh' and active
-  and command like '%refresh_admin_review_worklist%') then raise exception 'worklist refresh is not scheduled';end if;
+ if exists(select 1 from public.admin_automations where slug='review_worklist_refresh') then
+  if not exists(select 1 from public.admin_automations where slug='review_worklist_refresh'
+   and enabled and lifecycle_state='active') then raise exception 'worklist refresh is not enabled';end if;
+  if not exists(select 1 from cron.job where jobname='review_worklist_refresh' and active
+   and command like '%refresh_admin_review_worklist%') then raise exception 'worklist refresh is not scheduled';end if;
+ end if;
  if has_function_privilege('anon','public.get_admin_review_sync_status()','execute') then
   raise exception 'anon can read the review sync status';end if;
 end $verify$;

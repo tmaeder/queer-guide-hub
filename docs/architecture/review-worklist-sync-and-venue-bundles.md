@@ -25,3 +25,13 @@ from the worklist.
   decision. It counts as linked only after the stored row is read back.
 - `undo_admin_review_venue_bundle(batch_id)` restores the previous location and reopens the
   findings. Events whose venue was changed since are kept and reported.
+
+## Preventing wrong facts before review
+
+- **Series spans** (`_shared/series-anomaly.ts`): when at least three dates of one title and venue
+  each end after the next one starts, all affected dates get `E_SERIES_OVERLAPPING_SPANS` and are
+  not published. It runs for every event source at staging. A limit on the number of dates was
+  measured and left out, because real series reach more than 500.
+- **Overwritten corrections** (`human_value_regressions`) and **moved events**
+  (`event_source_date_conflicts`): reported by the nightly health check with examples. They never
+  change data. The second compares with the source data of the last import, not with the live page.

@@ -1,3 +1,4 @@
+import { flagSeriesAnomalies } from './series-anomaly.ts'
 import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { validateEventSourceContract } from './event-source-contract.ts'
 import { warmImagesInBackground } from './r2-mirror-warm.ts'
@@ -309,6 +310,9 @@ export async function writeToStaging(
   })
 
   if (rows.length === 0) return 0
+  if (entityType === 'event') {
+    flagSeriesAnomalies(adapter.name, rows.map((r) => r.normalized_data as NormalizedItem))
+  }
 
   // Copy the batch's images into R2 now — some sources' links expire in days.
   warmImagesInBackground(rows.flatMap((r) => (r.normalized_data as NormalizedItem).images ?? []))
