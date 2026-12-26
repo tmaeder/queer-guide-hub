@@ -1118,15 +1118,16 @@ export function eventStatusLd(liveness: string | undefined): string {
 export function eventOfferLd(row: Record<string, unknown>): Record<string, unknown> {
   const currency = stringField(row, 'currency')?.toUpperCase();
   const price = row.is_free === true ? 0 : numField(row, 'price_min');
+  const soldOut = stringField(row, 'liveness_status') === 'sold_out';
   return {
     '@type': 'Offer',
     url: stringField(row, 'ticket_url'),
     price: currency ? price : undefined,
     priceCurrency: currency && price !== undefined ? currency : undefined,
-    availability:
-      stringField(row, 'liveness_status') === 'sold_out'
-        ? 'https://schema.org/SoldOut'
-        : 'https://schema.org/InStock',
+    // A reachable event page (liveness "live"), a price, or a ticket URL
+    // does not establish ticket inventory. Only publish the explicit negative
+    // signal; omit availability when stock is unknown.
+    availability: soldOut ? 'https://schema.org/SoldOut' : undefined,
   };
 }
 

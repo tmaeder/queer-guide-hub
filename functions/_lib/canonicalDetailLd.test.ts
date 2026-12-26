@@ -104,6 +104,56 @@ describe('event crawler calendar labels', () => {
   });
 });
 
+describe('canonical Event offer inventory', () => {
+  const ticket = 'https://tickets.example/event';
+  const cases: { label: string; row: Row; offer?: Row }[] = [
+    {
+      label: 'price only with no ticket URL',
+      row: { price_min: 30, currency: 'CHF', ticket_url: '' },
+      offer: { '@type': 'Offer', price: 30, priceCurrency: 'CHF' },
+    },
+    {
+      label: 'reachable ticket page without known inventory',
+      row: { price_min: 30, currency: 'CHF', ticket_url: ticket, liveness_status: 'live' },
+      offer: { '@type': 'Offer', url: ticket, price: 30, priceCurrency: 'CHF' },
+    },
+    {
+      label: 'explicit sold out',
+      row: { ticket_url: ticket, liveness_status: 'sold_out' },
+      offer: { '@type': 'Offer', url: ticket, availability: 'https://schema.org/SoldOut' },
+    },
+    {
+      label: 'free admission',
+      row: { is_free: true, currency: 'EUR' },
+      offer: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+    },
+    {
+      label: 'missing currency',
+      row: { price_min: 30, ticket_url: ticket },
+      offer: { '@type': 'Offer', url: ticket },
+    },
+    {
+      label: 'no offer data',
+      row: { liveness_status: 'live' },
+    },
+  ];
+
+  it.each(cases)('publishes only supported offer fields: $label', async ({ row, offer }) => {
+    const ld = await edgeBlock('/events/offer-fixture', 'Event', {
+      events: [
+        {
+          title: 'Offer Fixture',
+          slug: 'offer-fixture',
+          start_date: '2027-01-01T20:00:00Z',
+          safety_gated: false,
+          ...row,
+        },
+      ],
+    });
+    expect(ld.offers).toEqual(offer);
+  });
+});
+
 describe('edge JSON-LD carries what the SPA block had', () => {
   it('Event (events): sameAs from social_links', async () => {
     const ld = await edgeBlock('/events/drag-night', 'Event', {
