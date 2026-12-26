@@ -4,9 +4,11 @@
 import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { cityClassVerdict, CITY_COORD_MAX_KM } from '../_shared/city-class-guard.ts'
 import { coordinateEvidence, ids, matchesName, values, type WikiEntity } from '../geography-verify/evidence.ts'
-import { decideIdentity, nameVariants } from './decide.ts'
+import { decideIdentity, nameVariants, runFailed } from './decide.ts'
 
 type Candidate = { id: string; name: string; wikidata_qid: string | null; country_code: string | null; latitude: number; longitude: number; audit_status: string }
+// The caller waits 240 s; one city takes at most about 70 s.
+const RUN_BUDGET_MS = 90_000
 const UA = { 'User-Agent': 'QueerGuide-ReviewCityIdentity/1.0 (https://queer.guide)' }
 
 async function getEntities(qids: string[], props: string): Promise<Record<string, WikiEntity>> {
@@ -29,12 +31,25 @@ Deno.serve(async (req) => {
   const batch = Math.min(25, Math.max(1, Number(body.batch) || 12))
   let resolveBudget = Math.min(6, Math.max(0, Number(body.resolve) || 3))
   const dryRun = body.dry_run === true
-  const summary = { examined: 0, settled: 0, refused: 0, no_identity: 0, undetermined: 0, resolved_qid: 0, results: [] as unknown[] }
+  const summary = { examined: 0, settled: 0, refused: 0, no_identity: 0, undetermined: 0, resolved_qid: 0, record_failed: 0, stopped_early: false, results: [] as unknown[] }
 
   const { data: candidates, error } = await db.rpc('review_city_identity_candidates', { p_limit: batch })
   if (error) return errorResponse(error.message, 500, req)
 
+  // One city that cannot be saved (a statement timeout on a busy database) must not
+  // stop the others: it stays unstamped and is offered again next run.
+  const record = async (cityId: string, verdict: string, evidence: Record<string, unknown>): Promise<boolean> => {
+    if (dryRun) return true
+    const { error: recErr } = await db.rpc('review_city_identity_record', { p_city_id: cityId, p_verdict: verdict, p_evidence: evidence })
+    if (!recErr) return true
+    summary.record_failed++
+    console.error(`record failed for ${cityId}: ${recErr.message}`)
+    return false
+  }
+  const deadline = Date.now() + RUN_BUDGET_MS
+
   for (const c of (candidates ?? []) as Candidate[]) {
+    if (Date.now() > deadline) { summary.stopped_early = true; break }
     summary.examined++
     let qid = c.wikidata_qid
     let attempted = !!qid
@@ -56,8 +71,7 @@ Deno.serve(async (req) => {
     if (!qid) {
       // Not attempted this run: leave unstamped so it is picked up again.
       if (!attempted) { summary.examined--; continue }
-      summary.no_identity++
-      if (!dryRun) await db.rpc('review_city_identity_record', { p_city_id: c.id, p_verdict: 'no_identity', p_evidence: {} })
+      if (await record(c.id, 'no_identity', {})) summary.no_identity++
       continue
     }
 
@@ -88,12 +102,11 @@ Deno.serve(async (req) => {
 
     // A transport failure is not evidence: do not stamp, retry next run.
     if (verdictName === 'undetermined') { summary.undetermined++; continue }
+    if (!(await record(c.id, verdictName, evidence))) continue
     if (verdictName === 'settlement') summary.settled++; else summary.refused++
     if (summary.results.length < 25) summary.results.push({ id: c.id, name: c.name, verdict: verdictName, ...evidence })
-    if (!dryRun) {
-      const { error: recErr } = await db.rpc('review_city_identity_record', { p_city_id: c.id, p_verdict: verdictName, p_evidence: evidence })
-      if (recErr) return errorResponse(`record failed for ${c.id}: ${recErr.message}`, 500, req)
-    }
   }
+  // Nothing could be saved at all: that is a failed run, so auto-pause still sees it.
+  if (runFailed(summary)) return jsonResponse({ success: false, error: 'record_failed', ...summary }, 500, req)
   return jsonResponse({ success: true, dry_run: dryRun, ...summary }, 200, req)
 })

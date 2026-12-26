@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { decideIdentity, nameVariants } from './decide.ts'
+import { decideIdentity, nameVariants, runFailed } from './decide.ts'
 
 const base = { classVerdict: 'settlement', labels: ['town'], coordinatesVerified: true, countryMatch: true, nameMatch: true, auditStatus: 'unresolved' }
 
@@ -30,4 +30,11 @@ Deno.test('a former or historical unit never settles', () => {
 Deno.test('a ghost town or abandoned place never settles', () => {
   assertEquals(decideIdentity({ ...base, labels: ['ghost town', 'locality'] }), 'refused')
   assertEquals(decideIdentity({ ...base, labels: ['abandoned village'] }), 'refused')
+})
+
+Deno.test('a run fails only when no city could be saved', () => {
+  const none = { record_failed: 0, settled: 0, refused: 0, no_identity: 0 }
+  assertEquals(runFailed(none), false)
+  assertEquals(runFailed({ ...none, record_failed: 2 }), true)
+  assertEquals(runFailed({ ...none, record_failed: 2, refused: 1 }), false)
 })
