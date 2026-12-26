@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatEventTime, formatEventDateTime } from '../event-time';
+import { eventMeetDates, formatEventTime, formatEventDateTime } from '../event-time';
 
 describe('event-time', () => {
   // ── formatEventTime ──
@@ -195,5 +195,32 @@ describe('explicit pending event time', () => {
       }),
     ).toBe(false);
     expect(hasPendingEventTime({ field_provenance: null })).toBe(false);
+  });
+});
+
+describe('event Meet calendar bounds', () => {
+  it.each([
+    ['2027-03-04T17:00:00Z', '2027-03-04T18:00:00Z', 'Pacific/Auckland', '2027-03-05', '2027-03-05'],
+    ['2027-03-13T21:00:00Z', '2027-03-14T03:00:00Z', 'Pacific/Auckland', '2027-03-14', '2027-03-14'],
+    ['2027-08-07T02:00:00Z', '2027-08-07T04:00:00Z', 'America/Chicago', '2027-08-06', '2027-08-06'],
+    ['2027-03-05T00:00:00Z', '2027-03-21T00:00:00Z', 'Pacific/Auckland', '2027-03-05', '2027-03-21'],
+    ['2027-08-06T00:00:00Z', '2027-08-08T00:00:00Z', 'America/Chicago', '2027-08-06', '2027-08-08'],
+    ['2027-03-04T17:00:00Z', null, 'Pacific/Auckland', '2027-03-05', '2027-03-05'],
+    ['2027-03-04T17:00:00Z', null, 'Invalid/Zone', '2027-03-04', '2027-03-04'],
+    ['2027-03-04T17:00:00Z', null, null, '2027-03-04', '2027-03-04'],
+  ])('prefills venue days for %s – %s (%s)', (start_date, end_date, timezone, start, end) => {
+    expect(eventMeetDates({ start_date, end_date, timezone })).toEqual({ start, end });
+  });
+
+  it('does not shift pending or projected calendar dates', () => {
+    const event = { start_date: '2027-03-04T17:00:00Z', timezone: 'Pacific/Auckland' };
+    const recorded = { start: '2027-03-04', end: '2027-03-04' };
+    expect(eventMeetDates({ ...event, date_status: 'projected' })).toEqual(recorded);
+    expect(
+      eventMeetDates({
+        ...event,
+        field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
+      }),
+    ).toEqual(recorded);
   });
 });
