@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
@@ -31,12 +32,68 @@ import { PeopleModeView } from '@/pages/people/PeopleModeView';
 import { MeetMembersNotice } from '@/components/people/MeetMembersNotice';
 import { OnlineFriendsStrip } from '@/components/community/OnlineFriendsStrip';
 import { useOnlineFriends } from '@/hooks/useFriendIds';
+import { useLocalizedLocations } from '@/hooks/useLocalizedLocations';
 
 interface FriendProfile {
   user_id: string;
   display_name: string | null;
   avatar_url: string | null;
   location: string | null;
+}
+
+/**
+ * One member per card. On a phone the actions sit below the name, because
+ * beside it they push the card past the screen edge.
+ */
+function PersonRow({
+  userId,
+  profile,
+  online = false,
+  children,
+  actions,
+}: {
+  userId: string;
+  profile: FriendProfile | undefined;
+  online?: boolean;
+  /** Lines under the name. */
+  children?: ReactNode;
+  actions: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="relative inline-flex shrink-0">
+            <Avatar style={{ width: 48, height: 48 }}>
+              <AvatarImage
+                src={profile?.avatar_url || undefined}
+                alt={profile?.display_name || ''}
+              />
+              <AvatarFallback>
+                {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            {online && (
+              <span
+                aria-hidden
+                className="border-2 absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-background bg-foreground"
+              />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate">
+              <LocalizedLink to={`/user/${userId}`} className="font-medium no-underline">
+                {profile?.display_name || t('common.unknown', 'Unknown')}
+              </LocalizedLink>
+            </p>
+            {children}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+      </CardContent>
+    </Card>
+  );
 }
 
 /**
@@ -94,6 +151,7 @@ export function FriendsPanel() {
     enabled: !!user && profileIds.length > 0,
   });
   const profilesById = new Map(profiles.map((profile) => [profile.user_id, profile]));
+  const formatLocation = useLocalizedLocations(profiles.map((profile) => profile.location));
 
   // Before the first fetch settles, and after a failed one, the lists are
   // empty for reasons that have nothing to do with the user's circle — so
@@ -154,21 +212,21 @@ export function FriendsPanel() {
 
       <Tabs defaultValue={initialTab} style={{ width: '100%' }}>
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="friends">
+          <TabsTrigger value="friends" className="px-1 sm:px-4">
             <div className="flex items-center gap-2">
-              <Users size={16} />
+              <Users size={16} className="hidden sm:block" />
               {t('pages.friends.title', 'Friends')} ({friends.length})
             </div>
           </TabsTrigger>
-          <TabsTrigger value="requests">
+          <TabsTrigger value="requests" className="px-1 sm:px-4">
             <div className="flex items-center gap-2">
-              <Clock size={16} />
+              <Clock size={16} className="hidden sm:block" />
               {t('pages.friends.requests', 'Requests')} ({requestCount})
             </div>
           </TabsTrigger>
-          <TabsTrigger value="discover">
+          <TabsTrigger value="discover" className="px-1 sm:px-4">
             <div className="flex items-center gap-2">
-              <UserPlus size={16} />
+              <UserPlus size={16} className="hidden sm:block" />
               {t('people.friends.discover', 'Find people')}
             </div>
           </TabsTrigger>
@@ -207,7 +265,7 @@ export function FriendsPanel() {
                   </h2>
                   <OnlineFriendsStrip friends={onlineFriends} variant="list" showEmpty />
                 </section>
-                <div className="grid gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   {friends.map((friendship) => {
                     const friendId =
                       friendship.user_id === user!.id
@@ -216,85 +274,64 @@ export function FriendsPanel() {
                     const profile = profilesById.get(friendId);
                     const isOnline = onlineIds.has(friendId);
                     return (
-                      <Card key={friendship.id}>
-                        <CardContent>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                              <span className="relative inline-flex shrink-0">
-                                <Avatar style={{ width: 48, height: 48 }}>
-                                  <AvatarImage
-                                    src={profile?.avatar_url || undefined}
-                                    alt={profile?.display_name || ''}
-                                  />
-                                  <AvatarFallback>
-                                    {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-                                  </AvatarFallback>
-                                </Avatar>
-                                {isOnline && (
-                                  <span
-                                    aria-hidden
-                                    className="border-2 absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-background bg-foreground"
-                                  />
-                                )}
-                              </span>
-                              <div>
-                                <LocalizedLink to={`/user/${friendId}`} className="font-medium">
-                                  {profile?.display_name || 'Unknown User'}
-                                </LocalizedLink>
-                                {isOnline && (
-                                  <p className="text-2xs text-muted-foreground">
-                                    {t('people.onlineFriends.online', 'Online')}
-                                  </p>
-                                )}
-                                {profile?.location && (
-                                  <p className="text-sm text-muted-foreground">
-                                    {profile.location}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex gap-2">
-                              <StartConversationButton
-                                userId={friendId}
-                                userName={profile?.display_name || 'User'}
-                                variant="soft"
-                                size="sm"
-                              />
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button variant="soft" size="sm" disabled={loading}>
+                      <PersonRow
+                        key={friendship.id}
+                        userId={friendId}
+                        profile={profile}
+                        online={isOnline}
+                        actions={
+                          <>
+                            <StartConversationButton
+                              userId={friendId}
+                              userName={profile?.display_name || undefined}
+                              variant="soft"
+                              size="sm"
+                            />
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="soft" size="sm" disabled={loading}>
+                                  {t('common.remove', 'Remove')}
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    {t('pages.friends.removeConfirmTitle', {
+                                      name: profile?.display_name || t('common.unknown', 'Unknown'),
+                                      defaultValue: 'Remove {{name}} from your friends?',
+                                    })}
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    {t(
+                                      'pages.friends.removeConfirmBody',
+                                      'They lose access to your friends-only profile details. They are not notified.',
+                                    )}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>
+                                    {t('common.cancel', 'Cancel')}
+                                  </AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => removeRelationship(friendId)}>
                                     {t('common.remove', 'Remove')}
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                      {t('pages.friends.removeConfirmTitle', {
-                                        name: profile?.display_name || t('common.user', 'User'),
-                                        defaultValue: 'Remove {{name}} from your friends?',
-                                      })}
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      {t(
-                                        'pages.friends.removeConfirmBody',
-                                        'They lose access to your friends-only profile details. They are not notified.',
-                                      )}
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel>
-                                      {t('common.cancel', 'Cancel')}
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => removeRelationship(friendId)}>
-                                      {t('common.remove', 'Remove')}
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </>
+                        }
+                      >
+                        {isOnline && (
+                          <p className="text-2xs text-muted-foreground">
+                            {t('people.onlineFriends.online', 'Online')}
+                          </p>
+                        )}
+                        {profile?.location && (
+                          <p className="text-sm text-muted-foreground">
+                            {formatLocation(profile.location)}
+                          </p>
+                        )}
+                      </PersonRow>
                     );
                   })}
                 </div>
@@ -316,7 +353,7 @@ export function FriendsPanel() {
                 description={t('pages.friends.empty.description', 'Find people to connect with.')}
               />
             ) : (
-              <div className="grid gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 {pendingRequests.length > 0 && sentRequests.length > 0 && (
                   <h3 className="text-2xs font-bold uppercase tracking-wide text-muted-foreground">
                     {t('pages.friends.received', 'Received')}
@@ -325,61 +362,46 @@ export function FriendsPanel() {
                 {pendingRequests.map((request) => {
                   const profile = profilesById.get(request.user_id);
                   return (
-                    <Card key={request.id}>
-                      <CardContent>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <Avatar style={{ width: 48, height: 48 }}>
-                              <AvatarImage
-                                src={profile?.avatar_url || undefined}
-                                alt={profile?.display_name || ''}
-                              />
-                              <AvatarFallback>
-                                {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <LocalizedLink
-                                to={`/user/${request.user_id}`}
-                                className="font-medium"
-                              >
-                                {profile?.display_name || 'Unknown User'}
-                              </LocalizedLink>
-                              <p className="text-sm text-muted-foreground">
-                                {t('pages.friends.sentRequest', 'Sent you a friend request')}
-                              </p>
-                              {profile?.location && (
-                                <p className="text-sm text-muted-foreground">{profile.location}</p>
-                              )}
+                    <PersonRow
+                      key={request.id}
+                      userId={request.user_id}
+                      profile={profile}
+                      actions={
+                        <>
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => acceptFriendRequest(request.id)}
+                            disabled={loading}
+                          >
+                            <div className="flex items-center gap-2">
+                              <Check size={16} />
+                              {t('common.accept', 'Accept')}
                             </div>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="default"
-                              size="sm"
-                              onClick={() => acceptFriendRequest(request.id)}
-                              disabled={loading}
-                            >
-                              <div className="flex items-center gap-2">
-                                <Check size={16} />
-                                {t('common.accept', 'Accept')}
-                              </div>
-                            </Button>
-                            <Button
-                              variant="soft"
-                              size="sm"
-                              onClick={() => rejectFriendRequest(request.id)}
-                              disabled={loading}
-                            >
-                              <div className="flex items-center gap-2">
-                                <X size={16} />
-                                {t('common.decline', 'Decline')}
-                              </div>
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                          </Button>
+                          <Button
+                            variant="soft"
+                            size="sm"
+                            onClick={() => rejectFriendRequest(request.id)}
+                            disabled={loading}
+                          >
+                            <div className="flex items-center gap-2">
+                              <X size={16} />
+                              {t('common.decline', 'Decline')}
+                            </div>
+                          </Button>
+                        </>
+                      }
+                    >
+                      <p className="text-sm text-muted-foreground">
+                        {t('pages.friends.sentRequest', 'Sent you a friend request')}
+                      </p>
+                      {profile?.location && (
+                        <p className="text-sm text-muted-foreground">
+                          {formatLocation(profile.location)}
+                        </p>
+                      )}
+                    </PersonRow>
                   );
                 })}
                 {sentRequests.length > 0 && (
@@ -390,47 +412,30 @@ export function FriendsPanel() {
                 {sentRequests.map((request) => {
                   const profile = profilesById.get(request.target_user_id);
                   return (
-                    <Card key={request.id}>
-                      <CardContent>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <Avatar style={{ width: 48, height: 48 }}>
-                              <AvatarImage
-                                src={profile?.avatar_url || undefined}
-                                alt={profile?.display_name || ''}
-                              />
-                              <AvatarFallback>
-                                {profile?.display_name?.charAt(0)?.toUpperCase() || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <LocalizedLink
-                                to={`/user/${request.target_user_id}`}
-                                className="font-medium"
-                              >
-                                {profile?.display_name || 'Unknown User'}
-                              </LocalizedLink>
-                              <p className="text-sm text-muted-foreground">
-                                {t('pages.friends.waitingForAnswer', 'Waiting for an answer')}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="secondary">
-                              {t('pages.friends.pendingBadge', 'Pending')}
-                            </Badge>
-                            <Button
-                              variant="soft"
-                              size="sm"
-                              onClick={() => removeRelationship(request.target_user_id)}
-                              disabled={loading}
-                            >
-                              {t('pages.friends.cancelRequest', 'Withdraw')}
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                    <PersonRow
+                      key={request.id}
+                      userId={request.target_user_id}
+                      profile={profile}
+                      actions={
+                        <>
+                          <Badge variant="secondary">
+                            {t('pages.friends.pendingBadge', 'Pending')}
+                          </Badge>
+                          <Button
+                            variant="soft"
+                            size="sm"
+                            onClick={() => removeRelationship(request.target_user_id)}
+                            disabled={loading}
+                          >
+                            {t('pages.friends.cancelRequest', 'Withdraw')}
+                          </Button>
+                        </>
+                      }
+                    >
+                      <p className="text-sm text-muted-foreground">
+                        {t('pages.friends.waitingForAnswer', 'Waiting for an answer')}
+                      </p>
+                    </PersonRow>
                   );
                 })}
               </div>
