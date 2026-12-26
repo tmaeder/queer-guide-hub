@@ -1123,10 +1123,13 @@ export function eventOfferLd(row: Record<string, unknown>): Record<string, unkno
     url: stringField(row, 'ticket_url'),
     price: currency ? price : undefined,
     priceCurrency: currency && price !== undefined ? currency : undefined,
+    // A reachable event page (liveness "live"), a price, or a ticket URL
+    // does not establish ticket inventory. Only publish the explicit negative
+    // signal; omit availability when stock is unknown.
     availability:
       stringField(row, 'liveness_status') === 'sold_out'
         ? 'https://schema.org/SoldOut'
-        : 'https://schema.org/InStock',
+        : undefined,
   };
 }
 
