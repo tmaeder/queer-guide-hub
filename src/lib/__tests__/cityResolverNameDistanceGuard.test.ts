@@ -46,7 +46,10 @@ describe('city resolver name-match distance guard', () => {
     expect(SQL).toMatch(/execute d;/);
   });
 
-  it('verifies the Augst repro refuses where the alias exists', () => {
-    expect(SQL).toMatch(/r\.reason <> 'name_match_too_far'[\s\S]{0,40}raise exception 'P2 failed/);
+  it('verifies with a data-derived far alias probe, not one named place', () => {
+    const verify = SQL.slice(SQL.indexOf('do $verify$'));
+    expect(verify).toMatch(/between 60000 and 200000/);
+    expect(verify).toMatch(/r\.reason is distinct from 'name_match_too_far' then\s+raise exception 'P2 failed/);
+    expect(verify).not.toContain("'Augst'");
   });
 });
