@@ -12,6 +12,13 @@
   // uninstalled, knip cannot map its binaries and reports its deps as both
   // "unused" and "unlisted" at the same time — that pairing means "not
   // installed", not "dead code".
+  "ignore": [
+    // Types profession-keywords.js; TypeScript resolves it implicitly.
+    "supabase/functions/_shared/profession-keywords.d.ts",
+    // Aliased by path in workers/search-proxy/vitest.config.ts when toucan-js
+    // is not installed.
+    "workers/search-proxy/tests/__stubs__/toucan-js.ts"
+  ],
   "workspaces": {
     ".": {
       // The root workspace also owns four directories that have no package.json
@@ -86,6 +93,10 @@
         // Held as a direct dependency to anchor the `overrides` security pin;
         // deliberately never imported.
         "brace-expansion",
+        // The type files of @cloudflare/realtimekit-ui import this package, but
+        // it declares neither a dependency nor a peer. Removing our direct entry
+        // would leave those types to npm's hoisting.
+        "@cloudflare/realtimekit",
         // .github/workflows/eslint.yml installs @microsoft/eslint-formatter-sarif
         // with --no-save on purpose; knip's Actions plugin misparses the name.
         "eslint-formatter-.*"
@@ -119,7 +130,12 @@
     // router at runtime and never imported.
     "mobile": {
       "entry": ["app.config.ts", "jest.setup.ts", "src/app/**/*.tsx", "src/**/__tests__/**/*.{ts,tsx}"],
-      "project": ["src/**/*.{ts,tsx}"]
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignoreDependencies": [
+        // Vendored security patch (file:vendor/deepmerge) that anchors the
+        // `overrides` entry for jest-config; deliberately never imported.
+        "deepmerge"
+      ]
     },
 
     "extension": {
