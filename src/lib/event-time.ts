@@ -40,6 +40,44 @@ export function isDateOnlyEvent(startDate: string, endDate?: string | null): boo
 }
 
 /**
+ * Calendar bounds for automatically seeded event links. Timed events belong to
+ * the venue's day, while date-only/pending/projected listings retain their
+ * recorded dates. Unknown or invalid timezone falls back to the recorded day,
+ * never to the viewer's timezone.
+ */
+export function eventMeetDates(event: {
+  start_date?: string | null;
+  end_date?: string | null;
+  timezone?: string | null;
+  date_status?: unknown;
+  field_provenance?: unknown;
+}): { start: string; end: string } {
+  const { start_date, end_date, timezone } = event;
+  const dateOnly =
+    !start_date ||
+    isDateProjected(event) ||
+    hasPendingEventTime(event) ||
+    isDateOnlyEvent(start_date, end_date);
+  const date = (value?: string | null): string => {
+    if (!value) return '';
+    if (dateOnly || !timezone) return value.slice(0, 10);
+    try {
+      const parts = new Intl.DateTimeFormat('en', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date(value));
+      const part = (type: string) => parts.find((p) => p.type === type)?.value;
+      return `${part('year')}-${part('month')}-${part('day')}`;
+    } catch {
+      return value.slice(0, 10);
+    }
+  };
+  return { start: date(start_date), end: date(end_date ?? start_date) };
+}
+
+/**
  * Determines whether an event should be treated as "All Day" based on its UTC times.
  *
  * Patterns detected:
