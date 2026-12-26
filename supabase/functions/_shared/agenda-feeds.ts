@@ -655,11 +655,18 @@ export function parseSociableKit(json: unknown, feed: AgendaFeed, nowMs = Date.n
 export function icsToAgenda(e: IcsEvent, feed: AgendaFeed): AgendaEvent {
   const loc = parseLocation(e.location)
   const link = e.url ?? undefined
+  // "Until midnight" is sometimes written as 00:00 on the START date (HOSI
+  // Wien: 21:00 -> 00:00); a day later is what it means. Past that, drop it.
+  let end = e.end?.iso
+  if (end && Date.parse(end) <= Date.parse(e.start.iso)) {
+    const next = new Date(Date.parse(end) + 86_400_000).toISOString()
+    end = Date.parse(next) > Date.parse(e.start.iso) ? next : undefined
+  }
   return {
     id: `ics-${e.instanceKey}`,
     title: e.summary.trim(),
     start: e.start.iso,
-    end: e.end?.iso,
+    end,
     description: htmlToText(e.description),
     url: httpUrl(link) ?? feed.url,
     venueName: loc.venueName ?? (e.location ? undefined : feed.config.default_venue),

@@ -406,3 +406,10 @@ Deno.test('ics: an event with no LOCATION takes the feed default venue; RRULE we
   assertEquals([a.venueName, a.address, a.postalCode, a.city], ['Das Gugg', 'Heumühlgasse 14/1', '1040', 'Wien'])
   assert(!events.some((e) => e.start.iso.startsWith('2026-12-24')), 'EXDATE at midnight still removes the 18:00 occurrence')
 })
+
+Deno.test('ics: an end at 00:00 on the start date means midnight after', () => {
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:x', 'SUMMARY:LesBiFem Karaoke',
+    'DTSTART;TZID=Europe/Vienna:20261230T210000', 'DTEND;TZID=Europe/Vienna:20261230T000000', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const a = icsToAgenda(parseIcs(ics).events[0], feed('ics', { timezone: 'Europe/Vienna' }))
+  assertEquals([a.start, a.end], ['2026-12-30T20:00:00.000Z', '2026-12-30T23:00:00.000Z'])
+})
