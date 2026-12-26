@@ -20,7 +20,7 @@ import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
-import { hasPendingEventTime } from '@/lib/event-time';
+import { eventMeetDates, hasPendingEventTime } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
@@ -635,8 +635,7 @@ export default function EventDetail() {
                 context={{
                   eventId: event.id,
                   cityId: event.city_id,
-                  start: event.start_date?.slice(0, 10),
-                  end: (event.end_date ?? event.start_date)?.slice(0, 10),
+                  ...eventMeetDates(event),
                 }}
                 countryIds={effectiveCountry?.id ? [effectiveCountry.id] : []}
                 label={t('travelMeet.eventLink', 'Want someone to go with?')}
