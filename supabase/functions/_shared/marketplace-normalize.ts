@@ -364,10 +364,20 @@ export async function loadAttributeTags(
  *  2,000-product sample (2026-12-25) while changing department on 0.2%. So the engine
  *  only writes it when that RAISES the content rating (adult gating reads it);
  *  a lowering stays a review proposal, and an equal rank is left alone. */
-export function subcategoryAction(currentRank: number, candidateRank: number): 'apply' | 'gate' | 'skip' {
-  if (candidateRank > currentRank) return 'apply'
+export function subcategoryAction(currentRank: number, candidateRank: number, hasLabel = true): 'apply' | 'gate' | 'skip' {
   if (candidateRank < currentRank) return 'gate'
+  if (!hasLabel) return 'apply' // nothing to erase: fill the empty label
+  if (candidateRank > currentRank) return 'apply'
   return 'skip'
+}
+
+/** Rank of a stored content_rating. Compare a candidate against THIS, not against
+ *  contentTierRank(): that TS mirror has fewer keywords than marketplace_content_rating(),
+ *  underrates the current product and so saw a "rise" on 10 of 41 relabels where the
+ *  real rating did not move (2026-12-25 22:20 .. 2026-12-26 02:20). */
+export function ratingRank(rating: string | null | undefined): number {
+  const i = ['sfw', 'suggestive', 'adult', 'explicit'].indexOf(rating ?? '')
+  return i < 0 ? 1 : i + 1
 }
 
 /** Tier rank mirroring marketplace_content_rating() — for the edge fn's downgrade gate. */
