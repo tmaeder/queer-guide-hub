@@ -284,6 +284,28 @@ const STARTUP_BROTLI_KB = 125;
   }
 }
 
+// Glossary pages render flags and competition types from managed reference
+// terms (src/lib/referenceTaxonomyDefinitions.ts). That module once carried the
+// admin validation too, so every /tags/:slug visit downloaded zod and the full
+// icon set (66KB) and the page went over its Lighthouse script budget.
+{
+  const pages = files.filter((name) => /^TagDetail-.*\.js$/.test(name));
+  if (pages.length === 0) {
+    console.error('::error::No TagDetail chunk found — the glossary page check looked at nothing');
+    failed = true;
+  }
+  for (const file of staticClosure(pages)) {
+    const contents = readFileSync(join(dist, file), 'utf8');
+    const notes = (contents.match(/\buse:"/g) || []).length;
+    if (notes > 40 || contents.includes('ZodError')) {
+      console.error(
+        `::error::${file} is loaded by every glossary page and carries ${notes > 40 ? `${notes} icon definitions` : 'zod'} — keep them in admin modules such as referenceTaxonomyValidation.ts`,
+      );
+      failed = true;
+    }
+  }
+}
+
 // City transit geometry loads per bucket (scripts/vite/city-network-split.ts):
 // a page drawing one city's network fetches a few KB, not every city. A chunk
 // holding many cities means something imported cityNetworkGeometry.ts again
