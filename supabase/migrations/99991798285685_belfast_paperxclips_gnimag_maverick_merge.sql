@@ -41,7 +41,7 @@ declare
   v_amen    constant text[] := array['beer','cocktails','happy-hour','food-service','live-music',
                                      'karaoke','drag-shows','dance-floor','outdoor-seating','wifi','pets-allowed'];
 begin
-  perform set_config('app.actor', 'migration:99991798281618_belfast_paperxclips_gnimag_maverick_merge', true);
+  perform set_config('app.actor', 'migration:99991798285685_belfast_paperxclips_gnimag_maverick_merge', true);
 
   select id, country_id into v_city, v_country
     from public.cities where slug = 'belfast-gb-kk9r7' and duplicate_of_id is null;
@@ -94,7 +94,7 @@ begin
                     and (lower(o.name) in ('gni mag', 'gnimag', 'gni magazine')
                          or o.website_domain = public.org_normalize_domain('https://gnimag.com/'))) then
     v_org := public.org_mint('GNI Mag', 'https://gnimag.com/', v_city, v_country, null, 'publisher',
-               jsonb_build_object('source', 'manual', 'by', 'migration:99991798281618_belfast_paperxclips_gnimag_maverick_merge'));
+               jsonb_build_object('source', 'manual', 'by', 'migration:99991798285685_belfast_paperxclips_gnimag_maverick_merge'));
     update public.organizations
        set description = coalesce(description, 'LGBTQ+ lifestyle magazine for Northern Ireland, published in Belfast.'),
            address     = coalesce(address, '15 Union St'),
