@@ -23,6 +23,18 @@ do $pc$
 declare
   p record;
 begin
+  -- The second Hessenhuis row is the Antwerp bar filed under Essen, Germany
+  -- (an address in Antwerpen, a Belgian phone number, a German postcode). A merge
+  -- across countries is refused, so it moves to Antwerp first.
+  update public.venues d
+     set city_id = c.id, country_id = c.country_id, city = c.name, country = 'BE',
+         state = null, postal_code = null, updated_at = now()
+    from public.venues k join public.cities c on c.id = k.city_id
+   where d.id = '370a3c1c-4b00-46a5-b3d5-62cdcde1905e' and d.duplicate_of_id is null
+     and d.closure_status = 'presumed_closed' and d.country = 'DE'
+     and k.id = '1dc62968-17ed-48c2-811b-6a2891738829' and k.duplicate_of_id is null
+     and k.country = 'BE' and c.country_id = k.country_id;
+
   for p in
     select * from (values
       ('1dc62968-17ed-48c2-811b-6a2891738829'::uuid, '370a3c1c-4b00-46a5-b3d5-62cdcde1905e'::uuid), -- Hessenhuis, Antwerp
