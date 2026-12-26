@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CMSEditorLayout } from '@/components/cms/editor/CMSEditorLayout';
-import { useGeoIntegrityViolations } from '@/hooks/useGeoPlaces';
+import { useCityResolveQueue, useGeoIntegrityViolations } from '@/hooks/useGeoPlaces';
 import { useToast } from '@/hooks/use-toast';
 import {
   geographyLabels,
@@ -576,6 +576,7 @@ export default function AdminGeography() {
   const selectedId = params.get('selected');
   const record = useGeographyRecord(selectedId);
   const integrity = useGeoIntegrityViolations();
+  const unresolved = useCityResolveQueue();
   const search = params.get('q') ?? '';
   const rawType = params.get('type');
   const type: GeographyType | null =
@@ -860,6 +861,40 @@ export default function AdminGeography() {
               >
                 Inspect CMS record
               </Button>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <details className="border-t pt-4">
+        <summary className="cursor-pointer text-15 font-semibold">
+          Unresolved city names
+          {unresolved.data
+            ? ` (${unresolved.data.length}${unresolved.data.length === 200 ? '+' : ''})`
+            : ''}
+        </summary>
+        {unresolved.isError && (
+          <p role="alert">
+            Could not load unresolved city names.{' '}
+            <Button onClick={() => void unresolved.refetch()}>Retry</Button>
+          </p>
+        )}
+        {unresolved.isLoading && <AdminTextSkeleton lines={2} />}
+        {unresolved.data?.length === 0 && (
+          <p className="py-4 text-13">No unresolved city names.</p>
+        )}
+        <ul className="divide-y">
+          {unresolved.data?.map((row) => (
+            <li key={row.id} className="flex flex-wrap gap-2 py-4 text-13">
+              <span className="font-medium">{row.raw_name ?? row.birth_place ?? 'Unnamed'}</span>
+              <span className="text-muted-foreground">
+                {row.requester ?? 'personality'} · {row.state.replaceAll('_', ' ')} ·{' '}
+                {(row.last_error ?? 'no reason').replaceAll('_', ' ')} · {row.attempts} attempts
+              </span>
+              {row.candidates?.length ? (
+                <span className="text-muted-foreground">
+                  Nearby: {row.candidates.map((c) => c.name).filter(Boolean).join(', ')}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
