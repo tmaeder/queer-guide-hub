@@ -12,7 +12,7 @@
 --
 -- Each venue is written once. Rows that moved since this was written are skipped.
 
-select set_config('app.actor', 'migration:99991798240070_zuerich_open_questions', true);
+select set_config('app.actor', 'migration:99991798256875_zuerich_open_questions', true);
 
 update public.venues v
    set opened_on = coalesce(v.opened_on, x.opened_on),

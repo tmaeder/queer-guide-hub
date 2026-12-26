@@ -1,5 +1,5 @@
 -- Zürich: the remaining details from the December 2026 guide for open venues.
--- Follows 99991798236590 (closures, duplicates, two sets of hours).
+-- Follows 99991798256868 (closures, duplicates, two sets of hours).
 --
 -- Fields are only filled when empty; hours and stub descriptions are replaced
 -- only while the row still carries the imported ones listed here.
@@ -12,7 +12,7 @@
 --   * Opening years the guide itself calls undocumented.
 -- Heldenbar's founding is "2005/2006" in the guide, stored as the 2000s decade.
 
-select set_config('app.actor', 'migration:99991798237577_zuerich_guide_venue_details', true);
+select set_config('app.actor', 'migration:99991798256869_zuerich_guide_venue_details', true);
 
 -- One UPDATE for everything, so each venue is written once: a second update of the
 -- same row in a transaction makes Postgres re-check its foreign keys.
@@ -39,7 +39,7 @@ update public.venues v
        enrichment_status = case when l.to_bar
          then coalesce(v.enrichment_status, '{}'::jsonb) || jsonb_build_object('category_backfill',
                 jsonb_build_object('from', v.category, 'applied', 'bar', 'status', 'applied', 'source', 'zuerich-guide-2026',
-                                   'decided_at', now(), 'decided_by', 'migration:99991798237577'))
+                                   'decided_at', now(), 'decided_by', 'migration:99991798256869'))
          else v.enrichment_status end,
        address_extra = coalesce(v.address_extra, x.address_extra),
        updated_at = now()

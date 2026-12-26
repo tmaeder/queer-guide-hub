@@ -2,7 +2,7 @@
 --
 -- 60 venues were presumed_closed: a machine guess from a dead website and no
 -- recent source. Each was searched by name and address. Predigerhof is handled
--- in 99991798236590; of the other 59:
+-- in 99991798256868; of the other 59:
 --   17 closed, relocated or renamed, with a source      -> CMS-only history
 --    2 duplicates of a live row at the same address     -> merged (Hessenhuis, Sauna Camões)
 --   11 found operating                                  -> open
@@ -17,7 +17,7 @@
 --
 -- closed_on stays empty where the sources give no date or disagree beyond a decade.
 
-select set_config('app.actor', 'migration:99991798237854_presumed_closed_review', true);
+select set_config('app.actor', 'migration:99991798256870_presumed_closed_review', true);
 
 do $pc$
 declare

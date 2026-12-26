@@ -1,4 +1,4 @@
--- Second search over the presumed_closed venues that 99991798237854 left open (2026-12-25).
+-- Second search over the presumed_closed venues that 99991798256870 left open (2026-12-25).
 --
 -- Of 28:
 --   13 closed or relocated, with a source             -> CMS-only history
@@ -11,7 +11,7 @@
 -- closed_on stays empty where no source gives a date. Each venue is written once:
 -- a second update of the same row in a transaction re-checks its foreign keys.
 
-select set_config('app.actor', 'migration:99991798238773_presumed_closed_review_2', true);
+select set_config('app.actor', 'migration:99991798256873_presumed_closed_review_2', true);
 
 do $pc$
 begin

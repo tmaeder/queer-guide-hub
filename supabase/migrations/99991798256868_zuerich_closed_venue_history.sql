@@ -28,7 +28,7 @@
 -- closed_at and seo_indexable follow from closure_status (venues_zz_closure_sync).
 -- Rows that moved since this was written are skipped, not overwritten.
 
-select set_config('app.actor', 'migration:99991798236590_zuerich_closed_venue_history', true);
+select set_config('app.actor', 'migration:99991798256868_zuerich_closed_venue_history', true);
 
 do $zh$
 declare
@@ -104,6 +104,8 @@ begin
        'Former gay bar in Zurich''s Niederdorf.')
     ) x(name, slug, category, address, opened_on, opened_precision, closed_on, closed_precision, source, description)
     join public.cities c on c.id = c_city
+    -- venues.city_id references geo_city_profiles; the CI snapshot can lack the profile.
+    join public.geo_city_profiles g on g.place_id = c.id
    where not exists (select 1 from public.venues v
                       where v.slug = x.slug
                          or (v.city_id = c_city and v.duplicate_of_id is null and lower(v.name) = lower(x.name)));

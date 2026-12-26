@@ -17,7 +17,7 @@
 --   organizations the identity rows minted from these venues: status 'archived'
 --   list_spots() and nearby_map_points() run as owner and did not filter archived venues.
 
-select set_config('app.actor', 'migration:99991798239154_private_guest_rooms_admin_only', true);
+select set_config('app.actor', 'migration:99991798256874_private_guest_rooms_admin_only', true);
 set local lock_timeout = '10s';
 
 create or replace function public.is_private_host_listing(p_booking_url text, p_website text)

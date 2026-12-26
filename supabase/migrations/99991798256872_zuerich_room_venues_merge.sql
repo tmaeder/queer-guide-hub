@@ -8,7 +8,7 @@
 -- The seven party names at Spitalgasse 5 ("FRIYEAH!", "NIGHT PRIDE", ...) need
 -- nothing: they were already archived as non-venues and have no events.
 
-select set_config('app.actor', 'migration:99991798237938_zuerich_room_venues_merge', true);
+select set_config('app.actor', 'migration:99991798256872_zuerich_room_venues_merge', true);
 
 do $rooms$
 declare
