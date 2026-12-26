@@ -117,7 +117,8 @@ begin
           'start_date',r.old_event->'start_date','end_date',r.old_event->'end_date',
           'status',r.old_event->'status','liveness_status',r.old_event->'liveness_status',
           'is_public',r.old_event->'is_public','seo_indexable',r.old_event->'seo_indexable',
-          'description',r.old_event->'description','description_i18n',r.old_event->'description_i18n')))
+          'description',r.old_event->'description','description_i18n',r.old_event->'description_i18n',
+          'tagging_processed_at',r.old_event#>'{enrichment_status,tagging_v1,processed_at}')))
   from _h2o_series_repair r
   where e.id=r.id and to_jsonb(e)=r.old_event;
   get diagnostics updated = row_count;
@@ -125,9 +126,19 @@ begin
   if exists(
     select 1 from _h2o_series_repair r join public.events e on e.id=r.id
     where (to_jsonb(e)-array['start_date','end_date','status','liveness_status','is_public','seo_indexable',
-      'description','description_i18n','updated_at','field_provenance']) is distinct from
+      'description','description_i18n','updated_at','field_provenance','enrichment_status']) is distinct from
       (r.old_event-array['start_date','end_date','status','liveness_status','is_public','seo_indexable',
-      'description','description_i18n','updated_at','field_provenance'])
+      'description','description_i18n','updated_at','field_provenance','enrichment_status'])
+    -- The ordinary entity_tags_before_write trigger refreshes exactly this
+    -- derived timestamp on every content edit. All evidence, reviewed/manual
+    -- choices, previous assignments and other enrichment fields must stay equal.
+    or (e.enrichment_status #- '{tagging_v1,processed_at}') is distinct from
+       ((r.old_event->'enrichment_status') #- '{tagging_v1,processed_at}')
+    or (e.enrichment_status#>>'{tagging_v1,processed_at}')::timestamptz is distinct from now()
+    or e.description is distinct from (case when r.cohort='closed' then closed_copy
+       when r.cohort='unannounced' then unannounced_copy
+       when r.d=date '2027-05-28' then camp_copy else scheduled_copy end)
+    or e.description_i18n is distinct from '{}'::jsonb
     or e.field_provenance-'h2o_series_20261226' is distinct from r.old_event->'field_provenance'
     or not (e.field_provenance?'h2o_series_20261226')
     or (r.cohort='in_season' and (
