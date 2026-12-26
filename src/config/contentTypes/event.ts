@@ -312,6 +312,8 @@ export const eventFields: FieldConfig[] = [
     type: 'select',
     group: 'settings',
     options: [
+      // Existing imported events use the database default; preserve it on unrelated edits.
+      { value: 'unverified', label: 'Unverified' },
       { value: 'pending', label: 'Pending' },
       { value: 'verified', label: 'Verified' },
       { value: 'rejected', label: 'Rejected' },
