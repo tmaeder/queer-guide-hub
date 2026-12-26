@@ -14,7 +14,8 @@
 
 alter table public.event_agenda_feeds drop constraint if exists event_agenda_feeds_adapter_check;
 alter table public.event_agenda_feeds add constraint event_agenda_feeds_adapter_check
-  check (adapter in ('tribe','squarespace','ics','jsonld_itemlist','jsonld_links','llm_page','sociablekit','guidle','opendatasoft'));
+  -- Preserve visitberlin, already supported and registered in production before this migration.
+  check (adapter in ('tribe','squarespace','ics','jsonld_itemlist','jsonld_links','llm_page','sociablekit','guidle','opendatasoft','visitberlin'));
 
 insert into public.event_agenda_feeds (slug, name, url, adapter, config, enabled, notes) values
   ('guidle-lgbtq', 'guidle – Zielgruppe LGBTQ+', 'https://www.guidle.com/de/suche#filters=L279289161:-120231664298894', 'guidle',
