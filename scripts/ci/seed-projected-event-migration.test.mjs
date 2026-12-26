@@ -106,12 +106,26 @@ test('immutable projected-event migration passes with local fixtures and preserv
       () => sql("update events set duplicate_of_id=md5('ci-keeper')::uuid;", true),
       /foreign key/,
     );
+    // A capped geo_city_profiles sample leaves venues pointing at a missing city.
+    sql(`create table geo_city_profiles(place_id uuid primary key,place_type text not null default 'city',region_name text);
+      insert into geo_city_profiles values(md5('ci-kept-city')::uuid,'city','Kept');
+      alter table venues add column city_id uuid references geo_city_profiles(place_id),add column note text;
+      set session_replication_role=replica;
+      insert into venues(id,city_id) values(md5('ci-a')::uuid,md5('ci-kept-city')::uuid),(md5('ci-b')::uuid,md5('ci-omitted-city')::uuid);`);
+    const touchTwice = 'update venues set note=1;update venues set note=2;';
+    assert.throws(() => sql(touchTwice, true), /venues_city_id_fkey/);
     const cleanup = readFileSync(
       new URL('./neutralize-dangling-redirects.sql', import.meta.url),
       'utf8',
     );
     sql(cleanup);
     sql(cleanup);
+    assert.equal(sql('select count(*) from geo_city_profiles;').trim(), '2');
+    assert.equal(
+      sql("select count(*) from geo_city_profiles where region_name='Kept';").trim(),
+      '1',
+    );
+    sql(touchTwice, true);
     assert.equal(sql('select count(*) from events where venue_id is not null;').trim(), '1');
     assert.equal(
       sql("select venue_id from events where id=md5('ci-projected-upcoming')::uuid;").trim(),

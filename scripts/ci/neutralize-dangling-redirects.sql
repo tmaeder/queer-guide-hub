@@ -28,3 +28,26 @@ update public.unified_tags t
 update public.events e set venue_id = null
  where e.venue_id is not null
    and not exists (select 1 from public.venues v where v.id = e.venue_id);
+
+-- geo_city_profiles is capped like the other large tables, but venues, events
+-- and more reference it for every city. An update that touches such a row twice
+-- in one transaction re-checks the key and fails a correct migration (#7267:
+-- venues_city_id_fkey). Add an empty profile for each referenced city that the
+-- sample left out; the links and all copied profiles stay as they are.
+do $$
+declare
+  fk record;
+begin
+  for fk in
+    select k.conrelid::regclass as source, a.attname as col
+      from pg_constraint k
+      join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+     where k.contype = 'f' and cardinality(k.conkey) = 1
+       and k.confrelid = to_regclass('public.geo_city_profiles')
+  loop
+    execute format(
+      'insert into public.geo_city_profiles (place_id)
+       select distinct s.%1$I from %2$s s where s.%1$I is not null
+       on conflict (place_id) do nothing', fk.col, fk.source);
+  end loop;
+end $$;
