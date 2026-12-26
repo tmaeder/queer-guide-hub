@@ -9857,7 +9857,15 @@
     "goHome": "Zur Startseite",
     "sitemap": "Alle Seiten ansehen",
     "updated": "Aktualisiert",
-    "published": "Veröffentlicht"
+    "published": "Veröffentlicht",
+    "statusLegend": {
+      "title": "Statuszeichen",
+      "live": "Live",
+      "review": "Zu prüfen",
+      "blocked": "Abgelehnt oder abgesagt",
+      "off": "Entwurf oder archiviert",
+      "none": "Anderer Status"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Deine Privatsphäre verwalten",

@@ -293,3 +293,43 @@ export function displayableFields(fields: FieldConfig[]): FieldConfig[] {
 export function sortableFields(fields: FieldConfig[]): FieldConfig[] {
   return fields.filter((f) => capabilitiesFor(f).sortable);
 }
+
+const isTimestamp = (name: string) => name.endsWith('_at');
+
+function systemSortField(name: string): FieldConfig {
+  const words = name.replace(/_/g, ' ');
+  return {
+    name,
+    label: name === 'updated_at' ? 'Last updated' : words.charAt(0).toUpperCase() + words.slice(1),
+    type: isTimestamp(name) ? 'datetime' : 'text',
+  } as FieldConfig;
+}
+
+/**
+ * Everything the sort panel can show: the sortable config fields, the record's
+ * own timestamp, and any active sort that is neither.
+ *
+ * Lists default to `updated_at`, which no content type declares as a form
+ * field, so without this the active sort rendered as an empty select. A type
+ * whose default is another undeclared timestamp (feedback: `submitted_at`) has
+ * no `updated_at` column, so its own timestamp is offered instead. The table
+ * header also sorts by the alias `title`, which is likewise not a field.
+ */
+export function sortOptions(
+  fields: FieldConfig[],
+  activeFields: string[],
+  defaultSortField?: string,
+): FieldConfig[] {
+  const options = sortableFields(fields);
+  const declared = new Set(fields.map((f) => f.name));
+  const recordTimestamp =
+    defaultSortField && isTimestamp(defaultSortField) && !declared.has(defaultSortField)
+      ? defaultSortField
+      : 'updated_at';
+
+  for (const name of [recordTimestamp, ...activeFields]) {
+    if (options.some((f) => f.name === name)) continue;
+    options.push(fields.find((f) => f.name === name) ?? systemSortField(name));
+  }
+  return options;
+}
