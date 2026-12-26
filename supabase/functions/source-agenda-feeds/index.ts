@@ -492,6 +492,15 @@ async function runFeed(
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
   }
+  // Calendars that append venue and date to the title ("Treffen - Villa
+  // Bernau - 20 Jan. 27 18:30"): strip the matched part, never the whole title.
+  if (feed.config.title_strip_pattern) {
+    const re = new RegExp(feed.config.title_strip_pattern, 'i')
+    for (const e of events) {
+      const t = e.title.replace(re, '').trim()
+      if (t) e.title = t
+    }
+  }
   // Calendar entries that are not events (an office closure, opening hours).
   if (feed.config.exclude_title_pattern) {
     const re = new RegExp(feed.config.exclude_title_pattern, 'i')
