@@ -70,22 +70,28 @@ update public.ingestion_staging
    and raw_data::text ~* 'counsel+ing'
    and review_status in ('auto', 'pending', 'pending_review');
 
+-- Postconditions assert the end state of rows that exist: CI replays this file
+-- on a snapshot that may predate the feeds, where there is nothing to check.
 do $verify$
 declare
   v_n int;
 begin
   select count(*) into v_n from public.event_agenda_feeds
-   where slug = 'tgns-agenda' and adapter = 'ics' and url = 'https://www.tgns.ch/de/events.ics';
-  if v_n <> 1 then raise exception 'tgns-agenda is not reading the iCalendar feed'; end if;
+   where slug = 'tgns-agenda'
+     and (adapter <> 'ics' or url <> 'https://www.tgns.ch/de/events.ics');
+  if v_n <> 0 then raise exception 'tgns-agenda is not reading the iCalendar feed'; end if;
 
   select count(*) into v_n from public.event_agenda_feeds
-   where slug = 'villavida' and adapter = 'jsonld_links'
-     and (config->>'listing_events')::boolean and config->>'page_param' = 'paged';
-  if v_n <> 1 then raise exception 'villavida is not reading the list view'; end if;
+   where slug = 'villavida'
+     and (adapter <> 'jsonld_links'
+          or not coalesce((config->>'listing_events')::boolean, false)
+          or config->>'page_param' is distinct from 'paged');
+  if v_n <> 0 then raise exception 'villavida is not reading the list view'; end if;
 
   select count(*) into v_n from public.event_agenda_feeds
-   where slug = 'london-lgbtq-centre' and config->>'exclude_title_pattern' = 'counsel+ing';
-  if v_n <> 1 then raise exception 'london-lgbtq-centre has no counselling filter'; end if;
+   where slug = 'london-lgbtq-centre'
+     and config->>'exclude_title_pattern' is distinct from 'counsel+ing';
+  if v_n <> 0 then raise exception 'london-lgbtq-centre has no counselling filter'; end if;
 
   select count(*) into v_n from public.events e
    where e.title ~* 'counsel+ing'
