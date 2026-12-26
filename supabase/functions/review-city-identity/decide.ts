@@ -24,3 +24,8 @@ export function nameVariants(name: string): string[] {
   if (head) out.add(head)
   return [...out]
 }
+
+/** A run failed only when cities could not be saved and none was. */
+export function runFailed(s: { record_failed: number; settled: number; refused: number; no_identity: number }): boolean {
+  return s.record_failed > 0 && s.settled + s.refused + s.no_identity === 0
+}
