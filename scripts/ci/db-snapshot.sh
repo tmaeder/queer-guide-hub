@@ -61,6 +61,23 @@ dump)
   ;;
 
 load)
+  # The steps below tolerate SQL errors, so a crashed server used to surface only
+  # as "in recovery mode" one step later. Name the step and show the server log.
+  step='roles and schema'
+  on_load_exit() {
+    local code=$?
+    [ "$code" = 0 ] && return
+    echo "::error::Snapshot load failed during or just after: $step"
+    free -m || true
+    df -h / || true
+    sudo dmesg 2>/dev/null | grep -iE 'out of memory|oom-kill|segfault' | tail -5 || true
+    local container
+    container=$(docker ps -a --filter name=supabase_db_ --format '{{.Names}}' | head -1) || true
+    [ -n "$container" ] && docker logs --tail 80 "$container" 2>&1 | cut -c1-600 || true
+  }
+  trap on_load_exit EXIT
+  begin() { step=$1; echo "$(date -u +%T) load: $step"; }
+  begin "$step"
   psql "$db" -X -q -f "$dir/roles.sql" 2>&1 | grep -i error | grep -iv 'already exists' || true
   # The local Supabase bootstrap grants new public tables to browser roles by
   # default. pg_dump does not emit REVOKEs for grants production never had, so
@@ -78,15 +95,36 @@ load)
       if [ -s "$dir/data/$t.csv" ]; then echo "\\copy public.\"$t\" ($cols) from '$dir/data/$t.csv' csv"; fi
     done < "$dir/manifest.txt"
   } > /tmp/copy-in.sql
-  psql "$db" -X -q -f /tmp/copy-in.sql 2>&1 | grep -i error || true
+  begin 'table data'
+  psql "$db" -X -q -f /tmp/copy-in.sql 2>&1 | grep -iE 'error|connection' || true
+  psqlq -q -At -c 'select 1' > /dev/null
+  # Fresh rows have no planner statistics yet. Without them the refresh of
+  # api_private.catalogue_tag_terms rescans every alias and translation once per
+  # tag, and the server is OOM-killed at 15 GB (2026-12-25). With them: ~0.5 s.
+  begin 'planner statistics'
+  psqlq -q -c 'set client_min_messages = error' -c 'analyze'
   # A schema-only dump creates materialized views WITH NO DATA; populate them
   # now that the rows are in. Two passes: a view reading another view refreshes
   # on the second pass. Every schema: tag_usage_summary lives in api_cache.
   for pass in 1 2; do
-    psql "$db" -X -q -At -c "select format('refresh materialized view %I.%I;', schemaname, matviewname) from pg_matviews where not ispopulated" \
-      | psql "$db" -X -q 2>&1 | grep -i error || true
+    begin "materialized views, pass $pass"
+    views=$(psqlq -q -At -c "select format('%I.%I', schemaname, matviewname) from pg_matviews where not ispopulated order by 1")
+    for view in $views; do
+      begin "refresh $view"
+      psql "$db" -X -q -c "refresh materialized view $view" 2>&1 | grep -iE 'error|connection' || true
+      psqlq -q -At -c 'select 1' > /dev/null
+    done
   done
+  begin 'neutralize dangling references'
   psql "$db" -X -q -v ON_ERROR_STOP=1 -f "$(dirname "$0")/neutralize-dangling-redirects.sql"
+  # /cities lists api_private.cities_directory_members, which triggers maintain.
+  # The snapshot copies public rows only and loads with triggers off, so seed it
+  # with production's own refresh. Snapshots older than the function skip this:
+  # its migration seeds the table when it is applied afterwards.
+  begin 'city directory'
+  if [ "$(psqlq -q -At -c "select to_regprocedure('api_private.cities_directory_refresh()') is not null")" = t ]; then
+    psqlq -q -At -c 'select api_private.cities_directory_refresh()' > /dev/null
+  fi
   ;;
 
 *) echo "usage: $0 dump|load <db-url> <dir>" >&2; exit 2 ;;

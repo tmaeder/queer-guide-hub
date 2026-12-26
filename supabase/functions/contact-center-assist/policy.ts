@@ -4,7 +4,6 @@ export const assistanceModes = [
   "shorten",
   "translate",
 ] as const;
-export type AssistanceMode = typeof assistanceModes[number];
 export const languages = [
   "same",
   "en",

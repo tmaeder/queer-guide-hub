@@ -64,7 +64,10 @@ jobs:
     # elapsed time before diagnosing — ~20m is the cap, anything shorter is a
     # supersession (runs 32268586231 and 32236106405 were superseded, not
     # timed out).
-    timeout-minutes: 45
+    #
+    # 60: a PR that changes how the snapshot is built dumps production first
+    # (~13 min on 2026-12-25), which pushed a full local-DB run past 45.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Detect relevant changes
