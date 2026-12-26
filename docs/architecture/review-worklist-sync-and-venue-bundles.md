@@ -35,3 +35,19 @@ from the worklist.
 - **Overwritten corrections** (`human_value_regressions`) and **moved events**
   (`event_source_date_conflicts`): reported by the nightly health check with examples. They never
   change data. The second compares with the source data of the last import, not with the live page.
+
+## Fewer cases from the same cause (`99991798318776`–`99991798318779`)
+
+- **Merges** close other open pairs and `DEDUP_CANDIDATE` findings that named the merged event, in the
+  same transaction. A pair with a merged side is no longer queued.
+- **Venue links** (`event_venue_address_link`, every 15 minutes, 200 events): same city, same name, and
+  the same address or website. Distance is not used. Two candidates, a different house number or an
+  earlier human decision stay in review.
+- **Liveness**: `event-liveness-checker` counts a page only if it names this event on this date
+  (`_shared/event-occurrence-match.ts`). A page that merely loads is stored as `unknown`, and another
+  event's cancellation is ignored. `LIVENESS_STALE` opens only for events within 7 days that no source
+  has listed for 14 days and that the machine has not looked at for a week.
+- **Decisions** carry the `updated_at` of the record on screen and are refused if it has changed. No
+  decision button works until the current record has loaded.
+
+Regression cases: `src/lib/__tests__/reviewQueueRootCauses.test.ts`.
