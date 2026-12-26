@@ -181,6 +181,9 @@ export default function LGBTJurisdictionInfo({
                 {ssu.marriage_since && (
                   <p className="pl-8 text-xs text-muted-foreground">
                     {t('country.rights.marriageSince', 'Marriage since')} {ssu.marriage_since}
+                    {ssu.marriage_first_region_since
+                      ? ` (${t('country.rights.marriageFirstRegionSince', 'in some regions since')} ${ssu.marriage_first_region_since})`
+                      : ''}
                     {ssu.civil_union_since
                       ? ` · ${t('country.rights.civilUnionSince', 'civil union since')} ${ssu.civil_union_since}`
                       : ''}

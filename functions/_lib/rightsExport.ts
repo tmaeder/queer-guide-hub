@@ -94,6 +94,7 @@ export function toRecord(row: CountryRow): RightsRecord {
     decriminalised_year: val(crim.decrim_year_1),
     same_sex_unions: val(ssu.summary),
     marriage_since: val(ssu.marriage_since),
+    marriage_first_region_since: val(ssu.marriage_first_region_since),
     civil_union_since: val(ssu.civil_union_since),
     adoption: val(row.lgbti_adoption_rights),
     conversion_practices: val(row.lgbti_conversion_therapy_regulation),

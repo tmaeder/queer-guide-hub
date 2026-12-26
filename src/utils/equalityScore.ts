@@ -162,7 +162,10 @@ export function parseSsuSummary(ssu: string | null | undefined): string {
 export function parseSsuDetails(ssu: string | null | undefined): {
   summary: string;
   marriage: string | null;
+  /** Applies to the whole country since this year. */
   marriage_since: string | null;
+  /** The first region, when that was earlier. */
+  marriage_first_region_since: string | null;
   civil_union: string | null;
   civil_union_since: string | null;
 } {
@@ -171,6 +174,7 @@ export function parseSsuDetails(ssu: string | null | undefined): {
       summary: 'No data',
       marriage: null,
       marriage_since: null,
+      marriage_first_region_since: null,
       civil_union: null,
       civil_union_since: null,
     };
@@ -180,6 +184,7 @@ export function parseSsuDetails(ssu: string | null | undefined): {
       summary: parsed.summary || 'No data',
       marriage: parsed.marriage || null,
       marriage_since: parsed.marriage_since || null,
+      marriage_first_region_since: parsed.marriage_first_region_since || null,
       civil_union: parsed.civil_union || null,
       civil_union_since: parsed.civil_union_since || null,
     };
@@ -188,6 +193,7 @@ export function parseSsuDetails(ssu: string | null | undefined): {
       summary: ssu,
       marriage: null,
       marriage_since: null,
+      marriage_first_region_since: null,
       civil_union: null,
       civil_union_since: null,
     };

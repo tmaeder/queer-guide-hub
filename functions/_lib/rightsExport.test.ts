@@ -30,7 +30,8 @@ const DE = {
   slug: 'germany',
   equality_score: 100,
   lgbti_criminalization: { legal: true, penalty: 'No criminalisation', decrim_year_1: 1968 },
-  lgbti_same_sex_unions: '{"summary":"Marriage","marriage_since":2017,"civil_union_since":2001}',
+  lgbti_same_sex_unions:
+    '{"summary":"Marriage","marriage_since":2017,"marriage_first_region_since":2012,"civil_union_since":2001}',
   lgbti_gender_recognition: { self_id: 'Yes', self_id_since: 2024, gender_marker: 'Possible' },
   lgbti_employment_protection: { so: 'Yes', gi: 'Yes' },
 };
@@ -45,6 +46,7 @@ describe('toRecord', () => {
       decriminalised_year: 1968,
       same_sex_unions: 'Marriage',
       marriage_since: 2017,
+      marriage_first_region_since: 2012,
       gender_self_id: 'Yes',
       gender_self_id_since: 2024,
       protection_employment_so: 'Yes',

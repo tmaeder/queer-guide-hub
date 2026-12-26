@@ -149,6 +149,18 @@ describe('buildLegalLine', () => {
     expect(line.map((s) => s.source)).toEqual(['milestone', 'ilga']);
   });
 
+  it('places marriage at the nationwide year, not at the first region', () => {
+    const line = buildLegalLine({
+      country: {
+        lgbti_same_sex_unions: JSON.stringify({
+          marriage_since: 2015,
+          marriage_first_region_since: 2004,
+        }),
+      },
+    });
+    expect(line.map((s) => s.year)).toEqual([2015]);
+  });
+
   it('never lets a protest suppress a statute in the same year', () => {
     const line = buildLegalLine({
       country: { lgbti_criminalization: { decrim_year_1: '1969' } },
