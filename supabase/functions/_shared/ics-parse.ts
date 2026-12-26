@@ -8,7 +8,7 @@
 //
 // Scope is deliberately narrow: enough of RFC 5545 to read a public Google
 // Calendar export correctly, and nothing more. VTODO, VJOURNAL, VALARM,
-// VTIMEZONE bodies, FREQ=WEEKLY/YEARLY and BYSETPOS are not implemented —
+// VTIMEZONE bodies, FREQ=YEARLY and BYSETPOS are not implemented —
 // they do not occur in the feeds this repo ingests, and an unimplemented rule
 // is REPORTED (`unsupported`) rather than silently dropped, so a feed that
 // starts using one shows up as a rising count instead of as missing events.
@@ -348,6 +348,47 @@ function expandMonthly(startRaw: string, rule: Rrule): string[] {
   return out
 }
 
+/** How far ahead an open-ended weekly series is expanded. */
+const WEEKLY_HORIZON_DAYS = 90
+
+/**
+ * FREQ=WEEKLY, by BYDAY (default: DTSTART's weekday) and INTERVAL, honouring
+ * COUNT and UNTIL. Only occurrences from yesterday to WEEKLY_HORIZON_DAYS
+ * ahead are returned: a weekly series is a standing meetup, and expanding one
+ * that started in 2025 from its first date would publish dozens of past
+ * "events" nobody confirmed took place. COUNT still counts from DTSTART, so a
+ * finished series yields nothing.
+ */
+function expandWeekly(startRaw: string, rule: Rrule, now: number): string[] {
+  const y = Number(startRaw.slice(0, 4)), mo = Number(startRaw.slice(4, 6)), d = Number(startRaw.slice(6, 8))
+  const start = Date.UTC(y, mo - 1, d)
+  const untilKey = rule.until ? dayKey(rule.until) : undefined
+  const days = (rule.byday ? rule.byday.split(',') : [])
+    .map((b) => DAY_INDEX[b.trim().toUpperCase().replace(/^[+-]?\d+/, '')])
+    .filter((n): n is number => n != null)
+  const weekdays = days.length ? [...new Set(days)].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)) : [new Date(start).getUTCDay()]
+  const fromKey = new Date(now - 86_400_000).toISOString().slice(0, 10).replace(/-/g, '')
+  const horizon = now + WEEKLY_HORIZON_DAYS * 86_400_000
+  // Monday of DTSTART's week (RFC 5545 default WKST=MO).
+  const week0 = start - ((new Date(start).getUTCDay() + 6) % 7) * 86_400_000
+  const out: string[] = []
+  let seen = 0
+  for (let w = 0; w < 5000; w++) {
+    const monday = week0 + w * rule.interval * 7 * 86_400_000
+    if (monday > horizon) break
+    for (const wd of weekdays) {
+      const t = monday + ((wd + 6) % 7) * 86_400_000
+      if (t < start) continue
+      const key = new Date(t).toISOString().slice(0, 10).replace(/-/g, '')
+      if (untilKey && key > untilKey) return out
+      seen++
+      if (rule.count && seen > rule.count) return out
+      if (key >= fromKey && t <= horizon) out.push(key)
+    }
+  }
+  return out
+}
+
 // ------------------------------------------------------------
 // Parse
 // ------------------------------------------------------------
@@ -462,7 +503,7 @@ function endInclusive(start: IcsMoment, end: IcsMoment | undefined): IcsMoment |
  * still emitted, because dropping the event entirely would lose a real date
  * while reporting nothing a reader could act on.
  */
-function resolveEvents(components: IcsComponent[]): IcsParseResult {
+function resolveEvents(components: IcsComponent[], now = Date.now()): IcsParseResult {
   const events: IcsEvent[] = []
   const unsupported: IcsParseResult['unsupported'] = []
 
@@ -510,6 +551,7 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
     let keys: string[]
     if (rule.freq === 'DAILY') keys = expandDaily(master.start.raw, rule)
     else if (rule.freq === 'MONTHLY') keys = expandMonthly(master.start.raw, rule)
+    else if (rule.freq === 'WEEKLY') keys = expandWeekly(master.start.raw, rule, now)
     else {
       unsupported.push({ uid, rrule: master.rrule, reason: `FREQ=${rule.freq || 'MISSING'} not implemented` })
       keys = [dayKey(master.start.raw)]
@@ -571,8 +613,8 @@ function resolveEvents(components: IcsComponent[]): IcsParseResult {
   return { events, unsupported }
 }
 
-export function parseIcs(text: string): IcsParseResult {
-  return resolveEvents(parseComponents(text))
+export function parseIcs(text: string, now = Date.now()): IcsParseResult {
+  return resolveEvents(parseComponents(text), now)
 }
 
 // ------------------------------------------------------------
