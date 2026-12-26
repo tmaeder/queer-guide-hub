@@ -147,6 +147,16 @@ const PRIDE_REGIONS: Record<string, { name: string; countries: string[] }> = {
 export const MIN_LANDING_VENUES = 6;
 export const MIN_LANDING_EVENTS = 3;
 
+/**
+ * Which Pride events these pages and sitemap-landings may count and list.
+ * - safety_gated: never surface high-risk-country events to crawlers (the
+ *   service-role fetch bypasses RLS).
+ * - duplicate_of_id: a merged event is a redirect to the surviving one. Listing
+ *   it showed one parade several times, each with its own date.
+ */
+export const PUBLIC_PRIDE_FILTER =
+  'event_type=eq.pride&safety_gated=eq.false&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)';
+
 const layoutHtml = ({
   title,
   description,
@@ -235,7 +245,7 @@ export async function identityLandingVenues(env: Env, tag: string, limit = 100) 
     'name,slug,city,country,venue_subtype,foursquare_rating',
     // Safety layer — exclude high-risk-country venues from the prerendered
     // facet landing list/JSON-LD (service-role fetch bypasses RLS).
-    `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&closed_at=is.null&order=foursquare_rating.desc.nullslast`,
+    `tags=cs.{${meta.tagFilter}}&safety_gated=eq.false&closed_at=is.null&duplicate_of_id=is.null&review_status=neq.archived&order=foursquare_rating.desc.nullslast`,
     limit,
   ).catch(() => []);
 }
@@ -344,8 +354,7 @@ async function prideYearLanding(env: Env, year: number): Promise<Response> {
     env,
     'events',
     'title,slug,city,country,start_date',
-    // Safety layer — never surface high-risk-country events to crawlers.
-    `event_type=eq.pride&safety_gated=eq.false&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
+    `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     200,
   ).catch(() => []);
 
@@ -445,8 +454,7 @@ async function worldPrideLanding(env: Env, year: number): Promise<Response> {
     env,
     'events',
     'title,slug,city,country,start_date',
-    // Safety layer — never surface high-risk-country events to crawlers.
-    `event_type=eq.pride&safety_gated=eq.false&status=not.in.(cancelled,unconfirmed)&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
+    `${PUBLIC_PRIDE_FILTER}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     50,
   ).catch(() => []);
 
@@ -543,8 +551,7 @@ async function prideCityLanding(
     env,
     'events',
     'title,slug,city,country,start_date,end_date,address',
-    // Safety layer — never surface high-risk-country events to crawlers.
-    `event_type=eq.pride&safety_gated=eq.false&city_id=eq.${cityId}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
+    `${PUBLIC_PRIDE_FILTER}&city_id=eq.${cityId}&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     200,
   ).catch(() => []);
 
@@ -634,8 +641,7 @@ async function prideRegionLanding(
     env,
     'events',
     'title,slug,city,country,start_date,end_date,is_featured',
-    // Safety layer — never surface high-risk-country events to crawlers.
-    `event_type=eq.pride&safety_gated=eq.false&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
+    `${PUBLIC_PRIDE_FILTER}&country=in.(${countryFilter})&start_date=gte.${start}&start_date=lt.${end}&order=start_date.asc`,
     300,
   ).catch(() => []);
 
