@@ -5,12 +5,15 @@ import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
 const DIR = join(process.cwd(), 'supabase', 'migrations');
-const SQL = readFileSync(
-  join(
-    DIR,
-    readdirSync(DIR).find((f) => f.endsWith('_content_follows_merged_city.sql'))!,
-  ),
-  'utf8',
+const SQL = ['_content_follows_merged_city.sql', '_repair_content_on_merged_cities.sql'].map(
+  (name) =>
+    readFileSync(
+      join(
+        DIR,
+        readdirSync(DIR).find((f) => f.endsWith(name))!,
+      ),
+      'utf8',
+    ),
 );
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [KEEP, GONE, GONE2, OTHER] = [id(1), id(2), id(3), id(4)];
@@ -29,7 +32,7 @@ it('repairs, redirects new writes and lets unmerge move content back', async () 
     insert into public.news_articles values(1,'{${GONE},${KEEP},${OTHER}}'),(2,'{${GONE},${GONE2}}'),(3,'{${OTHER}}');
     insert into public.news_article_cities values(1,1,'${GONE}'),(2,1,'${KEEP}'),(3,1,'${OTHER}'),(4,2,'${GONE}'),(5,2,'${GONE2}');
   `);
-  await db.exec(SQL);
+  for (const sql of SQL) await db.exec(`begin;${sql};commit;`);
   const all = async (sql: string) => (await db.query(sql, [], { rowMode: 'array' })).rows;
   expect(await all('select id,city_id from venues order by id')).toEqual([
     [1, KEEP],
