@@ -29,25 +29,43 @@ update public.events e set venue_id = null
  where e.venue_id is not null
    and not exists (select 1 from public.venues v where v.id = e.venue_id);
 
--- geo_city_profiles is capped like the other large tables, but venues, events
--- and more reference it for every city. An update that touches such a row twice
--- in one transaction re-checks the key and fails a correct migration (#7267:
--- venues_city_id_fkey). Add an empty profile for each referenced city that the
--- sample left out; the links and all copied profiles stay as they are.
+-- geo_city_profiles and geonames_places are capped like the other large tables,
+-- but venues, events and more reference them for every city. An update that
+-- touches such a row twice in one transaction re-checks the key and fails a
+-- correct migration (#7267: venues_city_id_fkey, venues_city_place_id_fkey).
+-- Add a placeholder for each referenced row the sample left out; the links and
+-- all copied rows stay as they are.
 do $$
 declare
   fk record;
 begin
   for fk in
-    select k.conrelid::regclass as source, a.attname as col
+    select k.conrelid::regclass as source, a.attname as col, k.confrelid::regclass as target,
+           case when k.confrelid = to_regclass('public.geo_city_profiles') then '(place_id) select r.id'
+                else '(id, name, ascii_name, country_code, latitude, longitude, population)
+                      select r.id, ''CI place '' || r.id, ''CI place '' || r.id, ''ZZ'', 0, 0, 1000' end as stub
       from pg_constraint k
       join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
      where k.contype = 'f' and cardinality(k.conkey) = 1
-       and k.confrelid = to_regclass('public.geo_city_profiles')
+       and k.confrelid in (to_regclass('public.geo_city_profiles'), to_regclass('public.geonames_places'))
   loop
     execute format(
-      'insert into public.geo_city_profiles (place_id)
-       select distinct s.%1$I from %2$s s where s.%1$I is not null
-       on conflict (place_id) do nothing', fk.col, fk.source);
+      'insert into %s %s from (select distinct s.%I as id from %s s where s.%I is not null) r
+       on conflict do nothing', fk.target, fk.stub, fk.col, fk.source, fk.col);
+  end loop;
+
+  -- Links to sampled-out organizations and venues: drop them, like events.venue_id.
+  for fk in
+    select k.conrelid::regclass as source, a.attname as col, k.confrelid::regclass as target
+      from pg_constraint k
+      join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+     where k.contype = 'f' and cardinality(k.conkey) = 1 and not a.attnotnull
+       and a.attname in ('organization_id', 'primary_venue_id')
+       and k.conrelid in (to_regclass('public.venues'), to_regclass('public.hotels'), to_regclass('public.organizations'))
+       and k.confrelid in (to_regclass('public.venues'), to_regclass('public.organizations'))
+  loop
+    execute format(
+      'update %s s set %I = null where s.%I is not null and not exists (select 1 from %s t where t.id = s.%I)',
+      fk.source, fk.col, fk.col, fk.target, fk.col);
   end loop;
 end $$;

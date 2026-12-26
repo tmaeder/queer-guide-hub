@@ -110,8 +110,14 @@ test('immutable projected-event migration passes with local fixtures and preserv
     sql(`create table geo_city_profiles(place_id uuid primary key,place_type text not null default 'city',region_name text);
       insert into geo_city_profiles values(md5('ci-kept-city')::uuid,'city','Kept');
       alter table venues add column city_id uuid references geo_city_profiles(place_id),add column note text;
+      create table geonames_places(id integer primary key,name text not null,ascii_name text not null,country_code text not null,
+        latitude double precision not null,longitude double precision not null,population bigint not null);
+      alter table organizations add primary key(id);
+      alter table venues add column city_place_id integer references geonames_places(id),
+        add column organization_id uuid references organizations(id);
       set session_replication_role=replica;
-      insert into venues(id,city_id) values(md5('ci-a')::uuid,md5('ci-kept-city')::uuid),(md5('ci-b')::uuid,md5('ci-omitted-city')::uuid);`);
+      insert into venues(id,city_id) values(md5('ci-a')::uuid,md5('ci-kept-city')::uuid),(md5('ci-b')::uuid,md5('ci-omitted-city')::uuid);
+      update venues set city_place_id=2761369,organization_id=md5('ci-omitted-org')::uuid where id=md5('ci-b')::uuid;`);
     const touchTwice = 'update venues set note=1;update venues set note=2;';
     assert.throws(() => sql(touchTwice, true), /venues_city_id_fkey/);
     const cleanup = readFileSync(
@@ -124,6 +130,12 @@ test('immutable projected-event migration passes with local fixtures and preserv
     assert.equal(
       sql("select count(*) from geo_city_profiles where region_name='Kept';").trim(),
       '1',
+    );
+    assert.equal(
+      sql(
+        "select city_place_id||':'||(organization_id is null) from venues where id=md5('ci-b')::uuid;",
+      ).trim(),
+      '2761369:true',
     );
     sql(touchTwice, true);
     assert.equal(sql('select count(*) from events where venue_id is not null;').trim(), '1');
