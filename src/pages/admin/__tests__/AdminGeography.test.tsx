@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/components/admin/GeographyLandmarks', () => ({ GeographyLandmarks: () => null }));
 vi.mock('@/hooks/useGeoPlaces', () => ({
   useGeoIntegrityViolations: () => ({ data: [], isLoading: false }),
+  useCityResolveQueue: () => ({ data: [], isLoading: false }),
 }));
 vi.mock('@/hooks/useGeographyCMS', async (load) => {
   const original = await load<Record<string, unknown>>();
