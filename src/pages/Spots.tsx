@@ -78,7 +78,7 @@ export default function Spots() {
   const setPage = (next: number) => setPaging({ key: filterKey, page: next });
 
   useMeta({
-    title: 'Spots — Queer Guide',
+    title: 'Spots',
     description:
       'Queer places and organizations in one directory: bars, saunas, community centres, support groups, advocacy and shops.',
     canonicalPath: '/spots',

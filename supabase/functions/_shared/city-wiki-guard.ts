@@ -93,6 +93,22 @@ export function usableRegion(region: string | null | undefined): string | null {
   return r
 }
 
+/** Names an article uses for a country besides the one stored in `countries.name`. */
+const COUNTRY_ALIASES: Record<string, string[]> = {
+  czechia: ['czech republic'],
+  'czech republic': ['czechia'],
+  turkiye: ['turkey'],
+  turkey: ['turkiye'],
+  'united kingdom': ['england', 'scotland', 'wales', 'northern ireland'],
+  'united states': ['u.s. state'],
+  "cote d'ivoire": ['ivory coast'],
+  'ivory coast': ["cote d'ivoire"],
+  myanmar: ['burma'],
+  'north macedonia': ['macedonia'],
+  eswatini: ['swaziland'],
+  'cape verde': ['cabo verde'],
+}
+
 export interface CityIdentity {
   name: string
   region_name?: string | null
@@ -138,7 +154,8 @@ export function cityWikiVerdict(
   const region = usableRegion(city.region_name)
   const country = (city.countryName ?? '').trim()
   const corroborated =
-    (!!country && folded.includes(foldText(country))) ||
+    (!!country && [foldText(country), ...(COUNTRY_ALIASES[foldText(country)] ?? [])]
+      .some((name) => folded.includes(name))) ||
     (!!region && folded.includes(foldText(region)))
   if (!corroborated) {
     return {

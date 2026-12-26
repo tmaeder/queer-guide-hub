@@ -51,7 +51,7 @@ import { CityMapTab } from './city-detail/CityMapTab';
 import { GlossaryLinkedText } from '@/components/tags/GlossaryLinkedText';
 import { LocationActionMenu, LocationExploreMore } from '@/components/geo/LocationDetail';
 import { hasAnyCriminalizationSignal } from '@/utils/equalityScore';
-import { cityIntroduction } from './city-detail/cityIntroduction';
+import { cityIntroduction, plainDescription } from './city-detail/cityIntroduction';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 
 export default function CityDetail() {
@@ -225,10 +225,11 @@ export default function CityDetail() {
   );
   // A translated description replaces the English one. The editorial hook has
   // no translations, so it steps aside rather than leading in English.
-  const description = city
+  const localized = city
     ? localizedField(city.description, city.description_i18n as I18nMap, i18n.language)
     : null;
-  const hook = city && description === city.description ? city.editorial_hook : null;
+  const description = plainDescription(localized);
+  const hook = city && localized === city.description ? city.editorial_hook : null;
   const introduction = cityIntroduction(description, hook, i18n.language);
 
   // Spec module order for `city`: 01 fact strip, 03 occurrences, 05 stop list,

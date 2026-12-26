@@ -137,7 +137,7 @@ export default function Organizations() {
   const countryName = countries.find((c) => c.code.toUpperCase() === country)?.name ?? country;
 
   useMeta({
-    title: 'Organizations — Queer Guide',
+    title: 'Organizations',
     description:
       'LGBTQ+ support organizations, advocacy groups, news outlets, and shops — profiles, locations, and how to reach them.',
     canonicalPath: '/organizations',

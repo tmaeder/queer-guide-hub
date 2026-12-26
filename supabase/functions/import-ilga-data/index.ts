@@ -1,6 +1,7 @@
 import { getCorsHeaders, getServiceClient, requireAdmin } from '../_shared/supabase-client.ts';
 import { calculateEqualityScore } from '../_shared/equality-score.ts';
 import { computeRightsProfile, toStoredVerdicts } from '../_shared/rights/verdict.ts';
+import { mapSsuFull } from '../_shared/rights/ilga-unions.ts';
 
 const ILGA_GRAPHQL = 'https://database.ilga.org/graphql';
 
@@ -226,17 +227,6 @@ function mapFoa(entry: unknown): Record<string, unknown> {
 function mapSsu(entry: unknown): string {
   if (!entry) return 'No data';
   return entry.summary_type?.name || 'No data';
-}
-
-function mapSsuFull(entry: unknown): Record<string, unknown> {
-  if (!entry) return {};
-  return {
-    summary: entry.summary_type?.name || null,
-    marriage: entry.marriage_type?.name || null,
-    marriage_since: entry.marriage_critical_date_1 || null,
-    civil_union: entry.civil_type?.name || null,
-    civil_union_since: entry.civil_critical_date_1 || null,
-  };
 }
 
 function mapAdoption(entry: unknown): string {

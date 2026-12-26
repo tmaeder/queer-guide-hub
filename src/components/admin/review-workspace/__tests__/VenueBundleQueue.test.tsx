@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   candidates: [] as unknown[],
   link: vi.fn(),
   undo: vi.fn(),
+  noVenue: vi.fn(),
   sync: {} as Record<string, unknown>,
 }));
 const bundle = {
@@ -60,6 +61,7 @@ vi.mock('@/hooks/useVenueBundles', () => ({
   useVenueBundleActions: () => ({
     link: { mutate: state.link, isPending: false },
     undo: { mutate: state.undo, isPending: false },
+    noVenue: { mutate: state.noVenue, isPending: false },
     handled: 0,
   }),
 }));
@@ -85,6 +87,7 @@ beforeEach(() => {
   state.candidates = [candidate()];
   state.link.mockReset();
   state.undo.mockReset();
+  state.noVenue.mockReset();
 });
 
 describe('clearCandidate', () => {
@@ -116,7 +119,7 @@ describe('VenueBundleQueue', () => {
     state.candidates = [candidate({ address_match: false, earlier_links: 0 })];
     render(<VenueBundleQueue />);
     expect(screen.getByRole('button', { name: 'Choose a venue' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Eagle NYC' }));
     expect(screen.getByRole('button', { name: 'Link 3 events to Eagle NYC' })).toBeEnabled();
   });
 
@@ -126,10 +129,27 @@ describe('VenueBundleQueue', () => {
     );
     render(<VenueBundleQueue />);
     fireEvent.click(screen.getByRole('button', { name: /Link 3 events/ }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('1 not linked'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('1 not saved'));
     expect(screen.getByRole('alert')).toHaveTextContent('1× Event changed');
-    fireEvent.click(screen.getByRole('button', { name: 'Undo 2 links' }));
-    expect(state.undo.mock.calls[0][0]).toBe('b');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo 2 decisions' }));
+    expect(state.undo.mock.calls[0][0]).toEqual({ batchId: 'b', linked: true });
+  });
+
+  it('saves the selected events without a venue and undoes that decision', async () => {
+    state.noVenue.mockImplementation((_args, { onSuccess }) =>
+      onSuccess({ batchId: 'n', saved: 2, failed: [] }),
+    );
+    render(<VenueBundleQueue />);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Gala/ }));
+    fireEvent.click(screen.getByLabelText('It takes place in several venues'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save 2 without venue', hidden: true }));
+    const args = state.noVenue.mock.calls[0][0];
+    expect(args.kind).toBe('several');
+    expect(args.members).toHaveLength(2);
+    expect(state.link).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByText(/2 events saved without a venue/)).toBeVisible());
+    fireEvent.click(screen.getByRole('button', { name: 'Undo 2 decisions' }));
+    expect(state.undo.mock.calls[0][0]).toEqual({ batchId: 'n', linked: false });
   });
 });
 

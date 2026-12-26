@@ -10,6 +10,8 @@ import {
   type VenueBundleCandidate,
   type VenueBundleMember,
 } from '@/hooks/useVenueBundles';
+import type { NoVenueReason } from '@/hooks/useReviewOutcome';
+import { NoFixedVenueOption } from './ReviewOutcomeOption';
 import { reviewHttpUrl } from './reviewEvidence';
 import { candidateEvidence, clearCandidate, groupBySeries, memberDate } from './venueBundle';
 
@@ -34,12 +36,14 @@ export function VenueBundleDetail({
   busy,
   handled,
   onLink,
+  onNoVenue,
   onBack,
 }: {
   bundle: VenueBundle;
   busy: boolean;
   handled: number;
   onLink: (venue: VenueBundleCandidate, members: VenueBundleMember[]) => void;
+  onNoVenue: (reason: NoVenueReason, members: VenueBundleMember[]) => void;
   onBack?: () => void;
 }) {
   const [search, setSearch] = useState('');
@@ -214,6 +218,11 @@ export function VenueBundleDetail({
                 })}
               </ul>
             </fieldset>
+            <NoFixedVenueOption
+              count={selected.length}
+              busy={busy || query.isFetching}
+              onSave={(reason) => onNoVenue(reason, selected)}
+            />
           </>
         )}
       </div>

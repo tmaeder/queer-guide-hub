@@ -13,6 +13,7 @@ import {
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 import { isNonRetryableError } from '@/utils/queryOptimizations';
 import { useReviewCase } from '@/hooks/useReviewCase';
+import { saveReviewOutcome, type OutcomeDecision } from '@/hooks/useReviewOutcome';
 import { useReviewProposalGroup, type ReviewProposalGroup } from '@/hooks/useReviewProposalGroup';
 import {
   adminReviewOptions,
@@ -212,13 +213,19 @@ export interface ReviewDecision {
   confirm?: boolean;
   payload?: Record<string, unknown>;
 }
+/** Resolves to a batch id when the saved decision can be undone with `undoReviewOutcome`. */
 export async function decideReview({
   item,
   action,
   notes,
   confirm,
   payload: rawPayload,
-}: ReviewDecision) {
+}: ReviewDecision): Promise<string | void> {
+  if (rawPayload?.outcome) {
+    const result = await saveReviewOutcome(rawPayload.outcome as OutcomeDecision);
+    if (!result.saved) throw new Error(result.failed[0]?.error ?? 'The decision was not saved.');
+    return result.batchId;
+  }
   if (item.queue_type === 'review-group') {
     const group = rawPayload?.proposal_group as
       | { fingerprint?: string; selected?: string[]; reviewed_values?: Record<string, string> }

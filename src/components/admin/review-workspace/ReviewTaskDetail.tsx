@@ -391,6 +391,7 @@ export function ReviewTaskDetail({
             selection={venueSelection}
             onSelect={setVenueSelection}
             onConfirm={(selection) => decide('approve', selection)}
+            onOutcome={(outcome) => onDecision({ item, action: 'reject', payload: { outcome } })}
             onEditingChange={onEditingChange}
             decisionPending={decisionPending}
           />

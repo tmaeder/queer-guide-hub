@@ -49,7 +49,7 @@ import {
   localizedUrl,
   DEFAULT_LOCALE,
 } from './_lib/routeMeta';
-import { homepageJsonLd, breadcrumbJsonLd } from './_lib/jsonLd';
+import { homepageJsonLd, breadcrumbJsonLd, markEdgeJsonLd } from './_lib/jsonLd';
 import { datasetJsonLd } from './_lib/datasetJsonLd';
 import { getBranding, brandStyleTag, brandingMeta, brandFontPreloads } from './_lib/branding';
 import { buildPublicHubLinksHtml } from './_lib/publicHubLinks';
@@ -729,17 +729,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   if (basePath === '/' || basePath === '') {
-    headInjections.push(homepageJsonLd(bMeta));
+    // Marked too: Queer Guide's own Organization block must not follow the
+    // visitor onto an organisation page.
+    headInjections.push(markEdgeJsonLd(homepageJsonLd(bMeta), url.pathname));
   }
   if (detail?.jsonLd) {
     // Marked with the path it describes: the SPA drops these once it navigates
     // away, and skips emitting a duplicate of the same @type (src/hooks/useMeta.ts).
-    headInjections.push(
-      detail.jsonLd.replaceAll(
-        '<script type="application/ld+json">',
-        `<script type="application/ld+json" data-qg-edge="${escapeAttr(url.pathname)}">`,
-      ),
-    );
+    headInjections.push(markEdgeJsonLd(detail.jsonLd, url.pathname));
   }
   if (venuesHero) {
     headInjections.push(venuesHero.meta);
@@ -755,13 +752,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     const dataset = await datasetJsonLd(env, basePath);
     // Marked like the detail JSON-LD above so the SPA defers to it
     // (src/hooks/useMeta.ts EDGE_CANONICAL_TYPES) instead of adding a second Dataset.
-    if (dataset)
-      headInjections.push(
-        dataset.replaceAll(
-          '<script type="application/ld+json">',
-          `<script type="application/ld+json" data-qg-edge="${escapeAttr(url.pathname)}">`,
-        ),
-      );
+    if (dataset) headInjections.push(markEdgeJsonLd(dataset, url.pathname));
   }
   // oEmbed discovery (https://oembed.com §4) for shareable detail pages.
   if (detail && indexable) {
@@ -778,13 +769,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     const crumbs = breadcrumbJsonLd(basePath, meta.title);
     // Marked like the detail JSON-LD: the SPA's BreadcrumbBar replaces it with
     // its fuller trail instead of adding a second BreadcrumbList.
-    if (crumbs)
-      headInjections.push(
-        crumbs.replaceAll(
-          '<script type="application/ld+json">',
-          `<script type="application/ld+json" data-qg-edge="${escapeAttr(url.pathname)}">`,
-        ),
-      );
+    if (crumbs) headInjections.push(markEdgeJsonLd(crumbs, url.pathname));
   }
 
   // Branding overrides: theme-color metas (last matching tag wins over the

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
+import { saveReviewOutcome, undoReviewOutcome, type NoVenueReason } from '@/hooks/useReviewOutcome';
 
 export interface VenueBundle {
   name_key: string;
@@ -55,7 +56,6 @@ export interface VenueBundleDetail {
   candidates: VenueBundleCandidate[];
 }
 interface Failure {
-  event_id: string;
   error: string;
 }
 export interface VenueBundleResult {
@@ -197,6 +197,24 @@ export function useVenueBundleActions() {
     },
     onSettled: refresh,
   });
-  const undo = useMutation({ mutationFn: undoVenueBundle, onSettled: refresh });
-  return { link, undo, handled };
+  const noVenue = useMutation({
+    mutationFn: ({ kind, members }: { kind: NoVenueReason; members: VenueBundleMember[] }) => {
+      setHandled(0);
+      return saveReviewOutcome(
+        {
+          kind,
+          outcome: 'no_fixed_venue',
+          targets: members.map(({ event_id, updated_at }) => ({ id: event_id, updated_at })),
+        },
+        setHandled,
+      );
+    },
+    onSettled: refresh,
+  });
+  const undo = useMutation({
+    mutationFn: ({ batchId, linked }: { batchId: string; linked: boolean }) =>
+      linked ? undoVenueBundle(batchId) : undoReviewOutcome(batchId),
+    onSettled: refresh,
+  });
+  return { link, undo, noVenue, handled };
 }

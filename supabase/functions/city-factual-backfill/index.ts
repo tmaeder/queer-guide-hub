@@ -29,6 +29,7 @@ import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker
 import { cityNameCandidates } from '../_shared/city-name-normalize.ts'
 import { plausibleCityScalar } from '../_shared/city-scalar-bounds.ts'
 import { cityClassVerdict, cityCoordVerdict, isCityRefreshScope } from '../_shared/city-class-guard.ts'
+import { resolveCityWikiSource } from '../_shared/city-wiki-source.ts'
 import { countryLanguageCodes } from '../_shared/language-codes.ts'
 import { applyCityFactualPatch, type CityLocalityProposal } from './write.ts'
 import { readWikidataJson, WikidataReadError } from './wikidata.ts'
@@ -44,7 +45,7 @@ import {
 // runtime keeps serving an older bundle (seen 2026-10-07: v214 held the
 // name_local code and answered in the old shape), so the only proof a change
 // is live is the response itself. Bump this when the link/sparql output changes.
-const FN_REVISION = '2026-11-20.busy-upstream-defers'
+const FN_REVISION = '2026-12-26.wikipedia-identity'
 
 const DEFAULT_BATCH_LIMIT = 40
 // 300 is the repo-wide ceiling for city writes: one cities UPDATE fans out
@@ -208,6 +209,12 @@ type Prov = Record<string, {
   license?: string
   [key: string]: unknown
 }>
+
+function dropCandidate(prov: Prov, field: string, source: string) {
+  const entry = prov[field]
+  if (!entry?.candidates?.some(c => c.source === source)) return
+  prov[field] = { ...entry, candidates: entry.candidates.filter(c => c.source !== source) }
+}
 
 function addCandidate(
   prov: Prov,
@@ -445,6 +452,15 @@ async function runLinkPhase(
   // number, not as silence. Same reasoning as the `logodev_unauthorized` tally —
   // a refusal we cannot see is indistinguishable from nothing to refuse.
   const implausibleScalars: string[] = []
+  // Articles refused because they describe another place, with the reason.
+  const wikiRefused: Array<Record<string, unknown>> = []
+  // The guard needs the region to tell namesakes in one country apart; the
+  // snapshot RPC does not return it.
+  const { data: regionRows, error: regionError } = await supabase
+    .from('cities').select('id, region_name').in('id', rows.map((row) => row.id))
+  if (regionError) return jsonResponse({ success: false, error: 'city_regions_unavailable' }, 503, req)
+  const regions = new Map(((regionRows ?? []) as { id: string; region_name: string | null }[])
+    .map((row) => [row.id, row.region_name]))
 
   for (const c of rows) {
     const started = Date.now()
@@ -718,12 +734,37 @@ async function runLinkPhase(
 
       // --- 3. Wikipedia, always BY CACHED TITLE, never by cities.name -----
       if (enwikiTitle) {
-        const summary = await withCircuitBreaker(supabase, 'wikipedia.api', () => fetchWikipediaSummary(enwikiTitle!))
-        const rich = (!c.description || c.description.trim().length < 200)
-          ? await withCircuitBreaker(supabase, 'wikipedia.api', () => fetchWikipediaExtract(enwikiTitle!))
-          : null
-        const extract = rich ?? summary?.extract
-        if (extract) {
+        // A cached title is not proof of identity: Geneva, Alabama held "Geneva"
+        // and received the text and coordinates of Geneva, Switzerland. Nothing
+        // below may use an article that names another place.
+        const wiki = await resolveCityWikiSource({
+          title: enwikiTitle,
+          city: {
+            name: c.name, region_name: regions.get(c.id) ?? null, countryName: country,
+            latitude: c.latitude == null ? null : Number(c.latitude),
+            longitude: c.longitude == null ? null : Number(c.longitude),
+          },
+          wantFullText: !c.description || c.description.trim().length < 200,
+          fetchSummary: (title) => withCircuitBreaker(supabase, 'wikipedia.api', () => fetchWikipediaSummary(title)),
+          fetchExtract: (title) => withCircuitBreaker(supabase, 'wikipedia.api', () => fetchWikipediaExtract(title)),
+        })
+        if (wiki.refused.length) {
+          wikiRefused.push({ id: c.id, name: c.name, adopted: wiki.title, refused: wiki.refused })
+          // The title is wrong or unproven: never cache it, and drop what earlier
+          // runs recorded from it, or corroboration would keep fusing it.
+          if (wiki.title) update.wikipedia_title = wiki.title
+          else delete update.wikipedia_title
+          // A refused article that came with the held QID puts the QID in doubt.
+          if (!wiki.title || qid) update.needs_attention = true
+          for (const field of ['description', 'image_url', 'coords']) dropCandidate(prov, field, 'wikipedia')
+          if (!wiki.title) {
+            bumpMiss(state, 'wikipedia_page', 'identity')
+            missReason ??= `refused_wikipedia:${wiki.refused[0].reason}`
+          }
+        }
+        enwikiTitle = wiki.title
+        const { summary, extract } = wiki
+        if (enwikiTitle && extract) {
           const retrievedAt = new Date().toISOString()
           const sourceUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(enwikiTitle.replaceAll(' ', '_'))}`
           const sourceIdentity = `${qid ?? 'no-qid'}:${enwikiTitle}`
@@ -742,7 +783,7 @@ async function runLinkPhase(
             prov.description = { ...prov.description, source: 'wikipedia', ...metadata }
           }
         }
-        if (summary?.thumbnail) {
+        if (enwikiTitle && summary?.thumbnail) {
           const imageMetadata = {
             source_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(enwikiTitle.replaceAll(' ', '_'))}`,
             source_identity: `${qid ?? 'no-qid'}:${enwikiTitle}`,
@@ -991,6 +1032,8 @@ async function runLinkPhase(
     wikidata_fetch_failed: wdTransient,
     coord_refused: coordRefused,
     coord_unchecked: coordUnchecked,
+    wikipedia_refused: wikiRefused.length,
+    wikipedia_refusals: wikiRefused.slice(0, 20),
     unrecognised_classes: [...unrecognisedClasses].slice(0, 20),
     implausible_scalars_rejected: implausibleScalars.length,
     implausible_scalars: implausibleScalars.slice(0, 20),

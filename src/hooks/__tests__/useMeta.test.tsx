@@ -20,6 +20,14 @@ describe('useMeta', () => {
     expect(document.title).toBe('Plan Trips | Queer Guide');
   });
 
+  it.each(['Organizations — Queer Guide', 'Organizations - Queer Guide', 'Organizations'])(
+    'prints the brand once for %s',
+    (title) => {
+      renderHook(() => useMeta({ title }), { wrapper: w });
+      expect(document.title).toBe('Organizations | Queer Guide');
+    },
+  );
+
   it('keeps a single append when the brand merely appears inside the title', () => {
     renderHook(() => useMeta({ title: 'About Queer Guide' }), { wrapper: w });
     expect(document.title).toBe('About Queer Guide | Queer Guide');
@@ -161,6 +169,7 @@ describe('useMeta edge JSON-LD', () => {
     ['Article', '/guides/x'],
     ['PodcastSeries', '/podcasts/x'],
     ['DefinedTerm', '/tags/x'],
+    ['Organization', '/organizations/x'],
     ['Dataset', '/tags/rights-by-country'],
   ])('defers to the edge %s block on %s', (type, path) => {
     window.history.replaceState({}, '', path);
@@ -189,6 +198,16 @@ describe('useMeta edge JSON-LD', () => {
       wrapper: w,
     });
     expect(document.querySelectorAll('script[data-meta-jsonld]')).toHaveLength(1);
+  });
+
+  it("drops the homepage's own Organization block on an organisation page", () => {
+    window.history.replaceState({}, '', '/organizations/x');
+    edge('/', { '@type': 'Organization', name: 'Queer Guide', url: 'https://queer.guide' });
+    renderHook(() => useMeta({ title: 'X', jsonLd: { '@type': 'Organization', name: 'X' } }), {
+      wrapper: w,
+    });
+    const blocks = document.querySelectorAll('script[type="application/ld+json"]');
+    expect(Array.from(blocks, (b) => JSON.parse(b.textContent || '{}').name)).toEqual(['X']);
   });
 
   it('keeps its NewsArticle block where the edge rendered none (/news/story/*)', () => {

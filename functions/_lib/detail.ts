@@ -33,6 +33,8 @@ import { openingHoursSpecification, openingHoursText } from './venueHours';
 import { categoryLabel, categoryLabelTitle } from './categoryLabels';
 import { buildProfileUrl, normalizeHandle, socialSameAs } from '../../src/lib/social/registry';
 import { cityOrCountryHeroUrl, destinationHeroPreload } from './heroPreload';
+import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/organizationMeta';
+import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
@@ -89,7 +91,6 @@ function descriptionTranslation(
   return { text: own ? own[1].trim() : null, locales: entries.map(([l]) => l) };
 }
 
-const TITLE_SUFFIX = ' | Queer Guide';
 const MAX_TITLE = 60;
 
 /** Mirrors STATUS_LABEL in src/components/tags/TagLegalSource.tsx. A repeal
@@ -3206,7 +3207,7 @@ async function organizationDetail(
   const rows = await fetchRows(
     env,
     'organizations',
-    'name,slug,description,editorial_long,editorial_hook,logo_url,website,roles,primary_venue_id,address,city_id,state,postal_code,latitude,longitude,founded_at,safety_gated,updated_at',
+    'name,slug,description,editorial_long,editorial_hook,logo_url,cover_image_url,images,social,website,roles,primary_venue_id,address,city_id,state,postal_code,latitude,longitude,founded_at,safety_gated,updated_at',
     `slug=eq.${encodeURIComponent(slug)}&status=eq.active&duplicate_of_id=is.null`,
     1,
   );
@@ -3217,18 +3218,16 @@ async function organizationDetail(
   const name = stringField(row, 'name') ?? slug;
   const text = stringField(row, 'editorial_long') ?? stringField(row, 'description') ?? '';
   const hook = stringField(row, 'editorial_hook');
-  const logo = stringField(row, 'logo_url');
   const website = httpUrl(stringField(row, 'website'));
   const venueIdentity = row.primary_venue_id != null;
   const indexable = !venueIdentity && collapseWs(stripHtml(text)).length >= ORG_MIN_TEXT;
 
+  // Shared with the app, so rendering the page changes none of this.
+  const built = organizationMeta({ ...row, name } as OrganizationMetaSource, pathname);
   const meta: RouteMeta = {
-    title: truncate(`${name}${TITLE_SUFFIX}`, MAX_TITLE),
-    description: truncate(
-      hook ?? (text ? collapseWs(stripHtml(text)) : `${name} on Queer Guide.`),
-      MAX_DESC,
-    ),
-    ogImage: safeOgImage(logo ?? DEFAULT_OG_IMAGE),
+    title: built.title,
+    description: built.description,
+    ogImage: safeOgImage(built.ogImage ?? DEFAULT_OG_IMAGE),
   };
 
   const body = indexable
@@ -3248,26 +3247,7 @@ async function organizationDetail(
   </main>`
     : '';
 
-  const orgLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name,
-    description: text ? collapseWs(stripHtml(text)) : undefined,
-    logo,
-    sameAs: website ? [website] : undefined,
-    foundingDate: stringField(row, 'founded_at')?.slice(0, 10),
-    address: stringField(row, 'address')
-      ? {
-          '@type': 'PostalAddress',
-          streetAddress: stringField(row, 'address'),
-          addressRegion: stringField(row, 'state'),
-          postalCode: stringField(row, 'postal_code'),
-        }
-      : undefined,
-    url: `${SITE_ORIGIN}${pathname}`,
-  };
-
-  return { meta, body, jsonLd: indexable ? renderLd(prune(orgLd)) : '', indexable };
+  return { meta, body, jsonLd: indexable ? renderLd(built.jsonLd) : '', indexable };
 }
 
 // Dispatch

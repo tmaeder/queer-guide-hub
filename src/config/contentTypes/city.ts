@@ -18,7 +18,9 @@ export const cityFields: FieldConfig[] = [
     sortable: true,
   },
   { name: 'slug', label: 'Slug', type: 'text', group: 'basic' },
-  { name: 'description', label: 'Description', type: 'richtext', group: 'basic', colSpan: 2 },
+  // Plain text: the city page and its translations render it as text, so a
+  // rich-text editor would put its HTML tags on the page.
+  { name: 'description', label: 'Description', type: 'textarea', group: 'basic', colSpan: 2 },
   { name: 'region_name', label: 'Region', type: 'text', group: 'basic' },
   // Part of the city's identity key (99991791233840), so it is not editable
   // here: changing it can collide with a same-name twin. The region backfill

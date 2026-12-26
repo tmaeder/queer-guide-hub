@@ -320,6 +320,17 @@ describe('event location matching', () => {
     expect(view.props.onSelect).toHaveBeenLastCalledWith(null);
     expect(state.query.refetch).toHaveBeenCalledOnce();
   });
+  it('accepts that there is no fixed venue, with the version that was read', () => {
+    const onOutcome = vi.fn();
+    show({ onOutcome });
+    fireEvent.click(screen.getByLabelText('The location changes from date to date'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save without venue', hidden: true }));
+    expect(onOutcome).toHaveBeenCalledWith({
+      outcome: 'no_fixed_venue',
+      kind: 'changes',
+      targets: [{ id: expect.any(String), updated_at: data().event.updated_at }],
+    });
+  });
   it('blocks all decision buttons while an approval is pending', () => {
     const view = show();
     add('venue');
