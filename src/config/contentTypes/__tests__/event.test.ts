@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventContentType, eventFields, eventCollectionContentTypes } from '../event';
+import { validateAgainstRegistry } from '@/lib/cms/zodFromFields';
 import { toListItem } from '@/components/cms/ContentListPanel/types';
 import { getFieldGroups, getFieldGroupLabel } from '../index';
 
@@ -45,6 +46,25 @@ describe('event editor tasks', () => {
       Array(3).fill('details'),
     );
     expect(field('description').group).toBe('relationships');
+  });
+
+  it('allows editing an existing unverified event without changing its verification status', () => {
+    const values = {
+      title: 'Example Pride 2027',
+      event_type: 'pride',
+      start_date: '2027-06-07T00:00:00Z',
+      city: 'New York',
+      country: 'US',
+      date_status: 'projected',
+      description: 'Programme to be announced.',
+      verification_status: 'unverified',
+    };
+    const result = validateAgainstRegistry(eventContentType, values);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.verification_status).toBe('unverified');
+    expect(
+      validateAgainstRegistry(eventContentType, { ...values, verification_status: 'unknown' }).ok,
+    ).toBe(false);
   });
 
   it('calls status "Event status" and says it is not publication', () => {

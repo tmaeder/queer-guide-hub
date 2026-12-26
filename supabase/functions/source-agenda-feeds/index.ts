@@ -52,6 +52,7 @@ import {
   guidleOfferUrls, parseOdsRecords, isQueerEvent, collapseDailyRun, parseVisitBerlin,
 } from '../_shared/agenda-feeds.ts'
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
+import { knownSourceAnomaly } from './known-source-anomalies.ts'
 
 const UA = 'Mozilla/5.0 (compatible; QueerGuideBot/1.0; +https://queer.guide)'
 const BROWSER_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
@@ -491,6 +492,28 @@ async function runFeed(
       break
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
+  }
+  // A proven malformed source shape must not refresh or enter staging.
+  // This is narrowly scoped; no blanket rejection of long-duration events.
+  const rejectedAnomalies = new Map<string, number>()
+  events = events.filter((event) => {
+    const reason = knownSourceAnomaly(feed, event)
+    if (!reason) return true
+    rejectedAnomalies.set(reason, (rejectedAnomalies.get(reason) ?? 0) + 1)
+    return false
+  })
+  for (const [reason, count] of rejectedAnomalies) {
+    result.dropped = (result.dropped ?? 0) + count
+    console.warn(`agenda ${feed.slug}: dropped ${count} malformed occurrences (${reason})`)
+  }
+  // Calendars that append venue and date to the title ("Treffen - Villa
+  // Bernau - 20 Jan. 27 18:30"): strip the matched part, never the whole title.
+  if (feed.config.title_strip_pattern) {
+    const re = new RegExp(feed.config.title_strip_pattern, 'i')
+    for (const e of events) {
+      const t = e.title.replace(re, '').trim()
+      if (t) e.title = t
+    }
   }
   // Calendar entries that are not events (an office closure, opening hours).
   if (feed.config.exclude_title_pattern) {
