@@ -312,6 +312,7 @@ begin
 end $grants$;
 
 -- Keep decided cases from coming back. Patched from the live definitions, never restated.
+-- functiondef-assert-ok: the anchor count and the already-patched check must read the same raw source that replace() rewrites and executes.
 do $patch$
 declare p record; v_src text;
 begin

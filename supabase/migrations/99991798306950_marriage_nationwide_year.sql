@@ -12,6 +12,7 @@
 set local statement_timeout='10min';
 
 -- 1. The composer says what the year means.
+-- functiondef-assert-ok: the anchor count and the already-patched check must read the same raw source that replace() rewrites and executes.
 do $patch$
 declare v_src text:=pg_get_functiondef('public.compose_safety_note(jsonb)'::regprocedure);
  v_from text:='same-sex marriage has been recognized since %s'; v_to text:='same-sex marriage has been recognized nationwide since %s';
