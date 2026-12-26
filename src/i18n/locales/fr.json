@@ -9861,7 +9861,15 @@
     "goHome": "Aller à la page d'accueil",
     "sitemap": "Voir toutes les pages",
     "updated": "Mis à jour",
-    "published": "Publié"
+    "published": "Publié",
+    "statusLegend": {
+      "title": "Signes de statut",
+      "live": "En ligne",
+      "review": "À vérifier",
+      "blocked": "Refusé ou annulé",
+      "off": "Brouillon ou archivé",
+      "none": "Autre statut"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "Gérer votre vie privée",

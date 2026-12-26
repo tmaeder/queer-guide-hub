@@ -3,6 +3,22 @@ import { test, expect } from '@playwright/test';
 // Age-gate assertions must not inherit the CI admin's existing verification.
 test.use({ storageState: { cookies: [], origins: [] } });
 
+// Bundled topic media is the fallback for a tag without its own photo; the page
+// prefers an editor's photo (TagDetail.test.tsx covers that rule). Editors add
+// photos in production at any time, so clear the field in the response instead
+// of relying on these tags staying without one.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/rest/v1/unified_tags?*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    if (!response.ok()) return route.fulfill({ response });
+    const body = await response.json();
+    for (const tag of Array.isArray(body) ? body : [body])
+      if (tag && 'image_url' in tag) tag.image_url = null;
+    await route.fulfill({ response, json: body });
+  });
+});
+
 for (const width of [390, 1280]) {
   for (const slug of [
     'transphobia',

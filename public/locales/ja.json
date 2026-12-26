@@ -9857,7 +9857,15 @@
     "goHome": "ホームページへ",
     "sitemap": "すべてのページを見る",
     "updated": "更新",
-    "published": "公開"
+    "published": "公開",
+    "statusLegend": {
+      "title": "ステータスの記号",
+      "live": "公開中",
+      "review": "要確認",
+      "blocked": "却下または中止",
+      "off": "下書きまたはアーカイブ",
+      "none": "その他のステータス"
+    }
   },
   "privacyPolicy": {
     "manageTitle": "プライバシーを管理する",

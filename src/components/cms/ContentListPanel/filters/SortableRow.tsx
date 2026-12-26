@@ -67,10 +67,11 @@ interface RowProps {
   id: string;
   /** Named in the handle's accessible label. */
   label: string;
+  className?: string;
   children: ReactNode;
 }
 
-export function DragReorderRow({ id, label, children }: RowProps) {
+export function DragReorderRow({ id, label, className = '', children }: RowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   });
@@ -79,7 +80,7 @@ export function DragReorderRow({ id, label, children }: RowProps) {
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-2 ${isDragging ? 'opacity-60' : ''}`}
+      className={`flex items-center gap-2 ${isDragging ? 'opacity-60' : ''} ${className}`}
     >
       <button
         type="button"
