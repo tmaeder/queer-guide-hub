@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { listFromWhere } from '@/hooks/usePageFetchers';
 import { useAddressResolver } from '@/hooks/useAddressResolver';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useDebounce } from '@/hooks/useDebounce';
 import { toast } from 'sonner';
 import { CityCodeBadges } from '@/components/admin/CityCodeBadges';
@@ -29,14 +29,22 @@ interface CityOption {
   country_name: string;
   country_code: string | null;
   region_code: string | null;
+  region_name?: string | null;
+}
+
+/** `exact`: the typed name is this city's name or one of its aliases. */
+interface CityMatch extends CityOption {
+  exact: boolean;
 }
 
 /**
  * City autocomplete field for the CMS.
- * Queries cities table filtered by current country_id (read from allValues).
+ * Lists cities of the current country_id (read from allValues); typing searches
+ * every canonical city through search_canonical_cities.
  * Auto-sets city_id FK via setFields when a city is selected.
  * When a city is selected, also prefills country + country_id.
- * Allows creating new cities via the resolve-or-create-city edge function.
+ * Offers to create a city only once that search has answered and found none of
+ * this name, via the resolve-or-create-city edge function.
  */
 export function CityAutocompleteField({
   field,
@@ -53,9 +61,12 @@ export function CityAutocompleteField({
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [placeMatches, setPlaceMatches] = useState<{ query: string; rows: CityOption[] } | null>(
-    null,
-  );
+  const [placeMatches, setPlaceMatches] = useState<{
+    query: string;
+    countryId: string;
+    rows: CityMatch[];
+    failed: boolean;
+  } | null>(null);
   const debouncedSearch = useDebounce(search.trim(), 250);
   const { resolveAddress } = useAddressResolver();
 
@@ -106,23 +117,39 @@ export function CityAutocompleteField({
   useEffect(() => {
     if (!open || debouncedSearch.length < 2) return;
     let cancelled = false;
-    void supabase
-      .rpc('search_bound_geonames_cities', {
-        p_query: debouncedSearch,
-        ...(currentCountryId ? { p_country_id: currentCountryId } : {}),
-      })
-      .then(({ data }) => {
-        if (!cancelled) setPlaceMatches({ query: debouncedSearch, rows: data ?? [] });
-      });
+    void untypedRpc<CityMatch[]>('search_canonical_cities', {
+      p_query: debouncedSearch,
+      ...(currentCountryId ? { p_country_id: currentCountryId } : {}),
+    }).then(
+      ({ data, error: failure }) => {
+        if (cancelled) return;
+        setPlaceMatches({
+          query: debouncedSearch,
+          countryId: currentCountryId,
+          rows: data ?? [],
+          failed: !!failure,
+        });
+      },
+      () => {
+        if (cancelled) return;
+        setPlaceMatches({
+          query: debouncedSearch,
+          countryId: currentCountryId,
+          rows: [],
+          failed: true,
+        });
+      },
+    );
     return () => {
       cancelled = true;
     };
   }, [open, debouncedSearch, currentCountryId]);
 
-  const matches =
-    placeMatches?.query === search.trim()
-      ? placeMatches.rows.filter((row) => !currentCountryId || row.country_id === currentCountryId)
-      : [];
+  const answer =
+    placeMatches?.query === search.trim() && placeMatches.countryId === currentCountryId
+      ? placeMatches
+      : null;
+  const matches = answer?.rows ?? [];
   const options = [
     ...matches,
     ...cities.filter((city) => !matches.some((match) => match.id === city.id)),
@@ -220,7 +247,11 @@ export function CityAutocompleteField({
             if (map.country && result.country_name) updates[map.country] = result.country_name;
             setFields(updates);
           }
-          toast.success(`City created: ${result.city_name || trimmed}`);
+          toast.success(
+            result.created
+              ? `City created: ${result.city_name || trimmed}`
+              : `Existing city linked: ${result.city_name || trimmed}`,
+          );
         } else {
           onChange(trimmed);
           toast.error('Could not create city');
@@ -235,10 +266,21 @@ export function CityAutocompleteField({
     [onChange, setFields, field.relatedFields, allValues, resolveAddress],
   );
 
-  const exactMatch = search
-    ? cities.some((c) => c.name.toLowerCase() === search.toLowerCase())
-    : true;
-  const showCreate = search.trim() !== '' && !exactMatch && matches.length === 0;
+  // A pending or failed search says nothing about whether the city exists, so
+  // neither may lead to "Create".
+  const showCreate =
+    !!answer &&
+    !answer.failed &&
+    !matches.some((match) => match.exact) &&
+    !cities.some((city) => city.name.toLowerCase() === search.trim().toLowerCase());
+  const searchNote =
+    search.trim().length < 2 || showCreate
+      ? null
+      : !answer
+        ? 'Searching cities…'
+        : answer.failed
+          ? 'The city search failed. Change the text to try again.'
+          : null;
 
   return (
     <FieldWrapper field={field} error={error}>
@@ -288,7 +330,7 @@ export function CityAutocompleteField({
               onValueChange={setSearch}
             />
             <CommandList>
-              <CommandEmpty>No cities found.</CommandEmpty>
+              <CommandEmpty>{searchNote ?? 'No cities found.'}</CommandEmpty>
               <CommandGroup>
                 {options.map((city) => (
                   <CommandItem
@@ -298,6 +340,7 @@ export function CityAutocompleteField({
                     // twins from sharing one cmdk value.
                     value={[
                       city.name,
+                      city.region_name,
                       city.country_name,
                       cityCodesText({
                         countryCode: city.country_code,
@@ -326,7 +369,7 @@ export function CityAutocompleteField({
                           style={{ fontSize: '0.85em' }}
                           className="text-muted-foreground ml-1.5"
                         >
-                          {city.country_name}
+                          {[city.region_name, city.country_name].filter(Boolean).join(', ')}
                         </span>
                       )}
                     </span>
