@@ -14,7 +14,7 @@
 -- is kept), and restoring it does not lower the content rating. The trigger
 -- re-derives the taxonomy. Reverts are recorded in content_revisions.
 
-select set_config('app.actor', 'migration:99991798257050', true);
+select set_config('app.actor', 'migration:99991798275881', true);
 
 create temp table _restore as
 with r as (
