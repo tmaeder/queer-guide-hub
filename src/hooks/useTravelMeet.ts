@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { supabase } from '@/integrations/supabase/client';
 import { validTravelDates, type TravelMeetContext, type TravelActivity } from '@/lib/travelMeet';
+import { eventMeetDates } from '@/lib/event-time';
 import type { GeoSelection } from '@/components/trips/create/CityCountryAutocomplete';
 import { trackConsentedEvent } from '@/utils/consentedAnalytics';
 
@@ -217,7 +218,9 @@ export function useTravelMeetSeed(context: TravelMeetContext) {
       if (context.eventId) {
         const { data, error } = await supabase
           .from('events')
-          .select('title, city_id, start_date, end_date')
+          .select(
+            'title, city_id, start_date, end_date, timezone, date_status, start_date_precision:field_provenance->start_date->>precision, start_time_status:field_provenance->start_date->>time_status',
+          )
           .eq('id', context.eventId)
           .eq('status', 'active')
           .eq('is_public', true)
@@ -225,8 +228,17 @@ export function useTravelMeetSeed(context: TravelMeetContext) {
         if (error) throw error;
         if (data) {
           cityId ||= data.city_id ?? '';
-          start = data.start_date?.slice(0, 10) ?? '';
-          end = data.end_date?.slice(0, 10) ?? start;
+          const dates = eventMeetDates({
+            ...data,
+            field_provenance: {
+              start_date: {
+                precision: data.start_date_precision,
+                time_status: data.start_time_status,
+              },
+            },
+          });
+          start = dates.start;
+          end = dates.end;
           title = data.title;
         }
       }
