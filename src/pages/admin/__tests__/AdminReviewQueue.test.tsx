@@ -166,6 +166,12 @@ vi.mock('@/components/admin/review-workspace/JevReviewStatus', () => ({
       <button onClick={onInspectAutomation}>Inspect paused automation</button>
     ) : null,
 }));
+vi.mock('@/components/admin/review-workspace/ReviewSyncNotice', () => ({
+  ReviewSyncNotice: () => null,
+}));
+vi.mock('@/components/admin/review-workspace/VenueBundleQueue', () => ({
+  VenueBundleQueue: () => <p>Venue bundles</p>,
+}));
 vi.mock('@/components/admin/review-workspace/KnowledgeReviewQueue', () => ({
   KnowledgeReviewQueue: () => <p>Knowledge</p>,
 }));

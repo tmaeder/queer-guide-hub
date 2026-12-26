@@ -7181,6 +7181,30 @@ console.log('Email event dead-letter queue')
   }
 }
 
+// Review worklist (99991798304832). It stopped for two days in December 2026 while every page
+// still loaded: finished cases stayed listed and no new case appeared.
+{
+  const res = await fetch(`${BASE}/rest/v1/rpc/get_admin_review_sync_status`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (res.status === 404) {
+    console.warn('⚠ get_admin_review_sync_status missing — migration 99991798304832 not applied yet')
+  } else if (!res.ok) {
+    console.error(`✗ get_admin_review_sync_status → HTTP ${res.status} — review list sync was not measured`)
+    FAILED = true
+  } else {
+    const s = (await res.json()) ?? {}
+    if (s.state === 'current' || s.state === 'catching_up') {
+      console.log(`✓ review list sync ${s.state} (${s.source_cases} source cases, ${s.pending_cases} waiting)`)
+    } else {
+      console.error(`✗ review list sync is ${s.state ?? 'unknown'}${s.auto_paused ? ' (auto-paused after failures)' : ''}; last run ${s.last_run_at ?? 'never'}`)
+      FAILED = true
+    }
+  }
+}
+
 if (SNAPSHOT_USED.length) {
   console.log('')
   console.log(`· ${SNAPSHOT_USED.length} probe(s) read from health_signal_snapshots instead of live: ${SNAPSHOT_USED.join(', ')}`)
