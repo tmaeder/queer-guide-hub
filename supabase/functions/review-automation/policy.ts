@@ -12,6 +12,7 @@ export const SOURCES = {
   'entity-links': 'link', feedback: 'private', 'cms-issues': 'recheck',
   'sensitive-tags': 'human', 'tag-restoration': 'human', 'brand-ownership': 'human',
   'org-link-review': 'organization', 'venue-category': 'category', 'venue-kind': 'human',
+  'venue-status-reports': 'private',
   'personality-publication': 'human', 'trip-geography': 'private', 'quality-city': 'field',
   'quality-venue': 'field', 'quality-village': 'field', 'quality-personality': 'field',
   'quality-marketplace': 'field', 'general-review': 'recheck', editorial: 'human',

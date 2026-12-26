@@ -37,6 +37,7 @@ import {
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { RepairSteps } from './RepairSteps';
+import { VenueStatusReportsPanel, type VenueStatusOutcome } from './VenueStatusReportsPanel';
 import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
@@ -171,6 +172,8 @@ export function ReviewTaskDetail({
   const [cityId, setCityId] = useState('');
   const [countryId, setCountryId] = useState('');
   const [keepDistinct, setKeepDistinct] = useState(false);
+  const [closureStatus, setClosureStatus] = useState<VenueStatusOutcome | ''>('');
+  const [closureSource, setClosureSource] = useState('');
   const [validation, setValidation] = useState('');
   const workflow = item.queue_type;
   const personalityPublication = workflow === 'personality-publication';
@@ -251,9 +254,11 @@ export function ReviewTaskDetail({
                 ? 'Select a verified venue match below.'
                 : cruise && !cruiseReady
                   ? 'Choose the target event and resolve every itinerary port.'
-                  : contract.approveDisabled
-                    ? 'Correct the required fields using Edit before approving.'
-                    : null;
+                  : workflow === 'venue-status-reports' && !closureStatus
+                    ? 'Choose open or permanently closed.'
+                    : contract.approveDisabled
+                      ? 'Correct the required fields using Edit before approving.'
+                      : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -344,6 +349,9 @@ export function ReviewTaskDetail({
               cruise_data: applyCruiseReviewChoice(cruiseData, cruiseChoice),
             }
           : {}),
+        ...(workflow === 'venue-status-reports'
+          ? { closure_status: closureStatus, closure_source: closureSource.trim() }
+          : {}),
         city_id: cityId || null,
         country_id: countryId || null,
         organization_id: adoptionChoice === 'existing' ? orgId : null,
@@ -385,6 +393,15 @@ export function ReviewTaskDetail({
             onConfirm={(selection) => decide('approve', selection)}
             onEditingChange={onEditingChange}
             decisionPending={decisionPending}
+          />
+        )}
+        {workflow === 'venue-status-reports' && (
+          <VenueStatusReportsPanel
+            venueId={item.entity_id}
+            outcome={closureStatus}
+            source={closureSource}
+            onOutcome={setClosureStatus}
+            onSource={setClosureSource}
           />
         )}
         {!venueMatch && repair && (

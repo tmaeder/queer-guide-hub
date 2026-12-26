@@ -1,5 +1,6 @@
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { VenueRatingForm } from '@/components/venues/VenueRatingForm';
+import { VenueStatusCheck } from '@/components/venues/VenueStatusCheck';
 import { useEffect, useMemo, useState } from 'react';
 import { OnBluesky } from '@/components/social/OnBluesky';
 import { useQuery } from '@tanstack/react-query';
@@ -351,6 +352,9 @@ export function useVenueDescriptor(slug: string | undefined): EntityDescriptorRe
               criminalization={venue.countries?.lgbti_criminalization}
               countryName={countryName ?? ''}
             />
+            {closure === 'presumed_closed' && (
+              <VenueStatusCheck key={venue.id} venueId={venue.id} />
+            )}
             {!venue.description && opening}
           </>
         ),
