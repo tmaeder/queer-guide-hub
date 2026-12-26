@@ -37,7 +37,10 @@ jobs:
   snapshot:
     outputs:
       cache_key: ${{ steps.cached.outputs.cache-matched-key || steps.key.outputs.cache_key }}
-    runs-on: ubuntu-latest
+    # Pinned: the fixture test starts a throwaway PG16 cluster from
+    # /usr/lib/postgresql/16, which the 26.04 image behind ubuntu-latest does not
+    # ship. ci.yml pins its merge-policy job for the same reason.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
