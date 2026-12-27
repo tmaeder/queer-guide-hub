@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { shortLocation } from '@/lib/shortLocation';
+import { useLocalizedLocations } from '@/hooks/useLocalizedLocations';
 import { Button } from '@/components/ui/button';
 import { AvatarDisplay } from '@/components/profile/AvatarDisplay';
 import type { AvatarConfig } from '@/components/profile/avatarConfig';
@@ -98,6 +98,7 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const formatLocation = useLocalizedLocations([profile.location as string | undefined]);
   const { isFollowing, follow, unfollow } = useFollows();
   const showContact = !isOwnProfile && !previewing && !!user;
   const username = profile.username as string | undefined;
@@ -146,7 +147,7 @@ export function ProfileHeader({
     [
       [UserRound, profile.pronouns as string | undefined],
       [Cake, age !== null ? t('profile.age', '{{age}} years', { age }) : undefined],
-      [MapPin, profile.location ? shortLocation(profile.location as string) : undefined],
+      [MapPin, formatLocation(profile.location as string | undefined) || undefined],
       [
         Calendar,
         profile.created_at
