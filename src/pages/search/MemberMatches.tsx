@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { defaultUserFilters, useUserDirectoryQuery } from '@/hooks/useUserDirectoryQuery';
+import { useLocalizedLocations } from '@/hooks/useLocalizedLocations';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 
@@ -21,6 +22,7 @@ export function MemberMatches({ query }: { query: string }) {
     enabled,
   });
   const members = (data ?? []).filter((p) => p.user_id !== user?.id);
+  const formatLocation = useLocalizedLocations(members.slice(0, SHOWN).map((p) => p.location));
   if (!enabled || members.length === 0) return null;
 
   return (
@@ -46,7 +48,7 @@ export function MemberMatches({ query }: { query: string }) {
                 layout="photo"
                 name={name}
                 href={`/user/${p.user_id}`}
-                meta={p.location || null}
+                meta={formatLocation(p.location) || null}
                 media={<PersonPhoto name={name} src={p.avatar_url} decorUserId={p.user_id} />}
               />
             </li>

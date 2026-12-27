@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
+vi.mock('@/hooks/useLocalizedLocations', async () => {
+  const { localizedLocation } = await import('@/lib/localizedLocation');
+  return { useLocalizedLocations: () => (l?: string | null) => localizedLocation(l, 'en', []) };
+});
 vi.mock('@/components/profile/TrustTierBadge', () => ({ TrustTierBadge: () => null }));
 vi.mock('@/components/profile/UserRelationshipActions', () => ({
   UserRelationshipActions: () => null,
