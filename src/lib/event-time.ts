@@ -41,8 +41,8 @@ export function isDateOnlyEvent(startDate: string, endDate?: string | null): boo
 
 /**
  * Calendar bounds for automatically seeded event links. Timed events belong to
- * the venue's day, while date-only/pending/projected listings retain their
- * recorded dates. Unknown or invalid timezone falls back to the recorded day,
+ * the venue's day, while date-only/pending listings retain their recorded
+ * dates. A projected date is nobody's announcement, so it seeds nothing. Unknown or invalid timezone falls back to the recorded day,
  * never to the viewer's timezone.
  */
 export function eventMeetDates(event: {
@@ -52,12 +52,10 @@ export function eventMeetDates(event: {
   date_status?: unknown;
   field_provenance?: unknown;
 }): { start: string; end: string } {
+  if (isDateProjected(event)) return { start: '', end: '' };
   const { start_date, end_date, timezone } = event;
   const dateOnly =
-    !start_date ||
-    isDateProjected(event) ||
-    hasPendingEventTime(event) ||
-    isDateOnlyEvent(start_date, end_date);
+    !start_date || hasPendingEventTime(event) || isDateOnlyEvent(start_date, end_date);
   const date = (value?: string | null): string => {
     if (!value) return '';
     if (dateOnly || !timezone) return value.slice(0, 10);
