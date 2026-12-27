@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { MessageCircle } from '@/components/icons';
 import { useMessaging } from '@/hooks/useMessaging';
@@ -13,7 +14,7 @@ interface StartConversationButtonProps {
   size?: ButtonProps['size'];
   /** Icon-only round button (dense cards). The name becomes its accessible label. */
   iconOnly?: boolean;
-  /** Visible text; defaults to "Send DM". */
+  /** Visible text; defaults to the translated "Message". */
   label?: string;
   /** With iconOnly: a 32px paper disc inside the 44px target, for use over a
    *  photo (the People tile's corner, beside the dating like heart). */
@@ -26,9 +27,10 @@ export const StartConversationButton = ({
   variant = 'outline',
   size = 'sm',
   iconOnly = false,
-  label = 'Send DM',
+  label,
   disc = false,
 }: StartConversationButtonProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { startConversation } = useMessaging();
   const { toast } = useToast();
@@ -43,11 +45,6 @@ export const StartConversationButton = ({
       const conversationId = await startConversation(userId);
 
       if (conversationId) {
-        toast({
-          title: 'Success',
-          description: `Started conversation with ${userName || 'user'}`,
-        });
-
         // Navigate to messages page with the conversation selected
         navigate(`/messages?conversation=${conversationId}`);
       }
@@ -67,6 +64,11 @@ export const StartConversationButton = ({
     return null;
   }
 
+  const text = label ?? t('people.onlineFriends.message', 'Message');
+  const accessibleName = userName
+    ? t('people.onlineFriends.messageName', 'Message {{name}}', { name: userName })
+    : text;
+
   if (iconOnly) {
     return (
       <Button
@@ -75,8 +77,8 @@ export const StartConversationButton = ({
         className={disc ? 'rounded-full hover:bg-transparent' : 'rounded-full'}
         onClick={handleStartConversation}
         disabled={loading}
-        aria-label={`Message ${userName || 'member'}`}
-        title={`Message ${userName || 'member'}`}
+        aria-label={accessibleName}
+        title={accessibleName}
       >
         {disc ? (
           <span className="flex size-8 items-center justify-center rounded-full bg-card/90 shadow-soft">
@@ -90,9 +92,15 @@ export const StartConversationButton = ({
   }
 
   return (
-    <Button variant={variant} size={size} onClick={handleStartConversation} disabled={loading}>
+    <Button
+      variant={variant}
+      size={size}
+      onClick={handleStartConversation}
+      disabled={loading}
+      aria-busy={loading}
+    >
       <MessageCircle size={16} className="mr-2" />
-      {loading ? 'Sliding into DMs...' : label}
+      {text}
     </Button>
   );
 };
