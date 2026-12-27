@@ -1,8 +1,7 @@
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { countryCodeFromName, countryNameFromCode } from '@/lib/localizedCountryName';
-import { shortLocationParts } from '@/lib/shortLocation';
 
-/** A `cities` row as needed to translate a place name. */
+/** A `cities` row as needed to recognize and translate a place name. */
 export interface CityNameRow {
   name: string;
   name_local: string | null;
@@ -11,41 +10,62 @@ export interface CityNameRow {
 }
 
 export interface ParsedLocation {
-  city: string;
   countryCode: string;
+  /** Parts that may be the city, in the order the geocoder wrote them. */
+  candidates: string[];
+  /** Shown when none of the candidates is a city we hold. */
+  fallbackCity: string | null;
 }
 
-/** City + country of a stored location, or null when the country is not recognized. */
+/**
+ * Members' locations are free text from a geocoder: "Zürich, Schweiz",
+ * "Elmshorn, Schleswig-Holstein, Deutschland" or a whole street address such as
+ * "59, Zollstrasse, Gewerbeschule, Zurich, District Zurich, Zurich, 8031,
+ * Switzerland". Null when the last part is not a country.
+ */
 export function parseLocation(location: string | null | undefined): ParsedLocation | null {
-  const parts = shortLocationParts(location);
-  if (parts.length !== 2) return null;
-  const countryCode = countryCodeFromName(parts[1]);
-  return countryCode ? { city: parts[0], countryCode } : null;
+  const all = (location ?? '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const countryCode = countryCodeFromName(all.at(-1));
+  if (!countryCode) return null;
+
+  const words = all.slice(0, -1).filter((p) => !/^\d/.test(p)); // no house numbers, postcodes
+  const isAddress = words.length < all.length - 1;
+  // An address starts with its street, which is never the city.
+  const candidates = [...new Set(isAddress && words.length > 1 ? words.slice(1) : words)];
+  // "town, country" and "town, state, country" name the town first. In anything
+  // longer the parts cannot be told apart, and guessing could print a street or
+  // a state, so only the country is shown.
+  const townFirst = isAddress ? candidates.length === 1 : words.length <= 2;
+  return { countryCode, candidates, fallbackCity: (townFirst && candidates[0]) || null };
 }
 
 const same = (a: string | null | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
 
 /**
- * "Zurich, Switzerland" in the reader's language. Profiles store whatever the
- * geocoder returned in the member's own language, so a list of members would
- * otherwise mix languages. A city we do not hold keeps its stored name.
+ * "City, country" in the reader's language, without street or state. Profiles
+ * store the geocoder text in the member's own language, so a list of members
+ * would otherwise mix languages. Text without a recognizable country is
+ * something the member typed and stays as it is.
  */
 export function localizedLocation(
   location: string | null | undefined,
   locale: string,
   cities: readonly CityNameRow[],
 ): string {
-  const parts = shortLocationParts(location);
   const parsed = parseLocation(location);
-  if (!parsed) {
-    const code = parts.length === 1 ? countryCodeFromName(parts[0]) : undefined;
-    return (code && countryNameFromCode(code, locale)) || parts.join(', ');
-  }
+  if (!parsed) return (location ?? '').trim();
+
   const inCountry = cities.filter((c) => c.countries?.code === parsed.countryCode);
-  const row =
-    inCountry.find((c) => same(c.name, parsed.city)) ??
-    inCountry.find((c) => same(c.name_local, parsed.city)) ??
-    inCountry.find((c) => Object.values(c.name_i18n ?? {}).some((n) => same(n, parsed.city)));
-  const city = row ? localizedField(row.name, row.name_i18n, locale) : parsed.city;
-  return `${city}, ${countryNameFromCode(parsed.countryCode, locale) ?? parts[1]}`;
+  const findRow = (city: string) =>
+    inCountry.find((c) => same(c.name, city)) ??
+    inCountry.find((c) => same(c.name_local, city)) ??
+    inCountry.find((c) => Object.values(c.name_i18n ?? {}).some((n) => same(n, city)));
+  const row = parsed.candidates.map(findRow).find(Boolean);
+
+  const city = row ? localizedField(row.name, row.name_i18n, locale) : parsed.fallbackCity;
+  const country = countryNameFromCode(parsed.countryCode, locale) ?? parsed.countryCode;
+  return city ? `${city}, ${country}` : country;
 }
