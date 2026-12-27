@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { localizedLocation, type CityNameRow } from '../localizedLocation';
-import { shortLocation } from '../shortLocation';
 
 const zurich: CityNameRow = {
   name: 'Zurich',
@@ -40,15 +39,34 @@ describe('localizedLocation', () => {
   });
 });
 
-describe('shortLocation', () => {
-  it('names the town, not the state, for "town, state, country"', () => {
-    expect(shortLocation('Elmshorn, Schleswig-Holstein, Deutschland')).toBe(
-      'Elmshorn, Deutschland',
-    );
+describe('localizedLocation shows neither state nor street', () => {
+  const elmshorn: CityNameRow = {
+    name: 'Elmshorn',
+    name_local: 'Elmshorn',
+    name_i18n: { de: 'Elmshorn' },
+    countries: { code: 'DE' },
+  };
+
+  it('drops the state', () => {
+    for (const rows of [[], [elmshorn]]) {
+      expect(localizedLocation('Elmshorn, Schleswig-Holstein, Deutschland', 'de', rows)).toBe(
+        'Elmshorn, Deutschland',
+      );
+    }
+    for (const stored of [
+      'Elmshorn, Kreis Pinneberg, Schleswig-Holstein, Deutschland',
+      '5, Hauptstrasse, Elmshorn, Kreis Pinneberg, Schleswig-Holstein, 25335, Germany',
+    ]) {
+      expect(localizedLocation(stored, 'de', [elmshorn])).toBe('Elmshorn, Deutschland');
+      // City not known (yet): the country alone, never a street or a state.
+      expect(localizedLocation(stored, 'de', [])).toBe('Deutschland');
+    }
   });
 
-  it('never shows the street of an address', () => {
-    expect(shortLocation(ADDRESS)).toBe('Zurich, Switzerland');
-    expect(shortLocation('Musterstrasse, 8005, Zurich, Switzerland')).toBe('Zurich, Switzerland');
+  it('drops the street of an address', () => {
+    expect(localizedLocation(ADDRESS, 'de', [])).toBe('Schweiz');
+    expect(localizedLocation('Musterstrasse, 8005, Zurich, Switzerland', 'de', [])).toBe(
+      'Zurich, Schweiz',
+    );
   });
 });
