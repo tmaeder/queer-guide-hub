@@ -12,7 +12,7 @@
 
 do $mig$
 begin
-  perform set_config('app.actor', 'migration:99991798363517_together_krefeld_coordinates', true);
+  perform set_config('app.actor', 'migration:99991798370004_together_krefeld_coordinates', true);
 
   update public.venues
      set latitude = 51.333113,
