@@ -215,6 +215,11 @@ describe('profiles that already exist', () => {
       'another open location',
       `insert into venues(id,name,organization_id) select '${SECOND}','Second',id from organizations`,
     ],
+    [
+      'an open location whose link was lost in a merge',
+      `insert into venues(id,name) values('${SECOND}','New address');
+       insert into venues(name,organization_id,duplicate_of_id) select 'Merged',id,'${SECOND}' from organizations`,
+    ],
     ['another role', `update organizations set roles = '{venue,support}'`],
     ['a claimed profile', `update organizations set claim_status = 'claimed'`],
     ['a linked brand', `insert into marketplace_brands select id from organizations`],

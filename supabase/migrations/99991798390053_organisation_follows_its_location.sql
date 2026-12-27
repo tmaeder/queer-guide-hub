@@ -57,6 +57,13 @@ returns boolean language sql stable security definer set search_path to '' as $f
           and v.review_status is distinct from 'archived'
           and coalesce(v.closure_status, 'unknown')
             not in ('permanently_closed', 'presumed_closed', 'demolished'))
+      -- A merge can leave the link on the merged row while its open survivor has none.
+      and not exists (select 1 from public.venues m
+        join public.venues v on v.id = m.duplicate_of_id and v.duplicate_of_id is null
+        where m.organization_id = o.id and v.organization_id is null
+          and v.review_status is distinct from 'archived'
+          and coalesce(v.closure_status, 'unknown')
+            not in ('permanently_closed', 'presumed_closed', 'demolished'))
       and not exists (select 1 from public.hotels x where x.organization_id = o.id and x.duplicate_of_id is null)
       and not exists (select 1 from public.marketplace_merchants x where x.organization_id = o.id)
       and not exists (select 1 from public.marketplace_brands x where x.organization_id = o.id)
@@ -276,6 +283,24 @@ begin
   end loop;
 end
 $patch$;
+
+-- Glad Day Bookshop moved in 2025 (gladday.ca: open at 32 Lisgar St). The old
+-- address was recorded as closed for good, and a venue merge had dropped the
+-- link between the open shop and its organisation.
+update public.venues v set organization_id = o.id
+from public.organizations o
+where v.slug = 'glad-day-bookshop-3' and v.organization_id is null and v.duplicate_of_id is null
+  and o.id = (select x.organization_id from public.venues x
+    where x.slug = 'glad-day-bookshop-2' and x.duplicate_of_id = v.id)
+  and o.duplicate_of_id is null;
+update public.venues set closure_status = 'relocated'
+where slug = 'glad-day-bookshop' and closure_status = 'permanently_closed'
+  and closure_source = 'https://www.gladday.ca/nextchapter';
+update public.organizations o set primary_venue_id = v.id, address = v.address,
+  postal_code = v.postal_code, latitude = v.latitude, longitude = v.longitude
+from public.venues v, public.venues old
+where v.slug = 'glad-day-bookshop-3' and v.organization_id = o.id
+  and old.slug = 'glad-day-bookshop' and old.id = o.primary_venue_id and old.closure_status = 'relocated';
 
 -- Existing profiles.
 do $repair$
