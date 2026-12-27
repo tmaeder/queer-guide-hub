@@ -35,6 +35,7 @@ import { buildProfileUrl, normalizeHandle, socialSameAs } from '../../src/lib/so
 import { cityOrCountryHeroUrl, destinationHeroPreload } from './heroPreload';
 import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/organizationMeta';
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
+import { descriptionSummary } from '../../src/lib/descriptionText';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
@@ -716,7 +717,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     title: truncate(`${name}${city ? ` — ${city}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       description
-        ? description
+        ? descriptionSummary(description)
         : `${titledClause} · ${name} on Queer Guide${
             country && country !== city ? `, ${country}` : ''
           }. Hours, location, photos, and recent reviews.`,
@@ -809,7 +810,7 @@ async function venueDetail(env: Env, slug: string, pathname: string): Promise<De
     '@type': mapVenueType(subtype),
     name,
     url: `${SITE_ORIGIN}${pathname}`,
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     // P2.3 — only emit PostalAddress when we have a real streetAddress.
     // Schema.org/Google flags PostalAddress entries without streetAddress
     // as invalid LocalBusiness markup. City + country alone go into the
@@ -3105,7 +3106,7 @@ async function marketplaceListingDetail(
     title: truncate(`${title}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
       description
-        ? collapseWs(stripHtml(description))
+        ? descriptionSummary(description)
         : `${title}${brand ? ` by ${brand}` : ''} in the Queer Guide marketplace.`,
       MAX_DESC,
     ),
@@ -3157,7 +3158,7 @@ async function marketplaceListingDetail(
     // The listing id. The SPA skips its own Product block when this edge
     // block is present (useMeta), so sku must live here or it is lost.
     sku: stringField(row, 'id'),
-    description: description ? collapseWs(stripHtml(description)) : undefined,
+    description: description ? descriptionSummary(description) : undefined,
     image: images.length ? images.slice(0, 5) : undefined,
     brand: brand ? { '@type': 'Brand', name: brand } : undefined,
     category: stringField(row, 'category'),

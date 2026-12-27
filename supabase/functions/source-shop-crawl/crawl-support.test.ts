@@ -90,7 +90,7 @@ Deno.test('sitemap trust allows only the merchant and exact owned Salzgeber snap
 })
 Deno.test('CSS selectors extract real values without claiming stock', () => {
   const product = readSelectedProduct(`<meta name="description" content="A film &amp; its story"><h1 id="productTitle">A Film</h1><img id="zoomImg" src="/images/film.jpg"><div id="productPrice">1.234,56 €</div><p>ArtNr.: DVD123</p>`, 'https://shop.example/film.html', { name: '#productTitle', image: '#zoomImg', price: '#productPrice', description: 'meta[name="description"]', sku_regex: 'ArtNr\\.:\\s*(\\S+)' }, 'EUR')
-  equal(product, { name: 'A Film', description: 'A film & its story', images: ['https://shop.example/images/film.jpg'], price: 1234.56, currency: 'EUR', inStock: null, sku: 'DVD123', author: null })
+  equal(product, { name: 'A Film', description: 'A film & its story', images: ['https://shop.example/images/film.jpg'], price: 1234.56, currency: 'EUR', inStock: null, sku: 'DVD123', isbn: null, author: null })
 })
 Deno.test('absent fields do not become fabricated product values', () => {
   equal(readSelectedProduct('<h1>Error</h1>', 'https://shop.example', { name: '#productTitle' }), null)

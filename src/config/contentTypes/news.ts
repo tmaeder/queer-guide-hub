@@ -134,7 +134,7 @@ export const newsArticleFields: FieldConfig[] = [
   },
   {
     name: 'lgbti_relevance_score',
-    label: 'Relevance',
+    label: 'LGBTQ+ relevance (0–1)',
     type: 'number',
     group: 'details',
     sortable: true,
@@ -145,13 +145,28 @@ export const newsArticleFields: FieldConfig[] = [
   },
   {
     name: 'quality_score',
-    label: 'Quality',
+    label: 'Quality score (0–100)',
     type: 'number',
-    group: 'details',
+    group: 'external',
     sortable: true,
     filterable: true,
+    // Written by the quality recompute. It used to be an editable 0–1 field, so
+    // every article scored above 1 (70,706 of them) failed validation and no
+    // edit to it could be saved.
+    readOnly: true,
+    min: 0,
+    max: 100,
+    helpText: 'Calculated from the article. Not a relevance score, and not editable.',
+  },
+  {
+    name: 'quality_score_before',
+    label: 'AI review: quality (0–1)',
+    type: 'number',
+    group: 'external',
+    readOnly: true,
     min: 0,
     max: 1,
+    helpText: 'The model’s rating of the text as it was imported, before it was cleaned up.',
   },
   { name: 'tags', label: 'Tags', type: 'unified_tag', group: 'details' },
   {
@@ -206,7 +221,7 @@ export const newsArticleFields: FieldConfig[] = [
   { name: 'views_count', label: 'Views', type: 'number', group: 'external', readOnly: true },
   {
     name: 'relevance_score',
-    label: 'Relevance Score',
+    label: 'AI review: relevance (0–1)',
     type: 'number',
     group: 'external',
     readOnly: true,

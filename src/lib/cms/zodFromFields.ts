@@ -99,7 +99,9 @@ export function zodFromFields(
   if (config.validation) return config.validation;
   const shape: Record<string, ZodTypeAny> = {};
   for (const field of config.fields) {
-    if (field.hidden && field.readOnly) continue;
+    // A read-only value is never sent (useCMSEditor drops it from the payload)
+    // and the editor cannot correct it, so it must not block the save.
+    if (field.readOnly) continue;
     const conditionallyHidden = !!values && !!field.visibleWhen && !field.visibleWhen(values);
     shape[field.name] = fieldToZod(conditionallyHidden ? { ...field, required: false } : field);
   }
