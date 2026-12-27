@@ -4,7 +4,7 @@ import { writeToStaging, skippedResponse } from '../_shared/source-adapter.ts'
 import { extractMerchantDomain, normalizeCurrency } from '../_shared/marketplace-pipeline-utils.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { splitAuthor } from '../_shared/book-title.ts'
-import { allowedSitemap, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readBookFacts, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema, READER_VERSION, type ProductSheet, type Selectors } from './crawl-support.ts'
+import { allowedSitemap, cursorAfterRun, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readBookFacts, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema, READER_VERSION, type ProductSheet, type Selectors } from './crawl-support.ts'
 import { READERS, str, type Extracted, type ProductRead } from './page-readers.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
@@ -44,6 +44,9 @@ import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
 // ============================================================
 
 const RUN_BUDGET_MS = 105_000 // mirrors marketplace-sync-merchants' 120s, less headroom
+// Parsing is what uses up the edge function's CPU allowance: 40 salzgeber.shop
+// pages of 430 KB each ended in HTTP 546 with nothing stored, 15 were fine.
+const MAX_HTML_CHARS = 6_000_000
 const DEFAULT_CONCURRENCY = 3
 const DEFAULT_CRAWL_DELAY_MS = 300
 const DEFAULT_LOOKAHEAD = 500
@@ -238,7 +241,7 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
     const concurrency = Math.max(1, Number(cfg.concurrency ?? DEFAULT_CONCURRENCY))
     const delayMs = Math.max(0, Number(cfg.crawl_delay_ms ?? DEFAULT_CRAWL_DELAY_MS))
     const items: RawItem[] = []
-    let extractFailures = 0, noPrice = 0, missingPages = 0, consumed = 0, budgetHit = false
+    let extractFailures = 0, noPrice = 0, missingPages = 0, consumed = 0, htmlChars = 0, budgetHit = false
     const failureSamples: Array<{ url: string; reason: string }> = []
     const recordFailure = (url: string, reason: string) => {
       extractFailures++
@@ -249,9 +252,9 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
 
     const worker = async () => {
       for (;;) {
-        if (Date.now() - runStarted > RUN_BUDGET_MS) { budgetHit = true; return }
+        if (next >= todo.length) return
+        if (Date.now() - runStarted > RUN_BUDGET_MS || htmlChars >= MAX_HTML_CHARS) { budgetHit = true; return }
         const i = next++
-        if (i >= todo.length) return
         const { url, key } = todo[i]
         consumed = Math.max(consumed, i + 1)
 
@@ -265,6 +268,7 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
         if (cfg.strategy === 'selector') {
           try {
             const html = await fetchText(url, 12_000)
+            htmlChars += html.length
             read = readSelectedProduct(html, url, cfg.selectors ?? {}, cfg.currency)
             if (read && cfg.image_url_mode === 'magento_gallery') {
               const gallery = readMagentoGalleryImages(html, url)
@@ -288,7 +292,9 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
           let staticFailure: string | undefined
           if (cfg.render !== true) {
             try {
-              read = reader(readStaticSchema(await fetchText(url, 12_000)), url)
+              const html = await fetchText(url, 12_000)
+              htmlChars += html.length
+              read = reader(readStaticSchema(html), url)
               if (!read) staticFailure = 'static_product_schema_missing'
             } catch (error) {
               if (error instanceof CrawlFetchError && [404, 410].includes(error.status)) {
@@ -401,8 +407,7 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
     // Only advance past what we actually looked at. Wrapping is not a failure state:
     // it is the price/stock refresh mechanism, since writeToStaging refresh mode skips
     // unchanged payloads for free.
-    const examined = fresh.size + consumed
-    let nextCursor = cursor + (budgetHit ? examined : candidates.length)
+    let nextCursor = cursorAfterRun(cursor, candidates, budgetHit ? todo[consumed]?.url : undefined)
     if (nextCursor >= urls.length) { nextCursor = 0; wraps += 1 }
 
     if (!dryRun) {
