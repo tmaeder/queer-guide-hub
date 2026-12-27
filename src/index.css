@@ -1026,6 +1026,9 @@ body {
 .track-ground {
   position: fixed;
   inset: 0;
+  /* Non-zero only while iOS keeps the closed keyboard's height
+     (src/utils/iosKeyboardViewport.ts). */
+  bottom: calc(-1 * var(--viewport-lost, 0px));
   z-index: 0;
   overflow: hidden;
   pointer-events: none;

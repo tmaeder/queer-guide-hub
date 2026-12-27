@@ -11,6 +11,7 @@ import { installGlobalErrorSurfacing } from '@/utils/globalErrorSurfacing';
 import { installBuildVersionCheck } from '@/utils/buildVersion';
 import { installAnalyticsConsentLoader } from '@/utils/analyticsLoader';
 import { healBootAssets, healFailedAssets } from '@/utils/assetHeal';
+import { installIosKeyboardViewportFix } from '@/utils/iosKeyboardViewport';
 import { releaseEdgePreview, takeEdgePreview } from '@/utils/edgePreview';
 
 // Radix scroll locking creates stylesheet blocks through react-style-singleton.
@@ -24,6 +25,7 @@ installNetworkBuffer();
 installGlobalErrorSurfacing();
 installBuildVersionCheck();
 installAnalyticsConsentLoader();
+installIosKeyboardViewportFix();
 // Field Core Web Vitals; consent-gated inside. Lazy so it stays off the boot path
 // (web-vitals observes buffered entries, so a late start loses nothing).
 import('@/lib/webVitals').then((m) => m.installWebVitals()).catch(() => {});
