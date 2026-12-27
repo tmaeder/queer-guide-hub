@@ -4,6 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchMailboxFeed } from '@/lib/mailboxFeed';
+import { localizeSosItem } from '@/lib/sosInboxText';
+import { useTranslation } from 'react-i18next';
 
 export type InboxKind = 'chat' | 'mail' | 'notification' | 'trip_email';
 // 'matches' and 'groups' are lenses over chats: get_inbox_feed returns only
@@ -145,6 +147,7 @@ export function useInboxRealtime() {
  */
 export function useInboxFeed(filter: InboxFilter = 'all', options: { enabled?: boolean } = {}) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const feed = useInfiniteQuery({
     queryKey: feedKey(user?.id, filter),
@@ -175,7 +178,7 @@ export function useInboxFeed(filter: InboxFilter = 'all', options: { enabled?: b
   // Pins float to the top of the already-loaded feed (client-side pass so the
   // RPC's (ts,id) cursor pagination stays simple). A pinned chat older than the
   // loaded window is an accepted edge case.
-  const flat = (feed.data?.pages.flat() ?? []) as InboxItem[];
+  const flat = ((feed.data?.pages.flat() ?? []) as InboxItem[]).map((i) => localizeSosItem(i, t));
   const items = flat.some((i) => i.is_pinned)
     ? [...flat].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned))
     : flat;

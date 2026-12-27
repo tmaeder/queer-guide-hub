@@ -672,6 +672,8 @@ export function isIndexable(pathname: string): boolean {
     // scripts/seo-check.mjs, whose botH1/botBodySize assertions would fail.
     /^\/search(\/|$)/,
     /^\/hub(\/|$)/,
+    // One member's distress signal, and the member help page that explains it.
+    /^\/sos(\/|$)/,
     // Meet is public, but its matching modes are sign-in or consent gated and
     // group detail pages have no crawler head (same class as /groups/:id).
     /^\/meet\/(dating|travel|nearby)(\/|$)/,

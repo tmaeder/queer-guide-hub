@@ -452,8 +452,11 @@ self.addEventListener('push', event => {
     payload = { body: event.data.text() };
   }
 
+  // Texts that come in several languages follow the device's language.
+  const text = payload.text?.[(self.navigator.language || 'en').slice(0, 2).toLowerCase()] || payload;
+
   const options = {
-    body: payload.body || '',
+    body: text.body || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-96.png',
     vibrate: [100, 50, 100],
@@ -461,12 +464,13 @@ self.addEventListener('push', event => {
     // repeat pushes for one conversation/reservation into one notification.
     tag: payload.tag,
     renotify: !!payload.tag,
+    requireInteraction: !!payload.urgent,
     data: { ...(payload.data || {}), url: payload.url || payload.data?.url || '/' },
     actions: payload.actions || []
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'Queer Guide', options)
+    self.registration.showNotification(text.title || 'Queer Guide', options)
   );
 });
 

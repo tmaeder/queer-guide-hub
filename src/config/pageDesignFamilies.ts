@@ -155,6 +155,8 @@ const STATIC_PAGES = new Set([
 
 const SAFETY_PAGES = new Set([
   'HelpHotlines',
+  'SosAlertPage',
+  'SosGuide',
   'HealthPage',
   'KnowledgeSection',
   'SexRelationshipsPage',

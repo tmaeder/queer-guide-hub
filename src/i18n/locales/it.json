@@ -3194,7 +3194,66 @@
     "notificationTitle": "SOS da {{name}}",
     "notificationBody": "{{name}} ha bisogno di aiuto! Controlla come sta.",
     "notificationBodyWithLocation": "{{name}} ha bisogno di aiuto! Posizione condivisa.",
-    "error": "Impossibile inviare l'allarme. Riprova."
+    "error": "Impossibile inviare l'allarme. Riprova.",
+    "noRecipients": "Scegli un contatto SOS o aggiungi amici per usare SOS.",
+    "contacts": {
+      "title": "Contatti SOS",
+      "description": "Chi viene avvisato quando invii un SOS. Queste persone ricevono un avviso su Queer Guide, con la tua posizione se il dispositivo la condivide.",
+      "toggle": "Contatto SOS",
+      "toggleLabel": "Contatto SOS: {{name}}",
+      "choose": "Scegli i contatti",
+      "audienceAll": "Tutti gli amici ({{total}})",
+      "audienceChosen": "Solo persone scelte ({{total}})",
+      "nobody": "Non hai scelto nessuno, quindi un SOS non raggiungerebbe nessuno. Scegli almeno una persona.",
+      "search": "Cerca tra gli amici",
+      "notice": "Le persone che scegli ricevono un messaggio, così sono preparate. Non vengono avvisate se le rimuovi.",
+      "loading": "Caricamento dei contatti SOS",
+      "loadFailed": "Impossibile caricare i tuoi contatti SOS.",
+      "saveFailed": "Impossibile salvare i tuoi contatti SOS.",
+      "promptTitle": "Avvisare questa persona se invii un SOS?",
+      "promptBody": "Saprà che l’hai scelta.",
+      "promptPendingBody": "Vale da quando accetta la tua richiesta.",
+      "promptYes": "Sì, avvisa",
+      "promptAllTitle": "Il tuo SOS arriva a tutti i tuoi amici",
+      "promptAllBody": "Ora include anche questa persona.",
+      "narrowTitle": "Avvisare solo le persone scelte?",
+      "narrowBody": "Il tuo SOS ora arriva a tutti i tuoi amici. Se scegli {{name}}, arriverà solo alle persone che scegli. {{name}} riceverà un messaggio.",
+      "narrowConfirm": "Solo persone scelte",
+      "keepAll": "Continua ad avvisare tutti",
+      "confirmChosen": "Questo avvisa subito {{names}}. La tua posizione verrà condivisa se disponibile."
+    },
+    "howItWorks": "Come funziona l’SOS",
+    "notEmergency": "L’SOS non chiama la polizia né un’ambulanza. In caso di pericolo immediato, chiama prima il numero di emergenza.",
+    "sentWithLocation": "La tua posizione è stata inclusa.",
+    "sentWithoutLocation": "La tua posizione non è stata inclusa. Scrivi dove sei.",
+    "push": {
+      "on": "Le notifiche sono attive su questo dispositivo.",
+      "off": "Le notifiche sono disattivate su questo dispositivo: potresti perdere un SOS.",
+      "unsupported": "Questo browser non può mostrare notifiche qui. Vedi un SOS quando apri Queer Guide."
+    },
+    "inbox": {
+      "withLocation": "Ha inviato un SOS con la posizione. Aprilo ora.",
+      "noLocation": "Ha inviato un SOS. Aprilo ora.",
+      "chosen": "{{name}} ti ha scelto come contatto SOS",
+      "chosenBody": "Leggi cosa significa e come restare raggiungibile."
+    },
+    "alert": {
+      "pageTitle": "Messaggio urgente",
+      "gate": "Accedi per leggerlo.",
+      "loading": "Caricamento dell’SOS",
+      "loadFailed": "Impossibile caricare questo SOS.",
+      "gone": "Questo SOS non è disponibile per te.",
+      "mine": "Il tuo SOS",
+      "needsHelp": "{{name}} ha bisogno di aiuto",
+      "sentAt": "Inviato: {{time}}",
+      "profile": "Apri profilo",
+      "location": "Posizione",
+      "noLocation": "Con questo SOS non è stata condivisa alcuna posizione.",
+      "locationNote": "L’SOS è stato inviato da qui. La posizione non si aggiorna.",
+      "accuracy": "Precisione di circa {{meters}} m",
+      "directions": "Indicazioni in Google Maps",
+      "locationDeleted": "La posizione è stata eliminata dopo 7 giorni."
+    }
   },
   "home": {
     "cityFeature": {

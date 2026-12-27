@@ -72,6 +72,7 @@ const SEGMENT_SECTIONS: Record<string, { path: string; key: string; fallback: st
   groups: { path: '/meet/groups', key: 'breadcrumb.groups', fallback: 'Groups' },
   trips: { path: '/trips', key: 'breadcrumb.trips', fallback: 'Trips' },
   help: { path: '/help', key: 'breadcrumb.help', fallback: 'Help' },
+  sos: { path: '/sos', key: 'sos.button', fallback: 'SOS' },
   pride: { path: '/pride', key: 'breadcrumb.pride', fallback: 'Pride' },
   festivals: { path: '/festivals', key: 'breadcrumb.festivals', fallback: 'Festivals' },
   // Without a row here every /competitions page fell through to

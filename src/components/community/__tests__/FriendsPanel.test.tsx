@@ -42,8 +42,12 @@ vi.mock('@/hooks/useSOS', () => ({
     canSend: false,
     loading: false,
     cooldownSeconds: 0,
-    friendCount: 0,
   }),
+}));
+vi.mock('@/hooks/useSosContacts', () => ({
+  SOS_SETTINGS_PATH: '/settings/security?field=sos',
+  useSosContacts: () => ({ audience: 'all', contactIds: [], saving: false }),
+  useSosFriendPrompt: () => vi.fn(),
 }));
 vi.mock('@/hooks/usePageFetchers', () => ({
   fetchProfilesByUserIds: vi

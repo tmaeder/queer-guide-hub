@@ -5,6 +5,7 @@
  * 20260418010000_push_subscriptions.sql):
  *   * `{ kind: "next_item" }` — iterate reservations starting in 25–35 min.
  *   * `{ kind: "doc_expiry" }` — iterate trip_documents with 30/7 days left.
+ *   * `{ kind: "sos", alert_id }` — everyone an SOS was sent to.
  *   * `{ user_id, title, body, url, tag }` — direct test invocation.
  *
  * Stale-endpoint handling: a 404 or 410 response from the push service
@@ -23,6 +24,7 @@ import webpush from 'https://esm.sh/web-push@3.6.7';
 import { getCorsHeaders, requireInternalOrAdmin } from '../_shared/supabase-client.ts';
 import { apnsConfigFromEnv, sendApns } from '../_shared/apns.ts';
 import { discreetPush, isDiscreet } from '../_shared/discreet.ts';
+import { SOS_NATIVE_TEXT, SOS_PUSH_MAX_AGE_MS, sosPushPayload } from '../_shared/sos-push.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -41,6 +43,10 @@ interface PushPayload {
   body: string;
   url: string;
   tag?: string;
+  /** Per-language title and body, chosen by the service worker. */
+  text?: Record<string, { title: string; body: string }>;
+  /** Deliver at once and keep it on screen until it is dismissed. */
+  urgent?: boolean;
 }
 
 interface Subscription {
@@ -64,7 +70,7 @@ const APNS = apnsConfigFromEnv((k) => Deno.env.get(k));
  * so the alert text is neutral: no sender name, no message preview, no venue
  * name. The real destination rides in `url` and opens on tap.
  */
-async function sendToIos(userId: string, payload: PushPayload): Promise<void> {
+async function sendToIos(userId: string, payload: PushPayload, discreet: boolean): Promise<void> {
   if (!APNS) return;
   const { data: rows, error } = await admin
     .from('user_push_tokens')
@@ -76,6 +82,10 @@ async function sendToIos(userId: string, payload: PushPayload): Promise<void> {
     ? { title: 'New message', body: 'Open the app to read it.' }
     : payload.tag?.startsWith('call:')
       ? { title: 'Incoming call', body: 'Open the app to answer.' }
+      : payload.tag?.startsWith('sos:')
+        ? discreet
+          ? { title: payload.title, body: payload.body }
+          : SOS_NATIVE_TEXT
       : { title: 'Reminder', body: 'Open the app to see it.' };
   await Promise.all(
     (rows ?? []).map(async (row: { id: string; token: string }) => {
@@ -89,8 +99,9 @@ async function sendToIos(userId: string, payload: PushPayload): Promise<void> {
 
 async function sendToUser(userId: string, rawPayload: PushPayload): Promise<void> {
   // Discreet members get "New notification" for every type; see _shared/discreet.ts.
-  const payload = (await isDiscreet(admin, userId)) ? discreetPush(rawPayload) : rawPayload;
-  await sendToIos(userId, payload).catch((err) => console.error('ios push failed', err));
+  const discreet = await isDiscreet(admin, userId);
+  const payload = discreet ? discreetPush(rawPayload) : rawPayload;
+  await sendToIos(userId, payload, discreet).catch((err) => console.error('ios push failed', err));
   const { data: subs, error } = await admin
     .from('push_subscriptions')
     .select('id, user_id, endpoint, p256dh, auth')
@@ -103,6 +114,7 @@ async function sendToUser(userId: string, rawPayload: PushPayload): Promise<void
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           JSON.stringify(payload),
+          payload.urgent ? { urgency: 'high', TTL: SOS_PUSH_MAX_AGE_MS / 1000 } : undefined,
         );
         await admin
           .from('push_subscriptions')
@@ -215,6 +227,29 @@ async function handleDm(): Promise<number> {
   return sent;
 }
 
+// Not subject to do-not-disturb or the message-push switch: both are about
+// everyday messages. Throws on a database error so the job runner tries again.
+async function handleSos(alertId: string): Promise<number> {
+  const { data: alert, error: alertError } = await admin
+    .from('sos_alerts')
+    .select('created_at')
+    .eq('id', alertId)
+    .maybeSingle();
+  if (alertError) throw alertError;
+  if (!alert || Date.now() - Date.parse(alert.created_at) > SOS_PUSH_MAX_AGE_MS) return 0;
+  const { data, error } = await admin
+    .from('sos_alert_recipients')
+    .select('user_id')
+    .eq('alert_id', alertId);
+  if (error) throw error;
+  const outcomes = await Promise.allSettled(
+    (data ?? []).map((r: { user_id: string }) => sendToUser(r.user_id, sosPushPayload(alertId))),
+  );
+  const failed = outcomes.filter((o) => o.status === 'rejected');
+  if (failed.length) throw new Error(`sos push failed for ${failed.length} recipient(s)`);
+  return outcomes.length;
+}
+
 Deno.serve(async (req) => {
   const cors = corsFor(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -270,6 +305,20 @@ Deno.serve(async (req) => {
     }
     if (kind === 'dm') {
       const sent = await handleDm();
+      return new Response(JSON.stringify({ ok: true, sent }), {
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (kind === 'sos') {
+      const alertId = body.alert_id;
+      if (typeof alertId !== 'string' || !alertId) {
+        return new Response(JSON.stringify({ error: 'alert_id required' }), {
+          status: 400,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+      const sent = await handleSos(alertId);
       return new Response(JSON.stringify({ ok: true, sent }), {
         headers: { ...cors, 'Content-Type': 'application/json' },
       });

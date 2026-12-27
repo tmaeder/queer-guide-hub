@@ -76,6 +76,7 @@ const SIGNAL_ENTITY: Record<string, string> = {
   someone_nearby: 'personality',
   friend_request: 'personality',
   friend_accepted: 'personality',
+  sos_contact: 'personality',
   dm: 'personality',
   message: 'personality',
   // Community — group activity and engagement on your own posts.
