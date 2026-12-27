@@ -38,6 +38,7 @@ import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
 import { reviewEntityTable } from './reviewEvidence';
 import { RepairSteps } from './RepairSteps';
+import { TagSourceChecklist } from './TagSourceChecklist';
 import { VenueStatusReportsPanel, type VenueStatusOutcome } from './VenueStatusReportsPanel';
 import { repairGuidance, reviewDescriptionProblem } from './repairGuidance';
 import { PublicationReview } from './PublicationReview';
@@ -176,6 +177,7 @@ export function ReviewTaskDetail({
   const [closureStatus, setClosureStatus] = useState<VenueStatusOutcome | ''>('');
   const [closureSource, setClosureSource] = useState('');
   const [validation, setValidation] = useState('');
+  const [sourceIds, setSourceIds] = useState<string[]>([]);
   const workflow = item.queue_type;
   const personalityPublication = workflow === 'personality-publication';
   const publicationContext = useReviewContext(
@@ -277,6 +279,8 @@ export function ReviewTaskDetail({
         'article_unreviewed_prose',
         'article_localisation_unreviewed',
       ].includes(issue));
+  const sourceCheck =
+    workflow === 'tag-editorial' && issue === 'high_risk_missing_source' && Boolean(item.entity_id);
   const tagPair = item.queue_type === 'tags' && Boolean(item.risk_flags?.approve_unsupported);
   const requiresConfirm =
     tagPair ||
@@ -337,6 +341,8 @@ export function ReviewTaskDetail({
       problem = 'Compare and select a current catalogue venue before linking.';
     if (action === 'approve' && cruise && !cruiseReady)
       problem = 'Pick a city for every port the submitter could not find.';
+    if (action === 'approve' && sourceCheck && sourceIds.length === 0)
+      problem = 'Tick the sources you opened and checked.';
     setValidation(problem);
     if (problem) return;
     onDecision({
@@ -368,6 +374,7 @@ export function ReviewTaskDetail({
         ...(workflow === 'venue-status-reports'
           ? { closure_status: closureStatus, closure_source: closureSource.trim() }
           : {}),
+        ...(sourceCheck ? { source_ids: sourceIds } : {}),
         city_id: cityId || null,
         country_id: countryId || null,
         organization_id: adoptionChoice === 'existing' ? orgId : null,
@@ -598,6 +605,13 @@ export function ReviewTaskDetail({
                 { value: 'none_applicable', label: 'No relations apply' },
                 { value: 'reviewed', label: 'Approved relations reviewed' },
               ]}
+            />
+          )}
+          {sourceCheck && item.entity_id && (
+            <TagSourceChecklist
+              tagId={item.entity_id}
+              selected={sourceIds}
+              onChange={setSourceIds}
             />
           )}
           {workflow === 'tag-editorial' && issue === 'article_localisation_unreviewed' && (

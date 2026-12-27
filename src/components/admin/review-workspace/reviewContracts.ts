@@ -212,14 +212,19 @@ export function reviewContract(item: ReviewItem): ReviewContract {
       };
     case 'tag-editorial': {
       const issue = String(item.meta.issue_code ?? '');
+      if (issue === 'high_risk_missing_source')
+        return {
+          approve: 'Confirm checked sources',
+          reject: 'Keep as utility',
+          consequence:
+            'Record that you opened the ticked sources and that they support this entry. Your account is recorded as the reviewer. Add or fix missing sources in the editor.',
+        };
       return {
         approve: issue.includes('indexable') ? 'Remove from index' : 'Save reviewed content',
         reject: 'Keep as utility',
         consequence:
-          'Save a reviewed description, ontology disposition, or translation. Category and source gaps must be corrected in the editor.',
-        approveDisabled: ['article_missing_primary_category', 'high_risk_missing_source'].includes(
-          issue,
-        ),
+          'Save a reviewed description, ontology disposition, or translation. Category gaps must be corrected in the editor.',
+        approveDisabled: issue === 'article_missing_primary_category',
       };
     }
     case 'tag-enrichment':
