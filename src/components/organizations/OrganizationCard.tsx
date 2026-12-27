@@ -8,6 +8,7 @@ import { orgGlyph } from '@/lib/cardGlyphs';
 import type { OrgListItem, OrgRole } from '@/hooks/useOrganization';
 import { useKinkCardTags } from '@/hooks/useKinkFilterTerms';
 import { TagChipRow } from '@/components/tags/TagChipRow';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 const ORG_ROLE_LABEL: Partial<Record<OrgRole, string>> = {
   support: 'Support organization',
@@ -35,7 +36,7 @@ function lifespanYear(value: string | null): string | null {
  * when there is a picture, then an eyebrow, the name and the blurb.
  */
 export function OrganizationCard({ org }: { org: OrgListItem }) {
-  const blurb = org.editorial_hook || org.description;
+  const blurb = org.editorial_hook || descriptionSummary(org.description);
   const dissolved = lifespanYear(org.dissolved_at);
   const glyph = orgGlyph(org.roles);
   const src = org.cover_image_url || org.logo_url;
