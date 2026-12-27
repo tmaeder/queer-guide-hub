@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { isOpenNow } from '@/utils/openingHours';
 
-const MIGRATION = '99991798376705_essen_gentlem_man_moviethek_divine';
+const MIGRATION = '99991798382006_essen_gentlem_man_moviethek_divine';
 const read = (name: string) =>
   readFileSync(resolve(__dirname, `../../../supabase/migrations/${name}.sql`), 'utf8');
 const sql = read(MIGRATION);

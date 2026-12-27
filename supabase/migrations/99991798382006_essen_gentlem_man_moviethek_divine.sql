@@ -39,7 +39,7 @@ declare
   v_sauna   uuid;
   v_trans   uuid;
 begin
-  perform set_config('app.actor', 'migration:99991798376705_essen_gentlem_man_moviethek_divine', true);
+  perform set_config('app.actor', 'migration:99991798382006_essen_gentlem_man_moviethek_divine', true);
 
   -- gentleM
   update public.venues set name = 'gentleM'
