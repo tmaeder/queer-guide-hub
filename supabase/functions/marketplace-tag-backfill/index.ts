@@ -43,6 +43,7 @@ const TIER2_APPLY_CONFIDENCE = 0.7
 // Named rather than inlined so the pre-select, the insert and the skip key cannot drift
 // apart — the unscoped delete this replaced is what that drift looks like.
 const GATED_FIELD = 'subcategory'
+const RATINGS = ['sfw', 'suggestive', 'adult', 'explicit'] as const
 
 const DEPARTMENT_SLUGS = [
   'sex_toys', 'anal_toys', 'cock_rings_and_stretchers', 'pumps_and_enlargement', 'chastity',
@@ -204,6 +205,7 @@ Deno.serve(async (req: Request) => {
 
       // Department decision.
       let nextSubcategory: string | null = null
+      let raiseTo = 0 // rank the proposal raises the rating to
       let deptSource = 'none'
       const gatedProposals: Array<{ value: Record<string, unknown>; cite: unknown[]; confidence: number; model: string }> = []
       const candidate = tier1 ?? (ex.departmentConfidence >= TIER2_APPLY_CONFIDENCE
@@ -222,6 +224,7 @@ Deno.serve(async (req: Request) => {
           })
         } else if (action === 'apply') {
           nextSubcategory = candidate.display
+          raiseTo = candidateRank ?? 0
           deptSource = tier1 ? 'merchant' : 'extract'
         }
       }
@@ -274,6 +277,7 @@ Deno.serve(async (req: Request) => {
               })
             } else if (aiAction === 'apply' && (ai.confidence ?? 0) >= AUTO_APPLY_CONFIDENCE) {
               nextSubcategory = DISPLAY[ai.department]
+              raiseTo = aiRank ?? 0
               deptSource = 'llm'
             }
           }
@@ -288,9 +292,17 @@ Deno.serve(async (req: Request) => {
         // tagged_at is the tag engine's own resume marker — classified_at belongs to
         // classify-relevance-backfill (it selects WHERE classified_at IS NULL).
         const update: Record<string, unknown> = { tagged_at: new Date().toISOString() }
-        if (nextSubcategory) update.subcategory = nextSubcategory
+        // A product with a merchant label keeps it: the label is evidence for the v4
+        // taxonomy. The rise goes into content_rating_floor instead. Only an empty
+        // label is filled with the department.
+        if (nextSubcategory) {
+          if (hasLabel) update.content_rating_floor = RATINGS[raiseTo - 1]
+          else update.subcategory = nextSubcategory
+        }
         if (relevanceChanged) update.lgbti_relevance_score = newRelevance
-        await supabase.from('marketplace_listings').update(update).eq('id', l.id)
+        // An ignored error here reported the product as tagged while nothing was written.
+        const { error: uErr } = await supabase.from('marketplace_listings').update(update).eq('id', l.id)
+        if (uErr) throw new Error(`listing update: ${uErr.message}`)
 
         if (assignments.length) {
           const { error: aErr } = await supabase.from('unified_tag_assignments').upsert(
@@ -346,7 +358,7 @@ Deno.serve(async (req: Request) => {
       if (relevanceChanged) relevanceUpdated++
       results.push({
         id: l.id, title: l.title.slice(0, 60), merchant_label: merchantLabel,
-        dept: nextSubcategory ?? '(kept)', dept_source: deptSource,
+        dept: nextSubcategory ? (hasLabel ? `(kept, rating floor ${RATINGS[raiseTo - 1]})` : nextSubcategory) : '(kept)', dept_source: deptSource,
         attrs: assignments.length, gated: gatedProposals.length > 0, llm_confidence: llmConfidence,
       })
     } catch (e) {
