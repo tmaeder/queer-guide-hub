@@ -433,7 +433,7 @@ export interface EventMoatEnrichment {
   accessibility_attributes?: string[]   // e.g. wheelchair-accessible, asl-interpreted, gender-neutral-restrooms
   accessibility_notes?: string
   target_groups?: string[]              // e.g. trans, women, bears, all-ages
-  age_restriction?: string              // e.g. "18+", "21+", "all ages"
+  age_restriction?: string              // "18+", "all-ages", or the page's sentence when conditional
   dress_code?: string
   safety_notes?: string                 // LGBTQ+ safety context for attendees
   lineup?: string[]
@@ -473,8 +473,10 @@ Hard rules:
   sober, low-income, women, men, youth, seniors, families, students, artists, professionals.
   Omit rather than invent; "everyone welcome" names no group, so return an empty list.
   Anything outside this list is discarded downstream.
-- age_restriction: one of all-ages, 13+, 14+, 15+, 16+, 18+, 21+ (or another <n>+). If the page
-  states two different limits for different sessions, omit it rather than pick one.
+- age_restriction: one of all-ages, 13+, 14+, 15+, 16+, 18+, 21+ (or another <n>+), only when it
+  applies to everyone for the whole event. If the limit depends on time, day, session or an
+  accompanying adult ("21+ after 10 pm", "under 16s must be accompanied"), return the page's
+  exact sentence instead. Accompaniment alone does not mean all-ages.
 - dress_code: only if stated.
 - safety_notes: concise, factual LGBTQ+ safety context for an attendee. You MAY combine page facts with the provided DESTINATION CONTEXT block for legal/safety framing. Be calm and factual, never alarmist.
 - lineup: named performers/acts if listed.
