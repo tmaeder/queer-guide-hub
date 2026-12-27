@@ -126,6 +126,7 @@ export function sanitizeDescription(html: string): string {
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/(?!\/)|#)/i,
     RETURN_DOM: true,
   });
+  if (!body) return '';
   for (const link of body.querySelectorAll('a')) {
     const href = link.getAttribute('href');
     if (!href) link.replaceWith(...link.childNodes);
