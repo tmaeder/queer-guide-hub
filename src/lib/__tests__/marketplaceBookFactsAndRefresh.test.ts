@@ -69,4 +69,12 @@ describe('DISPLAY places', () => {
     );
     expect(places).toContain('if cardinality(v_keep) = 1 then');
   });
+
+  it('lets a re-read row drop the verdict made before it had any text, but not a later one', () => {
+    const patch = read('99991798366723_marketplace_reread_text_supersedes_old_verdict.sql');
+    expect(patch).toContain(
+      "s.raw_data->>'reader_version' = '2' and s.classification_result->>'classified_at' < '2026-12-27'",
+    );
+    expect(patch).toMatch(/is null\s+or \(s\.raw_data/);
+  });
 });
