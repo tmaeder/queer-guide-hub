@@ -21,7 +21,9 @@
 --    it behind the login and hides its address.
 --
 -- Every change requires the value found in the check, so a correction made in
--- the meantime stands. content_revisions keeps the previous values.
+-- the meantime stands, and nothing moves to a venue that does not exist in the
+-- database at hand (test databases hold a part of the venues).
+-- content_revisions keeps the previous values.
 
 do $$
 declare
@@ -100,7 +102,8 @@ begin
     ('e4c7743a-f691-4bbe-8e46-6f9596ae2179', 'f2462e96-64e5-4ddd-95e0-da4482756611', 'c7ba16c0-a859-4ec9-a365-4dd09833a8a4'),
     ('8f6ff5cb-c250-4867-a785-c00ea55893d0', 'f2462e96-64e5-4ddd-95e0-da4482756611', '2dcf2101-ad63-427a-a361-f1bb2caeb445')
   ) m(source_id, from_id, venue_id)
-  where s.id = m.source_id and s.venue_id = m.from_id;
+  where s.id = m.source_id and s.venue_id = m.from_id
+    and exists (select 1 from public.venues t where t.id = m.venue_id);
 
   update public.venues set review_status = 'archived', needs_attention = false,
     enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || jsonb_build_object('archived_without_evidence',
@@ -109,9 +112,11 @@ begin
 
   -- An import record of one city had been merged into the namesake of another.
   update public.venues set duplicate_of_id = '12a6fc78-7d2d-4bed-abbf-c3498c51ebc1'
-  where id = 'ac446229-b4af-40eb-9c1d-ef9ef6e3934f' and duplicate_of_id = '648a123c-08c0-4424-ad64-796f3a6460d0';
+  where id = 'ac446229-b4af-40eb-9c1d-ef9ef6e3934f' and duplicate_of_id = '648a123c-08c0-4424-ad64-796f3a6460d0'
+    and exists (select 1 from public.venues t where t.id = '12a6fc78-7d2d-4bed-abbf-c3498c51ebc1');
   update public.venue_slug_redirects set venue_id = '12a6fc78-7d2d-4bed-abbf-c3498c51ebc1'
-  where old_slug = 'partners-3' and venue_id = '648a123c-08c0-4424-ad64-796f3a6460d0';
+  where old_slug = 'partners-3' and venue_id = '648a123c-08c0-4424-ad64-796f3a6460d0'
+    and exists (select 1 from public.venues t where t.id = '12a6fc78-7d2d-4bed-abbf-c3498c51ebc1');
 
   -- Recorded as a decision: without it, guard_venue_category_detail returns to
   -- the category of the import records.

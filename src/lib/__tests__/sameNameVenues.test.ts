@@ -49,7 +49,8 @@ beforeEach(async () => {
       latitude numeric, longitude numeric, logo_url text, logo_fetched_at timestamptz, enrichment_status jsonb,
       review_status text default 'approved', needs_attention boolean, safety_gated boolean default false);
     create table public.venue_sources(id uuid primary key, venue_id uuid, is_primary boolean);
-    create table public.venue_slug_redirects(old_slug text primary key, venue_id uuid);
+    create table public.venue_slug_redirects(old_slug text primary key,
+      venue_id uuid references public.venues);
     create table public.entity_merge_audit(id uuid primary key, undone_at timestamptz);
     create function gate() returns trigger language plpgsql as $$ begin
       if new.category = 'cruising' then new.safety_gated := true; new.address := null; end if; return new; end $$;
@@ -132,6 +133,22 @@ describe('venues that only share a name', () => {
     expect(
       (await rows('select undone_at from public.entity_merge_audit'))[0].undone_at,
     ).not.toBeNull();
+  });
+
+  it('runs where only a part of the venues exists', async () => {
+    await db.exec(`truncate public.venues, public.venue_slug_redirects, public.venue_sources;
+      insert into public.venues(id) values ('${CAFE_COPY}'), ('${NAMESAKE}');
+      insert into public.venues(id, duplicate_of_id) values ('${WRONG_MERGE}', '${CAFE_COPY}');
+      insert into public.venue_sources values ('${SOURCE}', '${NAMESAKE}', true);
+      insert into public.venue_slug_redirects values ('partners-3', '${CAFE_COPY}');`);
+    await db.exec(MIGRATION);
+    expect(await rows('select venue_id from public.venue_slug_redirects')).toEqual([
+      { venue_id: CAFE_COPY },
+    ]);
+    expect(await rows('select venue_id from public.venue_sources')).toEqual([
+      { venue_id: NAMESAKE },
+    ]);
+    expect(await venue(WRONG_MERGE)).toMatchObject({ duplicate_of_id: CAFE_COPY });
   });
 
   it('changes nothing on a second run', async () => {
