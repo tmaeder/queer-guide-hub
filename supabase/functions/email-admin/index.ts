@@ -1,3 +1,4 @@
+import { isDbConflict } from "../_shared/db-conflict.ts";
 import { isEmailConfigured } from "../_shared/email.ts";
 import {
   getAnonClient,
@@ -314,11 +315,11 @@ Deno.serve(async (req: Request) => {
       if (r.error) {
         return result(
           {
-            error: r.error.code === "40001"
+            error: isDbConflict(r.error)
               ? "The campaign changed or this version already has an experiment. Reload its details."
               : "Create a ready audience snapshot and check the variant weights, active templates and declared goal.",
           },
-          r.error.code === "40001"
+          isDbConflict(r.error)
             ? 409
             : r.error.code.startsWith("22")
             ? 400
@@ -360,11 +361,11 @@ Deno.serve(async (req: Request) => {
       if (r.error) {
         return result(
           {
-            error: r.error.code === "40001"
+            error: isDbConflict(r.error)
               ? "This translation changed. Reload before saving."
               : "Translation rejected. Preserve the base template variables and check the content.",
           },
-          r.error.code === "40001" ? 409 : r.error.code === "22023" ? 400 : 503,
+          isDbConflict(r.error) ? 409 : r.error.code === "22023" ? 400 : 503,
         );
       }
       return result({ localization: r.data });
@@ -433,7 +434,7 @@ Deno.serve(async (req: Request) => {
         p_status: body.status ?? "active",
       });
       if (error) {
-        if (error.code === "40001") {
+        if (isDbConflict(error)) {
           return result(
             { error: "Segment changed. Reload before saving." },
             409,
@@ -550,7 +551,7 @@ Deno.serve(async (req: Request) => {
         p_expected_version: body.expected_version ?? null,
       });
       if (saved.error) {
-        if (saved.error.code === "40001") {
+        if (isDbConflict(saved.error)) {
           return result(
             { error: "Campaign changed. Reload before saving." },
             409,
@@ -651,7 +652,7 @@ Deno.serve(async (req: Request) => {
           Deno.env.get("SUPABASE_URL"),
         ).href,
       });
-      if (launch.error?.code === "40001") {
+      if (isDbConflict(launch.error)) {
         return result({
           error: "Refresh and approve the current campaign version.",
         }, 409);
@@ -671,7 +672,7 @@ Deno.serve(async (req: Request) => {
         p_version: body.expected_version,
         p_actor: actor.isServiceRole ? null : actor.userId,
       });
-      if (error?.code === "40001") {
+      if (isDbConflict(error)) {
         return result(
           { error: "Campaign changed. Reload before cancelling." },
           409,
@@ -690,7 +691,7 @@ Deno.serve(async (req: Request) => {
         p_action: body.decision,
         p_actor: actor.isServiceRole ? null : actor.userId,
       });
-      if (error?.code === "40001") {
+      if (isDbConflict(error)) {
         return result(
           { error: "Campaign changed. Reload before reviewing." },
           409,
@@ -715,7 +716,7 @@ Deno.serve(async (req: Request) => {
         p_version: body.expected_version,
         p_actor: actor.isServiceRole ? null : actor.userId,
       });
-      if (error?.code === "40001") {
+      if (isDbConflict(error)) {
         return result({
           error: "Campaign changed. Reload before collecting an audience.",
         }, 409);

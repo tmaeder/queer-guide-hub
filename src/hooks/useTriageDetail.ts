@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { DECISION_TIMEOUT_MS, useAssertReviewOpen, withTimeout } from '@/hooks/useReviewStatus';
 import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
@@ -121,13 +122,19 @@ export function useStagingData(item: TriageItem) {
 
 export function useUpdateStagingReviewFields(item: TriageItem) {
   const queryClient = useQueryClient();
+  const assertOpen = useAssertReviewOpen();
   return useMutation({
     mutationFn: async (changes: Record<string, unknown>) => {
       if (item.queue_type !== 'staging')
         throw new Error('Only staging items can be corrected here.');
-      const { data, error } = await untypedRpc<Record<string, unknown>>(
-        'update_staging_review_fields',
-        { p_item_id: item.id, p_changes: changes },
+      await assertOpen(item);
+      const { data, error } = await withTimeout(
+        untypedRpc<Record<string, unknown>>('update_staging_review_fields', {
+          p_item_id: item.id,
+          p_changes: changes,
+        }),
+        DECISION_TIMEOUT_MS,
+        'The server did not answer. Reload the case before saving again.',
       );
       if (error) throw error;
       return data;

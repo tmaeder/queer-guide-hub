@@ -2,16 +2,18 @@
 // Evidence ladder, run per product in trust order (design §2, revised 2026-06-10):
 //   tier 1  merchant truth (free)  classifyMerchantType() over the merchant's own
 //                                  product_type/category label from
-//                                  marketplace_listing_sources.raw. Auto-applies (0.95),
-//                                  including content-rating DOWNGRADES (ground truth +
-//                                  the German+English keyword backstop in the rating fn).
+//                                  marketplace_listing_sources.raw. A label naming a
+//                                  milder category is proposed for review, as a CATEGORY.
 //   tier 2  text extract (free)    classifyDepartment() over title/desc where tier 1 has
-//                                  no signal — but a rating DOWNGRADE is review-gated.
+//                                  no signal. Never proposes a lower content rating.
 //                                  Attribute mining (material/occasion/vibe) + per-item
 //                                  relevance re-score run for every product.
 //   tier 3  llm (gated)            extractMarketplaceTagsFromText, circuit-broken,
 //                                  daily-capped, vocab-constrained. Attributes auto-apply
-//                                  >=0.8; department DOWNGRADES always review-gated.
+//                                  >=0.8. Never proposes a lower content rating.
+//
+// Category and content rating are corrected separately: a changed subcategory alone never
+// lowers content_rating (DB trigger), and staff set the level in content_rating_override.
 //
 // Writing `subcategory` recomputes the generated subcategory_slug + content_rating +
 // department columns. One UPDATE per product fires the search trigger — the batch cap
@@ -213,14 +215,13 @@ Deno.serve(async (req: Request) => {
         : null)
       if (candidate && candidate.slug !== currentSlug) {
         const candidateRank = await sqlRank(candidate.display)
-        const action = candidateRank === null ? 'skip' : subcategoryAction(currentRank, candidateRank, hasLabel)
+        const action = candidateRank === null ? 'skip' : subcategoryAction(currentRank, candidateRank, hasLabel, !!tier1)
         if (action === 'gate') {
-          // ANY rating downgrade is review-gated, even merchant-truth: a generic label
-          // ("Kleid") on a fetish item (latex dress) would under-gate it to SFW —
-          // wrong-SFW is the harmful direction. Upgrades/same-rank auto-apply.
+          // Merchant evidence only (see subcategoryAction). Approving it changes the
+          // category; the database keeps the content rating.
           gatedProposals.push({
-            value: { subcategory: candidate.display, from_rating: l.content_rating, to_rank: candidateRank, rationale: `${tier1 ? 'merchant-type' : 'text'} reclassification lowers content rating` },
-            cite: [], confidence: candidate.confidence, model: tier1 ? 'merchant' : 'extract',
+            value: { subcategory: candidate.display, keeps_rating: l.content_rating, rationale: 'merchant product type names another category; the content rating stays' },
+            cite: [], confidence: candidate.confidence, model: 'merchant',
           })
         } else if (action === 'apply') {
           nextSubcategory = candidate.display
@@ -270,12 +271,7 @@ Deno.serve(async (req: Request) => {
           if (thinDept && !nextSubcategory && ai.department && ai.department !== currentSlug) {
             const aiRank = await sqlRank(DISPLAY[ai.department])
             const aiAction = aiRank === null ? 'skip' : subcategoryAction(currentRank, aiRank, hasLabel)
-            if (aiAction === 'gate') {
-              gatedProposals.push({
-                value: { subcategory: DISPLAY[ai.department], from_rating: l.content_rating, to_rank: aiRank, rationale: 'llm reclassification lowers content rating' },
-                cite: ai.citations ?? [], confidence: ai.confidence ?? 0.5, model: 'llm',
-              })
-            } else if (aiAction === 'apply' && (ai.confidence ?? 0) >= AUTO_APPLY_CONFIDENCE) {
+            if (aiAction === 'apply' && (ai.confidence ?? 0) >= AUTO_APPLY_CONFIDENCE) {
               nextSubcategory = DISPLAY[ai.department]
               raiseTo = aiRank ?? 0
               deptSource = 'llm'
@@ -312,13 +308,11 @@ Deno.serve(async (req: Request) => {
           if (!aErr) attrsAdded += assignments.length
         }
 
-        // Review-gate rating downgrades, skip-if-open. Nothing here deletes: a proposal
+        // Queue category proposals, skip-if-open. Nothing here deletes: a proposal
         // leaves this queue only by being approved or rejected.
         //
         // If our evidence changed while a row is open, the OPEN row wins until someone
-        // acts on it. That is the safe direction for this particular gate — the proposal
-        // is always a content-rating DOWNGRADE, so leaving it pending keeps the listing at
-        // its current, stricter rating rather than re-opening the question.
+        // acts on it.
         for (const g of gatedProposals) {
           // `rejected` is the treadmill stop: this exact proposal was already refused,
           // and nothing about the listing changed, so re-offering it just burns another
