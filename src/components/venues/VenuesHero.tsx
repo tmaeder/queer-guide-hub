@@ -11,6 +11,7 @@ import { isVenueHeroEligible, venueHeroPhoto } from './venuesHeroPool';
 import { VENUES_HERO_META_NAME, VENUES_HERO_SIZES, VENUES_HERO_WIDTHS } from './venuesHeroImage';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import type { Database } from '@/integrations/supabase/types';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 
@@ -136,10 +137,8 @@ function HeroSlide({ venue }: { venue: Venue }) {
   const category = useVenueCategoryLabel(venue.category);
   const photo = venueHeroPhoto(venue);
   const name = localizedField(venue.name, venue.name_i18n as I18nMap, i18n.language);
-  const description = localizedField(
-    venue.description,
-    venue.description_i18n as I18nMap,
-    i18n.language,
+  const description = descriptionSummary(
+    localizedField(venue.description, venue.description_i18n as I18nMap, i18n.language),
   ).split(/(?<=[.!?])\s+/)[0];
   const place = [category, venue.city || venue.country].filter(Boolean).join(' · ');
 

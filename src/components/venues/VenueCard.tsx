@@ -20,6 +20,7 @@ import { useVenueCategoryLabel } from '@/lib/venueCategories';
 import { StationBadge } from '@/components/ui/StationBadge';
 import { localizedField, type I18nMap } from '@/lib/localizeContent';
 import { isOpenNow } from '@/utils/openingHours';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 
@@ -173,10 +174,12 @@ function VenueCardImpl({
                 )}
               </p>
               {(() => {
-                const blurb = localizedField(
-                  venue.description,
-                  venue.description_i18n as I18nMap,
-                  i18n.language,
+                const blurb = descriptionSummary(
+                  localizedField(
+                    venue.description,
+                    venue.description_i18n as I18nMap,
+                    i18n.language,
+                  ),
                 )
                   .split(/(?<=[.!?])\s+/)[0]
                   ?.trim();

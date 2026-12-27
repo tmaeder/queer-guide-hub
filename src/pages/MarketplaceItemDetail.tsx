@@ -50,6 +50,7 @@ import {
   listingOfferKind,
 } from '@/lib/marketplaceListingKind';
 import { VariantOptionsList } from '@/components/marketplace/VariantOptionsList';
+import { descriptionContent, descriptionSummary } from '@/lib/descriptionText';
 
 interface ListingBundle {
   listing: MarketplaceListing;
@@ -130,7 +131,7 @@ export default function MarketplaceItemDetail() {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: listing.title,
-        description: listing.description ?? undefined,
+        description: descriptionSummary(listing.description) || undefined,
         image: listing.images && listing.images.length > 0 ? listing.images : undefined,
         sku: listing.id,
         // Curated name here too — this is what Google indexes as the brand.
@@ -170,7 +171,9 @@ export default function MarketplaceItemDetail() {
     status: isLoading ? 'loading' : !listing ? 'notFound' : 'ready',
     notFoundTitle: t('pages.marketplaceDetail.notFound', 'No listing here.'),
     title: listing?.title,
-    description: listing?.description?.slice(0, 160),
+    description: listing
+      ? descriptionSummary(listing.description).slice(0, 160) || undefined
+      : undefined,
     ogTitle: listing?.title,
     ogImage: listing?.images?.[0],
     canonicalPath: listing?.slug ? `/marketplace/${listing.slug}` : undefined,
@@ -277,12 +280,12 @@ export default function MarketplaceItemDetail() {
   // an ellipsis, or `cleanExcerpt` reshaping the text — the body prints the full
   // description and the lead stays empty; otherwise a phone reader met the
   // first 240 characters twice.
-  const leadCandidate = boundArticleBody(cleanExcerpt(listing.description ?? ''), 240).text;
+  // Formatted HTML has no plain opening to continue from, so it has no lead.
+  const about = descriptionContent(listing.description);
+  const aboutText = about.kind === 'text' ? about.text : '';
+  const leadCandidate = boundArticleBody(cleanExcerpt(aboutText), 240).text;
   const opening =
-    listing.description &&
-    descriptionRemainder(listing.description, leadCandidate) === listing.description.trim()
-      ? ''
-      : leadCandidate;
+    aboutText && descriptionRemainder(aboutText, leadCandidate) === aboutText ? '' : leadCandidate;
   // DetailMasthead takes a scalar `title` prop, so localization happens here
   // where the row is still in scope. Gallery alt text uses the same string.
   const displayTitle = localizedField(listing.title, listing.title_i18n as I18nMap, i18n.language);

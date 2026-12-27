@@ -4,7 +4,8 @@ import { writeToStaging, skippedResponse } from '../_shared/source-adapter.ts'
 import { extractMerchantDomain, normalizeCurrency } from '../_shared/marketplace-pipeline-utils.ts'
 import { extractContent } from '../_shared/extract-client.ts'
 import { splitAuthor } from '../_shared/book-title.ts'
-import { allowedSitemap, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema, type Selectors } from './crawl-support.ts'
+import { allowedSitemap, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readBookFacts, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema, READER_VERSION, type ProductSheet, type Selectors } from './crawl-support.ts'
+import { READERS, str, type Extracted, type ProductRead } from './page-readers.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { trimTrailingSlashes } from '../_shared/trim-trailing-slashes.ts'
 
@@ -85,18 +86,6 @@ interface CrawlConfig {
   crawl_cursor?: { index?: number; total?: number; wraps?: number }
 }
 
-/** One product, already read out of a page by a strategy reader. */
-interface ProductRead {
-  name: string
-  description: string
-  images: string[]
-  price: number | null
-  currency: string | null
-  inStock: boolean | null
-  sku: string | null
-  author: string | null
-}
-
 // ── sitemap ────────────────────────────────────────────────────────────────────
 
 function locs(xml: string, requireProductImages = false): string[] {
@@ -173,113 +162,6 @@ function entityKey(url: string, cfg: CrawlConfig): string | null {
 
 // ── readers ────────────────────────────────────────────────────────────────────
 
-/** Case-insensitive property read. Wix emits non-standard capitalised schema.org keys
- *  ("Offers", "Availability"), so an exact-key lookup silently loses the price. */
-function ci(obj: Record<string, unknown> | undefined, ...names: string[]): unknown {
-  if (!obj) return undefined
-  const map = new Map(Object.keys(obj).map(k => [k.toLowerCase(), k]))
-  for (const n of names) {
-    const k = map.get(n.toLowerCase())
-    if (k !== undefined && obj[k] !== undefined && obj[k] !== null) return obj[k]
-  }
-  return undefined
-}
-
-function asObj(v: unknown): Record<string, unknown> | undefined {
-  if (Array.isArray(v)) return asObj(v[0])
-  return v && typeof v === 'object' ? v as Record<string, unknown> : undefined
-}
-
-function str(v: unknown): string | null {
-  if (typeof v === 'string') return v.trim() || null
-  if (typeof v === 'number') return String(v)
-  return null
-}
-
-function num(v: unknown): number | null {
-  const s = typeof v === 'number' ? String(v) : typeof v === 'string' ? v : ''
-  // Strip currency symbols/spaces but keep the decimal separator.
-  const cleaned = s.replace(/[^\d.,-]/g, '').replace(/,(\d{2})$/, '.$1').replace(/,/g, '')
-  const n = Number(cleaned)
-  return Number.isFinite(n) && n > 0 ? n : null
-}
-
-/** Absolutise protocol-relative and root-relative image URLs — queerbooks serves
- *  `//queerbooks.b-cdn.net/...`, which is not a fetchable URL for the image mirror. */
-function absUrl(raw: unknown, pageUrl: string): string | null {
-  const s = str(raw)
-  if (!s) return null
-  try { return new URL(s, pageUrl).toString() } catch { return null }
-}
-
-function imagesFrom(v: unknown, pageUrl: string): string[] {
-  const arr = Array.isArray(v) ? v : [v]
-  const out: string[] = []
-  for (const x of arr) {
-    const u = typeof x === 'object' && x
-      ? absUrl(ci(x as Record<string, unknown>, 'contentUrl', 'url'), pageUrl)
-      : absUrl(x, pageUrl)
-    if (u && !out.includes(u)) out.push(u)
-  }
-  return out
-}
-
-function availabilityToStock(v: unknown): boolean | null {
-  const s = str(v)
-  if (!s) return null
-  if (/InStock|in_stock|\bavailable\b/i.test(s)) return true
-  if (/OutOfStock|SoldOut|Discontinued|PreOrder|BackOrder/i.test(s)) return false
-  return null
-}
-
-type Extracted = { jsonLd?: Array<Record<string, unknown>>; microdata?: Record<string, unknown>; meta: { title?: string; description?: string; image?: string } }
-
-function readJsonLd(ex: Extracted, pageUrl: string): ProductRead | null {
-  const prod = (ex.jsonLd ?? []).find(o => {
-    const t = o['@type']
-    const types = Array.isArray(t) ? t : [t]
-    return types.some(x => typeof x === 'string' && /product/i.test(x))
-  })
-  if (!prod) return null
-  const offer = asObj(ci(prod, 'offers'))
-  return {
-    name: str(ci(prod, 'name')) ?? str(ex.meta.title) ?? '',
-    description: str(ci(prod, 'description')) ?? str(ex.meta.description) ?? '',
-    images: imagesFrom(ci(prod, 'image'), pageUrl).length
-      ? imagesFrom(ci(prod, 'image'), pageUrl)
-      : imagesFrom(ex.meta.image, pageUrl),
-    price: num(ci(offer, 'price', 'lowPrice')),
-    currency: str(ci(offer, 'priceCurrency')),
-    inStock: availabilityToStock(ci(offer, 'availability')),
-    sku: str(ci(prod, 'sku', 'isbn', 'gtin13')),
-    author: str(ci(asObj(ci(prod, 'author', 'brand')), 'name')) ?? str(ci(prod, 'author', 'brand')),
-  }
-}
-
-function readMicrodata(ex: Extracted, pageUrl: string): ProductRead | null {
-  const md = ex.microdata
-  if (!md) return null
-  const offer = asObj(ci(md, 'offers'))
-  // nopCommerce ships no itemprop="name" — the title exists only in <title>/og:title.
-  const name = str(ci(md, 'name')) ?? str(ex.meta.title) ?? ''
-  const imgs = imagesFrom(ci(md, 'image'), pageUrl)
-  return {
-    name,
-    description: str(ci(md, 'description')) ?? str(ex.meta.description) ?? '',
-    images: imgs.length ? imgs : imagesFrom(ex.meta.image, pageUrl),
-    price: num(ci(offer, 'price')),
-    currency: str(ci(offer, 'priceCurrency')),
-    inStock: availabilityToStock(ci(offer, 'availability')),
-    sku: str(ci(md, 'sku', 'isbn', 'gtin13')),
-    author: null,
-  }
-}
-
-const READERS: Record<string, (ex: Extracted, pageUrl: string) => ProductRead | null> = {
-  jsonld: readJsonLd,
-  microdata: readMicrodata,
-}
-
 // ── main ───────────────────────────────────────────────────────────────────────
 
 Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
@@ -340,10 +222,11 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
       for (let i = 0; i < keyed.length; i += IN_FILTER_CHUNK) {
         const chunk = keyed.slice(i, i + IN_FILTER_CHUNK)
         const { data: rows } = await supabase.from('ingestion_staging')
-          .select('source_entity_id, updated_at, created_at')
+          .select('source_entity_id, updated_at, created_at, reader_version:raw_data->>reader_version')
           .eq('source_name', sourceSlug)
           .in('source_entity_id', chunk.map(c => `${sourceSlug}:${c.key}`))
-        for (const r of (rows ?? []) as Array<{ source_entity_id: string; updated_at: string | null; created_at: string | null }>) {
+        for (const r of (rows ?? []) as Array<{ source_entity_id: string; updated_at: string | null; created_at: string | null; reader_version: string | null }>) {
+          if (cfg.strategy === 'microdata' && Number(r.reader_version ?? 1) < READER_VERSION) continue
           const seenAt = r.updated_at ?? r.created_at
           if (seenAt && seenAt > cutoff) fresh.add(r.source_entity_id)
         }
@@ -435,10 +318,12 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
         items.push({
           sourceId: `${sourceSlug}:${key}`,
           data: {
-            url, isbn: read.sku, name: title, author: author ?? read.author,
+            url, sku: read.sku, isbn: read.isbn, name: title, author: author ?? read.author,
             description: read.description, images: read.images.map(image => readCrawlImageUrl(image, cfg.image_url_mode)),
             price: read.price, currency: read.currency ?? cfg.currency ?? null,
             availability: read.inStock, strategy: cfg.strategy,
+            ...(cfg.strategy === 'microdata' ? { reader_version: READER_VERSION } : {}),
+            ...(read.sheet ? { sheet: read.sheet } : {}),
             // Tier 1 of the post-commit tag engine reads
             // marketplace_listing_sources.raw->>product_type. 'Book' resolves there at
             // 0.95, which stops Tier 2's \bring\b / \bgag\b rules from retyping a novel.
@@ -463,6 +348,8 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
         const d = raw.data as Record<string, unknown>
         const url = String(d.url)
         const author = str(d.author)
+        const sheet = d.sheet as ProductSheet | undefined
+        const book = readBookFacts(sheet)
         const brand = readCrawlMakerBrand(cfg.brand_name, author, cfg.vendor_aliases)
         return {
           entityType: 'marketplace', sourceId: raw.sourceId, sourceName: sourceSlug,
@@ -485,10 +372,16 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
             brand, brand_name: brand,
             business_name: businessName,
             in_stock: d.availability as boolean | null,
-            sku: d.isbn as string | null,
+            sku: d.sku as string | null,
             handle: raw.sourceId,
             isbn: d.isbn as string | null,
             author,
+            // commit_marketplace_staging_* fills the listing's empty book columns
+            // from these three.
+            ...book,
+            ...(sheet?.editor ? { editor: sheet.editor } : {}),
+            ...(sheet?.director ? { director: sheet.director } : {}),
+            ...(d.reader_version ? { reader_version: d.reader_version } : {}),
             ...(cfg.lang ? { lang: cfg.lang } : {}),
           },
         }

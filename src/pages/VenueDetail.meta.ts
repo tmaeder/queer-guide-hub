@@ -2,6 +2,7 @@ import type { VenueWithRelations } from './VenueDetail.parts';
 import type { AddressParts } from '@/lib/addressParts';
 import { buildProfileUrl, normalizeHandle, socialSameAs } from '@/lib/social/registry';
 import { spotPath } from '@/lib/spotsUrl';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 const MAX_DESC = 155;
 const PLACE_CATEGORIES = new Set(['park', 'beach', 'monument', 'landmark', 'museum']);
@@ -23,7 +24,7 @@ export function buildVenueMeta(venue: VenueWithRelations): VenueMeta {
   const fallbackDesc = `Queer-friendly ${category}${cityName ? ` in ${cityName}` : ''}${
     countryName ? `, ${countryName}` : ''
   }.`;
-  const description = truncate(venue.description?.trim() || fallbackDesc, MAX_DESC);
+  const description = truncate(descriptionSummary(venue.description) || fallbackDesc, MAX_DESC);
   const ogImage = venue.images?.[0] ?? '/images/og-image.png';
   const canonicalPath = spotPath('place', venue.slug ?? venue.id);
 
@@ -93,7 +94,8 @@ export function buildVenueJsonLd(
     name: venue.name,
     url,
   };
-  if (venue.description) ld.description = venue.description;
+  const about = descriptionSummary(venue.description);
+  if (about) ld.description = about;
   if (venue.images?.length) ld.image = venue.images;
   if (Object.keys(address).length > 1) ld.address = address;
   if (typeof venue.latitude === 'number' && typeof venue.longitude === 'number') {

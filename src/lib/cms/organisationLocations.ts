@@ -26,3 +26,49 @@ export function validateOrganisationLocations(value: unknown, original: unknown)
   }
   return null;
 }
+
+const isBlank = (value: unknown) =>
+  value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length);
+
+/** Rewritten by the database on purpose, so an unchanged value proves nothing. */
+const NORMALISED = new Set([
+  ...[
+    'country',
+    'state',
+    'city',
+    'address',
+    'postal_code',
+    'phone',
+    'website',
+    'email',
+    'instagram',
+  ],
+]);
+
+/**
+ * The first location edit the server did not store, as "Location 1: Closed on",
+ * or null.
+ */
+export function unsavedLocationEdit(
+  submitted: unknown,
+  original: unknown,
+  stored: unknown,
+): string | null {
+  const rows = (value: unknown) =>
+    Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+  for (const [index, row] of rows(submitted).entries()) {
+    const before = rows(original).find((item) => item.id && item.id === row.id);
+    const after = rows(stored).find((item) => item.id && item.id === row.id);
+    if (!before || !after) continue;
+    for (const field of venueContentType.fields) {
+      if (field.readOnly || field.virtual) continue;
+      const [was, wanted, now] = [before, row, after].map((item) => item[field.name]);
+      if (JSON.stringify(was) === JSON.stringify(wanted)) continue;
+      if (isBlank(was) && isBlank(wanted)) continue;
+      const lost = isBlank(wanted) ? !isBlank(now) : isBlank(now);
+      const ignored = !NORMALISED.has(field.name) && JSON.stringify(now) === JSON.stringify(was);
+      if (lost || ignored) return `Location ${index + 1}: ${field.label}`;
+    }
+  }
+  return null;
+}

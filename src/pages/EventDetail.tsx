@@ -20,7 +20,7 @@ import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
-import { eventMeetDates, hasPendingEventTime } from '@/lib/event-time';
+import { eventMeetDates, hasPendingEventTime, isDateProjected } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
@@ -166,35 +166,40 @@ export default function EventDetail() {
     canonicalPath: event ? `/events/${event.slug}` : undefined,
     ogImage: eventOgImage || undefined,
     ogType: 'event',
-    jsonLd: event
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'Event',
-          name: event.title,
-          startDate: hasPendingEventTime(event) ? event.start_date.slice(0, 10) : event.start_date,
-          endDate: hasPendingEventTime(event)
-            ? event.end_date?.slice(0, 10)
-            : (event.end_date ?? undefined),
-          eventStatus: 'https://schema.org/EventScheduled',
-          location: event.venues
-            ? {
-                '@type': 'Place',
-                name: event.venues.name,
-                address: [event.venues.address, event.venues.city, event.venues.country]
-                  .filter(Boolean)
-                  .join(', '),
-              }
-            : cityForMeta
-              ? { '@type': 'Place', name: cityForMeta }
+    // schema.org needs an exact startDate; a projected event only has a month.
+    // The edge (eventDetail in functions/_lib/detail.ts) leaves it out too.
+    jsonLd:
+      event && !isDateProjected(event)
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'Event',
+            name: event.title,
+            startDate: hasPendingEventTime(event)
+              ? event.start_date.slice(0, 10)
+              : event.start_date,
+            endDate: hasPendingEventTime(event)
+              ? event.end_date?.slice(0, 10)
+              : (event.end_date ?? undefined),
+            eventStatus: 'https://schema.org/EventScheduled',
+            location: event.venues
+              ? {
+                  '@type': 'Place',
+                  name: event.venues.name,
+                  address: [event.venues.address, event.venues.city, event.venues.country]
+                    .filter(Boolean)
+                    .join(', '),
+                }
+              : cityForMeta
+                ? { '@type': 'Place', name: cityForMeta }
+                : undefined,
+            image: eventOgImage || undefined,
+            description: event.description ?? undefined,
+            sameAs: socialSameAs(event.social_links).length
+              ? socialSameAs(event.social_links)
               : undefined,
-          image: eventOgImage || undefined,
-          description: event.description ?? undefined,
-          sameAs: socialSameAs(event.social_links).length
-            ? socialSameAs(event.social_links)
-            : undefined,
-          ...programmeLd(event.id, programme?.umbrella, programmeChildren),
-        }
-      : undefined,
+            ...programmeLd(event.id, programme?.umbrella, programmeChildren),
+          }
+        : undefined,
   });
 
   // Re-sync the RSVP from fetched data whenever the event or user changes,

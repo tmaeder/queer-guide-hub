@@ -64,9 +64,7 @@ export const brandFields: FieldConfig[] = [
   {
     name: 'ownership_tags',
     label: 'Ownership Tags',
-    // text over a text[] column. readOnly keeps it out of the form but NOT out
-    // of the validation schema (only hidden+readOnly is skipped), so a brand
-    // carrying ownership tags failed to save. Still not editable here.
+    // text[] column. Set by the review queue, not editable here.
     type: 'tags',
     group: 'settings',
     readOnly: true,

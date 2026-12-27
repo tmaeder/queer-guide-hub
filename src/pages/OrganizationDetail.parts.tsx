@@ -27,6 +27,8 @@ import {
 } from '@/hooks/useOrganization';
 import { MachineTranslatedText } from '@/components/content/MachineTranslatedText';
 import { contentLocaleKey } from '@/lib/localizeContent';
+import { DescriptionText } from '@/components/content/DescriptionText';
+import { descriptionToText } from '@/lib/descriptionText';
 
 /**
  * The first sentence of a description, for the masthead lead. The About
@@ -42,7 +44,7 @@ export function firstSentence(text: string | null | undefined): string | null {
 
 /** Masthead lead: the editorial hook, else the description's first sentence. */
 export function orgLeadText(org: Pick<Organization, 'editorial_hook' | 'description'>) {
-  return org.editorial_hook?.trim() || firstSentence(org.description);
+  return org.editorial_hook?.trim() || firstSentence(descriptionToText(org.description));
 }
 
 /** About text, or null when it would only repeat the lead. */
@@ -52,7 +54,7 @@ export function orgAboutText(
   if (org.editorial_long?.trim()) return org.editorial_long;
   const description = org.description?.trim();
   if (!description) return null;
-  return description === orgLeadText(org) ? null : description;
+  return descriptionToText(description) === orgLeadText(org) ? null : description;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -324,7 +326,7 @@ export function OrgAbout({ org }: { org: Organization }) {
   if (!about) return null;
   const render = (text: string) => (
     // No heading of its own: the `SingleSection` around it renders "About".
-    <p className="max-w-reading whitespace-pre-line text-body-lg leading-relaxed">{text}</p>
+    <DescriptionText text={text} className="max-w-reading text-body-lg leading-relaxed" />
   );
   if (!translatable) return render(about);
   return (

@@ -178,11 +178,11 @@ export function makerDiffersFromSeller(
 
 /**
  * A valid ISBN-13 the seller's own product URL carries (queerbooks.ch slugs end
- * `-isbn-9783863005092`). Checksum-validated, so a random 13-digit run is not
+ * `-isbn-9783863005092`, salzgeber.shop paths `-9783863005092.html`). Checksum-validated, so a random 13-digit run is not
  * published as an ISBN.
  */
 export function isbnFromUrl(url: string | null | undefined): string | null {
-  const m = url?.match(/isbn[-_:]?(97[89]\d{10})(?!\d)/i);
+  const m = url?.match(/(?:isbn[-_:]?|[-/](?=\d{13}(?:\.html?)?(?:[?#]|$)))(97[89]\d{10})(?!\d)/i);
   if (!m) return null;
   const d = m[1].split('').map(Number);
   const sum = d.slice(0, 12).reduce((s, n, i) => s + n * (i % 2 ? 3 : 1), 0);
