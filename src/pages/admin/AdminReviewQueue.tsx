@@ -49,12 +49,14 @@ import {
   useReviewCohortBulk,
   useReviewDecision,
   useReviewMachineActivity,
+  useRemoveClosedReview,
   useSelectedReviewItem,
   DEFAULT_REVIEW_SCOPE,
   type ReviewDecision,
   type ReviewFilters,
   type ReviewItem,
 } from '@/hooks/useAdminReview';
+import { ReviewClosedError, reviewClosedMessage, useReviewStatus } from '@/hooks/useReviewStatus';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNewsReviewList } from '@/hooks/useNewsStagingSummaries';
@@ -130,6 +132,9 @@ function StandardReviewQueue() {
   const detailRef = useRef<HTMLDivElement>(null);
   const decisionInFlight = useRef(false);
   const mutation = useReviewDecision();
+  const removeClosed = useRemoveClosedReview();
+  // Cases that left the page here, so the watcher does not report them a second time.
+  const leftCases = useRef(new Set<string>());
   const cohortBulk = useReviewCohortBulk();
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
   const [cohort, setCohort] = useState<ReviewItem[]>([]);
@@ -245,6 +250,41 @@ function StandardReviewQueue() {
     ],
   );
   const skip = () => navigateItem(1);
+  const nextAfter = useCallback(
+    (item: ReviewItem) => {
+      const index = items.findIndex((row) => reviewKey(row) === reviewKey(item));
+      return index < 0 && item.queue_type === 'review-group'
+        ? undefined
+        : (items[index + 1] ?? items[index - 1]);
+    },
+    [items],
+  );
+  // The open case was decided elsewhere: take it off the list and go on with the next one.
+  const leaveClosed = useCallback(
+    (item: ReviewItem, message: string) => {
+      const key = reviewKey(item);
+      if (leftCases.current.has(key)) return;
+      leftCases.current.add(key);
+      const next = nextAfter(item);
+      toast.info(`${message} ${item.title}`);
+      void removeClosed(item);
+      setInlineEditing(false);
+      changeParams({ selected: next ? reviewKey(next) : null }, false);
+      void query.refetch();
+    },
+    [nextAfter, removeClosed, changeParams, query],
+  );
+  const watched = useReviewStatus(
+    selected,
+    view === 'review' && !mutation.isPending && !cohortBulk.isPending,
+  );
+  const closedElsewhere =
+    !!selected && !mutation.isPending && !cohortBulk.isPending && watched.data?.open === false;
+  const closedMessage = reviewClosedMessage(watched.data?.decided_by);
+  useEffect(() => {
+    // Unsaved text stays on screen; the notice above the case offers the next one.
+    if (closedElsewhere && !inlineEditing) leaveClosed(selected, closedMessage);
+  }, [closedElsewhere, inlineEditing, leaveClosed, selected, closedMessage]);
   const decide = useCallback(
     (decision: ReviewDecision) => {
       if (
@@ -255,25 +295,29 @@ function StandardReviewQueue() {
       )
         return;
       decisionInFlight.current = true;
-      const index = items.findIndex((item) => reviewKey(item) === reviewKey(decision.item));
-      const next =
-        index < 0 && decision.item.queue_type === 'review-group'
-          ? undefined
-          : (items[index + 1] ?? items[index - 1]);
+      const next = nextAfter(decision.item);
       mutation.mutate(decision, {
         onSuccess: (batchId) => {
+          if (
+            (decision.item.meta?.review_case as { family?: string } | undefined)?.family !==
+            'artwork'
+          )
+            leftCases.current.add(reviewKey(decision.item));
           toast.success(`Decision saved: ${decision.item.title}`);
           setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
           setLastOutcome(batchId ?? null);
           changeParams({ selected: next ? reviewKey(next) : null }, false);
         },
-        onError: (err) => toast.error(err.message),
+        onError: (err) => {
+          if (err instanceof ReviewClosedError) leaveClosed(decision.item, err.message);
+          else toast.error(err.message);
+        },
         onSettled: () => {
           decisionInFlight.current = false;
         },
       });
     },
-    [mutation, cohortBulk.isPending, inlineEditing, items, changeParams],
+    [mutation, cohortBulk.isPending, inlineEditing, nextAfter, leaveClosed, changeParams],
   );
   const legacyAction = useCallback(
     (action: TriageAction) => {
@@ -313,6 +357,7 @@ function StandardReviewQueue() {
       { item: lastActed, action: 'reopen' },
       {
         onSuccess: () => {
+          leftCases.current.delete(reviewKey(lastActed));
           toast.success('Decision undone');
           setLastActed(null);
         },
@@ -406,7 +451,7 @@ function StandardReviewQueue() {
   const total = query.data?.total ?? 0;
   const firstVisible = items.length ? Math.min((filters.page - 1) * 50 + 1, total) : 0;
   const lastVisible = items.length ? Math.min(firstVisible + items.length - 1, total) : 0;
-  const error = mutation.error?.message;
+  const error = mutation.error instanceof ReviewClosedError ? undefined : mutation.error?.message;
   useEffect(() => {
     if (query.data && filters.page > pages)
       changeParams({ page: String(pages), selected: null }, false);
@@ -814,6 +859,17 @@ function StandardReviewQueue() {
                           busy={busy}
                           onBack={mobile ? () => choose() : undefined}
                         />
+                        {closedElsewhere && (
+                          <div
+                            role="alert"
+                            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2 text-sm md:px-6"
+                          >
+                            <p>{closedMessage} Your unsaved changes can no longer be saved here.</p>
+                            <Button size="sm" onClick={() => leaveClosed(selected, closedMessage)}>
+                              Next case
+                            </Button>
+                          </div>
+                        )}
                         <ReviewOutcomeOption
                           key={`outcome:${reviewKey(selected)}`}
                           item={selected}

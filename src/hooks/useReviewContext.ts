@@ -1,3 +1,9 @@
+import {
+  DECISION_TIMEOUT_MS,
+  useAssertReviewOpen,
+  withTimeout,
+  type ReviewRef,
+} from '@/hooks/useReviewStatus';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedFrom } from '@/integrations/supabase/untyped';
@@ -188,8 +194,11 @@ export function useSaveReviewFields(
   id: string | null | undefined,
   expectedUpdatedAt?: string,
   expectedValues?: Record<string, unknown>,
+  /** The case this edit belongs to; it must still be open. */
+  review?: ReviewRef,
 ) {
   const queryClient = useQueryClient();
+  const assertOpen = useAssertReviewOpen();
   return useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
       const allowed = reviewInlineFields(table);
@@ -201,6 +210,7 @@ export function useSaveReviewFields(
         if (field in patch && patch[field] && !Number.isFinite(Date.parse(String(patch[field]))))
           throw new Error('Enter a valid event date and time.');
       }
+      if (review) await assertOpen(review);
       const changedFields = Object.keys(patch);
       if (table === 'events') patch.updated_at = new Date().toISOString();
       let update = untypedFrom(table)
@@ -221,7 +231,11 @@ export function useSaveReviewFields(
                 );
         }
       }
-      const { data, error } = await update.select('id');
+      const { data, error } = await withTimeout(
+        update.select('id'),
+        DECISION_TIMEOUT_MS,
+        'The server did not answer. Reload the case before saving again.',
+      );
       if (error) throw new Error(error.message);
       // RLS filters an UPDATE silently: a role without write access matches 0 rows and gets no
       // error, which would read as saved while the record is unchanged.

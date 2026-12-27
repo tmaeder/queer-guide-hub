@@ -1,3 +1,4 @@
+import { isDbConflict } from "../_shared/db-conflict.ts";
 import {
   managementForm,
   verifyEmailChallenge,
@@ -282,7 +283,7 @@ Deno.serve(async (req: Request) => {
         p_end: body.quiet_end,
         p_version: body.version,
       });
-      if (saved.error?.code === "40001") {
+      if (isDbConflict(saved.error)) {
         return jsonResponse(
           { error: "Preferences changed. Reload and retry." },
           409,
