@@ -19,7 +19,7 @@ declare
   v_venue constant uuid := 'a7e780c7-dda9-40e6-bd39-796ba97038bf';
   v_tag   uuid;
 begin
-  perform set_config('app.actor', 'migration:99991798323807_book_and_xxx_trans_friendly_access_note', true);
+  perform set_config('app.actor', 'migration:99991798363263_book_and_xxx_trans_friendly_access_note', true);
 
   if not exists (select 1 from public.venues where id = v_venue and duplicate_of_id is null) then
     raise notice 'book-and-xxx: no live row, nothing to do';

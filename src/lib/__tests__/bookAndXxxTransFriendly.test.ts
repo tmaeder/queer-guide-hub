@@ -5,7 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 
 // Runs the migration against the repo's own venue tag triggers: an unreviewed tag
 // from a migration is dropped there, so the reviewed assignment has to carry it.
-const MIGRATION = '99991798323807_book_and_xxx_trans_friendly_access_note';
+const MIGRATION = '99991798363263_book_and_xxx_trans_friendly_access_note';
 const read = (name: string) =>
   readFileSync(resolve(__dirname, `../../../supabase/migrations/${name}.sql`), 'utf8');
 const sql = read(MIGRATION);
