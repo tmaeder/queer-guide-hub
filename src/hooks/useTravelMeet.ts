@@ -237,8 +237,8 @@ export function useTravelMeetSeed(context: TravelMeetContext) {
               },
             },
           });
-          start = dates.start;
-          end = dates.end;
+          // No dates from a projected event: a linked trip's own dates stand.
+          if (dates.start) ({ start, end } = dates);
           title = data.title;
         }
       }
