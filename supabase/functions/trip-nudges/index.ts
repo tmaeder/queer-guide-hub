@@ -105,6 +105,7 @@ async function eventOverlapNudges(admin: any, trip: TripRow): Promise<NudgeRow[]
     .from('events')
     .select('id, title, start_date, end_date, city_id, country_id, is_featured, status')
     .eq('status', 'active')
+    .eq('is_public', true)
     .lte('start_date', `${trip.end_date}T23:59:59Z`)
     .gte('end_date', `${trip.start_date}T00:00:00Z`)
     .limit(20);
