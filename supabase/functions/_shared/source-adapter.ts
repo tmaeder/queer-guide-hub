@@ -245,6 +245,33 @@ export async function markMarketplacePresent(
 }
 
 /**
+ * Source ids of news items already rejected with the same title and text
+ * (public.news_settled_rejections). Fails open: an unreadable answer skips nothing.
+ */
+export async function settledNewsRejections(
+  supabase: SupabaseClient,
+  sourceName: string,
+  rows: { source_entity_id: string; raw_data: Record<string, unknown> }[],
+): Promise<Set<string>> {
+  try {
+    const { data, error } = await supabase.rpc('news_settled_rejections', {
+      p_source_name: sourceName,
+      p_items: rows.map((r) => ({
+        id: r.source_entity_id,
+        title: r.raw_data.title ?? null,
+        content: r.raw_data.content ?? null,
+        excerpt: r.raw_data.excerpt ?? null,
+      })),
+    })
+    if (error) throw new Error(error.message)
+    return new Set(((data ?? []) as { source_entity_id: string }[]).map((r) => r.source_entity_id))
+  } catch (e) {
+    console.warn(`[source-adapter] news_settled_rejections failed for ${sourceName}: ${(e as Error).message}`)
+    return new Set()
+  }
+}
+
+/**
  * Write fetched items to ingestion_staging in batch.
  * Returns the number of rows inserted (or, in refresh mode, inserted + re-opened).
  *
@@ -271,7 +298,7 @@ export async function writeToStaging(
   supabase: SupabaseClient,
   adapter: SourceAdapter,
   rawItems: RawItem[],
-  config: AdapterConfig & { targetTable: string; entityType?: string; refresh?: boolean; sourceType?: string }
+  config: AdapterConfig & { targetTable: string; entityType?: string; refresh?: boolean; sourceType?: string; onSettledSkipped?: (n: number) => void }
 ): Promise<number> {
   if (rawItems.length === 0) return 0
 
@@ -279,7 +306,7 @@ export async function writeToStaging(
 
   // Deduplicate within the batch by sourceId to prevent duplicate staging rows
   const seen = new Set<string>()
-  const rows = rawItems.flatMap(raw => {
+  let rows = rawItems.flatMap(raw => {
     const sid = adapter.getSourceId(raw)
     if (seen.has(sid)) return []
     seen.add(sid)
@@ -310,6 +337,12 @@ export async function writeToStaging(
   })
 
   if (rows.length === 0) return 0
+  if (config.targetTable === 'news_articles') {
+    const settled = await settledNewsRejections(supabase, adapter.name, rows)
+    rows = rows.filter((r) => !settled.has(r.source_entity_id))
+    config.onSettledSkipped?.(settled.size)
+    if (rows.length === 0) return 0
+  }
   if (entityType === 'event') {
     flagSeriesAnomalies(adapter.name, rows.map((r) => r.normalized_data as NormalizedItem))
   }

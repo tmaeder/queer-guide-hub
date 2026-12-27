@@ -362,11 +362,18 @@ export async function loadAttributeTags(
  *  `subcategory` feeds the v4 taxonomy trigger, which reads the raw merchant label as
  *  evidence: rewriting it to a coarse department erased the fine category on 31% of a
  *  2,000-product sample (2026-12-25) while changing department on 0.2%. So the engine
- *  only writes it when that RAISES the content rating (adult gating reads it);
- *  a lowering stays a review proposal, and an equal rank is left alone. */
-export function subcategoryAction(currentRank: number, candidateRank: number, hasLabel = true): 'apply' | 'gate' | 'skip' {
-  if (candidateRank < currentRank) return 'gate'
+ *  only acts on a labelled product when that RAISES the content rating.
+ *
+ *  It never lowers a rating. The database keeps the rating when only the category
+ *  changes (marketplace_listings_content_rating), so an empty label can always be filled,
+ *  and a merchant's own product type that names a milder category is a proposal about the
+ *  CATEGORY. A text guess that would lower is dropped: "dress" in a title says nothing
+ *  about latex (29 such proposals on 2026-12-27). */
+export function subcategoryAction(
+  currentRank: number, candidateRank: number, hasLabel = true, merchantEvidence = false,
+): 'apply' | 'gate' | 'skip' {
   if (!hasLabel) return 'apply' // nothing to erase: fill the empty label
+  if (candidateRank < currentRank) return merchantEvidence ? 'gate' : 'skip'
   if (candidateRank > currentRank) return 'apply'
   return 'skip'
 }
