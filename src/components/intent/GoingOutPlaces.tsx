@@ -21,6 +21,7 @@ import { useNightlifeVenues, useMeetSpaces, type InterestFilters } from '@/hooks
 import { useOrganizationsList } from '@/hooks/useOrganization';
 import { useCityCentre } from '@/hooks/regionOverride';
 import type { LayerType } from '@/hooks/useExploreMapData';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 const VIEW_ICONS = { grid: LayoutGrid, list: List, map: MapIcon } as const;
 const VIEW_LABELS: Record<PlaceView, string> = { grid: 'Grid', list: 'List', map: 'Map' };
@@ -170,7 +171,7 @@ export function GoingOutPlaces({
             id: o.id,
             icon: 'info-point',
             name: o.name,
-            sub: o.editorial_hook ?? o.description,
+            sub: o.editorial_hook ?? descriptionSummary(o.description),
             href: `/organizations/${o.slug}`,
           }))}
         />

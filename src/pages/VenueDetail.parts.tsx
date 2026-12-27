@@ -53,6 +53,7 @@ import { useSharedMobilityValue } from '@/components/venues/SharedMobilityValue'
 import { freeTextAddressLines, hasStructuredAddress } from '@/lib/addressParts';
 import { useAddressFormatter } from '@/hooks/useAddressFormatter';
 import { venueAddressParts } from './VenueDetail.meta';
+import { DescriptionText } from '@/components/content/DescriptionText';
 
 type Venue = Database['public']['Tables']['venues']['Row'];
 export type VenueReview = Database['public']['Tables']['venue_reviews']['Row'] & {
@@ -927,9 +928,9 @@ export function VenueAbout({
           fieldOverride={{ type: 'textarea' }}
           as="div"
         >
-          <p className="max-w-reading whitespace-pre-wrap text-body-lg leading-relaxed">
-            <GlossaryLinkedText text={display} />
-          </p>
+          <DescriptionText text={display} className="max-w-reading text-body-lg leading-relaxed">
+            {(text) => <GlossaryLinkedText text={text} />}
+          </DescriptionText>
         </Editable>
       )}
     </MachineTranslatedText>

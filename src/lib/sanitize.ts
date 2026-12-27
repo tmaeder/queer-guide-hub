@@ -109,6 +109,34 @@ export function sanitizeUserContent(
   }) as string;
 }
 
+/**
+ * Descriptions of venues, organisations and listings. They come from the CMS
+ * editor or from a third-party feed: text formatting and web links only, no
+ * attributes that style, identify or run anything. The page owns h1 and h2.
+ */
+export function sanitizeDescription(html: string): string {
+  const body = DOMPurify.sanitize(html.replace(/<(\/?)h[12](?=[\s>])/gi, '<$1h3'), {
+    ALLOWED_TAGS: [
+      ...['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'a', 'ul', 'ol', 'li'],
+      ...['h3', 'h4', 'h5', 'h6', 'blockquote', 'hr'],
+    ],
+    ALLOWED_ATTR: ['href'],
+    ALLOW_DATA_ATTR: false,
+    ALLOW_ARIA_ATTR: false,
+    ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/(?!\/)|#)/i,
+    RETURN_DOM: true,
+  });
+  for (const link of body.querySelectorAll('a')) {
+    const href = link.getAttribute('href');
+    if (!href) link.replaceWith(...link.childNodes);
+    else if (/^https?:/i.test(href)) link.setAttribute('rel', 'nofollow noopener');
+  }
+  for (const p of body.querySelectorAll('p')) {
+    if (!p.textContent?.trim()) p.remove();
+  }
+  return body.innerHTML;
+}
+
 /** Search highlights: `<em>` and nothing else. */
 export const sanitizeHighlight = (html: string): string =>
   run(html, { ALLOWED_TAGS: ['em'], ALLOWED_ATTR: [] });
