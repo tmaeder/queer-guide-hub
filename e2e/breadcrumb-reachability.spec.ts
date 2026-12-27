@@ -24,7 +24,8 @@ import { test, expect, type Page } from '@playwright/test';
 /** Routes whose trail is long enough that a phone collapses it (> 3 crumbs). */
 const DEEP_ROUTES = [
   // Hotels / Country / City / Name — the trail that had two dead levels.
-  '/hotels/cozy-room-in-refurbished-apartment-with-high-design-and-private-823031',
+  // Use a real hotel: private guest rooms are never public, so one would 404.
+  '/hotels/hotel-ritual-maspalomas-243907',
   // Glossary / Parent / Sub-category / Term — the other one.
   '/tags/transgender',
   // Venues / Country / City / Name — the trail that was already correct, so a
