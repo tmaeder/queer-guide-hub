@@ -20,6 +20,7 @@ import { useEntityTripStatus } from '@/hooks/useEntityTripStatus';
 import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
+import { descriptionSummary } from '@/lib/descriptionText';
 import { eventMeetDates, hasPendingEventTime, isDateProjected } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
@@ -160,8 +161,8 @@ export default function EventDetail() {
       ? localizedField(tourDeparture.title, tourDeparture.title_i18n, i18n.language)
       : (event?.title ?? undefined),
     description: event
-      ? (event.description?.slice(0, 160) ??
-        `Queer Guide event${cityForMeta ? ` in ${cityForMeta}` : ''}.`)
+      ? descriptionSummary(event.description).slice(0, 160) ||
+        `Queer Guide event${cityForMeta ? ` in ${cityForMeta}` : ''}.`
       : undefined,
     canonicalPath: event ? `/events/${event.slug}` : undefined,
     ogImage: eventOgImage || undefined,
@@ -193,7 +194,7 @@ export default function EventDetail() {
                 ? { '@type': 'Place', name: cityForMeta }
                 : undefined,
             image: eventOgImage || undefined,
-            description: event.description ?? undefined,
+            description: descriptionSummary(event.description) || undefined,
             sameAs: socialSameAs(event.social_links).length
               ? socialSameAs(event.social_links)
               : undefined,

@@ -36,6 +36,7 @@ import { cityOrCountryHeroUrl, destinationHeroPreload } from './heroPreload';
 import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/organizationMeta';
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { descriptionSummary } from '../../src/lib/descriptionText';
+import { isCityCentroid } from '../../src/lib/eventCoordinates';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
@@ -952,7 +953,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // status=not.in.(cancelled,unconfirmed) is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
@@ -989,7 +990,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const meta: RouteMeta = {
     title: truncate(`${title}${city ? ` in ${city}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description ||
+      descriptionSummary(description) ||
         `${title} — LGBTQ+ event${city ? ` in ${city}` : ''}${
           expectedMonth
             ? `, expected ${expectedMonth}`
@@ -1024,7 +1025,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: title,
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     startDate,
     endDate,
     eventStatus: eventStatusLd(stringField(row, 'liveness_status')),
@@ -1043,8 +1044,14 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
         postalCode: stringField(row, 'postal_code'),
         addressCountry: country,
       },
+      // The city's midpoint is not where the event is; the address stands alone.
       geo:
-        numField(row, 'latitude') !== undefined && numField(row, 'longitude') !== undefined
+        numField(row, 'latitude') !== undefined &&
+        numField(row, 'longitude') !== undefined &&
+        !isCityCentroid({
+          latitude: numField(row, 'latitude'),
+          field_provenance: { latitude: row.coordinate_provenance },
+        })
           ? {
               '@type': 'GeoCoordinates',
               latitude: numField(row, 'latitude'),
@@ -1544,7 +1551,9 @@ async function personalityDetail(
   const meta: RouteMeta = {
     title: truncate(`${name}${profession ? ` — ${profession}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description || bio || `${name} — notable LGBTQ+ figure on Queer Guide.`,
+      descriptionSummary(description) ||
+        descriptionSummary(bio) ||
+        `${name} — notable LGBTQ+ figure on Queer Guide.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
@@ -1578,7 +1587,7 @@ async function personalityDetail(
     '@context': 'https://schema.org',
     '@type': 'Person',
     name,
-    description: description || bio || undefined,
+    description: descriptionSummary(description) || descriptionSummary(bio) || undefined,
     jobTitle: profession,
     image,
     birthDate,
@@ -1783,7 +1792,7 @@ async function cityDetail(
     description: truncate(
       (!cityTranslation.text && editorialSummary && editorialSummary.length >= 80
         ? editorialSummary
-        : description) ||
+        : descriptionSummary(description)) ||
         `Queer venues, events, hotels and travel tips for ${label}. ${venues.length} venues, ${events.length} upcoming events on Queer Guide.`,
       MAX_DESC,
     ),
@@ -1875,7 +1884,7 @@ async function cityDetail(
     '@context': 'https://schema.org',
     '@type': 'Place',
     name,
-    description: description || `LGBTQ+ guide to ${label} on Queer Guide.`,
+    description: descriptionSummary(description) || `LGBTQ+ guide to ${label} on Queer Guide.`,
     url: `${SITE_ORIGIN}${pathname}`,
     image,
     geo:
@@ -1951,7 +1960,9 @@ async function countryDetail(
   const meta: RouteMeta = {
     title: truncate(`LGBTQ+ rights & travel — ${name}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      hook || description || `LGBTQ+ legal status, safety, venues and travel guide for ${name}.`,
+      hook ||
+        descriptionSummary(description) ||
+        `LGBTQ+ legal status, safety, venues and travel guide for ${name}.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
@@ -1980,7 +1991,7 @@ async function countryDetail(
     '@type': 'Country',
     name,
     identifier: stringField(row, 'code'),
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     image,
     url: `${SITE_ORIGIN}${pathname}`,
   };
@@ -2023,7 +2034,8 @@ async function hotelDetail(env: Env, slug: string, pathname: string): Promise<De
   const meta: RouteMeta = {
     title: truncate(`${name}${city ? ` — ${city}` : ''}${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description || `LGBTQ+ friendly hotel${city ? ` in ${city}` : ''} on Queer Guide.`,
+      descriptionSummary(description) ||
+        `LGBTQ+ friendly hotel${city ? ` in ${city}` : ''} on Queer Guide.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage((arrayField(row, 'images')?.[0] as string) ?? DEFAULT_OG_IMAGE),
@@ -2050,7 +2062,7 @@ async function hotelDetail(env: Env, slug: string, pathname: string): Promise<De
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     name,
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     url: `${SITE_ORIGIN}${pathname}`,
     address:
       stringField(row, 'address') || city
@@ -2120,7 +2132,8 @@ async function villageDetail(
   const meta: RouteMeta = {
     title: truncate(`${name} — Queer village${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description || `${name} — historic queer neighborhood and travel destination on Queer Guide.`,
+      descriptionSummary(description) ||
+        `${name} — historic queer neighborhood and travel destination on Queer Guide.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
@@ -2172,7 +2185,7 @@ async function villageDetail(
     '@context': 'https://schema.org',
     '@type': 'TouristDestination',
     name,
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     url: `${SITE_ORIGIN}${pathname}`,
     image,
     geo:
@@ -2519,7 +2532,8 @@ async function milestoneDetail(
   const meta: RouteMeta = {
     title: truncate(`${title} (${year}) — Queer History${TITLE_SUFFIX}`, MAX_TITLE),
     description: truncate(
-      description || `${title} (${year}) — a milestone of queer history on Queer Guide.`,
+      descriptionSummary(description) ||
+        `${title} (${year}) — a milestone of queer history on Queer Guide.`,
       MAX_DESC,
     ),
     ogImage: safeOgImage(image ?? DEFAULT_OG_IMAGE),
@@ -2555,7 +2569,7 @@ async function milestoneDetail(
     name: title,
     startDate: isoDate,
     endDate: dateEnd ?? undefined,
-    description: description || undefined,
+    description: descriptionSummary(description) || undefined,
     image,
     location: place
       ? {

@@ -4,6 +4,7 @@ import {
 } from '../../supabase/functions/_shared/event-occurrence-timing';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { isCityCentroid } from '@/lib/eventCoordinates';
 import { scheduleSentence, type EventSchedule } from '@/lib/eventScheduleSentence';
 import { formatPhoneHref } from '@/lib/formatPhone';
 import { useTranslation } from 'react-i18next';
@@ -1260,8 +1261,10 @@ interface WhereProps {
 
 export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: WhereProps) {
   const visitedLookup = useVisitedPlaceLookup();
-  const lat = event.latitude ?? event.venues?.latitude;
-  const lng = event.longitude ?? event.venues?.longitude;
+  // The city's midpoint is no position for a pin or for directions.
+  const own = isCityCentroid(event) ? null : event;
+  const lat = own?.latitude ?? event.venues?.latitude;
+  const lng = own?.longitude ?? event.venues?.longitude;
   const { t, i18n } = useTranslation();
   const address = event.venues?.address?.trim() || event.address?.trim() || null;
   const embark = cruiseEmbarkationPort(sailing);
@@ -1273,14 +1276,23 @@ export function EventWhere({ event, venueRef, onOrganizerClick, sailing }: Where
     (hasNamedVenue || Boolean(address)) &&
     typeof lat === 'number' &&
     typeof lng === 'number';
+  // Without a position: the street address, or the venue's name when the row
+  // only had the city's midpoint. City and country are added unless already in it.
+  const place = address ?? (own ? null : (event.venues?.name ?? venueText));
   const destination = embark?.city
     ? [embark.city.name, embark.country?.name].filter(Boolean).join(', ')
     : hasMap
       ? `${lat},${lng}`
-      : address
-        ? [address, event.cities?.name || event.city, event.countries?.name || event.country]
-            .filter(Boolean)
-            .join(', ')
+      : place
+        ? [event.cities?.name || event.city, event.countries?.name || event.country]
+            .filter((part): part is string => Boolean(part))
+            .reduce(
+              (line, part) =>
+                line.toLocaleLowerCase().includes(part.toLocaleLowerCase())
+                  ? line
+                  : `${line}, ${part}`,
+              place,
+            )
         : null;
   // The port's own wall-clock date and time, as the itinerary prints them:
   // port_date is a plain date, so it is formatted in UTC to stay on that day.
