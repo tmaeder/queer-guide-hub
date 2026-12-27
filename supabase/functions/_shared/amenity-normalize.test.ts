@@ -18,6 +18,7 @@ const vocab = buildVocab([
   { slug: 'clothing-optional', kind: 'queer', category_scope: ['sauna'] },
   { slug: 'lgbtq-owned', kind: 'queer', category_scope: ['all'] },
   { slug: 'queer-friendly', kind: 'queer', category_scope: ['all'] },
+  { slug: 'trans-friendly', kind: 'queer', category_scope: ['all'] },
 ])
 
 Deno.test('slugify normalizes punctuation/case', () => {
@@ -50,6 +51,12 @@ Deno.test('classifyTerm: queer markers', () => {
   // bare-handle forms map to queer-friendly (kept in sync with normalize_venue_tags SQL vocab)
   for (const h of ['lgbtq', 'lgbt', 'lgbtqia', 'queer', 'gay']) {
     assertEquals(classifyTerm(h, vocab), { kind: 'queer', slug: 'queer-friendly' }, `expected ${h} -> queer-friendly`)
+  }
+})
+
+Deno.test('classifyTerm: the Google Maps trans safe-space attribute is trans-friendly', () => {
+  for (const label of ['Sicherer Ort für Transgender', 'Transgender safespace', 'Transgender safe space']) {
+    assertEquals(classifyTerm(label, vocab), { kind: 'queer', slug: 'trans-friendly' })
   }
 })
 
