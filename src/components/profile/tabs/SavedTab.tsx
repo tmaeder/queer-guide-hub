@@ -35,6 +35,7 @@ import { SavedToTripCard } from '@/components/trips/SavedToTripCard';
 import { useCalendarFeed } from '@/hooks/useCalendarFeed';
 import { PageLoadingState } from '@/components/layout/PageLoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 interface FavoriteItem {
   id: string;
@@ -126,7 +127,7 @@ export function SavedTab() {
             id: venue.id,
             slug: venue.slug,
             title: venue.name || '',
-            description: venue.description,
+            description: descriptionSummary(venue.description as string | null),
             image_url: venue.image_url,
             location: venue.location,
             rating: venue.rating,
@@ -151,7 +152,7 @@ export function SavedTab() {
             id: listing.id,
             slug: listing.slug,
             title: listing.title || '',
-            description: listing.description,
+            description: descriptionSummary(listing.description as string | null),
             image_url: listing.images?.[0],
             location: listing.location,
             price: listing.price,

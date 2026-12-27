@@ -11,7 +11,10 @@ import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { getContentType } from '@/config/contentTypeRegistry';
-import { validateOrganisationLocations } from '@/lib/cms/organisationLocations';
+import {
+  unsavedLocationEdit,
+  validateOrganisationLocations,
+} from '@/lib/cms/organisationLocations';
 import { validateAgainstRegistry } from '@/lib/cms/zodFromFields';
 import type { EditorState, CMSContentMetadata, FieldGroup } from '@/types/cms';
 
@@ -461,6 +464,7 @@ export function useCMSEditor({
       // blocked-domain URLs). Warn the user instead of pretending the save
       // wrote what they typed.
       const droppedFields: string[] = [];
+      let droppedLocationField: string | null = null;
       if (serverRow) {
         const websiteTransferred = ['website', 'website_url'].some((field) => {
           const value = saveData[field];
@@ -487,6 +491,16 @@ export function useCMSEditor({
           if (wasNonEmpty && isNullOnServer) {
             droppedFields.push(key);
           }
+        }
+        // Locations are written by a column allowlist on the server. An edit it
+        // does not know must not be reported as saved.
+        if (config.editorRpc && dirtyFieldsRef.current.has('_locations')) {
+          droppedLocationField = unsavedLocationEdit(
+            state.data._locations,
+            state.originalData._locations,
+            serverRow._locations,
+          );
+          if (droppedLocationField) droppedFields.push('_locations');
         }
       }
 
@@ -549,7 +563,10 @@ export function useCMSEditor({
       const dropErrors: Record<string, string> = {};
       if (droppedFields.length > 0) {
         for (const f of droppedFields) {
-          dropErrors[f] = 'Value was rejected by the server (e.g. blocked URL) and not saved';
+          dropErrors[f] =
+            f === '_locations' && droppedLocationField
+              ? `${droppedLocationField} was not saved.`
+              : 'Value was rejected by the server (e.g. blocked URL) and not saved';
         }
         dropErrors._save = `These fields were not saved: ${droppedFields.join(', ')}`;
       }

@@ -176,6 +176,67 @@ describe('transactional organisation editor', () => {
     expect(rpc.mock.calls.at(-1)?.[1].p_data).not.toHaveProperty('_locations');
   });
 
+  describe('location edits survive a save and a reload', () => {
+    const branch = {
+      id: 'branch-1',
+      name: 'Example club',
+      address: 'Example Street 26',
+      city: 'Berlin',
+      country: 'DE',
+      category: 'club',
+      closure_status: 'open',
+      updated_at: identity.updated_at,
+    };
+    const edit = {
+      street: 'Example Street',
+      house_number: '26',
+      closure_status: 'permanently_closed',
+      closed_on: '2025-11-01',
+      closed_on_precision: 'day',
+      closure_source: 'https://example.org/closed',
+    };
+    /** A server that stores only the columns it knows, like cms_organisation_patch(). */
+    const serverKnowing = (columns: string[]) => {
+      let stored: Record<string, unknown> = branch;
+      rpc.mockImplementation(async (_name, args) => {
+        const sent = args.p_locations?.[0] ?? {};
+        for (const key of columns) if (key in sent) stored = { ...stored, [key]: sent[key] };
+        return { data: { ...identity, roles: ['venue'], _locations: [stored] }, error: null };
+      });
+    };
+    const open = async () => {
+      const { result } = renderHook(() =>
+        useCMSEditor({ contentType: 'organizations', itemId: 'org-1' }),
+      );
+      await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+      return result;
+    };
+
+    it('stores address parts and a closure, and shows them again after a reload', async () => {
+      serverKnowing(Object.keys(edit));
+      const result = await open();
+      act(() => result.current.setField('_locations', [{ ...branch, ...edit }]));
+      await act(async () => {
+        expect(await result.current.save()).toBe(true);
+      });
+      const reloaded = await open();
+      expect(reloaded.current.state.data._locations).toEqual([{ ...branch, ...edit }]);
+    });
+
+    it.each(['house_number', 'closure_status', 'closed_on'])(
+      'reports %s as not saved when the server drops it',
+      async (dropped) => {
+        serverKnowing(Object.keys(edit).filter((key) => key !== dropped));
+        const result = await open();
+        act(() => result.current.setField('_locations', [{ ...branch, ...edit }]));
+        await act(async () => {
+          expect(await result.current.save()).toBe(false);
+        });
+        expect(result.current.state.errors._locations).toMatch(/^Location 1: .+ was not saved\.$/);
+      },
+    );
+  });
+
   it('refreshes workflow timestamps without discarding pending identity edits', async () => {
     rpc.mockResolvedValueOnce({ data: identity, error: null });
     const { result } = renderHook(() =>

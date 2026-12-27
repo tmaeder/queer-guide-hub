@@ -45,6 +45,8 @@ import {
   sameLabel,
   sellerNameOf,
 } from '@/lib/marketplaceListingKind';
+import { DescriptionText } from '@/components/content/DescriptionText';
+import { descriptionContent } from '@/lib/descriptionText';
 
 // Lazy: keeps the recharts chunk off the item-detail load (chart renders null for <2 price points)
 const MarketplacePriceHistory = lazy(() =>
@@ -389,7 +391,10 @@ export function ProductFacts({
   const maker = makerDiffersFromSeller(listing.brand, seller)
     ? displayBrandOf(listing, curatedName)
     : null;
-  const isbn = listing.department === 'books_art' ? isbnFromUrl(listing.website) : null;
+  const isbn =
+    listing.department === 'books_art'
+      ? (isbnFromUrl(listing.website) ?? isbnFromUrl(listing.external_url))
+      : null;
   const dept =
     listing.department && listing.department !== 'other'
       ? departmentLabel(listing.department)
@@ -604,15 +609,14 @@ export function MarketplaceContent({
   const provenance = sourceProvenanceLine(listing);
   // The masthead lead shows the description's opening. When that WAS the whole
   // description, this section repeated it word for word.
-  const rest = listing.description ? descriptionRemainder(listing.description, opening) : null;
-  const paragraphs = (rest ?? '')
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  // Formatted HTML is never split: it is shown whole and has no lead.
+  const content = descriptionContent(listing.description);
+  const body =
+    content.kind === 'html' ? listing.description : descriptionRemainder(content.text, opening);
 
   return (
     <>
-      {listing.description && paragraphs.length > 0 && (
+      {listing.description && body && (
         <SingleSection
           variant="product"
           id="listing-details"
@@ -629,13 +633,7 @@ export function MarketplaceContent({
             fieldOverride={{ type: 'textarea' }}
             as="div"
           >
-            <div className="flex max-w-reading flex-col gap-4 text-body-lg leading-relaxed">
-              {paragraphs.map((p, i) => (
-                <p key={i} className="whitespace-pre-wrap">
-                  {p}
-                </p>
-              ))}
-            </div>
+            <DescriptionText text={body} className="max-w-reading text-body-lg leading-relaxed" />
           </Editable>
         </SingleSection>
       )}

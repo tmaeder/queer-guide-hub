@@ -1,4 +1,5 @@
 import { cleanTitle } from '../utils/htmlDecode';
+import { descriptionSummary } from './descriptionText';
 import { withSiteNameMax } from './siteTitle';
 import { socialSameAs } from './social/registry';
 
@@ -48,7 +49,7 @@ function webUrl(raw: string | null | undefined): string | null {
 
 /** @param path canonical path of the page, e.g. /organizations/act-up */
 export function organizationMeta(org: OrganizationMetaSource, path: string) {
-  const text = cleanTitle(org.editorial_long || org.description || '');
+  const text = descriptionSummary(org.editorial_long || org.description);
   const website = webUrl(org.website);
   // `url` is this page. The organisation's own site is a sameAs, so the block
   // names one URL whoever renders it.
