@@ -92,4 +92,39 @@ describe('EventDetail', () => {
     const last = useMeta.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(last?.title).toBe('Event not found');
   });
+
+  describe('structured data and Meet link', () => {
+    const event = {
+      id: 'e1',
+      slug: 'pride-march',
+      title: 'Market Days',
+      event_type: 'festival',
+      status: 'active',
+      start_date: '2099-08-06T00:00:00Z',
+      end_date: '2099-08-08T00:00:00Z',
+      timezone: 'America/Chicago',
+      city_id: 'c1',
+      city: 'Chicago',
+      country: 'US',
+    };
+    const lastMeta = () => useMeta.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+
+    it('publishes no exact day for a projected date', async () => {
+      state.event = { ...event, date_status: 'projected' };
+      const { container } = renderPage();
+      await waitFor(() => expect(lastMeta()?.title).toBe('Market Days'));
+      expect(lastMeta().jsonLd).toBeUndefined();
+      expect(JSON.stringify(lastMeta())).not.toContain('2099-08-0');
+      for (const link of container.querySelectorAll('a[href*="/meet"]')) {
+        expect(link.getAttribute('href')).not.toMatch(/2099|start=|end=/);
+      }
+    });
+
+    it('keeps the dates of a confirmed event', async () => {
+      state.event = { ...event, date_status: 'confirmed' };
+      renderPage();
+      await waitFor(() => expect(lastMeta()?.title).toBe('Market Days'));
+      expect(lastMeta().jsonLd).toMatchObject({ '@type': 'Event', startDate: event.start_date });
+    });
+  });
 });

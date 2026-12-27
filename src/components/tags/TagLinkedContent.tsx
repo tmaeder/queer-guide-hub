@@ -40,6 +40,7 @@ import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { formatCount, previewCount } from '@/lib/previewCount';
 import { detailHref, type EntityRef } from '@/lib/searchRoutes';
 import { categoryBySlug, categoryPath } from '@/lib/competitionCategories';
+import { descriptionSummary } from '@/lib/descriptionText';
 
 /** Preview size per section; the full set is one search link away. */
 const PREVIEW = 6;
@@ -242,7 +243,7 @@ export function TagLinkedContent({
                 key={org.id}
                 type="organization"
                 name={org.name}
-                description={org.description}
+                description={descriptionSummary(org.description)}
                 href={org.slug ? `/organizations/${org.slug}` : undefined}
               />
             ))}

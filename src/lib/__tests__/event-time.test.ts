@@ -230,15 +230,27 @@ describe('event Meet calendar bounds', () => {
     expect(eventMeetDates({ start_date, end_date, timezone })).toEqual({ start, end });
   });
 
-  it('does not shift pending or projected calendar dates', () => {
+  it('does not shift pending calendar dates', () => {
     const event = { start_date: '2027-03-04T17:00:00Z', timezone: 'Pacific/Auckland' };
     const recorded = { start: '2027-03-04', end: '2027-03-04' };
-    expect(eventMeetDates({ ...event, date_status: 'projected' })).toEqual(recorded);
     expect(
       eventMeetDates({
         ...event,
         field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
       }),
     ).toEqual(recorded);
+  });
+
+  it('prefills no dates for a projected event', () => {
+    const event = {
+      start_date: '2027-08-06T00:00:00Z',
+      end_date: '2027-08-08T00:00:00Z',
+      timezone: 'America/Chicago',
+    };
+    expect(eventMeetDates({ ...event, date_status: 'projected' })).toEqual({ start: '', end: '' });
+    expect(eventMeetDates({ ...event, date_status: 'confirmed' })).toEqual({
+      start: '2027-08-06',
+      end: '2027-08-08',
+    });
   });
 });
