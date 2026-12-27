@@ -186,7 +186,10 @@ export function contentPatch(ev: GapEvent, ai: Record<string, unknown>): GapPatc
       if (values.length) patch[field] = values
     }
   }
-  if (!text(ev.age_restriction) && /^(all-ages|\d{1,2}\+)$/.test(text(ai.age_restriction))) patch.age_restriction = text(ai.age_restriction)
+  // A wording other than a plain limit is a condition ("21+ after 10 pm"). The events
+  // trigger keeps it in admission_rules; an event whose rules already name an age is left alone.
+  const age = text(ai.age_restriction)
+  if (!text(ev.age_restriction) && !/\b\d{1,2}\s*\+|under|accompan/i.test(text(ev.admission_rules)) && age && age.length <= 300) patch.age_restriction = age
   if (confidence >= 0.9) {
     if (!text(ev.venue_name) && text(ai.extracted_venue_name)) patch.venue_name = text(ai.extracted_venue_name)
     if (!text(ev.address) && text(ai.extracted_address)) patch.address = text(ai.extracted_address)
@@ -218,6 +221,9 @@ export function supportedContentPatch(ev: GapEvent, ai: Record<string, unknown>,
     const quote = normalize(text(quotes[key]))
     if (quote.length < (field === 'description' ? 40 : 8) || !page.includes(quote)) delete patch[field]
   }
+  // Only a plain limit may differ from the page's wording; anything else is shown as quoted.
+  const age = text(patch.age_restriction)
+  if (age && !/^(all-ages|\d{1,2}\+)$/.test(age) && !page.includes(normalize(age))) delete patch.age_restriction
   return patch
 }
 
