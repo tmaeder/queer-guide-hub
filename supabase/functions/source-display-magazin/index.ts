@@ -4,6 +4,7 @@ import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_
 import { writeToStaging } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { displayFeedItems, fetchDisplayFeed } from './feed.ts'
+import { placeKey, swissEvidence, venueKeys, type KnownSwiss } from './place.ts'
 
 // ============================================================
 // Source: display-magazin.ch — Swiss LGBTQ+ lifestyle magazine agenda
@@ -93,6 +94,34 @@ function resolveCountry(country?: unknown): string | null {
   return null
 }
 
+/** Set per run by loadKnownSwiss; empty means only the row's own facts count. */
+let knownSwiss: KnownSwiss = { cities: new Set(), venues: new Set() }
+
+/** The Swiss cities and venues we hold among the names this batch uses. A
+ *  failed read costs links, never a wrong country. */
+async function loadKnownSwiss(supabase: ReturnType<typeof getServiceClient>, items: RawItem[]): Promise<KnownSwiss> {
+  const known: KnownSwiss = { cities: new Set(), venues: new Set() }
+  const places = items.map((i) => i.data.venue as Record<string, unknown> | null).filter(Boolean) as Record<string, unknown>[]
+  const names = (key: string) => [...new Set(places.map((p) => stripTags(p[key])).filter(Boolean))]
+  const { data: ch } = await supabase.from('countries').select('id').eq('code', 'CH').maybeSingle()
+  if (!ch) return known
+  const cities = [...new Set([...names('city'), ...places.map((p) => cityFromAddress(p.address).city).filter(Boolean) as string[]])]
+  const live = () => supabase.from('cities').select('name,name_local').eq('country_id', ch.id).is('duplicate_of_id', null)
+  const [byName, byLocal, byAlias, venues] = await Promise.all([
+    live().in('name', cities),
+    live().in('name_local', cities),
+    supabase.from('city_aliases').select('alias,cities!inner(country_id)').in('alias', cities).eq('cities.country_id', ch.id),
+    supabase.from('venues').select('name,city,address').eq('country_id', ch.id).is('duplicate_of_id', null).in('name', names('venue')),
+  ])
+  for (const c of [...(byName.data ?? []), ...(byLocal.data ?? [])]) {
+    known.cities.add(placeKey(c.name)); known.cities.add(placeKey(c.name_local))
+  }
+  for (const a of byAlias.data ?? []) known.cities.add(placeKey(a.alias))
+  known.cities.delete('')
+  for (const v of venues.data ?? []) for (const key of venueKeys(v.name, v.city, v.address)) known.venues.add(key)
+  return known
+}
+
 /**
  * A city that is only digits is a postal code in the wrong field.
  *
@@ -167,6 +196,13 @@ export const eventAdapter: SourceAdapter = {
     const fromAddr = cityFromAddress(v?.address)
     const rawCity = cityOrPostal(v ? stripTags(v.city) : null)
     const city = rawCity.city || fromAddr.city
+    const postal = fromAddr.postal ?? rawCity.postal
+    const published = v ? resolveCountry(v.country) : null
+    const evidence = v && !published && !stripTags(v.country)
+      ? swissEvidence({
+        city, postal, venue: stripTags(v.venue), address: stripTags(v.address), links: [e.website, e.tickets, v.website],
+      }, knownSwiss)
+      : null
     const cats = (e.categories as { slug?: string }[]) ?? []
     const image = (e.image as { url?: string } | null)?.url ?? null
     const start = toIso(e.start_date, e.timezone)
@@ -194,9 +230,9 @@ export const eventAdapter: SourceAdapter = {
       location: {
         address: v ? stripTags(v.address) || undefined : undefined,
         city: city ?? undefined,
-        postal_code: (fromAddr.postal ?? rawCity.postal) ?? undefined,
+        postal_code: postal ?? undefined,
         state: v ? stripTags(v.stateprovince ?? v.province) || undefined : undefined,
-        country: (v ? resolveCountry(v.country) : null) ?? undefined,
+        country: published ?? (evidence ? 'CH' : undefined),
         timezone: (e.timezone as string) || 'Europe/Zurich',
       },
       images: image ? [image] : [],
@@ -209,6 +245,7 @@ export const eventAdapter: SourceAdapter = {
         source_feed: e.source_feed,
         ...(invalidEnd ? { source_date_issue: { code: 'publisher_end_before_start', published_end: e.end_date } } : {}),
         source_session: e.source_session,
+        ...(evidence ? { country_evidence: evidence } : {}),
         all_day: e.all_day,
         cost: e.cost === '' ? null : e.cost ?? null,
         categories: cats.map((c) => c.slug),
@@ -286,6 +323,7 @@ Deno.serve(withErrorReporting('source-display-magazin', async (req) => {
 
     const rawEvents = await eventAdapter.fetch(config)
     const rawVenues = venuesFromEvents(rawEvents)
+    knownSwiss = await loadKnownSwiss(supabase, rawEvents)
 
     if (config.dryRun) {
       return jsonResponse({ success: true, items: rawEvents.length, venues: rawVenues.length, dry_run: true }, 200, req)
