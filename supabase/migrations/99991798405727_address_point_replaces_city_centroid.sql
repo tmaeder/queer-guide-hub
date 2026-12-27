@@ -73,6 +73,9 @@ begin
    'fingerprint',public.entity_location_fingerprint(after_row),'row',after_row);
 end $function$;
 
+revoke all on function public.apply_entity_location(text, uuid, text, jsonb, text) from public, anon, authenticated;
+grant execute on function public.apply_entity_location(text, uuid, text, jsonb, text) to service_role;
+
 do $verify$
 begin
   if not public.event_has_city_centroid('{"latitude":25.7617,"longitude":-80.1918,"field_provenance":{"latitude":{"value":25.7617,"source":"derived:city_centroid"},"longitude":{"value":-80.1918,"source":"derived:city_centroid"}}}') then
