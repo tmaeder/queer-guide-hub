@@ -13,6 +13,8 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { useSOS } from '@/hooks/useSOS';
+import { SOS_SETTINGS_PATH, useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { SosContactToggle } from '@/components/safety/SosContactToggle';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
@@ -136,7 +138,29 @@ export function FriendsPanel() {
   const friendIds = user
     ? friends.map((f) => (f.user_id === user.id ? f.target_user_id : f.user_id))
     : [];
-  const { sendSOS, canSend, loading: sosLoading, cooldownSeconds, friendCount } = useSOS(friendIds);
+  const { audience, contactIds } = useSosContacts();
+  const promptSosContact = useSosFriendPrompt();
+  // Until the choice is known the button stays usable: the server picks the
+  // recipients, so a failed load must not block an SOS.
+  const sosRecipientIds =
+    audience === 'chosen' ? friendIds.filter((id) => contactIds.includes(id)) : friendIds;
+  const { sendSOS, canSend, loading: sosLoading, cooldownSeconds } = useSOS(sosRecipientIds);
+  // The per-person switches are off while everyone is alerted, so say so here.
+  const audienceLabel = !audience
+    ? ''
+    : `: ${
+        audience === 'all'
+          ? t('sos.contacts.audienceAll', {
+              total: friendIds.length,
+              defaultValue: 'All friends ({{total}})',
+            })
+          : t('sos.contacts.audienceChosen', {
+              total: sosRecipientIds.length,
+              defaultValue: 'Only chosen people ({{total}})',
+            })
+      }`;
+  const nobodyChosen =
+    audience === 'chosen' && friendIds.length > 0 && sosRecipientIds.length === 0;
 
   const profileIds = [
     ...new Set([
@@ -174,7 +198,16 @@ export function FriendsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {friendIds.length > 0 && (
+          <Button asChild variant={nobodyChosen ? 'default' : 'soft'} size="sm">
+            <LocalizedLink to={SOS_SETTINGS_PATH}>
+              {nobodyChosen
+                ? t('sos.contacts.choose', 'Choose contacts')
+                : `${t('sos.contacts.title', 'SOS contacts')}${audienceLabel}`}
+            </LocalizedLink>
+          </Button>
+        )}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
@@ -193,9 +226,29 @@ export function FriendsPanel() {
             <AlertDialogHeader>
               <AlertDialogTitle>{t('sos.confirmTitle')}</AlertDialogTitle>
               <AlertDialogDescription>
-                {t('sos.confirmBody', { count: friendCount })}
+                {audience === 'chosen'
+                  ? t('sos.contacts.confirmChosen', {
+                      names: sosRecipientIds
+                        .map(
+                          (id) =>
+                            profilesById.get(id)?.display_name || t('common.unknown', 'Unknown'),
+                        )
+                        .join(', '),
+                      defaultValue:
+                        'This alerts {{names}} right away. Your location is shared if available.',
+                    })
+                  : t('sos.confirmBody', { count: friendIds.length })}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <p className="text-sm">
+              {t(
+                'sos.notEmergency',
+                'SOS does not call the police or an ambulance. In immediate danger, call the emergency number first.',
+              )}{' '}
+              <LocalizedLink to="/sos" className="underline">
+                {t('sos.howItWorks', 'How SOS works')}
+              </LocalizedLink>
+            </p>
             <AlertDialogFooter>
               <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
               <AlertDialogAction
@@ -287,6 +340,7 @@ export function FriendsPanel() {
                               variant="soft"
                               size="sm"
                             />
+                            <SosContactToggle userId={friendId} name={profile?.display_name} />
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <Button variant="soft" size="sm" disabled={loading}>
@@ -371,7 +425,10 @@ export function FriendsPanel() {
                           <Button
                             variant="default"
                             size="sm"
-                            onClick={() => acceptFriendRequest(request.id)}
+                            onClick={async () => {
+                              const { error: failed } = await acceptFriendRequest(request.id);
+                              if (!failed) promptSosContact(request.user_id, 'accepted');
+                            }}
                             disabled={loading}
                           >
                             <div className="flex items-center gap-2">
@@ -421,6 +478,12 @@ export function FriendsPanel() {
                           <Badge variant="secondary">
                             {t('pages.friends.pendingBadge', 'Pending')}
                           </Badge>
+                          {audience === 'chosen' && (
+                            <SosContactToggle
+                              userId={request.target_user_id}
+                              name={profile?.display_name}
+                            />
+                          )}
                           <Button
                             variant="soft"
                             size="sm"

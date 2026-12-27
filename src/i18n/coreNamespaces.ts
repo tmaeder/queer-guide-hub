@@ -43,6 +43,9 @@ export const CORE_EN_KEYS = [
   'status',
   'theme',
   // Partial namespaces: only the keys startup modules render.
+  'sos.alert.needsHelp', // inbox alert title (header)
+  'sos.button', // breadcrumb
+  'sos.inbox', // inbox alerts (header)
   'trips.capture.unscheduled', // TripContextBar
   'trips.contextBar', // TripContextBar
   'trips.dialog.create.defaultTitle', // tripTitle

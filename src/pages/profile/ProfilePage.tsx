@@ -361,7 +361,10 @@ export default function ProfilePage() {
                   defaultValue: 'The rest of this profile is private.',
                 })}
           </p>
-          <UserRelationshipActions targetUserId={profile.user_id} />
+          <UserRelationshipActions
+            targetUserId={profile.user_id}
+            targetName={profile.display_name}
+          />
         </div>
       </PageContainer>
     );

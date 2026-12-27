@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { UserPlus, UserMinus, Shield, ShieldCheck, Check, X } from '@/components/icons';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
+import { useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { SosContactToggle } from '@/components/safety/SosContactToggle';
 import { useAuth } from '@/hooks/useAuth';
 import {
   DropdownMenu,
@@ -13,11 +15,13 @@ import {
 interface UserRelationshipActionsProps {
   targetUserId: string;
   compact?: boolean;
+  targetName?: string | null;
 }
 
 export function UserRelationshipActions({
   targetUserId,
   compact = false,
+  targetName,
 }: UserRelationshipActionsProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -30,6 +34,7 @@ export function UserRelationshipActions({
     getRelationshipStatus,
     loading,
   } = useUserRelationships();
+  const promptSosContact = useSosFriendPrompt();
 
   // Don't show actions for the current user
   if (!user || user.id === targetUserId) {
@@ -38,11 +43,19 @@ export function UserRelationshipActions({
 
   const relationshipStatus = getRelationshipStatus(targetUserId);
 
-  const handleAddFriend = () => addFriend(targetUserId);
+  const handleAddFriend = async () => {
+    // Someone who already asked is accepted instead of asked back.
+    const theyAsked = relationshipStatus?.direction === 'received';
+    const { error } = await addFriend(targetUserId);
+    if (!error) promptSosContact(targetUserId, theyAsked ? 'accepted' : 'requested');
+  };
   const handleBlock = () => blockUser(targetUserId);
   const handleRemove = () => removeRelationship(targetUserId);
-  const handleAccept = () =>
-    relationshipStatus?.relationship && acceptFriendRequest(relationshipStatus.relationship.id);
+  const handleAccept = async () => {
+    if (!relationshipStatus?.relationship) return;
+    const { error } = await acceptFriendRequest(relationshipStatus.relationship.id);
+    if (!error) promptSosContact(targetUserId, 'accepted');
+  };
   const handleReject = () =>
     relationshipStatus?.relationship && rejectFriendRequest(relationshipStatus.relationship.id);
 
@@ -128,24 +141,27 @@ export function UserRelationshipActions({
   // If users are friends
   if (relationshipStatus?.type === 'friend' && relationshipStatus.status === 'accepted') {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size={compact ? 'sm' : 'default'} disabled={loading}>
-            <UserMinus size={16} />
-            {t('profile.relationship.friends', { defaultValue: 'Friends' })}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onClick={handleRemove}>
-            <UserMinus size={16} className="mr-2" />
-            {t('profile.relationship.unfriend', { defaultValue: 'Unfriend' })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleBlock}>
-            <Shield size={16} className="mr-2" />
-            {t('profile.relationship.block', { defaultValue: 'Block' })}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex flex-wrap gap-2">
+        {!compact && <SosContactToggle userId={targetUserId} name={targetName} size="default" />}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size={compact ? 'sm' : 'default'} disabled={loading}>
+              <UserMinus size={16} />
+              {t('profile.relationship.friends', { defaultValue: 'Friends' })}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={handleRemove}>
+              <UserMinus size={16} className="mr-2" />
+              {t('profile.relationship.unfriend', { defaultValue: 'Unfriend' })}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleBlock}>
+              <Shield size={16} className="mr-2" />
+              {t('profile.relationship.block', { defaultValue: 'Block' })}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     );
   }
 

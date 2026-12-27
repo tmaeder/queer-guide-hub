@@ -26,6 +26,11 @@ vi.mock('@/hooks/useUserRelationships', () => ({
     loading: false,
   }),
 }));
+vi.mock('@/hooks/useSosContacts', () => ({
+  SOS_SETTINGS_PATH: '/settings/security?field=sos',
+  useSosContacts: () => ({ audience: undefined, contactIds: [], saving: false }),
+  useSosFriendPrompt: () => vi.fn(),
+}));
 vi.mock('@/hooks/usePageFetchers', () => ({ fetchProfilesByUserIds: vi.fn() }));
 vi.mock('@/hooks/useIntimateProfile', () => ({
   useMyIntimateProfile: () => ({ data: state.matches.length ? { id: 'p1' } : null }),

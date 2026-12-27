@@ -68,6 +68,9 @@ vi.mock('@/components/profile/settings/AlsoShared', () => ({
 vi.mock('@/components/profile/settings/DatingStatus', () => ({
   DatingStatus: () => <p>Dating status</p>,
 }));
+vi.mock('@/components/profile/settings/SosContactsSettings', () => ({
+  SosContactsSettings: () => null,
+}));
 vi.mock('@/components/profile/settings/WhereSignedIn', () => ({
   WhereSignedIn: () => <div>Where you're signed in</div>,
 }));
