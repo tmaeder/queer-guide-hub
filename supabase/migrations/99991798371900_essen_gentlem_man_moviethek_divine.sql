@@ -8,6 +8,9 @@
 --   link that stayed behind on a merged duplicate. Google shows only holiday
 --   hours for Thursday and Friday (New Year), so those keep the 18-4 we had;
 --   rausgegangen.de lists the same. Sunday closes at midnight, not 23:45.
+--   Tag trans-friendly: the listing ticks "Sicherer Ort für Transgender", which
+--   the site owner decided on 2026-12-27 always means that tag. Stored as a
+--   reviewed assignment, otherwise entity_tags_before_write() only queues it.
 -- Man Moviethek (c3486c27): Monday is closed; our text read as open. Category
 --   shop -> bar: Google files it as a gay bar and our description calls it a
 --   cruise bar. Not `cruising`, which would hide the page from signed-out
@@ -15,8 +18,11 @@
 --   is removed: the site owner confirmed on 2026-12-27 that there is none. The
 --   removal is also stored as a rejected suggestion, which
 --   entity_tags_before_write() reads, so an importer cannot add it back.
--- DIVINE Bar (202c4ecd): amenities karaoke and drag-shows. No hours: the
---   screenshot only shows that it opens Wednesday at 15:00.
+-- DIVINE Bar (202c4ecd): amenities karaoke and drag-shows, and hours as text.
+--   Google gives Wednesday and Saturday 15-1 and Sunday to Tuesday closed, but
+--   only holiday hours for Thursday and Friday; queer-guide.de lists Wednesday
+--   to Saturday from 15:00. No weekly slots, because leaving out Thursday and
+--   Friday would show the bar as closed on both days.
 --
 -- Accessibility claims go to the review queue, never straight onto the row.
 -- Not added: Rage Against Racism (Duisburg), an anti-racist metal festival
@@ -31,6 +37,7 @@ declare
   v_divine  constant uuid := '202c4ecd-a418-40e7-bf92-9c8947f96420';
   v_src     constant text := 'Google Maps listing, screenshot 2026-12-27';
   v_sauna   uuid;
+  v_trans   uuid;
 begin
   perform set_config('app.actor', 'migration:99991798371900_essen_gentlem_man_moviethek_divine', true);
 
@@ -62,6 +69,31 @@ begin
      and not (coalesce(amenities, '{}') @> array[
            'beer','cocktails','full-bar','food-service','happy-hour','live-music',
            'karaoke','dance-floor','wifi']);
+
+  select id into v_trans from public.unified_tags
+   where slug = 'trans-friendly' and status = 'active' and merged_into_id is null;
+  if v_trans is not null
+     and exists (select 1 from public.venues where id = v_gentlem and duplicate_of_id is null) then
+    update public.tag_suggestions set status = 'approved', reviewed_at = now()
+     where entity_id = v_gentlem and entity_type in ('venue', 'venues')
+       and tag_id = v_trans and status in ('pending', 'rejected');
+
+    insert into public.unified_tag_assignments
+      (tag_id, entity_id, entity_type, assignment_source, evidence, reviewed_at)
+    values (v_trans, v_gentlem, 'venues', 'manual',
+            jsonb_build_object('source', v_src,
+                               'excerpt', 'Publikum: Sicherer Ort für Transgender',
+                               'origin', 'owner-rule'),
+            now())
+    on conflict (tag_id, entity_id, entity_type) do update
+      set assignment_source = excluded.assignment_source,
+          evidence = excluded.evidence,
+          reviewed_at = excluded.reviewed_at
+      where unified_tag_assignments.reviewed_at is null;
+
+    update public.venues set tags = coalesce(tags, '{}') || array['trans-friendly']
+     where id = v_gentlem and not ('trans-friendly' = any(coalesce(tags, '{}')));
+  end if;
 
   -- Man Moviethek
   update public.venues
@@ -104,6 +136,13 @@ begin
    where id = v_man and duplicate_of_id is null and 'sauna' = any(tags);
 
   -- DIVINE Bar
+  update public.venues
+     set hours = jsonb_build_object(
+           'source', 'google_maps',
+           'display', 'Wed 15:00-01:00, Thu-Fri from 15:00, Sat 15:00-01:00, Sun-Tue closed',
+           'observed_at', '2026-12-27T11:59:00Z')
+   where id = v_divine and duplicate_of_id is null and hours is null;
+
   update public.venues
      set amenities = array(select distinct unnest(coalesce(amenities, '{}') || array[
            'karaoke','drag-shows']) order by 1)

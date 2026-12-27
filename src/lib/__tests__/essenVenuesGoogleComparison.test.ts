@@ -67,7 +67,7 @@ beforeEach(async () => {
         values (t, e, tag, s, 'pending', m) on conflict do nothing $q$;
     create table public.entity_review_queue (entity_type text, entity_id uuid, field text,
       proposed_value jsonb, citations jsonb, confidence numeric, model text, status text);
-    insert into public.unified_tags (slug) values ('sauna'), ('cruising'), ('queer-friendly');
+    insert into public.unified_tags (slug) values ('sauna'), ('trans-friendly'), ('cruising'), ('queer-friendly');
     insert into public.venues (id, name, category, hours, tags) values
       ('${GENTLEM}', 'Gentle M', 'bar', '{"source":"spartacus"}', '{queer-friendly}'),
       ('${MAN}', 'Man Moviethek', 'shop', '{"source":"spartacus"}', '{cruising,queer-friendly,sauna}'),
@@ -94,7 +94,10 @@ describe('Essen venues compared with Google Maps', () => {
     expect(isOpenNow(man.hours, at('2026-12-28T00:30:00'))).toBe(true);
     expect(isOpenNow(man.hours, at('2026-12-28T15:00:00'))).toBe(false);
     expect(isOpenNow(man.hours, at('2026-12-27T13:00:00'))).toBe(false);
-    expect((await venue(DIVINE)).hours).toBeNull();
+    // Thursday and Friday closing times are unknown, so the site must not claim open or closed.
+    const divine = await venue(DIVINE);
+    expect(divine.hours?.display).toContain('Sun-Tue closed');
+    expect(isOpenNow(divine.hours, at('2027-01-07T20:00:00'))).toBeNull();
   });
 
   it('queues accessibility claims and changes nothing on a re-run', async () => {
@@ -118,6 +121,15 @@ describe('Essen venues compared with Google Maps', () => {
     expect((await venue(MAN)).tags).toEqual(['cruising', 'queer-friendly']);
     const q = await db.query('select suggested_tag_name, status from public.tag_suggestions');
     expect(q.rows).toEqual([{ suggested_tag_name: 'sauna', status: 'rejected' }]);
+  });
+
+  it('tags gentleM trans-friendly and the tag survives an import write', async () => {
+    await db.exec(sql);
+    expect((await venue(GENTLEM)).tags).toEqual(['queer-friendly', 'trans-friendly']);
+    await db.exec(
+      `update public.venues set tags = '{queer-friendly}', description = 'x' where id = '${GENTLEM}'`,
+    );
+    expect((await venue(GENTLEM)).tags).toEqual(['queer-friendly', 'trans-friendly']);
   });
 
   it('keeps later edits', async () => {
