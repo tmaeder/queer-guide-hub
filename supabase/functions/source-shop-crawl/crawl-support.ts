@@ -339,3 +339,10 @@ export function readStaticSchema(html: string) {
     },
   }
 }
+
+/** Where the next run starts: at the first page this run did not look at, or
+ *  after all candidates when it got through them. */
+export function cursorAfterRun(cursor: number, candidates: string[], firstUnread?: string): number {
+  const at = firstUnread === undefined ? -1 : candidates.indexOf(firstUnread)
+  return cursor + (at < 0 ? candidates.length : at)
+}
