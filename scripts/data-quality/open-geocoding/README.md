@@ -16,8 +16,10 @@ Street, house number and country must match exactly after limited Unicode and
 street-suffix normalization. Existing postcode must agree; absent postcode needs
 a verified nearby city and matching locality. Separated same-address points,
 conflicting coordinates, unknown licenses and unparseable addresses remain held.
-Existing values are never overwritten. City centroids only provide context;
-coordinates always come from actual address points.
+Existing values are never overwritten, with one exception: an event's coordinates
+that are only its city's midpoint (`derived:city_centroid`, value unchanged) are
+replaced by the verified address point. City centroids otherwise only provide
+context; coordinates always come from actual address points.
 
 Accepted source licenses: CC0-1.0, CC-BY-4.0, CC-BY-3.0 and ODC-PDDL-1.0.
 Applied audits preserve release, address ID, source dataset and license, plus

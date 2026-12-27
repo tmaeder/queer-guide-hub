@@ -76,7 +76,9 @@ export function selectAddressPoint(row, points) {
   const postcodes = new Set(hits.map(p=>postalKey(p.postcode)).filter(Boolean).map(p=>row.country_code==='US'?p.slice(0,5):p))
   if (!postal && postcodes.size>1) return {outcome:'ambiguous_postcode'}
   const hit = [...hits].sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]
-  const hasLat = row.latitude!=null, hasLon = row.longitude!=null
+  // The city's midpoint is a stand-in, not a position the address point could conflict with.
+  const standIn = row.city_centroid===true
+  const hasLat = row.latitude!=null && !standIn, hasLon = row.longitude!=null && !standIn
   if (hasLat && hasLon) {
     if (!validPoint({latitude:Number(row.latitude),longitude:Number(row.longitude)})
       || distance({latitude:Number(row.latitude),longitude:Number(row.longitude)},hit)>50) return {outcome:'existing_coordinate_conflict'}

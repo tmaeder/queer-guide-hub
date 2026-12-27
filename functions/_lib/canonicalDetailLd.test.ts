@@ -350,3 +350,41 @@ describe('edge JSON-LD carries what the SPA block had', () => {
     });
   });
 });
+
+/** Regression: /events/gay8-festival-2027 and /events/purple-party-2027 after an edit in the CMS. */
+describe('event text and position', () => {
+  const page = (row: Row) => {
+    const events = [{ id: 'e', slug: 'e', title: 'E', start_date: '2027-02-13T16:00:00Z', ...row }];
+    return edgeDetail('/events/e', { events });
+  };
+  const eventLd = (jsonLd = '') => JSON.parse(jsonLdBodies(jsonLd)[0]) as Row;
+
+  it.each([
+    ['<p>Freedom Fest returns to Little Havana.</p><p>Free &amp; open.</p>', 'Freedom Fest'],
+    ['<p>Purple Foundation presents <strong>Purple Odyssey</strong>.</p>', 'Purple Foundation'],
+  ])('prints %s as plain text in the meta description and JSON-LD', async (description, start) => {
+    const detail = await page({ description });
+    for (const text of [detail?.meta.description, eventLd(detail?.jsonLd).description]) {
+      expect(text).toMatch(new RegExp(`^${start}`));
+      expect(text).not.toMatch(/<|&lt;|&amp;/);
+    }
+  });
+
+  it('removes the tags before it shortens the text', async () => {
+    const detail = await page({
+      description: `<p><a href="${'x'.repeat(200)}">Tickets</a> now.</p>`,
+    });
+    expect(detail?.meta.description).toBe('Tickets now.');
+  });
+
+  it('does not publish the city midpoint as the position of the event', async () => {
+    const at = { latitude: 25.7617, longitude: -80.1918 };
+    const midpoint = await page({
+      ...at,
+      coordinate_provenance: { value: 25.7617, source: 'derived:city_centroid' },
+    });
+    expect((eventLd(midpoint?.jsonLd).location as Row).geo).toBeUndefined();
+    const located = await page(at);
+    expect((eventLd(located?.jsonLd).location as Row).geo).toMatchObject(at);
+  });
+});
