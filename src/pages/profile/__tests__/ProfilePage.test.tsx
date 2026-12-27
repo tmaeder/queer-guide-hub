@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   datingVisible: false,
   travelShared: true,
   activityCount: 1,
+  friend: false,
   savePending: vi.fn(),
 }));
 const profile = {
@@ -62,6 +63,13 @@ vi.mock('@/hooks/useProfile', () => ({
 }));
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: state.signedOut ? null : { id: 'u1' }, loading: false }),
+}));
+vi.mock('@/hooks/useUserRelationships', () => ({
+  useUserRelationships: () => ({
+    hasLoaded: true,
+    error: null,
+    getRelationshipStatus: () => (state.friend ? { type: 'friend', status: 'accepted' } : null),
+  }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/hooks/useStatus', () => ({ useStatus: () => ({ status: null }) }));
@@ -147,6 +155,8 @@ vi.mock('@/components/profile/ProfileEditor', async () => {
 });
 
 import ProfilePage from '../ProfilePage';
+import { BreadcrumbProvider } from '@/contexts/BreadcrumbContext';
+import { BreadcrumbBar } from '@/components/breadcrumbs/BreadcrumbBar';
 function Probe() {
   const location = useLocation();
   return (
@@ -159,10 +169,13 @@ function Probe() {
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/user/:userId/:tab?" element={<ProfilePage />} />
-        <Route path="*" element={<div>ELSEWHERE</div>} />
-      </Routes>
+      <BreadcrumbProvider>
+        <BreadcrumbBar />
+        <Routes>
+          <Route path="/user/:userId/:tab?" element={<ProfilePage />} />
+          <Route path="*" element={<div>ELSEWHERE</div>} />
+        </Routes>
+      </BreadcrumbProvider>
       <Probe />
     </MemoryRouter>,
   );
@@ -178,7 +191,24 @@ describe('contextual profile editing', () => {
     state.datingVisible = false;
     state.travelShared = true;
     state.activityCount = 1;
+    state.friend = false;
     state.savePending.mockReset().mockResolvedValue(true);
+  });
+  it("links a friend's profile back to the friends list", () => {
+    state.target = 'u2';
+    state.friend = true;
+    renderAt('/user/u2');
+    expect(screen.getByRole('link', { name: 'Friends' })).toHaveAttribute('href', '/hub/friends');
+    expect(screen.getByText('@alex').closest('[aria-current="page"]')).not.toBeNull();
+  });
+  it('links any other member back to the directory, and the own profile nowhere', () => {
+    state.target = 'u2';
+    const { unmount } = renderAt('/user/u2');
+    expect(screen.getByRole('link', { name: 'Members' })).toHaveAttribute('href', '/meet/members');
+    expect(screen.queryByRole('link', { name: 'Friends' })).toBeNull();
+    unmount();
+    renderAt('/user/u1');
+    expect(screen.queryByRole('link', { name: 'Members' })).toBeNull();
   });
   it('renders not-found state', () => {
     state.missing = true;
