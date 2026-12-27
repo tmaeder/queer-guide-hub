@@ -13,6 +13,24 @@ import {
   venue,
 } from "./parse.ts";
 
+test("the generic description names the day at the venue, not the UTC day", () => {
+  const nye = {
+    event_slug: "nye",
+    name: "NYE",
+    city: "Denver",
+    start_date: "2027-01-01T03:00:00+00:00",
+    timezone_name: "America/Denver",
+  };
+  const text = (over = {}) => event({ ...nye, ...over }).normalized.description;
+  // 31 December, 20:00 MST
+  assert.match(text(), / in Denver on 2026-12-31\. /);
+  assert.equal(event(nye).normalized.start_date, nye.start_date);
+  assert.match(text({ timezone_name: "Pacific/Auckland" }), / on 2027-01-01\. /);
+  for (const timezone_name of [undefined, "", "Not/AZone"]) {
+    assert.match(text({ timezone_name }), / takes place in Denver\. See/);
+  }
+});
+
 test('editorial circuit guide enumerates detail pages without an RSC catalogue', () => {
   const faq = '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script>';
   const links = '<a href="/event/folsom-street-fair">Folsom Street Fair</a>';

@@ -261,7 +261,25 @@ export function venue(v: Obj): Item {
     },
   }, v);
 }
+/** The calendar day at the venue. start_date is a UTC instant, so its own date
+ * is tomorrow's for most American evenings. Without a valid zone: no date. */
+export function localDay(instant: unknown, zone: unknown): string | null {
+  if (typeof instant !== "string" || typeof zone !== "string" || !zone) return null;
+  const at = new Date(instant);
+  if (Number.isNaN(at.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(at);
+  } catch {
+    return null;
+  }
+}
 export function event(e: Obj): Item {
+  const day = localDay(e.start_date, e.timezone_name);
   const name = e.event_display_name || e.name || "";
   return wrap("event", e.event_slug, {
     name,
@@ -270,7 +288,7 @@ export function event(e: Obj): Item {
     start_date: e.start_date ?? null,
     end_date: e.end_date ?? null,
     description: `${name} takes place${e.city ? ` in ${e.city}` : ""}${
-      e.start_date ? ` on ${e.start_date.slice(0, 10)}` : ""
+      day ? ` on ${day}` : ""
     }. See the organiser for programme details.`,
     location: {
       address: e.event_address ?? null,
