@@ -34,3 +34,19 @@ with idle as materialized (
   for update of q skip locked)
 update api_private.ingestion_domain_queue q set processed_generation = q.generation
 from idle where q.staging_id = idle.staging_id;
+
+-- 99991798366723 counts a verdict as older than the text when it is dated before
+-- 2026-12-27. The reader that brings the text went live at 09:36 UTC that day, and
+-- 20 rows were judged without text between 09:10 and 09:21.
+do $patch$
+declare
+  v_def text := pg_get_functiondef('api_private.marketplace_stall_group(ingestion_staging)'::regprocedure);
+  c_old constant text := $a$s.classification_result->>'classified_at' < '2026-12-27')$a$;
+  c_new constant text := $b$s.classification_result->>'classified_at' < '2026-12-27T09:36')$b$;
+begin
+  if position(c_new in v_def) > 0 then return; end if; -- functiondef-assert-ok: idempotence test on code no comment contains
+  if (length(v_def) - length(replace(v_def, c_old, ''))) / length(c_old) <> 1 then
+    raise exception 'marketplace_stall_group: anchor not found exactly once';
+  end if;
+  execute replace(v_def, c_old, c_new);
+end $patch$;
