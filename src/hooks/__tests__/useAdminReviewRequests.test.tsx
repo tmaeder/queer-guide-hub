@@ -378,7 +378,11 @@ describe('review requests', () => {
         expect(mocks.rpc).not.toHaveBeenCalled();
         expect(client.getQueryState(detailKey)?.isInvalidated).toBe(true);
       } else {
-        expect(mocks.mutateRpc).toHaveBeenCalledTimes(1);
+        // The failed save is followed by one check whether the group is still open.
+        expect(mocks.mutateRpc.mock.calls.map(([fn]) => fn)).toEqual([
+          'decide_admin_review_group',
+          'get_admin_review_status',
+        ]);
         expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('get_admin_review_group_details', {
           p_group_id: id,
         });

@@ -226,7 +226,8 @@ Deno.test('classifyMerchantType: raw merchant labels seen on prod (2026-12-25)',
 Deno.test('subcategoryAction: write only when the content rating rises', () => {
   assertEquals(subcategoryAction(1, 4), 'apply')  // apparel -> sex toys: stricter gating
   assertEquals(subcategoryAction(2, 2), 'skip')   // same rank: keep the merchant label
-  assertEquals(subcategoryAction(4, 1), 'gate')   // lowering: human review
+  assertEquals(subcategoryAction(4, 1), 'skip')   // text alone never lowers
+  assertEquals(subcategoryAction(4, 1, true, true), 'gate') // merchant type: category proposal
 })
 
 Deno.test('marketplace-tag-backfill writes subcategory only through subcategoryAction', async () => {
@@ -239,7 +240,7 @@ Deno.test('marketplace-tag-backfill writes subcategory only through subcategoryA
 
 Deno.test('subcategoryAction: fills an empty label; ratingRank reads the stored rating', () => {
   assertEquals(subcategoryAction(1, 1, false), 'apply')
-  assertEquals(subcategoryAction(4, 1, false), 'gate')
+  assertEquals(subcategoryAction(4, 1, false), 'apply') // the DB keeps the rating
   assertEquals(ratingRank('explicit'), 4)
   assertEquals(ratingRank('sfw'), 1)
   assertEquals(ratingRank(null), 1)
@@ -251,4 +252,11 @@ Deno.test('marketplace-tag-backfill raises the rating via content_rating_floor w
   const src = await Deno.readTextFile(new URL('../marketplace-tag-backfill/index.ts', import.meta.url))
   assertEquals(/if \(hasLabel\) update\.content_rating_floor = RATINGS\[raiseTo - 1\]\s*else update\.subcategory = nextSubcategory/.test(src), true)
   assertEquals((src.match(/update\.subcategory = /g) ?? []).length, 1)
+})
+
+Deno.test('marketplace-tag-backfill queues only merchant evidence, never a lower rating', async () => {
+  const src = await Deno.readTextFile(new URL('../marketplace-tag-backfill/index.ts', import.meta.url))
+  assertEquals((src.match(/gatedProposals\.push\(/g) ?? []).length, 1)
+  assertEquals(/from_rating|to_rank/.test(src), false)
+  assertEquals(src.includes('subcategoryAction(currentRank, candidateRank, hasLabel, !!tier1)'), true)
 })

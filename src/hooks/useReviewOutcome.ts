@@ -1,4 +1,5 @@
 import { untypedRpc } from '@/integrations/supabase/untyped';
+import { DECISION_TIMEOUT_MS, withTimeout } from '@/hooks/useReviewStatus';
 
 export type ReviewOutcome =
   'no_fixed_venue' | 'date_unconfirmed' | 'not_a_city' | 'image_rights_missing';
@@ -33,17 +34,24 @@ export async function saveReviewOutcome(
   const failed: OutcomeResult['failed'] = [];
   let open = decision.targets.map(({ id, updated_at }) => ({ id, updated_at }));
   while (open.length) {
-    const { data, error } = await untypedRpc<{
-      ok?: boolean;
-      saved: string[];
-      failed: OutcomeResult['failed'];
-      remaining: OutcomeTarget[];
-    }>('decide_admin_review_outcome', {
-      p_batch_id: batchId,
-      p_outcome: decision.outcome,
-      p_targets: open,
-      p_kind: decision.kind ?? null,
-    });
+    const { data, error } = await withTimeout(
+      untypedRpc<{
+        ok?: boolean;
+        saved: string[];
+        failed: OutcomeResult['failed'];
+        remaining: OutcomeTarget[];
+      }>('decide_admin_review_outcome', {
+        p_batch_id: batchId,
+        p_outcome: decision.outcome,
+        p_targets: open,
+        p_kind: decision.kind ?? null,
+      }),
+      DECISION_TIMEOUT_MS,
+      'The server did not answer.',
+    ).catch((error: Error) => ({
+      data: null,
+      error,
+    }));
     const stuck = !error && data?.ok && data.remaining.length >= open.length;
     if (error || !data?.ok || stuck) {
       const message = error?.message ?? 'The decision was not confirmed.';

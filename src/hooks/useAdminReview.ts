@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { untypedFrom, untypedRpc, untypedSupabase } from '@/integrations/supabase/untyped';
 import type { TriageItem } from '@/hooks/useUnifiedTriageQueue';
 import { callSearchIntelligence, createTagFromProposal } from '@/hooks/useSearchIntelligence';
@@ -13,6 +13,13 @@ import {
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
 import { isNonRetryableError } from '@/utils/queryOptimizations';
 import { useReviewCase } from '@/hooks/useReviewCase';
+import {
+  assertStatusOpen,
+  DECISION_TIMEOUT_MS,
+  fetchReviewStatus,
+  ReviewClosedError,
+  withTimeout,
+} from '@/hooks/useReviewStatus';
 import { saveReviewOutcome, type OutcomeDecision } from '@/hooks/useReviewOutcome';
 import { useReviewProposalGroup, type ReviewProposalGroup } from '@/hooks/useReviewProposalGroup';
 import {
@@ -213,6 +220,10 @@ export interface ReviewDecision {
   confirm?: boolean;
   payload?: Record<string, unknown>;
 }
+const NO_ANSWER =
+  'The server did not answer. The decision may still have been saved; the case is being checked again.';
+const decisionRpc: typeof untypedRpc = (fn, args) =>
+  withTimeout(untypedRpc(fn, args), DECISION_TIMEOUT_MS, NO_ANSWER);
 /** Resolves to a batch id when the saved decision can be undone with `undoReviewOutcome`. */
 export async function decideReview({
   item,
@@ -233,7 +244,7 @@ export async function decideReview({
     if (!group?.fingerprint || !Array.isArray(group.selected) || action === 'reopen')
       throw new Error('Review the current suggestions before saving.');
     const { proposal_group: _group, ...payload } = rawPayload ?? {};
-    const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+    const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
       'decide_admin_review_group',
       {
         p_group_id: item.id,
@@ -259,7 +270,7 @@ export async function decideReview({
       fields?: Record<string, unknown>;
       new_location?: Record<string, unknown>;
     };
-    const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+    const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
       'admin_review_match_event_location',
       {
         p_queue_type: reviewCase?.id ? 'review-case' : item.queue_type,
@@ -277,7 +288,7 @@ export async function decideReview({
     if (error) throw new Error(error.message);
     if (!data?.ok || data.error) throw new Error(data?.error || 'Location approval was not saved.');
     if (!reviewCase?.id)
-      await untypedRpc('reconcile_admin_review_cases', {
+      await decisionRpc('reconcile_admin_review_cases', {
         p_queue_type: item.queue_type,
         p_item_ids: [item.id],
       }).catch(() => undefined);
@@ -294,12 +305,12 @@ export async function decideReview({
   // "Two businesses, one operator": both venues under one business record. The
   // first venue's record is reused (or created) and the second is linked to it.
   if (Array.isArray(shareOperator) && shareOperator.length === 2) {
-    const { data: orgId, error } = await untypedRpc<string>('promote_entity_to_organization', {
+    const { data: orgId, error } = await decisionRpc<string>('promote_entity_to_organization', {
       p_entity_type: 'venue',
       p_entity_id: shareOperator[0],
     });
     if (error || !orgId) throw new Error(error?.message || 'Could not create the business record.');
-    const link = await untypedRpc('link_organization_entity', {
+    const link = await decisionRpc('link_organization_entity', {
       p_org_id: orgId,
       p_entity_type: 'venue',
       p_entity_id: shareOperator[1],
@@ -308,7 +319,7 @@ export async function decideReview({
   }
   if (Array.isArray(archiveVenues)) {
     for (const venueId of archiveVenues) {
-      const { data, error } = await untypedRpc<{
+      const { data, error } = await decisionRpc<{
         ok?: boolean;
         error?: string;
         hint?: string;
@@ -327,13 +338,13 @@ export async function decideReview({
     if (!payload?.cruise_data)
       throw new Error('Choose the target event and resolve every port before taking over.');
     const submissionId = cruiseSubmissionId(item);
-    const { error } = await untypedRpc('accept_cruise_submission', {
+    const { error } = await decisionRpc('accept_cruise_submission', {
       p_submission_id: submissionId,
       p_event_id: (payload.cruise_event_id as string | null) ?? null,
       p_data: payload.cruise_data,
     });
     if (error) throw new Error(error.message);
-    await untypedRpc('reconcile_admin_review_cases', {
+    await decisionRpc('reconcile_admin_review_cases', {
       p_queue_type: 'submissions',
       p_item_ids: [submissionId],
     }).catch(() => undefined);
@@ -341,7 +352,7 @@ export async function decideReview({
   }
   const caseInfo = item.meta?.review_case as { id?: string; fingerprint?: string } | undefined;
   if (caseInfo?.id && !['ai-suggestions', 'tag-enrichment'].includes(item.queue_type)) {
-    const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+    const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
       'decide_admin_review_case',
       {
         p_case_id: caseInfo.id,
@@ -363,7 +374,7 @@ export async function decideReview({
       item.entity_table === 'unified_tags' &&
       item.meta.suggestion_type === 'description'
     ) {
-      const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+      const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
         'admin_review_apply_tag_description',
         {
           p_id: item.id,
@@ -390,16 +401,20 @@ export async function decideReview({
       if (!created.success) throw new Error(created.error);
       createdId = created.data.id;
     }
-    const result = await callSearchIntelligence<{
-      status: string;
-      review_notes?: string;
-    }>(`suggestions/${item.id}`, {
-      method: 'PATCH',
-      body: {
-        status: action === 'reject' ? 'rejected' : createdId ? 'applied' : 'approved',
-        review_notes: notes || (createdId ? `Created tag ${createdId}` : undefined),
-      },
-    });
+    const result = await withTimeout(
+      callSearchIntelligence<{
+        status: string;
+        review_notes?: string;
+      }>(`suggestions/${item.id}`, {
+        method: 'PATCH',
+        body: {
+          status: action === 'reject' ? 'rejected' : createdId ? 'applied' : 'approved',
+          review_notes: notes || (createdId ? `Created tag ${createdId}` : undefined),
+        },
+      }),
+      DECISION_TIMEOUT_MS,
+      NO_ANSWER,
+    );
     if (!result.success) throw new Error(result.error);
     if (action === 'approve' && result.data.status !== 'applied') {
       throw new Error(
@@ -411,7 +426,7 @@ export async function decideReview({
       // The source service has already confirmed the application. A cache
       // reconciliation failure must not report that durable write as failed;
       // the scheduled reconciler retries it independently.
-      await untypedRpc('reconcile_admin_review_cases', {
+      await decisionRpc('reconcile_admin_review_cases', {
         p_queue_type: item.queue_type,
         p_item_ids: [item.id],
       }).catch(() => undefined);
@@ -421,7 +436,7 @@ export async function decideReview({
   const venueMatch = action === 'approve' && isVenueMatchReview(item);
   if (venueMatch && (!payload?.venue_id || !payload?.expected_updated_at))
     throw new Error('Compare and select a current catalogue venue before linking.');
-  const { data, error } = await untypedRpc<{ ok?: boolean; error?: string }>(
+  const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
     venueMatch ? 'admin_review_link_event_venue' : 'admin_review_action',
     {
       p_queue_type: item.queue_type,
@@ -443,19 +458,34 @@ export async function decideReview({
   if (!data?.ok || data.error)
     throw new Error(data?.error || 'The decision was not saved. Please retry.');
   if (action !== 'reopen')
-    await untypedRpc('reconcile_admin_review_cases', {
+    await decisionRpc('reconcile_admin_review_cases', {
       p_queue_type: item.queue_type,
       p_item_ids: [item.id],
     }).catch(() => undefined);
 }
-export function useReviewDecision() {
+/**
+ * Checks the source row, saves, and names a parallel decision as such. A failed save is checked
+ * again, because the case can close between the check and the save.
+ */
+export async function decideOpenReview(decision: ReviewDecision): Promise<string | void> {
+  const { item, action } = decision;
+  if (action === 'reopen') return decideReview(decision);
+  // A grouped decision performs the same check on the server as its first step.
+  if (item.queue_type !== 'review-group') assertStatusOpen(await fetchReviewStatus(item));
+  try {
+    return await decideReview(decision);
+  } catch (error) {
+    const status = await fetchReviewStatus(item);
+    if (status?.open === false) throw new ReviewClosedError(status.decided_by);
+    throw error;
+  }
+}
+/** Takes a decided case out of every loaded page of the list. */
+export function useRemoveClosedReview() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  return useMutation({
-    mutationFn: decideReview,
-    onSuccess: async (_, { item, action }) => {
-      const reviewCase = item.meta?.review_case as { family?: string } | undefined;
-      if (action === 'reopen' || reviewCase?.family === 'artwork') return;
+  return useCallback(
+    async (item: ReviewItem) => {
       // Stop an older response from putting the saved decision back in the list.
       await qc.cancelQueries({ queryKey: ['admin-review'] });
       const group =
@@ -475,6 +505,22 @@ export function useReviewDecision() {
           total: Math.max(0, page.total - (page.items.length - items.length)),
         };
       });
+    },
+    [qc, user?.id],
+  );
+}
+export function useReviewDecision() {
+  const qc = useQueryClient();
+  const removeClosed = useRemoveClosedReview();
+  return useMutation({
+    mutationFn: decideOpenReview,
+    onSuccess: async (_, { item, action }) => {
+      const reviewCase = item.meta?.review_case as { family?: string } | undefined;
+      if (action === 'reopen' || reviewCase?.family === 'artwork') return;
+      await removeClosed(item);
+    },
+    onError: async (error, { item }) => {
+      if (error instanceof ReviewClosedError) await removeClosed(item);
     },
     onSettled: (_, error, { item }) => {
       // Navigation follows onSettled. Mark both views of a resolved group stale
