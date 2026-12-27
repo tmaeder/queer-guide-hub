@@ -48,7 +48,7 @@ select * from (values
 
 do $mig$
 begin
-  perform set_config('app.actor', 'migration:99991798382733_venue_postcode_corrections', true);
+  perform set_config('app.actor', 'migration:99991798390438_venue_postcode_corrections', true);
   update public.venues v
      set postal_code = p.new_code
     from _venue_postcodes p
