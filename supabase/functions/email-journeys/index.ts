@@ -1,3 +1,4 @@
+import { isDbConflict } from "../_shared/db-conflict.ts";
 import {
   getCorsHeaders,
   getServiceClient,
@@ -155,7 +156,7 @@ Deno.serve(async (req: Request) => {
         p_expected_version: body.expected_version ?? null,
       });
       if (error) {
-        if (error.code === "40001") {
+        if (isDbConflict(error)) {
           return result(
             { error: "Journey changed. Reload before saving." },
             409,

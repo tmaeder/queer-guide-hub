@@ -737,9 +737,11 @@ Deno.serve(withErrorReporting('source-rss-news', async (req) => {
       return jsonResponse({ success: true, items: rawItems.length, dry_run: true }, 200, req)
     }
 
+    let skippedSettled = 0
     const written = await writeToStaging(supabase, rssNewsAdapter, rawItems, {
       ...config,
       targetTable: 'news_articles',
+      onSettledSkipped: (n) => { skippedSettled = n },
     })
 
     return jsonResponse({
@@ -749,6 +751,7 @@ Deno.serve(withErrorReporting('source-rss-news', async (req) => {
       items_processed: written,
       items_succeeded: written,
       items_failed: 0,
+      items_skipped_already_rejected: skippedSettled,
     }, 200, req)
   } catch (error) {
     console.error('source-rss-news error:', error)

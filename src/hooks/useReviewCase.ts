@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { untypedSupabase, untypedRpc, untypedFrom } from '@/integrations/supabase/untyped';
 import type { ReviewItem } from './useAdminReview';
+import { DECISION_TIMEOUT_MS, useAssertReviewOpen, withTimeout } from './useReviewStatus';
 
 export interface ReviewCaseInfo {
   id: string;
@@ -123,6 +124,17 @@ export function useCityIdentityRelated(cityId: string, counts: Record<string, un
   });
 }
 
+const caseRef = (id: string, fingerprint: string) => ({
+  id,
+  queue_type: 'review-case',
+  meta: { review_case: { id, fingerprint } },
+});
+const decisionRpc: typeof untypedRpc = (fn, args) =>
+  withTimeout(
+    untypedRpc(fn, args),
+    DECISION_TIMEOUT_MS,
+    'The server did not answer. Reload the case before saving again.',
+  );
 export interface CityIdentityDecision {
   caseId: string;
   fingerprint: string;
@@ -136,9 +148,11 @@ export interface CityIdentityDecision {
 }
 export function useCityIdentityDecision() {
   const client = useQueryClient();
+  const assertOpen = useAssertReviewOpen();
   return useMutation({
     mutationFn: async (decision: CityIdentityDecision) => {
-      const { data, error } = await untypedRpc<{
+      await assertOpen(caseRef(decision.caseId, decision.fingerprint));
+      const { data, error } = await decisionRpc<{
         ok: boolean;
         closed: boolean;
         message: string;
@@ -173,6 +187,7 @@ export function useCityIdentityDecision() {
 
 export function useBusinessIdentityDecision() {
   const client = useQueryClient();
+  const assertOpen = useAssertReviewOpen();
   return useMutation({
     mutationFn: async (decision: {
       caseId: string;
@@ -185,7 +200,8 @@ export function useBusinessIdentityDecision() {
       notes: string;
       confirm: boolean;
     }) => {
-      const { data, error } = await untypedRpc<{ ok: boolean; message: string }>(
+      await assertOpen(caseRef(decision.caseId, decision.fingerprint));
+      const { data, error } = await decisionRpc<{ ok: boolean; message: string }>(
         'admin_review_business_identity',
         {
           p_case_id: decision.caseId,

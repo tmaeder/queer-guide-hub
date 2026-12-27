@@ -118,6 +118,31 @@ export const marketplaceFields: FieldConfig[] = [
     group: 'external',
     helpText: 'As the merchant feed names it. Shown as "Category" on the listing page.',
   },
+  // The level is corrected on its own: changing a category never lowers it.
+  {
+    name: 'content_rating',
+    label: 'Protection level (current)',
+    type: 'text',
+    group: 'relationships',
+    readOnly: true,
+    helpText:
+      'What readers see today. Changing the category can raise this level but never lowers it.',
+  },
+  {
+    name: 'content_rating_override',
+    label: 'Set protection level',
+    type: 'select',
+    placeholder: 'Automatic',
+    group: 'relationships',
+    helpText:
+      'Optional. Replaces the automatic level, up or down. "Suggestive" and "Safe" are visible to everyone, "Adult" and "Explicit" only behind the 18+ notice.',
+    options: [
+      { value: 'sfw', label: 'Safe' },
+      { value: 'suggestive', label: 'Suggestive' },
+      { value: 'adult', label: 'Adult' },
+      { value: 'explicit', label: 'Explicit' },
+    ],
+  },
   {
     name: 'category_id',
     label: 'Legacy editorial category',

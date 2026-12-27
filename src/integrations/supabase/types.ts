@@ -11683,6 +11683,8 @@ export type Database = {
           contact_email: string | null
           contact_phone: string | null
           content_rating: string | null
+          content_rating_floor: string | null
+          content_rating_override: string | null
           created_at: string
           created_by: string | null
           currency: string | null
@@ -11778,6 +11780,8 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           content_rating?: string | null
+          content_rating_floor?: string | null
+          content_rating_override?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -11874,6 +11878,8 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           content_rating?: string | null
+          content_rating_floor?: string | null
+          content_rating_override?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string | null

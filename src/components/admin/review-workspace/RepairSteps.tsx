@@ -49,6 +49,7 @@ export function RepairSteps({
     item.entity_id,
     expectedVersion,
     expectedRecord ?? undefined,
+    item,
   );
   const [saved, setSaved] = useState(false);
   const fieldsKey = guidance.fields
