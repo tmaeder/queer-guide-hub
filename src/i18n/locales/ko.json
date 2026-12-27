@@ -3194,7 +3194,34 @@
     "notificationTitle": "{{name}}님의 SOS",
     "notificationBody": "{{name}}님이 도움을 요청하고 있어요! 확인해 주세요.",
     "notificationBodyWithLocation": "{{name}}님이 도움을 요청하고 있어요! 위치가 공유됐어요.",
-    "error": "알림을 보내지 못했어요. 다시 시도해 주세요."
+    "error": "알림을 보내지 못했어요. 다시 시도해 주세요.",
+    "noRecipients": "SOS를 사용하려면 SOS 연락처를 선택하거나 친구를 추가하세요.",
+    "contacts": {
+      "title": "SOS 연락처",
+      "description": "SOS를 보낼 때 알림을 받는 사람이에요. Queer Guide에서 알림을 받고, 기기가 위치를 공유하면 위치도 함께 전달돼요.",
+      "toggle": "SOS 연락처",
+      "toggleLabel": "SOS 연락처: {{name}}",
+      "choose": "연락처 선택",
+      "audienceAll": "모든 친구 ({{total}})",
+      "audienceChosen": "선택한 사람만 ({{total}})",
+      "nobody": "선택한 사람이 없어 SOS가 아무에게도 전달되지 않아요. 한 명 이상 선택하세요.",
+      "search": "친구 검색",
+      "notice": "선택한 사람은 미리 준비할 수 있도록 메시지를 받아요. 목록에서 빼도 알림은 가지 않아요.",
+      "loading": "SOS 연락처를 불러오는 중",
+      "loadFailed": "SOS 연락처를 불러오지 못했어요.",
+      "saveFailed": "SOS 연락처를 저장하지 못했어요.",
+      "promptTitle": "SOS를 보낼 때 이 사람에게 알릴까요?",
+      "promptBody": "선택했다는 사실이 상대에게 전달돼요.",
+      "promptPendingBody": "상대가 요청을 수락하면 적용돼요.",
+      "promptYes": "네, 알릴게요",
+      "promptAllTitle": "SOS는 모든 친구에게 전달돼요",
+      "promptAllBody": "이제 이 사람도 포함돼요.",
+      "narrowTitle": "선택한 사람에게만 알릴까요?",
+      "narrowBody": "지금은 SOS가 모든 친구에게 전달돼요. {{name}}님을 선택하면 선택한 사람에게만 전달돼요. {{name}}님은 메시지를 받아요.",
+      "narrowConfirm": "선택한 사람만",
+      "keepAll": "계속 모든 친구에게 알리기",
+      "confirmChosen": "{{names}}님에게 즉시 알림이 전송돼요. 가능하면 현재 위치가 공유돼요."
+    }
   },
   "home": {
     "cityFeature": {

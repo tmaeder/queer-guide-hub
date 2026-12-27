@@ -1,0 +1,225 @@
+// Runs *_sos_contacts end to end in PGlite, on top of the real 2026-06-23 SOS
+// tables. The question it answers: who gets a distress signal, and who can read
+// the coordinates in it.
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+const dir = resolve(process.cwd(), 'supabase/migrations');
+const read = (f: string) => readFileSync(resolve(dir, f), 'utf8');
+const migration = read(readdirSync(dir).find((f) => f.endsWith('_sos_contacts.sql'))!);
+const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const [ME, ALEX, SAM, KIM] = [1, 2, 3, 4].map(uid);
+
+const base = `
+create role anon; create role authenticated; create role service_role;
+create schema auth; create schema api_private;
+grant usage on schema public, auth, api_private to anon, authenticated, service_role;
+create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as
+  $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create table public.profiles (user_id uuid primary key, display_name text);
+create table public.user_relationships (
+  id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade,
+  target_user_id uuid references auth.users(id) on delete cascade,
+  relationship_type text, status text, unique (user_id, target_user_id));
+create table public.notifications (
+  id uuid primary key default gen_random_uuid(), user_id uuid, type text, title text, content text,
+  action_url text, related_id uuid, read boolean default false, metadata jsonb,
+  constraint notifications_type_check check (type = any (array['dm','sos','a_later_type'])));
+create function public.are_friends(viewer uuid, owner uuid) returns boolean language sql stable security definer as $$
+  select exists (select 1 from public.user_relationships ur where ur.relationship_type = 'friend' and ur.status = 'accepted'
+    and ((ur.user_id = viewer and ur.target_user_id = owner) or (ur.user_id = owner and ur.target_user_id = viewer))) $$;
+create function public.is_blocked(p_a uuid, p_b uuid) returns boolean language sql stable security definer as $$
+  select exists (select 1 from public.user_relationships where relationship_type = 'block'
+    and ((user_id = p_a and target_user_id = p_b) or (user_id = p_b and target_user_id = p_a))) $$;
+insert into auth.users select unnest(array['${ME}','${ALEX}','${SAM}','${KIM}']::uuid[]);
+insert into public.profiles values ('${ME}', 'Robin');
+${read('20260623141131_sos_backend.sql')}
+alter function public.send_sos(double precision, double precision, double precision, text) set schema api_private;
+`;
+
+let db: PGlite;
+const as = async <T = Record<string, unknown>>(user: string, sql: string): Promise<T[]> => {
+  await db.exec(`set test.uid = '${user}'; set role authenticated;`);
+  try {
+    return (await db.query<T>(sql)).rows;
+  } finally {
+    await db.exec('reset role;');
+  }
+};
+const contact = (who: string, on: boolean, user = ME) =>
+  as(user, `select public.sos_contact_set('${who}', ${on})`);
+const recipients = async () =>
+  (
+    await db.query<{ r: string }>(`select r from api_private.sos_recipients('${ME}') r order by 1`)
+  ).rows.map((x) => x.r);
+const told = async (who: string) =>
+  (await db.query(`select 1 from notifications where type = 'sos_contact' and user_id = '${who}'`))
+    .rows.length;
+const audience = async () =>
+  (await as<{ audience: string }>(ME, 'select audience from sos_settings'))[0]?.audience;
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(base);
+  await db.exec(`insert into sos_alerts (id, sender_id) values ('${uid(90)}', '${ME}');
+    insert into notifications (user_id, type, related_id) values ('${ALEX}', 'sos', '${uid(90)}');`);
+  await db.exec(migration);
+}, 60_000);
+afterAll(() => db.close());
+
+let backfilled: number | undefined;
+beforeEach(async () => {
+  backfilled ??= (await db.query('select 1 from sos_alert_recipients')).rows.length;
+  // Friendships run both ways: I asked Alex and Kim, Sam asked me.
+  await db.exec(`delete from user_relationships; delete from notifications; delete from sos_alerts;
+    delete from sos_trusted_contacts; delete from sos_settings;
+    insert into user_relationships (user_id, target_user_id, relationship_type, status) values
+      ('${ME}', '${ALEX}', 'friend', 'accepted'), ('${SAM}', '${ME}', 'friend', 'accepted'),
+      ('${ME}', '${KIM}', 'friend', 'pending');`);
+});
+
+describe('who an SOS reaches', () => {
+  it('goes to every accepted friend until the member chooses', async () => {
+    expect(await recipients()).toEqual([ALEX, SAM]);
+  });
+
+  it('goes only to chosen friends after the first choice', async () => {
+    await contact(SAM, true);
+    expect(await audience()).toBe('chosen');
+    expect(await recipients()).toEqual([SAM]);
+  });
+
+  it('an empty choice reaches nobody, never everyone', async () => {
+    await contact(SAM, true);
+    await contact(SAM, false);
+    expect(await recipients()).toEqual([]);
+    await expect(as(ME, 'select * from api_private.send_sos()')).rejects.toThrow(
+      'sos_no_recipients',
+    );
+  });
+
+  it('can go back to all friends and keeps the marks', async () => {
+    await contact(SAM, true);
+    await as(ME, `select public.sos_audience_set('all')`);
+    expect(await recipients()).toEqual([ALEX, SAM]);
+    await as(ME, `select public.sos_audience_set('chosen')`);
+    expect(await recipients()).toEqual([SAM]);
+  });
+
+  it.each([
+    ['unfriended', `delete from user_relationships where user_id = '${SAM}'`],
+    [
+      'blocked while the friendship row is still there',
+      `insert into user_relationships (user_id, target_user_id, relationship_type, status)
+       values ('${ME}', '${SAM}', 'block', 'accepted')`,
+    ],
+  ])('drops a contact who was %s', async (_label, sql) => {
+    await contact(SAM, true);
+    await db.exec(sql);
+    expect(await recipients()).toEqual([]);
+    expect((await db.query('select 1 from sos_trusted_contacts')).rows).toHaveLength(0);
+    expect(await told(SAM)).toBe(0);
+  });
+});
+
+describe('choosing a contact', () => {
+  it('tells them once, not on every off and on', async () => {
+    await contact(SAM, true);
+    expect(await told(SAM)).toBe(1);
+    await db.exec('update notifications set read = true');
+    await contact(SAM, false);
+    await contact(SAM, true);
+    expect(await told(SAM)).toBe(1);
+  });
+
+  it('takes an unread message back and sends a new one when chosen again', async () => {
+    await contact(SAM, true);
+    await contact(SAM, false);
+    expect(await told(SAM)).toBe(0);
+    await contact(SAM, true);
+    expect(await told(SAM)).toBe(1);
+  });
+
+  it('a mark on an open request waits for the answer and does not narrow the SOS', async () => {
+    await contact(KIM, true);
+    expect(await audience()).toBeUndefined();
+    expect(await told(KIM)).toBe(0);
+    expect(await recipients()).toEqual([ALEX, SAM]);
+    await as(ME, `select public.sos_audience_set('chosen')`);
+    expect(await recipients()).toEqual([]);
+    await db.exec(
+      `update user_relationships set status = 'accepted' where target_user_id = '${KIM}'`,
+    );
+    expect(await recipients()).toEqual([KIM]);
+    expect(await told(KIM)).toBe(1);
+  });
+
+  it('a declined request looks the same as an open one', async () => {
+    await db.exec(
+      `update user_relationships set status = 'rejected' where target_user_id = '${KIM}'`,
+    );
+    await contact(KIM, true);
+    expect(await told(KIM)).toBe(0);
+  });
+
+  it('refuses a stranger, and someone whose request I have not answered', async () => {
+    await expect(contact(KIM, true, SAM)).rejects.toThrow('sos_not_a_friend');
+    await expect(contact(ME, true, KIM)).rejects.toThrow('sos_not_a_friend');
+  });
+
+  it('cannot be written around the function', async () => {
+    await expect(
+      as(ME, `insert into sos_trusted_contacts (user_id, contact_id) values ('${ME}', '${KIM}')`),
+    ).rejects.toThrow('permission denied');
+  });
+});
+
+describe('the alert', () => {
+  const visible = async (who: string) => (await as(who, 'select lat from sos_alerts')).length;
+
+  it('is delivered to and readable by the chosen friend only', async () => {
+    await contact(SAM, true);
+    const [sent] = await as<{ recipients: number }>(
+      ME,
+      'select * from api_private.send_sos(52.5, 13.4)',
+    );
+    expect(sent.recipients).toBe(1);
+    expect((await db.query(`select user_id from notifications where type = 'sos'`)).rows).toEqual([
+      { user_id: SAM },
+    ]);
+    expect(await visible(SAM)).toBe(1);
+    expect(await visible(ALEX)).toBe(0);
+    expect(await visible(ME)).toBe(1);
+  });
+
+  it('is no longer readable once the friendship ends', async () => {
+    await as(ME, 'select * from api_private.send_sos(52.5, 13.4)');
+    expect(await visible(SAM)).toBe(1);
+    await db.exec(`delete from user_relationships where user_id = '${SAM}'`);
+    expect(await visible(SAM)).toBe(0);
+  });
+
+  it('keeps the cooldown', async () => {
+    await as(ME, 'select * from api_private.send_sos()');
+    await expect(as(ME, 'select * from api_private.send_sos()')).rejects.toThrow('sos_cooldown');
+  });
+});
+
+describe('the migration', () => {
+  it('records who received earlier alerts', () => expect(backfilled).toBe(1));
+
+  it('extends the live notification types without dropping one', async () => {
+    const { rows } = await db.query<{ d: string }>(
+      `select pg_get_constraintdef(oid) d from pg_constraint where conname = 'notifications_type_check'`,
+    );
+    expect(rows[0].d).toContain('a_later_type');
+    expect(rows[0].d).toContain('sos_contact');
+  });
+
+  it('can run twice', async () => {
+    await db.exec(migration);
+  });
+});

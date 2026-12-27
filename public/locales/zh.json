@@ -3194,7 +3194,34 @@
     "notificationTitle": "来自 {{name}} 的 SOS",
     "notificationBody": "{{name}} 需要帮助！请联系确认。",
     "notificationBodyWithLocation": "{{name}} 需要帮助！位置已共享。",
-    "error": "发送求助失败，请重试。"
+    "error": "发送求助失败，请重试。",
+    "noRecipients": "选择 SOS 联系人或添加朋友以使用 SOS。",
+    "contacts": {
+      "title": "SOS 联系人",
+      "description": "你发送 SOS 时会通知的人。他们会在 Queer Guide 上收到提醒；如果你的设备共享位置，也会包含你的位置。",
+      "toggle": "SOS 联系人",
+      "toggleLabel": "SOS 联系人：{{name}}",
+      "choose": "选择联系人",
+      "audienceAll": "所有朋友（{{total}}）",
+      "audienceChosen": "仅选定的人（{{total}}）",
+      "nobody": "你没有选择任何人，SOS 不会送达任何人。请至少选择一人。",
+      "search": "搜索朋友",
+      "notice": "你选择的人会收到消息，以便有所准备。移除时不会通知对方。",
+      "loading": "正在加载 SOS 联系人",
+      "loadFailed": "无法加载你的 SOS 联系人。",
+      "saveFailed": "无法保存你的 SOS 联系人。",
+      "promptTitle": "发送 SOS 时通知此人？",
+      "promptBody": "对方会知道你选择了自己。",
+      "promptPendingBody": "对方接受你的请求后生效。",
+      "promptYes": "是，通知对方",
+      "promptAllTitle": "你的 SOS 会发送给所有朋友",
+      "promptAllBody": "现在也包括此人。",
+      "narrowTitle": "仅通知选定的人？",
+      "narrowBody": "你的 SOS 目前会发送给所有朋友。如果选择 {{name}}，将只发送给你选定的人。{{name}} 会收到消息。",
+      "narrowConfirm": "仅选定的人",
+      "keepAll": "继续通知所有朋友",
+      "confirmChosen": "这将立即通知 {{names}}。如果可用，你的位置将被共享。"
+    }
   },
   "home": {
     "cityFeature": {

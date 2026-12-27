@@ -3194,7 +3194,34 @@
     "notificationTitle": "SOS de {{name}}",
     "notificationBody": "¡{{name}} necesita ayuda! Ponte en contacto.",
     "notificationBodyWithLocation": "¡{{name}} necesita ayuda! Ubicación compartida.",
-    "error": "No se pudo enviar la alerta. Inténtalo de nuevo."
+    "error": "No se pudo enviar la alerta. Inténtalo de nuevo.",
+    "noRecipients": "Elige un contacto SOS o añade amistades para usar SOS.",
+    "contacts": {
+      "title": "Contactos SOS",
+      "description": "A quién se avisa cuando envías un SOS. Estas personas reciben una alerta en Queer Guide, con tu ubicación si tu dispositivo la comparte.",
+      "toggle": "Contacto SOS",
+      "toggleLabel": "Contacto SOS: {{name}}",
+      "choose": "Elegir contactos",
+      "audienceAll": "Todas las amistades ({{total}})",
+      "audienceChosen": "Solo personas elegidas ({{total}})",
+      "nobody": "No has elegido a nadie, así que un SOS no llegaría a nadie. Elige al menos a una persona.",
+      "search": "Buscar amistades",
+      "notice": "Las personas que eliges reciben un mensaje para estar preparadas. No se les avisa si las quitas.",
+      "loading": "Cargando contactos SOS",
+      "loadFailed": "No se pudieron cargar tus contactos SOS.",
+      "saveFailed": "No se pudieron guardar tus contactos SOS.",
+      "promptTitle": "¿Avisar a esta persona si envías un SOS?",
+      "promptBody": "Sabrá que la has elegido.",
+      "promptPendingBody": "Se aplica cuando acepte tu solicitud.",
+      "promptYes": "Sí, avisar",
+      "promptAllTitle": "Tu SOS llega a todas tus amistades",
+      "promptAllBody": "Ahora también incluye a esta persona.",
+      "narrowTitle": "¿Avisar solo a personas elegidas?",
+      "narrowBody": "Tu SOS llega ahora a todas tus amistades. Si eliges a {{name}}, llegará solo a las personas que elijas. {{name}} recibirá un mensaje.",
+      "narrowConfirm": "Solo personas elegidas",
+      "keepAll": "Seguir avisando a todas",
+      "confirmChosen": "Esto avisa de inmediato a {{names}}. Tu ubicación se compartirá si está disponible."
+    }
   },
   "home": {
     "cityFeature": {

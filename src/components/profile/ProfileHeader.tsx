@@ -308,7 +308,10 @@ export function ProfileHeader({
                   ? t('profile.following', 'Following')
                   : t('profile.follow', 'Follow')}
               </Button>
-              <UserRelationshipActions targetUserId={profile.user_id as string} />
+              <UserRelationshipActions
+                targetUserId={profile.user_id as string}
+                targetName={profile.display_name as string | null}
+              />
               {tools && <div className="ms-auto flex items-center gap-2">{tools}</div>}
             </div>
             <p className="max-w-2xl text-13 text-muted-foreground">

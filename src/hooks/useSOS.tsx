@@ -13,20 +13,21 @@ function getGeolocation(): Promise<{ lat: number; lng: number } | null> {
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => resolve(null),
-      { enableHighAccuracy: true, timeout: 5000 }
+      { enableHighAccuracy: true, timeout: 5000 },
     );
   });
 }
 
-export function useSOS(friendIds: string[]) {
+/** `recipientIds`: who the client expects to alert. The server resolves the real list. */
+export function useSOS(recipientIds: string[]) {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
-  const friendIdsRef = useRef(friendIds);
+  const recipientIdsRef = useRef(recipientIds);
   // eslint-disable-next-line react-hooks/refs -- "latest value" ref pattern.
-  friendIdsRef.current = friendIds;
+  recipientIdsRef.current = recipientIds;
 
   // Cooldown timer
   useEffect(() => {
@@ -46,12 +47,12 @@ export function useSOS(friendIds: string[]) {
     return () => clearInterval(interval);
   }, []);
 
-  const canSend = !loading && cooldownSeconds === 0 && friendIds.length > 0;
+  const canSend = !loading && cooldownSeconds === 0 && recipientIds.length > 0;
 
   const sendSOS = useCallback(async () => {
     if (!user) return;
 
-    const ids = friendIdsRef.current;
+    const ids = recipientIdsRef.current;
     if (ids.length === 0) return;
 
     setLoading(true);
@@ -59,7 +60,7 @@ export function useSOS(friendIds: string[]) {
       const location = await getGeolocation();
 
       // Server-authoritative: send_sos enforces the cooldown, resolves recipients
-      // (trusted contacts, else accepted friends) and persists a durable alert
+      // (chosen SOS contacts, or all accepted friends) and persists a durable alert
       // with last-known location. The client cannot target arbitrary users.
       const { data, error } = await supabase.rpc('send_sos', {
         p_lat: location?.lat ?? undefined,
@@ -101,6 +102,5 @@ export function useSOS(friendIds: string[]) {
     canSend,
     loading,
     cooldownSeconds,
-    friendCount: friendIds.length,
   };
 }

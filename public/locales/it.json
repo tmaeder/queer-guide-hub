@@ -3194,7 +3194,34 @@
     "notificationTitle": "SOS da {{name}}",
     "notificationBody": "{{name}} ha bisogno di aiuto! Controlla come sta.",
     "notificationBodyWithLocation": "{{name}} ha bisogno di aiuto! Posizione condivisa.",
-    "error": "Impossibile inviare l'allarme. Riprova."
+    "error": "Impossibile inviare l'allarme. Riprova.",
+    "noRecipients": "Scegli un contatto SOS o aggiungi amici per usare SOS.",
+    "contacts": {
+      "title": "Contatti SOS",
+      "description": "Chi viene avvisato quando invii un SOS. Queste persone ricevono un avviso su Queer Guide, con la tua posizione se il dispositivo la condivide.",
+      "toggle": "Contatto SOS",
+      "toggleLabel": "Contatto SOS: {{name}}",
+      "choose": "Scegli i contatti",
+      "audienceAll": "Tutti gli amici ({{total}})",
+      "audienceChosen": "Solo persone scelte ({{total}})",
+      "nobody": "Non hai scelto nessuno, quindi un SOS non raggiungerebbe nessuno. Scegli almeno una persona.",
+      "search": "Cerca tra gli amici",
+      "notice": "Le persone che scegli ricevono un messaggio, così sono preparate. Non vengono avvisate se le rimuovi.",
+      "loading": "Caricamento dei contatti SOS",
+      "loadFailed": "Impossibile caricare i tuoi contatti SOS.",
+      "saveFailed": "Impossibile salvare i tuoi contatti SOS.",
+      "promptTitle": "Avvisare questa persona se invii un SOS?",
+      "promptBody": "Saprà che l’hai scelta.",
+      "promptPendingBody": "Vale da quando accetta la tua richiesta.",
+      "promptYes": "Sì, avvisa",
+      "promptAllTitle": "Il tuo SOS arriva a tutti i tuoi amici",
+      "promptAllBody": "Ora include anche questa persona.",
+      "narrowTitle": "Avvisare solo le persone scelte?",
+      "narrowBody": "Il tuo SOS ora arriva a tutti i tuoi amici. Se scegli {{name}}, arriverà solo alle persone che scegli. {{name}} riceverà un messaggio.",
+      "narrowConfirm": "Solo persone scelte",
+      "keepAll": "Continua ad avvisare tutti",
+      "confirmChosen": "Questo avvisa subito {{names}}. La tua posizione verrà condivisa se disponibile."
+    }
   },
   "home": {
     "cityFeature": {
