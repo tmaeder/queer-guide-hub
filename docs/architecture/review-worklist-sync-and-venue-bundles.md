@@ -51,3 +51,11 @@ from the worklist.
   decision button works until the current record has loaded.
 
 Regression cases: `src/lib/__tests__/reviewQueueRootCauses.test.ts`.
+
+## Event duplicates (`99991798331438`)
+
+- `review_default_deny` no longer closes event pairs. "The AI is not sure" is not "different events".
+- `dedup_review_autoapprove` (every 15 minutes) merges a pair when `event_pair_clearly_same()` holds:
+  same start time, city and place, and the same title apart from case, accents, the year, the venue's own
+  name and a note in brackets on one side. Everything else needs a person.
+- Pairs a person called different are never merged or offered again.
