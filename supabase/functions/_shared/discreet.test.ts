@@ -8,6 +8,7 @@ import {
   isDiscreet,
   isDiscreetSettings,
 } from './discreet.ts';
+import { sosPushPayload } from './sos-push.ts';
 
 const normal = {
   from: 'The Queer Guide <noreply@queer.guide>',
@@ -24,6 +25,13 @@ function db(row: unknown, error: unknown = null) {
   };
   return { from: () => chain };
 }
+
+Deno.test('push: per-language text goes too, or the device would show it', () => {
+  const p = discreetPush(sosPushPayload('a1'));
+  assertEquals('text' in p, false);
+  assertEquals(p.title, DISCREET_PUSH.title);
+  assertEquals(p.url, '/sos/a1');
+});
 
 Deno.test('push: title and body are replaced, url and tag kept', () => {
   const p = discreetPush({ title: 'Alex', body: 'see you at the sauna', url: '/messages?c=1', tag: 'dm:1' });

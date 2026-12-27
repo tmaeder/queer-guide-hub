@@ -35,6 +35,7 @@ import { AlsoShared } from '@/components/profile/settings/AlsoShared';
 import { DatingStatus } from '@/components/profile/settings/DatingStatus';
 import { SettingsGroup } from '@/components/profile/settings/SettingsGroup';
 import { SecurityOverview } from '@/components/profile/settings/SecurityOverview';
+import { SosContactsSettings } from '@/components/profile/settings/SosContactsSettings';
 import { BackupKeySettings } from '@/components/security/BackupKeySettings';
 import { ContentConsentSettings } from '@/components/profile/settings/ContentConsentSettings';
 import { BodyProfileEditor } from '@/components/profile/BodyProfileEditor';
@@ -565,6 +566,7 @@ function ProfileSettingsContent({
           privacy={formData.privacy_settings ?? {}}
           onPrivacyChange={handlePrivacyChange}
         />
+        <SosContactsSettings />
         <SignInMethods hasPasskey={hasPasskey} />
         <WhereSignedIn />
         <BackupKeySettings />

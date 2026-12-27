@@ -19355,6 +19355,29 @@ export type Database = {
           },
         ]
       }
+      sos_alert_recipients: {
+        Row: {
+          alert_id: string
+          user_id: string
+        }
+        Insert: {
+          alert_id: string
+          user_id: string
+        }
+        Update: {
+          alert_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_alert_recipients_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "sos_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sos_alerts: {
         Row: {
           accuracy: number | null
@@ -19362,6 +19385,7 @@ export type Database = {
           id: string
           lat: number | null
           lng: number | null
+          location_deleted_at: string | null
           message: string | null
           resolved_at: string | null
           sender_id: string
@@ -19372,6 +19396,7 @@ export type Database = {
           id?: string
           lat?: number | null
           lng?: number | null
+          location_deleted_at?: string | null
           message?: string | null
           resolved_at?: string | null
           sender_id: string
@@ -19382,26 +19407,51 @@ export type Database = {
           id?: string
           lat?: number | null
           lng?: number | null
+          location_deleted_at?: string | null
           message?: string | null
           resolved_at?: string | null
           sender_id?: string
         }
         Relationships: []
       }
-      sos_trusted_contacts: {
+      sos_settings: {
         Row: {
-          contact_id: string
-          created_at: string
+          audience: string
+          updated_at: string
           user_id: string
         }
         Insert: {
-          contact_id: string
-          created_at?: string
+          audience?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
+          audience?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sos_trusted_contacts: {
+        Row: {
+          active: boolean
+          contact_id: string
+          created_at: string
+          notified_at: string | null
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          contact_id: string
+          created_at?: string
+          notified_at?: string | null
+          user_id: string
+        }
+        Update: {
+          active?: boolean
           contact_id?: string
           created_at?: string
+          notified_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -38050,6 +38100,11 @@ export type Database = {
       snapshot_pipeline_definition: {
         Args: { p_pipeline_id: string }
         Returns: Json
+      }
+      sos_audience_set: { Args: { p_audience: string }; Returns: undefined }
+      sos_contact_set: {
+        Args: { p_contact: string; p_on: boolean }
+        Returns: undefined
       }
       stage_event_for_commit: {
         Args: {

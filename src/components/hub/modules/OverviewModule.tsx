@@ -12,6 +12,7 @@ import { AgendaRow } from '@/components/hub/AgendaRow';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyAgenda } from '@/hooks/useMyAgenda';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
+import { useSosFriendPrompt } from '@/hooks/useSosContacts';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { useMyIntimateProfile } from '@/hooks/useIntimateProfile';
 import { useIntimateMatches } from '@/hooks/useIntimateMatches';
@@ -118,6 +119,7 @@ export function OverviewModule() {
     rejectFriendRequest,
     loading: relLoading,
   } = useUserRelationships();
+  const promptSosContact = useSosFriendPrompt();
   const requests = getPendingRequests();
   const requesterIds = requests.map((r) => r.user_id);
   const { data: requesterProfiles } = useQuery({
@@ -259,7 +261,10 @@ export function OverviewModule() {
                         className="h-8 w-8"
                         aria-label={t('common.accept', 'Accept')}
                         disabled={relLoading}
-                        onClick={() => acceptFriendRequest(req.id)}
+                        onClick={async () => {
+                          const { error } = await acceptFriendRequest(req.id);
+                          if (!error) promptSosContact(req.user_id, 'accepted');
+                        }}
                       >
                         <Check className="h-4 w-4" aria-hidden />
                       </Button>

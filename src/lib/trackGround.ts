@@ -38,5 +38,5 @@ export function isQuietReadingRoute(pathname: string): boolean {
 
 export function isMotionFreeRoute(pathname: string): boolean {
   const path = stripLocale(pathname);
-  return /^\/(?:help|safety)(?:\/|$)/.test(path) || /^\/report-/.test(path);
+  return /^\/(?:help|safety|sos)(?:\/|$)/.test(path) || /^\/report-/.test(path);
 }
