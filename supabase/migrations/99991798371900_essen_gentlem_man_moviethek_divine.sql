@@ -11,7 +11,10 @@
 -- Man Moviethek (c3486c27): Monday is closed; our text read as open. Category
 --   shop -> bar: Google files it as a gay bar and our description calls it a
 --   cruise bar. Not `cruising`, which would hide the page from signed-out
---   visitors. Amenities added. The phone stays, Google has none.
+--   visitors. Amenities added. The phone stays, Google has none. The tag `sauna`
+--   is removed: the site owner confirmed on 2026-12-27 that there is none. The
+--   removal is also stored as a rejected suggestion, which
+--   entity_tags_before_write() reads, so an importer cannot add it back.
 -- DIVINE Bar (202c4ecd): amenities karaoke and drag-shows. No hours: the
 --   screenshot only shows that it opens Wednesday at 15:00.
 --
@@ -27,6 +30,7 @@ declare
   v_man     constant uuid := 'c3486c27-ba1f-4b52-addc-e6a13bca53c3';
   v_divine  constant uuid := '202c4ecd-a418-40e7-bf92-9c8947f96420';
   v_src     constant text := 'Google Maps listing, screenshot 2026-12-27';
+  v_sauna   uuid;
 begin
   perform set_config('app.actor', 'migration:99991798371900_essen_gentlem_man_moviethek_divine', true);
 
@@ -83,6 +87,22 @@ begin
    where id = v_man and duplicate_of_id is null
      and not (coalesce(amenities, '{}') @> array['beer','full-bar','dance-floor']);
 
+  select id into v_sauna from public.unified_tags
+   where slug = 'sauna' and status = 'active' and merged_into_id is null;
+  if v_sauna is not null
+     and exists (select 1 from public.venues where id = v_man and duplicate_of_id is null) then
+    insert into public.tag_suggestions
+      (entity_type, entity_id, tag_id, suggested_tag_name, source, status, confidence, reason, reviewed_at)
+    values ('venue', v_man, v_sauna, 'sauna', 'entity-tag-rules-v1', 'rejected', 1,
+            'Site owner, 2026-12-27: no sauna on the premises', now())
+    on conflict (entity_id, entity_type, suggested_tag_name) do update
+      set status = 'rejected', tag_id = excluded.tag_id, reason = excluded.reason, reviewed_at = excluded.reviewed_at
+      where tag_suggestions.status <> 'rejected';
+  end if;
+
+  update public.venues set tags = array_remove(tags, 'sauna')
+   where id = v_man and duplicate_of_id is null and 'sauna' = any(tags);
+
   -- DIVINE Bar
   update public.venues
      set amenities = array(select distinct unnest(coalesce(amenities, '{}') || array[
@@ -121,6 +141,11 @@ begin
                 and duplicate_of_id is null
                 and (hours is null or hours->>'source' = 'spartacus')) then
     raise exception 'essen venues: stale hours still set';
+  end if;
+  if exists (select 1 from public.venues
+              where id = 'c3486c27-ba1f-4b52-addc-e6a13bca53c3' and duplicate_of_id is null
+                and 'sauna' = any(tags)) then
+    raise exception 'man moviethek: sauna tag still set';
   end if;
 end
 $verify$;

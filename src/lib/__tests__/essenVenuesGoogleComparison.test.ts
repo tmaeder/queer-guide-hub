@@ -5,9 +5,15 @@ import { PGlite } from '@electric-sql/pglite';
 import { isOpenNow } from '@/utils/openingHours';
 
 const MIGRATION = '99991798371900_essen_gentlem_man_moviethek_divine';
-const sql = readFileSync(
-  resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
-  'utf8',
+const read = (name: string) =>
+  readFileSync(resolve(__dirname, `../../../supabase/migrations/${name}.sql`), 'utf8');
+const sql = read(MIGRATION);
+// The repo's own venue tag triggers decide whether a removed tag can come back.
+const beforeWrite = read('20261214130325_entity_tag_reviewed_canonical_projection');
+const afterWriteFile = read('20261214101920_entity_tag_venue_namespace_compatibility');
+const afterWrite = afterWriteFile.slice(
+  0,
+  afterWriteFile.indexOf('CREATE OR REPLACE FUNCTION api_private.get_entity_tag_facets'),
 );
 
 const GENTLEM = '3b28f9c9-beb9-4cee-819e-b8ba65ac8175';
@@ -20,6 +26,7 @@ type Row = {
   instagram: string | null;
   hours: Record<string, unknown> | null;
   amenities: string[];
+  tags: string[];
 };
 
 let db: PGlite;
@@ -29,14 +36,48 @@ const venue = async (id: string) =>
 beforeEach(async () => {
   db = new PGlite();
   await db.exec(`
-    create table public.venues (id uuid primary key, name text, category text, instagram text,
-      hours jsonb, amenities text[], duplicate_of_id uuid);
+    create schema api_private; create schema auth;
+    create type public.app_role as enum ('admin');
+    create function auth.uid() returns uuid language sql as 'select null::uuid';
+    create function public.has_role_jwt(public.app_role) returns boolean language sql as 'select false';
+    create table public.unified_tags (id uuid primary key default gen_random_uuid(), slug text unique,
+      status text default 'active', merged_into_id uuid, enrichment_status jsonb);
+    create table public.venues (id uuid primary key, name text, description text, website text,
+      amenities text[], target_groups text[], services text[], tags text[], category text,
+      instagram text, hours jsonb,
+      duplicate_of_id uuid, enrichment_status jsonb);
+    create table public.venue_sources (venue_id uuid, source_url text, is_primary boolean, last_seen_at timestamptz);
+    create table public.kink_filter_terms (tag_id uuid, enabled boolean, amenity_slug text);
+    create table public.entity_tag_rules (tag_id uuid, pattern text);
+    create table public.venue_tag_assignments (venue_id uuid, tag_id uuid, primary key (venue_id, tag_id));
+    create table public.tag_suggestions (id uuid default gen_random_uuid(), entity_id uuid, entity_type text,
+      tag_id uuid, suggested_tag_name text, source text, status text, confidence numeric, reason text,
+      reviewed_by uuid, reviewed_at timestamptz, metadata jsonb, unique (entity_id, entity_type, suggested_tag_name));
+    create table public.unified_tag_assignments (tag_id uuid, entity_id uuid, entity_type text,
+      assignment_source text default 'legacy', assignment_context text, evidence jsonb, reviewed_at timestamptz,
+      unique (tag_id, entity_id, entity_type));
+    create function public.resolve_entity_tag(p text) returns uuid language sql stable
+      as 'select id from public.unified_tags where slug = lower(p)';
+    create function public.entity_tag_candidates(text, text, text, text)
+      returns table (tag_id uuid, slug text, fingerprint text, source_url text, excerpt text, facet text,
+                     context text, auto_apply boolean)
+      language sql as 'select null::uuid,null,null,null,null,null,null,false where false';
+    create function api_private.queue_entity_tag(t text, e uuid, tag uuid, s text, m jsonb) returns void
+      language sql as $q$ insert into public.tag_suggestions(entity_type, entity_id, tag_id, suggested_tag_name, status, metadata)
+        values (t, e, tag, s, 'pending', m) on conflict do nothing $q$;
     create table public.entity_review_queue (entity_type text, entity_id uuid, field text,
       proposed_value jsonb, citations jsonb, confidence numeric, model text, status text);
-    insert into public.venues (id, name, category, hours) values
-      ('${GENTLEM}', 'Gentle M', 'bar', '{"source":"spartacus"}'),
-      ('${MAN}', 'Man Moviethek', 'shop', '{"source":"spartacus"}'),
-      ('${DIVINE}', 'DIVINE Bar', 'bar', null);
+    insert into public.unified_tags (slug) values ('sauna'), ('cruising'), ('queer-friendly');
+    insert into public.venues (id, name, category, hours, tags) values
+      ('${GENTLEM}', 'Gentle M', 'bar', '{"source":"spartacus"}', '{queer-friendly}'),
+      ('${MAN}', 'Man Moviethek', 'shop', '{"source":"spartacus"}', '{cruising,queer-friendly,sauna}'),
+      ('${DIVINE}', 'DIVINE Bar', 'bar', null, '{queer-friendly}');
+  `);
+  await db.exec(beforeWrite);
+  await db.exec(afterWrite);
+  await db.exec(`
+    create trigger b before insert or update on public.venues for each row execute function api_private.entity_tags_before_write();
+    create trigger a after insert or update on public.venues for each row execute function api_private.entity_tags_after_write();
   `);
 });
 
@@ -66,6 +107,17 @@ describe('Essen venues compared with Google Maps', () => {
     expect([await venue(GENTLEM), await venue(MAN), await venue(DIVINE)]).toEqual(before);
     const q = await db.query('select status from public.entity_review_queue');
     expect(q.rows).toEqual([{ status: 'open' }, { status: 'open' }]);
+  });
+
+  it('removes the sauna tag from Man Moviethek and an importer cannot add it back', async () => {
+    await db.exec(sql);
+    expect((await venue(MAN)).tags).toEqual(['cruising', 'queer-friendly']);
+    await db.exec(
+      `update public.venues set tags = '{cruising,queer-friendly,sauna}', description = 'x' where id = '${MAN}'`,
+    );
+    expect((await venue(MAN)).tags).toEqual(['cruising', 'queer-friendly']);
+    const q = await db.query('select suggested_tag_name, status from public.tag_suggestions');
+    expect(q.rows).toEqual([{ suggested_tag_name: 'sauna', status: 'rejected' }]);
   });
 
   it('keeps later edits', async () => {
