@@ -49,6 +49,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
   },
   useReviewDecision: () => ({ reset: vi.fn(), mutate: vi.fn(), isPending: false }),
   useSelectedReviewItem: () => ({ data: null, isLoading: false }),
+  useRemoveClosedReview: () => vi.fn(),
   useReviewCohortBulk: () => ({ isPending: false, mutate: vi.fn() }),
   useReviewMachineActivity: () => ({
     data: { decided24h: 3025, recent: [], researchEnabled: true },
@@ -56,6 +57,11 @@ vi.mock('@/hooks/useAdminReview', () => ({
     refetch: state.machineRefetch,
   }),
   useReviewRegionRecords: () => ({ data: [], isError: false, isLoading: false }),
+}));
+vi.mock('@/hooks/useReviewStatus', () => ({
+  ReviewClosedError: class extends Error {},
+  reviewClosedMessage: () => '',
+  useReviewStatus: () => ({ data: null }),
 }));
 vi.mock('@/hooks/useReviewCleanupStatus', () => ({
   useReviewCleanupStatus: () => ({

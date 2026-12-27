@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ReviewDecision, ReviewItem, ReviewFilters } from '@/hooks/useAdminReview';
@@ -18,6 +18,16 @@ const state = vi.hoisted(() => ({
   filters: vi.fn(),
   newsLoaded: false,
   automationPaused: false,
+  status: null as { open: boolean; changed: boolean; decided_by: string | null } | null,
+  removeClosed: vi.fn(),
+  toast: { info: vi.fn(), success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
+vi.mock('sonner', () => ({ toast: state.toast }));
+vi.mock('@/hooks/useReviewStatus', async (original) => ({
+  ...(await original<typeof import('@/hooks/useReviewStatus')>()),
+  useReviewStatus: (item: { id: string } | null, enabled: boolean) => ({
+    data: enabled && item?.id === 'case-0' ? state.status : null,
+  }),
 }));
 const items = ['Chang Moi', 'Tenerife'].map(
   (title, index) =>
@@ -78,6 +88,7 @@ vi.mock('@/hooks/useAdminReview', () => ({
     reset: state.reset,
     mutate: state.mutate,
   }),
+  useRemoveClosedReview: () => state.removeClosed,
   useReviewCohortBulk: () => ({ isPending: false }),
   useReviewMachineActivity: () => ({
     data: { recent: [], sourceHealth: [] },
@@ -113,8 +124,10 @@ vi.mock('@/components/admin/review-workspace/ReviewCaseDetail', () => ({
   ReviewCaseDetail: ({
     item,
     onDecision,
+    onEditingChange,
   }: {
     item: ReviewItem;
+    onEditingChange: (editing: boolean) => void;
     onDecision: (decision: ReviewDecision) => void;
   }) => (
     <>
@@ -122,6 +135,7 @@ vi.mock('@/components/admin/review-workspace/ReviewCaseDetail', () => ({
       <button data-review-action="approve" onClick={() => onDecision({ item, action: 'approve' })}>
         Save case decision
       </button>
+      <button onClick={() => onEditingChange(true)}>Type in case</button>
     </>
   ),
 }));
@@ -175,6 +189,7 @@ vi.mock('@/components/admin/review-workspace/VenueBundleQueue', () => ({
 vi.mock('@/components/admin/review-workspace/KnowledgeReviewQueue', () => ({
   KnowledgeReviewQueue: () => <p>Knowledge</p>,
 }));
+import { ReviewClosedError } from '@/hooks/useReviewStatus';
 import AdminReviewQueue from '../AdminReviewQueue';
 
 beforeEach(() => {
@@ -188,6 +203,7 @@ beforeEach(() => {
   state.total = 2;
   state.newsLoaded = false;
   state.automationPaused = false;
+  state.status = null;
   vi.clearAllMocks();
 });
 const openQueue = (entry = '/admin') =>
@@ -248,6 +264,51 @@ it('saves grouped selection while navigation is locked for local edits', () => {
     }),
     expect.any(Object),
   );
+});
+
+const closed = { open: false, changed: false, decided_by: 'automation' };
+it('leaves a case that was decided automatically and opens the next one', () => {
+  state.status = closed;
+  openQueue('/admin?selected=case-0');
+  expect(state.toast.info).toHaveBeenCalledExactlyOnceWith(
+    'This case was already decided automatically. Chang Moi',
+  );
+  expect(state.removeClosed).toHaveBeenCalledExactlyOnceWith(items[0]);
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
+});
+
+it('keeps unsaved text on screen and offers the next case', () => {
+  const view = openQueue('/admin?selected=case-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Type in case' }));
+  state.status = closed;
+  view.rerender(
+    <MemoryRouter initialEntries={['/admin?selected=case-0']}>
+      <AdminReviewQueue />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent('already decided automatically');
+  expect(state.toast.info).not.toHaveBeenCalled();
+  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Next case' }));
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
+});
+
+it('moves on when the save finds the case already decided, and keeps it on another error', () => {
+  openQueue('/admin?selected=case-0');
+  fireEvent.click(screen.getByRole('button', { name: 'Save case decision' }));
+  const options = state.mutate.mock.calls[0][1];
+  act(() => {
+    options.onError(new Error('Offline'));
+    options.onSettled();
+  });
+  expect(state.toast.error).toHaveBeenCalledWith('Offline');
+  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
+  act(() => {
+    options.onError(new ReviewClosedError('automation'));
+    options.onSettled();
+  });
+  expect(state.toast.info).toHaveBeenCalledOnce();
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
 });
 
 it('opens automation diagnostics directly from a pause notice', () => {

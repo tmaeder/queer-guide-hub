@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { useSaveReviewFields } from '@/hooks/useReviewContext';
+import type { ReviewRef } from '@/hooks/useReviewStatus';
 import { ReviewThumb } from './ReviewMedia';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { publicationEvidence, type ClaimRow } from './publicationEvidence';
@@ -53,6 +54,8 @@ export function PublicationReview({
   title,
   entityId,
   suggested,
+  review,
+  onEditingChange,
 }: {
   record: Record<string, unknown>;
   claims?: ClaimRow[];
@@ -60,9 +63,11 @@ export function PublicationReview({
   entityId: string;
   /** Researched values (research_recommendation.payload) that prefill the missing fields. */
   suggested?: Record<string, unknown>;
+  review?: ReviewRef;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const evidence = publicationEvidence(record, claims);
-  const save = useSaveReviewFields('personalities', entityId);
+  const save = useSaveReviewFields('personalities', entityId, undefined, undefined, review);
   const initial = (field: string) =>
     String(record[field] || (typeof suggested?.[field] === 'string' ? suggested[field] : '') || '');
   const [summary, setSummary] = useState(initial('description'));
@@ -78,6 +83,14 @@ export function PublicationReview({
     summary !== String(record.description ?? '') ||
     explanation !== String(record.lgbti_details ?? '') ||
     connection !== String(record.lgbti_connection ?? '');
+  const typed =
+    summary !== initial('description') ||
+    explanation !== initial('lgbti_details') ||
+    connection !== initial('lgbti_connection');
+  useEffect(() => {
+    onEditingChange?.(typed || save.isPending);
+    return () => onEditingChange?.(false);
+  }, [typed, save.isPending, onEditingChange]);
   const image = typeof record.image_url === 'string' ? record.image_url : null;
   const shown = {
     summary: missing.description ? summary : String(record.description ?? ''),
