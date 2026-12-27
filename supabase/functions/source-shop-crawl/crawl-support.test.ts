@@ -1,4 +1,4 @@
-import { allowedSitemap, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema } from './crawl-support.ts'
+import { allowedSitemap, cursorAfterRun, decodeSitemapBytes, readCanonicalPageUrl, readCatalogProductLinks, readCrawlCategoryLabels, readCrawlImageUrl, readCrawlMakerBrand, readMagentoGalleryImages, readSelectedProduct, readSitemapLocations, readStaticSchema } from './crawl-support.ts'
 function equal(actual: unknown, expected: unknown) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${JSON.stringify(actual)} != ${JSON.stringify(expected)}`)
 }
@@ -143,4 +143,11 @@ Deno.test('image-bearing sitemap filtering rejects empty decoded image locations
   ].map(([slug, image]) => `<url><loc>https://shop.example/${slug}</loc><image:image><image:loc>${image}</image:loc></image:image></url>`).join('') + '</urlset>'
   equal(readSitemapLocations(xml, true), ['https://shop.example/real'])
   equal(readSitemapLocations('<urlset><url><loc><![CDATA[  https://shop.example/trimmed  ]]></loc></url></urlset>'), ['https://shop.example/trimmed'])
+})
+
+Deno.test('a run cut short resumes at the first unread page, fresh pages in between included', () => {
+  const urls = ['a', 'b', 'c', 'd']
+  equal(cursorAfterRun(10, urls), 14)
+  equal(cursorAfterRun(10, urls, 'c'), 12)
+  equal(cursorAfterRun(10, urls, 'a'), 10)
 })
