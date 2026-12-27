@@ -246,3 +246,9 @@ Deno.test('subcategoryAction: fills an empty label; ratingRank reads the stored 
   // "bondage" label on an explicit product -> BDSM and Bondage (rank 4): no rise, keep the label.
   assertEquals(subcategoryAction(Math.max(ratingRank('explicit'), 1), 4), 'skip')
 })
+
+Deno.test('marketplace-tag-backfill raises the rating via content_rating_floor when a label exists', async () => {
+  const src = await Deno.readTextFile(new URL('../marketplace-tag-backfill/index.ts', import.meta.url))
+  assertEquals(/if \(hasLabel\) update\.content_rating_floor = RATINGS\[raiseTo - 1\]\s*else update\.subcategory = nextSubcategory/.test(src), true)
+  assertEquals((src.match(/update\.subcategory = /g) ?? []).length, 1)
+})
