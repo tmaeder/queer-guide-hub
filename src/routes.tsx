@@ -230,6 +230,8 @@ const Technical = lazyRetry(() => import('./pages/Technical'));
 const Sitemap = lazyRetry(() => import('./pages/Sitemap'));
 const ContributePage = lazyRetry(() => import('./pages/ContributePage'));
 const FeedbackBoard = lazyRetry(() => import('./pages/FeedbackBoard'));
+const SosGuide = lazyRetry(() => import('./pages/SosGuide'));
+const SosAlertPage = lazyRetry(() => import('./pages/SosAlertPage'));
 const HelpHotlines = lazyRetry(() => import('./pages/HelpHotlines'));
 const CMSPage = lazyRetry(() => import('./pages/Page'));
 const ShareTarget = lazyRetry(() => import('./pages/ShareTarget'));
@@ -1238,6 +1240,8 @@ export const AppRoutes = () => {
           <Route path="u/:username" element={<UsernameRedirect />} />
           <Route path="sitemap" element={<Sitemap />} />
           <Route path="feedback" element={<FeedbackBoard />} />
+          <Route path="sos" element={<SosGuide />} />
+          <Route path="sos/:alertId" element={<SosAlertPage />} />
           <Route path="help" element={<HelpHotlines />} />
           <Route path="help/:country" element={<HelpHotlines />} />
           {/* Legacy crisis URL. public/_redirects 301s it, but that is a

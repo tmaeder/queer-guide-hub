@@ -10,6 +10,7 @@ const MOTION_FREE_PREFIXES = [
   '/tags/rights-by-country/trans',
   '/report',
   '/safety',
+  '/sos',
 ];
 
 export function isRouteMotionAllowed(pathname: string): boolean {

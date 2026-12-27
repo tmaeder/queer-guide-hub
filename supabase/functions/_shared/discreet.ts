@@ -16,9 +16,13 @@ export const DISCREET_PUSH = {
   body: 'Open the app to read it.',
 } as const;
 
-/** Replace the visible text of a push; url and tag are kept (not shown). */
+/**
+ * Replace the visible text of a push; url and tag are kept (not shown). `text`
+ * holds the same words per language, and the service worker prefers it, so it goes.
+ */
 export function discreetPush<T extends { title: string; body: string }>(payload: T): T {
-  return { ...payload, title: DISCREET_PUSH.title, body: DISCREET_PUSH.body };
+  const { text: _text, ...rest } = payload as T & { text?: unknown };
+  return { ...rest, title: DISCREET_PUSH.title, body: DISCREET_PUSH.body } as unknown as T;
 }
 
 /** The neutral sender. `domain` is a second domain onboarded to Email Sending. */
