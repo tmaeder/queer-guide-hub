@@ -158,6 +158,26 @@ describe('event gap evidence', () => {
     ).toBe(false);
     expect(hasUnverifiedLongRange(ev, now)).toBe(false);
   });
+  it('passes a conditional age rule on only in the words of the page', () => {
+    const rule = '21+ after 10 pm. Under 18s must be accompanied.';
+    const page = `Doors 7 pm. ${rule} Cash bar.`;
+    const ai = {
+      confidence: 0.95,
+      age_restriction: rule,
+      field_evidence: { age_restriction: rule },
+    };
+    expect(supportedContentPatch(ev, ai, page)).toEqual({ age_restriction: rule });
+    expect(supportedContentPatch(ev, { ...ai, age_restriction: 'Adults later on' }, page)).toEqual(
+      {},
+    );
+    // An editor has already recorded the rule: the plain limit must not come back.
+    expect(
+      contentPatch({ ...ev, admission_rules: rule }, { ...ai, age_restriction: '21+' }),
+    ).toEqual({});
+    expect(
+      contentPatch({ ...ev, admission_rules: 'ID check' }, { ...ai, age_restriction: '21+' }),
+    ).toEqual({ age_restriction: '21+' });
+  });
   it('rejects unquoted model claims despite high confidence', () => {
     const ai = { confidence: 0.99, description, extracted_venue_name: 'Invented Hall' };
     expect(supportedContentPatch(ev, ai, description)).toEqual({});

@@ -234,7 +234,14 @@ export const eventFields: FieldConfig[] = [
     helpText: 'Auto-set from country',
   },
   { name: 'is_free', label: 'Free Event', type: 'boolean', group: 'details' },
-  { name: 'age_restriction', label: 'Age Restriction', type: 'text', group: 'details' },
+  {
+    name: 'age_restriction',
+    label: 'Age Restriction',
+    type: 'text',
+    group: 'details',
+    helpText:
+      'One limit for everyone and the whole event: 18+, 21+, all-ages. A condition such as "21+ after 10 pm" is moved to Admission rules.',
+  },
   {
     name: 'admission_rules',
     label: 'Admission rules',
