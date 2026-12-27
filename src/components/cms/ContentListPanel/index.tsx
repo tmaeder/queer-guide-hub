@@ -738,11 +738,14 @@ function ContentListPanelBody(props: ContentListPanelProps) {
             bulkEditFields={c.config.bulkEditFields}
             lifecycle={c.config.lifecycle}
             archivedView={c.archivedView}
-            selections={Array.from(c.selected).map((id) => ({
-              contentType: c.config!.id,
-              tableName: c.config!.tableName,
-              id,
-            }))}
+            // `selected` holds row keys (`<type>-<id>`), not record ids.
+            selections={c.items
+              .filter((item) => c.selected.has(`${item.contentType}-${item.id}`))
+              .map((item) => ({
+                contentType: c.config!.id,
+                tableName: c.config!.tableName,
+                id: item.id,
+              }))}
             onClear={() => c.setSelected(new Set())}
             onComplete={() => c.loadItems()}
           />
