@@ -179,8 +179,11 @@ export function MobileBottomNav() {
         // `bottom` is the inset plus the safe area, for the same reason the
         // header adds them rather than choosing between them: on a notched
         // phone the dock has to clear the home indicator AND keep its own gap.
+        // `--viewport-lost` is non-zero only while iOS keeps the keyboard's
+        // height after closing it (src/utils/iosKeyboardViewport.ts).
         style={{
-          bottom: 'calc(var(--island-inset) + env(safe-area-inset-bottom, 0px))',
+          bottom:
+            'calc(var(--island-inset) + env(safe-area-inset-bottom, 0px) - var(--viewport-lost, 0px))',
         }}
       >
         {/* The island dock (spec panel 12): ink surface, island radius and the
