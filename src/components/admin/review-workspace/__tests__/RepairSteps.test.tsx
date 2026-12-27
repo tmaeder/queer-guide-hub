@@ -111,6 +111,7 @@ it('saves only the edited field and releases the navigation lock after success',
     'event',
     '2026-12-14T12:00:00Z',
     expect.objectContaining({ description: '', updated_at: '2026-12-14T12:00:00Z' }),
+    item,
   );
 });
 it('preserves the draft and original version across refreshes and failed saves', async () => {
@@ -133,6 +134,7 @@ it('preserves the draft and original version across refreshes and failed saves',
     'event',
     '2026-12-14T12:00:00Z',
     expect.objectContaining({ description: '', updated_at: '2026-12-14T12:00:00Z' }),
+    item,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
   await waitFor(() => expect(state.editing).toHaveBeenLastCalledWith(false));
