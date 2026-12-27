@@ -7,6 +7,10 @@ import { MemoryRouter } from 'react-router';
 
 const queryArgs = vi.hoisted(() => [] as unknown[]);
 const auth = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null }));
+vi.mock('@/hooks/useLocalizedLocations', async () => {
+  const { localizedLocation } = await import('@/lib/localizedLocation');
+  return { useLocalizedLocations: () => (l?: string | null) => localizedLocation(l, 'en', []) };
+});
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/hooks/useIntimateProfile', () => ({ useDatingMarks: () => ({ data: undefined }) }));

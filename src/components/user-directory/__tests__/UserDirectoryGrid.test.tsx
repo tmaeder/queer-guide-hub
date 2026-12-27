@@ -8,6 +8,10 @@ import { expectNoNestedInteractive } from '@/test/test-utils';
 import { UserDirectoryGrid } from '../UserDirectoryGrid';
 import { defaultUserFilters, type Profile } from '@/hooks/useUserDirectoryQuery';
 
+vi.mock('@/hooks/useLocalizedLocations', async () => {
+  const { localizedLocation } = await import('@/lib/localizedLocation');
+  return { useLocalizedLocations: () => (l?: string | null) => localizedLocation(l, 'en', []) };
+});
 vi.mock('@/components/people/PhotoDecor', () => ({ PhotoDecor: () => null }));
 
 const marks = vi.hoisted(() => ({ ids: new Set<string>() }));

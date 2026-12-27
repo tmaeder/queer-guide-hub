@@ -5,8 +5,25 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-1' } }) }));
 vi.mock('@/hooks/usePageFetchers', () => ({
-  fetchProfilesByUserIds: async () => [],
+  fetchProfilesByUserIds: async () => [
+    {
+      user_id: 'u-2',
+      display_name: 'Robin',
+      avatar_url: null,
+      location: 'Elmshorn, Schleswig-Holstein, Deutschland',
+    },
+  ],
 }));
+vi.mock('@/hooks/useUserRelationships', () => ({
+  useUserRelationships: () => ({
+    loading: false,
+    getFriends: () => [{ user_id: 'u-1', target_user_id: 'u-2' }],
+  }),
+}));
+vi.mock('@/hooks/useLocalizedLocations', async () => {
+  const { localizedLocation } = await import('@/lib/localizedLocation');
+  return { useLocalizedLocations: () => (l?: string | null) => localizedLocation(l, 'en', []) };
+});
 vi.mock('@/hooks/useTrips', () => ({
   useTrips: () => ({
     isLoading: false,
@@ -32,7 +49,7 @@ vi.mock('@/hooks/useTrips', () => ({
 const missions = vi.hoisted(() => ({ list: [] as Array<Record<string, unknown>> }));
 vi.mock('@/hooks/useMissions', () => ({ useMissions: () => ({ data: missions.list }) }));
 
-import { NextMissionRow, PlansPeek } from '../HubPeeks';
+import { FriendsPeek, NextMissionRow, PlansPeek } from '../HubPeeks';
 
 function renderPeek(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -51,6 +68,11 @@ describe('Hub menu previews', () => {
     renderPeek(<PlansPeek onNavigate={() => {}} openLabel="Plans" />);
     expect(href('Berlin')).toBe('/trips/t-next');
     expect(screen.queryByText('Old trip')).toBeNull();
+  });
+
+  it('Friends shows city and country, without the state', async () => {
+    renderPeek(<FriendsPeek onNavigate={() => {}} openLabel="Friends" />);
+    expect(await screen.findByText('Elmshorn, Germany')).toBeInTheDocument();
   });
 
   it('Alerts shows the next open mission, linked to Progress', () => {

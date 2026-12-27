@@ -13,6 +13,7 @@ import { MapPin, X, Check, Briefcase, Heart } from '@/components/icons';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import type { Profile, UserFilters } from '@/hooks/useUserDirectoryQuery';
+import { useLocalizedLocations } from '@/hooks/useLocalizedLocations';
 import { useDatingMarks } from '@/hooks/useIntimateProfile';
 import { PersonPhoto, PersonTile } from '@/components/people/PersonTile';
 
@@ -63,6 +64,10 @@ export const UserDirectoryGrid = ({
   const hasProfiles = !!profiles && profiles.length > 0;
   const { data: datingIds } = useDatingMarks(
     isAuthed ? (profiles ?? []).map((p) => p.user_id) : [],
+  );
+
+  const formatLocation = useLocalizedLocations(
+    isAuthed ? (profiles ?? []).map((p) => p.location) : [],
   );
 
   return (
@@ -161,7 +166,11 @@ export const UserDirectoryGrid = ({
                 }
               >
                 {isAuthed && profile.location && (
-                  <DetailLine icon={MapPin} label="Location" value={profile.location} />
+                  <DetailLine
+                    icon={MapPin}
+                    label={t('profile.location', 'Location')}
+                    value={formatLocation(profile.location)}
+                  />
                 )}
                 {isAuthed && profile.occupation && (
                   <DetailLine icon={Briefcase} label="Occupation" value={profile.occupation} />
