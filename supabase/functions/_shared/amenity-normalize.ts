@@ -104,6 +104,9 @@ const QUEER_ALIASES: Record<string, string> = {
   // bare-handle forms scrapers emit — kept in sync with normalize_venue_tags() (migration 20260613120000)
   'lgbtq': 'queer-friendly', 'lgbt': 'queer-friendly', 'lgbtqia': 'queer-friendly', 'queer': 'queer-friendly', 'gay': 'queer-friendly',
   'trans friendly': 'trans-friendly',
+  // Google Maps attribute. Owner decision 2026-12-27: it always means trans-friendly.
+  'transgender safespace': 'trans-friendly', 'transgender safe space': 'trans-friendly',
+  'sicherer ort für transgender': 'trans-friendly',
   'gay staff': 'lgbtq-staff', 'lgbtq staff': 'lgbtq-staff',
   'clothing optional': 'clothing-optional', 'clothing optional accepted': 'clothing-optional', 'nudism allowed': 'clothing-optional', 'naked': 'clothing-optional', 'nude': 'clothing-optional',
   'men only': 'men-only', "men's only": 'men-only', 'males only': 'men-only',
