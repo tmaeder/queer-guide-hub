@@ -43,6 +43,8 @@ import { ViewAsToggle } from '@/components/profile/ViewAsToggle';
 import { previewFilterProfile, sectionVisible, type ProfileLens } from '@/lib/profileLens';
 import { useSecurePublicProfile } from '@/hooks/useSecurePublicProfile';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserRelationships } from '@/hooks/useUserRelationships';
+import { useBreadcrumbs } from '@/contexts/BreadcrumbContext';
 import { useStatus } from '@/hooks/useStatus';
 import { usePublicStatus } from '@/hooks/usePublicStatus';
 import { useToast } from '@/hooks/use-toast';
@@ -105,6 +107,26 @@ export default function ProfilePage() {
   const profile = isOwnProfile ? ownProfile : secureProfile;
   const loading = isOwnProfile ? ownLoading : publicLoading;
   const error = isOwnProfile ? (ownProfile ? null : ownError) : publicError;
+  // The way back up: a friend's profile sits under Friends, anyone else's under
+  // the member directory. Wait for the friends list so the level never swaps.
+  const relationships = useUserRelationships();
+  const relationship = targetUserId ? relationships.getRelationshipStatus(targetUserId) : null;
+  const isFriend = relationship?.type === 'friend' && relationship.status === 'accepted';
+  useBreadcrumbs(
+    user && !isOwnProfile && profile && (relationships.hasLoaded || relationships.error)
+      ? [
+          isFriend
+            ? { label: t('pages.friends.title', 'Friends'), href: '/hub/friends' }
+            : { label: t('pages.members.title', 'Members'), href: '/meet/members' },
+          {
+            label: profile.username
+              ? `@${profile.username}`
+              : publicDisplayName(profile.display_name as string | undefined) ||
+                t('profile.page.memberFallback', { defaultValue: 'Member' }),
+          },
+        ]
+      : null,
+  );
   const [searchParams] = useSearchParams();
   const editorRef = useRef<ProfileEditorHandle>(null);
   const { status: ownStatus } = useStatus();
