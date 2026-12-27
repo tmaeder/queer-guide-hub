@@ -13,6 +13,7 @@ export interface SosAlert {
   lat: number | null;
   lng: number | null;
   accuracy: number | null;
+  location_deleted_at: string | null;
   senderName: string | null;
 }
 
@@ -29,7 +30,7 @@ export function useSosAlert(alertId: string | undefined) {
     queryFn: async (): Promise<SosAlert | null> => {
       const { data, error } = await supabase
         .from('sos_alerts')
-        .select('id, sender_id, created_at, lat, lng, accuracy')
+        .select('id, sender_id, created_at, lat, lng, accuracy, location_deleted_at')
         .eq('id', alertId!)
         .maybeSingle();
       // 22P02: the address is not an id at all, so there is nothing to retry.

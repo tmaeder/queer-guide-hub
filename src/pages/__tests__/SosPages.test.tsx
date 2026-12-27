@@ -101,6 +101,12 @@ describe('/sos/:alertId', () => {
     expect(screen.queryByTestId('map')).toBeNull();
   });
 
+  it('says so when the location has been deleted', async () => {
+    h.alert = { ...alert, lat: null, lng: null, location_deleted_at: '2027-01-03T20:00:00Z' };
+    show('/sos/a1');
+    expect(await screen.findByText('The location was deleted after 7 days.')).toBeTruthy();
+  });
+
   it('gives nothing away about an alert that is not for this member', async () => {
     h.alert = null;
     show('/sos/a1');

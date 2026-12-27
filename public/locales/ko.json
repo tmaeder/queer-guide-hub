@@ -3251,7 +3251,8 @@
       "noLocation": "이 SOS에는 위치가 공유되지 않았어요.",
       "locationNote": "SOS를 보낸 위치예요. 업데이트되지 않아요.",
       "accuracy": "정확도 약 {{meters}} m",
-      "directions": "Google 지도에서 길찾기"
+      "directions": "Google 지도에서 길찾기",
+      "locationDeleted": "위치는 7일 후 삭제됐어요."
     }
   },
   "home": {

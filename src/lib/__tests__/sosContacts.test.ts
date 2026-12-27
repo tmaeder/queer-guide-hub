@@ -14,11 +14,17 @@ const [ME, ALEX, SAM, KIM] = [1, 2, 3, 4].map(uid);
 
 const base = `
 create role anon; create role authenticated; create role service_role;
-create schema auth; create schema api_private;
+create schema auth; create schema api_private; create schema cron;
 grant usage on schema public, auth, api_private to anon, authenticated, service_role;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create table public.admin_automations (slug text primary key, name text, description text, managed_by text,
+  enabled boolean, trigger jsonb, schedule text, action jsonb, lifecycle_state text);
+create function public.admin_automation_effective_command(a text, b text) returns text language sql as $$ select b $$;
+create table cron.job (jobname text primary key, schedule text, command text);
+create function cron.schedule(a text, b text, c text) returns bigint language sql as
+  $$ insert into cron.job values (a, b, c) on conflict (jobname) do update set command = excluded.command; select 1::bigint $$;
 create table public.runtime_jobs (id bigserial primary key, kind text, dedupe_key text, payload jsonb,
   max_attempts int, lease_seconds int, priority int, status text default 'queued');
 create unique index on public.runtime_jobs (dedupe_key) where status in ('queued', 'running') and dedupe_key is not null;
@@ -244,6 +250,26 @@ describe('the alert', () => {
     );
     expect(rows[0].action_url).toBe(`/sos/${sent.alert_id}`);
     expect(JSON.stringify(rows)).not.toContain('52.5');
+  });
+
+  it('loses its location after 7 days, not before, and keeps the rest', async () => {
+    await db.exec(`insert into sos_alerts (id, sender_id, lat, lng, accuracy, created_at) values
+      ('${uid(91)}', '${ME}', 52.5, 13.4, 20, now() - interval '7 days 1 minute'),
+      ('${uid(92)}', '${ME}', 52.5, 13.4, 20, now() - interval '6 days 23 hours'),
+      ('${uid(93)}', '${ME}', null, null, null, now() - interval '30 days')`);
+    const { rows: jobs } = await db.query<{ command: string }>(
+      `select command from cron.job where jobname = 'sos_location_purge'`,
+    );
+    await db.exec(jobs[0].command);
+    const { rows } = await db.query(
+      `select lat, lng, accuracy, location_deleted_at is not null as deleted from sos_alerts order by id`,
+    );
+    expect(rows).toEqual([
+      { lat: null, lng: null, accuracy: null, deleted: true },
+      { lat: 52.5, lng: 13.4, accuracy: 20, deleted: false },
+      // Never had a location: must not claim that one was deleted.
+      { lat: null, lng: null, accuracy: null, deleted: false },
+    ]);
   });
 
   it('keeps the cooldown', async () => {

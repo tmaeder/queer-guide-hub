@@ -55,7 +55,9 @@ function AlertBody({ alert }: { alert: SosAlert }) {
         </h2>
         {lat == null || lng == null ? (
           <p className="text-body-lg">
-            {t('sos.alert.noLocation', 'No location was shared with this SOS.')}
+            {alert.location_deleted_at
+              ? t('sos.alert.locationDeleted', 'The location was deleted after 7 days.')
+              : t('sos.alert.noLocation', 'No location was shared with this SOS.')}
           </p>
         ) : (
           <>

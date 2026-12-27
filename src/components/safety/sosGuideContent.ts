@@ -1,7 +1,8 @@
 /**
  * "How SOS works", in the languages it has been written in. Everything here is
  * a promise to someone who may be in danger: change it together with send_sos,
- * push-dispatcher (kind "sos") and the sos_alerts read policy.
+ * push-dispatcher (kind "sos"), the sos_alerts read policy and the
+ * sos_location_purge job.
  *
  * Other interface languages show English and say so with the language switch.
  */
@@ -54,6 +55,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'Only the people an SOS was sent to can see its location, and only while you are friends on Queer Guide.',
           'The location is where you were when you sent it. It does not follow you.',
+          'We delete the location automatically after 7 days. That an SOS was sent, by whom and when, stays visible to the people who received it.',
           'The notification on the phone says “Urgent message”, without your name or location. With discreet notifications on, it says only “New notification”.',
           'People you choose are told. People you remove are not.',
         ],
@@ -103,6 +105,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         items: [
           'Den Standort sehen nur die Personen, an die das SOS ging, und nur solange ihr auf Queer Guide befreundet seid.',
           'Der Standort zeigt, wo du beim Senden warst. Er wandert nicht mit.',
+          'Nach 7 Tagen löschen wir den Standort automatisch. Dass und wann du ein SOS gesendet hast, bleibt für die Empfänger*innen sichtbar.',
           'Auf dem Handy steht nur „Dringende Nachricht“, ohne deinen Namen oder Standort. Mit diskreten Benachrichtigungen steht dort nur, dass es eine neue Benachrichtigung gibt.',
           'Ausgewählte Personen erfahren, dass du sie ausgewählt hast. Wenn du sie entfernst, erfahren sie das nicht.',
         ],

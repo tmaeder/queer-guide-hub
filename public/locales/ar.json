@@ -3269,7 +3269,8 @@
       "noLocation": "لم تتم مشاركة موقع مع هذا التنبيه.",
       "locationNote": "أُرسل التنبيه من هنا. لا يتم تحديث الموقع.",
       "accuracy": "الدقة حوالي {{meters}} م",
-      "directions": "الاتجاهات في خرائط Google"
+      "directions": "الاتجاهات في خرائط Google",
+      "locationDeleted": "تم حذف الموقع بعد 7 أيام."
     }
   },
   "home": {

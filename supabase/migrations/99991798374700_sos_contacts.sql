@@ -20,6 +20,8 @@
 --     inbox. The alert links to /sos/<id>, which shows the location.
 --   * coordinates live in sos_alerts only. They were also copied into every
 --     recipient's notification, where ending the friendship did not remove them.
+--   * coordinates are deleted 7 days after the SOS (hourly job). The alert itself
+--     stays, and location_deleted_at lets the page say why there is no map.
 set local lock_timeout = '5s';
 
 create table if not exists public.sos_settings (
@@ -335,6 +337,33 @@ create trigger user_relationships_sos_contacts
   after insert or update or delete on public.user_relationships
   for each row execute function public.on_relationship_sos_contacts();
 
+alter table public.sos_alerts add column if not exists location_deleted_at timestamptz;
+
+create or replace function api_private.run_sos_location_purge()
+returns jsonb
+language plpgsql security definer set search_path to ''
+as $$
+declare v_purged integer;
+begin
+  update public.sos_alerts
+     set lat = null, lng = null, accuracy = null, location_deleted_at = now()
+   where created_at < now() - interval '7 days'
+     and (lat is not null or lng is not null or accuracy is not null);
+  get diagnostics v_purged = row_count;
+  return jsonb_build_object('purged', v_purged);
+end $$;
+revoke all on function api_private.run_sos_location_purge() from public, anon, authenticated;
+
+insert into public.admin_automations (slug, name, description, managed_by, enabled, trigger, schedule, action, lifecycle_state)
+values ('sos_location_purge', 'SOS location retention',
+  'Deletes the coordinates of an SOS 7 days after it was sent. The /sos guide promises this to members.',
+  'system', true, '{"type":"schedule"}', '41 * * * *',
+  '{"type":"cron","jobname":"sos_location_purge","fn":"api_private.run_sos_location_purge","command":"select api_private.run_sos_location_purge();"}',
+  'active')
+on conflict (slug) do nothing;
+select cron.schedule(slug, schedule, public.admin_automation_effective_command(slug, action->>'command'))
+  from public.admin_automations where slug = 'sos_location_purge';
+
 do $verify$
 begin
   if has_table_privilege('authenticated', 'public.sos_trusted_contacts', 'INSERT')
@@ -346,6 +375,7 @@ begin
      or not has_function_privilege('authenticated',
        'api_private.send_sos(double precision, double precision, double precision, text)', 'EXECUTE')
      or has_function_privilege('authenticated', 'api_private.sos_recipients(uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'api_private.run_sos_location_purge()', 'EXECUTE')
      or has_function_privilege('authenticated', 'public.job_enqueue_sos_push(uuid)', 'EXECUTE')
      or has_function_privilege('anon', 'public.sos_contact_set(uuid, boolean)', 'EXECUTE') then
     raise exception 'SOS function privileges are wrong';

@@ -3251,7 +3251,8 @@
       "noLocation": "此 SOS 未共享位置。",
       "locationNote": "SOS 从这里发出。位置不会更新。",
       "accuracy": "精确度约 {{meters}} 米",
-      "directions": "在 Google 地图中查看路线"
+      "directions": "在 Google 地图中查看路线",
+      "locationDeleted": "位置已在 7 天后删除。"
     }
   },
   "home": {

@@ -2065,7 +2065,8 @@
       "noLocation": "Bei diesem SOS wurde kein Standort geteilt.",
       "locationNote": "Von hier wurde das SOS gesendet. Der Standort aktualisiert sich nicht.",
       "accuracy": "Auf etwa {{meters}} m genau",
-      "directions": "Route in Google Maps"
+      "directions": "Route in Google Maps",
+      "locationDeleted": "Der Standort wurde nach 7 Tagen gelöscht."
     }
   },
   "events": {

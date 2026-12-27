@@ -3299,7 +3299,8 @@
       "noLocation": "С этим SOS местоположение не передано.",
       "locationNote": "Отсюда отправлен SOS. Местоположение не обновляется.",
       "accuracy": "Точность около {{meters}} м",
-      "directions": "Маршрут в Google Maps"
+      "directions": "Маршрут в Google Maps",
+      "locationDeleted": "Местоположение удалено через 7 дней."
     }
   },
   "home": {

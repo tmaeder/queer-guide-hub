@@ -3251,7 +3251,8 @@
       "noLocation": "この SOS では位置情報が共有されませんでした。",
       "locationNote": "SOS が送信された場所です。更新はされません。",
       "accuracy": "精度は約 {{meters}} m",
-      "directions": "Google マップで経路を見る"
+      "directions": "Google マップで経路を見る",
+      "locationDeleted": "位置情報は 7 日後に削除されました。"
     }
   },
   "home": {

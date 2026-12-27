@@ -3251,7 +3251,8 @@
       "noLocation": "Nenhuma localização foi compartilhada com este SOS.",
       "locationNote": "O SOS foi enviado daqui. A localização não é atualizada.",
       "accuracy": "Precisão de cerca de {{meters}} m",
-      "directions": "Rota no Google Maps"
+      "directions": "Rota no Google Maps",
+      "locationDeleted": "A localização foi excluída após 7 dias."
     }
   },
   "home": {

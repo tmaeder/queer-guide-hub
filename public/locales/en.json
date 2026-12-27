@@ -3503,7 +3503,8 @@
       "noLocation": "No location was shared with this SOS.",
       "locationNote": "This is where the SOS was sent from. It does not update.",
       "accuracy": "Accurate to about {{meters}} m",
-      "directions": "Directions in Google Maps"
+      "directions": "Directions in Google Maps",
+      "locationDeleted": "The location was deleted after 7 days."
     }
   },
   "home": {

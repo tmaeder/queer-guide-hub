@@ -3255,7 +3255,8 @@
       "noLocation": "Aucune position n’a été partagée avec ce SOS.",
       "locationNote": "Le SOS a été envoyé d’ici. La position ne se met pas à jour.",
       "accuracy": "Précision d’environ {{meters}} m",
-      "directions": "Itinéraire dans Google Maps"
+      "directions": "Itinéraire dans Google Maps",
+      "locationDeleted": "La position a été supprimée après 7 jours."
     }
   },
   "home": {

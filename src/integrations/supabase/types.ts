@@ -19379,6 +19379,7 @@ export type Database = {
           id: string
           lat: number | null
           lng: number | null
+          location_deleted_at: string | null
           message: string | null
           resolved_at: string | null
           sender_id: string
@@ -19389,6 +19390,7 @@ export type Database = {
           id?: string
           lat?: number | null
           lng?: number | null
+          location_deleted_at?: string | null
           message?: string | null
           resolved_at?: string | null
           sender_id: string
@@ -19399,6 +19401,7 @@ export type Database = {
           id?: string
           lat?: number | null
           lng?: number | null
+          location_deleted_at?: string | null
           message?: string | null
           resolved_at?: string | null
           sender_id?: string
