@@ -2708,7 +2708,7 @@ async function observanceDetail(
       env,
       'event_observances',
       'events!inner(title,slug,start_date,city,country,safety_gated,duplicate_of_id)',
-      `observance_id=eq.${id}&status=eq.linked&events.safety_gated=eq.false&events.duplicate_of_id=is.null&events.start_date=gte.${from}T00:00:00Z&events.start_date=lte.${to}T23:59:59Z`,
+      `observance_id=eq.${id}&status=eq.linked&events.is_public=eq.true&events.safety_gated=eq.false&events.duplicate_of_id=is.null&events.start_date=gte.${from}T00:00:00Z&events.start_date=lte.${to}T23:59:59Z`,
       100,
       'created_at.asc',
     );
@@ -3269,12 +3269,12 @@ async function tourDetail(
       'events',
       'id',
       eventId,
-      'is_public,review_status,status,duplicate_of_id,safety_gated',
+      'review_status,status,duplicate_of_id,safety_gated',
     );
-    if (!event) return gatedDetailResult();
+    // fetchRows never returns a non-public event.
+    if (!event) return null;
     if (event.safety_gated === true) return gatedDetailResult();
     if (
-      event.is_public !== true ||
       !['approved', 'auto'].includes(String(event.review_status)) ||
       event.duplicate_of_id ||
       event.status === 'cancelled'

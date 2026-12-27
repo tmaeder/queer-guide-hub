@@ -50,6 +50,21 @@ describe('fetchRows pagination', () => {
     expect(calls.every((c) => c.limit <= SERVER_MAX_ROWS)).toBe(true);
   });
 
+  it('asks for public events only, whatever the caller filters', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(url);
+        return new Response('[]', { status: 200 });
+      }),
+    );
+    await fetchRows(env, 'events', 'slug', 'slug=eq.hidden', 1);
+    await fetchRows(env, 'venues', 'slug');
+    expect(new URL(urls[0]).searchParams.get('is_public')).toBe('eq.true');
+    expect(new URL(urls[1]).searchParams.has('is_public')).toBe(false);
+  });
+
   it('always orders, so pages cannot overlap or skip rows', async () => {
     const calls = mockPostgrest(2500);
     const rows = await fetchRows(env, 'venues', 'slug');
