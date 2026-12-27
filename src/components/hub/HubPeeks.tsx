@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTrips } from '@/hooks/useTrips';
 import { useUserRelationships } from '@/hooks/useUserRelationships';
 
+import { useLocalizedLocations } from '@/hooks/useLocalizedLocations';
 import { useMissions } from '@/hooks/useMissions';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 
@@ -166,6 +167,7 @@ export function FriendsPeek({ onNavigate, openLabel }: PeekProps & { openLabel: 
     enabled: ids.length > 0,
     queryFn: () => fetchProfilesByUserIds<FriendProfile>(ids),
   });
+  const formatLocation = useLocalizedLocations((profiles ?? []).map((p) => p.location));
   return (
     <PeekFrame
       loading={(loading && ids.length === 0) || (ids.length > 0 && isLoading)}
@@ -185,7 +187,7 @@ export function FriendsPeek({ onNavigate, openLabel }: PeekProps & { openLabel: 
             initial: (p.display_name || '?').charAt(0).toUpperCase(),
           }}
           title={p.display_name || t('people.card.member', 'Member')}
-          subtitle={p.location}
+          subtitle={formatLocation(p.location) || null}
           onNavigate={onNavigate}
         />
       ))}
