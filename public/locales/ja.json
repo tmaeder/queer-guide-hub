@@ -3221,6 +3221,37 @@
       "narrowConfirm": "選んだ人だけ",
       "keepAll": "すべての友だちへの通知を続ける",
       "confirmChosen": "{{names}} にすぐ通知されます。利用可能な場合、現在地が共有されます。"
+    },
+    "howItWorks": "SOS の仕組み",
+    "notEmergency": "SOS は警察や救急車を呼びません。差し迫った危険があるときは、まず緊急通報番号に電話してください。",
+    "sentWithLocation": "位置情報も送信されました。",
+    "sentWithoutLocation": "位置情報は送信されませんでした。居場所を伝えてください。",
+    "push": {
+      "on": "この端末の通知はオンです。",
+      "off": "この端末の通知はオフです。SOS を見逃すおそれがあります。",
+      "unsupported": "このブラウザーではここで通知を表示できません。SOS は Queer Guide を開いたときに表示されます。"
+    },
+    "inbox": {
+      "withLocation": "位置情報付きの SOS が送信されました。今すぐ開いてください。",
+      "noLocation": "SOS が送信されました。今すぐ開いてください。",
+      "chosen": "{{name}} があなたを SOS 連絡先に選びました",
+      "chosenBody": "その意味と、連絡を受けられるようにする方法をお読みください。"
+    },
+    "alert": {
+      "pageTitle": "緊急メッセージ",
+      "gate": "読むにはログインしてください。",
+      "loading": "SOS を読み込み中",
+      "loadFailed": "この SOS を読み込めませんでした。",
+      "gone": "この SOS は表示できません。",
+      "mine": "あなたの SOS",
+      "needsHelp": "{{name}} が助けを求めています",
+      "sentAt": "送信: {{time}}",
+      "profile": "プロフィールを開く",
+      "location": "位置情報",
+      "noLocation": "この SOS では位置情報が共有されませんでした。",
+      "locationNote": "SOS が送信された場所です。更新はされません。",
+      "accuracy": "精度は約 {{meters}} m",
+      "directions": "Google マップで経路を見る"
     }
   },
   "home": {

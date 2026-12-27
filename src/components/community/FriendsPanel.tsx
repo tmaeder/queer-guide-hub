@@ -240,6 +240,15 @@ export function FriendsPanel() {
                   : t('sos.confirmBody', { count: friendIds.length })}
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <p className="text-sm">
+              {t(
+                'sos.notEmergency',
+                'SOS does not call the police or an ambulance. In immediate danger, call the emergency number first.',
+              )}{' '}
+              <LocalizedLink to="/sos" className="underline">
+                {t('sos.howItWorks', 'How SOS works')}
+              </LocalizedLink>
+            </p>
             <AlertDialogFooter>
               <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
               <AlertDialogAction

@@ -16,6 +16,10 @@
 --     people it was sent to, as long as they are still friends. Before, every
 --     friend could read every alert, including ones not sent to them.
 --   * a chosen contact is told once, so they are prepared.
+--   * send_sos wakes a push job, so an alert reaches a phone and not only the
+--     inbox. The alert links to /sos/<id>, which shows the location.
+--   * coordinates live in sos_alerts only. They were also copied into every
+--     recipient's notification, where ending the friendship did not remove them.
 set local lock_timeout = '5s';
 
 create table if not exists public.sos_settings (
@@ -66,6 +70,11 @@ select distinct a.id, n.user_id
   join public.sos_alerts a on a.id::text = n.related_id::text
  where n.type = 'sos'
 on conflict do nothing;
+
+update public.notifications
+   set metadata = metadata - 'lat' - 'lng', action_url = '/sos/' || related_id::text
+ where type = 'sos' and related_id is not null
+   and exists (select 1 from public.sos_alerts a where a.id = related_id);
 
 drop policy if exists sos_alerts_select on public.sos_alerts;
 create policy sos_alerts_select on public.sos_alerts
@@ -133,8 +142,8 @@ begin
   insert into public.notifications (user_id, type, title, content, action_url, related_id, read)
   values (p_contact, 'sos_contact',
           coalesce(v_name, 'Someone') || ' chose you as an SOS contact',
-          'If they send an SOS, you get an alert on Queer Guide. Nothing to do right now.',
-          '/user/' || p_user::text, p_user, false);
+          'Read what this means and how to be reachable.',
+          '/sos?for=contact', p_user, false);
 end $$;
 
 create or replace function api_private.sos_contact_set(p_contact uuid, p_on boolean)
@@ -212,6 +221,29 @@ grant execute on function
   public.sos_contact_set(uuid, boolean), public.sos_audience_set(text)
   to authenticated, service_role;
 
+-- One runtime job per alert. push-dispatcher reads the recipients itself, so no
+-- personal data sits in the job. Retried, unlike other pushes: a repeated SOS
+-- push replaces the first one on the device (same tag), a lost one is worse.
+create or replace function public.job_enqueue_sos_push(p_alert uuid)
+returns bigint
+language plpgsql security definer set search_path to ''
+as $$
+declare v_id bigint;
+begin
+  insert into public.runtime_jobs (kind, dedupe_key, payload, max_attempts, lease_seconds, priority)
+  values ('invoke_function', 'sos_push:' || p_alert::text,
+          jsonb_build_object('function', 'push-dispatcher',
+                             'body', jsonb_build_object('kind', 'sos', 'alert_id', p_alert),
+                             'timeout_ms', 30000),
+          3, 150, 1)
+  on conflict (dedupe_key) where status in ('queued', 'running') and dedupe_key is not null
+  do nothing
+  returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function public.job_enqueue_sos_push(uuid) from public, anon, authenticated;
+grant execute on function public.job_enqueue_sos_push(uuid) to service_role;
+
 -- Same signature and privileges as before (CREATE OR REPLACE keeps the grants);
 -- recipients come from sos_recipients and are recorded.
 create or replace function api_private.send_sos(
@@ -252,9 +284,16 @@ begin
   select r, 'sos',
          coalesce(v_name, 'Someone') || ' needs help',
          case when p_lat is not null then 'Sent an SOS with their location.' else 'Sent an SOS.' end,
-         '/user/' || v_uid::text, v_alert, false,
-         jsonb_build_object('sos', true, 'sender_id', v_uid, 'alert_id', v_alert, 'lat', p_lat, 'lng', p_lng)
+         '/sos/' || v_alert::text, v_alert, false,
+         jsonb_build_object('sos', true, 'sender_id', v_uid, 'alert_id', v_alert)
   from unnest(v_recipients) r;
+
+  -- The inbox alert must stand even if the push cannot be queued.
+  begin
+    perform public.job_enqueue_sos_push(v_alert);
+  exception when others then
+    raise warning 'sos push not queued for %: %', v_alert, sqlerrm;
+  end;
 
   return query select v_alert, array_length(v_recipients, 1);
 end $$;
@@ -307,6 +346,7 @@ begin
      or not has_function_privilege('authenticated',
        'api_private.send_sos(double precision, double precision, double precision, text)', 'EXECUTE')
      or has_function_privilege('authenticated', 'api_private.sos_recipients(uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.job_enqueue_sos_push(uuid)', 'EXECUTE')
      or has_function_privilege('anon', 'public.sos_contact_set(uuid, boolean)', 'EXECUTE') then
     raise exception 'SOS function privileges are wrong';
   end if;

@@ -19,6 +19,9 @@ grant usage on schema public, auth, api_private to anon, authenticated, service_
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create table public.runtime_jobs (id bigserial primary key, kind text, dedupe_key text, payload jsonb,
+  max_attempts int, lease_seconds int, priority int, status text default 'queued');
+create unique index on public.runtime_jobs (dedupe_key) where status in ('queued', 'running') and dedupe_key is not null;
 create table public.profiles (user_id uuid primary key, display_name text);
 create table public.user_relationships (
   id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade,
@@ -65,17 +68,19 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(base);
   await db.exec(`insert into sos_alerts (id, sender_id) values ('${uid(90)}', '${ME}');
-    insert into notifications (user_id, type, related_id) values ('${ALEX}', 'sos', '${uid(90)}');`);
+    insert into notifications (user_id, type, related_id, metadata) values ('${ALEX}', 'sos', '${uid(90)}', '{"lat":1,"lng":2,"sos":true}');`);
   await db.exec(migration);
 }, 60_000);
 afterAll(() => db.close());
 
 let backfilled: number | undefined;
+let oldNotice: unknown;
 beforeEach(async () => {
   backfilled ??= (await db.query('select 1 from sos_alert_recipients')).rows.length;
+  oldNotice ??= (await db.query('select metadata, action_url from notifications')).rows[0];
   // Friendships run both ways: I asked Alex and Kim, Sam asked me.
   await db.exec(`delete from user_relationships; delete from notifications; delete from sos_alerts;
-    delete from sos_trusted_contacts; delete from sos_settings;
+    delete from sos_trusted_contacts; delete from sos_settings; delete from runtime_jobs;
     insert into user_relationships (user_id, target_user_id, relationship_type, status) values
       ('${ME}', '${ALEX}', 'friend', 'accepted'), ('${SAM}', '${ME}', 'friend', 'accepted'),
       ('${ME}', '${KIM}', 'friend', 'pending');`);
@@ -202,6 +207,45 @@ describe('the alert', () => {
     expect(await visible(SAM)).toBe(0);
   });
 
+  it('queues one push job that names the alert and nobody', async () => {
+    const [sent] = await as<{ alert_id: string }>(
+      ME,
+      'select * from api_private.send_sos(52.5, 13.4)',
+    );
+    const jobs = (
+      await db.query<{ payload: object; priority: number }>('select * from runtime_jobs')
+    ).rows;
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].payload).toMatchObject({
+      function: 'push-dispatcher',
+      body: { kind: 'sos', alert_id: sent.alert_id },
+    });
+  });
+
+  it('still reaches the inbox when the push cannot be queued', async () => {
+    await db.exec('alter table runtime_jobs rename to runtime_jobs_gone');
+    try {
+      await as(ME, 'select * from api_private.send_sos()');
+      expect((await db.query(`select 1 from notifications where type = 'sos'`)).rows).toHaveLength(
+        2,
+      );
+    } finally {
+      await db.exec('alter table runtime_jobs_gone rename to runtime_jobs');
+    }
+  });
+
+  it('links to the alert and keeps the coordinates out of the notification', async () => {
+    const [sent] = await as<{ alert_id: string }>(
+      ME,
+      'select * from api_private.send_sos(52.5, 13.4)',
+    );
+    const { rows } = await db.query<{ action_url: string; metadata: object }>(
+      `select action_url, metadata from notifications where type = 'sos'`,
+    );
+    expect(rows[0].action_url).toBe(`/sos/${sent.alert_id}`);
+    expect(JSON.stringify(rows)).not.toContain('52.5');
+  });
+
   it('keeps the cooldown', async () => {
     await as(ME, 'select * from api_private.send_sos()');
     await expect(as(ME, 'select * from api_private.send_sos()')).rejects.toThrow('sos_cooldown');
@@ -210,6 +254,9 @@ describe('the alert', () => {
 
 describe('the migration', () => {
   it('records who received earlier alerts', () => expect(backfilled).toBe(1));
+
+  it('removes coordinates copied into earlier notifications', () =>
+    expect(oldNotice).toEqual({ metadata: { sos: true }, action_url: `/sos/${uid(90)}` }));
 
   it('extends the live notification types without dropping one', async () => {
     const { rows } = await db.query<{ d: string }>(

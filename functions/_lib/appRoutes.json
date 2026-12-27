@@ -358,6 +358,8 @@
     "/shop/*",
     "/signin",
     "/sitemap",
+    "/sos",
+    "/sos/:alertId",
     "/spots",
     "/spots/:slug",
     "/styleguide",

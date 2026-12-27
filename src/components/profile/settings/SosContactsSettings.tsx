@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/EmptyState';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Siren } from '@/components/icons';
@@ -90,7 +91,10 @@ export function SosContactsSettings() {
           {t(
             'sos.contacts.description',
             'Who is alerted when you send an SOS. They get an alert on Queer Guide, with your location if your device shares it.',
-          )}
+          )}{' '}
+          <LocalizedLink to="/sos" className="underline">
+            {t('sos.howItWorks', 'How SOS works')}
+          </LocalizedLink>
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

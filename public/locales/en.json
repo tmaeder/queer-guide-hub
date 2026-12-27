@@ -3473,6 +3473,37 @@
       "narrowConfirm": "Only chosen people",
       "keepAll": "Keep alerting all friends",
       "confirmChosen": "This alerts {{names}} right away. Your location is shared if available."
+    },
+    "howItWorks": "How SOS works",
+    "notEmergency": "SOS does not call the police or an ambulance. In immediate danger, call the emergency number first.",
+    "sentWithLocation": "Your location was included.",
+    "sentWithoutLocation": "Your location was not included. Tell them where you are.",
+    "push": {
+      "on": "Notifications are on for this device.",
+      "off": "Notifications are off on this device, so you could miss an SOS.",
+      "unsupported": "This browser cannot show notifications here. You see an SOS when you open Queer Guide."
+    },
+    "inbox": {
+      "withLocation": "Sent an SOS with their location. Open it now.",
+      "noLocation": "Sent an SOS. Open it now.",
+      "chosen": "{{name}} chose you as an SOS contact",
+      "chosenBody": "Read what this means and how to be reachable."
+    },
+    "alert": {
+      "pageTitle": "Urgent message",
+      "gate": "Sign in to read it.",
+      "loading": "Loading SOS",
+      "loadFailed": "Could not load this SOS.",
+      "gone": "This SOS is not available to you.",
+      "mine": "Your SOS",
+      "needsHelp": "{{name}} needs help",
+      "sentAt": "Sent {{time}}",
+      "profile": "Open profile",
+      "location": "Location",
+      "noLocation": "No location was shared with this SOS.",
+      "locationNote": "This is where the SOS was sent from. It does not update.",
+      "accuracy": "Accurate to about {{meters}} m",
+      "directions": "Directions in Google Maps"
     }
   },
   "home": {

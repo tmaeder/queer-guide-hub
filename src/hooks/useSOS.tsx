@@ -7,11 +7,20 @@ import { useTranslation } from 'react-i18next';
 const COOLDOWN_MS = 5 * 60 * 1000;
 const STORAGE_KEY = 'sos_last_sent';
 
-function getGeolocation(): Promise<{ lat: number; lng: number } | null> {
+function getGeolocation(): Promise<{
+  lat: number;
+  lng: number;
+  accuracy: number;
+} | null> {
   if (!navigator.geolocation) return Promise.resolve(null);
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (pos) =>
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        }),
       () => resolve(null),
       { enableHighAccuracy: true, timeout: 5000 },
     );
@@ -65,7 +74,7 @@ export function useSOS(recipientIds: string[]) {
       const { data, error } = await supabase.rpc('send_sos', {
         p_lat: location?.lat ?? undefined,
         p_lng: location?.lng ?? undefined,
-        p_accuracy: undefined,
+        p_accuracy: location?.accuracy ?? undefined,
         p_message: undefined,
       });
       if (error) {
@@ -85,7 +94,16 @@ export function useSOS(recipientIds: string[]) {
       const sent = (data as { recipients: number }[] | null)?.[0]?.recipients ?? ids.length;
       localStorage.setItem(STORAGE_KEY, Date.now().toString());
       setCooldownSeconds(Math.ceil(COOLDOWN_MS / 1000));
-      toast({ title: t('sos.sent', { count: sent }) });
+      toast({
+        title: t('sos.sent', { count: sent }),
+        description: location
+          ? t('sos.sentWithLocation', 'Your location was included.')
+          : t(
+              'sos.sentWithoutLocation',
+              'Your location was not included. Tell them where you are.',
+            ),
+        duration: 12_000,
+      });
     } catch (err) {
       console.error('SOS send failed:', err);
       toast({

@@ -3221,6 +3221,37 @@
       "narrowConfirm": "선택한 사람만",
       "keepAll": "계속 모든 친구에게 알리기",
       "confirmChosen": "{{names}}님에게 즉시 알림이 전송돼요. 가능하면 현재 위치가 공유돼요."
+    },
+    "howItWorks": "SOS 작동 방식",
+    "notEmergency": "SOS는 경찰이나 구급차를 부르지 않아요. 당장 위험하다면 먼저 긴급 전화번호로 전화하세요.",
+    "sentWithLocation": "위치가 함께 전송됐어요.",
+    "sentWithoutLocation": "위치가 전송되지 않았어요. 어디에 있는지 알려 주세요.",
+    "push": {
+      "on": "이 기기에서 알림이 켜져 있어요.",
+      "off": "이 기기에서 알림이 꺼져 있어 SOS를 놓칠 수 있어요.",
+      "unsupported": "이 브라우저는 여기서 알림을 표시할 수 없어요. Queer Guide를 열면 SOS를 볼 수 있어요."
+    },
+    "inbox": {
+      "withLocation": "위치와 함께 SOS를 보냈어요. 지금 여세요.",
+      "noLocation": "SOS를 보냈어요. 지금 여세요.",
+      "chosen": "{{name}}님이 회원님을 SOS 연락처로 선택했어요",
+      "chosenBody": "무슨 뜻인지, 어떻게 연락을 받을 수 있는지 읽어 보세요."
+    },
+    "alert": {
+      "pageTitle": "긴급 메시지",
+      "gate": "읽으려면 로그인하세요.",
+      "loading": "SOS 불러오는 중",
+      "loadFailed": "이 SOS를 불러오지 못했어요.",
+      "gone": "이 SOS를 볼 수 없어요.",
+      "mine": "내 SOS",
+      "needsHelp": "{{name}}님에게 도움이 필요해요",
+      "sentAt": "보낸 시각: {{time}}",
+      "profile": "프로필 열기",
+      "location": "위치",
+      "noLocation": "이 SOS에는 위치가 공유되지 않았어요.",
+      "locationNote": "SOS를 보낸 위치예요. 업데이트되지 않아요.",
+      "accuracy": "정확도 약 {{meters}} m",
+      "directions": "Google 지도에서 길찾기"
     }
   },
   "home": {

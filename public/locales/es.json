@@ -3221,6 +3221,37 @@
       "narrowConfirm": "Solo personas elegidas",
       "keepAll": "Seguir avisando a todas",
       "confirmChosen": "Esto avisa de inmediato a {{names}}. Tu ubicación se compartirá si está disponible."
+    },
+    "howItWorks": "Cómo funciona el SOS",
+    "notEmergency": "El SOS no llama a la policía ni a una ambulancia. En peligro inmediato, llama primero al número de emergencias.",
+    "sentWithLocation": "Se incluyó tu ubicación.",
+    "sentWithoutLocation": "No se incluyó tu ubicación. Di dónde estás.",
+    "push": {
+      "on": "Las notificaciones están activadas en este dispositivo.",
+      "off": "Las notificaciones están desactivadas en este dispositivo y podrías perderte un SOS.",
+      "unsupported": "Este navegador no puede mostrar notificaciones aquí. Verás un SOS al abrir Queer Guide."
+    },
+    "inbox": {
+      "withLocation": "Envió un SOS con su ubicación. Ábrelo ahora.",
+      "noLocation": "Envió un SOS. Ábrelo ahora.",
+      "chosen": "{{name}} te eligió como contacto SOS",
+      "chosenBody": "Lee qué significa y cómo estar localizable."
+    },
+    "alert": {
+      "pageTitle": "Mensaje urgente",
+      "gate": "Inicia sesión para leerlo.",
+      "loading": "Cargando SOS",
+      "loadFailed": "No se pudo cargar este SOS.",
+      "gone": "Este SOS no está disponible para ti.",
+      "mine": "Tu SOS",
+      "needsHelp": "{{name}} necesita ayuda",
+      "sentAt": "Enviado: {{time}}",
+      "profile": "Abrir perfil",
+      "location": "Ubicación",
+      "noLocation": "No se compartió ninguna ubicación con este SOS.",
+      "locationNote": "Desde aquí se envió el SOS. La ubicación no se actualiza.",
+      "accuracy": "Precisión aproximada de {{meters}} m",
+      "directions": "Cómo llegar en Google Maps"
     }
   },
   "home": {
