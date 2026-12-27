@@ -4,7 +4,8 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
-const { setField, transition, roles, editorInputs } = vi.hoisted(() => ({
+const { setField, transition, roles, editorInputs, venueRecord } = vi.hoisted(() => ({
+  venueRecord: { data: null as unknown },
   editorInputs: vi.fn(),
   setField: vi.fn(),
   transition: vi.fn(),
@@ -54,7 +55,7 @@ vi.mock('../KnowledgeEditorialPanel', () => ({
     </p>
   ),
 }));
-vi.mock('@/hooks/useVenueOrganisation', () => ({ useVenueOrganisation: () => ({ data: null }) }));
+vi.mock('@/hooks/useVenueOrganisation', () => ({ useVenueOrganisation: () => venueRecord }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useCMSWorkflow', () => ({
   useCMSWorkflow: () => ({
@@ -142,7 +143,32 @@ describe('CMSEditorLayout', () => {
       );
     },
   );
+  it('opens an unlinked venue as an unsaved organisation holding that location', () => {
+    editorInputs.mockClear();
+    const draft = { name: 'Little Place', roles: ['venue'], _locations: [{ id: 'venue-1' }] };
+    venueRecord.data = { organisationId: null, draft };
+    render(<CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />);
+    expect(editorInputs).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contentType: 'organizations',
+        itemId: null,
+        initialValues: draft,
+        initialGroup: 'location',
+      }),
+    );
+  });
+
+  it('opens a linked venue through its organisation', () => {
+    editorInputs.mockClear();
+    venueRecord.data = { organisationId: 'org-1' };
+    render(<CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />);
+    expect(editorInputs).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: 'organizations', itemId: 'org-1' }),
+    );
+  });
+
   beforeEach(() => {
+    venueRecord.data = null;
     Object.assign(roles, { isAdmin: true, isModerator: false, loading: false });
     transition.mockClear();
   });
