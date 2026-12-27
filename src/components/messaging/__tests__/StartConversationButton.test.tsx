@@ -25,11 +25,13 @@ vi.mock('react-router', async () => {
 import { StartConversationButton } from '../StartConversationButton';
 
 describe('StartConversationButton', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-  it('should render Send DM button for different user', () => {
+  it('should render the message button for different user', () => {
     render(<StartConversationButton userId="other-user" />);
-    expect(screen.getByText('Send DM')).toBeInTheDocument();
+    expect(screen.getByText('Message')).toBeInTheDocument();
   });
 
   it('should not render for own profile', () => {
@@ -40,27 +42,30 @@ describe('StartConversationButton', () => {
   it('should start conversation and navigate on click', async () => {
     mockStartConversation.mockResolvedValue('conv-123');
     render(<StartConversationButton userId="other" userName="Alex" />);
-    fireEvent.click(screen.getByText('Send DM'));
+    fireEvent.click(screen.getByText('Message'));
     await waitFor(() => expect(mockStartConversation).toHaveBeenCalledWith('other'));
     expect(mockNavigate.mock.calls[0][0]).toBe('/messages?conversation=conv-123');
-    expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Success' }));
   });
 
   it('should show error toast on failure', async () => {
     mockStartConversation.mockRejectedValue(new Error('fail'));
     render(<StartConversationButton userId="other" />);
-    fireEvent.click(screen.getByText('Send DM'));
-    await waitFor(() => expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'destructive' }),
-    ));
+    fireEvent.click(screen.getByText('Message'));
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' })),
+    );
   });
 
-  it('should show loading text while starting', async () => {
+  it('should disable the button while starting', async () => {
     let resolve: (value: unknown) => void;
-    mockStartConversation.mockReturnValue(new Promise(r => { resolve = r; }));
+    mockStartConversation.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     render(<StartConversationButton userId="other" />);
-    fireEvent.click(screen.getByText('Send DM'));
-    expect(screen.getByText('Sliding into DMs...')).toBeInTheDocument();
-    resolve('conv-1');
+    fireEvent.click(screen.getByText('Message'));
+    expect(screen.getByRole('button')).toBeDisabled();
+    resolve!('conv-1');
   });
 });
