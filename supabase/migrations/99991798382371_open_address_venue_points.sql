@@ -61,7 +61,7 @@ select * from (values
 
 do $mig$
 begin
-  perform set_config('app.actor', 'migration:99991798376574_open_address_venue_points', true);
+  perform set_config('app.actor', 'migration:99991798382371_open_address_venue_points', true);
 
   update public.venues v
      set latitude = p.latitude,
