@@ -15,7 +15,7 @@
 -- Needs content_rating_floor (99991798371855). If it is absent this migration does
 -- nothing and says so; it must not be merged before that one has applied.
 
-select set_config('app.actor', 'migration:99991798372861', true);
+select set_config('app.actor', 'migration:99991798376711', true);
 
 do $conv$
 declare v_n int;
