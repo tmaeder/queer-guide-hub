@@ -9,6 +9,7 @@ import {
   resolveAttributeTags,
   subcategoryAction,
   ratingRank,
+  departmentSupportsRating,
   scoreRelevance,
   slugifySubcat,
 } from './marketplace-normalize.ts'
@@ -250,7 +251,9 @@ Deno.test('subcategoryAction: fills an empty label; ratingRank reads the stored 
 
 Deno.test('marketplace-tag-backfill raises the rating via content_rating_floor when a label exists', async () => {
   const src = await Deno.readTextFile(new URL('../marketplace-tag-backfill/index.ts', import.meta.url))
-  assertEquals(/if \(hasLabel\) update\.content_rating_floor = RATINGS\[raiseTo - 1\]\s*else update\.subcategory = nextSubcategory/.test(src), true)
+  assertEquals(/if \(hasLabel && departmentSupportsRating\(department, floor\)\) update\.content_rating_floor = floor/.test(src), true)
+  // A raise the department does not support becomes a review proposal, never a write.
+  assertEquals(/else if \(hasLabel\) \{[\s\S]{0,200}floorProposals\.push\(\{\s*field: FLOOR_FIELD/.test(src), true)
   assertEquals((src.match(/update\.subcategory = /g) ?? []).length, 1)
 })
 
@@ -259,4 +262,14 @@ Deno.test('marketplace-tag-backfill queues only merchant evidence, never a lower
   assertEquals((src.match(/gatedProposals\.push\(/g) ?? []).length, 1)
   assertEquals(/from_rating|to_rank/.test(src), false)
   assertEquals(src.includes('subcategoryAction(currentRank, candidateRank, hasLabel, !!tier1)'), true)
+})
+
+Deno.test('departmentSupportsRating: only departments that fit the raise apply it directly', () => {
+  assertEquals(departmentSupportsRating('bdsm_fetish', 'explicit'), true)
+  assertEquals(departmentSupportsRating('intimacy', 'adult'), true)
+  assertEquals(departmentSupportsRating('underwear', 'suggestive'), true)
+  assertEquals(departmentSupportsRating('underwear', 'explicit'), false)
+  assertEquals(departmentSupportsRating('books_art', 'suggestive'), false) // "Brief Life" memoir
+  assertEquals(departmentSupportsRating('apparel', 'explicit'), false)     // "Muzzle Up Athletic Short"
+  assertEquals(departmentSupportsRating(null, 'adult'), false)
 })

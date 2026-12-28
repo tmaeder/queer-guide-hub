@@ -43,6 +43,8 @@ describe('getMapStyle', () => {
     expect(src.maxzoom).toBe(15);
     expect(src.attribution).toContain('Protomaps');
     expect(src.attribution).toContain('OpenStreetMap');
+    // swisstopo's terms require it wherever its address points are shown.
+    expect(src.attribution).toMatch(/&copy; <a [^>]+>swisstopo<\/a>/);
   });
 
   it('caches (same reference on repeat calls)', () => {

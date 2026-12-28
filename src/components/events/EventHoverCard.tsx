@@ -11,6 +11,7 @@ import {
   Check,
 } from '@/components/icons';
 import type { Database } from '@/integrations/supabase/types';
+import { descriptionSummary } from '@/lib/descriptionText';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -175,7 +176,9 @@ export function EventHoverCard({
         </div>
 
         {event.description && (
-          <p className="px-4 pb-2 text-xs2 text-foreground/80 line-clamp-3">{event.description}</p>
+          <p className="px-4 pb-2 text-xs2 text-foreground/80 line-clamp-3">
+            {descriptionSummary(event.description)}
+          </p>
         )}
 
         <div className="px-4 pb-2 flex flex-wrap gap-1">
