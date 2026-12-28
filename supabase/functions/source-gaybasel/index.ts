@@ -5,7 +5,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { normalizeVenueCategory } from '../_shared/venue-category.ts'
 import { cityLookupCandidates } from '../_shared/city-name-normalize.ts'
 import {
-  parseEvent, parseLocation, urlsFromAgenda, urlsFromSitemap,
+  parseEvent, parseLocation, urlsFromAgenda, urlsFromSitemap, gaybaselEventSourceLinks,
   type GbEvent, type GbVenue,
 } from '../_shared/gaybasel-parse.ts'
 
@@ -231,8 +231,7 @@ const eventAdapter: SourceAdapter = {
       end_date: e.end,
       dates: { start: e.start, end: e.end ?? undefined },
       venue_name: e.venueName,
-      website: e.url,
-      ticket_url: e.url,
+      ...gaybaselEventSourceLinks(e),
       location: {
         address: e.street ?? undefined,
         city: e.city ?? undefined,
@@ -244,7 +243,6 @@ const eventAdapter: SourceAdapter = {
       },
       images: e.image ? [e.image] : [],
       tags: ['lgbtq'],
-      urls: [e.url],
       metadata: { source: 'gaybasel', url: e.url, gaybasel_event_id: e.id },
     }
     return item
