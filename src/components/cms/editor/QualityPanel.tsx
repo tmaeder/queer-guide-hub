@@ -11,6 +11,7 @@ import {
   qualityLabels,
   openQualityStates,
 } from '@/lib/cms/quality';
+import { QualityCaseLinks } from './QualityCaseLinks';
 import { getContentType } from '@/config/contentTypeRegistry';
 import { applyAIResult, applySuggestion } from '@/lib/cms/applyAIResult';
 
@@ -190,23 +191,9 @@ export function QualityPanel({
                 new Date(row.decided_at).toLocaleString()
               : 'No decision'}
           </p>
-          {row.cases && (
-            <p>
-              Review queue · {row.cases.length + Number(openQualityStates.includes(row.state))} open
-            </p>
-          )}
-          {row.cases?.map((id, index) => (
-            <a
-              className="block underline"
-              key={id}
-              href={'/admin?selected=review-case:' + id}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Review case {index + 1}
-            </a>
-          ))}
-          {openQualityStates.includes(row.state) && (
+          <QualityCaseLinks row={row} />
+          {!!row.cases?.length && <p>Quality decisions leave these tasks open.</p>}
+          {(openQualityStates.includes(row.state) || !!row.cases?.length) && (
             <a
               className="underline"
               target="_blank"

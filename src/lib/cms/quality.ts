@@ -14,8 +14,9 @@ export const qualityLabels = {
 };
 export const openQualityStates = ['review', 'blocked', 'failed', 'changes_requested', 'ready'];
 export const qualityFields =
-  'source_table,source_id,version,state,output,checked_at,decided_at,updated_at';
+  'source_table,source_id,version,state,output,checked_at,decided_at,updated_at,record_label,cases';
 export interface SavedQuality {
+  record_label?: string;
   source_table: string;
   source_id: string;
   version: string;
@@ -23,12 +24,12 @@ export interface SavedQuality {
   output: QualityReviewOutput | null;
   checked_at: string | null;
   decided_at: string | null;
-  cases?: string[];
+  cases?: { id: string; label: string | null; title: string | null; reason: string | null }[];
 }
 
 export async function loadQuality(table: string, id: string) {
   const read = () =>
-    untypedFrom('cms_quality')
+    untypedFrom('cms_quality_inbox')
       .select(qualityFields)
       .eq('source_table', table)
       .eq('source_id', id)
@@ -45,8 +46,7 @@ export async function loadQuality(table: string, id: string) {
   }
   if (response.error || !response.data)
     throw new Error(response.error?.message ?? 'Quality unavailable');
-  const related = await untypedRpc<string[]>('cms_related_cases', { p_table: table, p_id: id });
-  return { ...response.data, cases: related.data ?? undefined } as unknown as SavedQuality;
+  return response.data as unknown as SavedQuality;
 }
 
 export async function runQuality(row: SavedQuality) {
@@ -71,4 +71,10 @@ export async function decideQuality(row: SavedQuality, decision: 'approved' | 'c
     p_version: row.version,
   });
   if (error) throw new Error(error.message);
+}
+
+export function qualityEditor(table: string) {
+  if (table === 'community_submissions') return 'feedback';
+  if (table === 'cms_landmarks') return 'landmarks';
+  return table;
 }

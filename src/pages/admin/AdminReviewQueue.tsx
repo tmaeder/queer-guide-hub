@@ -1,4 +1,7 @@
-import { QualityQueue } from '@/components/admin/review-workspace/QualityQueue';
+import {
+  QualityQueue,
+  ReviewQualityStatus,
+} from '@/components/admin/review-workspace/QualityQueue';
 import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -864,6 +867,7 @@ function StandardReviewQueue() {
                           busy={busy}
                           onBack={mobile ? () => choose() : undefined}
                         />
+                        <ReviewQualityStatus item={selected} />
                         {closedElsewhere && (
                           <div
                             role="alert"
