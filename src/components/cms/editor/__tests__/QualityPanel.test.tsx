@@ -2,7 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { QualityPanel } from '../QualityPanel';
-import { decideQuality, loadQuality, runQuality, type SavedQuality } from '@/lib/cms/quality';
+import {
+  decideQuality,
+  loadQuality,
+  runQuality,
+  qualityPausedMessage,
+  type SavedQuality,
+} from '@/lib/cms/quality';
 
 vi.mock('@/lib/cms/quality', async (original) => ({
   ...(await original<typeof import('@/lib/cms/quality')>()),
@@ -93,4 +99,23 @@ it('keeps the case visible after passing Quality without offering approval', asy
   );
   expect(screen.getByText('Open in quality queue')).toBeTruthy();
   expect(screen.queryByText('Approve quality')).toBeNull();
+});
+
+it('keeps a paused check pending and offers no quality approval', async () => {
+  vi.mocked(loadQuality).mockResolvedValue({ ...row, output: null, state: 'pending' });
+  vi.mocked(runQuality).mockRejectedValueOnce(new Error(qualityPausedMessage));
+  show();
+  expect(await screen.findByRole('alert')).toHaveTextContent(qualityPausedMessage);
+  expect(await screen.findByText('Check pending')).toBeTruthy();
+  expect(screen.queryByText('Approve quality')).toBeNull();
+  expect(decideQuality).not.toHaveBeenCalled();
+});
+
+it('hides the obsolete pause notice when the same saved version receives a result', async () => {
+  vi.mocked(loadQuality).mockResolvedValueOnce({ ...row, output: null, state: 'pending' });
+  vi.mocked(runQuality).mockRejectedValueOnce(new Error(qualityPausedMessage));
+  show();
+  await screen.findByText('Approve quality');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(runQuality).toHaveBeenCalledTimes(1);
 });
