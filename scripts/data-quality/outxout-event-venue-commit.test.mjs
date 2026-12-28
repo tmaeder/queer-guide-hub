@@ -4,8 +4,10 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const sql = name => readFileSync(new URL('../../supabase/migrations/' + name, import.meta.url), 'utf8');
-const eventBody = sql('99991796250001_festival_continuous_programme_monitor.sql')
+const eventBody = sql('20261211193750_duplicate_write_identity_guards.sql')
   .match(/CREATE OR REPLACE FUNCTION public\.commit_event_staging_item[\s\S]+?\$function\$\s*;/)[0];
+const eventIdentityPatch = sql('20261211194716_duplicate_staging_and_alias_evidence.sql')
+  .match(/do \$patch\$[\s\S]+?end \$patch\$;/g)[1];
 const batchBody = sql('20261118175042_outxout_atomic_source_batches.sql')
   .match(/create or replace function public\.outxout_commit_batch[\s\S]+?end \$\$;/)[0];
 const migration = sql('99991798459925_outxout_event_commit_venue_resolution.sql');
@@ -52,6 +54,18 @@ create function public.merge_gap_normalized(text,jsonb,jsonb) returns jsonb lang
 create function public.merge_gap_write(text,uuid,jsonb) returns void language sql as $$select null::void$$;
 create function public.merge_gap_patch(text,jsonb,jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;
 create function public.merge_gap_changes(text,jsonb,jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;
+
+-- The event commit's identity cache is an independent subsystem. Capture the
+-- exact document supplied to it and resolve only exact same-instant/venue
+-- matches in this isolated fixture; production identity logic is tested
+-- elsewhere. The actual commit body and both migration patches run unchanged.
+create table identity_inputs(kind text,document jsonb);
+create function api_private.lock_content_identity(text,jsonb) returns void language sql as $$
+ insert into identity_inputs values($1,$2) $$;
+create function api_private.resolve_content_identity(text,jsonb) returns uuid language sql as $$
+ select id from public.events where $1='event' and events.title=$2->>'title'
+  and events.venue_id is not null and events.venue_id=($2->>'venue_id')::uuid
+  and events.start_date=($2->>'start_date')::timestamptz limit 1 $$;
 `;
 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
@@ -80,8 +94,7 @@ test('shared commit resolves exact OutXOut identity for both restored and normal
     await db.exec(eventBody);
     await db.exec(batchBody);
     await db.exec(sql('99991797678537_outxout_venue_mapping_follows_merge.sql'));
-    await db.exec(sql('99991796250002_festival_programme_verified_time_updates.sql'));
-    await db.exec(sql('99991796250003_festival_programme_edition_rollover.sql'));
+    await db.exec(eventIdentityPatch);
     await db.exec(migration);
     // Safe migration retries must not duplicate the inferred path.
     await db.exec(migration);
@@ -99,6 +112,11 @@ test('shared commit resolves exact OutXOut identity for both restored and normal
     assert.notEqual(first.start_date.toISOString(),second.start_date.toISOString());
     assert.equal(first.action,'inserted');
     assert.equal(first.city_id,city);
+    const identities=(await db.query("select document from identity_inputs where kind='event'")).rows;
+    assert.equal(identities.length,2);
+    assert.equal(identities[0].document.venue_id,canonical);
+    assert.equal(identities[1].document.venue_id,canonical);
+    assert.notEqual(identities[0].document.start_date,identities[1].document.start_date);
     assert.equal((await db.query('select target_id from outxout_sync_entities')).rows[0].target_id,alias);
     assert.equal((await db.query('select count(*)::int n from event_sources')).rows[0].n,2);
     // A later receipt may not change a previously selected venue association.
