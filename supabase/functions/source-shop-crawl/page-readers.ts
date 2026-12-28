@@ -8,6 +8,9 @@ export interface ProductRead {
   price: number | null
   currency: string | null
   inStock: boolean | null
+  /** schema.org availability as a listing state. preorder/backorder are orderable
+   *  but not on the shelf, so inStock stays null for them rather than false. */
+  availability: Availability | null
   /** The shop's own article number. Never an ISBN substitute. */
   sku: string | null
   isbn: string | null
@@ -66,11 +69,22 @@ function imagesFrom(v: unknown, pageUrl: string): string[] {
   return out
 }
 
-function availabilityToStock(v: unknown): boolean | null {
+export type Availability = 'in_stock' | 'out_of_stock' | 'discontinued' | 'preorder' | 'backorder'
+
+export function readAvailability(v: unknown): Availability | null {
   const s = str(v)
   if (!s) return null
-  if (/InStock|in_stock|\bavailable\b/i.test(s)) return true
-  if (/OutOfStock|SoldOut|Discontinued|PreOrder|BackOrder/i.test(s)) return false
+  if (/PreOrder|PreSale/i.test(s)) return 'preorder'
+  if (/BackOrder/i.test(s)) return 'backorder'
+  if (/Discontinued/i.test(s)) return 'discontinued'
+  if (/OutOfStock|SoldOut/i.test(s)) return 'out_of_stock'
+  if (/InStock|in_stock|LimitedAvailability|OnlineOnly|InStoreOnly|\bavailable\b/i.test(s)) return 'in_stock'
+  return null
+}
+
+function availabilityToStock(a: Availability | null): boolean | null {
+  if (a === 'in_stock') return true
+  if (a === 'out_of_stock' || a === 'discontinued') return false
   return null
 }
 
@@ -92,7 +106,8 @@ function readJsonLd(ex: Extracted, pageUrl: string): ProductRead | null {
       : imagesFrom(ex.meta.image, pageUrl),
     price: num(ci(offer, 'price', 'lowPrice')),
     currency: str(ci(offer, 'priceCurrency')),
-    inStock: availabilityToStock(ci(offer, 'availability')),
+    inStock: availabilityToStock(readAvailability(ci(offer, 'availability'))),
+    availability: readAvailability(ci(offer, 'availability')),
     ...readProductCodes(ci(prod, 'sku'), ci(prod, 'isbn'), ci(prod, 'gtin13')),
     author: str(ci(asObj(ci(prod, 'author', 'brand')), 'name')) ?? str(ci(prod, 'author', 'brand')),
   }
@@ -113,7 +128,8 @@ function readMicrodata(ex: Extracted, pageUrl: string): ProductRead | null {
     images: imgs.length ? imgs : imagesFrom(ex.meta.image, pageUrl),
     price: num(ci(offer, 'price')),
     currency: str(ci(offer, 'priceCurrency')),
-    inStock: availabilityToStock(ci(offer, 'availability')),
+    inStock: availabilityToStock(readAvailability(ci(offer, 'availability'))),
+    availability: readAvailability(ci(offer, 'availability')),
     ...readProductCodes(ci(md, 'sku'), ex.sheet?.isbn, ci(md, 'isbn'), ci(md, 'gtin13')),
     author: ex.sheet?.author ?? null,
     sheet: ex.sheet,

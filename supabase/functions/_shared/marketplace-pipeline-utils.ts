@@ -14,7 +14,7 @@ const SAFE_CURRENCIES = new Set([
   'USD','EUR','GBP','CAD','AUD','CHF','JPY','CNY','SEK','NOK','DKK','NZD','BRL','MXN','ZAR','INR','SGD','HKD','KRW','TRY','PLN','CZK','HUF',
 ])
 
-const KNOWN_AVAILABILITY = new Set(['unknown','in_stock','out_of_stock','discontinued','preorder'])
+const KNOWN_AVAILABILITY = new Set(['unknown','in_stock','out_of_stock','discontinued','preorder','backorder'])
 
 export function extractMerchantDomain(url: string | null | undefined): string | null {
   if (!url) return null

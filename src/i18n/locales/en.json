@@ -1623,6 +1623,8 @@
     "adultBadge": "18+",
     "adBadge": "Ad",
     "outOfStock": "Out of stock",
+    "preorder": "Pre-order",
+    "backorder": "Backorder",
     "queerOwnedBadge": "Queer-owned",
     "showAdultMakerListings": "Show adult listings (18+)",
     "noBrandListings": "No listings are visible with your current settings.",

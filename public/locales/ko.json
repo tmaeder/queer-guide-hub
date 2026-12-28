@@ -2461,7 +2461,9 @@
     "moreFromSeller": "{{name}}의 다른 상품",
     "inStock": "재고 있음",
     "shipping": "배송",
-    "listingsHeading": "상품 목록"
+    "listingsHeading": "상품 목록",
+    "preorder": "예약 주문",
+    "backorder": "입고 예정"
   },
   "profile": {
     "username": {
