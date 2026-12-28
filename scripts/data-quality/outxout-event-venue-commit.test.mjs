@@ -10,7 +10,7 @@ const eventIdentityPatch = sql('20261211194716_duplicate_staging_and_alias_evide
   .match(/do \$patch\$[\s\S]+?end \$patch\$;/g)[1];
 const batchBody = sql('20261118175042_outxout_atomic_source_batches.sql')
   .match(/create or replace function public\.outxout_commit_batch[\s\S]+?end \$\$;/)[0];
-const migration = sql('99991798459925_outxout_event_commit_venue_resolution.sql');
+const migration = sql('99991798461270_outxout_event_commit_venue_resolution.sql');
 
 const fixture = `
 create schema api_private;

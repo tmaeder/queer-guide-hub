@@ -33,6 +33,7 @@ it('keeps URL policy and forced tag review while skipping location-only work', a
     );
     await db.exec('alter function public.listing_source_kind(text) rename to prior_kind');
     await db.exec(read('99991798451648_review_event_trigger_fast_paths'));
+    await db.exec(read('99991798461154_speed_listing_url_checks'));
     expect(
       (
         await db.query(
@@ -118,6 +119,55 @@ it('skips empty taxonomy arrays and rechecks populated arrays on unrelated updat
         admission_rules: 'After 8pm',
       },
     ]);
+  } finally {
+    await db.close();
+  }
+}, 30000);
+
+it('checks identical website and ticket URLs once per row and respects later policy changes', async () => {
+  const db = new PGlite();
+  try {
+    const urls = read('99991797690238_listing_source_url_guard');
+    await db.exec(`
+      create table listing_source_hosts(host text,path_prefix text,kind text);
+      insert into listing_source_hosts values ('tickets.org','','ticketing'),('index.org','/events','listing'),('book.org','','booking');
+      create table events(id int,website text,ticket_url text,enrichment_status jsonb);
+    `);
+    await db.exec(
+      urls.slice(
+        urls.indexOf('create or replace function public.url_host'),
+        urls.indexOf('create or replace function public.listing_source_kind'),
+      ),
+    );
+    await db.exec(read('99991798461154_speed_listing_url_checks'));
+    await db.exec(`
+      alter function listing_source_kind(text) rename to real_kind;
+      create sequence lookups;
+      create function listing_source_kind(text) returns text language plpgsql strict as $$
+      begin perform nextval('lookups'); return real_kind($1); end $$;
+      create trigger sanitize before insert or update on events for each row execute function sanitize_website_field();
+      insert into events values
+        (1,'tickets.org','tickets.org'),(2,'index.org/events','index.org/events'),
+        (3,'index.org/news','book.org'),(4,null,'index.org/events'),(5,'book.org','tickets.org');
+    `);
+    expect((await db.query('select last_value::int as n from lookups')).rows).toEqual([{ n: 7 }]);
+    expect((await db.query('select website,ticket_url from events order by id')).rows).toEqual([
+      { website: 'tickets.org', ticket_url: 'tickets.org' },
+      { website: null, ticket_url: null },
+      { website: 'index.org/news', ticket_url: null },
+      { website: null, ticket_url: null },
+      { website: null, ticket_url: 'tickets.org' },
+    ]);
+    await db.exec(
+      "update listing_source_hosts set kind='booking' where host='tickets.org'; update events set id=id where id=1",
+    );
+    expect(
+      (
+        await db.query(
+          "select website,ticket_url,enrichment_status->'listing_url_removed'->>'ticket_url' as removed from events where id=1",
+        )
+      ).rows,
+    ).toEqual([{ website: null, ticket_url: null, removed: 'tickets.org' }]);
   } finally {
     await db.close();
   }
