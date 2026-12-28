@@ -37450,7 +37450,10 @@ export type Database = {
           tz_set: number
         }[]
       }
-      run_event_inherit_moat_from_venue: { Args: never; Returns: Json }
+      run_event_inherit_moat_from_venue: {
+        Args: { p_batch?: number }
+        Returns: Json
+      }
       run_event_tag_link: {
         Args: { p_batch?: number }
         Returns: {

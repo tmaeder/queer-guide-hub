@@ -2094,6 +2094,8 @@
     "detail": {
       "timePending": "Uhrzeit folgt",
       "timeUnknown": "Beginnzeit unbekannt",
+      "accessibility": "Barrierefreiheit",
+      "venueAccessibility": "Barrierefreiheit des Veranstaltungsorts",
       "embarkation": "Einschiffung",
       "ship": "Schiff",
       "eyebrow": "[DE] Event",

@@ -77,6 +77,12 @@ test('Real PostgreSQL: stale evidence, safety gates, fill-only writes and atomic
     // Held by an earlier run of the same release: selected again, the corrected one not.
     sql(settleSQL('events',[midpoint,corrected].map(row=>({row,result:{outcome:'existing_coordinate_conflict',patch:{}}})),'2026-12-16.0'))
     assert.deepEqual(events().map(e=>e.name),['midpoint'])
+    // Held for their license by the old rule: looked at once more, then settled.
+    sql(settleSQL('events',events().map(row=>({row,result:{outcome:'license_review_required',patch:{}}})),'2026-12-16.0'))
+    assert.deepEqual(events().map(e=>e.name),['midpoint'])
+    sql(settleSQL('events',events().map(row=>({row,result:{outcome:'license_not_accepted',patch:{}}})),'2026-12-16.0'))
+    assert.deepEqual(events().map(e=>e.name),[])
+    sql("update entity_location_jobs set last_error=null where entity_table='events' and entity_id=md5('midpoint')::uuid;")
     const point={...result,patch:{latitude:40.001234567,longitude:-75.001234567,postal_code:'12345'}}
     assert.equal(sql(applySQL(events()[0],point,'2026-12-16.0')),'applied')
     assert.equal(sql("select latitude||' '||postal_code||' '||(field_provenance#>>'{latitude,source}') from events where title='midpoint';"),'40.00123457 12345 overture-addresses')

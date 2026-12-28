@@ -1080,6 +1080,8 @@
     "detail": {
       "timePending": "Time to be announced",
       "timeUnknown": "Start time unknown",
+      "accessibility": "Accessibility",
+      "venueAccessibility": "Accessibility of the venue",
       "embarkation": "Embarkation",
       "ship": "Ship",
       "eyebrow": "Event",
