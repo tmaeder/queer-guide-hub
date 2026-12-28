@@ -58,8 +58,11 @@ import {
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
-import { contentTypeRegistry } from '@/config/contentTypes';
-import { getContentTypeGroup, getContentTypeOrder } from '@/config/contentTypeMap';
+import {
+  navigableContentTypes,
+  getContentTypeGroup,
+  getContentTypeOrder,
+} from '@/config/contentTypeMap';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -579,11 +582,11 @@ export const ADMIN_ROUTE_ROLE_OVERRIDES: Record<string, AdminRole> = {
   '/admin/content/event-quality': 'moderator',
 };
 
-// Every registered type belongs in Content, including types excluded from the mixed list.
+// Navigation also includes types excluded from the mixed list.
 const contentSection = adminNavSections.find((section) => section.id === 'content')!;
 const marketingSection = adminNavSections.find((section) => section.id === 'marketing')!;
 const contentRoleFloors = Object.fromEntries(
-  Object.values(contentTypeRegistry).map((config) => [
+  navigableContentTypes.map((config) => [
     config.id,
     getRouteMinRole(`/admin/content/${config.editorContentType ?? config.id}`),
   ]),
@@ -591,7 +594,7 @@ const contentRoleFloors = Object.fromEntries(
 const redirects = marketingSection.items.find((item) => item.id === 'redirects')!;
 marketingSection.items = marketingSection.items.filter((item) => item !== redirects);
 const existingContentItems = [...contentSection.items, redirects];
-const contentTypes = Object.values(contentTypeRegistry)
+const contentTypes = [...navigableContentTypes]
   .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id))
   .map((config) => {
     const route = `/admin/content/${config.id}`;

@@ -41,11 +41,14 @@ const open = () =>
   );
 
 describe('Content type map', () => {
-  it('links every registered type, including types excluded from mixed content', () => {
+  it('links visible types, including types excluded from mixed content', () => {
     staff.effectiveRole = 'admin';
     open();
     const directory = within(screen.getByRole('region', { name: 'Content type directory' }));
-    expect(directory.getAllByRole('link')).toHaveLength(Object.keys(contentTypeRegistry).length);
+    expect(directory.queryByRole('link', { name: 'Event categories' })).toBeNull();
+    expect(directory.getAllByRole('link')).toHaveLength(
+      Object.keys(contentTypeRegistry).filter((id) => id !== 'event_categories').length,
+    );
     expect(directory.getByRole('link', { name: 'Cultural records' })).toHaveAttribute(
       'href',
       '/admin/content/cultural_nodes',
