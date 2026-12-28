@@ -52,12 +52,15 @@ function PersonRow({
   userId,
   profile,
   online = false,
+  sosContact = false,
   children,
   actions,
 }: {
   userId: string;
   profile: FriendProfile | undefined;
   online?: boolean;
+  /** Marks a person an SOS reaches. Only a label; the choice is in the SOS tab. */
+  sosContact?: boolean;
   /** Lines under the name. */
   children?: ReactNode;
   actions: ReactNode;
@@ -85,11 +88,19 @@ function PersonRow({
             )}
           </span>
           <div className="min-w-0">
-            <p className="truncate">
-              <LocalizedLink to={`/user/${userId}`} className="font-medium no-underline">
-                {profile?.display_name || t('common.unknown', 'Unknown')}
-              </LocalizedLink>
-            </p>
+            <div className="flex items-baseline gap-2">
+              <p className="truncate">
+                <LocalizedLink to={`/user/${userId}`} className="font-medium no-underline">
+                  {profile?.display_name || t('common.unknown', 'Unknown')}
+                </LocalizedLink>
+              </p>
+              {sosContact && (
+                <span className="shrink-0 text-xs font-bold text-destructive">
+                  <span aria-hidden>{t('sos.button')}</span>
+                  <span className="sr-only">{t('sos.contacts.toggle', 'SOS contact')}</span>
+                </span>
+              )}
+            </div>
             {children}
           </div>
         </div>
@@ -320,6 +331,7 @@ export function FriendsPanel() {
                         userId={friendId}
                         profile={profile}
                         online={isOnline}
+                        sosContact={!!audience && sosRecipientIds.includes(friendId)}
                         actions={
                           <>
                             <StartConversationButton
@@ -328,7 +340,6 @@ export function FriendsPanel() {
                               variant="soft"
                               size="sm"
                             />
-                            <SosContactToggle userId={friendId} name={profile?.display_name} />
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <Button variant="soft" size="sm" disabled={loading}>
