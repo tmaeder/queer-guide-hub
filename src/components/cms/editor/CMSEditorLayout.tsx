@@ -224,7 +224,7 @@ function CMSEditorBody({
     : publication.kind === 'resolved'
       ? publication.state
       : undefined;
-  const { transition, isTransitioning } = useCMSWorkflow(workflowState);
+  const { transition, isTransitioning } = useCMSWorkflow(workflowState, config?.tableName);
 
   const titleValue = (config ? (state.data[config.titleField] as string) : '') ?? '';
   // Capture the pre-editor title ONCE and restore it only on unmount.

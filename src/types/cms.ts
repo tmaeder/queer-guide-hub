@@ -264,7 +264,7 @@ export interface ContentLifecycleConfig {
     /**
      * How to read `column`. `'equals'` (the default) compares against `value`
      * and covers the status-enum conventions already in the schema —
-     * `review_status='archived'`, `shell_status='ghost'`, `status='cancelled'`.
+     * `review_status='archived'`, `shell_status='ghost'`.
      * `'present'` means "archived iff this column is non-null", for the
      * `archived_at` timestamp hotels/news/groups carry, where the useful fact
      * is WHEN rather than a sentinel string.
