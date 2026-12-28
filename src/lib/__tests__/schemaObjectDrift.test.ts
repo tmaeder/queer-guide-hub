@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 /**
  * Guards the schema-object drift sentinel — 99991789864912 +
@@ -122,6 +126,40 @@ describe('the gate itself', () => {
     expect(script).toMatch(/schema_trigger_inventory\(\) → HTTP/);
     const onError = script.slice(script.indexOf('if (!res.ok)'));
     expect(onError.slice(0, 600)).toMatch(/process\.exit\(1\)/);
+  });
+
+  it('reads every page: the API returns at most 1000 rows per request', async () => {
+    // Real run against a local stand-in with more rows than one page holds. The
+    // unmigrated triggers come last, where the cap cut them off on 2026-12-28.
+    const all = [
+      ...Array.from({ length: 1200 }, () => 'a.trg_personalities_outing_guard'),
+      ...baseline.uncovered,
+    ].map((entry: string) => {
+      const [table_name, trigger_name] = entry.split('.');
+      return { table_name, trigger_name, is_enabled: true };
+    });
+    const server = createServer((req, res) => {
+      const offset = Number(new URL(req.url!, 'http://x').searchParams.get('offset') ?? 0);
+      res.end(JSON.stringify(all.slice(offset, offset + 1000)));
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const { stdout } = await promisify(execFile)(
+        process.execPath,
+        ['scripts/check-schema-object-drift.mjs'],
+        {
+          env: {
+            ...process.env,
+            SUPABASE_URL: `http://127.0.0.1:${port}`,
+            SUPABASE_SERVICE_ROLE_KEY: 'test',
+          },
+        },
+      );
+      expect(stdout).toContain('✓');
+    } finally {
+      server.close();
+    }
   });
 
   it('carries positive controls in all three directions', () => {
