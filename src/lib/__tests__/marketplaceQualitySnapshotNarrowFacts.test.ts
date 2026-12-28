@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
-const patch = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798466650_marketplace_quality_snapshot_narrow_facts.sql'), 'utf8');
+const patch = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798467550_marketplace_quality_snapshot_narrow_facts.sql'), 'utf8');
 // The complete original snapshot aggregate and actual failure-metric function,
 // without the later persistent snapshot/alert writes. The patch applies its
 // exact production anchors to these functions in an isolated database.
