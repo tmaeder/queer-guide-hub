@@ -63,6 +63,17 @@ describe('eventDateLine', () => {
     expect(eventDayKey(row)).toBe('2026-12-31');
     expect(eventDateLine(row, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe('Thu 31 Dec');
   });
+  it('uses explicit timed UTC midnight without an end for the previous local date', () => {
+    const row = {
+      id: 'timed',
+      start_date: '2027-02-14T00:00:00Z',
+      timezone: 'America/Chicago',
+      start_date_precision: 'minute',
+    };
+    expect(eventDayKey(row)).toBe('2027-02-13');
+    expect(eventDateLine(row, 'en-GB', t, Date.parse('2027-02-01T12:00:00Z'))).toBe('Sat 13 Feb');
+  });
+
   it('keeps explicit pending day precision without exposing an invented day for projected events', () => {
     const row = {
       id: 'pending',
@@ -153,6 +164,46 @@ describe('orderRelatedEvents', () => {
         now,
       ).map((c) => c.id),
     ).toEqual(['date-only']);
+  });
+
+  it('drops the same timed local-day duplicate but keeps the next date-only occurrence', () => {
+    const current = {
+      title: 'Night',
+      start_date: '2027-02-14T00:00:00Z',
+      timezone: 'America/Chicago',
+      start_date_precision: 'minute',
+    };
+    const rows = new Map([
+      [
+        'same',
+        {
+          id: 'same',
+          start_date: '2027-02-14T01:00:00Z',
+          timezone: 'America/Chicago',
+          start_date_precision: 'minute',
+        },
+      ],
+      [
+        'next',
+        {
+          id: 'next',
+          start_date: '2027-02-14T00:00:00Z',
+          timezone: 'America/Chicago',
+          start_date_precision: 'day',
+        },
+      ],
+    ]);
+    expect(
+      orderRelatedEvents(
+        [
+          { id: 'same', title: 'Night' },
+          { id: 'next', title: 'Night' },
+        ],
+        rows,
+        current,
+        now,
+      ).map((c) => c.id),
+    ).toEqual(['next']);
   });
 
   it('keeps cards whose dates are not loaded yet', () => {

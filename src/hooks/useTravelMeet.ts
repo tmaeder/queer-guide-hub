@@ -219,7 +219,7 @@ export function useTravelMeetSeed(context: TravelMeetContext) {
         const { data, error } = await supabase
           .from('events')
           .select(
-            'title, city_id, start_date, end_date, timezone, date_status, start_date_precision:field_provenance->start_date->>precision, start_time_status:field_provenance->start_date->>time_status',
+            'title, city_id, start_date, end_date, timezone, date_status, start_date_precision:field_provenance->start_date->>precision, start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
           )
           .eq('id', context.eventId)
           .eq('status', 'active')
@@ -235,6 +235,7 @@ export function useTravelMeetSeed(context: TravelMeetContext) {
                 precision: data.start_date_precision,
                 time_status: data.start_time_status,
               },
+              end_date: { precision: data.end_date_precision },
             },
           });
           // No dates from a projected event: a linked trip's own dates stand.

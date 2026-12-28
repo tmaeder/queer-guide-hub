@@ -91,6 +91,7 @@ export function EventHoverCard({
         event.start_date,
         event.end_date,
         (event as { timezone?: string | null }).timezone,
+        event.field_provenance,
       );
   const location = [event.venue_name, event.city].filter(Boolean).join(', ');
   const tu = relativeLabel(event.start_date, t);
