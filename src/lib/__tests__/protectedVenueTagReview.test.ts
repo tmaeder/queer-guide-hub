@@ -14,7 +14,7 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('t.actor',true),'')::uuid$$;
  create function public.has_role_jwt(public.app_role) returns boolean language sql stable as $$select current_setting('t.role',true)=$1::text$$;
  create function public.review_case_can_read(text) returns boolean language sql stable as $$select public.has_role_jwt('admin') or $1=current_setting('t.role',true)$$;
- create table venues(id uuid primary key,duplicate_of_id uuid,review_status text default 'approved',safety_gated bool default false,gated_location_private bool default false,category text default 'bar',country_id uuid,city_id uuid,sensitivity_flags jsonb,booking_url text,website text,tags text[]);
+ create table venues(id uuid primary key,duplicate_of_id uuid,review_status text default 'approved',seo_indexable bool default true,closed_at timestamptz,closed_on date,closure_status text default 'open',safety_gated bool default false,gated_location_private bool default false,category text default 'bar',country_id uuid,city_id uuid,sensitivity_flags jsonb,booking_url text,website text,tags text[]);
  create function public.venue_is_safety_gated(uuid,uuid,text,jsonb) returns boolean language sql stable as $$select coalesce($4 @> '{"keep_cruising_gate":true}',false)$$;
  create function public.is_private_host_listing(text,text) returns boolean language sql immutable as $$select coalesce($1 like 'https://airbnb.com/rooms/%',false) or coalesce($2 like 'https://airbnb.com/rooms/%',false)$$;
  create table tag_suggestions(id uuid primary key,entity_type text,entity_id uuid,tag_id uuid,status text default 'pending',confidence numeric,suggested_tag_name text,suggested_name text,source text,reason text,ai_model text,created_at timestamptz default now(),metadata jsonb,reviewed_by uuid);
@@ -93,12 +93,22 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
  get diagnostics locked_count=row_count;
  insert into projection_log values('group decision');return '{"ok":true}'::jsonb;end $f$;
  `);
-    for (let n = 1; n <= 9; n++)
+    for (let n = 1; n <= 18; n++)
       await db.exec(
         `insert into venues(id) values('${id(n)}');insert into tag_suggestions(id,entity_type,entity_id,tag_id,suggested_tag_name) values('${id(20 + n)}','${n === 3 ? 'venues' : 'venue'}','${id(n)}','${id(99)}','Fixture tag');insert into admin_review_cases values('${id(40 + n)}','{"queue_type":"tags","id":"${id(20 + n)}","entity_table":"venues","entity_id":"${id(n)}"}','fingerprint');`,
       );
     await db.exec(
-      `update venues set safety_gated=true where id='${id(2)}';update venues set gated_location_private=true where id='${id(3)}';update venues set category='cruising' where id='${id(4)}';update venues set sensitivity_flags='{"keep_cruising_gate":true}' where id='${id(5)}';update venues set review_status='archived' where id='${id(6)}';update venues set duplicate_of_id='${id(1)}' where id='${id(7)}';update venues set booking_url='https://airbnb.com/rooms/123' where id='${id(8)}';delete from venues where id='${id(9)}';insert into admin_review_cases values('${id(76)}','{"queue_type":"staging","id":"${id(77)}"}','fingerprint');select set_config('t.role','admin',false);select set_config('t.actor','${id(900)}',false);`,
+      `update venues set safety_gated=true where id='${id(2)}';update venues set gated_location_private=true where id='${id(3)}';update venues set category='cruising' where id='${id(4)}';update venues set sensitivity_flags='{"keep_cruising_gate":true}' where id='${id(5)}';update venues set review_status='archived' where id='${id(6)}';update venues set duplicate_of_id='${id(1)}' where id='${id(7)}';update venues set booking_url='https://airbnb.com/rooms/123' where id='${id(8)}';delete from venues where id='${id(9)}';
+update venues set review_status='pending' where id='${id(10)}';
+update venues set review_status='rejected' where id='${id(11)}';
+update venues set review_status='draft' where id='${id(12)}';
+update venues set review_status=null where id='${id(13)}';
+update venues set seo_indexable=false where id='${id(14)}';
+update venues set seo_indexable=null where id='${id(15)}';
+update venues set closed_at=now() where id='${id(16)}';
+update venues set closure_status='permanently_closed' where id='${id(17)}';
+update venues set closed_on=current_date where id='${id(18)}';
+insert into admin_review_cases values('${id(76)}','{"queue_type":"staging","id":"${id(77)}"}','fingerprint');select set_config('t.role','admin',false);select set_config('t.actor','${id(900)}',false);`,
     );
     await db.exec(migration);
     await db.exec(migration);
@@ -109,7 +119,7 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
         risk_flags: Record<string, unknown>;
       }>('select id,meta,risk_flags from triage_src_tags order by id')
     ).rows;
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(18);
     expect(rows[0].meta).not.toHaveProperty('protected_venue_tag');
     expect(rows[0].risk_flags).toEqual({});
     for (const row of rows.slice(1)) {
@@ -126,7 +136,7 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
         'select public.refresh_admin_review_worklist() w',
       )
     ).rows[0].w;
-    expect(w.filter((x) => x.min_role === 'admin')).toHaveLength(8);
+    expect(w.filter((x) => x.min_role === 'admin')).toHaveLength(17);
     expect(w.find((x) => x.id === id(21))?.min_role).toBe('moderator');
     expect(
       (
@@ -156,7 +166,7 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
         ])
       ).rows[0].g,
     ).toEqual({ kind: 'tags' });
-    for (let n = 2; n <= 9; n++) {
+    for (let n = 2; n <= 18; n++) {
       const outer = (
         await db.query<{ c: Record<string, unknown> }>(
           'select api_private.jev_context($1,false) c',
@@ -200,6 +210,33 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
       record: null,
     });
     await db.exec("select set_config('t.inner_blocker','no',false)");
+    await db.exec(`revoke all on function public.review_case_sources_authorized(jsonb) from public,anon,authenticated;
+      revoke all on function public.review_case_can_read(text) from public,anon,authenticated;
+      grant usage on schema api_private to authenticated;
+      create function api_private.fixture_staff_read(p_case_id uuid) returns boolean language sql stable security definer set search_path='' as $f$
+        select public.review_case_can_read('moderator') and public.review_case_sources_authorized(jsonb_build_array(c.item))
+        from public.admin_review_cases c where c.id=p_case_id $f$;
+      revoke all on function api_private.fixture_staff_read(uuid) from public,anon;
+      grant execute on function api_private.fixture_staff_read(uuid) to authenticated;
+      create function public.fixture_staff_read(p_case_id uuid) returns boolean language sql stable set search_path='' as $f$
+        select api_private.fixture_staff_read(p_case_id) $f$;
+      revoke all on function public.fixture_staff_read(uuid) from public,anon;
+      grant execute on function public.fixture_staff_read(uuid) to authenticated;
+      select set_config('t.role','moderator',false);set role authenticated;`);
+    expect((await db.query('select public.fixture_staff_read($1) ok', [id(41)])).rows[0]).toEqual({
+      ok: true,
+    });
+    for (let n = 2; n <= 18; n++)
+      expect(
+        (await db.query('select public.fixture_staff_read($1) ok', [id(40 + n)])).rows[0],
+      ).toEqual({ ok: false });
+    await expect(
+      db.query('select api_private.protected_venue_tag_entity($1,$2)', ['venue', id(2)]),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.query('select public.review_case_sources_authorized($1)', [[]]),
+    ).rejects.toThrow(/permission denied/);
+    await db.exec('reset role');
     // Existing stale cases cannot be read by a moderator even before next refresh.
     await db.exec("select set_config('t.role','moderator',false)");
     expect(
@@ -266,6 +303,15 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
     ]);
     expect((await db.query('select count(*)::int n from unified_tag_assignments')).rows[0]).toEqual(
       { n: 0 },
+    );
+    await db.exec(
+      `update venues set seo_indexable=false where id='${id(1)}';select set_config('t.role','moderator',false);set role authenticated;`,
+    );
+    expect((await db.query('select public.fixture_staff_read($1) ok', [id(41)])).rows[0]).toEqual({
+      ok: false,
+    });
+    await db.exec(
+      `reset role;update venues set seo_indexable=true where id='${id(1)}';select set_config('t.role','admin',false);`,
     );
     await approve([id(21)], id(900));
     expect((await db.query('select count(*)::int n from unified_tag_assignments')).rows[0]).toEqual(

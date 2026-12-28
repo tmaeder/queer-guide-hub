@@ -6,7 +6,8 @@ create or replace function api_private.protected_venue_tag_entity(p_type text,p_
 returns boolean language sql stable security definer set search_path='' as $fn$
  select case when lower(btrim(coalesce(p_type,''))) not in('venue','venues') then false
  else not exists(select 1 from public.venues v where v.id=p_entity_id
-  and v.duplicate_of_id is null and v.review_status is distinct from 'archived'
+  and v.duplicate_of_id is null and v.review_status='approved' and v.seo_indexable is true
+  and v.closed_at is null and v.closed_on is null and v.closure_status in ('open','unknown')
   and v.safety_gated is false and v.gated_location_private is false
   and v.category is not null and v.category is distinct from 'cruising'
   and public.venue_is_safety_gated(v.country_id,v.city_id,v.category,v.sensitivity_flags) is false
@@ -54,6 +55,8 @@ from (select ts.id,'tags'::text queue_type,coalesce(ts.entity_type,'unknown') co
 
 -- Existing case readers already call this authorization function. Use current
 -- entity risk on every read/decision even while its cached case role is stale.
+-- Retain invoker semantics/ACL: existing staff RPC callers are SECURITY DEFINER;
+-- this function itself is not granted to authenticated or anonymous roles.
 create or replace function public.review_case_sources_authorized(p_members jsonb)
 returns boolean language sql stable set search_path to 'public','pg_temp' as $fn$
  select not exists(select 1 from jsonb_array_elements(p_members) m where not exists(
