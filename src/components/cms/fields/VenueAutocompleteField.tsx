@@ -24,8 +24,26 @@ interface VenueOption {
   country: string | null;
   city_id: string | null;
   country_id: string | null;
+  postal_code: string | null;
   latitude: number | null;
   longitude: number | null;
+}
+
+const norm = (value: unknown) =>
+  String(value ?? '')
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/** Linking the directory entry of the place the event already names is not a move. */
+function isSamePlace(venue: VenueOption, current: (key: string) => unknown): boolean {
+  if (current('venue_id')) return current('venue_id') === venue.id;
+  const cityId = current('city_id');
+  if (cityId && venue.city_id && cityId !== venue.city_id) return false;
+  if (!cityId && norm(current('city')) && norm(current('city')) !== norm(venue.city)) return false;
+  const [mine, theirs] = [norm(current('venue_address')), norm(venue.address)];
+  if (mine && theirs) return mine.includes(theirs) || theirs.includes(mine);
+  return norm(current('venue_name')) === norm(venue.name);
 }
 
 /**
@@ -69,7 +87,7 @@ export function VenueAutocompleteField({
           if (q) filters.push({ col: 'name', val: `%${q}%`, op: 'ilike' });
           const rows = await listFromWhere<Record<string, unknown>>(
             'venues',
-            'id, name, address, city, country, city_id, country_id, latitude, longitude',
+            'id, name, address, city, country, city_id, country_id, postal_code, latitude, longitude',
             filters,
             { order: { col: 'name', ascending: true }, limit: 20 },
           );
@@ -83,6 +101,7 @@ export function VenueAutocompleteField({
               country: (v.country as string) ?? null,
               city_id: (v.city_id as string) ?? null,
               country_id: (v.country_id as string) ?? null,
+              postal_code: (v.postal_code as string) ?? null,
               latitude: (v.latitude as number) ?? null,
               longitude: (v.longitude as number) ?? null,
             })),
@@ -113,11 +132,19 @@ export function VenueAutocompleteField({
       if (map.country && venue.country) updates[map.country] = venue.country;
       if (map.city_id && venue.city_id) updates[map.city_id] = venue.city_id;
       if (map.country_id && venue.country_id) updates[map.country_id] = venue.country_id;
-      if (map.latitude && venue.latitude != null) updates[map.latitude] = venue.latitude;
-      if (map.longitude && venue.longitude != null) updates[map.longitude] = venue.longitude;
+      // Position and postcode belong to the place: at another place the old ones are
+      // wrong even if the venue has none yet. At the same place nothing is lost.
+      const moved = !isSamePlace(venue, (key) => allValues?.[map[key] ?? key]);
+      const hasPosition = venue.latitude != null && venue.longitude != null;
+      if (map.latitude && map.longitude && (hasPosition || moved)) {
+        updates[map.latitude] = hasPosition ? venue.latitude : null;
+        updates[map.longitude] = hasPosition ? venue.longitude : null;
+      }
+      const postalCode = venue.postal_code?.trim() || null;
+      if (map.postal_code && (postalCode || moved)) updates[map.postal_code] = postalCode;
       setFields(updates);
     },
-    [onChange, setFields, field.relatedFields],
+    [onChange, setFields, field.relatedFields, allValues],
   );
 
   const applyFreeText = useCallback(
