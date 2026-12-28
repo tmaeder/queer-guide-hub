@@ -48,7 +48,9 @@ test('translation defers unsafe legacy listing links without touching facts, rec
         (fixture_id('human-hold'),'Example Festival 2027',
           'https://pinkuk.com/events/hold','https://pinkuk.com/events/hold','{}'),
         (fixture_id('editorial'),'Example Festival 2027',
-          'https://pinkuk.com/events/editorial','https://pinkuk.com/events/editorial','{}');
+          'https://pinkuk.com/events/editorial','https://pinkuk.com/events/editorial','{}'),
+        (fixture_id('human-approved'),'Example Festival 2027',
+          'https://pinkuk.com/events/human','https://pinkuk.com/events/human','{}');
       insert into event_sources values(fixture_id('legacy'),'https://pinkuk.com/events/legacy','original-receipt');
       insert into ai_suggestions(id,entity_type,entity_id,locale,current_value,proposed_value,review_notes)
       values(fixture_id('legacy-proposal'),'events',fixture_id('legacy'),'de',
@@ -65,7 +67,12 @@ test('translation defers unsafe legacy listing links without touching facts, rec
       (fixture_id('hold-proposal'),'events',fixture_id('human-hold'),'de',
        '{"value":"Example Festival 2027"}','{"field":"title","value":"Beispielfestival 2027"}','Manual hold'),
       (fixture_id('editorial-proposal'),'events',fixture_id('editorial'),'de',
-       '{"value":"Example Festival 2027"}','{"field":"title","value":"Beispielfestival 2027"}','');
+       '{"value":"Example Festival 2027"}','{"field":"title","value":"Beispielfestival 2027"}',''),
+      (fixture_id('human-approved-proposal'),'events',fixture_id('human-approved'),'de',
+       '{"value":"Example Festival 2027"}','{"field":"title","value":"Beispielfestival 2027"}','Confirmed translation');
+      update ai_suggestions set status='approved',approved_at=now(),reviewer_id=fixture_id('reviewer') where id=fixture_id('human-approved-proposal');
+      -- The affected production rows are machine-approved with no reviewer.
+      update ai_suggestions set status='approved',approved_at=now() where id=fixture_id('legacy-proposal');
       insert into admin_review_cases(id,item,members)
       values(fixture_id('legacy-case'),
         jsonb_build_object('id',fixture_id('legacy-proposal'),'queue_type','ai-suggestions'),
@@ -102,7 +109,7 @@ test('translation defers unsafe legacy listing links without touching facts, rec
        r:=public.auto_apply_ai_translation(fixture_id('legacy-proposal'));
        assert r->>'reason'='source_link_review_required',r::text;
        assert r->'blocking_fields'='["website","ticket_url"]'::jsonb;
-       assert (select status='pending' and applied_at is null and reviewer_id is null
+       assert (select status='approved' and approved_at is not null and applied_at is null and reviewer_id is null
          and review_notes='auto-apply deferred: source link review required before translation'
          from ai_suggestions where id=fixture_id('legacy-proposal'));
        assert (select active from admin_review_cases where id=fixture_id('legacy-case'));
@@ -141,6 +148,8 @@ test('translation defers unsafe legacy listing links without touching facts, rec
 
        assert public.auto_apply_ai_translation(fixture_id('hold-proposal'))->>'reason'='protected_or_below_threshold';
        assert (select review_notes='Manual hold' and status='pending' from ai_suggestions where id=fixture_id('hold-proposal'));
+       assert public.auto_apply_ai_translation(fixture_id('human-approved-proposal'))->>'reason'='source_link_review_required';
+       assert (select review_notes='Confirmed translation' and status='approved' and reviewer_id=fixture_id('reviewer') and applied_at is null from ai_suggestions where id=fixture_id('human-approved-proposal'));
        assert public.auto_apply_ai_translation(fixture_id('editorial-proposal'))->>'reason'='source_link_review_required';
        insert into content_translations values('events',fixture_id('editorial'),'title','de','Human translation',fixture_id('reviewer'),null);
        assert exists(select 1 from jsonb_array_elements(

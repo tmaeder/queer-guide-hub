@@ -1,7 +1,7 @@
 -- A translation must not incidentally clear legacy website/ticket source links.
 -- The listing URL sanitizer is deliberately unscoped; keep that safety gate
 -- and the translation writer's strict before/after comparison unchanged.
--- Identify the known dependency before writing, retain the pending suggestion
+-- Identify the known dependency before writing, retain the unapplied suggestion
 -- and its review case, and wait for a separately reviewed link correction.
 set local lock_timeout='5s';
 
@@ -22,7 +22,7 @@ declare
  v_to text:=$new$   if s.entity_type='events' and cardinality(api_private.event_translation_blocking_links(e->>'website',e->>'ticket_url'))>0 then
     -- Only replace a machine-owned generic error/empty note. Human notes, holds,
     -- approval, source links, locale maps and review-case activity stay intact.
-    if s.status='pending' and s.reviewer_id is null and coalesce(s.review_notes,'') in
+    if s.status in ('pending','approved') and s.reviewer_id is null and coalesce(s.review_notes,'') in
       ('','auto-apply failed: Translation changed source facts or other locales') then
      update public.ai_suggestions set review_notes='auto-apply deferred: source link review required before translation',
       updated_at=now() where id=s.id;
@@ -44,13 +44,13 @@ begin
 end $patch$;
 
 -- A known unchanged dependency should not generate a failed write or endless
--- retry audits. Keep its pending review item visible; let it back into the
+-- retry audits. Keep its unapplied review item visible; let it back into the
 -- worklist on link correction, changed/expired source, merge or an existing locale.
 do $batch$
 declare
  v_src text:=pg_get_functiondef('api_private.process_automatic_translations(integer,boolean)'::regprocedure);
  v_from text:=$old$   and (retry.latest is null or retry.latest<now()-interval '15 minutes')$old$;
- v_to text:=$new$   and not (a.entity_type='events' and a.status='pending' and a.reviewer_id is null
+ v_to text:=$new$   and not (a.entity_type='events' and a.status in ('pending','approved') and a.reviewer_id is null
     and coalesce(a.review_notes,'')='auto-apply deferred: source link review required before translation'
     and (a.expires_at is null or a.expires_at>now())
     and exists(select 1 from public.events ev where ev.id=a.entity_id and ev.duplicate_of_id is null
