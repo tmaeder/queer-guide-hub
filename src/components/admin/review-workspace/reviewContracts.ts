@@ -438,7 +438,54 @@ export const HUMAN_REASON_QUESTION: Record<HumanReason, string> = {
   safety: 'Safe to change?',
 };
 
+export function cityReviewReason(item: ReviewItem) {
+  const details = item.meta?.details as
+    | { reason?: string; linked_region?: string; expected_region?: string; member_count?: number }
+    | undefined;
+  if (!details) return item.subtitle;
+  if (details.member_count) return `${details.member_count} records share this mapping`;
+  switch (details.reason) {
+    case 'distant city':
+      return 'Map pin far from city';
+    case 'region conflict':
+    case 'source region conflict':
+      return details.linked_region && details.expected_region
+        ? `${details.linked_region} vs ${details.expected_region}`
+        : 'Regions disagree';
+    case 'non settlement':
+      return 'Region used as city';
+    case 'city country boundary':
+    case 'country conflict':
+      return 'Countries disagree';
+    case 'city region boundary':
+      return 'Region boundary mismatch';
+    default:
+      return item.subtitle;
+  }
+}
+
 export function reviewQuestion(item: ReviewItem): string {
+  if (item.meta?.review_type === 'city_link_conflict') {
+    const details = item.meta.details as { reason?: string; member_count?: number } | undefined;
+    if (details?.member_count) return 'Is this city correct for the entire group?';
+    switch (details?.reason) {
+      case 'distant city':
+        return 'Is the city or the map pin wrong?';
+      case 'region conflict':
+      case 'source region conflict':
+      case 'city region boundary':
+        return 'Which region is correct?';
+      case 'non settlement':
+        return 'Which city belongs here?';
+      case 'city country boundary':
+      case 'country conflict':
+        return 'Which country is correct?';
+    }
+  }
+  if (item.meta?.issue_code === 'high_risk_missing_source')
+    return 'Do the sources support this entry?';
+  if (item.meta?.field === 'content_rating_floor')
+    return 'Should the minimum content rating change?';
   if (item.queue_type === 'venue-status-reports') return 'Is this venue open or closed?';
   if (item.queue_type === 'review-group') {
     const group = item.meta.review_group as { kind?: string; locale?: string } | undefined;

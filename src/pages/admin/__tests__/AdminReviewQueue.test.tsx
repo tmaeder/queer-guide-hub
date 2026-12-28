@@ -324,10 +324,7 @@ it('opens automation diagnostics directly from a pause notice', () => {
   expect(
     screen.queryByRole('button', { name: 'Inspect paused automation' }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Automation' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  expect(screen.getByRole('button', { name: 'Back to reviews' })).toBeVisible();
 });
 
 it.each(['approve', 'reject'] as const)('confirms legacy safety only on %s action', (action) => {
@@ -374,6 +371,7 @@ it('shows a flat list without page-local category headers', () => {
 it('filters the complete queue and resets pagination and selected evidence', () => {
   state.total = 120;
   openQueue('/admin?page=3&sort=age&selected=case-1');
+  fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
   fireEvent.change(screen.getByLabelText('Review type'), { target: { value: 'event-quality' } });
   expect(state.filters).toHaveBeenLastCalledWith(
     expect.objectContaining({ queues: ['event-quality'], sort: 'age', page: 1 }),
@@ -385,6 +383,7 @@ it('filters the complete queue and resets pagination and selected evidence', () 
 it('sorts across pages and retains the selected type and search', () => {
   state.total = 120;
   openQueue('/admin?queue=event-quality&q=night&page=3&selected=case-1');
+  fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
   fireEvent.change(screen.getByLabelText('Sort reviews'), { target: { value: 'age' } });
   expect(state.filters).toHaveBeenLastCalledWith(
     expect.objectContaining({ queues: ['event-quality'], search: 'night', sort: 'age', page: 1 }),
@@ -456,9 +455,8 @@ it('locks selection, filters, editing and keyboard navigation while a decision s
   openQueue();
   expect(screen.getByRole('button', { name: 'Tenerife, City' })).toBeDisabled();
   expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-  expect(screen.getByLabelText('Review type')).toBeDisabled();
-  expect(screen.getByLabelText('Review status')).toBeDisabled();
-  expect(screen.getByLabelText('Sort reviews')).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'More review tools' })).toBeDisabled();
   fireEvent.keyDown(document.body, { key: 'j' });
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Tenerife' })).not.toBeInTheDocument();
@@ -528,11 +526,25 @@ it('keeps independent tasks for one record together and lets staff select each t
 
 it('keeps venue grouping across automation and returns to normal review filters', () => {
   openQueue('/admin?view=places&content=cities');
+  fireEvent.click(screen.getByRole('button', { name: 'More review tools' }));
   fireEvent.click(screen.getByRole('button', { name: 'Automation' }));
-  fireEvent.click(screen.getByRole('button', { name: /Needs review/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to reviews' }));
   expect(screen.getByText('Venue bundles')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Back to reviews' }));
   expect(state.filters).toHaveBeenLastCalledWith(
     expect.objectContaining({ group: 'record', content: 'cities' }),
+  );
+});
+
+it('lets reviewers focus on one case, move forward, and restore the same selection', () => {
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Focus' }));
+  expect(screen.queryByRole('region', { name: 'Review worklist' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Next case' }));
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Show list' }));
+  expect(screen.getByRole('button', { name: 'Tenerife, City' })).toHaveAttribute(
+    'aria-current',
+    'true',
   );
 });

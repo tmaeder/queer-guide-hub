@@ -120,6 +120,20 @@ export function ReviewEvidencePanel({
         ? proposal.locale
         : null;
   const translation = meta.suggestion_type === 'translation';
+  const location =
+    meta.review_type === 'city_link_conflict'
+      ? (meta.details as
+          | {
+              reason?: string;
+              linked_city?: string;
+              linked_region?: string;
+              expected_region?: string;
+              member_count?: number;
+              restricted?: boolean;
+              mapping_source?: string;
+            }
+          | undefined)
+      : undefined;
   const requestFields = [
     'message',
     'notes',
@@ -181,20 +195,69 @@ export function ReviewEvidencePanel({
       )}
       {(!record || !field) && change}
       <HistoricalAidsChEvidence item={item} />
-      {requestFields.length > 0 && (
+      {location?.linked_city ? (
         <section aria-label="Review request" className="space-y-2">
-          <h3 className="text-base font-semibold">Review request</h3>
-          <dl className="space-y-2">
+          <div className="grid gap-4 rounded-element bg-muted p-4 text-sm sm:grid-cols-2">
+            <div>
+              <p className="text-xs text-muted-foreground">Linked city</p>
+              <p className="mt-1 font-semibold">
+                {[location.linked_city, location.linked_region].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">
+                {location.expected_region && location.expected_region !== location.linked_region
+                  ? 'Conflicting region'
+                  : 'Reason for review'}
+              </p>
+              <p className="mt-1 font-semibold">
+                {location.expected_region && location.expected_region !== location.linked_region
+                  ? location.expected_region
+                  : location.reason === 'distant city'
+                    ? 'Map pin over 30 km away'
+                    : location.reason}
+              </p>
+            </div>
+          </div>
+          {location.member_count && (
+            <p className="font-semibold">
+              One decision affects {location.member_count} records from{' '}
+              {location.mapping_source || 'this source'}.
+            </p>
+          )}
+          {location.restricted && (
+            <p className="text-sm font-medium">
+              Protected location. Public coordinates may be approximate.
+            </p>
+          )}
+          <details className="text-sm">
+            <summary className="cursor-pointer text-xs text-muted-foreground">
+              Original finding
+            </summary>
             {requestFields.map((key) => (
               <div key={key}>
-                <dt className="text-xs text-muted-foreground">{label(key)}</dt>
-                <dd className="mt-1 whitespace-pre-wrap break-words text-sm">
-                  <StructuredValue value={meta[key]} />
-                </dd>
+                <strong>{label(key)}</strong>
+                <StructuredValue value={meta[key]} />
               </div>
             ))}
-          </dl>
+          </details>
         </section>
+      ) : (
+        requestFields.length > 0 && (
+          <section aria-label="Review request" className="space-y-2">
+            <h3 className="text-base font-semibold">Review request</h3>
+            <dl className="space-y-2">
+              {requestFields.map((key) => (
+                <div key={key}>
+                  <dt className="text-xs text-muted-foreground">{label(key)}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words text-sm">
+                    <StructuredValue value={meta[key]} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
       )}
       {meta.proposal && typeof meta.proposal === 'object' ? (
         <section aria-label="Classification proposal" className="space-y-2">
