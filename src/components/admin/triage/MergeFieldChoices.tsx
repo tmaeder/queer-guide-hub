@@ -18,6 +18,7 @@ interface Props {
   choices: Record<string, string>;
   onChange: (choices: Record<string, string>) => void;
   disabled?: boolean;
+  lockedFields?: readonly string[];
   notice?: string;
   /** Readable names for linked records: id → label. */
   references?: Record<string, string>;
@@ -50,6 +51,7 @@ export function MergeFieldChoices({
   choices,
   onChange,
   disabled,
+  lockedFields = [],
   notice,
   references,
 }: Props) {
@@ -113,10 +115,13 @@ export function MergeFieldChoices({
           return (
             <fieldset
               key={field}
-              disabled={disabled}
+              disabled={disabled || lockedFields.includes(field)}
               className="min-w-0 rounded-container bg-muted/40 p-4"
             >
-              <legend className="px-1 text-sm font-semibold capitalize">{label}</legend>
+              <legend className="px-1 text-sm font-semibold capitalize">
+                {label}
+                {lockedFields.includes(field) && ' · Keeping verified record'}
+              </legend>
               <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                 {records.map((record) => (
                   <label
