@@ -1,25 +1,57 @@
 import { eventTiming } from '@/lib/eventTiming';
+import {
+  eventMeetDates,
+  formatExpectedMonth,
+  hasPendingEventTime,
+  isDateOnlyEvent,
+  isDateProjected,
+} from '@/lib/event-time';
 import type { EventDateRow } from '@/hooks/useEventDates';
 
-function yearOf(at: number, zone?: string | null): string {
+type CalendarRow = Pick<
+  EventDateRow,
+  | 'start_date'
+  | 'end_date'
+  | 'timezone'
+  | 'date_status'
+  | 'start_date_precision'
+  | 'start_time_status'
+>;
+
+export type RelatedCurrentEvent = CalendarRow & { title: string; start_date: string | null };
+
+function provenance(row: CalendarRow) {
+  return {
+    start_date: { precision: row.start_date_precision, time_status: row.start_time_status },
+  };
+}
+
+function displayZone(row: CalendarRow): string {
+  if (
+    !row.start_date ||
+    hasPendingEventTime({ field_provenance: provenance(row) }) ||
+    isDateOnlyEvent(row.start_date, row.end_date)
+  ) {
+    return 'UTC';
+  }
   try {
-    return new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: zone ?? undefined }).format(
-      at,
-    );
+    return row.timezone
+      ? new Intl.DateTimeFormat('en', { timeZone: row.timezone }).resolvedOptions().timeZone
+      : 'UTC';
   } catch {
-    return String(new Date(at).getFullYear());
+    return 'UTC';
   }
 }
 
-/** Calendar date key in the row's zone, for "same date" comparisons. */
-export function eventDayKey(startDate: string, zone?: string | null): string | null {
-  const d = new Date(startDate);
-  if (Number.isNaN(d.getTime())) return null;
-  try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: zone ?? undefined }).format(d);
-  } catch {
-    return startDate.slice(0, 10);
-  }
+function yearOf(at: number, zone: string): string {
+  return new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: zone }).format(at);
+}
+
+/** Match the venue's calendar day for timed events and the stored date for
+ * date-only occurrences. Never deduplicate using a projected or invalid day. */
+export function eventDayKey(row: CalendarRow): string | null {
+  if (!row.start_date || Number.isNaN(new Date(row.start_date).getTime())) return null;
+  return eventMeetDates({ ...row, field_provenance: provenance(row) }).start || null;
 }
 
 const normTitle = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -49,16 +81,16 @@ export function dropUnavailableEvents<C extends { id: string }>(
 export function orderRelatedEvents<C extends { id: string; title: string }>(
   cards: C[],
   dates: Map<string, EventDateRow> | undefined,
-  current: { title: string; start_date: string | null; timezone?: string | null },
+  current: RelatedCurrentEvent,
   now: number = Date.now(),
 ): C[] {
-  const currentKey = current.start_date ? eventDayKey(current.start_date, current.timezone) : null;
+  const currentKey = eventDayKey(current);
   const currentTitle = normTitle(current.title);
   const kept = cards.filter((c) => {
     if (normTitle(c.title) !== currentTitle || !currentKey) return true;
     const row = dates?.get(c.id);
     if (!row?.start_date) return true;
-    return eventDayKey(row.start_date, row.timezone) !== currentKey;
+    return eventDayKey(row) !== currentKey;
   });
   const rank = (c: C) => {
     const row = dates?.get(c.id);
@@ -80,28 +112,36 @@ export function orderRelatedEvents<C extends { id: string; title: string }>(
 export function eventDateLine(
   row: EventDateRow | undefined,
   locale: string,
-  t: (key: string, fallback: string) => string,
+  t: (key: string, fallback: string, options?: { month: string }) => string,
   now: number = Date.now(),
 ): string | null {
   if (!row?.start_date) return null;
   const start = new Date(row.start_date);
   if (Number.isNaN(start.getTime())) return null;
-  const opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
-  if (row.timezone) opts.timeZone = row.timezone;
-  // Name the year unless it is this year: "Sat 6 Dec" on a 2031 occurrence
-  // reads as next week.
-  if (yearOf(start.getTime(), row.timezone) !== yearOf(now, row.timezone)) opts.year = 'numeric';
+  const timing = eventTiming(row, now);
+  if (isDateProjected(row)) {
+    const month = t('events.dateExpected', 'Expected {{month}}', {
+      month: formatExpectedMonth(row.start_date, locale),
+    });
+    return timing === 'cancelled'
+      ? `${month} · ${t('events.timing.cancelled', 'Cancelled')}`
+      : month;
+  }
+  const zone = displayZone(row);
+  const opts: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: zone,
+  };
+  // Name the year unless it is this year; never fall back to the reader's zone.
+  if (yearOf(start.getTime(), zone) !== yearOf(now, zone)) opts.year = 'numeric';
   let date: string;
   try {
     date = new Intl.DateTimeFormat(locale, opts).format(start);
   } catch {
-    date = new Intl.DateTimeFormat(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    }).format(start);
+    date = new Intl.DateTimeFormat('en', opts).format(start);
   }
-  const timing = eventTiming(row);
   if (timing === 'cancelled') return `${date} · ${t('events.timing.cancelled', 'Cancelled')}`;
   if (timing === 'ended') return `${date} · ${t('events.timing.ended', 'Ended')}`;
   if (timing === 'ongoing') return `${date} · ${t('events.timing.ongoing', 'On now')}`;

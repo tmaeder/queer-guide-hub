@@ -2,7 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { TimedEvent } from '@/lib/eventTiming';
 
-export type EventDateRow = TimedEvent & { id: string; duplicate_of_id?: string | null };
+export type EventDateRow = TimedEvent & {
+  id: string;
+  duplicate_of_id?: string | null;
+  date_status?: string | null;
+  start_date_precision?: string | null;
+  start_time_status?: string | null;
+};
 
 /**
  * Start/end/status for a handful of event ids. Recommendation hits from the
@@ -19,7 +25,9 @@ export function useEventDates(ids: string[]) {
     queryFn: async (): Promise<Map<string, EventDateRow>> => {
       const { data, error } = await supabase
         .from('events')
-        .select('id,start_date,end_date,timezone,status,liveness_status,duplicate_of_id')
+        .select(
+          'id,start_date,end_date,timezone,status,liveness_status,duplicate_of_id,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
+        )
         .in('id', ids);
       if (error) throw error;
       return new Map((data ?? []).map((r) => [r.id, r as EventDateRow]));
