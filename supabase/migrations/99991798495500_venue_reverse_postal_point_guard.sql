@@ -15,7 +15,8 @@ begin
    return jsonb_build_object('action','drop','snapshot',snap);end if;
  if q.attempts>=4 or q.next_attempt_at>now() then return jsonb_build_object('action','not_due','snapshot',snap);end if;
  if v.safety_gated is distinct from false or v.gated_location_private is distinct from false
-   or v.category is null or v.category='cruising' or v.closed_at is not null or v.review_status='archived'
+   or v.category is null or v.category='cruising' or v.closed_at is not null
+   or v.review_status is distinct from 'approved' or v.seo_indexable is distinct from true
    or coalesce(public.is_private_host_listing(v.booking_url,v.website),true)
    or coalesce(public.venue_is_safety_gated(v.country_id,v.city_id,v.category,v.sensitivity_flags),true) then
    return jsonb_build_object('action','hold','reason','geography_review_hold','snapshot',snap);end if;
@@ -111,6 +112,7 @@ begin
  if after_row.latitude is distinct from v.latitude or after_row.longitude is distinct from v.longitude
    or after_row.city_id is distinct from v.city_id or after_row.country_id is distinct from coalesce(v.country_id,case when cc=k.code then k.id end)
    or after_row.duplicate_of_id is not null or after_row.safety_gated is distinct from false or after_row.gated_location_private is distinct from false
+   or after_row.review_status is distinct from 'approved' or after_row.seo_indexable is distinct from true
    or after_row.category is distinct from v.category or after_row.organization_id is distinct from v.organization_id
    or (postal is not null and (filled<>1 or after_row.postal_code is distinct from postal))
    or (postal is null and after_row.postal_code is distinct from v.postal_code) then

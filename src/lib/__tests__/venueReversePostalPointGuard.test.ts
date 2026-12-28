@@ -14,19 +14,19 @@ it('actual native snapshot RPCs fail closed for centroid, audited snap, private/
     await db.exec(`create schema api_private;create role anon;create role authenticated;create role service_role;
  create table countries(id uuid primary key,code text,duplicate_of_id uuid);
  create table cities(id uuid primary key,name text,country_id uuid,latitude numeric,longitude numeric,duplicate_of_id uuid,shell_status text default 'real',field_provenance jsonb);
- create table venues(id uuid primary key,name text,city text,address text,city_id uuid,country_id uuid,latitude numeric,longitude numeric,duplicate_of_id uuid,organization_id uuid,postal_code text,state text,safety_gated bool default false,gated_location_private bool default false,category text default 'bar',closed_at timestamptz,review_status text default 'approved',sensitivity_flags jsonb,booking_url text,website text);
+ create table venues(id uuid primary key,name text,city text,address text,city_id uuid,country_id uuid,latitude numeric,longitude numeric,duplicate_of_id uuid,organization_id uuid,postal_code text,state text,safety_gated bool default false,gated_location_private bool default false,category text default 'bar',closed_at timestamptz,review_status text default 'approved',seo_indexable bool default true,sensitivity_flags jsonb,booking_url text,website text);
  create table geo_address_queue(entity_type text,entity_id uuid,latitude numeric,longitude numeric,attempts int default 0,next_attempt_at timestamptz default now(),last_error text,primary key(entity_type,entity_id));
  create table venue_coord_fixes(venue_id uuid references venues(id),mode text,new_lat numeric,new_lng numeric,source text,old_lat numeric,old_lng numeric);
  create function public.is_private_host_listing(text,text) returns boolean language sql immutable as $$select coalesce($1 like 'https://airbnb.com/rooms/%',false) or coalesce($2 like 'https://airbnb.com/rooms/%',false)$$;
  create function public.venue_is_safety_gated(uuid,uuid,text,jsonb) returns boolean language sql stable as $$select coalesce($4 @> '{"keep_cruising_gate":true}',false)$$;
  insert into countries(id,code) values('${id(100)}','MX');insert into cities(id,name,country_id,latitude,longitude) values('${id(101)}','Playa del Carmen','${id(100)}',20.629,-87.073);`);
-    for (let n = 1; n <= 15; n++)
+    for (let n = 1; n <= 20; n++)
       await db.exec(
         `insert into venues(id,name,city,address,city_id,country_id,latitude,longitude) values('${id(n)}','Example venue','Playa del Carmen','Example Street 18','${id(101)}','${id(100)}',20.63,-87.07);insert into geo_address_queue values('venue','${id(n)}',20.63,-87.07,0,now(),null)`,
       );
     await db.exec(`update venues set latitude=20.629,longitude=-87.073 where id='${id(2)}';update geo_address_queue set latitude=20.629,longitude=-87.073 where entity_id='${id(2)}';
  insert into venue_coord_fixes(venue_id,mode,new_lat,new_lng) values('${id(3)}','snap_to_city',20.63,-87.07);update venues set gated_location_private=true where id='${id(4)}';update venues set safety_gated=true where id='${id(5)}';update venues set category='cruising' where id='${id(6)}';update venues set sensitivity_flags='{"keep_cruising_gate":true}' where id='${id(7)}';update venues set address='Playa del Carmen' where id='${id(8)}';
- update venues set latitude=20.631 where id='${id(9)}';update venues set postal_code='existing' where id='${id(10)}';update venues set country_id=null where id='${id(13)}';update venues set booking_url='https://airbnb.com/rooms/1234' where id='${id(14)}';insert into venue_coord_fixes(venue_id,mode,source,old_lat,old_lng) values('${id(15)}','null_unknown','centroid_repair',20.63,-87.07);`);
+ update venues set latitude=20.631 where id='${id(9)}';update venues set postal_code='existing' where id='${id(10)}';update venues set country_id=null where id='${id(13)}';update venues set booking_url='https://airbnb.com/rooms/1234' where id='${id(14)}';insert into venue_coord_fixes(venue_id,mode,source,old_lat,old_lng) values('${id(15)}','null_unknown','centroid_repair',20.63,-87.07);update venues set review_status='pending' where id='${id(16)}';update venues set review_status='rejected' where id='${id(17)}';update venues set review_status='draft' where id='${id(18)}';update venues set seo_indexable=false where id='${id(19)}';update venues set seo_indexable=null where id='${id(20)}';`);
     await db.exec(migration);
     await db.exec(migration);
     type Context = {
@@ -67,6 +67,11 @@ it('actual native snapshot RPCs fail closed for centroid, audited snap, private/
     await db.exec('reset role');
     expect((await context(14)).action).toBe('hold');
     expect(await context(14)).not.toHaveProperty('latitude');
+    for (let n = 16; n <= 20; n++) {
+      const hidden = await context(n);
+      expect(hidden.action).toBe('hold');
+      expect(hidden).not.toHaveProperty('latitude');
+    }
     expect(await context(15)).toMatchObject({
       action: 'hold',
       reason: 'city_centroid_not_postal_evidence',
