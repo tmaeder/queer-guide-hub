@@ -11,9 +11,12 @@
 --   accident: a Spartacus record without address or contact data whose country
 --   code DE was geocoded as the British postcode DE56. The same import's second
 --   copy already points at the Berlin row. Reversible with unmerge_venues.
--- Unchanged: the category (shop) and the tag `sauna`, both for the site owner to
---   decide. The listing does not tick "Sicherer Ort für Transgender", so no
---   trans-friendly tag.
+-- Decided by the site owner on 2026-12-28: category shop -> club (stamped as a
+--   decision, or guard_venue_category_detail puts the imported category back),
+--   and no sauna on the premises. The removed tag `sauna` is also stored as a
+--   rejected suggestion, so an importer cannot add it back.
+-- The listing does not tick "Sicherer Ort für Transgender", so no trans-friendly
+--   tag.
 --
 -- Accessibility claims go to the review queue, never straight onto the row.
 -- Updates are guarded on the current value, so a re-run changes nothing.
@@ -24,6 +27,7 @@ declare
   v_belper constant uuid := 'ceb28c32-6689-4a68-98b3-4d11bd58d5ad';
   v_src    constant text := 'Google Maps listing, screenshot 2026-12-28';
   v_tag    uuid;
+  v_sauna  uuid;
 begin
   perform set_config('app.actor', 'migration:99991798482804_berlin_the_jaxx_google_comparison', true);
 
@@ -71,6 +75,28 @@ begin
      where id = v_jaxx and not ('cruising' = any(coalesce(tags, '{}')));
   end if;
 
+  update public.venues
+     set category = 'club',
+         enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || jsonb_build_object('category_backfill',
+           coalesce(enrichment_status->'category_backfill', '{}'::jsonb) || jsonb_build_object(
+             'from', category, 'applied', 'club', 'status', 'applied', 'source', 'owner_decision',
+             'decided_at', now(), 'decided_by', 'owner'))
+   where id = v_jaxx and category = 'shop';
+
+  select id into v_sauna from public.unified_tags
+   where slug = 'sauna' and status = 'active' and merged_into_id is null;
+  if v_sauna is not null then
+    insert into public.tag_suggestions
+      (entity_type, entity_id, tag_id, suggested_tag_name, source, status, confidence, reason, reviewed_at)
+    values ('venue', v_jaxx, v_sauna, 'sauna', 'entity-tag-rules-v1', 'rejected', 1,
+            'Site owner, 2026-12-28: no sauna on the premises', now())
+    on conflict (entity_id, entity_type, suggested_tag_name) do update
+      set status = 'rejected', tag_id = excluded.tag_id, reason = excluded.reason, reviewed_at = excluded.reviewed_at
+      where tag_suggestions.status <> 'rejected';
+  end if;
+  update public.venues set tags = array_remove(tags, 'sauna')
+   where id = v_jaxx and 'sauna' = any(tags);
+
   -- Skipped once any proposal exists, decided or not.
   insert into public.entity_review_queue
     (entity_type, entity_id, field, proposed_value, citations, confidence, model, status)
@@ -100,6 +126,11 @@ begin
               where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null
                 and (address = 'Sex Shops/Blue Movies' or hours is null or hours->>'source' = 'spartacus')) then
     raise exception 'the-jaxx: stale address or hours still set';
+  end if;
+  if exists (select 1 from public.venues
+              where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null
+                and (category = 'shop' or 'sauna' = any(tags))) then
+    raise exception 'the-jaxx: category shop or tag sauna still set';
   end if;
 end
 $verify$;
