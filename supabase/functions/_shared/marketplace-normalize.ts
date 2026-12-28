@@ -378,6 +378,17 @@ export function subcategoryAction(
   return 'skip'
 }
 
+/** Does the product's own department (v4 taxonomy or a human review) support this
+ *  rating? The tag engine's department classifier misfires on single words ("Brief
+ *  Life" -> underwear, "Muzzle Up" -> pup play), so a rating raise its department does
+ *  not support goes to review instead of being applied. Mirrors the rule in
+ *  99991798444459_marketplace_rating_floor_review.sql. */
+export function departmentSupportsRating(department: string | null | undefined, rating: string): boolean {
+  if (department === 'bdsm_fetish' || department === 'intimacy') return true
+  if (department === 'underwear' || department === 'swimwear') return rating === 'sfw' || rating === 'suggestive'
+  return rating === 'sfw'
+}
+
 /** Rank of a stored content_rating. Compare a candidate against THIS, not against
  *  contentTierRank(): that TS mirror has fewer keywords than marketplace_content_rating(),
  *  underrates the current product and so saw a "rise" on 10 of 41 relabels where the
