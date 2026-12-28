@@ -41,6 +41,8 @@ const SERVICE_LABELS: Record<string, string> = {
   'free-testing': 'Free for some',
   'walk-in': 'Walk-in',
   'appointment-required': 'By appointment',
+  'testing-by-appointment': 'Tests by appointment',
+  'anonymous-testing': 'Anonymous tests',
   'no-referral-needed': 'No referral',
   'sti-treatment': 'Treatment',
   'testing-counselling': 'Counselling',
@@ -48,7 +50,11 @@ const SERVICE_LABELS: Record<string, string> = {
   pep: 'PEP',
 };
 
-/** Order the chips so the test types lead; everything else keeps vocab order. */
+/**
+ * Order the chips so the test types lead; everything else keeps vocab order.
+ * `anonymous-counselling` and `walk-in-counselling` are left out on purpose: under a
+ * heading about tests they would read as a claim about tests.
+ */
 const CHIP_ORDER = [
   'hiv-testing',
   'sti-testing',
@@ -58,6 +64,8 @@ const CHIP_ORDER = [
   'rapid-test',
   'walk-in',
   'appointment-required',
+  'testing-by-appointment',
+  'anonymous-testing',
   'no-referral-needed',
   'free-testing',
   'sti-treatment',
