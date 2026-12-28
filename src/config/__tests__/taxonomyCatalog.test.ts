@@ -79,3 +79,13 @@ it('shows event types but hides unused event categories in navigation', () => {
   expect(routes).toContain('/admin/content/event_types');
   expect(routes).not.toContain('/admin/content/event_categories');
 });
+
+it('keeps only event categories hidden while preserving its direct managed route and access floor', () => {
+  const managed = getTaxonomyDestinations({ includeHidden: true });
+  const visible = new Set(getTaxonomyDestinations().map((item) => item.route));
+  expect(
+    managed.filter((item) => !visible.has(item.route)).map(({ id, route }) => ({ id, route })),
+  ).toEqual([{ id: 'event_categories', route: '/admin/content/event_categories' }]);
+  expect(getContentType('event_categories')).toBeDefined();
+  expect(getRouteMinRole('/admin/content/event_categories')).toBe('moderator');
+});

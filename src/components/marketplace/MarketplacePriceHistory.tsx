@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { useMarketplacePriceHistory } from '@/hooks/useMarketplaceQueries';
-import { formatCurrency } from '@/lib/currency';
 
 const W = 300;
 const H = 60;
@@ -11,14 +10,27 @@ const PAD = 4;
  * public recharts consumers, and a polyline + nearest-point hover readout
  * doesn't justify shipping a 342KB chart library to the marketplace item page.
  */
-export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
-  const { data: points } = useMarketplacePriceHistory(listingId, 90);
+export function MarketplacePriceHistory({
+  listingId,
+  currency: listingCurrency,
+}: {
+  listingId: string;
+  currency: string | null | undefined;
+}) {
+  const { data: points, currency } = useMarketplacePriceHistory(listingId, listingCurrency, 90);
+  const formatter = useMemo(
+    () =>
+      currency
+        ? new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'code' })
+        : null,
+    [currency],
+  );
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hover, setHover] = useState<number | null>(null);
 
   const geom = useMemo(() => {
     if (points.length < 2) return null;
-    const values = points.map((p) => p.price_usd);
+    const values = points.map((p) => p.price);
     const min = Math.min(...values);
     const max = Math.max(...values);
     const span = max - min || 1;
@@ -35,10 +47,10 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
     };
   }, [points]);
 
-  if (points.length < 2 || !geom) return null;
+  if (points.length < 2 || !geom || !formatter) return null;
 
-  const latest = points[points.length - 1].price_usd;
-  const earliest = points[0].price_usd;
+  const latest = points[points.length - 1].price;
+  const earliest = points[0].price;
   const delta = latest - earliest;
   const deltaPct = earliest > 0 ? (delta / earliest) * 100 : 0;
   const hovered = hover != null ? points[hover] : null;
@@ -46,9 +58,9 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
   return (
     <div className="rounded-panel bg-card p-6 text-card-foreground md:p-8">
       <div className="flex items-baseline justify-between mb-2">
-        <p className="text-sm font-semibold">Price (90 days)</p>
+        <p className="text-sm font-semibold">Price (90 days) · {currency}</p>
         <p className={`text-xs ${delta < 0 ? 'text-foreground' : 'text-muted-foreground'}`}>
-          {delta < 0 ? '↓' : delta > 0 ? '↑' : '→'} {formatCurrency(Math.abs(delta), 'USD')} (
+          {delta < 0 ? '↓' : delta > 0 ? '↑' : '→'} {formatter.format(Math.abs(delta))} (
           {deltaPct.toFixed(1)}%)
         </p>
       </div>
@@ -60,7 +72,7 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
           className="block w-full"
           style={{ height: H }}
           role="img"
-          aria-label={`Price trend: from ${formatCurrency(earliest, 'USD')} to ${formatCurrency(latest, 'USD')}`}
+          aria-label={`Price trend: from ${formatter.format(earliest)} to ${formatter.format(latest)}`}
           onMouseMove={(e) => {
             const rect = svgRef.current?.getBoundingClientRect();
             if (!rect) return;
@@ -80,7 +92,7 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
           {hovered && hover != null && (
             <circle
               cx={geom.x(hover)}
-              cy={geom.y(hovered.price_usd)}
+              cy={geom.y(hovered.price)}
               r={2.5}
               fill="hsl(var(--foreground))"
             />
@@ -91,14 +103,13 @@ export function MarketplacePriceHistory({ listingId }: { listingId: string }) {
             className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full rounded-badge bg-surface-container px-2 py-0.5 text-xs whitespace-nowrap"
             style={{ left: `${(geom.x(hover) / W) * 100}%` }}
           >
-            {formatCurrency(hovered.price_usd, 'USD')} ·{' '}
-            {new Date(hovered.observed_at).toLocaleDateString()}
+            {formatter.format(hovered.price)} · {new Date(hovered.observed_at).toLocaleDateString()}
           </div>
         )}
       </div>
       <div className="flex items-center justify-between mt-1 text-2xs uppercase tracking-wider text-muted-foreground">
-        <span>Low {formatCurrency(geom.min, 'USD')}</span>
-        <span>High {formatCurrency(geom.max, 'USD')}</span>
+        <span>Low {formatter.format(geom.min)}</span>
+        <span>High {formatter.format(geom.max)}</span>
       </div>
     </div>
   );

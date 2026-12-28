@@ -1,6 +1,8 @@
 import { getCorsHeaders, getServiceClient, requireAdmin } from '../_shared/supabase-client.ts'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
-import { contentLinkHttpStatus, mayRemoveContentLink, nextContentLinkCheckCount } from '../_shared/content-link-state.ts'
+import {
+  contentLinkHttpStatus, isRequiredContentLink, linkCheckRunSucceeded, mayRemoveContentLink, nextContentLinkCheckCount,
+} from '../_shared/content-link-state.ts'
 import { boundedBatch, workBudget } from '../_shared/work-budget.ts'
 
 const HEAD_TIMEOUT = 5_000
@@ -129,7 +131,7 @@ Deno.serve(async (req: Request) => {
 
     batchLimit = boundedBatch(batchLimit, DEFAULT_BATCH_LIMIT, 50)
     const budget = workBudget(75_000)
-    let links: Array<{ id: string; original_url: string; status: string; http_status: number | null; check_count: number | null }>
+    let links: Array<{ id: string; original_url: string; status: string; http_status: number | null; check_count: number | null; content_type: string; field_name: string }>
 
     if (mode === 'single' && linkIds?.length) {
       // Validate specific links by ID
@@ -217,7 +219,10 @@ Deno.serve(async (req: Request) => {
           console.log(`[validate-links] Still broken: ${link.original_url} check_count ${previousCheckCount} → ${newCheckCount}`)
 
           // Remove only after four confirmed-dead checks.
-          if (mayRemoveContentLink(result.status, result.httpStatus, newCheckCount)) {
+          if (
+            mayRemoveContentLink(result.status, result.httpStatus, newCheckCount) &&
+            !isRequiredContentLink(link.content_type, link.field_name)
+          ) {
             console.log(`[validate-links] AUTO-REMOVING: ${link.original_url} after ${newCheckCount - 1} failed rechecks`)
             const { error: rpcErr } = await supabase.rpc('auto_remove_broken_link', { link_id: link.id })
             if (rpcErr) {
@@ -287,7 +292,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const response = { success: errorCount === 0, items_examined: examined, items_changed: checked, items_failed: errorCount, deferred: Math.max(0, links.length - examined), checked, recovered, still_broken: stillBroken, auto_removed: autoRemoved, errors: errorCount, total: links.length, results }
+    const response = { success: linkCheckRunSucceeded(checked, errorCount), items_examined: examined, items_changed: checked, items_failed: errorCount, deferred: Math.max(0, links.length - examined), checked, recovered, still_broken: stillBroken, auto_removed: autoRemoved, errors: errorCount, total: links.length, results }
     console.log(`[validate-links] Done: checked=${checked} recovered=${recovered} still_broken=${stillBroken} auto_removed=${autoRemoved} errors=${errorCount}`)
     return new Response(
       JSON.stringify(response),

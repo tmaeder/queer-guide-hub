@@ -203,6 +203,31 @@ describe('the by-type toggle', () => {
 });
 
 describe('time rendering', () => {
+  it('does not invent 02:00 for the date-only Basel Pride Walk and preserves a true midnight clock', () => {
+    render(
+      <MemoryRouter>
+        <EventProgramme
+          timeZone="Europe/Zurich"
+          entries={[
+            child({
+              title: 'Basel tickt bunt: Pride Walk',
+              start_date: '2027-06-26T00:00:00Z',
+              date_precision: 'day',
+            }),
+            child({
+              title: 'Confirmed midnight event',
+              start_date: '2027-06-26T22:00:00Z',
+              date_precision: 'datetime',
+            }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    const walk = screen.getByText('Basel tickt bunt: Pride Walk').closest('li');
+    expect(walk).toHaveTextContent('Sat');
+    expect(walk).not.toHaveTextContent('02:00');
+    expect(screen.getByText('Confirmed midnight event').closest('li')).toHaveTextContent('00:00');
+  });
   it('prints no clock time for a midnight start', () => {
     mount([child({ title: 'All day', start_date: '2026-09-11T00:00:00' })]);
     // Falls back to the weekday rather than inventing "00:00".

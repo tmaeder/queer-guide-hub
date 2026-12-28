@@ -22,6 +22,7 @@ import {
 import { resolveDedupEntityType, dedupDecisionEntityType } from '../_shared/content-registry.ts'
 import { bookIdentity } from '../_shared/marketplace-book-identity.ts'
 import { rssCanonicalMatch, rssMatchedReviewStatus, rssNewsIdentity } from '../_shared/rss-news-identity.ts'
+import { applySemanticEventTimeGaps, semanticOnlyEventIds } from '../_shared/event-semantic-occurrence.ts'
 
 // ============================================================
 // Pipeline Deduplicate — unified, config-driven (2026-06-23)
@@ -578,6 +579,24 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
         }
         for (const candidate of raws) {
           candidate.category = data.find(row => row.id === candidate.entity_id)?.category ?? null
+        }
+      }
+
+      if (effType === 'event' && item.source_name && item.source_entity_id && raws.length) {
+        // The semantic blocker has no time_diff_hours. Hydrate only candidates
+        // without deterministic evidence, preserving existing precision paths.
+        const ids = semanticOnlyEventIds(raws)
+        if (ids.length) {
+          const [events, receipts] = await Promise.all([
+            supabase.from('events').select('id,title,start_date,end_date,date_status,event_type,festival_id,parent_event_id,field_provenance').in('id', ids),
+            supabase.from('event_sources').select('event_id,source_entity_id').eq('source_slug', item.source_name).in('event_id', ids),
+          ])
+          if (events.error || receipts.error || !events.data || !receipts.data || ids.some(id => !events.data.some(row => row.id === id))) {
+            console.error(`dedup-event-occurrences ${item.id}:`, events.error?.message ?? receipts.error?.message ?? 'Candidate disappeared during occurrence check')
+            hardFailures++
+            continue
+          }
+          raws = applySemanticEventTimeGaps(raws, n, item.source_entity_id, events.data, receipts.data)
         }
       }
 
