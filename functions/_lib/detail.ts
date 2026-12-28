@@ -46,6 +46,7 @@ import {
 import { hookWithCurrentLegalYear } from '../../supabase/functions/_shared/rights/hook-year';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
+import { publicVenueDiscoveryFilter } from './venueDiscovery';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
 import {
   formatAddressInline,
@@ -486,7 +487,7 @@ async function tagLinkedContentHtml(env: Env, tagId: string, tagName: string): P
       'venues',
       'venues',
       'name,slug',
-      'slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null',
+      publicVenueDiscoveryFilter(),
     ),
     gated(
       'event',
