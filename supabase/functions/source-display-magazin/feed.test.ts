@@ -112,3 +112,39 @@ Deno.test('Display keeps a dated session with no start time as a whole day inste
   // A malformed time is still refused rather than read as a whole day.
   assertThrows(() => displayFeedItems(feed([{ ...event, sessions: [{ ...session, start: '29:00' }] }]), options))
 })
+
+Deno.test('Display Club Kid: unannounced cinema session is not all-day; distinct screenings retain IDs and local times', () => {
+  const zurich = { date: '2027-01-20', start: '20:30', city: 'Zürich', venue: 'Riffraff 1', address: 'Neugasse 57', tickets: 'https://tickets.example/zurich' }
+  const geneva = { date: '2026-12-18', start: '20:30', city: 'Genf', venue: 'Spoutnik', address: 'Place des Volontaires 4', tickets: 'https://tickets.example/geneva' }
+  const film = { ...event, id: 27036, title: 'Club Kid', kultur_art: 'kino',
+    website: 'https://www.riffraff-houdini.ch/de-ch/film/club-kid.html',
+    sessions: [
+      { ...zurich, start: '', venue: 'Riffraff/Houdini' }, zurich,
+      { ...zurich, date: '2027-01-24', start: '21:00', website: 'https://example.org/session' },
+      geneva, { ...geneva, date: '2026-12-27', start: '18:00' },
+    ],
+  }
+  const rows = displayFeedItems(feed([film]), options)
+  assertEquals(rows.length, 4)
+  assertEquals(new Set(rows.map(r => r.sourceId)).size, 4)
+  assertEquals(rows[0].sourceId, 'session:' + JSON.stringify([27036, zurich.date, zurich.start, zurich.city, zurich.venue, zurich.address]))
+  assertEquals(rows.every(r => r.data.all_day === false && r.data.end_date === null), true)
+  const normalized = rows.map(row => eventAdapter.normalize(row) as import('./index.ts').StagedItem)
+  assertEquals(normalized.map(row => row.start_date), [
+    '2027-01-20T19:30:00.000Z', '2027-01-24T20:00:00.000Z',
+    '2026-12-18T19:30:00.000Z', '2026-12-27T17:00:00.000Z',
+  ])
+  assertEquals(normalized[2].website, null)
+  assertEquals(normalized[2].ticket_url, geneva.tickets)
+  assertEquals(normalized[2].metadata.publisher_parent_website, film.website)
+  assertEquals(normalized[1].website, 'https://example.org/session')
+  assertEquals((normalized[2].location as Record<string, unknown>).city, 'Genf')
+  const single = displayFeedItems(feed([{ ...film, sessions: [zurich] }]), options)
+  assertEquals((eventAdapter.normalize(single[0]) as import("./index.ts").StagedItem).website, film.website)
+})
+
+Deno.test('Display does not fall back to an aggregate date when all cinema showtimes are missing', () => {
+  const session = { date: '2026-11-19', start: '', venue: 'Lichtspiel', city: 'Bern', address: 'Sandrainstrasse 3' }
+  const rows = displayFeedItems(feed([{ ...event, id: 31979, kultur_art: 'kino', sessions: [session] }, event]), options)
+  assertEquals(rows.map(row => row.sourceId), ['12345'])
+})

@@ -152,6 +152,14 @@ Deno.serve(async (req) => {
         continue
       }
       const { c, verdict } = chosen
+      // Website provenance is not permission to republish. The website tier
+      // does not verify a rights grant, even when the image passes visual and
+      // identity checks. Do not copy bytes to the public CDN or create a
+      // proposal until a source-aware licence workflow supplies evidence.
+      if (c.source === 'venue_website') {
+        refuse(o, 'reuse_permission_unverified', c.url)
+        continue
+      }
       if (dryRun) {
         results.push({ id: o.id, slug: o.slug, decision: 'queued', why: `dry_run:${verdict.why}`, url: c.url })
         queued++

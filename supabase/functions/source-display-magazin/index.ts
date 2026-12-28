@@ -243,6 +243,7 @@ export const eventAdapter: SourceAdapter = {
         source: 'display-magazin',
         wp_id: e.id,
         source_feed: e.source_feed,
+        ...(e.publisher_parent_website ? { publisher_parent_website: e.publisher_parent_website } : {}),
         ...(invalidEnd ? { source_date_issue: { code: 'publisher_end_before_start', published_end: e.end_date } } : {}),
         source_session: e.source_session,
         ...(evidence ? { country_evidence: evidence } : {}),
