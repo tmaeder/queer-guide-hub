@@ -106,16 +106,43 @@ describe('useUserDirectoryQuery', () => {
     expect(state.calls[0].table).toBe('profiles');
   });
 
-  it('applies search via .or across display_name/bio/location', async () => {
+  it('searches name and bio, and places only through member_ids_by_location', async () => {
+    state.rpc.member_ids_by_location = ['u7', 'u8'];
     withResults({ data: [], error: null });
-    run({ searchQuery: 'alice' });
+    run({ searchQuery: 'zurich' });
     await waitFor(() => expect(state.calls).toHaveLength(1));
 
     const orCall = state.calls[0].chain.find((s) => s.method === 'or');
-    const clause = orCall?.args[0] as string;
-    expect(clause).toContain('display_name.ilike.%alice%');
-    expect(clause).toContain('bio.ilike.%alice%');
-    expect(clause).toContain('location.ilike.%alice%');
+    expect(orCall?.args[0]).toBe(
+      'display_name.ilike.%zurich%,bio.ilike.%zurich%,user_id.in.(u7,u8)',
+    );
+    expect(state.rpcCalls.find((c) => c.fn === 'member_ids_by_location')?.args).toEqual({
+      p_query: 'zurich',
+    });
+  });
+
+  it('filters by place through member_ids_by_location, and shows nobody without a match', async () => {
+    state.rpc.member_ids_by_location = ['u7'];
+    withResults({ data: [{ user_id: 'u7' }], error: null });
+    run({ location: 'Zurich' });
+    await waitFor(() => expect(state.calls).toHaveLength(1));
+    expect(state.calls[0].chain.find((s) => s.method === 'in')?.args).toEqual(['user_id', ['u7']]);
+
+    state.rpc.member_ids_by_location = [];
+    const { result } = run({ location: 'Berlin' });
+    await waitFor(() => expect(result.current.data).toEqual([]));
+  });
+
+  it('never reads profiles.location, and shows only locations member_locations returns', async () => {
+    state.rpc.member_locations = [{ user_id: 'u1', location: 'Zurich, Switzerland' }];
+    withResults({ data: [{ user_id: 'u1' }, { user_id: 'u2' }], error: null });
+    const { result } = run({ searchQuery: 'a', location: '' });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+
+    expect(JSON.stringify(state.calls[0].chain)).not.toContain('location');
+    const byId = Object.fromEntries(result.current.data!.map((p) => [p.user_id, p]));
+    expect(byId.u1.location).toBe('Zurich, Switzerland');
+    expect(byId.u2).not.toHaveProperty('location');
   });
 
   it("ignores 'all' sentinels for ageRange/education/gender/relationship", async () => {
