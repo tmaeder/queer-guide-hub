@@ -627,10 +627,8 @@ function StandardReviewQueue() {
                       disabled={busy}
                       className="min-h-10 px-2 sm:px-4"
                     >
-                      <SlidersHorizontal size={16} />
-                      {/* The visible text is the accessible name; an aria-label that
-                          differs from it fails label-content-name-mismatch. */}
-                      <span className="sr-only sm:not-sr-only">Filters</span> {filterCount || null}
+                      <SlidersHorizontal size={16} aria-hidden="true" className="hidden sm:block" />
+                      {filterCount ? `Filters (${filterCount})` : 'Filters'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
