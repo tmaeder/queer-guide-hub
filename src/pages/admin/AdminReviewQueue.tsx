@@ -626,11 +626,9 @@ function StandardReviewQueue() {
                       variant={filterCount ? 'default' : 'outline'}
                       disabled={busy}
                       className="min-h-10 px-2 sm:px-4"
-                      aria-label={filterCount ? `Filters ${filterCount}` : 'Filters'}
                     >
-                      <SlidersHorizontal size={16} />
-                      <span className="hidden sm:inline">Filters</span>
-                      {filterCount ? ` ${filterCount}` : null}
+                      <SlidersHorizontal size={16} aria-hidden="true" className="hidden sm:block" />
+                      {filterCount ? `Filters (${filterCount})` : 'Filters'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
