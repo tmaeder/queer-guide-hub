@@ -46,17 +46,26 @@ export function displayFeedItems(payload: unknown, options: { now: number; daysB
       if (url.protocol !== 'https:' || hasAuthorityCredentials(url) || !publisherHosts.has(url.hostname) || !url.pathname.startsWith('/events/')) continue
     } catch { continue }
     if (Array.isArray(event.sessions) && event.sessions.length) {
+      const cinema = text(event.kultur_art).toLowerCase() === 'kino'
+      const locations = new Set(event.sessions.flatMap(value => {
+        if (!value || typeof value !== 'object') return []
+        const session = value as Record<string, unknown>
+        const city = text(session.city).toLowerCase()
+        const venue = text(session.venue).toLowerCase()
+        return city && venue ? [JSON.stringify([city, venue])] : []
+      }))
+      const multiLocationCinema = cinema && locations.size > 1
       for (const value of event.sessions) {
         if (!value || typeof value !== 'object') continue
         const session = value as Record<string, unknown>
         const day = date(session.date)
         const start = text(session.start)
         if (!day) continue
-        // A session with a date but no start time (e.g. a screening announced
-        // before its time) is kept as a whole day, the same 00:00–23:59 span
-        // the publisher's own event record uses, instead of being dropped.
+        // A film screening without a showtime is not a whole-day event.
+        // Never turn an unannounced time into a midnight-to-midnight screening.
+        // Keep the publisher's date-only convention for noncinema listings.
         const timed = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start)
-        if (start && !timed) continue
+        if ((start && !timed) || (cinema && !timed)) continue
         const city = text(session.city)
         const venue = text(session.venue)
         const identity = JSON.stringify([event.id, day, start, city, venue, text(session.address)])
@@ -67,6 +76,13 @@ export function displayFeedItems(payload: unknown, options: { now: number; daysB
           all_day: !timed,
           venue: { venue, city, address: text(session.address) },
           tickets: text(session.tickets), cost: session.price,
+          // A film post's website may belong to only one of its screening
+          // venues; never inherit it across multiple locations without an
+          // explicit session website. Preserve the publisher value as evidence.
+          ...(multiLocationCinema ? {
+            website: text(session.website) || null,
+            publisher_parent_website: text(event.website) || null,
+          } : {}),
           source_session: { date: day, start, city, venue },
         })
       }
