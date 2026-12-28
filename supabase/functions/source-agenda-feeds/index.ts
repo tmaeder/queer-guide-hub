@@ -436,7 +436,7 @@ async function fetchLlmPage(
     throw new Error(`every LLM chunk failed: ${(failedChunks[0] as PromiseRejectedResult).reason}`)
   }
   for (const a of answers) if (a.status === 'fulfilled') rows.push(...a.value)
-  const { events, dropped } = llmRowsToAgenda(rows, feed)
+  const { events, dropped } = llmRowsToAgenda(rows, feed, Date.now(), text)
   // Two chunks can repeat one event; identity collapses them.
   const unique = [...new Map(events.map((e) => [e.id, e])).values()]
   return { events: unique, dropped, chunks: used, hash, unchanged: false }

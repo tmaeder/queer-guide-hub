@@ -683,7 +683,8 @@ export function EventFactStrip({
   const zone = showEventTz ? eventZone : null;
   const displayedZone = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zoneName = getTimezoneAbbr(displayedZone, event.start_date);
-  const timePending = hasPendingEventTime(event);
+  // A projected date is a month estimate, so its clock time means nothing.
+  const timePending = hasPendingEventTime(event) || isDateProjected(event);
   const dateOnly =
     Boolean(timeOverride) ||
     timePending ||

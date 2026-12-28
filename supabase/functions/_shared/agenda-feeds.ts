@@ -87,6 +87,11 @@ export interface AgendaFeedConfig {
   firecrawl?: boolean
   /** llm_page: keep dates only (no clock time) — for multi-country lists. */
   date_only?: boolean
+  /**
+   * The list publishes estimated dates (next year's edition before the
+   * organiser announced it), so its dates never count as confirmed.
+   */
+  dates_projected?: boolean
   /** llm_page: max text chunks sent to the model per run. */
   max_chunks?: number
   /** Characters per LLM chunk; smaller for dense listings whose answer would overflow the output budget. */
@@ -142,6 +147,10 @@ export interface AgendaFeed {
 
 /** One event, already reduced to what every adapter can say. */
 export interface AgendaEvent {
+  /** 'projected' when the source only estimates the date. */
+  dateStatus?: 'projected'
+  /** The date as printed on the page, verified against its text. */
+  dateEvidence?: string
   id: string
   title: string
   /** ISO with offset, or YYYY-MM-DD for all-day / date-only. */
@@ -816,10 +825,12 @@ export function placeToAgendaVenue(p: JsonLdPlace, feed: AgendaFeed): AgendaVenu
 // ------------------------------------------------------------ llm_page
 
 export const LLM_SYSTEM = `You extract LGBTQ+ community events from the text of an event calendar web page.
-Return ONLY JSON: {"events":[{"title":string,"start":string,"end":string|null,"venue_name":string|null,"address":string|null,"city":string|null,"country_code":string|null,"description":string|null,"url":string|null,"image":string|null}]}
+Return ONLY JSON: {"events":[{"title":string,"start":string,"end":string|null,"venue_name":string|null,"address":string|null,"city":string|null,"country_code":string|null,"description":string|null,"url":string|null,"image":string|null,"date_text":string|null,"date_status":"confirmed"|"expected"}]}
 Rules:
 - One entry per event occurrence that is listed on the page. Never invent events, dates, places or links.
 - "start"/"end": local time exactly as printed, formatted "YYYY-MM-DDTHH:MM", or "YYYY-MM-DD" when no time is given. If the page omits the year, infer it from context (upcoming dates); if impossible, skip the event.
+- "date_text": the date copied word for word from the page.
+- "date_status": "expected" when the page calls the date expected, provisional, estimated or to be confirmed, or prints only a month (then use the first day of that month as "start"); else "confirmed".
 - "country_code": ISO 3166-1 alpha-2 only when the page states or clearly implies the country; else null.
 - "url": the event's own link if the text shows one, else null. "description": one or two sentences from the page, else null.
 - Skip navigation, ads, newsletters, opening-hours-only text and past events.
@@ -828,6 +839,7 @@ If there are no events, return {"events":[]}.`
 export interface LlmEventRow {
   title?: unknown; start?: unknown; end?: unknown; venue_name?: unknown; address?: unknown
   city?: unknown; country_code?: unknown; description?: unknown; url?: unknown; image?: unknown
+  date_text?: unknown; date_status?: unknown
 }
 
 /** Split page text into chunks on paragraph boundaries. */
@@ -857,10 +869,13 @@ export function llmRowsToAgenda(
   rows: LlmEventRow[],
   feed: AgendaFeed,
   nowMs = Date.now(),
+  pageText = '',
 ): { events: AgendaEvent[]; dropped: number } {
   const out: AgendaEvent[] = []
   let dropped = 0
   const tz = feed.config.timezone
+  const flat = (v: string) => v.replace(/\s+/g, ' ').trim().toLowerCase()
+  const page = flat(pageText)
   for (const r of rows) {
     const title = clean(r.title)
     const startRaw = clean(r.start)
@@ -876,7 +891,11 @@ export function llmRowsToAgenda(
     }
     if (!feed.config.include_past && Date.parse(end ?? start) < nowMs - 86_400_000) { dropped++; continue }
     const city = clean(r.city) ?? feed.config.default_city
+    // Kept as evidence only when the page really prints it.
+    const dateText = clean(r.date_text)?.slice(0, 200)
     out.push({
+      dateStatus: feed.config.dates_projected || r.date_status === 'expected' ? 'projected' : undefined,
+      dateEvidence: dateText && page.includes(flat(dateText)) ? dateText : undefined,
       // Identity = title + LOCAL date: stable across runs for the same listing.
       id: `llm-${slugKey(title)}-${startRaw.slice(0, 10)}`,
       title,
@@ -943,6 +962,8 @@ export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedIt
       origin: e.origin,
       url: e.url,
       categories: e.categories ?? [],
+      ...(e.dateStatus ? { date_status: e.dateStatus } : {}),
+      ...(e.dateEvidence ? { date_evidence: { quote: e.dateEvidence, url: feed.url } } : {}),
       ...(e.venueRef ? { source_venue_id: e.venueRef } : {}),
     },
   }
