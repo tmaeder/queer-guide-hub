@@ -488,13 +488,22 @@ else
 	echo "  ✗ no entry script found in / — the HTML shell looks wrong"; fail=$((fail+1))
 fi
 
+# A build may emit other "index-*.js" chunks for lazy/vendor code. The
+# entry is the module SCRIPT in the document, not the alphabetically first
+# file or a modulepreload link.
+module_entry_path() {
+	printf '%s\n' "$1" | grep -oE '<script[^>]*>' |
+		grep -E "type=['\"]?module['\"]?([[:space:]>])" |
+		grep -oE '/assets/js/index-[A-Za-z0-9_-]+\.js' | sed -n '1p'
+}
+
 # The deployed build's own asset list (vite.config.ts writes it). Accepted
 # only when it is plain text that names the entry chunk the live shell loads,
 # so a list from a different build (a deploy mid-flight, an SPA fallback) is
 # never trusted. Prints nothing when unusable.
 published_asset_list() {
 	local body ct live_entry
-	live_entry=$(printf '%s' "$home" | grep -oE '/assets/js/index-[A-Za-z0-9_-]+\.js' | sort -u | head -1)
+	live_entry=$(module_entry_path "$home") || true
 	ct=$(curl -sS "${CURL_TIMEOUT[@]}" -o /tmp/smoke-asset-list.$$ -w '%{content_type}' "$SITE/asset-list.txt?cb=$$-${SECONDS}-${RANDOM}" || true)
 	body=$(cat /tmp/smoke-asset-list.$$ 2>/dev/null || true)
 	rm -f /tmp/smoke-asset-list.$$
@@ -514,6 +523,8 @@ published_asset_list() {
 # content had not changed so it was re-emitted under the same hash. Every
 # intent page rendered chrome-only with no <h1> and the smoke run said 60/60.
 #
+ASSET_BUILD_MATCH=1
+
 # dist/ is present in the deploy job (the build ran in the same job), so the
 # authoritative list of what this deploy emitted is right there. One CORS
 # request each, parallel, and only the suspects pay for the full
@@ -552,11 +563,18 @@ sweep_built_assets() {
 	# is the same build. (The build ID is not in any chunk since 2026-11-21; see
 	# injectBuildIdMeta in vite.config.ts.)
 	local dist_entry="" live_entry
-	[ -n "$list" ] || dist_entry=$(cd "$dist" && find assets -name 'index-*.js' -type f 2>/dev/null | sed 's|.*/||' | sort | head -1)
-	live_entry=$(printf '%s' "$home" | grep -oE 'index-[A-Za-z0-9_-]+\.js' | sort -u | head -1)
-	if [ -z "$list" ] && [ -n "$dist_entry" ] && [ -n "$live_entry" ] && [ "$dist_entry" != "$live_entry" ]; then
-		echo "  · local $dist is not the deployed build ($dist_entry vs live $live_entry)"
-		echo "    — skipping the built-asset sweep; rebuild to make it meaningful."
+	if [ -z "$list" ] && [ -f "$dist/index.html" ]; then
+		dist_entry=$(module_entry_path "$(cat "$dist/index.html")") || true
+	fi
+	live_entry=$(module_entry_path "$home") || true
+	if [ -z "$list" ] && { [ -z "$dist_entry" ] || [ -z "$live_entry" ] || [ "$dist_entry" != "$live_entry" ]; }; then
+		echo "  · local $dist module entry does not match live ($dist_entry vs $live_entry)"
+		echo "    — skipping local built-asset sweep; that build cannot validate this deploy."
+		ASSET_BUILD_MATCH=0
+		if [ -n "${PREV_ASSET_LIST:-}" ]; then
+			echo "  ✗ the deployment's built assets are not verified; not a pass"
+			fail=$((fail+1))
+		fi
 		return 0
 	fi
 
@@ -635,6 +653,7 @@ sweep_built_assets
 queue_new_assets_for_purge() {
 	local dist="${DIST_DIR:-dist}" prev="${PREV_ASSET_LIST:-}" current new path n=0
 	[ -d "$dist/assets" ] || return 0
+	[ "$ASSET_BUILD_MATCH" = "1" ] || return 0
 	if [ -z "$prev" ] || [ ! -s "$prev" ] || ! grep -q '^/assets/' "$prev"; then
 		echo "  · no previous /asset-list.txt — skipping the purge of new chunks"
 		return 0
@@ -975,8 +994,18 @@ fi
 # With the middleware live this would be a real 404. While it is dead the SPA
 # fallback answers 200 text/html and public/sw.js is the only thing converting
 # it, so a stale bundle without a service worker can still fail MIME checks.
-stale="/assets/js/does-not-exist-00000000.js"
-echo "  ·    missing chunk $stale -> $(curl -sS "${CURL_TIMEOUT[@]}" -o /dev/null -w '%{http_code} %{content_type}' "$SITE$stale")"
+# Use a fresh, deliberately nonexistent key rather than an old cached probe.
+# Missing compiled assets must not receive the app shell/immutable cache.
+stale="/assets/js/qg-missing-probe-$-${RANDOM}.js?cb=${SECONDS}"
+stale_headers=$(curl -sS "${CURL_TIMEOUT[@]}" -D - -o /dev/null -w '\n%{http_code}' "$SITE$stale" || true)
+stale_code=$(printf '%s\n' "$stale_headers" | tail -1)
+if [ "$stale_code" = "404" ] && ! printf '%s\n' "$stale_headers" | grep -qi '^Cache-Control:.*immutable'; then
+	echo "  ✓ missing chunk returns 404 without immutable caching"
+	pass=$((pass+1))
+else
+	echo "  ✗ missing chunk returned $stale_code or immutable cache headers"
+	fail=$((fail+1))
+fi
 
 # Reported, not gated. Edge-cache poisoning is PER-COLO, and this script only
 # ever sees one. On 2026-08-01 it passed from the GitHub runner's colo while

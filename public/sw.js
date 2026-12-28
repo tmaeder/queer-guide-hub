@@ -25,8 +25,9 @@
 // v15: activate upgrades immediately. Requiring a toast click left existing
 // clients on an old React Router indefinitely, so newly shipped routes could
 // render the old app's 404 even while the origin already served the new page.
-const STATIC_CACHE = 'static-v15';
-const DYNAMIC_CACHE = 'dynamic-v15';
+// v16: recover a poisoned CDN key as well as a poisoned browser cache.
+const STATIC_CACHE = 'static-v16';
+const DYNAMIC_CACHE = 'dynamic-v16';
 const DYNAMIC_CACHE_LIMIT = 50;
 
 // Clients we have already re-navigated. Loop safety is layered: this Set, the
@@ -84,6 +85,35 @@ function isResponseValidForUrl(response, pathname) {
   if (!expected) return true;
   const ct = (response.headers.get('content-type') || '').toLowerCase();
   return expected.some((t) => ct.includes(t));
+}
+
+// A reload bypasses the browser cache, not a poisoned Cloudflare edge key.
+// Probe a separate cache key at most once for a hashed same-origin module or
+// stylesheet, only after the normal request and browser-cache retry failed.
+async function recoverEdgeAsset(request, url) {
+  if (url.origin !== location.origin || request.method !== 'GET' ||
+      !/^\/assets\/(?:js|css)\/[A-Za-z0-9._-]+\.(?:js|css)$/.test(url.pathname) ||
+      url.searchParams.has('__asset_recover')) return null;
+  const freshUrl = new URL(url.toString());
+  freshUrl.searchParams.set('__asset_recover', Date.now().toString(36));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const fresh = await fetch(new Request(freshUrl.toString(), {
+      headers: request.headers,
+      mode: request.mode,
+      credentials: request.credentials,
+      integrity: request.integrity,
+      cache: 'no-store',
+      redirect: 'error',
+      signal: controller.signal,
+    }));
+    return fresh.status === 200 && isResponseValidForUrl(fresh, url.pathname) ? fresh : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Cache name prefix used by Today-mode for account-scoped offline snapshots.
@@ -375,6 +405,13 @@ self.addEventListener('fetch', event => {
               const fresh = await fetch(new Request(request, { cache: 'reload' }));
               if (fresh.status === 200 && isResponseValidForUrl(fresh, url.pathname)) {
                 networkResponse = fresh;
+              } else if (fresh.status === 404 ||
+                         (fresh.status === 200 && !isResponseValidForUrl(fresh, url.pathname))) {
+                // Still poisoned after bypassing the browser cache. A separate
+                // edge key may serve the real current chunk. Never retry auth,
+                // quota or other failures via a query string.
+                const edgeFresh = await recoverEdgeAsset(request, url);
+                if (edgeFresh) networkResponse = edgeFresh;
               }
             } catch {
               // Bypass fetch failed — keep the original response.
@@ -403,7 +440,7 @@ self.addEventListener('fetch', event => {
             return new Response('', {
               status: 404,
               statusText: 'Asset not found (stale chunk hash)',
-              headers: { 'Content-Type': 'text/plain' },
+              headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' },
             });
           }
           return networkResponse;

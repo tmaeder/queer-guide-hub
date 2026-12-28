@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the staging trigger with competing city names and multiple source formats."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -10,6 +11,12 @@ PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
 MIGRATIONS = ROOT / "supabase/migrations"
 migration = next(MIGRATIONS.glob("*_prefill_new_review_locations.sql"))
 optimization = next(MIGRATIONS.glob("*_optimize_review_location_prefill.sql"))
+manual_hold = next(MIGRATIONS.glob("*_review_location_manual_hold.sql"))
+identity = (MIGRATIONS / "99991791233840_city_region_identity_key.sql").read_text()
+pickers = "\n".join(
+    re.search(r"create or replace function public\." + name + r"\([\s\S]*?\$fn\$;", identity)[0]
+    for name in ("city_region_pick", "city_pick_in_country")
+)
 
 fixture = r"""
 create schema api_private;
@@ -24,20 +31,28 @@ $$select trim(regexp_replace(lower(public.immutable_unaccent($1)), '\s+', ' ', '
 create table public.countries(id uuid primary key, name text, code text);
 create table public.cities(
   id uuid primary key, name text, country_id uuid, duplicate_of_id uuid,
-  canonical_key text, population bigint
+  canonical_key text, population bigint, slug text, region_code text,
+  latitude numeric, longitude numeric
 );
 create table public.city_aliases(city_id uuid, alias_key text);
+create function public.resolve_region_code(text,text) returns text language sql
+  as $$select case when $2 in ('US-OR','US-ME') then $2 end$$;
+create function public.haversine_m(numeric,numeric,numeric,numeric) returns double precision
+  language sql as $$select 0::double precision$$;
+create table public.venues(
+  id uuid, city_id uuid, country_id uuid, latitude numeric, longitude numeric, updated_at timestamptz
+);
 create index on public.city_aliases(alias_key);
 create table public.ingestion_staging(
   source_name text, target_table text, raw_data jsonb, normalized_data jsonb,
   review_status text default 'pending_review', disposition text default 'pending',
-  target_record_id uuid
+  target_record_id uuid, ai_validation_result jsonb default '{}'
 );
 insert into public.countries
 select md5(code)::uuid, name, code
 from (values ('France','FR'), ('United States','US'), ('Germany','DE'),
              ('United Kingdom','GB'), ('Switzerland','CH')) x(name,code);
-insert into public.cities
+insert into public.cities(id,name,country_id,duplicate_of_id,canonical_key,population)
 select md5(name || code)::uuid, name, md5(code)::uuid, null,
        public.city_canonical_key(name), population
 from (values ('Paris','FR',2100000), ('Paris','US',25000),
@@ -46,6 +61,32 @@ from (values ('Paris','FR',2100000), ('Paris','US',25000),
 insert into public.city_aliases
 select id, canonical_key from public.cities
 union all select md5('ZurichCH')::uuid, public.city_canonical_key('Zürich');
+"""
+
+alias_checks = r"""
+insert into public.cities(id,name,country_id,canonical_key,region_code,slug)
+values
+ (md5('WashingtonUS')::uuid,'Washington, D.C.',md5('US')::uuid,'washington, d.c.','US-DC','washington-dc'),
+ (md5('PortlandOR')::uuid,'Portland',md5('US')::uuid,'portland','US-OR','portland-or'),
+ (md5('PortlandME')::uuid,'Portland',md5('US')::uuid,'portland','US-ME','portland-me'),
+ (md5('TempUS')::uuid,'Temporary City',md5('US')::uuid,'temporary city',null,'tmp-city');
+insert into public.city_aliases values
+ (md5('WashingtonUS')::uuid,'washington dc'),
+ (md5('ParisFR')::uuid,'washington dc'),
+ (md5('PortlandOR')::uuid,'rose city'),
+ (md5('PortlandME')::uuid,'rose city'),
+ (md5('TempUS')::uuid,'temporary alias');
+do $$
+begin
+ if public.city_pick_in_country(md5('US')::uuid,'Washington DC') is distinct from md5('WashingtonUS')::uuid
+ or public.city_pick_in_country(md5('US')::uuid,'Rose City') is not null
+ or public.city_pick_in_country(md5('US')::uuid,'Rose City','US-OR') is distinct from md5('PortlandOR')::uuid
+ or public.city_pick_in_country(md5('US')::uuid,'Temporary Alias') is not null
+ or public.city_pick_in_country(md5('US')::uuid,'Temporary Alias',null,false) is distinct from md5('TempUS')::uuid
+ or public.city_pick_in_country(md5('DE')::uuid,'Washington DC') is not null
+ or public.city_pick_in_country(null,'Washington DC') is not null
+ then raise exception 'Alias resolution lost country, ambiguity, region or temporary-city safeguards'; end if;
+end $$;
 """
 
 checks = r"""
@@ -67,6 +108,23 @@ insert into public.ingestion_staging(source_name,target_table,raw_data,normalize
 ('regional','organizations','{"country_label":"Europe"}','{"name":"Pride - Zürich"}');
 insert into public.ingestion_staging(source_name,target_table,raw_data,normalized_data,review_status)
 values ('later','events','{"country":"DE"}','{"name":"Pride Berlin"}','auto');
+
+insert into public.ingestion_staging(
+  source_name,target_table,raw_data,normalized_data,review_status,disposition,ai_validation_result
+) values
+('held-new','venues','{"country":"US"}','{"name":"Held venue","location":{"city":"New York"}}',
+ 'pending_review','pending','{"manual_hold":true}'),
+('held-return','venues','{"country":"US"}','{"name":"Held venue","location":{"city":"New York"}}',
+ 'rejected','rejected','{"manual_hold":true}');
+update public.ingestion_staging set review_status='pending_review', disposition='pending'
+where source_name='held-return';
+do $$
+begin
+  if exists(select 1 from public.ingestion_staging where source_name in ('held-new','held-return')
+    and normalized_data#>>'{location,country}' is not null) then
+    raise exception 'Manual hold lost its intentionally blank country';
+  end if;
+end $$;
 
 do $$
 begin
@@ -105,7 +163,7 @@ end $$;
 batch_checks = r"""
 truncate public.ingestion_staging;
 -- Production-sized alias catalog with skew away from the fixture cities.
-insert into public.cities
+insert into public.cities(id,name,country_id,duplicate_of_id,canonical_key,population)
 select md5('fixture city ' || n)::uuid, 'fixture city ' || n, md5('US')::uuid, null,
        'fixture city ' || n, 10000 from generate_series(1, 25000) n;
 insert into public.city_aliases
@@ -157,7 +215,7 @@ with tempfile.TemporaryDirectory(prefix="qg-review-location-") as tmp:
     try:
         subprocess.run(
             [str(PG / "psql"), "-X", "-h", tmp, "-d", "postgres", "-v", "ON_ERROR_STOP=1"],
-            input=fixture + "\nbegin;\n" + migration.read_text() + "\n" + optimization.read_text() + "\ncommit;\n" + checks + batch_checks,
+            input=fixture + "\n" + pickers + "\nbegin;\n" + migration.read_text() + "\n" + optimization.read_text() + "\n" + manual_hold.read_text() + "\ncommit;\n" + alias_checks + checks + batch_checks,
             text=True, check=True, stdout=subprocess.DEVNULL,
         )
         print("PASS: review entry, source formats, ambiguous matches and preserved edits")
