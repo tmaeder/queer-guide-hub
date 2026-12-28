@@ -13,6 +13,7 @@ import { withErrorReporting } from '../_shared/report-api-error.ts'
 import {
   DEDUP_REGISTRY,
   decideCandidate,
+  applyProductVerdicts,
   composeStagingEmbedText,
   type EntityType,
   type RawCandidate,
@@ -337,7 +338,7 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
       const baseType = resolveDedupEntityType(item)
 
       let circuitOpenForThisItem = false
-      const raws: RawCandidate[] = []
+      let raws: RawCandidate[] = []
       let semanticCosine = 0
 
       // ---- Legacy fallback: unrecognized table with a name → exact name match.
@@ -502,6 +503,22 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
           actor: 'pipeline-deduplicate', payload: { skipped: true, reason: 'circuit_open' },
         })
         continue
+      }
+
+      if (effType === 'marketplace' && raws.length) {
+        // A failed read leaves the item pending: an unchecked match would let
+        // commit write this product over another one.
+        const ids = [...new Set(raws.map(c => c.entity_id))].slice(0, 50)
+        const { data, error } = await supabase.rpc('marketplace_match_verdicts', {
+          p_staging_id: item.id, p_listing_ids: ids,
+        })
+        if (error || !data) {
+          console.error(`dedup-product-identity ${item.id}:`, error?.message ?? 'no rows')
+          hardFailures++
+          continue
+        }
+        raws = applyProductVerdicts(raws, new Map(
+          (data as Array<{ listing_id: string; verdict: string }>).map(r => [r.listing_id, r.verdict])))
       }
 
       if (guardCtx.itemBookIdentity && raws.length) {
