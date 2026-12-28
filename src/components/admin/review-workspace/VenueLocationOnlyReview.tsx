@@ -219,14 +219,13 @@ function LocationReview({
     return () => onEditingChange?.(false);
   }, [open, onEditingChange]);
   return (
-    <section aria-label="Location-only correction" className="space-y-4 bg-muted p-4 text-sm">
-      <h3 className="font-semibold">
-        Correct the existing venue, without creating an organisation
-      </h3>
-      <p>
-        This is a separate reviewed location correction. It preserves the venue's identity,
-        publication state, and source receipts. The review decision remains separate.
-      </p>
+    <section aria-label="Location-only correction" className="space-y-2 text-sm">
+      {open && (
+        <p>
+          Changes only the venue location. Save first, then decide this case. No organisation is
+          created.
+        </p>
+      )}
       {saved ? (
         <p role="status" className="font-medium">
           Location saved. The finding will be re-evaluated by the normal review workflow; no
