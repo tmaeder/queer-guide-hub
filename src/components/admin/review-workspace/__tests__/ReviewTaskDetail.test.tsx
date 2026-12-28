@@ -476,7 +476,8 @@ describe('inline decisions', () => {
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
         confirm: true,
-        notes: 'queer_owned: https://brand.example/about\nThe brand identifies itself as queer owned.',
+        notes:
+          'queer_owned: https://brand.example/about\nThe brand identifies itself as queer owned.',
         payload: expect.objectContaining({ tags: ['queer_owned'] }),
       }),
     );
@@ -498,7 +499,8 @@ describe('inline decisions', () => {
     fireEvent.click(approve);
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
-        notes: 'queer_owned: https://brand.example/about\nThe brand publicly identifies as queer owned.',
+        notes:
+          'queer_owned: https://brand.example/about\nThe brand publicly identifies as queer owned.',
         payload: expect.objectContaining({ tags: ['queer_owned'] }),
       }),
     );

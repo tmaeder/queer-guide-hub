@@ -539,7 +539,9 @@ export function ReviewTaskDetail({
                     <Textarea
                       value={evidence.description}
                       placeholder="What does this source explicitly say about this claim?"
-                      onChange={(e) => changeOwnershipEvidence(tag, { description: e.target.value })}
+                      onChange={(e) =>
+                        changeOwnershipEvidence(tag, { description: e.target.value })
+                      }
                     />
                   </label>
                 </fieldset>
