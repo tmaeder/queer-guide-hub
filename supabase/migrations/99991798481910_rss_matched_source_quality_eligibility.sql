@@ -88,7 +88,7 @@ declare
       AND s.dedup_details->>'match_type'='rss_source_url_exact'
       AND NOT api_private.rss_matched_source_quality_eligible(s)
   ) THEN
-    RAISE EXCEPTION 'RSS matched source review or identity changed' USING ERRCODE='40001';
+    RAISE EXCEPTION 'RSS matched source review or identity changed' USING ERRCODE='PT409';
   END IF;$replacement$;
 begin
  d:=pg_get_functiondef('public.apply_enrichment(uuid,uuid,text,jsonb,text,text,text,integer,jsonb)'::regprocedure);
