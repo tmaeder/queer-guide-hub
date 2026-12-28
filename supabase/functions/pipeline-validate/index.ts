@@ -1,3 +1,4 @@
+import { bearadiseProgrammeHeld } from '../_shared/bearadise-programme-scope.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import {
@@ -409,6 +410,11 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
       // Prose extraction preserves literal source evidence, but date/subject
       // interpretation still requires editorial review before publication.
       const programmeMeta = (n.metadata ?? {}) as Record<string, unknown>
+      if (programmeMeta.source === 'festival-programme' && bearadiseProgrammeHeld(n) && status !== 'rejected') {
+        status = 'needs_review'
+        confidence = 0.5
+        warnings.push('W_FESTIVAL_PROGRAMME_PROMOTER_MEMBERSHIP')
+      }
       if (status === 'approved' && programmeMeta.source === 'festival-programme' && programmeMeta.extraction_method === 'text') {
         status = 'needs_review'
         confidence = 0.5
