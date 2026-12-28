@@ -150,7 +150,7 @@
     "fflate": "0.8.4",
     "get-nonce": "^1.0.1",
     "heic-to": "1.6.7",
-    "html-to-image": "^1.11.13",
+    "html-to-image": "^2.3.7",
     "i18next": "^27.2.16",
     "jpeg-js": "0.4.4",
     "jsqr": "1.4.0",
