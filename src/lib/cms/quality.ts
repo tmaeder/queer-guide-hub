@@ -10,8 +10,9 @@ export const qualityLabels = {
   changes_requested: 'Changes requested',
   approved: 'Approved by reviewer',
   passed: 'Quality check passed',
+  ready: 'Ready to publish',
 };
-export const openQualityStates = ['review', 'blocked', 'failed', 'changes_requested'];
+export const openQualityStates = ['review', 'blocked', 'failed', 'changes_requested', 'ready'];
 export const qualityFields =
   'source_table,source_id,version,state,output,checked_at,decided_at,updated_at';
 export interface SavedQuality {

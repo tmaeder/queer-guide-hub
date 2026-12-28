@@ -4,7 +4,7 @@ set local lock_timeout = '3s';
 -- One review per saved editorial snapshot. No writes from browser clients.
 create table public.cms_quality (
  source_table text not null, source_id uuid not null, version uuid not null default gen_random_uuid(),
- source jsonb not null,
+ source jsonb not null, protected_revision text, publication_requested boolean not null default false,
  record_label text generated always as (left(coalesce(source->>'title',source->>'name',source->>'display_name',source->>'label',source->>'slug'),140)) stored,
  output jsonb, checked_at timestamptz,
  decision text check (decision in ('approved','changes_requested')),
@@ -15,13 +15,14 @@ create table public.cms_quality (
    when output is null then case when due_at is null then 'failed' else 'pending' end
    when (output->>'quality_score')::numeric < 50 or output->'issues' @> '[{"severity":"high"}]' then 'blocked'
    when decision='changes_requested' then 'changes_requested'
+   when decision='approved' and publication_requested then 'ready'
    when decision='approved' then 'approved'
    when requested or (output->>'quality_score')::numeric < 80 or output->'issues' @> '[{"severity":"medium"}]' then 'review'
-   else 'passed' end) stored,
+   when publication_requested then 'ready' else 'passed' end) stored,
  primary key(source_table,source_id)
 );
 create index cms_quality_due on public.cms_quality(due_at) where due_at is not null;
-create index cms_quality_open on public.cms_quality(updated_at) where state in ('failed','review','blocked','changes_requested');
+create index cms_quality_open on public.cms_quality(updated_at) where state in ('failed','review','blocked','changes_requested','ready');
 alter table public.cms_quality enable row level security;
 revoke all on public.cms_quality from public,anon,authenticated;
 grant select(record_label,source_table,source_id,version,output,checked_at,decision,decided_at,state,updated_at) on public.cms_quality to authenticated;
@@ -56,12 +57,13 @@ begin
     'issues',jsonb_build_array(jsonb_build_object('severity',case when s='{}' then 'medium' else 'high' end,
     'field',case when t='events' and issue='End precedes start' then 'end_date' when r?'title' then 'title' else 'name' end,'message',issue)),'suggestions','[]'::jsonb);
  end if;
- insert into public.cms_quality as q(source_table,source_id,source,output,checked_at,due_at)
- values(t,(r->>'id')::uuid,s,result,case when result is not null then now() end,case when result is null then now() end)
- on conflict(source_table,source_id) do update set source=excluded.source,version=excluded.version,
+ insert into public.cms_quality as q(source_table,source_id,source,output,checked_at,due_at,protected_revision)
+ values(t,(r->>'id')::uuid,s,result,case when result is not null then now() end,case when result is null then now() end,
+ case when s='{}' then md5((api_private.quality_snapshot(r)||jsonb_build_object('data',r->'data'))::text) end)
+ on conflict(source_table,source_id) do update set source=excluded.source,protected_revision=excluded.protected_revision,version=excluded.version,
  output=excluded.output,checked_at=excluded.checked_at,due_at=excluded.due_at,attempts=0,
  decision=null,decided_at=null,decided_by=null,updated_at=now()
- where q.source is distinct from excluded.source or (q.source='{}' and q.output is distinct from excluded.output);
+ where q.source is distinct from excluded.source or q.protected_revision is distinct from excluded.protected_revision or (q.source='{}' and q.output is distinct from excluded.output);
  if array[r->>'review_status',r->>'status',r->>'workflow_state'] && array['pending','review','in_review','under_review','needs_review'] then
   update public.cms_quality set requested=true where source_table=t and source_id=(r->>'id')::uuid and not requested and decision is null;
  end if;
@@ -90,7 +92,7 @@ $$;
 
 create function api_private.check_quality(t text,i uuid) returns void language plpgsql set search_path='' as $$
 begin
- if not exists(select from public.cms_quality where source_table=t and source_id=i and state in ('passed','approved') for update)
+ if not exists(select from public.cms_quality where source_table=t and source_id=i and state in ('passed','approved','ready') for update)
  then raise exception 'Publication paused. Open Quality, check the saved version and resolve outstanding issues.'; end if;
 end $$;
 
@@ -105,6 +107,7 @@ begin
  if tg_op='UPDATE' then
   prior:=to_jsonb(old);
   if api_private.quality_snapshot(prior)=api_private.quality_snapshot(r)
+   and prior->'data' is not distinct from r->'data'
    and prior->'review_status' is not distinct from r->'review_status'
    and prior->'status' is not distinct from r->'status'
    and prior->'workflow_state' is not distinct from r->'workflow_state'
@@ -112,12 +115,24 @@ begin
    and (api_private.quality_live(tg_table_name,prior) or not api_private.quality_live(tg_table_name,r)) then return new; end if;
  end if;
  perform api_private.sync_quality(tg_table_name,r);
- if tg_op='INSERT' and api_private.quality_live(tg_table_name,r)
-    and exists(select from public.cms_quality where source_table=tg_table_name and source_id=new.id and state='blocked') then
+ -- Only stage actual inserts. A BEFORE INSERT rewrite would also change EXCLUDED
+ -- during upserts and could turn off an existing, live record.
+ if tg_op='INSERT' and api_private.quality_live(tg_table_name,r) then
+  case tg_table_name
+   when 'events' then update public.events set is_public=false where id=new.id;
+   when 'cms_pages' then update public.cms_pages set workflow_state='draft' where id=new.id;
+   when 'guides' then update public.guides set status='draft' where id=new.id;
+   when 'organizations' then update public.organizations set status='draft' where id=new.id;
+   when 'personalities' then update public.personalities set visibility='private' where id=new.id;
+   when 'marketplace_brands' then update public.marketplace_brands set publication_status='draft',status='pending' where id=new.id;
+   when 'marketplace_listings' then update public.marketplace_listings set status='inactive' where id=new.id;
+   when 'milestones' then update public.milestones set status='draft' where id=new.id;
+   else return new;
+  end case;
+  update public.cms_quality set publication_requested=true where source_table=tg_table_name and source_id=new.id;
+ elsif tg_op='UPDATE' and not api_private.quality_live(tg_table_name,prior) and api_private.quality_live(tg_table_name,r) then
   perform api_private.check_quality(tg_table_name,new.id);
- end if;
- if tg_op='UPDATE' and not api_private.quality_live(tg_table_name,prior) and api_private.quality_live(tg_table_name,r) then
-  perform api_private.check_quality(tg_table_name,new.id);
+  update public.cms_quality set publication_requested=false where source_table=tg_table_name and source_id=new.id and publication_requested;
  end if;
  return new;
 end $$;
@@ -136,7 +151,7 @@ begin
  if not exists(select from pg_class where oid=to_regclass('public.'||t) and relkind in ('r','p')) then continue; end if;
  select string_agg(quote_ident(attname),',') into cols from pg_attribute where attrelid=to_regclass('public.'||t)
  and attnum>0 and not attisdropped and (api_private.quality_snapshot(jsonb_build_object(attname,true)) <> '{}'
- or attname in ('id','shell_status','safety_gated','status','review_status','workflow_state','visibility','archived_at','duplicate_of_id','is_public'));
+ or attname in ('id','data','publication_status','shell_status','safety_gated','status','review_status','workflow_state','visibility','archived_at','duplicate_of_id','is_public'));
  execute format('create trigger cms_track_quality after insert or delete or update of %s on public.%I for each row execute function api_private.track_quality()',cols,t);
  end loop;
 end $$;

@@ -185,7 +185,9 @@ export function QualityPanel({
           <p>
             Human review ·{' '}
             {row.decided_at
-              ? qualityLabels[row.state] + ' · ' + new Date(row.decided_at).toLocaleString()
+              ? (row.state === 'ready' ? 'Approved by reviewer' : qualityLabels[row.state]) +
+                ' · ' +
+                new Date(row.decided_at).toLocaleString()
               : 'No decision'}
           </p>
           {row.cases && (
