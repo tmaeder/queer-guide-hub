@@ -8,6 +8,7 @@ const sourceRecoveryMigration = readMigration(
   '99991792970955_review_news_source_text_recovery.sql',
 );
 const migration = readMigration('99991798481910_rss_matched_source_quality_eligibility.sql');
+const codeRepair = readMigration('99991798483535_apply_enrichment_conflict_code.sql');
 const receiptUrl = 'https://example.org/articles/episode';
 const publisher = '10000000-0000-0000-0000-000000000001';
 const id = (n: number) => `20000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -127,6 +128,20 @@ create function api_private.enqueue_review_news_source_recovery(p_batch integer,
         )
       ).rows[0].ok,
     ).toBe(false);
+    // Production may have run the text that still said 40001; the follow-up repairs it.
+    const conflictCode = () =>
+      applyQuality(5).then(
+        () => 'ok',
+        (error: { code: string }) => error.code,
+      );
+    expect(await conflictCode()).toBe('PT409');
+    await db.exec(`do $$ begin execute replace(pg_get_functiondef(
+      'public.apply_enrichment(uuid,uuid,text,jsonb,text,text,text,integer,jsonb)'::regprocedure),
+      'PT409', '40001'); end $$`);
+    expect(await conflictCode()).toBe('40001');
+    await db.exec(codeRepair);
+    await db.exec(codeRepair);
+    expect(await conflictCode()).toBe('PT409');
     await applyQuality(2); // Legacy unique source retains unchanged behavior.
 
     await db.query(`update ingestion_staging set enriched_data=$1 where id=$2`, [
