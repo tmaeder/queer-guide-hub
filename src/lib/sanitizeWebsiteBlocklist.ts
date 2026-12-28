@@ -1,7 +1,8 @@
 /**
  * Mirror of `public.listing_source_hosts`, the registry the Postgres
  * `sanitize_website_field` trigger reads (migration
- * 99991797690238_listing_source_url_guard). Drift-tested against that file.
+ * 99991797690238_listing_source_url_guard, plus later rows). Drift-tested
+ * against every migration that inserts into the registry.
  *
  * The trigger silently NULLs a website that points at a listing site an
  * entity was scraped from (gaycities, agendaq, qcal, …) instead of the
@@ -54,6 +55,7 @@ export const LISTING_SOURCE_HOSTS: ReadonlyArray<{
   { host: 'maps.app.goo.gl', path: '', kind: 'listing' },
   { host: 'xhamster.com', path: '', kind: 'listing' },
   { host: 'pornhub.com', path: '', kind: 'listing' },
+  { host: 'pinkuk.com', path: '/events/', kind: 'listing' },
   { host: 'misterbandb.com', path: '', kind: 'booking' },
   { host: 'eventbrite.com', path: '', kind: 'ticketing' },
   { host: 'eventbrite.co.uk', path: '', kind: 'ticketing' },
