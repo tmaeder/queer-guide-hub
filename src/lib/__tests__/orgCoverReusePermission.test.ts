@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 const previous = read('supabase/migrations/99991797970906_org_cover_photo_backfill.sql');
-const patch = read('supabase/migrations/99991798462683_org_cover_reuse_permission.sql');
+const patch = read('supabase/migrations/99991798464601_org_cover_reuse_permission.sql');
 const worker = read('supabase/functions/org-imagery/index.ts');
 
 it('refuses website-only provenance before a public mirror or proposal is written', () => {
