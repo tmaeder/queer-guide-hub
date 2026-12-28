@@ -1,3 +1,5 @@
+import { CityBoundaryReviewContext } from './CityBoundaryReviewContext';
+import { isCityBoundaryReview } from './cityBoundaryReview';
 import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
 import { ExternalLink, RefreshCw, SkipForward } from '@/components/icons';
@@ -15,6 +17,8 @@ import { CityIdentityReview } from './CityIdentityReview';
 import { BusinessMergeContext } from './BusinessMergeContext';
 import { ReviewImage } from './ReviewMedia';
 import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
+import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { isVenueLocationOnlyReview } from './venueLocationOnly';
 
 type Props = {
   item: ReviewItem;
@@ -325,6 +329,9 @@ export function ReviewCaseDetail({
                 </details>
               </>
             )}
+            {members.filter(isCityBoundaryReview).map((member) => (
+              <CityBoundaryReviewContext key={member.id} item={member} />
+            ))}
             {members
               .filter((member) => member.queue_type === 'entity-links')
               .map((member) => (
@@ -409,6 +416,13 @@ export function ReviewCaseDetail({
                 </div>
               </section>
             )}
+            {members.filter(isVenueLocationOnlyReview).map((member) => (
+              <VenueLocationOnlyReview
+                key={member.id}
+                item={member}
+                onEditingChange={onEditingChange}
+              />
+            ))}
             {!['city_identity', 'venue', 'business_link'].includes(info.family) && (
               <section aria-label="Affected source records">
                 <h3 className="mb-4 text-base font-semibold">
