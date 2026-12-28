@@ -13,7 +13,8 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
 import { useSOS } from '@/hooks/useSOS';
-import { SOS_SETTINGS_PATH, useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { SosContactsSettings } from '@/components/profile/settings/SosContactsSettings';
 import { SosContactToggle } from '@/components/safety/SosContactToggle';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -145,20 +146,6 @@ export function FriendsPanel() {
   const sosRecipientIds =
     audience === 'chosen' ? friendIds.filter((id) => contactIds.includes(id)) : friendIds;
   const { sendSOS, canSend, loading: sosLoading, cooldownSeconds } = useSOS(sosRecipientIds);
-  // The per-person switches are off while everyone is alerted, so say so here.
-  const audienceLabel = !audience
-    ? ''
-    : `: ${
-        audience === 'all'
-          ? t('sos.contacts.audienceAll', {
-              total: friendIds.length,
-              defaultValue: 'All friends ({{total}})',
-            })
-          : t('sos.contacts.audienceChosen', {
-              total: sosRecipientIds.length,
-              defaultValue: 'Only chosen people ({{total}})',
-            })
-      }`;
   const nobodyChosen =
     audience === 'chosen' && friendIds.length > 0 && sosRecipientIds.length === 0;
 
@@ -198,24 +185,10 @@ export function FriendsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {friendIds.length > 0 && (
-          <Button asChild variant={nobodyChosen ? 'default' : 'soft'} size="sm">
-            <LocalizedLink to={SOS_SETTINGS_PATH}>
-              {nobodyChosen
-                ? t('sos.contacts.choose', 'Choose contacts')
-                : `${t('sos.contacts.title', 'SOS contacts')}${audienceLabel}`}
-            </LocalizedLink>
-          </Button>
-        )}
+      <div className="flex flex-col items-center gap-2 text-center">
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button
-              variant="destructive"
-              size="sm"
-              disabled={!canSend || sosLoading}
-              className="gap-1.5"
-            >
+            <Button variant="destructive" disabled={!canSend || sosLoading} className="gap-1.5">
               <Siren size={16} />
               {cooldownSeconds > 0
                 ? `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, '0')}`
@@ -261,26 +234,41 @@ export function FriendsPanel() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        {nobodyChosen && (
+          <p role="status" className="text-sm font-medium">
+            {t(
+              'sos.contacts.nobody',
+              'Nobody is chosen, so an SOS would reach no one. Choose at least one person.',
+            )}
+          </p>
+        )}
       </div>
 
       <Tabs defaultValue={initialTab} style={{ width: '100%' }}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="friends" className="px-1 sm:px-4">
+        <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
+          <TabsTrigger value="friends" className="w-full px-1 text-center sm:px-4">
             <div className="flex items-center gap-2">
               <Users size={16} className="hidden sm:block" />
               {t('pages.friends.title', 'Friends')} ({friends.length})
             </div>
           </TabsTrigger>
-          <TabsTrigger value="requests" className="px-1 sm:px-4">
+          <TabsTrigger value="requests" className="w-full px-1 text-center sm:px-4">
             <div className="flex items-center gap-2">
               <Clock size={16} className="hidden sm:block" />
               {t('pages.friends.requests', 'Requests')} ({requestCount})
             </div>
           </TabsTrigger>
-          <TabsTrigger value="discover" className="px-1 sm:px-4">
+          <TabsTrigger value="discover" className="w-full px-1 text-center sm:px-4">
             <div className="flex items-center gap-2">
               <UserPlus size={16} className="hidden sm:block" />
               {t('people.friends.discover', 'Find people')}
+            </div>
+          </TabsTrigger>
+          <TabsTrigger value="sos" className="w-full px-1 text-center sm:px-4">
+            <div className="flex items-center gap-2">
+              <Siren size={16} className="hidden sm:block" />
+              {t('sos.contacts.title', 'SOS contacts')}
+              {audience ? ` (${sosRecipientIds.length})` : ''}
             </div>
           </TabsTrigger>
         </TabsList>
@@ -508,6 +496,10 @@ export function FriendsPanel() {
 
         <TabsContent value="discover">
           <PeopleModeView mode="friends" emptyState={<MeetMembersNotice />} />
+        </TabsContent>
+
+        <TabsContent value="sos">
+          <SosContactsSettings />
         </TabsContent>
       </Tabs>
     </div>
