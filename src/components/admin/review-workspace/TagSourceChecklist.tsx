@@ -1,7 +1,8 @@
+import { useEffect } from 'react';
 import { ExternalLink } from '@/components/icons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TagEditorialSourcesSection } from '@/components/admin/TagEditorialSourcesSection';
-import { useTagSources } from '@/hooks/useTagSources';
+import { useTagPassages, useTagSources } from '@/hooks/useTagSources';
 import { sourceCanSupport } from './tagSourceSupport';
 
 /**
@@ -9,8 +10,8 @@ import { sourceCanSupport } from './tagSourceSupport';
  *
  * The server (`api_private.review_tag_sources`) re-checks every ticked source:
  * it must belong to the tag and be a public formal citation, or an editorial
- * source with a web address and a stated claim. Sources that cannot qualify
- * are shown but cannot be ticked, so the reviewer sees why.
+ * source with a web address, stated claim and current entry sentence mappings.
+ * Sources that cannot qualify are shown but cannot be ticked, so the reviewer sees why.
  */
 export function TagSourceChecklist({
   tagId,
@@ -22,6 +23,16 @@ export function TagSourceChecklist({
   onChange: (ids: string[]) => void;
 }) {
   const { sources, isLoading } = useTagSources(tagId);
+  const { data: passages } = useTagPassages(tagId);
+  const currentPassages = passages ? new Set(passages.map((p) => p.text)) : undefined;
+  useEffect(() => {
+    if (isLoading || !passages || selected.length === 0) return;
+    const current = new Set(passages.map((p) => p.text));
+    const valid = selected.filter((id) =>
+      sources.some((s) => s.id === id && sourceCanSupport(s, current)),
+    );
+    if (valid.length !== selected.length) onChange(valid);
+  }, [isLoading, passages, sources, selected, onChange]);
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading sources…</p>;
   return (
     <div className="flex flex-col gap-4">
@@ -31,7 +42,7 @@ export function TagSourceChecklist({
             Open each source and tick the ones that support this entry
           </legend>
           {sources.map((s) => {
-            const usable = sourceCanSupport(s);
+            const usable = sourceCanSupport(s, currentPassages);
             const id = `review-source-${s.id}`;
             return (
               <div key={s.id} className="flex items-start gap-2 text-sm">
@@ -62,7 +73,7 @@ export function TagSourceChecklist({
                     <span className="text-xs text-muted-foreground">
                       {s.rejected_at
                         ? `Rejected${s.review_note ? `: ${s.review_note}` : ''}`
-                        : 'Needs a web address and a summary of what it supports before it can count.'}
+                        : 'Needs a web address, claim summary and current saved-entry sentence mappings. Edit the source below before checking it.'}
                     </span>
                   )}
                   {s.verified_at && (
@@ -83,7 +94,7 @@ export function TagSourceChecklist({
           Add, correct or reject a source
         </summary>
         <div className="mt-4">
-          <TagEditorialSourcesSection tagId={tagId} canVerify={false} />
+          <TagEditorialSourcesSection tagId={tagId} canVerify={false} onSourceChanged={() => onChange([])} />
         </div>
       </details>
     </div>

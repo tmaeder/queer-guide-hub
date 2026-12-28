@@ -156,7 +156,7 @@ function SourceForm({
         )}
         {outdated.map((p) => (
           <p key={p} className="text-sm text-muted-foreground">
-            No longer in the entry, will be removed: {p}
+            Not a current entry sentence (retained in source edit history): {p}
           </p>
         ))}
         {passages?.map((p, i) => (
@@ -177,7 +177,7 @@ function SourceForm({
           </div>
         ))}
         <p className="text-xs text-muted-foreground">
-          Shows the saved text. Save changes to the entry first.
+          Shows the saved text. Save changes to the entry first. Keep essential source evidence in “What the source says”; select the corresponding entry sentences here.
         </p>
       </fieldset>
       <div className="flex gap-2">
@@ -209,9 +209,11 @@ function SourceForm({
 export function TagEditorialSourcesSection({
   tagId,
   canVerify = true,
+  onSourceChanged,
 }: {
   tagId: string;
   canVerify?: boolean;
+  onSourceChanged?: () => void;
 }) {
   const uid = useId();
   const { sources, isLoading, saveEditorial, reviewEditorial, deleteEditorial } =
@@ -229,6 +231,7 @@ export function TagEditorialSourcesSection({
   const save = async (input: EditorialSourceInput) => {
     try {
       await saveEditorial.mutateAsync(input);
+      onSourceChanged?.();
       setEditing(null);
       toast.success('Source saved. It still needs to be checked.');
     } catch (e) {
@@ -238,6 +241,7 @@ export function TagEditorialSourcesSection({
   const review = async (id: string, status: SourceReviewStatus, note?: string) => {
     try {
       await reviewEditorial.mutateAsync({ id, status, note });
+      onSourceChanged?.();
       setRejecting(null);
       setReason('');
     } catch (e) {
@@ -247,6 +251,7 @@ export function TagEditorialSourcesSection({
   const remove = async (id: string) => {
     try {
       await deleteEditorial.mutateAsync(id);
+      onSourceChanged?.();
       setRemoving(null);
     } catch (e) {
       fail(e);
