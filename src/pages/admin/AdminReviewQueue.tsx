@@ -573,9 +573,8 @@ function StandardReviewQueue() {
       <header
         className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-2`}
       >
-        <div role="heading" aria-level={1} className="sr-only">
-          Review queue
-        </div>
+        {/* eslint-disable-next-line queerguide/admin-ui-primitives -- The shell shows the route title. Retain the workspace heading for screen readers. */}
+        <h1 className="sr-only">Review queue</h1>
         {view === 'review' ? (
           <>
             {focus ? (
