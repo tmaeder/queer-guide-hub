@@ -539,6 +539,62 @@ begin
  then raise exception 'Classified reconciliation not idempotent';end if;
 end $test$;
 """
+rss_identity_checks="""
+insert into news_articles(id,url,source_id,published_at,image_url,quality_decision,last_quality_run_at)
+ select md5('rss-exact-new-'||n)::uuid,'https://publisher.test/rss-new-'||n,md5('rss-new-source')::uuid,
+ '2026-10-01T12:00:00Z','https://publisher.test/cover.jpg',
+ '{"shouldPublish":true,"isRelevant":true,"isSatire":false,"isAdvertorial":false,"needsManualReview":false,"confidence":0.9,"relevanceScore":0.9,"qualityScoreAfter":0.8}',now()
+ from generate_series(1,10)n;
+update news_articles set fingerprint=news_compute_fingerprint('Original headline',published_at,source_id,url),
+ content_hash=encode(extensions.digest(convert_to('Original publisher body with enough content','UTF8'),'sha256'),'hex')
+ where source_id=md5('rss-new-source')::uuid;
+insert into ingestion_staging(id,source_entity_id,dedup_status,dedup_match_id,dedup_match_table,dedup_match_score,dedup_details,raw_data,normalized_data,enriched_data)
+ select a.id,a.url,'duplicate',a.id,'news_articles',0.98,'{"match_type":"rss_source_url_exact"}',
+ jsonb_build_object('url',url,'title','Original headline','source_id',source_id,'published_at',published_at,'content','Original publisher body with enough content','image_url',image_url),
+ jsonb_build_object('name','Original headline','sourceId',url,'urls',jsonb_build_array(url),'content','Original publisher body with enough content',
+ 'metadata',jsonb_build_object('url',url,'source_id',source_id,'published_at',published_at)),
+ jsonb_build_object('quality_status','review','auto_publish_blocked_reasons',jsonb_build_array('low_relevance'),'quality_decision',quality_decision)
+ from news_articles a where source_id=md5('rss-new-source')::uuid;
+update ingestion_staging set dedup_match_id=md5('rss-exact-new-1')::uuid where id=md5('rss-exact-new-2')::uuid;
+update ingestion_staging set dedup_details='{"match_type":"url"}' where id=md5('rss-exact-new-3')::uuid;
+update ingestion_staging set dedup_details='{"match_type":"rss_source_url_exact","manual_hold":true}' where id=md5('rss-exact-new-4')::uuid;
+update ingestion_staging set raw_data=jsonb_set(raw_data,'{content}','"Genuine new transcript not present in the saved article"'),
+ normalized_data=jsonb_set(normalized_data,'{content}','"Genuine new transcript not present in the saved article"')
+ where id=md5('rss-exact-new-5')::uuid;
+update ingestion_staging set review_status='approved' where id=md5('rss-exact-new-6')::uuid;
+update ingestion_staging set source_entity_id='https://publisher.test/different' where id=md5('rss-exact-new-7')::uuid;
+update ingestion_staging set dedup_status='unique',dedup_match_id=null,dedup_match_score=0,dedup_details='{}'
+ where id=md5('rss-exact-new-8')::uuid;
+update ingestion_staging set enriched_data=jsonb_set(enriched_data,'{quality_decision,isSatire}','true') where id=md5('rss-exact-new-9')::uuid;
+update ingestion_staging set normalized_data=jsonb_set(normalized_data,'{metadata,source_id}','"00000000-0000-0000-0000-000000000999"')
+ where id=md5('rss-exact-new-10')::uuid;
+create table rss_new_article_before as select id,to_jsonb(a) value from news_articles a;
+create table rss_new_stage_before as select id,to_jsonb(s) value from ingestion_staging s;
+do $test$
+declare result jsonb; expected jsonb:=jsonb_build_array(md5('rss-exact-new-1')::uuid,md5('rss-exact-new-8')::uuid);
+begin
+ result:=api_private.reconcile_exact_news_source_duplicates(100,true);
+ if not(result->'staging_ids' @> expected and result->'staging_ids' <@ expected) then
+   raise exception 'RSS exact identity eligibility %',result;end if;
+ if exists(select 1 from rss_new_stage_before b join ingestion_staging s using(id) where b.value<>to_jsonb(s))
+ then raise exception 'RSS dry run wrote';end if;
+ result:=api_private.reconcile_exact_news_source_duplicates(100,false);
+ if not(result->'staging_ids' @> expected and result->'staging_ids' <@ expected)
+ then raise exception 'RSS exact identity execution %',result;end if;
+ if exists(select 1 from rss_new_article_before b join news_articles a using(id) where b.value<>to_jsonb(a))
+ then raise exception 'RSS replay mutated a canonical article';end if;
+ if exists(select 1 from rss_new_stage_before b join ingestion_staging s using(id)
+  where (not expected @> jsonb_build_array(s.id) and b.value<>to_jsonb(s))
+  or (expected @> jsonb_build_array(s.id) and (s.disposition<>'skipped' or s.target_record_id<>s.id
+   or s.review_status is distinct from b.value->>'review_status'
+   or s.raw_data is distinct from b.value->'raw_data'
+   or s.normalized_data is distinct from b.value->'normalized_data'
+   or s.enriched_data is distinct from b.value->'enriched_data')))
+ then raise exception 'RSS replay changed protected/sourced stage';end if;
+ if api_private.reconcile_exact_news_source_duplicates(100,false)->>'duplicate_sources'<>'0'
+ then raise exception 'RSS replay is not idempotent';end if;
+end $test$;
+"""
 policy=(ROOT/'supabase/migrations/20261022180826_review_automatic_resolution.sql').read_text()
 policy=re.search(r'create function api_private.review_news_machine_outcome[\s\S]*?end \$\$;',policy).group(0)
 paths=list((ROOT/'supabase/migrations').glob('*_review_exact_news_source_duplicates.sql'));assert len(paths)==1
@@ -548,11 +604,12 @@ original_capture_migration=next((ROOT/'supabase/migrations').glob('*_review_orig
 covered_migration=ROOT/'supabase/migrations/99991794062518_review_covered_podcast_replays.sql'
 venue_migration=next((ROOT/'supabase/migrations').glob('*_review_covered_venue_source_duplicates.sql'))
 classified_venue_migration=next((ROOT/'supabase/migrations').glob('*_review_classified_publisher_duplicates.sql'))
+rss_identity_migration=ROOT/'supabase/migrations/99991798474000_rss_exact_source_identity_replay.sql'
 with tempfile.TemporaryDirectory(prefix='qg-news-source-dedup-')as tmp:
  data=Path(tmp)/'data';subprocess.run([str(PG/'initdb'),'-D',str(data),'-A','trust','--no-locale'],check=True,stdout=subprocess.DEVNULL)
  subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-l',str(Path(tmp)/'postgres.log'),'-o',f'-k {tmp} -p 55499 -c listen_addresses=','-w','start'],check=True,stdout=subprocess.DEVNULL)
  try:
-  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks+classified_venue_setup+classified_venue_migration.read_text()+classified_venue_checks,text=True,capture_output=True)
+  result=subprocess.run([str(PG/'psql'),'-h',tmp,'-p','55499','-d','postgres','-v','ON_ERROR_STOP=1'],input=schema+policy+paths[0].read_text()+checks+repeat_migration.read_text()+repeat_checks+podcast_migration.read_text()+podcast_checks+technical_migration.read_text()+technical_checks+original_capture_migration.read_text()+original_capture_checks+covered_migration.read_text()+covered_checks+venue_migration.read_text()+venue_checks+classified_venue_setup+classified_venue_migration.read_text()+classified_venue_checks+rss_identity_migration.read_text()+rss_identity_checks,text=True,capture_output=True)
   if result.returncode:raise RuntimeError(result.stderr)
  finally:subprocess.run([str(PG/'pg_ctl'),'-D',str(data),'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 print('PASS: source/editorial protections, 65 covered venue cases, classified automatic-approval audit, payload hashes, rule pause, scheduled bounds/leases/live DAGs, unchanged catalogue/captures')

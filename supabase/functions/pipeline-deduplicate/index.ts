@@ -21,6 +21,7 @@ import {
 } from '../_shared/dedup-engine.ts'
 import { resolveDedupEntityType, dedupDecisionEntityType } from '../_shared/content-registry.ts'
 import { bookIdentity } from '../_shared/marketplace-book-identity.ts'
+import { rssCanonicalMatch, rssMatchedReviewStatus, rssNewsIdentity } from '../_shared/rss-news-identity.ts'
 
 // ============================================================
 // Pipeline Deduplicate — unified, config-driven (2026-06-23)
@@ -293,7 +294,7 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, source_name, normalized_data, entity_type, target_table, dedup_details, review_status')
+      .select('id, source_name, normalized_data, entity_type, target_table, source_entity_id, dedup_details, review_status')
       .eq('ai_validation_status', 'approved')
       .eq('dedup_status', 'pending')
       .eq('disposition', 'pending')
@@ -382,28 +383,54 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
       try {
         // ---- News: fingerprint > url short-circuit (kept ahead of the generic path).
         if (baseType === 'news') {
-          const title = String(n.title ?? '').trim()
-          const url = (n.url as string) ?? null
-          const sourceId = (n.source_id as string) ?? null
-          const publishedAt = (n.published_at as string) ?? new Date().toISOString()
+          const rssIdentity = rssNewsIdentity(item.source_name, item.source_entity_id, n)
+          const title = rssIdentity?.title ?? String(n.title ?? '').trim()
+          const url = rssIdentity?.url ?? (n.url as string) ?? null
+          const sourceId = rssIdentity?.sourceId ?? (n.source_id as string) ?? null
+          const publishedAt = rssIdentity ? rssIdentity.publishedAt : (n.published_at as string) ?? new Date().toISOString()
 
-          const fpRes = await supabase.rpc('news_compute_fingerprint', {
+          // RSS exact URL identity is independent of the fingerprint audit.
+          // Do not manufacture a publication date or use a title fingerprint
+          // to select a different episode if its exact URL has no match.
+          const fpRes = !rssIdentity || publishedAt ? await supabase.rpc('news_compute_fingerprint', {
             p_title: title, p_published_at: publishedAt, p_source_id: sourceId, p_url: url,
-          })
-          const fp = (fpRes.data as string | null) ?? null
+          }) : null
+          const fp = (fpRes?.data as string | null) ?? null
 
           let nsMatchId: string | null = null
           let nsStrategy: 'fingerprint' | 'url' | 'unique' = 'unique'
           let nsScore = 0
-          if (fp) {
-            const { data: ex } = await supabase.from('news_articles').select('id').eq('fingerprint', fp).limit(1).maybeSingle()
-            if (ex) { nsMatchId = ex.id; nsScore = 1.0; nsStrategy = 'fingerprint' }
+          if (rssIdentity) {
+            const { data, error } = await supabase.from('news_articles')
+              .select('id,url,source_id,duplicate_of_id,archived_at')
+              .eq('url', rssIdentity.url).eq('source_id', rssIdentity.sourceId)
+              .is('duplicate_of_id', null).is('archived_at', null).limit(2)
+            if (error || !data) {
+              console.error(`dedup-rss-source-identity ${item.id}:`, error?.message ?? 'no rows')
+              hardFailures++
+              continue
+            }
+            const match = rssCanonicalMatch(rssIdentity, data)
+            if (match.ambiguous) {
+              console.error(`dedup-rss-source-identity ${item.id}: ambiguous canonical receipt`)
+              hardFailures++
+              continue
+            }
+            if (match.id) { nsMatchId = match.id; nsScore = 0.98; nsStrategy = 'url' }
+          } else {
+            // Legacy non-RSS shape retains its established matching order.
+            if (fp) {
+              const { data: ex } = await supabase.from('news_articles').select('id').eq('fingerprint', fp).limit(1).maybeSingle()
+              if (ex) { nsMatchId = ex.id; nsScore = 1.0; nsStrategy = 'fingerprint' }
+            }
+            if (!nsMatchId && url) {
+              const { data: ex } = await supabase.from('news_articles').select('id').eq('url', url).limit(1).maybeSingle()
+              if (ex) { nsMatchId = ex.id; nsScore = 0.98; nsStrategy = 'url' }
+            }
           }
-          if (!nsMatchId && url) {
-            const { data: ex } = await supabase.from('news_articles').select('id').eq('url', url).limit(1).maybeSingle()
-            if (ex) { nsMatchId = ex.id; nsScore = 0.98; nsStrategy = 'url' }
-          }
-          if (nsMatchId) raws.push({ entity_id: nsMatchId, match_type: nsStrategy, score: nsScore })
+          // This is a normal duplicate identity verdict, not a review approval
+          // or skip. News still needs the ordinary relevance/quality gate.
+          if (nsMatchId) raws.push({ entity_id: nsMatchId, match_type: rssIdentity ? 'rss_source_url_exact' : nsStrategy, score: nsScore })
 
           const { error: auditErr } = await supabase.from('news_dedup_audit').insert({
             staging_id: item.id, pipeline_run_id: pipelineRunId ?? null, source_id: sourceId,
@@ -632,8 +659,9 @@ async function persistVerdict(supabase: ReturnType<typeof getServiceClient>, a: 
   // measured 2026-12-25, a lavenderatlas event a human approved on 12-20 and a
   // gay-ch venue approved by review_autonomy both sat in the inbox again. A
   // merge candidate is a new question and still goes to a human.
-  const reviewStatus = verdict.decision === 'merge_candidate' ? 'pending_review'
+  const baseReviewStatus = verdict.decision === 'merge_candidate' ? 'pending_review'
     : item.review_status === 'approved' ? 'approved' : 'auto'
+  const reviewStatus = verdict.matchType === 'rss_source_url_exact' ? rssMatchedReviewStatus(item.review_status) : baseReviewStatus
 
   const { error: decisionErr } = await supabase.rpc('record_dedup_decision', {
     p_entity_type: decisionEntityType,
