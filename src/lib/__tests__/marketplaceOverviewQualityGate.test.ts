@@ -60,9 +60,9 @@ describe('marketplace overview quality gate', () => {
     expect(marketplace.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(
       3,
     );
-    // useMarketplaceRows lost its two rail queries in dc3b57cfd; every listings query it still makes is gated.
-    const rowQueries = rows.match(/from\('marketplace_listings'\)/g)?.length ?? 0;
-    expect(rowQueries).toBeGreaterThanOrEqual(1);
+    // Every query on listings in this file is gated, however many there are.
+    const rowQueries = rows.match(/\.from\('marketplace_listings'\)/g)?.length ?? 0;
+    expect(rowQueries).toBeGreaterThan(0);
     expect(rows.match(/\.eq\('overview_eligible', true\)/g)?.length).toBe(rowQueries);
     expect(queries.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(brands.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(2);
