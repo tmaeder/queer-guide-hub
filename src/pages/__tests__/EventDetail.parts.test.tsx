@@ -540,6 +540,27 @@ describe('pending start time', () => {
       expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
     },
   );
+
+  it('shows no clock time or timezone toggle while the date is only estimated', () => {
+    renderWithProviders(
+      <EventFactStrip
+        event={
+          {
+            ...event,
+            status: 'active',
+            start_date: '2027-06-18T22:00:00Z',
+            timezone: 'Europe/Madrid',
+            date_status: 'projected',
+          } as unknown as EventWithRelations
+        }
+        showEventTz={true}
+        setShowEventTz={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Time to be announced')).toBeInTheDocument();
+    expect(screen.queryByText(/\d{1,2}:\d{2}/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Show my time/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('Cruise: Getting there shows the port, not the ship', () => {
