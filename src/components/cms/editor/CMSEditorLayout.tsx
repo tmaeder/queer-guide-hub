@@ -117,12 +117,13 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
       </div>
     );
   }
+  const organisationId = resolved.data?.organisationId ?? null;
   return (
     <CMSEditorBody
       {...props}
-      key={`${legacy ? 'organizations' : props.contentType}:${resolved.data ?? props.itemId ?? 'new'}:${legacy ? (props.itemId ?? 'new') : ''}`}
+      key={`${legacy ? 'organizations' : props.contentType}:${organisationId ?? props.itemId ?? 'new'}:${legacy ? (props.itemId ?? 'new') : ''}`}
       contentType={legacy ? 'organizations' : editorContentType}
-      itemId={legacy ? (resolved.data ?? null) : props.itemId}
+      itemId={legacy ? organisationId : props.itemId}
       legacyLocationId={legacy ? (props.itemId ?? undefined) : undefined}
       initialValues={
         legacy && !props.itemId
@@ -141,9 +142,11 @@ export function CMSEditorLayout(props: CMSEditorLayoutProps) {
                 },
               ],
             }
-          : !props.itemId && collection?.editorContentType
-            ? { ...collection.defaults, ...props.initialValues }
-            : props.initialValues
+          : resolved.data?.draft
+            ? resolved.data.draft
+            : !props.itemId && collection?.editorContentType
+              ? { ...collection.defaults, ...props.initialValues }
+              : props.initialValues
       }
     />
   );
@@ -652,10 +655,14 @@ function CMSEditorBody({
               onJumpToGroup={setActiveGroup}
               ensureSaved={ensureSaved}
               onWorkflowChange={refresh}
+              dirty={state.isDirty}
               qualitySource={state.data}
               onApplyField={setField}
               onJumpToField={handleJumpToField}
-              autoRunQuality={inQueue}
+              autoRunQuality={
+                inQueue ||
+                new URLSearchParams(window.location.search).get('queue') === 'cms-quality'
+              }
             />
             {config && state.itemId && (
               <div className="p-4 pt-0">

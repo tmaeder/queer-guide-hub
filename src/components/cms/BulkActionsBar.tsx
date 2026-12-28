@@ -16,7 +16,7 @@
  * a button that appears to work is worse than one that is absent.
  */
 
-import { useState, useCallback } from 'react';
+import { lazy, Suspense, useState, useCallback } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import {
   CheckCheck,
@@ -25,6 +25,7 @@ import {
   EyeOff,
   Languages,
   ChevronDown,
+  Merge,
   X,
 } from '@/components/icons';
 import { upsertCMSContentMetadata, insertContentActions } from '@/hooks/useCMSContentMetadata';
@@ -43,6 +44,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+
+const MergeEventsDialog = lazy(() =>
+  import('@/components/admin/events/MergeEventsDialog').then((m) => ({
+    default: m.MergeEventsDialog,
+  })),
+);
+/** Mirrors the limit in admin_event_merge_preview: one event kept, five merged. */
+const MAX_MERGE = 6;
 
 export interface BulkSelection {
   contentType: string;
@@ -80,6 +89,8 @@ export function BulkActionsBar({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
+  // The ids are kept from the moment of opening: the list clears its selection on reload.
+  const [mergeIds, setMergeIds] = useState<string[] | null>(null);
   const bulkColumnEdit = useBulkColumnEdit();
 
   const updateState = useCallback(
@@ -230,6 +241,10 @@ export function BulkActionsBar({
 
   if (selections.length === 0) return null;
 
+  const canMerge =
+    selections.length > 1 &&
+    archivedView !== 'archived' &&
+    selections.every((s) => s.contentType === 'events');
   const nonDefaultLocales = SUPPORTED_LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
   return (
@@ -332,6 +347,23 @@ export function BulkActionsBar({
           Restore
         </Button>
       )}
+      {canMerge && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy || selections.length > MAX_MERGE}
+          title={
+            selections.length > MAX_MERGE
+              ? `Select at most ${MAX_MERGE} events to merge`
+              : undefined
+          }
+          onClick={() => setMergeIds(selections.map((s) => s.id))}
+          className="normal-case font-semibold"
+        >
+          <Merge size={14} className="mr-1" />
+          Merge selected events
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline" disabled={busy} className="normal-case font-semibold">
@@ -366,6 +398,18 @@ export function BulkActionsBar({
             </button>
           </AlertDescription>
         </Alert>
+      )}
+      {mergeIds && (
+        <Suspense fallback={null}>
+          <MergeEventsDialog
+            eventIds={mergeIds}
+            onClose={() => setMergeIds(null)}
+            onChanged={() => {
+              onComplete?.();
+              onClear();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

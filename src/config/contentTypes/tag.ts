@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { Tag } from '@/components/icons';
 import { TagAliasesSection } from '@/components/admin/TagAliasesSection';
+import { TagEditorialSourcesSection } from '@/components/admin/TagEditorialSourcesSection';
 import { TagLegalSourcesSection } from '@/components/admin/TagLegalSourcesSection';
 import { TagMedicalCodesSection } from '@/components/admin/TagMedicalCodesSection';
 import { TagPhotoEditor } from '@/components/admin/TagPhotoEditor';
@@ -160,6 +161,15 @@ export const unifiedTagsContentType: ContentTypeConfig = {
       group: 'media',
       description: 'The photo shown on the glossary page. Needs alt text, a licence and a credit.',
       render: (contentId: string) => createElement(TagPhotoEditor, { tagId: contentId }),
+    },
+    {
+      id: 'editorial-sources',
+      label: 'Editorial and medical sources',
+      group: 'external',
+      description:
+        'What the entry is based on. Each source names the sentences it supports and is checked by a person.',
+      render: (contentId: string) =>
+        createElement(TagEditorialSourcesSection, { tagId: contentId }),
     },
     {
       id: 'legal-sources',

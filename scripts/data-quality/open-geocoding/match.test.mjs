@@ -49,3 +49,10 @@ test('Safety gates and archived/duplicate records are blocked before matching',(
   assert.equal(selectAddressPoint({...row,...change},[point]).outcome,'blocked_by_policy')
  }
 })
+test('A city midpoint is a stand-in: the verified address point replaces it (Freedom Fest, Miami)',()=>{
+ const event={name:'Freedom Fest 2027',address:'1444 SW 8th Street, Miami, FL 33135, USA',postal_code:null,country_code:'US',
+  city_aliases:['Miami'],city_latitude:25.7617,city_longitude:-80.1918,latitude:25.7617,longitude:-80.1918}
+ const house={id:'house',country:'US',street:'SW 8TH ST',number:'1444',postcode:'33135',locality:'Miami',latitude:25.7655,longitude:-80.2181}
+ assert.equal(selectAddressPoint(event,[house]).outcome,'existing_coordinate_conflict')
+ assert.deepEqual(selectAddressPoint({...event,city_centroid:true},[house]).patch,{latitude:25.7655,longitude:-80.2181,postal_code:'33135'})
+})

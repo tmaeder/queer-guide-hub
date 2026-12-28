@@ -1852,6 +1852,8 @@
     "detail": {
       "timePending": "時刻は後日発表",
       "timeUnknown": "開始時刻は不明",
+      "accessibility": "バリアフリー情報",
+      "venueAccessibility": "会場のバリアフリー情報",
       "embarkation": "乗船",
       "ship": "船",
       "eyebrow": "[JA] Event",

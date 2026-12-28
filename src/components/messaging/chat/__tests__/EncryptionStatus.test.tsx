@@ -77,6 +77,9 @@ describe('EncryptionStatus', () => {
     render(<EncryptionStatus {...props} />);
     try {
       expect(await screen.findByRole('status')).toHaveTextContent(/security code changed/);
+      // The banner can be in the DOM before React has run the effect that starts
+      // its timer; advancing the clock then skips a timer that is not set yet.
+      await act(async () => {});
       act(() => vi.advanceTimersByTime(6100));
     } finally {
       vi.useRealTimers();
