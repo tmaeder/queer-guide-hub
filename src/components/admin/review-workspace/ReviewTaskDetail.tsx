@@ -20,6 +20,8 @@ import {
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { VenueClosureOnlyReview } from './VenueClosureOnlyReview';
+import { CityLinkReceiptRetry } from './CityLinkReceiptRetry';
 import {
   cruiseSubmissionId,
   isCruiseSubmissionReview,
@@ -552,6 +554,8 @@ export function ReviewTaskDetail({
           </fieldset>
         )}
         <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
+        <VenueClosureOnlyReview item={item} onEditingChange={onEditingChange} />
+        <CityLinkReceiptRetry item={item} />
         {personalityPublication ? (
           publicationRecord ? (
             <PublicationReview
