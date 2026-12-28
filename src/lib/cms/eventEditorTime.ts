@@ -3,7 +3,7 @@
  * UTC storage is preserved until the editor actually enters a new date/time.
  */
 import { isValidTimezone } from '@/utils/timezone';
-import { isDateOnlyEvent } from '@/lib/event-time';
+import { eventBoundIsDateOnly } from '@/lib/event-time';
 
 export type EventDateFieldName = 'start_date' | 'end_date';
 export type EventDatePrecision = 'day' | 'minute';
@@ -76,18 +76,17 @@ export function editorEventPrecision(
   value: unknown,
   values: Record<string, unknown>,
 ): EventDatePrecision {
-  const provenance = object(values.field_provenance);
-  const precision = object(provenance[name]).precision;
-  if (precision === 'day') return 'day';
-  if (precision === 'minute' || precision === 'datetime') return 'minute';
-  if (typeof value === 'string' && DAY.test(value)) return 'day';
-  const startPrecision = object(provenance.start_date).precision;
-  if (name === 'end_date' && (startPrecision === 'minute' || startPrecision === 'datetime')) {
-    return 'minute';
-  }
-  const start = typeof values.start_date === 'string' ? values.start_date : '';
-  const end = typeof values.end_date === 'string' ? values.end_date : null;
-  return start && isDateOnlyEvent(start, end) ? 'day' : 'minute';
+  return eventBoundIsDateOnly(
+    {
+      start_date: typeof values.start_date === 'string' ? values.start_date : null,
+      end_date: typeof values.end_date === 'string' ? values.end_date : null,
+      field_provenance: values.field_provenance,
+      [name]: typeof value === 'string' ? value : null,
+    },
+    name,
+  )
+    ? 'day'
+    : 'minute';
 }
 
 /** User-confirmed editor changes must not masquerade as crawler evidence.

@@ -21,7 +21,12 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
 import { descriptionSummary } from '@/lib/descriptionText';
-import { eventMeetDates, hasPendingEventTime, isDateProjected } from '@/lib/event-time';
+import {
+  eventBoundMachineDate,
+  eventBoundSourcePrecision,
+  eventMeetDates,
+  isDateProjected,
+} from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
@@ -175,12 +180,8 @@ export default function EventDetail() {
             '@context': 'https://schema.org',
             '@type': 'Event',
             name: event.title,
-            startDate: hasPendingEventTime(event)
-              ? event.start_date.slice(0, 10)
-              : event.start_date,
-            endDate: hasPendingEventTime(event)
-              ? event.end_date?.slice(0, 10)
-              : (event.end_date ?? undefined),
+            startDate: eventBoundMachineDate(event, 'start_date'),
+            endDate: eventBoundMachineDate(event, 'end_date'),
             eventStatus: 'https://schema.org/EventScheduled',
             location: event.venues
               ? {
@@ -683,8 +684,8 @@ export default function EventDetail() {
                   end_date: event.end_date,
                   timezone: event.timezone,
                   date_status: event.date_status,
-                  start_date_precision: hasPendingEventTime(event) ? 'day' : undefined,
-                  start_time_status: hasPendingEventTime(event) ? 'pending' : undefined,
+                  start_date_precision: eventBoundSourcePrecision(event, 'start_date'),
+                  end_date_precision: eventBoundSourcePrecision(event, 'end_date'),
                 }}
               />
             </ErrorBoundary>

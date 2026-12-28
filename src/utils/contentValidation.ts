@@ -4,6 +4,7 @@
  */
 
 import { normalizeAndValidateUrl } from './url';
+import { eventBoundCalendarDay, eventBoundIsDateOnly } from '@/lib/event-time';
 
 export interface ValidationError {
   field: string;
@@ -272,7 +273,20 @@ export function validateEvent(data: Record<string, unknown>): ValidationResult {
   if (!unresolvedEventTime && data.start_date && data.end_date) {
     const start = new Date(data.start_date as string);
     const end = new Date(data.end_date as string);
-    if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end < start) {
+    const bounds = {
+      start_date: data.start_date as string,
+      end_date: data.end_date as string,
+      timezone: typeof data.timezone === 'string' ? data.timezone : null,
+      field_provenance: data.field_provenance,
+    };
+    // Compare calendar days if either bound has date-only precision; midnight
+    // UTC sentinels are not real end instants in the venue's timezone.
+    const calendarOnly =
+      eventBoundIsDateOnly(bounds, 'start_date') || eventBoundIsDateOnly(bounds, 'end_date');
+    const reversed = calendarOnly
+      ? eventBoundCalendarDay(bounds, 'end_date') < eventBoundCalendarDay(bounds, 'start_date')
+      : end < start;
+    if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && reversed) {
       errors.push({
         field: 'end_date',
         message: 'End date must be after start date',
