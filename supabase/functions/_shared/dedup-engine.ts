@@ -34,6 +34,7 @@ export interface RawCandidate {
   country?: string | null            // candidate's country (for the country guard)
   bookIdentity?: BookIdentity | null
   category?: string | null           // venue candidate's category (cruising cap)
+  productVerdict?: string | null     // marketplace: 'same' | 'distinct' | 'unknown'
 }
 
 export type SignalFamily = 'exact' | 'strong' | 'fuzzy' | 'semantic'
@@ -132,6 +133,33 @@ function bookEditionGuard(): ConflictGuard {
       && !!ctx.itemBookIdentity && !!best.bookIdentity
       && conflictingBookEditions(ctx.itemBookIdentity, best.bookIdentity),
   }
+}
+
+/** Shops name products by pattern ("... Jockstrap Navy" / "... Army"), so a
+ * similar title inside one shop is no identity. The database decides whether two
+ * products are the same (marketplace_match_verdicts); 'distinct' never matches,
+ * on a title or on an embedding. */
+function productIdentityGuard(): ConflictGuard {
+  return {
+    reason: 'other_product_of_same_shop',
+    veto: (best) => best.productVerdict === 'distinct',
+  }
+}
+
+/** Attach the database's verdicts. One product page is one product even when the
+ * shop re-issued its id, so 'same' counts as the exact page match it is. */
+export function applyProductVerdicts(
+  raws: RawCandidate[],
+  verdicts: ReadonlyMap<string, string>,
+): RawCandidate[] {
+  const out = raws.map(r => ({ ...r, productVerdict: verdicts.get(r.entity_id) ?? 'unknown' }))
+  const same = new Set(out.filter(r => r.productVerdict === 'same').map(r => r.entity_id))
+  for (const id of same) {
+    if (out.some(r => r.entity_id === id && (r.match_type === 'external_url' || r.match_type === 'source_entity_id'))) continue
+    out.push({ entity_id: id, match_type: 'external_url', score: 0.97, productVerdict: 'same',
+      bookIdentity: raws.find(r => r.entity_id === id)?.bookIdentity })
+  }
+  return out
 }
 
 function norm(v: string | null | undefined): string {
@@ -363,7 +391,7 @@ export const DEDUP_REGISTRY: Record<EntityType, TypeConfig> = {
     idField: 'listing_id',
     semantic: { enabled: true, minCosine: 0.90, confirmWeight: 0.05, standaloneReviewCosine: 0.95 },
     thresholds: { autoMerge: 0.92, review: 0.80 },
-    guards: [bookEditionGuard()],
+    guards: [productIdentityGuard(), bookEditionGuard()],
   },
   personality: {
     entityType: 'personality',
