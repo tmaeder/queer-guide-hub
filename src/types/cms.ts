@@ -69,6 +69,8 @@ export interface FieldConfig {
   label: string;
   /** Field type */
   type: FieldType;
+  /** Event-only datetime: show/edit venue wall time and explicit date precision. */
+  eventDateTime?: boolean;
   /** Required for form submission */
   required?: boolean;
   /** UI group/section */

@@ -59,6 +59,7 @@ export const eventFields: FieldConfig[] = [
     name: 'start_date',
     label: 'Start Date',
     type: 'datetime',
+    eventDateTime: true,
     required: true,
     group: 'basic',
     sortable: true,
@@ -70,6 +71,7 @@ export const eventFields: FieldConfig[] = [
     name: 'end_date',
     label: 'End Date',
     type: 'datetime',
+    eventDateTime: true,
     group: 'basic',
     listColumn: true,
   },
@@ -92,7 +94,7 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     placeholder: 'e.g. Australia/Melbourne',
     helpText:
-      'The city’s time zone name. Start and end times are shown to readers in this local time.',
+      'The city’s time zone name. Start and end dates and times use this zone in the editor and for readers.',
   },
   {
     name: 'status',
