@@ -1,6 +1,11 @@
+import {
+  hookWithCurrentLegalYear,
+  type CountryRights,
+} from '../../supabase/functions/_shared/rights/hook-year.ts';
+
 type JsonMap = Record<string, unknown>;
 
-export interface CountryEditorialInput {
+export interface CountryEditorialInput extends CountryRights {
   name: string;
   name_i18n?: unknown;
   description: string | null;
@@ -47,7 +52,7 @@ export function publishedCountryEditorial(
   return {
     name,
     published,
-    hook: published ? country.editorial_hook?.trim() || null : null,
+    hook: published ? hookWithCurrentLegalYear(country.editorial_hook, country) : null,
     description: published
       ? localizedCountryField(country.description, country.description_i18n, locale)
       : null,

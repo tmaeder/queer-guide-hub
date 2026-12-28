@@ -14,6 +14,7 @@ import { withCircuitBreaker, CircuitOpenError } from '../_shared/circuit-breaker
 import { llmChatCompletion } from '../_shared/llm-client.ts'
 import { computeConfidence, type ConfidenceFactor } from '../_shared/confidence-scoring.ts'
 import { isSafetySensitiveCountry, AUTO_PUBLISH_CONFIDENCE, type CriminalizationLike } from '../_shared/editorial-confidence.ts'
+import { hookWithCurrentLegalYear, type CountryRights } from '../_shared/rights/hook-year.ts'
 
 const STEP = 'editorial'
 const BREAKER = 'llm.editorial'
@@ -31,6 +32,7 @@ Produce two things for the given country:
 Rules (hard):
 - Banned words: discover, explore, unlock, curated, journey, amazing, tailored, personalized, vibrant, charming, hidden gem, must-see.
 - No metaphors, no marketing fluff, no second person ("you / your").
+- State a year for a law only if the legal context gives it, and only that year.
 - Never overstate safety. If the legal context says criminalized, say so plainly.
 
 Output JSON only: {"hook":"...","long":"..."} — no prose, no markdown.`
@@ -46,6 +48,7 @@ interface Candidate {
   region_name: string | null
   crim: CriminalizationLike | null
   same_sex_unions: string | null
+  rights: CountryRights
   has_description: boolean
   has_hook: boolean
   enrichment_status: Record<string, unknown>
@@ -70,9 +73,40 @@ function legalContext(c: Candidate): string {
     : crim.legal === true ? 'same-sex activity legal' : 'legal status unknown'
   let unions = 'n/a'
   if (c.same_sex_unions) {
-    try { unions = (JSON.parse(c.same_sex_unions).summary as string) || c.same_sex_unions } catch { unions = c.same_sex_unions }
+    try {
+      const u = JSON.parse(c.same_sex_unions)
+      unions = (u.summary as string) || c.same_sex_unions
+      if (u.marriage === 'Yes' && u.marriage_since) unions += `, marriage in force nationwide since ${u.marriage_since}`
+      if (u.civil_union === 'Yes' && u.civil_union_since) unions += `, civil unions since ${u.civil_union_since}`
+    } catch { unions = c.same_sex_unions }
   }
   return `equality_score=${c.equality_score ?? 'n/a'}; ${legal}; same-sex unions: ${unions}`
+}
+
+/** Published hooks follow the rights data: an ILGA update or a wrong year corrects them. */
+async function correctPublishedHooks(supabase: ReturnType<typeof getServiceClient>, dryRun: boolean, ids: string[] | null) {
+  let q = supabase
+    .from('countries')
+    .select('id, name, editorial_hook, lgbti_criminalization, lgbti_same_sex_unions')
+    .is('duplicate_of_id', null)
+    .not('editorial_hook', 'is', null)
+  if (ids?.length) q = q.in('id', ids)
+  const { data, error } = await q
+  if (error) return { corrected: [], errors: [error.message] }
+  const corrected: Array<{ name: string; from: string; to: string | null }> = []
+  const errors: string[] = []
+  for (const row of data ?? []) {
+    const from = row.editorial_hook as string
+    const to = hookWithCurrentLegalYear(from, row)
+    if (to === from.trim()) continue
+    if (!dryRun) {
+      const { error: upErr } = await supabase.from('countries')
+        .update({ editorial_hook: to }).eq('id', row.id).eq('editorial_hook', from)
+      if (upErr) { errors.push(`${row.name}: ${upErr.message}`); continue }
+    }
+    corrected.push({ name: row.name as string, from, to })
+  }
+  return { corrected, errors }
 }
 
 Deno.serve(async (req: Request) => {
@@ -86,6 +120,9 @@ Deno.serve(async (req: Request) => {
   const batchSize = Math.min(MAX_BATCH, Math.max(1, Number(body.batch_size ?? DEFAULT_BATCH)))
   const dryRun = body.dry_run === true
   const countryIds: string[] | null = Array.isArray(body.country_ids) ? body.country_ids : null
+
+  const hooks = await correctPublishedHooks(supabase, dryRun, countryIds)
+  if (hooks.errors.length) return errorResponse(`hook check: ${hooks.errors.join('; ')}`, 500, req)
 
   // Candidates: countries missing the editorial hook, never already published/queued.
   // Best-grounded first (richer countries auto-publish; sparse ones fall to review).
@@ -107,7 +144,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: rows, error } = await q
   if (error) return errorResponse(`load: ${error.message}`, 500, req)
-  if (!rows?.length) return jsonResponse({ success: true, generated: 0, message: 'nothing to enrich' }, 200, req)
+  if (!rows?.length) return jsonResponse({ success: true, generated: 0, hooks, message: 'nothing to enrich' }, 200, req)
 
   // Drop countries already published/under-review in enrichment_status, or with an
   // open draft, so we never double-queue.
@@ -135,12 +172,13 @@ Deno.serve(async (req: Request) => {
       region_name: ((r.regions as { name?: string } | null)?.name) ?? null,
       crim: (r.lgbti_criminalization as CriminalizationLike) ?? null,
       same_sex_unions: (r.lgbti_same_sex_unions as string) ?? null,
+      rights: r as CountryRights,
       has_description: typeof r.description === 'string' && (r.description as string).trim().length > 0,
       has_hook: typeof r.editorial_hook === 'string' && (r.editorial_hook as string).trim().length > 0,
       enrichment_status: (r.enrichment_status as Record<string, unknown>) ?? {},
     }))
 
-  if (candidates.length === 0) return jsonResponse({ success: true, generated: 0, message: 'all candidates already handled' }, 200, req)
+  if (candidates.length === 0) return jsonResponse({ success: true, generated: 0, hooks, message: 'all candidates already handled' }, 200, req)
 
   let published = 0, queued = 0, failed = 0, circuitOpen = false
   const results: Array<Record<string, unknown>> = []
@@ -183,6 +221,14 @@ Deno.serve(async (req: Request) => {
       results.push({ id: c.id, name: c.name, status: 'empty_output' })
       continue
     }
+
+    const checkedHook = hookWithCurrentLegalYear(hook, c.rights)
+    if (!checkedHook) {
+      failed++
+      results.push({ id: c.id, name: c.name, status: 'legal_year_unconfirmed' })
+      continue
+    }
+    hook = checkedHook
 
     // Confidence: grounding richness + output validity + legal context presence.
     const sc = sentenceCount(long)
@@ -245,5 +291,5 @@ Deno.serve(async (req: Request) => {
     })
   }
 
-  return jsonResponse({ success: true, published, queued, failed, circuit_open: circuitOpen, dry_run: dryRun, candidates: candidates.length, results }, 200, req)
+  return jsonResponse({ success: true, published, queued, failed, circuit_open: circuitOpen, dry_run: dryRun, candidates: candidates.length, hooks, results }, 200, req)
 })
