@@ -17,7 +17,7 @@ const guardStart = guardFile.indexOf(
 );
 const guard = guardFile.slice(guardStart, guardFile.indexOf('$$;', guardStart) + 3);
 
-const MIGRATION = '99991798486301_berlin_the_jaxx_google_comparison';
+const MIGRATION = '99991798489131_berlin_the_jaxx_google_comparison';
 const sql = readFileSync(
   resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
   'utf8',
