@@ -8,7 +8,7 @@
 
 do $hours$
 begin
-  perform set_config('app.actor', 'migration:99991798491808_together_krefeld_hours', true);
+  perform set_config('app.actor', 'migration:99991798495298_together_krefeld_hours', true);
   update public.venues
      set hours = jsonb_build_object(
            'source', 'website',
