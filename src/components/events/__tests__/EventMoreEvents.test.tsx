@@ -57,6 +57,26 @@ describe('EventMoreEvents', () => {
     },
   );
 
+  it.each([true, false])(
+    'renders the recorded date-only day in the related rail (compact %s)',
+    async (compact) => {
+      rows.current = [
+        {
+          id: 'live',
+          start_date: '2027-07-30T00:00:00Z',
+          end_date: '2027-08-01T00:00:00Z',
+          timezone: 'America/New_York',
+          date_status: 'confirmed',
+          duplicate_of_id: null,
+        },
+      ];
+      renderWithProviders(<EventMoreEvents eventId="bears-1" city="Lehighton" compact={compact} />);
+      expect(await screen.findByText('Winter Party Festival')).toBeInTheDocument();
+      expect(await screen.findByText(/Fri.*(?:Jul.*30|30.*Jul)/)).toBeInTheDocument();
+      expect(screen.queryByText(/Thu.*(?:Jul.*29|29.*Jul)/)).not.toBeInTheDocument();
+    },
+  );
+
   it('renders nothing when only merged events were found', async () => {
     rows.current = rows.current.slice(0, 1);
     renderWithProviders(<EventMoreEvents eventId="freedom-fest" city="Miami" />);
