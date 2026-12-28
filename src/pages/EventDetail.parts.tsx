@@ -4,6 +4,7 @@ import {
 } from '../../supabase/functions/_shared/event-occurrence-timing';
 import { untypedFrom } from '@/integrations/supabase/untyped';
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { DescriptionText } from '@/components/content/DescriptionText';
 import { isCityCentroid } from '@/lib/eventCoordinates';
 import { scheduleSentence, type EventSchedule } from '@/lib/eventScheduleSentence';
 import { formatPhoneHref } from '@/lib/formatPhone';
@@ -1087,10 +1088,14 @@ export function EventAbout({
   event: EventWithRelations;
   onContentUpdated?: () => void;
 }) {
+  const { t } = useTranslation();
   // Display only. `<Editable value>` keeps the base column so an admin edits
   // the English source of record rather than overwriting it with a translation.
   const hasAccessibility =
     (event.accessibility_attributes?.length ?? 0) > 0 || Boolean(event.accessibility_notes);
+  const accessibilityFromVenue =
+    (event.field_provenance as { accessibility_attributes?: { source?: string } } | null)
+      ?.accessibility_attributes?.source === 'venue';
   if (!hasEventAboutContent(event)) return null;
 
   return (
@@ -1114,12 +1119,13 @@ export function EventAbout({
                 fieldOverride={{ type: 'textarea' }}
                 as="div"
               >
-                <p
-                  className="max-w-[68ch] whitespace-pre-wrap text-body-lg text-foreground/90"
-                  style={{ lineHeight: 1.7 }}
+                {/* The CMS stores HTML; plain text keeps its glossary links. */}
+                <DescriptionText
+                  text={displayDescription}
+                  className="max-w-[68ch] text-body-lg leading-[1.7] text-foreground/90"
                 >
-                  <GlossaryLinkedText text={displayDescription} />
-                </p>
+                  {(text) => <GlossaryLinkedText text={text} />}
+                </DescriptionText>
               </Editable>
             )}
           </MachineTranslatedText>
@@ -1139,8 +1145,11 @@ export function EventAbout({
 
       {hasAccessibility && (
         <section>
+          {/* Facts about the building come from the venue, not from the organiser. */}
           <Eyebrow as="div" className="mb-2">
-            Accessibility
+            {accessibilityFromVenue
+              ? t('events.detail.venueAccessibility', 'Accessibility of the venue')
+              : t('events.detail.accessibility', 'Accessibility')}
           </Eyebrow>
           <AmenityDisplay
             accessibility={event.accessibility_attributes}

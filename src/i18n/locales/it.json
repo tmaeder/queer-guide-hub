@@ -1852,6 +1852,8 @@
     "detail": {
       "timePending": "Orario da definire",
       "timeUnknown": "Orario di inizio sconosciuto",
+      "accessibility": "Accessibilità",
+      "venueAccessibility": "Accessibilità del luogo",
       "embarkation": "Imbarco",
       "ship": "Nave",
       "eyebrow": "[IT] Event",

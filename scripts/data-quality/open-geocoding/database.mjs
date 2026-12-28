@@ -47,7 +47,9 @@ export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000
       and (coalesce(j.last_error,'') not like (${literal(`overture-addresses:${release}:`)}
         ||public.entity_location_fingerprint(t.payload)||':'||${evidenceFingerprint.replaceAll('to_jsonb(t)','t.payload')}||':%')
         -- held only because the midpoint counted as an existing position
-        or (${cityCentroid(table,'t.payload')} and j.last_error like '%:existing_coordinate_conflict'))
+        or (${cityCentroid(table,'t.payload')} and j.last_error like '%:existing_coordinate_conflict')
+        -- held before two more sources were accepted; new runs write license_not_accepted
+        or j.last_error like '%:license_review_required')
       order by j.entity_id limit ${limit};`
 }
 
