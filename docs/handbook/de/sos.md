@@ -1,7 +1,5 @@
 # SOS
 
-> Entwurf. Noch nicht fachlich freigegeben.
-
 Mit SOS alarmiert ein Mitglied die eigenen Freund*innen auf Queer Guide und teilt dabei, wenn möglich, den Standort. Diese Seite erklärt, was du als Admin darüber wissen musst. Die Anleitung für Mitglieder steht in der App unter `/sos`.
 
 ## Das Wichtigste

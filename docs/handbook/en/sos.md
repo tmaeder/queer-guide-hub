@@ -1,7 +1,5 @@
 # SOS
 
-> Draft. Not yet approved.
-
 With SOS, a member alerts their friends on Queer Guide and, where possible, shares their location. This page explains what you need to know about it as an admin. The guide for members is in the app at `/sos`.
 
 ## The essentials
