@@ -109,11 +109,11 @@ describe('admin landing review workspace', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Review queue', level: 1 })).toBeInTheDocument();
     expect(state.filters).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'human' }));
-    expect(screen.getByRole('button', { name: 'Needs you (6)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Needs review (6)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Automation' })).toBeInTheDocument();
     // Raw scopes, research segments and grouping are off the main bar.
     expect(screen.queryByRole('combobox', { name: 'Source task scope' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: 'Group review queue' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Group by' })).toHaveValue('record');
     expect(screen.queryByRole('button', { name: /^Ready/ })).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Search review queue' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Review type' })).toBeInTheDocument();
