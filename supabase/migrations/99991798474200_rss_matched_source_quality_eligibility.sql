@@ -56,15 +56,17 @@ grant execute on function public.news_quality_enhance_candidates(uuid,integer) t
 -- source/policy predicates, lease, exact review state and subsequent recheck.
 do $patch$
 declare
- d text; f regprocedure;
+ d text; code text; f regprocedure;
  a constant text:='and s.dedup_status is distinct from ''duplicate''';
  b constant text:='and (s.dedup_status is distinct from ''duplicate'' or api_private.rss_matched_source_quality_eligible(s))';
 begin
  foreach f in array array['api_private.review_news_source_recovery_eligible(public.ingestion_staging)'::regprocedure,
   'api_private.enqueue_review_news_source_recovery(integer,boolean)'::regprocedure] loop
   d:=pg_get_functiondef(f);
-  if position(b in d)>0 then continue; end if;
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then
+  code:=regexp_replace(pg_get_functiondef(f), '--[^' || chr(10) || ']*', '', 'g');
+  if position(b in code)>0 then continue; end if;
+  if (length(code)-length(replace(code,a,'')))/length(a)<>1
+   or (length(d)-length(replace(d,a,'')))/length(a)<>1 then
    raise exception 'RSS source recovery eligibility anchor changed: %',f;
   end if;
   execute replace(d,a,b);
@@ -77,7 +79,7 @@ $patch$;
 -- writer; normal non-RSS/non-exact processing remains byte-for-byte unchanged.
 do $guard$
 declare
- d text:=pg_get_functiondef('public.apply_enrichment(uuid,uuid,text,jsonb,text,text,text,integer,jsonb)'::regprocedure);
+ d text; code text;
  a constant text:='  SELECT enriched_data INTO v_before FROM ingestion_staging WHERE id = p_staging_id FOR UPDATE;';
  b constant text:=$replacement$  SELECT enriched_data INTO v_before FROM ingestion_staging WHERE id = p_staging_id FOR UPDATE;
   IF p_actor IN ('pipeline-enrich-news','pipeline-quality-enhance') AND EXISTS (
@@ -89,8 +91,11 @@ declare
     RAISE EXCEPTION 'RSS matched source review or identity changed' USING ERRCODE='40001';
   END IF;$replacement$;
 begin
- if position(b in d)>0 then return; end if;
- if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'RSS matched source enrichment writer anchor changed'; end if;
+ d:=pg_get_functiondef('public.apply_enrichment(uuid,uuid,text,jsonb,text,text,text,integer,jsonb)'::regprocedure);
+ code:=regexp_replace(pg_get_functiondef('public.apply_enrichment(uuid,uuid,text,jsonb,text,text,text,integer,jsonb)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+ if position(b in code)>0 then return; end if;
+ if (length(code)-length(replace(code,a,'')))/length(a)<>1
+  or (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'RSS matched source enrichment writer anchor changed'; end if;
  execute replace(d,a,b);
 end;
 $guard$;
