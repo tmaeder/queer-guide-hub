@@ -8,6 +8,10 @@ import { Activity, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Check,
+  SlidersHorizontal,
+  MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   ChevronLeft,
   ChevronRight,
   Inbox,
@@ -18,6 +22,7 @@ import {
 import { toast } from 'sonner';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AdminTableSkeleton } from '@/components/admin/primitives/AdminLoading';
@@ -42,6 +47,7 @@ import {
   MERGE_REVIEW_SOURCES,
   TAG_REVIEW_SOURCES,
   reviewGroupKey,
+  cityReviewReason,
   canApplySuggestionToGroup,
   hasSpecialReview,
   isBulkSafe,
@@ -125,6 +131,8 @@ export default function AdminReviewQueue() {
 function StandardReviewQueue() {
   const [params, setParams] = useSearchParams();
   const mobile = useIsMobile();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const search = params.get('q') ?? '';
   const debouncedSearch = useDebounce(search, 300);
@@ -449,6 +457,8 @@ function StandardReviewQueue() {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
       if (
+        toolsOpen ||
+        filtersOpen ||
         event.repeat ||
         view !== 'review' ||
         target.closest('input,textarea,select,[contenteditable="true"],[role="dialog"]') ||
@@ -470,7 +480,7 @@ function StandardReviewQueue() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [view, navigateItem, selected, undo, press, busy]);
+  }, [view, navigateItem, selected, undo, press, busy, toolsOpen, filtersOpen]);
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 50));
   const total = query.data?.total ?? 0;
   const firstVisible = items.length ? Math.min((filters.page - 1) * 50 + 1, total) : 0;
@@ -480,6 +490,49 @@ function StandardReviewQueue() {
     if (view === 'review' && query.data && filters.page > pages)
       changeParams({ page: String(pages), selected: null }, false);
   }, [query.data, filters.page, pages, changeParams, view]);
+  const detailOpen = mobile && view === 'review' && !!selected;
+  const focus = !mobile && params.get('focus') === '1' && !!selected;
+  const humanTotal = summary?.human_total ?? query.data?.total;
+  const filterCount = [
+    queue || family,
+    filters.content,
+    filters.issue,
+    filters.scope !== 'human',
+    filters.sort !== 'priority',
+    group !== 'record',
+  ].filter(Boolean).length;
+  const resetFilters = () =>
+    changeParams({
+      scope: null,
+      queue: null,
+      family: null,
+      issue: null,
+      content: null,
+      group: null,
+      sort: null,
+      q: null,
+    });
+  const tools = [
+    ['quality', 'Quality'],
+    ['automation', 'Automation'],
+    ['places', 'Link events to venues'],
+  ] as const;
+  const goToView = (next: string | null) => {
+    setToolsOpen(false);
+    setFiltersOpen(false);
+    changeParams(
+      {
+        view: next,
+        ...(legacyQuality ? { queue: null } : {}),
+        ...(next === 'places' || (view === 'places' && next)
+          ? { group: 'venue' }
+          : !next && grouping === 'venue'
+            ? { group: null }
+            : {}),
+      },
+      false,
+    );
+  };
   const groupControl = (
     <label className="space-y-1 text-xs text-muted-foreground">
       Group by
@@ -490,7 +543,7 @@ function StandardReviewQueue() {
         value={view === 'places' ? 'venue' : group}
         onChange={(e) =>
           e.target.value === 'venue'
-            ? changeParams({ view: 'places', group: 'venue' }, false)
+            ? goToView('places')
             : changeParams({
                 view: null,
                 group: e.target.value,
@@ -506,8 +559,6 @@ function StandardReviewQueue() {
       </select>
     </label>
   );
-  const detailOpen = mobile && view === 'review' && !!selected;
-  const humanTotal = summary?.human_total;
   const stageCountKey =
     filters.scope === 'human'
       ? 'needs_you'
@@ -520,47 +571,242 @@ function StandardReviewQueue() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-background md:overflow-hidden">
       <header
-        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-2 md:px-6`}
+        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-2`}
       >
-        {/* eslint-disable-next-line queerguide/admin-ui-primitives -- compact title inside the full-height review workspace */}
-        <h1 className="sr-only font-sans text-title font-bold tracking-tight md:not-sr-only">
-          Review queue
-        </h1>
-        <nav aria-label="Review views" className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {(
-            [
-              ['review', 'Needs review'],
-              ['quality', 'Quality'],
-              ['automation', 'Automation'],
-            ] as const
-          ).map(([key, label]) => (
+        {/* eslint-disable-next-line queerguide/admin-ui-primitives -- The shell shows the route title. Retain the workspace heading for screen readers. */}
+        <h1 className="sr-only">Review queue</h1>
+        {view === 'review' ? (
+          <>
+            {focus ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => changeParams({ focus: null }, false)}
+                >
+                  <PanelLeftOpen size={16} />
+                  Show list
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Previous case"
+                  disabled={busy || !selectedRow || items.indexOf(selectedRow) < 1}
+                  onClick={() => navigateItem(-1)}
+                >
+                  <ChevronLeft size={18} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Next case"
+                  disabled={busy || (selectedRow === items.at(-1) && filters.page >= pages)}
+                  onClick={() => navigateItem(1)}
+                >
+                  <ChevronRight size={18} />
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className="relative min-w-0 flex-1 md:max-w-sm">
+                  <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    aria-label="Search review queue"
+                    disabled={busy}
+                    placeholder="Search cases"
+                    className="h-10 bg-card pl-10 text-foreground shadow-none placeholder:text-muted-foreground"
+                    value={search}
+                    onChange={(e) => changeParams({ q: e.target.value || null })}
+                  />
+                </div>
+
+                <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={filterCount ? 'default' : 'outline'}
+                      disabled={busy}
+                      className="min-h-10 px-2 sm:px-4"
+                      aria-label={filterCount ? 'Filters (' + filterCount + ')' : 'Filters'}
+                    >
+                      <SlidersHorizontal size={16} />
+                      <span className="hidden sm:inline">Filters</span>
+                      {filterCount || null}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    aria-label="Filter and sort all reviews"
+                    className="max-h-[min(80dvh,var(--radix-popover-content-available-height))] w-[min(30rem,calc(100vw-2rem))] overflow-auto border border-border bg-card"
+                  >
+                    <div className="grid grid-cols-2 items-end gap-4 [&>label]:min-w-0">
+                      {worklist && (
+                        <>
+                          {(
+                            [
+                              ['content', 'Content type', query.data?.content_types],
+                              ['issue', 'Issue', query.data?.issues],
+                            ] as const
+                          ).map(([key, label, choices]) => (
+                            <label key={key} className="space-y-1 text-xs text-muted-foreground">
+                              {label}
+                              <select
+                                className={selectClass}
+                                aria-label={label}
+                                disabled={busy}
+                                value={params.get(key) ?? ''}
+                                onChange={(e) =>
+                                  changeParams({
+                                    [key]: e.target.value || null,
+                                    ...(key === 'content' ? { issue: null } : {}),
+                                  })
+                                }
+                              >
+                                <option value="">All</option>
+                                {[...new Set([...(choices ?? []), params.get(key)])].map(
+                                  (value) =>
+                                    value && (
+                                      <option key={value} value={value}>
+                                        {value.replaceAll('_', ' ')}
+                                      </option>
+                                    ),
+                                )}
+                              </select>
+                            </label>
+                          ))}
+                        </>
+                      )}
+                      <label
+                        htmlFor="review-type-filter"
+                        className="space-y-1 text-xs text-muted-foreground"
+                      >
+                        Review type
+                        <select
+                          id="review-type-filter"
+                          aria-label="Review type"
+                          disabled={busy}
+                          value={queue ?? (family ? `family:${family}` : 'all')}
+                          className={selectClass}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            changeParams({
+                              issue: null,
+                              content: null,
+                              queue: value.startsWith('family:') || value === 'all' ? null : value,
+                              family: value.startsWith('family:') ? value.slice(7) : null,
+                            });
+                          }}
+                        >
+                          <option value="all">All types</option>
+                          <option value="knowledge-editorial">Knowledge drafts</option>
+                          <option value="website-enrichment">Website enrichment</option>
+                          <option value="family:tags">Tags & glossary</option>
+                          <option value="family:merge">Duplicates & merges</option>
+                          <option value="family:enrichment">AI & enrichment</option>
+                          {summary?.sources
+                            .filter((source) => source.count > 0 || source.key === queue)
+                            .map((source) => {
+                              const count =
+                                stageCountKey && !filters.search
+                                  ? machine.data?.sourceHealth?.find(
+                                      (health) => health.source_key === source.key,
+                                    )?.[stageCountKey]
+                                  : undefined;
+                              return (
+                                <option key={source.key} value={source.key}>
+                                  {source.label}
+                                  {typeof count === 'number' ? ` (${fmtCount(count)})` : ''}
+                                </option>
+                              );
+                            })}
+                        </select>
+                      </label>
+                      <label
+                        htmlFor="review-status-filter"
+                        className="space-y-1 text-xs text-muted-foreground"
+                      >
+                        Status
+                        <select
+                          id="review-status-filter"
+                          aria-label="Review status"
+                          value={filters.scope}
+                          disabled={busy}
+                          className={selectClass}
+                          onChange={(event) => changeParams({ scope: event.target.value })}
+                        >
+                          {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => (
+                            <option key={scope} value={scope}>
+                              {SCOPE_LABEL[scope]}
+                            </option>
+                          ))}
+                          {!['human', 'ready', 'research', 'blocked'].includes(filters.scope) && (
+                            <option value={filters.scope}>{SCOPE_LABEL[filters.scope]}</option>
+                          )}
+                        </select>
+                      </label>
+                      <label
+                        htmlFor="review-sort"
+                        className="space-y-1 text-xs text-muted-foreground"
+                      >
+                        Sort by
+                        <select
+                          id="review-sort"
+                          aria-label="Sort reviews"
+                          className={selectClass}
+                          value={filters.sort}
+                          disabled={busy}
+                          onChange={(event) =>
+                            changeParams({
+                              sort: event.target.value === 'priority' ? null : event.target.value,
+                            })
+                          }
+                        >
+                          <option value="priority">Priority first</option>
+                          <option value="age">Oldest first</option>
+                        </select>
+                      </label>
+                      {worklist && groupControl}
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+                      <Button variant="ghost" disabled={busy} onClick={resetFilters}>
+                        Reset all
+                      </Button>
+                      <Button onClick={() => setFiltersOpen(false)}>Show cases</Button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                {selected && !mobile && (
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => changeParams({ focus: '1' }, false)}
+                  >
+                    <PanelLeftClose size={16} />
+                    Focus
+                  </Button>
+                )}
+              </>
+            )}
+            <span className="ml-auto hidden shrink-0 text-sm tabular-nums text-muted-foreground md:inline">
+              {filterCount || search ? fmtCount(query.data?.total) : fmtCount(humanTotal)}{' '}
+              {filterCount || search ? 'matches' : 'open'}
+            </span>
+          </>
+        ) : (
+          <>
             <Button
-              key={key}
-              variant={
-                view === key || (key === 'review' && view === 'places') ? 'default' : 'ghost'
-              }
-              size="sm"
-              className="min-h-10 px-2 sm:px-4"
-              aria-label={key === 'review' ? `Needs review (${fmtCount(humanTotal)})` : label}
-              aria-pressed={view === key || (key === 'review' && view === 'places')}
+              variant="ghost"
               disabled={busy}
-              onClick={() =>
-                changeParams(
-                  {
-                    view: key === 'review' ? (grouping === 'venue' ? 'places' : null) : key,
-                    ...(view === 'places' ? { group: 'venue' } : {}),
-                    ...(legacyQuality ? { queue: null } : {}),
-                  },
-                  false,
-                )
-              }
+              onClick={() => goToView(view !== 'places' && grouping === 'venue' ? 'places' : null)}
             >
-              {label}
-              {key === 'review' && <span className="tabular-nums">({fmtCount(humanTotal)})</span>}
+              <ChevronLeft size={16} />
+              Back to reviews
             </Button>
-          ))}
-        </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+            <strong className="mr-auto truncate text-sm">
+              {tools.find(([key]) => key === view)?.[1]}
+            </strong>
+          </>
+        )}
+        <div className="flex shrink-0 items-center gap-1">
           {(lastActed || lastOutcome) && (
             <Button
               variant="outline"
@@ -571,34 +817,69 @@ function StandardReviewQueue() {
               Undo
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setHelp(true)}
-            aria-label="Keyboard shortcuts"
-            className="hidden md:inline-flex"
-          >
-            <Keyboard size={17} />
-          </Button>
-          {(view === 'review' || view === 'automation') && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (view === 'automation') void machine.refetch();
-                else void query.refetch();
-              }}
-              disabled={refreshing || busy}
-              aria-label="Refresh review queue"
-              aria-busy={refreshing}
+
+          <Popover open={toolsOpen} onOpenChange={setToolsOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="More review tools"
+                title="More review tools"
+                disabled={busy}
+              >
+                <MoreHorizontal size={20} />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              aria-label="Review tools"
+              className="w-60 border border-border bg-card p-2"
             >
-              {refreshing ? (
-                <TrackLoader size={16} label="Refreshing review queue" />
-              ) : (
-                <RefreshCw size={16} aria-hidden="true" />
+              {tools.map(
+                ([key, label]) =>
+                  key !== view && (
+                    <Button
+                      key={key}
+                      variant="ghost"
+                      className="min-h-10 w-full justify-start"
+                      onClick={() => goToView(key)}
+                    >
+                      {label}
+                    </Button>
+                  ),
               )}
-            </Button>
-          )}
+              <div className="mt-2 border-t border-border pt-2">
+                {(view === 'review' || view === 'automation') && (
+                  <Button
+                    variant="ghost"
+                    className="min-h-10 w-full justify-start"
+                    disabled={refreshing || busy}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      void (view === 'review' ? query : machine).refetch();
+                    }}
+                  >
+                    {refreshing ? (
+                      <TrackLoader size={16} label="Refreshing review queue" />
+                    ) : (
+                      <RefreshCw size={16} />
+                    )}{' '}
+                    Refresh review queue
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  className="hidden min-h-10 w-full justify-start md:flex"
+                  onClick={() => {
+                    setToolsOpen(false);
+                    setHelp(true);
+                  }}
+                >
+                  <Keyboard size={16} /> Keyboard shortcuts
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </header>
       {view === 'review' && !detailOpen && (
@@ -616,12 +897,6 @@ function StandardReviewQueue() {
           <>
             <div className="flex flex-wrap items-end gap-4 border-b border-border px-4 py-2 md:px-6">
               {groupControl}
-              <Button
-                variant="ghost"
-                onClick={() => changeParams({ view: null, group: null }, false)}
-              >
-                Back to reviews
-              </Button>
             </div>
             <VenueBundleQueue />
           </>
@@ -647,146 +922,6 @@ function StandardReviewQueue() {
         />
       ) : view === 'places' ? null : (
         <>
-          <div
-            role="search"
-            aria-label="Filter and sort all reviews"
-            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 items-end gap-2 border-b border-border px-4 py-2 sm:grid-cols-3 md:px-6 lg:grid-cols-4 xl:grid-cols-[minmax(10rem,1.4fr)_repeat(6,minmax(0,1fr))]`}
-          >
-            <div className="relative col-span-2 min-w-0 sm:col-span-3 lg:col-span-2 xl:col-span-1">
-              <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                aria-label="Search review queue"
-                disabled={busy}
-                placeholder="Search"
-                className="h-10 bg-card pl-10 text-foreground shadow-none placeholder:text-muted-foreground"
-                value={search}
-                onChange={(e) => changeParams({ q: e.target.value || null })}
-              />
-            </div>
-            {worklist && (
-              <>
-                {(
-                  [
-                    ['content', 'Content type', query.data?.content_types],
-                    ['issue', 'Issue', query.data?.issues],
-                  ] as const
-                ).map(([key, label, choices]) => (
-                  <label key={key} className="space-y-1 text-xs text-muted-foreground">
-                    {label}
-                    <select
-                      className={selectClass}
-                      aria-label={label}
-                      disabled={busy}
-                      value={params.get(key) ?? ''}
-                      onChange={(e) =>
-                        changeParams({
-                          [key]: e.target.value || null,
-                          ...(key === 'content' ? { issue: null } : {}),
-                        })
-                      }
-                    >
-                      <option value="">All</option>
-                      {[...new Set([...(choices ?? []), params.get(key)])].map(
-                        (value) =>
-                          value && (
-                            <option key={value} value={value}>
-                              {value.replaceAll('_', ' ')}
-                            </option>
-                          ),
-                      )}
-                    </select>
-                  </label>
-                ))}
-              </>
-            )}
-            <label htmlFor="review-type-filter" className="space-y-1 text-xs text-muted-foreground">
-              Review type
-              <select
-                id="review-type-filter"
-                aria-label="Review type"
-                disabled={busy}
-                value={queue ?? (family ? `family:${family}` : 'all')}
-                className={selectClass}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  changeParams({
-                    issue: null,
-                    content: null,
-                    queue: value.startsWith('family:') || value === 'all' ? null : value,
-                    family: value.startsWith('family:') ? value.slice(7) : null,
-                  });
-                }}
-              >
-                <option value="all">All types</option>
-                <option value="knowledge-editorial">Knowledge drafts</option>
-                <option value="website-enrichment">Website enrichment</option>
-                <option value="family:tags">Tags & glossary</option>
-                <option value="family:merge">Duplicates & merges</option>
-                <option value="family:enrichment">AI & enrichment</option>
-                {summary?.sources
-                  .filter((source) => source.count > 0 || source.key === queue)
-                  .map((source) => {
-                    const count =
-                      stageCountKey && !filters.search
-                        ? machine.data?.sourceHealth?.find(
-                            (health) => health.source_key === source.key,
-                          )?.[stageCountKey]
-                        : undefined;
-                    return (
-                      <option key={source.key} value={source.key}>
-                        {source.label}
-                        {typeof count === 'number' ? ` (${fmtCount(count)})` : ''}
-                      </option>
-                    );
-                  })}
-              </select>
-            </label>
-            <label
-              htmlFor="review-status-filter"
-              className="space-y-1 text-xs text-muted-foreground"
-            >
-              Status
-              <select
-                id="review-status-filter"
-                aria-label="Review status"
-                value={filters.scope}
-                disabled={busy}
-                className={selectClass}
-                onChange={(event) => changeParams({ scope: event.target.value })}
-              >
-                {(['human', 'ready', 'research', 'blocked'] as const).map((scope) => (
-                  <option key={scope} value={scope}>
-                    {SCOPE_LABEL[scope]}
-                  </option>
-                ))}
-                {!['human', 'ready', 'research', 'blocked'].includes(filters.scope) && (
-                  <option value={filters.scope}>{SCOPE_LABEL[filters.scope]}</option>
-                )}
-              </select>
-            </label>
-            <label
-              htmlFor="review-sort"
-              className="col-span-2 space-y-1 text-xs text-muted-foreground sm:col-span-1"
-            >
-              Sort by
-              <select
-                id="review-sort"
-                aria-label="Sort reviews"
-                className={selectClass}
-                value={filters.sort}
-                disabled={busy}
-                onChange={(event) =>
-                  changeParams({
-                    sort: event.target.value === 'priority' ? null : event.target.value,
-                  })
-                }
-              >
-                <option value="priority">Priority first</option>
-                <option value="age">Oldest first</option>
-              </select>
-            </label>
-            {worklist && groupControl}
-          </div>
           {query.isError && !query.data ? (
             <div
               role="alert"
@@ -819,10 +954,10 @@ function StandardReviewQueue() {
                   </Button>
                 </div>
               )}
-              <div className="flex min-h-0 flex-1 md:gap-4 md:pb-4 md:pr-4">
-                {!detailOpen && (
+              <div className="flex min-h-0 flex-1">
+                {!detailOpen && !focus && (
                   <section
-                    className="flex min-h-0 w-full flex-col md:w-1/3 md:min-w-72 md:max-w-96"
+                    className="flex min-h-0 w-full flex-col md:w-1/3 md:min-w-72 md:max-w-96 md:bg-muted/20"
                     aria-label="Review worklist"
                   >
                     {(bulkSafe || pageSuggestions) && (
@@ -947,7 +1082,7 @@ function StandardReviewQueue() {
                                 item={item}
                                 detail={
                                   item.meta.review_type === 'city_link_conflict'
-                                    ? item.subtitle
+                                    ? cityReviewReason(item)
                                     : newsOf(item) && item.queue_type !== 'news-quality'
                                       ? reasonTitleFor(item)
                                       : undefined
@@ -1019,8 +1154,6 @@ function StandardReviewQueue() {
                       </Button>
                       <span className="tabular-nums">
                         {firstVisible}–{lastVisible} of {fmtCount(total)}{' '}
-                        {query.data?.workspace ? 'cards' : ''} · page{' '}
-                        {Math.min(filters.page, pages)} of {pages}
                       </span>
                       <Button
                         variant="ghost"
@@ -1043,7 +1176,7 @@ function StandardReviewQueue() {
                 {(!mobile || selected) && (
                   <div
                     ref={detailRef}
-                    className="flex min-h-0 min-w-0 flex-1 flex-col bg-card md:overflow-hidden md:rounded-container md:shadow-soft"
+                    className={`flex min-h-0 min-w-0 flex-1 flex-col bg-card md:overflow-hidden ${focus ? 'mx-auto max-w-4xl' : 'md:border-l md:border-border'}`}
                   >
                     {selected ? (
                       <>
@@ -1052,7 +1185,7 @@ function StandardReviewQueue() {
                           busy={busy}
                           onBack={mobile ? () => choose() : undefined}
                         />
-                        <ReviewQualityStatus item={selected} />
+                        <ReviewQualityStatus key={reviewKey(selected)} item={selected} />
                         {closedElsewhere && (
                           <div
                             role="alert"

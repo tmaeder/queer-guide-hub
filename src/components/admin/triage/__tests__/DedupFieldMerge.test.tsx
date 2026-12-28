@@ -38,7 +38,7 @@ const pair = {
   meta: { keep_id: 'keep' },
 } as unknown as TriageItem;
 
-function mount(initial: TriageAnswers = {}) {
+function mount(initial: TriageAnswers = {}, manual = false) {
   const action = vi.fn();
   function Harness() {
     const [answers, setAnswers] = useState(initial);
@@ -49,8 +49,27 @@ function mount(initial: TriageAnswers = {}) {
           keepId="keep"
           answers={answers}
           onChange={(patch) => setAnswers((old) => ({ ...old, ...patch }))}
+          requireExactPreview={manual}
         />
-        <button onClick={() => action(resolveDecision(pair, 'approve', answers))}>Merge</button>
+        <button
+          onClick={() =>
+            action(
+              resolveDecision(
+                manual
+                  ? {
+                      ...pair,
+                      content_type: 'venue',
+                      meta: { keep_id: 'keep', manual_venue_pair: true },
+                    }
+                  : pair,
+                'approve',
+                answers,
+              ),
+            )
+          }
+        >
+          Merge
+        </button>
       </>
     );
   }
@@ -197,4 +216,17 @@ describe('image values', () => {
     expect(within(group).getAllByRole('img')).toHaveLength(2);
     expect(within(group).queryByText(/img\.queer\.guide\/venues/)).toBeNull();
   });
+});
+
+it('requires the current preview even without manual field overrides', async () => {
+  const action = mount({}, true);
+  const address = await screen.findByRole('group', { name: /address/i });
+  expect(within(address).getByRole('radio', { name: /Other record/ })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Merge' }));
+  expect(action).toHaveBeenCalledWith(
+    expect.objectContaining({
+      ok: true,
+      payload: { keep_id: 'keep', field_choices: {}, merge_revision: 'revision-1' },
+    }),
+  );
 });

@@ -406,3 +406,31 @@ describe('historical Swiss directory service context', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+it('compares regions up front, preserves group warnings and folds the raw finding', () => {
+  render(
+    <ReviewEvidencePanel
+      item={{
+        ...item,
+        queue_type: 'general-review',
+        meta: {
+          review_type: 'city_link_conflict',
+          details: {
+            reason: 'region conflict',
+            linked_city: 'Newark',
+            linked_region: 'US-NJ',
+            expected_region: 'US-DE',
+            member_count: 6,
+            restricted: true,
+            mapping_source: 'Example',
+          },
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText('Newark · US-NJ')).toBeVisible();
+  expect(screen.getByText('Conflicting region')).toBeVisible();
+  expect(screen.getByText(/One decision affects 6 records/)).toBeVisible();
+  expect(screen.getByText(/Protected location/)).toBeVisible();
+  expect(screen.getByText('Original finding').closest('details')).not.toHaveAttribute('open');
+});
