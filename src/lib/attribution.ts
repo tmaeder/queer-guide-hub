@@ -25,6 +25,9 @@
  *   - GeoNames ............. CC BY 4.0
  *   - World Bank ........... CC BY 4.0
  *   - dr5hn + mledoze ...... ODbL 1.0
+ *   - swisstopo ............ own terms, credit mandatory. Also on every map
+ *                            (`src/config/mapStyle.ts`), where signed-out
+ *                            readers see it.
  *
  * DELIBERATELY ABSENT, so they are not "completed" back in:
  *   - CIA World Factbook and OurAirports are public domain. There is no
@@ -81,5 +84,10 @@ export const REQUIRED_ATTRIBUTION: readonly AttributionSource[] = [
     name: 'mledoze/countries',
     href: 'https://github.com/mledoze/countries',
     licence: 'ODbL 1.0',
+  },
+  {
+    name: 'swisstopo',
+    href: 'https://www.swisstopo.admin.ch/',
+    licence: 'swisstopo OGD',
   },
 ] as const;
