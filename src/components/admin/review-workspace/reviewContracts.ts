@@ -1,6 +1,6 @@
 import type { HumanReason, ReviewItem } from '@/hooks/useAdminReview';
 import { getTriageDecisionGuidance } from '@/components/admin/triage/triageDecisionGuidance';
-import { isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
+import { isManualVenuePair, isUnbatchablePerson } from '@/components/admin/triage/resolveDecision';
 import { suggestNotVenue, suggestProgrammeParent } from '@/components/admin/triage/pairSuggestions';
 
 export function isVenueMatchReview(item: ReviewItem) {
@@ -336,6 +336,7 @@ export function isBulkSafe(item: ReviewItem) {
     !flags.namesake &&
     !flags.accessibility &&
     !isUnbatchablePerson(item) &&
+    !isManualVenuePair(item) &&
     !isVenueMatchReview(item) &&
     // A festival + one of its parts: bulk approve would merge the part away.
     !(

@@ -22,7 +22,18 @@ interface Props {
   onChange: (patch: Partial<TriageAnswers>) => void;
   disabled?: boolean;
   onReadyChange?: (ready: boolean) => void;
+  requireExactPreview?: boolean;
 }
+
+const MANUAL_IDENTITY_FIELDS = [
+  'name',
+  'category',
+  'address',
+  'postal_code',
+  'timezone',
+  'phone',
+  'coordinates',
+];
 
 const pairUnavailable = (error: unknown): boolean =>
   /review pair is no longer open|record no longer available for merging/.test(
@@ -36,6 +47,7 @@ export function DedupFieldMerge({
   onChange,
   disabled,
   onReadyChange,
+  requireExactPreview,
 }: Props) {
   const queryClient = useQueryClient();
   const preview = useQuery({
@@ -51,6 +63,21 @@ export function DedupFieldMerge({
     staleTime: 0,
     retry: (attempt, error) => !pairUnavailable(error) && attempt < 2,
   });
+
+  useEffect(() => {
+    if (!requireExactPreview) return;
+    const revision = preview.isSuccess && !preview.isFetching ? preview.data.revision : undefined;
+    if (answers.mergeRevision !== revision) {
+      onChange({ mergeRevision: revision, mergeFields: {} });
+    }
+  }, [
+    requireExactPreview,
+    preview.isSuccess,
+    preview.isFetching,
+    preview.data,
+    answers.mergeRevision,
+    onChange,
+  ]);
 
   useEffect(() => {
     onReadyChange?.(preview.isSuccess && !preview.isFetching);
@@ -86,6 +113,16 @@ export function DedupFieldMerge({
 
   const data = preview.data;
   const choices = answers.mergeRevision === data.revision ? (answers.mergeFields ?? {}) : {};
+  const automatic = requireExactPreview
+    ? {
+        ...data.automatic,
+        ...Object.fromEntries(
+          MANUAL_IDENTITY_FIELDS.filter((field) =>
+            Object.prototype.hasOwnProperty.call(data.keep, field),
+          ).map((field) => [field, data.keep[field]]),
+        ),
+      }
+    : data.automatic;
 
   return (
     <MergeFieldChoices
@@ -94,7 +131,8 @@ export function DedupFieldMerge({
         { id: data.keep_id, label: 'Keeping record', values: data.keep },
         { id: data.drop_id, label: 'Other record', values: data.drop },
       ]}
-      automatic={data.automatic}
+      automatic={automatic}
+      lockedFields={requireExactPreview ? MANUAL_IDENTITY_FIELDS : undefined}
       references={data.references}
       choices={choices}
       onChange={(next) => onChange({ mergeFields: next, mergeRevision: data.revision })}

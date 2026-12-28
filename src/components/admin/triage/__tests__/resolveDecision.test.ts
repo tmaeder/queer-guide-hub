@@ -274,3 +274,18 @@ describe('per-field merge payload', () => {
     expect(result.ok && result.payload).toEqual({ parent_id: 'keep' });
   });
 });
+
+it('manual venue pairs require an exact keeper and current preview even on keyboard approval', () => {
+  const p = item({
+    queue_type: 'dedup-review',
+    content_type: 'venue',
+    meta: { keep_id: 'keep', manual_venue_pair: true },
+  });
+  expect(resolveDecision(p, 'approve', {}).ok).toBe(false);
+  expect(resolveDecision(p, 'approve', { keepId: 'drop', mergeRevision: 'fresh' }).ok).toBe(false);
+  expect(resolveDecision(p, 'approve', { mergeRevision: 'fresh' })).toMatchObject({
+    ok: true,
+    payload: { keep_id: 'keep', field_choices: {}, merge_revision: 'fresh' },
+  });
+  expect(resolveDecision(p, 'reject', {})).toMatchObject({ ok: true, action: 'reject' });
+});
