@@ -19,9 +19,21 @@ interface Props {
   onChange: (choices: Record<string, string>) => void;
   disabled?: boolean;
   notice?: string;
+  /** Readable names for linked records: id → label. */
+  references?: Record<string, string>;
 }
 
-const PRIORITY = ['name', 'title', 'description', 'bio', 'address', 'website', 'phone', 'email'];
+const PRIORITY = [
+  'name',
+  'title',
+  'venue_id',
+  'description',
+  'bio',
+  'address',
+  'website',
+  'phone',
+  'email',
+];
 const rank = (field: string) => {
   const index = PRIORITY.indexOf(field);
   return index < 0 ? PRIORITY.length : index;
@@ -39,8 +51,17 @@ export function MergeFieldChoices({
   onChange,
   disabled,
   notice,
+  references,
 }: Props) {
   const text = (record: MergeRecord, field: string) => JSON.stringify(record.values[field]);
+  const labelOf = (field: string) =>
+    field === 'venue_id' ? 'linked venue' : field.replace(/_/g, ' ');
+  const show = (value: unknown, field: string) =>
+    field === 'venue_id' && typeof value === 'string' ? (
+      <span>{references?.[value] ?? value}</span>
+    ) : (
+      <StructuredValue value={value} field={field} />
+    );
   const fields = Object.keys(records[0].values)
     .filter((field) => records.some((record) => !empty(record.values[field])))
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -86,7 +107,7 @@ export function MergeFieldChoices({
       )}
       <div className="space-y-4">
         {different.map((field) => {
-          const label = field.replace(/_/g, ' ');
+          const label = labelOf(field);
           const suggestion = suggested(field);
           const selected = choices[field] ?? suggestion ?? 'automatic';
           return (
@@ -115,7 +136,7 @@ export function MergeFieldChoices({
                         {record.label}
                         {record.id === suggestion && ' · Suggested'}
                       </span>
-                      <StructuredValue value={record.values[field]} field={field} />
+                      {show(record.values[field], field)}
                     </span>
                   </label>
                 ))}
@@ -138,7 +159,7 @@ export function MergeFieldChoices({
                   <span className="mb-1 block text-xs font-semibold text-muted-foreground">
                     Merged value
                   </span>
-                  <StructuredValue value={automatic[field]} field={field} />
+                  {show(automatic[field], field)}
                 </div>
               )}
             </fieldset>
@@ -154,11 +175,9 @@ export function MergeFieldChoices({
           <dl className="mt-2 divide-y divide-border">
             {identical.map((field) => (
               <div key={field} className="py-2">
-                <dt className="text-xs capitalize text-muted-foreground">
-                  {field.replace(/_/g, ' ')}
-                </dt>
+                <dt className="text-xs capitalize text-muted-foreground">{labelOf(field)}</dt>
                 <dd className="mt-1 min-w-0 break-words">
-                  <StructuredValue value={records[0].values[field]} field={field} />
+                  {show(records[0].values[field], field)}
                 </dd>
               </div>
             ))}
