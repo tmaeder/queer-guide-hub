@@ -1,3 +1,5 @@
+import { CityBoundaryReviewContext } from './CityBoundaryReviewContext';
+import { isCityBoundaryReview } from './cityBoundaryReview';
 import { JevReviewStatus } from './JevReviewStatus';
 import { useState } from 'react';
 import { ExternalLink, RefreshCw, SkipForward } from '@/components/icons';
@@ -327,6 +329,9 @@ export function ReviewCaseDetail({
                 </details>
               </>
             )}
+            {members.filter(isCityBoundaryReview).map((member) => (
+              <CityBoundaryReviewContext key={member.id} item={member} />
+            ))}
             {members
               .filter((member) => member.queue_type === 'entity-links')
               .map((member) => (

@@ -37,6 +37,7 @@ import {
 } from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { CityBoundaryReviewContext } from './CityBoundaryReviewContext';
 import { reviewEntityTable } from './reviewEvidence';
 import { RepairSteps } from './RepairSteps';
 import { TagSourceChecklist } from './TagSourceChecklist';
@@ -599,6 +600,7 @@ export function ReviewTaskDetail({
             />
           ))
         )}
+        <CityBoundaryReviewContext item={item} />
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
