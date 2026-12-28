@@ -26,6 +26,7 @@ returns jsonb language sql stable security definer set search_path to '' as $fun
 $function$;
 revoke all on function api_private.merge_venue_labels(uuid[]) from public, anon, authenticated;
 
+-- functiondef-assert-ok: anchors are counted in the exact text replace() rewrites; "already patched" checks strip comments
 do $patch$
 declare
   item record;

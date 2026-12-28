@@ -79,12 +79,13 @@ create trigger a2_event_place_moved before update of city_id, venue_id on public
   execute function public.event_place_moved();
 
 -- A verified address point ends the mark.
+-- functiondef-assert-ok: anchors are counted in the exact text replace() rewrites; "already patched" checks strip comments
 do $patch$
 declare
   src text := pg_get_functiondef('public.apply_entity_location(text,uuid,text,jsonb,text)'::regprocedure);
   anchor text := '||$3'';';
 begin
-  if position('moved_without_position' in src) > 0 then return; end if;
+  if position('moved_without_position' in regexp_replace(src, '--[^' || chr(10) || ']*', '', 'g')) > 0 then return; end if;
   if (length(src) - length(replace(src, anchor, ''))) / length(anchor) <> 1 then
     raise exception 'apply_entity_location changed: anchor not found once';
   end if;

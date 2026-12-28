@@ -145,6 +145,7 @@ $function$;
 revoke all on function api_private.review_case_is_proven_error(uuid) from public, anon, authenticated;
 
 -- Live definitions are patched, not restated: each anchor must occur exactly once.
+-- functiondef-assert-ok: anchors are counted in the exact text replace() rewrites; "already patched" checks strip comments
 do $patch$
 declare
   src text;
@@ -153,7 +154,7 @@ declare
   anchor text;
 begin
   src := pg_get_functiondef('api_private.run_review_default_deny(integer,boolean)'::regprocedure);
-  if position('review_case_is_proven_error' in src) = 0 then
+  if position('review_case_is_proven_error' in regexp_replace(src, '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     anchor := 'and not (wl.source_keys && human_only)';
     if (length(src) - length(replace(src, anchor, ''))) / length(anchor) <> 1 then
       raise exception 'run_review_default_deny changed: anchor not found once';
@@ -162,7 +163,7 @@ begin
   end if;
 
   src := pg_get_functiondef('public.repair_admin_review_mechanical(integer,boolean)'::regprocedure);
-  if position('recount_marketplace_brands' in src) = 0 then
+  if position('recount_marketplace_brands' in regexp_replace(src, '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     first := position(' for r in select b.id,b.product_count' in src);
     last := position(' end loop;' in substr(src, greatest(first, 1)));
     if first = 0 or last = 0 then
@@ -175,7 +176,7 @@ begin
 
   src := pg_get_functiondef('public.marketplace_register_brands()'::regprocedure);
   anchor := E'WHERE status = ''active''\n';
-  if position('duplicate_of_id' in src) = 0 then
+  if position('duplicate_of_id' in regexp_replace(src, '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     if (length(src) - length(replace(src, anchor, ''))) / length(anchor) <> 1 then
       raise exception 'marketplace_register_brands changed: anchor not found once';
     end if;
