@@ -8,7 +8,7 @@ import { join } from 'node:path';
  * edited after the check is left alone. Checks run over comment-stripped SQL
  * outside the data blocks, so the header and the texts cannot satisfy them.
  */
-const MIGRATION = '99991798447317_knowdrugs_second_sources.sql';
+const MIGRATION = '99991798451676_knowdrugs_second_sources.sql';
 const raw = readFileSync(join(process.cwd(), 'supabase', 'migrations', MIGRATION), 'utf8');
 
 const txtStart = raw.indexOf('insert into _txt (id, slug, h, s, d, l) values');
@@ -35,7 +35,7 @@ describe('knowdrugs second sources', () => {
 
   it('runs as a named migration actor, not as a system job', () => {
     expect(logic).toContain(
-      "set_config('app.actor', 'migration:99991798447317_knowdrugs_second_sources', true)",
+      "set_config('app.actor', 'migration:99991798451676_knowdrugs_second_sources', true)",
     );
     expect(logic).not.toMatch(/'system:/);
   });

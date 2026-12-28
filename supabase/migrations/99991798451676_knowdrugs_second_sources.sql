@@ -34,7 +34,7 @@
 
 begin;
 
-select set_config('app.actor', 'migration:99991798447317_knowdrugs_second_sources', true);
+select set_config('app.actor', 'migration:99991798451676_knowdrugs_second_sources', true);
 
 create temporary table _txt (
   id uuid primary key, slug text not null, h text not null,
