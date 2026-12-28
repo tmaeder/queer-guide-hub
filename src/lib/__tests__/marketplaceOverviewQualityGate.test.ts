@@ -60,7 +60,9 @@ describe('marketplace overview quality gate', () => {
     expect(marketplace.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(
       3,
     );
-    expect(rows.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(3);
+    const rowQueries = rows.match(/\.from\('marketplace_listings'\)[^;]*/g) ?? [];
+    expect(rowQueries.length).toBeGreaterThan(0);
+    for (const query of rowQueries) expect(query).toContain(".eq('overview_eligible', true)");
     expect(queries.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(brands.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(2);
     expect(
