@@ -1,6 +1,6 @@
 -- Marketplace: undo listings that show another product.
 --
--- Until 99991798464584, commit wrote a product with a similar title over the
+-- Until 99991798466057, commit wrote a product with a similar title over the
 -- listing it was matched to. Measured on 2026-12-28: ~990 active listings carry
 -- the title, price and link of another product of the same shop beside their own
 -- address, pictures and description ("Femme Princess ..." with the picture of
