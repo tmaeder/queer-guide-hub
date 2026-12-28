@@ -104,6 +104,24 @@ function Lookup({
   );
 }
 
+type OwnershipEvidence = { url: string; description: string };
+const EMPTY_OWNERSHIP_EVIDENCE: OwnershipEvidence = { url: '', description: '' };
+
+function validOwnershipEvidence(evidence: OwnershipEvidence | undefined): boolean {
+  if (!evidence?.description.trim()) return false;
+  try {
+    const url = new URL(evidence.url.trim());
+    return (
+      ['https:', 'http:'].includes(url.protocol) &&
+      Boolean(url.hostname) &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+
 interface Props {
   item: ReviewItem;
   busy: boolean;
@@ -155,7 +173,6 @@ export function ReviewTaskDetail({
       : null;
   const cruiseChoice = effectiveCruiseChoice(cruiseData, rawCruiseChoice);
   const cruiseReady = !!cruiseData && cruiseReviewReady(cruiseData, cruiseChoice);
-  const notes = '';
   const [description, setDescription] = useState(String(meta.draft_long ?? meta.description ?? ''));
   const [draftHook, setDraftHook] = useState(String(meta.draft_hook ?? ''));
   const [category, setCategory] = useState(
@@ -164,6 +181,26 @@ export function ReviewTaskDetail({
   const [tags, setTags] = useState<string[]>(
     Array.isArray(meta.suggested_tags) ? (meta.suggested_tags as string[]) : [],
   );
+  const [ownershipEvidence, setOwnershipEvidence] = useState<{
+    itemId: string;
+    claims: Record<string, OwnershipEvidence>;
+  }>({ itemId: item.id, claims: {} });
+  // Evidence belongs to the exact review item, never a previous auto-next case.
+  const ownershipClaims: Record<string, OwnershipEvidence> =
+    ownershipEvidence.itemId === item.id ? ownershipEvidence.claims : {};
+  const selectedOwnershipTags = OWNERSHIP_VOCAB.filter((tag) => tags.includes(tag));
+  const ownershipEvidenceReady = selectedOwnershipTags.every((tag) =>
+    validOwnershipEvidence(ownershipClaims[tag]),
+  );
+  function changeOwnershipEvidence(tag: string, patch: Partial<OwnershipEvidence>) {
+    setOwnershipEvidence((previous) => {
+      const claims = previous.itemId === item.id ? previous.claims : {};
+      return {
+        itemId: item.id,
+        claims: { ...claims, [tag]: { ...(claims[tag] ?? EMPTY_OWNERSHIP_EVIDENCE), ...patch } },
+      };
+    });
+  }
   const proposedOrg = meta.org as { id?: string; name?: string } | undefined;
   const [orgId, setOrgId] = useState(proposedOrg?.id ?? '');
   const [adoptionChoice, setAdoptionChoice] = useState(proposedOrg?.id ? 'existing' : '');
@@ -265,9 +302,11 @@ export function ReviewTaskDetail({
                     ? 'Choose the target event and resolve every itinerary port.'
                     : workflow === 'venue-status-reports' && !closureStatus
                       ? 'Choose open or permanently closed.'
-                      : contract.approveDisabled
-                        ? 'Correct the required fields using Edit before approving.'
-                        : null;
+                      : workflow === 'brand-ownership' && !ownershipEvidenceReady
+                        ? 'Add a source URL and explain how it supports each selected ownership claim.'
+                        : contract.approveDisabled
+                          ? 'Correct the required fields using Edit before approving.'
+                          : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -343,12 +382,24 @@ export function ReviewTaskDetail({
       problem = 'Pick a city for every port the submitter could not find.';
     if (action === 'approve' && sourceCheck && sourceIds.length === 0)
       problem = 'Tick the sources you opened and checked.';
+    if (action === 'approve' && workflow === 'brand-ownership' && !ownershipEvidenceReady)
+      problem = 'Add a source URL and explain how it supports each selected ownership claim.';
     setValidation(problem);
     if (problem) return;
     onDecision({
       item,
       action,
-      notes,
+      // The existing RPC saves p_notes as the reviewed ownership evidence.
+      // Only include evidence for claims actually being approved.
+      notes:
+        action === 'approve' && workflow === 'brand-ownership'
+          ? selectedOwnershipTags
+              .map((tag) => {
+                const evidence = ownershipClaims[tag];
+                return `${tag}: ${evidence.url.trim()}\n${evidence.description.trim()}`;
+              })
+              .join('\n\n')
+          : '',
       // Clicking the decision button is the confirmation; the server still
       // requires the flag on risk-gated items, so it is sent with the action.
       confirm:
@@ -379,7 +430,7 @@ export function ReviewTaskDetail({
         country_id: countryId || null,
         organization_id: adoptionChoice === 'existing' ? orgId : null,
         category,
-        tags,
+        tags: workflow === 'brand-ownership' ? selectedOwnershipTags : tags,
         decision: workflow === 'tag-editorial' ? ontology : restoration,
         description,
         draft_hook: draftHook,
@@ -469,6 +520,31 @@ export function ReviewTaskDetail({
                 );
               })}
             </div>
+            {selectedOwnershipTags.map((tag) => {
+              const evidence = ownershipClaims[tag] ?? EMPTY_OWNERSHIP_EVIDENCE;
+              return (
+                <fieldset key={tag} className="mt-4 flex flex-col gap-2">
+                  <legend className="mb-2 text-sm font-semibold">{tagLabel(tag)} evidence</legend>
+                  <label className="flex flex-col gap-2">
+                    {tagLabel(tag)} source URL
+                    <Input
+                      type="url"
+                      value={evidence.url}
+                      placeholder="https://..."
+                      onChange={(e) => changeOwnershipEvidence(tag, { url: e.target.value })}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    {tagLabel(tag)} supporting evidence
+                    <Textarea
+                      value={evidence.description}
+                      placeholder="What does this source explicitly say about this claim?"
+                      onChange={(e) => changeOwnershipEvidence(tag, { description: e.target.value })}
+                    />
+                  </label>
+                </fieldset>
+              );
+            })}
           </fieldset>
         )}
         {personalityPublication ? (
