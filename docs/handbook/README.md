@@ -7,6 +7,9 @@ Für alle, die queer.guide betreuen. Jede Seite gibt es auf Deutsch und Englisch
 | --- | --- | --- |
 | SOS | [de/sos.md](de/sos.md) | [en/sos.md](en/sos.md) |
 
+Admins, moderators and editors read it in the app under **Workspace → Handbook** (`/admin/handbook`), which shows these files.
+Im Admin-Bereich steht es unter **Workspace → Handbook** (`/admin/handbook`). Dort werden diese Dateien angezeigt.
+
 Members have their own guide to SOS in the app at `/sos` (source: `src/components/safety/sosGuideContent.ts`).
 
 ## How it stays current
@@ -30,6 +33,8 @@ Nothing goes into the handbook without a review.
    - `{ "json": "path", "key": "a.b" }`: one part of a JSON file, such as the texts of one feature
    - `{ "dir": "path", "match": "regex" }`: every file in a folder whose content matches. Use this for
      migrations, because a new one can change a feature without touching an old file.
+   Use only headings, paragraphs, lists without nesting, tables, notes (`>`), bold, code and links:
+   that is what `/admin/handbook` can show. Leave a blank line between blocks.
 3. Run `--accept <page>` and add the page to the table above.
 
 This repository is public. Do not write names, keys, member data or ways around a safeguard here.
