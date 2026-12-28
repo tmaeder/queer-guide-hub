@@ -36,22 +36,18 @@ begin
              public.dedup_despace(title) dsp,$a$;
   v_to := $a$select id, title, merchant_domain,
              api_private.marketplace_title_key(title) dsp,$a$;
-  if position(v_to in v_src) = 0 then
-    if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
-      raise exception 'run_dedup_truth_sweep: marketplace title key not found exactly once';
-    end if;
-    execute replace(v_src, v_from, v_to);
+  if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
+    raise exception 'run_dedup_truth_sweep: marketplace title key not found exactly once';
   end if;
+  execute replace(v_src, v_from, v_to);
 
   v_src := pg_get_functiondef('api_private.find_marketplace_fuzzy_duplicate_clusters(integer)'::regprocedure);
   v_from := $a$public.dedup_despace(title) dsp,$a$;
   v_to := $a$api_private.marketplace_title_key(title) dsp,$a$;
-  if position(v_to in v_src) = 0 then
-    if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
-      raise exception 'find_marketplace_fuzzy_duplicate_clusters: title key not found exactly once';
-    end if;
-    execute replace(v_src, v_from, v_to);
+  if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
+    raise exception 'find_marketplace_fuzzy_duplicate_clusters: title key not found exactly once';
   end if;
+  execute replace(v_src, v_from, v_to);
 
   v_src := pg_get_functiondef('public.run_venue_centroid_repair(integer)'::regprocedure);
   v_from := $a$      AND v.duplicate_of_id IS NULL
@@ -62,12 +58,10 @@ $a$;
            OR coalesce(public.geo_countries_equivalent(upper(btrim(v.country)),
                 (SELECT co.code FROM public.countries co WHERE co.id = v.country_id)), false))
 $a$;
-  if position(v_to in v_src) = 0 then
-    if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
-      raise exception 'run_venue_centroid_repair: anchor not found exactly once';
-    end if;
-    execute replace(v_src, v_from, v_to);
+  if (length(v_src) - length(replace(v_src, v_from, ''))) / length(v_from) <> 1 then
+    raise exception 'run_venue_centroid_repair: anchor not found exactly once';
   end if;
+  execute replace(v_src, v_from, v_to);
 end
 $patch$;
 
@@ -90,13 +84,13 @@ begin
   end if;
 
   if position('api_private.marketplace_title_key(title) dsp' in
-       pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure)) = 0
+       regexp_replace(pg_get_functiondef('api_private.run_dedup_truth_sweep(text,text,integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0
      or position('api_private.marketplace_title_key(title) dsp' in
-       pg_get_functiondef('api_private.find_marketplace_fuzzy_duplicate_clusters(integer)'::regprocedure)) = 0 then
+       regexp_replace(pg_get_functiondef('api_private.find_marketplace_fuzzy_duplicate_clusters(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g')) = 0 then
     raise exception 'P2: a marketplace duplicate check still drops the plus sign';
   end if;
 
-  v_src := pg_get_functiondef('public.run_venue_centroid_repair(integer)'::regprocedure);
+  v_src := regexp_replace(pg_get_functiondef('public.run_venue_centroid_repair(integer)'::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
   if position('geo_countries_equivalent(upper(btrim(v.country))' in v_src) = 0 then
     raise exception 'P3: venue_centroid_repair does not skip rows with conflicting countries';
   end if;
