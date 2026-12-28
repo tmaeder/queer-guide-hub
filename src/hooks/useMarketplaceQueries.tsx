@@ -492,7 +492,13 @@ export function useMarketplaceSimilarListings(listing: MarketplaceListing | null
 
 interface PricePoint {
   observed_at: string;
-  price_usd: number;
+  price: number;
+  currency: string;
+}
+
+function priceHistoryCurrency(currency: string | null | undefined): string | null {
+  const code = currency?.trim().toUpperCase();
+  return code && /^[A-Z]{3}$/.test(code) ? code : null;
 }
 
 interface FacetCounts {
@@ -561,22 +567,53 @@ export function useMarketplaceFacets(opts: {
   );
 }
 
-export function useMarketplacePriceHistory(listingId: string, days = 90) {
-  return useAsync<PricePoint[]>(
-    [listingId, days],
+/** Only native observations of the listing's current currency are comparable. */
+export function useMarketplacePriceHistory(
+  listingId: string,
+  listingCurrency: string | null | undefined,
+  days = 90,
+) {
+  const currency = priceHistoryCurrency(listingCurrency);
+  const { data, loading } = useAsync<{
+    listingId: string;
+    currency: string | null;
+    days: number;
+    points: PricePoint[];
+  } | null>(
+    [listingId, currency, days],
     async () => {
+      if (!currency) return null;
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('marketplace_price_history')
-        .select('observed_at, price_usd')
+        .select('observed_at, price, currency')
         .eq('listing_id', listingId)
+        .eq('currency', currency)
         .gte('observed_at', since)
-        .not('price_usd', 'is', null)
+        .not('price', 'is', null)
         .order('observed_at', { ascending: true })
         .limit(120);
-      if (error || !data) return [];
-      return data.filter((d): d is PricePoint => typeof d.price_usd === 'number');
+      if (error || !data) return null;
+      return {
+        listingId,
+        currency,
+        days,
+        points: data.filter(
+          (d): d is PricePoint =>
+            typeof d.price === 'number' && Number.isFinite(d.price) && d.currency === currency,
+        ),
+      };
     },
-    [],
+    null,
   );
+  // useAsync retains previous results during a refetch; never surface them
+  // for another listing, currency, or time window.
+  return {
+    data:
+      data?.listingId === listingId && data.currency === currency && data.days === days
+        ? data.points
+        : [],
+    currency,
+    loading,
+  };
 }
