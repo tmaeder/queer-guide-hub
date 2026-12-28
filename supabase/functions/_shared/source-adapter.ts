@@ -1,3 +1,4 @@
+import { isRssPodcastCapture, settledRssPodcastCaptures } from './rss-podcast-capture-replay.ts'
 import { flagSeriesAnomalies } from './series-anomaly.ts'
 import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { validateEventSourceContract } from './event-source-contract.ts'
@@ -251,12 +252,16 @@ export async function markMarketplacePresent(
 export async function settledNewsRejections(
   supabase: SupabaseClient,
   sourceName: string,
-  rows: { source_entity_id: string; raw_data: Record<string, unknown> }[],
+  rows: { source_entity_id: string; raw_data: Record<string, unknown>; normalized_data?: unknown; source_type?: string }[],
 ): Promise<Set<string>> {
+  const podcasts = rows.filter(row => isRssPodcastCapture(sourceName, row))
+  const settled = await settledRssPodcastCaptures(podcasts, items => supabase.rpc('rss_podcast_settled_captures', { p_items: items }))
+  const legacy = rows.filter(row => !isRssPodcastCapture(sourceName, row))
+  if (!legacy.length) return settled
   try {
     const { data, error } = await supabase.rpc('news_settled_rejections', {
       p_source_name: sourceName,
-      p_items: rows.map((r) => ({
+      p_items: legacy.map((r) => ({
         id: r.source_entity_id,
         title: r.raw_data.title ?? null,
         content: r.raw_data.content ?? null,
@@ -264,10 +269,11 @@ export async function settledNewsRejections(
       })),
     })
     if (error) throw new Error(error.message)
-    return new Set(((data ?? []) as { source_entity_id: string }[]).map((r) => r.source_entity_id))
+    for (const result of ((data ?? []) as { source_entity_id: string }[])) settled.add(result.source_entity_id)
+    return settled
   } catch (e) {
     console.warn(`[source-adapter] news_settled_rejections failed for ${sourceName}: ${(e as Error).message}`)
-    return new Set()
+    return settled
   }
 }
 
