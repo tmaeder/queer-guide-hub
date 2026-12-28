@@ -5,6 +5,7 @@ export interface ProgrammeLdChild {
   slug: string | null;
   title: string;
   start_date: string;
+  date_precision?: 'day' | 'datetime' | null;
 }
 
 export interface ProgrammeLdUmbrella {
@@ -57,7 +58,7 @@ export function programmeLd(
       '@type': 'Event',
       name: c.title,
       url: `${SITE_ORIGIN}/events/${c.slug}`,
-      startDate: c.start_date,
+      startDate: c.date_precision === 'day' ? c.start_date.slice(0, 10) : c.start_date,
     })),
   };
 }
