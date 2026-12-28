@@ -99,12 +99,15 @@ $fn$;
 revoke all on function api_private.resolve_outxout_event_venue(jsonb,jsonb) from public, anon, authenticated;
 grant execute on function api_private.resolve_outxout_event_venue(jsonb,jsonb) to service_role;
 
+-- functiondef-assert-ok: d stays raw because it is re-executed as the patched
+-- function; the idempotency search runs on the comment-stripped copy dc.
 do $commit_patch$
 declare
   d text := pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure);
+  dc text := regexp_replace(d, '--[^' || chr(10) || ']*', '', 'g');
   anchor text := E'  v_source_eid  := coalesce(v_stage.source_entity_id, v_meta->>''id'', v_meta->>''external_id'', v_meta->>''source_id'');\n';
 begin
-  if position('api_private.resolve_outxout_event_venue' in d)>0 then return; end if;
+  if position('api_private.resolve_outxout_event_venue' in dc)>0 then return; end if;
   if (length(d)-length(replace(d,anchor,'')))/length(anchor)<>1 then
     raise exception 'Event staging commit source identity changed';
   end if;
