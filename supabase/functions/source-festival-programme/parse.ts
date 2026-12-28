@@ -2,6 +2,7 @@ import { localDateTime } from './official.ts'
 import { extractJsonLdEvents, type JsonLdEvent } from '../_shared/jsonld-event.ts'
 import { decodeEntities } from '../_shared/html-entities.ts'
 import { parseIcs } from '../_shared/ics-parse.ts'
+import { isBearadiseGuide } from '../_shared/bearadise-programme-scope.ts'
 import { assertPublicHttpUrl } from '../_shared/ssrf-guard.ts'
 
 export interface FestivalScan {
@@ -91,7 +92,7 @@ export function programmeLinks(html: string, pageUrl: string, root: string): str
 
 export function programmeEvents(body: string, pageUrl: string): { events: JsonLdEvent[]; unsupported: number } {
   if (!/^\s*BEGIN:VCALENDAR/m.test(body)) {
-    return { events: extractJsonLdEvents(body, pageUrl), unsupported: 0 }
+    return { events: extractJsonLdEvents(body, pageUrl, new Date(0), isBearadiseGuide(pageUrl)), unsupported: 0 }
   }
   const parsed = parseIcs(body)
   return {
