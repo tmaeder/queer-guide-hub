@@ -309,7 +309,7 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
                 ))}
               </ul>
               {candidates.data.length === 40 && (
-                <p className="text-muted-foreground text-13 mt-3">
+                <p className="text-muted-foreground text-13 mt-4">
                   Showing up to 40 suggestions. Search by title across all eligible events.
                 </p>
               )}
