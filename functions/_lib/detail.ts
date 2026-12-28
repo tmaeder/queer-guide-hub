@@ -1184,7 +1184,7 @@ async function attachProgrammeLd(
   const children = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
+    'title,slug,start_date,end_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
     `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&order=start_date.asc`,
     25,
   );
@@ -1194,7 +1194,12 @@ async function attachProgrammeLd(
     '@type': 'Event',
     name: stringField(c, 'title'),
     url: `${SITE_ORIGIN}/events/${stringField(c, 'slug')}`,
-    startDate: eventDateField(c, 'start_date'),
+    startDate:
+      c.start_date_precision === 'day' ||
+      (!c.start_date_precision &&
+        eventHasDateOnlyBounds(stringField(c, 'start_date') ?? '', stringField(c, 'end_date')))
+        ? stringField(c, 'start_date')?.slice(0, 10)
+        : eventDateField(c, 'start_date'),
   }));
 }
 
