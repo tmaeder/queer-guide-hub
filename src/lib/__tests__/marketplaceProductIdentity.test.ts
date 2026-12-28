@@ -135,3 +135,33 @@ describe('where the verdict is used', () => {
     );
   });
 });
+
+describe('repair of overwritten listings', () => {
+  const repair = readFileSync(
+    join(
+      dir,
+      readdirSync(dir).find((f) => f.endsWith('_marketplace_overwrite_repair.sql'))!,
+    ),
+    'utf8',
+  );
+
+  it('restores only a listing that still shows what the wrong commit wrote', () => {
+    expect(repair).toContain('where a.shown_title = a.title');
+    expect(repair).toContain('and l.title = r.overwritten_title and l.duplicate_of_id is null');
+  });
+
+  it('gives a displaced product a listing only if it has none and passed relevance', () => {
+    expect(repair).toContain('o.source_type = a.src and o.source_entity_id = a.eid');
+    expect(repair).toContain(`s.classification_result @> '{"lgbti_relevant":true}'::jsonb`);
+  });
+
+  it('restores before it commits, and never runs from the migration itself', () => {
+    const run = repair.slice(
+      repair.indexOf('function api_private.run_marketplace_overwrite_repairs'),
+    );
+    expect(run.indexOf('update public.marketplace_listings')).toBeLessThan(
+      run.indexOf('commit_marketplace_staging_batch('),
+    );
+    expect(repair).not.toMatch(/select\s+api_private\.(run|prepare)_marketplace_overwrite/);
+  });
+});
