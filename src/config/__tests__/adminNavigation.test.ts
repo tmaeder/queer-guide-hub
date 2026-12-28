@@ -76,11 +76,15 @@ describe('adminNavSections shape', () => {
     expect(new Set(routes).size).toBe(routes.length);
   });
 
-  it('exposes every registered type directly in Content at its route permission floor', () => {
+  it('exposes each visible type directly in Content at its route permission floor', () => {
     const content = adminNavSections.find((section) => section.id === 'content')!;
     for (const config of Object.values(contentTypeRegistry)) {
       const route = `/admin/content/${config.id}`;
       const item = content.items.find((item) => item.route === route);
+      if (config.id === 'event_categories') {
+        expect(item).toBeUndefined();
+        continue;
+      }
       expect(item, config.id).toBeDefined();
       expect(resolveItemMinRole(item!, content), config.id).toBe(getRouteMinRole(route));
     }
