@@ -64,7 +64,7 @@ function fmtDay(iso: string, zone?: string | null): string {
     .replace(/^(\w+) /, '$1, ');
 }
 
-function fmtTime(iso: string, zone?: string | null): string {
+function fmtTime(iso: string, zone?: string | null, explicitTime = false): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const hm = zone
@@ -75,9 +75,9 @@ function fmtTime(iso: string, zone?: string | null): string {
         hourCycle: 'h23',
       }).format(d)
     : format(d, 'HH:mm');
-  // Midnight is what an all-day import looks like after normalisation, not a real
-  // start time — printing "00:00" would invent a precision the row has not got.
-  if (hm === '00:00') return '';
+  // For old payloads without precision keep the historical midnight fallback.
+  // The RPC distinguishes legacy day bounds from timed events; preserve real midnight.
+  if (hm === '00:00' && !explicitTime) return '';
   return hm;
 }
 
@@ -112,7 +112,7 @@ function fmtSpan(children: readonly ProgrammeChild[], zone?: string | null): str
 function ProgrammeRow({ child, zone }: { child: ProgrammeChild; zone?: string | null }) {
   const { t } = useTranslation();
   const dateOnly = isDateOnlyProgrammeChild(child);
-  const time = dateOnly ? '' : fmtTime(child.start_date, zone);
+  const time = dateOnly ? '' : fmtTime(child.start_date, zone, child.date_precision === 'datetime');
   const place = child.venue_name || child.address || '';
 
   return (

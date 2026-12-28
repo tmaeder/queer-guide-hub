@@ -6,7 +6,15 @@ import { programmeLd } from '@/lib/eventProgrammeLd';
 const CRAWLER = readFileSync(join(process.cwd(), 'functions/_lib/detail.ts'), 'utf8');
 
 const umbrella = { id: 'u1', slug: 'lila-queer-festival', title: 'lila Queer Festival' };
-const child = (over: Partial<{ id: string; slug: string | null; title: string }> = {}) => ({
+const child = (
+  over: Partial<{
+    id: string;
+    slug: string | null;
+    title: string;
+    start_date: string;
+    date_precision: 'day' | 'datetime';
+  }> = {},
+) => ({
   id: 'c1',
   slug: 'lila-donnerstag',
   title: 'lila. 26 — Donnerstag',
@@ -25,6 +33,18 @@ describe('programmeLd', () => {
         url: 'https://queer.guide/events/lila-donnerstag',
         startDate: '2026-09-10T18:00:00Z',
       },
+    ]);
+  });
+
+  it('uses date-only structured data and preserves an explicitly timed midnight', () => {
+    const start_date = '2027-06-26T00:00:00Z';
+    const ld = programmeLd('u1', umbrella, [
+      child({ id: 'walk', start_date, date_precision: 'day' }),
+      child({ id: 'screening', slug: 'screening', start_date, date_precision: 'datetime' }),
+    ]);
+    expect(ld.subEvent).toEqual([
+      expect.objectContaining({ startDate: '2027-06-26' }),
+      expect.objectContaining({ startDate: start_date }),
     ]);
   });
 
