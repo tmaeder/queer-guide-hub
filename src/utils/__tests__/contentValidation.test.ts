@@ -38,7 +38,7 @@ describe('validateSlug', () => {
   it('should reject slug over 128 chars', () => {
     const long = 'a'.repeat(129);
     const errors = validateSlug(long);
-    expect(errors.some(e => e.message.includes('128'))).toBe(true);
+    expect(errors.some((e) => e.message.includes('128'))).toBe(true);
   });
 
   it('should return empty for empty string', () => {
@@ -76,7 +76,7 @@ describe('validateVenue', () => {
   it('should require name', () => {
     const result = validateVenue({});
     expect(result.isValid).toBe(false);
-    expect(result.errors.some(e => e.field === 'name')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'name')).toBe(true);
   });
 
   it('should accept valid venue', () => {
@@ -91,22 +91,22 @@ describe('validateVenue', () => {
 
   it('should validate email format', () => {
     const result = validateVenue({ name: 'Bar', email: 'not-email' });
-    expect(result.errors.some(e => e.field === 'email')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'email')).toBe(true);
   });
 
   it('should validate website URL', () => {
     const result = validateVenue({ name: 'Bar', website: 'not-a-url' });
-    expect(result.errors.some(e => e.field === 'website')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'website')).toBe(true);
   });
 
   it('should validate latitude range', () => {
     const result = validateVenue({ name: 'Bar', latitude: 200 });
-    expect(result.errors.some(e => e.field === 'latitude')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'latitude')).toBe(true);
   });
 
   it('should validate longitude range', () => {
     const result = validateVenue({ name: 'Bar', longitude: -200 });
-    expect(result.errors.some(e => e.field === 'longitude')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'longitude')).toBe(true);
   });
 });
 
@@ -126,13 +126,37 @@ describe('validateEvent', () => {
     expect(result.isValid).toBe(false);
   });
 
+  it('compares mixed precision by calendar date without weakening timed order', () => {
+    const mixed = {
+      title: 'Mixed event',
+      start_date: '2027-02-14T02:00:00Z',
+      end_date: '2027-02-14T00:00:00Z',
+      timezone: 'America/Chicago',
+      field_provenance: {
+        start_date: { precision: 'minute' },
+        end_date: { precision: 'day' },
+      },
+    };
+    expect(validateEvent(mixed).isValid).toBe(true);
+    expect(validateEvent({ ...mixed, end_date: '2027-02-12T00:00:00Z' }).isValid).toBe(false);
+    expect(
+      validateEvent({
+        ...mixed,
+        field_provenance: {
+          start_date: { precision: 'minute' },
+          end_date: { precision: 'minute' },
+        },
+      }).isValid,
+    ).toBe(false);
+  });
+
   it('should reject end_date before start_date', () => {
     const result = validateEvent({
       title: 'Test Event',
       start_date: '2024-06-15',
       end_date: '2024-06-10',
     });
-    expect(result.errors.some(e => e.field === 'end_date')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'end_date')).toBe(true);
   });
 });
 
@@ -149,7 +173,7 @@ describe('validateNewsArticle', () => {
 
   it('should validate URL format', () => {
     const result = validateNewsArticle({ title: 'Valid Title', url: 'not-a-url' });
-    expect(result.errors.some(e => e.field === 'url')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'url')).toBe(true);
   });
 });
 
@@ -175,7 +199,7 @@ describe('validateNewsSource', () => {
       category: 'news',
       fetch_frequency: 10, // below min of 30
     });
-    expect(result.errors.some(e => e.field === 'fetch_frequency')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'fetch_frequency')).toBe(true);
   });
 });
 
@@ -202,44 +226,44 @@ describe('validateCMSContent', () => {
 
   it('should validate slug', () => {
     const result = validateCMSContent({ title: 'Test', slug: 'BAD SLUG' });
-    expect(result.errors.some(e => e.field === 'slug')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'slug')).toBe(true);
   });
 
   it('should validate meta_title length', () => {
     const result = validateCMSContent({ title: 'Test', meta_title: 'x'.repeat(100) });
-    expect(result.errors.some(e => e.field === 'meta_title')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'meta_title')).toBe(true);
   });
 });
 
 describe('validateImportRow', () => {
   it('should flag missing required fields', () => {
     const errors = validateImportRow({ name: '' }, 0, 'venues', ['name']);
-    expect(errors.some(e => e.severity === 'error')).toBe(true);
+    expect(errors.some((e) => e.severity === 'error')).toBe(true);
   });
 
   it('should warn on invalid URL fields', () => {
     const errors = validateImportRow({ website: 'not-url' }, 0, 'venues');
-    expect(errors.some(e => e.severity === 'warning' && e.field === 'website')).toBe(true);
+    expect(errors.some((e) => e.severity === 'warning' && e.field === 'website')).toBe(true);
   });
 
   it('should warn on invalid email fields', () => {
     const errors = validateImportRow({ email: 'bad' }, 0, 'venues');
-    expect(errors.some(e => e.field === 'email')).toBe(true);
+    expect(errors.some((e) => e.field === 'email')).toBe(true);
   });
 
   it('should error on invalid latitude', () => {
     const errors = validateImportRow({ latitude: '999' }, 0, 'venues');
-    expect(errors.some(e => e.severity === 'error' && e.field === 'latitude')).toBe(true);
+    expect(errors.some((e) => e.severity === 'error' && e.field === 'latitude')).toBe(true);
   });
 
   it('should error on invalid longitude', () => {
     const errors = validateImportRow({ longitude: '-999' }, 0, 'venues');
-    expect(errors.some(e => e.field === 'longitude')).toBe(true);
+    expect(errors.some((e) => e.field === 'longitude')).toBe(true);
   });
 
   it('should warn on excessively long values', () => {
     const errors = validateImportRow({ name: 'x'.repeat(11000) }, 0, 'venues');
-    expect(errors.some(e => e.severity === 'warning')).toBe(true);
+    expect(errors.some((e) => e.severity === 'warning')).toBe(true);
   });
 
   it('should skip empty values', () => {
@@ -261,7 +285,7 @@ describe('validateImportBatch', () => {
       { name: 'Bar B', latitude: '47' },
     ];
     const result = validateImportBatch(rows, 'venues');
-    expect(result.errors.some(e => e.field === 'latitude')).toBe(true);
+    expect(result.errors.some((e) => e.field === 'latitude')).toBe(true);
   });
 
   it('should warn on duplicate rows', () => {
@@ -270,7 +294,7 @@ describe('validateImportBatch', () => {
       { name: 'Duplicate', city: 'Berlin' },
     ];
     const result = validateImportBatch(rows, 'venues');
-    expect(result.warnings.some(e => e.field === 'duplicate')).toBe(true);
+    expect(result.warnings.some((e) => e.field === 'duplicate')).toBe(true);
   });
 
   it('should be valid with clean data', () => {

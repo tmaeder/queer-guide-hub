@@ -2,8 +2,7 @@ import { eventTiming } from '@/lib/eventTiming';
 import {
   eventMeetDates,
   formatExpectedMonth,
-  hasPendingEventTime,
-  isDateOnlyEvent,
+  eventBoundIsDateOnly,
   isDateProjected,
 } from '@/lib/event-time';
 import type { EventDateRow } from '@/hooks/useEventDates';
@@ -16,6 +15,7 @@ type CalendarRow = Pick<
   | 'date_status'
   | 'start_date_precision'
   | 'start_time_status'
+  | 'end_date_precision'
 >;
 
 export type RelatedCurrentEvent = CalendarRow & { title: string; start_date: string | null };
@@ -23,14 +23,14 @@ export type RelatedCurrentEvent = CalendarRow & { title: string; start_date: str
 function provenance(row: CalendarRow) {
   return {
     start_date: { precision: row.start_date_precision, time_status: row.start_time_status },
+    end_date: { precision: row.end_date_precision },
   };
 }
 
 function displayZone(row: CalendarRow): string {
   if (
     !row.start_date ||
-    hasPendingEventTime({ field_provenance: provenance(row) }) ||
-    isDateOnlyEvent(row.start_date, row.end_date)
+    eventBoundIsDateOnly({ ...row, field_provenance: provenance(row) }, 'start_date')
   ) {
     return 'UTC';
   }

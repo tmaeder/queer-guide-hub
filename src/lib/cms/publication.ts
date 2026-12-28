@@ -36,6 +36,8 @@ export interface RecordPublication {
   model: PublicationModel;
   /** Visibility as the row stores it, when the row stores one. */
   visibility?: VisibilityLevel;
+  /** Effective public label for record types with a separate visibility gate. */
+  label?: string;
   /** Secondary facts that are NOT publication: indexing, lifecycle. */
   notes: string[];
 }
@@ -120,9 +122,14 @@ export function recordPublication(
     }
     case 'events': {
       indexNote(row, notes);
-      // Event status is the event's own lifecycle, not publication.
+      // Organizer status is not an editorial archive. The public detail
+      // routes hide cancelled/unconfirmed occurrences even with Public on.
       if (status && status !== 'active') notes.push(`Event ${status}`);
-      return { state: row.is_public === false ? 'draft' : 'published', model: 'record', notes };
+      if (str(row.review_status) === 'archived')
+        return { state: 'archived', model: 'record', notes };
+      if (row.is_public === false || status === 'cancelled' || status === 'unconfirmed')
+        return { state: 'draft', model: 'record', label: 'Not public', notes };
+      return { state: 'published', model: 'record', notes };
     }
     case 'cities':
     case 'countries':
@@ -169,6 +176,7 @@ export type PublicationResolution =
       state: WorkflowState;
       model: PublicationModel;
       source: 'record' | 'workflow';
+      label?: string;
       notes: string[];
       /** Sidecar says someone asked for review; shown beside, not instead of, state. */
       inReview: boolean;
@@ -191,6 +199,7 @@ export function resolvePublication(input: {
       state: rec.state,
       model: rec.model,
       source: 'record',
+      ...(rec.label ? { label: rec.label } : {}),
       notes: rec.notes,
       inReview: rec.state !== 'review' && sidecarState === 'review',
     };

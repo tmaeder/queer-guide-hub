@@ -104,6 +104,54 @@ describe('event crawler calendar labels', () => {
   });
 });
 
+describe('explicit event bound precision on crawler pages', () => {
+  it('preserves UTC-midnight timed instant and venue-local calendar label', async () => {
+    const start = '2027-02-14T00:00:00Z';
+    const detail = await edgeDetail('/events/midnight-fixture', {
+      events: [
+        {
+          title: 'Midnight Fixture',
+          slug: 'midnight-fixture',
+          start_date: start,
+          end_date: null,
+          timezone: 'America/Chicago',
+          start_date_precision: 'minute',
+          safety_gated: false,
+        },
+      ],
+    });
+    expect(detail?.body).toContain(`<time datetime="${start}">2027-02-13</time>`);
+    const event = jsonLdBodies(detail?.jsonLd ?? '')
+      .map((b) => JSON.parse(b) as Row)
+      .find((b) => b['@type'] === 'Event');
+    expect(event?.startDate).toBe(start);
+  });
+
+  it('keeps a timed start and date-only end independent, both visible and machine-readable', async () => {
+    const start = '2027-02-14T02:00:00Z';
+    const detail = await edgeDetail('/events/mixed-fixture', {
+      events: [
+        {
+          title: 'Mixed Fixture',
+          slug: 'mixed-fixture',
+          start_date: start,
+          end_date: '2027-02-14T00:00:00Z',
+          timezone: 'America/Chicago',
+          start_date_precision: 'minute',
+          end_date_precision: 'day',
+          safety_gated: false,
+        },
+      ],
+    });
+    expect(detail?.body).toContain(`<time datetime="${start}">2027-02-13</time>`);
+    expect(detail?.body).toContain('<time datetime="2027-02-14">2027-02-14</time>');
+    const event = jsonLdBodies(detail?.jsonLd ?? '')
+      .map((b) => JSON.parse(b) as Row)
+      .find((b) => b['@type'] === 'Event');
+    expect(event).toMatchObject({ startDate: start, endDate: '2027-02-14' });
+  });
+});
+
 describe('canonical Event offer inventory', () => {
   const ticket = 'https://tickets.example/event';
   const cases: { label: string; row: Row; offer?: Row }[] = [

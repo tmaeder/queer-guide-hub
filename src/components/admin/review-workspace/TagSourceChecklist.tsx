@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ExternalLink } from '@/components/icons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TagEditorialSourcesSection } from '@/components/admin/TagEditorialSourcesSection';
 import { useTagPassages, useTagSources } from '@/hooks/useTagSources';
-import { sourceCanSupport } from './tagSourceSupport';
+import { sourceCanSupport, sourceMappingReadiness } from './tagSourceSupport';
 
 /**
  * Sources a reviewer can confirm for a `high_risk_missing_source` finding.
@@ -17,25 +17,87 @@ export function TagSourceChecklist({
   tagId,
   selected,
   onChange,
+  recordedStatus,
 }: {
   tagId: string;
   selected: string[];
   onChange: (ids: string[]) => void;
+  recordedStatus?: string;
 }) {
   const { sources, isLoading } = useTagSources(tagId);
-  const { data: passages } = useTagPassages(tagId);
-  const currentPassages = passages ? new Set(passages.map((p) => p.text)) : undefined;
+  const { data: passages, isError: passagesError } = useTagPassages(tagId);
+  const currentPassages = useMemo(
+    () => (passages && !passagesError ? new Set(passages.map((p) => p.text)) : undefined),
+    [passages, passagesError],
+  );
   useEffect(() => {
-    if (isLoading || !passages || selected.length === 0) return;
-    const current = new Set(passages.map((p) => p.text));
+    if (isLoading || selected.length === 0) return;
     const valid = selected.filter((id) =>
-      sources.some((s) => s.id === id && sourceCanSupport(s, current)),
+      sources.some((s) => s.id === id && sourceCanSupport(s, currentPassages)),
     );
     if (valid.length !== selected.length) onChange(valid);
-  }, [isLoading, passages, sources, selected, onChange]);
+  }, [isLoading, currentPassages, sources, selected, onChange]);
+  const readiness = sourceMappingReadiness(sources, currentPassages, selected);
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading sources…</p>;
   return (
     <div className="flex flex-col gap-4">
+      <section aria-label="Source review readiness" className="space-y-2 bg-muted p-4 text-sm">
+        <p className="font-medium">Current source review readiness</p>
+        {recordedStatus && (
+          <p>
+            Recorded source status: <strong>{recordedStatus}</strong>. This is historical metadata,
+            not proof of a current source check.
+          </p>
+        )}
+        {readiness.totalPassages === null ? (
+          <p>
+            The current saved-entry text is unavailable. Editorial mapping readiness cannot be
+            determined.
+          </p>
+        ) : (
+          <>
+            <p>
+              Checked current editorial sources: {readiness.verifiedCurrent}. Current draft sources:{' '}
+              {readiness.draftCurrent}.
+            </p>
+            <p>
+              Missing mappings: {readiness.missingMappings}. Stale mappings:{' '}
+              {readiness.staleMappings}. Incomplete source details: {readiness.incompleteDetails}.
+              Rejected sources: {readiness.rejected}.
+            </p>
+            <p>
+              Mapped saved-entry sentences: {readiness.mappedPassages} of {readiness.totalPassages}.{' '}
+              Selected current mappings: {readiness.selectedMappedPassages} of{' '}
+              {readiness.totalPassages}.
+            </p>
+            {readiness.unmappedPassages.length > 0 && (
+              <details>
+                <summary className="cursor-pointer">
+                  Unmapped saved-entry sentences ({readiness.unmappedPassages.length})
+                </summary>
+                <ul className="mt-2 list-disc space-y-2 pl-4">
+                  {readiness.unmappedPassages.map((p) => (
+                    <li key={p} className="break-words">
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+        {readiness.eligibleFormal > 0 && (
+          <p>
+            Public formal citations eligible for the separate citation review path:{' '}
+            {readiness.eligibleFormal}.
+          </p>
+        )}
+        <p className="text-muted-foreground">
+          Ready for review does not mean reviewed. A mapping is not evidence of accuracy. Qualified
+          review of substantive medical claims is still needed; open each source and check what it
+          actually supports.
+        </p>
+      </section>
       {sources.length ? (
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-2 text-sm font-medium">
@@ -94,7 +156,11 @@ export function TagSourceChecklist({
           Add, correct or reject a source
         </summary>
         <div className="mt-4">
-          <TagEditorialSourcesSection tagId={tagId} canVerify={false} onSourceChanged={() => onChange([])} />
+          <TagEditorialSourcesSection
+            tagId={tagId}
+            canVerify={false}
+            onSourceChanged={() => onChange([])}
+          />
         </div>
       </details>
     </div>

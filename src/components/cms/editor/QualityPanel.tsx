@@ -9,6 +9,7 @@ import {
   loadQuality,
   runQuality,
   qualityLabels,
+  qualityPausedMessage,
   openQualityStates,
 } from '@/lib/cms/quality';
 import { QualityCaseLinks } from './QualityCaseLinks';
@@ -175,7 +176,11 @@ export function QualityPanel({
         </Button>
       </div>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && !(result && error === qualityPausedMessage) && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
 
       {dirty && <p className="text-xs">Showing saved version. Save changes to check again.</p>}
       {row && (
