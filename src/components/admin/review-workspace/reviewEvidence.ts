@@ -31,6 +31,8 @@ export function reviewBlockerAction(reason: string): string {
     insufficient_confidence: 'Check the proposal against the source and decide.',
     city_lifecycle_requires_human_review:
       'Check place identity and linked content before changing lifecycle.',
+    festival_programme_membership_requires_review:
+      'Verify the exact promoter and festival edition on the dedicated programme. Do not assign independent events to this festival.',
     protected_review: 'Check the evidence and make the required human decision.',
     mandatory_human_publication_review: 'Complete the required publication review.',
     private_consent_or_moderation: 'Complete the consent or moderation review.',

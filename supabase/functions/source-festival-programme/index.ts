@@ -1,3 +1,5 @@
+import { bearadiseGuideMembership, ibffSchedule, programmeMembershipFields, type IbffSchedule, type ProgrammeMembership } from './bearadise-membership.ts'
+import { BEARADISE_IBFF, isBearadiseGuide, isBearadiseIbff } from '../_shared/bearadise-programme-scope.ts'
 import { checkMonitors } from './monitor.ts'
 import { officialEvents, apiEvents } from './official.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
@@ -16,13 +18,14 @@ const MAX_PAGES = 1
 // PDF pages and text continuations each count as one extraction chunk.
 const MAX_TOTAL_PAGES = 500
 const MAX_QUEUE = 300
-interface Found { event: JsonLdEvent; scan: FestivalScan; method: 'structured' | 'text'; editionCandidate?:boolean }
+interface Found { event: JsonLdEvent; scan: FestivalScan; method: 'structured' | 'text'; editionCandidate?:boolean; membership?:ProgrammeMembership }
 
 const adapter: SourceAdapter = {
   name: SOURCE, entityType: 'event', fetch: () => Promise.resolve([]),
   getSourceId: (raw) => raw.sourceId,
   normalize(raw: RawItem): NormalizedItem {
-    const { event: e, scan, method, editionCandidate } = raw.data as unknown as Found
+    const { event: e, scan, method, editionCandidate, membership } = raw.data as unknown as Found
+    const membershipFields=programmeMembershipFields(scan,editionCandidate===true,membership)
     return {
       entityType: 'event', sourceId: raw.sourceId, sourceName: SOURCE,
       name: e.title, title: e.title, description: e.description ?? undefined,
@@ -32,12 +35,11 @@ const adapter: SourceAdapter = {
       location: { city: e.city ?? scan.city ?? undefined, country: e.country ?? scan.country ?? undefined,
         address: e.street ?? undefined, state: e.region ?? undefined, postal_code: e.postal ?? undefined,
         lat: e.lat ?? undefined, lng: e.lng ?? undefined, timezone: scan.timezone ?? undefined },
-      parent_event_id: editionCandidate ? undefined : scan.edition_id, programme_role: (e as JsonLdEvent & {programmeType?:string}).programmeType === 'film' ? 'screening' : 'other',
+      parent_event_id: membershipFields.parent_event_id, programme_role: (e as JsonLdEvent & {programmeType?:string}).programmeType === 'film' ? 'screening' : 'other',
       urls: [e.url], images: e.image ? [e.image] : [],
       metadata: { source: SOURCE, url: e.url, extraction_method: method,
         date_precision: /^\d{4}-\d{2}-\d{2}$/.test(e.start) ? 'day' : 'datetime',
-        festival_id: scan.festival_id, edition_id: editionCandidate ? undefined : scan.edition_id, edition_candidate: editionCandidate === true,
-        ...(editionCandidate ? {} : {parent_ref: { name: scan.edition_title, url: scan.website, type: 'Festival' }}) },
+        ...membershipFields.metadata },
     } as NormalizedItem
   },
 }
@@ -50,15 +52,17 @@ export async function scanFestival(db: ReturnType<typeof getServiceClient>, scan
   const deferred = new Set<string>()
   const rejected: Record<string, number> = {}
   let pages = 0, unsupported = 0
-  const addEvents = (events: JsonLdEvent[], method: Found['method']) => {
+  let dedicated:IbffSchedule|null=null
+  const addEvents = (events: JsonLdEvent[], method: Found['method'], pageUrl?:string) => {
     for (const event of events) {
-      if(method==='structured' && futureEdition(event,scan)) {
+      const membership=bearadiseGuideMembership(event,scan,pageUrl,dedicated)
+      if(!membership && method==='structured' && futureEdition(event,scan)) {
         found.set(`${scan.festival_id}|edition|${event.start.slice(0,4)}`,{event,scan,method,editionCandidate:true}); continue
       }
       const reason = programmeReject(event, scan)
       if (reason) { rejected[reason] = (rejected[reason] ?? 0) + 1; continue }
       const key = programmeSourceId(event, scan)
-      if (!found.has(key) || method === 'structured') found.set(key, { event, scan, method })
+      if (!found.has(key) || method === 'structured') found.set(key, { event, scan, method, membership })
     }
   }
   festivalUrl(scan.website)
@@ -78,7 +82,14 @@ export async function scanFestival(db: ReturnType<typeof getServiceClient>, scan
       if(page.requiresOcr)errors.push(`PDF page ${page.pdfPage}: no readable text; OCR review required`)
       let hasMoreText=false
       const official = officialEvents(page.body, page.url, scan)
-      addEvents([...parsed.events, ...official], 'structured')
+      if(isBearadiseGuide(page.url)&&isBearadiseIbff(scan.website)&&parsed.events.some(e=>e.publisherOrganizers?.some(o=>o.name==='Bearadise'))
+        && Date.now()<deadline-20000) {
+        try {
+          const programme=await fetchFestivalPage(BEARADISE_IBFF,scan.website)
+          dedicated=ibffSchedule(programme.body,programme.url,scan)
+        } catch { errors.push('Dedicated IBFF programme could not be corroborated; guide items remain held') }
+      }
+      addEvents([...parsed.events, ...official], 'structured',page.url)
       const links = root===scan.website ? programmeLinks(page.body, page.url, scan.website) : []
       // Complete listing pagination before detail pages and faceted filters.
       enqueueProgrammeLinks(queue,links,visited,MAX_QUEUE)
@@ -110,7 +121,7 @@ export async function scanFestival(db: ReturnType<typeof getServiceClient>, scan
             })
             const extracted = extractJsonCandidates(response.content).map(parseJsonObject).find(Boolean)
             if (!extracted) throw new Error('Programme extraction returned invalid JSON')
-            addEvents(evidenceEvents(extracted.events, text, page.url, scan.timezone), 'text')
+            addEvents(evidenceEvents(extracted.events, text, page.url, scan.timezone), 'text',page.url)
           } else { errors.push('Text extraction deferred: daily budget unavailable'); if(!queue.includes(raw))queue.push(raw); visited.delete(raw); deferred.add(raw) }
         }
       }
@@ -121,7 +132,7 @@ export async function scanFestival(db: ReturnType<typeof getServiceClient>, scan
         const rendered = await extractContent(db, { url: page.url, render: true, crawl: true, timeoutMs: 15000 })
         if (rendered && festivalUrl(rendered.finalUrl, scan.website)) {
           const body = `<script type="application/ld+json">${JSON.stringify(rendered.jsonLd ?? [])}</script>`
-          addEvents(programmeEvents(body, page.url).events, 'structured')
+          addEvents(programmeEvents(body, page.url).events, 'structured',page.url)
         }
       }
     } catch (error) {

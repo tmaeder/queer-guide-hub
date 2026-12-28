@@ -28,6 +28,9 @@ export interface JsonLdEvent {
   lng: number | null
   online: boolean
   status?: string | null
+  /** Optional literal source receipt requested only by programme adapters with promoter scope. */
+  publisherOrganizers?: Array<{ name: string; url: string }> | null
+  sourcePage?: string
 }
 
 type Obj = Record<string, unknown>
@@ -111,11 +114,25 @@ function place(loc: unknown): Pick<JsonLdEvent, 'venueName' | 'street' | 'city' 
   return out
 }
 
+function organizerReceipt(value: unknown): Array<{name:string;url:string}> | null {
+  const rows = Array.isArray(value) ? value : [value]
+  if (!rows.length || rows.length > 8) return null
+  const result: Array<{name:string;url:string}> = []
+  for (const item of rows) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null
+    const row = item as Obj
+    const name = str(row.name), url = firstUrl(row.url)
+    if (!types(row).includes('Organization') || !name || name.length>160 || !url || url.length>2048) return null
+    result.push({name,url})
+  }
+  return result.sort((a,b)=>a.name.localeCompare(b.name)||a.url.localeCompare(b.url))
+}
+
 /**
  * Every schema.org Event on the page that starts at or after `notBefore`.
  * Walks @graph and nested arrays; an unparseable block is skipped, not fatal.
  */
-export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = new Date(0)): JsonLdEvent[] {
+export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = new Date(0), includeOrganizerEvidence = false): JsonLdEvent[] {
   const out: JsonLdEvent[] = []
   const seen = new Set<string>()
   for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -136,7 +153,14 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
       if (!title || !start || Date.parse(start) < notBefore.getTime()) continue
       const url = firstUrl(o.url) ?? pageUrl
       const key = `${url}|${start}|${title}`
-      if (seen.has(key)) continue
+      if (seen.has(key)) {
+        if (includeOrganizerEvidence) {
+          const prior = out.find(e => e.url === url && e.start === start && e.title === title)
+          if (prior && JSON.stringify(prior.publisherOrganizers) !== JSON.stringify(organizerReceipt(o.organizer)))
+            prior.publisherOrganizers = null // conflicting duplicate claims fail closed
+        }
+        continue
+      }
       seen.add(key)
       out.push({
         title,
@@ -147,6 +171,7 @@ export function extractJsonLdEvents(html: string, pageUrl: string, notBefore = n
         image: imageUrl(o.image) ?? (work && typeof work === 'object' ? imageUrl(work.image) : null),
         ...(str(o.eventStatus) ? { status: str(o.eventStatus) } : {}),
         ...place(o.location),
+        ...(includeOrganizerEvidence ? {publisherOrganizers:organizerReceipt(o.organizer),sourcePage:pageUrl} : {}),
       })
     }
   }

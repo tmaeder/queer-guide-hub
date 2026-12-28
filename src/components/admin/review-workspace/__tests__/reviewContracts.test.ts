@@ -197,3 +197,20 @@ describe('unified review contracts', () => {
     expect(reviewRedirectUrl('?family=taxonomy', 'merge')).toBe('/admin?queue=tag-merges');
   });
 });
+
+it('explains the actual task for common review sources', () => {
+  expect(
+    reviewQuestion(
+      item('general-review', {
+        review_type: 'city_link_conflict',
+        details: { reason: 'distant city' },
+      }),
+    ),
+  ).toBe('Is the city or the map pin wrong?');
+  expect(reviewQuestion(item('tag-editorial', { issue_code: 'high_risk_missing_source' }))).toBe(
+    'Do the sources support this entry?',
+  );
+  expect(reviewQuestion(item('review-group', { field: 'content_rating_floor' }))).toBe(
+    'Should the minimum content rating change?',
+  );
+});
