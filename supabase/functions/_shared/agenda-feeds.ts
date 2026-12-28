@@ -38,6 +38,7 @@ import { pickEventType } from './rheinfetisch-normalize.ts'
 import { zonedWallTimeToUtc, isValidTimeZone } from './submission-event-time.ts'
 import type { JsonLdEvent, JsonLdPlace } from './jsonld-event.ts'
 import { decodeEntities } from './html-entities.ts'
+import { isPinkukPreview, pinkukEventUrl, PINKUK_SOURCE } from './pinkuk-event.ts'
 
 export type AgendaAdapter = 'tribe' | 'squarespace' | 'ics' | 'jsonld_itemlist' | 'jsonld_links' | 'llm_page' | 'sociablekit' | 'guidle' | 'opendatasoft' | 'visitberlin'
 
@@ -157,6 +158,8 @@ export interface AgendaEvent {
   start: string
   end?: string
   description?: string
+  /** The directory teaser is retained only as source evidence. */
+  pinkukPreview?: string
   url: string
   image?: string
   venueName?: string
@@ -713,12 +716,15 @@ export function jsonLdToAgenda(e: JsonLdEvent, feed: AgendaFeed): AgendaEvent {
   // PinkUk publishes "/events//events/<path>": an empty segment followed by a
   // repeat of the one before it. Collapse it, or every link is a 404.
   const url = e.url.replace(/\/([^/]+)\/\/\1\//, '/$1/')
+  const pinkuk = sourceNameFor(feed) === PINKUK_SOURCE && pinkukEventUrl(url) !== null
+  const preview = pinkuk && isPinkukPreview(e.description) ? e.description ?? undefined : undefined
   return {
     id: `url-${url}`,
     title: e.title,
     start: wall(e.start),
     end: end ? wall(end) : undefined,
-    description: e.description ?? undefined,
+    description: preview ? undefined : e.description ?? undefined,
+    ...(preview ? { pinkukPreview: preview } : {}),
     url,
     image: e.image ?? undefined,
     venueName: e.venueName && e.venueName !== e.city ? e.venueName : undefined,
@@ -932,14 +938,19 @@ export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedIt
     sourceName: sourceNameFor(feed),
     name: e.title,
     title: e.title,
-    description: e.description,
+    // Explicit blank prevents the commit's enriched-description fallback from
+    // promoting a clipped directory teaser. The source receipt is kept below.
+    description: e.pinkukPreview ? '' : e.description,
     event_type: eventType,
     start_date: e.start,
     end_date: e.end,
     dates: { start: e.start, end: e.end },
     venue_name: e.venueName,
-    website: e.url,
-    ticket_url: e.ticketUrl,
+    // The directory URL stays in urls and metadata as evidence, not as the organiser website.
+    website: sourceNameFor(feed) === PINKUK_SOURCE ? '' : e.url,
+    // Explicit unknown suppresses legacy commit fallback from urls[0].
+    // PinkUK directory/organizer info links are not booking links.
+    ticket_url: sourceNameFor(feed) === PINKUK_SOURCE ? '' : e.ticketUrl,
     price: e.price,
     location: {
       lat: e.lat,
@@ -962,6 +973,7 @@ export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedIt
       origin: e.origin,
       url: e.url,
       categories: e.categories ?? [],
+      ...(e.pinkukPreview ? { pinkuk_preview: e.pinkukPreview } : {}),
       ...(e.dateStatus ? { date_status: e.dateStatus } : {}),
       ...(e.dateEvidence ? { date_evidence: { quote: e.dateEvidence, url: feed.url } } : {}),
       ...(e.venueRef ? { source_venue_id: e.venueRef } : {}),

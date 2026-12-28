@@ -2,6 +2,7 @@
 import { assertPublicHttpUrl } from './ssrf-guard.ts'
 import { extractGaychEventArtwork } from './gaych-parse.ts'
 import { decodeEntities } from './html-entities.ts'
+import { isPinkukPreview, PINKUK_SOURCE } from './pinkuk-event.ts'
 
 export type GapLane = 'content' | 'image'
 export type GapEvent = Record<string, unknown> & { id: string; title: string }
@@ -47,6 +48,7 @@ export function storedDescription(sources: SourceEvidence[]): { description: str
   for (const s of sources) {
     const source_url = eventPageUrl(s.source_url)
     // Only raw source text; AI/enriched/normalized copies cannot corroborate themselves.
+    if (s.source_slug === PINKUK_SOURCE && isPinkukPreview(s.raw?.description)) continue
     const description = cleanDescription(s.raw?.description)
     if (source_url && description) return { description, source_url }
   }
