@@ -465,6 +465,24 @@ describe('Event planning information', () => {
 });
 
 describe('Date-only event calendar days', () => {
+  it('formats explicit minute midnight and mixed date-only end without shifting either day', () => {
+    const timed = formatEventDate('2027-02-14T00:00:00Z', null, 'America/Chicago', 'en-US', {
+      start_date: { precision: 'minute' },
+    });
+    expect(timed).toContain('February 13');
+    expect(timed).not.toContain('February 14');
+    const mixed = formatEventDate(
+      '2027-02-14T02:00:00Z',
+      '2027-02-14T00:00:00Z',
+      'America/Chicago',
+      'en-US',
+      {
+        start_date: { precision: 'minute' },
+        end_date: { precision: 'day' },
+      },
+    );
+    expect(mixed).toMatch(/Feb 13.*14.*2027/);
+  });
   it('preserves imported calendar dates instead of shifting them a day earlier', () => {
     const dates = formatEventDate(
       '2026-08-16T00:00:00Z',
