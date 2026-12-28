@@ -3208,26 +3208,14 @@
       "description": "Quem é avisado quando você envia um SOS. Essas pessoas recebem um alerta no Queer Guide, com sua localização se o dispositivo a compartilhar.",
       "toggle": "Contato SOS",
       "toggleLabel": "Contato SOS: {{name}}",
-      "choose": "Escolher contatos",
-      "audienceAll": "Todos os amigos ({{total}})",
-      "audienceChosen": "Só pessoas escolhidas ({{total}})",
       "nobody": "Ninguém foi escolhido, então um SOS não chegaria a ninguém. Escolha pelo menos uma pessoa.",
       "search": "Buscar amigos",
-      "notice": "As pessoas que você escolhe recebem uma mensagem para estarem preparadas. Elas não são avisadas se você as remover.",
+      "notice": "Quando você ativa alguém, a pessoa recebe uma mensagem para estar preparada. Ela não é avisada quando você a desativa.",
       "loading": "Carregando contatos SOS",
       "loadFailed": "Não foi possível carregar seus contatos SOS.",
       "saveFailed": "Não foi possível salvar seus contatos SOS.",
-      "promptTitle": "Avisar esta pessoa se você enviar um SOS?",
-      "promptBody": "Ela saberá que foi escolhida.",
-      "promptPendingBody": "Vale assim que ela aceitar seu pedido.",
-      "promptYes": "Sim, avisar",
-      "promptAllTitle": "Seu SOS vai para todos os seus amigos",
-      "promptAllBody": "Agora isso inclui também esta pessoa.",
-      "narrowTitle": "Avisar só pessoas escolhidas?",
-      "narrowBody": "Seu SOS vai agora para todos os seus amigos. Se você escolher {{name}}, ele irá só para as pessoas escolhidas. {{name}} receberá uma mensagem.",
-      "narrowConfirm": "Só pessoas escolhidas",
-      "keepAll": "Continuar avisando todos",
-      "confirmChosen": "Isso avisa {{names}} imediatamente. Sua localização será compartilhada se disponível."
+      "confirmChosen": "Isso avisa {{names}} imediatamente. Sua localização será compartilhada se disponível.",
+      "summary": "{{on}} de {{total}} amigos recebem seu SOS"
     },
     "howItWorks": "Como funciona o SOS",
     "notEmergency": "O SOS não chama a polícia nem uma ambulância. Em perigo imediato, ligue primeiro para o número de emergência.",
@@ -3260,6 +3248,17 @@
       "accuracy": "Precisão de cerca de {{meters}} m",
       "directions": "Rota no Google Maps",
       "locationDeleted": "A localização foi excluída após 7 dias."
+    },
+    "ask": {
+      "someone": "esta pessoa",
+      "title": "{{name}} deve receber seu SOS?",
+      "body": "Se você enviar um SOS, {{name}} recebe um alerta na hora e vê sua localização, se disponível.",
+      "pending": "Vale assim que seu pedido de amizade for aceito.",
+      "yesSend": "Sim, e enviar pedido",
+      "noSend": "Não, só enviar pedido",
+      "yesAccept": "Sim, e aceitar",
+      "noAccept": "Não, só aceitar",
+      "hint": "Você pode mudar isso a qualquer momento em Perfil → Contatos SOS."
     }
   },
   "home": {

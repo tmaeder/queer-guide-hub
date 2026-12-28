@@ -3460,26 +3460,14 @@
       "description": "Who is alerted when you send an SOS. They get an alert on Queer Guide, with your location if your device shares it.",
       "toggle": "SOS contact",
       "toggleLabel": "SOS contact: {{name}}",
-      "choose": "Choose contacts",
-      "audienceAll": "All friends ({{total}})",
-      "audienceChosen": "Only chosen people ({{total}})",
       "nobody": "Nobody is chosen, so an SOS would reach no one. Choose at least one person.",
       "search": "Search friends",
-      "notice": "People you choose get a message, so they are prepared. They are not told when you remove them.",
+      "notice": "When you switch someone on, they get a message, so they are prepared. They are not told when you switch them off.",
       "loading": "Loading SOS contacts",
       "loadFailed": "Could not load your SOS contacts.",
       "saveFailed": "Could not save your SOS contacts.",
-      "promptTitle": "Alert this person if you send an SOS?",
-      "promptBody": "They will be told that you chose them.",
-      "promptPendingBody": "Applies once they accept your request.",
-      "promptYes": "Yes, alert them",
-      "promptAllTitle": "Your SOS goes to all your friends",
-      "promptAllBody": "This now includes your new friend.",
-      "narrowTitle": "Alert only chosen people?",
-      "narrowBody": "Your SOS now goes to all your friends. If you choose {{name}}, it goes only to the people you choose. {{name}} will be told.",
-      "narrowConfirm": "Only chosen people",
-      "keepAll": "Keep alerting all friends",
-      "confirmChosen": "This alerts {{names}} right away. Your location is shared if available."
+      "confirmChosen": "This alerts {{names}} right away. Your location is shared if available.",
+      "summary": "{{on}} of {{total}} friends get your SOS"
     },
     "howItWorks": "How SOS works",
     "notEmergency": "SOS does not call the police or an ambulance. In immediate danger, call the emergency number first.",
@@ -3512,6 +3500,17 @@
       "accuracy": "Accurate to about {{meters}} m",
       "directions": "Directions in Google Maps",
       "locationDeleted": "The location was deleted after 7 days."
+    },
+    "ask": {
+      "someone": "this person",
+      "title": "Should {{name}} get your SOS?",
+      "body": "If you send an SOS, {{name}} is alerted right away and sees your location if available.",
+      "pending": "This applies once your friend request is accepted.",
+      "yesSend": "Yes, and send request",
+      "noSend": "No, just send request",
+      "yesAccept": "Yes, and accept",
+      "noAccept": "No, just accept",
+      "hint": "You can change this any time under Profile → SOS contacts."
     }
   },
   "home": {
