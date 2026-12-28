@@ -30,6 +30,7 @@ vi.mock('@/components/trips/TripAction', () => ({
 }));
 
 import {
+  EventAbout,
   EventDecisionCard,
   EventPlanHint,
   EventWhere,
@@ -387,6 +388,33 @@ describe('Event planning information', () => {
       '123 Example Street, Berlin, Germany',
     );
     expect(screen.queryByTestId('map')).toBeNull();
+  });
+  it('renders CMS markup as text, never as tags (Marguerite, Brussels)', () => {
+    const html =
+      '<p>Doors open at 19:00.</p><p>See the <a href="https://ab.be">event page</a>.</p>';
+    const { container } = renderWithProviders(
+      <EventAbout event={{ ...event, description: html } as unknown as EventWithRelations} />,
+    );
+    expect(container.textContent).toContain('Doors open at 19:00.');
+    expect(container.textContent).not.toMatch(/<\/?p>|<a /);
+    expect(screen.getByRole('link', { name: 'event page' })).toHaveAttribute(
+      'href',
+      'https://ab.be',
+    );
+  });
+  it('says when accessibility facts come from the venue', () => {
+    const own = { ...event, accessibility_attributes: ['step-free-entrance'] };
+    const { unmount } = renderWithProviders(<EventAbout event={own as never} />);
+    expect(screen.queryByText('Accessibility of the venue')).toBeNull();
+    unmount();
+    renderWithProviders(
+      <EventAbout
+        event={
+          { ...own, field_provenance: { accessibility_attributes: { source: 'venue' } } } as never
+        }
+      />,
+    );
+    expect(screen.getByText('Accessibility of the venue')).toBeInTheDocument();
   });
   describe('directions while the position is only the city midpoint (Freedom Fest 2027)', () => {
     const stamp = (value: number) => ({ value, source: 'derived:city_centroid', confidence: 0.3 });
