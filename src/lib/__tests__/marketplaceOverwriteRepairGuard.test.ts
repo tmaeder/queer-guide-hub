@@ -21,7 +21,7 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
       create table public.marketplace_listings(
        id uuid primary key, title text, external_url text, price numeric, currency text default 'USD',
        status text default 'active', duplicate_of_id uuid, source_type text default 'shop',
-       source_entity_id text, review_status text default 'approved', content_rating text default 'adult',
+       source_entity_id text, review_status text default 'approved', content_rating text default 'adult',content_rating_floor text default 'adult',content_rating_override text,
        link_health text default 'ok', link_checked_at timestamptz, updated_at timestamptz default now());
       create table public.marketplace_listing_sources(
        id uuid primary key,listing_id uuid,source_slug text,source_entity_id text,source_url text,raw jsonb);
@@ -57,7 +57,7 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
     await db.exec(previous);
     await db.exec(guard);
     await db.exec(guard); // idempotent when the migration is retried
-    for (let n = 1; n <= 12; n++) {
+    for (let n = 1; n <= 13; n++) {
       const own = `https://shop.example/products/original-${n}`;
       const wrong = `https://shop.example/products/displaced-${n}`;
       await db.query(
@@ -87,7 +87,7 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
         'select api_private.prepare_marketplace_overwrite_repairs() ok',
       )
     ).rows[0].ok;
-    expect(prepared).toEqual({ restore: 10, displaced: 10 });
+    expect(prepared).toEqual({ restore: 11, displaced: 11 });
     // These hypothetical human/source changes all occur after preparation.
     await db.query(
       "update marketplace_listings set external_url='https://shop.example/products/edited-link' where id=$1",
@@ -123,7 +123,10 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
     await db.exec(`
       create function public.fixture_bad_repair() returns trigger language plpgsql as $$
        begin if new.id='00000000-0000-0000-0000-000000000008' and new.title like 'Original%' then
-        new.price:=123;end if;return new;end$$;
+        new.price:=123;end if;
+       if new.id='00000000-0000-0000-0000-000000000013' and new.title like 'Original%' then
+        new.content_rating_floor:='sfw';end if;
+       return new;end$$;
       create trigger fixture_bad_repair before update on marketplace_listings
        for each row execute function public.fixture_bad_repair();
       create temp table before_repair as select * from marketplace_listings;
@@ -156,6 +159,7 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
       'needs_price_source',
       'stale_preparation',
       'staging_changed_since',
+      'restore_failed',
     ]);
     expect(receipts[0].restored_listing_fingerprint).toMatch(/^[a-f0-9]{64}$/);
     expect(receipts.slice(1).every((r) => r.restored_listing_fingerprint === null)).toBe(true);
@@ -191,7 +195,7 @@ it('restores only unchanged exact receipts and accounts for actual writes; refus
       )
     ).rows;
     expect(commits.map((r) => r.staging_id)).toEqual(
-      [201, 203, 204, 205, 206, 207, 208, 209].map(id),
+      [201, 203, 204, 205, 206, 207, 208, 209, 213].map(id),
     );
     expect(
       (

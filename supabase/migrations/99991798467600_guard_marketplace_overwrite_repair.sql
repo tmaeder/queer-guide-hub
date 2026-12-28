@@ -178,7 +178,11 @@ begin
           or after_l.source_type is distinct from before_l.source_type
           or after_l.source_entity_id is distinct from before_l.source_entity_id
           or after_l.review_status is distinct from before_l.review_status
-          or after_l.content_rating is distinct from before_l.content_rating then
+          or after_l.content_rating is distinct from before_l.content_rating
+          or to_jsonb(after_l)->'content_rating_floor' is distinct from to_jsonb(before_l)->'content_rating_floor'
+          or to_jsonb(after_l)->'content_rating_override' is distinct from to_jsonb(before_l)->'content_rating_override'
+          or to_jsonb(after_l)->'sensitivity_flags' is distinct from to_jsonb(before_l)->'sensitivity_flags'
+          or to_jsonb(after_l)->'safety_confidence' is distinct from to_jsonb(before_l)->'safety_confidence' then
           raise exception 'Historical restore postcondition failed';
         end if;
         v_result:='restored';
