@@ -73,6 +73,7 @@ begin
 end $$;
 revoke all on function api_private.match_estimated_pride(jsonb) from public, anon, authenticated;
 
+-- functiondef-assert-ok: replaces one exact line of code that carries a comment, never matches prose
 do $patch$
 declare
  src text := pg_get_functiondef('api_private.resolve_content_identity(text,jsonb)'::regprocedure);
