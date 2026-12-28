@@ -1,13 +1,16 @@
 import React from 'react';
 import { FieldWrapper } from './FieldWrapper';
 import type { FieldProps } from './FieldRenderer';
+import { EventDateTimeField } from './EventDateTimeField';
 
 /**
  * DateTime picker field for the 'datetime' type.
  * Uses a native HTML input type="datetime-local" styled with Tailwind.
  * Value is an ISO datetime string.
  */
-export function DateTimeField({ field, value, onChange, error, disabled }: FieldProps) {
+export function DateTimeField(props: FieldProps) {
+  if (props.field.eventDateTime) return <EventDateTimeField {...props} />;
+  const { field, value, onChange, error, disabled } = props;
   // Normalize value to datetime-local format (YYYY-MM-DDTHH:MM)
   const datetimeValue = (() => {
     if (!value) return '';
@@ -63,7 +66,9 @@ export function DateTimeField({ field, value, onChange, error, disabled }: Field
         onChange={handleChange}
         disabled={disabled}
         aria-invalid={!!error}
-        aria-describedby={error ? `${field.name}-error` : field.helpText ? `${field.name}-help` : undefined}
+        aria-describedby={
+          error ? `${field.name}-error` : field.helpText ? `${field.name}-help` : undefined
+        }
         className={`
           w-full h-10 px-4 py-2 rounded-element text-sm
           border border-input bg-background

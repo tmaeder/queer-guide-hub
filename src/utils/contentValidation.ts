@@ -247,8 +247,29 @@ export function validateEvent(data: Record<string, unknown>): ValidationResult {
     ]),
   );
 
-  // Validate dates
-  if (data.start_date && data.end_date) {
+  // A datetime-local draft has no offset. The event editor leaves an unresolved
+  // DST gap/fold (or missing timezone) in this form so Save cannot silently use
+  // the operator's clock or clear an existing optional end date.
+  let unresolvedEventTime = false;
+  for (const key of ['start_date', 'end_date'] as const) {
+    const value = data[key];
+    if (
+      typeof value === 'string' &&
+      /\dT\d{2}:\d{2}/.test(value) &&
+      !/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)
+    ) {
+      unresolvedEventTime = true;
+      errors.push({
+        field: key,
+        message: 'Confirm this date and time in the event timezone before saving.',
+        severity: 'error',
+      });
+    }
+  }
+
+  // Validate dates only after resolving their timezone; comparing a draft in
+  // the operator's zone would give a misleading chronological error.
+  if (!unresolvedEventTime && data.start_date && data.end_date) {
     const start = new Date(data.start_date as string);
     const end = new Date(data.end_date as string);
     if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end < start) {
