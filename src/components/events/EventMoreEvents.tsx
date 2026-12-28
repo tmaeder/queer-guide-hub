@@ -144,7 +144,10 @@ export function EventMoreEvents({
     gcTime: 15 * 60 * 1000,
   });
   const { data: dates, isLoading: datesLoading } = useEventDates((data ?? []).map((e) => e.id));
-  const dateLine = (id: string) => eventDateLine(dates?.get(id), i18n.language, t);
+  const dateLine = (id: string) =>
+    eventDateLine(dates?.get(id), i18n.language, (key, fallback, options) =>
+      options ? t(key, { ...options, defaultValue: fallback }) : t(key, fallback),
+    );
   const listed = data && dropUnavailableEvents(data, dates);
   const cards = listed
     ? (current ? orderRelatedEvents(listed, dates, current) : listed).slice(0, limit)
