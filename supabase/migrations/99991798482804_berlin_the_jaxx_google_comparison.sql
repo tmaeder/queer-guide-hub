@@ -11,9 +11,12 @@
 --   accident: a Spartacus record without address or contact data whose country
 --   code DE was geocoded as the British postcode DE56. The same import's second
 --   copy already points at the Berlin row. Reversible with unmerge_venues.
--- Decided by the site owner on 2026-12-28: category shop -> club (stamped as a
---   decision, or guard_venue_category_detail puts the imported category back),
---   and no sauna on the premises. The removed tag `sauna` is also stored as a
+-- Decided by the site owner on 2026-12-28: The Jaxx and Man Moviethek in Essen
+--   (c3486c27) are both cruising bars: category bar plus the tag `cruising`. Not
+--   the category `cruising`, which would hide the pages from signed-out visitors.
+--   Man Moviethek already reads that way. Both are stamped as a decision, or
+--   guard_venue_category_detail puts the imported category (shop) back. The Jaxx
+--   has no sauna on the premises. The removed tag `sauna` is also stored as a
 --   rejected suggestion, so an importer cannot add it back.
 -- The listing does not tick "Sicherer Ort für Transgender", so no trans-friendly
 --   tag.
@@ -24,6 +27,7 @@
 do $mig$
 declare
   v_jaxx   constant uuid := '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc';
+  v_man    constant uuid := 'c3486c27-ba1f-4b52-addc-e6a13bca53c3';
   v_belper constant uuid := 'ceb28c32-6689-4a68-98b3-4d11bd58d5ad';
   v_src    constant text := 'Google Maps listing, screenshot 2026-12-28';
   v_tag    uuid;
@@ -76,12 +80,15 @@ begin
   end if;
 
   update public.venues
-     set category = 'club',
+     set category = 'bar',
          enrichment_status = coalesce(enrichment_status, '{}'::jsonb) || jsonb_build_object('category_backfill',
            coalesce(enrichment_status->'category_backfill', '{}'::jsonb) || jsonb_build_object(
-             'from', category, 'applied', 'club', 'status', 'applied', 'source', 'owner_decision',
+             'from', category, 'applied', 'bar', 'status', 'applied', 'source', 'owner_decision',
              'decided_at', now(), 'decided_by', 'owner'))
-   where id = v_jaxx and category = 'shop';
+   where duplicate_of_id is null
+     and ((id = v_jaxx and category = 'shop')
+       or (id = v_man and category in ('shop', 'bar')
+           and enrichment_status #>> '{category_backfill,decided_by}' is null));
 
   select id into v_sauna from public.unified_tags
    where slug = 'sauna' and status = 'active' and merged_into_id is null;

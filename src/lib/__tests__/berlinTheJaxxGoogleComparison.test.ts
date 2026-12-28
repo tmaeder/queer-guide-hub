@@ -24,6 +24,7 @@ const sql = readFileSync(
 );
 
 const JAXX = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc';
+const MAN = 'c3486c27-ba1f-4b52-addc-e6a13bca53c3';
 const BELPER = 'ceb28c32-6689-4a68-98b3-4d11bd58d5ad';
 
 type Row = Record<string, unknown> & { hours: Record<string, unknown> };
@@ -58,11 +59,12 @@ beforeEach(async () => {
     create function public._venue_merge_core(k uuid, d uuid, a uuid) returns jsonb language sql
       as 'update public.venues set duplicate_of_id = k where id = d returning ''{}''::jsonb';
     insert into public.unified_tags (slug) values ('cruising'), ('sauna');
-    insert into public.venue_sources values ('${JAXX}', 'spartacus', '{}');
+    insert into public.venue_sources values ('${JAXX}', 'spartacus', '{}'), ('${MAN}', 'spartacus', '{}');
     insert into public.venues (id, name, address, postal_code, website, phone, category, hours, amenities, tags) values
       ('${JAXX}', 'The Jaxx Club', 'Sex Shops/Blue Movies', '10777', 'http://www.thejaxx.de', '+49302138103',
        'shop', '{"source":"spartacus"}', '{}', '{queer-friendly,sauna}'),
-      ('${BELPER}', 'The Jaxx Club', '', 'DE56 1NP', null, null, 'club', null, '{}', null);
+      ('${BELPER}', 'The Jaxx Club', '', 'DE56 1NP', null, null, 'club', null, '{}', null),
+      ('${MAN}', 'Man Moviethek', 'Vereinstraße 22', '45127', null, null, 'bar', null, '{}', '{cruising}');
   `);
   await db.exec(guard);
   await db.exec(`create trigger g before update of category on public.venues
@@ -77,7 +79,7 @@ describe('The Jaxx compared with Google Maps', () => {
       name: 'The Jaxx',
       address: 'Motzstraße 19',
       state: 'Berlin',
-      category: 'club',
+      category: 'bar',
       amenities: ['beer', 'full-bar'],
       tags: ['queer-friendly', 'cruising'],
     });
@@ -90,8 +92,9 @@ describe('The Jaxx compared with Google Maps', () => {
 
   it('keeps the category against a later import and remembers that there is no sauna', async () => {
     await db.exec(sql);
-    await db.exec(`update public.venues set category = 'shop' where id = '${JAXX}'`);
-    expect((await venue(JAXX)).category).toBe('club');
+    await db.exec(`update public.venues set category = 'shop'`);
+    expect((await venue(JAXX)).category).toBe('bar');
+    expect((await venue(MAN)).category).toBe('bar');
     const s = await db.query('select suggested_tag_name, status from public.tag_suggestions');
     expect(s.rows).toEqual([{ suggested_tag_name: 'sauna', status: 'rejected' }]);
   });
