@@ -1,5 +1,7 @@
 -- Standalone transaction, no production content writes.
 begin;
+-- The gate binds signed-in people. Imports are covered by importsPublishBeforeQualityCheck.test.ts.
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 create temporary table events(id uuid primary key, title text, description text, is_public boolean, safety_gated boolean);
 create trigger cms_track_quality after insert or update or delete on events
  for each row execute function api_private.track_quality();
