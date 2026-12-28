@@ -28,6 +28,7 @@ import {
 import { StructuredValue } from './StructuredDataView';
 import { getTriageDecisionGuidance } from './triageDecisionGuidance';
 import {
+  isManualVenuePair,
   needsNamesakeConfirm,
   needsSafetyConfirm,
   queuedKeepId,
@@ -130,7 +131,8 @@ export function TriageDetailPanel({
   const parentId = isEventPair ? effectiveParentId(item, answers.parentId) : null;
   // Venue pairs: both rows may be a district page, not a venue at all.
   const isVenuePair = isDedup && item.content_type === 'venue';
-  const venueChoice = effectiveVenueChoice(item, answers.venueChoice);
+  const manualVenuePair = isManualVenuePair(item);
+  const venueChoice = manualVenuePair ? 'merge' : effectiveVenueChoice(item, answers.venueChoice);
   const merging = !parentId && (venueChoice ?? 'merge') === 'merge';
 
   // Keep identity and publication risks visible beside the decision.
@@ -337,7 +339,7 @@ export function TriageDetailPanel({
                     onChange={(value) => onAnswersChange({ parentId: value })}
                   />
                 )}
-                {isVenuePair && (
+                {isVenuePair && !manualVenuePair && (
                   <VenuePairDecision
                     meta={meta}
                     choice={venueChoice ?? 'merge'}
@@ -350,7 +352,7 @@ export function TriageDetailPanel({
                   meta={meta}
                   keepId={keepId}
                   onFlip={
-                    !merging
+                    !merging || manualVenuePair
                       ? undefined
                       : (value) =>
                           onAnswersChange({
@@ -371,6 +373,7 @@ export function TriageDetailPanel({
                     onChange={onAnswersChange}
                     disabled={isActionLoading}
                     onReadyChange={handleMergeReady}
+                    requireExactPreview={manualVenuePair}
                   />
                 )}
               </div>
