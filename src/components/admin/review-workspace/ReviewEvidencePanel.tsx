@@ -1,34 +1,28 @@
-import { ExternalLink } from "@/components/icons";
-import { RecordPreview, type ReviewFlag } from "./RecordPreview";
-import { AdminInlineSpinner } from "@/components/admin/primitives/AdminLoading";
-import { StructuredValue } from "@/components/admin/triage/StructuredDataView";
-import { useReviewContext } from "@/hooks/useReviewContext";
-import type { ReviewItem } from "@/hooks/useAdminReview";
-import { reviewCitations, reviewHttpUrl } from "./reviewEvidence";
-import { ReviewThumb } from "./ReviewMedia";
-import { HistoricalAidsChEvidence } from "./HistoricalAidsChEvidence";
+import { ExternalLink } from '@/components/icons';
+import { RecordPreview, type ReviewFlag } from './RecordPreview';
+import { AdminInlineSpinner } from '@/components/admin/primitives/AdminLoading';
+import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
+import { useReviewContext } from '@/hooks/useReviewContext';
+import type { ReviewItem } from '@/hooks/useAdminReview';
+import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
+import { ReviewThumb } from './ReviewMedia';
+import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 
-const label = (key: string) =>
-  key.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());
+const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
 /** Detector checks as short rows: booleans read Yes / No, the long reason sits last. */
 function CheckList({ checks }: { checks: Record<string, unknown> }) {
   const rows = Object.entries(checks).filter(
-    ([key, value]) =>
-      key !== "reason" && value !== null && value !== undefined && value !== "",
+    ([key, value]) => key !== 'reason' && value !== null && value !== undefined && value !== '',
   );
   return (
     <dl className="space-y-0.5 text-sm">
       {rows.map(([key, value]) => (
         <div key={key} className="flex gap-2">
-          <dt className="w-36 shrink-0 text-xs text-muted-foreground">
-            {label(key)}
-          </dt>
+          <dt className="w-36 shrink-0 text-xs text-muted-foreground">{label(key)}</dt>
           <dd className="min-w-0 break-words">
-            {typeof value === "boolean" ? (
-              <span className={value ? "" : "font-semibold"}>
-                {value ? "Yes" : "No"}
-              </span>
-            ) : typeof value === "object" ? (
+            {typeof value === 'boolean' ? (
+              <span className={value ? '' : 'font-semibold'}>{value ? 'Yes' : 'No'}</span>
+            ) : typeof value === 'object' ? (
               <StructuredValue value={value} />
             ) : (
               String(value)
@@ -36,7 +30,7 @@ function CheckList({ checks }: { checks: Record<string, unknown> }) {
           </dd>
         </div>
       ))}
-      {typeof checks.reason === "string" && (
+      {typeof checks.reason === 'string' && (
         <p className="pt-1 text-xs text-muted-foreground">{checks.reason}</p>
       )}
     </dl>
@@ -56,22 +50,17 @@ function CountryCheck({
   const lat = Number(latitude);
   const lng = Number(longitude);
   const pinned =
-    latitude != null &&
-    longitude != null &&
-    Number.isFinite(lat) &&
-    Number.isFinite(lng);
-  const where =
-    typeof checks.polygon_country === "string" ? checks.polygon_country : null;
-  const assigned =
-    typeof checks.country_code === "string" ? checks.country_code : null;
+    latitude != null && longitude != null && Number.isFinite(lat) && Number.isFinite(lng);
+  const where = typeof checks.polygon_country === 'string' ? checks.polygon_country : null;
+  const assigned = typeof checks.country_code === 'string' ? checks.country_code : null;
   return (
     <div className="space-y-1 text-sm">
       <p>
         {checks.country_match === true
-          ? `The pin is in ${assigned ?? "the assigned country"}.`
+          ? `The pin is in ${assigned ?? 'the assigned country'}.`
           : where
-            ? `The pin is in ${where}, but the place is filed under ${assigned ?? "another country"}.`
-            : `The pin is in no country (open sea or a disputed area). Filed under ${assigned ?? "no country"}.`}
+            ? `The pin is in ${where}, but the place is filed under ${assigned ?? 'another country'}.`
+            : `The pin is in no country (open sea or a disputed area). Filed under ${assigned ?? 'no country'}.`}
       </p>
       {pinned && (
         <a
@@ -106,47 +95,43 @@ export function ReviewEvidencePanel({
   const sources = reviewCitations(meta, record);
   const proposal =
     meta.proposed_value &&
-    typeof meta.proposed_value === "object" &&
+    typeof meta.proposed_value === 'object' &&
     !Array.isArray(meta.proposed_value)
       ? (meta.proposed_value as Record<string, unknown>)
       : null;
   const current =
     meta.current_value &&
-    typeof meta.current_value === "object" &&
+    typeof meta.current_value === 'object' &&
     !Array.isArray(meta.current_value)
       ? (meta.current_value as Record<string, unknown>)
       : null;
   const field =
-    typeof meta.field === "string"
+    typeof meta.field === 'string'
       ? meta.field
-      : typeof proposal?.field === "string"
+      : typeof proposal?.field === 'string'
         ? proposal.field
         : null;
-  const proposedValue =
-    proposal && "value" in proposal ? proposal.value : meta.proposed_value;
-  const currentValue =
-    current && "value" in current ? current.value : meta.current_value;
+  const proposedValue = proposal && 'value' in proposal ? proposal.value : meta.proposed_value;
+  const currentValue = current && 'value' in current ? current.value : meta.current_value;
   const locale =
-    typeof meta.locale === "string"
+    typeof meta.locale === 'string'
       ? meta.locale
-      : typeof proposal?.locale === "string"
+      : typeof proposal?.locale === 'string'
         ? proposal.locale
         : null;
-  const translation = meta.suggestion_type === "translation";
+  const translation = meta.suggestion_type === 'translation';
   const requestFields = [
-    "message",
-    "notes",
-    "review_type",
-    "details",
-    "metadata",
-    "reason_code",
-    "previous_reason",
-    "matched_name",
-    "proposed_role_kind",
-    ...(!record ? ["description"] : []),
-  ].filter(
-    (key) => meta[key] !== null && meta[key] !== undefined && meta[key] !== "",
-  );
+    'message',
+    'notes',
+    'review_type',
+    'details',
+    'metadata',
+    'reason_code',
+    'previous_reason',
+    'matched_name',
+    'proposed_role_kind',
+    ...(!record ? ['description'] : []),
+  ].filter((key) => meta[key] !== null && meta[key] !== undefined && meta[key] !== '');
   const related = context.data?.related;
   const image =
     [
@@ -163,7 +148,7 @@ export function ReviewEvidencePanel({
       ? [
           {
             field,
-            reason: "Proposed change. Approve only if a source supports it.",
+            reason: 'Proposed change. Approve only if a source supports it.',
             proposed: proposedValue ?? null,
           },
         ]
@@ -172,26 +157,15 @@ export function ReviewEvidencePanel({
   ].filter((flag) => !hideFields.includes(flag.field));
   // Without a loaded record, fall back to the proposal snapshot.
   const change =
-    "proposed_value" in meta ? (
-      <section
-        aria-label="What would change"
-        className="grid gap-4 sm:grid-cols-2"
-      >
+    'proposed_value' in meta ? (
+      <section aria-label="What would change" className="grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 rounded-element bg-muted p-4">
-          <p className="text-xs text-muted-foreground">
-            Value at proposal time
-          </p>
-          <StructuredValue
-            value={currentValue ?? null}
-            field={field ?? undefined}
-          />
+          <p className="text-xs text-muted-foreground">Value at proposal time</p>
+          <StructuredValue value={currentValue ?? null} field={field ?? undefined} />
         </div>
         <div className="min-w-0 rounded-element bg-muted p-4">
           <p className="text-xs text-muted-foreground">Proposed</p>
-          <StructuredValue
-            value={proposedValue ?? null}
-            field={field ?? undefined}
-          />
+          <StructuredValue value={proposedValue ?? null} field={field ?? undefined} />
         </div>
       </section>
     ) : null;
@@ -199,10 +173,10 @@ export function ReviewEvidencePanel({
     <div className="space-y-6">
       {(field || translation) && (
         <p aria-label="Proposal target" className="text-sm font-medium">
-          {field ? label(field) : "Proposed text"}
+          {field ? label(field) : 'Proposed text'}
           {translation
-            ? ` · ${locale ? `${locale.toUpperCase()} translation` : "Translation · target language not recorded"}`
-            : ""}
+            ? ` · ${locale ? `${locale.toUpperCase()} translation` : 'Translation · target language not recorded'}`
+            : ''}
         </p>
       )}
       {(!record || !field) && change}
@@ -222,39 +196,35 @@ export function ReviewEvidencePanel({
           </dl>
         </section>
       )}
-      {meta.proposal && typeof meta.proposal === "object" ? (
+      {meta.proposal && typeof meta.proposal === 'object' ? (
         <section aria-label="Classification proposal" className="space-y-2">
           <h3 className="text-base font-semibold">Classification proposal</h3>
           <StructuredValue value={meta.proposal} />
-          {item.queue_type === "venue-kind" && (
+          {item.queue_type === 'venue-kind' && (
             <p className="text-xs text-muted-foreground">
-              Check the address and source. A matching place name alone does not
-              establish that this is a non-venue.
+              Check the address and source. A matching place name alone does not establish that this
+              is a non-venue.
             </p>
           )}
         </section>
       ) : null}
-      {related && related.label !== "Applicant" && (
+      {related && related.label !== 'Applicant' && (
         <section
           aria-label={
-            item.queue_type === "tag-merges"
-              ? "Tag merge direction"
-              : "Record comparison"
+            item.queue_type === 'tag-merges' ? 'Tag merge direction' : 'Record comparison'
           }
           className="grid gap-4 sm:grid-cols-2"
         >
           <section aria-label="Current record" className="min-w-0 space-y-2">
             <h3 className="text-base font-semibold">
-              {item.queue_type === "tag-merges"
-                ? "Keep this tag"
-                : "First milestone"}
+              {item.queue_type === 'tag-merges' ? 'Keep this tag' : 'First milestone'}
             </h3>
             <p className="font-medium">
               {String(
                 record?.name ??
                   record?.title ??
                   meta.canonical_name ??
-                  "Current record unavailable",
+                  'Current record unavailable',
               )}
             </p>
             {record && (
@@ -268,9 +238,7 @@ export function ReviewEvidencePanel({
           </section>
           <section aria-label={related.label} className="min-w-0 space-y-2">
             <h3 className="text-base font-semibold">
-              {item.queue_type === "tag-merges"
-                ? "Merge this tag"
-                : related.label}
+              {item.queue_type === 'tag-merges' ? 'Merge this tag' : related.label}
             </h3>
             {related.record ? (
               <>
@@ -279,43 +247,37 @@ export function ReviewEvidencePanel({
                     related.record.name ??
                       related.record.title ??
                       meta.duplicate_name ??
-                      "Unnamed record",
+                      'Unnamed record',
                   )}
                 </p>
-                <RecordPreview
-                  record={related.record}
-                  title={related.label}
-                  flags={[]}
-                />
+                <RecordPreview record={related.record} title={related.label} flags={[]} />
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Could not load {related.label.toLowerCase()}. Reload the
-                evidence before approving.
+                Could not load {related.label.toLowerCase()}. Reload the evidence before approving.
               </p>
             )}
           </section>
         </section>
       )}
-      {related?.label === "Applicant" && (
+      {related?.label === 'Applicant' && (
         <section aria-label="Applicant" className="space-y-2">
           <h3 className="text-base font-semibold">Applicant</h3>
           {related.record ? (
             <div className="flex items-center gap-2">
-              {typeof related.record.avatar_url === "string" && (
+              {typeof related.record.avatar_url === 'string' && (
                 <ReviewThumb
                   src={reviewHttpUrl(related.record.avatar_url)}
-                  name={String(related.record.display_name || "Applicant")}
+                  name={String(related.record.display_name || 'Applicant')}
                 />
               )}
               <p className="font-medium">
-                {String(related.record.display_name || "Unnamed member")}
+                {String(related.record.display_name || 'Unnamed member')}
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Applicant profile unavailable. Reload the evidence before
-              approving.
+              Applicant profile unavailable. Reload the evidence before approving.
             </p>
           )}
         </section>
@@ -329,15 +291,15 @@ export function ReviewEvidencePanel({
           Reload evidence
         </button>
       )}
-      {item.queue_type === "liveness" && (
+      {item.queue_type === 'liveness' && (
         <p className="text-xs text-muted-foreground">
           A broken link or a past date does not prove closure.
         </p>
       )}
-      {meta.checks && typeof meta.checks === "object" ? (
+      {meta.checks && typeof meta.checks === 'object' ? (
         <section aria-label="Verification checks">
           <h3 className="mb-4 text-base font-semibold">Up for review</h3>
-          {"country_match" in (meta.checks as Record<string, unknown>) ? (
+          {'country_match' in (meta.checks as Record<string, unknown>) ? (
             <CountryCheck
               checks={meta.checks as Record<string, unknown>}
               latitude={record?.latitude}
@@ -348,8 +310,7 @@ export function ReviewEvidencePanel({
           )}
         </section>
       ) : null}
-      {(!related || related.label === "Applicant") &&
-      (record || flags?.length) ? (
+      {(!related || related.label === 'Applicant') && (record || flags?.length) ? (
         <>
           <RecordPreview
             record={record ?? {}}
@@ -359,25 +320,22 @@ export function ReviewEvidencePanel({
             flags={allFlags}
             hide={[
               ...hideFields,
-              ...(meta.checks &&
-              typeof meta.checks === "object" &&
-              "country_match" in meta.checks
-                ? ["latitude", "longitude"]
+              ...(meta.checks && typeof meta.checks === 'object' && 'country_match' in meta.checks
+                ? ['latitude', 'longitude']
                 : []),
             ]}
           />
         </>
       ) : null}
       {meta.evidence &&
-      typeof meta.evidence === "object" &&
+      typeof meta.evidence === 'object' &&
       Object.keys(meta.evidence).length > 0 ? (
         <section aria-label="Reported evidence">
           <h3 className="mb-4 text-base font-semibold">Reported evidence</h3>
           <StructuredValue value={meta.evidence} />
         </section>
       ) : null}
-      {item.queue_type === "org-link-review" &&
-      candidateOrganizationId !== null ? (
+      {item.queue_type === 'org-link-review' && candidateOrganizationId !== null ? (
         <section aria-label="Proposed business">
           <h3 className="mb-4 text-base font-semibold">Selected business</h3>
           {context.data?.candidate ? (
@@ -387,7 +345,7 @@ export function ReviewEvidencePanel({
               {context.isFetching ? (
                 <AdminInlineSpinner />
               ) : (
-                "Unavailable. Choose a business or reload."
+                'Unavailable. Choose a business or reload.'
               )}
             </p>
           )}
@@ -402,10 +360,7 @@ export function ReviewEvidencePanel({
           {sources.length ? (
             <ul className="space-y-2">
               {sources.map((source) => (
-                <li
-                  key={`${source.url}:${source.quote ?? ""}`}
-                  className="min-w-0 text-sm"
-                >
+                <li key={`${source.url}:${source.quote ?? ''}`} className="min-w-0 text-sm">
                   {source.quote && (
                     <blockquote className="whitespace-pre-wrap leading-relaxed">
                       “{source.quote}”
@@ -428,12 +383,8 @@ export function ReviewEvidencePanel({
       )}
       {context.isError && (
         <p role="alert" className="text-sm text-destructive">
-          Current record could not be loaded.{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => void context.refetch()}
-          >
+          Current record could not be loaded.{' '}
+          <button type="button" className="underline" onClick={() => void context.refetch()}>
             Reload
           </button>
         </p>
