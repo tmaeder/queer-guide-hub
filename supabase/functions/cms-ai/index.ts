@@ -24,14 +24,13 @@
  * Output is shape-validated client-side against the per-type Zod schema in
  * lib/cms/zodFromFields before being applied.
  *
- * Backed by the self-hosted Gemma endpoint (see _shared/llm-client.ts) for
- * EU data residency. Caches by SHA-256 of (op, content_type, record_id, locale, source_hash)
+ * Saved Quality checks use NVIDIA only. Caches by SHA-256 of (op, content_type, record_id, locale, source_hash)
  * via a small `cms_ai_cache` table — no external infra.
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { llmChatCompletion, isLlmConfigured } from '../_shared/llm-client.ts';
+import { llmChatCompletion, isLlmConfigured, NvidiaUnavailable } from '../_shared/llm-client.ts';
 import { getCorsHeaders, getServiceClient, requireAnyRole, STAFF_ROLES } from '../_shared/supabase-client.ts';
 import { qualityInput, qualityOutput } from './quality.ts';
 import { safeErrCode } from '../_shared/safe-error.ts'
@@ -159,13 +158,6 @@ async function handle(req: Request): Promise<Response> {
   const gate = await requireAnyRole(req, getServiceClient(), STAFF_ROLES);
   if (gate instanceof Response) return gate;
 
-  if (!isLlmConfigured()) {
-    return new Response(
-      JSON.stringify({ ok: false, error: 'LLM not configured (CF_ACCOUNT_ID/CF_AI_API_TOKEN)' }),
-      { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } },
-    );
-  }
-
   let body: Body;
   try {
     body = await req.json();
@@ -180,6 +172,13 @@ async function handle(req: Request): Promise<Response> {
     return new Response(
       JSON.stringify({ ok: false, error: 'Missing required fields' }),
       { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } },
+    );
+  }
+
+  if (body.op !== 'quality_review' && !isLlmConfigured()) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'LLM not configured (CF_ACCOUNT_ID/CF_AI_API_TOKEN)' }),
+      { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } },
     );
   }
 
@@ -199,6 +198,10 @@ async function handle(req: Request): Promise<Response> {
     }
     if (review.output) {
       return Response.json({ok:true,output:review.output,cached:true},{headers:CORS});
+    }
+    const { data: running } = await supabase.rpc('cms_quality_running', { stop_job: false });
+    if (running !== true) {
+      return Response.json({ok:false,error:'Quality checks paused.'},{status:503,headers:CORS});
     }
     input = qualityInput(review.source);
     body.source = input.text;
@@ -234,6 +237,8 @@ async function handle(req: Request): Promise<Response> {
   try {
     result = await llmChatCompletion({
       callerFn: 'cms-ai',
+      nvidiaOnly: body.op === 'quality_review',
+      contextKey: body.op,
       messages: [
         { role: 'system', content: prompt.system },
         { role: 'user', content: prompt.user },
@@ -250,6 +255,18 @@ async function handle(req: Request): Promise<Response> {
       retries: 2,
     });
   } catch (err) {
+    if (err instanceof NvidiaUnavailable && err.reason !== 'truncated') {
+      if (['exhausted', 'rate_limited', 'auth'].includes(err.reason)) {
+        const { error } = await supabase.rpc('cms_quality_running', { stop_job: true });
+        if (error) console.error('Quality pause failed', error.code);
+      }
+      // A shared slot shortage is not a failed editorial check.
+      await supabase.from('cms_quality')
+        .update({attempts:0,due_at:new Date(Date.now()+300_000).toISOString()})
+        .eq('source_table',body.content_type).eq('source_id',body.record_id)
+        .eq('version',body.version).is('output',null);
+      return Response.json({ok:false,error:err.message},{status:503,headers:CORS});
+    }
     return new Response(
       JSON.stringify({ ok: false, error: err instanceof Error ? err.message : 'LLM error' }),
       { status: 502, headers: { ...CORS, 'Content-Type': 'application/json' } },
