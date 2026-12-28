@@ -64,3 +64,18 @@ it('opens the saved record from a task with only a singular content type', async
   expect(query.eq).toHaveBeenCalledWith('source_table', 'cities');
   expect(openEditor).toHaveBeenCalledWith('cities', record.source_id);
 });
+
+it('shows the shared record score for a group of proposals', async () => {
+  const item = {
+    entity_table: 'venues',
+    entity_id: record.source_id,
+    queue_type: 'review-group',
+  } as ReviewItem;
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ReviewQualityStatus item={item} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await screen.findByText('Open saved record'));
+  expect(openEditor).toHaveBeenLastCalledWith('venues', record.source_id);
+});

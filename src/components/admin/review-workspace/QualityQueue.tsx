@@ -117,9 +117,7 @@ export function ReviewQualityStatus({ item }: { item: ReviewItem }) {
   const id = item.entity_id;
   const { data: row } = useQuery({
     queryKey: ['cms-quality', 'review-task', table, id],
-    enabled: Boolean(
-      table && id && item.queue_type !== 'review-group' && /^[0-9a-f-]{36}$/i.test(id),
-    ),
+    enabled: Boolean(table && id && /^[0-9a-f-]{36}$/i.test(id)),
     refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await untypedFrom('cms_quality')
