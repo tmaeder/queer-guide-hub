@@ -376,6 +376,10 @@ it('filters the complete queue and resets pagination and selected evidence', () 
   expect(state.filters).toHaveBeenLastCalledWith(
     expect.objectContaining({ queues: ['event-quality'], sort: 'age', page: 1 }),
   );
+  // The visible count is part of the name; a differing aria-label fails axe.
+  const filters = document.querySelector('button[aria-haspopup="dialog"][data-state="open"]');
+  expect(filters).toHaveAccessibleName('Filters 2');
+  expect(filters).not.toHaveAttribute('aria-label');
   expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
   expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
 });

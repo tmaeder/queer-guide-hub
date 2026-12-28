@@ -626,11 +626,11 @@ function StandardReviewQueue() {
                       variant={filterCount ? 'default' : 'outline'}
                       disabled={busy}
                       className="min-h-10 px-2 sm:px-4"
-                      aria-label={filterCount ? 'Filters (' + filterCount + ')' : 'Filters'}
                     >
                       <SlidersHorizontal size={16} />
-                      <span className="hidden sm:inline">Filters</span>
-                      {filterCount || null}
+                      {/* The visible text is the accessible name; an aria-label that
+                          differs from it fails label-content-name-mismatch. */}
+                      <span className="sr-only sm:not-sr-only">Filters</span> {filterCount || null}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
