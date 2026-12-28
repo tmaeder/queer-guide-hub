@@ -3,7 +3,7 @@
  *
  * These deliberately do NOT touch tables directly. Every archive convention in
  * this schema differs (`review_status='archived'` for venues, `shell_status='ghost'`
- * for cities, `status='cancelled'` for events…), and each type's existing
+ * for cities, `review_status='archived'` for events…), and each type's existing
  * archive RPC also writes a prior-state snapshot its restore counterpart reads.
  * A `.update({ status: 'archived' })` from the client would write the column
  * and skip the snapshot, leaving a row that can be archived but not restored.

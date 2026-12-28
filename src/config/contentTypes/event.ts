@@ -103,12 +103,13 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     filterable: true,
     helpText:
-      'Whether the event is going ahead (active, cancelled, postponed, completed). This is not publication. Publishing is set in the editor header.',
+      'Whether the event is going ahead. Cancellation is an organizer fact, not a catalogue archive. Unconfirmed dates are not publicly listed. Use Public or Archive to manage visibility.',
     options: [
       { value: 'active', label: 'Active' },
       { value: 'cancelled', label: 'Cancelled' },
       { value: 'postponed', label: 'Postponed' },
       { value: 'completed', label: 'Completed' },
+      { value: 'unconfirmed', label: 'Unconfirmed' },
     ],
   },
   // Location
@@ -431,9 +432,17 @@ export const eventContentType: ContentTypeConfig = {
   merge: { column: 'duplicate_of_id', label: 'Merged' },
   lifecycle: {
     type: 'event',
-    archive: { column: 'status', value: 'cancelled', label: 'Cancelled' },
+    archive: { column: 'review_status', value: 'archived', label: 'Archived' },
   },
-  publicPath: (row) => (row.slug ? `/events/${row.slug}` : null),
+  publicPath: (row) =>
+    row.slug &&
+    row.is_public !== false &&
+    row.review_status !== 'archived' &&
+    row.status !== 'cancelled' &&
+    row.status !== 'unconfirmed' &&
+    !row.duplicate_of_id
+      ? `/events/${row.slug}`
+      : null,
   // `parent_event_id` is deliberately NOT a field: attaching a child is a search over
   // other events, not a uuid an editor types. It lives in a panel, the same extension
   // point guide picks and sections use.
