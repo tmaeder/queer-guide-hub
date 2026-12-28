@@ -7,7 +7,7 @@ const legacy = readFileSync(
   'utf8',
 );
 const migration = readFileSync(
-  'supabase/migrations/99991798490000_rss_podcast_exact_capture_replay.sql',
+  'supabase/migrations/99991798492000_rss_podcast_exact_capture_replay.sql',
   'utf8',
 );
 const url = 'https://publisher.example/podcast/episode-one';
