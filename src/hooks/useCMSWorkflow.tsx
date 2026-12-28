@@ -65,7 +65,20 @@ const workflowTransitions: WorkflowTransition[] = [
   },
 ];
 
-export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowReturn {
+const eventDraftArchive: WorkflowTransition = {
+  from: 'draft',
+  to: 'archived',
+  label: 'Archive',
+  requiredRoles: ['admin', 'moderator'],
+};
+
+const transitionsFor = (table?: string) =>
+  table === 'events' ? [...workflowTransitions, eventDraftArchive] : workflowTransitions;
+
+export function useCMSWorkflow(
+  currentState?: WorkflowState,
+  contentTable?: string,
+): UseCMSWorkflowReturn {
   const { user } = useAuth();
   const { isAdmin, isModerator } = useAdminRoles();
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -82,7 +95,7 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
 
   // Get available transitions
   const availableTransitions = currentState
-    ? workflowTransitions.filter(
+    ? transitionsFor(contentTable).filter(
         (t) => t.from === currentState && t.requiredRoles.some((role) => userRoles.includes(role)),
       )
     : [];
@@ -97,7 +110,9 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
       if (!user || !currentState) return false;
 
       // Validate transition exists
-      const trans = workflowTransitions.find((t) => t.from === currentState && t.to === toState);
+      const trans = transitionsFor(sourceTable).find(
+        (t) => t.from === currentState && t.to === toState,
+      );
       if (!trans) {
         setError(`Invalid transition from ${currentState} to ${toState}`);
         return false;
@@ -117,8 +132,27 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
 
       setIsTransitioning(true);
       setError(null);
+      let eventLifecycleApplied = false;
 
       try {
+        // Event archive/restore has a real native state. A refusal must not
+        // create sidecar metadata or audit comments falsely claiming success.
+        if (sourceTable === 'events' && (toState === 'archived' || currentState === 'archived')) {
+          const archive = toState === 'archived';
+          const { data, error: lifecycleError } = await untypedRpc<{
+            archived?: boolean;
+            restored?: boolean;
+          }>(
+            archive ? 'archive_entity' : 'restore_entity',
+            archive
+              ? { p_type: 'event', p_id: sourceId, p_reason: comment?.trim() || null }
+              : { p_type: 'event', p_id: sourceId },
+          );
+          if (lifecycleError || (archive ? data?.archived !== true : data?.restored !== true)) {
+            throw new Error(lifecycleError?.message ?? 'Event lifecycle action was not applied.');
+          }
+          eventLifecycleApplied = true;
+        }
         // Build metadata updates
         const metaUpdates: Partial<CMSContentMetadata> = {
           workflow_state: toState,
@@ -179,6 +213,7 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
         // Unified organisations synchronize public status inside the metadata transaction.
         if (
           sourceTable !== 'organizations' &&
+          sourceTable !== 'events' &&
           lifecycle?.archive &&
           (toState === 'archived' || currentState === 'archived')
         ) {
@@ -225,8 +260,15 @@ export function useCMSWorkflow(currentState?: WorkflowState): UseCMSWorkflowRetu
         return true;
       } catch (err) {
         console.error('Workflow transition error:', err);
-        setError((err as Error).message);
-        return false;
+        const message = (err as Error).message;
+        setError(
+          eventLifecycleApplied
+            ? `Event lifecycle changed, but workflow metadata could not be saved: ${message}`
+            : message,
+        );
+        // The native event action succeeded; reload its authoritative row even
+        // if secondary workflow bookkeeping failed.
+        return eventLifecycleApplied;
       } finally {
         setIsTransitioning(false);
       }

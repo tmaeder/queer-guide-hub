@@ -99,7 +99,7 @@ vi.mock('@/config/contentTypeRegistry', () => {
     ...fixtures.venueConfig,
     id: 'events',
     tableName: 'events',
-    lifecycle: { archive: { column: 'status', value: 'cancelled' } },
+    lifecycle: { archive: { column: 'review_status', value: 'archived' } },
   };
   return {
     getContentType: (id: string) => {
@@ -125,16 +125,13 @@ describe('useContentListController', () => {
     fixtures.searchRequests = [];
   });
 
-  it('includes cancelled events by default and still supports Live only', async () => {
+  it('includes genuine cancelled events in the default list while excluding editorial archives', async () => {
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'events' }), {
       wrapper,
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.archivedView).toBe('all');
-    expect(fixtures.scopedQueries).toEqual([]);
-
-    act(() => result.current.setArchivedView('live'));
-    const scope = 'status.is.null,status.neq.cancelled';
+    expect(result.current.archivedView).toBe('live');
+    const scope = 'review_status.is.null,review_status.neq.archived';
     await waitFor(() =>
       expect(fixtures.scopedQueries).toEqual(
         expect.arrayContaining([

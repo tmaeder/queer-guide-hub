@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { livePath } from '@/lib/cmsLinks';
 import {
   recordPublication,
   resolvePublication,
@@ -20,10 +21,25 @@ describe('recordPublication', () => {
     expect(r?.notes).toContain('Hidden from search engines');
   });
 
-  it('keeps an event lifecycle out of publication', () => {
-    const r = recordPublication('events', { status: 'cancelled', is_public: true });
-    expect(r?.state).toBe('published');
-    expect(r?.notes).toContain('Event cancelled');
+  it('distinguishes cancellation, editorial archive and public visibility', () => {
+    const cancelled = recordPublication('events', { status: 'cancelled', is_public: true });
+    expect(cancelled).toMatchObject({ state: 'draft', label: 'Not public' });
+    expect(cancelled?.notes).toContain('Event cancelled');
+    expect(
+      recordPublication('events', { status: 'active', review_status: 'archived', is_public: false })
+        ?.state,
+    ).toBe('archived');
+    expect(recordPublication('events', { status: 'unconfirmed', is_public: true })).toMatchObject({
+      state: 'draft',
+      label: 'Not public',
+    });
+    expect(recordPublication('events', { status: 'completed', is_public: true })?.state).toBe(
+      'published',
+    );
+    expect(recordPublication('events', { status: 'active', is_public: false })).toMatchObject({
+      state: 'draft',
+      label: 'Not public',
+    });
   });
 
   it('maps an active organisation to published', () => {
@@ -106,4 +122,20 @@ describe('transitionAllowed', () => {
     expect(transitionAllowed('record', 'archived', 'draft')).toBe(true);
     expect(transitionAllowed('workflow', 'draft', 'published')).toBe(true);
   });
+});
+
+it('does not offer a live event page link for hidden or archived records', () => {
+  expect(livePath('events', { slug: 'event', status: 'active', is_public: true })).toBe(
+    '/events/event',
+  );
+  expect(livePath('events', { slug: 'event', status: 'cancelled', is_public: true })).toBeNull();
+  expect(
+    livePath('events', {
+      slug: 'event',
+      status: 'active',
+      review_status: 'archived',
+      is_public: false,
+    }),
+  ).toBeNull();
+  expect(livePath('events', { slug: 'event', status: 'unconfirmed', is_public: true })).toBeNull();
 });
