@@ -294,7 +294,7 @@ Deno.serve(withErrorReporting('pipeline-deduplicate', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, source_name, normalized_data, entity_type, target_table, dedup_details, review_status, source_entity_id')
+      .select('id, source_name, normalized_data, entity_type, target_table, source_entity_id, dedup_details, review_status')
       .eq('ai_validation_status', 'approved')
       .eq('dedup_status', 'pending')
       .eq('disposition', 'pending')

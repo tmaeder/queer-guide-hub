@@ -13,7 +13,7 @@ const slugTables = new Set([
   'kink_items',
 ]);
 
-export const taxonomyFamilies = getTaxonomyDestinations()
+export const taxonomyFamilies = getTaxonomyDestinations({ includeHidden: true })
   .filter((item) => item.id !== 'taxonomy_terms' || item.route.includes('?taxonomy='))
   .map((item) => ({
     ...item,

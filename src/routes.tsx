@@ -237,6 +237,15 @@ const CMSPage = lazyRetry(() => import('./pages/Page'));
 const ShareTarget = lazyRetry(() => import('./pages/ShareTarget'));
 const PridePage = lazyRetry(() => import('./pages/Pride'));
 
+function ContentTypeRoute() {
+  const { type } = useParams();
+  const { search } = useLocation();
+  if (type === 'feedback' && !new URLSearchParams(search).get('edit')) {
+    return <RedirectWithSearch to="/admin/feedback" query={{ tab: 'triage' }} />;
+  }
+  return <ContentListPanel />;
+}
+
 /** Old settings links (/hub/settings, /me/settings, /profile/settings) → /settings/<section>. */
 function SettingsRedirect() {
   const { locale } = useParams<{ locale?: string }>();
@@ -492,7 +501,7 @@ export const AppRoutes = () => {
             path="content/redirects/manual"
             element={<ContentListPanel contentTypeId="redirects" />}
           />
-          <Route path="content/:type" element={<ContentListPanel />} />
+          <Route path="content/:type" element={<ContentTypeRoute />} />
           {/* /admin/pages duplicated /admin/content/cms_pages (what nav points at);
             kept as a redirect for old bookmarks. */}
           <Route path="pages" element={<Navigate to="/admin/content/cms_pages" replace />} />
