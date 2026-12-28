@@ -2461,7 +2461,9 @@
     "moreFromSeller": "Mais de {{name}}",
     "inStock": "Em estoque",
     "shipping": "Envio",
-    "listingsHeading": "Anúncios"
+    "listingsHeading": "Anúncios",
+    "preorder": "Pré-venda",
+    "backorder": "Sob encomenda"
   },
   "profile": {
     "username": {

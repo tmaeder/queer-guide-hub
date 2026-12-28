@@ -327,7 +327,7 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
             url, sku: read.sku, isbn: read.isbn, name: title, author: author ?? read.author,
             description: read.description, images: read.images.map(image => readCrawlImageUrl(image, cfg.image_url_mode)),
             price: read.price, currency: read.currency ?? cfg.currency ?? null,
-            availability: read.inStock, strategy: cfg.strategy,
+            availability: read.inStock, availability_state: read.availability, strategy: cfg.strategy,
             ...(cfg.strategy === 'microdata' ? { reader_version: READER_VERSION } : {}),
             ...(read.sheet ? { sheet: read.sheet } : {}),
             // Tier 1 of the post-commit tag engine reads
@@ -378,6 +378,7 @@ Deno.serve(withErrorReporting('source-shop-crawl', async (req) => {
             brand, brand_name: brand,
             business_name: businessName,
             in_stock: d.availability as boolean | null,
+            ...(d.availability_state ? { availability: d.availability_state } : {}),
             sku: d.sku as string | null,
             handle: raw.sourceId,
             isbn: d.isbn as string | null,

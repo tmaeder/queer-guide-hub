@@ -2461,7 +2461,9 @@
     "moreFromSeller": "{{name}}的更多商品",
     "inStock": "有货",
     "shipping": "配送",
-    "listingsHeading": "商品列表"
+    "listingsHeading": "商品列表",
+    "preorder": "预购",
+    "backorder": "缺货预订"
   },
   "profile": {
     "username": {

@@ -2475,7 +2475,9 @@
     "moreFromSeller": "المزيد من {{name}}",
     "inStock": "متوفر",
     "shipping": "الشحن",
-    "listingsHeading": "القوائم"
+    "listingsHeading": "القوائم",
+    "preorder": "طلب مسبق",
+    "backorder": "قيد إعادة التوريد"
   },
   "profile": {
     "username": {

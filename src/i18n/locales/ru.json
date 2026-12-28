@@ -2501,7 +2501,9 @@
     "moreFromSeller": "Ещё от {{name}}",
     "inStock": "В наличии",
     "shipping": "Доставка",
-    "listingsHeading": "Товары"
+    "listingsHeading": "Товары",
+    "preorder": "Предзаказ",
+    "backorder": "Под заказ"
   },
   "profile": {
     "username": {

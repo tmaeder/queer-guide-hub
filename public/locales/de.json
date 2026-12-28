@@ -2703,7 +2703,9 @@
     "moreFromSeller": "Mehr von {{name}}",
     "inStock": "Auf Lager",
     "shipping": "Versand",
-    "listingsHeading": "Angebote"
+    "listingsHeading": "Angebote",
+    "preorder": "Vorbestellung",
+    "backorder": "Nachlieferung"
   },
   "profile": {
     "username": {

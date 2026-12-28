@@ -3139,7 +3139,11 @@ async function marketplaceListingDetail(
         ? 'Out of stock'
         : stringField(row, 'availability') === 'out_of_stock'
           ? 'Out of stock'
-          : null;
+          : stringField(row, 'availability') === 'preorder'
+            ? 'Pre-order'
+            : stringField(row, 'availability') === 'backorder'
+              ? 'Backorder'
+              : null;
   const priceText = price !== undefined && currency ? `${currency} ${price.toFixed(2)}` : null;
 
   const body = adult
@@ -3189,7 +3193,11 @@ async function marketplaceListingDetail(
             availability:
               stock === 'Out of stock'
                 ? 'https://schema.org/OutOfStock'
-                : 'https://schema.org/InStock',
+                : stock === 'Pre-order'
+                  ? 'https://schema.org/PreOrder'
+                  : stock === 'Backorder'
+                    ? 'https://schema.org/BackOrder'
+                    : 'https://schema.org/InStock',
             url: `${SITE_ORIGIN}${pathname}`,
           }
         : undefined,

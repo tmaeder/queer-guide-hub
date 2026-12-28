@@ -157,9 +157,13 @@ export default function MarketplaceItemDetail() {
                 price: listing.price,
                 priceCurrency: (listing.currency ?? 'USD').toUpperCase(),
                 availability:
-                  listing.in_stock === false
-                    ? 'https://schema.org/OutOfStock'
-                    : 'https://schema.org/InStock',
+                  listing.availability === 'preorder'
+                    ? 'https://schema.org/PreOrder'
+                    : listing.availability === 'backorder'
+                      ? 'https://schema.org/BackOrder'
+                      : listing.in_stock === false
+                        ? 'https://schema.org/OutOfStock'
+                        : 'https://schema.org/InStock',
                 url: listing.affiliate_url ?? listing.external_url ?? listing.website ?? undefined,
               },
             }
@@ -299,7 +303,11 @@ export default function MarketplaceItemDetail() {
       ? t('marketplace.inStock', 'In stock')
       : listing.in_stock === false
         ? t('marketplace.outOfStock', 'Out of stock')
-        : undefined;
+        : listing.availability === 'preorder'
+          ? t('marketplace.preorder', 'Pre-order')
+          : listing.availability === 'backorder'
+            ? t('marketplace.backorder', 'Backorder')
+            : undefined;
 
   const body = (
     <>

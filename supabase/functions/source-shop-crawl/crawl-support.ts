@@ -179,7 +179,7 @@ export function readSelectedProduct(html: string, pageUrl: string, selectors: Se
   return {
     name, description: text(selectors.description), images,
     price: Number.isFinite(value) && value > 0 ? value : null,
-    currency: currency ?? null, inStock: null, ...readProductCodes(sku), author: null,
+    currency: currency ?? null, inStock: null, availability: null, ...readProductCodes(sku), author: null,
   }
 }
 
@@ -280,7 +280,7 @@ export function readProductCodes(sku: unknown, ...isbnFields: unknown[]): { sku:
 
 /** Raised when a page reader learns to read more. Rows staged by an older
  * version are fetched again instead of counting as fresh for three weeks. */
-export const READER_VERSION = 2
+export const READER_VERSION = 3
 
 /** Deterministic storefront schema does not require the shared extract worker.
  * Keep the same nested microdata shape as workers/extract/src/clean.ts. */

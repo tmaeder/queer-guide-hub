@@ -1,5 +1,5 @@
 import { readBookFacts, readProductCodes, readStaticSchema } from './crawl-support.ts'
-import { READERS, type Extracted } from './page-readers.ts'
+import { READERS, readAvailability, type Extracted } from './page-readers.ts'
 
 // Shortened copies of real salzgeber.shop product pages. Their
 // itemprop="description" is empty; the text is in the description tab.
@@ -76,4 +76,23 @@ Deno.test('pages without a description tab or data sheet read as before', () => 
   const ex = readStaticSchema('<div itemscope itemtype="https://schema.org/Product"><b itemprop="name">N</b><p itemprop="description">D</p></div>')
   equal('sheet' in ex, false)
   equal(READERS.microdata(ex as unknown as Extracted, 'https://a.example/')?.description, 'D')
+})
+
+Deno.test('a PreOrder page is orderable, not sold out', () => {
+  for (const page of ['film', 'anders-als-die-andern']) {
+    const p = read(page)
+    equal(p.availability, 'preorder')
+    equal(p.inStock, null)
+  }
+})
+
+Deno.test('schema.org availability maps to its own state', () => {
+  equal(readAvailability('https://schema.org/PreOrder'), 'preorder')
+  equal(readAvailability('https://schema.org/BackOrder'), 'backorder')
+  equal(readAvailability('https://schema.org/OutOfStock'), 'out_of_stock')
+  equal(readAvailability('https://schema.org/SoldOut'), 'out_of_stock')
+  equal(readAvailability('https://schema.org/Discontinued'), 'discontinued')
+  equal(readAvailability('https://schema.org/InStock'), 'in_stock')
+  equal(readAvailability('something else'), null)
+  equal(readAvailability(undefined), null)
 })
