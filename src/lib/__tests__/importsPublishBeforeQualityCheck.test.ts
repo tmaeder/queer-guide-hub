@@ -7,7 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 const read = (name: string) =>
   readFileSync(resolve(__dirname, '../../../supabase/migrations', name), 'utf8');
 const gate = read('99991798450102_cms_quality_sync.sql');
-const change = read('99991798456923_imports_publish_before_quality_check.sql');
+const change = read('99991798458896_imports_publish_before_quality_check.sql');
 const gateTable = gate.slice(
   gate.indexOf('create table public.cms_quality'),
   gate.indexOf('create index cms_quality_due'),

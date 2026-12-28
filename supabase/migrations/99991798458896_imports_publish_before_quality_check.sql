@@ -68,7 +68,7 @@ end $$;
 do $$
 declare held uuid[];
 begin
- perform set_config('app.actor','migration:99991798456923_imports_publish_before_quality_check',true);
+ perform set_config('app.actor','migration:99991798458896_imports_publish_before_quality_check',true);
  select coalesce(array_agg(q.source_id),'{}') into held from public.cms_quality q
   where q.source_table='events' and q.publication_requested and q.state='pending' and q.decision is null
   and exists(select from public.content_revisions v where v.source_table='events' and v.source_id=q.source_id and v.op='I' and v.actor_kind='system');
