@@ -113,6 +113,10 @@ describe('orgTagGroups', () => {
       access: ['walk-in', 'wheelchair-accessible'],
     });
   });
+  it('treats how to reach counselling and tests as access, not as services', () => {
+    const access = ['anonymous-counselling', 'walk-in-counselling', 'testing-by-appointment'];
+    expect(orgTagGroups(['hiv-testing', ...access])).toEqual({ services: ['hiv-testing'], access });
+  });
 });
 
 describe('hotel booking', () => {

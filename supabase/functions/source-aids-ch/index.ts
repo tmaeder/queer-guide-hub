@@ -13,6 +13,7 @@ import {
   type AidsChFeed,
   type HealthServicePayload,
 } from '../_shared/aids-ch-parse.ts'
+import { changedQuotes } from '../_shared/aids-ch-evidence.ts'
 
 // ============================================================
 // Source: aids.ch — the Swiss AIDS Federation's health-centre directory,
@@ -67,6 +68,19 @@ async function fetchFeed(url: string): Promise<AidsChFeed> {
   return feed
 }
 
+/** A centre's own page, or null when it does not answer in time. */
+async function fetchPage(url: string): Promise<string | null> {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': UA, Accept: 'text/html' },
+    signal: AbortSignal.timeout(8_000),
+  })
+  if (!res.ok) {
+    await res.body?.cancel()
+    return null
+  }
+  return await res.text()
+}
+
 interface CommitTally {
   committed: number
   failed: number
@@ -116,8 +130,16 @@ Deno.serve(
       const limit: number | null = body.limit ?? body.batch_size ?? null
 
       const fetchedAt = new Date().toISOString()
-      const feed = await fetchFeed(String(body.feed_url ?? AIDS_CH_FEED_URL))
-      const { payloads: all, skipped } = payloadsFromFeed(feed, fetchedAt)
+      const [feed, evidence] = await Promise.all([
+        fetchFeed(String(body.feed_url ?? AIDS_CH_FEED_URL)),
+        changedQuotes(fetchPage),
+      ])
+      const { payloads: all, skipped } = payloadsFromFeed(feed, fetchedAt, evidence.changed)
+      // Quotes that left their page: read it again and update _shared/aids-ch-evidence.ts.
+      const evidenceReport = {
+        evidence_changed: [...evidence.changed],
+        evidence_unread: evidence.unread,
+      }
       const payloads = limit ? all.slice(0, Number(limit)) : all
 
       if (dryRun) {
@@ -129,6 +151,7 @@ Deno.serve(
             items: payloads.length,
             items_total: feed.data.length,
             skipped,
+            ...evidenceReport,
             sample: payloads.slice(0, 3),
           },
           200,
@@ -152,6 +175,7 @@ Deno.serve(
           // any of its four languages), kept distinct from commit failures.
           unparseable: skipped,
           errors: tally.errors,
+          ...evidenceReport,
         },
         200,
         req,

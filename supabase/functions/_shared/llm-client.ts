@@ -24,7 +24,14 @@ interface LlmMessage {
   content: string
 }
 
+export class NvidiaUnavailable extends Error {
+  constructor(readonly reason: string) {
+    super('NVIDIA unavailable: ' + reason)
+  }
+}
+
 export interface LlmCompletionOptions {
+  nvidiaOnly?: boolean
   messages: LlmMessage[]
   model?: string
   temperature?: number
@@ -145,6 +152,8 @@ export async function llmChatCompletion(
     })
     return { content: nv.content, usage: nv.usage, model: nv.model }
   }
+
+  if (options.nvidiaOnly) throw new NvidiaUnavailable(nv.reason)
 
   const { baseUrl, apiKey, defaultModel, gatewayed } = readConfig()
   const {

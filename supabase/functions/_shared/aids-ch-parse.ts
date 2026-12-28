@@ -43,17 +43,25 @@
 //     `not-wheelchair-accessible`; that vocabulary term is a positive
 //     assertion the source has not made.
 //
-//  4. `serviceChannels` CANNOT EXPRESS "APPOINTMENT REQUIRED". It lists what a
-//     centre offers, so `without_appointment` present means walk-in and
-//     `without_appointment` absent means unknown. testfinder-parse can derive
-//     `appointment-required` because its source states access mode as a closed
-//     field; this one cannot, and guessing it would tell a user to book when
-//     they could have walked in.
+//  4. `serviceChannels` IS ABOUT COUNSELLING, NOT ABOUT TESTS. Until 2026-12-28
+//     `anonymous` was imported as `anonymous-testing` and `without_appointment` as
+//     `walk-in`, so Triaplus, which tests nobody, was listed for anonymous tests.
+//     Counselling and tests are separate now (`accessTags`); a claim about tests
+//     needs a sentence from the centre's own website (aids-ch-evidence.ts).
+//     An absent channel still means unknown, never the opposite.
 //
 // LABELS ARE RESOLVED FROM THE FEED, NOT HARDCODED. The document ships its own
 // `additionalData.labels` map (`{group: {key: {de,fr,it,en}}}`) covering all
 // ten controlled vocabularies. Copying those strings in here would freeze them
 // at import time and silently rot; `resolveLabels` reads them per run instead.
+
+import {
+  accessEvidence,
+  EVIDENCE_READ_ON,
+  quoteKey,
+  type AccessEvidence,
+  type Quote,
+} from './aids-ch-evidence.ts'
 
 /** The document the `/en/addresses/` map component fetches on hydration. */
 export const AIDS_CH_FEED_URL =
@@ -207,8 +215,6 @@ const TOPIC_TAGS: Record<string, string> = {
 }
 
 const CHANNEL_TAGS: Record<string, string> = {
-  without_appointment: 'walk-in',
-  anonymous: 'anonymous-testing', // new
   interpreter: 'interpreter-available', // new
   sign_lang_interpreter: 'sign-language-interpreted',
 }
@@ -246,9 +252,62 @@ export function serviceTags(rec: AidsChRecord): string[] {
   if ((rec.centerType ?? []).some((t) => VCT_CENTER_TYPES.has(t))) tags.add('testing-counselling')
   if ((rec.certifications ?? []).some((c) => VCT_CERTIFICATIONS.has(c))) tags.add('testing-counselling')
 
-  // Trap 4: never derive `appointment-required` from the absence of walk-in.
+  // How to get counselling or a test is in `accessTags` (trap 4).
 
   return [...tags].sort()
+}
+
+// ── Access: counselling and tests, kept apart ───────────────────────────────
+
+/** Every slug `accessTags` decides. The commit removes those a record no longer supports. */
+export const ACCESS_TAGS = [
+  'anonymous-counselling',
+  'walk-in-counselling',
+  'anonymous-testing',
+  'walk-in',
+  'testing-by-appointment',
+] as const
+
+export interface AccessTag {
+  slug: (typeof ACCESS_TAGS)[number]
+  /** `registry`: a channel in the feed. `website`: a sentence on the centre's own page. */
+  origin: 'registry' | 'website'
+  source_url: string
+  excerpt: string
+  read_on?: string
+}
+
+/**
+ * How this site can be reached for counselling, and separately for tests.
+ *
+ * @param changed quotes that are no longer on their page (`changedQuotes`). They stop
+ *   supporting a claim about tests. They do not bring back a registry channel the
+ *   website contradicted: the page has to be read again first.
+ */
+export function accessTags(
+  rec: AidsChRecord,
+  changed: ReadonlySet<string> = new Set(),
+  evidence: AccessEvidence = accessEvidence(rec.id),
+): AccessTag[] {
+  const out: AccessTag[] = []
+  const registry = (slug: AccessTag['slug'], channel: string) => {
+    if (!(rec.serviceChannels ?? []).includes(channel)) return
+    out.push({ slug, origin: 'registry', source_url: AIDS_CH_PAGE_URL, excerpt: `serviceChannels: ${channel}` })
+  }
+  const website = (slug: AccessTag['slug'], q: Quote | undefined) => {
+    if (!q || changed.has(quoteKey(q))) return
+    out.push({ slug, origin: 'website', source_url: q.url, excerpt: q.quote, read_on: EVIDENCE_READ_ON })
+  }
+
+  registry('anonymous-counselling', 'anonymous')
+  if (!evidence.counsellingByAppointment) registry('walk-in-counselling', 'without_appointment')
+
+  if ((rec.offeredTests ?? []).length) {
+    website('anonymous-testing', evidence.testingAnonymous)
+    website('walk-in', evidence.testingWalkIn)
+    website('testing-by-appointment', evidence.testingByAppointment)
+  }
+  return out
 }
 
 // ── "Specialised for" → `public.target_groups` ──────────────────────────────
@@ -360,6 +419,8 @@ export interface HealthServicePayload {
   latitude: number | null
   longitude: number | null
   tags: string[]
+  access_tags: AccessTag[]
+  managed_access_tags: readonly string[]
   target_terms: string[]
   source: Record<string, unknown>
   detail: Record<string, unknown>
@@ -375,7 +436,12 @@ export interface HealthServicePayload {
  * no enum covers, so dropping it would discard the most specific information
  * in the record.
  */
-export function toPayload(rec: AidsChRecord, labels?: LabelMap, fetchedAt = new Date().toISOString()): HealthServicePayload {
+export function toPayload(
+  rec: AidsChRecord,
+  labels?: LabelMap,
+  fetchedAt = new Date().toISOString(),
+  changed?: ReadonlySet<string>,
+): HealthServicePayload {
   const name = pickLocalized(rec.name)
   if (!name) throw new Error(`aids-ch record ${rec.id} has no name in any language`)
 
@@ -396,6 +462,8 @@ export function toPayload(rec: AidsChRecord, labels?: LabelMap, fetchedAt = new 
     latitude: coords?.lat ?? null,
     longitude: coords?.lng ?? null,
     tags: serviceTags(rec),
+    access_tags: accessTags(rec, changed),
+    managed_access_tags: ACCESS_TAGS,
     target_terms: targetTerms(rec),
     source: {
       name: AIDS_CH_SOURCE,
@@ -444,6 +512,7 @@ export function toPayload(rec: AidsChRecord, labels?: LabelMap, fetchedAt = new 
 export function payloadsFromFeed(
   feed: AidsChFeed,
   fetchedAt = new Date().toISOString(),
+  changed?: ReadonlySet<string>,
 ): { payloads: HealthServicePayload[]; skipped: Array<{ id: unknown; reason: string }> } {
   const labels = feed.additionalData?.labels
   const payloads: HealthServicePayload[] = []
@@ -451,7 +520,7 @@ export function payloadsFromFeed(
 
   for (const rec of feed.data ?? []) {
     try {
-      payloads.push(toPayload(rec, labels, fetchedAt))
+      payloads.push(toPayload(rec, labels, fetchedAt, changed))
     } catch (e) {
       skipped.push({ id: rec?.id, reason: (e as Error).message })
     }
