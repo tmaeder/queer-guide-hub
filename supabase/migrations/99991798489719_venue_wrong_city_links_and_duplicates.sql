@@ -27,7 +27,7 @@ declare
   v_city uuid;
 begin
   set local lock_timeout = '15s';
-  perform set_config('app.actor', 'migration:99991798488116_venue_wrong_city_links_and_duplicates', true);
+  perform set_config('app.actor', 'migration:99991798489719_venue_wrong_city_links_and_duplicates', true);
 
   for p in
     select * from (values
@@ -62,7 +62,7 @@ begin
       values ('Grenaa', 'grenaa', v_dk, 'Central Denmark Region', 'Europe/Copenhagen', 56.41608, 10.89226,
               'migration:grenaa_city', true,
               jsonb_build_object('city_resolve', jsonb_build_object(
-                'action', 'created', 'source', 'migration:99991798488116_venue_wrong_city_links_and_duplicates',
+                'action', 'created', 'source', 'migration:99991798489719_venue_wrong_city_links_and_duplicates',
                 'reason', 'Kysthotellet in Grenaa had no city row to link to', 'at', now())))
       returning id into v_city;
     end if;
