@@ -25,7 +25,7 @@ declare
                                    'food-service','outdoor-seating','pets-allowed','tv-screens'];
   r record;
 begin
-  perform set_config('app.actor', 'migration:99991798486454_berlin_schwarzes_cafe_google_comparison', true);
+  perform set_config('app.actor', 'migration:99991798487678_berlin_schwarzes_cafe_google_comparison', true);
 
   if not exists (select 1 from public.venues where id = v_venue and duplicate_of_id is null) then
     raise notice 'schwarzes-cafe: no live row, nothing to do';
