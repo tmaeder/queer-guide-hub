@@ -21,13 +21,17 @@ describe('content type navigation', () => {
   beforeEach(() => {
     state.role = 'admin';
   });
-  it('offers every registered type to admins', () => {
+  it('omits unused event categories from available content types', () => {
     render(
       <MemoryRouter>
         <ContentTypeSelect />
       </MemoryRouter>,
     );
-    expect(optionValues().sort()).toEqual(Object.keys(contentTypeRegistry).sort());
+    expect(optionValues().sort()).toEqual(
+      Object.keys(contentTypeRegistry)
+        .filter((id) => id !== 'event_categories')
+        .sort(),
+    );
   });
   it('excludes restricted tables for lower roles', () => {
     state.role = 'moderator';
