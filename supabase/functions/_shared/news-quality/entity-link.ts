@@ -153,7 +153,12 @@ async function resolveCity(
       review(`city_collision:${collision ?? 'explicit city-region evidence does not corroborate candidate'}`, chosen.name)
       return result
     }
-    if (cityMention(parts, chosen) === 'base' && !candidateRegionMatches(parts, chosen)) {
+    const mention = cityMention(parts, chosen)
+    if (mention === 'event-label') {
+      review('ambiguous:established event label mentions city but needs location evidence', chosen.name)
+      return result
+    }
+    if (mention === 'base' && !candidateRegionMatches(parts, chosen)) {
       review('ambiguous:qualified city label needs adjacent region evidence', chosen.name)
       return result
     }

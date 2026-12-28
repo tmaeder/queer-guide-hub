@@ -266,3 +266,28 @@ Deno.test('country resolution retains the original matching and disambiguation p
   assertEquals((await resolveEntities(client,'countries','country',['Georgia'],'In Tbilisi, the government announced new rules.')).linked,[{id:'ge',name:'Georgia',score:1}])
   assertEquals((await resolveEntities(client,'countries','country',['Georgia'],'Atlanta lawmakers debated a law.')).linked,[])
 })
+
+Deno.test('established city event labels remain reviewable without independently locating the event', async () => {
+  const cases = [
+    { city: { id:'paris',name:'Paris',region_name:'Île-de-France',region_code:'FR-IDF' }, labels: ['Paris Fashion Week announces a campaign'] },
+    { city: { id:'sydney',name:'Sydney',region_name:'New South Wales',region_code:'AU-NSW' }, labels: ['Sydney Mardi Gras announces a campaign','Sydney Gay and Lesbian Mardi Gras announces a campaign','Sydney Gay & Lesbian Mardi Gras announces a campaign'] },
+  ]
+  for (const {city, labels} of cases) {
+    for (const headline of labels) {
+      const result = await resolveEntities(cityLookup([city]), 'cities','city',[city.name],'The campaign was announced abroad.','name',headline)
+      assertEquals(result.linked, [])
+      assertEquals(result.needsReview.map(row => row.name), [city.name])
+      assert(result.needsReview[0]?.reason.includes('event label'))
+    }
+    const result = await resolveEntities(cityLookup([city]), 'cities','city',[city.name],`A campaign in ${city.name} was announced.`,'name',labels[0])
+    assertEquals(result.linked,[{id:city.id,name:city.name,score:1}])
+  }
+})
+Deno.test('event label exception neither manufactures a city from a personal name nor from a URL or photo credit', async () => {
+  const charlotte = {id:'charlotte',name:'Charlotte',region_name:'North Carolina',region_code:'US-NC'}
+  assertEquals(await resolveEntities(cityLookup([charlotte]),'cities','city',['Charlotte'],'Charlotte Jones debuted at Fashion Week.'),{linked:[],needsReview:[]})
+  const paris = {id:'paris',name:'Paris',region_name:'Île-de-France',region_code:'FR-IDF'}
+  for (const body of ['Paris Hilton appeared at Fashion Week.','A campaign was announced. https://example.org/paris-fashion-week','A campaign was announced.\nPhoto credit: Paris Fashion Week']) {
+    assertEquals(await resolveEntities(cityLookup([paris]),'cities','city',['Paris'],body),{linked:[],needsReview:[]})
+  }
+})

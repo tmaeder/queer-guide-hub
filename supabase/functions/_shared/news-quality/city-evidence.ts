@@ -41,6 +41,13 @@ const literal = (parts: string[], label: string) => {
 }
 const hasAlias = (parts: string[], aliases: string[]) => aliases.some(a => literal(parts, a))
 const commonPersonalCityNames = new Set(['charlotte','paris','madison','sydney','florence','alexandria','victoria','brooklyn','austin'])
+// Established event labels can name a city without locating this particular
+// article's event (e.g. a report about a campaign staged elsewhere). Keep
+// these exact labels actionable, but never treat them alone as location proof.
+const knownCityEventLabels: Record<string, string[]> = {
+  paris: ['Paris Fashion Week'],
+  sydney: ['Sydney Mardi Gras', 'Sydney Gay and Lesbian Mardi Gras', 'Sydney Gay & Lesbian Mardi Gras'],
+}
 function locativeMention(parts: string[], name: string): boolean {
   const key = mentionKey(name)
   return parts.some(text => {
@@ -126,7 +133,7 @@ export function candidateRegionMatches(parts: string[], city: NewsCity): boolean
 
 /** Full mention is eligible for exact linking; a separately named base of a
  * comma-qualified catalogue label remains reviewable, not a guessed link. */
-export function cityMention(parts: string[], city: NewsCity): 'full' | 'base' | null {
+export function cityMention(parts: string[], city: NewsCity): 'full' | 'base' | 'event-label' | null {
   if (city.region_code === 'US-DC') return hasAlias(parts, dcAliases) ? 'full' : null
   if (city.region_code === 'US-NY' && mentionKey(city.name) === 'new york' && hasAlias(parts, nyAliases)) return 'full'
   const base = baseCityName(city)
@@ -140,7 +147,9 @@ export function cityMention(parts: string[], city: NewsCity): 'full' | 'base' | 
     return explicit ? 'full' : null
   }
   if (literal(parts, city.name) || [city.name_en, city.name_local].some(a => !!a && literal(parts, a!))) {
-    if (commonPersonalCityNames.has(name) && !candidateRegionMatches(parts, city) && !locativeMention(parts, city.name)) return null
+    if (commonPersonalCityNames.has(name) && !candidateRegionMatches(parts, city) && !locativeMention(parts, city.name)) {
+      return hasAlias(parts, knownCityEventLabels[name] ?? []) ? 'event-label' : null
+    }
     return 'full'
   }
   if (base !== city.name && literal(parts, base)) return 'base'
