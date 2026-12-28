@@ -156,10 +156,17 @@ for (const family of taxonomyFamilies) {
       // taxonomies (Tags) under the same accessible name, and the page has two
       // <main> landmarks (the app shell's wraps the sidebar), so
       // getByRole('main') is not narrow enough.
-      await page
+      const directoryLink = page
         .locator('#admin-main-content')
-        .getByRole('link', { name: target.label, exact: true })
-        .click();
+        .getByRole('link', { name: target.label, exact: true });
+      if (target.visibleInDirectory) {
+        await directoryLink.click();
+      } else {
+        // A hidden navigation entry is not a removed CMS route. Preserve its
+        // complete create/edit/reload/cleanup test via the direct route.
+        await expect(directoryLink).toHaveCount(0);
+        await page.goto(target.route);
+      }
       await page.getByRole('button', { name: /^New / }).press('Enter');
       await page.getByRole('textbox', { name: target.titleInput, exact: true }).fill(name);
       if (target.hasSlug) await page.getByRole('textbox', { name: /^Slug\*?$/ }).fill(taxonomy.key);
