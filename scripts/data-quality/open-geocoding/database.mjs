@@ -5,6 +5,9 @@ const tableName=table=>{if(!tables.includes(table))throw new Error('Unsupported 
 const evidenceFingerprint=`md5(jsonb_build_array(to_jsonb(t)->'street',to_jsonb(t)->'house_number',
   c.latitude,c.longitude,c.name,c.name_en,c.timezone,k.code)::text)`
 
+// Events only: run_event_geo_fill stamps the city's midpoint; a later correction changes the value.
+const cityCentroid=(table,payload)=>table==='events'?`public.event_has_city_centroid(${payload})`:'false'
+
 export function eligible(table,alias='t',payload=`to_jsonb(${alias})`) {
   tableName(table)
   const r=payload
@@ -26,7 +29,7 @@ export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000
     ${evidenceFingerprint.replaceAll('to_jsonb(t)','t.payload')} evidence_fingerprint,
     j.fingerprint job_fingerprint,t.address,t.payload->>'street' street,t.payload->>'house_number' house_number,
     coalesce(t.payload->>'name',t.payload->>'title') name,t.postal_code,t.latitude,t.longitude,t.timezone,
-    c.latitude city_latitude,c.longitude city_longitude,c.timezone city_timezone,
+    ${cityCentroid(table,'t.payload')} city_centroid,c.latitude city_latitude,c.longitude city_longitude,c.timezone city_timezone,
     array_remove(array[c.name,c.name_en,t.city],null) city_aliases,k.code country_code
     from (select * from public.entity_location_jobs where entity_table='${table}'
       and entity_id>${literal(after)}::uuid and status<>'running') j
@@ -39,9 +42,14 @@ export function selectionSQL(table,release,after='00000000-0000-0000-0000-000000
     join public.countries k on k.id=t.country_id and k.duplicate_of_id is null
     where ${eligible(table,'t','t.payload')} and j.status<>'running'
       ${venueReview==='all'?'':`and (t.payload->>'review_status') ${venueReview==='approved'?"='approved'":"is distinct from 'approved'"}`}
-      and (t.latitude is null or t.longitude is null or nullif(btrim(t.postal_code),'') is null or nullif(btrim(t.timezone),'') is null)
-      and coalesce(j.last_error,'') not like (${literal(`overture-addresses:${release}:`)}
+      and (t.latitude is null or t.longitude is null or nullif(btrim(t.postal_code),'') is null or nullif(btrim(t.timezone),'') is null
+        or ${cityCentroid(table,'t.payload')})
+      and (coalesce(j.last_error,'') not like (${literal(`overture-addresses:${release}:`)}
         ||public.entity_location_fingerprint(t.payload)||':'||${evidenceFingerprint.replaceAll('to_jsonb(t)','t.payload')}||':%')
+        -- held only because the midpoint counted as an existing position
+        or (${cityCentroid(table,'t.payload')} and j.last_error like '%:existing_coordinate_conflict')
+        -- held before two more sources were accepted; new runs write license_not_accepted
+        or j.last_error like '%:license_review_required')
       order by j.entity_id limit ${limit};`
 }
 

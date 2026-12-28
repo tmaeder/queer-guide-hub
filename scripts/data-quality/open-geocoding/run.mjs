@@ -10,11 +10,16 @@ import {selectAddressPoint,validPoint,parseAddress} from './match.mjs'
 
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const licenses=new Set(['CC0-1.0','CC-BY-4.0','CC-BY-3.0','ODC-PDDL-1.0'])
+// Sources without a standard license whose terms were read and allow this use.
+// Named one by one: other sources under the same kind of label stay held. See README.
+const reviewed=new Map([['ch/countrywide','CH'],['National Address Database','US'],['NAD','US']])
+export const acceptedPoint=point=>Boolean(point.sources?.length)&&point.sources.every(source=>
+  licenses.has(source.license)||reviewed.get(source.dataset)===point.country)
 export function decide(row,points) {
-  let result=selectAddressPoint(row,points)
+  let result=selectAddressPoint(row,points,acceptedPoint)
   if(result.outcome==='blocked_by_policy')return result
-  if(result.point && (!result.point.sources?.length || result.point.sources.some(source=>!licenses.has(source.license)))) {
-    result={outcome:'license_review_required'}
+  if(result.point && !acceptedPoint(result.point)) {
+    result={outcome:'license_not_accepted',held_sources:(result.point.sources||[]).map(source=>`${source.dataset} (${source.license})`)}
   }
   const patch={...result.patch}
   const field_sources={}
@@ -70,7 +75,9 @@ export async function main(argv=process.argv.slice(2)) {
   await writeFile(values.report,report,{mode:0o600})
   const counts={}
   for(const {result} of planned)counts[result.outcome]=(counts[result.outcome]||0)+1
-  console.log(JSON.stringify({phase:'dry-run',release,candidates:points.length,counts,report_sha256:digest(report)}))
+  const held_sources={}
+  for(const {result} of planned)for(const source of result.held_sources||[])held_sources[source]=(held_sources[source]||0)+1
+  console.log(JSON.stringify({phase:'dry-run',release,candidates:points.length,counts,held_sources,report_sha256:digest(report)}))
   if(!values.apply)return
   const receipts={}
   const receiptPath=values.report.replace(/\.csv$/,'')+'-results.csv'

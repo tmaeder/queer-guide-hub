@@ -16,7 +16,7 @@ import { fetchSimilar, fetchTrending, type SearchHit } from '@/lib/searchClient'
 import { fetchRelatedByTagsClient } from '@/hooks/useRelatedByTags';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useEventDates } from '@/hooks/useEventDates';
-import { eventDateLine, orderRelatedEvents } from '@/lib/eventDateLine';
+import { dropUnavailableEvents, eventDateLine, orderRelatedEvents } from '@/lib/eventDateLine';
 import { useTrackClick } from '@/hooks/useSearchActions';
 
 type Reason = 'Same city' | 'Similar vibe' | 'Shared tags';
@@ -108,7 +108,7 @@ async function fetchMergedEvents(
     });
   }
 
-  // A few spare: duplicates of the current event are dropped once dates load.
+  // A few spare: merged events and duplicates of the current one are dropped once the rows load.
   return out.slice(0, limit + 3);
 }
 
@@ -140,11 +140,12 @@ export function EventMoreEvents({
   });
   const { data: dates, isLoading: datesLoading } = useEventDates((data ?? []).map((e) => e.id));
   const dateLine = (id: string) => eventDateLine(dates?.get(id), i18n.language, t);
-  const cards = data
-    ? (current ? orderRelatedEvents(data, dates, current) : data).slice(0, limit)
-    : data;
+  const listed = data && dropUnavailableEvents(data, dates);
+  const cards = listed
+    ? (current ? orderRelatedEvents(listed, dates, current) : listed).slice(0, limit)
+    : listed;
 
-  if (isLoading || (current && datesLoading && (data?.length ?? 0) > 0)) {
+  if (isLoading || datesLoading) {
     return (
       <section className={className} aria-label="More events">
         <h2 className="mb-4 text-title font-bold">More events</h2>

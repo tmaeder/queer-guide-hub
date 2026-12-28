@@ -35,6 +35,7 @@ interface EditorSidebarProps {
   /** Switch the form to a field-group tab (SEO preview → SEO fields). */
   onJumpToGroup?: (group: FieldGroup) => void;
   /** Current field values, for the proactive QualityPanel. */
+  dirty?: boolean;
   qualitySource?: Record<string, unknown>;
   /** Apply an AI-suggested field value to the editor. */
   onApplyField?: (field: string, value: unknown) => void;
@@ -90,6 +91,7 @@ export function EditorSidebar({
   metadataStatus,
   savedRecord,
   onJumpToGroup,
+  dirty,
   qualitySource,
   onApplyField,
   onJumpToField,
@@ -102,7 +104,7 @@ export function EditorSidebar({
 
   // Accordion expanded states
   const [expandedPanels, setExpandedPanels] = useState<Record<string, boolean>>({
-    quality: Boolean(autoRunQuality),
+    quality: true,
     workflow: true,
     seo: false,
     media: false,
@@ -150,7 +152,9 @@ export function EditorSidebar({
           <QualityPanel
             contentType={contentType}
             recordId={itemId}
-            source={qualitySource ?? {}}
+            key={contentType + itemId}
+            dirty={dirty}
+            savedRecord={savedRecord}
             onApplyField={onApplyField!}
             onJumpToField={onJumpToField!}
             autoRun={autoRunQuality}
