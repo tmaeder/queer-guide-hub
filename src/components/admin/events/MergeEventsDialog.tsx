@@ -42,6 +42,7 @@ export interface EventMergePreview {
   revision: string;
   records: PreviewRecord[];
   automatic: Record<string, unknown>;
+  references?: Record<string, string>;
   blockers: Issue[];
   warnings: Issue[];
 }
@@ -54,6 +55,8 @@ const ISSUE_TEXT: Record<string, string> = {
   start: 'starts at another time. After the merge this date disappears from the site.',
   city: 'is in another city.',
   venue: 'is at another venue.',
+  venue_added:
+    'has a linked venue, the event that stays has none. The venue is taken over with its city, unless you choose the empty value under “Linked venue”.',
   decided_distinct: 'was already reviewed and kept as a separate event.',
 };
 
@@ -343,6 +346,7 @@ export function MergeEventsDialog({ eventIds, onClose, onChanged }: Props) {
                     values: record.values,
                   }))}
                   automatic={data.automatic}
+                  references={data.references}
                   choices={choices}
                   onChange={(next) => stamp && setEdits({ revision: stamp, choices: next })}
                   disabled={busy || preview.isFetching}

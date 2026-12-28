@@ -1852,6 +1852,8 @@
     "detail": {
       "timePending": "时间待定",
       "timeUnknown": "开始时间未知",
+      "accessibility": "无障碍设施",
+      "venueAccessibility": "场地无障碍设施",
       "embarkation": "登船",
       "ship": "船舶",
       "eyebrow": "[ZH] Event",

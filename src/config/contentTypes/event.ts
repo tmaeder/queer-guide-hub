@@ -127,6 +127,7 @@ export const eventFields: FieldConfig[] = [
       country_id: 'country_id',
       latitude: 'latitude',
       longitude: 'longitude',
+      postal_code: 'postal_code',
     },
   },
   {
