@@ -179,6 +179,7 @@ export async function undoVenueBundle(batchId: string) {
 const AFFECTED = [
   'venue-bundles',
   'venue-bundle',
+  'cms-quality',
   'admin-review',
   'admin-review-item',
   'admin-review-summary',

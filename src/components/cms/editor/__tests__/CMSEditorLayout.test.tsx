@@ -4,13 +4,17 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
 
-const { setField, transition, roles, editorInputs, venueRecord } = vi.hoisted(() => ({
-  venueRecord: { data: null as unknown },
-  editorInputs: vi.fn(),
-  setField: vi.fn(),
-  transition: vi.fn(),
-  roles: { isAdmin: true, isModerator: false, loading: false },
-}));
+const { setField, transition, roles, editorInputs, venueRecord, saveMock, dirtyState } = vi.hoisted(
+  () => ({
+    saveMock: vi.fn(),
+    dirtyState: { value: false },
+    venueRecord: { data: null as unknown },
+    editorInputs: vi.fn(),
+    setField: vi.fn(),
+    transition: vi.fn(),
+    roles: { isAdmin: true, isModerator: false, loading: false },
+  }),
+);
 
 vi.mock('../RichTextEditor', () => ({
   RichTextEditor: ({
@@ -95,7 +99,7 @@ vi.mock('@/hooks/useCMSEditor', () => ({
       state: {
         data: { body_html: '<p>Existing page text</p>' },
         originalData: {},
-        isDirty: false,
+        isDirty: dirtyState.value,
         itemId,
         errors: {},
         isSaving: false,
@@ -104,7 +108,7 @@ vi.mock('@/hooks/useCMSEditor', () => ({
       },
       setField,
       setFields: vi.fn(),
-      save: vi.fn(),
+      save: saveMock,
       reset: vi.fn(),
       refresh: vi.fn(),
       setActiveGroup: vi.fn(),
@@ -158,6 +162,31 @@ describe('CMSEditorLayout', () => {
     );
   });
 
+  it('requires explicit confirmation before creating a new organisation for an existing venue', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    dirtyState.value = true;
+    venueRecord.data = {
+      organisationId: null,
+      draft: { name: 'Little Place', roles: ['venue'], _locations: [{ id: 'venue-1' }] },
+    };
+    try {
+      render(<CMSEditorLayout contentType="venues" itemId="venue-1" onClose={vi.fn()} />);
+      expect(
+        screen.getByText(/Saving here creates and links a new organisation profile/),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(confirm).toHaveBeenCalledWith(
+        expect.stringContaining('creates and links a new organisation'),
+      );
+      expect(saveMock).not.toHaveBeenCalled();
+      confirm.mockReturnValue(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(saveMock).toHaveBeenCalledTimes(1);
+    } finally {
+      confirm.mockRestore();
+    }
+  });
+
   it('opens a linked venue through its organisation', () => {
     editorInputs.mockClear();
     venueRecord.data = { organisationId: 'org-1' };
@@ -169,6 +198,8 @@ describe('CMSEditorLayout', () => {
 
   beforeEach(() => {
     venueRecord.data = null;
+    saveMock.mockReset().mockResolvedValue(true);
+    dirtyState.value = false;
     Object.assign(roles, { isAdmin: true, isModerator: false, loading: false });
     transition.mockClear();
   });

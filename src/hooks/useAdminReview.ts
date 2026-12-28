@@ -38,6 +38,8 @@ export {
 } from './adminReviewData';
 
 export interface ReviewItem extends TriageItem {
+  record_key?: string;
+  bucket?: string | null;
   source_label: string;
   risk: 'routine' | 'integrity' | 'safety';
   overdue: boolean;
@@ -98,6 +100,9 @@ export interface ReviewSourceHealth {
   blockers: { reason: string; cases: number }[];
 }
 export interface ReviewPage {
+  workspace?: boolean;
+  content_types?: string[];
+  issues?: string[];
   items: ReviewItem[];
   total: number;
   all_total: number;
@@ -130,6 +135,9 @@ export interface ReviewPage {
   source_health?: ReviewSourceHealth[];
 }
 export interface ReviewFilters {
+  group?: 'record' | 'source' | 'city' | 'issue';
+  content?: string | null;
+  issue?: string | null;
   queues: string[] | null;
   search: string;
   scope:
@@ -145,11 +153,15 @@ export interface ReviewFilters {
   sort: 'priority' | 'age' | 'confidence';
   page: number;
 }
+function countReviewCards(items: ReviewItem[]) {
+  return new Set(items.map((item) => JSON.stringify([item.bucket, item.record_key]))).size;
+}
 export function useAdminReview(filters: ReviewFilters, enabled = true) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [loadFullPage, setLoadFullPage] = useState(false);
   const landing =
+    !filters.group &&
     filters.scope === DEFAULT_REVIEW_SCOPE &&
     filters.sort === 'priority' &&
     filters.page === 1 &&
@@ -502,7 +514,13 @@ export function useRemoveClosedReview() {
         return {
           ...page,
           items,
-          total: Math.max(0, page.total - (page.items.length - items.length)),
+          total: Math.max(
+            0,
+            page.total -
+              (page.workspace
+                ? countReviewCards(page.items) - countReviewCards(items)
+                : page.items.length - items.length),
+          ),
         };
       });
     },
@@ -527,6 +545,7 @@ export function useReviewDecision() {
       // without reloading the outgoing selection and detail panel.
       const refetchType = !error && item.queue_type === 'review-group' ? 'none' : 'active';
       void qc.invalidateQueries({ queryKey: ['admin-review'] });
+      void qc.invalidateQueries({ queryKey: ['cms-quality'] });
       void qc.invalidateQueries({ queryKey: ['admin-review-item'], refetchType });
       void qc.invalidateQueries({ queryKey: ['review-context'] });
       void qc.invalidateQueries({ queryKey: ['venue-match-review'] });
@@ -774,6 +793,7 @@ export function useReviewCohortBulk() {
     onSettled: () => {
       for (const key of [
         'admin-review',
+        'cms-quality',
         'admin-review-item',
         'review-context',
         'review-case-details',

@@ -41,7 +41,7 @@ it('shows category stages, blockers and routes each count to its source and scop
     </MemoryRouter>,
   );
   const backlog = within(screen.getByRole('region', { name: 'Category backlog' }));
-  fireEvent.click(backlog.getByRole('button', { name: 'Record correctness: Needs you 3' }));
+  fireEvent.click(backlog.getByRole('button', { name: 'Record correctness: Needs review 3' }));
   expect(inspect).toHaveBeenCalledWith('human', 'general-review');
   fireEvent.click(backlog.getByRole('button', { name: 'Record correctness: Researching 2' }));
   expect(inspect).toHaveBeenLastCalledWith('research', 'general-review');

@@ -509,3 +509,30 @@ it.each(['/admin?q=missing', '/admin?queue=event-quality', '/admin?scope=researc
     expect(screen.queryByText('Nothing needs you')).not.toBeInTheDocument();
   },
 );
+
+it('keeps independent tasks for one record together and lets staff select each task', () => {
+  state.rows = items
+    .slice(0, 2)
+    .map((item) => ({ ...item, record_key: 'cities:one', entity_id: 'one' }));
+  openQueue('/admin?group=city&content=cities&issue=identity');
+  expect(screen.getByText('2 tasks for this record')).toBeInTheDocument();
+  expect(state.filters).toHaveBeenLastCalledWith(
+    expect.objectContaining({ group: 'city', content: 'cities', issue: 'identity' }),
+  );
+  fireEvent.click(screen.getByText('Record correctness · ' + items[1].title));
+  expect(screen.getByText('Record correctness · ' + items[1].title)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+it('keeps venue grouping across automation and returns to normal review filters', () => {
+  openQueue('/admin?view=places&content=cities');
+  fireEvent.click(screen.getByRole('button', { name: 'Automation' }));
+  fireEvent.click(screen.getByRole('button', { name: /Needs review/ }));
+  expect(screen.getByText('Venue bundles')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to reviews' }));
+  expect(state.filters).toHaveBeenLastCalledWith(
+    expect.objectContaining({ group: 'record', content: 'cities' }),
+  );
+});
