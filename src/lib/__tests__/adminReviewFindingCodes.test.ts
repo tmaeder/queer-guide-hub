@@ -251,7 +251,7 @@ describe('the reader surfaces', () => {
   it('says "Nothing needs you" only for the unfiltered human scope', () => {
     // all_total also counts the 281k findings, so an empty state keyed on it could never display.
     expect(page).toMatch(
-      /filters\.scope === 'human'\s*&&\s*!filters\.search\s*&&\s*!filters\.queues\s*&&\s*query\.data\?\.total === 0\s*\? 'Nothing needs you'/,
+      /filters\.scope === 'human'\s*&&\s*!filters\.search\s*&&\s*!filters\.queues\s*&&\s*!filters\.issue\s*&&\s*!filters\.content\s*&&\s*query\.data\?\.total === 0\s*\? 'Nothing needs you'/,
     );
     expect(page).not.toMatch(/all_total === 0/);
   });

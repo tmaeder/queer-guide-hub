@@ -1,6 +1,7 @@
 import { corsResponse, errorResponse, getServiceClient, jsonResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { buildQuestions, decide, parseEvaluation, POLICY_VERSION, requiresCityLifecycleReview, SOURCES, type Context, type Evidence } from './policy.ts'
 import { recoverSources } from './research.ts'
+import { recoverVenueLocationReceipt } from './venue-location-receipt.ts'
 import { cityDiscoveryInput, discoverCityEvidence } from './city-discovery.ts'
 import { discoverPublisherEvidence, eventPublisherDate, publisherTarget } from './publisher-discovery.ts'
 import { discoverStagedNews, discoverStagedVenue, mergeStagedEvidence, stagedDiscoveryId, stagedTarget } from './staged-discovery.ts'
@@ -152,10 +153,11 @@ Deno.serve(async req => {
           const integrityOnly = context.candidates.length === 1 && context.candidates[0].action === 'reject' && typeof context.candidates[0].payload.integrity_rule === 'string'
           if (integrityOnly) evidence.push({ url: 'https://queer.guide/admin', retrieved_at: new Date().toISOString(), kind: 'proposal_integrity', text: JSON.stringify({ rule: context.candidates[0].explanation, proposal: context.proposal, current_text: context.record?.description, scope: 'Proposal integrity only. No underlying historical or entity facts are certified.' }) })
           if (!integrityOnly) {
-            const sources = await recoverSources(context)
+            const exactVenueReceipt = context.related.venue_location_receipt != null
+            const sources = exactVenueReceipt ? await recoverVenueLocationReceipt(context) : await recoverSources(context)
             evidence = sources.evidence; errors = sources.errors; attempted = sources.attempted
             const sourceBlocker = !evidence.some(page => page.kind === 'captured_publisher' || page.kind === 'translation_source') && ['missing_source', 'missing_source_url', 'source_unavailable', 'conflicting_identity', 'insufficient_confidence'].includes(job.outcome?.reason ?? '')
-            const city = (!evidence.length || sourceBlocker) && cityDiscovery.attempted < 2
+            const city = !exactVenueReceipt && (!evidence.length || sourceBlocker) && cityDiscovery.attempted < 2
               ? cityDiscoveryInput(context) : null
             if (city) {
               cityDiscovery.attempted++
@@ -174,7 +176,7 @@ Deno.serve(async req => {
                 errors.push('Wikidata city discovery unavailable')
               }
             }
-            const publisher = (!evidence.length || sourceBlocker) && publisherDiscovery.looked_up < 2
+            const publisher = !exactVenueReceipt && (!evidence.length || sourceBlocker) && publisherDiscovery.looked_up < 2
               ? publisherTarget(context) : null
             if (publisher) {
               publisherDiscovery.looked_up++
@@ -201,7 +203,7 @@ Deno.serve(async req => {
                 errors.push('Publisher source discovery unavailable')
               }
             }
-            const staged = (!evidence.length || sourceBlocker) && stagedDiscovery.looked_up < 2
+            const staged = !exactVenueReceipt && (!evidence.length || sourceBlocker) && stagedDiscovery.looked_up < 2
               ? stagedDiscoveryId(context) : null
             if (staged) {
               stagedDiscovery.looked_up++

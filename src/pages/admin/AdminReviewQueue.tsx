@@ -4,7 +4,7 @@ import {
 } from '@/components/admin/review-workspace/QualityQueue';
 import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Check,
@@ -87,7 +87,7 @@ const scopeOptions = [
   'public',
 ] as const;
 const SCOPE_LABEL: Record<ReviewFilters['scope'], string> = {
-  human: 'Needs you',
+  human: 'Needs review',
   ready: 'Cases ready',
   research: 'Cases in research',
   blocked: 'Blocked cases',
@@ -113,7 +113,7 @@ const selectClass =
 const EMPTY_ITEMS: ReviewItem[] = [];
 export default function AdminReviewQueue() {
   const [params] = useSearchParams();
-  if (params.get('queue') === 'cms-quality') return <QualityQueue />;
+
   if (params.get('queue') === 'website-enrichment') return <WebsiteEnrichmentQueue />;
   return params.get('queue') === 'knowledge-editorial' ? (
     <KnowledgeReviewQueue />
@@ -144,10 +144,17 @@ function StandardReviewQueue() {
   const [cohortAction, setCohortAction] = useState<'approve' | 'reject' | null>(null);
   const [cohort, setCohort] = useState<ReviewItem[]>([]);
   const cohortNotes = '';
-  const viewRaw = params.get('view');
-  const view = viewRaw === 'automation' || viewRaw === 'places' ? viewRaw : 'review';
+  const legacyQuality = params.get('queue') === 'cms-quality';
+  const viewRaw = legacyQuality ? 'quality' : params.get('view');
+  const view =
+    viewRaw === 'automation' || viewRaw === 'places' || viewRaw === 'quality' ? viewRaw : 'review';
+  const [visitedPlaces, setVisitedPlaces] = useState(view === 'places');
+  if (view === 'places' && !visitedPlaces) setVisitedPlaces(true);
   const family = params.get('family');
-  const queue = params.get('queue');
+  const queue = legacyQuality ? null : params.get('queue');
+  const grouping = params.get('group');
+  const group =
+    grouping === 'city' || grouping === 'issue' || grouping === 'source' ? grouping : 'record';
   const scopeRaw = params.get('scope');
   const filters: ReviewFilters = {
     queues: queue
@@ -168,14 +175,25 @@ function StandardReviewQueue() {
       ? Math.min(21474836, Math.max(1, Math.floor(Number(params.get('page')) || 1)))
       : 1,
   };
+  const worklist = ['human', 'ready', 'blocked', 'research'].includes(filters.scope);
+  if (worklist)
+    Object.assign(filters, { group, content: params.get('content'), issue: params.get('issue') });
   const query = useAdminReview(filters, view === 'review');
-  const machine = useReviewMachineActivity(view === 'automation');
+  const machine = useReviewMachineActivity(view !== 'review');
   const refreshing = query.isFetching || machine.isFetching;
   const summary = query.summary ?? query.data;
   const items = query.data?.items ?? EMPTY_ITEMS;
+  const cards = new Map<string, ReviewItem[]>();
+  for (const item of items) {
+    const key = JSON.stringify([item.bucket, item.record_key ?? reviewKey(item)]);
+    const card = cards.get(key);
+    if (card) card.push(item);
+    else cards.set(key, [item]);
+  }
   const sameTask =
     query.pageComplete &&
     items.length > 1 &&
+    items.length <= 50 &&
     items.every((item) => reviewGroupKey(item) === reviewGroupKey(items[0]));
   const bulkSafe = sameTask && items.every(isBulkSafe);
   const pageSuggestions = sameTask && canApplySuggestionToGroup(items);
@@ -193,7 +211,8 @@ function StandardReviewQueue() {
     view === 'review' && !query.isLoading && (needsGroup || (!!selectedKey && !onPage)),
     needsGroup ? selectedRow : undefined,
   );
-  const selected = needsGroup ? bookmarked.data : (selectedRow ?? bookmarked.data);
+  const selected =
+    view !== 'review' ? undefined : needsGroup ? bookmarked.data : (selectedRow ?? bookmarked.data);
   const activeRow = selectedRow ?? selected;
   const activeAnswers = selected ? (answersByKey[reviewKey(selected)] ?? {}) : {};
   const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
@@ -455,12 +474,38 @@ function StandardReviewQueue() {
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 50));
   const total = query.data?.total ?? 0;
   const firstVisible = items.length ? Math.min((filters.page - 1) * 50 + 1, total) : 0;
-  const lastVisible = items.length ? Math.min(firstVisible + items.length - 1, total) : 0;
+  const lastVisible = items.length ? Math.min(firstVisible + cards.size - 1, total) : 0;
   const error = mutation.error instanceof ReviewClosedError ? undefined : mutation.error?.message;
   useEffect(() => {
-    if (query.data && filters.page > pages)
+    if (view === 'review' && query.data && filters.page > pages)
       changeParams({ page: String(pages), selected: null }, false);
-  }, [query.data, filters.page, pages, changeParams]);
+  }, [query.data, filters.page, pages, changeParams, view]);
+  const groupControl = (
+    <label className="space-y-1 text-xs text-muted-foreground">
+      Group by
+      <select
+        className={selectClass}
+        aria-label="Group by"
+        disabled={busy}
+        value={view === 'places' ? 'venue' : group}
+        onChange={(e) =>
+          e.target.value === 'venue'
+            ? changeParams({ view: 'places', group: 'venue' }, false)
+            : changeParams({
+                view: null,
+                group: e.target.value,
+                scope: worklist ? filters.scope : null,
+              })
+        }
+      >
+        <option value="record">Record</option>
+        <option value="venue">Venue · event linking</option>
+        <option value="city">City</option>
+        <option value="source">Source</option>
+        <option value="issue">Issue</option>
+      </select>
+    </label>
+  );
   const detailOpen = mobile && view === 'review' && !!selected;
   const humanTotal = summary?.human_total;
   const stageCountKey =
@@ -481,29 +526,37 @@ function StandardReviewQueue() {
         <h1 className="sr-only font-sans text-title font-bold tracking-tight md:not-sr-only">
           Review queue
         </h1>
-        <nav aria-label="Review views" className="flex min-w-0 items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setParams({ queue: 'cms-quality' })}>
-            Quality
-          </Button>
+        <nav aria-label="Review views" className="flex min-w-0 items-center gap-1 overflow-x-auto">
           {(
             [
-              ['review', `Needs you (${fmtCount(humanTotal)})`],
-              ['places', 'By venue'],
+              ['review', 'Needs review'],
+              ['quality', 'Quality'],
               ['automation', 'Automation'],
             ] as const
           ).map(([key, label]) => (
             <Button
               key={key}
-              variant={view === key ? 'default' : 'ghost'}
+              variant={
+                view === key || (key === 'review' && view === 'places') ? 'default' : 'ghost'
+              }
               size="sm"
-              className="min-h-10"
-              aria-pressed={view === key}
+              className="min-h-10 px-2 sm:px-4"
+              aria-label={key === 'review' ? `Needs review (${fmtCount(humanTotal)})` : label}
+              aria-pressed={view === key || (key === 'review' && view === 'places')}
               disabled={busy}
               onClick={() =>
-                changeParams({ view: key === 'review' ? null : key, scope: null, selected: null })
+                changeParams(
+                  {
+                    view: key === 'review' ? (grouping === 'venue' ? 'places' : null) : key,
+                    ...(view === 'places' ? { group: 'venue' } : {}),
+                    ...(legacyQuality ? { queue: null } : {}),
+                  },
+                  false,
+                )
               }
             >
               {label}
+              {key === 'review' && <span className="tabular-nums">({fmtCount(humanTotal)})</span>}
             </Button>
           ))}
         </nav>
@@ -527,7 +580,7 @@ function StandardReviewQueue() {
           >
             <Keyboard size={17} />
           </Button>
-          {view !== 'places' && (
+          {(view === 'review' || view === 'automation') && (
             <Button
               variant="ghost"
               size="sm"
@@ -554,13 +607,29 @@ function StandardReviewQueue() {
           <JevReviewStatus
             alertOnly
             inspectionDisabled={busy}
-            onInspectAutomation={() =>
-              changeParams({ view: 'automation', scope: null, selected: null })
-            }
+            onInspectAutomation={() => changeParams({ view: 'automation' }, false)}
           />
         </div>
       )}
-      {view === 'automation' ? (
+      {(visitedPlaces || view === 'places') && (
+        <Activity mode={view === 'places' ? 'visible' : 'hidden'}>
+          <>
+            <div className="flex flex-wrap items-end gap-4 border-b border-border px-4 py-2 md:px-6">
+              {groupControl}
+              <Button
+                variant="ghost"
+                onClick={() => changeParams({ view: null, group: null }, false)}
+              >
+                Back to reviews
+              </Button>
+            </div>
+            <VenueBundleQueue />
+          </>
+        </Activity>
+      )}
+      {view === 'quality' ? (
+        <QualityQueue />
+      ) : view === 'automation' ? (
         <ReviewAutomationPanel
           summary={summary}
           onInspect={(scope, source) =>
@@ -568,21 +637,22 @@ function StandardReviewQueue() {
               view: null,
               scope,
               queue: source ?? null,
+              content: null,
+              issue: null,
+              group: null,
               family: null,
               q: null,
             })
           }
         />
-      ) : view === 'places' ? (
-        <VenueBundleQueue />
-      ) : (
+      ) : view === 'places' ? null : (
         <>
           <div
             role="search"
             aria-label="Filter and sort all reviews"
-            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 items-end gap-2 border-b border-border px-4 py-2 sm:grid-cols-3 md:px-6 xl:grid-cols-[minmax(0,1fr)_14rem_11rem_11rem]`}
+            className={`${detailOpen ? 'hidden' : 'grid'} shrink-0 grid-cols-2 items-end gap-2 border-b border-border px-4 py-2 sm:grid-cols-3 md:px-6 lg:grid-cols-4 xl:grid-cols-[minmax(10rem,1.4fr)_repeat(6,minmax(0,1fr))]`}
           >
-            <div className="relative col-span-2 min-w-0 sm:col-span-3 xl:col-span-1">
+            <div className="relative col-span-2 min-w-0 sm:col-span-3 lg:col-span-2 xl:col-span-1">
               <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 aria-label="Search review queue"
@@ -593,6 +663,42 @@ function StandardReviewQueue() {
                 onChange={(e) => changeParams({ q: e.target.value || null })}
               />
             </div>
+            {worklist && (
+              <>
+                {(
+                  [
+                    ['content', 'Content type', query.data?.content_types],
+                    ['issue', 'Issue', query.data?.issues],
+                  ] as const
+                ).map(([key, label, choices]) => (
+                  <label key={key} className="space-y-1 text-xs text-muted-foreground">
+                    {label}
+                    <select
+                      className={selectClass}
+                      aria-label={label}
+                      disabled={busy}
+                      value={params.get(key) ?? ''}
+                      onChange={(e) =>
+                        changeParams({
+                          [key]: e.target.value || null,
+                          ...(key === 'content' ? { issue: null } : {}),
+                        })
+                      }
+                    >
+                      <option value="">All</option>
+                      {[...new Set([...(choices ?? []), params.get(key)])].map(
+                        (value) =>
+                          value && (
+                            <option key={value} value={value}>
+                              {value.replaceAll('_', ' ')}
+                            </option>
+                          ),
+                      )}
+                    </select>
+                  </label>
+                ))}
+              </>
+            )}
             <label htmlFor="review-type-filter" className="space-y-1 text-xs text-muted-foreground">
               Review type
               <select
@@ -604,6 +710,8 @@ function StandardReviewQueue() {
                 onChange={(e) => {
                   const value = e.target.value;
                   changeParams({
+                    issue: null,
+                    content: null,
                     queue: value.startsWith('family:') || value === 'all' ? null : value,
                     family: value.startsWith('family:') ? value.slice(7) : null,
                   });
@@ -677,6 +785,7 @@ function StandardReviewQueue() {
                 <option value="age">Oldest first</option>
               </select>
             </label>
+            {worklist && groupControl}
           </div>
           {query.isError && !query.data ? (
             <div
@@ -773,21 +882,32 @@ function StandardReviewQueue() {
                             {filters.scope === 'human' &&
                             !filters.search &&
                             !filters.queues &&
+                            !filters.issue &&
+                            !filters.content &&
                             query.data?.total === 0
                               ? 'Nothing needs you'
                               : 'No matching cases'}
                           </h2>
                           <p className="text-sm text-muted-foreground">
-                            {filters.scope === 'human' && !filters.search && !filters.queues
+                            {filters.scope === 'human' &&
+                            !filters.search &&
+                            !filters.queues &&
+                            !filters.issue &&
+                            !filters.content
                               ? 'Machines are handling the rest. See Automation for what they did.'
                               : 'Clear the filters to see the remaining work.'}
                           </p>
-                          {(filters.search || filters.queues) && (
+                          {(filters.search ||
+                            filters.queues ||
+                            filters.issue ||
+                            filters.content) && (
                             <Button
                               variant="outline"
                               onClick={() =>
                                 changeParams({
                                   queue: null,
+                                  content: null,
+                                  issue: null,
                                   family: null,
                                   q: null,
                                 })
@@ -798,24 +918,88 @@ function StandardReviewQueue() {
                           )}
                         </div>
                       ) : (
-                        items.map((item) => (
-                          <ReviewListRow
-                            key={reviewKey(item)}
-                            item={item}
-                            detail={
-                              newsOf(item) && item.queue_type !== 'news-quality'
-                                ? reasonTitleFor(item)
-                                : undefined
-                            }
-                            active={
-                              activeRow
-                                ? reviewKey(activeRow) === reviewKey(item)
-                                : mobile && lastViewedKey === reviewKey(item)
-                            }
-                            disabled={busy}
-                            onSelect={() => choose(item)}
-                          />
-                        ))
+                        Array.from(cards.entries()).map(([key, rows], index, list) => {
+                          const first = rows[0];
+                          const current =
+                            rows.find(
+                              (row) =>
+                                reviewKey(row) ===
+                                (activeRow ? reviewKey(activeRow) : lastViewedKey),
+                            ) ?? first;
+                          const item = current;
+                          const canBatch =
+                            query.pageComplete &&
+                            rows.length > 1 &&
+                            rows.length <= 50 &&
+                            rows.every(
+                              (row) =>
+                                isBulkSafe(row) && reviewGroupKey(row) === reviewGroupKey(first),
+                            );
+                          return (
+                            <div key={key}>
+                              {first.bucket && first.bucket !== list[index - 1]?.[1][0].bucket && (
+                                <h2 className="sticky top-0 z-10 border-b border-border bg-muted px-4 py-2 text-xs font-semibold">
+                                  {first.bucket}
+                                </h2>
+                              )}
+                              <ReviewListRow
+                                key={reviewKey(item)}
+                                item={item}
+                                detail={
+                                  item.meta.review_type === 'city_link_conflict'
+                                    ? item.subtitle
+                                    : newsOf(item) && item.queue_type !== 'news-quality'
+                                      ? reasonTitleFor(item)
+                                      : undefined
+                                }
+                                active={
+                                  activeRow
+                                    ? reviewKey(activeRow) === reviewKey(item)
+                                    : mobile && lastViewedKey === reviewKey(item)
+                                }
+                                disabled={busy}
+                                onSelect={() => choose(item)}
+                              />
+                              {rows.length > 1 && (
+                                <div className="space-y-1 border-b border-border bg-card p-2">
+                                  <p className="px-2 text-xs text-muted-foreground">
+                                    {rows.length} tasks for this record
+                                  </p>
+                                  {rows.map((row) => (
+                                    <button
+                                      key={reviewKey(row)}
+                                      type="button"
+                                      disabled={busy}
+                                      aria-pressed={
+                                        !!activeRow && reviewKey(row) === reviewKey(activeRow)
+                                      }
+                                      className="block min-h-10 w-full rounded-element px-2 text-left text-xs hover:bg-muted aria-pressed:bg-muted aria-pressed:font-semibold"
+                                      onClick={() => choose(row)}
+                                    >
+                                      {row.source_label} · {row.subtitle || row.title}
+                                    </button>
+                                  ))}
+                                  {canBatch &&
+                                    (['approve', 'reject'] as const).map((action) => (
+                                      <Button
+                                        key={action}
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={busy}
+                                        onClick={() => {
+                                          setCohort([...rows]);
+                                          setCohortAction(action);
+                                        }}
+                                      >
+                                        {action === 'approve' ? 'Approve' : 'Reject'} {rows.length}{' '}
+                                        tasks
+                                      </Button>
+                                    ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
                       )}
                     </div>
                     <nav
@@ -834,7 +1018,8 @@ function StandardReviewQueue() {
                         <ChevronLeft size={16} />
                       </Button>
                       <span className="tabular-nums">
-                        {firstVisible}–{lastVisible} of {fmtCount(total)} · page{' '}
+                        {firstVisible}–{lastVisible} of {fmtCount(total)}{' '}
+                        {query.data?.workspace ? 'cards' : ''} · page{' '}
                         {Math.min(filters.page, pages)} of {pages}
                       </span>
                       <Button
