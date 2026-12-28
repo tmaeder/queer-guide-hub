@@ -94,10 +94,21 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
   },
 }));
-vi.mock('@/config/contentTypeRegistry', () => ({
-  getContentType: (id: string) => (id === 'venues' ? fixtures.venueConfig : null),
-  getContentTypeIds: () => ['venues'],
-}));
+vi.mock('@/config/contentTypeRegistry', () => {
+  const events = {
+    ...fixtures.venueConfig,
+    id: 'events',
+    tableName: 'events',
+    lifecycle: { archive: { column: 'status', value: 'cancelled' } },
+  };
+  return {
+    getContentType: (id: string) => {
+      if (id === 'events') return events;
+      return id === 'venues' ? fixtures.venueConfig : null;
+    },
+    getContentTypeIds: () => ['venues'],
+  };
+});
 
 import { useContentListController } from '../useContentListController';
 
@@ -114,12 +125,33 @@ describe('useContentListController', () => {
     fixtures.searchRequests = [];
   });
 
+  it('includes cancelled events by default and still supports Live only', async () => {
+    const { result } = renderHook(() => useContentListController({ contentTypeId: 'events' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.archivedView).toBe('all');
+    expect(fixtures.scopedQueries).toEqual([]);
+
+    act(() => result.current.setArchivedView('live'));
+    const scope = 'status.is.null,status.neq.cancelled';
+    await waitFor(() =>
+      expect(fixtures.scopedQueries).toEqual(
+        expect.arrayContaining([
+          { head: false, scope },
+          { head: true, scope },
+        ]),
+      ),
+    );
+  });
+
   it('restricts both displayed records and total count to the collection', async () => {
     fixtures.venueConfig.listScope = 'event_type.eq.tour';
     const { result } = renderHook(() => useContentListController({ contentTypeId: 'venues' }), {
       wrapper,
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.archivedView).toBe('live');
     expect(fixtures.scopedQueries).toEqual(
       expect.arrayContaining([
         { head: false, scope: 'event_type.eq.tour' },
