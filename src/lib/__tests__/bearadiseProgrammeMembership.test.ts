@@ -72,6 +72,7 @@ it('proof-gates actual commit entry before any canonical date or parent change a
   const db = new PGlite();
   try {
     await db.exec(`create schema api_private;create role anon;create role authenticated;create role service_role;
+ create table pipeline_explanations(key text primary key,title text,body text,what_now text,severity text,active bool default true);
  create table festivals(id uuid primary key,listed bool,merged_into_id uuid,website text);
  create table events(id uuid primary key,festival_id uuid,start_date timestamptz,end_date timestamptz,parent_event_id uuid,duplicate_of_id uuid);
  create table ingestion_staging(id uuid primary key,source_name text,source_type text,raw_data jsonb,normalized_data jsonb,target_table text,disposition text,target_record_id uuid);
@@ -138,6 +139,14 @@ $selector$;
         )
       ).rows[0].held;
     expect(await hold(raw, norm)).toBe(false);
+    expect((await db.query('select key,severity,active from pipeline_explanations')).rows).toEqual([
+      {
+        key: 'pipeline-validate:W_FESTIVAL_PROGRAMME_PROMOTER_MEMBERSHIP',
+        severity: 'warning',
+        active: true,
+      },
+    ]);
+
     expect(
       (
         await db.query(

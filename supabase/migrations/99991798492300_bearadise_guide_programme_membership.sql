@@ -123,3 +123,21 @@ begin
   execute replace(d,a,b);
  end if;
 end $patch$;
+
+-- Written explanation for the new source-scoped validation warning. Retain
+-- any existing editorial wording; a re-run must not overwrite a human edit.
+insert into public.pipeline_explanations(key,title,body,what_now,severity) values
+('pipeline-validate:W_FESTIVAL_PROGRAMME_PROMOTER_MEMBERSHIP',
+ 'Verify the festival and promoter',
+ 'The city-wide Bear Week guide includes events from independent promoters. This occurrence has no unique corroborated organizer and matching dedicated IBFF programme receipt, so its festival membership is held. No event or parent link is published from this finding.',
+ 'Compare the named promoter and the exact occurrence with the dedicated IBFF programme. Keep independent events separate and do not approve a festival link or update event times until the source evidence agrees.',
+ 'warning')
+on conflict(key) do nothing;
+
+do $verify$
+begin
+ if not exists(select 1 from public.pipeline_explanations
+  where key='pipeline-validate:W_FESTIVAL_PROGRAMME_PROMOTER_MEMBERSHIP' and active and severity='warning') then
+  raise exception 'Festival promoter membership warning explanation missing or inactive';
+ end if;
+end $verify$;
