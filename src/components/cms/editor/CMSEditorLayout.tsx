@@ -7,6 +7,7 @@
  * Features: Ctrl/Cmd+S save shortcut, required-field progress bar, dark-mode aware.
  */
 
+import { VenueAddressOnlyEditor } from '@/components/admin/review-workspace/VenueLocationOnlyReview';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import {
@@ -278,10 +279,26 @@ function CMSEditorBody({
   // ── Enrichment ────────────────────────────────────────────
   const { isEnriching, handleEnrich } = useEditorEnrich(contentType, config, state, setFields);
 
-  // Handle save
+  // A standalone legacy location opens as an unsaved organisation. That
+  // is an identity creation, not a plain location edit, on every save path.
+  const createsLegacyOrganisation = Boolean(
+    legacyLocationId && !state.itemId && contentType === 'organizations',
+  );
+  const [addressOnlyEditing, setAddressOnlyEditing] = useState(false);
+  const saveWithIdentityConfirmation = useCallback(async () => {
+    if (addressOnlyEditing) return false;
+    if (
+      createsLegacyOrganisation &&
+      !window.confirm(
+        'Saving creates and links a new organisation profile for this existing venue. It may become active. Continue? For a reviewed city/postal correction, use Correct location only in the Review Queue.',
+      )
+    )
+      return false;
+    return save();
+  }, [createsLegacyOrganisation, addressOnlyEditing, save]);
   const handleSave = useCallback(async () => {
-    await save();
-  }, [save]);
+    await saveWithIdentityConfirmation();
+  }, [saveWithIdentityConfirmation]);
 
   // ── Queue (cockpit) navigation + actions + [/]/⌘Enter loop ───────
   const {
@@ -302,7 +319,7 @@ function CMSEditorBody({
     // Legacy review queues still publish the location they queued.
     state: queue && legacyLocationId ? { ...state, itemId: legacyLocationId } : state,
     config: queue && legacyLocationId ? getContentType('venues') : config,
-    save,
+    save: saveWithIdentityConfirmation,
     transition,
     isTransitioning,
   });
@@ -313,8 +330,8 @@ function CMSEditorBody({
   // validated) first, and a failed save stops the publish.
   const ensureSaved = useCallback(async () => {
     if (!state.isDirty) return true;
-    return save();
-  }, [state.isDirty, save]);
+    return saveWithIdentityConfirmation();
+  }, [state.isDirty, saveWithIdentityConfirmation]);
 
   const handlePublish = useCallback(async () => {
     if (!config || !state.itemId) return;
@@ -441,6 +458,22 @@ function CMSEditorBody({
           isTransitioning={isTransitioning}
         />
 
+        {createsLegacyOrganisation && (
+          <Alert className="mx-4 mt-2">
+            <AlertDescription>
+              This existing venue has no organisation. Saving here creates and links a new
+              organisation profile. For a reviewed city or postal-code correction, use Correct
+              location only in the Review Queue instead.
+              {isAdmin && legacyLocationId && (
+                <VenueAddressOnlyEditor
+                  key={legacyLocationId}
+                  venueId={legacyLocationId}
+                  onEditingChange={setAddressOnlyEditing}
+                />
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
         {isAdmin && contentType === 'organizations' && itemId && (
           <div className="flex justify-end border-b border-border bg-background px-4 py-1">
             <Button asChild variant="ghost" size="sm">

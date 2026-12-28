@@ -19,6 +19,7 @@ import {
   type ReviewDecision,
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
+import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
 import {
   cruiseSubmissionId,
   isCruiseSubmissionReview,
@@ -36,6 +37,7 @@ import {
 } from '@/lib/cruiseSubmission';
 import type { ReviewFlag } from './RecordPreview';
 import { ReviewEvidencePanel } from './ReviewEvidencePanel';
+import { CityBoundaryReviewContext } from './CityBoundaryReviewContext';
 import { reviewEntityTable } from './reviewEvidence';
 import { RepairSteps } from './RepairSteps';
 import { TagSourceChecklist } from './TagSourceChecklist';
@@ -549,6 +551,7 @@ export function ReviewTaskDetail({
             })}
           </fieldset>
         )}
+        <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
         {personalityPublication ? (
           publicationRecord ? (
             <PublicationReview
@@ -597,6 +600,7 @@ export function ReviewTaskDetail({
             />
           ))
         )}
+        <CityBoundaryReviewContext item={item} />
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">

@@ -45,3 +45,19 @@ describe('paused jobs', () => {
     expect(budget).toBeLessThanOrEqual(60_000);
   });
 });
+
+describe('venue_centroid_repair and gated venues', () => {
+  const guard = readdirSync(DIR).find((f) => f.endsWith('_venue_centroid_repair_skips_gated.sql'))!;
+  const body = readFileSync(join(DIR, guard), 'utf8').replace(/^\s*--.*$/gm, '');
+  const patch = body.slice(0, body.indexOf('do $verify$'));
+
+  it('leaves the deliberate city-centre position of a gated venue in place', () => {
+    expect(patch).toContain('AND v.safety_gated IS NOT TRUE');
+    expect(patch).toContain('execute replace(v_src, v_from, v_to);');
+    expect(patch).toContain('<> 1 then');
+  });
+
+  it('does not switch the job on', () => {
+    expect(body).not.toMatch(/enabled\s*=\s*true|cron\.schedule/i);
+  });
+});
