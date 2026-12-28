@@ -2461,7 +2461,9 @@
     "moreFromSeller": "{{name}}の他の商品",
     "inStock": "在庫あり",
     "shipping": "配送",
-    "listingsHeading": "出品一覧"
+    "listingsHeading": "出品一覧",
+    "preorder": "予約注文",
+    "backorder": "取り寄せ"
   },
   "profile": {
     "username": {

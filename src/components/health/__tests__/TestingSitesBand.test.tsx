@@ -66,6 +66,27 @@ beforeEach(() => {
   sitesRef.current = [];
 });
 
+describe('TestingSitesBand access chips', () => {
+  it('shows how to get a test and leaves counselling channels out', () => {
+    sitesRef.current = [
+      site({
+        ...AIDS_CH,
+        tags: [
+          'hiv-testing',
+          'testing-by-appointment',
+          'anonymous-counselling',
+          'walk-in-counselling',
+        ],
+      }),
+    ];
+    render(<TestingSitesBand countryCode="CH" />);
+
+    expect(screen.getByText('Tests by appointment')).toBeTruthy();
+    expect(screen.queryByText(/walk-in/i)).toBeNull();
+    expect(screen.queryByText(/anonymous/i)).toBeNull();
+  });
+});
+
 describe('TestingSitesBand attribution', () => {
   it('credits only the European Test Finder when that is the only source on screen', () => {
     sitesRef.current = [site({ ...TESTFINDER, name: 'Checkpoint Copenhagen' })];
