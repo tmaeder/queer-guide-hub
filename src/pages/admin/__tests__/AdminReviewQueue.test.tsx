@@ -548,3 +548,17 @@ it('lets reviewers focus on one case, move forward, and restore the same selecti
     'true',
   );
 });
+
+it.each(['/admin?family=merge', '/admin?queue=editorial'])(
+  'uses the visible count as the filter name on %s',
+  (entry) => {
+    openQueue(entry);
+    const button = screen.getByRole('button', { name: 'Filters (1)' });
+    expect(button).toHaveTextContent('Filters (1)');
+    expect(button).not.toHaveAttribute('aria-label');
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show cases' }));
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
+  },
+);

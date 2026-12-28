@@ -483,12 +483,7 @@ async function tagLinkedContentHtml(env: Env, tagId: string, tagName: string): P
   };
 
   const [venues, events, news] = await Promise.all([
-    gated(
-      'venues',
-      'venues',
-      'name,slug',
-      publicVenueDiscoveryFilter(),
-    ),
+    gated('venues', 'venues', 'name,slug', publicVenueDiscoveryFilter()),
     gated(
       'event',
       'events',
