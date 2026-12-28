@@ -2,7 +2,6 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs script without types
 import { changes, fingerprint, languageProblems } from '../../../scripts/handbook.mjs';
 
 let root: string;
@@ -37,12 +36,7 @@ describe('handbook staleness', () => {
     put('a.ts', 'two');
     put('l.json', '{"x":{"sos":{"t":"Help"}},"y":1}');
     put('migrations/3.sql', 'replace send_sos');
-    expect(
-      changes(before, fingerprint(root, sources)).map((c: { label: string; change: string }) => [
-        c.label,
-        c.change,
-      ]),
-    ).toEqual([
+    expect(changes(before, fingerprint(root, sources)).map((c) => [c.label, c.change])).toEqual([
       ['a.ts', 'changed'],
       ['l.json#x.sos', 'changed'],
       ['migrations/3.sql', 'new'],
