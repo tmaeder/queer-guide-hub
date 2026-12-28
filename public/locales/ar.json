@@ -1858,6 +1858,8 @@
     "detail": {
       "timePending": "سيُعلن الوقت لاحقًا",
       "timeUnknown": "وقت البدء غير معروف",
+      "accessibility": "إمكانية الوصول",
+      "venueAccessibility": "إمكانية الوصول في المكان",
       "embarkation": "الصعود إلى السفينة",
       "ship": "السفينة",
       "eyebrow": "[AR] Event",
