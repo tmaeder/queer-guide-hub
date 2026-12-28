@@ -1,5 +1,6 @@
 import { assertEquals, assertThrows } from 'https://deno.land/std@0.208.0/assert/mod.ts'
 import {
+  accessTags,
   addressOf,
   coordsOf,
   isQueerSpecialised,
@@ -15,6 +16,7 @@ import {
   type AidsChRecord,
   type LabelMap,
 } from './aids-ch-parse.ts'
+import { changedQuotes, pageText, quoteKey } from './aids-ch-evidence.ts'
 
 // Trimmed verbatim from the live feed on 2026-08-30 (record id 18, the first in
 // the document). Every localized field keeps its present-but-empty siblings,
@@ -174,14 +176,82 @@ Deno.test('wheelchair maps to the positive term only when the source states it',
   assertEquals(tags.includes('not-wheelchair-accessible'), false)
 })
 
-// ── trap 4: appointment-required is never inferred ──────────────────────────
+// ── trap 4: channels are about counselling, tests need their own evidence ───
 
-Deno.test('walk-in is set from without_appointment and never inverted', () => {
-  assertEquals(serviceTags(TESTING_RECORD).includes('walk-in'), true)
-  // RECORD lists only `personally`, i.e. access mode unknown.
-  assertEquals(serviceTags(RECORD).includes('walk-in'), false)
-  assertEquals(serviceTags(RECORD).includes('appointment-required'), false)
-  assertEquals(serviceTags(TESTING_RECORD).includes('appointment-required'), false)
+const slugs = (rec: AidsChRecord, changed?: Set<string>) => accessTags(rec, changed).map((t) => t.slug)
+
+// Trimmed from the live feed on 2026-12-28.
+const TRIAPLUS: AidsChRecord = {
+  id: 24,
+  name: { de: 'Triaplus, gesundheit schwyz' },
+  serviceChannels: ['personally', 'by_phone', 'by_email', 'online', 'anonymous', 'interpreter', 'without_appointment'],
+  offeredTests: [],
+}
+const FREIBURG_TESTS = ['hiv', 'chlamydia', 'syphilis', 'gonorrhoea', 'pregnancy']
+const FREIBURG_CHANNELS = ['personally', 'by_phone', 'anonymous', 'interpreter', 'without_appointment']
+
+Deno.test('Triaplus: anonymous counselling is not anonymous testing', () => {
+  assertEquals(slugs(TRIAPLUS), ['anonymous-counselling', 'walk-in-counselling'])
+})
+
+Deno.test('Freiburg: tests by appointment only, at each of the three sites', () => {
+  const sites: Array<[number, string]> = [
+    [35, 'Fribourg'],
+    [110, 'Bulle'],
+    [6283, 'Düdingen'],
+  ]
+  for (const [id, city] of sites) {
+    const rec = { id, name: { de: city }, serviceChannels: FREIBURG_CHANNELS, offeredTests: FREIBURG_TESTS }
+    assertEquals(slugs(rec), ['anonymous-counselling', 'testing-by-appointment'], city)
+  }
+})
+
+Deno.test('a channel alone never becomes a claim about tests', () => {
+  // Offers tests and lists both channels, but nobody has read its website.
+  assertEquals(slugs({ ...TESTING_RECORD, id: 999999 }), ['anonymous-counselling', 'walk-in-counselling'])
+  assertEquals(slugs({ ...RECORD, id: 999999 }), [])
+})
+
+Deno.test('a claim about tests carries the sentence and page it comes from', () => {
+  // St. Gallen really does test anonymously and without an appointment.
+  const rec = { id: 22, name: { de: 'AHSGA' }, serviceChannels: ['anonymous'], offeredTests: ['hiv'] }
+  assertEquals(slugs(rec), ['anonymous-counselling', 'anonymous-testing', 'walk-in'])
+  for (const tag of accessTags(rec).filter((t) => t.slug !== 'anonymous-counselling')) {
+    assertEquals(tag.origin, 'website')
+    assertEquals(tag.source_url, 'https://www.ahsga.ch/testing/')
+  }
+  // The same evidence says nothing about a site that offers no tests.
+  assertEquals(slugs({ ...rec, offeredTests: [] }), ['anonymous-counselling'])
+})
+
+Deno.test('a quote that left the page takes the claim with it and restores nothing', async () => {
+  const filler = '<p>' + 'x'.repeat(900) + '</p>'
+  const { changed, unread } = await changedQuotes(() => Promise.resolve(filler), [35])
+  assertEquals(changed.size, 2)
+  assertEquals(unread, [])
+  const rec = { id: 35, name: { de: 'x' }, serviceChannels: FREIBURG_CHANNELS, offeredTests: FREIBURG_TESTS }
+  // No walk-in counselling either: the page changed, it did not say the opposite.
+  assertEquals(slugs(rec, changed), ['anonymous-counselling'])
+})
+
+Deno.test('an unreachable page or a bot check changes nothing', async () => {
+  const pages = [
+    () => Promise.resolve(null),
+    () => Promise.reject(new Error('timeout')),
+    () => Promise.resolve('<h1>One moment, please...</h1>'),
+  ]
+  for (const page of pages) {
+    const { changed, unread } = await changedQuotes(page, [35])
+    assertEquals(changed.size, 0)
+    assertEquals(unread.length, 2)
+  }
+})
+
+Deno.test('quotes match across markup, line breaks and entities', () => {
+  const html = '<li>Tests de <b>d&eacute;pistage</b>&nbsp;VIH/SIDA,\n sur rendez-vous&#32;uniquement&nbsp;;</li><script>x</script>'
+  assertEquals(pageText(html).includes(pageText('Tests de dépistage VIH/SIDA, sur rendez-vous uniquement')), true)
+  assertEquals(pageText(html).includes('x'), false)
+  assertEquals(quoteKey({ url: 'u', quote: 'q' }), 'u\nq')
 })
 
 // ── vocabulary mapping ──────────────────────────────────────────────────────
@@ -189,7 +259,6 @@ Deno.test('walk-in is set from without_appointment and never inverted', () => {
 Deno.test('service tags cover tests, treatment, vaccines, channels and VCT', () => {
   assertEquals(serviceTags(TESTING_RECORD), [
     'abortion-care',
-    'anonymous-testing',
     'doxy-pep',
     'drug-checking',
     'gender-affirming-care',
@@ -205,7 +274,6 @@ Deno.test('service tags cover tests, treatment, vaccines, channels and VCT', () 
     'sti-treatment',
     'testing-counselling',
     'vaccination',
-    'walk-in',
     'wheelchair-accessible',
   ])
 })
@@ -294,6 +362,8 @@ Deno.test('the payload carries identity, contact, geography and provenance', () 
   assertEquals(p.source.name, 'aids-ch')
   assertEquals(p.source.external_id, '42')
   assertEquals(p.source.report_change_url, null)
+  assertEquals(p.tags.includes('walk-in'), false)
+  assertEquals(p.managed_access_tags.includes('walk-in'), true)
   assertEquals(p.detail.queer_specialised, true)
   assertEquals(p.detail.canton, 'ZH')
   assertEquals(p.detail.name_language, 'en')
