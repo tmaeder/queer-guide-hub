@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { untypedSupabase } from '@/integrations/supabase/untyped';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { JevReviewStatus } from './JevReviewStatus';
@@ -29,8 +31,102 @@ export function ReviewAutomationPanel({
   onInspect: (scope: string, queue?: string) => void;
 }) {
   const machine = useReviewMachineActivity();
+  const [history, setHistory] = useState(false);
+  const [page, setPage] = useState(1);
+  const [resolved, setResolved] = useState<{
+    total: number;
+    rows: { id: string; label: string; decision: string; decided_at: string; item_id: string }[];
+  } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await untypedSupabase
+          .rpc('review_resolutions', { p_page: page })
+          .abortSignal(controller.signal);
+        if (controller.signal.aborted) return;
+        if (error) throw error;
+        setResolved(data as typeof resolved);
+        setFailed(false);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [page, machine.dataUpdatedAt]);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <section aria-label="Overview" className="space-y-4 border-b border-border px-4 py-4 md:px-6">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {(
+            [
+              ['resolved', 'Automatically resolved · 24h', failed ? undefined : resolved?.total],
+              ['research', 'Processing', summary?.research_total],
+              ['human', 'Needs review', summary?.human_total],
+              ['blocked', 'Blocked', summary?.blocked_total],
+            ] as const
+          ).map(([scope, label, value]) => (
+            <button
+              type="button"
+              key={scope}
+              className="rounded-container border border-border bg-card p-4 text-left hover:bg-muted"
+              aria-expanded={scope === 'resolved' ? history : undefined}
+              onClick={() => (scope === 'resolved' ? setHistory(!history) : onInspect(scope))}
+            >
+              <span className="block text-xs text-muted-foreground">{label}</span>
+              <strong className="mt-1 block text-title tabular-nums">{fmt(value)}</strong>
+            </button>
+          ))}
+        </div>
+        {history && (
+          <div className="space-y-2 text-sm">
+            <p>Automated approvals and rejections in the last 24 hours.</p>
+            {failed ? (
+              <p role="alert">Decision history unavailable. Refresh to retry.</p>
+            ) : !resolved ? (
+              <p>Loading history…</p>
+            ) : (
+              <>
+                {!resolved.rows.length && <p>No decisions on this page.</p>}
+                <ul className="divide-y divide-border">
+                  {resolved.rows.map((r) => (
+                    <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
+                      <span>
+                        {r.label} · {r.decision === 'approve' ? 'Approved' : 'Rejected'}
+                      </span>
+                      <time dateTime={r.decided_at}>{new Date(r.decided_at).toLocaleString()}</time>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => {
+                setResolved(null);
+                setPage(page - 1);
+              }}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!resolved || page * 30 >= resolved.total}
+              onClick={() => {
+                setResolved(null);
+                setPage(page + 1);
+              }}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </section>
       <section aria-label="Category backlog" className="border-b border-border px-4 py-4 md:px-6">
         <h2 className="font-sans text-title font-bold">Category backlog</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -68,7 +164,7 @@ export function ReviewAutomationPanel({
                   <th scope="col" className="py-2 font-medium">
                     Category
                   </th>
-                  {['Needs you', 'Ready', 'Researching', 'Blocked'].map((label) => (
+                  {['Needs review', 'Ready', 'Researching', 'Blocked'].map((label) => (
                     <th key={label} scope="col" className="px-2 py-2 text-right font-medium">
                       {label}
                     </th>
@@ -104,7 +200,7 @@ export function ReviewAutomationPanel({
                     </th>
                     {(
                       [
-                        ['human', 'Needs you', source.needs_you],
+                        ['human', 'Needs review', source.needs_you],
                         ['ready', 'Ready', source.ready],
                         ['research', 'Researching', source.researching],
                         ['blocked', 'Blocked', source.blocked],
