@@ -9,6 +9,7 @@ import { gateImages } from './image-gate.ts'
 import { readImageDimensions } from './image-dimensions.ts'
 import { evaluateCover } from './image-probe.ts'
 import { storedAgendaqDescription } from './event-source-copy.ts'
+import { pinkukDetailEvidence, PINKUK_SOURCE } from './pinkuk-event.ts'
 import { confirmedQueerCalendarStartDate } from './queer-kalender-parse.ts'
 import { boundedInt, cleanDescription, hasUnverifiedLongRange, supportedContentPatch, imageCandidates, mapConcurrent, metaContent, socialEventImage, sourceArtwork, sourceCancellation, sourceUrls, storedDescription, structuredEvent, text, type GapEvent, type GapLane, type GapPatch, type SourceEvidence } from './event-gap-core.ts'
 
@@ -122,7 +123,7 @@ export function serveEventGaps(lane: GapLane) {
             return await finish(c, { images: [asset.url] }, { source_url: asset.source_url, confidence: 1, previous_images: c.event.images }, 'updated', { method: 'raw_source_artwork', width: dims.width, height: dims.height })
           }
         }
-        if (lane === 'content' && !text(c.event.website) && !text(c.event.ticket_url)) {
+        if (lane === 'content' && c.event.data_source !== PINKUK_SOURCE && !text(c.event.website) && !text(c.event.ticket_url)) {
           const knownUrl = sourceUrls(c.event, c.sources)[0]
           if (knownUrl) return await finish(c, { website: knownUrl }, { source_url: knownUrl, confidence: 1 }, 'updated', { method: 'source_registry' })
         }
@@ -168,6 +169,17 @@ export function serveEventGaps(lane: GapLane) {
               if (!probe || probe.bytes.length < 20_000 || !dims || evaluateCover({ width: dims.width, height: dims.height, bytes: probe.totalBytes }, 'event_artwork')) continue
               return await finish(c, { images: [image] }, { source_url: fetched.url, confidence: 1, previous_images: c.event.images }, 'updated', { method, width: dims.width, height: dims.height })
             }
+            continue
+          }
+          if (c.event.data_source === PINKUK_SOURCE && (!text(c.event.description) || !text(c.event.website))) {
+            const detail = pinkukDetailEvidence(html, fetched.url, c.event, c.sources)
+            if (!detail) continue
+            const patch: GapPatch = {}
+            const provenance = c.event.field_provenance as Record<string, unknown> | undefined
+            if (!text(c.event.description) && !provenance?.description && detail.description) patch.description = detail.description
+            if (!text(c.event.website) && !provenance?.website && detail.website) patch.website = detail.website
+            if (Object.keys(patch).length) return await finish(c, patch, { source_url: detail.sourceUrl, confidence: 1 }, 'updated', { method: 'pinkuk_exact_detail' })
+            // Do not fall back to clipped JSON-LD or whole-page extraction.
             continue
           }
           const structured = structuredEvent(html, c.event)

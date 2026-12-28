@@ -235,7 +235,7 @@ describe('ContentListTable', () => {
     expect(onEdit).toHaveBeenCalledWith('venues', '2');
   });
 
-  it('edits the title in place and the writable status from the row menu', async () => {
+  it.each(['click', 'keyboard'])('opens writable event status via %s', async (input) => {
     const eventConfig = getContentType('events')!;
     render(
       <TooltipProvider>
@@ -266,8 +266,14 @@ describe('ContentListTable', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for Community Night' }), {
       key: 'Enter',
     });
-    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Event status' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Cancelled' }));
+    const trigger = screen.getByRole('menuitem', { name: 'Event status' });
+    if (input === 'click') fireEvent.click(trigger);
+    else fireEvent.keyDown(trigger, { key: 'Enter' });
+
+    const cancelled = await screen.findByRole('menuitemradio', { name: 'Cancelled' });
+    // The parent menu clips overflow, so the submenu must render outside it.
+    expect(trigger.closest('[role="menu"]')).not.toContainElement(cancelled);
+    fireEvent.click(cancelled);
     expect(save).toHaveBeenCalledWith({
       field: expect.objectContaining({ name: 'status' }),
       value: 'cancelled',
