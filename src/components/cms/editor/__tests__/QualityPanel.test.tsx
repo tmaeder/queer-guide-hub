@@ -76,10 +76,21 @@ it('keeps the case visible after passing Quality without offering approval', asy
   vi.mocked(loadQuality).mockResolvedValue({
     ...row,
     state: 'passed',
-    cases: [{ id: 'photo', label: 'Cover', title: null, reason: 'cover_photo' }],
+    cases: [
+      {
+        id: 'photo',
+        target: 'quality-other:item',
+        label: 'Cover',
+        title: null,
+        reason: 'cover_photo',
+      },
+    ],
   });
   show();
-  await screen.findByText('Cover · cover photo');
+  expect(await screen.findByText('Cover · cover photo')).toHaveAttribute(
+    'href',
+    '/admin?selected=quality-other:item',
+  );
   expect(screen.getByText('Open in quality queue')).toBeTruthy();
   expect(screen.queryByText('Approve quality')).toBeNull();
 });
