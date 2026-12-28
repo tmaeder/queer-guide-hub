@@ -31,6 +31,7 @@ let state: {
   received: Rel[];
   sent: Rel[];
 };
+let sosAudience: 'all' | 'chosen' = 'all';
 const refetch = vi.fn();
 const removeRelationship = vi.fn();
 
@@ -46,7 +47,7 @@ vi.mock('@/hooks/useSOS', () => ({
 }));
 vi.mock('@/hooks/useSosContacts', () => ({
   SOS_SETTINGS_PATH: '/settings/security?field=sos',
-  useSosContacts: () => ({ audience: 'all', contactIds: [], saving: false }),
+  useSosContacts: () => ({ audience: sosAudience, contactIds: [], saving: false }),
   useSosFriendPrompt: () => vi.fn(),
 }));
 vi.mock('@/hooks/usePageFetchers', () => ({
@@ -98,6 +99,7 @@ const sentRequest: Rel = {
 
 beforeEach(() => {
   state = { hasLoaded: true, error: null, friends: [], received: [], sent: [] };
+  sosAudience = 'all';
   refetch.mockReset();
   removeRelationship.mockReset();
 });
@@ -140,5 +142,23 @@ describe('FriendsPanel', () => {
     expect(screen.getByText('Waiting for an answer')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
     expect(removeRelationship).toHaveBeenCalledWith(OTHER);
+  });
+
+  it('opens the SOS contacts from a tab beside the others', async () => {
+    state.friends = [{ ...sentRequest, status: 'accepted' }];
+    renderPanel();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    const tab = screen.getByRole('tab', { name: /SOS contacts \(1\)/ });
+    fireEvent.mouseDown(tab);
+    fireEvent.click(tab);
+    expect(await screen.findAllByRole('radio')).toHaveLength(2);
+  });
+
+  it('warns beside the SOS button when nobody is chosen', () => {
+    state.friends = [{ ...sentRequest, status: 'accepted' }];
+    sosAudience = 'chosen';
+    renderPanel();
+    expect(screen.getByRole('tab', { name: /SOS contacts \(0\)/ })).toBeTruthy();
+    expect(screen.getByText(/an SOS would reach no one/)).toBeTruthy();
   });
 });

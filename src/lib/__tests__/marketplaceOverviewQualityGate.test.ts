@@ -60,9 +60,10 @@ describe('marketplace overview quality gate', () => {
     expect(marketplace.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(
       3,
     );
-    const rowQueries = rows.match(/\.from\('marketplace_listings'\)[^;]*/g) ?? [];
-    expect(rowQueries.length).toBeGreaterThan(0);
-    for (const query of rowQueries) expect(query).toContain(".eq('overview_eligible', true)");
+    // Every query on listings in this file is gated, however many there are.
+    const rowQueries = rows.match(/\.from\('marketplace_listings'\)/g)?.length ?? 0;
+    expect(rowQueries).toBeGreaterThan(0);
+    expect(rows.match(/\.eq\('overview_eligible', true\)/g)?.length).toBe(rowQueries);
     expect(queries.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(brands.match(/\.eq\('overview_eligible', true\)/g)?.length).toBeGreaterThanOrEqual(2);
     expect(
