@@ -24,7 +24,13 @@ export interface SavedQuality {
   output: QualityReviewOutput | null;
   checked_at: string | null;
   decided_at: string | null;
-  cases?: { id: string; label: string | null; title: string | null; reason: string | null }[];
+  cases?: {
+    id: string;
+    target?: string | null;
+    label: string | null;
+    title: string | null;
+    reason: string | null;
+  }[];
 }
 
 export async function loadQuality(table: string, id: string) {
