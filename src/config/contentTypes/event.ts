@@ -103,7 +103,7 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     filterable: true,
     helpText:
-      'Whether the event is going ahead. Cancellation is an organizer fact, not a catalogue archive. Unconfirmed dates are not publicly listed. Use Public or Archive to manage visibility.',
+      'Whether the event is going ahead, not publication status. Cancellation is an organizer fact, not a catalogue archive. Unconfirmed dates are not publicly listed. Use Public or Archive to manage visibility.',
     options: [
       { value: 'active', label: 'Active' },
       { value: 'cancelled', label: 'Cancelled' },

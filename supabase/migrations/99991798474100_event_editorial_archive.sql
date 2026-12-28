@@ -99,7 +99,7 @@ revoke all on function api_private.restore_event_editorial(uuid) from public,ano
 -- the previous-state snapshot. Do not call the existence liveness routines.
 do $patch$
 declare
- d text; r record;
+ d text; code text; r record;
 begin
  for r in select * from (values
   ('api_private.archive_entity(text,uuid,text)',
@@ -116,8 +116,10 @@ begin
  ) as x(signature,anchor,replacement)
  loop
   d:=pg_get_functiondef(r.signature::regprocedure);
-  if position(r.replacement in d)>0 then continue; end if;
-  if (length(d)-length(replace(d,r.anchor,'')))/length(r.anchor)<>1
+  code:=regexp_replace(pg_get_functiondef(r.signature::regprocedure), '--[^' || chr(10) || ']*', '', 'g');
+  if position(r.replacement in code)>0 then continue; end if;
+  if (length(code)-length(replace(code,r.anchor,'')))/length(r.anchor)<>1
+   or (length(d)-length(replace(d,r.anchor,'')))/length(r.anchor)<>1
   then raise exception 'Event editorial lifecycle anchor changed: %',r.signature; end if;
   execute replace(d,r.anchor,r.replacement);
  end loop;
