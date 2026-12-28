@@ -80,9 +80,11 @@ export function classificationGroup(taxonomy: string): string {
       : 'Content & profile classifications';
 }
 
-/** Every managed family has a direct route, including those sharing the term table. */
-export function getManagedTaxonomyDestinations() {
-  const tables = TAXONOMY_CATALOG.map((term) => ({
+/** Every family is directly discoverable, including those sharing the term table. */
+export function getTaxonomyDestinations({ includeHidden = false } = {}) {
+  const tables = TAXONOMY_CATALOG.filter(
+    (term) => includeHidden || term.id !== 'event_categories',
+  ).map((term) => ({
     ...term,
     route: `/admin/content/${term.id}`,
   }));
@@ -93,10 +95,4 @@ export function getManagedTaxonomyDestinations() {
     route: `/admin/content/taxonomy_terms?taxonomy=${encodeURIComponent(taxonomy)}`,
   }));
   return [...tables, ...classifications];
-}
-
-/** Only families currently shown in the editorial navigation. Hidden families
- * keep their direct management routes and mutation regression coverage. */
-export function getTaxonomyDestinations() {
-  return getManagedTaxonomyDestinations().filter((term) => term.id !== 'event_categories');
 }

@@ -456,7 +456,9 @@ function ContentListPanelBody(props: ContentListPanelProps) {
       )}
       {!props.workspace && <ContentEntityTabs type={type ?? props.contentTypeId} />}
 
-      {((config?.lifecycle?.archive && c.archivedView && c.archivedView !== 'live') ||
+      {((config?.lifecycle?.archive &&
+        c.archivedView &&
+        c.archivedView !== c.defaultArchivedView) ||
         (config?.merge && c.mergedView && c.mergedView !== 'unmerged')) && (
         <p role="status" className="mb-2 text-xs text-muted-foreground">
           Showing{' '}

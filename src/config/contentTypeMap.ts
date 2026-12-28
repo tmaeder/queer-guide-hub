@@ -1,6 +1,10 @@
 import { contentTypeRegistry } from './contentTypes';
 import type { ContentTypeConfig } from '@/types/cms';
 
+export const navigableContentTypes = Object.values(contentTypeRegistry).filter(
+  (type) => type.id !== 'event_categories',
+);
+
 const GROUPS: Record<string, string[]> = {
   'Places & geography': [
     'countries',

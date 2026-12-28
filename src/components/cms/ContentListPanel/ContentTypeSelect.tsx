@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router';
-import { contentTypeRegistry } from '@/config/contentTypes';
+import { navigableContentTypes } from '@/config/contentTypeMap';
 import { getRouteMinRole } from '@/config/adminNavigation';
 import { roleAtLeast, type EffectiveRole } from '@/config/adminRoles';
 import { useAdminShell } from '@/components/admin/shell/AdminShell';
 
 function manageableContentTypes(role: EffectiveRole) {
-  return Object.values(contentTypeRegistry)
+  return navigableContentTypes
     .filter((config) => roleAtLeast(role, getRouteMinRole(`/admin/content/${config.id}`)))
     .sort((a, b) => a.label.plural.localeCompare(b.label.plural));
 }

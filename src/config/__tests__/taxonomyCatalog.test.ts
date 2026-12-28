@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import {
   TAXONOMY_CATALOG,
   getTaxonomyDestinations,
-  getManagedTaxonomyDestinations,
   CLASSIFICATION_FIELDS,
   CLASSIFICATION_LABELS,
 } from '../taxonomyCatalog';
@@ -81,8 +80,8 @@ it('shows event types but hides unused event categories in navigation', () => {
   expect(routes).not.toContain('/admin/content/event_categories');
 });
 
-it('keeps hidden event categories directly managed without adding them back to navigation', () => {
-  const managed = getManagedTaxonomyDestinations();
+it('keeps only event categories hidden while preserving its direct managed route and access floor', () => {
+  const managed = getTaxonomyDestinations({ includeHidden: true });
   const visible = new Set(getTaxonomyDestinations().map((item) => item.route));
   expect(
     managed.filter((item) => !visible.has(item.route)).map(({ id, route }) => ({ id, route })),
