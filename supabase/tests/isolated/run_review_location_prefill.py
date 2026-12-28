@@ -10,6 +10,7 @@ PG = Path(os.environ.get("PG_BINDIR", "/opt/homebrew/opt/postgresql@17/bin"))
 MIGRATIONS = ROOT / "supabase/migrations"
 migration = next(MIGRATIONS.glob("*_prefill_new_review_locations.sql"))
 optimization = next(MIGRATIONS.glob("*_optimize_review_location_prefill.sql"))
+manual_hold = next(MIGRATIONS.glob("*_review_location_manual_hold.sql"))
 
 fixture = r"""
 create schema api_private;
@@ -31,7 +32,7 @@ create index on public.city_aliases(alias_key);
 create table public.ingestion_staging(
   source_name text, target_table text, raw_data jsonb, normalized_data jsonb,
   review_status text default 'pending_review', disposition text default 'pending',
-  target_record_id uuid
+  target_record_id uuid, ai_validation_result jsonb default '{}'
 );
 insert into public.countries
 select md5(code)::uuid, name, code
@@ -67,6 +68,23 @@ insert into public.ingestion_staging(source_name,target_table,raw_data,normalize
 ('regional','organizations','{"country_label":"Europe"}','{"name":"Pride - Zürich"}');
 insert into public.ingestion_staging(source_name,target_table,raw_data,normalized_data,review_status)
 values ('later','events','{"country":"DE"}','{"name":"Pride Berlin"}','auto');
+
+insert into public.ingestion_staging(
+  source_name,target_table,raw_data,normalized_data,review_status,disposition,ai_validation_result
+) values
+('held-new','venues','{"country":"US"}','{"name":"Held venue","location":{"city":"New York"}}',
+ 'pending_review','pending','{"manual_hold":true}'),
+('held-return','venues','{"country":"US"}','{"name":"Held venue","location":{"city":"New York"}}',
+ 'rejected','rejected','{"manual_hold":true}');
+update public.ingestion_staging set review_status='pending_review', disposition='pending'
+where source_name='held-return';
+do $$
+begin
+  if exists(select 1 from public.ingestion_staging where source_name in ('held-new','held-return')
+    and normalized_data#>>'{location,country}' is not null) then
+    raise exception 'Manual hold lost its intentionally blank country';
+  end if;
+end $$;
 
 do $$
 begin
@@ -157,7 +175,7 @@ with tempfile.TemporaryDirectory(prefix="qg-review-location-") as tmp:
     try:
         subprocess.run(
             [str(PG / "psql"), "-X", "-h", tmp, "-d", "postgres", "-v", "ON_ERROR_STOP=1"],
-            input=fixture + "\nbegin;\n" + migration.read_text() + "\n" + optimization.read_text() + "\ncommit;\n" + checks + batch_checks,
+            input=fixture + "\nbegin;\n" + migration.read_text() + "\n" + optimization.read_text() + "\n" + manual_hold.read_text() + "\ncommit;\n" + checks + batch_checks,
             text=True, check=True, stdout=subprocess.DEVNULL,
         )
         print("PASS: review entry, source formats, ambiguous matches and preserved edits")
