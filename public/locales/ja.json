@@ -279,6 +279,21 @@
     "retreat": "リトリート"
   },
   "submission": {
+    "dateQuestion": {
+      "title": "日付が不完全です",
+      "year": "年が書かれていません。正しい年はどれですか？",
+      "time": "時刻が書かれていません。何時に始まりますか？",
+      "date": "はっきりした日付が見つかりません。いつですか？",
+      "printed": "記載内容: {{text}}",
+      "weekdayFits": "記載の曜日と一致",
+      "otherYear": "別の年",
+      "startTime": "開始時刻",
+      "timeUnknown": "時刻は不明",
+      "forAll": "回答は、この情報がないすべてのイベントに適用されます。下で個別に変更できます。",
+      "openItem": "上の日付の質問に答えてください",
+      "enterStart": "開始日を入力してください",
+      "blocked": "送信する前に、上の日付の質問に答えてください。"
+    },
     "errors": {
       "title": "Scan failed",
       "retry": "Retry",
