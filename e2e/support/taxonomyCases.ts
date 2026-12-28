@@ -1,7 +1,4 @@
-import {
-  getManagedTaxonomyDestinations,
-  getTaxonomyDestinations,
-} from '../../src/config/taxonomyCatalog';
+import { getTaxonomyDestinations } from '../../src/config/taxonomyCatalog';
 
 const slugTables = new Set([
   'tag_categories',
@@ -16,14 +13,10 @@ const slugTables = new Set([
   'kink_items',
 ]);
 
-const visibleRoutes = new Set(getTaxonomyDestinations().map((item) => item.route));
-
-// Navigation visibility is not the editor's mutation coverage contract.
-export const taxonomyFamilies = getManagedTaxonomyDestinations()
+export const taxonomyFamilies = getTaxonomyDestinations({ includeHidden: true })
   .filter((item) => item.id !== 'taxonomy_terms' || item.route.includes('?taxonomy='))
   .map((item) => ({
     ...item,
-    visibleInDirectory: visibleRoutes.has(item.route),
     taxonomy: new URL(item.route, 'http://localhost').searchParams.get('taxonomy'),
     titleColumn: item.id === 'kink_categories' || item.id === 'kink_items' ? 'label' : 'name',
     titleInput:

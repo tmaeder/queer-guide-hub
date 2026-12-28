@@ -21,14 +21,7 @@ test('53 families have separate mutation cases, including all 38 classifications
   assert.equal(taxonomyFamilies.length, 53);
   assert.equal(taxonomyFamilies.filter((family) => family.taxonomy).length, 38);
   assert.equal(new Set(taxonomyFamilies.map((family) => family.route)).size, 53);
-  const hidden = taxonomyFamilies.filter((family) => !family.visibleInDirectory);
-  assert.deepEqual(
-    hidden.map(({ id, route }) => ({ id, route })),
-    [{ id: 'event_categories', route: '/admin/content/event_categories' }],
-  );
-  assert.ok(
-    taxonomyFamilies.some((family) => family.id === 'event_types' && family.visibleInDirectory),
-  );
+  assert.ok(taxonomyFamilies.some((family) => family.id === 'event_categories'));
   assert.ok(taxonomyFamilies.some((family) => family.id === 'unified_tags'));
 });
 
