@@ -652,7 +652,7 @@ export function MarketplaceContent({
       )}
 
       <Suspense fallback={null}>
-        <MarketplacePriceHistory listingId={listing.id} />
+        <MarketplacePriceHistory listingId={listing.id} currency={listing.currency} />
       </Suspense>
 
       {/* Self-hiding, like every other module on this page. There is no way to
