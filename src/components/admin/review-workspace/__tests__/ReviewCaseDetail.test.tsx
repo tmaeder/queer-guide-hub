@@ -920,7 +920,7 @@ describe('review cases', () => {
 it('renders only historical branch-specific service context beside a blocked tag case', () => {
   state.data = {
     id: 'case',
-    family: 'tag-pair',
+    family: 'record',
     fingerprint: 'current',
     research: null,
     members: [
@@ -954,7 +954,7 @@ it('renders only historical branch-specific service context beside a blocked tag
   const decide = vi.fn();
   render(
     <ReviewCaseDetail
-      item={item('tag-pair', 'blocked')}
+      item={item('record', 'blocked')}
       busy={false}
       onDecision={decide}
       onSkip={vi.fn()}
