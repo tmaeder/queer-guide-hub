@@ -8,7 +8,7 @@
     "start": "node index.mjs"
   },
   "dependencies": {
-    "postal-mime": "^4.2.1",
-    "smtp-server": "^3.22.0"
+    "postal-mime": "^4.3.0",
+    "smtp-server": "^3.23.1"
   }
 }
