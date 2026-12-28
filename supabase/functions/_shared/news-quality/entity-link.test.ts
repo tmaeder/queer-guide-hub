@@ -262,7 +262,7 @@ Deno.test('two explicit exact cities in distinct states remain review-only', asy
   assertEquals((await resolveEntities(client,'cities','city',['Greenville'],'Greenville, South Carolina and Greenville, Texas hosted events.')).linked,[])
 })
 Deno.test('country resolution retains the original matching and disambiguation path', async () => {
-  const client={from:(table:string)=>({select:()=>({ilike:()=>({limit:()=>Promise.resolve({data:[{id:'ge',name:'Georgia'}],error:null})})})})} as unknown as Parameters<typeof resolveEntities>[0]
+  const client={from:(_table:string)=>({select:()=>({ilike:()=>({limit:()=>Promise.resolve({data:[{id:'ge',name:'Georgia'}],error:null})})})})} as unknown as Parameters<typeof resolveEntities>[0]
   assertEquals((await resolveEntities(client,'countries','country',['Georgia'],'In Tbilisi, the government announced new rules.')).linked,[{id:'ge',name:'Georgia',score:1}])
   assertEquals((await resolveEntities(client,'countries','country',['Georgia'],'Atlanta lawmakers debated a law.')).linked,[])
 })
