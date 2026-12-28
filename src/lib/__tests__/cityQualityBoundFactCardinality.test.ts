@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { expect, it } from 'vitest';
 
-const patch = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798465420_city_quality_bound_fact_cardinality.sql'), 'utf8');
+const patch = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798466600_city_quality_bound_fact_cardinality.sql'), 'utf8');
 
 // Production expressions and join keys of the changed query fragment, with
 // only unrelated quality columns/tables omitted. The migration itself runs
