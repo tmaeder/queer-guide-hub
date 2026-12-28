@@ -6,7 +6,7 @@ const migration = readFileSync(
   'utf8',
 );
 const retryMigration = readFileSync(
-  'supabase/migrations/99991798490100_jev_public_city_link_retry.sql',
+  'supabase/migrations/99991798492100_jev_public_city_link_retry.sql',
   'utf8',
 );
 const id = (n: number) => '00000000-0000-0000-0000-' + String(n).padStart(12, '0');
