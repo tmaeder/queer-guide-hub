@@ -33,7 +33,7 @@ const clock = (v: unknown): string | null => {
 }
 const clean = (v: unknown): string | undefined => {
   const s = str(v)
-  return s ? htmlToText(s).trim().slice(0, 4_000) || undefined : undefined
+  return s ? htmlToText(s)?.trim().slice(0, 4_000) || undefined : undefined
 }
 const translation = (row: Obj): Obj => {
   const values = obj(row.translations)
