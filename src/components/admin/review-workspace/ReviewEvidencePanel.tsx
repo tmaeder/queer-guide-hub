@@ -6,6 +6,7 @@ import { useReviewContext } from '@/hooks/useReviewContext';
 import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
 import { ReviewThumb } from './ReviewMedia';
+import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 
 const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
 /** Detector checks as short rows: booleans read Yes / No, the long reason sits last. */
@@ -179,6 +180,7 @@ export function ReviewEvidencePanel({
         </p>
       )}
       {(!record || !field) && change}
+      <HistoricalAidsChEvidence item={item} />
       {requestFields.length > 0 && (
         <section aria-label="Review request" className="space-y-2">
           <h3 className="text-base font-semibold">Review request</h3>

@@ -14,6 +14,7 @@ import { CityIdentityContext } from './CityIdentityContext';
 import { CityIdentityReview } from './CityIdentityReview';
 import { BusinessMergeContext } from './BusinessMergeContext';
 import { ReviewImage } from './ReviewMedia';
+import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 
 type Props = {
   item: ReviewItem;
@@ -560,6 +561,7 @@ export function ReviewCaseDetail({
                             <SourceLink value={current.website} label="Event source" />
                             <SourceLink value={current.ticket_url} label="Ticket source" />
                           </div>
+                          <HistoricalAidsChEvidence item={member} />
                           {member.queue_type === 'event-quality' &&
                             member.meta.issue_code === 'CATEGORY_UNRESOLVED' && (
                               <EventCategoryContext member={member} />

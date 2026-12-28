@@ -309,3 +309,100 @@ it('shows failed photo loading explicitly and recovers for next proposal', () =>
   );
   expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.org/next.jpg');
 });
+
+describe('historical Swiss directory service context', () => {
+  const proposal = {
+    ...item,
+    queue_type: 'tags',
+    source: 'entity-tag-rules-v1',
+    entity_table: 'organization',
+    entity_id: 'branch-40',
+    title: 'hepatitis-testing',
+  } as ReviewItem;
+  const record = {
+    id: 'branch-40',
+    name: 'SIPE Siders',
+    address: 'Rue Rainer Maria Rilke 4',
+    postal_code: '3960',
+    website: 'https://www.sipe-vs.ch/',
+    field_provenance: {
+      source: {
+        name: 'aids-ch',
+        registry: 'repertoire-sante-sexuelle.ch',
+        external_id: '40',
+        fetched_at: '2026-08-31T04:25:03Z',
+        url: 'https://aids.ch/en/addresses/',
+        feed_url: 'https://private.example/secret',
+      },
+    },
+    enrichment_status: {
+      'aids-ch': {
+        offered_tests: ['HIV', 'Hepatitis C'],
+        service_channels: ['with an interpreter upon request'],
+        healthcare_services: ['Medical abortion'],
+      },
+    },
+  };
+  it('shows only recorded hepatitis type, exact branch, import date and private/unverified warning', () => {
+    state.context = { data: { record, signals: [] } };
+    render(<ReviewEvidencePanel item={proposal} />);
+    const evidence = screen.getByRole('region', {
+      name: 'Historical registry evidence',
+    });
+    expect(evidence).toHaveTextContent('branch #40');
+    expect(evidence).toHaveTextContent('Rue Rainer Maria Rilke 4');
+    expect(evidence).toHaveTextContent('2026-08-31');
+    expect(evidence).toHaveTextContent('Hepatitis C');
+    expect(evidence).not.toHaveTextContent('Hepatitis A/B');
+    expect(evidence).toHaveTextContent('unverified');
+    expect(evidence).toHaveTextContent('not a current service confirmation');
+    expect(evidence).not.toHaveTextContent('private.example');
+    expect(screen.getByRole('link', { name: 'Original registry' })).toHaveAttribute(
+      'href',
+      'https://aids.ch/en/addresses/',
+    );
+  });
+  it('preserves request and treatment type qualifiers', () => {
+    state.context = { data: { record, signals: [] } };
+    const { rerender } = render(
+      <ReviewEvidencePanel item={{ ...proposal, title: 'interpreter-available' }} />,
+    );
+    expect(screen.getByRole('region', { name: 'Historical registry evidence' })).toHaveTextContent(
+      'with an interpreter upon request',
+    );
+    rerender(<ReviewEvidencePanel item={{ ...proposal, title: 'abortion-care' }} />);
+    const evidence = screen.getByRole('region', {
+      name: 'Historical registry evidence',
+    });
+    expect(evidence).toHaveTextContent('Medical abortion');
+    expect(evidence).not.toHaveTextContent('Surgical abortion');
+    expect(evidence).toHaveTextContent('Counselling or referral is not proof');
+  });
+  it('does not reuse stale UI record or infer a test from unrelated service details', () => {
+    state.context = {
+      data: { record: { ...record, id: 'different-branch' }, signals: [] },
+    };
+    const { rerender } = render(<ReviewEvidencePanel item={proposal} />);
+    expect(
+      screen.queryByRole('region', { name: 'Historical registry evidence' }),
+    ).not.toBeInTheDocument();
+    state.context = {
+      data: {
+        record: {
+          ...record,
+          enrichment_status: {
+            'aids-ch': {
+              offered_tests: ['HIV'],
+              offered_vaccinations: ['Hepatitis C'],
+            },
+          },
+        },
+        signals: [],
+      },
+    };
+    rerender(<ReviewEvidencePanel item={proposal} />);
+    expect(
+      screen.queryByRole('region', { name: 'Historical registry evidence' }),
+    ).not.toBeInTheDocument();
+  });
+});

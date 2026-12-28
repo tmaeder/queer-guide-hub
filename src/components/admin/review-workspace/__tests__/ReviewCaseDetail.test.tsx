@@ -916,3 +916,56 @@ describe('review cases', () => {
     expect(state.saveBusiness).not.toHaveBeenCalled();
   });
 });
+
+it('renders only historical branch-specific service context beside a blocked tag case', () => {
+  state.data = {
+    id: 'case',
+    family: 'tag-pair',
+    fingerprint: 'current',
+    research: null,
+    members: [
+      {
+        ...member('aids-40'),
+        id: 'suggestion-40',
+        entity_id: 'aids-40',
+        queue_type: 'tags',
+        entity_table: 'organization',
+        source: 'entity-tag-rules-v1',
+        title: 'hepatitis-testing',
+      },
+    ],
+  };
+  state.articleRecord = {
+    id: 'aids-40',
+    address: 'Rue Rainer Maria Rilke 4',
+    postal_code: '3960',
+    website: 'https://www.sipe-vs.ch/',
+    field_provenance: {
+      source: {
+        name: 'aids-ch',
+        registry: 'repertoire-sante-sexuelle.ch',
+        external_id: '40',
+        url: 'https://aids.ch/en/addresses/',
+        fetched_at: '2026-08-31T04:25:03Z',
+      },
+    },
+    enrichment_status: { 'aids-ch': { offered_tests: ['Hepatitis C'] } },
+  };
+  const decide = vi.fn();
+  render(
+    <ReviewCaseDetail
+      item={item('tag-pair', 'blocked')}
+      busy={false}
+      onDecision={decide}
+      onSkip={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('region', { name: 'Historical registry evidence' })).toHaveTextContent(
+    'Hepatitis C',
+  );
+  expect(screen.getByRole('region', { name: 'Historical registry evidence' })).toHaveTextContent(
+    'unverified',
+  );
+  expect(decide).not.toHaveBeenCalled();
+});
