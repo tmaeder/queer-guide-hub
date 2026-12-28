@@ -140,7 +140,14 @@ export function BasicInfoTab({
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <LocationAutocomplete
             value={formData.location}
-            onChange={(value) => onChange('location', value)}
+            label={t('profile.location', 'Location')}
+            // The database keeps only city and country, so show that on selection.
+            onChange={(value, _coordinates, place) =>
+              onChange(
+                'location',
+                place?.city && place.country ? `${place.city}, ${place.country}` : value,
+              )
+            }
             placeholder={t('settings.basicInfo.locationPlaceholder', {
               defaultValue: 'City, country',
             })}
