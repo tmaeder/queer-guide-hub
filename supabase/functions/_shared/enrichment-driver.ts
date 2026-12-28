@@ -8,6 +8,7 @@ import {
 import { createBatchCircuitChecker, type BatchCircuitChecker } from './circuit-breaker.ts'
 import { consumeLlmBudget } from './llm-budget.ts'
 import { setInvocationDeadline } from './llm-router.ts'
+import { RSS_EXACT_REVIEW_CANDIDATE } from './rss-news-identity.ts'
 
 // Shared batch driver for the pipeline-enrich-* staging functions.
 //
@@ -126,7 +127,10 @@ export function serveEnrichment(config: EnrichmentDriverConfig) {
         .not('normalized_data', 'is', null)
       if (pipelineRunId) q = q.eq('pipeline_run_id', pipelineRunId)
       if (requireGates) {
-        q = q.eq('ai_validation_status', 'approved').neq('dedup_status', 'duplicate')
+        q = q.eq('ai_validation_status', 'approved')
+        q = config.targetTables.length === 1 && config.targetTables[0] === 'news_articles'
+          ? q.or(`dedup_status.neq.duplicate,and(${RSS_EXACT_REVIEW_CANDIDATE})`)
+          : q.neq('dedup_status', 'duplicate')
       }
 
       const { data: items, error } = await q

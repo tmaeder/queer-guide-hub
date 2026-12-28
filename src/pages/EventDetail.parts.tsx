@@ -51,10 +51,10 @@ import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchEventBySlugOrId } from '@/hooks/usePageFetchers';
 import {
+  eventBoundIsDateOnly,
   hasPendingEventTime,
   formatEventTime,
   formatExpectedMonth,
-  isDateOnlyEvent,
   isDateProjected,
 } from '@/lib/event-time';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
@@ -62,7 +62,9 @@ import { formatCurrency } from '@/lib/currency';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useProfile } from '@/hooks/useProfile';
 import { matchNeeds, needLabel } from '@/lib/accessibilityNeeds';
-import { formatDateInZone, getTimezoneAbbr, isValidTimezone } from '@/utils/timezone';
+import { getTimezoneAbbr, isValidTimezone } from '@/utils/timezone';
+import { formatEventDate } from '@/lib/eventDateDisplay';
+export { formatEventDate } from '@/lib/eventDateDisplay';
 import { StationRing } from '@/components/transit/StationRing';
 import { NestedEntityCard } from '@/components/transit/NestedEntityCard';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
@@ -212,41 +214,6 @@ export async function exportEventToCalendar(event: EventWithRelations) {
   URL.revokeObjectURL(url);
 }
 
-export function formatEventDate(
-  startDate: string,
-  endDate?: string | null,
-  timezone?: string | null,
-  rangeLocale?: string,
-) {
-  const calendarZone = isDateOnlyEvent(startDate, endDate) ? 'UTC' : timezone;
-  if (rangeLocale && endDate) {
-    const rangeFormat = new Intl.DateTimeFormat(rangeLocale, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      ...(calendarZone && isValidTimezone(calendarZone) ? { timeZone: calendarZone } : {}),
-    });
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    if (end >= start && rangeFormat.format(start) !== rangeFormat.format(end)) {
-      return rangeFormat.formatRange(start, end);
-    }
-  }
-  if (calendarZone && isValidTimezone(calendarZone)) {
-    const start = formatDateInZone(startDate, calendarZone);
-    const end = endDate ? formatDateInZone(endDate, calendarZone) : null;
-    if (end && end !== start)
-      return `${formatDateInZone(startDate, calendarZone, { weekday: 'short' })} - ${formatDateInZone(endDate!, calendarZone, { weekday: 'short' })}`;
-    return formatDateInZone(startDate, calendarZone, { weekday: 'long', month: 'long' });
-  }
-  const start = new Date(startDate);
-  const end = endDate ? new Date(endDate) : null;
-  if (end && format(start, 'yyyy-MM-dd') !== format(end, 'yyyy-MM-dd')) {
-    return `${format(start, 'EEE, MMM d')} - ${format(end, 'EEE, MMM d, yyyy')}`;
-  }
-  return format(start, 'EEEE, MMMM d, yyyy');
-}
-
 export function getPriceDisplay(event: EventWithRelations) {
   if (event.is_free) return 'Free';
   if (event.price_min && event.price_max) {
@@ -385,7 +352,13 @@ function eventShareEntity(event: EventWithRelations) {
     subtitle: [
       isDateProjected(event)
         ? `Expected ${formatExpectedMonth(event.start_date)}`
-        : formatEventDate(event.start_date, event.end_date, event.timezone),
+        : formatEventDate(
+            event.start_date,
+            event.end_date,
+            event.timezone,
+            undefined,
+            event.field_provenance,
+          ),
       event.venues?.name,
     ]
       .filter(Boolean)
@@ -689,7 +662,7 @@ export function EventFactStrip({
     Boolean(timeOverride) ||
     timePending ||
     event.indexed_occurrence === null ||
-    isDateOnlyEvent(event.start_date, event.end_date);
+    eventBoundIsDateOnly(event, 'start_date');
   const ageRestriction = event.age_restriction;
 
   // `events.schedule` carries 141 rules on prod and until now NOTHING rendered
@@ -730,7 +703,12 @@ export function EventFactStrip({
                   : t('events.detail.timePending', 'Time to be announced')
                 : event.indexed_occurrence === null
                   ? t('events.detail.notListed', 'Not listed')
-                  : formatEventTime(event.start_date, event.end_date, zone))}
+                  : formatEventTime(
+                      event.start_date,
+                      event.end_date,
+                      zone,
+                      event.field_provenance,
+                    ))}
           </span>
           {!dateOnly &&
             (eventZone ? (
@@ -821,7 +799,13 @@ export function EventFactStrip({
             ? t('events.detail.dateExpected', 'Expected {{month}} · date not yet confirmed', {
                 month: formatExpectedMonth(event.start_date, i18n.language || 'en'),
               })
-            : formatEventDate(event.start_date, event.end_date, zone, i18n.language || 'en')}
+            : formatEventDate(
+                event.start_date,
+                event.end_date,
+                zone,
+                i18n.language || 'en',
+                event.field_provenance,
+              )}
         </dd>
       </div>
       {facts.map((fact) => (

@@ -1,5 +1,18 @@
 import { format } from 'date-fns';
 import { formatTimeInZone, formatDateInZone, getTimezoneAbbr } from '@/utils/timezone';
+import {
+  eventBoundCalendarDay,
+  eventBoundIsDateOnly,
+  eventBoundSourcePrecision,
+} from './eventDatePrecision';
+export {
+  eventBoundCalendarDay,
+  eventBoundIsDateOnly,
+  eventBoundMachineDate,
+  eventBoundSourcePrecision,
+  isDateOnlyEvent,
+} from './eventDatePrecision';
+export type { EventDateBound, EventDateBounds } from './eventDatePrecision';
 
 /**
  * A projected date is a listing site's guess (last year's date moved forward), not an
@@ -26,19 +39,6 @@ export function hasPendingEventTime(event: { field_provenance?: unknown }): bool
   );
 }
 
-/** Date-only imports keep their calendar days independent of viewer timezone. */
-export function isDateOnlyEvent(startDate: string, endDate?: string | null): boolean {
-  const start = new Date(startDate);
-  if (start.getUTCHours() !== 0 || start.getUTCMinutes() !== 0 || start.getUTCSeconds() !== 0)
-    return false;
-  if (!endDate) return true;
-  const end = new Date(endDate);
-  return (
-    (end.getUTCHours() === 0 && end.getUTCMinutes() === 0) ||
-    (end.getUTCHours() === 23 && end.getUTCMinutes() === 59)
-  );
-}
-
 /**
  * Calendar bounds for automatically seeded event links. Timed events belong to
  * the venue's day, while date-only/pending listings retain their recorded
@@ -53,26 +53,8 @@ export function eventMeetDates(event: {
   field_provenance?: unknown;
 }): { start: string; end: string } {
   if (isDateProjected(event)) return { start: '', end: '' };
-  const { start_date, end_date, timezone } = event;
-  const dateOnly =
-    !start_date || hasPendingEventTime(event) || isDateOnlyEvent(start_date, end_date);
-  const date = (value?: string | null): string => {
-    if (!value) return '';
-    if (dateOnly || !timezone) return value.slice(0, 10);
-    try {
-      const parts = new Intl.DateTimeFormat('en', {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(new Date(value));
-      const part = (type: string) => parts.find((p) => p.type === type)?.value;
-      return `${part('year')}-${part('month')}-${part('day')}`;
-    } catch {
-      return value.slice(0, 10);
-    }
-  };
-  return { start: date(start_date), end: date(end_date ?? start_date) };
+  const start = eventBoundCalendarDay(event, 'start_date');
+  return { start, end: event.end_date ? eventBoundCalendarDay(event, 'end_date') : start };
 }
 
 /**
@@ -126,11 +108,18 @@ export function formatEventTime(
   startDate: string,
   endDate?: string | null,
   timezone?: string | null,
+  fieldProvenance?: unknown,
 ): string {
+  const bounds = { start_date: startDate, end_date: endDate, field_provenance: fieldProvenance };
+  const explicit =
+    eventBoundSourcePrecision(bounds, 'start_date') ||
+    eventBoundSourcePrecision(bounds, 'end_date');
   const start = new Date(startDate);
-  const end = endDate ? new Date(endDate) : null;
+  // A date-only end is a calendar label, not a clock to print.
+  const end = endDate && !eventBoundIsDateOnly(bounds, 'end_date') ? new Date(endDate) : null;
 
-  if (isAllDayEvent(start, end)) return 'All Day';
+  if (eventBoundIsDateOnly(bounds, 'start_date') || (!explicit && isAllDayEvent(start, end)))
+    return 'All Day';
 
   if (timezone) {
     const startStr = formatTimeInZone(startDate, timezone);

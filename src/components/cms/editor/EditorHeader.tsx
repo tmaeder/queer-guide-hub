@@ -67,8 +67,8 @@ function publicationText(p: PublicationResolution | undefined): string | null {
       return null;
     case 'resolved':
       return p.inReview
-        ? `${publicationLabel[p.state]} · review requested`
-        : publicationLabel[p.state];
+        ? `${p.label ?? publicationLabel[p.state]} · review requested`
+        : (p.label ?? publicationLabel[p.state]);
   }
 }
 

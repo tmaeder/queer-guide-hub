@@ -37,6 +37,12 @@ import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/org
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { descriptionSummary } from '../../src/lib/descriptionText';
 import { isCityCentroid } from '../../src/lib/eventCoordinates';
+import {
+  eventBoundCalendarDay,
+  eventBoundIsDateOnly,
+  eventBoundMachineDate,
+  type EventDateBound,
+} from '../../src/lib/eventDatePrecision';
 import { hookWithCurrentLegalYear } from '../../supabase/functions/_shared/rights/hook-year';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
@@ -208,46 +214,21 @@ const stringField = (row: Record<string, unknown>, k: string): string | undefine
   const v = row[k];
   return typeof v === 'string' && v.length > 0 ? v : undefined;
 };
-const eventDateField = (row: Record<string, unknown>, key: string): string | undefined => {
-  const value = stringField(row, key);
-  return row.start_date_precision === 'day' && row.start_time_status === 'pending'
-    ? value?.slice(0, 10)
-    : value;
-};
-// Keep date-only imports on their recorded calendar day, matching isDateOnlyEvent
-// in src/lib/event-time.ts. Timed instants are displayed in the venue's timezone;
-// its absence or invalidity must not make the crawler's own timezone leak in.
-function eventDisplayCalendarDate(
-  value: string | undefined,
-  timezone: string | undefined,
-  dateOnly: boolean,
-): string | undefined {
-  if (!value || dateOnly || !timezone) return value?.slice(0, 10);
-  try {
-    const parts = new Intl.DateTimeFormat('en', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(new Date(value));
-    const part = (type: string) => parts.find((p) => p.type === type)?.value;
-    return `${part('year')}-${part('month')}-${part('day')}`;
-  } catch {
-    return value.slice(0, 10);
-  }
+/** Supabase crawler projections return precision as flat aliases. Use the same
+ * pure per-bound calendar contract as the client rather than reimplementing it. */
+function eventDateBounds(row: Record<string, unknown>) {
+  return {
+    start_date: stringField(row, 'start_date'),
+    end_date: stringField(row, 'end_date'),
+    timezone: stringField(row, 'timezone'),
+    field_provenance: {
+      start_date: { precision: row.start_date_precision, time_status: row.start_time_status },
+      end_date: { precision: row.end_date_precision },
+    },
+  };
 }
-
-function eventHasDateOnlyBounds(startDate: string, endDate?: string): boolean {
-  const start = new Date(startDate);
-  if (start.getUTCHours() !== 0 || start.getUTCMinutes() !== 0 || start.getUTCSeconds() !== 0)
-    return false;
-  if (!endDate) return true;
-  const end = new Date(endDate);
-  return (
-    (end.getUTCHours() === 0 && end.getUTCMinutes() === 0) ||
-    (end.getUTCHours() === 23 && end.getUTCMinutes() === 59)
-  );
-}
+const eventDateField = (row: Record<string, unknown>, key: EventDateBound): string | undefined =>
+  eventBoundMachineDate(eventDateBounds(row), key);
 const numField = (row: Record<string, unknown>, k: string): number | undefined => {
   const v = row[k];
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
@@ -954,7 +935,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // status=not.in.(cancelled,unconfirmed) is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
@@ -976,10 +957,9 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const timePending = row.start_date_precision === 'day' && row.start_time_status === 'pending';
   const startDate = eventDateField(row, 'start_date');
   const endDate = eventDateField(row, 'end_date');
-  const dateOnly = timePending || (!!startDate && eventHasDateOnlyBounds(startDate, endDate));
-  const timezone = stringField(row, 'timezone');
-  const startCalendarDate = eventDisplayCalendarDate(startDate, timezone, dateOnly);
-  const endCalendarDate = eventDisplayCalendarDate(endDate, timezone, dateOnly);
+  const bounds = eventDateBounds(row);
+  const startCalendarDate = eventBoundCalendarDay(bounds, 'start_date') || undefined;
+  const endCalendarDate = eventBoundCalendarDay(bounds, 'end_date') || undefined;
   // A projected date is a listing site's guess, not the organiser's: publish the month only.
   const expectedMonth =
     startDate && row.date_status === 'projected'
@@ -1184,7 +1164,7 @@ async function attachProgrammeLd(
   const children = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,end_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
+    'title,slug,start_date,end_date,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
     `parent_event_id=eq.${encodeURIComponent(selfId)}&duplicate_of_id=is.null&status=not.in.(cancelled,unconfirmed)&safety_gated=is.false&order=start_date.asc`,
     25,
   );
@@ -1194,12 +1174,9 @@ async function attachProgrammeLd(
     '@type': 'Event',
     name: stringField(c, 'title'),
     url: `${SITE_ORIGIN}/events/${stringField(c, 'slug')}`,
-    startDate:
-      c.start_date_precision === 'day' ||
-      (!c.start_date_precision &&
-        eventHasDateOnlyBounds(stringField(c, 'start_date') ?? '', stringField(c, 'end_date')))
-        ? stringField(c, 'start_date')?.slice(0, 10)
-        : eventDateField(c, 'start_date'),
+    startDate: eventBoundIsDateOnly(eventDateBounds(c), 'start_date')
+      ? stringField(c, 'start_date')?.slice(0, 10)
+      : eventDateField(c, 'start_date'),
   }));
 }
 
@@ -2854,7 +2831,7 @@ async function festivalDetail(
   const editions = await fetchRows(
     env,
     'events',
-    'title,slug,start_date,end_date,date_status,programme_size,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status',
+    'title,slug,start_date,end_date,date_status,programme_size,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision',
     `festival_id=eq.${stringField(row, 'id')}&duplicate_of_id=is.null&safety_gated=eq.false&order=start_date.desc`,
     20,
   );
