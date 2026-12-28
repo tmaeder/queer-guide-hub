@@ -25,6 +25,8 @@ Deno.serve(async (req) => {
     });
     if (error) throw error;
     let cursor = 0, completed = 0, deferred = 0, stale = 0;
+    // Below pg_net's wait and the two-minute schedule, so runs neither lose
+    // their answer nor overlap. Unstarted claims return after three minutes.
     const started = Date.now();
     const resolutions = new Map<string, Promise<string>>();
     const resolve = (url: string) => {
@@ -32,7 +34,7 @@ Deno.serve(async (req) => {
       return resolutions.get(url)!;
     };
     await Promise.all(Array.from({ length: 20 }, async () => {
-      while (cursor < (jobs?.length ?? 0) && Date.now() - started < 90000) {
+      while (cursor < (jobs?.length ?? 0) && Date.now() - started < 45000) {
         const job = jobs[cursor++];
         let website = job.website;
         const social = job.social && typeof job.social === "object" &&
