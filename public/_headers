@@ -55,19 +55,18 @@
 /umami.js
   Cache-Control: public, max-age=3600, must-revalidate
 
-# Static assets - long cache with immutable
+# Compiled asset URLs can transiently be missing while a Pages release
+# propagates. Do NOT give every matching URL a one-year immutable header:
+# Cloudflare applied it to the HTML fallback/404 too, pinning failures in
+# browsers and regional caches. The global revalidation rule remains in
+# force for JS/CSS, while the SW caches only successfully validated assets.
+# A nested /assets/404.html keeps missing assets out of the root SPA fallback.
+# Keep CORP unchanged for public assets.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
   Cross-Origin-Resource-Policy: cross-origin
 
-# NOTE: there is deliberately NO blanket `/*.js` or `/*.css` rule.
-# Every hashed bundle already lives under /assets/ and is covered by the
-# /assets/* rule above (verified on prod: /assets/js/index-*.js returns
-# `max-age=31536000, immutable`). The ONLY .js files outside /assets are
-# /sw.js and /umami.js, and both MUST NOT be immutable — a blanket rule
-# matched them and won, which is the exact long-cached-SW failure the
-# /sw.js comment describes. Do not reintroduce these rules; if a new
-# root-level immutable asset ever appears, give it its own explicit path.
+# No blanket /*.js or /*.css cache rule; /sw.js and /umami.js are mutable.
+# Font/image-specific rules below still cover their own real asset types.
 
 # Font files
 /*.woff2

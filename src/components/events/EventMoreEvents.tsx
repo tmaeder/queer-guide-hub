@@ -16,7 +16,12 @@ import { fetchSimilar, fetchTrending, type SearchHit } from '@/lib/searchClient'
 import { fetchRelatedByTagsClient } from '@/hooks/useRelatedByTags';
 import { isValidImageUrl } from '@/lib/images/resolveEntityImage';
 import { useEventDates } from '@/hooks/useEventDates';
-import { dropUnavailableEvents, eventDateLine, orderRelatedEvents } from '@/lib/eventDateLine';
+import {
+  dropUnavailableEvents,
+  eventDateLine,
+  orderRelatedEvents,
+  type RelatedCurrentEvent,
+} from '@/lib/eventDateLine';
 import { useTrackClick } from '@/hooks/useSearchActions';
 
 type Reason = 'Same city' | 'Similar vibe' | 'Shared tags';
@@ -119,7 +124,7 @@ interface Props {
   className?: string;
   compact?: boolean;
   /** The page's own event, so a same-title same-date listing is not offered as an alternative. */
-  current?: { title: string; start_date: string | null; timezone?: string | null };
+  current?: RelatedCurrentEvent;
 }
 
 export function EventMoreEvents({
@@ -139,7 +144,10 @@ export function EventMoreEvents({
     gcTime: 15 * 60 * 1000,
   });
   const { data: dates, isLoading: datesLoading } = useEventDates((data ?? []).map((e) => e.id));
-  const dateLine = (id: string) => eventDateLine(dates?.get(id), i18n.language, t);
+  const dateLine = (id: string) =>
+    eventDateLine(dates?.get(id), i18n.language, (key, fallback, options) =>
+      options ? t(key, { ...options, defaultValue: fallback }) : t(key, fallback),
+    );
   const listed = data && dropUnavailableEvents(data, dates);
   const cards = listed
     ? (current ? orderRelatedEvents(listed, dates, current) : listed).slice(0, limit)

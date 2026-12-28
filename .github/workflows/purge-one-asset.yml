@@ -1,0 +1,26 @@
+name: Purge one verified live JavaScript asset
+on:
+  workflow_dispatch:
+    inputs:
+      asset_path:
+        description: 'One exact live /assets/js/<name>-<hash>.js path (no host or query)'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: purge-one-asset
+  cancel-in-progress: false
+jobs:
+  purge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      ASSET_PATH: ${{ inputs.asset_path }}
+      CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Validate current manifest and purge exactly one JavaScript asset
+        run: bash scripts/purge-one-asset.sh "$ASSET_PATH" --execute
