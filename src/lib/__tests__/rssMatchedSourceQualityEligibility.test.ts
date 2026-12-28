@@ -7,7 +7,7 @@ const readMigration = (name: string) => readFileSync(resolve('supabase/migration
 const sourceRecoveryMigration = readMigration(
   '99991792970955_review_news_source_text_recovery.sql',
 );
-const migration = readMigration('99991798474200_rss_matched_source_quality_eligibility.sql');
+const migration = readMigration('99991798481910_rss_matched_source_quality_eligibility.sql');
 const receiptUrl = 'https://example.org/articles/episode';
 const publisher = '10000000-0000-0000-0000-000000000001';
 const id = (n: number) => `20000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
