@@ -1,3 +1,4 @@
+import { RSS_EXACT_REVIEW_CANDIDATE } from '../_shared/rss-news-identity.ts'
 import { preserveSourceWording } from '../_shared/news-quality/source-wording.ts'
 import { boundedInt, getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withCircuitBreaker } from '../_shared/circuit-breaker.ts'
@@ -105,7 +106,7 @@ Deno.serve(withErrorReporting('pipeline-quality-enhance', async (req) => {
         .eq('target_table', 'news_articles')
         .in('enrichment_status', ['enriched', 'completed', 'failed'])
         .eq('disposition', 'pending')
-        .neq('dedup_status', 'duplicate')
+        .or(`dedup_status.neq.duplicate,and(${RSS_EXACT_REVIEW_CANDIDATE})`)
         .filter('enriched_data->>quality_status', 'is', null)
         .order('enriched_data->quality_attempts', { ascending: true, nullsFirst: true })
         .order('created_at', { ascending: true })

@@ -67,3 +67,18 @@ export function rssCanonicalMatch(
 export function rssMatchedReviewStatus(previous: string | null | undefined): string {
   return previous === 'approved' || previous === 'pending_review' || previous === 'rejected' ? previous : 'auto'
 }
+
+// A matched publisher receipt is not an identical-content verdict. Keep it
+// in ordinary quality/enrichment gates while no human decision is recorded.
+// This filter is for staged processing only; it never grants commit eligibility.
+export const RSS_EXACT_REVIEW_CANDIDATE = [
+  'source_name.eq.rss-news', 'source_type.eq.rss-news', 'target_table.eq.news_articles',
+  'dedup_status.eq.duplicate', 'dedup_match_table.eq.news_articles', 'ai_validation_status.eq.approved',
+  'dedup_match_id.not.is.null', 'dedup_match_score.gte.0.98',
+  'dedup_details->>match_type.eq.rss_source_url_exact',
+  'reviewed_by.is.null', 'reviewed_at.is.null', 'review_notes.is.null',
+  'target_record_id.is.null', 'disposition.eq.pending', 'review_status.in.(auto,pending_review)',
+  'or(dedup_details->>manual_hold.is.null,dedup_details->>manual_hold.eq.false)',
+  'or(enriched_data->>manual_hold.is.null,enriched_data->>manual_hold.eq.false)',
+  'or(enriched_data->>manual_review_required.is.null,enriched_data->>manual_review_required.eq.false)',
+].join(',')
