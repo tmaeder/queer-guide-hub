@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -211,6 +212,11 @@ const openQueue = (entry = '/admin') =>
     <MemoryRouter initialEntries={[entry]}>
       <AdminReviewQueue />
     </MemoryRouter>,
+    {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+      ),
+    },
   );
 
 it('keeps a fallback group on its selected row and skips its sibling suggestions', () => {

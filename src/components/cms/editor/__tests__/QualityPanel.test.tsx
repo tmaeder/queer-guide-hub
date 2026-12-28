@@ -59,3 +59,27 @@ it('runs pending checks once even when refetched', async () => {
   await waitFor(() => expect(loadQuality).toHaveBeenCalledTimes(2));
   expect(runQuality).toHaveBeenCalledTimes(1);
 });
+
+it('counts only linked cases, even when the saved check needs review', async () => {
+  vi.mocked(loadQuality).mockResolvedValue({
+    ...row,
+    cases: [{ id: 'case-id', label: 'Tags', title: 'men-only', reason: 'Source required' }],
+  });
+  show();
+  await screen.findByText('Review queue · 1 open');
+  expect(screen.getByText('Tags · men-only · Source required').getAttribute('href')).toBe(
+    '/admin?selected=review-case:case-id',
+  );
+});
+
+it('keeps the case visible after passing Quality without offering approval', async () => {
+  vi.mocked(loadQuality).mockResolvedValue({
+    ...row,
+    state: 'passed',
+    cases: [{ id: 'photo', label: 'Cover', title: null, reason: 'cover_photo' }],
+  });
+  show();
+  await screen.findByText('Cover · cover photo');
+  expect(screen.getByText('Open in quality queue')).toBeTruthy();
+  expect(screen.queryByText('Approve quality')).toBeNull();
+});
