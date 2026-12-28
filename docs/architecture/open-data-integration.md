@@ -66,6 +66,7 @@ trusting the prose — a stale figure here is worse than no figure.
 | Target field | Primary source | Corroborating | Status | Validation | Enrichment |
 |---|---|---|---|---|---|
 | Clinic identity + geo | European Test Finder (530), Swiss AIDS Federation (`source_aids_ch`, weekly) | — | `built` — `commit_health_service_org(p jsonb)` | rows land `status='draft'`; promote via verify driver | `organizations.latitude/longitude` (paired CHECK) |
+| How to reach a service | aids.ch `serviceChannels` for counselling; the centre's own website for tests (`_shared/aids-ch-evidence.ts`, quote per site, looked up again on every import) | — | `built` — `api_private.sync_service_access_tags` | a channel is never a claim about tests; the website wins over the registry | `anonymous-counselling`, `walk-in-counselling`, `anonymous-testing`, `walk-in`, `testing-by-appointment` |
 | Service tags | Source payload → `amenities` `category_scope=['health']` | — | `built` — **48-term vocabulary**: `prep`, `pep`, `doxy-pep`, `hiv-testing`, `sti-testing`, `drug-checking`, `needle-exchange`, `gender-affirming-care`, `abortion-care`, `anonymous-testing`, `free-testing`, `walk-in`… | `kind='amenity'` deliberately, so they can never leak into `venues.tags` | — |
 | Geo coverage | — | — | `partial` — **719 / 2,987 (24%)** have coordinates | `organizations_coords_paired` | — |
 | Public rendering | `list_testing_sites()` | — | `built` — selects on **roles + service tags, never provenance**, so any new directory appears automatically | — | `TestingSitesBand` on `/tags/sti-guide` |

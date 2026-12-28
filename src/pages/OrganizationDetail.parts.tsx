@@ -152,6 +152,9 @@ export function OrgPrimaryActionButton({ action }: { action: OrgPrimaryAction })
  */
 export const ORG_ACCESS_TAGS = new Set([
   'walk-in',
+  'walk-in-counselling',
+  'testing-by-appointment',
+  'appointment-required',
   'appointment-only',
   'by-appointment',
   'interpreter-available',
@@ -160,6 +163,7 @@ export const ORG_ACCESS_TAGS = new Set([
   'step-free-entrance',
   'accessible-restroom',
   'anonymous-testing',
+  'anonymous-counselling',
   'free-of-charge',
   'free',
   'online-counselling',
