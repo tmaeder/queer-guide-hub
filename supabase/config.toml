@@ -861,3 +861,7 @@ verify_jwt = false
 # The handler verifies internal job-runner or admin credentials.
 [functions.city-map-geocode]
 verify_jwt = false
+
+[functions.cms-ai]
+# JWT staff roles or the cron secret are verified inside requireAnyRole.
+verify_jwt = false

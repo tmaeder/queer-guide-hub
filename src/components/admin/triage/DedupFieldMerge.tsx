@@ -12,6 +12,7 @@ export interface MergePreview {
   keep: Record<string, unknown>;
   drop: Record<string, unknown>;
   automatic: Record<string, unknown>;
+  references?: Record<string, string>;
 }
 
 interface Props {
@@ -94,6 +95,7 @@ export function DedupFieldMerge({
         { id: data.drop_id, label: 'Other record', values: data.drop },
       ]}
       automatic={data.automatic}
+      references={data.references}
       choices={choices}
       onChange={(next) => onChange({ mergeFields: next, mergeRevision: data.revision })}
       disabled={disabled}
