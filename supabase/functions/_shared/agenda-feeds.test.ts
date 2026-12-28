@@ -430,3 +430,22 @@ Deno.test('jsonLdToAgenda: date_only keeps dates; a doubled path segment collaps
   assertEquals(a.url, 'https://pinkuk.com/events/north-america/usa/arizona/quartzsite/vanlife-pride-2027')
   assertEquals(jsonLdToAgenda({ ...e, url: 'https://x.org/a/b/c' } as never, feed('jsonld_itemlist')).url, 'https://x.org/a/b/c')
 })
+
+Deno.test('llm rows: an estimated date is marked and its printed text kept as evidence', () => {
+  const now = Date.parse('2026-12-19T00:00:00Z')
+  const page = 'Reykjavik Pride\nexpected   August 2027\nPride Somewhere 12 June 2027'
+  const rows = [
+    { title: 'Reykjavik Pride', start: '2027-08-01', date_status: 'expected', date_text: 'Expected August 2027' },
+    { title: 'Pride Somewhere', start: '2027-06-12', date_status: 'confirmed', date_text: '13 June 2027' },
+  ]
+  const f = feed('llm_page', { date_only: true })
+  const [a, b] = llmRowsToAgenda(rows, f, now, page).events.map((e) => normalizeAgendaEvent(e, f).metadata as Record<string, unknown>)
+  assertEquals(a.date_status, 'projected')
+  assertEquals((a.date_evidence as { quote: string }).quote, 'Expected August 2027')
+  assertEquals(b.date_status, undefined)
+  // Not on the page: no evidence is stored.
+  assertEquals(b.date_evidence, undefined)
+
+  const list = feed('llm_page', { date_only: true, dates_projected: true })
+  assertEquals(llmRowsToAgenda(rows, list, now, page).events.map((e) => e.dateStatus), ['projected', 'projected'])
+})
