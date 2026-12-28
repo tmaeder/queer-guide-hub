@@ -26,6 +26,7 @@ type Props = {
   error?: string;
   onDecision: (decision: ReviewDecision) => void;
   onSkip: () => void;
+  onSaved?: () => void;
   onBack: () => void;
   onEditingChange?: (editing: boolean) => void;
   decisionPending?: boolean;
@@ -189,6 +190,7 @@ export function ReviewCaseDetail({
   error,
   onDecision,
   onSkip,
+  onSaved = onSkip,
   onEditingChange,
   decisionPending = busy,
 }: Props) {
@@ -314,7 +316,7 @@ export function ReviewCaseDetail({
                     busy={decisionPending || query.isFetching}
                     onEditingChange={onEditingChange}
                     onSaved={(closed) => {
-                      if (closed) onSkip();
+                      if (closed) onSaved();
                       else void query.refetch();
                     }}
                   />
@@ -343,7 +345,7 @@ export function ReviewCaseDetail({
                 caseId={info.id}
                 fingerprint={data.fingerprint}
                 busy={decisionPending || query.isFetching || query.isError}
-                onSaved={onSkip}
+                onSaved={onSaved}
                 onEditingChange={onEditingChange}
                 onOpenOrganization={(id) => openEditor('organizations', id)}
                 onOpenVenue={(id) => openEditor('venues', id)}
