@@ -37,30 +37,34 @@ describe('marketplace-tag-backfill never destroys or re-offers a refused proposa
     expect(fn).not.toMatch(/\.delete\(\)/);
   });
 
-  it('loads the shared guard once, scoped to this queue and the ONE gated field', () => {
+  it('loads the shared guard once, scoped to this queue and its two named fields', () => {
     const block = fn.slice(fn.indexOf('loadReviewQueueGuard(supabase'));
     expect(block.slice(0, 300)).toMatch(/view: 'marketplace_review_queue'/);
     expect(block.slice(0, 300)).toMatch(/idColumn: 'listing_id'/);
     // Field scope is the half the old unscoped delete was missing.
-    expect(block.slice(0, 300)).toMatch(/fields: \[GATED_FIELD\]/);
+    expect(block.slice(0, 300)).toMatch(/fields: \[GATED_FIELD, FLOOR_FIELD\]/);
     expect(block.slice(0, 300)).toMatch(/ids: listings\.map\(\(l\) => l\.id\)/);
   });
 
-  it('names the gated field once, so the guard and the insert cannot drift', () => {
+  it('names each gated field once, so the guard and the insert cannot drift', () => {
     expect(fn).toMatch(/const GATED_FIELD = 'subcategory'/);
-    expect(fn).toMatch(/field: GATED_FIELD/);
-    expect(fn).not.toMatch(/field: 'subcategory'/);
+    expect(fn).toMatch(/const FLOOR_FIELD = 'content_rating_floor'/);
+    // One `field` per proposal, defaulting to the category field; the guard, the insert
+    // and markQueued all read that same variable.
+    expect(fn).toMatch(/const field = g\.field \?\? GATED_FIELD/);
+    expect(fn).toMatch(/listing_id: l\.id, field, proposed_value: g\.value/);
+    expect(fn).not.toMatch(/field: '(subcategory|content_rating_floor)'/);
   });
 
   it('blocks a prior rejection distinctly from an open row, using the VALUE', () => {
-    expect(fn).toMatch(/guard\.blocked\(l\.id, GATED_FIELD, g\.value\)/);
+    expect(fn).toMatch(/guard\.blocked\(l\.id, field, g\.value\)/);
     expect(fn).toMatch(/if \(block === 'open'\) \{ queueSkipped\+\+; continue \}/);
     expect(fn).toMatch(/if \(block === 'rejected'\) \{ queueRejected\+\+; continue \}/);
   });
 
   it('marks an inserted row, classifies 23505 as a skip, and does not swallow errors', () => {
     const ok = fn.slice(fn.indexOf('if (!insErr)'));
-    expect(ok.slice(0, 400)).toMatch(/guard\.markQueued\(l\.id, GATED_FIELD\)/);
+    expect(ok.slice(0, 400)).toMatch(/guard\.markQueued\(l\.id, field\)/);
     expect(ok).toMatch(/insErr\.code === '23505'/);
     const ins = fn.slice(fn.indexOf("from('marketplace_review_queue').insert("));
     expect(ins.slice(0, 400)).not.toMatch(/\.then\(/);

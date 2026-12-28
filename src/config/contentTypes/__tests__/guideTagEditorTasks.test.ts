@@ -45,6 +45,7 @@ describe('tag editor tasks', () => {
     );
     expect(panels).toEqual({
       photo: 'media',
+      'editorial-sources': 'external',
       'legal-sources': 'external',
       aliases: 'relationships',
       'medical-codes': 'external',

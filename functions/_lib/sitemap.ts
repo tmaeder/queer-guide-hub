@@ -3,7 +3,8 @@
  * Pulls slugs from Supabase via PostgREST. NOTE: `fetchRows` PREFERS the
  * service-role key when present (see below), which BYPASSES RLS — it only
  * falls back to the anon key. So row-level visibility rules (e.g. the safety
- * layer's `safety_gated` gate) are NOT enforced automatically here; callers
+ * layer's `safety_gated` gate) are NOT enforced automatically here (only
+ * `events.is_public` is); callers
  * that read gated tables (venues/events) must add an explicit
  * `safety_gated=eq.false` filter.
  */
@@ -144,6 +145,9 @@ export async function fetchRows(
         if (k && v !== undefined) qs.append(k, v);
       }
     }
+    // The service role skips RLS, so the CMS switch "Public" is applied here,
+    // once, for every sitemap, detail page and landing that reads events.
+    if (table === 'events') qs.append('is_public', 'eq.true');
     // An `order=` inside `filter` wins: detail pages pass their sort there
     // (rating, start_date) and `set` used to overwrite it with `id.asc`.
     if (!qs.has('order')) qs.set('order', order);

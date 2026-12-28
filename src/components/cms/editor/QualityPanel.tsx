@@ -1,24 +1,24 @@
-/**
- * QualityPanel — proactive AI quality review inside the editor.
- * In cockpit mode it auto-runs `cms-ai` quality_review on open and surfaces a
- * score + ranked issues, each with Jump (focus the owning field group) and Fix
- * (apply the validated drop-in suggestion). One "Apply all safe fixes" button.
- */
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Gauge, RotateCcw, Check, CornerDownRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/integrations/supabase/client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  decideQuality,
+  loadQuality,
+  runQuality,
+  qualityLabels,
+  openQualityStates,
+} from '@/lib/cms/quality';
 import { getContentType } from '@/config/contentTypeRegistry';
 import { applyAIResult, applySuggestion } from '@/lib/cms/applyAIResult';
-import type { QualityReviewOutput } from '@/lib/cms/applyAIResult';
 
 interface QualityPanelProps {
   contentType: string;
   recordId: string | null;
-  source: Record<string, unknown>;
+  dirty?: boolean;
+  savedRecord?: Record<string, unknown>;
   onApplyField: (field: string, value: unknown) => void;
   onJumpToField: (field: string) => void;
   /** Auto-run quality_review when the record opens (cockpit mode). */
@@ -31,56 +31,56 @@ const SEVERITY_OPACITY: Record<string, number> = { high: 1, medium: 0.55, low: 0
 export function QualityPanel({
   contentType,
   recordId,
-  source,
+  dirty,
+  savedRecord,
   onApplyField,
   onJumpToField,
   autoRun,
 }: QualityPanelProps) {
   const config = getContentType(contentType);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<QualityReviewOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fixed, setFixed] = useState<Set<string>>(new Set());
-  // Latest source without retriggering the auto-run effect on every keystroke.
-  const sourceRef = useRef(source);
-  useEffect(() => {
-    sourceRef.current = source;
-  }, [source]);
-
-  const run = useCallback(async () => {
-    if (!config || !recordId || recordId === 'new') return;
-    setLoading(true);
-    setError(null);
-    try {
-      const { data, error: err } = await supabase.functions.invoke('cms-ai', {
-        body: {
-          op: 'quality_review',
-          content_type: config.id,
-          record_id: recordId,
-          source: sourceRef.current,
-        },
-      });
-      if (err) throw err;
-      if (!data?.ok) throw new Error(data?.error ?? 'Quality review failed');
-      setResult(data.output as QualityReviewOutput);
-      setFixed(new Set());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Quality review failed');
-    } finally {
-      setLoading(false);
-    }
-  }, [config, recordId]);
-
-  // Auto-run once per record in cockpit mode.
+  const client = useQueryClient();
+  const table = config?.tableName;
+  const query = useQuery({
+    queryKey: ['cms-quality', table, recordId, savedRecord?.updated_at],
+    queryFn: () => loadQuality(table!, recordId!),
+    enabled: Boolean(table && recordId && recordId !== 'new'),
+    refetchInterval: (q) => (q.state.data?.state === 'pending' ? 5000 : 30000),
+    retry: false,
+  });
+  const row = query.data;
+  const result = row?.output;
+  const run = useCallback(
+    async (decision?: 'approved' | 'changes_requested') => {
+      if (!row || dirty) return;
+      setLoading(true);
+      setError(null);
+      try {
+        if (decision) await decideQuality(row, decision);
+        else await runQuality(row);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Quality check failed');
+      } finally {
+        await client.invalidateQueries({ queryKey: ['cms-quality'] });
+        setLoading(false);
+      }
+    },
+    [row, dirty, client],
+  );
   const lastRun = useRef<string | null>(null);
   useEffect(() => {
-    if (!autoRun || !recordId || recordId === 'new') return;
-    if (lastRun.current === recordId) return;
-    lastRun.current = recordId;
-    setResult(null);
-    run();
-  }, [autoRun, recordId, run]);
-
+    if (!autoRun || dirty || row?.state !== 'pending' || lastRun.current === row.version) return;
+    lastRun.current = row.version;
+    void run();
+  }, [autoRun, dirty, row, run]);
+  const [seenVersion, setSeenVersion] = useState(row?.version);
+  if (seenVersion !== row?.version) {
+    setSeenVersion(row?.version);
+    setFixed(new Set());
+    setError(null);
+  }
   const suggestionFor = useCallback(
     (field: string) => result?.suggestions?.find((s) => s.field === field),
     [result],
@@ -147,14 +147,20 @@ export function QualityPanel({
           </div>
         ) : (
           <p className="text-sm text-muted-foreground flex-1">
-            {loading ? 'Reviewing…' : 'Not reviewed yet.'}
+            {query.isError
+              ? 'Could not load Quality'
+              : loading || query.isLoading
+                ? 'Checking…'
+                : row
+                  ? qualityLabels[row.state]
+                  : 'Unavailable'}
           </p>
         )}
         <Button
           size="sm"
           variant={result ? 'outline' : 'default'}
-          disabled={loading}
-          onClick={run}
+          disabled={loading || query.isFetching || dirty}
+          onClick={() => (row && !result ? void run() : void query.refetch())}
           className="text-xs font-semibold gap-1 shrink-0"
         >
           {loading ? (
@@ -164,12 +170,70 @@ export function QualityPanel({
           ) : (
             <Gauge size={12} />
           )}
-          {loading ? 'Running…' : result ? 'Re-run' : 'Review'}
+          {loading ? 'Running…' : result || !row ? 'Refresh' : 'Check now'}
         </Button>
       </div>
 
       {error && <p className="text-xs text-destructive">{error}</p>}
 
+      {dirty && <p className="text-xs">Showing saved version. Save changes to check again.</p>}
+      {row && (
+        <div className="space-y-1 text-xs">
+          {result && <strong>{qualityLabels[row.state]}</strong>}
+          {row.checked_at && <p>Last checked {new Date(row.checked_at).toLocaleString()}</p>}
+          <p>Critical issues {issues.filter((i) => i.severity === 'high').length}</p>
+          <p>
+            Human review ·{' '}
+            {row.decided_at
+              ? (row.state === 'ready' ? 'Approved by reviewer' : qualityLabels[row.state]) +
+                ' · ' +
+                new Date(row.decided_at).toLocaleString()
+              : 'No decision'}
+          </p>
+          {row.cases && (
+            <p>
+              Review queue · {row.cases.length + Number(openQualityStates.includes(row.state))} open
+            </p>
+          )}
+          {row.cases?.map((id, index) => (
+            <a
+              className="block underline"
+              key={id}
+              href={'/admin?selected=review-case:' + id}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Review case {index + 1}
+            </a>
+          ))}
+          {openQualityStates.includes(row.state) && (
+            <a
+              className="underline"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="/admin?queue=cms-quality"
+            >
+              Open in quality queue
+            </a>
+          )}
+          {row.state === 'review' && (
+            <div className="flex flex-wrap gap-1">
+              <Button size="sm" disabled={dirty || loading} onClick={() => void run('approved')}>
+                Approve quality
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={dirty || loading}
+                onClick={() => void run('changes_requested')}
+              >
+                Request changes
+              </Button>
+            </div>
+          )}
+          {row.state === 'blocked' && <p>Correct the issues and save before publishing.</p>}
+        </div>
+      )}
       {/* Apply all */}
       {hasSuggestions && (
         <Button

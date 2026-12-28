@@ -626,9 +626,6 @@
     "src/hooks/usePreferenceChips.ts": {
       "react-hooks/set-state-in-effect": 1
     },
-    "src/hooks/usePublicCommunityScore.ts": {
-      "react-hooks/set-state-in-effect": 1
-    },
     "src/hooks/usePublicStatus.ts": {
       "react-hooks/set-state-in-effect": 1
     },

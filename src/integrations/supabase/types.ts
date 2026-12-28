@@ -20981,6 +20981,7 @@ export type Database = {
       tag_sources: {
         Row: {
           adopted_year: number | null
+          claim_passages: string[]
           claim_summary: string | null
           fetched_at: string | null
           id: string
@@ -20988,6 +20989,8 @@ export type Database = {
           is_public: boolean
           jurisdiction: string | null
           official_title: string | null
+          rejected_at: string | null
+          review_note: string | null
           source_id: string | null
           source_type: string
           source_url: string | null
@@ -20996,6 +20999,7 @@ export type Database = {
         }
         Insert: {
           adopted_year?: number | null
+          claim_passages?: string[]
           claim_summary?: string | null
           fetched_at?: string | null
           id?: string
@@ -21003,6 +21007,8 @@ export type Database = {
           is_public?: boolean
           jurisdiction?: string | null
           official_title?: string | null
+          rejected_at?: string | null
+          review_note?: string | null
           source_id?: string | null
           source_type: string
           source_url?: string | null
@@ -21011,6 +21017,7 @@ export type Database = {
         }
         Update: {
           adopted_year?: number | null
+          claim_passages?: string[]
           claim_summary?: string | null
           fetched_at?: string | null
           id?: string
@@ -21018,6 +21025,8 @@ export type Database = {
           is_public?: boolean
           jurisdiction?: string | null
           official_title?: string | null
+          rejected_at?: string | null
+          review_note?: string | null
           source_id?: string | null
           source_type?: string
           source_url?: string | null
@@ -34163,6 +34172,28 @@ export type Database = {
         }[]
       }
       get_tag_ontology: { Args: { p_tag_id: string }; Returns: Json }
+      save_tag_source: {
+        Args: {
+          p_source: Json
+          p_source_id: string
+          p_tag_id: string
+        }
+        Returns: string
+      }
+      review_tag_source: {
+        Args: {
+          p_note?: string
+          p_source_id: string
+          p_status: string
+        }
+        Returns: undefined
+      }
+      delete_tag_source: {
+        Args: {
+          p_source_id: string
+        }
+        Returns: undefined
+      }
       get_tag_reference_links: {
         Args: { p_tag_id: string }
         Returns: {
@@ -37419,7 +37450,10 @@ export type Database = {
           tz_set: number
         }[]
       }
-      run_event_inherit_moat_from_venue: { Args: never; Returns: Json }
+      run_event_inherit_moat_from_venue: {
+        Args: { p_batch?: number }
+        Returns: Json
+      }
       run_event_tag_link: {
         Args: { p_batch?: number }
         Returns: {

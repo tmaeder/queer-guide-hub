@@ -25,6 +25,22 @@ export function eventDayKey(startDate: string, zone?: string | null): string | n
 const normTitle = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /**
+ * Recommendations come from caches and search indexes, which can still hold an
+ * event that was merged into another one or taken down since. The events table
+ * decides: no row for this reader, or a merged one, is not a recommendation.
+ */
+export function dropUnavailableEvents<C extends { id: string }>(
+  cards: C[],
+  dates: Map<string, EventDateRow> | undefined,
+): C[] {
+  if (!dates) return cards;
+  return cards.filter((c) => {
+    const row = dates.get(c.id);
+    return Boolean(row) && !row?.duplicate_of_id;
+  });
+}
+
+/**
  * Related-event cards for a detail page: drop any that cannot be told apart
  * from the current event (same title on the same date — a duplicate listing,
  * not an alternative), then put upcoming / on-now ones before ended and

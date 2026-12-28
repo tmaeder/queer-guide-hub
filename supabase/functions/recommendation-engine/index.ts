@@ -342,6 +342,7 @@ async function applyPrideProximitySignal(
   const { data: prideEvents } = await supabase
     .from("events")
     .select("city_id, title, start_date, event_type")
+    .eq("is_public", true)
     .gte("start_date", new Date().toISOString())
     .lte("start_date", horizon)
     .or("event_type.ilike.%pride%,title.ilike.%pride%")

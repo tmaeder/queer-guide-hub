@@ -71,25 +71,38 @@ function createdInMigrations() {
   return found;
 }
 
+/**
+ * The API returns at most 1000 rows per request. On 2026-12-28 production passed 1000
+ * triggers: the last ones in the alphabet were missing, and the check reported one of
+ * them as "now covered by a migration". Read page by page until a page is empty.
+ */
 async function inventory() {
-  const res = await fetch(`${BASE}/rest/v1/rpc/schema_trigger_inventory`, {
-    method: 'POST',
-    headers: {
-      apikey: KEY,
-      Authorization: `Bearer ${KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: '{}',
-  });
-  if (!res.ok) {
-    // A probe that cannot look is not a check. Never fall through to "nothing found".
-    console.error(
-      `✗ schema_trigger_inventory() → HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`,
+  const rows = [];
+  for (;;) {
+    const res = await fetch(
+      `${BASE}/rest/v1/rpc/schema_trigger_inventory?order=table_name,trigger_name&limit=1000&offset=${rows.length}`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: KEY,
+          Authorization: `Bearer ${KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: '{}',
+      },
     );
-    console.error('  → If the RPC is missing, the migration that adds it has not applied yet.');
-    process.exit(1);
+    if (!res.ok) {
+      // A probe that cannot look is not a check. Never fall through to "nothing found".
+      console.error(
+        `✗ schema_trigger_inventory() → HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`,
+      );
+      console.error('  → If the RPC is missing, the migration that adds it has not applied yet.');
+      process.exit(1);
+    }
+    const page = await res.json();
+    if (!page.length) return rows;
+    rows.push(...page);
   }
-  return res.json();
 }
 
 const rows = await inventory();

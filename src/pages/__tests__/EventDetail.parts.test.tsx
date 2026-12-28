@@ -30,6 +30,7 @@ vi.mock('@/components/trips/TripAction', () => ({
 }));
 
 import {
+  EventAbout,
   EventDecisionCard,
   EventPlanHint,
   EventWhere,
@@ -387,6 +388,74 @@ describe('Event planning information', () => {
       '123 Example Street, Berlin, Germany',
     );
     expect(screen.queryByTestId('map')).toBeNull();
+  });
+  it('renders CMS markup as text, never as tags (Marguerite, Brussels)', () => {
+    const html =
+      '<p>Doors open at 19:00.</p><p>See the <a href="https://ab.be">event page</a>.</p>';
+    const { container } = renderWithProviders(
+      <EventAbout event={{ ...event, description: html } as unknown as EventWithRelations} />,
+    );
+    expect(container.textContent).toContain('Doors open at 19:00.');
+    expect(container.textContent).not.toMatch(/<\/?p>|<a /);
+    expect(screen.getByRole('link', { name: 'event page' })).toHaveAttribute(
+      'href',
+      'https://ab.be',
+    );
+  });
+  it('says when accessibility facts come from the venue', () => {
+    const own = { ...event, accessibility_attributes: ['step-free-entrance'] };
+    const { unmount } = renderWithProviders(<EventAbout event={own as never} />);
+    expect(screen.queryByText('Accessibility of the venue')).toBeNull();
+    unmount();
+    renderWithProviders(
+      <EventAbout
+        event={
+          { ...own, field_provenance: { accessibility_attributes: { source: 'venue' } } } as never
+        }
+      />,
+    );
+    expect(screen.getByText('Accessibility of the venue')).toBeInTheDocument();
+  });
+  describe('directions while the position is only the city midpoint (Freedom Fest 2027)', () => {
+    const stamp = (value: number) => ({ value, source: 'derived:city_centroid', confidence: 0.3 });
+    const freedomFest = {
+      ...event,
+      address: '1444 SW 8th Street, Miami, FL 33135, USA',
+      venue_name: 'Domino Park',
+      latitude: 25.7617,
+      longitude: -80.1918,
+      field_provenance: { latitude: stamp(25.7617), longitude: stamp(-80.1918) },
+      cities: { id: 'c2', slug: 'miami', name: 'Miami' },
+      countries: { id: 'co2', slug: 'united-states', name: 'United States' },
+    };
+    const destination = (row: object) => {
+      renderWithProviders(
+        <EventWhere
+          event={row as unknown as EventWithRelations}
+          venueRef={{ current: null }}
+          onOrganizerClick={() => {}}
+        />,
+      );
+      const href = screen.getByRole('link', { name: 'Directions' }).getAttribute('href');
+      return new URL(href!).searchParams.get('destination');
+    };
+    it('leads to the street address and shows no pin downtown', () => {
+      expect(destination(freedomFest)).toBe(
+        '1444 SW 8th Street, Miami, FL 33135, USA, United States',
+      );
+      expect(screen.queryByTestId('map')).toBeNull();
+    });
+    it('falls back to the venue name when there is no address', () => {
+      expect(destination({ ...freedomFest, address: null })).toBe(
+        'Domino Park, Miami, United States',
+      );
+    });
+    it('uses the position again once it is the located one', () => {
+      expect(destination({ ...freedomFest, latitude: 25.7655, longitude: -80.2181 })).toBe(
+        '25.7655,-80.2181',
+      );
+      expect(screen.getByTestId('map')).toBeInTheDocument();
+    });
   });
   it('formats the calendar date in the event timezone across a UTC day boundary', () => {
     const date = formatEventDate('2026-01-02T02:00:00Z', '2026-01-02T04:00:00Z', 'America/Toronto');

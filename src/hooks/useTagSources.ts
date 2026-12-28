@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { entryPassages } from '@/lib/tags/entryPassages';
 
 /**
  * Legal-instrument citations attached to a glossary tag (admin editor).
@@ -85,8 +86,36 @@ export interface TagSource {
   adopted_year: number | null;
   instrument_status: string | null;
   verified_at: string | null;
+  /** Sentences of the entry this source supports. Editorial sources only. */
+  claim_passages?: string[] | null;
+  rejected_at?: string | null;
+  review_note?: string | null;
   is_public: boolean;
   fetched_at: string | null;
+}
+
+/** Editorial sources a person can add. Older rows carry an import label
+ *  (`editorial:…`) that is kept as their provenance. */
+export const EDITORIAL_SOURCE_TYPES = ['editorial', 'editorial:medical'] as const;
+
+export const isEditorialSource = (s: Pick<TagSource, 'source_type'>) =>
+  s.source_type.startsWith('editorial');
+
+export type SourceReviewStatus = 'pending' | 'verified' | 'rejected';
+
+/** Derived from the two dates, so the state cannot contradict them. */
+export const sourceReviewStatus = (
+  s: Pick<TagSource, 'verified_at' | 'rejected_at'>,
+): SourceReviewStatus => (s.rejected_at ? 'rejected' : s.verified_at ? 'verified' : 'pending');
+
+export interface EditorialSourceInput {
+  id?: string;
+  source_type: string;
+  source_url: string;
+  claim_summary: string;
+  claim_passages: string[];
+  official_title: string;
+  adopted_year: string;
 }
 
 export type TagSourceInput = Partial<
@@ -107,6 +136,7 @@ export function useTagSources(tagId: string | null) {
   const queryClient = useQueryClient();
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['tag-sources', tagId] });
+    queryClient.invalidateQueries({ queryKey: ['tag-reference-links', tagId] });
   };
 
   const { data: sources = [], isLoading } = useQuery({
@@ -174,5 +204,67 @@ export function useTagSources(tagId: string | null) {
     onSuccess: invalidate,
   });
 
-  return { sources, isLoading, createSource, updateSource, deleteSource };
+  // Editorial sources go through RPCs: they check that each passage stands in
+  // the saved entry and log who changed or reviewed what.
+  const saveEditorial = useMutation({
+    mutationFn: async ({ id, ...source }: EditorialSourceInput) => {
+      if (!tagId) throw new Error('No tag selected');
+      const { error } = await supabase.rpc('save_tag_source', {
+        p_tag_id: tagId,
+        p_source_id: (id ?? null) as string,
+        p_source: { ...source },
+      });
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+
+  const reviewEditorial = useMutation({
+    mutationFn: async (input: { id: string; status: SourceReviewStatus; note?: string }) => {
+      const { error } = await supabase.rpc('review_tag_source', {
+        p_source_id: input.id,
+        p_status: input.status,
+        p_note: input.note,
+      });
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+
+  const deleteEditorial = useMutation({
+    mutationFn: async (sourceId: string) => {
+      const { error } = await supabase.rpc('delete_tag_source', { p_source_id: sourceId });
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+
+  return {
+    sources,
+    isLoading,
+    createSource,
+    updateSource,
+    deleteSource,
+    saveEditorial,
+    reviewEditorial,
+    deleteEditorial,
+  };
+}
+
+/** The saved text of an entry, split into sentences a source can be tied to. */
+export function useTagPassages(tagId: string) {
+  return useQuery({
+    queryKey: ['tag-passages', tagId],
+    // Always fresh: the text is edited in the same window.
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('unified_tags')
+        .select('short_description, description, long_description')
+        .eq('id', tagId)
+        .single();
+      if (error) throw error;
+      return entryPassages(data);
+    },
+  });
 }
