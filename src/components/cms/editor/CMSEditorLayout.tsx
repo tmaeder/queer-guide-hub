@@ -655,10 +655,14 @@ function CMSEditorBody({
               onJumpToGroup={setActiveGroup}
               ensureSaved={ensureSaved}
               onWorkflowChange={refresh}
+              dirty={state.isDirty}
               qualitySource={state.data}
               onApplyField={setField}
               onJumpToField={handleJumpToField}
-              autoRunQuality={inQueue}
+              autoRunQuality={
+                inQueue ||
+                new URLSearchParams(window.location.search).get('queue') === 'cms-quality'
+              }
             />
             {config && state.itemId && (
               <div className="p-4 pt-0">

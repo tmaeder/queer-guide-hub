@@ -37,6 +37,7 @@ import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/org
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { descriptionSummary } from '../../src/lib/descriptionText';
 import { isCityCentroid } from '../../src/lib/eventCoordinates';
+import { hookWithCurrentLegalYear } from '../../supabase/functions/_shared/rights/hook-year';
 import { trimTrailingSlashes } from '../../src/lib/trimTrailingSlashes';
 import { isAdminOnlyClosedVenue } from '../../src/lib/venueClosureLabel';
 import { cleanAuthor } from '../../src/utils/htmlDecode';
@@ -1938,7 +1939,7 @@ async function countryDetail(
   const rows = await fetchRows(
     env,
     'countries',
-    'id,name,slug,code,description,description_i18n,editorial_hook,editorial_long,image_url,curated_image_url,image_flagged,capital,latitude,longitude,equality_score,lgbti_same_sex_unions,population,seo_indexable,updated_at',
+    'id,name,slug,code,description,description_i18n,editorial_hook,editorial_long,image_url,curated_image_url,image_flagged,capital,latitude,longitude,equality_score,lgbti_same_sex_unions,lgbti_criminalization,population,seo_indexable,updated_at',
     `slug=eq.${encodeURIComponent(slug)}&duplicate_of_id=is.null`,
     1,
   );
@@ -1952,7 +1953,9 @@ async function countryDetail(
   const translation = descriptionTranslation(row, locale);
   const description =
     translation.text ?? stringField(row, 'editorial_long') ?? stringField(row, 'description') ?? '';
-  const hook = translation.text ? null : stringField(row, 'editorial_hook');
+  const hook = translation.text
+    ? null
+    : hookWithCurrentLegalYear(stringField(row, 'editorial_hook'), row);
   const image = stringField(row, 'image_url');
   const unions = stringField(row, 'lgbti_same_sex_unions');
   const capital = stringField(row, 'capital');

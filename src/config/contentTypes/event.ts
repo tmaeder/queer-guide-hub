@@ -127,6 +127,7 @@ export const eventFields: FieldConfig[] = [
       country_id: 'country_id',
       latitude: 'latitude',
       longitude: 'longitude',
+      postal_code: 'postal_code',
     },
   },
   {
@@ -380,7 +381,7 @@ export const eventContentType: ContentTypeConfig = {
   defaults: {
     is_featured: false,
     is_free: false,
-    is_public: true,
+    is_public: false,
     status: 'active',
     verification_status: 'pending',
   },
