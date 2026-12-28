@@ -5,11 +5,15 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 const description = 'An attributable evening of queer art and live performances, followed by a discussion with the artists and community members.'
+const pinkukUrl = 'https://pinkuk.com/events/europe/uk/gloucestershire/cheltenham/cheltenham-pride-2027'
+const pinkukTitle = 'Cheltenham Pride 2027'
+const pinkukPreview = 'Cheltenham Pride 2027 Pride in Cheltenham takes on Saturday the 17th July 2027. Join us on Saturday for Cheltenham Festival of Pride, a day of celebration, com'
+const pinkukFull = 'Pride in Cheltenham takes on Saturday the 17th July 2027. Join us on Saturday for Cheltenham Festival of Pride, a day of celebration, community events and activities for visitors.'
 const event = { id: '00000000-0000-0000-0000-000000000001', title: 'Queer Arts Night', website: 'https://arts.example.org/show' }
 
 async function harness(
   body: unknown,
-  options: { fullDescription?: boolean; failFinish?: boolean; budgetAvailable?: boolean; rawDescription?: boolean; capturedHtml?: boolean; imageGallery?: boolean; imagePage?: string } = {},
+  options: { fullDescription?: boolean; failFinish?: boolean; budgetAvailable?: boolean; rawDescription?: boolean; capturedHtml?: boolean; imageGallery?: boolean; imagePage?: string; pinkukPage?: string } = {},
 ) {
   const savedFetch = globalThis.fetch
   const keys = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'EVENT_QUALITY_WEBHOOK_SECRET']
@@ -22,6 +26,7 @@ async function harness(
     const url = new URL(input instanceof Request ? input.url : String(input))
     const payload = JSON.parse(String(init?.body ?? '{}'))
     calls.push({ path: url.pathname, body: payload })
+    if (url.hostname === 'pinkuk.com' && options.pinkukPage !== undefined) return Promise.resolve(new Response(options.pinkukPage, { headers: { 'Content-Type': 'text/html' } }))
     if (url.hostname === 'arts.example.org' && options.imagePage !== undefined) return Promise.resolve(new Response(options.imagePage, { headers: { 'Content-Type': 'text/html' } }))
     if ((url.hostname === 'data.agendaq.fr' && options.imageGallery) || (url.hostname === 'posters.example.org' && options.imagePage !== undefined)) {
       const bytes = new Uint8Array(40000).fill(127)
@@ -35,10 +40,11 @@ async function harness(
     if (url.pathname.endsWith('/claim_event_gaps')) data = [{
       event_id: event.id,
       event: { ...event, description: options.fullDescription ? description : '',
+        ...(options.pinkukPage !== undefined ? { data_source: 'agenda-pinkuk-future-prides', title: pinkukTitle, external_id: 'url-' + pinkukUrl, start_date: '2027-07-17T00:00:00Z', website: null, ticket_url: null } : {}),
         ...(options.imagePage !== undefined ? { start_date: '2026-11-03T19:00:00Z', images: [] } : {}),
         ...(options.capturedHtml ? { external_id: 'arts', start_date: '2026-11-03T19:00:00Z' } : {}),
         ...(options.imageGallery ? { images: ['https://data.agendaq.fr/assets/events/arts/tiny.png', 'https://data.agendaq.fr/assets/events/arts/poster.png'] } : {}) },
-      sources: options.imageGallery ? [{ source_slug: 'agendaq', source_url: 'https://www.agendaq.fr/fr/agenda/arts', raw: {
+      sources: options.pinkukPage !== undefined ? [{ source_slug: 'agenda-pinkuk-future-prides', source_url: pinkukUrl, raw: { description: pinkukPreview } }] : options.imageGallery ? [{ source_slug: 'agendaq', source_url: 'https://www.agendaq.fr/fr/agenda/arts', raw: {
         assets: [['poster', '/assets/events/arts/poster.png', 'image/png', 800, 600]],
       } }] : options.capturedHtml ? [{ source_slug: 'agendaq', source_url: 'https://www.agendaq.fr/fr/agenda/arts', raw: {
         description: `<p>${description}</p>`, full_description: `<p>${description}</p>`, name: event.title,
@@ -137,4 +143,21 @@ Deno.test('event gaps: a named and dated Event image retains full native promoti
   const images = (finish.body.p_patch as Record<string, unknown>).images as string[]
   assert(images.length === 1 && images[0] === 'https://posters.example.org/actual-poster.png', 'Incorrect artwork selected')
   assert(result.body.network_requests === 2 && result.body.ai_attempts === 0, 'Grounded poster incurred unexpected requests')
+})
+
+Deno.test('event gaps: PinkUK clipped receipt cannot populate description or ticket; exact detail fills only missing safe content', async () => {
+  const page = '<link rel="canonical" href="' + pinkukUrl + '"><script type="application/ld+json">' + JSON.stringify({
+    '@type': 'Event', name: pinkukTitle, url: pinkukUrl, startDate: '2027-07-17T11:45', endDate: '2027-07-17T19:00', description: pinkukPreview,
+    offers: { '@type': 'Offer', price: '0', availability: 'PreOrder', url: 'https://prideinglos.org.uk/cheltenham/' },
+  }) + '</script><a class="weblinkclick" title="go to their website" href="https://prideinglos.org.uk/cheltenham/?utm_source=pinkuk">' + pinkukTitle + "&#39;s website</a><div id='nav-info'><h3>Info</h3>" + pinkukFull + '</div>'
+  const result = await harness({}, { pinkukPage: page, budgetAvailable: false })
+  assert(result.status === 200 && result.body.fields_filled === 2, 'Exact detail did not fill safe content')
+  const finish = result.calls.find(c => c.path.endsWith('/finish_event_gap'))!
+  const patch = finish.body.p_patch as Record<string, unknown>
+  assert(patch.description === pinkukFull && patch.website === 'https://prideinglos.org.uk/cheltenham/', 'Wrong source content or info URL')
+  assert(Object.keys(patch).sort().join(',') === 'description,website', 'Unverified times, price, or ticket were introduced')
+  assert((finish.body.p_evidence as Record<string, unknown>).source_url === pinkukUrl, 'Original source receipt was lost')
+  assert(result.body.network_requests === 1 && result.body.ai_attempts === 0, 'Unexpected inference or external request')
+  const failed = await harness({}, { pinkukPage: page.replace("id='nav-info'", "id='generic'"), budgetAvailable: false })
+  assert(failed.status === 200 && failed.body.fields_filled === 0 && failed.body.ai_attempts === 0, 'Generic page bypassed exact detail guard')
 })
