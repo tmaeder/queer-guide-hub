@@ -32,6 +32,7 @@ let state: {
   sent: Rel[];
 };
 let sosAudience: 'all' | 'chosen' = 'all';
+let sosContactIds: string[] = [];
 const refetch = vi.fn();
 const removeRelationship = vi.fn();
 
@@ -47,7 +48,7 @@ vi.mock('@/hooks/useSOS', () => ({
 }));
 vi.mock('@/hooks/useSosContacts', () => ({
   SOS_SETTINGS_PATH: '/settings/security?field=sos',
-  useSosContacts: () => ({ audience: sosAudience, contactIds: [], saving: false }),
+  useSosContacts: () => ({ audience: sosAudience, contactIds: sosContactIds, saving: false }),
   useSosFriendPrompt: () => vi.fn(),
 }));
 vi.mock('@/hooks/usePageFetchers', () => ({
@@ -100,6 +101,7 @@ const sentRequest: Rel = {
 beforeEach(() => {
   state = { hasLoaded: true, error: null, friends: [], received: [], sent: [] };
   sosAudience = 'all';
+  sosContactIds = [];
   refetch.mockReset();
   removeRelationship.mockReset();
 });
@@ -160,5 +162,22 @@ describe('FriendsPanel', () => {
     renderPanel();
     expect(screen.getByRole('tab', { name: /SOS contacts \(0\)/ })).toBeTruthy();
     expect(screen.getByText(/an SOS would reach no one/)).toBeTruthy();
+  });
+
+  it('marks only the friends an SOS reaches, as a label without a button', () => {
+    const second: Rel = { ...sentRequest, id: 'r2', target_user_id: 'third', status: 'accepted' };
+    state.friends = [{ ...sentRequest, status: 'accepted' }, second];
+    sosAudience = 'chosen';
+    sosContactIds = [OTHER];
+    renderPanel();
+    expect(screen.getAllByText('SOS contact')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /SOS contact/ })).toBeNull();
+  });
+
+  it('marks every friend while an SOS goes to all', () => {
+    const second: Rel = { ...sentRequest, id: 'r2', target_user_id: 'third', status: 'accepted' };
+    state.friends = [{ ...sentRequest, status: 'accepted' }, second];
+    renderPanel();
+    expect(screen.getAllByText('SOS contact')).toHaveLength(2);
   });
 });
