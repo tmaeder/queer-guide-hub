@@ -1,3 +1,4 @@
+import { loadQuality, runQuality } from '@/lib/cms/quality';
 /**
  * AIAssistDrawer — editor-side panel that calls the `cms-ai` edge function.
  * Outputs are validated against the type's Zod schema before the editor
@@ -104,14 +105,23 @@ export function AIAssistDrawer({
       setBusyOp(op);
       setError(null);
       try {
-        const { data, error: err } = await supabase.functions.invoke('cms-ai', {
-          body: {
-            op,
-            content_type: config.id,
-            record_id: recordId,
-            source,
-          },
-        });
+        const { data, error: err } =
+          op === 'quality_review'
+            ? {
+                data: {
+                  ok: true,
+                  ...(await runQuality(await loadQuality(config.tableName, recordId))),
+                },
+                error: null,
+              }
+            : await supabase.functions.invoke('cms-ai', {
+                body: {
+                  op,
+                  content_type: config.id,
+                  record_id: recordId,
+                  source,
+                },
+              });
         if (err) throw err;
         if (!data?.ok) throw new Error(data?.error ?? 'AI call failed');
         setResults((prev) => ({
@@ -124,7 +134,7 @@ export function AIAssistDrawer({
         setBusyOp(null);
       }
     },
-    [config.id, recordId, source],
+    [config.id, config.tableName, recordId, source],
   );
 
   const apply = useCallback(

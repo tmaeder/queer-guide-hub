@@ -380,7 +380,7 @@ export const eventContentType: ContentTypeConfig = {
   defaults: {
     is_featured: false,
     is_free: false,
-    is_public: true,
+    is_public: false,
     status: 'active',
     verification_status: 'pending',
   },
