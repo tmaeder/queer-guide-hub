@@ -1,6 +1,7 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
 import {
   decideCandidate,
+  applyProductVerdicts,
   classifyFamily,
   composeStagingEmbedText,
   DEDUP_REGISTRY,
@@ -237,4 +238,35 @@ Deno.test('crossesCruisingBoundary: item other/unknown never triggers the revers
   assertEquals(crossesCruisingBoundary('other', 'cruising'), false)
   assertEquals(crossesCruisingBoundary('cruising', 'cruising'), false)
   assertEquals(crossesCruisingBoundary('bar', 'sauna'), false)
+})
+
+const marketplace = DEDUP_REGISTRY.marketplace
+
+Deno.test('another product of the same shop never matches, on title or embedding', () => {
+  // "GYM Limited Edition Sport Jockstrap Navy" against "... Army", 2026-12-28.
+  const raws: RawCandidate[] = [
+    { entity_id: 'army', match_type: 'domain_title', score: 0.9294 },
+    { entity_id: 'army', match_type: 'semantic', score: 0.99 },
+  ]
+  assertEquals(decideCandidate(marketplace, raws, {}).decision, 'duplicate') // control: the old behaviour
+  const v = decideCandidate(marketplace, applyProductVerdicts(raws, new Map([['army', 'distinct']])), {})
+  assertEquals(v.decision, 'unique')
+  assertEquals(v.matchId, null)
+  assertEquals(v.guardsFired, ['other_product_of_same_shop'])
+})
+
+Deno.test('a distinct product does not hide the listing that is the same page', () => {
+  const raws: RawCandidate[] = [
+    { entity_id: 'army', match_type: 'domain_title', score: 0.96 },
+    { entity_id: 'navy', match_type: 'domain_title', score: 0.88 },
+  ]
+  const v = decideCandidate(marketplace, applyProductVerdicts(raws, new Map([['army', 'distinct'], ['navy', 'same']])), {})
+  assertEquals([v.decision, v.matchId, v.matchType], ['duplicate', 'navy', 'external_url'])
+})
+
+Deno.test('an undecided product keeps the existing title rules', () => {
+  const raws: RawCandidate[] = [{ entity_id: 'a', match_type: 'despaced_exact', score: 0.95 }]
+  for (const verdicts of [new Map<string, string>(), new Map([['a', 'unknown']])]) {
+    assertEquals(decideCandidate(marketplace, applyProductVerdicts(raws, verdicts), {}).decision, 'duplicate')
+  }
 })

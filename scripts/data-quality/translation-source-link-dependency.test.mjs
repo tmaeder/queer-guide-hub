@@ -16,7 +16,7 @@ const nativeMerge = sql('99991797071187_i18n_translation_atomic_merge.sql')
   .match(/create or replace function public\.merge_i18n_translation\([\s\S]*?\n\$fn\$;/)[0];
 const registry = sql('99991797690238_listing_source_url_guard.sql');
 const speed = sql('99991798461154_speed_listing_url_checks.sql');
-const dependency = sql('99991798465000_translation_source_link_dependency.sql');
+const dependency = sql('99991798466500_translation_source_link_dependency.sql');
 
 test('translation defers unsafe legacy listing links without touching facts, receipt, or review case', async () => {
   const db = new PGlite();
