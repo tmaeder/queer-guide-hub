@@ -64,6 +64,32 @@ beforeEach(() => {
 });
 
 describe('merge selected events', () => {
+  it('names the venue a merge would add, asks first, and lets the editor decline it', async () => {
+    preview = {
+      ...base,
+      records: [
+        record('a', 'Night A', { values: { venue_id: null } }),
+        record('b', 'Night B', { values: { venue_id: 'v1' } }),
+      ],
+      automatic: { venue_id: 'v1' },
+      references: { v1: 'Voqueer · Rue 1 · Lausanne' },
+      warnings: [{ code: 'venue_added', event_id: 'b' }],
+    };
+    mount();
+    const venue = await screen.findByRole('group', { name: 'linked venue' });
+    expect(within(venue).getByText('Voqueer · Rue 1 · Lausanne')).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Merge 2 events' });
+    expect(button).toBeDisabled();
+    fireEvent.click(within(venue).getAllByRole('radio')[0]);
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(button);
+    await waitFor(() => expect(mergeCalls()).toHaveLength(1));
+    expect(mergeCalls()[0][1]).toMatchObject({
+      p_choices: { venue_id: 'a' },
+      p_confirmed: ['venue_added'],
+    });
+  });
+
   it('shows sources and redirects, then merges with the chosen values', async () => {
     mount();
     expect(await screen.findByText(/b-provider/)).toBeInTheDocument();

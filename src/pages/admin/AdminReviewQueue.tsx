@@ -1,3 +1,4 @@
+import { QualityQueue } from '@/components/admin/review-workspace/QualityQueue';
 import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -109,6 +110,7 @@ const selectClass =
 const EMPTY_ITEMS: ReviewItem[] = [];
 export default function AdminReviewQueue() {
   const [params] = useSearchParams();
+  if (params.get('queue') === 'cms-quality') return <QualityQueue />;
   if (params.get('queue') === 'website-enrichment') return <WebsiteEnrichmentQueue />;
   return params.get('queue') === 'knowledge-editorial' ? (
     <KnowledgeReviewQueue />
@@ -477,6 +479,9 @@ function StandardReviewQueue() {
           Review queue
         </h1>
         <nav aria-label="Review views" className="flex min-w-0 items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={() => setParams({ queue: 'cms-quality' })}>
+            Quality
+          </Button>
           {(
             [
               ['review', `Needs you (${fmtCount(humanTotal)})`],

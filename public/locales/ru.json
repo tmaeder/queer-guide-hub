@@ -1884,6 +1884,8 @@
     "detail": {
       "timePending": "Время будет объявлено позже",
       "timeUnknown": "Время начала неизвестно",
+      "accessibility": "Доступная среда",
+      "venueAccessibility": "Доступность места проведения",
       "embarkation": "Посадка",
       "ship": "Судно",
       "eyebrow": "[RU] Event",

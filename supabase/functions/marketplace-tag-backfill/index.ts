@@ -31,6 +31,7 @@ import {
   normalizeMarketplaceProduct,
   subcategoryAction,
   ratingRank,
+  departmentSupportsRating,
   attributeSlug,
   type AttributeKind,
 } from '../_shared/marketplace-normalize.ts'
@@ -45,6 +46,7 @@ const TIER2_APPLY_CONFIDENCE = 0.7
 // Named rather than inlined so the pre-select, the insert and the skip key cannot drift
 // apart — the unscoped delete this replaced is what that drift looks like.
 const GATED_FIELD = 'subcategory'
+const FLOOR_FIELD = 'content_rating_floor'
 const RATINGS = ['sfw', 'suggestive', 'adult', 'explicit'] as const
 
 const DEPARTMENT_SLUGS = [
@@ -142,6 +144,10 @@ Deno.serve(async (req: Request) => {
     const label = String(raw.product_type ?? '').trim()
     if (label && !merchantTypeByListing.has(s.listing_id)) merchantTypeByListing.set(s.listing_id, label)
   }
+  // Department (v4 taxonomy / human review) decides whether a rating raise may apply
+  // directly or must be reviewed.
+  const { data: deptRows } = await supabase.from('marketplace_listings').select('id, department').in('id', ids)
+  const departmentById = new Map<string, string | null>((deptRows ?? []).map((r) => [r.id, r.department]))
 
   let retyped = 0, attrsAdded = 0, gated = 0, relevanceUpdated = 0
   let queued = 0, queueSkipped = 0, queueRejected = 0, queueErrors = 0, ratingLookupFailed = 0
@@ -161,7 +167,7 @@ Deno.serve(async (req: Request) => {
   const guard = await loadReviewQueueGuard(supabase, {
     view: 'marketplace_review_queue',
     idColumn: 'listing_id',
-    fields: [GATED_FIELD],
+    fields: [GATED_FIELD, FLOOR_FIELD],
     ids: listings.map((l) => l.id),
   })
 
@@ -209,7 +215,10 @@ Deno.serve(async (req: Request) => {
       let nextSubcategory: string | null = null
       let raiseTo = 0 // rank the proposal raises the rating to
       let deptSource = 'none'
-      const gatedProposals: Array<{ value: Record<string, unknown>; cite: unknown[]; confidence: number; model: string }> = []
+      const gatedProposals: Array<{ field?: string; value: Record<string, unknown>; cite: unknown[]; confidence: number; model: string }> = []
+      // Rating RAISES the product's department does not support. Kept apart from the
+      // category proposals above: those may never carry a rating change.
+      const floorProposals: typeof gatedProposals = []
       const candidate = tier1 ?? (ex.departmentConfidence >= TIER2_APPLY_CONFIDENCE
         ? { slug: ex.departmentSlug, display: ex.department, confidence: ex.departmentConfidence }
         : null)
@@ -292,8 +301,17 @@ Deno.serve(async (req: Request) => {
         // taxonomy. The rise goes into content_rating_floor instead. Only an empty
         // label is filled with the department.
         if (nextSubcategory) {
-          if (hasLabel) update.content_rating_floor = RATINGS[raiseTo - 1]
-          else update.subcategory = nextSubcategory
+          const floor = RATINGS[raiseTo - 1]
+          const department = departmentById.get(l.id) ?? null
+          if (hasLabel && departmentSupportsRating(department, floor)) update.content_rating_floor = floor
+          else if (hasLabel) {
+            // The department does not support this raise: a person decides.
+            floorProposals.push({
+              field: FLOOR_FIELD,
+              value: { content_rating_floor: floor, current_rating: l.content_rating, department },
+              cite: [], confidence: 0.5, model: deptSource,
+            })
+          } else update.subcategory = nextSubcategory
         }
         if (relevanceChanged) update.lgbti_relevance_score = newRelevance
         // An ignored error here reported the product as tagged while nothing was written.
@@ -313,15 +331,16 @@ Deno.serve(async (req: Request) => {
         //
         // If our evidence changed while a row is open, the OPEN row wins until someone
         // acts on it.
-        for (const g of gatedProposals) {
+        for (const g of [...gatedProposals, ...floorProposals]) {
           // `rejected` is the treadmill stop: this exact proposal was already refused,
           // and nothing about the listing changed, so re-offering it just burns another
           // review cycle. A CHANGED proposal is not suppressed.
-          const block = guard.blocked(l.id, GATED_FIELD, g.value)
+          const field = g.field ?? GATED_FIELD
+          const block = guard.blocked(l.id, field, g.value)
           if (block === 'open') { queueSkipped++; continue }
           if (block === 'rejected') { queueRejected++; continue }
           const { error: insErr } = await supabase.from('marketplace_review_queue').insert({
-            listing_id: l.id, field: GATED_FIELD, proposed_value: g.value,
+            listing_id: l.id, field, proposed_value: g.value,
             citations: g.cite, confidence: g.confidence, model: g.model, status: 'open',
           })
           if (!insErr) {
@@ -330,7 +349,7 @@ Deno.serve(async (req: Request) => {
             // requires the tier-1/2 candidate to be null), so this array holds at most one
             // entry today. Recording the insert anyway means a future second proposal
             // cannot double-insert instead of being recognised as a duplicate.
-            guard.markQueued(l.id, GATED_FIELD)
+            guard.markQueued(l.id, field)
           } else if (insErr.code === '23505') {
             // uq_erq_open refused a second open row: the database enforcing the invariant
             // the pre-select could not see. Same outcome as a skip, not a fault.

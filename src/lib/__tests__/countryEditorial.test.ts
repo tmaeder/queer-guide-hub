@@ -28,6 +28,18 @@ describe('country editorial publication contract', () => {
     });
   });
 
+  it('shows the year Swiss marriage law came into force, not the year of the vote', () => {
+    const switzerland = {
+      ...country,
+      name: 'Switzerland',
+      editorial_hook: 'Same-sex marriage legal since 2021',
+      lgbti_same_sex_unions: '{"marriage":"Yes","marriage_since":2022}',
+    };
+    expect(publishedCountryEditorial(switzerland, 'en').hook).toBe(
+      'Same-sex marriage legal since 2022',
+    );
+  });
+
   it('fails closed for review-state copy', () => {
     expect(
       publishedCountryEditorial(

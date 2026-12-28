@@ -457,6 +457,26 @@ export function useCMSEditor({
           if (error) throw error;
           savedId = (inserted as { id: string }).id;
           serverRow = inserted as unknown as Record<string, unknown>;
+          // INSERT RETURNING precedes quality staging in AFTER INSERT triggers.
+          if (
+            savedId &&
+            [
+              'cms_pages',
+              'guides',
+              'organizations',
+              'events',
+              'marketplace_brands',
+              'marketplace_listings',
+              'milestones',
+              'personalities',
+            ].includes(config.tableName)
+          ) {
+            const fresh = await untypedFrom(config.tableName)
+              .select('*')
+              .eq('id', savedId)
+              .single();
+            if (fresh.data) serverRow = fresh.data;
+          }
         }
       }
 

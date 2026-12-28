@@ -35,6 +35,22 @@ const germany = {
 };
 
 describe('translated country detail', () => {
+  it('gives crawlers the year a marriage law came into force, not the year of the vote', async () => {
+    stub({
+      countries: [
+        {
+          ...germany,
+          name: 'Switzerland',
+          slug: 'switzerland',
+          editorial_hook: 'Same-sex marriage legal since 2021',
+          lgbti_same_sex_unions: '{"marriage":"Yes","marriage_since":2022}',
+        },
+      ],
+    });
+    const detail = await resolveDetailRoute(ENV, '/country/switzerland', null);
+    expect(detail?.meta.description).toBe('Same-sex marriage legal since 2022');
+  });
+
   it('serves the translated description to a translated locale', async () => {
     stub({ countries: [germany] });
     const detail = await resolveDetailRoute(ENV, '/country/germany', 'de');

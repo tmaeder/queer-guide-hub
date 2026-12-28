@@ -434,6 +434,20 @@ export default function About() {
       licence: 'CC BY 4.0 · CC BY 3.0 · CC0 · PDDL (by source)',
     },
     {
+      key: 'swisstopo',
+      name: 'swisstopo',
+      href: 'https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste',
+      used: t('about.sources.swisstopo', 'Street address points in Switzerland.'),
+      licence: '© Bundesamt für Landestopografie swisstopo',
+    },
+    {
+      key: 'nad',
+      name: 'National Address Database',
+      href: 'https://www.transportation.gov/gis/national-address-database',
+      used: t('about.sources.nad', 'Street address points in the United States.'),
+      licence: 'U.S. Department of Transportation and contributing states',
+    },
+    {
       key: 'worldbank',
       name: 'World Bank Open Data',
       href: 'https://data.worldbank.org/',

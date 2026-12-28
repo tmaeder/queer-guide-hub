@@ -116,6 +116,29 @@ export function programmeEvents(body: string, pageUrl: string): { events: JsonLd
 
 const nameKey = (name: string) => name.toLowerCase().replace(/\b\d{4}\b/g, '').replace(/[^\p{L}\p{N}]/gu, '')
 
+/** The festival's own name without the words that vary between its header and its catalogue title. */
+function festivalKey(name: string, scan: FestivalScan): string {
+  const generic = /\b(?:film|movie|cinema|kino)?[\s-]*(?:festivals?|fest|tage)\b/giu
+  const key = nameKey(name.replace(generic, ' ').replace(/\b(?:film|edition)\b/giu, ' '))
+  const city = nameKey(scan.city ?? '')
+  return city && key !== city && key.endsWith(city) ? key.slice(0, -city.length) : key
+}
+
+/** "PinkPanorama" on the homepage of the "PinkPanorama Filmfestival 2026": the header, not a screening. */
+function festivalHeader(event: JsonLdEvent, scan: FestivalScan): boolean {
+  // A film can carry the festival's name ("Pride" at a Pride Film Festival): it has a time or its own page.
+  if (/T(?!00:00)/i.test(event.start)) return false
+  const page = (raw: string) => {
+    try { const url = new URL(raw); return host(url) + url.pathname.replace(/\/+$/, '') } catch { return null }
+  }
+  if (page(event.url) === null || page(event.url) !== page(scan.website)) return false
+  const key = festivalKey(event.title, scan)
+  // A whole header line as the title: "PinkPanorama vom 18. – 21. November 25 years of queer cinema ...".
+  const withDates = /\b\d{1,2}\.?\s*(?:[–—-]|bis(?:\s+zum)?)\s*\d{1,2}\.?\s+\p{L}{3,}/iu.test(event.title)
+  return [scan.name, scan.edition_title].map((name) => festivalKey(name, scan))
+    .some((name) => name.length >= 3 && (name === key || (withDates && key.includes(name))))
+}
+
 /** Missing clocks/zones stay missing; only publisher-supplied ISO dates qualify. */
 export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string | null {
   if (event.title.trim().length < 3) return 'invalid_title'
@@ -143,7 +166,8 @@ export function programmeReject(event: JsonLdEvent, scan: FestivalScan): string 
   try {from=boundary(editionFrom)-14*86400000;until=boundary(editionUntil,true)}
   catch {return 'invalid_edition_boundary'}
   if (end < start || start < from || end > until + 6 * 3600000) return 'outside_edition'
-  if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)) return 'umbrella'
+  if (nameKey(event.title) === nameKey(scan.name) || nameKey(event.title) === nameKey(scan.edition_title)
+    || festivalHeader(event, scan)) return 'umbrella'
   // An event occupying the whole festival is another umbrella, not a programme item.
   if (editionUntil - editionFrom > 86400000 && end - start >= (editionUntil - editionFrom) * 0.8) return 'umbrella_span'
   try { programmeRoot(event.url, scan) } catch { return 'external_event' }
@@ -163,7 +187,8 @@ export function programmeText(html: string, maxChars = 18000): string {
 
 /** Text extraction cannot invent a year or clock: require a complete date in the evidence. */
 export function evidenceDate(text: string): string | null {
-  if (/\d\s*[–—-]\s*\d|\bto\b/i.test(text.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ''))) return null
+  // "18. – 21. November" and "18. bis 21. November" are the festival's dates, not one event's.
+  if (/\d\.?\s*[–—-]\s*\d|\bto\b|\d\.?\s*bis\s+(?:zum\s+)?\d{1,2}\.(?!\d)/i.test(text.replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ''))) return null
   const german = /\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/.exec(text)
   if(german) { const value=`${german[3]}-${german[2].padStart(2,'0')}-${german[1].padStart(2,'0')}`; return Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value ? value : null }
   const localMonth=/\b(\d{1,2})\.?\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(20\d{2})\b/i.exec(text)
