@@ -449,3 +449,23 @@ Deno.test('llm rows: an estimated date is marked and its printed text kept as ev
   const list = feed('llm_page', { date_only: true, dates_projected: true })
   assertEquals(llmRowsToAgenda(rows, list, now, page).events.map((e) => e.dateStatus), ['projected', 'projected'])
 })
+
+Deno.test('Visit Brussels rejects model dates and normalizes only occurrence-detail receipts', () => {
+  const f = { ...feed('llm_page', { timezone: 'Europe/Brussels' }), slug: 'visit-brussels-lgbtqia' }
+  const now = Date.parse('2026-12-28T00:00:00Z')
+  const model = [{ title: 'Cliché', start: '2026-12-28', date_text: '2026-12-28' }]
+  assertEquals(llmRowsToAgenda(model, f, now, 'Cliché 2026-12-28'), { events: [], dropped: 1 })
+  const detail = 'https://www.visit.brussels/en/visitors/agenda/event-detail.Cliche.592085'
+  const normalized = normalizeAgendaEvent({
+    id: 'vb-592085-2027-02-02-19:30:00', title: 'Cliché', start: '2027-02-02T18:30:00Z',
+    url: detail, ticketUrl: '', sourceWebsite: 'https://varia.be/programme/2026-2027/hakim-bouacha/cliche',
+    origin: 'visit_brussels_structured', dateEvidence: '2027-02-02', dateEvidenceUrl: detail,
+    sourceOccurrence: { publisher_event_id: '592085', day: '2027-02-02', start: '19:30:00', end: null },
+  }, f)
+  assertEquals(normalized.website, 'https://varia.be/programme/2026-2027/hakim-bouacha/cliche')
+  assertEquals(normalized.ticket_url, '')
+  assertEquals(normalized.metadata?.date_evidence, { quote: '2027-02-02', url: detail })
+  assertEquals(normalized.metadata?.source_occurrence, {
+    publisher_event_id: '592085', day: '2027-02-02', start: '19:30:00', end: null,
+  })
+})
