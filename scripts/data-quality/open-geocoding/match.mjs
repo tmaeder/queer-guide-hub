@@ -57,7 +57,7 @@ export function distance(a,b) {
   return 6371000*2*Math.atan2(Math.sqrt(value),Math.sqrt(Math.max(0,1-value)))
 }
 const samePostal = (a,b,country) => a===b || (country==='US' && a.slice(0,5)===b.slice(0,5) && a.length>=5 && b.length>=5)
-export function selectAddressPoint(row, points) {
+export function selectAddressPoint(row, points, accepted=()=>true) {
   if (row.safety_gated || row.gated_location_private || row.high_risk || row.duplicate_of_id || row.review_status==='archived') return {outcome:'blocked_by_policy'}
   const parsed = parseAddress(row)
   if (!parsed || !/^[A-Z]{2}$/.test(row.country_code || '')) return {outcome:'insufficient_address'}
@@ -75,7 +75,8 @@ export function selectAddressPoint(row, points) {
   if (hits.some(a=>hits.some(b=>distance(a,b)>25))) return {outcome:'ambiguous_address'}
   const postcodes = new Set(hits.map(p=>postalKey(p.postcode)).filter(Boolean).map(p=>row.country_code==='US'?p.slice(0,5):p))
   if (!postal && postcodes.size>1) return {outcome:'ambiguous_postcode'}
-  const hit = [...hits].sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]
+  // All hits are the same address within 25 m: take one whose license is accepted.
+  const hit = [...hits].sort((a,b)=>Number(accepted(b))-Number(accepted(a)) || String(a.id).localeCompare(String(b.id)))[0]
   // The city's midpoint is a stand-in, not a position the address point could conflict with.
   const standIn = row.city_centroid===true
   const hasLat = row.latitude!=null && !standIn, hasLon = row.longitude!=null && !standIn
