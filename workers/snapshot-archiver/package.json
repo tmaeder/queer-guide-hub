@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261216.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "typescript": "~7.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "esbuild": "0.28.1",
