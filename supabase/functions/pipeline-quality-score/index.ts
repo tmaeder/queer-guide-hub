@@ -1,3 +1,4 @@
+import { RSS_EXACT_REVIEW_CANDIDATE } from '../_shared/rss-news-identity.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { scoreMarketplaceQuality } from '../_shared/marketplace-pipeline-utils.ts'
@@ -34,13 +35,13 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, normalized_data, enriched_data, entity_type, target_table, enrichment_status')
+      .select('id, normalized_data, enriched_data, entity_type, target_table, enrichment_status, dedup_status, updated_at')
       // Two arms; the arm a row arrives on decides whether the write below may
       // advance enrichment_status. Filter + gate live together in
       // _shared/quality-score-gating.ts so they cannot drift apart — that
       // agreement is the whole correctness property here.
       .or(QUALITY_SCORE_ROW_FILTER)
-      .in('dedup_status', ['unique', 'pending'])
+      .or(`dedup_status.in.(unique,pending),and(${RSS_EXACT_REVIEW_CANDIDATE})`)
       .in('ai_validation_status', ['approved', 'pending'])
       .order('created_at', { ascending: true })
       .limit(batchSize)
@@ -96,7 +97,7 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
         // Only the 'enriched' arm may advance enrichment_status. A row still at
         // 'pending' must stay claimable by pipeline-enrich-*; see the selector.
         const enrichmentDone = mayAdvanceEnrichmentStatus(item.enrichment_status)
-        await supabase
+        let write = supabase
           .from('ingestion_staging')
           .update({
             ...(enrichmentDone ? { enrichment_status: 'completed' } : {}),
@@ -114,6 +115,16 @@ Deno.serve(withErrorReporting('pipeline-quality-score', async (req) => {
             ...(belowMin ? { review_status: 'pending_review', disposition: 'pending' } : {}),
           })
           .eq('id', item.id)
+        // A matched receipt admitted only for quality must not overwrite a
+        // human decision or source change that arrived after the selection.
+        if (item.dedup_status === 'duplicate') {
+          write = write.eq('updated_at', item.updated_at).in('review_status', ['auto', 'pending_review'])
+            .is('reviewed_by', null).is('reviewed_at', null).is('review_notes', null).eq('disposition', 'pending')
+          const result = await write.select('id')
+          if (result.error || !result.data?.length) continue
+        } else {
+          await write
+        }
       }
       scored++
     }
