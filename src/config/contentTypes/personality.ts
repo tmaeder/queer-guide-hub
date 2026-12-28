@@ -244,7 +244,7 @@ export const personalityContentType: ContentTypeConfig = {
   fields: personalityFields,
   defaults: {
     is_living: true,
-    visibility: 'public',
+    visibility: 'private',
     verification_status: 'pending',
     is_adult: false,
   },

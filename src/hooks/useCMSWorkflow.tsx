@@ -39,7 +39,7 @@ const workflowTransitions: WorkflowTransition[] = [
     from: 'draft',
     to: 'published',
     label: 'Publish Now',
-    description: 'Skip review and publish directly',
+    description: 'Publish after quality clearance',
     requiredRoles: ['admin'],
   },
   {
