@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { expect, it } from 'vitest';
 
 const migration = readFileSync(
-  resolve(process.cwd(), 'supabase/migrations/99991798474100_event_editorial_archive.sql'),
+  resolve(process.cwd(), 'supabase/migrations/99991798481900_event_editorial_archive.sql'),
   'utf8',
 );
 const id = (n: number) => '00000000-0000-0000-0000-' + String(n).padStart(12, '0');
