@@ -455,14 +455,61 @@ describe('inline decisions', () => {
       expect.objectContaining({ action: 'reject', confirm: false }),
     );
   });
-  it('publishes sensitive ownership claims with confirmation and no typed note', () => {
+  it('requires explicit source evidence before publishing a sensitive ownership claim', () => {
     const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & publish' }));
+    const approve = screen.getByRole('button', { name: 'Verify & publish' });
+    expect(approve).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Queer Owned supporting evidence'), {
+      target: { value: 'The brand identifies itself as queer owned.' },
+    });
+    fireEvent.change(screen.getByLabelText('Queer Owned source URL'), {
+      target: { value: 'javascript:alert(1)' },
+    });
+    expect(approve).toBeDisabled();
+    fireEvent.click(approve);
+    expect(decide).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Queer Owned source URL'), {
+      target: { value: ' https://brand.example/about ' },
+    });
+    expect(approve).toBeEnabled();
+    fireEvent.click(approve);
     expect(decide).toHaveBeenCalledWith(
       expect.objectContaining({
         confirm: true,
+        notes:
+          'queer_owned: https://brand.example/about\nThe brand identifies itself as queer owned.',
         payload: expect.objectContaining({ tags: ['queer_owned'] }),
       }),
+    );
+  });
+  it('requires evidence for every selected claim and submits only evidenced selected claims', () => {
+    const decide = renderTask('brand-ownership', {
+      meta: { suggested_tags: ['queer_owned', 'women_owned'] },
+    });
+    const approve = screen.getByRole('button', { name: 'Verify & publish' });
+    fireEvent.change(screen.getByLabelText('Queer Owned source URL'), {
+      target: { value: 'https://brand.example/about' },
+    });
+    fireEvent.change(screen.getByLabelText('Queer Owned supporting evidence'), {
+      target: { value: 'The brand publicly identifies as queer owned.' },
+    });
+    expect(approve).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Women owned' }));
+    expect(approve).toBeEnabled();
+    fireEvent.click(approve);
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({
+        notes:
+          'queer_owned: https://brand.example/about\nThe brand publicly identifies as queer owned.',
+        payload: expect.objectContaining({ tags: ['queer_owned'] }),
+      }),
+    );
+  });
+  it('allows rejecting brand claims without evidence or confirmation of publication', () => {
+    const decide = renderTask('brand-ownership', { meta: { suggested_tags: ['queer_owned'] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Reject claims' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'reject', notes: '', confirm: false }),
     );
   });
   it('does not mint a business without an explicit choice', () => {
