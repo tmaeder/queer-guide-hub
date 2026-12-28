@@ -313,3 +313,45 @@ it('repeats a batch without a second change and denies other accounts', async ()
   await expect(decide(2, 'no_fixed_venue', targets, "'several'")).rejects.toThrow(/Admin account/);
   await expect(undo(1)).rejects.toThrow(/Admin account/);
 });
+
+it('counts only live content on the matching geographic key during place verification', async () => {
+  await db.exec('begin');
+  try {
+    await db.exec(`
+      create function public.geo_cms_assert_reader() returns void language sql as 'select api_private.assert_venue_bundle_admin()';
+      create table geo_places(id uuid,place_type text,name text,slug text,parent_id uuid,country_id uuid,city_id uuid,
+        latitude numeric,longitude numeric,updated_at timestamptz,safety_gated boolean,duplicate_of_id uuid,seo_indexable boolean);
+      create table countries(id uuid,name text,code text);
+      create table cms_content_metadata(source_id uuid,source_table text,workflow_state text);
+      alter table cities add region_code text, add region_name text;
+      alter table geo_cms_verifications add fingerprint text;
+      alter table events add country_id uuid, add queer_village_id uuid;
+      alter table venues alter id set default gen_random_uuid(), add country_id uuid, add city_id uuid, add queer_village_id uuid, add duplicate_of_id uuid, add review_status text;
+      create table hotels(country_id uuid,city_id uuid,queer_village_id uuid,duplicate_of_id uuid,archived_at timestamptz);
+      insert into geo_places(id,place_type) values ('${CITY}','city'),('${ORG}','country'),('${REVIEW}','village');
+      update events set country_id='${ORG}',queer_village_id='${REVIEW}';
+      insert into events(id,country_id,status) values(gen_random_uuid(),'${ORG}','cancelled');
+      insert into hotels(city_id,archived_at) values ('${CITY}',now()),('${CITY}',null);
+      insert into venues(country_id,review_status,duplicate_of_id) values
+        ('${ORG}','archived',null),('${ORG}',null,gen_random_uuid()),('${ORG}',null,null);
+      insert into venues(city_id) values ('${ORG}');
+    `);
+    await db.exec(
+      readFileSync('supabase/migrations/99991798462075_review_outcome_geo_checks.sql', 'utf8'),
+    );
+    const record = (id: string) => one(`select api_private.geo_cms_record('${id}') as place`);
+    expect(await record(CITY)).toMatchObject({
+      place: { event_count: 1, hotel_count: 1, venue_count: 0 },
+    });
+    expect(await record(ORG)).toMatchObject({
+      place: { event_count: 1, hotel_count: 0, venue_count: 1 },
+    });
+    expect(await record(REVIEW)).toMatchObject({
+      place: { event_count: 1, hotel_count: 0, venue_count: 0 },
+    });
+    await db.exec("set local app.admin='no'");
+    await expect(record(CITY)).rejects.toThrow('Admin account required');
+  } finally {
+    await db.exec('rollback');
+  }
+});

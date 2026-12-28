@@ -80,16 +80,24 @@ describe('review panel', () => {
     expect(c.approve).toBe('Confirm checked sources');
   });
 
-  it('offers only sources the server will accept', () => {
+  it('offers only mapped editorial receipts or valid public formal sources', () => {
+    const sentence = 'A saved entry sentence.';
+    const current = new Set([sentence]);
     const base = {
       source_type: 'editorial:x',
       source_url: 'https://a.example',
       claim_summary: 'c',
+      claim_passages: [sentence],
     };
-    expect(sourceCanSupport(base)).toBe(true);
-    expect(sourceCanSupport({ ...base, source_url: null })).toBe(false);
-    expect(sourceCanSupport({ ...base, claim_summary: ' ' })).toBe(false);
-    expect(sourceCanSupport({ ...base, source_type: 'wikidata' })).toBe(false);
+    expect(sourceCanSupport(base, current)).toBe(true);
+    expect(sourceCanSupport(base)).toBe(false);
+    expect(sourceCanSupport({ ...base, source_url: null }, current)).toBe(false);
+    expect(sourceCanSupport({ ...base, claim_summary: ' ' }, current)).toBe(false);
+    expect(sourceCanSupport({ ...base, claim_passages: [] }, current)).toBe(false);
+    expect(sourceCanSupport({ ...base, claim_passages: ['External source excerpt.'] }, current)).toBe(false);
+    expect(sourceCanSupport({ ...base, is_public: true, claim_passages: [] }, current)).toBe(false);
+    expect(sourceCanSupport({ ...base, source_type: 'wikidata' }, current)).toBe(false);
     expect(sourceCanSupport({ source_type: 'statute', is_public: true })).toBe(true);
+    expect(sourceCanSupport({ source_type: 'statute', is_public: true, rejected_at: '2026-12-28' })).toBe(false);
   });
 });
