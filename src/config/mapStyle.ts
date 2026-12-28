@@ -352,9 +352,13 @@ export function getMapStyle(): StyleSpecification {
         tiles: [TILE_URL],
         maxzoom: 15, // Full planet z0-15 (20260301 build)
         // Protomaps license requires attribution alongside OpenStreetMap.
+        // swisstopo's terms require a credit wherever its address points are
+        // shown; this is the only place a signed-out reader sees it.
         attribution:
           '&copy; <a href="https://protomaps.com">Protomaps</a> ' +
-          '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
+          '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> ' +
+          '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a> ' +
+          '<a href="https://www.transportation.gov/gis/national-address-database">USDOT NAD</a>',
       },
     },
     // The `pois` layer is dropped, not restyled. Its icons come from the
