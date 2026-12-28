@@ -96,19 +96,16 @@ export function ReviewListRow({
       onClick={onSelect}
       disabled={disabled}
       className={cn(
-        'flex min-h-12 w-full items-center gap-2 border-b border-border px-4 py-1.5 text-left',
-        active ? 'bg-foreground text-background' : 'hover:bg-muted/60',
+        'flex min-h-12 w-full items-center gap-2 border-b border-border/60 border-l-2 px-4 py-4 text-left transition-colors',
+        active
+          ? 'border-l-primary bg-primary/10 text-foreground'
+          : 'border-l-transparent hover:bg-muted/60',
       )}
     >
       {image && <ReviewThumb src={image} name={item.title} />}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{item.title}</span>
-        <span
-          className={cn(
-            'block truncate text-xs',
-            active ? 'text-background/80' : 'text-muted-foreground',
-          )}
-        >
+        <span className="block truncate text-sm font-semibold">{item.title}</span>
+        <span className="mt-1 block truncate text-xs text-muted-foreground">
           <span id={descriptionId}>
             {isGroup
               ? `${reviewQuestion(item)} · ${item.subtitle}`
@@ -118,10 +115,7 @@ export function ReviewListRow({
         </span>
         {active && blocker && (
           <span
-            className={cn(
-              'block truncate text-xs',
-              active ? 'text-background/80' : 'text-muted-foreground',
-            )}
+            className="mt-1 block truncate text-xs text-muted-foreground"
             title={reviewBlockerAction(blocker)}
           >
             {reviewBlockerAction(blocker)}
@@ -129,12 +123,7 @@ export function ReviewListRow({
         )}
       </span>
       {age && (
-        <span
-          className={cn(
-            'shrink-0 self-start pt-0.5 text-xs tabular-nums',
-            active ? 'text-background/80' : 'text-muted-foreground',
-          )}
-        >
+        <span className="shrink-0 self-start pt-0.5 text-xs tabular-nums text-muted-foreground">
           {age}
         </span>
       )}

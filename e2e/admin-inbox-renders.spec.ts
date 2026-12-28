@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { dismissCookieBanner } from './support/consentBanner';
 const authenticated = Boolean(
   process.env.E2E_STORAGE_STATE || (process.env.E2E_ADMIN_EMAIL && process.env.E2E_ADMIN_PASSWORD),
 );
@@ -24,10 +25,11 @@ test.describe('unified admin review queue', () => {
   test('the landing queue renders the full registered source contract', async ({ page }) => {
     const responsePromise = page.waitForResponse(
       (r) =>
-        r.url().includes('/rpc/get_admin_review_grouped_worklist') &&
+        r.url().includes('/rpc/review_workspace') &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
+    await dismissCookieBanner(page);
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
     const response = await responsePromise;
     expect(response.ok()).toBe(true);
@@ -56,6 +58,10 @@ test.describe('unified admin review queue', () => {
         .first();
       await expect(firstRow).toBeVisible();
       await expect(firstRow).toContainText(data.items[0].title);
+      await expect(page.getByRole('combobox', { name: 'Review type' })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Filters', exact: true }).click();
+      await expect(page.getByRole('combobox', { name: 'Group by' })).toHaveValue('record');
+      await page.getByRole('button', { name: 'Show cases' }).click();
       await expect(page.getByRole('navigation', { name: 'Review queue pages' })).toBeInViewport();
       await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeInViewport();
       expect(
@@ -73,10 +79,11 @@ test.describe('unified admin review queue', () => {
     const initialResponse = page.waitForResponse(
       (r) =>
         (r.url().includes('/rpc/get_admin_review_worklist') ||
-          (r.url().includes('/rpc/get_admin_review_grouped_worklist') && r.ok())) &&
+          (r.url().includes('/rpc/review_workspace') && r.ok())) &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
+    await dismissCookieBanner(page);
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
     const initial = await initialResponse;
     expect(
@@ -88,6 +95,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'decisions',
     );
+    await page.getByRole('button', { name: 'More review tools' }).click();
     await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('decisions');
     const rawResponse = await rawResponsePromise;
@@ -101,6 +109,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'all',
     );
+    await page.getByRole('button', { name: 'More review tools' }).click();
     await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('all');
     const response = await responsePromise;
@@ -117,10 +126,11 @@ test.describe('unified admin review queue', () => {
     const initialResponse = page.waitForResponse(
       (r) =>
         (r.url().includes('/rpc/get_admin_review_worklist') ||
-          (r.url().includes('/rpc/get_admin_review_grouped_worklist') && r.ok())) &&
+          (r.url().includes('/rpc/review_workspace') && r.ok())) &&
         r.request().postDataJSON()?.p_scope === 'human',
     );
     await page.goto('/admin');
+    await dismissCookieBanner(page);
     await expect(page.getByRole('heading', { name: 'Review queue', exact: true })).toBeVisible();
     const initial = await initialResponse;
     expect(
@@ -132,6 +142,7 @@ test.describe('unified admin review queue', () => {
         r.url().includes('/rpc/get_admin_review_queue') &&
         r.request().postDataJSON()?.p_scope === 'overdue',
     );
+    await page.getByRole('button', { name: 'More review tools' }).click();
     await page.getByRole('button', { name: 'Automation', exact: true }).click();
     await page.getByRole('combobox', { name: 'Source task scope' }).selectOption('overdue');
     const response = await responsePromise;

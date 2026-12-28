@@ -1,3 +1,4 @@
+import { bearadiseProgrammeHeld } from '../_shared/bearadise-programme-scope.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
@@ -236,6 +237,22 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
       return true
     }
 
+    const festivalIds=items.filter(i=>i.source_name==='festival-programme').map(i=>i.id)
+    const heldGuideRows=new Map<string,string>()
+    if(festivalIds.length) {
+      const {data:festivalRows,error:festivalError}=await supabase.from('ingestion_staging')
+        .select('id,raw_data,normalized_data').in('id',festivalIds)
+      if(festivalError || (festivalRows??[]).length!==festivalIds.length)
+        return errorResponse('Unable to verify festival programme source membership',500,req)
+      for(const row of festivalRows??[]) {
+        const norm=(row.normalized_data??{}) as Record<string,unknown>
+        if(bearadiseProgrammeHeld(norm,(row.raw_data??{}) as Record<string,unknown>)) {
+          const meta=(norm.metadata??{}) as Record<string,unknown>
+          const membership=(meta.programme_membership??{}) as Record<string,unknown>
+          heldGuideRows.set(row.id,typeof membership.reason==='string'?membership.reason:'Multi-promoter guide requires exact promoter and IBFF edition evidence')
+        }
+      }
+    }
     for (const item of items) {
       const confidence = item.ai_confidence_score || 0
       const enriched = (item.enriched_data || {}) as Record<string, unknown>
@@ -284,6 +301,11 @@ Deno.serve(withErrorReporting('pipeline-review-gate', async (req) => {
       // LLM verdict path: pipeline-quality-enhance already judged this row
       // (relevance + quality + publish gate). Consume its verdict instead of
       // re-deriving from completeness — this IS the LLM relevance gate.
+      if(heldGuideRows.has(item.id)) {
+        const ok=await sendToReview(item,enriched,'festival_programme_membership',{reason:heldGuideRows.get(item.id)})
+        if(ok)sentToReview++;else failed++
+        continue
+      }
       const qualityStatus = enriched.quality_status as string | undefined
       const relevance = enriched.relevance_score as number | undefined
       if (qualityStatus === 'rejected') {

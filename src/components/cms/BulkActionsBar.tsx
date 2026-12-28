@@ -45,6 +45,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+const ManualVenuePairDialog = lazy(() =>
+  import('./ManualVenuePairDialog').then((m) => ({ default: m.ManualVenuePairDialog })),
+);
 const MergeEventsDialog = lazy(() =>
   import('@/components/admin/events/MergeEventsDialog').then((m) => ({
     default: m.MergeEventsDialog,
@@ -91,6 +94,7 @@ export function BulkActionsBar({
   const [progress, setProgress] = useState<string | null>(null);
   // The ids are kept from the moment of opening: the list clears its selection on reload.
   const [mergeIds, setMergeIds] = useState<string[] | null>(null);
+  const [venuePairIds, setVenuePairIds] = useState<[string, string] | null>(null);
   const bulkColumnEdit = useBulkColumnEdit();
 
   const updateState = useCallback(
@@ -245,6 +249,10 @@ export function BulkActionsBar({
     selections.length > 1 &&
     archivedView !== 'archived' &&
     selections.every((s) => s.contentType === 'events');
+  const canProposeVenuePair =
+    selections.length === 2 &&
+    archivedView === 'live' &&
+    selections.every((s) => s.contentType === 'venues' && s.tableName === 'venues');
   const nonDefaultLocales = SUPPORTED_LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
   return (
@@ -364,6 +372,17 @@ export function BulkActionsBar({
           Merge selected events
         </Button>
       )}
+      {canProposeVenuePair && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => setVenuePairIds([selections[0].id, selections[1].id])}
+        >
+          <Merge size={14} className="mr-1" />
+          Propose venue duplicate
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline" disabled={busy} className="normal-case font-semibold">
@@ -398,6 +417,11 @@ export function BulkActionsBar({
             </button>
           </AlertDescription>
         </Alert>
+      )}
+      {venuePairIds && (
+        <Suspense fallback={null}>
+          <ManualVenuePairDialog venueIds={venuePairIds} onClose={() => setVenuePairIds(null)} />
+        </Suspense>
       )}
       {mergeIds && (
         <Suspense fallback={null}>
