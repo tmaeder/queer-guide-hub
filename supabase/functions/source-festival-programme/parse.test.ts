@@ -144,3 +144,27 @@ Deno.test('pagination jumps ahead of homepage details already in the crawl queue
  enqueueProgrammeLinks(queue,[scan.website+'/programme?416aca02_page=2'],new Set())
  assertEquals(queue[0],scan.website+'/programme?416aca02_page=2')
 })
+
+Deno.test('The festival header on its homepage is not a programme item, a screening is',()=>{
+  const pink:FestivalScan={...scan,name:'PinkPanorama Filmfestival',edition_title:'PinkPanorama Filmfestival 2026',city:'Luzern',country:'CH',timezone:'Europe/Zurich',
+    website:'https://www.pinkpanorama.ch/',start_date:'2026-11-18',end_date:'2026-11-21'}
+  const header={title:'PinkPanorama',start:'2026-11-21',end:null,description:'vom 18. – 21. November 2026',url:'https://www.pinkpanorama.ch/',image:null,venueName:null,
+    street:null,city:null,country:null,region:null,postal:null,lat:null,lng:null,online:false}
+  for(const title of ['PinkPanorama','PinkPanorama 2026','PinkPanorama Film Festival','PinkPanorama Luzern'])assertEquals(programmeReject({...header,title},pink),'umbrella',title)
+  assertEquals(programmeReject({...header,url:'https://pinkpanorama.ch/?__qg_chunk=1'},pink),'umbrella')
+  // The title as it was imported in December 2026.
+  const line='PinkPanorama vom 18. – 21. November 25 Years of Queer Cinema PinkPanorama Filmfestival Luzern'
+  assertEquals(programmeReject({...header,title:line},pink),'umbrella')
+  assertEquals(evidenceEvents([{title:line,date_text:'18. – 21. November 2026'}],`${line} 18. – 21. November 2026`,pink.website,pink.timezone),[])
+  // Real items of the same edition.
+  for(const title of ['PinkPanorama-Party','Katzenball','PinkPanorama: Apolo','Kurzfilmprogramm 2'])assertEquals(programmeReject({...header,title},pink),null,title)
+  // A film with the festival's name has a time or its own page.
+  const pride={...pink,name:'Pride Film Festival',edition_title:'Pride Film Festival 2026'}
+  assertEquals(programmeReject({...header,title:'Pride',start:'2026-11-20T20:00:00+01:00'},pride),null)
+  assertEquals(programmeReject({...header,title:'Pride',url:'https://www.pinkpanorama.ch/project/pride/'},pride),null)
+})
+
+Deno.test('A German date range is not the date of one event',()=>{
+  for(const text of ['18. – 21. November 2026','vom 18. – 21. November 2026','18. bis 21. November 2026','18. bis zum 21. November 2026'])assertEquals(evidenceDate(text),null,text)
+  for(const text of ['21. November 2026','Samstag, 21. November 2026, 20.15 bis 22.00 Uhr'])assertEquals(evidenceDate(text),'2026-11-21',text)
+})
