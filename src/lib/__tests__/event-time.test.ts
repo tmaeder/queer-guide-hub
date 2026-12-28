@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { eventMeetDates, formatEventTime, formatEventDateTime } from '../event-time';
+import {
+  eventBoundMachineDate,
+  eventMeetDates,
+  formatEventTime,
+  formatEventDateTime,
+} from '../event-time';
 
 describe('event-time', () => {
   // ── formatEventTime ──
@@ -252,5 +257,65 @@ describe('event Meet calendar bounds', () => {
       start: '2027-08-06',
       end: '2027-08-08',
     });
+  });
+});
+
+describe('event precision belongs to each calendar bound', () => {
+  it('an explicit UTC-midnight instant has the previous Chicago calendar day and a real clock', () => {
+    const event = {
+      start_date: '2027-02-14T00:00:00Z',
+      end_date: null,
+      timezone: 'America/Chicago',
+      field_provenance: { start_date: { precision: 'minute' } },
+    };
+    expect(eventMeetDates(event)).toEqual({ start: '2027-02-13', end: '2027-02-13' });
+    expect(
+      formatEventTime(event.start_date, event.end_date, event.timezone, event.field_provenance),
+    ).toMatch(/6:00 PM/i);
+    expect(eventBoundMachineDate(event, 'start_date')).toBe(event.start_date);
+  });
+
+  it('keeps the timed start and date-only end on their distinct venue days', () => {
+    const event = {
+      start_date: '2027-02-14T02:00:00Z',
+      end_date: '2027-02-14T00:00:00Z',
+      timezone: 'America/Chicago',
+      field_provenance: { start_date: { precision: 'minute' }, end_date: { precision: 'day' } },
+    };
+    expect(eventMeetDates(event)).toEqual({ start: '2027-02-13', end: '2027-02-14' });
+    const time = formatEventTime(
+      event.start_date,
+      event.end_date,
+      event.timezone,
+      event.field_provenance,
+    );
+    expect(time).toMatch(/8:00 PM/i);
+    expect(time).not.toContain(' - ');
+    expect(eventBoundMachineDate(event, 'start_date')).toBe(event.start_date);
+    expect(eventBoundMachineDate(event, 'end_date')).toBe('2027-02-14');
+  });
+
+  it('keeps an explicitly timed end distinct from an unknown start time', () => {
+    const event = {
+      start_date: '2027-02-14T00:00:00Z',
+      end_date: '2027-02-15T02:00:00Z',
+      timezone: 'America/Chicago',
+      field_provenance: {
+        start_date: { precision: 'day', time_status: 'pending' },
+        end_date: { precision: 'minute' },
+      },
+    };
+    expect(eventMeetDates(event)).toEqual({ start: '2027-02-14', end: '2027-02-14' });
+    expect(eventBoundMachineDate(event, 'start_date')).toBe('2027-02-14');
+    expect(eventBoundMachineDate(event, 'end_date')).toBe(event.end_date);
+  });
+
+  it('preserves the earlier source pending-day/midnight-end machine contract', () => {
+    const event = {
+      start_date: '2027-07-24T00:00:00Z',
+      end_date: '2027-07-25T00:00:00Z',
+      field_provenance: { start_date: { precision: 'day', time_status: 'pending' } },
+    };
+    expect(eventBoundMachineDate(event, 'end_date')).toBe('2027-07-25');
   });
 });
