@@ -382,7 +382,7 @@ export function subcategoryAction(
  *  rating? The tag engine's department classifier misfires on single words ("Brief
  *  Life" -> underwear, "Muzzle Up" -> pup play), so a rating raise its department does
  *  not support goes to review instead of being applied. Mirrors the rule in
- *  99991798444459_marketplace_rating_floor_review.sql. */
+ *  99991798450242_marketplace_rating_floor_review.sql. */
 export function departmentSupportsRating(department: string | null | undefined, rating: string): boolean {
   if (department === 'bdsm_fetish' || department === 'intimacy') return true
   if (department === 'underwear' || department === 'swimwear') return rating === 'sfw' || rating === 'suggestive'
