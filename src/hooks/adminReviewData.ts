@@ -112,6 +112,7 @@ export function adminReviewOptions(
         p_per_page: pageSize,
       };
       const isWorklist = WORKLIST_SCOPES.includes(filters.scope);
+      const workspace = isWorklist && filters.group;
       const groupedRetryKey = ['admin-review-grouped-read-retry-at', userId] as const;
       const useGrouped = isWorklist && Date.now() >= groupedRetryAt(qc, groupedRetryKey);
       const read = (readSignal: AbortSignal) =>
@@ -125,7 +126,28 @@ export function adminReviewOptions(
             args,
           )
           .abortSignal(readSignal);
-      let response = useGrouped ? await readGroupedReview(read, signal, 5_500) : await read(signal);
+      let response = workspace
+        ? await untypedSupabase
+            .rpc('review_workspace', {
+              ...args,
+              p_group: filters.group,
+              p_content: filters.content || null,
+              p_issue: filters.issue || null,
+            })
+            .abortSignal(signal)
+        : useGrouped
+          ? await readGroupedReview(read, signal, 5_500)
+          : await read(signal);
+      if (workspace && response?.error) {
+        if (
+          workspace !== 'record' ||
+          filters.content ||
+          filters.issue ||
+          !['PGRST202', '57014'].includes(response.error.code)
+        )
+          throw Object.assign(new Error(response.error.message), { code: response.error.code });
+        response = await read(signal);
+      }
       if (!response || (useGrouped && ['PGRST202', '57014'].includes(response.error?.code ?? ''))) {
         const retryAt = Date.now() + groupedRetryDurationMs;
         // A timeout only defers grouping after a reload. The current page can
