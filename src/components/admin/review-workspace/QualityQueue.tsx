@@ -233,52 +233,65 @@ export function ReviewQualityStatus({ item }: { item: ReviewItem }) {
   return (
     <section
       aria-label="Record status"
-      className="max-h-40 shrink-0 overflow-y-auto border-b border-border px-4 py-2 text-xs md:px-6"
+      className="max-h-40 shrink-0 overflow-y-auto border-b border-border px-4 text-xs md:px-6"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <strong>
-          Quality · {state} {row?.output && row.output.quality_score + '/100'}
-        </strong>
-        <span
-          className="rounded-badge px-2 py-1"
-          style={{
-            backgroundColor: getStatusTint(status.data ?? undefined),
-            color: status.data ? getStatusColor(status.data) : undefined,
-          }}
-        >
-          Content · {status.data ?? (status.isLoading ? 'Loading…' : 'Unavailable')}
-        </span>
-        {fields && (
-          <button
-            type="button"
-            className="ml-auto underline underline-offset-2"
-            onClick={() => openEditor(qualityEditor(table), id)}
+      <details>
+        <summary className="cursor-pointer py-2 font-medium text-muted-foreground hover:text-foreground">
+          Record details
+          {status.data && <span> · {status.data}</span>}
+          {issues.length > 0 && (
+            <span className="font-semibold text-foreground">
+              {' '}
+              · {issues.length} quality {issues.length === 1 ? 'issue' : 'issues'}
+            </span>
+          )}
+          {quality.isError && ' · Quality unavailable'}
+        </summary>
+        <div className="flex flex-wrap items-center gap-2 pb-2">
+          <strong>
+            Quality · {state} {row?.output && row.output.quality_score + '/100'}
+          </strong>
+          <span
+            className="rounded-badge px-2 py-1"
+            style={{
+              backgroundColor: getStatusTint(status.data ?? undefined),
+              color: status.data ? getStatusColor(status.data) : undefined,
+            }}
           >
-            Open saved record
-          </button>
+            Content · {status.data ?? (status.isLoading ? 'Loading…' : 'Unavailable')}
+          </span>
+          {fields && (
+            <button
+              type="button"
+              className="ml-auto underline underline-offset-2"
+              onClick={() => openEditor(qualityEditor(table), id)}
+            >
+              Open saved record
+            </button>
+          )}
+        </div>
+        {issues.length > 0 && <p className="mt-1 break-words">{issues[0].message}</p>}
+        {(issues.length > 1 || suggestions.length > 0) && (
+          <details className="mt-1">
+            <summary className="cursor-pointer">
+              {issues.length} issues · {suggestions.length} suggestions
+            </summary>
+            <ul className="list-disc space-y-1 pl-4">
+              {issues.slice(1).map((issue, i) => (
+                <li key={i}>
+                  {issue.field} · {issue.message}
+                </li>
+              ))}
+              {suggestions.map((s, i) => (
+                <li key={i}>
+                  {s.field} · {s.why || 'Review suggested change'}
+                  {typeof s.value === 'string' && <p className="break-words">{s.value}</p>}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
-      </div>
-      {issues.length > 0 && <p className="mt-1 break-words">{issues[0].message}</p>}
-      {(issues.length > 1 || suggestions.length > 0) && (
-        <details className="mt-1">
-          <summary className="cursor-pointer">
-            {issues.length} issues · {suggestions.length} suggestions
-          </summary>
-          <ul className="list-disc space-y-1 pl-4">
-            {issues.slice(1).map((issue, i) => (
-              <li key={i}>
-                {issue.field} · {issue.message}
-              </li>
-            ))}
-            {suggestions.map((s, i) => (
-              <li key={i}>
-                {s.field} · {s.why || 'Review suggested change'}
-                {typeof s.value === 'string' && <p className="break-words">{s.value}</p>}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      </details>
     </section>
   );
 }

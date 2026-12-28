@@ -96,11 +96,12 @@ describe('admin landing review workspace', () => {
         <AdminDashboard />
       </MemoryRouter>,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'More review tools' }));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh review queue' }));
     expect(state.queueRefetch).toHaveBeenCalled();
     expect(state.machineRefetch).not.toHaveBeenCalled();
   });
-  it('opens on the cases that need a person, with machine activity one click away', () => {
+  it('opens on the cases that need a person, with secondary tools tucked away', () => {
     render(
       <MemoryRouter>
         <AdminDashboard />
@@ -109,8 +110,9 @@ describe('admin landing review workspace', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Review queue', level: 1 })).toBeInTheDocument();
     expect(state.filters).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'human' }));
-    expect(screen.getByRole('button', { name: 'Needs review (6)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Automation' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Automation' })).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
     // Raw scopes, research segments and grouping are off the main bar.
     expect(screen.queryByRole('combobox', { name: 'Source task scope' })).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Group by' })).toHaveValue('record');
@@ -118,12 +120,15 @@ describe('admin landing review workspace', () => {
     expect(screen.getByRole('textbox', { name: 'Search review queue' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Review type' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Review status' })).toHaveValue('human');
+    fireEvent.click(screen.getByRole('button', { name: 'Show cases' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More review tools' }));
+    expect(screen.getByRole('button', { name: 'Quality' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Automation' }));
     expect(
       screen.getByRole('heading', { name: '3,025 machine actions in 24 hours' }),
     ).toBeVisible();
   });
-  it('keeps raw source rows reachable from the Automation tab', () => {
+  it('keeps raw source rows reachable from the Automation view', () => {
     render(
       <MemoryRouter initialEntries={['/admin?view=automation']}>
         <AdminDashboard />
