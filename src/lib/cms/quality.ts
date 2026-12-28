@@ -55,6 +55,34 @@ export async function loadQuality(table: string, id: string) {
   return response.data as unknown as SavedQuality;
 }
 
+export const qualityPausedMessage =
+  'Automatic quality checks are paused. The saved record remains pending; refresh later for its result.';
+
+async function checkUnavailable(error: unknown): Promise<string> {
+  // FunctionsHttpError contains the response. Only display known service signals,
+  // never raw provider errors, HTML, or administrative details.
+  const context =
+    typeof error === 'object' && error !== null && 'context' in error ? error.context : null;
+  if (context instanceof Response) {
+    try {
+      const payload = await context.clone().json();
+      if (context.status === 503 && payload?.error === 'Quality checks paused.') {
+        return qualityPausedMessage;
+      }
+      if (
+        context.status === 409 &&
+        (payload?.error === 'Save and refresh Quality first.' ||
+          payload?.error === 'Review changed. Refresh Quality.')
+      ) {
+        return 'Saved quality version changed. Refresh to check the current record.';
+      }
+    } catch {
+      // A malformed or unknown response is not evidence of an operator pause.
+    }
+  }
+  return 'Check unavailable. Refresh or retry.';
+}
+
 export async function runQuality(row: SavedQuality) {
   if (row.output) return { output: row.output, cached: true };
   const { data, error } = await supabase.functions.invoke('cms-ai', {
@@ -65,7 +93,7 @@ export async function runQuality(row: SavedQuality) {
       version: row.version,
     },
   });
-  if (error || !data?.ok) throw new Error('Check unavailable. Refresh or retry.');
+  if (error || !data?.ok) throw new Error(await checkUnavailable(error));
   return data;
 }
 
