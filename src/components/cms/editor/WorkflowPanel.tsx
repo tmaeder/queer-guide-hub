@@ -111,7 +111,7 @@ export function WorkflowPanel({
     transition,
     isTransitioning,
     error: workflowError,
-  } = useCMSWorkflow(resolved ? currentState : undefined);
+  } = useCMSWorkflow(resolved ? currentState : undefined, config?.tableName);
   const availableTransitions = allTransitions.filter((t) => transitionAllowed(model, t.from, t.to));
 
   const [commentTarget, setCommentTarget] = useState<WorkflowTransition | null>(null);
@@ -213,7 +213,7 @@ export function WorkflowPanel({
           ? 'Status unavailable'
           : resolution.kind === 'unknown'
             ? 'No publication record'
-            : (publicationLabel[currentState] ?? getStateLabel(currentState));
+            : (resolution.label ?? publicationLabel[currentState] ?? getStateLabel(currentState));
 
   return (
     <div className="flex flex-col gap-4">
@@ -257,7 +257,9 @@ export function WorkflowPanel({
       )}
       {resolved && isRecordModel && resolved.state !== 'archived' && (
         <p className="text-xs text-muted-foreground">
-          Live as soon as it is saved. Use Archive to take it off the site.
+          {config?.tableName === 'events'
+            ? 'Public controls visibility; Archive withdraws the catalogue record without cancelling the event.'
+            : 'Live as soon as it is saved. Use Archive to take it off the site.'}
         </p>
       )}
 

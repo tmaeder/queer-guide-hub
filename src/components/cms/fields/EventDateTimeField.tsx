@@ -150,7 +150,7 @@ export function EventDateTimeField({
                 type="button"
                 disabled={disabled}
                 onClick={() => write(iso, 'minute')}
-                className="block rounded-element border border-input px-3 py-2 text-sm"
+                className="block rounded-element border border-input px-4 py-2 text-sm"
               >
                 {iso.slice(0, 16).replace('T', ' ')} UTC
               </button>
