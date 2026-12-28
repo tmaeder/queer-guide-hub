@@ -274,7 +274,7 @@ export const marketplaceContentType: ContentTypeConfig = {
   color: 'hsl(var(--foreground))',
   fields: marketplaceFields,
   defaults: {
-    status: 'active',
+    status: 'inactive',
     featured: false,
     in_stock: true,
     shipping_available: false,
