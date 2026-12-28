@@ -238,7 +238,7 @@ describe('useMarketplacePriceHistory', () => {
     const { result, rerender } = renderHook(
       ({ id, currency }: { id: string; currency: string | null }) =>
         useMarketplacePriceHistory(id, currency),
-      { initialProps: { id: 'l1', currency: 'CHF' } },
+      { initialProps: { id: 'l1', currency: 'CHF' } as { id: string; currency: string | null } },
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data).toHaveLength(1);
