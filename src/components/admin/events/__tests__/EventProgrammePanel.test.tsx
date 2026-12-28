@@ -242,6 +242,42 @@ describe('EventProgrammePanel', () => {
     expect(row!.textContent).not.toContain('·');
   });
 
+  it('uses date-only precision for linked children and preserves explicit midnight clocks', async () => {
+    rpc.mockImplementation((fn: string) =>
+      fn === 'event_programme'
+        ? Promise.resolve({
+            data: {
+              umbrella: UMBRELLA,
+              children: [
+                {
+                  ...CHILD,
+                  title: 'Basel Pride Walk',
+                  date_precision: 'day',
+                  venue_name: null,
+                  start_date: '2027-06-26T00:00:00Z',
+                },
+                {
+                  ...CHILD,
+                  id: 'real-midnight',
+                  slug: 'real-midnight',
+                  title: 'Real midnight',
+                  date_precision: 'datetime',
+                  venue_name: null,
+                  start_date: '2027-06-26T00:00:00',
+                },
+              ],
+            },
+            error: null,
+          })
+        : Promise.resolve({ data: [], error: null }),
+    );
+    mountPanel('umbrella-1');
+    const dateOnly = (await screen.findByText('Basel Pride Walk')).closest('li');
+    expect(dateOnly).toHaveTextContent(/26/);
+    expect(dateOnly!.textContent).not.toContain('·');
+    expect(screen.getByText('Real midnight').closest('li')!.textContent).toContain('·');
+  });
+
   it('does print a time when there is a real one', async () => {
     // Positive control for the test above: without this, "no separator" also passes
     // on a whenLabel that never renders a time at all.

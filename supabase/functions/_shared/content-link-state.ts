@@ -13,6 +13,20 @@ export function mayRemoveContentLink(status: string, httpStatus: number | null, 
   return status === 'BROKEN' && (httpStatus === 404 || httpStatus === 410) && checkCount >= 4
 }
 
+/**
+ * A field the source table requires. news_articles.url is NOT NULL, so the
+ * removal RPC can only fail on it, and the same link then came back on every
+ * recheck. A dead link there stays recorded as BROKEN for an admin instead.
+ */
+export function isRequiredContentLink(contentType: string | null | undefined, fieldName: string | null | undefined): boolean {
+  return contentType === 'news_articles' && fieldName === 'url'
+}
+
+/** One bad link must not fail the run; a run in which nothing worked must. */
+export function linkCheckRunSucceeded(checked: number, errors: number): boolean {
+  return errors === 0 || checked > 0
+}
+
 /** Transient attempts set retry backoff, but cannot advance a dead-link sequence. */
 export function nextContentLinkCheckCount(
   previousStatus: string,

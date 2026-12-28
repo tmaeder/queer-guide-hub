@@ -201,33 +201,60 @@ describe('useMarketplaceFacets', () => {
 });
 
 describe('useMarketplacePriceHistory', () => {
-  it('returns price points filtered to numeric price_usd', async () => {
+  it('queries native price in current currency and excludes foreign or unknown observations', async () => {
     withResults({
       data: [
-        { observed_at: '2026-04-01', price_usd: 19.99 },
-        { observed_at: '2026-04-08', price_usd: 22.5 },
-        { observed_at: '2026-04-15', price_usd: null },
+        { observed_at: '2026-10-23', price: 91.8, currency: 'USD', price_usd: 91.8 },
+        { observed_at: '2026-11-18', price: 40.9, currency: 'CHF', price_usd: 48.65 },
+        { observed_at: '2026-12-01', price: null, currency: 'CHF' },
+        { observed_at: '2026-12-02', price: 80, currency: null },
       ],
       error: null,
     });
 
-    const { result } = renderHook(() => useMarketplacePriceHistory('l1', 30));
+    const { result } = renderHook(() => useMarketplacePriceHistory('l1', 'CHF', 30));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.data).toEqual([
-      { observed_at: '2026-04-01', price_usd: 19.99 },
-      { observed_at: '2026-04-08', price_usd: 22.5 },
+      { observed_at: '2026-11-18', price: 40.9, currency: 'CHF', price_usd: 48.65 },
     ]);
-
+    expect(result.current.currency).toBe('CHF');
     const call = state.calls[0];
     expect(call.table).toBe('marketplace_price_history');
-    const eq = call.chain.find((s) => s.method === 'eq');
-    expect(eq?.args).toEqual(['listing_id', 'l1']);
+    expect(call.chain.find((s) => s.method === 'select')?.args).toEqual([
+      'observed_at, price, currency',
+    ]);
+    expect(call.chain.filter((s) => s.method === 'eq').map((s) => s.args)).toEqual([
+      ['listing_id', 'l1'],
+      ['currency', 'CHF'],
+    ]);
+  });
+
+  it('does not request unknown currency or retain previous currency/listing results', async () => {
+    withResults({
+      data: [{ observed_at: '2026-11-18', price: 40.9, currency: 'CHF' }],
+      error: null,
+    });
+    const { result, rerender } = renderHook(
+      ({ id, currency }: { id: string; currency: string | null }) =>
+        useMarketplacePriceHistory(id, currency),
+      { initialProps: { id: 'l1', currency: 'CHF' } as { id: string; currency: string | null } },
+    );
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.data).toHaveLength(1);
+    rerender({ id: 'l2', currency: 'CHF' });
+    expect(result.current.data).toEqual([]);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    rerender({ id: 'l2', currency: null });
+    expect(result.current.currency).toBeNull();
+    expect(result.current.data).toEqual([]);
+    expect(state.calls).toHaveLength(2);
+    await waitFor(() => expect(result.current.loading).toBe(false));
   });
 
   it('returns [] on error', async () => {
     withResults({ data: null, error: { message: 'fail' } });
-    const { result } = renderHook(() => useMarketplacePriceHistory('l1'));
+    const { result } = renderHook(() => useMarketplacePriceHistory('l1', 'USD'));
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data).toEqual([]);
   });

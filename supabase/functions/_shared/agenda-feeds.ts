@@ -152,6 +152,12 @@ export interface AgendaEvent {
   dateStatus?: 'projected'
   /** The date as printed on the page, verified against its text. */
   dateEvidence?: string
+  /** Exact detail source when the evidence does not come from the listing. */
+  dateEvidenceUrl?: string
+  /** Publisher's exact structured occurrence values, not inferred dates. */
+  sourceOccurrence?: Record<string, unknown>
+  /** Source-declared event-specific organiser information URL. */
+  sourceWebsite?: string
   id: string
   title: string
   /** ISO with offset, or YYYY-MM-DD for all-day / date-only. */
@@ -877,6 +883,9 @@ export function llmRowsToAgenda(
   nowMs = Date.now(),
   pageText = '',
 ): { events: AgendaEvent[]; dropped: number } {
+  // This source has exact per-occurrence machine data. A failed detail fetch
+  // must never silently fall back to model-generated dates.
+  if (feed.slug === 'visit-brussels-lgbtqia') return { events: [], dropped: rows.length }
   const out: AgendaEvent[] = []
   let dropped = 0
   const tz = feed.config.timezone
@@ -947,7 +956,7 @@ export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedIt
     dates: { start: e.start, end: e.end },
     venue_name: e.venueName,
     // The directory URL stays in urls and metadata as evidence, not as the organiser website.
-    website: sourceNameFor(feed) === PINKUK_SOURCE ? '' : e.url,
+    website: sourceNameFor(feed) === PINKUK_SOURCE ? '' : e.sourceWebsite ?? e.url,
     // Explicit unknown suppresses legacy commit fallback from urls[0].
     // PinkUK directory/organizer info links are not booking links.
     ticket_url: sourceNameFor(feed) === PINKUK_SOURCE ? '' : e.ticketUrl,
@@ -975,7 +984,8 @@ export function normalizeAgendaEvent(e: AgendaEvent, feed: AgendaFeed): StagedIt
       categories: e.categories ?? [],
       ...(e.pinkukPreview ? { pinkuk_preview: e.pinkukPreview } : {}),
       ...(e.dateStatus ? { date_status: e.dateStatus } : {}),
-      ...(e.dateEvidence ? { date_evidence: { quote: e.dateEvidence, url: feed.url } } : {}),
+      ...(e.dateEvidence ? { date_evidence: { quote: e.dateEvidence, url: e.dateEvidenceUrl ?? feed.url } } : {}),
+      ...(e.sourceOccurrence ? { source_occurrence: e.sourceOccurrence } : {}),
       ...(e.venueRef ? { source_venue_id: e.venueRef } : {}),
     },
   }

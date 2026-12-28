@@ -48,6 +48,7 @@ interface ProgrammeChild {
   title: string;
   start_date: string;
   venue_name: string | null;
+  date_precision?: 'day' | 'datetime' | null;
   programme_role?: ProgrammeRole | null;
   programme_official?: boolean | null;
 }
@@ -68,14 +69,18 @@ interface ProgrammeResponse {
   children: ProgrammeChild[];
 }
 
-function whenLabel(iso: string): string {
+function whenLabel(iso: string, precision?: ProgrammeChild['date_precision']): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const day = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  // Midnight is what an all-day import looks like after normalisation, not a real
-  // start time — printing "00:00" would invent a precision the row has not got.
+  const day = d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(precision === 'day' ? { timeZone: 'UTC' } : {}),
+  });
+  // Linked children carry RPC precision; candidate payloads preserve the old fallback.
   const time =
-    d.getHours() === 0 && d.getMinutes() === 0
+    precision === 'day' || (!precision && d.getHours() === 0 && d.getMinutes() === 0)
       ? ''
       : ` · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
   return `${day}${time}`;
@@ -195,7 +200,7 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
                 <div className="min-w-0">
                   <p className="truncate font-bold">{c.title}</p>
                   <p className="text-muted-foreground text-13">
-                    {whenLabel(c.start_date)}
+                    {whenLabel(c.start_date, c.date_precision)}
                     {c.venue_name ? ` · ${c.venue_name}` : ''}
                   </p>
                 </div>
