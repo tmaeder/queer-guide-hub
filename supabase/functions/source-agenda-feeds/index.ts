@@ -54,6 +54,7 @@ import {
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.50.5'
 import { flagSeriesAnomalies } from '../_shared/series-anomaly.ts'
 import { knownSourceAnomaly } from './known-source-anomalies.ts'
+import { BRUSSELS_FEED, scanBrussels } from '../_shared/visit-brussels.ts'
 
 const UA = 'Mozilla/5.0 (compatible; QueerGuideBot/1.0; +https://queer.guide)'
 const BROWSER_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
@@ -79,6 +80,8 @@ interface FeedResult {
   llm_chunks?: number
   /** jsonld_links: detail pages left unread (time budget or max_pages). */
   truncated?: boolean
+  /** Visit Brussels cycle total, only written when the complete scan succeeds. */
+  brussels_total?: number
   error?: string
 }
 
@@ -89,6 +92,45 @@ async function getText(url: string, accept = 'text/html', browserUa = false): Pr
   })
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
   return await res.text()
+}
+
+/** Read only this exact publisher's raw HTML with a hard byte/time cap.
+ * A bot wall or missing structured binding is a source error, not permission
+ * to invoke the LLM or a new paid scraping provider.
+ */
+async function getBrusselsHtml(url: string): Promise<string> {
+  const parsed = new URL(url)
+  if (parsed.origin !== 'https://www.visit.brussels' ||
+      !/^\/en\/visitors\/(?:what-to-do\/lgbtqia\/the-events|agenda\/event-detail\.[\p{L}\p{N}_-]{1,240}\.\d{1,20})$/u.test(decodeURIComponent(parsed.pathname)) ||
+      parsed.search || parsed.hash || parsed.username || parsed.password) throw new Error('invalid Visit Brussels source URL')
+  const res = await fetch(url, {
+    headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(12_000),
+  })
+  const cap = 6 * 1024 * 1024
+  if (!res.ok || !res.body || !res.headers.get('content-type')?.includes('text/html') ||
+      Number(res.headers.get('content-length') ?? 0) > cap) {
+    await res.body?.cancel()
+    throw new Error(`Visit Brussels raw HTML unavailable (HTTP ${res.status})`)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let html = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > cap) throw new Error('Visit Brussels HTML exceeds body limit')
+      html += decoder.decode(value, { stream: true })
+    }
+    return html + decoder.decode()
+  } finally {
+    await reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
 }
 
 async function getJson(url: string): Promise<unknown> {
@@ -484,12 +526,25 @@ async function runFeed(
       break
     }
     case 'llm_page': {
-      const r = await fetchLlmPage(supabase, feed, opts.force)
-      events = r.events
-      result.dropped = r.dropped
-      result.llm_chunks = r.chunks
-      result.hash = r.hash
-      if (r.unchanged) result.status = 'unchanged'
+      if (feed.slug === BRUSSELS_FEED) {
+        const listing = await getBrusselsHtml(feed.url)
+        const r = await scanBrussels(
+          listing, getBrusselsHtml, opts.force ? null : feed.last_content_hash,
+          Date.now(), Math.min(Date.now() + 35_000, opts.deadline - 30_000),
+        )
+        events = r.events
+        result.dropped = r.dropped
+        result.hash = r.hash
+        result.brussels_total = r.total
+        if (r.partial) { result.status = 'partial'; result.truncated = true }
+      } else {
+        const r = await fetchLlmPage(supabase, feed, opts.force)
+        events = r.events
+        result.dropped = r.dropped
+        result.llm_chunks = r.chunks
+        result.hash = r.hash
+        if (r.unchanged) result.status = 'unchanged'
+      }
       break
     }
     default: throw new Error(`unknown adapter ${feed.adapter}`)
@@ -700,13 +755,20 @@ Deno.serve(withErrorReporting('source-agenda-feeds', async (req) => {
           last_status: r.status,
           last_error: r.error ?? null,
         }
-        if (r.status !== 'error') {
+        if (feed.slug === BRUSSELS_FEED) {
+          // A partial slice is not the whole calendar. Only a complete cycle
+          // with all detail pages verified updates the source's success/count.
+          if (r.status === 'ok') {
+            patch.last_event_count = r.brussels_total ?? r.events_found
+            patch.last_success_at = new Date().toISOString()
+          }
+        } else if (r.status !== 'error') {
           patch.last_event_count = r.events_found
           patch.last_success_at = new Date().toISOString()
         }
         // An extraction that found nothing is not trusted as "this page has
         // been read": no hash, so the next run asks again.
-        if (r.hash && r.status !== 'error' && r.events_found > 0) patch.last_content_hash = r.hash
+        if (r.hash && r.status !== 'error' && (r.events_found > 0 || feed.slug === BRUSSELS_FEED)) patch.last_content_hash = r.hash
         await supabase.from('event_agenda_feeds').update(patch).eq('slug', feed.slug)
       }
     }
