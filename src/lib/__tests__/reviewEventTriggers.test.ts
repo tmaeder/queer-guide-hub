@@ -86,7 +86,7 @@ it('skips empty taxonomy arrays and rechecks populated arrays on unrelated updat
       create function normalize_age_restriction(text) returns text language sql as 'select null::text';
       insert into events values (3,' PARTY ','{group,unknown}','{ramp,unknown}','After 8pm',null);
     `);
-    await db.exec(read('99991798453210_skip_empty_event_taxonomy'));
+    await db.exec(read('99991798458821_skip_empty_event_taxonomy'));
     await db.exec(`
       create trigger taxonomy before insert or update on events for each row execute function normalize_event_taxonomy();
       insert into events values (1,'invalid',null,null,null,null),(2,' PARTY ','{}','{}',null,null);
