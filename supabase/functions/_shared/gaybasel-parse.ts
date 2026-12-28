@@ -64,6 +64,12 @@ export interface GbEvent {
   country: string | null
 }
 
+/** An agenda detail URL attests the event source; it does not establish
+ * that a reader can buy a ticket for that occurrence. */
+export function gaybaselEventSourceLinks(event: Pick<GbEvent, 'url'>) {
+  return { website: event.url, urls: [event.url] }
+}
+
 /** Present on every real detail view and absent from the soft-404 shell. */
 const DETAIL_MARKER = 'Zurück zur Übersicht'
 

@@ -1,6 +1,6 @@
 import { assertEquals } from 'https://deno.land/std@0.168.0/testing/asserts.ts'
 import {
-  idFromUrl, isRealDetailPage, parseEvent, parseLocation, plausibleCoord,
+  idFromUrl, isRealDetailPage, parseEvent, parseLocation, plausibleCoord, gaybaselEventSourceLinks,
   slugFromUrl, splitLocality, stripTags, urlsFromAgenda, urlsFromSitemap,
 } from './gaybasel-parse.ts'
 
@@ -244,4 +244,10 @@ Deno.test('urlsFromAgenda keeps event tiles, drops banners, and follows loadmore
   assertEquals(events, ['https://www.gaybasel.org/events/13359/pink-friday-51', 'https://www.gaybasel.org/events/13103/merry-gayties'])
   assertEquals(next, 'https://www.gaybasel.org/events/all.json?start=2026-12-25&end=2028-12-25&location=0&limit=100&offset=100')
   assertEquals(urlsFromAgenda({ elements: [] }).next, null)
+})
+
+Deno.test('GayBasel event detail is retained as source information, not a checkout claim', () => {
+  const url = 'https://www.gaybasel.org/events/13311/zischbar'
+  const parsed = parseEvent(eventPage(ZISCHBAR_LD), url)!
+  assertEquals(gaybaselEventSourceLinks(parsed), { website: url, urls: [url] })
 })
