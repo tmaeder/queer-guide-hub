@@ -690,6 +690,14 @@ export function ReviewTaskDetail({
               tagId={item.entity_id}
               selected={sourceIds}
               onChange={setSourceIds}
+              recordedStatus={
+                typeof meta.evidence === 'object' &&
+                meta.evidence !== null &&
+                'status' in meta.evidence &&
+                typeof meta.evidence.status === 'string'
+                  ? meta.evidence.status
+                  : undefined
+              }
             />
           )}
           {workflow === 'tag-editorial' && issue === 'article_localisation_unreviewed' && (
