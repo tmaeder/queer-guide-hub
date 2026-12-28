@@ -29,6 +29,8 @@ import { existsSync, readFileSync } from 'node:fs';
 const REDIRECTS = 'public/_redirects';
 const ROUTES = 'public/_routes.json';
 const NOT_FOUND_PAGE = 'public/404.html';
+const ASSET_NOT_FOUND_PAGE = 'public/assets/404.html';
+const HEADERS = 'public/_headers';
 const INDEX_HTML = 'index.html';
 
 // Marker for the inline blank-page guard in index.html. It is the LAST line of
@@ -74,6 +76,19 @@ if (existsSync(NOT_FOUND_PAGE)) {
       `disables the built-in SPA fallback and 404s every deep route. Delete it, ` +
       `or replace it with an equivalent fallback and update this check.`,
   );
+}
+
+// Pages supports nearest-directory 404 pages. This one only changes
+// missing /assets/*, not the root SPA fallback. Avoid immutable caching on
+// the broad compiled-asset path; status-blind custom headers also apply to
+// missing requests.
+if (!existsSync(ASSET_NOT_FOUND_PAGE)) {
+  errors.push(ASSET_NOT_FOUND_PAGE + ' is required for missing hashed asset requests.');
+}
+const headers = readFileSync(HEADERS, 'utf8');
+const assetHeaderBlock = headers.match(/^\/assets\/\*\s*\n((?: +[^\n]+\n)*)/m)?.[1] ?? '';
+if (/Cache-Control:[^\n]*immutable/i.test(assetHeaderBlock)) {
+  errors.push('Do not cache missing compiled assets under an immutable /assets/* rule.');
 }
 
 const lines = readFileSync(REDIRECTS, 'utf8').split('\n');
@@ -289,7 +304,7 @@ if (!existsSync(ROUTES)) {
       if (typeof rule === 'string' && /^\/assets\//.test(rule)) {
         warnings.push(
           `${ROUTES} — exclude "${rule}" stops functions/_middleware.ts seeing /assets/ ` +
-            `responses, so a missing hashed chunk answers 200 text/html again.`,
+            `responses; the nested asset 404 file is the static fallback guard.`,
         );
       }
     }
