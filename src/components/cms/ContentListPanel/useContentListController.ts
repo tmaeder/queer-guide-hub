@@ -137,7 +137,8 @@ export function useContentListController({
    * sticky archived-only list that survives a reload is indistinguishable from
    * a list that has lost its contents.
    */
-  const [archivedView, setArchivedView] = useState<ArchivedView>('live');
+  const defaultArchivedView = contentTypeId === 'events' ? 'all' : 'live';
+  const [archivedView, setArchivedView] = useState<ArchivedView>(defaultArchivedView);
   /** Same reasoning as `archivedView`: a momentary task, never persisted. */
   const [mergedView, setMergedView] = useState<MergedView>('unmerged');
 
@@ -620,6 +621,7 @@ export function useContentListController({
     setDateField,
     selected,
     setSelected,
+    defaultArchivedView,
     archivedView,
     setArchivedView,
     mergedView,
