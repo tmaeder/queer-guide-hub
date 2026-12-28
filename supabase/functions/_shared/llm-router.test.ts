@@ -11,6 +11,7 @@
  */
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import { tryNvidia } from './llm-router.ts'
+import { llmChatCompletion, NvidiaUnavailable } from './llm-client.ts'
 import { NVIDIA_MODEL_DEFAULT } from './nvidia-model-map.ts'
 
 const ENV_KEYS = [
@@ -530,5 +531,20 @@ Deno.test('a missing rate RPC routes to the fallback instead of ignoring the lim
     const out = await tryNvidia(REQ, { callerFn: 'x' })
     assertEquals(out.served === false && out.reason, 'rate_rpc_unavailable')
     assertEquals(rec.chat, null, 'must not call the provider unmetered')
+  })
+})
+
+Deno.test('Quality refuses fallback on NVIDIA billing and rate limits', async () => {
+  await withEnv(CONFIGURED, async () => {
+    for (const status of [402, 429]) {
+      stub(() => new Response('limit', { status }))
+      try {
+        await llmChatCompletion({ ...REQ, callerFn: 'cms-ai', nvidiaOnly: true })
+        throw new Error('Unexpected fallback')
+      } catch (error) {
+        assertEquals(error instanceof NvidiaUnavailable && error.reason,
+          status === 402 ? 'exhausted' : 'rate_limited')
+      }
+    }
   })
 })
