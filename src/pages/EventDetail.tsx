@@ -680,7 +680,11 @@ export default function EventDetail() {
                 current={{
                   title: event.title,
                   start_date: event.start_date,
+                  end_date: event.end_date,
                   timezone: event.timezone,
+                  date_status: event.date_status,
+                  start_date_precision: hasPendingEventTime(event) ? 'day' : undefined,
+                  start_time_status: hasPendingEventTime(event) ? 'pending' : undefined,
                 }}
               />
             </ErrorBoundary>

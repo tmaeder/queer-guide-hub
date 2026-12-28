@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { eventDateLine, orderRelatedEvents } from '@/lib/eventDateLine';
+import { eventDateLine, eventDayKey, orderRelatedEvents } from '@/lib/eventDateLine';
 
-const t = (_k: string, f: string) => f;
+const t = (_k: string, f: string, options?: { month: string }) =>
+  options ? f.replace('{{month}}', options.month) : f;
 const NOW = Date.now();
 const iso = (ms: number) => new Date(ms).toISOString();
 
@@ -36,6 +37,50 @@ describe('eventDateLine', () => {
       eventDateLine({ id: 'c', start_date: iso(NOW + 864e5), status: 'cancelled' }, 'en-GB', t),
     ).toMatch(/· Cancelled$/);
   });
+  it('keeps date-only Bears at the Woods days independent of western venue timezone', () => {
+    const row = {
+      id: 'bears-2',
+      start_date: '2027-07-30T00:00:00Z',
+      end_date: '2027-08-01T00:00:00Z',
+      timezone: 'America/New_York',
+      date_status: 'confirmed',
+    };
+    expect(eventDateLine(row, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe(
+      'Fri, 30 Jul 2027',
+    );
+    expect(eventDayKey(row)).toBe('2027-07-30');
+    expect(
+      eventDayKey({ ...row, start_date: '2027-09-10T00:00:00Z', end_date: '2027-09-12T00:00:00Z' }),
+    ).toBe('2027-09-10');
+  });
+  it('keeps a real timed midnight-UTC event on the previous venue-local date', () => {
+    const row = {
+      id: 'timed',
+      start_date: '2027-01-01T00:00:00Z',
+      end_date: '2027-01-01T02:00:00Z',
+      timezone: 'America/New_York',
+    };
+    expect(eventDayKey(row)).toBe('2026-12-31');
+    expect(eventDateLine(row, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe('Thu 31 Dec');
+  });
+  it('keeps explicit pending day precision without exposing an invented day for projected events', () => {
+    const row = {
+      id: 'pending',
+      start_date: '2027-07-30T01:00:00Z',
+      timezone: 'America/New_York',
+      start_date_precision: 'day',
+      start_time_status: 'pending',
+    };
+    expect(eventDayKey(row)).toBe('2027-07-30');
+    expect(eventDateLine(row, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe(
+      'Fri, 30 Jul 2027',
+    );
+    const projected = { ...row, date_status: 'projected' };
+    expect(eventDayKey(projected)).toBeNull();
+    expect(eventDateLine(projected, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe(
+      'Expected July 2027',
+    );
+  });
   it('returns null without a usable start date', () => {
     expect(eventDateLine(undefined, 'en', t)).toBeNull();
     expect(eventDateLine({ id: 'd', start_date: 'nope' }, 'en', t)).toBeNull();
@@ -68,6 +113,46 @@ describe('orderRelatedEvents', () => {
       'other',
       'past',
     ]);
+  });
+
+  it('does not drop a different date-only occurrence as a timezone-shifted duplicate', () => {
+    const current = {
+      title: 'Bears',
+      start_date: '2027-07-29T20:00:00Z',
+      end_date: '2027-07-29T23:00:00Z',
+      timezone: 'America/New_York',
+    };
+    const rows = new Map([
+      [
+        'date-only',
+        {
+          id: 'date-only',
+          start_date: '2027-07-30T00:00:00Z',
+          end_date: '2027-08-01T00:00:00Z',
+          timezone: 'America/New_York',
+        },
+      ],
+      [
+        'duplicate',
+        {
+          id: 'duplicate',
+          start_date: '2027-07-29T20:00:00Z',
+          end_date: '2027-07-29T23:00:00Z',
+          timezone: 'America/New_York',
+        },
+      ],
+    ]);
+    expect(
+      orderRelatedEvents(
+        [
+          { id: 'date-only', title: 'Bears' },
+          { id: 'duplicate', title: 'Bears' },
+        ],
+        rows,
+        current,
+        now,
+      ).map((c) => c.id),
+    ).toEqual(['date-only']);
   });
 
   it('keeps cards whose dates are not loaded yet', () => {
