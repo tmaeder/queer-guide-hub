@@ -73,3 +73,9 @@ it('exposes a direct filtered management destination for every classification fa
       ),
     ).toBe(true);
 });
+
+it('shows event types but hides unused event categories in navigation', () => {
+  const routes = getTaxonomyDestinations().map((item) => item.route);
+  expect(routes).toContain('/admin/content/event_types');
+  expect(routes).not.toContain('/admin/content/event_categories');
+});

@@ -82,7 +82,10 @@ export function classificationGroup(taxonomy: string): string {
 
 /** Every family is directly discoverable, including those sharing the term table. */
 export function getTaxonomyDestinations() {
-  const tables = TAXONOMY_CATALOG.map((term) => ({ ...term, route: `/admin/content/${term.id}` }));
+  const tables = TAXONOMY_CATALOG.filter((term) => term.id !== 'event_categories').map((term) => ({
+    ...term,
+    route: `/admin/content/${term.id}`,
+  }));
   const classifications = Object.entries(CLASSIFICATION_LABELS).map(([taxonomy, label]) => ({
     id: 'taxonomy_terms',
     label,
