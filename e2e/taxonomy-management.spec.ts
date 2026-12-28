@@ -152,14 +152,15 @@ for (const family of taxonomyFamilies) {
       taxonomy.own(target.id);
       await page.goto('/admin/taxonomies');
       await expect(page.getByRole('heading', { name: 'Taxonomies', exact: true })).toBeVisible();
-      // Scoped to the admin content area: the sidebar also links some
-      // taxonomies (Tags) under the same accessible name, and the page has two
-      // <main> landmarks (the app shell's wraps the sidebar), so
-      // getByRole('main') is not narrow enough.
-      await page
+      const link = page
         .locator('#admin-main-content')
-        .getByRole('link', { name: target.label, exact: true })
-        .click();
+        .getByRole('link', { name: target.label, exact: true });
+      if (target.id === 'event_categories') {
+        await expect(link).toHaveCount(0);
+        await page.goto(target.route);
+      } else {
+        await link.click();
+      }
       await page.getByRole('button', { name: /^New / }).press('Enter');
       await page.getByRole('textbox', { name: target.titleInput, exact: true }).fill(name);
       if (target.hasSlug) await page.getByRole('textbox', { name: /^Slug\*?$/ }).fill(taxonomy.key);

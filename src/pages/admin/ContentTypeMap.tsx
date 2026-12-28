@@ -13,8 +13,8 @@ import {
   type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { contentTypeRegistry } from '@/config/contentTypes';
 import {
+  navigableContentTypes,
   getContentTypeGroup,
   getContentTypeOrder,
   getContentTypeRelationships,
@@ -57,7 +57,7 @@ export default function ContentTypeMap() {
   const [flow, setFlow] = useState<ReactFlowInstance<TypeNode, Edge> | null>(null);
   const types = useMemo(
     () =>
-      Object.values(contentTypeRegistry)
+      navigableContentTypes
         .filter((type) => roleAtLeast(effectiveRole, getRouteMinRole(`/admin/content/${type.id}`)))
         .sort((a, b) => getContentTypeOrder(a.id) - getContentTypeOrder(b.id)),
     [effectiveRole],
