@@ -101,7 +101,70 @@ describe('EventProgrammePanel', () => {
     mountPanel('child-1');
     await screen.findByText(/Detach from/);
 
-    expect(rpc.mock.calls.some(([fn]) => fn === 'event_programme_candidates')).toBe(false);
+    expect(rpc.mock.calls.some(([fn]) => fn === 'event_programme_candidates_search')).toBe(false);
+  });
+
+  it('searches the complete eligible set before the first 40 and hides stale suggestions while typing', async () => {
+    const firstForty = Array.from({ length: 40 }, (_, index) => ({
+      id: `first-${index}`,
+      slug: `first-${index}`,
+      title: `Earlier event ${index}`,
+      start_date: '2026-12-21T09:30:00Z',
+      venue_name: 'Brussels',
+    }));
+    const matching = [
+      {
+        id: 'day-98',
+        slug: 'fcknye-eve',
+        title: 'FCKNYE Festival – New Year’s Eve',
+        start_date: '2026-12-31T16:00:00Z',
+        venue_name: 'Brussels Expo',
+      },
+      {
+        id: 'day-106',
+        slug: 'fcknye-day',
+        title: 'FCKNYE Festival – New Year’s Day',
+        start_date: '2027-01-01T15:30:00Z',
+        venue_name: 'Brussels Expo',
+      },
+    ];
+    rpc.mockImplementation((fn: string, args?: { p_search?: string }) =>
+      fn === 'event_programme'
+        ? Promise.resolve({ data: { umbrella: UMBRELLA, children: [] }, error: null })
+        : Promise.resolve({
+            data: args?.p_search === 'FCKNYE' ? matching : firstForty,
+            error: null,
+          }),
+    );
+    mountPanel('umbrella-1');
+    expect(await screen.findByText('Earlier event 0')).toBeInTheDocument();
+    await userEvent.type(screen.getByPlaceholderText('Filter suggestions'), 'FCKNYE');
+    expect(screen.queryByText('Earlier event 0')).not.toBeInTheDocument();
+    expect(await screen.findByText('FCKNYE Festival – New Year’s Eve')).toBeInTheDocument();
+    expect(screen.getByText('FCKNYE Festival – New Year’s Day')).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith('event_programme_candidates_search', {
+      p_event_id: 'umbrella-1',
+      p_search: 'FCKNYE',
+      p_limit: 40,
+    });
+    expect(update).not.toHaveBeenCalled();
+    const row = screen.getByText('FCKNYE Festival – New Year’s Eve').closest('li')!;
+    await userEvent.click(row.querySelector('button')!);
+    await waitFor(() => expect(eq).toHaveBeenCalledWith('id', 'day-98'));
+  });
+
+  it('shows a failed candidate search as an error, not a false empty list', async () => {
+    rpc.mockImplementation((fn: string) =>
+      fn === 'event_programme'
+        ? Promise.resolve({ data: { umbrella: UMBRELLA, children: [] }, error: null })
+        : Promise.resolve({ data: null, error: new Error('search failed') }),
+    );
+    mountPanel('umbrella-1');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load programme suggestions',
+    );
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Attach' })).not.toBeInTheDocument();
   });
 
   it('attaches a suggestion to the umbrella', async () => {
@@ -177,6 +240,42 @@ describe('EventProgrammePanel', () => {
     const row = (await screen.findByText('All-day thing')).closest('li');
     expect(row).not.toBeNull();
     expect(row!.textContent).not.toContain('·');
+  });
+
+  it('uses date-only precision for linked children and preserves explicit midnight clocks', async () => {
+    rpc.mockImplementation((fn: string) =>
+      fn === 'event_programme'
+        ? Promise.resolve({
+            data: {
+              umbrella: UMBRELLA,
+              children: [
+                {
+                  ...CHILD,
+                  title: 'Basel Pride Walk',
+                  date_precision: 'day',
+                  venue_name: null,
+                  start_date: '2027-06-26T00:00:00Z',
+                },
+                {
+                  ...CHILD,
+                  id: 'real-midnight',
+                  slug: 'real-midnight',
+                  title: 'Real midnight',
+                  date_precision: 'datetime',
+                  venue_name: null,
+                  start_date: '2027-06-26T00:00:00',
+                },
+              ],
+            },
+            error: null,
+          })
+        : Promise.resolve({ data: [], error: null }),
+    );
+    mountPanel('umbrella-1');
+    const dateOnly = (await screen.findByText('Basel Pride Walk')).closest('li');
+    expect(dateOnly).toHaveTextContent(/26/);
+    expect(dateOnly!.textContent).not.toContain('·');
+    expect(screen.getByText('Real midnight').closest('li')!.textContent).toContain('·');
   });
 
   it('does print a time when there is a real one', async () => {

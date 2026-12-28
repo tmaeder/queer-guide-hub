@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
 import { useUpdateProgrammeChild } from '@/hooks/useProgrammeChildRole';
+import { useDebounce } from '@/hooks/useDebounce';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -47,6 +48,7 @@ interface ProgrammeChild {
   title: string;
   start_date: string;
   venue_name: string | null;
+  date_precision?: 'day' | 'datetime' | null;
   programme_role?: ProgrammeRole | null;
   programme_official?: boolean | null;
 }
@@ -67,14 +69,18 @@ interface ProgrammeResponse {
   children: ProgrammeChild[];
 }
 
-function whenLabel(iso: string): string {
+function whenLabel(iso: string, precision?: ProgrammeChild['date_precision']): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const day = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  // Midnight is what an all-day import looks like after normalisation, not a real
-  // start time — printing "00:00" would invent a precision the row has not got.
+  const day = d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(precision === 'day' ? { timeZone: 'UTC' } : {}),
+  });
+  // Linked children carry RPC precision; candidate payloads preserve the old fallback.
   const time =
-    d.getHours() === 0 && d.getMinutes() === 0
+    precision === 'day' || (!precision && d.getHours() === 0 && d.getMinutes() === 0)
       ? ''
       : ` · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
   return `${day}${time}`;
@@ -83,6 +89,8 @@ function whenLabel(iso: string): string {
 export function EventProgrammePanel({ eventId }: { eventId: string }) {
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
+  const requestedSearch = search.trim();
+  const debouncedSearch = useDebounce(requestedSearch, 250);
 
   const programme = useQuery({
     queryKey: ['admin-event-programme', eventId],
@@ -102,18 +110,21 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
   const isChild = Boolean(root && root.id !== eventId);
 
   const candidates = useQuery({
-    queryKey: ['admin-event-programme-candidates', root?.id],
+    queryKey: ['admin-event-programme-candidates', root?.id, debouncedSearch],
     // Suggestions are only meaningful for the umbrella; a child cannot adopt.
     enabled: Boolean(root?.id) && !isChild,
     queryFn: async (): Promise<Candidate[]> => {
-      const { data, error } = await untypedSupabase.rpc('event_programme_candidates', {
+      const { data, error } = await untypedSupabase.rpc('event_programme_candidates_search', {
         p_event_id: root!.id,
+        p_search: debouncedSearch,
         p_limit: 40,
       });
       if (error) throw error;
       return (data ?? []) as Candidate[];
     },
   });
+
+  const candidateSearchPending = requestedSearch !== debouncedSearch || candidates.isFetching;
 
   const setParent = useMutation({
     mutationFn: async ({ childId, parentId }: { childId: string; parentId: string | null }) => {
@@ -189,7 +200,7 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
                 <div className="min-w-0">
                   <p className="truncate font-bold">{c.title}</p>
                   <p className="text-muted-foreground text-13">
-                    {whenLabel(c.start_date)}
+                    {whenLabel(c.start_date, c.date_precision)}
                     {c.venue_name ? ` · ${c.venue_name}` : ''}
                   </p>
                 </div>
@@ -250,8 +261,8 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
         <section>
           <h3 className="text-title mb-1 font-bold">Suggested</h3>
           <p className="text-muted-foreground text-13 mb-4">
-            Unattached events in the same city, inside this event&apos;s dates. Suggestion only —
-            nothing here is linked until you say so.
+            Unattached events in the same city, within the programme date window (including nearby
+            days). Suggestion only — nothing is linked until you say so.
           </p>
 
           <div className="relative mb-4">
@@ -260,17 +271,25 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter suggestions"
+              aria-label="Search eligible programme suggestions"
+              maxLength={120}
               className="pl-8"
             />
           </div>
 
-          {candidates.isLoading && <AdminInlineSpinner />}
-
-          {candidates.data?.length ? (
-            <ul className="space-y-2">
-              {candidates.data
-                .filter((c) => c.title.toLowerCase().includes(search.trim().toLowerCase()))
-                .map((c) => (
+          {candidateSearchPending ? (
+            <AdminInlineSpinner />
+          ) : candidates.isError ? (
+            <div role="alert">
+              <p className="text-destructive text-13">Could not load programme suggestions.</p>
+              <Button variant="outline" size="sm" onClick={() => void candidates.refetch()}>
+                Retry
+              </Button>
+            </div>
+          ) : candidates.data?.length ? (
+            <>
+              <ul className="space-y-2">
+                {candidates.data.map((c) => (
                   <li
                     key={c.id}
                     className="border-border-hairline flex items-center justify-between gap-4 rounded-element border p-4"
@@ -293,21 +312,20 @@ export function EventProgrammePanel({ eventId }: { eventId: string }) {
                     </Button>
                   </li>
                 ))}
-            </ul>
+              </ul>
+              {candidates.data.length === 40 && (
+                <p className="text-muted-foreground text-13 mt-4">
+                  Showing up to 40 suggestions. Search by title across all eligible events.
+                </p>
+              )}
+            </>
           ) : (
-            !candidates.isLoading && (
-              <AdminEmpty
-                noun="suggestions"
-                // `filtered` is the difference between "this festival has no
-                // candidates" and "your filter matched none of them" — the search box
-                // above makes the second state reachable, and AdminEmpty exists
-                // precisely because ~41 ad-hoc "No X found" strings never told them
-                // apart.
-                filtered={search.trim().length > 0}
-                onReset={() => setSearch('')}
-                description="Suggestions are same-city events inside this event's dates that are not already attached. An event spanning a single day usually has none."
-              />
-            )
+            <AdminEmpty
+              noun="suggestions"
+              filtered={requestedSearch.length > 0}
+              onReset={() => setSearch('')}
+              description="Suggestions are unattached events within the same city and the programme date window."
+            />
           )}
         </section>
       )}
