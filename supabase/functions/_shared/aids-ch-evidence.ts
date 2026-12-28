@@ -18,6 +18,9 @@
 // Every import looks the quotes up again (`changedQuotes`). A quote that is gone takes
 // its claim about tests with it until someone reads the page and updates this file.
 
+import { decodeEntities } from './html-entities.ts'
+import { stripRawTextElements } from './news-quality/code-residue.ts'
+
 export interface Quote {
   url: string
   quote: string
@@ -451,29 +454,22 @@ export function accessEvidence(id: number): AccessEvidence {
 
 export const quoteKey = (q: Quote): string => `${q.url}\n${q.quote}`
 
-const ENTITIES: Record<string, string> = { nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' }
-const LETTERS: Record<string, string> = {
-  acute: '\u0301',
-  grave: '\u0300',
-  circ: '\u0302',
-  uml: '\u0308',
-  cedil: '\u0327',
+/** Named entities the centres' pages use beyond the ones `decodeEntities` knows. */
+const ENTITIES: Record<string, string> = {
+  auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß',
+  agrave: 'à', acirc: 'â', egrave: 'è', eacute: 'é', ecirc: 'ê', euml: 'ë', icirc: 'î', iuml: 'ï',
+  ograve: 'ò', ocirc: 'ô', ugrave: 'ù', ucirc: 'û', ccedil: 'ç', igrave: 'ì',
+  Agrave: 'À', Egrave: 'È', Eacute: 'É',
+  rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—', middot: '·', shy: '',
 }
-const NAMED: Record<string, string> = { szlig: 'ß', rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—', middot: '·', shy: '' }
 
 /** Page text without markup and without any whitespace, so line breaks and inline tags do not matter. */
 export function pageText(html: string): string {
-  return html
-    .replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&([a-z]+);/gi, (whole, name: string) => {
-      if (name in ENTITIES) return ENTITIES[name]
-      if (name in NAMED) return NAMED[name]
-      const accent = LETTERS[name.slice(1)]
-      return accent ? (name[0] + accent).normalize('NFC') : whole
-    })
+  const text = stripRawTextElements(html)
+    .split('<')
+    .map((part, i) => (i === 0 ? part : part.slice(part.indexOf('>') + 1)))
+    .join('')
+  return decodeEntities(text, ENTITIES)
     .normalize('NFC')
     .replace(/[\s\u00ad\u200b]+/g, '')
 }
