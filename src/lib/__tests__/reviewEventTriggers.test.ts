@@ -63,3 +63,62 @@ it('keeps URL policy and forced tag review while skipping location-only work', a
     await db.close();
   }
 }, 30000);
+
+it('skips empty taxonomy arrays and rechecks populated arrays on unrelated updates', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create table event_types(slug text);
+      insert into event_types values ('party');
+      create table events(id int, event_type text, target_groups text[], accessibility_attributes text[],
+        age_restriction text, admission_rules text);
+      create function normalize_event_target_groups(text[]) returns text[] language plpgsql as $$
+      begin
+        if coalesce(cardinality($1),0)=0 then raise exception 'unexpected group lookup'; end if;
+        return array_remove($1,'unknown');
+      end $$;
+      create function normalize_event_accessibility(text[]) returns text[] language plpgsql as $$
+      begin
+        if coalesce(cardinality($1),0)=0 then raise exception 'unexpected accessibility lookup'; end if;
+        return array_remove($1,'unknown');
+      end $$;
+      create function conditional_age_rule(text) returns text language sql as 'select $1';
+      create function normalize_age_restriction(text) returns text language sql as 'select null::text';
+      insert into events values (3,' PARTY ','{group,unknown}','{ramp,unknown}','After 8pm',null);
+    `);
+    await db.exec(read('99991798453210_skip_empty_event_taxonomy'));
+    await db.exec(`
+      create trigger taxonomy before insert or update on events for each row execute function normalize_event_taxonomy();
+      insert into events values (1,'invalid',null,null,null,null),(2,' PARTY ','{}','{}',null,null);
+      update events set id=id;
+    `);
+    expect(
+      (
+        await db.query(
+          'select event_type,target_groups,accessibility_attributes,admission_rules from events order by id',
+        )
+      ).rows,
+    ).toEqual([
+      {
+        event_type: 'other',
+        target_groups: null,
+        accessibility_attributes: null,
+        admission_rules: null,
+      },
+      {
+        event_type: 'party',
+        target_groups: [],
+        accessibility_attributes: [],
+        admission_rules: null,
+      },
+      {
+        event_type: 'party',
+        target_groups: ['group'],
+        accessibility_attributes: ['ramp'],
+        admission_rules: 'After 8pm',
+      },
+    ]);
+  } finally {
+    await db.close();
+  }
+}, 30000);
