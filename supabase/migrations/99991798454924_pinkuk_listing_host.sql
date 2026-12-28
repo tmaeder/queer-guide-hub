@@ -18,7 +18,9 @@ begin
   if public.listing_source_kind('https://pinkuk.com/events/europe/germany/hamburg/x-2027') is distinct from 'listing' then
     raise exception 'P1 failed: a pinkuk event page is not a listing';
   end if;
-  if public.listing_source_kind('https://www.eventbrite.com/e/1') is distinct from 'ticketing' then
+  -- Only where the seed rows exist (a schema-only replay has none).
+  if exists (select 1 from public.listing_source_hosts where host = 'eventbrite.com')
+     and public.listing_source_kind('https://www.eventbrite.com/e/1') is distinct from 'ticketing' then
     raise exception 'P2 failed: eventbrite is no longer a ticketing page';
   end if;
   if public.listing_source_kind('https://www.nortic.se/ticket/event/1') is not null then
