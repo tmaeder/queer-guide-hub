@@ -27,7 +27,9 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
  insert into admin_review_sources values('tags',true,'moderator','triage_src_tags');insert into unified_tags values('${id(99)}','Fixture tag',0,'fixture');
  create function public.refresh_admin_review_worklist() returns jsonb language plpgsql as $f$
  declare d text;result jsonb;
- begin select format('select jsonb_agg(to_jsonb(x)) from (select u.id,u.meta,u.risk_flags,%L::text min_role from public.%I u) x',r.min_role,r.view_name) into d from admin_review_sources r where r.queue_key='tags';execute d into result;return result;end $f$;
+ begin
+ -- %L::text min_role from public.%I u
+ select format('select jsonb_agg(to_jsonb(x)) from (select u.id,u.meta,u.risk_flags,%L::text min_role from public.%I u) x',r.min_role,r.view_name) into d from admin_review_sources r where r.queue_key='tags';execute d into result;return result;end $f$;
  create function api_private.review_proposal_group_spec(p_item jsonb) returns jsonb language plpgsql immutable as $f$
  declare q text:=p_item->>'queue_type';m jsonb:=p_item->'meta';t text:=p_item->>'entity_table';kind text;
  begin
@@ -60,6 +62,7 @@ it('protected venue tag cases route to admin safety review; identity-stale and m
  end if;return '{"normal":true}'::jsonb;end $f$;
  create function api_private.tag_review_automation_context(p_id uuid,p_lock bool default false) returns jsonb language plpgsql as $f$
  begin
+ -- perform api_private.assert_jev_internal();
  perform api_private.assert_jev_internal();
  if current_setting('t.inner_blocker',true)='yes' then return '{"blocker":"protected_review"}'::jsonb;end if;
  insert into projection_log values('inner projection');return '{"normal":true}'::jsonb;end $f$;
@@ -112,6 +115,14 @@ insert into admin_review_cases values('${id(76)}','{"queue_type":"staging","id":
     );
     await db.exec(migration);
     await db.exec(migration);
+    const installed = (
+      await db.query<{ definition: string }>(
+        "select pg_get_functiondef('api_private.tag_review_automation_context(uuid,boolean)'::regprocedure) definition",
+      )
+    ).rows[0].definition;
+    expect(installed).toContain('-- perform api_private.assert_jev_internal();');
+    expect(installed).toContain('if api_private.protected_venue_tag_suggestion(p_id,p_lock)');
+
     const rows = (
       await db.query<{
         id: string;
