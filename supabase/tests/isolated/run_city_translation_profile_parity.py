@@ -112,7 +112,7 @@ with tempfile.TemporaryDirectory(prefix="qg-city-translation-parity-") as tmp:
     try:
         result = subprocess.run([str(PG / "psql"), "-h", tmp, "-p", "55499", "-d", "postgres",
                                  "-v", "ON_ERROR_STOP=1"],
-                                input=schema + paths[0].read_text() + checks,
+                                input=schema + "\nBEGIN;\n" + paths[0].read_text() + checks + "\nROLLBACK;\n",
                                 text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
