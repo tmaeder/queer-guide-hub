@@ -273,7 +273,7 @@ export default function RelationshipWorkspace() {
     queryFn: async () =>
       (await crmRpc<Queue>('crm_queue', { p_org: org, p_member: member }))?.rows[0] ?? null,
   });
-  const row = target.data;
+  const row = params.has('relationship') ? undefined : target.data;
   const first = list.data?.rows[0];
   // Pin the first desktop result by ID so background sorting cannot change the active record.
   useEffect(() => {
@@ -349,7 +349,7 @@ export default function RelationshipWorkspace() {
       stage: ['due', 'mine', 'open'].includes(scope) && stage === 'closed' ? null : stage,
     });
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const draftKey = org ?? member ?? id ?? '';
+  const draftKey = params.get('relationship') ?? org ?? member ?? id ?? '';
   return (
     <div className="min-w-0">
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(18rem,30%)_minmax(0,1fr)]">
@@ -567,7 +567,7 @@ export default function RelationshipWorkspace() {
             </>
           )}
           {(pages > 1 || page > 0) && (
-            <div className="flex items-center justify-between gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <Button
                 size="sm"
                 variant="outline"
@@ -645,7 +645,7 @@ export default function RelationshipWorkspace() {
               )
             ) : (
               <RecordPanel
-                key={org ?? member ?? id}
+                key={draftKey}
                 row={row ?? selected}
                 id={id ?? null}
                 ticket={ticket}
@@ -1188,8 +1188,7 @@ function RecordPanel({
           </Link>
         </section>
       )}
-      <div className="grid min-w-0 gap-6 border-t border-border-hairline pt-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)]">
-        {' '}
+      <div className="grid min-w-0 gap-6 border-t border-border-hairline pt-4 xl:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)]">
         <section aria-label="Notes" className={sectionClass}>
           <form
             className="space-y-2"
@@ -1211,34 +1210,17 @@ function RecordPanel({
               Add note
             </Button>
           </form>
-          <h3 className="font-semibold">Activity</h3>
-          <ol className="divide-y divide-border-hairline">
-            {data.activity.map((item) => (
-              <li key={item.id} className="space-y-1 py-2 text-13">
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <strong>{activityLabels[item.kind]}</strong>
-                  <span className="text-muted-foreground">
-                    {item.actor_id ? (staff.get(item.actor_id) ?? 'Staff') : 'Former staff'} ·{' '}
-                    {new Date(item.created_at).toLocaleString()}
-                  </span>
-                </div>
-                {item.body && <p className="whitespace-pre-wrap break-words">{item.body}</p>}
-              </li>
-            ))}
-          </ol>
-          <RecordPages
-            total={data.activity_count}
-            page={activityPage}
-            onPage={onActivityPage}
-            noun="activity"
-          />
         </section>
-        <div className="min-w-0 space-y-6 xl:border-l xl:border-border-hairline xl:pl-4">
-          {' '}
+        <div className="min-w-0 space-y-6 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-border-hairline xl:pl-4">
           <section aria-label="Contacts" className={sectionClass}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Contacts</h3>
-              <Button variant="outline" size="sm" onClick={() => setContact('new')}>
+              <Button
+                disabled={pending || !!contact}
+                variant="outline"
+                size="sm"
+                onClick={() => setContact('new')}
+              >
                 Add contact
               </Button>
             </div>
@@ -1287,6 +1269,7 @@ function RecordPanel({
                       <Button
                         variant="ghost"
                         size="sm"
+                        disabled={!!contact || pending}
                         onClick={() => setContact(person)}
                         aria-label={`Edit ${person.name}`}
                       >
@@ -1357,7 +1340,30 @@ function RecordPanel({
             />
           </section>
         </div>
-      </div>{' '}
+        <section aria-label="Activity" className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2">
+          <h3 className="font-semibold">Activity</h3>
+          <ol className="divide-y divide-border-hairline">
+            {data.activity.map((item) => (
+              <li key={item.id} className="space-y-1 py-2 text-13">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <strong>{activityLabels[item.kind]}</strong>
+                  <span className="text-muted-foreground">
+                    {item.actor_id ? (staff.get(item.actor_id) ?? 'Staff') : 'Former staff'} ·{' '}
+                    {new Date(item.created_at).toLocaleString()}
+                  </span>
+                </div>
+                {item.body && <p className="whitespace-pre-wrap break-words">{item.body}</p>}
+              </li>
+            ))}
+          </ol>
+          <RecordPages
+            total={data.activity_count}
+            page={activityPage}
+            onPage={onActivityPage}
+            noun="activity"
+          />
+        </section>
+      </div>
     </>
   );
 }
