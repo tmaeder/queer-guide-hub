@@ -174,6 +174,28 @@ Deno.test('canonical source: UTF-8 titles and names retain exact encoding, malfo
   assertEquals(await discoverCanonicalWikipedia(candidate, invalid.fetcher), null)
   assertEquals(invalid.calls.length, 1)
 })
+Deno.test('canonical source: rejects every ASCII C0 and DEL in a sitelink before the article request', async () => {
+  for (const code of [...Array.from({ length: 32 }, (_, index) => index), 0x7f]) {
+    const invalid = 'Exact' + String.fromCharCode(code) + 'Artist'
+    const f = mockFetch(json(entity({ sitelinks: { enwiki: { site: 'enwiki', title: invalid } } })))
+    assertEquals(await discoverCanonicalWikipedia(candidate, f.fetcher), null)
+    assertEquals(f.calls.length, 1)
+  }
+})
+
+Deno.test('canonical source: preserves printable ASCII, non-ASCII and astral title characters', async () => {
+  for (const valid of ['Exact Artist ~', 'Mária Novák', 'Exact Artist \u0080', 'Exact Artist 𐐀']) {
+    const f = mockFetch(
+      json(entity({ sitelinks: { enwiki: { site: 'enwiki', title: valid } } })),
+      json(article({ title: valid })),
+    )
+    const result = await discoverCanonicalWikipedia(candidate, f.fetcher)
+    assertEquals(result?.title, valid)
+    assertEquals(result?.url, 'https://en.wikipedia.org/wiki/' + encodeURIComponent(valid.replace(/ /g, '_')))
+    assertEquals(f.calls[1].url.searchParams.get('titles'), valid)
+  }
+})
+
 Deno.test('canonical source: rejects redirected Wikidata entity even if payload has expected identity', async () => {
   const f = mockFetch(json({ ...entity(), redirects: [{ from: 'Q123', to: 'Q999' }] }))
   assertEquals(await discoverCanonicalWikipedia(candidate, f.fetcher), null)
