@@ -66,6 +66,7 @@ interface Candidate {
 interface Fetched {
   source_id: string | null; url: string; title: string; text: string
   confidence: number; connection_basis: string | null
+  evidenceSegments?: string[]
 }
 
 type JsonObj = { [key: string]: unknown }
@@ -130,7 +131,7 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
     const w = await discoverCanonicalWikipedia(c)
     if (w && !out.some((source) => source.url === w.url) &&
         !c.sources.some((source) => source.url === w.url)) {
-      out.push({ source_id: null, url: w.url, title: w.title, text: w.text, confidence: 0.9, connection_basis: null })
+      out.push({ source_id: null, url: w.url, title: w.title, text: w.text, evidenceSegments: w.evidenceSegments, confidence: 0.9, connection_basis: null })
     }
   }
   return out
@@ -139,7 +140,7 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
 const SYS = `You check a profile of a real person against source texts. Output ONLY one JSON object.
 Rules:
 - Use ONLY the numbered SOURCE texts. No outside knowledge.
-- Quotes must be copied character-for-character from one source; never paraphrase.
+- Quotes must be copied character-for-character from one source; never paraphrase. If a source has omitted article text, never quote across that omission.
 - NEVER infer sexual orientation or gender identity. lgbti_details and lgbti_connection need a quote that
   explicitly states the LGBTQ+ connection (e.g. the person is described as gay/lesbian/trans/queer, does LGBTQ+
   activism, is an ally of LGBTQ+ people, or performs in explicitly LGBTQ+ work). If no such quote exists, return null.
@@ -225,7 +226,7 @@ async function verifyOne(supabase: ReturnType<typeof getServiceClient>, c: Candi
     const ev = obj(obj(j.evidence)[f])
     const src = sources[Number(ev.source) - 1]
     if (!src) { failures[f] = 'no_source_cited'; continue }
-    const v = groundingVerdict(f, ev.quotes, src.text)
+    const v = groundingVerdict(f, ev.quotes, src.evidenceSegments ?? src.text)
     if (!v.ok) { failures[f] = v.reason; continue }
     let basis: string | null = null
     if (f === 'lgbti_connection') {

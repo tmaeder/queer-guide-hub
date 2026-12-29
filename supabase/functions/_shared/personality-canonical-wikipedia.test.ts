@@ -179,3 +179,72 @@ Deno.test('canonical source: rejects redirected Wikidata entity even if payload 
   assertEquals(await discoverCanonicalWikipedia(candidate, f.fetcher), null)
   assertEquals(f.calls.length, 1)
 })
+
+const longLead = 'Exact Artist (born 1970) is a musician. ' + 'neutral career detail '.repeat(760)
+const privateLife = 'Exact Artist publicly described being queer in a recorded interview. The account explains the public statement.'
+const laterInterview = 'Exact Artist described an explicitly LGBTQ+ cultural project in a subsequent public interview.'
+
+Deno.test('canonical source: long article retains exact later personal-life paragraphs without expanding the prompt', async () => {
+  const extract = longLead + '\n\n== Personal life ==\n' + privateLife + '\n' + laterInterview + '\n\n== References ==\nUnrelated bibliography'
+  const f = mockFetch(json(entity()), json(article({ extract })))
+  const result = await discoverCanonicalWikipedia(candidate, f.fetcher)
+  assert(result)
+  assertEquals(result.text.length, 14_000)
+  assertEquals(result.evidenceSegments?.length, 3)
+  const spans = result.evidenceSegments!
+  assert(spans.every(span => extract.includes(span)))
+  assert(spans[0].startsWith('Exact Artist (born 1970)'))
+  assertEquals(spans[1], privateLife)
+  assertEquals(spans[2], laterInterview)
+  assert(groundingVerdict('lgbti_details', ['Exact Artist publicly described being queer in a recorded interview.'], spans).ok)
+  assert(groundingVerdict('lgbti_connection', ['Exact Artist described an explicitly LGBTQ+ cultural project'], spans).ok)
+  assert(!groundingVerdict('lgbti_connection', ['Exact Artist (born 1970) is a musician.'], spans).ok)
+  assert(!groundingVerdict('lgbti_details', [spans[0].slice(-25) + ' ' + privateLife.slice(0, 35)], spans).ok)
+  assert(!groundingVerdict('lgbti_details', ['public statement. Exact Artist described an explicitly LGBTQ+ cultural project'], spans).ok)
+  assert(!groundingVerdict('description', ['Article text omitted; do not quote across excerpts.'], spans).ok)
+  assertEquals(f.calls.length, 2)
+})
+
+Deno.test('canonical source: same exact lead aliases and year corroborate later alias wording', async () => {
+  const syntheticLead = 'Jordan Example (born 1983), professionally known as Examplekid, is a musician. ' + 'career detail '.repeat(1200)
+  const quote = 'Examplekid described being queer in a public interview.'
+  const extract = syntheticLead + '\n== Personal life ==\n' + quote
+  const alias = { ...candidate, name: 'Examplekid (Jordan Example)', birth_date: '1983-03-16' }
+  const result = await discoverCanonicalWikipedia(alias, mockFetch(json(entity()), json(article({ extract }))).fetcher)
+  assert(result?.evidenceSegments)
+  assert(groundingVerdict('lgbti_details', [quote], result.evidenceSegments).ok)
+  for (const bad of [
+    { ...alias, birth_date: '1984-03-16' },
+    { ...alias, name: 'Othername (Jordan Example)' },
+    { ...alias, sources: [{ slug: 'wikidata', decision: 'hold', identity_match: 'exact' }] },
+  ]) {
+    assertEquals(await discoverCanonicalWikipedia(bad, mockFetch(json(entity()), json(article({ extract }))).fetcher), null)
+  }
+  assertEquals(await discoverCanonicalWikipedia(alias, mockFetch(json(entity()), json(article({ extract, pageprops: { wikibase_item: 'Q999' } }))).fetcher), null)
+})
+
+for (const [i, tail] of [
+  '\n== References ==\nExact Artist publicly described being queer in an unrelated citation.',
+  '\n== Discography ==\nExact Artist publicly described being queer in a recording title.',
+  '\n== References ==\n=== Personal life ===\nExact Artist publicly described being queer in a nested reference.',
+  '\n== Personal life ==\nExact Artist attended the festival. Another Artist publicly described being queer.',
+  '\n== Personal life ==\nExact Artistette publicly described being queer.',
+  '\n== Personal life ==\nExact Artist worked on a transfer project.',
+  '\n== Personal life ==\nExact Artist publicly described being queer. ' + 'x'.repeat(4000),
+].entries()) {
+  Deno.test(`canonical source: later irrelevant, ambiguous or oversized paragraph ${i} is not selected`, async () => {
+    const extract = longLead + tail
+    const result = await discoverCanonicalWikipedia(candidate, mockFetch(json(entity()), json(article({ extract }))).fetcher)
+    assert(result)
+    assertEquals(result.evidenceSegments, undefined)
+    assertEquals(result.text, extract.slice(0, 14_000))
+  })
+}
+
+Deno.test('canonical source: retains the old full prefix whenever an explicit term already occurs', async () => {
+  const extract = 'Exact Artist born 1970 is a queer musician. ' + longLead + '\n== Personal life ==\n' + privateLife
+  const result = await discoverCanonicalWikipedia(candidate, mockFetch(json(entity()), json(article({ extract }))).fetcher)
+  assert(result)
+  assertEquals(result.evidenceSegments, undefined)
+  assertEquals(result.text, extract.slice(0, 14_000))
+})
