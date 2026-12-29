@@ -118,6 +118,14 @@ class AuditTests(unittest.TestCase):
         result, _ = self.run_row(bodies={TS:html("Oct 14, 2011 6pm-9pm in Oakland, California")})
         self.assertEqual(result["status"], "ambiguous")
 
+    def test_encoded_path_and_url_size_hold_without_network(self):
+        for original in (ORIGINAL+"%2fother", ORIGINAL+"%2e%2e", ORIGINAL+"%255c",
+                         ORIGINAL+"%3fother", ORIGINAL+"a"*2048, ORIGINAL+"%zz"):
+            with self.subTest(original=original[:80]):
+                result, fake = self.run_row(row(original=original))
+                self.assertEqual(result["status"], "ambiguous")
+                self.assertEqual(fake.urls, [])
+
     def test_no_capture(self):
         result, _ = self.run_row(rows=[])
         self.assertEqual(result["status"], "no-capture")
