@@ -79,13 +79,9 @@ test.describe('design system: semantic radius (token-derived)', () => {
     // was rendering its empty state. See e2e/support/visitorGeo.ts.
     await neutralizeVisitorGeo(page);
     await page.goto('/events');
-    // Wait for the app to paint, not for the network to fall idle. These guards
-    // read computed styles under #root, and `networkidle` (500ms of zero
-    // requests) never settles on pages with maps, lazy images and analytics —
-    // all four timed out against production.
-    await page.waitForSelector('#root *', { state: 'attached', timeout: 15_000 });
     await dismissCookieBanner(page);
-    await page.waitForTimeout(500);
+    // The shell paints before the event query resolves. Wait for real results.
+    await expect(page.locator('main [data-slot="card"]').first()).toBeVisible({ timeout: 15_000 });
   });
 
   // Assertions read the token rather than a literal px value: the semantic trio
@@ -127,16 +123,11 @@ test.describe('design system: semantic radius (token-derived)', () => {
   });
 
   test('interactive cards lift with a deeper soft shadow on hover', async ({ page }) => {
-    // Zero elements => explicit skip, never a vacuous pass.
-    const probe = page.locator('.card-lift, .card-lift-sm').first();
-    if ((await probe.count()) === 0) {
-      test.skip(true, 'no .card-lift on /events');
-      return;
-    }
-    await probe.hover();
-    await page.waitForTimeout(200);
-    const shadow = await probe.evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(shadow).toMatch(/0px 12px 30px/);
+    // The event link overlays the card. Their shared wrapper owns the lift.
+    const card = page.locator('main .card-lift:has(> a[href*="/events/"])').first();
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await card.hover();
+    await expect(card).toHaveCSS('box-shadow', /0px 12px 30px/);
   });
 
   // The chip moved from --radius-badge (9px) to --radius-element (12px) in
