@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -59,6 +59,8 @@ export function LocationAutocomplete({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [isValidated, setIsValidated] = useState(false);
   const [inputValue, setInputValue] = useState(value);
+  const controlledPropertyAddress = requirePropertyAddress ? value : null;
+  const [previousValue, setPreviousValue] = useState(controlledPropertyAddress);
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
@@ -66,20 +68,30 @@ export function LocationAutocomplete({
   const addressRef = useRef(value);
   const requestVersion = useRef(0);
 
+  // A controlled hotel's address can be reset by its editor while a lookup
+  // is in flight. Adjust the associated UI state during the render that sees
+  // the changed prop, rather than setting additional state from an effect.
+  if (previousValue !== controlledPropertyAddress) {
+    setPreviousValue(controlledPropertyAddress);
+    if (requirePropertyAddress && inputValue !== value) {
+      setInputValue(value);
+      setIsValidated(false);
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setSelectedIndex(-1);
+      setIsLoading(false);
+    }
+  }
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- effect synchronizes state with external props/data; React Compiler can't infer the sync direction. Documented exemption from the eslint.config.js staged-ratchet plan.
     setInputValue(value);
+  }, [value]);
+
+  useLayoutEffect(() => {
     if (requirePropertyAddress && addressRef.current !== value) {
       addressRef.current = value;
       requestVersion.current += 1;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- discard validation for a replaced/reset property.
-      setIsValidated(false);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- stale suggestions must not be selectable after reset.
-      setSuggestions([]);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- close the stale suggestion list.
-      setShowSuggestions(false);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- pending search belonged to the previous property.
-      setIsLoading(false);
     }
   }, [value, requirePropertyAddress]);
 
