@@ -15,10 +15,10 @@ export const STATIC_REDIRECT_INVENTORY = [
   ...parseClientRedirects(routeSource),
 ];
 
-export function useRedirectInventory() {
+export function useRedirectInventory(scope: string) {
   return useQuery({
     // The existing CMS editor/import invalidations refresh the manual records here too.
-    queryKey: ['cms-content-list', 'redirect-inventory'],
+    queryKey: ['cms-content-list', 'redirect-inventory', scope],
     staleTime: 60_000,
     queryFn: async ({ signal }) => {
       const read: ReadInventoryRows = (table, select, order, ids) =>
@@ -35,9 +35,15 @@ export function useRedirectInventory() {
             error: result.error,
           };
         });
-      const result = await loadDatabaseInventory(read);
+      const result = await loadDatabaseInventory(read, scope);
       if (signal.aborted) throw new Error('Redirect loading cancelled');
-      return { rows: [...result.rows, ...STATIC_REDIRECT_INVENTORY], errors: result.errors };
+      return {
+        rows:
+          scope === 'all' || scope === 'static'
+            ? [...result.rows, ...STATIC_REDIRECT_INVENTORY]
+            : result.rows,
+        errors: result.errors,
+      };
     },
   });
 }
