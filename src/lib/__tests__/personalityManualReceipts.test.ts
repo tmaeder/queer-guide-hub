@@ -48,6 +48,7 @@ type Read = {
     field_name: string;
     identity: Row;
     connection_basis: string | null;
+    record_version: string;
   };
   receipts: Receipt[];
   has_more: boolean;
@@ -173,6 +174,7 @@ beforeAll(async () => {
     -- Model broad default grants on older Supabase projects, for BOTH schemas.
     alter default privileges grant all on tables to anon, authenticated, service_role;
     alter default privileges grant execute on functions to anon, authenticated, service_role;
+    alter default privileges grant all on sequences to anon, authenticated, service_role;
   `);
   await db.query(
     'insert into public.personalities (id,name,wikidata_qid,birth_date,description,lgbti_details,lgbti_connection,bio,profession,pronouns) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
@@ -239,6 +241,14 @@ describe('private manual personality receipt intake', () => {
       'service_rpc', has_function_privilege('service_role','public.get_personality_manual_receipts(uuid,text)','execute'),
       'staff_rpc', has_function_privilege('authenticated','public.get_personality_manual_receipts(uuid,text)','execute'),
       'private_helper', has_function_privilege('authenticated','api_private.personality_manual_receipt_snapshot(uuid,text,boolean)','execute'),
+      'version_table_anon', has_table_privilege('anon','api_private.personality_manual_receipt_versions','select'),
+      'version_table_staff', has_table_privilege('authenticated','api_private.personality_manual_receipt_versions','update'),
+      'version_table_service', has_table_privilege('service_role','api_private.personality_manual_receipt_versions','insert'),
+      'version_sequence_staff', has_sequence_privilege('authenticated','api_private.personality_manual_receipt_version_seq','usage'),
+      'version_sequence_service', has_sequence_privilege('service_role','api_private.personality_manual_receipt_version_seq','update'),
+      'version_function_staff', has_function_privilege('authenticated','api_private.advance_personality_manual_receipt_version()','execute'),
+      'version_rls',(select relrowsecurity from pg_class where oid='api_private.personality_manual_receipt_versions'::regclass),
+      'version_nocycle',(select not seqcycle from pg_sequence where seqrelid='api_private.personality_manual_receipt_version_seq'::regclass),
       'rls',(select relrowsecurity from pg_class where oid='api_private.personality_manual_receipts'::regclass),
       'public_wrapper_definers',(select count(*) from pg_proc where pronamespace='public'::regnamespace and proname in ('get_personality_manual_receipts','submit_personality_manual_receipt') and prosecdef),
       'public_table_exists',to_regclass('public.personality_manual_receipts') is not null
@@ -251,6 +261,14 @@ describe('private manual personality receipt intake', () => {
       service_rpc: false,
       staff_rpc: true,
       private_helper: false,
+      version_table_anon: false,
+      version_table_staff: false,
+      version_table_service: false,
+      version_sequence_staff: false,
+      version_sequence_service: false,
+      version_function_staff: false,
+      version_rls: true,
+      version_nocycle: true,
       rls: true,
       public_wrapper_definers: 0,
       public_table_exists: false,
@@ -272,6 +290,7 @@ describe('private manual personality receipt intake', () => {
         birth_date: '1980-01-01',
       });
       expect(snapshot.fingerprint).toMatch(/^[a-f0-9]{64}$/);
+      expect(snapshot.record_version).toBe('0');
       const saved = await submit(snapshot.fingerprint, {
         url: 'https://MUSIC-FOUNDATION.ORG/synthetic/artist',
       });
@@ -428,7 +447,7 @@ describe('private manual personality receipt intake', () => {
     expect(await counts()).toEqual(before);
   });
 
-  it('detects every identity/field drift, including change-and-revert with a new record version; old receipts immutable and stale', async () => {
+  it('detects identity/field drift and ABA without a caller timestamp update; old receipts immutable and stale', async () => {
     const baseline = (await act('authenticated', ADMIN, () => get())).snapshot.fingerprint;
     const old = (await act('authenticated', ADMIN, () => get())).receipts[0];
     for (const [column, value, back] of [
@@ -440,7 +459,7 @@ describe('private manual personality receipt intake', () => {
       await owner(
         'update public.personalities set ' +
           column +
-          "=$1,updated_at=updated_at+interval '1 second' where id=$2",
+          '=$1 where id=$2',
         [value, PERSON],
       );
       await act('authenticated', ADMIN, async () => {
@@ -452,7 +471,7 @@ describe('private manual personality receipt intake', () => {
       await owner(
         'update public.personalities set ' +
           column +
-          "=$1,updated_at=updated_at+interval '1 second' where id=$2",
+          '=$1 where id=$2',
         [back, PERSON],
       );
       await act(
@@ -462,6 +481,86 @@ describe('private manual personality receipt intake', () => {
       );
     }
     expect(await counts()).toEqual({ receipts: 3, audits: 3, claims: 0, sources: 0 });
+  });
+
+
+  it('keeps unrelated and no-op edits bounded, but persists a new token for real changes and same-transaction ABA', async () => {
+    const getSnapshot = async () => (await act('authenticated', ADMIN, () => get())).snapshot;
+    const prior = await getSnapshot();
+    const priorCounts = await counts();
+    // No write to the private sidecar or sequence for a no-op or unrelated edit.
+    const beforeSeq = await readOne<string>('select last_value::text result from api_private.personality_manual_receipt_version_seq');
+    await owner("update public.personalities set updated_at=updated_at+interval '1 second',seo_indexable=not seo_indexable,description=description where id=$1", [PERSON]);
+    expect(await getSnapshot()).toEqual(prior);
+    expect(await readOne<string>('select last_value::text result from api_private.personality_manual_receipt_version_seq')).toBe(beforeSeq);
+
+    // The trigger detects actual changes, even if both happen in one transaction.
+    await db.exec('begin');
+    try {
+      await owner("update public.personalities set description='Transient fictional summary' where id=$1", [PERSON]);
+      await owner('update public.personalities set description=$1 where id=$2', [DESCRIPTION, PERSON]);
+      await db.exec('commit');
+    } catch (error) {
+      await db.exec('rollback');
+      throw error;
+    }
+    const after = await getSnapshot();
+    expect(after.field_value).toBe(prior.field_value);
+    expect(after.identity).toEqual(prior.identity);
+    expect(BigInt(after.record_version)).toBeGreaterThan(BigInt(prior.record_version));
+    expect(after.fingerprint).not.toBe(prior.fingerprint);
+    await act('authenticated', ADMIN, async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i));
+    expect(await counts()).toEqual(priorCounts);
+  });
+
+  it('detects all eligible scope change-and-revert cases, even though the final values and timestamp match', async () => {
+    const getSnapshot = async () => (await act('authenticated', ADMIN, () => get())).snapshot;
+    const before = await counts();
+    for (const [column, invalid, restore] of [
+      ['visibility', 'restricted', 'private'],
+      ['review_status', 'archived', 'approved'],
+      ['verification_status', 'verified', 'pending'],
+      ['is_adult', true, false],
+      ['duplicate_of_id', OTHER, null],
+      ['enrichment_status', JSON.stringify({ personhood: { verdict: 'non_person' } }), '{}'],
+      ['sanctions_status', 'restricted', null],
+    ] as const) {
+      const prior = await getSnapshot();
+      // Use draft/private/public live visibility vocabulary. A public transition
+      // is intentionally not used because the separate publication guard blocks it.
+      const unavailableValue = column === 'visibility' ? null : invalid;
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [unavailableValue, PERSON]);
+      await act('authenticated', ADMIN, async () => await expect(get()).rejects.toThrow(/unavailable/i));
+      await owner('update public.personalities set ' + column + '=$1 where id=$2', [restore, PERSON]);
+      const latest = await getSnapshot();
+      expect(BigInt(latest.record_version)).toBeGreaterThan(BigInt(prior.record_version));
+      expect(latest.fingerprint).not.toBe(prior.fingerprint);
+      await act('authenticated', ADMIN, async () => await expect(submit(prior.fingerprint)).rejects.toThrow(/stale/i));
+    }
+    expect(await counts()).toEqual(before);
+  });
+
+  it('assigns unique insert tokens and does not revalidate a historical snapshot after delete/recreate', async () => {
+    const id = '00000000-0000-4000-8000-000000000013';
+    const insert = () => owner(
+      'insert into public.personalities(id,name,wikidata_qid,description) values ($1,$2,$3,$4)',
+      [id, 'Synthetic replacement artist', 'Q100004', DESCRIPTION],
+    );
+    const getSnapshot = async () => (await act('authenticated', ADMIN, () => get(id))).snapshot;
+    const before = await counts();
+    await insert();
+    const first = await getSnapshot();
+    expect(BigInt(first.record_version)).toBeGreaterThan(0n);
+    await owner('delete from public.personalities where id=$1', [id]);
+    expect(await readOne<number>('select count(*)::int result from api_private.personality_manual_receipt_versions where personality_id=$1', [id])).toBe(0);
+    await insert();
+    const recreated = await getSnapshot();
+    expect(recreated.identity).toEqual(first.identity);
+    expect(recreated.field_value).toBe(first.field_value);
+    expect(BigInt(recreated.record_version)).toBeGreaterThan(BigInt(first.record_version));
+    await act('authenticated', ADMIN, async () => await expect(submit(first.fingerprint, { id })).rejects.toThrow(/stale/i));
+    await owner('delete from public.personalities where id=$1', [id]);
+    expect(await counts()).toEqual(before);
   });
 
   it('denies archived, rejected, duplicate, adult, non-person, sanctions, absent QID and verified rows', async () => {
