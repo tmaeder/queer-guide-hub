@@ -849,8 +849,8 @@
       "days_one": "{{count}} 天",
       "placesCount_one": "{{count}} 个地点",
       "daysPlanned_one": "{{count}} 天已规划",
-      "travelBuddies": "[ZH] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[ZH] Let other travellers on this trip find you",
+      "travelBuddies": "让前往{{city}}的旅行者找到你",
+      "travelBuddiesNoCity": "让这次旅行的其他旅行者找到你",
       "saveOfflineAria": "保存行程以供离线使用",
       "savedOffline": "已保存，可离线使用",
       "savedOfflineDescription": "打开「今天」即可离线查看行程和预订。"
@@ -896,24 +896,24 @@
       "removed": "地点已移除",
       "dayUpdated": "当日已更新",
       "dragHandleAria": "拖动以重新排序",
-      "a11yCoverage": "[ZH] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
+      "a11yCoverage": "这里的 {{total}} 个地点中，有 {{withData}} 个公布了无障碍信息。没有提供信息的地点不会被排除。",
       "applied": "已添加 {{count}} 站",
-      "apply": "[ZH] Add {{count}} stops to the trip",
-      "applyFailed": "[ZH] Could not add the plan",
-      "budgetCoverage": "[ZH] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
+      "apply": "将 {{count}} 站添加到旅行",
+      "applyFailed": "无法添加该计划",
+      "budgetCoverage": "这里的 {{total}} 个地点中，有 {{withData}} 个标有价格。预算只影响排序，不用于筛选。",
       "event": "活动",
-      "exhausted": "[ZH] Nothing left. The matches here are already on other days.",
-      "loadFailed": "[ZH] Could not load places for these cities. Try again in a moment.",
+      "exhausted": "没有更多选择了。符合条件的地点已安排在其他日期。",
+      "loadFailed": "无法加载这些城市的地点。请稍后重试。",
       "matchesNeeds": "符合你的需求",
-      "needDates": "[ZH] Set the trip dates and a destination city, and the days can be built from them.",
-      "noCandidate": "[ZH] Nothing listed here for this time of day.",
-      "paceLabel": "[ZH] How full a day",
+      "needDates": "设置旅行日期和目的地城市后，即可据此安排每天的行程。",
+      "noCandidate": "这里没有适合该时段的收录地点。",
+      "paceLabel": "每天安排多满",
       "reroll": "换一个",
-      "summary": "[ZH] {{filled}} of {{requested}} slots filled",
-      "timeUnknown": "[ZH] time of day not known",
-      "tooFew": "[ZH] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
-      "vibeAny": "[ZH] A bit of everything",
-      "vibeLabel": "[ZH] What you are after",
+      "summary": "已安排 {{filled}} / {{requested}} 个时段",
+      "timeUnknown": "时段未知",
+      "tooFew": "这里只有 {{count}} 个地点符合条件，不足以安排每天的行程。请换一种氛围，或手动添加站点。",
+      "vibeAny": "什么都体验一点",
+      "vibeLabel": "你想要什么",
       "addStop": "添加站点",
       "moveStop": "移动站点",
       "moveUp": "上移",
@@ -962,7 +962,7 @@
         "critical": "路线存在严重风险。"
       },
       "flags": {
-        "deathPenalty": "同性关系可能判处死刑",
+        "deathPenalty": "同性关系适用死刑",
         "criminalized": "同性关系被定为刑事犯罪",
         "deathPenaltyPossible": "同性关系可能被判处死刑。法律上没有确定性。"
       },
@@ -981,7 +981,7 @@
         },
         "deathPenalty": {
           "label": "最高刑罚",
-          "value": "可能适用死刑"
+          "value": "适用死刑"
         },
         "ssu": "同性结合",
         "employment": "就业保护"
@@ -1663,8 +1663,8 @@
     },
     "inbox": {
       "openThread": "在聊天中核对",
-      "forwardHint": "[ZH] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[ZH] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHint": "将 Booking.com、Airbnb 或航空公司的确认邮件转发到 {{address}}。邮件会出现在你的旅行收件箱中，可随时添加到旅行。你也可以在这里粘贴一封，直接添加到这次旅行。",
+      "forwardHintNoAddress": "将预订确认邮件转发到你的 queer.guide 地址，邮件会出现在你的旅行收件箱中。你也可以在这里粘贴一封，直接添加到这次旅行。"
     },
     "templates": {
       "heading": "从模板开始",
@@ -1921,7 +1921,7 @@
     "skip": "Skip for now",
     "steps": {
       "profile": "你的用户名",
-      "profileDesc": "[ZH] Pick a username and avatar, or keep the ones we assigned.",
+      "profileDesc": "选择用户名和头像，或保留我们为你分配的。",
       "profilePhotoDesc": "选择用户名并添加照片，或保留我们为你分配的。",
       "identity": "身份",
       "identityDesc": "性别、取向和旗帜。想分享什么都可以；谁能看到由你决定。",
@@ -1988,9 +1988,9 @@
     "inTrip": "已在行程中",
     "duringYourTrip": "行程期间",
     "featured": "精选",
-    "rsvpEmptyMember": "[ZH] No RSVPs yet. Be the first.",
-    "rsvpEmptyAnon": "[ZH] No RSVPs yet. Sign in to be the first.",
-    "peopleYouMayKnow": "[ZH] People you may know",
+    "rsvpEmptyMember": "还没有人报名。来当第一个吧。",
+    "rsvpEmptyAnon": "还没有人报名。登录后来当第一个吧。",
+    "peopleYouMayKnow": "你可能认识的人",
     "detail": {
       "timePending": "时间待定",
       "timeUnknown": "开始时间未知",
@@ -3575,7 +3575,7 @@
         "events": "{{n}} 场活动",
         "eventsUpcoming": "{{n}} 个即将举行的活动",
         "cities": "{{n}} 座城市",
-        "inView": "[ZH] {{n}} places in view"
+        "inView": "视野内 {{n}} 个地点"
       },
       "invite": "打开地图"
     },
@@ -4165,19 +4165,19 @@
         "title": "直接预订",
         "subtitle": "直接搜索航班、酒店和活动 — 无需行程。",
         "headline": "无旅行直接预订",
-        "tripContext": "[ZH] Searching for your {{city}} trip",
+        "tripContext": "正在为你的{{city}}之旅搜索",
         "tripContextChange": "更改"
       },
       "plan": {
         "switchTrip": "切换活动旅行"
       },
-      "lede": "[ZH] Pick a place, build the trip, book the pieces — with the legal picture built in.",
+      "lede": "选地点、排行程、订所需，法律状况一并呈现。",
       "activeLede": "继续探索{{city}}，并将地点和活动直接添加到当前行程。",
       "sections": {
         "plan": "规划行程",
         "planKicker": "行程规划",
         "map": "查看地图",
-        "mapKicker": "[ZH] Destinations at a glance",
+        "mapKicker": "目的地一览",
         "inspiration": "去哪里",
         "inspirationKicker": "目的地",
         "villages": "街区",
@@ -4185,13 +4185,13 @@
         "pride": "骄傲季",
         "book": "交通",
         "bookKicker": "机票与住宿",
-        "safety": "[ZH] Know before you go",
+        "safety": "行前须知",
         "safetyKicker": "法律状况",
         "cruises": "邮轮"
       },
       "map": {
-        "fullMap": "[ZH] Full map with venues and filters",
-        "openFull": "[ZH] Open the full map"
+        "fullMap": "含场所和筛选功能的完整地图",
+        "openFull": "打开完整地图"
       },
       "goNow": {
         "kicker": "本月",
@@ -4206,7 +4206,7 @@
         "next": "下一个推荐"
       },
       "destinations": {
-        "empty": "[ZH] No destinations match this filter."
+        "empty": "没有符合此筛选条件的目的地。"
       },
       "collections": "合集",
       "trending": "当下热门",
@@ -5007,10 +5007,10 @@
     },
     "forwarding": {
       "title": "你的 queer.guide 邮箱",
-      "description": "[ZH] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
+      "description": "发送到你地址的邮件会出现在收件箱中。转发预订确认邮件（Booking.com、Airbnb、Lufthansa 等）后，它们还会显示为待你确认的旅行卡片。",
       "copy": "复制地址",
       "openInbox": "打开收件箱",
-      "claimFirst": "[ZH] Choose a username above to activate your address."
+      "claimFirst": "请先在上方选择用户名，以启用你的地址。"
     },
     "title": "设置",
     "viewProfile": "查看你的个人资料",
@@ -6135,17 +6135,17 @@
     "share": {
       "title": "地图视图",
       "copied": "链接已复制",
-      "copiedDescription": "[ZH] Paste to share this view",
+      "copiedDescription": "粘贴即可分享此视图",
       "failed": "分享失败"
     },
     "commandBar": {
       "searchThisMap": "搜索此地图",
       "searching": "搜索中",
       "clearSearch": "清除搜索",
-      "typeMore": "[ZH] Type at least 2 characters",
-      "filterMapFor": "[ZH] Filter map for “{{query}}”",
-      "jumpToPlace": "[ZH] Jump to a place",
-      "noMatches": "[ZH] No places match — Enter still filters the map.",
+      "typeMore": "请至少输入 2 个字符",
+      "filterMapFor": "按“{{query}}”筛选地图",
+      "jumpToPlace": "跳转到地点",
+      "noMatches": "没有匹配的地点。按 Enter 仍可筛选地图。",
       "filters": "筛选",
       "filtersActive": "筛选，已启用 {{count}} 项",
       "filtersAndLayers": "筛选与图层",
@@ -6191,8 +6191,8 @@
       "label": "时间范围",
       "anyTime": "不限时间",
       "chooseDates": "选择日期",
-      "pickRange": "[ZH] Pick a start & end",
-      "untilEndDate": "[ZH] {{start}} – end date",
+      "pickRange": "选择开始和结束日期",
+      "untilEndDate": "{{start}} – 结束日期",
       "clear": "清除",
       "apply": "应用日期"
     },
@@ -6207,35 +6207,35 @@
       "show": "显示图例",
       "hide": "隐藏图例",
       "title": "图中内容",
-      "featured": "[ZH] Ringed = featured spot",
-      "live": "[ZH] Pulsing = open now / live",
+      "featured": "带圆环 = 精选地点",
+      "live": "闪动 = 正在营业 / 进行中",
       "areas": "区域",
-      "densityTitle": "[ZH] Density of queer life",
+      "densityTitle": "酷儿生活密度",
       "fewer": "较少",
       "more": "较多"
     },
     "rail": {
-      "inView_one": "[ZH] {{count}} place in view",
-      "inView_other": "[ZH] {{count}} places in view",
+      "inView_one": "视野内 {{count}} 个地点",
+      "inView_other": "视野内 {{count}} 个地点",
       "hide": "隐藏附近地点",
       "listLabel": "视图内地点",
       "atSpot_one": "此处 {{count}} 个地点",
       "atSpot_other": "此处 {{count}} 个地点",
       "showAll": "视野内的所有地点",
       "stackListLabel": "此处的地点",
-      "showOnMap": "[ZH] Show {{name}} on the map"
+      "showOnMap": "在地图上显示{{name}}"
     },
     "firstRun": {
-      "spotsInView_one": "[ZH] {{count}} queer spot in view",
-      "spotsInView_other": "[ZH] {{count}} queer spots in view",
+      "spotsInView_one": "视野内 {{count}} 个酷儿地点",
+      "spotsInView_other": "视野内 {{count}} 个酷儿地点",
       "dismiss": "关闭"
     },
     "canvas": {
       "loading": "加载中",
       "loadingEllipsis": "加载中…",
-      "resultsInView_one": "[ZH] {{count}} result in view",
-      "resultsInView_other": "[ZH] {{count}} results in view",
-      "clickToZoom": "[ZH] Click to zoom in",
+      "resultsInView_one": "视野内 {{count}} 条结果",
+      "resultsInView_other": "视野内 {{count}} 条结果",
+      "clickToZoom": "点击放大",
       "venueCount_one": "{{count}} 个场所",
       "venueCount_other": "{{count}} 个场所",
       "eventCount_one": "{{count}} 场活动",
@@ -6246,10 +6246,10 @@
       "hotelCount_other": "{{count}} 家酒店",
       "placeCount_one": "{{count}} 个地点",
       "placeCount_other": "{{count}} 个地点",
-      "emptyOpenNow": "[ZH] Nothing open right now in view — turn off Open now or try later.",
-      "emptyTimeRange": "[ZH] No events in this time range here — widen the dates or pan out.",
-      "emptySearch": "[ZH] No matches for \"{{query}}\" here — clear search or pan out.",
-      "emptyDefault": "[ZH] No spots here yet — pan, zoom out, or put one on the map."
+      "emptyOpenNow": "视野内目前没有正在营业的地点。请关闭“现在营业”，或稍后再试。",
+      "emptyTimeRange": "此处在该时间范围内没有活动。请放宽日期或扩大地图范围。",
+      "emptySearch": "此处没有与“{{query}}”匹配的结果。请清除搜索或扩大地图范围。",
+      "emptyDefault": "这里还没有地点。请移动或缩小地图，或添加一个地点。"
     },
     "layers": {
       "venues": "场所",
@@ -6349,7 +6349,7 @@
       "sections": "栏目",
       "loadingVenues": "正在加载场所",
       "openEvent": "打开",
-      "openMap": "[ZH] Open the full map",
+      "openMap": "打开完整地图",
       "createTrip": "创建行程",
       "officialWebsite": "官方网站",
       "favorite": "添加到收藏",
@@ -6361,10 +6361,10 @@
       },
       "section": {
         "rights": "安全与权利",
-        "rightsNote": "[ZH] Know before you go.",
+        "rightsNote": "行前须知。",
         "venues": "去哪里",
         "districts": "酷儿街区",
-        "districtsNote": "[ZH] Walkable clusters of bars, cafés and community spaces.",
+        "districtsNote": "酒吧、咖啡馆和社区空间集中、步行可达的街区。",
         "events": "即将举行的活动",
         "overview": "关于{{city}}",
         "travel": "交通",
@@ -6395,15 +6395,15 @@
       },
       "travel": {
         "gettingAround": "市内交通",
-        "noDealsTitle": "[ZH] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-        "noDealsBody": "[ZH] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
+        "noDealsTitle": "对于 LGBTQ+ 人士面临刑事处罚的目的地，我们不推广旅行优惠。",
+        "noDealsBody": "如果你必须前往{{city}}，请先阅读安全与权利部分，并使用行程规划工具。其中包含针对高风险目的地的安全简报。",
         "noAirport": "无",
         "nearestAirports": "最近的机场"
       },
       "endOfLine": {
         "eyebrow": "终点站",
         "title": "继续前行？",
-        "body": "[ZH] Every city on the guide carries the same modules: safety and rights first, then the places.",
+        "body": "本指南中每个城市的栏目都相同：先是安全与权利，然后是各个地点。",
         "allCities": "所有城市",
         "country": "{{country}}更多内容"
       },
@@ -6427,10 +6427,10 @@
     "continentsTitle": "大洲",
     "counting": "统计中…",
     "highRisk": "被刑事定罪",
-    "inView": "[ZH] {{count}} cities in the directory, ranked by how much of each one we hold.",
-    "lineEyebrow": "[ZH] Cities · Green line",
-    "mapTeaserLede": "[ZH] Every city as a pin, coloured by its country’s equality score.",
-    "mapTeaserTitle": "[ZH] See it on the map",
+    "inView": "目录中有 {{count}} 个城市，按我们掌握的信息量排序。",
+    "lineEyebrow": "城市 · 绿线",
+    "mapTeaserLede": "每个城市对应一个图钉，颜色代表所在国家的平等评分。",
+    "mapTeaserTitle": "在地图上查看",
     "networkMode": {
       "subway": "地铁网络",
       "light_rail": "轻轨网络",
@@ -6607,7 +6607,7 @@
       "news": "新闻",
       "map": "地图",
       "history": "法律沿革",
-      "historyNote": "[ZH] What changed and when. Safety information without a date is not safety information.",
+      "historyNote": "哪些内容在何时发生了变化。没有日期的安全信息不算安全信息。",
       "about": "关于{{country}}"
     },
     "practical": {
@@ -6647,8 +6647,8 @@
     "travel": {
       "activities": "活动与导览",
       "activitiesBody": "{{country}}的体验",
-      "noDealsTitle": "[ZH] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-      "noDealsBody": "[ZH] If you need to travel to {{country}}, read the rights section on this page first and use the trip planner — it includes a safety briefing for high-risk destinations."
+      "noDealsTitle": "对于 LGBTQ+ 人士面临刑事处罚的目的地，我们不推广旅行优惠。",
+      "noDealsBody": "如果你必须前往{{country}}，请先阅读本页的权利部分，并使用行程规划工具。其中包含针对高风险目的地的安全简报。"
     },
     "news": {
       "emptyTitle": "暂无本地新闻",
@@ -6661,7 +6661,7 @@
       "noData": "暂无数据",
       "sameSexActivity": "同性性行为",
       "penalty": "刑罚",
-      "deathPenalty": "可能判处死刑",
+      "deathPenalty": "死刑",
       "decriminalized": "已除罪化",
       "expression": "言论自由",
       "association": "结社自由",
@@ -6694,12 +6694,12 @@
       "conversionTherapy": "扭转治疗",
       "intersex": "间性人身体完整权",
       "ilgaLink": "ILGA World Database",
-      "deathPenaltyPossible": "[ZH] death penalty possible, no legal certainty"
+      "deathPenaltyPossible": "可能判处死刑，法律上不确定"
     },
-    "planTripHighRisk": "[ZH] Plan carefully — safety briefing included",
+    "planTripHighRisk": "请谨慎规划。附安全简报",
     "eyebrow": "国家",
     "sections": "栏目",
-    "openMap": "[ZH] Open the full map",
+    "openMap": "打开完整地图",
     "census": {
       "cities": "{{n}} 座城市",
       "stops": "{{n}} 站",
@@ -6712,9 +6712,9 @@
     },
     "endOfLine": {
       "eyebrow": "终点站",
-      "title": "[ZH] Compare the law elsewhere",
-      "body": "[ZH] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
-      "rights": "[ZH] Rights across the world"
+      "title": "比较其他国家的法律",
+      "body": "每个国家页面都采用相同来源，以相同的分类列出法律状况，并注明核查日期。",
+      "rights": "世界各地的权利状况"
     },
     "overview": "概览",
     "gallery": {
@@ -6746,7 +6746,7 @@
       "matches": "匹配",
       "matchesUnread": "{{count}} 个新配对",
       "groups": "群组",
-      "groupsUnread": "[ZH] {{count}} unread group messages",
+      "groupsUnread": "{{count}} 条未读群组消息",
       "unread": "{{count}} 条未读",
       "conversations": "对话",
       "updates": "动态",
@@ -7302,29 +7302,29 @@
     "goingOut": "夜生活",
     "backToHub": "认识朋友",
     "groupMembers": "{{count}} 位成员",
-    "titleCity": "[ZH] Meet people in {{city}}",
-    "fullGuide": "[ZH] Full guide to {{city}}",
-    "lede": "[ZH] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
-    "safetyBody": "[ZH] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
-    "safetyCta": "[ZH] LGBTQ+ rights by country",
+    "titleCity": "在{{city}}认识朋友",
+    "fullGuide": "{{city}}完整指南",
+    "lede": "酷儿人群真正聚集的空间、群组和活动，以及你可以在这里找到的成员、旅伴和约会对象。",
+    "safetyBody": "在不同国家，与陌生人见面的风险各不相同。约人见面之前，请先了解你所在地的法律状况。",
+    "safetyCta": "各国 LGBTQ+ 权利",
     "sections": {
       "spaces": "社区空间",
-      "spacesKicker": "[ZH] Places built for meeting people",
-      "spacesKickerCity": "[ZH] Places built for meeting people in {{city}}",
-      "spacesEmpty": "[ZH] No community spaces are listed for {{where}} yet.",
-      "spacesCountryFallback": "[ZH] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
+      "spacesKicker": "为结识他人而设的地方",
+      "spacesKickerCity": "{{city}}为结识他人而设的地方",
+      "spacesEmpty": "{{where}}暂未收录社区空间。",
+      "spacesCountryFallback": "{{where}}本地没有收录，因此这里显示的是该国其他地方。我们记录了 120 个城市的社区中心和 104 个城市的酷儿街区。此处空缺表示我们没有记录，不代表无处可去。",
       "groups": "可加入的群组",
-      "groupsKicker": "[ZH] Smaller rooms than a whole city",
-      "groupsEmpty": "[ZH] No public groups yet.",
+      "groupsKicker": "比整座城市更小的圈子",
+      "groupsEmpty": "暂无公开群组。",
       "whatsOn": "近期活动",
-      "whatsOnKicker": "[ZH] Turning up somewhere beats messaging",
+      "whatsOnKicker": "亲自到场胜过发消息",
       "regulars": "酒吧与咖啡馆",
-      "regularsKicker": "[ZH] Where people become regulars",
+      "regularsKicker": "常客聚集的地方",
       "members": "成员",
-      "membersKicker": "[ZH] People you can message directly",
+      "membersKicker": "可以直接发消息的人",
       "safety": "出发之前",
       "elsewhere": "其他地方",
-      "elsewhereKicker": "[ZH] Cities with the deepest scenes",
+      "elsewhereKicker": "酷儿圈子最丰富的城市",
       "groupsKickerWorldwide": "来自各地的公开群组。群组尚未关联到城市。"
     },
     "spaceKind": {
@@ -7344,26 +7344,26 @@
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[ZH] No members are listed here yet",
-      "emptyBody": "[ZH] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
+      "emptyTitle": "这里还没有成员",
+      "emptyBody": "成员资料是新功能。目前，大家主要在社区空间、群组和活动中认识彼此。",
       "emptyCtaAnon": "创建个人资料",
-      "emptyCtaMember": "[ZH] Set up your profile",
-      "discoveryOffTitle": "[ZH] You are not discoverable yet",
-      "discoveryOffBody": "[ZH] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
+      "emptyCtaMember": "设置个人资料",
+      "discoveryOffTitle": "其他人还找不到你",
+      "discoveryOffBody": "可见功能默认关闭，因此你处于隐藏状态，其他未开启的人也一样。开启后，其他成员可以看到你，你也能看到已公开的 {{count}} 位成员。",
       "discoveryOffCta": "开启可见",
       "discoveryOnPending": "正在开启…",
-      "countHere": "[ZH] {{count}} members listed in {{city}}",
-      "countTotal": "[ZH] {{count}} members are listed",
-      "signedOutBody": "[ZH] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[ZH] Sign in to view",
-      "noneInScope": "[ZH] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[ZH] No members to suggest right now.",
-      "emptyBodyLink": "[ZH] See where to go"
+      "countHere": "{{city}}有 {{count}} 位公开的成员",
+      "countTotal": "{{count}} 位公开的成员",
+      "signedOutBody": "成员资料只向已登录的成员显示，绝不向访客或搜索引擎显示。",
+      "signedOutCta": "登录后查看",
+      "noneInScope": "目前没有可推荐的{{city}}成员。",
+      "noneGlobal": "目前没有可推荐的成员。",
+      "emptyBodyLink": "看看可以去哪里"
     },
     "community": {
-      "groups": "[ZH] Local and interest groups you can join",
-      "feed": "[ZH] What the community is posting",
-      "members": "[ZH] Browse everyone who is listed"
+      "groups": "可加入的本地群组和兴趣群组",
+      "feed": "社区里的最新帖子",
+      "members": "浏览所有公开的成员"
     },
     "tabs": {
       "friends": "好友",
@@ -7372,7 +7372,7 @@
       "nearby": "附近"
     },
     "empty": {
-      "nearby": "[ZH] No one nearby right now. Check back later."
+      "nearby": "附近目前没有人。请稍后再来。"
     },
     "signals": {
       "chemistryHigh": "非常投缘",
@@ -7384,9 +7384,9 @@
       "groups_other": "{{count}} 个群组"
     },
     "interests": {
-      "title": "[ZH] What are you into?",
+      "title": "你对什么感兴趣？",
       "blurb": "选几个吧。它们决定我们为你推荐的地点、活动和人。",
-      "blurbSignedOut": "[ZH] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurbSignedOut": "登录后选几个吧。它们会影响我们的推荐，其他成员也能借此找到有共同点的人。",
       "count": "已选 {{count}} 项",
       "signIn": "登录以选择兴趣",
       "limit": "已选择 {{count}} / {{max}} 项",
@@ -7478,13 +7478,13 @@
       "gridLabel": "日历",
       "cellItems_one": "{{count}} 项",
       "cellItems_other": "{{count}} 项",
-      "historyCount": "[ZH] Queer history · {{count}}",
+      "historyCount": "酷儿历史 · {{count}}",
       "more": "另外{{count}}个",
-      "dayEmpty": "[ZH] Nothing on this day.",
+      "dayEmpty": "这一天没有内容。",
       "weekEmpty": "本周暂无内容。",
-      "onThisDay": "[ZH] On this day in queer history",
-      "bornYearsAgo": "[ZH] born {{count}} years ago",
-      "diedYearsAgo": "[ZH] died {{count}} years ago",
+      "onThisDay": "酷儿历史上的今天",
+      "bornYearsAgo": "{{count}} 年前出生",
+      "diedYearsAgo": "{{count}} 年前去世",
       "tripsDrawer": {
         "title": "你的行程"
       },
@@ -7506,7 +7506,7 @@
       "yourMatchesBody": "{{count}} 条匹配对话",
       "yourMatchesEmpty": "还没有匹配。",
       "groupsEmptyTitle": "暂无群组。",
-      "groupsEmptyBody": "[ZH] Join a group to find people and events near you.",
+      "groupsEmptyBody": "加入群组，寻找附近的人和活动。",
       "groupMembers": "{{count}} 位成员",
       "browseMoreGroups": "浏览更多群组"
     },
@@ -7566,25 +7566,25 @@
   },
   "city": {
     "rights": {
-      "safetyNotesTitle": "[ZH] Safety notes for {{name}}",
-      "nationalDisclaimer": "[ZH] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
-      "nationalDisclaimerNoCountry": "[ZH] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
+      "safetyNotesTitle": "{{name}}安全提示",
+      "nationalDisclaimer": "以下权利状况适用于<countryLink>{{country}}</countryLink>的国家层面。{{city}}的地方法律和执法情况可能有所不同。",
+      "nationalDisclaimerNoCountry": "以下权利状况适用于该国的国家层面。{{city}}的地方法律和执法情况可能有所不同。",
       "loading": "正在加载权利数据…",
-      "noData": "[ZH] Rights data is not available for this location."
+      "noData": "该地点暂无权利数据。"
     },
     "loadingDetails": "正在加载城市详情…",
     "notFoundTitle": "未找到城市",
-    "notFoundDescription": "[ZH] The city you're looking for doesn't exist.",
-    "backToPlaces": "[ZH] ← Back to Places",
+    "notFoundDescription": "你查找的城市不存在。",
+    "backToPlaces": "← 返回地点",
     "similarCities": "相似城市",
-    "localsToMeet": "[ZH] Locals and travellers to meet in {{city}}"
+    "localsToMeet": "在{{city}}认识当地人和旅行者"
   },
   "favorites": {
     "removedTitle": "已取消收藏",
     "addedTitle": "已添加到收藏",
-    "removedDescription": "[ZH] {{name}} removed from your favorites",
-    "addedDescription": "[ZH] {{name}} added to your favorites",
-    "updateFailed": "[ZH] Failed to update favorites"
+    "removedDescription": "已将{{name}}从收藏中移除",
+    "addedDescription": "已将{{name}}添加到收藏",
+    "updateFailed": "无法更新收藏"
   },
   "social": {
     "friendsGoing": "位好友参加",
@@ -7615,14 +7615,14 @@
   "connections": {
     "title": "关联",
     "subtitle": "看看 queer.guide 上的场所、活动与人物如何彼此关联。",
-    "hint": "[ZH] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
+    "hint": "点击卡片可展开其关联。拖动可重新排列，滚动可缩放。点击箭头可打开详情页。",
     "mobileHint": "最近的关联优先显示。重新居中即可从另一个对象开始。",
-    "stats": "[ZH] {{nodes}} entities, {{links}} links",
+    "stats": "{{nodes}} 个条目，{{links}} 条关联",
     "open": "打开 {{title}}",
     "openShort": "打开",
     "recenter": "关联",
-    "error": "[ZH] Could not load connections. Please try again later.",
-    "emptyTitle": "[ZH] Pick a starting point",
+    "error": "无法加载关联。请稍后重试。",
+    "emptyTitle": "选择一个起点",
     "emptyDescription": "打开任意场所、活动、城市或人物页面，用「关联」按钮从那里开始。",
     "emptyCta": "搜索指南",
     "explore": "查看关联"
@@ -7668,7 +7668,7 @@
       "sameYear": "{{year}} 年的其他地方",
       "story": "事件经过",
       "whatChanged": "带来了哪些改变",
-      "sameYearNote": "[ZH] What was happening in other countries the same year."
+      "sameYearNote": "同一年其他国家发生的事。"
     },
     "sidebar": {
       "facts": "事实",
@@ -7710,15 +7710,15 @@
       },
       "empire-criminalization": {
         "title": "帝国与入罪",
-        "intro": "[ZH] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
+        "intro": "19 世纪，殖民帝国将鸡奸法输出到全球各地，而少数国家则悄然废除了本国的此类法律，其中最早的是大革命时期的法国。今天的法律版图有很大一部分是在这一时期形成的。"
       },
       "birth-of-movement": {
-        "title": "[ZH] Birth of a movement",
-        "intro": "[ZH] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
+        "title": "运动的诞生",
+        "intro": "19 世纪 60 年代至 20 世纪 30 年代初，最早的词汇、组织和运动相继出现：科特贝尼创造了“同性恋”一词，赫希菲尔德创立了首个同性恋权利组织，柏林一度成为世界酷儿之都。"
       },
       "destruction": {
         "title": "毁灭",
-        "intro": "[ZH] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
+        "intro": "法西斯主义摧毁了最初的运动。纳粹焚毁了赫希菲尔德的研究所，加重了第 175 条的刑罚，并将数千名男同性恋者送入集中营。铭记这个时期，是这条时间线存在的原因之一。"
       },
       "homophile-years": {
         "title": "同志友爱运动年代",
@@ -7726,7 +7726,7 @@
       },
       "liberation": {
         "title": "解放",
-        "intro": "[ZH] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
+        "intro": "1969 年的石墙事件将数十年的低调组织工作转变为公开反抗。骄傲游行传遍世界，同性恋从精神疾病诊断手册中移除，首批反歧视法也争取成功。"
       },
       "aids-crisis": {
         "title": "艾滋病危机",
@@ -7734,33 +7734,33 @@
       },
       "recognition": {
         "title": "承认",
-        "intro": "[ZH] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
+        "intro": "从最早的注册伴侣关系，到 2001 年荷兰向同性伴侣开放婚姻，法院和议会开始承认酷儿的生活：去罪化加速推进，跨性别权利进入法律主流。"
       },
       "equality-wave": {
         "title": "平权浪潮",
-        "intro": "[ZH] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
+        "intro": "2010 年代，各大洲共有数十个国家实现婚姻平等，从美国到印度，法院作出了里程碑式的判决，酷儿在公共生活中的能见度也达到前所未有的水平。"
       },
       "backlash-now": {
         "title": "反弹与当下",
-        "intro": "[ZH] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
+        "intro": "进步仍在继续，有组织的反弹也是如此：“无 LGBT 区”、反跨性别立法和新一轮入罪行动。这条时间线仍在书写。"
       }
     },
     "era": {
-      "showAll": "[ZH] Show all {{count}} events",
+      "showAll": "显示全部 {{count}} 个事件",
       "showFewer": "收起",
-      "keyFigures": "[ZH] Key figures of this era"
+      "keyFigures": "这一时期的关键人物"
     },
     "partOf": "所属时期：{{era}}",
     "prev": "更早",
     "next": "更晚",
     "onThisDay": "历史上的今天",
     "eraNav": "跳转至时期",
-    "stats": "[ZH] {{count}} milestones across {{eras}} eras",
+    "stats": "{{eras}} 个时期，{{count}} 个里程碑",
     "timelineNav": "时间线导航",
     "explore": {
       "country": "旅行指南：{{name}}",
       "city": "城市指南：{{name}}",
-      "events": "[ZH] Events in {{name}} today"
+      "events": "{{name}}如今的活动"
     },
     "facts": {
       "impact": "影响",
@@ -7768,9 +7768,9 @@
       "era": "时期"
     },
     "photoCredit": "照片",
-    "eraNavHeading": "[ZH] The line, end to end",
+    "eraNavHeading": "全线概览",
     "eraNavStation": "{{era}}，{{count}} 个里程碑",
-    "emptyTitle": "[ZH] No service on this stretch of the line",
+    "emptyTitle": "此路段暂无列车运行",
     "eraNavInk": "黑色线段表示受迫害的时代。",
     "photoOriginal": "原始文件",
     "photoLicenceNotice": "摄影师的授权声明",
@@ -7783,7 +7783,7 @@
       "lede": "以比较为本的指南、人工挑选的清单，以及社群任务。由编辑撰写，不注水。",
       "metaDescription": "由编辑撰写的指南、人工挑选的清单与社群任务，涵盖 LGBTQ+ 场所、活动与购物。",
       "empty": "暂无指南。",
-      "emptyHint": "[ZH] New guides land regularly. Check back soon."
+      "emptyHint": "我们会定期发布新指南。请过段时间再来看看。"
     },
     "format": {
       "guide": "指南",
@@ -7837,7 +7837,7 @@
       "fallbackTitle": "指南",
       "notFound": {
         "title": "未找到指南。",
-        "description": "[ZH] It may have been moved or unpublished."
+        "description": "该指南可能已被移动或取消发布。"
       },
       "keyDetail": "关键信息",
       "onePick": "1 个推荐",
@@ -7863,13 +7863,13 @@
       "tags": "标签",
       "region": "地区",
       "recapTitle": "总结已发布",
-      "recapBody": "[ZH] Read the editorial recap with named contributor credits in the News section.",
+      "recapBody": "前往新闻栏目阅读编辑总结，其中列有贡献者署名。",
       "progress": "进度",
-      "progressCaption": "[ZH] {{contributors}} contributors · {{pending}} pending review",
+      "progressCaption": "{{contributors}} 位贡献者 · {{pending}} 项待审核",
       "join": "加入",
       "signIn": "登录",
       "toParticipate": "以参与。",
-      "showMe": "[ZH] Show me in contributors",
+      "showMe": "在贡献者中显示我",
       "displayName": "显示名称（可选）",
       "anonymous": "匿名",
       "saving": "正在保存…",
@@ -7879,8 +7879,8 @@
       "joinCta": "加入任务",
       "joined": "已加入任务",
       "contributors": "贡献者",
-      "noContributors": "[ZH] No public contributors yet.",
-      "activeBanner": "[ZH] Community quest · live now"
+      "noContributors": "暂无公开的贡献者。",
+      "activeBanner": "社区任务 · 进行中"
     },
     "rail": {
       "title": "指南",
@@ -7920,14 +7920,14 @@
     "value": {
       "legal": "合法",
       "criminalised": "被刑事定罪",
-      "noKnownLegalBarriers": "[ZH] No known legal barriers",
+      "noKnownLegalBarriers": "无已知法律障碍",
       "nonExplicitLegalBarriers": "非明文法律障碍",
       "explicitLegalBarriers": "明文法律障碍",
-      "legalBarriersLikely": "[ZH] Legal barriers likely to exist",
+      "legalBarriersLikely": "很可能存在法律障碍",
       "marriage": "婚姻",
-      "marriageAndCivilUnion": "[ZH] Marriage & civil union",
+      "marriageAndCivilUnion": "婚姻和民事结合",
       "civilUnionOnly": "仅限民事结合",
-      "jointAndSecondParentAdoption": "[ZH] Joint & second-parent adoption",
+      "jointAndSecondParentAdoption": "共同收养和继子女收养",
       "secondParentAdoptionOnly": "仅限继子女收养",
       "noAdoptionPossible": "不可收养",
       "banned": "禁止",
@@ -7936,8 +7936,8 @@
       "possible": "可以",
       "nominallyPossible": "名义上可以",
       "notPossible": "不可以",
-      "notPossibleWithExceptions": "[ZH] Not possible (exceptions documented)",
-      "yesNonBinaryMarkerOnly": "[ZH] Yes (non-binary marker only)",
+      "notPossibleWithExceptions": "不可以（有例外记录）",
+      "yesNonBinaryMarkerOnly": "是（仅限非二元性别标记）",
       "yes": "是",
       "no": "否",
       "varies": "视情况而定",
@@ -7967,45 +7967,45 @@
     "sources": {
       "breadcrumb": "来源",
       "eyebrow": "方法",
-      "title": "[ZH] Where this data comes from",
-      "lede": "[ZH] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
-      "metaTitle": "[ZH] Where our LGBTQ+ rights data comes from",
-      "metaDescription": "[ZH] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
+      "title": "这些数据来自哪里",
+      "lede": "我们公布所涵盖的每个国家和地区中 LGBTQ+ 人士的法律状况。本页说明数据由谁记录、我们多久更新一次、实际掌握多少数据，以及这些数据无法回答哪些问题。",
+      "metaTitle": "我们的 LGBTQ+ 权利数据来自哪里",
+      "metaDescription": "我们公布的各国家和地区法律状况背后的数据来源、更新频率、覆盖范围和已知局限。",
       "backToRights": "返回权利页面",
       "section": {
         "source": "数据来源",
         "coverage": "覆盖范围",
         "score": "平等评分",
-        "limits": "[ZH] What this data cannot tell you",
+        "limits": "这些数据无法告诉你什么",
         "download": "下载数据"
       },
       "kicker": {
         "source": "ILGA World",
-        "coverage": "[ZH] What we actually hold",
-        "score": "[ZH] How it is built, and what it hides",
+        "coverage": "我们实际掌握的数据",
+        "score": "评分如何得出，又掩盖了什么",
         "download": "CSV 或 JSON，涵盖所有国家"
       },
       "coverage": {
-        "status": "[ZH] Countries with a recorded legal status",
-        "scored": "[ZH] Countries with an equality score",
-        "rights": "[ZH] Distinct rights tracked per country"
+        "status": "有法律状况记录的国家",
+        "scored": "有平等评分的国家",
+        "rights": "每个国家追踪的权利项数"
       },
       "body": {
         "source": "本站的每一项法律状态都来自 ILGA World Database，即国际女同性恋、男同性恋、双性恋、跨性别与间性者协会维护的基准数据集。涵盖刑事化、伴侣关系承认、反歧视保护、性别承认、扭转治疗，以及间性者的身体完整权。",
-        "refresh": "[ZH] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
+        "refresh": "我们每晚重新导入数据。国家页面上显示的“更新于”日期是 ILGA 最后一次修订该记录的日期，而不是我们获取数据的日期。",
         "link": "ILGA World 数据库",
-        "unscored": "[ZH] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
-        "scoreHow": "[ZH] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
-        "scoreLimit": "[ZH] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
-        "scoreLens": "[ZH] It is also a single number for very different lives. Protections are recorded separately for sexual orientation, gender identity, gender expression and sex characteristics, and those four rarely move together — a country can protect sexual orientation thoroughly and gender identity not at all. Read the per-right breakdown on a country page rather than the score alone.",
-        "scoreNotSafety": "[ZH] The score describes law on paper. It is not a safety rating, and it says nothing about enforcement, policing or how welcome you will be made to feel."
+        "unscored": "没有评分的条目是 ILGA 未收录的无人居住或几乎无人居住的地区。我们将其标为“未评分”，而不给出默认值，因为默认值会被误认为测量结果。",
+        "scoreHow": "评分范围为 0–100，从 50 分开始，随着每项有记录的权利计入而上升或下降。去罪化和婚姻的权重最大，其次是反歧视保护、仇恨犯罪法、收养、法律性别承认和扭转治疗禁令。",
+        "scoreLimit": "由于评分从 50 分起算，再逐项累加，我们几乎没有数据的国家会落在中间位置，而不是显示为未知。中等评分可能意味着权利处于中等水平，也可能意味着数据不足，而仅凭数字无法判断是哪一种。",
+        "scoreLens": "它也是用一个数字概括截然不同的人生。针对性取向、性别认同、性别表达和性征的保护是分别记录的，这四项很少同步变化。一个国家可能充分保护性取向，却完全不保护性别认同。请阅读国家页面上各项权利的明细，不要只看评分。",
+        "scoreNotSafety": "评分描述的是法律条文。它不是安全评级，也不反映执法情况、警方做法，或你会受到多大程度的欢迎。"
       },
       "limits": {
         "national": "数据以国家为单位。在美国、印度尼西亚、尼日利亚、墨西哥这类权利因州或省而异的地方，单一的全国数字会把差异抹平。",
-        "enforcement": "[ZH] It records statutes, not enforcement. A law that is rarely applied and a law applied constantly look identical here.",
-        "trans": "[ZH] Several facts that matter most to trans travellers are not in this dataset at all: bathroom and facility access, how identity documents are treated at borders, and access to gender-affirming healthcare.",
-        "personal": "[ZH] It knows nothing about you. Your citizenship, residency, gender marker and relationship status all change what applies, and we hold none of them.",
-        "corrections": "[ZH] If something here is wrong, tell us — corrections to the underlying record should also go to ILGA, who maintain it."
+        "enforcement": "它记录的是成文法，而非执法情况。很少适用的法律和一直在适用的法律在这里看起来完全一样。",
+        "trans": "对跨性别旅行者最重要的几项事实完全不在这个数据集中：洗手间及其他设施的使用、边境对身份证件的处理方式，以及能否获得性别肯定医疗。",
+        "personal": "它对你一无所知。你的国籍、居留身份、性别标记和感情关系状况都会影响适用的规定，而我们不掌握其中任何一项。",
+        "corrections": "如果这里有错误，请告诉我们。对原始记录的更正也应提交给负责维护该记录的 ILGA。"
       },
       "methodologyLink": "每项权重、等级分界线及引用方式",
       "download": {
@@ -8016,17 +8016,17 @@
       }
     },
     "lens": {
-      "title": "[ZH] Who the law protects",
+      "title": "法律保护谁",
       "lgb": "女同性恋、男同性恋、双性恋",
       "trans": "跨性别",
       "intersex": "间性",
-      "notCovered": "[ZH] Not recorded by our source:",
-      "noData": "[ZH] We hold no recorded legal status for this country or territory."
+      "notCovered": "我们的数据来源未记录：",
+      "noData": "我们没有该国家或地区的法律状况记录。"
     },
     "verdict": {
       "criminalized-severe": "刑事定罪：死刑",
       "criminalized": "被刑事定罪",
-      "hostile": "[ZH] Few or no protections",
+      "hostile": "很少或没有保护",
       "partial": "部分保护",
       "protected": "广泛保护",
       "unknown": "数据不足"
@@ -8479,7 +8479,7 @@
       "seeByCountry": "查看各国状态",
       "spansAllRights": "这涵盖整个法律领域，而非单一法律。我们逐国记录 18 项独立权利。",
       "seeAllRights": "查看各国的 18 项权利",
-      "seeAllInSearch": "[ZH] See all in search",
+      "seeAllInSearch": "在搜索中查看全部",
       "shopAll": "查看全部",
       "figure": "图示",
       "workbooks": {
@@ -8511,7 +8511,7 @@
       "title": "旗帜一览"
     },
     "preview": {
-      "adultGated": "[ZH] 18+ term. Open the entry to confirm your age.",
+      "adultGated": "18+ 词条。打开词条以确认你的年龄。",
       "open": "阅读词条"
     },
     "fromGlossary": {
@@ -8524,14 +8524,14 @@
       "bandTitle": "图示",
       "bandTitlePlural": "图示",
       "loading": "正在绘制图示",
-      "readAsTable": "[ZH] Read as a table",
+      "readAsTable": "以表格形式查看",
       "hideTable": "隐藏表格",
       "readMore": "阅读词条",
       "sources": "依据",
-      "checkedOn": "[ZH] Claims last checked against these sources on {{date}}.",
-      "sensitiveBody": "[ZH] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
-      "adultBody": "[ZH] This diagram is for adults.",
-      "adultReveal": "[ZH] 18+ · Show diagram",
+      "checkedOn": "相关说法最近一次与这些来源核对的日期：{{date}}。",
+      "sensitiveBody": "此图涉及的主题可能会让部分读者感到不适。它是定义，不是建议。",
+      "adultBody": "此图仅供成人查看。",
+      "adultReveal": "18+ · 显示图示",
       "table": {
         "line": "线路",
         "stops": "站点",
@@ -8661,20 +8661,20 @@
     }
   },
   "village": {
-    "eyebrow": "[ZH] District · Green line",
+    "eyebrow": "街区 · 绿线",
     "loading": "正在加载此街区",
-    "loadingVenues": "[ZH] Loading the stop list",
+    "loadingVenues": "正在加载站点列表",
     "sections": "栏目",
-    "planTrip": "[ZH] Plan a trip to {{name}}",
+    "planTrip": "规划{{name}}之旅",
     "relatedByTag": "标签相关",
     "notFound": {
       "title": "没有这个街区。",
-      "body": "[ZH] This stop is not on the line.",
+      "body": "这一站不在线路上。",
       "cta": "所有酷儿街区"
     },
     "toast": {
       "errorTitle": "错误",
-      "loadFailed": "[ZH] Failed to load village details"
+      "loadFailed": "无法加载街区详情"
     },
     "facts": {
       "city": "城市",
@@ -8692,7 +8692,7 @@
     "section": {
       "about": "关于 {{name}}",
       "walk": "场所",
-      "walkNote": "[ZH] Stops in order, with the straight-line gap between them.",
+      "walkNote": "按顺序排列的站点，并标明各站之间的直线距离。",
       "events": "即将举行的活动",
       "photos": "照片",
       "city": "所在城市",
@@ -8716,16 +8716,16 @@
       "alt": "{{name}}，照片 {{n}}"
     },
     "parentCity": {
-      "body": "[ZH] The wider city this district sits in.",
+      "body": "这个街区所在的城市。",
       "action": "打开"
     },
     "map": {
-      "caption": "[ZH] Walking distance in {{city}}."
+      "caption": "{{city}}的步行范围。"
     },
     "endOfLine": {
       "eyebrow": "终点站",
-      "title": "[ZH] Looking for another district?",
-      "body": "[ZH] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
+      "title": "在找其他街区？",
+      "body": "酷儿街区是酒吧、咖啡馆和社区空间集中、步行可达的地方。这里还有更多街区。",
       "city": "{{city}}更多内容"
     },
     "loadingPlaces": "正在加载场所",
@@ -8748,20 +8748,20 @@
   },
   "competitions": {
     "eyebrow": "比赛",
-    "title": "[ZH] Every season, every queen, every placement",
-    "intro": "[ZH] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
-    "metaTitle": "[ZH] Drag Race seasons, pageants and every queen who competed",
-    "metaDescription": "[ZH] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
-    "totals": "[ZH] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
+    "title": "六类比赛，六套记录",
+    "intro": "电视节目按集播出，并有名次表。选美在一晚内决出结果。皮革头衔在大会上颁发。每种类型都有自己的页面，因为把它们放在一起排名的表格回答不了任何人的问题。",
+    "metaTitle": "变装比赛、选美与头衔赛 | Queer Guide",
+    "metaDescription": "变装竞赛节目、变装与跨性别选美，以及男同性恋和皮革头衔赛。共六种类型，收录每一届比赛和所有参赛者。",
+    "totals": "{{competitions}} 项比赛 · {{editions}} 届 · {{entrants}} 条参赛记录 · {{linked}} 条已关联个人资料",
     "viewNav": "选择视图",
     "viewSeasons": "季与届次",
     "viewRoster": "所有参赛者",
     "viewGrid": "名次表",
     "viewCharts": "数据",
     "pickSeason": "季",
-    "noGrid": "[ZH] No placement grid is recorded for this season.",
-    "loadFailed": "[ZH] This data could not be loaded right now.",
-    "credit": "[ZH] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
+    "noGrid": "这一季没有名次表记录。",
+    "loadFailed": "目前无法加载这些数据。",
+    "credit": "季度、参赛者和名次数据来自 Wikipedia，以 CC BY-SA 许可发布。",
     "competition": "比赛",
     "edition": "届次",
     "entrants": "参赛者",
@@ -8771,8 +8771,8 @@
     "winner": "冠军",
     "winners": {
       "title": "冠军",
-      "caption": "[ZH] {{withPhoto}} of {{total}} winners have a photograph on file.",
-      "captionCapped": "[ZH] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
+      "caption": "{{total}} 位冠军中有 {{withPhoto}} 位有照片。",
+      "captionCapped": "{{withPhoto}} 位有照片的冠军中最近的 {{shown}} 位。冠军共 {{total}} 位。",
       "spoilerHint": "会显示结果"
     },
     "runnerUp": "亚军",
@@ -8787,10 +8787,10 @@
     "age": "年龄",
     "hometown": "家乡",
     "showAll": "显示全部 {{count}} 项",
-    "searchPlaceholder": "[ZH] Search by name, season or hometown",
-    "noResults": "[ZH] Nothing matches that search.",
-    "legend": "[ZH] What the colours mean",
-    "notInEpisode": "[ZH] Not in this episode",
+    "searchPlaceholder": "按姓名、季或家乡搜索",
+    "noResults": "没有与搜索匹配的结果。",
+    "legend": "颜色的含义",
+    "notInEpisode": "未参加本集",
     "kindDragRace": "Drag Race",
     "kindPageant": "选美",
     "allKinds": "全部",
@@ -8799,49 +8799,49 @@
     "entrantsPerCompetition": "各比赛参赛人数",
     "editionsPerYear": "每年届数",
     "ageDistribution": "拍摄时年龄",
-    "forPerson": "[ZH] Drag Race & pageants",
+    "forPerson": "Drag Race 与头衔赛",
     "charts": {
       "ageUnder": "20 岁以下",
       "ageOver": "45 岁及以上",
       "perYear": "每年季数",
-      "perYearNote": "[ZH] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
-      "perYearAlt": "[ZH] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
+      "perYearNote": "按第一集的播出日期统计。尚无播出日期的季不计入图表，数量列在下方。",
+      "perYearAlt": "{{first}} 年至 {{last}} 年间共播出 {{total}} 季。最多的一年是 {{peakYear}} 年，共 {{peakCount}} 季。",
       "perYearTotal": "{{n}} 季有日期",
-      "perYearUndated": "[ZH] {{n}} with no air date",
-      "noDates": "[ZH] No season carries an air date.",
+      "perYearUndated": "{{n}} 季无播出日期",
+      "noDates": "没有任何一季有播出日期。",
       "perCompetition": "各比赛参赛人数",
-      "perCompetitionNote": "[ZH] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
-      "perCompetitionNoteAll": "[ZH] Percentages are of all entrants.",
-      "noEntrants": "[ZH] No entrants on file.",
-      "ages": "[ZH] Age at the time of competing",
-      "agesNote": "[ZH] Only entrants whose age is on file. Percentages are of that group, not of everyone.",
-      "agesSummary": "[ZH] {{known}} of {{total}} entrants have an age on file. Youngest {{min}}, oldest {{max}}, mean {{mean}}.",
-      "noAges": "[ZH] No entrant has an age on file.",
-      "linkage": "[ZH] Entrants with a page on this site",
-      "linkageNote": "[ZH] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
+      "perCompetitionNote": "{{n}} 项比赛中规模最大的 15 项。百分比以所有参赛者为基数。",
+      "perCompetitionNoteAll": "百分比以所有参赛者为基数。",
+      "noEntrants": "暂无参赛者记录。",
+      "ages": "参赛时年龄",
+      "agesNote": "仅包括有年龄记录的参赛者。百分比以这部分人为基数，而非所有人。",
+      "agesSummary": "{{total}} 位参赛者中有 {{known}} 位有年龄记录。最小 {{min}} 岁，最大 {{max}} 岁，平均 {{mean}} 岁。",
+      "noAges": "没有参赛者有年龄记录。",
+      "linkage": "在本站有页面的参赛者",
+      "linkageNote": "只有存在公开的人物页面时，才会为参赛者添加链接。其余参赛者的名字只在这里列出。",
       "linked": "有页面",
       "unlinked": "无页面",
-      "linkageSummary": "[ZH] {{linked}} of {{total}} entrants have a page."
+      "linkageSummary": "{{total}} 位参赛者中有 {{linked}} 位有页面。"
     },
     "grid": {
-      "legend": "[ZH] What each mark means",
-      "legendAbsent": "[ZH] Blank: not in this episode",
-      "caption": "[ZH] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
+      "legend": "各标记的含义",
+      "legendAbsent": "空白：未参加本集",
+      "caption": "{{edition}}逐集名次。每行代表一位参赛者，每列代表一集。",
       "entrant": "参赛者",
       "episodeN": "第 {{n}} 集",
-      "absent": "[ZH] not in this episode"
+      "absent": "未参加本集"
     },
     "roster": {
       "place": "第 {{n}} 名",
       "winnersOnly": "冠军",
       "search": "搜索参赛者",
-      "searchPlaceholder": "[ZH] Search by name, season or hometown…",
+      "searchPlaceholder": "按姓名、季或家乡搜索…",
       "filter": "筛选参赛者",
-      "count": "[ZH] {{shown}} of {{total}} entrants",
+      "count": "显示 {{shown}} / {{total}} 位参赛者",
       "challengeWins": "挑战获胜",
       "lipSyncs": "对口型对决",
       "age": "年龄",
-      "showAll": "[ZH] Show all {{n}} entrants",
+      "showAll": "显示全部 {{n}} 位参赛者",
       "empty": "没有匹配的参赛者。"
     },
     "kind": {
@@ -8852,8 +8852,8 @@
     "table": {
       "search": "搜索季",
       "searchPlaceholder": "搜索季…",
-      "filterKind": "[ZH] Filter by kind of competition",
-      "caption": "[ZH] One row per season or edition, with its entrants, air dates and results.",
+      "filterKind": "按比赛类型筛选",
+      "caption": "每季或每届一行，列出参赛者和结果。",
       "competition": "比赛",
       "edition": "届次",
       "entrants": "参赛者",
@@ -8864,7 +8864,7 @@
       "runnersUp": "亚军",
       "missCongeniality": "人气小姐",
       "outlet": "平台 / 主办方",
-      "showAll": "[ZH] Show all {{n}} seasons",
+      "showAll": "显示全部 {{n}} 季",
       "empty": "没有匹配的季。",
       "filterFormat": "按形式筛选",
       "hidden": "已隐藏",
@@ -8876,33 +8876,33 @@
     },
     "category": {
       "dragSeries": "变装竞赛节目",
-      "dragSeriesBlurb": "[ZH] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
+      "dragSeriesBlurb": "分集播出的电视节目：Drag Race 系列，以及 Dragula、La Más Draga 和 Drag Den 等独立节目。每一季都有逐集名次表。",
       "dragKing": "变装国王比赛",
-      "dragKingBlurb": "[ZH] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
+      "dragKingBlurb": "变装国王的比赛。King of Drag 是电视节目，但归在这里而不与其他节目并列，因为如果放在变装皇后系列中，它只是三十三行中的一行。",
       "dragPageant": "变装选美",
-      "dragPageantBlurb": "[ZH] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
+      "dragPageantBlurb": "变装选美赛事，通过单场活动而非整季节目决出结果。Miss Gay America 始于 1973 年，Miss Continental 始于 1980 年，都早于电视节目。",
       "transPageant": "跨性别选美",
-      "transPageantBlurb": "[ZH] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
+      "transPageantBlurb": "面向跨性别女性的选美比赛，包括自称全球规模最大的 Miss International Queen，以及 Miss T World。",
       "gayTitle": "男同性恋头衔赛",
-      "gayTitleBlurb": "[ZH] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
-      "leatherTitle": "[ZH] Leather & fetish titles",
-      "leatherTitleBlurb": "[ZH] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
+      "gayTitleBlurb": "面向男同性恋者的头衔赛。Mr Gay World 是国际总决赛；Mr Gay Europe 自称是围绕 LGBTQIA+ 主题的比赛，而非选美。",
+      "leatherTitle": "皮革与恋物头衔",
+      "leatherTitleBlurb": "皮革与恋物头衔赛，两项赛事均以为期数天的大会形式举办。International Mr. Leather 始于 1979 年，自称大会兼比赛，而非选美。",
       "hubTitle": "按类型分类的比赛",
-      "hubIntro": "[ZH] Comparison only makes sense between similar contests, so each type has its own page.",
+      "hubIntro": "只有同类比赛之间的比较才有意义，因此每种类型都有自己的页面。",
       "backToHub": "所有比赛类型",
-      "countLine": "[ZH] {{competitions}} competitions · {{editions}} editions",
-      "dragSeriesMetaTitle": "[ZH] Drag Competition Series: Every Season | Queer Guide",
-      "dragSeriesMetaDescription": "[ZH] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
-      "dragKingMetaTitle": "[ZH] Drag King Competitions | Queer Guide",
-      "dragKingMetaDescription": "[ZH] Drag king competitions: King of Drag and the San Francisco Drag King Contest, which has run since 1994.",
-      "dragPageantMetaTitle": "[ZH] Drag Pageantry: Miss Gay America and Miss Continental | Queer Guide",
-      "dragPageantMetaDescription": "[ZH] Drag pageantry systems: Miss Gay America since 1973 and Miss Continental since 1980, with every titleholder by year.",
-      "transPageantMetaTitle": "[ZH] Transgender Beauty Pageants | Queer Guide",
-      "transPageantMetaDescription": "[ZH] Transgender beauty pageants: Miss International Queen, Miss T World, Miss Star International and Miss Fabulous Thailand, with every titleholder by year.",
-      "gayTitleMetaTitle": "[ZH] Gay Titleholder Contests: Mr Gay World and Mr Gay Europe | Queer Guide",
-      "gayTitleMetaDescription": "[ZH] Gay titleholder contests: Mr Gay World, Mr Gay Europe and Mr. Gay India, with every titleholder by year.",
-      "leatherTitleMetaTitle": "[ZH] Leather and Fetish Titles: IML and MIR | Queer Guide",
-      "leatherTitleMetaDescription": "[ZH] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
+      "countLine": "{{competitions}} 项比赛 · {{editions}} 届",
+      "dragSeriesMetaTitle": "变装竞赛节目：所有季 | Queer Guide",
+      "dragSeriesMetaDescription": "Drag Race 系列和独立变装竞赛节目的每一季，包括冠军、亚军和逐集名次表。",
+      "dragKingMetaTitle": "变装国王比赛 | Queer Guide",
+      "dragKingMetaDescription": "变装国王比赛：King of Drag，以及始于 1994 年的 San Francisco Drag King Contest。",
+      "dragPageantMetaTitle": "变装选美：Miss Gay America 与 Miss Continental | Queer Guide",
+      "dragPageantMetaDescription": "变装选美赛事：始于 1973 年的 Miss Gay America 和始于 1980 年的 Miss Continental，按年份列出所有头衔得主。",
+      "transPageantMetaTitle": "跨性别选美比赛 | Queer Guide",
+      "transPageantMetaDescription": "跨性别选美比赛：Miss International Queen、Miss T World、Miss Star International 和 Miss Fabulous Thailand，按年份列出所有头衔得主。",
+      "gayTitleMetaTitle": "男同性恋头衔赛：Mr Gay World 与 Mr Gay Europe | Queer Guide",
+      "gayTitleMetaDescription": "男同性恋头衔赛：Mr Gay World、Mr Gay Europe 和 Mr. Gay India，按年份列出所有头衔得主。",
+      "leatherTitleMetaTitle": "皮革与恋物头衔：IML 与 MIR | Queer Guide",
+      "leatherTitleMetaDescription": "皮革与恋物头衔赛：International Mr. Leather（始于 1979 年）和 Mister International Rubber，按年份列出所有头衔得主。"
     },
     "hubCountCompetitions_one": "{{count}} 项比赛",
     "hubCountCompetitions_other": "{{count}} 项比赛",
@@ -8913,33 +8913,33 @@
       "competitions": "比赛",
       "editions": "届次",
       "entrants": "参赛人次",
-      "linked": "[ZH] Linked to a profile"
+      "linked": "已关联个人资料"
     },
     "backToPersonalities": "← 人物",
     "competedAs": "以 {{name}} 身份",
     "backToHub": "返回所有比赛"
   },
   "styleguide": {
-    "metaTitle": "[ZH] Editorial styleguide and tone of voice",
-    "metaDescription": "[ZH] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
+    "metaTitle": "编辑风格指南与语言风格",
+    "metaDescription": "queer.guide 的写作方式：语言风格规则、我们使用和避免的术语，以及背后的理由。我们的自动化内容流程也采用同一标准。",
     "section": {
       "terminology": "术语",
       "examples": "示例",
       "machine": "供机器读取"
     },
-    "terminologyLede": "[ZH] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
+    "terminologyLede": "左侧带删除线的是我们不用的写法，右侧加粗的是我们采用的写法。理由比规则更重要：编辑如果明白一个词为什么不合适，就能处理这张表尚未收录的词。",
     "before": "修改前",
     "after": "修改后",
     "machine": {
-      "intro": "[ZH] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
-      "params": "[ZH] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
-      "semver": "[ZH] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
+      "intro": "以上所有内容会汇编成带版本号的系统提示词，提供给本平台的每一项自动写作和内容补充任务。它是公开的，不是内部文件。如果你使用我们的数据进行开发，可以准确读到我们的流程收到了什么指令。",
+      "params": "format=text|json · profile=full|core|compact · v=1.0.0 用于锁定版本。版本发布后不可更改，因此锁定版本的请求始终返回相同文本。",
+      "semver": "补丁版本修改措辞。次版本新增或放宽规则。主版本则推翻某条规则，只有在这种情况下，按早期版本验证过的输出才需要重新检查。"
     },
     "breadcrumb": "风格指南",
     "eyebrow": "编辑标准 v{{version}}",
     "eyebrowUnpublished": "编辑标准",
     "title": "我们的写作方式",
-    "lede": "[ZH] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
+    "lede": "语言风格规则、我们使用和不使用的词语，以及背后的理由。本页由社区编辑维护，同样的规则也会编入自动化内容流程所遵循的指令。"
   },
   "podcasts": {
     "metaTitle": "LGBTQ+ 播客",

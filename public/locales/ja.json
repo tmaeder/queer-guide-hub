@@ -849,8 +849,8 @@
       "days_one": "{{count}} 日",
       "placesCount_one": "{{count}} 件の場所",
       "daysPlanned_one": "{{count}} 日プラン済み",
-      "travelBuddies": "[JA] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[JA] Let other travellers on this trip find you",
+      "travelBuddies": "{{city}}へ行く旅行者にあなたを表示する",
+      "travelBuddiesNoCity": "この旅行に参加するほかの旅行者にあなたを表示する",
       "saveOfflineAria": "旅行をオフライン用に保存",
       "savedOffline": "オフライン用に保存しました",
       "savedOfflineDescription": "「今日」を開くと、旅程と予約をオフラインで確認できます。"
@@ -896,24 +896,24 @@
       "removed": "スポットを削除しました",
       "dayUpdated": "この日を更新しました",
       "dragHandleAria": "ドラッグして並び替え",
-      "a11yCoverage": "[JA] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
+      "a11yCoverage": "ここにある{{total}}か所のうち{{withData}}か所がバリアフリー情報を公開しています。情報がないことを理由に除外される場所はありません。",
       "applied": "{{count}}件の立ち寄り先を追加",
-      "apply": "[JA] Add {{count}} stops to the trip",
-      "applyFailed": "[JA] Could not add the plan",
-      "budgetCoverage": "[JA] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
+      "apply": "{{count}}件の立ち寄り先を旅行に追加",
+      "applyFailed": "プランを追加できませんでした",
+      "budgetCoverage": "ここにある{{total}}か所のうち{{withData}}か所に料金の記載があります。予算は並び順に影響しますが、絞り込みには使われません。",
       "event": "イベント",
-      "exhausted": "[JA] Nothing left. The matches here are already on other days.",
-      "loadFailed": "[JA] Could not load places for these cities. Try again in a moment.",
+      "exhausted": "候補はもうありません。条件に合う場所は、すでにほかの日に入っています。",
+      "loadFailed": "これらの都市のスポットを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "matchesNeeds": "ニーズに一致",
-      "needDates": "[JA] Set the trip dates and a destination city, and the days can be built from them.",
-      "noCandidate": "[JA] Nothing listed here for this time of day.",
-      "paceLabel": "[JA] How full a day",
+      "needDates": "旅行の日程と目的地の都市を設定すると、それをもとに各日の予定を組めます。",
+      "noCandidate": "この時間帯に合う登録スポットはありません。",
+      "paceLabel": "一日の予定の詰め具合",
       "reroll": "別のものを試す",
-      "summary": "[JA] {{filled}} of {{requested}} slots filled",
-      "timeUnknown": "[JA] time of day not known",
-      "tooFew": "[JA] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
-      "vibeAny": "[JA] A bit of everything",
-      "vibeLabel": "[JA] What you are after",
+      "summary": "{{requested}}枠中{{filled}}枠が決定",
+      "timeUnknown": "時間帯不明",
+      "tooFew": "条件に合うスポットは{{count}}か所だけで、日程を組むには足りません。別の雰囲気を試すか、立ち寄り先を手動で追加してください。",
+      "vibeAny": "いろいろ楽しむ",
+      "vibeLabel": "求めているもの",
       "addStop": "立ち寄り先を追加",
       "moveStop": "立ち寄り先を移動",
       "moveUp": "上に移動",
@@ -1663,8 +1663,8 @@
     },
     "inbox": {
       "openThread": "チャットで確認",
-      "forwardHint": "[JA] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[JA] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHint": "Booking.com、Airbnb、航空会社の予約確認メールを{{address}}に転送してください。旅行受信箱に届き、旅行に追加できます。ここに貼り付けると、この旅行に直接追加されます。",
+      "forwardHintNoAddress": "予約確認メールをあなたのqueer.guideアドレスに転送すると、旅行受信箱に届きます。ここに貼り付けると、この旅行に直接追加されます。"
     },
     "templates": {
       "heading": "テンプレートから始める",
@@ -1921,7 +1921,7 @@
     "skip": "Skip for now",
     "steps": {
       "profile": "ユーザー名",
-      "profileDesc": "[JA] Pick a username and avatar, or keep the ones we assigned.",
+      "profileDesc": "ユーザー名とアバターを選ぶか、割り当てられたものをそのまま使えます。",
       "profilePhotoDesc": "ユーザー名を選んで写真を追加するか、割り当てられたものをそのまま使えます。",
       "identity": "アイデンティティ",
       "identityDesc": "ジェンダー、指向、フラッグ。好きなことだけ共有でき、誰に見せるかはあなたが決めます。",
@@ -1988,9 +1988,9 @@
     "inTrip": "旅行に追加済み",
     "duringYourTrip": "旅行期間中",
     "featured": "注目",
-    "rsvpEmptyMember": "[JA] No RSVPs yet. Be the first.",
-    "rsvpEmptyAnon": "[JA] No RSVPs yet. Sign in to be the first.",
-    "peopleYouMayKnow": "[JA] People you may know",
+    "rsvpEmptyMember": "参加登録はまだありません。最初の一人になりましょう。",
+    "rsvpEmptyAnon": "参加登録はまだありません。ログインして最初の一人になりましょう。",
+    "peopleYouMayKnow": "知り合いかもしれない人",
     "detail": {
       "timePending": "時刻は後日発表",
       "timeUnknown": "開始時刻は不明",
@@ -3575,7 +3575,7 @@
         "events": "{{n}}件のイベント",
         "eventsUpcoming": "今後のイベント {{n}} 件",
         "cities": "{{n}}都市",
-        "inView": "[JA] {{n}} places in view"
+        "inView": "表示中の場所 {{n}}か所"
       },
       "invite": "地図を開く"
     },
@@ -4165,19 +4165,19 @@
         "title": "直接予約",
         "subtitle": "フライト、ホテル、アクティビティを直接検索 — 旅行プラン不要。",
         "headline": "旅行なしで予約",
-        "tripContext": "[JA] Searching for your {{city}} trip",
+        "tripContext": "{{city}}への旅行を対象に検索中",
         "tripContextChange": "変更"
       },
       "plan": {
         "switchTrip": "アクティブな旅行を切り替え"
       },
-      "lede": "[JA] Pick a place, build the trip, book the pieces — with the legal picture built in.",
+      "lede": "行き先を選び、旅程を組み、必要なものを予約。法的状況もあわせて確認できます。",
       "activeLede": "{{city}}をさらに探して、場所やイベントをアクティブな旅行に直接追加できます。",
       "sections": {
         "plan": "旅行を計画",
         "planKicker": "プランナー",
         "map": "地図を見る",
-        "mapKicker": "[JA] Destinations at a glance",
+        "mapKicker": "目的地を一覧",
         "inspiration": "行き先",
         "inspirationKicker": "行き先",
         "villages": "エリア",
@@ -4185,13 +4185,13 @@
         "pride": "プライドシーズン",
         "book": "アクセス",
         "bookKicker": "航空券と宿泊",
-        "safety": "[JA] Know before you go",
+        "safety": "出発前に知っておくこと",
         "safetyKicker": "法的状況",
         "cruises": "クルーズ"
       },
       "map": {
-        "fullMap": "[JA] Full map with venues and filters",
-        "openFull": "[JA] Open the full map"
+        "fullMap": "スポットとフィルター付きの全体地図",
+        "openFull": "全体地図を開く"
       },
       "goNow": {
         "kicker": "今月",
@@ -4206,7 +4206,7 @@
         "next": "次のおすすめ"
       },
       "destinations": {
-        "empty": "[JA] No destinations match this filter."
+        "empty": "このフィルターに一致する目的地はありません。"
       },
       "collections": "コレクション",
       "trending": "話題の場所",
@@ -5007,10 +5007,10 @@
     },
     "forwarding": {
       "title": "あなたのqueer.guideメール",
-      "description": "[JA] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
+      "description": "あなたのアドレス宛てのメールは受信箱に届きます。予約確認メール（Booking.com、Airbnb、Lufthansaなど）を転送すると、承認待ちの旅行カードとしても表示されます。",
       "copy": "アドレスをコピー",
       "openInbox": "受信箱を開く",
-      "claimFirst": "[JA] Choose a username above to activate your address."
+      "claimFirst": "アドレスを有効にするには、上でユーザー名を選んでください。"
     },
     "title": "設定",
     "viewProfile": "プロフィールを見る",
@@ -6135,17 +6135,17 @@
     "share": {
       "title": "マップ表示",
       "copied": "リンクをコピーしました",
-      "copiedDescription": "[JA] Paste to share this view",
+      "copiedDescription": "貼り付けるとこの表示を共有できます",
       "failed": "共有に失敗しました"
     },
     "commandBar": {
       "searchThisMap": "この地図を検索",
       "searching": "検索中",
       "clearSearch": "検索をクリア",
-      "typeMore": "[JA] Type at least 2 characters",
-      "filterMapFor": "[JA] Filter map for “{{query}}”",
-      "jumpToPlace": "[JA] Jump to a place",
-      "noMatches": "[JA] No places match — Enter still filters the map.",
+      "typeMore": "2文字以上入力してください",
+      "filterMapFor": "「{{query}}」で地図を絞り込む",
+      "jumpToPlace": "場所へ移動",
+      "noMatches": "一致する場所はありません。Enterキーで地図の絞り込みはできます。",
       "filters": "フィルター",
       "filtersActive": "フィルター、{{count}}件適用中",
       "filtersAndLayers": "フィルターとレイヤー",
@@ -6191,8 +6191,8 @@
       "label": "期間",
       "anyTime": "指定なし",
       "chooseDates": "日付を選択",
-      "pickRange": "[JA] Pick a start & end",
-      "untilEndDate": "[JA] {{start}} – end date",
+      "pickRange": "開始日と終了日を選択",
+      "untilEndDate": "{{start}} – 終了日",
       "clear": "クリア",
       "apply": "日付を適用"
     },
@@ -6207,35 +6207,35 @@
       "show": "凡例を表示",
       "hide": "凡例を非表示",
       "title": "表示内容",
-      "featured": "[JA] Ringed = featured spot",
-      "live": "[JA] Pulsing = open now / live",
+      "featured": "輪で囲まれた点 = 注目スポット",
+      "live": "点滅 = 営業中・開催中",
       "areas": "エリア",
-      "densityTitle": "[JA] Density of queer life",
+      "densityTitle": "クィアな場所の密度",
       "fewer": "少ない",
       "more": "多い"
     },
     "rail": {
-      "inView_one": "[JA] {{count}} place in view",
-      "inView_other": "[JA] {{count}} places in view",
+      "inView_one": "表示中の場所 {{count}}か所",
+      "inView_other": "表示中の場所 {{count}}か所",
       "hide": "近くの場所を非表示",
       "listLabel": "表示中の場所",
       "atSpot_one": "この地点の場所 {{count}} 件",
       "atSpot_other": "この地点の場所 {{count}} 件",
       "showAll": "表示中のすべての場所",
       "stackListLabel": "この地点の場所",
-      "showOnMap": "[JA] Show {{name}} on the map"
+      "showOnMap": "{{name}}を地図に表示"
     },
     "firstRun": {
-      "spotsInView_one": "[JA] {{count}} queer spot in view",
-      "spotsInView_other": "[JA] {{count}} queer spots in view",
+      "spotsInView_one": "表示中のクィアスポット {{count}}か所",
+      "spotsInView_other": "表示中のクィアスポット {{count}}か所",
       "dismiss": "閉じる"
     },
     "canvas": {
       "loading": "読み込み中",
       "loadingEllipsis": "読み込み中…",
-      "resultsInView_one": "[JA] {{count}} result in view",
-      "resultsInView_other": "[JA] {{count}} results in view",
-      "clickToZoom": "[JA] Click to zoom in",
+      "resultsInView_one": "表示中の結果 {{count}}件",
+      "resultsInView_other": "表示中の結果 {{count}}件",
+      "clickToZoom": "クリックして拡大",
       "venueCount_one": "{{count}}会場",
       "venueCount_other": "{{count}}会場",
       "eventCount_one": "{{count}}件のイベント",
@@ -6246,10 +6246,10 @@
       "hotelCount_other": "ホテル{{count}}軒",
       "placeCount_one": "{{count}}か所",
       "placeCount_other": "{{count}}か所",
-      "emptyOpenNow": "[JA] Nothing open right now in view — turn off Open now or try later.",
-      "emptyTimeRange": "[JA] No events in this time range here — widen the dates or pan out.",
-      "emptySearch": "[JA] No matches for \"{{query}}\" here — clear search or pan out.",
-      "emptyDefault": "[JA] No spots here yet — pan, zoom out, or put one on the map."
+      "emptyOpenNow": "表示範囲に現在営業中の場所はありません。「今営業中」をオフにするか、後でもう一度お試しください。",
+      "emptyTimeRange": "この期間のイベントはここにはありません。期間を広げるか、地図の範囲を広げてください。",
+      "emptySearch": "ここには「{{query}}」に一致するものがありません。検索をクリアするか、地図の範囲を広げてください。",
+      "emptyDefault": "ここにはまだスポットがありません。地図を動かすか縮小するか、スポットを登録してください。"
     },
     "layers": {
       "venues": "スポット",
@@ -6349,7 +6349,7 @@
       "sections": "セクション",
       "loadingVenues": "会場を読み込み中",
       "openEvent": "開く",
-      "openMap": "[JA] Open the full map",
+      "openMap": "全体地図を開く",
       "createTrip": "旅を作成",
       "officialWebsite": "公式サイト",
       "favorite": "お気に入りに追加",
@@ -6361,10 +6361,10 @@
       },
       "section": {
         "rights": "安全と権利",
-        "rightsNote": "[JA] Know before you go.",
+        "rightsNote": "出発前に知っておくこと。",
         "venues": "行き先",
         "districts": "クィアエリア",
-        "districtsNote": "[JA] Walkable clusters of bars, cafés and community spaces.",
+        "districtsNote": "バー、カフェ、コミュニティスペースが徒歩圏内に集まるエリア。",
         "events": "今後のイベント",
         "overview": "{{city}}について",
         "travel": "アクセス",
@@ -6395,15 +6395,15 @@
       },
       "travel": {
         "gettingAround": "市内の移動",
-        "noDealsTitle": "[JA] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-        "noDealsBody": "[JA] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
+        "noDealsTitle": "LGBTQ+の人々に刑事罰が科される目的地の旅行商品を宣伝していません。",
+        "noDealsBody": "{{city}}へ行く必要がある場合は、まず安全と権利のセクションを読み、旅行プランナーを使ってください。高リスクの目的地向けの安全ブリーフィングが含まれています。",
         "noAirport": "なし",
         "nearestAirports": "最寄りの空港"
       },
       "endOfLine": {
         "eyebrow": "終点",
         "title": "もっと先へ？",
-        "body": "[JA] Every city on the guide carries the same modules: safety and rights first, then the places.",
+        "body": "ガイドのどの都市も構成は同じです。最初に安全と権利、次にスポットを掲載しています。",
         "allCities": "すべての都市",
         "country": "{{country}}をもっと見る"
       },
@@ -6427,10 +6427,10 @@
     "continentsTitle": "大陸",
     "counting": "集計中…",
     "highRisk": "犯罪化",
-    "inView": "[JA] {{count}} cities in the directory, ranked by how much of each one we hold.",
-    "lineEyebrow": "[JA] Cities · Green line",
-    "mapTeaserLede": "[JA] Every city as a pin, coloured by its country’s equality score.",
-    "mapTeaserTitle": "[JA] See it on the map",
+    "inView": "掲載都市は{{count}}都市。情報量の多い順に並んでいます。",
+    "lineEyebrow": "都市 · グリーンライン",
+    "mapTeaserLede": "すべての都市をピンで表示し、その国の平等スコアで色分けしています。",
+    "mapTeaserTitle": "地図で見る",
     "networkMode": {
       "subway": "地下鉄網",
       "light_rail": "ライトレール網",
@@ -6607,7 +6607,7 @@
       "news": "ニュース",
       "map": "地図",
       "history": "法制度の記録",
-      "historyNote": "[JA] What changed and when. Safety information without a date is not safety information.",
+      "historyNote": "何がいつ変わったか。日付のない安全情報は、安全情報とは言えません。",
       "about": "{{country}}について"
     },
     "practical": {
@@ -6647,8 +6647,8 @@
     "travel": {
       "activities": "アクティビティ＆ツアー",
       "activitiesBody": "{{country}}での体験",
-      "noDealsTitle": "[JA] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-      "noDealsBody": "[JA] If you need to travel to {{country}}, read the rights section on this page first and use the trip planner — it includes a safety briefing for high-risk destinations."
+      "noDealsTitle": "LGBTQ+の人々に刑事罰が科される目的地の旅行商品を宣伝していません。",
+      "noDealsBody": "{{country}}へ行く必要がある場合は、まずこのページの権利のセクションを読み、旅行プランナーを使ってください。高リスクの目的地向けの安全ブリーフィングが含まれています。"
     },
     "news": {
       "emptyTitle": "まだ現地ニュースがありません",
@@ -6661,7 +6661,7 @@
       "noData": "データなし",
       "sameSexActivity": "同性間の行為",
       "penalty": "刑罰",
-      "deathPenalty": "死刑の可能性あり",
+      "deathPenalty": "死刑",
       "decriminalized": "非犯罪化",
       "expression": "表現の自由",
       "association": "結社の自由",
@@ -6694,12 +6694,12 @@
       "conversionTherapy": "コンバージョンセラピー",
       "intersex": "インターセックスの身体的尊厳",
       "ilgaLink": "ILGA World Database",
-      "deathPenaltyPossible": "[JA] death penalty possible, no legal certainty"
+      "deathPenaltyPossible": "死刑の可能性あり、法的に不確実"
     },
-    "planTripHighRisk": "[JA] Plan carefully — safety briefing included",
+    "planTripHighRisk": "慎重に計画してください。安全ブリーフィング付き",
     "eyebrow": "国",
     "sections": "セクション",
-    "openMap": "[JA] Open the full map",
+    "openMap": "全体地図を開く",
     "census": {
       "cities": "{{n}}都市",
       "stops": "{{n}}駅",
@@ -6712,9 +6712,9 @@
     },
     "endOfLine": {
       "eyebrow": "終点",
-      "title": "[JA] Compare the law elsewhere",
-      "body": "[JA] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
-      "rights": "[JA] Rights across the world"
+      "title": "ほかの国の法律と比べる",
+      "body": "どの国のページも、同じ出典にもとづく同じ項目の法的状況を、確認日とともに掲載しています。",
+      "rights": "世界の権利状況"
     },
     "overview": "概要",
     "gallery": {
@@ -6746,7 +6746,7 @@
       "matches": "マッチ",
       "matchesUnread": "新しいマッチ{{count}}件",
       "groups": "グループ",
-      "groupsUnread": "[JA] {{count}} unread group messages",
+      "groupsUnread": "未読のグループメッセージ {{count}}件",
       "unread": "未読 {{count}} 件",
       "conversations": "会話",
       "updates": "お知らせ",
@@ -7302,29 +7302,29 @@
     "goingOut": "お出かけ",
     "backToHub": "出会う",
     "groupMembers": "{{count}}人のメンバー",
-    "titleCity": "[JA] Meet people in {{city}}",
-    "fullGuide": "[JA] Full guide to {{city}}",
-    "lede": "[JA] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
-    "safetyBody": "[JA] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
-    "safetyCta": "[JA] LGBTQ+ rights by country",
+    "titleCity": "{{city}}で人と出会う",
+    "fullGuide": "{{city}}の総合ガイド",
+    "lede": "クィアの人々が実際に集まるスペース、グループ、イベント。ここで見つかるメンバー、旅の仲間、デート相手も紹介します。",
+    "safetyBody": "知らない人と会うリスクは国によって異なります。会う約束をする前に、今いる場所の法的状況を確認してください。",
+    "safetyCta": "国別のLGBTQ+の権利",
     "sections": {
       "spaces": "コミュニティスペース",
-      "spacesKicker": "[JA] Places built for meeting people",
-      "spacesKickerCity": "[JA] Places built for meeting people in {{city}}",
-      "spacesEmpty": "[JA] No community spaces are listed for {{where}} yet.",
-      "spacesCountryFallback": "[JA] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
+      "spacesKicker": "人と出会うための場所",
+      "spacesKickerCity": "{{city}}で人と出会うための場所",
+      "spacesEmpty": "{{where}}のコミュニティスペースはまだ登録されていません。",
+      "spacesCountryFallback": "{{where}}には登録がないため、国内のほかの場所を表示しています。コミュニティセンターは120都市、クィアエリアは104都市で記録があります。ここに表示がないのは記録がないという意味で、行く場所がないという意味ではありません。",
       "groups": "参加できるグループ",
-      "groupsKicker": "[JA] Smaller rooms than a whole city",
-      "groupsEmpty": "[JA] No public groups yet.",
+      "groupsKicker": "都市全体よりも小さな集まり",
+      "groupsEmpty": "公開グループはまだありません。",
       "whatsOn": "開催中・開催予定",
-      "whatsOnKicker": "[JA] Turning up somewhere beats messaging",
+      "whatsOnKicker": "メッセージより、まず足を運ぶ",
       "regulars": "バーとカフェ",
-      "regularsKicker": "[JA] Where people become regulars",
+      "regularsKicker": "常連が生まれる場所",
       "members": "メンバー",
-      "membersKicker": "[JA] People you can message directly",
+      "membersKicker": "直接メッセージを送れる人",
       "safety": "出かける前に",
       "elsewhere": "ほかの場所",
-      "elsewhereKicker": "[JA] Cities with the deepest scenes",
+      "elsewhereKicker": "シーンが特に充実した都市",
       "groupsKickerWorldwide": "世界中の公開グループ。グループはまだ都市に紐づいていません。"
     },
     "spaceKind": {
@@ -7344,26 +7344,26 @@
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[JA] No members are listed here yet",
-      "emptyBody": "[JA] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
+      "emptyTitle": "ここに掲載中のメンバーはまだいません",
+      "emptyBody": "メンバープロフィールは始まったばかりです。当面は、コミュニティスペース、グループ、イベントが出会いの場になっています。",
       "emptyCtaAnon": "プロフィールを作成",
-      "emptyCtaMember": "[JA] Set up your profile",
-      "discoveryOffTitle": "[JA] You are not discoverable yet",
-      "discoveryOffBody": "[JA] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
+      "emptyCtaMember": "プロフィールを設定",
+      "discoveryOffTitle": "あなたはまだ公開されていません",
+      "discoveryOffBody": "公開設定は初期状態でオフのため、あなたは表示されていません。オフのままにしているほかの人も同じです。オンにすると、ほかのメンバーに表示され、掲載中の{{count}}人も見られるようになります。",
       "discoveryOffCta": "公開をオンにする",
       "discoveryOnPending": "オンにしています…",
-      "countHere": "[JA] {{count}} members listed in {{city}}",
-      "countTotal": "[JA] {{count}} members are listed",
-      "signedOutBody": "[JA] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[JA] Sign in to view",
-      "noneInScope": "[JA] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[JA] No members to suggest right now.",
-      "emptyBodyLink": "[JA] See where to go"
+      "countHere": "{{city}}に掲載中のメンバー {{count}}人",
+      "countTotal": "掲載中のメンバー {{count}}人",
+      "signedOutBody": "メンバープロフィールはログインしたメンバーにだけ表示されます。訪問者や検索エンジンには表示されません。",
+      "signedOutCta": "ログインして見る",
+      "noneInScope": "{{city}}で今おすすめできるメンバーはいません。",
+      "noneGlobal": "今おすすめできるメンバーはいません。",
+      "emptyBodyLink": "行ける場所を見る"
     },
     "community": {
-      "groups": "[JA] Local and interest groups you can join",
-      "feed": "[JA] What the community is posting",
-      "members": "[JA] Browse everyone who is listed"
+      "groups": "参加できる地域や趣味のグループ",
+      "feed": "コミュニティの投稿",
+      "members": "掲載中のメンバーをすべて見る"
     },
     "tabs": {
       "friends": "友達",
@@ -7372,7 +7372,7 @@
       "nearby": "近く"
     },
     "empty": {
-      "nearby": "[JA] No one nearby right now. Check back later."
+      "nearby": "今、近くには誰もいません。後でもう一度ご確認ください。"
     },
     "signals": {
       "chemistryHigh": "相性抜群",
@@ -7384,9 +7384,9 @@
       "groups_other": "{{count}}グループ"
     },
     "interests": {
-      "title": "[JA] What are you into?",
+      "title": "興味のあることは？",
       "blurb": "いくつか選んでください。おすすめする場所・イベント・人に反映されます。",
-      "blurbSignedOut": "[JA] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurbSignedOut": "ログインしていくつか選んでください。おすすめの内容に反映され、共通点のある人を探すほかのメンバーの手がかりにもなります。",
       "count": "{{count}}件選択中",
       "signIn": "ログインして興味を選ぶ",
       "limit": "{{max}}件中{{count}}件を選択",
@@ -7478,13 +7478,13 @@
       "gridLabel": "カレンダー",
       "cellItems_one": "{{count}}件",
       "cellItems_other": "{{count}}件",
-      "historyCount": "[JA] Queer history · {{count}}",
+      "historyCount": "クィアの歴史 · {{count}}件",
       "more": "他{{count}}件",
-      "dayEmpty": "[JA] Nothing on this day.",
+      "dayEmpty": "この日は何もありません。",
       "weekEmpty": "今週の予定はありません。",
-      "onThisDay": "[JA] On this day in queer history",
-      "bornYearsAgo": "[JA] born {{count}} years ago",
-      "diedYearsAgo": "[JA] died {{count}} years ago",
+      "onThisDay": "クィアの歴史、今日は何の日",
+      "bornYearsAgo": "{{count}}年前に誕生",
+      "diedYearsAgo": "{{count}}年前に死去",
       "tripsDrawer": {
         "title": "あなたの旅行"
       },
@@ -7506,7 +7506,7 @@
       "yourMatchesBody": "マッチのやり取り{{count}}件",
       "yourMatchesEmpty": "まだマッチがありません。",
       "groupsEmptyTitle": "グループはまだありません。",
-      "groupsEmptyBody": "[JA] Join a group to find people and events near you.",
+      "groupsEmptyBody": "グループに参加して、近くの人やイベントを見つけましょう。",
       "groupMembers": "{{count}}人のメンバー",
       "browseMoreGroups": "ほかのグループを見る"
     },
@@ -7566,25 +7566,25 @@
   },
   "city": {
     "rights": {
-      "safetyNotesTitle": "[JA] Safety notes for {{name}}",
-      "nationalDisclaimer": "[JA] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
-      "nationalDisclaimerNoCountry": "[JA] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
+      "safetyNotesTitle": "{{name}}の安全に関する注意",
+      "nationalDisclaimer": "以下の権利状況は、<countryLink>{{country}}</countryLink>の国レベルのものです。{{city}}の地方法や執行状況は異なる場合があります。",
+      "nationalDisclaimerNoCountry": "以下の権利状況は、この国の国レベルのものです。{{city}}の地方法や執行状況は異なる場合があります。",
       "loading": "権利データを読み込み中…",
-      "noData": "[JA] Rights data is not available for this location."
+      "noData": "この場所の権利データはありません。"
     },
     "loadingDetails": "都市の詳細を読み込み中…",
     "notFoundTitle": "都市が見つかりません",
-    "notFoundDescription": "[JA] The city you're looking for doesn't exist.",
-    "backToPlaces": "[JA] ← Back to Places",
+    "notFoundDescription": "お探しの都市は存在しません。",
+    "backToPlaces": "← 場所一覧に戻る",
     "similarCities": "似ている都市",
-    "localsToMeet": "[JA] Locals and travellers to meet in {{city}}"
+    "localsToMeet": "{{city}}で出会える地元の人と旅行者"
   },
   "favorites": {
     "removedTitle": "お気に入りから削除しました",
     "addedTitle": "お気に入りに追加しました",
-    "removedDescription": "[JA] {{name}} removed from your favorites",
-    "addedDescription": "[JA] {{name}} added to your favorites",
-    "updateFailed": "[JA] Failed to update favorites"
+    "removedDescription": "{{name}}をお気に入りから削除しました",
+    "addedDescription": "{{name}}をお気に入りに追加しました",
+    "updateFailed": "お気に入りを更新できませんでした"
   },
   "social": {
     "friendsGoing": "人の友達が参加",
@@ -7615,14 +7615,14 @@
   "connections": {
     "title": "つながり",
     "subtitle": "queer.guide の場所・イベント・人物がどうつながっているかを見る。",
-    "hint": "[JA] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
+    "hint": "カードをクリックするとつながりが広がります。ドラッグで並べ替え、スクロールで拡大・縮小できます。矢印を押すと詳細ページが開きます。",
     "mobileHint": "近いつながりから表示します。別の対象から始めるには中心を変えてください。",
-    "stats": "[JA] {{nodes}} entities, {{links}} links",
+    "stats": "項目 {{nodes}}件、つながり {{links}}件",
     "open": "{{title}}を開く",
     "openShort": "開く",
     "recenter": "つながり",
-    "error": "[JA] Could not load connections. Please try again later.",
-    "emptyTitle": "[JA] Pick a starting point",
+    "error": "つながりを読み込めませんでした。後でもう一度お試しください。",
+    "emptyTitle": "出発点を選ぶ",
     "emptyDescription": "場所・イベント・都市・人物のページを開き、「つながり」ボタンからそこを起点にできます。",
     "emptyCta": "ガイドを検索",
     "explore": "つながりを見る"
@@ -7668,7 +7668,7 @@
       "sameYear": "{{year}}年のほかの出来事",
       "story": "何が起きたか",
       "whatChanged": "何が変わったか",
-      "sameYearNote": "[JA] What was happening in other countries the same year."
+      "sameYearNote": "同じ年にほかの国で起きていたこと。"
     },
     "sidebar": {
       "facts": "基本情報",
@@ -7706,61 +7706,61 @@
     "eras": {
       "hidden-lives": {
         "title": "隠された人生",
-        "intro": "1800年以前、クィアの生は法と教会の影で生き延びた。記録に残るのはほとんどが迫害だ。裁判、処刑、勅令。その傍らに、それらより長く残った愛と共同体のわずかな痕跡がある。"
+        "intro": "1800年以前、クィアの生は法と教会の影で生き延びました。記録に残るのはほとんどが迫害です。裁判、処刑、勅令。その傍らに、それらより長く残った愛と共同体のわずかな痕跡があります。"
       },
       "empire-criminalization": {
         "title": "帝国と犯罪化",
-        "intro": "[JA] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
+        "intro": "19世紀、植民地帝国はソドミー法を世界中に持ち込みました。一方で、革命期のフランスを筆頭に、自国のソドミー法をひそかに廃止した国も少数ありました。今日の法の地図の多くは、この時代に描かれたものです。"
       },
       "birth-of-movement": {
-        "title": "[JA] Birth of a movement",
-        "intro": "[JA] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
+        "title": "運動の誕生",
+        "intro": "1860年代から1930年代初頭にかけて、最初の言葉、団体、運動が生まれました。ケルトベニーが「ホモセクシュアル」という語をつくり、ヒルシュフェルトが最初の同性愛者の権利団体を設立し、ベルリンは短い間、世界のクィアの首都となりました。"
       },
       "destruction": {
         "title": "破壊",
-        "intro": "[JA] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
+        "intro": "ファシズムは最初の運動を破壊しました。ナチスはヒルシュフェルトの研究所を焼き、刑法175条を厳罰化し、何千人ものゲイ男性を強制収容所へ送りました。この年表があるのは、この時代を記憶するためでもあります。"
       },
       "homophile-years": {
         "title": "ホモファイル運動の時代",
-        "intro": "戦後、小さな「ホモファイル」団体が静かに再建された。マタシン、ダーターズ・オブ・ビリティス、アルカディ、COC。彼らは急進性を体面と引き換えにしたが、摘発と追放は続いた。"
+        "intro": "戦後、小さな「ホモファイル」団体が静かに再建されました。マタシン、ダーターズ・オブ・ビリティス、アルカディ、COC。彼らは急進性を体面と引き換えにしましたが、摘発と追放は続きました。"
       },
       "liberation": {
         "title": "解放",
-        "intro": "[JA] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
+        "intro": "1969年のストーンウォールは、何十年もの静かな組織活動を公然たる反乱へと変えました。プライドの行進は世界に広がり、同性愛は精神医学の診断マニュアルから外され、最初の差別禁止法が勝ち取られました。"
       },
       "aids-crisis": {
         "title": "エイズ危機",
-        "intro": "政府が目を背けるあいだに、ひとつの世代が失われた。この疫病の悲嘆が、医療とクィア政治の両方を作り変える闘う運動を生んだ。ACT UP、治療アクセスを求めるキャンペーン。"
+        "intro": "政府が目を背けるあいだに、ひとつの世代が失われました。この疫病の悲嘆が、医療とクィア政治の両方を作り変える闘う運動を生みました。ACT UP、治療アクセスを求めるキャンペーン。"
       },
       "recognition": {
         "title": "承認",
-        "intro": "[JA] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
+        "intro": "最初の登録パートナーシップから、2001年にオランダが婚姻を同性カップルに開くまで、裁判所と議会はクィアの人々の生を認め始めました。非犯罪化が加速し、トランスの権利が法の主流に入りました。"
       },
       "equality-wave": {
         "title": "平等の波",
-        "intro": "[JA] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
+        "intro": "2010年代には、すべての大陸の数十か国で婚姻平等が実現し、米国からインドまで画期的な判決が下され、公の場でのクィアの可視性はかつてない高まりを見せました。"
       },
       "backlash-now": {
         "title": "反動と現在",
-        "intro": "[JA] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
+        "intro": "前進は続いています。組織的な反動も続いています。「LGBTのいない地域」、反トランス法、新たな犯罪化の動きです。年表は今も書き継がれています。"
       }
     },
     "era": {
-      "showAll": "[JA] Show all {{count}} events",
+      "showAll": "{{count}}件の出来事をすべて表示",
       "showFewer": "表示を減らす",
-      "keyFigures": "[JA] Key figures of this era"
+      "keyFigures": "この時代の重要人物"
     },
     "partOf": "時代: {{era}}",
     "prev": "以前",
     "next": "以降",
     "onThisDay": "今日は何の日",
     "eraNav": "時代へ移動",
-    "stats": "[JA] {{count}} milestones across {{eras}} eras",
+    "stats": "{{eras}}の時代、{{count}}件のマイルストーン",
     "timelineNav": "年表のナビゲーション",
     "explore": {
       "country": "旅行ガイド: {{name}}",
       "city": "シティガイド: {{name}}",
-      "events": "[JA] Events in {{name}} today"
+      "events": "{{name}}の現在のイベント"
     },
     "facts": {
       "impact": "影響",
@@ -7768,9 +7768,9 @@
       "era": "時代"
     },
     "photoCredit": "写真",
-    "eraNavHeading": "[JA] The line, end to end",
+    "eraNavHeading": "路線の全区間",
     "eraNavStation": "{{era}}、{{count}}件の出来事",
-    "emptyTitle": "[JA] No service on this stretch of the line",
+    "emptyTitle": "この区間は運休中です",
     "eraNavInk": "黒い区間は迫害の時代です。",
     "photoOriginal": "元のファイル",
     "photoLicenceNotice": "撮影者のライセンス表示",
@@ -7783,7 +7783,7 @@
       "lede": "比較にもとづくガイド、手で選んだリスト、コミュニティのクエスト。編集者が書いています。中身のない文章はありません。",
       "metaDescription": "編集者が書いたガイド、手で選んだリスト、コミュニティのクエスト。LGBTQ+ の場所・イベント・ショッピングを扱います。",
       "empty": "ガイドはまだありません。",
-      "emptyHint": "[JA] New guides land regularly. Check back soon."
+      "emptyHint": "新しいガイドを定期的に追加しています。近いうちにまたご確認ください。"
     },
     "format": {
       "guide": "ガイド",
@@ -7837,7 +7837,7 @@
       "fallbackTitle": "ガイド",
       "notFound": {
         "title": "ガイドが見つかりません。",
-        "description": "[JA] It may have been moved or unpublished."
+        "description": "移動されたか、非公開になった可能性があります。"
       },
       "keyDetail": "重要な情報",
       "onePick": "1件の推薦",
@@ -7863,13 +7863,13 @@
       "tags": "タグ",
       "region": "地域",
       "recapTitle": "まとめを公開しました",
-      "recapBody": "[JA] Read the editorial recap with named contributor credits in the News section.",
+      "recapBody": "貢献者の名前を記載した編集部のまとめは、ニュースセクションで読めます。",
       "progress": "進捗",
-      "progressCaption": "[JA] {{contributors}} contributors · {{pending}} pending review",
+      "progressCaption": "貢献者 {{contributors}}人 · 確認待ち {{pending}}件",
       "join": "参加",
       "signIn": "ログイン",
       "toParticipate": "して参加",
-      "showMe": "[JA] Show me in contributors",
+      "showMe": "貢献者一覧に自分を表示",
       "displayName": "表示名（任意）",
       "anonymous": "匿名",
       "saving": "保存中…",
@@ -7879,8 +7879,8 @@
       "joinCta": "クエストに参加",
       "joined": "クエストに参加しました",
       "contributors": "貢献者",
-      "noContributors": "[JA] No public contributors yet.",
-      "activeBanner": "[JA] Community quest · live now"
+      "noContributors": "公開されている貢献者はまだいません。",
+      "activeBanner": "コミュニティクエスト · 開催中"
     },
     "rail": {
       "title": "ガイド",
@@ -7920,14 +7920,14 @@
     "value": {
       "legal": "合法",
       "criminalised": "犯罪化",
-      "noKnownLegalBarriers": "[JA] No known legal barriers",
+      "noKnownLegalBarriers": "既知の法的障壁なし",
       "nonExplicitLegalBarriers": "明示されていない法的障壁",
       "explicitLegalBarriers": "明示的な法的障壁",
-      "legalBarriersLikely": "[JA] Legal barriers likely to exist",
+      "legalBarriersLikely": "法的障壁が存在する可能性が高い",
       "marriage": "婚姻",
-      "marriageAndCivilUnion": "[JA] Marriage & civil union",
+      "marriageAndCivilUnion": "婚姻とシビル・ユニオン",
       "civilUnionOnly": "シビル・ユニオンのみ",
-      "jointAndSecondParentAdoption": "[JA] Joint & second-parent adoption",
+      "jointAndSecondParentAdoption": "共同養子縁組と継子養子縁組",
       "secondParentAdoptionOnly": "継子養子縁組のみ",
       "noAdoptionPossible": "養子縁組は不可",
       "banned": "禁止",
@@ -7936,8 +7936,8 @@
       "possible": "可能",
       "nominallyPossible": "名目上は可能",
       "notPossible": "不可",
-      "notPossibleWithExceptions": "[JA] Not possible (exceptions documented)",
-      "yesNonBinaryMarkerOnly": "[JA] Yes (non-binary marker only)",
+      "notPossibleWithExceptions": "不可（例外の記録あり）",
+      "yesNonBinaryMarkerOnly": "はい（ノンバイナリーの性別表記のみ）",
       "yes": "はい",
       "no": "いいえ",
       "varies": "場合による",
@@ -7967,45 +7967,45 @@
     "sources": {
       "breadcrumb": "出典",
       "eyebrow": "方法",
-      "title": "[JA] Where this data comes from",
-      "lede": "[JA] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
-      "metaTitle": "[JA] Where our LGBTQ+ rights data comes from",
-      "metaDescription": "[JA] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
+      "title": "このデータの出典",
+      "lede": "当サイトは、対象とするすべての国と地域について、LGBTQ+の人々の法的状況を公開しています。このページでは、誰が記録したのか、どのくらいの頻度で更新しているか、実際にどれだけのデータがあるか、そしてこのデータでは答えられない問いを説明します。",
+      "metaTitle": "LGBTQ+の権利データの出典",
+      "metaDescription": "すべての国と地域について公開している法的状況の出典、更新頻度、対象範囲、既知の限界。",
       "backToRights": "権利に戻る",
       "section": {
         "source": "出典",
         "coverage": "対象範囲",
         "score": "平等スコア",
-        "limits": "[JA] What this data cannot tell you",
+        "limits": "このデータではわからないこと",
         "download": "データをダウンロード"
       },
       "kicker": {
         "source": "ILGA World",
-        "coverage": "[JA] What we actually hold",
-        "score": "[JA] How it is built, and what it hides",
+        "coverage": "実際に保有しているデータ",
+        "score": "算出の仕組みと、見えなくなるもの",
         "download": "CSVまたはJSON、全ての国"
       },
       "coverage": {
-        "status": "[JA] Countries with a recorded legal status",
-        "scored": "[JA] Countries with an equality score",
-        "rights": "[JA] Distinct rights tracked per country"
+        "status": "法的状況の記録がある国",
+        "scored": "平等スコアがある国",
+        "rights": "国ごとに追跡している権利の数"
       },
       "body": {
         "source": "このサイトの法的ステータスはすべて ILGA World Database によります。International Lesbian, Gay, Bisexual, Trans and Intersex Association が維持する基準データセットです。対象は、刑事罰、パートナーシップの承認、差別からの保護、性別の承認、転向療法、インターセックスの身体の不可侵です。",
-        "refresh": "[JA] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
+        "refresh": "データは毎晩再取り込みしています。国のページに表示される「更新日」は、ILGAがその記録を最後に改訂した日付で、当サイトが取得した日付ではありません。",
         "link": "ILGA Worldデータベース",
-        "unscored": "[JA] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
-        "scoreHow": "[JA] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
-        "scoreLimit": "[JA] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
-        "scoreLens": "[JA] It is also a single number for very different lives. Protections are recorded separately for sexual orientation, gender identity, gender expression and sex characteristics, and those four rarely move together — a country can protect sexual orientation thoroughly and gender identity not at all. Read the per-right breakdown on a country page rather than the score alone.",
-        "scoreNotSafety": "[JA] The score describes law on paper. It is not a safety rating, and it says nothing about enforcement, policing or how welcome you will be made to feel."
+        "unscored": "スコアのない行は、ILGAに項目がない、無人またはほぼ無人の地域です。初期値を入れると測定結果のように見えるため、「スコアなし」と表示しています。",
+        "scoreHow": "スコアの範囲は0–100です。50から始まり、記録された権利を一つずつ加えるごとに上下します。最も重みが大きいのは非犯罪化と婚姻で、次いで差別禁止の保護、ヘイトクライム法、養子縁組、法的な性別承認、コンバージョンセラピーの禁止です。",
+        "scoreLimit": "50から始めて加算するため、データがほとんどない国は「不明」と表示されず、中間のスコアになります。中程度のスコアは、権利が中程度の場合もデータが乏しい場合もあり、数値だけではどちらか判断できません。",
+        "scoreLens": "また、大きく異なる人生を一つの数値で表したものでもあります。保護は性的指向、ジェンダーアイデンティティ、性別表現、性的特徴ごとに分けて記録されており、この四つが足並みをそろえることはまれです。性的指向は手厚く保護しながら、ジェンダーアイデンティティはまったく保護しない国もあります。スコアだけでなく、国のページにある権利ごとの内訳をお読みください。",
+        "scoreNotSafety": "スコアが示すのは法律の条文上の内容です。安全性の評価ではなく、法の執行や警察の対応、どれほど歓迎されるかについては何も示していません。"
       },
       "limits": {
         "national": "データは国単位です。米国、インドネシア、ナイジェリア、メキシコのように州や地方で権利が異なる場合、国全体の一つの数値はその差をならしてしまいます。",
-        "enforcement": "[JA] It records statutes, not enforcement. A law that is rarely applied and a law applied constantly look identical here.",
-        "trans": "[JA] Several facts that matter most to trans travellers are not in this dataset at all: bathroom and facility access, how identity documents are treated at borders, and access to gender-affirming healthcare.",
-        "personal": "[JA] It knows nothing about you. Your citizenship, residency, gender marker and relationship status all change what applies, and we hold none of them.",
-        "corrections": "[JA] If something here is wrong, tell us — corrections to the underlying record should also go to ILGA, who maintain it."
+        "enforcement": "記録しているのは法令で、執行状況ではありません。めったに適用されない法律も、常に適用されている法律も、ここでは同じに見えます。",
+        "trans": "トランスの旅行者にとって特に重要な事実のいくつかは、このデータセットにまったく含まれていません。トイレなどの施設の利用、国境での身分証明書の扱い、ジェンダー肯定医療へのアクセスです。",
+        "personal": "このデータはあなた個人のことを何も知りません。国籍、居住資格、性別表記、婚姻・交際関係の状況によって適用される内容は変わりますが、当サイトはそのいずれも保有していません。",
+        "corrections": "ここに誤りがあればお知らせください。元の記録の訂正は、管理元であるILGAにもお送りください。"
       },
       "methodologyLink": "すべての重み、ランクの境界値、引用方法",
       "download": {
@@ -8016,17 +8016,17 @@
       }
     },
     "lens": {
-      "title": "[JA] Who the law protects",
+      "title": "法律が保護する人",
       "lgb": "レズビアン、ゲイ、バイセクシュアル",
       "trans": "トランス",
       "intersex": "インターセックス",
-      "notCovered": "[JA] Not recorded by our source:",
-      "noData": "[JA] We hold no recorded legal status for this country or territory."
+      "notCovered": "出典に記録がないもの：",
+      "noData": "この国または地域の法的状況の記録はありません。"
     },
     "verdict": {
       "criminalized-severe": "犯罪化：死刑",
       "criminalized": "犯罪化",
-      "hostile": "[JA] Few or no protections",
+      "hostile": "保護がほとんど、またはまったくない",
       "partial": "一部の保護あり",
       "protected": "幅広い保護あり",
       "unknown": "データ不足"
@@ -8479,7 +8479,7 @@
       "seeByCountry": "国別の状況を見る",
       "spansAllRights": "これは単一の法律ではなく、法分野全体を指します。18の権利を国ごとに記録しています。",
       "seeAllRights": "18の権利を国別に見る",
-      "seeAllInSearch": "[JA] See all in search",
+      "seeAllInSearch": "検索ですべて見る",
       "shopAll": "すべて見る",
       "figure": "図解",
       "workbooks": {
@@ -8511,7 +8511,7 @@
       "title": "フラッグ一覧"
     },
     "preview": {
-      "adultGated": "[JA] 18+ term. Open the entry to confirm your age.",
+      "adultGated": "18歳以上向けの用語です。項目を開いて年齢を確認してください。",
       "open": "項目を読む"
     },
     "fromGlossary": {
@@ -8524,14 +8524,14 @@
       "bandTitle": "図解",
       "bandTitlePlural": "図解",
       "loading": "図を描画中",
-      "readAsTable": "[JA] Read as a table",
+      "readAsTable": "表で見る",
       "hideTable": "表を非表示",
       "readMore": "項目を読む",
       "sources": "参考資料",
-      "checkedOn": "[JA] Claims last checked against these sources on {{date}}.",
-      "sensitiveBody": "[JA] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
-      "adultBody": "[JA] This diagram is for adults.",
-      "adultReveal": "[JA] 18+ · Show diagram",
+      "checkedOn": "記載内容をこれらの出典と最後に照合した日：{{date}}",
+      "sensitiveBody": "この図は、読む人によってはつらく感じられるテーマを扱っています。定義を示すもので、助言ではありません。",
+      "adultBody": "この図は成人向けです。",
+      "adultReveal": "18歳以上 · 図を表示",
       "table": {
         "line": "路線",
         "stops": "駅",
@@ -8661,20 +8661,20 @@
     }
   },
   "village": {
-    "eyebrow": "[JA] District · Green line",
+    "eyebrow": "エリア · グリーンライン",
     "loading": "エリアを読み込み中",
-    "loadingVenues": "[JA] Loading the stop list",
+    "loadingVenues": "駅の一覧を読み込み中",
     "sections": "セクション",
-    "planTrip": "[JA] Plan a trip to {{name}}",
+    "planTrip": "{{name}}への旅行を計画",
     "relatedByTag": "タグで関連",
     "notFound": {
       "title": "該当するエリアはありません。",
-      "body": "[JA] This stop is not on the line.",
+      "body": "この駅は路線にありません。",
       "cta": "すべてのクィアエリア"
     },
     "toast": {
       "errorTitle": "エラー",
-      "loadFailed": "[JA] Failed to load village details"
+      "loadFailed": "エリアの詳細を読み込めませんでした"
     },
     "facts": {
       "city": "都市",
@@ -8692,7 +8692,7 @@
     "section": {
       "about": "{{name}}について",
       "walk": "スポット",
-      "walkNote": "[JA] Stops in order, with the straight-line gap between them.",
+      "walkNote": "駅を順に並べ、駅間の直線距離を示しています。",
       "events": "今後のイベント",
       "photos": "写真",
       "city": "都市",
@@ -8716,16 +8716,16 @@
       "alt": "{{name}}、写真{{n}}"
     },
     "parentCity": {
-      "body": "[JA] The wider city this district sits in.",
+      "body": "このエリアがある都市。",
       "action": "開く"
     },
     "map": {
-      "caption": "[JA] Walking distance in {{city}}."
+      "caption": "{{city}}の徒歩圏内。"
     },
     "endOfLine": {
       "eyebrow": "終点",
-      "title": "[JA] Looking for another district?",
-      "body": "[JA] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
+      "title": "ほかのエリアをお探しですか？",
+      "body": "クィアエリアは、バー、カフェ、コミュニティスペースが徒歩圏内に集まる場所です。ほかにもあります。",
       "city": "{{city}}をもっと見る"
     },
     "loadingPlaces": "場所を読み込み中",
@@ -8748,20 +8748,20 @@
   },
   "competitions": {
     "eyebrow": "コンテスト",
-    "title": "[JA] Every season, every queen, every placement",
-    "intro": "[JA] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
-    "metaTitle": "[JA] Drag Race seasons, pageants and every queen who competed",
-    "metaDescription": "[JA] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
-    "totals": "[JA] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
+    "title": "6種類のコンテスト、6つの記録",
+    "intro": "テレビシリーズはエピソード形式で進み、順位表があります。ページェントは一夜で決まります。レザーのタイトルはコンベンションで授与されます。種類をまたいで順位をつけた表は誰の疑問にも答えないため、種類ごとにページを分けています。",
+    "metaTitle": "ドラァグコンテスト、ページェント、タイトルコンテスト | Queer Guide",
+    "metaDescription": "ドラァグ競技シリーズ、ドラァグとトランスジェンダーのページェント、ゲイとレザーのタイトルコンテスト。6種類それぞれの全開催回と全出場者を掲載。",
+    "totals": "コンテスト {{competitions}}件 · 開催 {{editions}}回 · 出場 {{entrants}}件 · プロフィールあり {{linked}}件",
     "viewNav": "表示を選択",
     "viewSeasons": "シーズンと開催回",
     "viewRoster": "全出場者",
     "viewGrid": "順位表",
     "viewCharts": "数字で見る",
     "pickSeason": "シーズン",
-    "noGrid": "[JA] No placement grid is recorded for this season.",
-    "loadFailed": "[JA] This data could not be loaded right now.",
-    "credit": "[JA] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
+    "noGrid": "このシーズンの順位表は記録されていません。",
+    "loadFailed": "現在、このデータを読み込めません。",
+    "credit": "シーズン、出場者、順位のデータはWikipediaによるもので、CC BY-SAで公開されています。",
     "competition": "コンテスト",
     "edition": "開催回",
     "entrants": "出場者",
@@ -8771,8 +8771,8 @@
     "winner": "優勝",
     "winners": {
       "title": "優勝者",
-      "caption": "[JA] {{withPhoto}} of {{total}} winners have a photograph on file.",
-      "captionCapped": "[JA] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
+      "caption": "優勝者{{total}}人のうち{{withPhoto}}人の写真があります。",
+      "captionCapped": "写真のある優勝者{{withPhoto}}人のうち、最近の{{shown}}人。優勝者は全{{total}}人。",
       "spoilerHint": "結果が表示されます"
     },
     "runnerUp": "準優勝",
@@ -8787,10 +8787,10 @@
     "age": "年齢",
     "hometown": "出身地",
     "showAll": "すべて表示（{{count}}件）",
-    "searchPlaceholder": "[JA] Search by name, season or hometown",
-    "noResults": "[JA] Nothing matches that search.",
-    "legend": "[JA] What the colours mean",
-    "notInEpisode": "[JA] Not in this episode",
+    "searchPlaceholder": "名前、シーズン、出身地で検索",
+    "noResults": "検索に一致する結果はありません。",
+    "legend": "色の意味",
+    "notInEpisode": "このエピソードには不参加",
     "kindDragRace": "Drag Race",
     "kindPageant": "ページェント",
     "allKinds": "すべて",
@@ -8799,49 +8799,49 @@
     "entrantsPerCompetition": "コンテスト別出場者数",
     "editionsPerYear": "年別開催数",
     "ageDistribution": "撮影時の年齢",
-    "forPerson": "[JA] Drag Race & pageants",
+    "forPerson": "Drag Raceとタイトルコンテスト",
     "charts": {
       "ageUnder": "20歳未満",
       "ageOver": "45歳以上",
       "perYear": "年別シーズン数",
-      "perYearNote": "[JA] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
-      "perYearAlt": "[JA] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
+      "perYearNote": "第1話の放送日で集計しています。放送日が未定のシーズンはグラフに含めず、下に件数を示します。",
+      "perYearAlt": "{{first}}年から{{last}}年までに{{total}}シーズンが放送されました。最も多い年は{{peakYear}}年の{{peakCount}}シーズンです。",
       "perYearTotal": "日付のある{{n}}シーズン",
-      "perYearUndated": "[JA] {{n}} with no air date",
-      "noDates": "[JA] No season carries an air date.",
+      "perYearUndated": "放送日なし {{n}}件",
+      "noDates": "放送日の記録があるシーズンはありません。",
       "perCompetition": "コンテスト別出場者数",
-      "perCompetitionNote": "[JA] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
-      "perCompetitionNoteAll": "[JA] Percentages are of all entrants.",
-      "noEntrants": "[JA] No entrants on file.",
-      "ages": "[JA] Age at the time of competing",
-      "agesNote": "[JA] Only entrants whose age is on file. Percentages are of that group, not of everyone.",
-      "agesSummary": "[JA] {{known}} of {{total}} entrants have an age on file. Youngest {{min}}, oldest {{max}}, mean {{mean}}.",
-      "noAges": "[JA] No entrant has an age on file.",
-      "linkage": "[JA] Entrants with a page on this site",
-      "linkageNote": "[JA] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
+      "perCompetitionNote": "{{n}}件のコンテストのうち規模の大きい15件。割合は全出場者に対するものです。",
+      "perCompetitionNoteAll": "割合は全出場者に対するものです。",
+      "noEntrants": "出場者の記録はありません。",
+      "ages": "出場時の年齢",
+      "agesNote": "年齢の記録がある出場者のみ。割合は全出場者ではなく、このグループに対するものです。",
+      "agesSummary": "出場者{{total}}人のうち{{known}}人の年齢の記録があります。最年少{{min}}歳、最年長{{max}}歳、平均{{mean}}歳。",
+      "noAges": "年齢の記録がある出場者はいません。",
+      "linkage": "当サイトにページがある出場者",
+      "linkageNote": "公開されている人物ページがある場合のみ、出場者にリンクを付けています。それ以外の人の名前は、このページにのみ掲載しています。",
       "linked": "ページあり",
       "unlinked": "ページなし",
-      "linkageSummary": "[JA] {{linked}} of {{total}} entrants have a page."
+      "linkageSummary": "出場者{{total}}人のうち{{linked}}人のページがあります。"
     },
     "grid": {
-      "legend": "[JA] What each mark means",
-      "legendAbsent": "[JA] Blank: not in this episode",
-      "caption": "[JA] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
+      "legend": "各記号の意味",
+      "legendAbsent": "空欄：このエピソードには不参加",
+      "caption": "{{edition}}のエピソード別順位。行は出場者、列はエピソードを表します。",
       "entrant": "出場者",
       "episodeN": "エピソード{{n}}",
-      "absent": "[JA] not in this episode"
+      "absent": "このエピソードには不参加"
     },
     "roster": {
       "place": "{{n}}位",
       "winnersOnly": "優勝者",
       "search": "出場者を検索",
-      "searchPlaceholder": "[JA] Search by name, season or hometown…",
+      "searchPlaceholder": "名前、シーズン、出身地で検索…",
       "filter": "出場者を絞り込む",
-      "count": "[JA] {{shown}} of {{total}} entrants",
+      "count": "出場者{{total}}人中{{shown}}人を表示",
       "challengeWins": "チャレンジ勝利数",
       "lipSyncs": "リップシンク",
       "age": "年齢",
-      "showAll": "[JA] Show all {{n}} entrants",
+      "showAll": "出場者{{n}}人をすべて表示",
       "empty": "該当する出場者はいません。"
     },
     "kind": {
@@ -8852,8 +8852,8 @@
     "table": {
       "search": "シーズンを検索",
       "searchPlaceholder": "シーズンを検索…",
-      "filterKind": "[JA] Filter by kind of competition",
-      "caption": "[JA] One row per season or edition, with its entrants, air dates and results.",
+      "filterKind": "コンテストの種類で絞り込む",
+      "caption": "1行に1シーズンまたは1開催回。出場者と結果を掲載。",
       "competition": "コンテスト",
       "edition": "開催回",
       "entrants": "出場者",
@@ -8864,7 +8864,7 @@
       "runnersUp": "準優勝",
       "missCongeniality": "ミス・コンジニアリティ",
       "outlet": "放送局・主催者",
-      "showAll": "[JA] Show all {{n}} seasons",
+      "showAll": "{{n}}シーズンをすべて表示",
       "empty": "該当するシーズンはありません。",
       "filterFormat": "形式で絞り込む",
       "hidden": "非表示",
@@ -8876,33 +8876,33 @@
     },
     "category": {
       "dragSeries": "ドラァグ競技シリーズ",
-      "dragSeriesBlurb": "[JA] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
+      "dragSeriesBlurb": "エピソード形式のテレビ番組。Drag Raceの各フランチャイズに加え、Dragula、La Más Draga、Drag Denなどの独立系番組を掲載。各シーズンにエピソード別の順位表があります。",
       "dragKing": "ドラァグキングのコンテスト",
-      "dragKingBlurb": "[JA] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
+      "dragKingBlurb": "ドラァグキングのコンテスト。King of Dragはテレビシリーズですが、クイーンのフランチャイズと並べると33行中の1行になってしまうため、ほかのシリーズではなくここに掲載しています。",
       "dragPageant": "ドラァグページェント",
-      "dragPageantBlurb": "[JA] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
+      "dragPageantBlurb": "シーズンを通してではなく、一度の大会で決まるドラァグページェント。Miss Gay Americaは1973年、Miss Continentalは1980年から続き、どちらもテレビ番組より古い歴史があります。",
       "transPageant": "トランスジェンダーのページェント",
-      "transPageantBlurb": "[JA] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
+      "transPageantBlurb": "トランスジェンダー女性のビューティーページェント。世界最大を称するMiss International Queenや、Miss T Worldなど。",
       "gayTitle": "ゲイタイトルコンテスト",
-      "gayTitleBlurb": "[JA] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
-      "leatherTitle": "[JA] Leather & fetish titles",
-      "leatherTitleBlurb": "[JA] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
+      "gayTitleBlurb": "ゲイ男性のタイトルコンテスト。Mr Gay Worldは国際決勝大会です。Mr Gay Europeは、ページェントではなく、LGBTQIA+のテーマを扱うコンテストだと自らを説明しています。",
+      "leatherTitle": "レザー＆フェティッシュのタイトル",
+      "leatherTitleBlurb": "レザーとフェティッシュのタイトルコンテスト。どちらも数日間のコンベンションとして開催されます。International Mr. Leatherは1979年から続き、ページェントではなく「コンベンション兼コンテスト」を名乗っています。",
       "hubTitle": "種類別コンテスト",
-      "hubIntro": "[JA] Comparison only makes sense between similar contests, so each type has its own page.",
+      "hubIntro": "比較に意味があるのは似たコンテスト同士だけなので、種類ごとにページを設けています。",
       "backToHub": "すべてのコンテスト種別",
-      "countLine": "[JA] {{competitions}} competitions · {{editions}} editions",
-      "dragSeriesMetaTitle": "[JA] Drag Competition Series: Every Season | Queer Guide",
-      "dragSeriesMetaDescription": "[JA] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
-      "dragKingMetaTitle": "[JA] Drag King Competitions | Queer Guide",
-      "dragKingMetaDescription": "[JA] Drag king competitions: King of Drag and the San Francisco Drag King Contest, which has run since 1994.",
-      "dragPageantMetaTitle": "[JA] Drag Pageantry: Miss Gay America and Miss Continental | Queer Guide",
-      "dragPageantMetaDescription": "[JA] Drag pageantry systems: Miss Gay America since 1973 and Miss Continental since 1980, with every titleholder by year.",
-      "transPageantMetaTitle": "[JA] Transgender Beauty Pageants | Queer Guide",
-      "transPageantMetaDescription": "[JA] Transgender beauty pageants: Miss International Queen, Miss T World, Miss Star International and Miss Fabulous Thailand, with every titleholder by year.",
-      "gayTitleMetaTitle": "[JA] Gay Titleholder Contests: Mr Gay World and Mr Gay Europe | Queer Guide",
-      "gayTitleMetaDescription": "[JA] Gay titleholder contests: Mr Gay World, Mr Gay Europe and Mr. Gay India, with every titleholder by year.",
-      "leatherTitleMetaTitle": "[JA] Leather and Fetish Titles: IML and MIR | Queer Guide",
-      "leatherTitleMetaDescription": "[JA] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
+      "countLine": "コンテスト {{competitions}}件 · 開催 {{editions}}回",
+      "dragSeriesMetaTitle": "ドラァグ競技シリーズ：全シーズン | Queer Guide",
+      "dragSeriesMetaDescription": "Drag Raceの各フランチャイズと独立系ドラァグ競技シリーズの全シーズン。優勝者、準優勝者、エピソード別の順位表を掲載。",
+      "dragKingMetaTitle": "ドラァグキングのコンテスト | Queer Guide",
+      "dragKingMetaDescription": "ドラァグキングのコンテスト。King of Dragと、1994年から続くSan Francisco Drag King Contest。",
+      "dragPageantMetaTitle": "ドラァグページェント：Miss Gay AmericaとMiss Continental | Queer Guide",
+      "dragPageantMetaDescription": "ドラァグページェント。1973年からのMiss Gay Americaと1980年からのMiss Continental、歴代全タイトル保持者を年別に掲載。",
+      "transPageantMetaTitle": "トランスジェンダーのビューティーページェント | Queer Guide",
+      "transPageantMetaDescription": "トランスジェンダーのビューティーページェント。Miss International Queen、Miss T World、Miss Star International、Miss Fabulous Thailandの歴代全タイトル保持者を年別に掲載。",
+      "gayTitleMetaTitle": "ゲイタイトルコンテスト：Mr Gay WorldとMr Gay Europe | Queer Guide",
+      "gayTitleMetaDescription": "ゲイタイトルコンテスト。Mr Gay World、Mr Gay Europe、Mr. Gay Indiaの歴代全タイトル保持者を年別に掲載。",
+      "leatherTitleMetaTitle": "レザーとフェティッシュのタイトル：IMLとMIR | Queer Guide",
+      "leatherTitleMetaDescription": "レザーとフェティッシュのタイトルコンテスト。International Mr. Leather（1979年から）とMister International Rubberの歴代全タイトル保持者を年別に掲載。"
     },
     "hubCountCompetitions_one": "{{count}}コンテスト",
     "hubCountCompetitions_other": "{{count}}コンテスト",
@@ -8913,33 +8913,33 @@
       "competitions": "コンテスト",
       "editions": "開催回",
       "entrants": "出場回数",
-      "linked": "[JA] Linked to a profile"
+      "linked": "プロフィールあり"
     },
     "backToPersonalities": "← 人物",
     "competedAs": "{{name}}として",
     "backToHub": "すべての大会に戻る"
   },
   "styleguide": {
-    "metaTitle": "[JA] Editorial styleguide and tone of voice",
-    "metaDescription": "[JA] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
+    "metaTitle": "編集スタイルガイドとトーン・オブ・ボイス",
+    "metaDescription": "queer.guideの書き方。文体のルール、使う用語と避ける用語、それぞれの理由。自動コンテンツ処理にも同じ基準を適用しています。",
     "section": {
       "terminology": "用語",
       "examples": "実例",
       "machine": "機械向け"
     },
-    "terminologyLede": "[JA] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
+    "terminologyLede": "左の取り消し線は使わない表現、右の太字は代わりに使う表現です。大切なのはルールよりも理由です。ある言葉がなぜ不適切かを理解している編集者は、この表にまだない言葉にも対処できます。",
     "before": "変更前",
     "after": "変更後",
     "machine": {
-      "intro": "[JA] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
-      "params": "[JA] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
-      "semver": "[JA] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
+      "intro": "上記の内容はすべて、バージョン管理されたシステムプロンプトにまとめられ、このプラットフォームの自動執筆・情報補完処理のすべてに渡されます。これは内部資料ではなく、公開されています。当サイトのデータを使って開発する場合、処理に与えた指示をそのまま読むことができます。",
+      "params": "format=text|json · profile=full|core|compact · v=1.0.0 でバージョンを固定します。各バージョンは変更されないため、固定したリクエストは常に同じテキストを返します。",
+      "semver": "パッチリリースは文言を変更します。マイナーリリースはルールを追加または緩和します。メジャーリリースはルールを逆転させます。以前のバージョンで検証した出力の再確認が必要になるのは、この場合だけです。"
     },
     "breadcrumb": "スタイルガイド",
     "eyebrow": "編集基準 v{{version}}",
     "eyebrowUnpublished": "編集基準",
     "title": "私たちの書き方",
-    "lede": "[JA] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
+    "lede": "文体のルール、使う言葉と使わない言葉、その理由。このページはコミュニティの編集者が管理しており、同じルールが自動コンテンツ処理への指示にも組み込まれています。"
   },
   "podcasts": {
     "metaTitle": "LGBTQ+ ポッドキャスト",

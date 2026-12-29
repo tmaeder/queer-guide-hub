@@ -984,7 +984,7 @@
         },
         "deathPenalty": {
           "label": "Höchststrafe",
-          "value": "Todesstrafe möglich"
+          "value": "Todesstrafe in Kraft"
         },
         "ssu": "Gleichgeschlechtliche Partnerschaften",
         "employment": "Arbeitsrechtlicher Schutz"
@@ -6661,7 +6661,7 @@
       "noData": "Keine Daten",
       "sameSexActivity": "Gleichgeschlechtliche Handlungen",
       "penalty": "Strafe",
-      "deathPenalty": "Todesstrafe möglich",
+      "deathPenalty": "Todesstrafe",
       "decriminalized": "Entkriminalisiert",
       "expression": "Meinungsfreiheit",
       "association": "Versammlungsfreiheit",
