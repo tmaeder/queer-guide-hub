@@ -189,7 +189,7 @@ it('loads only selected media, ignores untrusted hosts and leaves social profile
   const social_links = {
     youtube: 'https://youtube.com/@example',
     media_1: 'https://youtu.be/abcdefghijk?si=test',
-    media_title_1: 'Example movie',
+    media_title_1: 'Example interview',
     media_2: 'https://open.spotify.com/playlist/1234567890123456789012?si=test',
     media_3: 'https://music.apple.com/us/playlist/example/pl.example',
     media_4: 'https://soundcloud.com/artist/sets/collection',
@@ -203,9 +203,9 @@ it('loads only selected media, ignores untrusted hosts and leaves social profile
     </MemoryRouter>,
   );
   expect(container.querySelector('iframe')).toBeNull();
-  const buttons = screen.getAllByRole('button', { name: /Movie trailer|Playlist/ });
+  const buttons = screen.getAllByRole('button', { name: /Video · YouTube|Playlist/ });
   expect(buttons).toHaveLength(5);
-  expect(buttons[4]).toHaveTextContent('Example movie');
+  expect(buttons[4]).toHaveTextContent('Example interview');
   const sources = [
     'https://open.spotify.com/embed/playlist/1234567890123456789012',
     'https://embed.music.apple.com/us/playlist/example/pl.example',
