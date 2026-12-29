@@ -865,3 +865,7 @@ verify_jwt = false
 [functions.cms-ai]
 # JWT staff roles or the cron secret are verified inside requireAnyRole.
 verify_jwt = false
+
+[functions.personality-media]
+# Job runner sends the internal secret. Handler also accepts authenticated admins.
+verify_jwt = false
