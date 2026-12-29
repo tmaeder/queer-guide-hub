@@ -88,7 +88,7 @@ it('repairs only exact unchanged snapshots, retaining receipts and skipping prot
       );
     }).join(',\n');
     const fixture = migration.replace(
-      /(FOR candidate IN SELECT \* FROM \(VALUES\n)[\s\S]*?(\n  \) AS snapshot)/,
+      /(FOR candidate IN SELECT \* FROM \(VALUES\n)[\s\S]*?(\n {2}\) AS snapshot)/,
       '$1' + manifest + '$2',
     );
     const before = (await db.query('select * from events order by id')).rows;
