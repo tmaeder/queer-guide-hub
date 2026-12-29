@@ -33,3 +33,9 @@ create table public.email_subscribers(id uuid primary key default gen_random_uui
 create table public.email_suppressions(email text primary key);
 create table public.affiliate_partners(id uuid primary key default gen_random_uuid(),organization_id uuid,partner_name text,enabled boolean);
 create table public.marketplace_merchants(id uuid primary key default gen_random_uuid(),organization_id uuid,display_name text,is_enabled boolean);
+
+alter table public.organizations add column email text;
+alter table public.email_outbox add recipient_user_id uuid, add recipient_email text, add template_key text,
+  add payload jsonb, add category text, add campaign_id uuid, add erased_at timestamptz, add accepted_at timestamptz, add delivered_at timestamptz;
+create table public.notifications(id uuid default gen_random_uuid(),user_id uuid,type text,title text,content text,read boolean,created_at timestamptz default now());
+alter table public.email_outbox add created_at timestamptz default now();
