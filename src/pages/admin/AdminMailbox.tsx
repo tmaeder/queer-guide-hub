@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyRetry } from '@/utils/lazyRetry';
 import ContactCenter from '@/components/admin/contact-center/ContactCenter';
 import RelationshipWorkspace, {
@@ -125,43 +125,52 @@ const crmNavigation = [
 
 function CrmNavigation({ section }: { section: string }) {
   const active = section === 'staff' ? 'tickets' : section;
+  const navigate = useNavigate();
+  const [records, support, growth] = crmNavigation;
+  const primary = [support.items[0], ...records.items];
+  const secondary = [support.items[1], ...growth.items];
+  const other = secondary.find((item) => item.id === active);
   return (
     <nav
       aria-label="CRM workspace"
-      className="mb-4 rounded-container border border-border-hairline bg-muted/40 p-2"
+      className="mb-2 flex min-w-0 items-center gap-1 border-b border-border-hairline"
     >
-      <div className="flex min-w-0 gap-2 overflow-x-auto">
-        {crmNavigation.map((group) => (
-          <div
-            key={group.label}
-            role="group"
-            aria-label={group.label}
-            className="shrink-0 border-r border-border-hairline px-2 last:border-r-0"
+      {primary.map(({ id, label, to, icon: Icon }) => (
+        <Link
+          key={id}
+          to={to}
+          aria-current={active === id ? 'page' : undefined}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 text-13 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+            (id === 'members' || id === 'businesses') && 'hidden md:inline-flex',
+            active === id
+              ? 'border-foreground'
+              : 'border-transparent text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Icon className="hidden size-4 sm:block" aria-hidden />
+          {label}
+        </Link>
+      ))}
+      <select
+        aria-label="More CRM sections"
+        value={other?.to ?? primary.slice(2).find((item) => item.id === active)?.to ?? ''}
+        className="ml-auto h-10 min-w-0 max-w-44 bg-background text-13 font-medium"
+        onChange={(event) => navigate(event.target.value)}
+      >
+        <option value="" disabled>
+          More
+        </option>
+        {[...primary.slice(2), ...secondary].map((item) => (
+          <option
+            key={item.id}
+            value={item.to}
+            className={item.id === 'members' || item.id === 'businesses' ? 'md:hidden' : undefined}
           >
-            <div className="px-2 text-xs font-medium text-muted-foreground" aria-hidden="true">
-              {group.label}
-            </div>
-            <div className="mt-2 flex gap-1">
-              {group.items.map(({ id, label, to, icon: Icon }) => (
-                <Link
-                  key={id}
-                  to={to}
-                  aria-current={active === id ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-10 items-center gap-2 rounded-element px-2 text-13 font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-                    active === id
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:bg-background hover:text-foreground',
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </div>
+            {item.label}
+          </option>
         ))}
-      </div>
+      </select>
     </nav>
   );
 }
