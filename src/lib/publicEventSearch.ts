@@ -30,7 +30,6 @@ export async function publicEventTitles(
     .from('events')
     .select(
       'id,title,slug,status,liveness_status,start_date,end_date,city,country,event_type,logo_url,price_min,tags',
-      { count: 'exact' },
     )
     .eq('is_public', true)
     .eq('safety_gated', false)
@@ -51,17 +50,18 @@ export async function publicEventTitles(
       .lte('start_date', filters.dateRange[1].toISOString())
       .or(`end_date.gte.${start},and(end_date.is.null,start_date.gte.${start})`);
   }
-  const { data, count, error } = await query
+  // One extra row signals another page without an expensive exact count under RLS.
+  const { data, error } = await query
     .order(sort?.startsWith('price_') ? 'price_min' : 'start_date', {
       ascending: sort?.endsWith('_asc') ?? false,
     })
     .order('id')
-    .range(page * limit, (page + 1) * limit - 1)
+    .range(page * limit, (page + 1) * limit)
     .abortSignal(signal);
   if (error || !data) return empty;
   return {
-    total: count ?? data.length,
-    hits: data.map((e) => ({
+    total: data.length ? page * limit + data.length : 0,
+    hits: data.slice(0, limit).map((e) => ({
       type: 'event',
       objectID: e.id,
       title: e.title,
