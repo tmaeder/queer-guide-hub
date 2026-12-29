@@ -141,7 +141,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
               key={id}
               variant={view === id ? 'default' : 'ghost'}
               size="sm"
-              className="shrink-0"
+              className="hidden shrink-0 sm:inline-flex"
               aria-current={view === id ? 'page' : undefined}
               onClick={() => setFilter('view', id)}
             >
@@ -150,8 +150,20 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
             </Button>
           ))}
           <select
+            aria-label="Ticket view"
+            className="h-11 min-w-0 flex-1 rounded-element bg-muted px-2 text-13 font-medium sm:hidden"
+            value={view}
+            onChange={(event) => setFilter('view', event.target.value)}
+          >
+            {ticketViews.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label} ({list.data?.counts[id] ?? '—'})
+              </option>
+            ))}
+          </select>
+          <select
             aria-label="More ticket views"
-            className="h-9 min-w-0 max-w-full rounded-element bg-muted px-2 text-13"
+            className="hidden h-9 min-w-0 max-w-full rounded-element bg-muted px-2 text-13 sm:block"
             value={ticketViews.slice(4).some(([id]) => id === view) ? view : ''}
             onChange={(event) => setFilter('view', event.target.value)}
           >

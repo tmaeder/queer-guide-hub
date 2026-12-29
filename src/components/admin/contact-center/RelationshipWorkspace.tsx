@@ -364,7 +364,7 @@ export default function RelationshipWorkspace() {
                 ))}
               </select>
             </div>
-            {(search || stage !== 'all' || view !== 'all' || page > 0) && (
+            {(search || stage !== 'all' || page > 0) && (
               <Button variant="ghost" size="sm" onClick={reset}>
                 Show all relationships
               </Button>
