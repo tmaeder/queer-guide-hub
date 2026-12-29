@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatExpectedMonth, isDateProjected } from '@/lib/event-time';
+import { eventDateAvailable, eventStateLabel } from '@/lib/eventStatus';
 import { formatEventPrice } from '@/lib/eventPrice';
 import { Card } from '@/components/ui/card';
 import { eventTypeIcon } from './eventTypeIcon';
@@ -93,6 +94,7 @@ export const EventCard = memo(function EventCard({
       { start_date: activeTrip.start_date, end_date: activeTrip.end_date },
     );
   const isPast = !!event && new Date(event.end_date ?? event.start_date) < new Date();
+  const status = event && eventStateLabel(event);
   const resolvedImage = resolveEntityImage('event', event ?? null).url;
 
   const priceDisplay = formatEventPrice(event);
@@ -153,20 +155,22 @@ export const EventCard = memo(function EventCard({
 
               {/* One pill for both card actions: favourite and add-to-trip. */}
               <div className="absolute top-2 right-2 z-10 flex items-center rounded-element bg-background/90 shadow-soft">
-                <QuietAddToTripButton
-                  variant="icon"
-                  entity={{
-                    type: 'event',
-                    id: event.id,
-                    name: event.title,
-                    latitude: event.latitude ? Number(event.latitude) : null,
-                    longitude: event.longitude ? Number(event.longitude) : null,
-                    city_id: event.city_id ?? null,
-                    country_id: event.country_id ?? null,
-                    address: event.address ?? null,
-                    category: event.event_type ?? null,
-                  }}
-                />
+                {!isPast && eventDateAvailable(event) && (
+                  <QuietAddToTripButton
+                    variant="icon"
+                    entity={{
+                      type: 'event',
+                      id: event.id,
+                      name: event.title,
+                      latitude: event.latitude ? Number(event.latitude) : null,
+                      longitude: event.longitude ? Number(event.longitude) : null,
+                      city_id: event.city_id ?? null,
+                      country_id: event.country_id ?? null,
+                      address: event.address ?? null,
+                      category: event.event_type ?? null,
+                    }}
+                  />
+                )}
                 {/* Scoped to the heart: a wrapper around the trip button would also
                     swallow clicks bubbling up from its dialog through the portal. */}
                 <span
@@ -205,6 +209,7 @@ export const EventCard = memo(function EventCard({
                   </span>
                 )}
               </div>
+              {status && <p className="mt-1 text-xs font-semibold">{status}</p>}
               {event.parent && (
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t('events.partOfEdition', 'Part of {{name}}', { name: event.parent.title })}
