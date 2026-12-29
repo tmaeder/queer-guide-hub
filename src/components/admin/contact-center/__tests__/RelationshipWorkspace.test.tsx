@@ -84,12 +84,45 @@ it('creates a relationship from canonical directory ID and explicit ticket conte
   expect(subscription.getAttribute('href')).not.toContain('example@');
 });
 
-it('opens CRM directly from an already linked ticket', async () => {
-  rpc.mockResolvedValue({ data: { id: relationship.id, name: relationship.name }, error: null });
+it('manages linked contacts and activity inside the conversation', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data: method === 'crm_history' ? { rows: [], total: 0 } : relationship,
+    error: null,
+  }));
   mount(<TicketRelationship ticket="ticket-1" />, '/admin/postfach?ticket=ticket-1');
-  const link = await screen.findByRole('link', { name: org.name });
+  const link = await screen.findByRole('link', { name: 'Full record' });
   expect(rpc).toHaveBeenCalledWith('crm_ticket_relationship', { p_ticket: 'ticket-1' });
   expect(link).toHaveAttribute('href', '/admin/postfach?view=crm&relationship=relationship-1');
+  fireEvent.click(screen.getByRole('button', { name: /Pride association/ }));
+  expect(await screen.findByLabelText('Private note')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Add follow-up' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Messages & email' })).toBeVisible();
+  expect(screen.getByText('example@example.invalid')).toBeVisible();
+});
+
+it('suggests sender matches but links only on explicit selection', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data: method === 'crm_queue' ? { rows: [org], total: 1 } : null,
+    error: null,
+  }));
+  mount(
+    <TicketRelationship ticket="ticket-2" address="qa@example.invalid" />,
+    '/admin/postfach?ticket=ticket-2',
+  );
+  fireEvent.click(await screen.findByRole('button', { name: /Find or add contact/ }));
+  const button = await screen.findByRole('button', { name: 'Link contact' });
+  expect(screen.getByLabelText('Find conversation contact')).toHaveValue('qa@example.invalid');
+  expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_save',
+      expect.objectContaining({
+        p_ticket: 'ticket-2',
+        p_values: expect.objectContaining({ organization_id: org.id }),
+      }),
+    ),
+  );
 });
 
 it('includes guide organisations before a CRM relationship exists', async () => {

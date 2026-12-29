@@ -182,32 +182,146 @@ function useTicketRelationship(ticket: string | null) {
   });
 }
 
-export function TicketRelationship({ ticket }: { ticket: string }) {
+export function TicketRelationship({
+  ticket,
+  address = '',
+  sender = '',
+}: {
+  ticket: string;
+  address?: string;
+  sender?: string;
+}) {
   const linked = useTicketRelationship(ticket);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState(address);
+  const [creating, setCreating] = useState(false);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [ticketPage, setTicketPage] = useState(0);
+  const [activityPage, setActivityPage] = useState(0);
+  const staff = useContactCenterStaff();
+  const key = useCrmKey();
+  const query = useDebounce(search.trim(), 250);
+  const matches = useQuery({
+    queryKey: [...key, 'list', query, 'all', 'all', 0],
+    enabled: !!key[1] && linked.isSuccess && !linked.data && open && query.length >= 2,
+    queryFn: () =>
+      crmRpc<Queue>('crm_queue', { p_query: query, p_view: 'all', p_stage: 'all', p_page: 0 }),
+  });
+  const link = useCrmWrite('crm_ticket_link');
+  const create = useCrmWrite('crm_save');
+  const current = linked.data;
+  const pending = link.isPending || create.isPending || linked.isFetching;
+  if (linked.isPending) return <p role="status">Checking contact…</p>;
+  if (linked.isError)
+    return (
+      <Button variant="outline" size="sm" onClick={() => void linked.refetch()}>
+        Retry contact lookup
+      </Button>
+    );
   return (
-    <section className={panelClass} aria-label="CRM relationship">
-      <h3 className="text-sm font-semibold">Relationship</h3>
-      {linked.isPending ? (
-        <p role="status" className="text-13">
-          Checking CRM…
-        </p>
-      ) : linked.isError ? (
-        <Button variant="outline" size="sm" onClick={() => void linked.refetch()}>
-          Retry CRM lookup
-        </Button>
-      ) : (
-        <Button asChild variant="outline" size="sm" className="max-w-full">
-          <Link
-            to={
-              linked.data
-                ? relationshipPath(linked.data.id)
-                : `/admin/postfach?view=crm&ticket=${encodeURIComponent(ticket)}`
-            }
-          >
-            <span className="truncate">{linked.data?.name ?? 'Link to relationship'}</span>
+    <section aria-label="Conversation contact" className="min-w-0 rounded-element bg-muted/50 p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          className="min-h-10 min-w-0 flex-1 break-words text-left text-13 font-medium"
+          onClick={() => setOpen(!open)}
+        >
+          {current ? current.name + ' · Notes, follow-ups & activity' : 'Find or add contact'}{' '}
+          {open ? '▴' : '▾'}
+        </button>
+        {current && (
+          <Link className="text-13 underline" to={relationshipPath(current.id)}>
+            Full record
           </Link>
-        </Button>
-      )}
+        )}
+      </div>
+      {open &&
+        (current ? (
+          <div className="min-w-0 space-y-4 bg-background p-4">
+            <RecordPanel
+              key={current.id}
+              id={current.id}
+              ticket={ticket}
+              linkedId={current.id}
+              canLink={false}
+              staff={new Map(staff.data?.map((person) => [person.id, person.name]))}
+              note={notes[current.id] ?? ''}
+              setNote={(value) => setNotes((prev) => ({ ...prev, [current.id]: value }))}
+              ticketPage={ticketPage}
+              activityPage={activityPage}
+              onTicketPage={setTicketPage}
+              onActivityPage={setActivityPage}
+            />
+          </div>
+        ) : creating ? (
+          <RelationshipForm
+            ticket={ticket}
+            initialName={sender}
+            initialEmail={address}
+            onCancel={() => setCreating(false)}
+            onSaved={() => setCreating(false)}
+          />
+        ) : (
+          <div className="space-y-2">
+            <Input
+              type="search"
+              aria-label="Find conversation contact"
+              placeholder="Name or email"
+              value={search}
+              maxLength={160}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {matches.isError && (
+              <Button onClick={() => void matches.refetch()}>Retry search</Button>
+            )}
+            {query.length >= 2 &&
+              query === search.trim() &&
+              (matches.isLoading ? (
+                <p role="status">Searching…</p>
+              ) : matches.data?.rows.length === 0 ? (
+                <AdminEmpty variant="inline" filtered noun="contacts" />
+              ) : (
+                matches.data?.rows.slice(0, 5).map((row) => (
+                  <div
+                    key={rowKey(row)}
+                    className="flex items-center justify-between gap-2 text-13"
+                  >
+                    <p className="min-w-0 break-words">
+                      {row.name} · {subtitle(row)}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() =>
+                        row.relationship_id
+                          ? link.mutate({
+                              p_id: row.relationship_id,
+                              p_ticket: ticket,
+                              p_remove: false,
+                            })
+                          : create.mutate({
+                              p_values: {
+                                name: row.name.slice(0, 160),
+                                member_id: row.member_id,
+                                organization_id: row.organization_id,
+                                stage: 'new',
+                              },
+                              p_ticket: ticket,
+                            })
+                      }
+                    >
+                      Link contact
+                    </Button>
+                  </div>
+                ))
+              ))}
+            <Button size="sm" disabled={pending} onClick={() => setCreating(true)}>
+              New contact record
+            </Button>
+          </div>
+        ))}
     </section>
   );
 }
@@ -773,6 +887,8 @@ function OrganizationPicker({
 }
 
 function RelationshipForm({
+  initialEmail,
+  initialName,
   data,
   org,
   member,
@@ -780,6 +896,8 @@ function RelationshipForm({
   onCancel,
   onSaved,
 }: {
+  initialEmail?: string;
+  initialName?: string;
   data?: Relationship;
   org?: Organization;
   member?: Member | null;
@@ -787,7 +905,10 @@ function RelationshipForm({
   onCancel: () => void;
   onSaved: (id: string) => void;
 }) {
-  const [name, setName] = useState(data?.name ?? org?.name ?? member?.name ?? '');
+  const [name, setName] = useState(
+    data?.name ?? org?.name ?? member?.name ?? initialName?.slice(0, 160) ?? '',
+  );
+  const [contactEmail, setContactEmail] = useState(initialEmail ?? '');
   const [stage, setStage] = useState(data?.stage ?? 'new');
   const [owner, setOwner] = useState(data?.owner_id ?? '');
   const [due, setDue] = useState(data?.follow_up_on ?? '');
@@ -820,6 +941,7 @@ function RelationshipForm({
       p_values: {
         name,
         stage,
+        ...(contactEmail.trim() ? { contact_email: contactEmail.trim() } : {}),
         member_id: data?.member_id ?? member?.id ?? null,
         owner_id: owner || null,
         organization_id: organization?.id ?? null,
@@ -839,6 +961,16 @@ function RelationshipForm({
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
+      {initialEmail !== undefined && (
+        <Field label="Contact email">
+          <Input
+            type="email"
+            maxLength={254}
+            value={contactEmail}
+            onChange={(e) => setContactEmail(e.target.value)}
+          />
+        </Field>
+      )}
       <OrganizationPicker
         value={organization}
         onChange={(value) => {

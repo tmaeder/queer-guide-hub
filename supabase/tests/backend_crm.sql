@@ -33,6 +33,9 @@ declare
 begin
   assert public.crm_queue(p_org=>org)#>>'{rows,0,organization_id}'=org::text;
   assert public.crm_queue(p_org=>org)#>>'{rows,0,relationship_id}' is null;
+  other := public.crm_save('{"name":"Ticket sender","contact_email":"ticket@example.invalid"}',p_ticket=>ticket);
+  assert public.crm_detail(other)#>>'{contacts,0,email}'='ticket@example.invalid';
+  perform public.crm_ticket_link(other,ticket,true);
   relationship := public.crm_save(payload,p_ticket => ticket);
   assert public.crm_detail(p_ticket => ticket)->>'id' = relationship::text;
   assert public.crm_detail(relationship)->>'claim_status' = 'verified';
