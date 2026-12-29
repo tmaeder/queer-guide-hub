@@ -37921,6 +37921,16 @@ export type Database = {
         Returns: undefined
       }
       search_documents_rebuild: { Args: never; Returns: undefined }
+      public_event_matches: {
+        Args: { p_query: string; p_descriptions?: boolean }
+        Returns: Database["public"]["Tables"]["events"]["Row"][]
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       search_events: {
         Args: {
           p_accessibility_attributes?: string[]
