@@ -94,6 +94,32 @@ describe('hotel property address validation', () => {
     expect(onChange).toHaveBeenLastCalledWith('Another Hotel');
   });
 
+  it('discards an in-flight property lookup when the editor externally resets the address', async () => {
+    let release!: (value: unknown) => void;
+    invoke.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    const onChange = vi.fn();
+    const view = render(
+      <LocationAutocomplete value="Example Hotel" onChange={onChange} requirePropertyAddress />,
+    );
+    fireEvent.click(screen.getByTitle('Validate address'));
+    await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
+    view.rerender(
+      <LocationAutocomplete value="Reset Address" onChange={onChange} requirePropertyAddress />,
+    );
+    await act(async () => {
+      release(response);
+    });
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Reset Address');
+    expect(screen.queryByRole('button', { name: property.place_name })).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+    expect((screen.getByTitle('Validate address') as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('keeps the point unvalidated if only a city was returned', async () => {
     invoke.mockResolvedValue({ data: { features: [town] }, error: null });
     const onChange = vi.fn();
