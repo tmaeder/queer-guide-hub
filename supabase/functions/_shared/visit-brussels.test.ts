@@ -145,3 +145,77 @@ Deno.test('a theatre run keeps one event per performance', () => {
   })), CARD, NOW)
   assertEquals(result.events.length, 5)
 })
+
+Deno.test('exhibition run identity stays stable when only its last open day remains', () => {
+  const exhibition = rawDetail({
+    date_start: '2027-04-07', date_end: '2027-04-11',
+    categories: { main: { id: 23 } },
+    dates: ['2027-04-07', '2027-04-11']
+      .map(day => ({ day, start: '11:00:00', end: '19:00:00' })),
+  })
+  const all = brusselsOccurrences(detail(exhibition), CARD, NOW)
+  const last = brusselsOccurrences(detail(exhibition), CARD, Date.parse('2027-04-11T08:00:00Z'))
+  assertEquals(all.events[0].id, 'vb-592085-run')
+  assertEquals(last.events[0].id, all.events[0].id)
+  assertEquals(last.events[0].start, '2027-04-11T09:00:00.000Z')
+  assertEquals(last.events[0].end, '2027-04-11T17:00:00.000Z')
+  assertEquals(last.events[0].sourceOccurrence?.open_days, 1)
+  assertEquals(brusselsOccurrences(detail(exhibition), CARD, Date.parse('2027-04-13T12:00:00Z')), {
+    known: true, events: [],
+  })
+})
+
+Deno.test('exhibition never substitutes an opening time for an unknown closing time', () => {
+  const result = brusselsOccurrences(detail(rawDetail({
+    categories: { main: { id: 23 } },
+    dates: [
+      { day: '2027-02-02', start: '11:00:00', end: '17:00:00' },
+      { day: '2027-02-04', start: '11:00:00', end: null },
+      { day: '2027-02-06', start: '11:00:00', end: '17:00:00', is_canceled: true },
+    ],
+  })), CARD, NOW)
+  assert(result.known)
+  assertEquals(result.events.map(e => [e.id, e.start, e.end, e.timezone]), [
+    ['vb-592085-run', '2027-02-02', '2027-02-04', undefined],
+  ])
+  assertEquals(result.events[0].sourceOccurrence?.end, null)
+  assertEquals(result.events[0].sourceOccurrence?.open_days, 2)
+})
+
+Deno.test('exhibition counts distinct open dates and uses the latest verified closing period', () => {
+  const result = brusselsOccurrences(detail(rawDetail({
+    categories: { main: { id: '23' } },
+    dates: [
+      { day: '2027-02-06', start: '11:00:00', end: '21:00:00' },
+      { day: '2027-02-02', start: '10:00:00', end: '17:00:00' },
+      { day: '2027-02-06', start: '12:00:00', end: '19:00:00' },
+    ],
+  })), CARD, NOW)
+  assert(result.known)
+  const e = result.events[0]
+  assertEquals([e.start, e.end], ['2027-02-02T09:00:00.000Z', '2027-02-06T20:00:00.000Z'])
+  assertEquals(e.sourceOccurrence?.open_days, 2)
+  assertEquals(e.sourceOccurrence?.end, '21:00:00')
+})
+
+Deno.test('an exhibition with conflicting or invalid dates never stages a partial range', () => {
+  for (const invalid of [
+    { day: '2027-02-30', start: '11:00:00', end: '17:00:00' },
+    { day: '2027-02-03', start: '25:00:00', end: '17:00:00' },
+    { day: '2027-02-03', start: '19:30:00', end: '17:00:00' },
+    { day: '2027-02-04', start: '10:00:00', end: 'invalid' },
+  ]) {
+    const result = brusselsOccurrences(detail(rawDetail({
+      categories: { main: { id: 23 } }, dates: [...dates, invalid],
+    })), CARD, NOW)
+    assertEquals(result, { known: false, events: [] })
+  }
+})
+
+Deno.test('different explicit category ID wins over inconsistent exhibition label', () => {
+  const result = brusselsOccurrences(detail(rawDetail({
+    categories: { main: { id: 49, translations: { en: 'Exhibitions' } } },
+  })), CARD, NOW)
+  assertEquals(result.events.length, 5)
+  assert(result.events.every(e => e.id !== 'vb-592085-run'))
+})
