@@ -1,18 +1,3 @@
-/**
- * Growth & Conversion — the third tab on /admin/analytics.
- *
- * Ties together event data that already exists but was never connected into a
- * funnel: Umami page views (site-wide, top of funnel) -> first-party saves
- * (favorite join tables) -> trip adds (user_activity_events) -> affiliate
- * booking clicks (affiliate_clicks). Plus an affiliate clicks/CTR time-series
- * (the trend /admin/affiliate lacks) and a search-conversion KPI that links to
- * the existing search-intelligence dashboard.
- *
- * Backed by growth_funnel_summary + affiliate_revenue_trend RPCs (admin-gated).
- * The view stage comes from the umami-dashboard edge fn; search KPIs from the
- * search-intelligence edge fn (both already used elsewhere). All read-only.
- */
-
 import { useMemo, useState } from 'react';
 import { TravelMeetFunnel } from './TravelMeetFunnel';
 import { Link } from 'react-router';
@@ -20,17 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
   ResponsiveContainer,
-  Cell,
 } from 'recharts';
 import { ArrowRight } from '@/components/icons';
-import { supabase } from '@/integrations/supabase/client';
+import { useWebsiteStats } from './useWebsiteStats';
 import { untypedSupabase } from '@/integrations/supabase/untyped';
 import {
   Select,
@@ -39,12 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  monoChartPalette,
-  monoChartAxis,
-  monoChartGrid,
-  monoChartStroke,
-} from '@/lib/chartPalette';
+import { monoChartAxis, monoChartGrid, monoChartStroke } from '@/lib/chartPalette';
 import { callSearchIntelligence, type AnalyticsSummary } from '@/hooks/useSearchIntelligence';
 import { AdminTextSkeleton } from '@/components/admin/primitives/AdminLoading';
 
@@ -52,8 +29,9 @@ interface FunnelSummary {
   window_days: number;
   saves: number;
   trip_adds: number;
-  /** Where trip_adds was counted. Rendered so the number states its own source. */
-  trip_adds_source?: string;
+  savers: number;
+  planners: number;
+  clickers: number;
   booking_clicks: number;
   impressions: number;
   save_to_trip_pct: number | null;
@@ -90,7 +68,7 @@ export function GrowthConversionDashboard() {
       const { data, error } = await untypedSupabase.rpc('growth_funnel_summary', {
         p_days: Number(days),
       });
-      if (error) throw error;
+      if (error || !data) throw error ?? new Error('Missing analytics data');
       return data as FunnelSummary;
     },
   });
@@ -102,32 +80,12 @@ export function GrowthConversionDashboard() {
         p_days: Number(days),
         p_bucket: 'day',
       });
-      if (error) throw error;
+      if (error || !data) throw error ?? new Error('Missing analytics data');
       return (data ?? []) as TrendRow[];
     },
   });
 
-  // View stage — site-wide Umami page views (not joinable to first-party events).
-  const views = useQuery({
-    queryKey: ['growth-views', days],
-    queryFn: async (): Promise<number | null> => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const { data, error } = await supabase.functions.invoke('umami-dashboard', {
-        body: {
-          action: 'get_enhanced_stats',
-          dateRange: `${days}d`,
-          deviceFilter: 'all',
-          countryFilter: 'all',
-        },
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-      });
-      if (error) return null;
-      const v = (data as { totalPageViews?: number } | null)?.totalPageViews;
-      return typeof v === 'number' ? v : null;
-    },
-  });
+  const views = useWebsiteStats(`${days}d`);
 
   const search = useQuery({
     queryKey: ['growth-search', days],
@@ -135,7 +93,8 @@ export function GrowthConversionDashboard() {
       const res = await callSearchIntelligence<AnalyticsSummary>('analytics/summary', {
         searchParams: { since: `${days}d` },
       });
-      return res.success ? res.data : null;
+      if (!res.success) throw new Error(res.error);
+      return res.data;
     },
   });
 
@@ -146,7 +105,7 @@ export function GrowthConversionDashboard() {
       const { data, error } = await untypedSupabase.rpc('engagement_cohort_retention', {
         p_weeks: 8,
       });
-      if (error) throw error;
+      if (error || !data) throw error ?? new Error('Missing analytics data');
       return (data ?? []) as CohortRow[];
     },
   });
@@ -155,24 +114,11 @@ export function GrowthConversionDashboard() {
 
   const f = funnel.data;
 
-  const funnelBars = useMemo(() => {
-    if (!f) return [];
-    return [
-      { stage: 'Views *', value: views.data ?? 0 },
-      { stage: 'Saves', value: f.saves },
-      { stage: 'Trip adds', value: f.trip_adds },
-      { stage: 'Booking clicks', value: f.booking_clicks },
-    ];
-  }, [f, views.data]);
-
-  const palette = monoChartPalette(Math.max(funnelBars.length, 1));
-  const viewToSavePct = f && views.data ? round1((100 * f.saves) / views.data) : null;
-
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <p className="text-13 text-muted-foreground">
-          How engagement converts toward a booking. First-party events except the view stage.
+          Recorded activity during selected period. Account totals exclude test accounts.
         </p>
         <Select value={days} onValueChange={setDays}>
           <SelectTrigger className="w-44">
@@ -188,49 +134,42 @@ export function GrowthConversionDashboard() {
         </Select>
       </div>
 
-      {funnel.error && (
-        <p className="text-13 text-destructive">
-          Failed to load funnel: {(funnel.error as Error).message}
-        </p>
-      )}
-
-      {/* Funnel */}
       <section className="flex flex-col gap-4">
-        <h2 className="text-15 font-semibold">Conversion funnel</h2>
-        <div className="grid grid-cols-3 gap-4">
-          <Stat label="View → Save" value={pct(viewToSavePct)} sub="site-wide *" />
+        <h2 className="text-15 font-semibold">Website and account activity</h2>
+        {funnel.isError && <p role="alert">Account activity unavailable.</p>}
+        {views.isError && <p role="alert">Website traffic unavailable.</p>}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Stat
-            label="Save → Trip add"
-            value={ratio(f?.save_to_trip_pct ?? null, f?.saves, 'saves')}
-            sub={f?.trip_adds_source ? `trips from ${f.trip_adds_source}` : undefined}
+            label="Page views"
+            value={views.data?.totalPageViews.toLocaleString() ?? '—'}
+            sub="Consented views outside admin"
           />
           <Stat
-            label="Trip → Booking click"
-            value={ratio(f?.trip_to_booking_pct ?? null, f?.trip_adds, 'trips')}
+            label="Saves"
+            value={f?.saves.toLocaleString() ?? '—'}
+            sub="Favorites still saved"
           />
+          <Stat label="Trips created" value={f?.trip_adds.toLocaleString() ?? '—'} />
+          <Stat label="Affiliate clicks" value={f?.booking_clicks.toLocaleString() ?? '—'} />
         </div>
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={funnelBars}
-              layout="vertical"
-              margin={{ top: 4, right: 24, bottom: 4, left: 8 }}
-            >
-              <XAxis type="number" {...monoChartAxis} />
-              <YAxis type="category" dataKey="stage" width={104} {...monoChartAxis} />
-              <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} />
-              <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                {funnelBars.map((_, i) => (
-                  <Cell key={i} fill={palette[i % palette.length]} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="text-2xs text-muted-foreground">
-          * Views are site-wide Umami page views and cannot be joined to first-party events; treat
-          View → Save as directional only.
+        <h2 className="text-15 font-semibold">Save to trip conversion</h2>
+        <p className="text-13 text-muted-foreground">
+          Distinct accounts completing each step in order during this period. Page views are
+          anonymous. Affiliate clicks do not confirm bookings.
         </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Stat label="Accounts saving items" value={f?.savers.toLocaleString() ?? '—'} />
+          <Stat
+            label="Then created a trip"
+            value={pct(f?.save_to_trip_pct ?? null)}
+            sub={f ? `${f.planners} of ${f.savers} savers` : undefined}
+          />
+          <Stat
+            label="Then clicked an affiliate link"
+            value={pct(f?.trip_to_booking_pct ?? null)}
+            sub={f ? `${f.clickers} of ${f.planners} planners` : undefined}
+          />
+        </div>
       </section>
 
       <TravelMeetFunnel days={days} />
@@ -238,10 +177,24 @@ export function GrowthConversionDashboard() {
       {/* Affiliate clicks / CTR trend */}
       <section className="flex flex-col gap-4">
         <h2 className="text-15 font-semibold">Affiliate clicks &amp; CTR over time</h2>
-        {trend.isLoading ? (
+        {f && (
+          <div className="grid grid-cols-2 gap-4">
+            <Stat label="Recorded impressions" value={f.impressions.toLocaleString()} />
+            <Stat
+              label="Affiliate CTR"
+              value={pct(f.affiliate_ctr_pct)}
+              sub={f.impressions ? undefined : 'No impressions recorded'}
+            />
+          </div>
+        )}
+        {trend.isError ? (
+          <p role="alert">Affiliate trend unavailable.</p>
+        ) : trend.isLoading ? (
           <AdminTextSkeleton lines={3} />
         ) : (trend.data?.length ?? 0) === 0 ? (
-          <p className="text-13 text-muted-foreground">No affiliate clicks in this window yet.</p>
+          <p className="text-13 text-muted-foreground">
+            No affiliate clicks or impressions recorded in this period.
+          </p>
         ) : (
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -281,11 +234,13 @@ export function GrowthConversionDashboard() {
         <div>
           <h2 className="text-15 font-semibold">Weekly retention cohorts</h2>
           <p className="text-13 text-muted-foreground">
-            Of users whose first activity fell in a given week, the share still active N weeks
-            later.
+            Accounts with recorded activity in subsequent weeks. Last eight UTC weeks including
+            current partial week. Blank cells indicate future weeks.
           </p>
         </div>
-        {cohorts.isLoading ? (
+        {cohorts.isError ? (
+          <p role="alert">Retention unavailable.</p>
+        ) : cohorts.isLoading ? (
           <AdminTextSkeleton lines={3} />
         ) : cohortGrid.rows.length === 0 ? (
           <p className="text-13 text-muted-foreground">Not enough activity history yet.</p>
@@ -340,15 +295,16 @@ export function GrowthConversionDashboard() {
       {/* Search conversion KPI → links to existing dashboard */}
       <section className="flex flex-col gap-4">
         <h2 className="text-15 font-semibold">Search conversion</h2>
+        {search.isError && <p role="alert">Search analytics unavailable.</p>}
         <div className="grid grid-cols-3 gap-4">
-          <Stat label="Search CTR" value={pct(search.data?.ctr_pct ?? null)} />
+          <Stat label="Search CTR" value={pct(search.data?.total ? search.data.ctr_pct : null)} />
           <Stat
             label="Zero-result rate"
-            value={pct(search.data?.zero_pct ?? null)}
+            value={pct(search.data?.total ? search.data.zero_pct : null)}
             tone={(search.data?.zero_pct ?? 0) > 5 ? 'warn' : undefined}
           />
           <Stat
-            label="Searches"
+            label="Recorded searches"
             value={search.data ? search.data.total.toLocaleString() : '—'}
             sub={search.data ? `${search.data.distinct_q} distinct` : undefined}
           />
@@ -362,10 +318,6 @@ export function GrowthConversionDashboard() {
       </section>
     </div>
   );
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
 }
 
 interface CohortGridRow {
@@ -395,22 +347,6 @@ function buildCohortGrid(rows: CohortRow[]): { offsets: number[]; rows: CohortGr
 
 function pct(v: number | null): string {
   return v == null ? '—' : `${v}%`;
-}
-
-/**
- * A ratio whose DENOMINATOR is zero is not 0% and not "—" — it is a question
- * that could not be asked, and it has to say so.
- *
- * `save_to_trip_pct` rendered a confident "0%" for months while `trip_adds`
- * was structurally incapable of being anything else: it counted
- * user_activity_events rows of a type nothing had ever written. A reader
- * cannot tell that zero from a real one, which is how it survived on a live
- * dashboard. Same shape as the funnel's "zero validation errors"
- * (docs/audits/2026-08-21-signup-consent-gap.md).
- */
-function ratio(value: number | null, denominator: number | undefined, noun: string): string {
-  if (denominator === 0) return `— no ${noun} in window`;
-  return pct(value);
 }
 
 function Stat({

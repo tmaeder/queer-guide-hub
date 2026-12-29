@@ -32,6 +32,7 @@ export const PLATFORM_ICONS: Record<SocialPlatformKey, IconComponent> = {
   reddit: MessageCircle,
   twitch: Tv,
   spotify: Spotify,
+  apple_music: Music,
   soundcloud: Music,
   pinterest: Globe,
   snapchat: Globe,

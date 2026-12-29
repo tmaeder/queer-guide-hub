@@ -178,7 +178,7 @@ export function CountryCatalogue({
               <h3
                 id={`country-chapter-${code}`}
                 className={cn(
-                  'm-0 rounded-panel px-4 py-2 font-display text-headline leading-tight text-track-ring',
+                  'm-0 rounded-panel px-4 py-2 font-sans font-bold tracking-tight text-headline leading-tight text-black',
                   CHAPTER_TONES[index % CHAPTER_TONES.length],
                 )}
               >
