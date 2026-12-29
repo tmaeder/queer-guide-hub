@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventDateLine, eventDayKey, orderRelatedEvents } from '@/lib/eventDateLine';
+import type { EventDateRow } from '@/hooks/useEventDates';
 
 const t = (_k: string, f: string, options?: { month: string }) =>
   options ? f.replace('{{month}}', options.month) : f;
@@ -91,6 +92,37 @@ describe('eventDateLine', () => {
     expect(eventDateLine(projected, 'en-GB', t, Date.parse('2026-12-28T12:00:00Z'))).toBe(
       'Expected July 2027',
     );
+  });
+  it('keeps the AgendaQ Le Belgica schedule link without its 2022–2027 live/date claim', () => {
+    const row = {
+      id: 'le-belgica',
+      start_date: '2022-11-02T17:00:00Z',
+      end_date: '2027-07-01T01:00:00Z',
+      timezone: 'Europe/Brussels',
+      date_status: 'confirmed',
+      schedule_source: 'agendaq-raw',
+      schedule_kind: 'recurrence',
+    };
+    const now = Date.parse('2026-12-29T06:00:00Z');
+    expect(eventDateLine(row, 'en-GB', t, now)).toBeNull();
+    expect(eventDayKey(row)).toBeNull();
+    expect(eventDateLine({ ...row, status: 'cancelled' }, 'en-GB', t, now)).toBe('Cancelled');
+    expect(eventDateLine({ ...row, schedule_kind: 'single' }, 'en-GB', t, now)).toMatch(/On now$/);
+    const next = { id: 'next', start_date: '2026-12-30T17:00:00Z' };
+    expect(
+      orderRelatedEvents(
+        [
+          { id: 'le-belgica', title: 'Le Belgica' },
+          { id: 'next', title: 'Next night' },
+        ],
+        new Map<string, EventDateRow>([
+          [row.id, row],
+          [next.id, next],
+        ]),
+        { title: 'Le Belgica', start_date: row.start_date },
+        now,
+      ).map((c) => c.id),
+    ).toEqual(['next', 'le-belgica']);
   });
   it('returns null without a usable start date', () => {
     expect(eventDateLine(undefined, 'en', t)).toBeNull();

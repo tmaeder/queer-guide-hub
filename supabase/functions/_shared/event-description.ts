@@ -175,7 +175,17 @@ function hasEventEditionConflict(text: string, title: string): boolean {
       /\b(?:will|scheduled|set to|this year|this edition|runs? (?:from|on)|takes? place|held on)\b/i.test(
         sentence,
       );
-    return !history || currentSchedule;
+    // "Created in YEAR" is a historical statement only for that exact year.
+    // Do not let it excuse another wrong year in the same sentence, a range,
+    // "created for" an edition, or any existing current-schedule signal.
+    const withoutCreatedYear = sentence.replace(
+      /\bcreated\s+in\s+20\d{2}\b(?!\s*(?:[–—/-]\s*\d|for\b|edition\b))/gi,
+      'created',
+    );
+    const onlyCreatedHistory = !(withoutCreatedYear.match(/\b20\d{2}\b/g) ?? []).some(
+      (year) => !years.has(year),
+    );
+    return (!history && !onlyCreatedHistory) || currentSchedule;
   });
 }
 

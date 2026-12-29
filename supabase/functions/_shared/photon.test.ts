@@ -60,3 +60,20 @@ Deno.test('any other failure THROWS too', async () => {
   await assertRejects(() => photonForward('x', 'test'), Error, 'photon_')
   await assertRejects(() => photonReverse(1, 2, 'test'), Error, 'photon_')
 })
+
+Deno.test('forward/reverse preserve street and house evidence when provided', async () => {
+  const premise = {
+    features: [{
+      geometry: { coordinates: [4.9, 52.37] },
+      properties: { countrycode: 'nl', postcode: ' 1012 ', state: 'North Holland',
+        city: 'Amsterdam', street: ' Example Street ', housenumber: ' 12A ' },
+    }],
+  }
+  respond(200, premise)
+  const f = await photonForward('12A Example Street, Amsterdam', 'test')
+  assertEquals(f?.street, 'Example Street')
+  assertEquals(f?.houseNumber, '12A')
+  const r = await photonReverse(52.37, 4.9, 'test')
+  assertEquals(r?.street, 'Example Street')
+  assertEquals(r?.houseNumber, '12A')
+})

@@ -18,6 +18,7 @@ import { BusinessMergeContext } from './BusinessMergeContext';
 import { ReviewImage } from './ReviewMedia';
 import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { VenueCoordinatesOnlyReview } from './VenueCoordinatesOnlyReview';
 import { isVenueLocationOnlyReview } from './venueLocationOnly';
 
 type Props = {
@@ -419,11 +420,10 @@ export function ReviewCaseDetail({
               </section>
             )}
             {members.filter(isVenueLocationOnlyReview).map((member) => (
-              <VenueLocationOnlyReview
-                key={member.id}
-                item={member}
-                onEditingChange={onEditingChange}
-              />
+              <div key={member.id} className="space-y-2">
+                <VenueLocationOnlyReview item={member} onEditingChange={onEditingChange} />
+                <VenueCoordinatesOnlyReview item={member} onEditingChange={onEditingChange} />
+              </div>
             ))}
             {!['city_identity', 'venue', 'business_link'].includes(info.family) && (
               <section aria-label="Affected source records">
