@@ -7,6 +7,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Globe, Music, Plus, ShoppingBag, X } from '@/components/icons';
 import { Twitter, Instagram, Linkedin, Github, Facebook, Youtube } from '@/components/icons/brand';
+import { PLATFORMS as socialPlatforms } from '@/lib/social/registry';
 import { FieldWrapper } from './FieldWrapper';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -104,6 +105,13 @@ const PLATFORMS: PlatformDef[] = [
     icon: Music,
     detect: /spotify\.com\//i,
     placeholder: 'https://open.spotify.com/artist/...',
+  },
+  {
+    key: 'apple_music',
+    label: 'Apple Music',
+    icon: Music,
+    detect: socialPlatforms.find((p) => p.key === 'apple_music')?.detect,
+    placeholder: 'https://music.apple.com/de/artist/...',
   },
   {
     key: 'soundcloud',

@@ -81,8 +81,6 @@ export function SinglePage({
   density?: 'default' | 'compact' | 'dense';
 }) {
   const isDestinationLayout = layout === 'destination';
-  const destinationSurface =
-    type === 'city' ? 'bg-track-blue' : type === 'country' ? 'bg-track-yellow' : 'bg-track-green';
   const isKnowledgeLayout = layout === 'knowledge' || layout === 'editorial';
   const masthead = (
     <>
@@ -154,7 +152,7 @@ export function SinglePage({
         isKnowledgeLayout
           ? 'knowledge-bento-opening'
           : isDestinationLayout
-            ? 'flex flex-col justify-center p-6 text-track-ring md:p-8 [&_.text-muted-foreground]:text-inherit'
+            ? 'flex min-w-0 flex-col justify-center p-6 md:p-8 [&_h1]:font-sans [&_h1]:font-bold [&_h1]:tracking-tight'
             : layout === 'product'
               ? 'rounded-panel bg-card p-6 text-card-foreground md:p-8'
               : 'border-b border-border-hairline',
@@ -215,12 +213,7 @@ export function SinglePage({
     >
       <KnowledgeBento enabled={layout === 'knowledge'}>
         {isDestinationLayout ? (
-          <div
-            className={cn(
-              'my-4 grid overflow-hidden rounded-panel text-track-ring lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]',
-              destinationSurface,
-            )}
-          >
+          <div className="knowledge-destination my-4 grid overflow-hidden rounded-panel bg-card text-foreground lg:has-[figure_img]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             {headerMedia && <div className="min-w-0 not-has-[img]:hidden">{headerMedia}</div>}
             {opening}
           </div>

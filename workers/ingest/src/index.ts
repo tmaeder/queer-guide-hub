@@ -16,9 +16,10 @@
  * writes for that reason (search_reindex_queue); this path follows it.
  *
  * So the drain is sized as a primary path, not a trickle: get_stale_embeddings
- * is FIFO (migration 20260927123000), and one run costs ~24 subrequests for 100
+ * is FIFO (migration 20260927123000), and one run costs <=36 subrequests for 100
  * rows because rows are fetched, embedded and upserted in BATCHES rather than
- * three subrequests each. That stays under the Workers Free 50/invocation cap,
+ * three subrequests each. Comparing the stored text first adds one request per
+ * table present in the run and one for the rows that did not change. That stays under the Workers Free 50/invocation cap,
  * so throughput does not depend on which plan the account is on. The three
  * batch sizes are NOT interchangeable — see UPSERT_BATCH, which is small
  * because a large one was measured to blow the statement timeout.
@@ -53,8 +54,9 @@ const DEFAULT_EMBED_MODEL = "@cf/baai/bge-m3"; // 1024-dim, multilingual
 
 /**
  * Rows per drain run. At 100 a run costs roughly 1 (work list) + <=11 (row
- * fetches, one request per table per 100 ids) + 2 (embed, 50 texts per AI call)
- * + 10 (upsert, 10 rows per POST) = ~24 subrequests, i.e. still under the
+ * fetches, one request per table per 100 ids) + <=11 (stored texts, same split)
+ * + 1 (dates of unchanged rows) + 2 (embed, 50 texts per AI call) + 10 (upsert,
+ * 10 rows per POST) = <=36 subrequests, i.e. still under the
  * Workers Free cap of 50 per invocation. On the five-minute cron that is 28,800
  * rows/day, against 2,160/day before. Raise via the DRAIN_LIMIT var, but redo
  * the arithmetic first — the upsert leg is 1 subrequest per 10 rows, so this is
@@ -270,7 +272,14 @@ export default {
 	},
 };
 
-type DrainResult = { claimed: number; embedded: number; missing: number; failed: number };
+type DrainResult = {
+	claimed: number;
+	embedded: number;
+	/** Rows whose composed text had not changed; no vector was written. */
+	unchanged: number;
+	missing: number;
+	failed: number;
+};
 
 /**
  * Work through get_stale_embeddings in batches.
@@ -282,7 +291,7 @@ type DrainResult = { claimed: number; embedded: number; missing: number; failed:
  * now roughly constant in the number of TABLES, not rows.
  */
 async function drainStale(env: Env, limit: number): Promise<DrainResult> {
-	const out: DrainResult = { claimed: 0, embedded: 0, missing: 0, failed: 0 };
+	const out: DrainResult = { claimed: 0, embedded: 0, unchanged: 0, missing: 0, failed: 0 };
 
 	const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/get_stale_embeddings`, {
 		method: "POST",
@@ -327,10 +336,116 @@ async function drainStale(env: Env, limit: number): Promise<DrainResult> {
 			for (const row of rows) work.push({ table, row });
 		}
 	}
-	const indexed = await indexRows(env, work);
+	// 2. Most rows are dirty because something other than their text was written
+	// (a score, a check timestamp). Those only need their date moved on.
+	const { changed, unchanged } = await splitUnchanged(env, work);
+	try {
+		await touchUnchanged(env, unchanged);
+		out.unchanged += unchanged.length;
+	} catch (e) {
+		// Left dirty, so the next run takes them again.
+		console.error("touch unchanged failed", e);
+		out.failed += unchanged.length;
+	}
+
+	const indexed = await indexRows(env, changed);
 	out.embedded += indexed.embedded;
 	out.failed += indexed.failed;
 	return out;
+}
+
+type WorkItem = { table: string; row: TableRow };
+
+/**
+ * Split off the rows whose composed text equals the text already embedded.
+ *
+ * Writing the same vector again is not free: every replaced row in
+ * search_embeddings leaves a dead HNSW entry, and once 5% of the table is dead
+ * autovacuum walks the whole index. Measured 2026-12-27 and 12-28: 49 and 98
+ * minutes, with every database job about twice as slow for as long as it ran.
+ *
+ * Only the drain does this. /backfill and /reembed-one always embed, because
+ * they are how a new EMBED_MODEL reaches rows whose text did not change.
+ *
+ * A failed lookup counts every row as changed: too much work, never a stale
+ * vector.
+ */
+async function splitUnchanged(
+	env: Env,
+	work: WorkItem[],
+): Promise<{ changed: WorkItem[]; unchanged: WorkItem[] }> {
+	const byTable = new Map<string, WorkItem[]>();
+	for (const w of work) byTable.set(w.table, [...(byTable.get(w.table) ?? []), w]);
+
+	const changed: WorkItem[] = [];
+	const unchanged: WorkItem[] = [];
+	for (const [table, items] of byTable) {
+		for (const part of chunk(items, FETCH_BATCH)) {
+			let stored = new Map<string, string>();
+			try {
+				stored = await fetchStoredTexts(
+					env,
+					TABLE_MAP[table].contentType,
+					part.map((w) => w.row.id),
+				);
+			} catch (e) {
+				console.error("stored text lookup failed", table, e);
+			}
+			for (const w of part) {
+				const same = stored.get(w.row.id) === embedTextFor(table, w.row);
+				(same ? unchanged : changed).push(w);
+			}
+		}
+	}
+	return { changed, unchanged };
+}
+
+/** Composed text by content_id, for rows that have a vector. */
+async function fetchStoredTexts(
+	env: Env,
+	contentType: string,
+	ids: string[],
+): Promise<Map<string, string>> {
+	const url = new URL(`${env.SUPABASE_URL}/rest/v1/content_embeddings`);
+	url.searchParams.set("select", "content_id,content_text");
+	url.searchParams.set("content_type", `eq.${contentType}`);
+	url.searchParams.set("content_id", `in.(${ids.join(",")})`);
+	// A row without a vector must be embedded, whatever its text says.
+	url.searchParams.set("embedding", "not.is.null");
+	url.searchParams.set("limit", String(ids.length));
+	const r = await fetch(url.toString(), {
+		headers: {
+			apikey: env.SUPABASE_SERVICE_KEY,
+			authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+		},
+	});
+	if (!r.ok) throw new Error(`fetchStoredTexts ${contentType} ${r.status}: ${await r.text()}`);
+	const rows = (await r.json()) as Array<{ content_id: string; content_text: string }>;
+	return new Map(rows.map((x) => [x.content_id, x.content_text]));
+}
+
+/**
+ * Refresh metadata and updated_at without naming `embedding`. PostgREST only
+ * sets the columns in the payload, and the bridge trigger into
+ * search_embeddings fires on UPDATE OF embedding, so the HNSW index is not
+ * touched. That is also why this can send all rows in one statement where
+ * UPSERT_BATCH cannot.
+ */
+async function touchUnchanged(env: Env, items: WorkItem[]): Promise<void> {
+	for (const part of chunk(items, FETCH_BATCH)) {
+		await upsertEmbeddings(
+			env,
+			part.map((w) => {
+				const { embedding: _embedding, ...rest } = embeddingRecord(
+					w.table,
+					w.row,
+					embedTextFor(w.table, w.row),
+					[],
+				);
+				return rest;
+			}),
+		);
+	}
 }
 
 /** Embed and upsert a set of already-fetched rows, in batches. */

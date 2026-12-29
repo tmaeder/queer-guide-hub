@@ -25,6 +25,7 @@ export type SocialPlatformKey =
   | 'reddit'
   | 'twitch'
   | 'spotify'
+  | 'apple_music'
   | 'soundcloud'
   | 'pinterest'
   | 'snapchat'
@@ -168,6 +169,12 @@ export const PLATFORMS: PlatformDef[] = [
     label: 'Spotify',
     detect: /^https?:\/\/open\.spotify\.com\/(artist|user|show)\/([0-9a-z._-]{3,40})\/?/i,
     build: (h) => `https://open.spotify.com/artist/${h}`,
+  },
+  {
+    key: 'apple_music',
+    label: 'Apple Music',
+    detect: /^https?:\/\/music\.apple\.com\/((?:[a-z]{2}\/)?artist\/(?:[^/?#]+\/)?\d+)\/?(?:[?#]|$)/i,
+    build: (h) => `https://music.apple.com/${h.includes('/') ? h : 'artist/' + h}`,
   },
   {
     key: 'soundcloud',
@@ -645,6 +652,7 @@ export const SOCIAL_DISPLAY_ORDER: readonly SocialPlatformKey[] = [
   'telegram',
   'discord',
   'spotify',
+  'apple_music',
   'soundcloud',
   'twitch',
   'reddit',
