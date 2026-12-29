@@ -1,3 +1,4 @@
+/* eslint no-control-regex: "off" -- Refusing titles with ASCII control characters is intentional input validation. */
 // Canonical, bounded public source discovery for a personality with a stored QID.
 // No arbitrary URL input, no HTTP redirects, no MediaWiki page redirects.
 // This only returns source text; the existing verifier still requires verbatim
