@@ -195,13 +195,55 @@ const AFFECTED = [
 export function useVenueBundleActions() {
   const qc = useQueryClient();
   const [handled, setHandled] = useState(0);
-  const refresh = () => AFFECTED.forEach((key) => void qc.invalidateQueries({ queryKey: [key] }));
+  const { user } = useAuth();
+  const refresh = (removed = false) =>
+    AFFECTED.forEach(
+      (key) =>
+        void qc.invalidateQueries({
+          queryKey: [key],
+          refetchType: removed && key === 'venue-bundle' ? 'none' : 'active',
+        }),
+    );
   const link = useMutation({
-    mutationFn: (args: Omit<Parameters<typeof linkVenueBundle>[0], 'batchId'>) => {
+    mutationFn: (
+      args: Omit<Parameters<typeof linkVenueBundle>[0], 'batchId'> & { bundle: VenueBundle },
+    ) => {
       setHandled(0);
       return linkVenueBundle({ ...args, batchId: crypto.randomUUID() }, setHandled);
     },
-    onSettled: refresh,
+    onSettled: async (result, error, { bundle, members }) => {
+      if (
+        error ||
+        !result ||
+        result.failed.length ||
+        result.interrupted ||
+        result.linked !== members.length ||
+        members.length !== bundle.events
+      )
+        return refresh();
+      // Advance from confirmed links while the authoritative list refills the page.
+      const lists = { queryKey: ['venue-bundles', user?.id], type: 'active' as const };
+      await qc.cancelQueries(lists);
+      let removed = false;
+      qc.setQueriesData<VenueBundlePage>(lists, (page) => {
+        if (!page) return page;
+        const items = page.items.filter(
+          (row) =>
+            row.name_key !== bundle.name_key ||
+            row.city_id !== bundle.city_id ||
+            row.events !== result.linked,
+        );
+        if (items.length === page.items.length) return page;
+        removed = true;
+        return {
+          ...page,
+          items,
+          total: Math.max(0, page.total - 1),
+          events_total: Math.max(0, page.events_total - result.linked),
+        };
+      });
+      refresh(removed);
+    },
   });
   const noVenue = useMutation({
     mutationFn: ({ kind, members }: { kind: NoVenueReason; members: VenueBundleMember[] }) => {
@@ -215,12 +257,12 @@ export function useVenueBundleActions() {
         setHandled,
       );
     },
-    onSettled: refresh,
+    onSettled: () => refresh(),
   });
   const undo = useMutation({
     mutationFn: ({ batchId, linked }: { batchId: string; linked: boolean }) =>
       linked ? undoVenueBundle(batchId) : undoReviewOutcome(batchId),
-    onSettled: refresh,
+    onSettled: () => refresh(),
   });
   return { link, undo, noVenue, handled };
 }

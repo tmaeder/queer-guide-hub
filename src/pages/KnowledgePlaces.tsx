@@ -1,3 +1,5 @@
+import { KnowledgeSectionIntro } from '@/components/knowledge/KnowledgeSectionIntro';
+import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -68,9 +70,8 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
       data-testid="places-feature"
       className={cn(
         'group relative flex min-w-0 flex-col overflow-hidden rounded-panel transition-transform duration-normal hover:-translate-y-0.5 motion-reduce:transform-none',
-        lead ? 'bg-track-pink text-track-ring lg:col-span-7 lg:row-span-2' : 'lg:col-span-5',
-        index === 1 && 'bg-track-ring text-white',
-        index === 2 && 'bg-track-blue text-track-ring',
+        'bg-card text-foreground',
+        lead ? 'lg:col-span-7 lg:row-span-2' : 'lg:col-span-5',
       )}
     >
       {photo.url && (
@@ -80,7 +81,7 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
             alt={metadata?.alt || country.name}
             aspect="auto"
             frameClassName={
-              lead ? 'aspect-[16/7] lg:aspect-[16/5]' : 'aspect-[16/7] lg:aspect-[16/3]'
+              lead ? 'aspect-[16/7] lg:aspect-[16/9]' : 'aspect-[16/7] lg:aspect-[16/6]'
             }
             objectPosition="50% 35%"
             rounded="none"
@@ -124,8 +125,8 @@ function MagazineFeature({ country, index }: { country: KnowledgePlace; index: n
       >
         <h2
           className={cn(
-            'm-0 min-w-0 break-words font-display leading-tight',
-            lead ? 'text-display md:text-hero' : 'text-headline 2xl:text-display',
+            'm-0 min-w-0 break-words font-sans font-bold tracking-tight leading-tight',
+            lead ? 'text-headline md:text-display' : 'text-title 2xl:text-headline',
           )}
         >
           {country.name}
@@ -162,7 +163,7 @@ function MagazineLoading() {
             <Skeleton
               className={cn(
                 'rounded-none',
-                index === 0 ? 'aspect-[16/7] lg:aspect-[16/5]' : 'aspect-[16/7] lg:aspect-[16/3]',
+                index === 0 ? 'aspect-[16/7] lg:aspect-[16/9]' : 'aspect-[16/7] lg:aspect-[16/6]',
               )}
             />
             <div className="h-6" />
@@ -215,9 +216,9 @@ function PlacesMagazine({
       {(cities.length > 0 || citiesPending) && (
         <nav
           aria-label={t('knowledge.places.featuredCities', 'Featured cities')}
-          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-panel bg-track-yellow p-4 text-track-ring md:px-8"
+          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-panel bg-card p-4 text-foreground md:px-8"
         >
-          <h2 className="m-0 font-display text-headline leading-tight">
+          <h2 className="m-0 font-sans font-bold tracking-tight text-headline leading-tight">
             {t('knowledge.places.citiesCommunities', 'Cities, communities, queer villages')}
           </h2>
           {citiesPending ? (
@@ -288,7 +289,7 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
           </nav>
           <h2
             id="atlas-country-heading"
-            className="break-words font-display text-headline leading-tight md:text-display"
+            className="break-words font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
           >
             {countryName}
           </h2>
@@ -334,7 +335,10 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
       {villages.length > 0 && (
         <section aria-labelledby="atlas-villages-heading">
           <div className="mb-6 flex flex-wrap items-center gap-4">
-            <h3 id="atlas-villages-heading" className="font-display text-headline">
+            <h3
+              id="atlas-villages-heading"
+              className="font-sans font-bold tracking-tight text-headline"
+            >
               {t('knowledge.places.queerVillages', 'Queer villages')}
             </h3>
             <span className="text-13 text-muted-foreground">
@@ -374,7 +378,10 @@ function CountryAtlas({ group, query }: { group: CountryGroup; query: string }) 
 
       <section aria-labelledby="atlas-cities-heading">
         <div className="mb-6 flex flex-wrap items-center gap-4">
-          <h3 id="atlas-cities-heading" className="font-display text-headline">
+          <h3
+            id="atlas-cities-heading"
+            className="font-sans font-bold tracking-tight text-headline"
+          >
             {t('knowledge.places.citiesAZ', 'Cities, A–Z')}
           </h3>
           <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-track-yellow" />
@@ -521,52 +528,43 @@ export default function KnowledgePlaces() {
       <KnowledgeHeader
         section="places"
         intro={
-          <div className="grid items-start gap-4 lg:grid-cols-2">
-            <div className="knowledge-overview-tile flex min-w-0 flex-wrap items-end gap-x-6 gap-y-4 rounded-panel bg-track-pink p-4 text-track-ring md:p-8">
-              <h1 className="font-display text-headline leading-tight sm:text-display md:text-hero">
-                {t('knowledge.sections.places.label', 'Places')}
-              </h1>
-              <p className="max-w-reading flex-1 basis-64 pb-1 text-body leading-relaxed">
-                {description}
-              </p>
-            </div>
-            <div className="knowledge-section-search knowledge-overview-tile min-w-0 rounded-panel bg-track-blue p-4 text-track-ring md:p-8">
-              <label htmlFor="places-search" className="mb-2 block text-13 font-bold">
-                {t('knowledge.places.search', 'Search countries, cities and villages')}
-              </label>
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="relative min-w-0 flex-1 basis-64">
-                  <Search
-                    aria-hidden="true"
-                    size={20}
-                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-track-ring"
-                  />
-                  <Input
-                    id="places-search"
-                    type="search"
-                    className="min-h-12 pl-12"
-                    value={query}
-                    onChange={(event) => {
-                      const next = new URLSearchParams(params);
-                      if (event.target.value) next.set('q', event.target.value);
-                      else next.delete('q');
-                      next.delete('country');
-                      next.delete('continent');
-                      setCountrySearch('');
-                      setParams(next, { replace: true });
-                    }}
-                  />
-                </div>
-                <a
-                  href="#places-directory"
-                  className="inline-flex min-h-11 items-center gap-4 text-13 font-bold underline underline-offset-4"
-                >
-                  {t('knowledge.places.browseAll', 'Browse all places')}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </a>
+          <KnowledgeSectionIntro
+            title={t('knowledge.sections.places.label', 'Places')}
+            introduction={description}
+            photo={KNOWLEDGE_PHOTOS_BY_SECTION.places}
+            primary={{
+              to: '#places-directory',
+              label: t('knowledge.places.browseAll', 'Browse all places'),
+            }}
+          >
+            <label htmlFor="places-search" className="mb-2 block text-13 font-bold">
+              {t('knowledge.places.search', 'Search countries, cities and villages')}
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="relative min-w-0 flex-1 basis-64">
+                <Search
+                  aria-hidden="true"
+                  size={20}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  id="places-search"
+                  type="search"
+                  className="min-h-12 pl-12"
+                  value={query}
+                  onChange={(event) => {
+                    const next = new URLSearchParams(params);
+                    if (event.target.value) next.set('q', event.target.value);
+                    else next.delete('q');
+                    next.delete('country');
+                    next.delete('continent');
+                    setCountrySearch('');
+                    setParams(next, { replace: true });
+                  }}
+                />
               </div>
             </div>
-          </div>
+          </KnowledgeSectionIntro>
         }
       />
       <PageContainer className="pt-4 md:pt-4">
@@ -577,7 +575,7 @@ export default function KnowledgePlaces() {
         <section aria-labelledby="places-directory" className="min-w-0">
           <div className="mb-8 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div className="min-w-0 space-y-4">
-              <h2 className="font-display text-headline md:text-display">
+              <h2 className="font-sans font-bold tracking-tight text-headline md:text-display">
                 {t('knowledge.places.browseContinent', 'Browse by continent')}
               </h2>
               <nav
@@ -592,7 +590,7 @@ export default function KnowledgePlaces() {
                       className={cn(
                         'shrink-0',
                         continent !== (item.code || null) &&
-                          'bg-track-green text-track-ring hover:bg-track-green/80',
+                          'bg-swatch-navy text-white hover:bg-swatch-navy/90',
                       )}
                       variant={continent === (item.code || null) ? 'default' : 'ghost'}
                       aria-pressed={continent === (item.code || null)}
@@ -619,7 +617,7 @@ export default function KnowledgePlaces() {
                 id="places-directory"
                 ref={directoryHeading}
                 tabIndex={-1}
-                className="scroll-mt-32 font-display text-headline outline-none"
+                className="scroll-mt-32 font-sans font-bold tracking-tight text-headline outline-none"
               >
                 {t('knowledge.places.directory', 'Complete directory')}
               </h2>

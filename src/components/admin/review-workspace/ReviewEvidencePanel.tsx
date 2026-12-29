@@ -82,16 +82,22 @@ export function ReviewEvidencePanel({
   candidateOrganizationId,
   flags,
   hideFields = [],
+  hideSourceStatus = false,
 }: {
   item: ReviewItem;
   candidateOrganizationId?: string | null;
   /** Extra parts of the record that need a person (e.g. missing publication fields). */
   flags?: ReviewFlag[];
   hideFields?: string[];
+  hideSourceStatus?: boolean;
 }) {
   const context = useReviewContext(item, candidateOrganizationId);
   const record = context.data?.record;
   const meta = item.meta ?? {};
+  const evidence =
+    hideSourceStatus && meta.evidence && typeof meta.evidence === 'object'
+      ? Object.fromEntries(Object.entries(meta.evidence).filter(([key]) => key !== 'status'))
+      : meta.evidence;
   const sources = reviewCitations(meta, record);
   const proposal =
     meta.proposed_value &&
@@ -390,12 +396,10 @@ export function ReviewEvidencePanel({
           />
         </>
       ) : null}
-      {meta.evidence &&
-      typeof meta.evidence === 'object' &&
-      Object.keys(meta.evidence).length > 0 ? (
+      {evidence && typeof evidence === 'object' && Object.keys(evidence).length > 0 ? (
         <section aria-label="Reported evidence">
           <h3 className="mb-4 text-base font-semibold">Reported evidence</h3>
-          <StructuredValue value={meta.evidence} />
+          <StructuredValue value={evidence} />
         </section>
       ) : null}
       {item.queue_type === 'org-link-review' && candidateOrganizationId !== null ? (
