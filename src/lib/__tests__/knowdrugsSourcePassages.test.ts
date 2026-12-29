@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = '99991798573950_knowdrugs_source_passages';
+const MIGRATION = '99991798581606_knowdrugs_source_passages';
 const raw = readFileSync(
   resolve(__dirname, `../../../supabase/migrations/${MIGRATION}.sql`),
   'utf8',
