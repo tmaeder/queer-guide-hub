@@ -39,6 +39,9 @@ export interface PhotonPlace {
    * `name=Amsterdam`), so a corroboration check must read this too.
    */
   name: string | null
+  /** Premise evidence; absent on city/district/street-only results. */
+  street?: string
+  houseNumber?: string
 }
 
 export interface PhotonHit extends PhotonPlace {
@@ -59,6 +62,8 @@ function shape(p: Record<string, unknown> | undefined): PhotonPlace {
     return t.length > 0 ? t : null
   }
   const cc = s(p?.countrycode)
+  const street = s(p?.street)
+  const houseNumber = s(p?.housenumber)
   return {
     countrycode: cc ? cc.toUpperCase().slice(0, 2) : null,
     postcode: s(p?.postcode),
@@ -66,6 +71,8 @@ function shape(p: Record<string, unknown> | undefined): PhotonPlace {
     city: s(p?.city),
     district: s(p?.district),
     name: s(p?.name),
+    ...(street ? { street } : {}),
+    ...(houseNumber ? { houseNumber } : {}),
   }
 }
 

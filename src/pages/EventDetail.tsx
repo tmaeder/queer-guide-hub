@@ -21,6 +21,8 @@ import { useLocalizedNavigate } from '@/hooks/useLocalizedNavigate';
 import { useSlugRedirect } from '@/hooks/useSlugRedirect';
 import { useDetailMeta } from '@/hooks/useDetailMeta';
 import { descriptionSummary } from '@/lib/descriptionText';
+import { isAgendaqIndexedSchedule } from '@/lib/agendaqSchedule';
+import { hasProgrammeTimeSummary } from '@/lib/programmeTimeSummary';
 import {
   eventBoundMachineDate,
   eventBoundSourcePrecision,
@@ -172,10 +174,10 @@ export default function EventDetail() {
     canonicalPath: event ? `/events/${event.slug}` : undefined,
     ogImage: eventOgImage || undefined,
     ogType: 'event',
-    // schema.org needs an exact startDate; a projected event only has a month.
-    // The edge (eventDetail in functions/_lib/detail.ts) leaves it out too.
+    // A projected date is not exact and an indexed AgendaQ schedule is not a
+    // separately addressable occurrence. Both omit Event JSON-LD, like the edge.
     jsonLd:
-      event && !isDateProjected(event)
+      event && !isDateProjected(event) && !isAgendaqIndexedSchedule(event)
         ? {
             '@context': 'https://schema.org',
             '@type': 'Event',
@@ -603,6 +605,12 @@ export default function EventDetail() {
             showEventTz={showEventTz}
             setShowEventTz={setShowEventTz}
             action={decisionCard}
+            programmeTime={
+              !programmeLoading &&
+              !programmeError &&
+              !isAgendaqIndexedSchedule(event) &&
+              hasProgrammeTimeSummary(event, programme?.umbrella?.id, programmeChildren)
+            }
             timeOverride={
               tourDeparture && (event.event_type === 'tour' || event.event_type === 'retreat')
                 ? (tourSchedule(tourDeparture, i18n.language || 'en') ?? undefined)
