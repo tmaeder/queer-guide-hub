@@ -31,6 +31,7 @@ import {
 } from '@/lib/event-time';
 import { socialSameAs } from '@/lib/social/registry';
 import { toast } from '@/hooks/use-toast';
+import { eventDateAvailable, eventState, eventStatusLd } from '@/lib/eventStatus';
 import { upsertEventAttendance } from '@/hooks/usePageFetchers';
 import { resolveEntityImage } from '@/lib/images/resolveEntityImage';
 import {
@@ -184,7 +185,7 @@ export default function EventDetail() {
             name: event.title,
             startDate: eventBoundMachineDate(event, 'start_date'),
             endDate: eventBoundMachineDate(event, 'end_date'),
-            eventStatus: 'https://schema.org/EventScheduled',
+            eventStatus: eventStatusLd(eventState(event)),
             location: event.venues
               ? {
                   '@type': 'Place',
@@ -423,7 +424,7 @@ export default function EventDetail() {
           content: tourDeparture ? (
             <EventTourDetails
               tour={tourDeparture}
-              bookingOpen={!isPast && !/cancel/i.test(event.liveness_status || event.status || '')}
+              bookingOpen={!isPast && eventDateAvailable(event)}
             />
           ) : null,
         },
@@ -433,7 +434,7 @@ export default function EventDetail() {
           content: cruiseSailing ? (
             <EventCruiseItinerary
               sailing={cruiseSailing}
-              bookingOpen={!isPast && !/cancel/i.test(event.liveness_status || event.status || '')}
+              bookingOpen={!isPast && eventDateAvailable(event)}
             />
           ) : null,
         },
@@ -618,7 +619,7 @@ export default function EventDetail() {
             }
             priceOverride={
               tourDeparture && (event.event_type === 'tour' || event.event_type === 'retreat') ? (
-                isPast || /cancel/i.test(event.liveness_status || event.status || '') ? null : (
+                isPast || !eventDateAvailable(event) ? null : (
                   <EventTourPrice tour={tourDeparture} />
                 )
               ) : undefined
@@ -645,7 +646,7 @@ export default function EventDetail() {
                 tripCount={tripStatus?.count}
               />
             </ErrorBoundary>
-            {!isPast && event.city_id && (
+            {!isPast && eventDateAvailable(event) && event.city_id && (
               <TravelMeetLink
                 context={{
                   eventId: event.id,

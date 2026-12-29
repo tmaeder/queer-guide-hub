@@ -103,7 +103,7 @@ export const eventFields: FieldConfig[] = [
     group: 'basic',
     filterable: true,
     helpText:
-      'Whether the event is going ahead, not publication status. Cancellation is an organizer fact, not a catalogue archive. Unconfirmed dates are not publicly listed. Use Public or Archive to manage visibility.',
+      'Event status describes the event, not publication. Public pages show this status even for cancelled or unconfirmed dates. Use Public or Archive to manage visibility.',
     options: [
       { value: 'active', label: 'Active' },
       { value: 'cancelled', label: 'Cancelled' },
@@ -435,12 +435,7 @@ export const eventContentType: ContentTypeConfig = {
     archive: { column: 'review_status', value: 'archived', label: 'Archived' },
   },
   publicPath: (row) =>
-    row.slug &&
-    row.is_public !== false &&
-    row.review_status !== 'archived' &&
-    row.status !== 'cancelled' &&
-    row.status !== 'unconfirmed' &&
-    !row.duplicate_of_id
+    row.slug && row.is_public !== false && row.review_status !== 'archived' && !row.duplicate_of_id
       ? `/events/${row.slug}`
       : null,
   // `parent_event_id` is deliberately NOT a field: attaching a child is a search over
@@ -489,7 +484,7 @@ export const eventCollectionContentTypes: Record<string, ContentTypeConfig> = Ob
     {
       id: 'festival_events',
       singular: 'Festival edition',
-      plural: 'Festivals',
+      plural: 'Festival editions',
       type: 'festival',
       scope: 'event_type.in.(festival,pride),festival_id.not.is.null',
     },

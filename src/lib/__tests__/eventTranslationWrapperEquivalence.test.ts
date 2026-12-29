@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 const base = readFileSync('supabase/migrations/99991795262696_translation_nas_queue.sql', 'utf8');
 const migration = readFileSync(
-  'supabase/migrations/99991798498600_event_translation_wrapper_equivalence.sql',
+  'supabase/migrations/99991798536547_event_translation_wrapper_equivalence.sql',
   'utf8',
 );
 const sourceFunction = (name: string) => {
@@ -249,3 +249,4 @@ it('keeps exact current translations and rebinds only matching pending/sidecar h
     await db.close();
   }
 }, 30000);
+

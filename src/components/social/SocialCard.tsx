@@ -90,7 +90,9 @@ export function SocialCards({ links, className }: SocialCardsProps) {
                     ? `${formatCount(profile.follower_count)} followers${profile?.display_name ? ` · ${label}` : ''}`
                     : shownHandle
                       ? `@${shownHandle}${profile?.display_name ? ` · ${label}` : ''}`
-                      : label}
+                      : profile?.display_name
+                        ? label
+                        : null}
                 </span>
               </span>
               <ExternalLink

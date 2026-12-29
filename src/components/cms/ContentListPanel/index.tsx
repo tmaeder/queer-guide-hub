@@ -432,6 +432,16 @@ function ContentListPanelBody(props: ContentListPanelProps) {
           }
           actions={
             <>
+              {c.config?.id === 'cultural_nodes' && (
+                <>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/admin/content/cultural_edges">Relationships</Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/admin/content/cultural_assignments">Assignments</Link>
+                  </Button>
+                </>
+              )}
               {contentTools}
               {c.config && c.config.canCreate !== false && (
                 <Button size="sm" onClick={() => c.onCreate(c.config!.id)}>
