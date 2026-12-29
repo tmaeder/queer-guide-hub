@@ -31,17 +31,22 @@ let state: {
   received: Rel[];
   sent: Rel[];
 };
-let sosAudience: 'all' | 'chosen' = 'all';
-let sosContactIds: string[] = [];
+let sosOff: string[] = [];
 const refetch = vi.fn();
 const removeRelationship = vi.fn();
 
 vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/hooks/useSosContacts', () => ({
-  SOS_SETTINGS_PATH: '/settings/security?field=sos',
-  useSosContacts: () => ({ audience: sosAudience, contactIds: sosContactIds, saving: false }),
-  useSosFriendPrompt: () => vi.fn(),
+  useSosContacts: () => ({
+    loaded: true,
+    reaches: (id: string) => !sosOff.includes(id),
+    saving: false,
+    setContact: vi.fn(),
+  }),
+}));
+vi.mock('@/components/safety/SosContactList', () => ({
+  SosContactList: () => <div data-testid="sos-contact-list" />,
 }));
 vi.mock('@/hooks/usePageFetchers', () => ({
   fetchProfilesByUserIds: vi
@@ -92,8 +97,7 @@ const sentRequest: Rel = {
 
 beforeEach(() => {
   state = { hasLoaded: true, error: null, friends: [], received: [], sent: [] };
-  sosAudience = 'all';
-  sosContactIds = [];
+  sosOff = [];
   refetch.mockReset();
   removeRelationship.mockReset();
 });
@@ -145,25 +149,24 @@ describe('FriendsPanel', () => {
     const tab = screen.getByRole('tab', { name: /SOS contacts \(1\)/ });
     fireEvent.mouseDown(tab);
     fireEvent.click(tab);
-    expect(await screen.findAllByRole('radio')).toHaveLength(2);
+    expect(await screen.findByTestId('sos-contact-list')).toBeTruthy();
   });
 
-  it('opens the SOS contacts from ?tab=sos and warns there when nobody is chosen', () => {
+  it('opens the SOS contacts from ?tab=sos', () => {
     state.friends = [{ ...sentRequest, status: 'accepted' }];
-    sosAudience = 'chosen';
+    sosOff = [OTHER];
     renderPanel('/hub/friends?tab=sos');
     expect(screen.getByRole('tab', { name: /SOS contacts \(0\)/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    expect(screen.getByText(/an SOS would reach no one/)).toBeTruthy();
+    expect(screen.getByTestId('sos-contact-list')).toBeTruthy();
   });
 
   it('marks only the friends an SOS reaches, as a label without a button', () => {
     const second: Rel = { ...sentRequest, id: 'r2', target_user_id: 'third', status: 'accepted' };
     state.friends = [{ ...sentRequest, status: 'accepted' }, second];
-    sosAudience = 'chosen';
-    sosContactIds = [OTHER];
+    sosOff = ['third'];
     renderPanel();
     expect(screen.getAllByText('SOS contact')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /SOS contact/ })).toBeNull();

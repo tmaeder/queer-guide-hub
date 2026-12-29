@@ -399,7 +399,7 @@ export const UmamiAnalyticsDashboard = () => {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={stats.topCountries}>
+                  <BarChart data={stats.topCountries.slice(0, 5)}>
                     <XAxis dataKey="country" />
                     <YAxis allowDecimals={false} />
                     <Tooltip />
@@ -437,7 +437,9 @@ export const UmamiAnalyticsDashboard = () => {
           <Card>
             <CardHeader>
               <CardTitle>Country Details</CardTitle>
-              <CardDescription>Top five countries by session count</CardDescription>
+              <CardDescription>
+                All sessions by country, including unknown locations
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col gap-4">
@@ -451,7 +453,7 @@ export const UmamiAnalyticsDashboard = () => {
                       <div>
                         <p className="font-medium">{country.country}</p>
                         <p className="text-xs text-muted-foreground">
-                          {country.percentage}% of sessions
+                          {country.percentage === 0 ? '<1' : country.percentage}% of sessions
                         </p>
                       </div>
                     </div>

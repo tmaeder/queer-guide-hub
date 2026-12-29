@@ -25,6 +25,8 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
   const markers = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
 
+  const mappedCount = countryData.filter((c) => c.latitude != null && c.longitude != null).length;
+
   // Initialize map — recreated when the theme flips so the basemap follows it.
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
@@ -33,8 +35,11 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
     const mapInstance = new maplibregl.Map({
       container: mapContainer.current,
       style: getMapStyle(),
-      zoom: 1.5,
-      center: [0, 20],
+      bounds: [
+        [-180, -56],
+        [180, 75],
+      ],
+      fitBoundsOptions: { padding: 24 },
     });
 
     mapInstance.addControl(
@@ -70,7 +75,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
     countryData.forEach((country) => {
       if (country.latitude != null && country.longitude != null && map.current) {
         // Calculate marker size based on percentage
-        const size = Math.max(20, Math.min(60, country.percentage * 2));
+        const size = Math.max(18, Math.min(44, country.percentage * 2));
         const opacity = Math.max(0.6, country.percentage / 100);
 
         // Create marker element
@@ -111,7 +116,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           closeButton: false,
           closeOnClick: false,
         }).setText(
-          `${country.country} · ${country.count.toLocaleString()} sessions (${country.percentage}%)`,
+          `${country.country} · ${country.count.toLocaleString()} sessions (${country.percentage || '<1'}%)`,
         );
 
         // Create marker
@@ -124,7 +129,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
 
         // Show popup on hover
         markerElement.addEventListener('mouseenter', () => {
-          popup.addTo(map.current!);
+          popup.setLngLat(marker.getLngLat()).addTo(map.current!);
         });
         markerElement.addEventListener('mouseleave', () => {
           popup.remove();
@@ -149,7 +154,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
               Geographic Distribution
             </span>
           </CardTitle>
-          <CardDescription>Top five countries by sessions</CardDescription>
+          <CardDescription>Sessions by country</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-96 bg-muted rounded-element flex items-center justify-center animate-pulse">
@@ -170,7 +175,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           </span>
         </CardTitle>
         <CardDescription>
-          Top five countries by sessions - Hover over markers for details
+          Zoom in to separate nearby countries. Markers show session counts at country centers.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -180,7 +185,8 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
         />
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <p className="text-sm text-muted-foreground">
-            Showing top {countryData.length} countries
+            {mappedCount} countries mapped
+            {countryData.length > mappedCount && ' · Unmapped locations listed below'}
           </p>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
