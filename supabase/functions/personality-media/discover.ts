@@ -342,9 +342,10 @@ export async function trailer(film: Film, read: Read): Promise<PickedMedia | nul
     const { meta } = JSON.parse(
       await read('https://v3-cinemeta.strem.io/meta/movie/' + film.imdb + '.json'),
     )
-    if (
-      meta?.type !== 'movie' || (meta.imdb_id ?? meta.id) !== film.imdb || !Array.isArray(meta.trailers)
-    ) throw error
+    if (meta?.type !== 'movie' || (meta.imdb_id ?? meta.id) !== film.imdb) throw error
+    // Older catalog records omit the optional list when no trailers are indexed.
+    if (meta.trailers === undefined && typeof meta.name === 'string' && meta.name.trim()) return null
+    if (!Array.isArray(meta.trailers)) throw error
     let failed = false
     for (const clip of meta.trailers.slice(0, 4)) {
       if (clip?.type !== 'Trailer' || !/^[\w-]{11}$/.test(clip.source)) continue

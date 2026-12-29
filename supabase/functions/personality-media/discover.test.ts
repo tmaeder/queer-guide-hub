@@ -552,3 +552,18 @@ Deno.test('unresolved failures retry unless another credited film has a verified
     assertEquals(result.found.length, available ? 1 : 0)
   }
 })
+
+Deno.test('catalog may omit trailers on a named movie but malformed records still retry', async () => {
+  const lookup = (fields: Record<string, unknown>) =>
+    trailer(
+      film,
+      mockRead((url) =>
+        url.includes('cinemeta')
+          ? JSON.stringify({ meta: { id: film.imdb, type: 'movie', ...fields } })
+          : 'No search data'
+      ),
+    )
+  assertEquals(await lookup({ name: 'Example' }), null)
+  await assertRejects(lookup({}))
+  await assertRejects(lookup({ name: 'Example', trailers: 'bad data' }))
+})
