@@ -299,3 +299,10 @@ begin
  end if;
 end;
 $precision_scanners$;
+
+-- Human-readable review explanation; does not decide the staging case.
+insert into public.pipeline_explanations(key,title,body,what_now,severity) values
+('pipeline-validate:W_GAYCITIES_TIME_CONTRACT_REVIEW','GayCities event time needs source review',
+ 'The browser-source event has missing or inconsistent typed date or clock evidence. Its local time, exact offset or calendar-only date cannot be safely committed. No canonical event date has changed.',
+ 'Check the exact public GayCities receipt, local date and time, named timezone, and archive capture identity if historical. Do not approve an uncertain clock or replay an existing event. Correct the original source evidence or hold for review.','warning')
+on conflict(key) do nothing;
