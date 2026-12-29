@@ -6,6 +6,7 @@ import {
   fold,
   mayForwardGeocode,
   MIN_CORROBORATION_LENGTH,
+  premisePostalCorroborates,
 } from './staging-geo-fill.ts'
 import type { PhotonPlace } from './photon.ts'
 
@@ -152,7 +153,8 @@ Deno.test('a complete location has no fillable gaps', () => {
 })
 
 Deno.test('each missing field is reported, and country_code counts as country', () => {
-  assertEquals(fillableGaps({}), ['coords', 'country', 'postal_code', 'state'])
+  assertEquals(fillableGaps({}), ['coords', 'country', 'state'])
+  assertEquals(fillableGaps({ address: 'Main Street 12' }), ['coords', 'country', 'postal_code', 'state'])
   assertEquals(fillableGaps({ lat: 1, lng: 2, country_code: 'CH', postal_code: '4051', state: 'BS' }), [])
   // A string coordinate is still a coordinate — staging jsonb round-trips these.
   assertEquals(fillableGaps({ lat: '47.5', lng: '7.5', country: 'CH', postal_code: '4051', state: 'BS' }), [])
@@ -173,14 +175,14 @@ Deno.test('a source value outranks the geocoder', () => {
   assertEquals(next.state, 'Basel-Stadt')
 })
 
-Deno.test('absent fields are filled and the keys written are reported', () => {
+Deno.test('city-only hit fills locality fields but does not manufacture a premise postcode', () => {
   const { next, filled } = applyPlace({ city: 'Rodersdorf' }, hit({
     countrycode: 'CH', postcode: '4118', state: 'Solothurn',
   }))
-  assertEquals(filled, ['country', 'country_code', 'postal_code', 'state'])
+  assertEquals(filled, ['country', 'country_code', 'state'])
   assertEquals(next.country, 'CH')
   assertEquals(next.country_code, 'CH')
-  assertEquals(next.postal_code, '4118')
+  assertFalse('postal_code' in next)
   assertEquals(next.state, 'Solothurn')
   // Untouched.
   assertEquals(next.city, 'Rodersdorf')
@@ -206,4 +208,57 @@ Deno.test('applyPlace does not mutate its input', () => {
 Deno.test('a hit with nothing to give writes nothing', () => {
   const { filled } = applyPlace({ city: 'Amsterdam' }, hit({}))
   assertEquals(filled, [])
+})
+
+// Synthetic regression fixtures for the observed city-only staging class:
+// a postal answer is usable only when the source independently identifies
+// the same premise. No live venue data or postcode is mutated by these tests.
+const PREMISE = hit({ city: 'Example City', countrycode: 'AR', state: 'Example State',
+  street: 'Calle Ejemplo', houseNumber: '1660', postcode: 'C1414ABC' })
+
+Deno.test('exact source premise can fill missing postcode in either address order', () => {
+  for (const loc of [
+    { city: 'Example City', address: 'Calle Ejemplo 1660, Example City' },
+    { city: 'Example City', address: '1660 Calle Ejemplo; Example City' },
+    { city: 'Example City', street: 'Cálle Ejemplo', house_number: '1660' },
+  ]) {
+    assert(premisePostalCorroborates(loc, PREMISE))
+    const { next, filled } = applyPlace(loc, PREMISE)
+    assertEquals(next.postal_code, 'C1414ABC')
+    assert(filled.includes('postal_code'))
+    assertFalse('postal_code' in loc)
+  }
+})
+
+Deno.test('city-only, street-only, neighboring or conflicting premises never supply a postcode', () => {
+  for (const loc of [
+    { city: 'Example City' },
+    { city: 'Example City', address: 'Example City' },
+    { city: 'Example City', address: 'Calle Ejemplo' },
+    { city: 'Example City', address: 'Calle Ejemplo 16601' },
+    { city: 'Example City', address: 'Calle Ejemplo 1660 A' },
+    { city: 'Example City', address: 'Calle Ejemplo 1660-1670' },
+    { city: 'Example City', address: 'Calle Ejemplos 1660' },
+    { city: 'Example City', address: 'Calle Ejemplo 1660', street: 'Calle Otra' },
+    { city: 'Example City', address: 'Calle Ejemplo, Example City 1660' },
+  ]) {
+    assertFalse(premisePostalCorroborates(loc, PREMISE))
+    const { next, filled } = applyPlace(loc, PREMISE)
+    assertFalse('postal_code' in next)
+    assertFalse(filled.includes('postal_code'))
+  }
+  const source = { city: 'Example City', address: 'Calle Ejemplo 1660' }
+  for (const place of [hit({ name: 'Example City', postcode: 'C1414ABC' }),
+    hit({ street: 'Calle Ejemplo', postcode: 'C1414ABC' }),
+    hit({ street: 'Calle Ejemplo', houseNumber: '1661', postcode: 'C1414DEF' })]) {
+    assertFalse(premisePostalCorroborates(source, place))
+    assertFalse('postal_code' in applyPlace(source, place).next)
+  }
+})
+Deno.test('city-only postal gap is not retryable once locality fields are populated', () => {
+  const loc = { city: 'Example City', address: 'Example City', country: 'AR',
+    state: 'Example State', lat: -34.6, lng: -58.4 }
+  assertEquals(fillableGaps(loc), [])
+  assertEquals(fillableGaps({ ...loc, address: 'Calle Ejemplo 1660' }), ['postal_code'])
+  assertEquals(applyPlace({ ...loc, postal_code: 'source-postcode' }, PREMISE).next.postal_code, 'source-postcode')
 })

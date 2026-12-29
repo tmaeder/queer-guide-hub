@@ -18,6 +18,75 @@ describe('GayOut weekly sync boundaries', () => {
     expect(r.description).toBeUndefined()
     expect(r).not.toHaveProperty('image')
   })
+  it('preserves exact US postal facts from the full public business address', () => {
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/rogers/hotels/aloft-by-marriott-rogers-bentonville', 'places')!
+    const address = '1103 S 52nd St, Rogers, AR 72758, USA'
+    const data = { '@type': 'Hotel', name: 'Aloft by Marriott Rogers-Bentonville', address: { streetAddress: address, addressLocality: 'Rogers', addressRegion: 'Arkansas', addressCountry: 'US', postalCode: '72758' }, geo: { latitude: 36.32, longitude: -94.18 } }
+    const result = parseGayOutPage({ seed: us, country: 'US', jsonLd: [data] })
+    expect(result.reviewReason).toBeUndefined()
+    expect(result.records[0].location).toEqual({ country: 'US', city: 'Rogers', address, lat: 36.32, lng: -94.18, state: 'Arkansas', postal_code: '72758' })
+    expect(result.records[0].sourceId).toBe(us.sourceId)
+    const stringAddress = parseGayOutPage({ seed: us, country: 'US', jsonLd: [{ ...data, address: '1103 S 52nd St, Rogers, AR 72758-1234, USA' }] }).records[0]
+    expect(stringAddress.location).toMatchObject({ state: 'Arkansas', postal_code: '72758-1234' })
+  })
+  it('holds a conflicting directory city without silently changing locality or source address', () => {
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/watertown/hotels/four-points-by-sheraton-boston-newton', 'places')!
+    const address = '320 Washington St, Newton, MA 02458, USA'
+    const result = parseGayOutPage({ seed: us, country: 'US', jsonLd: [{ '@type': 'Hotel', name: 'Four Points by Sheraton Boston Newton', address }] })
+    expect(result.reviewReason).toBe('E_GAYOUT_POSTAL_LOCATION_CONFLICT')
+    expect(result.records[0].location).toEqual({ country: 'US', city: 'Watertown', address })
+    expect(result.records[0].metadata).toMatchObject({ source_unverified: true, review_reason: 'E_GAYOUT_POSTAL_LOCATION_CONFLICT', postal_conflict: { source_city: 'Watertown', postal_city: 'Newton', postal_region: 'MA', postal_code: '02458' } })
+  })
+  it.each([
+    { addressRegion: 'Texas' },
+    { postalCode: '72759' },
+    { addressCountry: 'CA' },
+    { addressLocality: 'Little Rock' },
+    { postalCode: 72758 },
+    { addressCountry: { '@id': 'https://example.test/country/uk' } },
+  ])('holds any conflicting structured postal or locality field (%j)', (conflict) => {
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/rogers/hotels/test-hotel', 'places')!
+    const address = '1103 S 52nd St, Rogers, AR 72758, USA'
+    const result = parseGayOutPage({ seed: us, country: 'US', jsonLd: [{ '@type': 'Hotel', name: 'Test Hotel', address: { streetAddress: address, addressLocality: 'Rogers', ...conflict } }] })
+    expect(result.reviewReason).toBe('E_GAYOUT_POSTAL_LOCATION_CONFLICT')
+    expect(result.records[0].location).not.toHaveProperty('state')
+    expect(result.records[0].location).not.toHaveProperty('postal_code')
+    expect(result.records[0].location.address).toBe(address)
+  })
+  it.each([
+    '1103 S 52nd St, Rogers, ZZ 72758, USA',
+    'Rogers, AR 72758, USA',
+    '1103 S 52nd St, Rogers, AR 7275, USA',
+    '1103 S 52nd St, Rogers, AR 00000, USA',
+    '1103 S 52nd St, Rogers, AR 72758',
+    '1103 S 52nd St, Rogers, AR 72758, Canada',
+  ])('does not infer postal facts from incomplete or invalid addresses (%s)', address => {
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/rogers/hotels/test-hotel', 'places')!
+    const result = parseGayOutPage({ seed: us, country: 'US', jsonLd: [{ '@type': 'Hotel', name: 'Test Hotel', address }] })
+    expect(result.records[0].location).not.toHaveProperty('state')
+    expect(result.records[0].location).not.toHaveProperty('postal_code')
+  })
+  it.each(['cruising', 'saunas', 'organizations'])('does not enrich excluded place categories (%s)', section => {
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/rogers/' + section + '/test-place', 'places')!
+    const result = parseGayOutPage({ seed: us, country: 'US', jsonLd: [{ '@type': 'LocalBusiness', name: 'Test Place', address: '1103 S 52nd St, Rogers, AR 72758, USA' }] })
+    expect(result.records[0].location).not.toHaveProperty('state')
+    expect(result.records[0].location).not.toHaveProperty('postal_code')
+  })
+  it('does not enrich events, non-US records, or source-unverified business listings', () => {
+    const address = '1103 S 52nd St, Rogers, AR 72758, USA'
+    const hotel = { '@type': 'Hotel', name: 'Test Hotel', address }
+    const us = parseGayOutSeed('https://www.gayout.com/usa-canada/united-states/rogers/hotels/test-hotel', 'places')!
+    const eventSeed = parseGayOutSeed(us.url.replace('/hotels/', '/events/'), 'events')!
+    const event = { '@type': 'Event', name: 'Test Event', startDate: '2027-01-02T20:00:00-06:00', location: { address: address } }
+    for (const result of [
+      parseGayOutPage({ seed: us, country: 'CA', jsonLd: [hotel] }),
+      parseGayOutPage({ seed: us, country: 'US', jsonLd: [hotel], sourceText: '# Test Hotel\nUnverified' }),
+      parseGayOutPage({ seed: eventSeed, country: 'US', jsonLd: [event] }),
+    ]) {
+      expect(result.records[0].location).not.toHaveProperty('state')
+      expect(result.records[0].location).not.toHaveProperty('postal_code')
+    }
+  })
   it('routes organisations separately and preserves source verification flags', () => {
     const org = parseGayOutSeed(url.replace('/bars/', '/organizations/'), 'places')!
     const r = parseGayOutPage({ seed: org, country: 'CH', sourceText: '# Test Bar\nUnverified', jsonLd: [{ '@type': 'Organization', name: 'Test Bar', telephone: '+41441234567' }] }).records[0]

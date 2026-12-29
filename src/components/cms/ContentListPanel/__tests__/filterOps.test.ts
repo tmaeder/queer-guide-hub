@@ -145,6 +145,132 @@ describe('range operators', () => {
     ]);
   });
 
+  it('filters the full displayed calendar day for datetime fields', () => {
+    const s = stub();
+    applyFilters(
+      s.q,
+      [filter({ field: 'start_date', op: 'on', value: '2026-12-30' })],
+      [{ name: 'start_date', type: 'datetime' }],
+    );
+    const start = new Date(2026, 11, 30);
+    const next = new Date(2026, 11, 31);
+    expect(s.calls).toEqual([
+      ['gte', 'start_date', start.toISOString()],
+      ['lt', 'start_date', next.toISOString()],
+    ]);
+
+    // Evaluate the exact emitted half-open range against midnight, midday,
+    // the last millisecond, and the following day's midnight.
+    const rows = [
+      new Date(start.getTime() - 1),
+      start,
+      new Date(2026, 11, 30, 12),
+      new Date(next.getTime() - 1),
+      next,
+    ];
+    const lo = Date.parse(String(s.calls[0][2]));
+    const hi = Date.parse(String(s.calls[1][2]));
+    expect(rows.map((row) => row.getTime() >= lo && row.getTime() < hi)).toEqual([
+      false, true, true, true, false,
+    ]);
+  });
+
+  it('includes the entire last day of a datetime range and handles year rollover', () => {
+    const s = stub();
+    applyFilter(
+      s.q,
+      filter({
+        field: 'start_date',
+        op: 'between',
+        value: { from: '2026-12-30', to: '2026-12-31' },
+      }),
+      'datetime',
+    );
+    expect(s.calls).toEqual([
+      ['gte', 'start_date', new Date(2026, 11, 30).toISOString()],
+      ['lt', 'start_date', new Date(2027, 0, 1).toISOString()],
+    ]);
+  });
+
+  it('uses calendar boundaries for leap day and both DST transition dates', () => {
+    for (const [day, lo, hi] of [
+      ['2028-02-29', new Date(2028, 1, 29), new Date(2028, 2, 1)],
+      ['2026-03-29', new Date(2026, 2, 29), new Date(2026, 2, 30)],
+      ['2026-10-25', new Date(2026, 9, 25), new Date(2026, 9, 26)],
+    ] as const) {
+      const s = stub();
+      applyFilter(s.q, filter({ field: 'start_date', op: 'on', value: day }), 'datetime');
+      expect(s.calls).toEqual([
+        ['gte', 'start_date', lo.toISOString()],
+        ['lt', 'start_date', hi.toISOString()],
+      ]);
+    }
+  });
+
+  it('retains literal calendar comparisons on DATE columns and numeric ranges', () => {
+    const d = stub();
+    applyFilter(d.q, filter({ field: 'birth_date', op: 'on', value: '2026-12-30' }), 'date');
+    applyFilter(
+      d.q,
+      filter({
+        field: 'birth_date',
+        op: 'between',
+        value: { from: '2026-12-30', to: '2026-12-31' },
+      }),
+      'date',
+    );
+    expect(d.calls).toEqual([
+      ['eq', 'birth_date', '2026-12-30'],
+      ['gte', 'birth_date', '2026-12-30'],
+      ['lte', 'birth_date', '2026-12-31'],
+    ]);
+
+    const n = stub();
+    applyFilter(
+      n.q,
+      filter({ field: 'price', op: 'between', value: { min: 0, max: 4 } }),
+      'number',
+    );
+    expect(n.calls).toEqual([
+      ['gte', 'price', 0],
+      ['lte', 'price', 4],
+    ]);
+  });
+
+  it('handles one-sided datetime ranges without inventing a missing bound', () => {
+    const a = stub();
+    applyFilter(
+      a.q,
+      filter({ field: 'start_date', op: 'between', value: { to: '2026-12-30' } }),
+      'datetime',
+    );
+    expect(a.calls).toEqual([['lt', 'start_date', new Date(2026, 11, 31).toISOString()]]);
+
+    const b = stub();
+    applyFilter(
+      b.q,
+      filter({ field: 'start_date', op: 'between', value: { from: '2026-12-30' } }),
+      'datetime',
+    );
+    expect(b.calls).toEqual([['gte', 'start_date', new Date(2026, 11, 30).toISOString()]]);
+  });
+
+  it('preserves old exact timestamp values rather than rounding them to calendar days', () => {
+    const s = stub();
+    const value = '2026-12-30T12:34:56Z';
+    applyFilter(s.q, filter({ field: 'start_date', op: 'on', value }), 'datetime');
+    applyFilter(
+      s.q,
+      filter({ field: 'start_date', op: 'between', value: { from: value, to: value } }),
+      'datetime',
+    );
+    expect(s.calls).toEqual([
+      ['eq', 'start_date', value],
+      ['gte', 'start_date', value],
+      ['lte', 'start_date', value],
+    ]);
+  });
+
   it('applies a one-sided range', () => {
     const s = stub();
     applyFilter(s.q, filter({ field: 'price', op: 'between', value: { min: 2 } }));

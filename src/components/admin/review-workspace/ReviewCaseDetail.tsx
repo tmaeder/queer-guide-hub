@@ -18,6 +18,7 @@ import { BusinessMergeContext } from './BusinessMergeContext';
 import { ReviewImage } from './ReviewMedia';
 import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { VenueCoordinatesOnlyReview } from './VenueCoordinatesOnlyReview';
 import { isVenueLocationOnlyReview } from './venueLocationOnly';
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
   error?: string;
   onDecision: (decision: ReviewDecision) => void;
   onSkip: () => void;
+  onSaved?: () => void;
   onBack: () => void;
   onEditingChange?: (editing: boolean) => void;
   decisionPending?: boolean;
@@ -189,6 +191,7 @@ export function ReviewCaseDetail({
   error,
   onDecision,
   onSkip,
+  onSaved = onSkip,
   onEditingChange,
   decisionPending = busy,
 }: Props) {
@@ -314,7 +317,7 @@ export function ReviewCaseDetail({
                     busy={decisionPending || query.isFetching}
                     onEditingChange={onEditingChange}
                     onSaved={(closed) => {
-                      if (closed) onSkip();
+                      if (closed) onSaved();
                       else void query.refetch();
                     }}
                   />
@@ -343,7 +346,7 @@ export function ReviewCaseDetail({
                 caseId={info.id}
                 fingerprint={data.fingerprint}
                 busy={decisionPending || query.isFetching || query.isError}
-                onSaved={onSkip}
+                onSaved={onSaved}
                 onEditingChange={onEditingChange}
                 onOpenOrganization={(id) => openEditor('organizations', id)}
                 onOpenVenue={(id) => openEditor('venues', id)}
@@ -417,11 +420,10 @@ export function ReviewCaseDetail({
               </section>
             )}
             {members.filter(isVenueLocationOnlyReview).map((member) => (
-              <VenueLocationOnlyReview
-                key={member.id}
-                item={member}
-                onEditingChange={onEditingChange}
-              />
+              <div key={member.id} className="space-y-2">
+                <VenueLocationOnlyReview item={member} onEditingChange={onEditingChange} />
+                <VenueCoordinatesOnlyReview item={member} onEditingChange={onEditingChange} />
+              </div>
             ))}
             {!['city_identity', 'venue', 'business_link'].includes(info.family) && (
               <section aria-label="Affected source records">

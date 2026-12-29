@@ -1,4 +1,5 @@
 import { eventTiming } from '@/lib/eventTiming';
+import { isAgendaqIndexedSchedule } from '@/lib/agendaqSchedule';
 import {
   eventMeetDates,
   formatExpectedMonth,
@@ -16,6 +17,8 @@ type CalendarRow = Pick<
   | 'start_date_precision'
   | 'start_time_status'
   | 'end_date_precision'
+  | 'schedule_source'
+  | 'schedule_kind'
 >;
 
 export type RelatedCurrentEvent = CalendarRow & { title: string; start_date: string | null };
@@ -50,6 +53,7 @@ function yearOf(at: number, zone: string): string {
 /** Match the venue's calendar day for timed events and the stored date for
  * date-only occurrences. Never deduplicate using a projected or invalid day. */
 export function eventDayKey(row: CalendarRow): string | null {
+  if (isAgendaqIndexedSchedule(row)) return null;
   if (!row.start_date || Number.isNaN(new Date(row.start_date).getTime())) return null;
   return eventMeetDates({ ...row, field_provenance: provenance(row) }).start || null;
 }
@@ -96,6 +100,7 @@ export function orderRelatedEvents<C extends { id: string; title: string }>(
     const row = dates?.get(c.id);
     if (!row?.start_date) return 1;
     const timing = eventTiming(row, now);
+    if (isAgendaqIndexedSchedule(row)) return timing === 'cancelled' ? 2 : 1;
     return timing === 'upcoming' || timing === 'ongoing' ? 0 : 2;
   };
   return kept
@@ -115,7 +120,12 @@ export function eventDateLine(
   t: (key: string, fallback: string, options?: { month: string }) => string,
   now: number = Date.now(),
 ): string | null {
+  // The rail has only the source span, not an indexed occurrence. Keep the
+  // link and location, but never label the entire schedule as on now.
   if (!row?.start_date) return null;
+  if (isAgendaqIndexedSchedule(row)) {
+    return eventTiming(row, now) === 'cancelled' ? t('events.timing.cancelled', 'Cancelled') : null;
+  }
   const start = new Date(row.start_date);
   if (Number.isNaN(start.getTime())) return null;
   const timing = eventTiming(row, now);

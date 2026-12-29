@@ -1,0 +1,90 @@
+# SOS
+
+With SOS, a member alerts their friends on Queer Guide and, where possible, shares their location. This page explains what you need to know about it as an admin. The guide for members is in the app at `/sos`.
+
+## The essentials
+
+- **SOS is not an emergency call.** It does not call the police, an ambulance or a hotline.
+- **Nobody at Queer Guide watches it.** Admins are not told when someone sends an SOS, and there is no list of them in the admin area.
+- **Never promise that an SOS will arrive.** It needs an internet connection, and the recipients have to notice it.
+
+## What happens when someone sends an SOS
+
+1. The member opens the Hub menu, taps **Send SOS** at the top and confirms. Members without friends on Queer Guide do not see the button.
+2. The device tries for up to 5 seconds to find the location. If that fails, the SOS is sent without it. The member then sees whether it was included.
+3. The server decides who receives the SOS. These are always accepted friends, and never anyone where a block exists.
+4. Every recipient gets an inbox alert and, where turned on, a push notification.
+5. The alert opens a page with the name, time and location. From there they can send a message.
+
+The next SOS is possible after 5 minutes. The server enforces this.
+
+## Who receives an SOS
+
+Members set this in Hub → Friends → SOS contacts. The same choice is in Settings → Sign-in & security. The button in the Hub menu shows how many people it alerts.
+
+| Choice | Who is alerted |
+| --- | --- |
+| Nothing set yet | all friends |
+| All friends | all friends |
+| Only chosen people | only those people |
+| Only chosen people, but nobody chosen | **nobody**; the app warns about this |
+
+- Choosing a friend for the first time switches the setting to “Only chosen people”.
+- People who are chosen are told. People who are removed are not.
+- If the friendship ends or one person blocks the other, the SOS contact is removed.
+
+## Who sees what
+
+| Information | Who sees it | For how long |
+| --- | --- | --- |
+| Location | sender and recipients, while they are friends | 7 days, then deleted automatically |
+| That an SOS was sent, when and by whom | sender and recipients | stays |
+| Push notification on the lock screen | anyone who sees the phone | only “Urgent message”, without name or location |
+
+The location is a snapshot and does not follow the person. With discreet notifications on, the lock screen says only that there is a new notification.
+
+Anyone with direct database access could technically read the entries. Do not do that to answer curious or worried questions from third parties. An SOS can reveal where a queer person is right now.
+
+## When someone contacts you
+
+**“I am in danger” or “A friend sent an SOS and I cannot reach her”**
+Point them at once to the emergency number of the country the person is in, and to `/help`. Where the police can be a risk for queer people, say so. Do not try to locate the person yourself.
+
+**“My SOS did not arrive”**
+Go through these points together:
+
+1. Did a confirmation with the number of friends appear after sending? If not, nothing was sent.
+2. Is “Only chosen people” set, and the person is not among them?
+3. Are you still friends?
+4. Is the SOS in the recipient's inbox? Then it arrived, and only the push notification was missing.
+5. Are push notifications turned on for their device? On an iPhone, the web app has to be added to the home screen first.
+
+**“I cannot see a location”**
+Either it was not shared, or it was deleted after 7 days. The page says which. A deleted location cannot be restored in the app.
+
+**“This SOS is not available to you”**
+The SOS was not sent to this account, or the friendship has ended. Do not say which one it is: that concerns only the sender.
+
+**“Someone is misusing SOS”**
+Advise them to block the person. After that, no SOS from them arrives. If that is not enough, check the account under **System → Trust & safety** (`/admin/trust`, admins only).
+
+**“I do not want to be an SOS contact”**
+They have to ask the person to remove them. Alternatively, they can end the friendship.
+
+## What to keep an eye on
+
+**Location deletion.** Under **Data & automation → Automation → Automations** (`/admin/automation/list`) search for “sos” to find the automation **Deletes old sos location data**. It runs every hour. Moderators can see it; only admins can pause it.
+
+- Do not pause it. `/sos` promises members that locations are deleted after 7 days.
+- If it shows “Paused” or “Needs attention”, fix it the same day. Otherwise locations are kept longer than promised.
+
+**Push notifications.** The server tries to send them up to three times. Once an SOS is more than an hour old, no push notification is sent. The inbox alert is not affected.
+
+## Known gaps
+
+- **Failed SOS pushes do not appear in the admin area.** The nightly system check only counts failed background jobs overall. If the push service rejects a single device, that is recorded only in the log of the `push-dispatcher` function.
+- **The data export does not include sent SOS alerts or SOS contacts.** This concerns the download in Settings → Your account. If someone asks for all stored data, these have to be added by hand.
+
+## Before you change anything
+
+The text at `/sos` is a promise to people who may be in danger. If a time limit, the recipients or the push text changes, the feature, `/sos` and this page have to change together, each in German and English.

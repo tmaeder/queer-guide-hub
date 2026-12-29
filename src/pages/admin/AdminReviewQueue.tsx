@@ -4,13 +4,13 @@ import {
 } from '@/components/admin/review-workspace/QualityQueue';
 import { WebsiteEnrichmentQueue } from '@/components/admin/review-workspace/WebsiteEnrichmentQueue';
 import { KnowledgeReviewQueue } from '@/components/admin/review-workspace/KnowledgeReviewQueue';
-import { Activity, useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Check,
   SlidersHorizontal,
   MoreHorizontal,
-  PanelLeftClose,
+  Play,
   PanelLeftOpen,
   ChevronLeft,
   ChevronRight,
@@ -117,6 +117,20 @@ const fmtCount = (n: number | undefined | null) =>
 const selectClass =
   'h-10 w-full min-w-0 rounded-element border border-input bg-card px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const EMPTY_ITEMS: ReviewItem[] = [];
+
+// Keep only keys. Each decision must still use the live item and its current fingerprint.
+type ReviewRound = {
+  remaining: string[];
+  skipped: string[];
+  saved: string[];
+  closed: number;
+};
+const newRound = (remaining: string[]): ReviewRound => ({
+  remaining,
+  skipped: [],
+  saved: [],
+  closed: 0,
+});
 export default function AdminReviewQueue() {
   const [params] = useSearchParams();
 
@@ -133,6 +147,7 @@ function StandardReviewQueue() {
   const mobile = useIsMobile();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [round, setRound] = useState<ReviewRound | null>(null);
   const [help, setHelp] = useState(false);
   const search = params.get('q') ?? '';
   const debouncedSearch = useDebounce(search, 300);
@@ -142,8 +157,10 @@ function StandardReviewQueue() {
   const [lastViewedKey, setLastViewedKey] = useState<string | null>(null);
   const [inlineEditing, setInlineEditing] = useState(false);
   const [answersByKey, setAnswersByKey] = useState<Record<string, TriageAnswers>>({});
+  const headerRef = useRef<HTMLElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const decisionInFlight = useRef(false);
+  const activeDecisionKey = useRef<string | null>(null);
   const mutation = useReviewDecision();
   const removeClosed = useRemoveClosedReview();
   // Cases that left the page here, so the watcher does not report them a second time.
@@ -156,6 +173,7 @@ function StandardReviewQueue() {
   const viewRaw = legacyQuality ? 'quality' : params.get('view');
   const view =
     viewRaw === 'automation' || viewRaw === 'places' || viewRaw === 'quality' ? viewRaw : 'review';
+  if (round && view !== 'review') setRound(null);
   const [visitedPlaces, setVisitedPlaces] = useState(view === 'places');
   if (view === 'places' && !visitedPlaces) setVisitedPlaces(true);
   const family = params.get('family');
@@ -206,24 +224,51 @@ function StandardReviewQueue() {
   const bulkSafe = sameTask && items.every(isBulkSafe);
   const pageSuggestions = sameTask && canApplySuggestionToGroup(items);
   const { newsOf, reasonTitleFor } = useNewsReviewList(items, undefined);
-  const selectedKey = params.get('selected');
+  const finished = !!round && !round.remaining.length;
+  const selectedKey = round ? (round.remaining[0] ?? null) : params.get('selected');
   const onPage = items.find((item) => reviewKey(item) === selectedKey || item.id === selectedKey);
-  const selectedRow = onPage ?? (!selectedKey && !mobile ? items[0] : undefined);
+  const selectedRow = onPage ?? (!finished && !selectedKey && !mobile ? items[0] : undefined);
   const needsGroup =
     !!selectedRow &&
     isGroupedProposalSource(selectedRow) &&
     (selectedRow.meta.review_case as { family?: string } | undefined)?.family === 'record';
+  const requestedBookmarkKey = needsGroup ? reviewKey(selectedRow) : selectedKey;
   const bookmarked = useSelectedReviewItem(
-    needsGroup ? reviewKey(selectedRow) : selectedKey,
+    requestedBookmarkKey,
     queue,
     view === 'review' && !query.isLoading && (needsGroup || (!!selectedKey && !onPage)),
     needsGroup ? selectedRow : undefined,
   );
+  // A hydrated proposal group can replace its selected member, but only if it
+  // actually contains that member. Never show the previous case's evidence
+  // beneath a newly selected row (including rows with the same display title).
+  const matchesBookmark = (item: ReviewItem) =>
+    reviewKey(item) === requestedBookmarkKey || item.id === requestedBookmarkKey;
+  const bookmarkMatches =
+    !!requestedBookmarkKey &&
+    !!bookmarked.data &&
+    (matchesBookmark(bookmarked.data) ||
+      (bookmarked.data.queue_type === 'review-group' &&
+        (bookmarked.members ?? []).some(matchesBookmark)));
+  const bookmarkMismatch = !!requestedBookmarkKey && !!bookmarked.data && !bookmarkMatches;
   const selected =
-    view !== 'review' ? undefined : needsGroup ? bookmarked.data : (selectedRow ?? bookmarked.data);
+    finished || view !== 'review'
+      ? undefined
+      : needsGroup
+        ? bookmarkMatches
+          ? bookmarked.data
+          : undefined
+        : (selectedRow ?? (bookmarkMatches ? bookmarked.data : undefined));
+  const decisionKey = selected ? reviewKey(selected) : null;
+  useLayoutEffect(() => {
+    activeDecisionKey.current = decisionKey;
+    return () => {
+      activeDecisionKey.current = null;
+    };
+  }, [decisionKey]);
   const activeRow = selectedRow ?? selected;
   const activeAnswers = selected ? (answersByKey[reviewKey(selected)] ?? {}) : {};
-  const busy = mutation.isPending || cohortBulk.isPending || inlineEditing;
+  const busy = mutation.isPending || cohortBulk.isPending || inlineEditing || undoingOutcome;
 
   const changeParams = useCallback(
     (changes: Record<string, string | null>, reset = true) => {
@@ -258,8 +303,57 @@ function StandardReviewQueue() {
     },
     [changeParams, mutation],
   );
+  const startIndex = selectedRow ? items.indexOf(selectedRow) : 0;
+  const roundKeys = items.slice(startIndex, startIndex + 10).map(reviewKey);
+  const startRound = (keys: string[]) => {
+    if (!keys.length || busy) return;
+    mutation.reset();
+    setLastActed(null);
+    setLastOutcome(null);
+    setLastViewedKey(keys[0]);
+    setRound(newRound(keys));
+    changeParams({ selected: keys[0], focus: '1' }, false);
+  };
+  const showList = () => {
+    setRound(null);
+    changeParams({ focus: null, selected: mobile || finished ? null : selectedKey }, false);
+  };
+  const advanceRound = useCallback(
+    (result: 'saved' | 'skipped' | 'closed') => {
+      if (!round || !round.remaining.length) return;
+      const [current, ...rest] = round.remaining;
+      const siblings = new Set((bookmarked.members ?? []).map(reviewKey));
+      const remaining = rest.filter((key) => !siblings.has(key));
+      setRound({
+        ...round,
+        remaining,
+        saved: result === 'saved' ? [...round.saved, current] : round.saved,
+        skipped: result === 'skipped' ? [...round.skipped, current] : round.skipped,
+        closed: round.closed + Number(result === 'closed'),
+      });
+      setLastViewedKey(remaining[0] ?? current);
+      changeParams({ selected: remaining[0] ?? null }, false);
+    },
+    [round, bookmarked.members, changeParams],
+  );
   const navigateItem = useCallback(
     (delta: number) => {
+      if (round) {
+        if (!round.remaining.length) return;
+        if (delta > 0) advanceRound('skipped');
+        else {
+          const previous = round.skipped.at(-1);
+          if (!previous) return;
+          setRound({
+            ...round,
+            remaining: [previous, ...round.remaining],
+            skipped: round.skipped.slice(0, -1),
+          });
+          changeParams({ selected: previous }, false);
+        }
+        mutation.reset();
+        return;
+      }
       const current = selectedRow ?? selected;
       const index = current ? items.indexOf(current) : -1;
       const members = new Set((bookmarked.members ?? []).map(reviewKey));
@@ -269,10 +363,17 @@ function StandardReviewQueue() {
       if (next) choose(next);
       else if (delta > 0 && query.data && filters.page * 50 < query.data.total)
         changeParams({ page: String(filters.page + 1), selected: null }, false);
+      else if (delta > 0 && current) {
+        toast.info('End of list. Skipped cases stay open.');
+        choose(items.length > 1 ? items[0] : undefined);
+      }
     },
     [
       selected,
       selectedRow,
+      round,
+      advanceRound,
+      mutation,
       bookmarked.members,
       items,
       choose,
@@ -301,10 +402,11 @@ function StandardReviewQueue() {
       toast.info(`${message} ${item.title}`);
       void removeClosed(item);
       setInlineEditing(false);
-      changeParams({ selected: next ? reviewKey(next) : null }, false);
+      if (round) advanceRound('closed');
+      else changeParams({ selected: next ? reviewKey(next) : null }, false);
       void query.refetch();
     },
-    [nextAfter, removeClosed, changeParams, query],
+    [nextAfter, removeClosed, changeParams, query, round, advanceRound],
   );
   const watched = useReviewStatus(
     selected,
@@ -326,6 +428,13 @@ function StandardReviewQueue() {
         (inlineEditing && !decision.payload?.event_location && !decision.payload?.proposal_group)
       )
         return;
+      // A callback retained by the previous detail must not decide it after
+      // navigation or auto-advance. The ref tracks the committed detail identity,
+      // not a possibly stale closure or the human-readable title.
+      if (activeDecisionKey.current !== reviewKey(decision.item)) {
+        toast.warning('The selected case changed. Review the current case before deciding.');
+        return;
+      }
       decisionInFlight.current = true;
       const next = nextAfter(decision.item);
       mutation.mutate(decision, {
@@ -333,12 +442,17 @@ function StandardReviewQueue() {
           if (
             (decision.item.meta?.review_case as { family?: string } | undefined)?.family !==
             'artwork'
-          )
+          ) {
+            // Do not re-enable an already saved detail during the next render.
+            // Artwork cases may intentionally retain unselected pending members.
+            activeDecisionKey.current = null;
             leftCases.current.add(reviewKey(decision.item));
+          }
           toast.success(`Decision saved: ${decision.item.title}`);
           setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
           setLastOutcome(batchId ?? null);
-          changeParams({ selected: next ? reviewKey(next) : null }, false);
+          if (round) advanceRound('saved');
+          else changeParams({ selected: next ? reviewKey(next) : null }, false);
         },
         onError: (err) => {
           if (err instanceof ReviewClosedError) leaveClosed(decision.item, err.message);
@@ -349,7 +463,16 @@ function StandardReviewQueue() {
         },
       });
     },
-    [mutation, cohortBulk.isPending, inlineEditing, nextAfter, leaveClosed, changeParams],
+    [
+      mutation,
+      cohortBulk.isPending,
+      inlineEditing,
+      nextAfter,
+      leaveClosed,
+      changeParams,
+      round,
+      advanceRound,
+    ],
   );
   const legacyAction = useCallback(
     (action: TriageAction) => {
@@ -383,6 +506,16 @@ function StandardReviewQueue() {
     },
     [selected, busy, navigateItem, answersByKey, decide],
   );
+  const restoreInRound = useCallback(() => {
+    const previous = round?.saved.at(-1);
+    if (!round || !previous) return;
+    setRound({
+      ...round,
+      remaining: [previous, ...round.remaining],
+      saved: round.saved.slice(0, -1),
+    });
+    changeParams({ selected: previous }, false);
+  }, [round, changeParams]);
   const undo = useCallback(() => {
     if (!lastActed || mutation.isPending) return;
     mutation.mutate(
@@ -390,20 +523,24 @@ function StandardReviewQueue() {
       {
         onSuccess: () => {
           leftCases.current.delete(reviewKey(lastActed));
+          restoreInRound();
           toast.success('Decision undone');
           setLastActed(null);
         },
         onError: (err) => toast.error(err.message),
       },
     );
-  }, [lastActed, mutation]);
-  async function undoOutcome() {
+  }, [lastActed, mutation, restoreInRound]);
+  const undoOutcome = useCallback(async () => {
     if (!lastOutcome) return;
     setUndoingOutcome(true);
     try {
       const result = await undoReviewOutcome(lastOutcome);
       if (result.skipped.length) toast.warning(`Not undone: ${result.skipped[0].error}`);
-      else toast.success('Decision undone');
+      else {
+        restoreInRound();
+        toast.success('Decision undone');
+      }
       setLastOutcome(null);
       void query.refetch();
     } catch (err) {
@@ -411,13 +548,14 @@ function StandardReviewQueue() {
     } finally {
       setUndoingOutcome(false);
     }
-  }
+  }, [lastOutcome, restoreInRound, query]);
+  const inRound = !!round;
   const openKey = selected ? reviewKey(selected) : null;
   useEffect(() => {
     // On phones the page itself scrolls (this column is not a scroll container, or the decision
     // bar's sticky bottom would bind to a box that never scrolls and ride below the fold).
-    detailRef.current?.scrollIntoView?.({ block: 'start' });
-  }, [openKey]);
+    (inRound ? headerRef : detailRef).current?.scrollIntoView?.({ block: 'start' });
+  }, [openKey, inRound]);
   // Every shortcut clicks the detail body's own button, so it passes the same gates as a click.
   const press = useCallback((action: 'approve' | 'reject' | 'edit') => {
     detailRef.current
@@ -472,26 +610,40 @@ function StandardReviewQueue() {
       if (key === '?') setHelp(true);
       else if (key === 'j' || key === 'k') navigateItem(key === 'j' ? 1 : -1);
       else if (key === 's') navigateItem(1);
-      else if (key === 'u') undo();
-      else if (selected && (key === 'a' || key === 'r' || key === 'e'))
+      else if (key === 'u') {
+        if (lastOutcome) void undoOutcome();
+        else undo();
+      } else if (selected && (key === 'a' || key === 'r' || key === 'e'))
         press(key === 'a' ? 'approve' : key === 'r' ? 'reject' : 'edit');
       else return;
       event.preventDefault();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [view, navigateItem, selected, undo, press, busy, toolsOpen, filtersOpen]);
+  }, [
+    view,
+    navigateItem,
+    selected,
+    undo,
+    lastOutcome,
+    undoOutcome,
+    press,
+    busy,
+    toolsOpen,
+    filtersOpen,
+  ]);
   const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 50));
   const total = query.data?.total ?? 0;
   const firstVisible = items.length ? Math.min((filters.page - 1) * 50 + 1, total) : 0;
   const lastVisible = items.length ? Math.min(firstVisible + cards.size - 1, total) : 0;
   const error = mutation.error instanceof ReviewClosedError ? undefined : mutation.error?.message;
   useEffect(() => {
-    if (view === 'review' && query.data && filters.page > pages)
+    if (!round && view === 'review' && query.data && filters.page > pages)
       changeParams({ page: String(pages), selected: null }, false);
-  }, [query.data, filters.page, pages, changeParams, view]);
+  }, [query.data, filters.page, pages, changeParams, view, round]);
   const detailOpen = mobile && view === 'review' && !!selected;
-  const focus = !mobile && params.get('focus') === '1' && !!selected;
+  const focus = !!round || (!mobile && params.get('focus') === '1' && !!selected);
+  const reviewed = (round?.saved.length ?? 0) + (round?.skipped.length ?? 0) + (round?.closed ?? 0);
   const humanTotal = summary?.human_total ?? query.data?.total;
   const filterCount = [
     queue || family,
@@ -571,7 +723,8 @@ function StandardReviewQueue() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-background md:overflow-hidden">
       <header
-        className={`${detailOpen ? 'hidden' : 'flex'} shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-2`}
+        ref={headerRef}
+        className={`relative flex-wrap ${detailOpen && !round ? 'hidden' : 'flex'} shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-2`}
       >
         {/* eslint-disable-next-line queerguide/admin-ui-primitives -- The shell shows the route title. Retain the workspace heading for screen readers. */}
         <h1 className="sr-only">Review queue</h1>
@@ -579,32 +732,52 @@ function StandardReviewQueue() {
           <>
             {focus ? (
               <>
-                <Button
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => changeParams({ focus: null }, false)}
-                >
-                  <PanelLeftOpen size={16} />
-                  Show list
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Previous case"
-                  disabled={busy || !selectedRow || items.indexOf(selectedRow) < 1}
-                  onClick={() => navigateItem(-1)}
-                >
-                  <ChevronLeft size={18} />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Next case"
-                  disabled={busy || (selectedRow === items.at(-1) && filters.page >= pages)}
-                  onClick={() => navigateItem(1)}
-                >
-                  <ChevronRight size={18} />
-                </Button>
+                {!finished && (
+                  <Button variant="outline" className="px-2" disabled={busy} onClick={showList}>
+                    <PanelLeftOpen size={16} className="hidden sm:block" />
+                    Show list
+                  </Button>
+                )}
+                {!finished && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Previous case"
+                      disabled={
+                        busy ||
+                        (round
+                          ? !round.skipped.length
+                          : !selectedRow || items.indexOf(selectedRow) < 1)
+                      }
+                      onClick={() => navigateItem(-1)}
+                    >
+                      <ChevronLeft size={18} />
+                    </Button>
+                    {round && (
+                      <span
+                        aria-live="polite"
+                        className="whitespace-nowrap text-sm font-semibold tabular-nums"
+                      >
+                        {reviewed + 1} of {reviewed + round.remaining.length}
+                      </span>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Next case"
+                      disabled={
+                        busy ||
+                        (round
+                          ? round.remaining.length === 1
+                          : selectedRow === items.at(-1) && filters.page >= pages)
+                      }
+                      onClick={() => navigateItem(1)}
+                    >
+                      <ChevronRight size={18} />
+                    </Button>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -772,22 +945,33 @@ function StandardReviewQueue() {
                     </div>
                   </PopoverContent>
                 </Popover>
-                {selected && !mobile && (
+                {roundKeys.length > 0 && (!selectedKey || selectedRow) && (
                   <Button
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => changeParams({ focus: '1' }, false)}
+                    disabled={busy || query.isFetching || search !== debouncedSearch}
+                    className="min-h-10 px-2 sm:px-4"
+                    title="Review one case at a time. Skipped cases stay open."
+                    onClick={() => startRound(roundKeys)}
                   >
-                    <PanelLeftClose size={16} />
-                    Focus
+                    <Play size={14} className="hidden sm:block" />
+                    Review {roundKeys.length}
                   </Button>
                 )}
               </>
             )}
-            <span className="ml-auto hidden shrink-0 text-sm tabular-nums text-muted-foreground md:inline">
-              {filterCount || search ? fmtCount(query.data?.total) : fmtCount(humanTotal)}{' '}
-              {filterCount || search ? 'matches' : 'open'}
-            </span>
+            {round ? (
+              <span className="ml-auto text-sm text-muted-foreground">
+                {!finished && (
+                  <span className="hidden sm:inline">
+                    {round.saved.length} saved · {round.skipped.length} skipped
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="ml-auto hidden shrink-0 text-sm tabular-nums text-muted-foreground md:inline">
+                {filterCount || search ? fmtCount(query.data?.total) : fmtCount(humanTotal)}{' '}
+                {filterCount || search ? 'matches' : 'open'}
+              </span>
+            )}
           </>
         ) : (
           <>
@@ -816,71 +1000,88 @@ function StandardReviewQueue() {
             </Button>
           )}
 
-          <Popover open={toolsOpen} onOpenChange={setToolsOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="More review tools"
-                title="More review tools"
-                disabled={busy}
-              >
-                <MoreHorizontal size={20} />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              aria-label="Review tools"
-              className="w-60 border border-border bg-card p-2"
-            >
-              {tools.map(
-                ([key, label]) =>
-                  key !== view && (
-                    <Button
-                      key={key}
-                      variant="ghost"
-                      className="min-h-10 w-full justify-start"
-                      onClick={() => goToView(key)}
-                    >
-                      {label}
-                    </Button>
-                  ),
-              )}
-              <div className="mt-2 border-t border-border pt-2">
-                {(view === 'review' || view === 'automation') && (
-                  <Button
-                    variant="ghost"
-                    className="min-h-10 w-full justify-start"
-                    disabled={refreshing || busy}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      void (view === 'review' ? query : machine).refetch();
-                    }}
-                  >
-                    {refreshing ? (
-                      <TrackLoader size={16} label="Refreshing review queue" />
-                    ) : (
-                      <RefreshCw size={16} />
-                    )}{' '}
-                    Refresh review queue
-                  </Button>
-                )}
+          {!round && (
+            <Popover open={toolsOpen} onOpenChange={setToolsOpen}>
+              <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="hidden min-h-10 w-full justify-start md:flex"
-                  onClick={() => {
-                    setToolsOpen(false);
-                    setHelp(true);
-                  }}
+                  size="icon"
+                  aria-label="More review tools"
+                  title="More review tools"
+                  disabled={busy}
                 >
-                  <Keyboard size={16} /> Keyboard shortcuts
+                  <MoreHorizontal size={20} />
                 </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                aria-label="Review tools"
+                className="w-60 border border-border bg-card p-2"
+              >
+                {tools.map(
+                  ([key, label]) =>
+                    key !== view && (
+                      <Button
+                        key={key}
+                        variant="ghost"
+                        className="min-h-10 w-full justify-start"
+                        onClick={() => goToView(key)}
+                      >
+                        {label}
+                      </Button>
+                    ),
+                )}
+                <div className="mt-2 border-t border-border pt-2">
+                  {(view === 'review' || view === 'automation') && (
+                    <Button
+                      variant="ghost"
+                      className="min-h-10 w-full justify-start"
+                      disabled={refreshing || busy}
+                      onClick={() => {
+                        setToolsOpen(false);
+                        void (view === 'review' ? query : machine).refetch();
+                      }}
+                    >
+                      {refreshing ? (
+                        <TrackLoader size={16} label="Refreshing review queue" />
+                      ) : (
+                        <RefreshCw size={16} />
+                      )}{' '}
+                      Refresh review queue
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    className="hidden min-h-10 w-full justify-start md:flex"
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setHelp(true);
+                    }}
+                  >
+                    <Keyboard size={16} /> Keyboard shortcuts
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
         </div>
+        {round && !finished && (
+          <div
+            className="absolute inset-x-0 bottom-0 h-0.5 bg-muted"
+            role="progressbar"
+            aria-label="Cases visited"
+            aria-valuenow={reviewed}
+            aria-valuemin={0}
+            aria-valuemax={reviewed + round.remaining.length}
+          >
+            <div
+              className="h-full bg-primary"
+              style={{ width: `${(100 * reviewed) / (reviewed + round.remaining.length)}%` }}
+            />
+          </div>
+        )}
       </header>
-      {view === 'review' && !detailOpen && (
+      {view === 'review' && !detailOpen && !round && (
         <div className="shrink-0 px-4 md:px-6">
           <ReviewSyncNotice />
           <JevReviewStatus
@@ -900,7 +1101,32 @@ function StandardReviewQueue() {
           </>
         </Activity>
       )}
-      {view === 'quality' ? (
+      {finished && round ? (
+        <section
+          className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-6 text-center"
+          aria-live="polite"
+        >
+          <Check size={28} aria-hidden="true" />
+          <h2 className="text-title font-semibold">Round complete</h2>
+          <p className="text-sm tabular-nums">
+            {round.saved.length} saved · {round.skipped.length} skipped
+            {round.closed > 0 && ` · ${round.closed} no longer open`}
+          </p>
+          {round.skipped.length > 0 && (
+            <p className="text-sm text-muted-foreground">Skipped cases stay in the queue.</p>
+          )}
+          <div className="flex flex-wrap justify-center gap-2">
+            {round.skipped.length > 0 && (
+              <Button disabled={busy} onClick={() => startRound(round.skipped)}>
+                Review skipped
+              </Button>
+            )}
+            <Button variant="outline" disabled={busy} onClick={showList}>
+              Back to queue
+            </Button>
+          </div>
+        </section>
+      ) : view === 'quality' ? (
         <QualityQueue />
       ) : view === 'automation' ? (
         <ReviewAutomationPanel
@@ -1171,7 +1397,7 @@ function StandardReviewQueue() {
                 cohort bar scroll away with the evidence and only the action
                 footer (sticky in each panel) stays pinned. md+ keeps the
                 fixed header + scrolling body. */}
-                {(!mobile || selected) && (
+                {(!mobile || selected || round) && (
                   <div
                     ref={detailRef}
                     className={`flex min-h-0 min-w-0 flex-1 flex-col bg-card md:overflow-hidden ${focus ? 'mx-auto max-w-4xl' : 'md:border-l md:border-border'}`}
@@ -1181,7 +1407,7 @@ function StandardReviewQueue() {
                         <ReviewDecisionHeader
                           item={selected}
                           busy={busy}
-                          onBack={mobile ? () => choose() : undefined}
+                          onBack={mobile && !round ? () => choose() : undefined}
                         />
                         <ReviewQualityStatus key={reviewKey(selected)} item={selected} />
                         {closedElsewhere && (
@@ -1206,11 +1432,11 @@ function StandardReviewQueue() {
                             <ProposalGroupDetail
                               key={reviewKey(selected)}
                               item={selected}
-                              busy={mutation.isPending || cohortBulk.isPending}
+                              busy={mutation.isPending || cohortBulk.isPending || undoingOutcome}
                               error={error}
                               onDecision={decide}
                               onSkip={skip}
-                              onBack={() => choose()}
+                              onBack={round ? showList : () => choose()}
                               onEditingChange={setInlineEditing}
                             />
                           ) : selected.queue_type === 'review-case' ? (
@@ -1218,12 +1444,20 @@ function StandardReviewQueue() {
                               key={reviewKey(selected)}
                               item={selected}
                               busy={busy}
-                              decisionPending={mutation.isPending || cohortBulk.isPending}
+                              decisionPending={
+                                mutation.isPending || cohortBulk.isPending || undoingOutcome
+                              }
                               onEditingChange={setInlineEditing}
                               error={error}
                               onDecision={decide}
                               onSkip={skip}
-                              onBack={() => choose()}
+                              onSaved={() => {
+                                setLastActed(null);
+                                setLastOutcome(null);
+                                if (round) advanceRound('saved');
+                                else choose(nextAfter(selected));
+                              }}
+                              onBack={round ? showList : () => choose()}
                             />
                           ) : hasSpecialReview(selected) ? (
                             <ReviewTaskDetail
@@ -1233,9 +1467,9 @@ function StandardReviewQueue() {
                               error={error}
                               onDecision={decide}
                               onSkip={skip}
-                              onBack={() => choose()}
+                              onBack={round ? showList : () => choose()}
                               onEditingChange={setInlineEditing}
-                              decisionPending={mutation.isPending}
+                              decisionPending={mutation.isPending || undoingOutcome}
                             />
                           ) : (
                             <div className="flex min-h-full flex-col md:h-full md:min-h-0">
@@ -1275,7 +1509,7 @@ function StandardReviewQueue() {
                       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
                         <Inbox className="size-7 text-muted-foreground" />
                         <h2 className="font-sans text-title font-bold">
-                          {bookmarked.isError
+                          {bookmarked.isError || bookmarkMismatch
                             ? 'Could not load selected case'
                             : bookmarked.isLoading
                               ? 'Loading review'
@@ -1284,20 +1518,30 @@ function StandardReviewQueue() {
                                 : 'Choose a case to review'}
                         </h2>
                         <p className="max-w-sm text-sm text-muted-foreground">
-                          {bookmarked.isError
+                          {bookmarked.isError || bookmarkMismatch
                             ? 'Retry loading the selected case to continue.'
                             : selectedKey
                               ? 'It may have been decided already, or it may require different permissions.'
                               : 'Why it needs you, the evidence and the decision appear here.'}
                         </p>
-                        {bookmarked.isError && (
+                        {(bookmarked.isError || bookmarkMismatch) && (
                           <Button onClick={() => void bookmarked.refetch()}>
                             Retry loading case
                           </Button>
                         )}
-                        {items[0] && (
-                          <Button onClick={() => choose(items[0])}>Review first case</Button>
-                        )}
+                        {round
+                          ? !bookmarked.isLoading && !bookmarkMismatch && (
+                              <Button
+                                onClick={() =>
+                                  advanceRound(bookmarked.isError ? 'skipped' : 'closed')
+                                }
+                              >
+                                Continue
+                              </Button>
+                            )
+                          : items[0] && (
+                              <Button onClick={() => choose(items[0])}>Review first case</Button>
+                            )}
                       </div>
                     )}
                   </div>

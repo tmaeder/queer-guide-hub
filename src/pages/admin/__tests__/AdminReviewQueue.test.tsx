@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   rows: null as ReviewItem[] | null,
   resolvedGroup: null as ReviewItem | null,
   groupMembers: [] as ReviewItem[],
+  groupDecision: null as { item: ReviewItem; submit: () => void } | null,
   total: 2,
   filters: vi.fn(),
   newsLoaded: false,
@@ -154,23 +155,22 @@ vi.mock('@/components/admin/review-workspace/ProposalGroupDetail', () => ({
     onDecision: (decision: ReviewDecision) => void;
     onEditingChange: (editing: boolean) => void;
     onSkip: () => void;
-  }) => (
-    <>
-      <button onClick={() => onEditingChange(true)}>Remove unsuitable tag</button>
-      <button onClick={onSkip}>Skip grouped question</button>
-      <button
-        onClick={() =>
-          onDecision({
-            item,
-            action: 'approve',
-            payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
-          })
-        }
-      >
-        Save & approve selected tags
-      </button>
-    </>
-  ),
+  }) => {
+    const submit = () =>
+      onDecision({
+        item,
+        action: 'approve',
+        payload: { proposal_group: { fingerprint: 'current', selected: ['tags:one'] } },
+      });
+    state.groupDecision = { item, submit };
+    return (
+      <>
+        <button onClick={() => onEditingChange(true)}>Remove unsuitable tag</button>
+        <button onClick={onSkip}>Skip grouped question</button>
+        <button onClick={submit}>Save & approve selected tags</button>
+      </>
+    );
+  },
 }));
 vi.mock('@/components/admin/review-workspace/ReviewAutomationPanel', () => ({
   ReviewAutomationPanel: () => <p>Automation</p>,
@@ -201,6 +201,7 @@ beforeEach(() => {
   state.rows = null;
   state.resolvedGroup = null;
   state.groupMembers = [];
+  state.groupDecision = null;
   state.total = 2;
   state.newsLoaded = false;
   state.automationPaused = false;
@@ -270,6 +271,67 @@ it('saves grouped selection while navigation is locked for local edits', () => {
     }),
     expect.any(Object),
   );
+});
+
+it('does not show a previously hydrated group for a newly selected unrelated suggestion', () => {
+  const first: ReviewItem = {
+    ...items[0],
+    id: 'one',
+    title: 'Same event',
+    queue_type: 'tags',
+    meta: { review_case: { family: 'record' } },
+  };
+  const second: ReviewItem = {
+    ...first,
+    id: 'two',
+    entity_id: 'other-event',
+  };
+  state.rows = [first, second];
+  state.groupMembers = [first];
+  state.resolvedGroup = {
+    ...first,
+    id: 'old-group',
+    queue_type: 'review-group',
+    meta: { review_group: { kind: 'tags' } },
+  };
+  openQueue('/admin?selected=tags:two');
+  expect(screen.getByRole('heading', { name: 'Could not load selected case' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Save & approve selected tags' })).toBeNull();
+  expect(state.mutate).not.toHaveBeenCalled();
+});
+
+it('rejects a late callback from a saved group after auto-advance to another same-title group', () => {
+  const first: ReviewItem = {
+    ...items[0],
+    id: 'group-one',
+    title: 'Same event',
+    queue_type: 'review-group',
+    meta: { review_group: { kind: 'tags' } },
+  };
+  const second: ReviewItem = {
+    ...first,
+    id: 'group-two',
+    entity_id: 'other-event',
+  };
+  state.rows = [first, second];
+  openQueue();
+  expect(state.groupDecision?.item.id).toBe('group-one');
+  const previous = state.groupDecision!;
+  fireEvent.click(screen.getByRole('button', { name: 'Save & approve selected tags' }));
+  const callbacks = state.mutate.mock.calls[0][1];
+  act(() => {
+    callbacks.onSuccess();
+    callbacks.onSettled();
+  });
+  expect(state.groupDecision?.item.id).toBe('group-two');
+  act(() => previous.submit());
+  expect(state.mutate).toHaveBeenCalledTimes(1);
+  expect(state.toast.warning).toHaveBeenCalledWith(
+    'The selected case changed. Review the current case before deciding.',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Save & approve selected tags' }));
+  expect(state.mutate).toHaveBeenCalledTimes(2);
+  expect(state.mutate.mock.calls[1][0].item.id).toBe('group-two');
 });
 
 const closed = { open: false, changed: false, decided_by: 'automation' };
@@ -538,7 +600,7 @@ it('keeps venue grouping across automation and returns to normal review filters'
 
 it('lets reviewers focus on one case, move forward, and restore the same selection', () => {
   openQueue();
-  fireEvent.click(screen.getByRole('button', { name: 'Focus' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Review 2' }));
   expect(screen.queryByRole('region', { name: 'Review worklist' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Next case' }));
   expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
@@ -562,3 +624,63 @@ it.each(['/admin?family=merge', '/admin?queue=editorial'])(
     expect(screen.getByRole('button', { name: 'Filters' })).toBeVisible();
   },
 );
+
+it('counts only saved decisions and offers skipped cases again', () => {
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Review 2' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save case decision' }));
+  expect(screen.getByText('1 of 2')).toBeVisible();
+  act(() => {
+    const callbacks = state.mutate.mock.calls[0][1];
+    callbacks.onSuccess(null);
+    callbacks.onSettled();
+  });
+  expect(screen.getByText('2 of 2')).toBeVisible();
+  fireEvent.keyDown(document.body, { key: 's' });
+  expect(screen.getByText('Round complete')).toBeVisible();
+  expect(screen.getByText('1 saved · 1 skipped')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Review skipped' }));
+  expect(screen.getByText('1 of 1')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Tenerife' })).toBeVisible();
+  expect(state.mutate).toHaveBeenCalledTimes(1);
+});
+it('limits mobile rounds to ten and lets reviewers go back without deciding', () => {
+  state.mobile = true;
+  state.rows = Array.from({ length: 12 }, (_, i) => ({
+    ...items[0],
+    id: 'row-' + i,
+    title: 'Row ' + i,
+  }));
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Review 10' }));
+  fireEvent.keyDown(document.body, { key: 's' });
+  expect(screen.getByText('2 of 10')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous case' }));
+  expect(screen.getByText('1 of 10')).toBeVisible();
+  expect(state.mutate).not.toHaveBeenCalled();
+});
+
+it('keeps the same case after a failed save and restores it after undo', () => {
+  state.rows = [{ ...items[0], can_reopen: true }, items[1]];
+  openQueue();
+  fireEvent.click(screen.getByRole('button', { name: 'Review 2' }));
+  const save = screen.getByRole('button', { name: 'Save case decision' });
+  fireEvent.click(save);
+  act(() => {
+    const callbacks = state.mutate.mock.calls[0][1];
+    callbacks.onError(new Error('Offline'));
+    callbacks.onSettled();
+  });
+  expect(screen.getByText('1 of 2')).toBeVisible();
+  fireEvent.click(save);
+  act(() => {
+    const callbacks = state.mutate.mock.calls[1][1];
+    callbacks.onSuccess(null);
+    callbacks.onSettled();
+  });
+  expect(screen.getByText('2 of 2')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  act(() => state.mutate.mock.calls[2][1].onSuccess());
+  expect(screen.getByText('1 of 2')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Chang Moi' })).toBeVisible();
+});

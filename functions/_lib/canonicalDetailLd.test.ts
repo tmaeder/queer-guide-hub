@@ -49,6 +49,39 @@ async function edgeBlock(path: string, type: string, tables: Record<string, Row[
   return blocks[0];
 }
 
+describe('AgendaQ indexed schedule crawler output', () => {
+  it('keeps the schedule indexable but never advertises a 2022–2027 continuous Event', async () => {
+    const row = {
+      id: 'le-belgica',
+      title: 'Ouvert 18h-1h (3h jeudi/vendredi/samedi)',
+      slug: 'le-belgica',
+      start_date: '2022-11-02T17:00:00Z',
+      end_date: '2027-07-01T01:00:00Z',
+      timezone: 'Europe/Brussels',
+      schedule_source: 'agendaq-raw',
+      schedule_kind: 'recurrence',
+      seo_indexable: true,
+      safety_gated: false,
+    };
+    const detail = await edgeDetail('/events/le-belgica', { events: [row] });
+    expect(detail?.indexable).toBe(true);
+    expect(detail?.body).toContain('Multiple scheduled dates');
+    expect(detail?.body).not.toContain('<time datetime=');
+    expect(detail?.meta.description).not.toContain('2022-11-02');
+    expect(detail?.jsonLd).toBe('');
+    // Other source types remain ordinary event pages.
+    const other = await edgeDetail('/events/le-belgica', {
+      events: [{ ...row, schedule_source: 'organizer', schedule_kind: 'single' }],
+    });
+    expect(other?.body).toContain('<time datetime="2022-11-02T17:00:00Z">');
+    expect(jsonLdBodies(other?.jsonLd ?? '').map((b) => JSON.parse(b))[0]).toMatchObject({
+      '@type': 'Event',
+      startDate: row.start_date,
+      endDate: row.end_date,
+    });
+  });
+});
+
 describe('event crawler calendar labels', () => {
   it.each([
     {
