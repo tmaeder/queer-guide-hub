@@ -1204,7 +1204,8 @@ main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
   --knowledge-inverse: white;
   color: var(--color-foreground);
 
-  & .text-background {
+  & .text-background,
+  & .hover\:text-background:hover {
     color: var(--knowledge-inverse);
   }
 
