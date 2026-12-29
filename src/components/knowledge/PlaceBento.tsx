@@ -110,9 +110,7 @@ export function PlaceBento({
         'relative flex min-w-0 flex-col overflow-hidden rounded-panel bg-card',
         kind === 'village' &&
           index === 0 &&
-          'col-span-2 bg-track-pink text-track-ring xl:has-[img]:row-span-3 xl:has-[[data-slot=skeleton]]:row-span-3',
-        kind === 'village' && index === 1 && 'bg-track-ring text-white',
-        kind === 'village' && index === 2 && 'bg-track-blue text-track-ring',
+          'col-span-2 xl:has-[img]:row-span-3 xl:has-[[data-slot=skeleton]]:row-span-3',
         kind === 'village' && index === 5 && 'col-span-2',
       )}
     >
@@ -128,11 +126,8 @@ export function PlaceBento({
         <h4
           className={cn(
             'm-0 min-w-0 break-words leading-tight',
-            kind === 'village' && lead
-              ? 'font-display text-headline'
-              : kind === 'village'
-                ? 'font-sans text-title font-bold md:font-display md:text-headline md:font-normal'
-                : 'font-sans text-title font-bold',
+            'font-sans text-title font-bold tracking-tight',
+            kind === 'village' && 'md:text-headline',
             lead && 'md:text-display',
           )}
         >

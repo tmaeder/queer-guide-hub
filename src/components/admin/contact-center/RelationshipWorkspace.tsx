@@ -8,10 +8,12 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminCardSkeleton } from '@/components/admin/primitives/AdminLoading';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const stages = {
@@ -170,6 +172,8 @@ export default function RelationshipWorkspace() {
         if (value) next.set(name, value);
         else next.delete(name);
         if (resetPage) next.delete('page');
+        if (name === 'stage' && value === 'closed') next.set('scope', 'all');
+        if (name === 'scope' && value !== 'all' && stage === 'closed') next.delete('stage');
         return next;
       },
       { replace: name === 'q' },
@@ -236,11 +240,21 @@ export default function RelationshipWorkspace() {
       return next;
     });
   const total = list.data?.total ?? 0;
+  const focused = !!selectedId || isCreating;
+  const today = new Date().toISOString().slice(0, 10);
+  const reset = () => {
+    const next = new URLSearchParams(params);
+    for (const key of ['q', 'stage', 'page', 'scope']) next.delete(key);
+    next.set('scope', 'all');
+    setParams(next);
+  };
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <AdminArchetypeHeader
         title="Relationships"
+        routeLine={null}
+        className="gap-2 py-0"
         actions={
           <>
             {ticket && (
@@ -292,53 +306,70 @@ export default function RelationshipWorkspace() {
               : 'Choose a relationship, then link this ticket.'}
           </p>
         ))}
-      {list.data && (
-        <div
-          className="grid grid-cols-2 gap-2 md:grid-cols-4"
-          role="group"
-          aria-label="Relationship views"
+      <div
+        className={cn('flex flex-wrap gap-1', focused && 'hidden xl:flex')}
+        role="group"
+        aria-label="Relationship views"
+      >
+        {[
+          ['open', 'Open'],
+          ['mine', 'Assigned to me'],
+          ['due', 'Follow-up due'],
+          ['all', 'All relationships'],
+        ].map(([scope, label]) => (
+          <button
+            key={scope}
+            type="button"
+            aria-pressed={view === scope}
+            className="inline-flex min-h-9 items-center gap-2 rounded-element px-4 text-13 font-medium text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background"
+            onClick={() => setParam('scope', scope, true)}
+          >
+            <span>{label}</span>
+            <strong className="tabular-nums opacity-75">{list.data?.counts[scope] ?? '—'}</strong>
+          </button>
+        ))}
+      </div>
+      <div
+        className={cn(
+          'grid min-w-0 gap-4',
+          focused && 'xl:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]',
+        )}
+      >
+        <section
+          className={cn(
+            panelClass,
+            'min-w-0 self-start',
+            focused && 'hidden xl:block xl:sticky xl:top-4',
+          )}
+          aria-label="Relationship pipeline"
         >
-          {[
-            ['open', 'Open'],
-            ['mine', 'Assigned to me'],
-            ['due', 'Follow-up due'],
-            ['all', 'All relationships'],
-          ].map(([scope, label]) => (
-            <button
-              key={scope}
-              type="button"
-              aria-pressed={view === scope}
-              className="flex min-h-16 items-center justify-between gap-2 rounded-element border border-border-hairline bg-background px-4 text-left text-13 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground aria-pressed:bg-muted"
-              onClick={() => setParam('scope', scope, true)}
-            >
-              <span>{label}</span>
-              <strong className="text-xl tabular-nums">{list.data?.counts[scope] ?? 0}</strong>
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="grid gap-4 xl:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]">
-        <section className={panelClass} aria-label="Relationship pipeline">
-          <Input
-            aria-label="Search relationships"
-            placeholder="Search relationships or contacts…"
-            value={search}
-            onChange={(event) => setParam('q', event.target.value || null, true)}
-          />
-          <div>
-            <select
-              aria-label="Stage filter"
-              className={selectClass}
-              value={stage}
-              onChange={(event) => setParam('stage', event.target.value, true)}
-            >
-              <option value="all">All stages</option>
-              {Object.entries(stages).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
+          <div className={cn('grid gap-2', !focused && 'sm:grid-cols-[1fr_12rem_auto]')}>
+            <Input
+              aria-label="Search relationships"
+              placeholder="Search relationships or contacts…"
+              value={search}
+              onChange={(event) => setParam('q', event.target.value || null, true)}
+            />
+            <div>
+              <select
+                aria-label="Stage filter"
+                className={selectClass}
+                value={stage}
+                onChange={(event) => setParam('stage', event.target.value, true)}
+              >
+                <option value="all">All stages</option>
+                {Object.entries(stages).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {(search || stage !== 'all' || page > 0) && (
+              <Button variant="ghost" size="sm" onClick={reset}>
+                Show all relationships
+              </Button>
+            )}
           </div>
           {list.isPending && <p role="status">Loading relationships…</p>}
           {list.isError && (
@@ -357,85 +388,158 @@ export default function RelationshipWorkspace() {
               <p className="text-13 text-muted-foreground">
                 {total} {total === 1 ? 'relationship' : 'relationships'}
               </p>
-              <ul className="divide-y divide-border-hairline">
+              {!focused && (
+                <div
+                  aria-hidden
+                  className="hidden grid-cols-[2fr_1fr_1fr_1fr] gap-2 px-4 text-xs font-medium text-muted-foreground md:grid"
+                >
+                  <span>Relationship / next step</span>
+                  <span>Stage</span>
+                  <span>Owner</span>
+                  <span>Follow-up</span>
+                </div>
+              )}
+              <ul
+                key={page}
+                className={cn(
+                  'divide-y divide-border-hairline',
+                  focused && 'max-h-[55dvh] overflow-y-auto',
+                )}
+              >
                 {list.data?.rows.map((row) => (
                   <li key={row.id}>
                     <button
                       type="button"
                       aria-current={!isCreating && selectedId === row.id ? 'true' : undefined}
-                      className="grid w-full gap-1 rounded-element px-2 py-4 text-left hover:bg-muted aria-[current=true]:bg-muted"
+                      className={cn(
+                        'grid w-full grid-cols-1 items-center gap-2 rounded-element border-l-2 border-transparent px-4 py-2 text-left text-13 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=true]:border-foreground aria-[current=true]:bg-muted',
+                        !focused && 'md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-2',
+                      )}
                       onClick={() => select(row.id)}
                     >
-                      <span className="break-words font-medium">{row.name}</span>
-                      <span className="flex flex-wrap items-center gap-2 text-13 text-muted-foreground">
-                        <Badge variant="secondary">{stages[row.stage]}</Badge>
-                        {row.owner_id && (staffNames.get(row.owner_id) ?? 'Assigned')}
-                        {row.follow_up_on && <span>Follow-up {row.follow_up_on}</span>}
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{row.name}</span>
+                        {row.next_step && (
+                          <span className="mt-1 block truncate text-muted-foreground">
+                            {row.next_step}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          'flex flex-wrap items-center gap-2 text-muted-foreground',
+                          !focused && 'md:contents',
+                        )}
+                      >
+                        <Badge variant="secondary" className="justify-self-start">
+                          {stages[row.stage]}
+                        </Badge>
+                        <span className="truncate">
+                          {row.owner_id
+                            ? (staffNames.get(row.owner_id) ?? 'Assigned')
+                            : 'Unassigned'}
+                        </span>
+                        <span
+                          className={cn(
+                            'tabular-nums',
+                            row.stage !== 'closed' &&
+                              row.follow_up_on &&
+                              row.follow_up_on <= today &&
+                              'font-semibold text-destructive',
+                          )}
+                        >
+                          {row.follow_up_on ? (
+                            <>
+                              <span className={focused ? '' : 'md:sr-only'}>Follow-up </span>
+                              {row.follow_up_on === today ? 'Today' : row.follow_up_on}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </span>
                       </span>
                     </button>
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page === 0}
-                  onClick={() => setParam('page', String(page - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={(page + 1) * 25 >= total}
-                  onClick={() => setParam('page', String(page + 1))}
-                >
-                  Next
-                </Button>
-              </div>
             </>
           )}
-        </section>
-        <div className="min-w-0 space-y-4">
-          {isCreating ? (
-            <RelationshipForm
-              key="new"
-              org={orgRecord}
-              member={memberRecord}
-              ticket={ticket}
-              onCancel={() => select(null)}
-              onSaved={(id) => select(id)}
-            />
-          ) : selectedId ? (
-            detail.isPending ? (
-              <p role="status">Loading relationship…</p>
-            ) : detail.isError ? (
-              <Button variant="outline" onClick={() => void detail.refetch()}>
-                Retry loading relationship
+          {(total > 25 || page > 0) && (
+            <div className="flex items-center justify-between">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => setParam('page', String(page - 1))}
+              >
+                Previous
               </Button>
-            ) : detail.data ? (
-              <RelationshipDetail
-                key={selectedId}
-                data={detail.data}
-                ticket={ticket}
-                linkedId={linked.data?.id}
-                canLink={linked.isSuccess && !linked.data}
-                staff={staffNames}
-                ticketPage={ticketPage}
-                activityPage={activityPage}
-                onTicketPage={(value) => setParam('ticketPage', String(value))}
-                onActivityPage={(value) => setParam('activityPage', String(value))}
-              />
-            ) : (
-              <p role="status" className="text-13">
-                Relationship unavailable.
-              </p>
-            )
-          ) : (
-            <p className="text-13 text-muted-foreground">Select or create a relationship.</p>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={(page + 1) * 25 >= total}
+                onClick={() => setParam('page', String(page + 1))}
+              >
+                Next
+              </Button>
+            </div>
           )}
-        </div>
+        </section>
+        {focused && (
+          <div className="min-w-0 space-y-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (
+                  !isCreating &&
+                  (linked.data?.id || orgRecord?.relationship_id || memberRecord?.relationship_id)
+                ) {
+                  setParams({ view: 'crm' });
+                  return;
+                }
+                select(null);
+              }}
+            >
+              Back to pipeline
+            </Button>
+            {isCreating ? (
+              <RelationshipForm
+                key="new"
+                org={orgRecord}
+                member={memberRecord}
+                ticket={ticket}
+                onCancel={() => select(null)}
+                onSaved={(id) => select(id)}
+              />
+            ) : selectedId ? (
+              detail.isPending ? (
+                <p role="status">Loading relationship…</p>
+              ) : detail.isError ? (
+                <Button variant="outline" onClick={() => void detail.refetch()}>
+                  Retry loading relationship
+                </Button>
+              ) : detail.data ? (
+                <RelationshipDetail
+                  key={selectedId}
+                  data={detail.data}
+                  ticket={ticket}
+                  linkedId={linked.data?.id}
+                  canLink={linked.isSuccess && !linked.data}
+                  staff={staffNames}
+                  ticketPage={ticketPage}
+                  activityPage={activityPage}
+                  onTicketPage={(value) => setParam('ticketPage', String(value))}
+                  onActivityPage={(value) => setParam('activityPage', String(value))}
+                />
+              ) : (
+                <p role="status" className="text-13">
+                  Relationship unavailable.
+                </p>
+              )
+            ) : null}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1031,6 +1135,8 @@ type DirectoryRow = {
   relationship_id: string | null;
   stage: Stage | null;
   roles?: string[];
+  slug?: string;
+  claim_status?: string;
   email?: string;
   has_profile?: boolean;
 };
@@ -1052,133 +1158,220 @@ export function CrmDirectory({ kind }: { kind: 'businesses' | 'members' }) {
         p_page: page,
       }),
   });
-  const selectPage = (value: number) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set('page', String(value));
-      return next;
-    });
+  const [creating, setCreating] = useState<DirectoryRow | null>(null);
   const total = directory.data?.total ?? 0;
+  const pages = Math.ceil(total / 25);
+  const updateSearch = (value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    next.delete('page');
+    setParams(next, { replace: true });
+  };
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('page', String(value));
+    else next.delete('page');
+    setParams(next);
+  };
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <AdminArchetypeHeader
         title={title}
+        routeLine={null}
+        className="gap-2 py-0"
         actions={
-          business ? (
-            <Button asChild variant="outline">
-              <Link to="/admin/content/organizations">Manage guide organisations</Link>
-            </Button>
-          ) : (
-            <Button asChild variant="outline">
-              <Link to="/admin/postfach?view=crm&section=members&accounts=1">
-                Account administration
-              </Link>
-            </Button>
-          )
+          <Button asChild variant="outline" size="sm">
+            <Link
+              to={
+                business
+                  ? '/admin/content/organizations'
+                  : '/admin/postfach?view=crm&section=members&accounts=1'
+              }
+            >
+              {business ? 'Manage organisations' : 'Account administration'}
+            </Link>
+          </Button>
         }
       />
-      <Input
-        className="max-w-md"
-        aria-label={`Search ${kind}`}
-        placeholder={business ? 'Search by organisation name…' : 'Search by name or account email…'}
-        value={search}
-        onChange={(event) => {
-          const value = event.target.value;
-          setParams(
-            (current) => {
-              const next = new URLSearchParams(current);
-              if (value) next.set('q', value);
-              else next.delete('q');
-              next.delete('page');
-              return next;
-            },
-            { replace: true },
-          );
-        }}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          className="w-full sm:max-w-md"
+          aria-label={`Search ${kind}`}
+          maxLength={160}
+          placeholder={
+            business ? 'Search by organisation name or slug…' : 'Search by name, username or email…'
+          }
+          value={search}
+          onChange={(event) => updateSearch(event.target.value)}
+        />
+        {search && (
+          <Button size="sm" variant="ghost" onClick={() => updateSearch('')}>
+            Clear search
+          </Button>
+        )}
+        <span role="status" className="text-13 tabular-nums text-muted-foreground sm:ml-auto">
+          {directory.isFetching || search.trim() !== debounced
+            ? 'Searching…'
+            : directory.isSuccess && `${total.toLocaleString()} ${kind}`}
+        </span>
+      </div>
       {directory.isPending && <AdminCardSkeleton />}
       {directory.isError && (
-        <Button variant="outline" onClick={() => void directory.refetch()}>
-          Retry loading {kind}
-        </Button>
+        <div role="alert" className="space-y-2">
+          <p>Could not load {kind}.</p>
+          <Button variant="outline" onClick={() => void directory.refetch()}>
+            Retry loading {kind}
+          </Button>
+        </div>
       )}
-      {directory.isSuccess && total === 0 && <AdminEmpty noun={kind} filtered={!!debounced} />}
-      {directory.isSuccess && total > 0 && (
+      {directory.isSuccess &&
+        !directory.data?.rows.length &&
+        (page > 0 ? (
+          <Button variant="outline" onClick={() => selectPage(0)}>
+            Return to first page
+          </Button>
+        ) : (
+          <AdminEmpty noun={kind} filtered={!!debounced} />
+        ))}
+      {directory.data?.rows.length ? (
         <>
-          <p className="text-13 text-muted-foreground">
-            {total} {business ? 'guide organisations' : 'guide accounts'}
-          </p>
-          <ul className="divide-y divide-border-hairline rounded-element border border-border-hairline px-4">
-            {directory.data?.rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div className="min-w-0 break-words">
-                  {business ? (
-                    <Link
-                      className="font-medium underline"
-                      to={`/admin/content/organizations?edit=${row.id}`}
-                    >
-                      {row.name}
-                    </Link>
-                  ) : (
-                    <span className="font-medium">{row.name}</span>
-                  )}
-                  <p className="text-13 text-muted-foreground">
-                    {business ? row.roles?.join(' · ') : row.email}
-                    {!business && !row.has_profile && ' · No profile'}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {business ? (
-                    <Button asChild variant="ghost" size="sm">
+          <ul aria-label={title} className="divide-y divide-border-hairline">
+            {directory.data.rows.map((row) => {
+              const account = new URLSearchParams(params);
+              account.set('member', row.id);
+              const name = row.name.trim() || row.email || row.slug || 'Unnamed';
+              const record = business
+                ? `/admin/content/organizations?edit=${row.id}`
+                : `?${account}`;
+              const description = business
+                ? row.roles?.map((role) => role.replaceAll('_', ' ')).join(' · ') || row.slug
+                : row.email;
+              return (
+                <li
+                  key={row.id}
+                  className="grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[minmax(0,1fr)_auto]"
+                >
+                  <div className="min-w-0">
+                    {business || row.has_profile ? (
                       <Link
-                        to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${row.id}`}
+                        className="inline-block max-w-full break-words text-sm font-semibold hover:underline"
+                        to={record}
                       >
-                        Claims
+                        {name}
                       </Link>
-                    </Button>
-                  ) : (
-                    row.has_profile && (
+                    ) : (
+                      <span className="break-words text-sm font-semibold">{name}</span>
+                    )}
+                    <p className="break-words text-13 text-muted-foreground">
+                      {description}
+                      {!business && !row.has_profile && ' · No profile'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {business ? (
                       <Button asChild variant="ghost" size="sm">
-                        <Link to={`/admin/postfach?view=crm&section=members&member=${row.id}`}>
-                          Manage account
+                        <Link
+                          to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${row.id}`}
+                        >
+                          Claims
+                          {row.claim_status &&
+                            row.claim_status !== 'unclaimed' &&
+                            ` · ${row.claim_status}`}
                         </Link>
                       </Button>
-                    )
-                  )}
-                  <Button asChild variant="outline" size="sm">
-                    <Link
-                      to={
-                        row.relationship_id
-                          ? relationshipPath(row.relationship_id)
-                          : `/admin/postfach?view=crm&${business ? 'org' : 'member'}=${row.id}`
-                      }
-                    >
-                      {row.stage ? stages[row.stage] : 'Start relationship'}
-                    </Link>
-                  </Button>
-                </div>
-              </li>
-            ))}
+                    ) : (
+                      row.has_profile && (
+                        <Button asChild variant="ghost" size="sm">
+                          <Link to={record}>Manage account</Link>
+                        </Button>
+                      )
+                    )}
+                    {row.relationship_id ? (
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={relationshipPath(row.relationship_id)}>
+                          Open relationship{row.stage && ` · ${stages[row.stage]}`}
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" onClick={() => setCreating(row)}>
+                        Start relationship
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => selectPage(page - 1)}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={(page + 1) * 25 >= total}
-              onClick={() => selectPage(page + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          {pages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => selectPage(page - 1)}
+              >
+                Previous
+              </Button>
+              <form
+                className="flex items-center gap-1 text-13"
+                key={page}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  selectPage(Number(new FormData(event.currentTarget).get('page')) - 1);
+                }}
+              >
+                <Input
+                  className="w-20"
+                  type="number"
+                  required
+                  min={1}
+                  max={pages}
+                  defaultValue={page + 1}
+                  aria-label="Page number"
+                  name="page"
+                />
+                of {pages}
+                <Button variant="ghost" size="sm" type="submit">
+                  Go
+                </Button>
+              </form>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page + 1 >= pages}
+                onClick={() => selectPage(page + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </>
+      ) : null}
+      {creating && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setCreating(null);
+          }}
+        >
+          <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto p-4">
+            <DialogTitle className="break-words pr-8">{creating.name}</DialogTitle>
+            <DialogDescription>
+              {business ? 'Guide organisation' : creating.email || 'Guide member'}
+            </DialogDescription>
+            <RelationshipForm
+              org={business ? { ...creating, slug: creating.slug ?? '' } : undefined}
+              member={business ? undefined : creating}
+              onCancel={() => setCreating(null)}
+              onSaved={(id) => {
+                setCreating(null);
+                setParams({ view: 'crm', relationship: id });
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
