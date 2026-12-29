@@ -55,31 +55,47 @@ export const SEX_RELATIONSHIP_PHOTOGRAPHS = {
   },
 } as const;
 
-export const SEX_RELATIONSHIP_ARTICLE_PHOTOS = {
-  libido: 'at-home',
-  'body-image': 'quiet-connection',
-  missionary: 'soft-light',
-  'doggy-style': 'soft-light',
-  side: 'soft-light',
-  communication: 'shared-moment',
-  'sexual-boundaries': 'coffee-hands',
-  monogamy: 'sunlit-walk',
-  polyamory: 'at-home',
-  'open-relationship': 'shared-moment',
-  'sex-toy': 'pleasure-objects',
-  vibrator: 'pleasure-objects',
-  dildo: 'pleasure-objects',
-  'strap-on': 'pleasure-objects',
-  kink: 'metal-cuffs',
-  bdsm: 'metal-cuffs',
-  bondage: 'metal-cuffs',
-  aftercare: 'coffee-hands',
-  consent: 'coffee-hands',
-  negotiation: 'coffee-hands',
-} as const satisfies Record<string, keyof typeof SEX_RELATIONSHIP_PHOTOGRAPHS>;
-
-export function sexRelationshipArticlePhoto(slug: string) {
-  return Object.prototype.hasOwnProperty.call(SEX_RELATIONSHIP_ARTICLE_PHOTOS, slug)
-    ? SEX_RELATIONSHIP_ARTICLE_PHOTOS[slug as keyof typeof SEX_RELATIONSHIP_ARTICLE_PHOTOS]
-    : undefined;
-}
+export const SEX_RELATIONSHIP_SECTIONS = [
+  {
+    id: 'well-being',
+    links: ['libido', 'sexual-response-cycle', 'body-image'],
+    category: 'sexual-health',
+    photo: 'at-home' as const,
+  },
+  {
+    id: 'positions',
+    links: ['missionary', 'doggy-style', 'side'],
+    category: 'sex-positions',
+    photo: 'soft-light' as const,
+  },
+  {
+    id: 'advice',
+    links: ['communication', 'sexual-boundaries', 'masturbation'],
+    category: 'practices-play',
+    photo: 'shared-moment' as const,
+  },
+  {
+    id: 'relationships',
+    links: ['monogamy', 'polyamory', 'open-relationship'],
+    category: 'relationship-structures',
+    photo: 'sunlit-walk' as const,
+  },
+  {
+    id: 'toys',
+    links: ['sex-toy', 'vibrator', 'dildo', 'strap-on'],
+    category: 'gear-aesthetics',
+    photo: 'pleasure-objects' as const,
+  },
+  {
+    id: 'kink-bdsm',
+    links: ['kink', 'bdsm', 'bondage', 'aftercare'],
+    category: 'bdsm-power-exchange',
+    photo: 'metal-cuffs' as const,
+  },
+  {
+    id: 'consent-safer-sex',
+    links: ['consent', 'negotiation', 'sti-guide'],
+    category: 'safer-sex',
+    photo: 'coffee-hands' as const,
+  },
+];

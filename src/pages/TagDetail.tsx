@@ -1,8 +1,7 @@
 import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeCover, COVER_CONTENT } from '@/components/knowledge/KnowledgeSectionIntro';
-import { KNOWLEDGE_CATEGORY_PHOTOS } from '@/config/knowledgeCategoryPhotos';
-import { KNOWLEDGE_PHOTOS_BY_SECTION } from '@/config/knowledgeEditorial';
-import { showsCategoryPhotoOnTerm } from '@/config/knowledgeCategoryPhotos';
+import { SEX_RELATIONSHIP_SECTIONS } from '@/lib/sexRelationshipPhotos';
+import { ARTICLE_PHOTOS } from '@/config/knowledgeArticlePhotos';
 import { knowledgeSectionForTag } from '@/config/knowledgeSections';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { useReferenceTaxonomy } from '@/hooks/useReferenceTaxonomy';
@@ -117,8 +116,6 @@ import { TagFlagBand } from '@/components/tags/TagFlagBand';
 import { TagFigure } from '@/components/tags/TagFigure';
 import { KnowledgeTopicMedia } from '@/components/knowledge/KnowledgeTopicMedia';
 import { knowledgeTopicMediaForSlug } from '@/config/knowledgeTopicMedia';
-import { SexRelationshipsPhoto } from '@/components/knowledge/SexRelationshipsPhoto';
-import { sexRelationshipArticlePhoto } from '@/lib/sexRelationshipPhotos';
 import { shouldShowTagFigure } from '@/lib/tags/tagFigureVisibility';
 import { TagFlagRailCard } from '@/components/tags/TagFlagRailCard';
 import { TagHankyCodeBand } from '@/components/tags/TagHankyCodeBand';
@@ -429,9 +426,6 @@ export default function TagDetail() {
     return names.some((n) => safeMode.isAdultCategory(n));
   }, [tag, safeMode]);
 
-  // A term's own published photo wins over the shared topic photo and the
-  // section article photo: it was chosen for this term, they for a family of
-  // terms. Without this the static media hid the term's own image entirely.
   const ownPhotoVisible =
     Boolean(tag) &&
     shouldShowTagFigure({
@@ -441,21 +435,11 @@ export default function TagDetail() {
       safeMode: safeMode.enabled,
       hasFigure: figures.length > 0,
     });
-  const articlePhoto = ownPhotoVisible ? null : sexRelationshipArticlePhoto(tag?.slug ?? '');
   const topicMedia = ownPhotoVisible ? undefined : knowledgeTopicMediaForSlug(tag?.slug ?? '');
+  const articlePhoto =
+    tag && Object.hasOwn(ARTICLE_PHOTOS, tag.slug) ? ARTICLE_PHOTOS[tag.slug] : undefined;
   const knowledgeSection = tag ? knowledgeSectionForTag(tag) : undefined;
-  const primaryCategory =
-    tag?.categories?.find((category) => category.is_primary) ?? tag?.categories?.[0];
-  // A category photo illustrates the category, not the term. On sex, kink,
-  // health and drug terms it reads as a claim about the term (green leaves on
-  // PrEP, a glass of water on ketamine), so those pages show no photo unless
-  // the term has its own.
-  const categoryPhoto =
-    !ownPhotoVisible && showsCategoryPhotoOnTerm(primaryCategory?.slug, isAdult)
-      ? (primaryCategory?.slug && KNOWLEDGE_CATEGORY_PHOTOS[primaryCategory.slug]) ||
-        KNOWLEDGE_PHOTOS_BY_SECTION[knowledgeSection?.id ?? 'culture']
-      : null;
-  const hasArticleMedia = Boolean(ownPhotoVisible || topicMedia || articlePhoto || categoryPhoto);
+  const hasArticleMedia = Boolean(ownPhotoVisible || topicMedia || articlePhoto);
 
   /** The stations are the page's BANDS, with the wiki's own `<h2>`s as
    *  sub-stations under "About". A prose-only table of contents renders nothing
@@ -1054,7 +1038,7 @@ export default function TagDetail() {
       <div className="knowledge-topic-resources">
         <KnowledgeReadingLinks
           links={[
-            ...(articlePhoto
+            ...(SEX_RELATIONSHIP_SECTIONS.some((section) => section.links.includes(tag.slug))
               ? [
                   {
                     href: '/tags/sex-relationships',
@@ -1163,29 +1147,16 @@ export default function TagDetail() {
                       {intro}
                     </TagFigure>
                   );
-                if (topicMedia || articlePhoto)
-                  return (
-                    <div id="photo" className={SECTION_SCROLL_MARGIN}>
-                      {topicMedia ? (
-                        <KnowledgeTopicMedia media={topicMedia} priority>
-                          {intro}
-                        </KnowledgeTopicMedia>
-                      ) : (
-                        articlePhoto && (
-                          <SexRelationshipsPhoto
-                            photo={articlePhoto}
-                            alt={t(`sexRelationships.photos.${articlePhoto}`)}
-                            priority
-                            sizes="100vw"
-                          >
-                            {intro}
-                          </SexRelationshipsPhoto>
-                        )
-                      )}
-                    </div>
-                  );
                 return (
-                  categoryPhoto && <KnowledgeCover cover={categoryPhoto}>{intro}</KnowledgeCover>
+                  <div id="photo" className={SECTION_SCROLL_MARGIN}>
+                    {topicMedia ? (
+                      <KnowledgeTopicMedia media={topicMedia} priority>
+                        {intro}
+                      </KnowledgeTopicMedia>
+                    ) : (
+                      articlePhoto && <KnowledgeCover cover={articlePhoto}>{intro}</KnowledgeCover>
+                    )}
+                  </div>
                 );
               }
             : undefined
