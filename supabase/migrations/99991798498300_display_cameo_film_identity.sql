@@ -52,9 +52,9 @@ revoke all on function api_private.display_cameo_film_hold_logged(uuid,jsonb,jso
 grant execute on function api_private.display_cameo_film_hold_logged(uuid,jsonb,jsonb) to service_role;
 
 do $patch$
-declare d text;a text;b text;
+declare d text;d_code text;a text;b text;masked text;anchor_pos integer;
 begin
- d:=pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure);
+ select pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure),regexp_replace(pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$  v_norm := coalesce(v_stage.normalized_data, '{}'::jsonb);$a$;
  b:=$b$  IF api_private.display_cameo_film_identity_held(v_stage.source_name,v_stage.raw_data,v_stage.normalized_data) THEN
     IF v_stage.reviewed_by IS NULL AND (v_stage.review_status IS DISTINCT FROM 'pending_review' OR v_stage.disposition IS DISTINCT FROM 'pending') THEN
@@ -69,23 +69,31 @@ begin
     event_id:=NULL;action:='deferred';RETURN NEXT;RETURN;
   END IF;
   v_norm := coalesce(v_stage.normalized_data, '{}'::jsonb);$b$;
- if position(b in d)=0 then
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Cameo commit anchor changed';end if;
-  execute replace(d,a,b);
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+  if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Cameo commit anchor changed';end if;
+  select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+   into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+  anchor_pos:=strpos(masked,a);
+  if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Cameo anchor cannot be mapped to original definition';end if;
+  execute overlay(d placing b from anchor_pos for length(a));
  end if;
  -- A machine hold becomes pending_review. Preserve deliberate historical
  -- approval, but do not repeatedly claim the same immutable blocked snapshot.
- d:=pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure);
+ select pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure),regexp_replace(pg_get_functiondef('public.commit_event_staging_batch(integer)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$      AND NOT api_private.bearadise_programme_membership_held(source_name,raw_data,normalized_data)$a$;
  b:=a||$b$
       AND NOT (source_name='display-magazin' AND reviewed_by IS NOT NULL
        AND api_private.display_cameo_film_identity_held(source_name,raw_data,normalized_data)
        AND api_private.display_cameo_film_hold_logged(id,raw_data,normalized_data))$b$;
- if position(b in d)=0 then
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Cameo batch anchor changed';end if;
-  execute replace(d,a,b);
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+  if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Cameo batch anchor changed';end if;
+  select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+   into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+  anchor_pos:=strpos(masked,a);
+  if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Cameo anchor cannot be mapped to original definition';end if;
+  execute overlay(d placing b from anchor_pos for length(a));
  end if;
- d:=pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure);
+ select pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.jev_context(uuid,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$ if api_private.bearadise_programme_membership_held(s->>'source_name',s->'raw_data',s->'normalized_data') then$a$;
  b:=$b$ if api_private.display_cameo_film_identity_held(s->>'source_name',s->'raw_data',s->'normalized_data') then
   return jsonb_build_object('item',jsonb_build_object('queue_type',q),'record',null,'proposal',null,'related','{}'::jsonb,
@@ -93,24 +101,36 @@ begin
    'blocker','display_cameo_film_identity_requires_review');
  end if;
  $b$||a;
- if position(b in d)=0 then
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Cameo JEV anchor changed';end if;
-  execute replace(d,a,b);
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+  if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Cameo JEV anchor changed';end if;
+  select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+   into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+  anchor_pos:=strpos(masked,a);
+  if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Cameo anchor cannot be mapped to original definition';end if;
+  execute overlay(d placing b from anchor_pos for length(a));
  end if;
- d:=pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure);
+ select pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.run_review_autonomy(integer,boolean)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$   and not api_private.bearadise_programme_membership_held(s.source_name,s.raw_data,s.normalized_data)$a$;
  b:=a||$b$
    and not api_private.display_cameo_film_identity_held(s.source_name,s.raw_data,s.normalized_data)$b$;
- if position(b in d)=0 then
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Cameo autonomy anchor changed';end if;
-  execute replace(d,a,b);
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+  if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Cameo autonomy anchor changed';end if;
+  select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+   into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+  anchor_pos:=strpos(masked,a);
+  if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Cameo anchor cannot be mapped to original definition';end if;
+  execute overlay(d placing b from anchor_pos for length(a));
  end if;
- d:=pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure);
+ select pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure),regexp_replace(pg_get_functiondef('api_private.review_job_reason_needs_input(text,integer,text)'::regprocedure),'--[^'||chr(10)||']*','','g') into d,d_code;
  a:=$a$'city_lifecycle_requires_human_review'::text$a$;
  b:=a||$b$, 'display_cameo_film_identity_requires_review'::text$b$;
- if position(b in d)=0 then
-  if (length(d)-length(replace(d,a,'')))/length(a)<>1 then raise exception 'Cameo human reason anchor changed';end if;
-  execute replace(d,a,b);
+ if position(regexp_replace(b,'--[^'||chr(10)||']*','','g') in d_code)=0 then
+  if (length(d_code)-length(replace(d_code,a,'')))/length(a)<>1 then raise exception 'Cameo human reason anchor changed';end if;
+  select string_agg(case when strpos(line,'--')=0 then line else left(line,strpos(line,'--')-1)||repeat(' ',length(line)-strpos(line,'--')+1) end,chr(10) order by n)
+   into masked from unnest(string_to_array(d,chr(10))) with ordinality x(line,n);
+  anchor_pos:=strpos(masked,a);
+  if anchor_pos=0 or substr(d,anchor_pos,length(a)) is distinct from a then raise exception 'Executable Cameo anchor cannot be mapped to original definition';end if;
+  execute overlay(d placing b from anchor_pos for length(a));
  end if;
 end $patch$;
 

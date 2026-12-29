@@ -143,6 +143,7 @@ it('actual migration blocks direct commit before any mutation, machine review, s
   create function public.commit_event_staging_item(p_staging_id uuid,p_actor text default 'pipeline-commit') returns table(event_id uuid,action text) language plpgsql as $f$
   declare v_stage record;v_norm jsonb;begin select * into v_stage from ingestion_staging where id=p_staging_id for update;
   if v_stage.disposition='committed' then event_id:=p_staging_id; action:='noop';return next;return;end if;
+  --  v_norm := coalesce(v_stage.normalized_data, '{}'::jsonb);
   v_norm := coalesce(v_stage.normalized_data, '{}'::jsonb);
   insert into events values(p_staging_id);event_id:=p_staging_id;action:='inserted';return next;end $f$;
   create function public.commit_event_staging_batch(p_limit integer default 50) returns table(staging_id uuid,event_id uuid,action text) language plpgsql as $f$
@@ -167,6 +168,14 @@ it('actual migration blocks direct commit before any mutation, machine review, s
     );
     await db.exec(migration);
     await db.exec(migration);
+    const installed = (
+      await db.query<{ definition: string }>(
+        "select pg_get_functiondef('public.commit_event_staging_item(uuid,text)'::regprocedure) definition",
+      )
+    ).rows[0].definition;
+    expect(installed).toContain("--  v_norm := coalesce(v_stage.normalized_data, '{}'::jsonb);");
+    expect(installed).toContain('IF api_private.display_cameo_film_identity_held');
+
     expect(
       (
         await db.query(
