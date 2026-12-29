@@ -47,7 +47,18 @@ describe('Content type map', () => {
     const directory = within(screen.getByRole('region', { name: 'Content type directory' }));
     expect(directory.queryByRole('link', { name: 'Event categories' })).toBeNull();
     expect(directory.getAllByRole('link')).toHaveLength(
-      Object.keys(contentTypeRegistry).filter((id) => id !== 'event_categories').length,
+      Object.keys(contentTypeRegistry).filter(
+        (id) =>
+          ![
+            'event_categories',
+            'accessibility_attributes',
+            'event_amenities',
+            'event_services',
+            'cultural_edges',
+            'cultural_assignments',
+            'feedback',
+          ].includes(id),
+      ).length,
     );
     expect(directory.getByRole('link', { name: 'Cultural records' })).toHaveAttribute(
       'href',

@@ -33,22 +33,13 @@ const PHOTOS = {
   },
 };
 
-function PhotoCredit({
-  photo,
-  onColor = false,
-}: {
-  photo: (typeof PHOTOS)[keyof typeof PHOTOS];
-  onColor?: boolean;
-}) {
+function PhotoCredit({ photo }: { photo: (typeof PHOTOS)[keyof typeof PHOTOS] }) {
   return (
     <a
       href={photo.source}
       className="inline-flex min-h-11 items-center px-4 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
-      <ImageCredit
-        credit={`${photo.photographer} · Pexels`}
-        className={onColor ? 'text-track-ring' : undefined}
-      />
+      <ImageCredit credit={`${photo.photographer} · Pexels`} />
     </a>
   );
 }
@@ -204,17 +195,20 @@ export default function HealthPage() {
           links={sections.map((item) => ({ to: `#${item.id}`, label: item.title }))}
         />
         <section id={sexual.id} aria-labelledby="sexual-health-heading" className="scroll-mt-24">
-          <h2 id="sexual-health-heading" className="font-display text-headline leading-tight">
+          <h2
+            id="sexual-health-heading"
+            className="font-sans font-bold tracking-tight text-headline leading-tight"
+          >
             {sexual.title}
           </h2>
           <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
             {sexual.description}
           </p>
           <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <article className="knowledge-overview-tile overflow-hidden rounded-panel bg-track-yellow text-track-ring">
+            <article className="overflow-hidden rounded-panel bg-card text-foreground">
               <LocalizedLink
                 to={sexual.links[0].to}
-                className="group grid text-track-ring no-underline sm:grid-cols-2"
+                className="group grid text-foreground no-underline sm:grid-cols-2"
               >
                 <Image
                   imageUrl={PHOTOS.sexual.src}
@@ -228,14 +222,14 @@ export default function HealthPage() {
                   frameClassName="aspect-[3/2] sm:aspect-auto sm:h-full sm:min-h-80"
                 />
                 <div className="flex flex-col justify-center p-6 md:p-8">
-                  <h3 className="font-display text-display leading-tight group-hover:underline underline-offset-4">
+                  <h3 className="font-sans font-bold tracking-tight text-display leading-tight group-hover:underline underline-offset-4">
                     {sexual.links[0].label}
                   </h3>
                   <p className="mt-4 text-body-lg leading-relaxed">{sexual.links[0].detail}</p>
                   <span className="mt-6 flex justify-end">{arrow}</span>
                 </div>
               </LocalizedLink>
-              <PhotoCredit photo={PHOTOS.sexual} onColor />
+              <PhotoCredit photo={PHOTOS.sexual} />
             </article>
             <div className="flex flex-col gap-4">
               <article className="overflow-hidden rounded-panel bg-card">
@@ -285,7 +279,10 @@ export default function HealthPage() {
         </section>
 
         <section id={chemsex.id} aria-labelledby="chemsex-heading" className="scroll-mt-24">
-          <h2 id="chemsex-heading" className="font-display text-headline leading-tight">
+          <h2
+            id="chemsex-heading"
+            className="font-sans font-bold tracking-tight text-headline leading-tight"
+          >
             {chemsex.title}
           </h2>
           <p className="mt-2 max-w-reading text-body leading-relaxed text-muted-foreground">
@@ -329,7 +326,10 @@ export default function HealthPage() {
           className="scroll-mt-24 grid gap-4 rounded-panel bg-card p-4 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
         >
           <div>
-            <h2 id="topics-heading" className="font-display text-headline leading-tight">
+            <h2
+              id="topics-heading"
+              className="font-sans font-bold tracking-tight text-headline leading-tight"
+            >
               {topics.title}
             </h2>
             <p className="mt-2 text-body leading-relaxed text-muted-foreground">
@@ -351,7 +351,7 @@ export default function HealthPage() {
         <section
           id={support.id}
           aria-labelledby="support-heading"
-          className="knowledge-overview-tile scroll-mt-24 overflow-hidden rounded-panel bg-track-green text-track-ring"
+          className="scroll-mt-24 overflow-hidden rounded-panel bg-card text-foreground"
         >
           <div className="grid md:grid-cols-2">
             <Image
@@ -367,7 +367,10 @@ export default function HealthPage() {
               frameClassName="aspect-[3/2] md:aspect-auto md:h-full"
             />
             <div className="p-6 md:p-8">
-              <h2 id="support-heading" className="font-display text-headline leading-tight">
+              <h2
+                id="support-heading"
+                className="font-sans font-bold tracking-tight text-headline leading-tight"
+              >
                 {support.title}
               </h2>
               <p className="mt-4 max-w-reading text-body leading-relaxed">{support.description}</p>
@@ -380,7 +383,7 @@ export default function HealthPage() {
                       linkClass,
                       index === 0
                         ? 'bg-foreground text-background hover:bg-foreground/90'
-                        : 'text-track-ring underline underline-offset-4 hover:text-track-ring',
+                        : 'text-foreground underline underline-offset-4 hover:text-foreground',
                     )}
                   >
                     <span className="font-bold">{link.label}</span>
@@ -390,13 +393,16 @@ export default function HealthPage() {
               </div>
             </div>
           </div>
-          <PhotoCredit photo={PHOTOS.support} onColor />
+          <PhotoCredit photo={PHOTOS.support} />
         </section>
         <section
           aria-labelledby="health-sources-heading"
-          className="knowledge-overview-tile rounded-panel bg-track-yellow p-4 text-track-ring md:p-8"
+          className="rounded-panel bg-card p-4 text-foreground md:p-8"
         >
-          <h2 id="health-sources-heading" className="font-display text-headline leading-tight">
+          <h2
+            id="health-sources-heading"
+            className="font-sans font-bold tracking-tight text-headline leading-tight"
+          >
             {t('knowledge.sources', 'Sources and references')}
           </h2>
           <ul className="mt-4 flex list-none flex-wrap gap-x-8 gap-y-2 p-0">
@@ -408,7 +414,7 @@ export default function HealthPage() {
               <li key={source.href}>
                 <a
                   href={source.href}
-                  className="inline-flex min-h-11 items-center text-body font-bold text-track-ring underline underline-offset-4 hover:text-track-ring"
+                  className="inline-flex min-h-11 items-center text-body font-bold text-foreground underline underline-offset-4 hover:text-foreground"
                 >
                   {source.label}
                 </a>

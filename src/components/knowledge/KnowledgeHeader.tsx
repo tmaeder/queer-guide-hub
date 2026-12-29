@@ -36,7 +36,10 @@ export function KnowledgeHeader({
       const bounds = list.getBoundingClientRect();
       const item = active.getBoundingClientRect();
       // Leave room for the global scroll fade and the keyboard focus outline.
-      const inset = window.innerWidth >= 768 ? 56 : 32;
+      const inset = Math.min(
+        window.innerWidth >= 768 ? 56 : 32,
+        Math.max(0, (bounds.width - item.width) / 2),
+      );
       if (item.right > bounds.right - inset) list.scrollLeft += item.right - bounds.right + inset;
       else if (item.left < bounds.left + inset) list.scrollLeft -= bounds.left + inset - item.left;
     };
@@ -56,16 +59,14 @@ export function KnowledgeHeader({
   const navigation = (
     <nav
       aria-label={t('knowledge.navigation', 'Knowledge sections')}
-      className={cn(
-        compact ? 'mb-4 rounded-panel bg-card p-2' : 'mt-6 border-b border-border-hairline pb-6',
-      )}
+      className={cn(compact ? 'min-w-0 flex-1' : 'mt-6 border-b border-border-hairline pb-6')}
     >
       <ul
         ref={navigationRef}
         className={cn(
           'm-0 list-none gap-2 p-0',
           compact
-            ? 'flex overflow-x-auto px-8 md:px-14'
+            ? 'flex overflow-x-auto scroll-fade-none px-2 md:px-8'
             : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
         )}
       >
@@ -81,10 +82,10 @@ export function KnowledgeHeader({
                 className={cn(
                   'group flex h-full min-h-11 items-center gap-2 py-2 no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground',
                   compact
-                    ? 'whitespace-nowrap rounded-element px-4'
+                    ? 'whitespace-nowrap rounded-element px-2 md:px-4'
                     : 'rounded-container px-2 sm:gap-4 sm:px-4 sm:py-4',
                   active
-                    ? 'bg-foreground text-background'
+                    ? 'bg-swatch-navy text-white'
                     : compact
                       ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       : 'bg-card text-foreground shadow-soft hover:bg-surface-container',
@@ -112,7 +113,7 @@ export function KnowledgeHeader({
                     aria-hidden="true"
                     className={cn(
                       compact ? 'sr-only' : 'mt-2 block text-13 leading-snug',
-                      active ? 'text-background/75' : 'text-muted-foreground',
+                      active ? 'text-white' : 'text-muted-foreground',
                     )}
                   >
                     {item.hint}
@@ -127,16 +128,22 @@ export function KnowledgeHeader({
   );
 
   return (
-    <PageContainer as="header" className={cn('pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}>
+    <PageContainer
+      as="header"
+      className={cn('knowledge-header pb-0 md:pb-0', compact && 'pt-4 md:pt-6')}
+    >
       {compact && (
-        <LocalizedLink
-          to="/tags"
-          className="mb-4 inline-flex min-h-11 items-center text-13 font-bold underline underline-offset-4"
-        >
-          {t('knowledge.title', 'Knowledge')}
-        </LocalizedLink>
+        <div className="mb-4 flex min-w-0 items-center rounded-panel bg-card p-2">
+          <LocalizedLink
+            to="/tags"
+            className="inline-flex min-h-11 min-w-11 shrink-0 justify-center items-center gap-2 border-e border-border-hairline px-2 text-13 font-bold md:px-4 md:text-15"
+          >
+            <TransitIcon name="arrow-right" size={16} className="rotate-180 rtl:rotate-0" />
+            <span className="sr-only sm:not-sr-only">{t('knowledge.title', 'Knowledge')}</span>
+          </LocalizedLink>
+          {navigation}
+        </div>
       )}
-      {compact && navigation}
       {intro ?? (
         <PageIntro
           title={title ?? t('knowledge.title', 'Knowledge')}
