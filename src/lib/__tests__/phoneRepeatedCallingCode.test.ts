@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const read = (name: string) =>
   readFileSync(join(process.cwd(), 'supabase', 'migrations', name), 'utf8');
 const BASE = read('99991790877996_phone_canonical_e164.sql');
-const MIGRATION = read('99991798573286_phone_repeated_calling_code.sql');
+const MIGRATION = read('99991798574020_phone_repeated_calling_code.sql');
 
 let db: PGlite;
 const phone = async (raw: string, country: string | null = 'DE') =>
@@ -40,6 +40,18 @@ const UNCHANGED = [
   // No separator after 49: ambiguous, so not touched.
   '4903023638818',
   '+494903023638818',
+  // A separator can split a real area code. Preserve both interpretations
+  // unless the trunk is explicit or the old subscriber would start with 0.
+  '49 02 912345',
+  '+49 49 02 912345',
+  '0049 49 02 912345',
+  '+49 49 03 912345',
+  '49 032 12345678',
+  '+49 49 032 12345678',
+  '+49 49 031 12345678',
+  // The new branch must not create a newly overlong E.164 result.
+  '49 030 1234567890123',
+  '+49 49 030 1234567890123',
   // Too long or too short to be a number.
   '49 030 123456789012345',
   '49 030',
@@ -62,6 +74,9 @@ describe('repeated German calling code', () => {
   it.each([
     ['49 030 23638818', '+493023638818'],
     ['49 (0)30 23638818', '+493023638818'],
+    ['+49 49 (0)211 12345678', '+4921112345678'],
+    ['49 (0)3212345678', '+493212345678'],
+    ['49 0 30 23638818', '+493023638818'],
     ['49-030-23638818', '+493023638818'],
     ['49/0172/8121643', '+491728121643'],
     ['49 04902 912345', '+494902912345'],

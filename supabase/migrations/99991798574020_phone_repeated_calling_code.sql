@@ -5,10 +5,14 @@
 -- phone numbers veto a venue match, which kept copies such as the two entries
 -- for Cafe Kalwil apart.
 --
--- The separators decide. "49", a separator, then 0 and an area code is the
--- calling code with the trunk 0 kept. Digits without that separator are
--- ambiguous ("4903023638818", "+494903023638818") and keep their old reading;
--- stored numbers are not changed here.
+-- A separator after "49" is necessary but not sufficient. The genuine
+-- area codes 4902 (Jemgum-Ditzum) and 4903 (Wymeer) can be written with
+-- separators inside the area code. A subscriber number cannot start with
+-- 0. Without an explicit "(0)", preserve the old reading if the candidate
+-- also has the 4902/4903 prefix followed by a nonzero subscriber digit.
+-- https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/ONRufnr/_DL/ONK_num.pdf
+-- https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/DramaNumbers/artikel.html
+-- Contiguous ambiguous digits and stored numbers are not changed.
 
 set local lock_timeout = '15s';
 
@@ -20,7 +24,13 @@ declare
      and s ~ '^((\+|00)\s*49[\s./-]+)?49[\s./-]+(\(0\)|0)[\s./-]*[1-9]' then
     nsn := regexp_replace(
       regexp_replace(s, '^((\+|00)\s*49[\s./-]+)?49[\s./-]+(\(0\)|0)', ''), '\D', '', 'g');
-    if exists (select 1 from public.phone_country_rules p
+    -- The new path must not create an overlong E.164 result. Preserve the
+    -- legacy interpretation of ambiguous split 4902/4903 numbers unless
+    -- the raw input explicitly denotes a trunk prefix with "(0)".
+    if length(nsn) <= 13
+       and (nsn !~ '^[23][1-9]'
+            or s ~ '^((\+|00)\s*49[\s./-]+)?49[\s./-]+\(0\)')
+       and exists (select 1 from public.phone_country_rules p
                 where p.country_code = 'DE' and nsn ~ ('^(?:' || p.nsn_pattern || ')$')) then
       return jsonb_build_object('verdict', 'ok', 'e164', '+49' || nsn,
                                 'country', 'DE', 'reason', 'repeated_calling_code');
@@ -50,6 +60,10 @@ begin
     ('+49 030 23638818', '+493023638818'),
     ('030 23638818', '+493023638818'),
     ('04902 912345', '+494902912345'),
+    ('+49 49 02 912345', '+494902912345'),
+    ('+49 49 03 912345', '+494903912345'),
+    ('+49 49 032 12345678', '+494903212345678'),
+    ('49 030 1234567890123', null::text),
     ('+494902123456789', '+494902123456789')
   ) x(raw, want) loop
     v_got := public.canonicalize_phone(r.raw, 'DE')->>'e164';
