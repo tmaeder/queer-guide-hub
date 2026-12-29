@@ -319,7 +319,7 @@ export function useContentListController({
       // Every filter goes through the shared translator. The previous inline
       // version had five type branches and silently skipped everything else, so
       // filtering on an autocomplete/url/textarea did nothing at all.
-      query = applyFilters(query as never, embedded.filters) as typeof query;
+      query = applyFilters(query as never, embedded.filters, ct.fields) as typeof query;
       query = applyEmbeddedFilterScopes(query as never, embedded.scopes) as typeof query;
       // After the user's own filters, so an explicit filter on the archive column
       // still composes rather than being overwritten.

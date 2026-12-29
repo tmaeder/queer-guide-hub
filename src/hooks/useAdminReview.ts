@@ -11,6 +11,7 @@ import {
   isGroupedProposalSource,
 } from '@/components/admin/review-workspace/reviewContracts';
 import { parseTagProposal } from '@/components/admin/search-intelligence/tagProposal';
+import { isCityBoundaryReview } from '@/components/admin/review-workspace/cityBoundaryReview';
 import { isNonRetryableError } from '@/utils/queryOptimizations';
 import { useReviewCase } from '@/hooks/useReviewCase';
 import {
@@ -244,6 +245,33 @@ export async function decideReview({
   confirm,
   payload: rawPayload,
 }: ReviewDecision): Promise<string | void> {
+  if (rawPayload && 'city_boundary_recheck' in rawPayload) {
+    const token = rawPayload.city_boundary_recheck;
+    const evidence = (item.meta.details as Record<string, unknown> | undefined)?.evidence;
+    if (
+      action !== 'approve' ||
+      !isCityBoundaryReview(item) ||
+      typeof token !== 'string' ||
+      !/^[0-9a-f]{32}$/.test(token) ||
+      typeof evidence !== 'string' ||
+      !/^[0-9a-f]{32}$/.test(evidence)
+    )
+      throw new Error('Refresh the exact city boundary finding before rechecking.');
+    const { data, error } = await decisionRpc<{ ok?: boolean; error?: string }>(
+      'recheck_corrected_city_boundary',
+      { p_review_id: item.id, p_expected_evidence: evidence, p_token: token },
+    );
+    if (error) throw new Error(error.message);
+    if (!data?.ok || data.error)
+      throw new Error(data?.error || 'The boundary finding remains open.');
+    // Source decision is durable. Only reconcile the matching worklist case;
+    // the scheduled worklist refresh will retry if this cache repair fails.
+    await decisionRpc('reconcile_admin_review_cases', {
+      p_queue_type: item.queue_type,
+      p_item_ids: [item.id],
+    }).catch(() => undefined);
+    return;
+  }
   if (rawPayload?.outcome) {
     const result = await saveReviewOutcome(rawPayload.outcome as OutcomeDecision);
     if (!result.saved) throw new Error(result.failed[0]?.error ?? 'The decision was not saved.');
