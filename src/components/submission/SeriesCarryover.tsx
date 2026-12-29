@@ -4,6 +4,8 @@
  * occurrence's dates / edition label). Non-blocking.
  */
 
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { History } from '@/components/icons';
@@ -14,13 +16,14 @@ interface SeriesCarryoverProps {
   onClone: (edition: PreviousEdition) => void;
 }
 
-function editionLabel(e: PreviousEdition): string {
+function editionLabel(e: PreviousEdition, t: TFunction): string {
   if (e.edition) return e.edition;
   if (e.start_date) return new Date(e.start_date).getFullYear().toString();
-  return 'previous edition';
+  return t('submission.carryover.previous');
 }
 
 export function SeriesCarryover({ editions, onClone }: SeriesCarryoverProps) {
+  const { t } = useTranslation();
   if (editions.length === 0) return null;
 
   return (
@@ -29,12 +32,10 @@ export function SeriesCarryover({ editions, onClone }: SeriesCarryoverProps) {
         <div className="flex items-start gap-2 mb-4">
           <History size={18} className="shrink-0 mt-0.5 text-foreground" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold">New edition of “{editions[0].title}”?</p>
-            <p className="text-xs text-muted-foreground">
-              We found earlier editions of this event. Reuse last time’s details — venue,
-              description, links, pricing — and just set the new date. You’ll still review
-              everything before submitting.
+            <p className="text-sm font-semibold">
+              {t('submission.carryover.title', { title: editions[0].title })}
             </p>
+            <p className="text-xs text-muted-foreground">{t('submission.carryover.body')}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -48,7 +49,7 @@ export function SeriesCarryover({ editions, onClone }: SeriesCarryoverProps) {
               className="flex items-center gap-1.5"
             >
               <History size={14} aria-hidden="true" />
-              Use {editionLabel(e)}
+              {t('submission.carryover.use', { edition: editionLabel(e, t) })}
               {e.city ? ` · ${e.city}` : ''}
             </Button>
           ))}
