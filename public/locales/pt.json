@@ -849,8 +849,8 @@
       "placesCount_other": "{{count}} locais",
       "daysPlanned_one": "{{count}} dia planejado",
       "daysPlanned_other": "{{count}} dias planejados",
-      "travelBuddies": "[PT] Let travellers heading to {{city}} find you",
-      "travelBuddiesNoCity": "[PT] Let other travellers on this trip find you",
+      "travelBuddies": "Deixe que quem vai para {{city}} encontre você",
+      "travelBuddiesNoCity": "Deixe que outras pessoas nesta viagem encontrem você",
       "saveOfflineAria": "Guardar viagem para uso offline",
       "savedOffline": "Guardado para uso offline",
       "savedOfflineDescription": "Abre Hoje para veres o itinerário e as reservas offline."
@@ -896,24 +896,24 @@
       "removed": "Local removido",
       "dayUpdated": "Dia atualizado",
       "dragHandleAria": "Arraste para reordenar",
-      "a11yCoverage": "[PT] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
+      "a11yCoverage": "{{withData}} de {{total}} locais aqui publicam informações de acessibilidade. Nenhum é descartado por não publicá-las.",
       "applied": "{{count}} paradas adicionadas",
-      "apply": "[PT] Add {{count}} stops to the trip",
-      "applyFailed": "[PT] Could not add the plan",
-      "budgetCoverage": "[PT] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
+      "apply": "Adicionar {{count}} paradas à viagem",
+      "applyFailed": "Não foi possível adicionar o plano",
+      "budgetCoverage": "{{withData}} de {{total}} locais aqui informam um preço. O orçamento influencia a ordem, mas não filtra.",
       "event": "Evento",
-      "exhausted": "[PT] Nothing left. The matches here are already on other days.",
-      "loadFailed": "[PT] Could not load places for these cities. Try again in a moment.",
+      "exhausted": "Não sobrou nada. Os locais que combinam já estão em outros dias.",
+      "loadFailed": "Não foi possível carregar locais para estas cidades. Tente de novo daqui a pouco.",
       "matchesNeeds": "Atende às suas necessidades",
-      "needDates": "[PT] Set the trip dates and a destination city, and the days can be built from them.",
-      "noCandidate": "[PT] Nothing listed here for this time of day.",
-      "paceLabel": "[PT] How full a day",
+      "needDates": "Defina as datas da viagem e uma cidade de destino para montar os dias.",
+      "noCandidate": "Não há nada cadastrado aqui para este período do dia.",
+      "paceLabel": "Quanto preencher o dia",
       "reroll": "Tentar outra",
-      "summary": "[PT] {{filled}} of {{requested}} slots filled",
-      "timeUnknown": "[PT] time of day not known",
-      "tooFew": "[PT] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
-      "vibeAny": "[PT] A bit of everything",
-      "vibeLabel": "[PT] What you are after",
+      "summary": "{{filled}} de {{requested}} horários preenchidos",
+      "timeUnknown": "período do dia desconhecido",
+      "tooFew": "Só {{count}} locais aqui combinam. Não é o bastante para montar os dias. Tente outro ambiente ou adicione paradas manualmente.",
+      "vibeAny": "Um pouco de tudo",
+      "vibeLabel": "O que você procura",
       "addStop": "Adicionar paragem",
       "moveStop": "Mover paragem",
       "moveUp": "Mover para cima",
@@ -1663,8 +1663,8 @@
     },
     "inbox": {
       "openThread": "Revisar no chat",
-      "forwardHint": "[PT] Forward Booking.com, Airbnb or airline confirmations to {{address}} — they appear in your Travel Inbox, ready to add to a trip. Or paste one here to add it straight to this trip.",
-      "forwardHintNoAddress": "[PT] Forward booking confirmations to your queer.guide address and they appear in your Travel Inbox. Or paste one here to add it straight to this trip."
+      "forwardHint": "Encaminhe confirmações do Booking.com, do Airbnb ou de companhias aéreas para {{address}}. Elas aparecem na sua caixa de viagens, prontas para adicionar a uma viagem. Ou cole uma aqui para adicioná-la direto a esta viagem.",
+      "forwardHintNoAddress": "Encaminhe confirmações de reserva para o seu endereço queer.guide e elas aparecem na sua caixa de viagens. Ou cole uma aqui para adicioná-la direto a esta viagem."
     },
     "templates": {
       "heading": "Começar com um modelo",
@@ -1921,7 +1921,7 @@
     "skip": "Pular por agora",
     "steps": {
       "profile": "Seu nome de usuário",
-      "profileDesc": "[PT] Pick a username and avatar, or keep the ones we assigned.",
+      "profileDesc": "Escolha um nome de usuário e um avatar, ou fique com os que atribuímos.",
       "profilePhotoDesc": "Escolha um nome de usuário e adicione uma foto, ou fique com os que atribuímos.",
       "identity": "Identidade",
       "identityDesc": "Gênero, orientação e bandeiras. Compartilhe o que quiser; você decide quem vê.",
@@ -1988,9 +1988,9 @@
     "inTrip": "Na viagem",
     "duringYourTrip": "Durante a sua viagem",
     "featured": "Destaque",
-    "rsvpEmptyMember": "[PT] No RSVPs yet. Be the first.",
-    "rsvpEmptyAnon": "[PT] No RSVPs yet. Sign in to be the first.",
-    "peopleYouMayKnow": "[PT] People you may know",
+    "rsvpEmptyMember": "Ninguém confirmou presença ainda. Seja a primeira pessoa.",
+    "rsvpEmptyAnon": "Ninguém confirmou presença ainda. Entre e seja a primeira pessoa.",
+    "peopleYouMayKnow": "Pessoas que talvez você conheça",
     "detail": {
       "timePending": "Horário a anunciar",
       "timeUnknown": "Horário de início desconhecido",
@@ -3575,7 +3575,7 @@
         "events": "{{n}} eventos",
         "eventsUpcoming": "{{n}} eventos futuros",
         "cities": "{{n}} cidades",
-        "inView": "[PT] {{n}} places in view"
+        "inView": "{{n}} locais à vista"
       },
       "invite": "Abrir o mapa"
     },
@@ -4165,19 +4165,19 @@
         "title": "Reservar direto",
         "subtitle": "Busque voos, hotéis e atividades — sem viagem necessária.",
         "headline": "Reservar sem viagem",
-        "tripContext": "[PT] Searching for your {{city}} trip",
+        "tripContext": "Busca para sua viagem a {{city}}",
         "tripContextChange": "alterar"
       },
       "plan": {
         "switchTrip": "Trocar viagem ativa"
       },
-      "lede": "[PT] Pick a place, build the trip, book the pieces — with the legal picture built in.",
+      "lede": "Escolha um lugar, monte a viagem e reserve cada parte, com a situação legal incluída.",
       "activeLede": "Continua a descobrir {{city}} e adiciona locais e eventos diretamente à viagem ativa.",
       "sections": {
         "plan": "Planeje sua viagem",
         "planKicker": "O planejador",
         "map": "Ver o mapa",
-        "mapKicker": "[PT] Destinations at a glance",
+        "mapKicker": "Visão geral dos destinos",
         "inspiration": "Aonde ir",
         "inspirationKicker": "Destinos",
         "villages": "Bairros",
@@ -4185,13 +4185,13 @@
         "pride": "Temporada do Orgulho",
         "book": "Como chegar",
         "bookKicker": "Voos e hospedagem",
-        "safety": "[PT] Know before you go",
+        "safety": "Antes de viajar",
         "safetyKicker": "A situação legal",
         "cruises": "Cruzeiros"
       },
       "map": {
-        "fullMap": "[PT] Full map with venues and filters",
-        "openFull": "[PT] Open the full map"
+        "fullMap": "Mapa completo com locais e filtros",
+        "openFull": "Abrir o mapa completo"
       },
       "goNow": {
         "kicker": "Este mês",
@@ -4206,7 +4206,7 @@
         "next": "Próxima sugestão"
       },
       "destinations": {
-        "empty": "[PT] No destinations match this filter."
+        "empty": "Nenhum destino corresponde a este filtro."
       },
       "collections": "Coleções",
       "trending": "Em alta agora",
@@ -5007,10 +5007,10 @@
     },
     "forwarding": {
       "title": "Seu e-mail queer.guide",
-      "description": "[PT] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
+      "description": "E-mails enviados para o seu endereço aparecem na sua caixa de entrada. Se você encaminhar confirmações de reserva (Booking.com, Airbnb, Lufthansa e outras), elas também aparecem como cartões de viagem à espera da sua aprovação.",
       "copy": "Copiar endereço",
       "openInbox": "Abrir caixa de entrada",
-      "claimFirst": "[PT] Choose a username above to activate your address."
+      "claimFirst": "Escolha um nome de usuário acima para ativar seu endereço."
     },
     "title": "Configurações",
     "viewProfile": "Ver o teu perfil",
@@ -6135,17 +6135,17 @@
     "share": {
       "title": "Visualização no mapa",
       "copied": "Link copiado",
-      "copiedDescription": "[PT] Paste to share this view",
+      "copiedDescription": "Cole o link para compartilhar esta visualização",
       "failed": "Falha ao compartilhar"
     },
     "commandBar": {
       "searchThisMap": "Buscar neste mapa",
       "searching": "Buscando",
       "clearSearch": "Limpar pesquisa",
-      "typeMore": "[PT] Type at least 2 characters",
-      "filterMapFor": "[PT] Filter map for “{{query}}”",
-      "jumpToPlace": "[PT] Jump to a place",
-      "noMatches": "[PT] No places match — Enter still filters the map.",
+      "typeMore": "Digite pelo menos 2 caracteres",
+      "filterMapFor": "Filtrar o mapa por “{{query}}”",
+      "jumpToPlace": "Ir para um lugar",
+      "noMatches": "Nenhum lugar corresponde. Com Enter você ainda pode filtrar o mapa.",
       "filters": "Filtros",
       "filtersActive": "Filtros, {{count}} ativos",
       "filtersAndLayers": "Filtros e camadas",
@@ -6191,8 +6191,8 @@
       "label": "Período",
       "anyTime": "Qualquer momento",
       "chooseDates": "Escolher datas",
-      "pickRange": "[PT] Pick a start & end",
-      "untilEndDate": "[PT] {{start}} – end date",
+      "pickRange": "Escolha início e fim",
+      "untilEndDate": "{{start}} – data final",
       "clear": "Limpar",
       "apply": "Aplicar datas"
     },
@@ -6207,35 +6207,35 @@
       "show": "Mostrar legenda",
       "hide": "Ocultar legenda",
       "title": "O que você vê",
-      "featured": "[PT] Ringed = featured spot",
-      "live": "[PT] Pulsing = open now / live",
+      "featured": "Com anel = local em destaque",
+      "live": "Pulsando = aberto agora / ao vivo",
       "areas": "Áreas",
-      "densityTitle": "[PT] Density of queer life",
+      "densityTitle": "Densidade da vida queer",
       "fewer": "Menos",
       "more": "Mais"
     },
     "rail": {
-      "inView_one": "[PT] {{count}} place in view",
-      "inView_other": "[PT] {{count}} places in view",
+      "inView_one": "{{count}} lugar à vista",
+      "inView_other": "{{count}} lugares à vista",
       "hide": "Ocultar lugares próximos",
       "listLabel": "Lugares visíveis",
       "atSpot_one": "{{count}} lugar neste ponto",
       "atSpot_other": "{{count}} lugares neste ponto",
       "showAll": "Todos os lugares à vista",
       "stackListLabel": "Lugares neste ponto",
-      "showOnMap": "[PT] Show {{name}} on the map"
+      "showOnMap": "Mostrar {{name}} no mapa"
     },
     "firstRun": {
-      "spotsInView_one": "[PT] {{count}} queer spot in view",
-      "spotsInView_other": "[PT] {{count}} queer spots in view",
+      "spotsInView_one": "{{count}} lugar queer à vista",
+      "spotsInView_other": "{{count}} lugares queer à vista",
       "dismiss": "Descartar"
     },
     "canvas": {
       "loading": "Carregando",
       "loadingEllipsis": "Carregando...",
-      "resultsInView_one": "[PT] {{count}} result in view",
-      "resultsInView_other": "[PT] {{count}} results in view",
-      "clickToZoom": "[PT] Click to zoom in",
+      "resultsInView_one": "{{count}} resultado à vista",
+      "resultsInView_other": "{{count}} resultados à vista",
+      "clickToZoom": "Clique para aproximar",
       "venueCount_one": "{{count}} local",
       "venueCount_other": "{{count}} locais",
       "eventCount_one": "{{count}} evento",
@@ -6246,10 +6246,10 @@
       "hotelCount_other": "{{count}} hotéis",
       "placeCount_one": "{{count}} lugar",
       "placeCount_other": "{{count}} lugares",
-      "emptyOpenNow": "[PT] Nothing open right now in view — turn off Open now or try later.",
-      "emptyTimeRange": "[PT] No events in this time range here — widen the dates or pan out.",
-      "emptySearch": "[PT] No matches for \"{{query}}\" here — clear search or pan out.",
-      "emptyDefault": "[PT] No spots here yet — pan, zoom out, or put one on the map."
+      "emptyOpenNow": "Nada aberto agora nesta área. Desative “Aberto agora” ou tente mais tarde.",
+      "emptyTimeRange": "Nenhum evento aqui neste período. Amplie as datas ou afaste o mapa.",
+      "emptySearch": "Nenhum resultado para “{{query}}” aqui. Limpe a busca ou afaste o mapa.",
+      "emptyDefault": "Ainda não há lugares aqui. Mova ou afaste o mapa, ou adicione um."
     },
     "layers": {
       "venues": "Locais",
@@ -6349,7 +6349,7 @@
       "sections": "Seções",
       "loadingVenues": "Carregando locais",
       "openEvent": "Abrir",
-      "openMap": "[PT] Open the full map",
+      "openMap": "Abrir o mapa completo",
       "createTrip": "Criar viagem",
       "officialWebsite": "Site oficial",
       "favorite": "Salvar nos favoritos",
@@ -6361,10 +6361,10 @@
       },
       "section": {
         "rights": "Segurança e direitos",
-        "rightsNote": "[PT] Know before you go.",
+        "rightsNote": "O que saber antes de ir.",
         "venues": "Aonde ir",
         "districts": "Bairros queer",
-        "districtsNote": "[PT] Walkable clusters of bars, cafés and community spaces.",
+        "districtsNote": "Áreas para percorrer a pé, com bares, cafés e espaços comunitários.",
         "events": "Próximos eventos",
         "overview": "Sobre {{city}}",
         "travel": "Como chegar",
@@ -6395,15 +6395,15 @@
       },
       "travel": {
         "gettingAround": "Como circular",
-        "noDealsTitle": "[PT] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-        "noDealsBody": "[PT] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
+        "noDealsTitle": "Não promovemos ofertas de viagem para destinos onde pessoas LGBTQ+ enfrentam sanções penais.",
+        "noDealsBody": "Se você precisa viajar para {{city}}, leia primeiro a seção de segurança e direitos e use o planejador de viagens. Ele inclui um briefing de segurança para destinos de alto risco.",
         "noAirport": "Não",
         "nearestAirports": "Aeroportos mais próximos"
       },
       "endOfLine": {
         "eyebrow": "Fim da linha",
         "title": "Seguir viagem?",
-        "body": "[PT] Every city on the guide carries the same modules: safety and rights first, then the places.",
+        "body": "Todas as cidades do guia têm as mesmas seções: primeiro segurança e direitos, depois os lugares.",
         "allCities": "Todas as cidades",
         "country": "Mais em {{country}}"
       },
@@ -6427,10 +6427,10 @@
     "continentsTitle": "Continentes",
     "counting": "Contando…",
     "highRisk": "Criminalizado",
-    "inView": "[PT] {{count}} cities in the directory, ranked by how much of each one we hold.",
-    "lineEyebrow": "[PT] Cities · Green line",
-    "mapTeaserLede": "[PT] Every city as a pin, coloured by its country’s equality score.",
-    "mapTeaserTitle": "[PT] See it on the map",
+    "inView": "{{count}} cidades no diretório, ordenadas pela quantidade de informação que temos sobre cada uma.",
+    "lineEyebrow": "Cidades · Linha verde",
+    "mapTeaserLede": "Cada cidade é um ponto, com a cor da pontuação de igualdade do seu país.",
+    "mapTeaserTitle": "Ver no mapa",
     "networkMode": {
       "subway": "Rede de metrô",
       "light_rail": "Rede de VLT",
@@ -6607,7 +6607,7 @@
       "news": "Notícias",
       "map": "Mapa",
       "history": "Histórico legal",
-      "historyNote": "[PT] What changed and when. Safety information without a date is not safety information.",
+      "historyNote": "O que mudou e quando. Informação de segurança sem data não é informação de segurança.",
       "about": "Sobre {{country}}"
     },
     "practical": {
@@ -6647,8 +6647,8 @@
     "travel": {
       "activities": "Atividades e tours",
       "activitiesBody": "Experiências em {{country}}",
-      "noDealsTitle": "[PT] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
-      "noDealsBody": "[PT] If you need to travel to {{country}}, read the rights section on this page first and use the trip planner — it includes a safety briefing for high-risk destinations."
+      "noDealsTitle": "Não promovemos ofertas de viagem para destinos onde pessoas LGBTQ+ enfrentam sanções penais.",
+      "noDealsBody": "Se você precisa viajar para {{country}}, leia primeiro a seção de direitos desta página e use o planejador de viagens. Ele inclui um briefing de segurança para destinos de alto risco."
     },
     "news": {
       "emptyTitle": "Ainda sem notícias locais",
@@ -6694,12 +6694,12 @@
       "conversionTherapy": "Terapia de conversão",
       "intersex": "Integridade corporal intersexo",
       "ilgaLink": "ILGA World Database",
-      "deathPenaltyPossible": "[PT] death penalty possible, no legal certainty"
+      "deathPenaltyPossible": "pena de morte possível, sem certeza jurídica"
     },
-    "planTripHighRisk": "[PT] Plan carefully — safety briefing included",
+    "planTripHighRisk": "Planeje com cuidado. Briefing de segurança incluído",
     "eyebrow": "País",
     "sections": "Seções",
-    "openMap": "[PT] Open the full map",
+    "openMap": "Abrir o mapa completo",
     "census": {
       "cities": "{{n}} cidades",
       "stops": "{{n}} paradas",
@@ -6712,9 +6712,9 @@
     },
     "endOfLine": {
       "eyebrow": "Fim da linha",
-      "title": "[PT] Compare the law elsewhere",
-      "body": "[PT] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
-      "rights": "[PT] Rights across the world"
+      "title": "Compare as leis de outros países",
+      "body": "Todas as páginas de países trazem o mesmo detalhamento legal, com as mesmas fontes e a data da verificação.",
+      "rights": "Direitos no mundo"
     },
     "overview": "Visão geral",
     "gallery": {
@@ -6746,7 +6746,7 @@
       "matches": "Matches",
       "matchesUnread": "{{count}} novos matches",
       "groups": "Grupos",
-      "groupsUnread": "[PT] {{count}} unread group messages",
+      "groupsUnread": "{{count}} mensagens de grupo não lidas",
       "unread": "{{count}} não lidas",
       "conversations": "Conversas",
       "updates": "Atualizações",
@@ -7302,29 +7302,29 @@
     "goingOut": "Sair",
     "backToHub": "Conhecer",
     "groupMembers": "{{count}} membros",
-    "titleCity": "[PT] Meet people in {{city}}",
-    "fullGuide": "[PT] Full guide to {{city}}",
-    "lede": "[PT] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
-    "safetyBody": "[PT] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
-    "safetyCta": "[PT] LGBTQ+ rights by country",
+    "titleCity": "Conheça pessoas em {{city}}",
+    "fullGuide": "Guia completo de {{city}}",
+    "lede": "Os espaços, grupos e eventos onde pessoas queer realmente se reúnem, além dos membros, companhias de viagem e encontros que você pode achar aqui.",
+    "safetyBody": "Encontrar pessoas desconhecidas traz riscos diferentes em cada país. Verifique a situação legal do lugar onde você está antes de marcar um encontro.",
+    "safetyCta": "Direitos LGBTQ+ por país",
     "sections": {
       "spaces": "Espaços comunitários",
-      "spacesKicker": "[PT] Places built for meeting people",
-      "spacesKickerCity": "[PT] Places built for meeting people in {{city}}",
-      "spacesEmpty": "[PT] No community spaces are listed for {{where}} yet.",
-      "spacesCountryFallback": "[PT] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
+      "spacesKicker": "Lugares feitos para conhecer pessoas",
+      "spacesKickerCity": "Lugares feitos para conhecer pessoas em {{city}}",
+      "spacesEmpty": "Ainda não há espaços comunitários cadastrados em {{where}}.",
+      "spacesCountryFallback": "Não há nada cadastrado em {{where}}, então estes lugares ficam em outras partes do país. Temos centros comunitários de 120 cidades e bairros queer de 104. Se falta algo aqui, é porque não temos o registro, não porque não há aonde ir.",
       "groups": "Grupos para participar",
-      "groupsKicker": "[PT] Smaller rooms than a whole city",
-      "groupsEmpty": "[PT] No public groups yet.",
+      "groupsKicker": "Círculos menores que uma cidade inteira",
+      "groupsEmpty": "Ainda não há grupos públicos.",
       "whatsOn": "Programação",
-      "whatsOnKicker": "[PT] Turning up somewhere beats messaging",
+      "whatsOnKicker": "Aparecer em algum lugar é melhor que trocar mensagens",
       "regulars": "Bares e cafés",
-      "regularsKicker": "[PT] Where people become regulars",
+      "regularsKicker": "Onde as pessoas viram gente da casa",
       "members": "Membros",
-      "membersKicker": "[PT] People you can message directly",
+      "membersKicker": "Pessoas para quem você pode escrever diretamente",
       "safety": "Antes de ir",
       "elsewhere": "Em outros lugares",
-      "elsewhereKicker": "[PT] Cities with the deepest scenes",
+      "elsewhereKicker": "Cidades com a cena mais ampla",
       "groupsKickerWorldwide": "Grupos públicos de qualquer lugar. Os grupos ainda não estão ligados a uma cidade."
     },
     "spaceKind": {
@@ -7344,26 +7344,26 @@
       "youShareMore": "+{{count}}"
     },
     "members": {
-      "emptyTitle": "[PT] No members are listed here yet",
-      "emptyBody": "[PT] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
+      "emptyTitle": "Ainda não há membros visíveis aqui",
+      "emptyBody": "Os perfis de membros são novos. Por enquanto, as pessoas se conhecem em espaços comunitários, grupos e eventos.",
       "emptyCtaAnon": "Criar um perfil",
-      "emptyCtaMember": "[PT] Set up your profile",
-      "discoveryOffTitle": "[PT] You are not discoverable yet",
-      "discoveryOffBody": "[PT] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
+      "emptyCtaMember": "Configurar seu perfil",
+      "discoveryOffTitle": "Você ainda não está visível",
+      "discoveryOffBody": "A visibilidade vem desativada por padrão, então seu perfil está oculto. Os de quem não a ativou também estão. Ative para aparecer para outros membros e ver as {{count}} pessoas visíveis.",
       "discoveryOffCta": "Ativar visibilidade",
       "discoveryOnPending": "Ativando…",
-      "countHere": "[PT] {{count}} members listed in {{city}}",
-      "countTotal": "[PT] {{count}} members are listed",
-      "signedOutBody": "[PT] Member profiles are only shown to signed-in members, never to visitors or search engines.",
-      "signedOutCta": "[PT] Sign in to view",
-      "noneInScope": "[PT] No members to suggest in {{city}} right now.",
-      "noneGlobal": "[PT] No members to suggest right now.",
-      "emptyBodyLink": "[PT] See where to go"
+      "countHere": "{{count}} membros visíveis em {{city}}",
+      "countTotal": "{{count}} membros visíveis",
+      "signedOutBody": "Os perfis de membros só são mostrados a membros conectados, nunca a visitantes ou buscadores.",
+      "signedOutCta": "Entre para ver",
+      "noneInScope": "Nenhum membro para sugerir em {{city}} no momento.",
+      "noneGlobal": "Nenhum membro para sugerir no momento.",
+      "emptyBodyLink": "Ver aonde ir"
     },
     "community": {
-      "groups": "[PT] Local and interest groups you can join",
-      "feed": "[PT] What the community is posting",
-      "members": "[PT] Browse everyone who is listed"
+      "groups": "Grupos locais e temáticos de que você pode participar",
+      "feed": "O que a comunidade está publicando",
+      "members": "Ver todas as pessoas visíveis"
     },
     "tabs": {
       "friends": "Amizades",
@@ -7372,7 +7372,7 @@
       "nearby": "Por perto"
     },
     "empty": {
-      "nearby": "[PT] No one nearby right now. Check back later."
+      "nearby": "Ninguém por perto agora. Volte mais tarde."
     },
     "signals": {
       "chemistryHigh": "Muita química",
@@ -7384,9 +7384,9 @@
       "groups_other": "{{count}} grupos"
     },
     "interests": {
-      "title": "[PT] What are you into?",
+      "title": "Do que você gosta?",
       "blurb": "Escolha alguns. Eles definem os lugares, eventos e pessoas que sugerimos.",
-      "blurbSignedOut": "[PT] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
+      "blurbSignedOut": "Entre para escolher alguns interesses. Eles influenciam o que sugerimos e ajudam outros membros a encontrar pessoas com algo em comum.",
       "count": "{{count}} selecionados",
       "signIn": "Entre para escolher interesses",
       "limit": "{{count}} de {{max}} selecionados",
@@ -7478,13 +7478,13 @@
       "gridLabel": "Calendário",
       "cellItems_one": "{{count}} item",
       "cellItems_other": "{{count}} itens",
-      "historyCount": "[PT] Queer history · {{count}}",
+      "historyCount": "História queer · {{count}}",
       "more": "+{{count}} mais",
-      "dayEmpty": "[PT] Nothing on this day.",
+      "dayEmpty": "Nada neste dia.",
       "weekEmpty": "Nada esta semana.",
-      "onThisDay": "[PT] On this day in queer history",
-      "bornYearsAgo": "[PT] born {{count}} years ago",
-      "diedYearsAgo": "[PT] died {{count}} years ago",
+      "onThisDay": "Neste dia na história queer",
+      "bornYearsAgo": "nasceu há {{count}} anos",
+      "diedYearsAgo": "morreu há {{count}} anos",
       "tripsDrawer": {
         "title": "Suas viagens"
       },
@@ -7506,7 +7506,7 @@
       "yourMatchesBody": "{{count}} conversas de match",
       "yourMatchesEmpty": "Ainda sem matches.",
       "groupsEmptyTitle": "Nenhum grupo ainda.",
-      "groupsEmptyBody": "[PT] Join a group to find people and events near you.",
+      "groupsEmptyBody": "Entre em um grupo para encontrar pessoas e eventos perto de você.",
       "groupMembers": "{{count}} membros",
       "browseMoreGroups": "Ver mais grupos"
     },
@@ -7566,25 +7566,25 @@
   },
   "city": {
     "rights": {
-      "safetyNotesTitle": "[PT] Safety notes for {{name}}",
-      "nationalDisclaimer": "[PT] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
-      "nationalDisclaimerNoCountry": "[PT] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
+      "safetyNotesTitle": "Notas de segurança sobre {{name}}",
+      "nationalDisclaimer": "A situação legal abaixo se aplica a <countryLink>{{country}}</countryLink> em nível nacional. As leis locais e sua aplicação em {{city}} podem variar.",
+      "nationalDisclaimerNoCountry": "A situação legal abaixo se aplica a este país em nível nacional. As leis locais e sua aplicação em {{city}} podem variar.",
       "loading": "Carregando dados sobre direitos…",
-      "noData": "[PT] Rights data is not available for this location."
+      "noData": "Não há dados sobre direitos para este lugar."
     },
     "loadingDetails": "Carregando detalhes da cidade…",
     "notFoundTitle": "Cidade não encontrada",
-    "notFoundDescription": "[PT] The city you're looking for doesn't exist.",
-    "backToPlaces": "[PT] ← Back to Places",
+    "notFoundDescription": "A cidade que você procura não existe.",
+    "backToPlaces": "← Voltar para Lugares",
     "similarCities": "Cidades semelhantes",
-    "localsToMeet": "[PT] Locals and travellers to meet in {{city}}"
+    "localsToMeet": "Conheça moradores e viajantes em {{city}}"
   },
   "favorites": {
     "removedTitle": "Removido dos favoritos",
     "addedTitle": "Adicionado aos favoritos",
-    "removedDescription": "[PT] {{name}} removed from your favorites",
-    "addedDescription": "[PT] {{name}} added to your favorites",
-    "updateFailed": "[PT] Failed to update favorites"
+    "removedDescription": "{{name}} saiu dos seus favoritos",
+    "addedDescription": "{{name}} agora está nos seus favoritos",
+    "updateFailed": "Não foi possível atualizar os favoritos"
   },
   "social": {
     "friendsGoing": "amizades vão",
@@ -7615,14 +7615,14 @@
   "connections": {
     "title": "Conexões",
     "subtitle": "Veja como lugares, eventos e pessoas do queer.guide se relacionam entre si.",
-    "hint": "[PT] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
+    "hint": "Clique em um cartão para expandir as conexões. Arraste para reorganizar e role para aproximar ou afastar. A seta abre a página de detalhes.",
     "mobileHint": "Primeiro as conexões mais próximas. Recentralize para começar de outra entidade.",
-    "stats": "[PT] {{nodes}} entities, {{links}} links",
+    "stats": "{{nodes}} itens, {{links}} conexões",
     "open": "Abrir {{title}}",
     "openShort": "Abrir",
     "recenter": "Conexões",
-    "error": "[PT] Could not load connections. Please try again later.",
-    "emptyTitle": "[PT] Pick a starting point",
+    "error": "Não foi possível carregar as conexões. Tente novamente mais tarde.",
+    "emptyTitle": "Escolha um ponto de partida",
     "emptyDescription": "Abra qualquer local, evento, cidade ou pessoa e use o botão Conexões para começar por aí.",
     "emptyCta": "Buscar no guia",
     "explore": "Ver conexões"
@@ -7668,7 +7668,7 @@
       "sameYear": "Em outros lugares em {{year}}",
       "story": "O que aconteceu",
       "whatChanged": "O que mudou",
-      "sameYearNote": "[PT] What was happening in other countries the same year."
+      "sameYearNote": "O que acontecia em outros países no mesmo ano."
     },
     "sidebar": {
       "facts": "Fatos",
@@ -7710,15 +7710,15 @@
       },
       "empire-criminalization": {
         "title": "Império e criminalização",
-        "intro": "[PT] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
+        "intro": "Impérios coloniais exportaram leis contra a sodomia para o mundo todo no século XIX, enquanto alguns poucos Estados, a começar pela França revolucionária, eliminavam as suas sem alarde. Boa parte do mapa legal de hoje foi traçada nessa época."
       },
       "birth-of-movement": {
-        "title": "[PT] Birth of a movement",
-        "intro": "[PT] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
+        "title": "Nasce um movimento",
+        "intro": "Entre a década de 1860 e o início da de 1930 surgiram as primeiras palavras, organizações e campanhas: Kertbeny criou o termo “homossexual”, Hirschfeld fundou a primeira organização pelos direitos dos homossexuais e Berlim foi, por pouco tempo, a capital queer do mundo."
       },
       "destruction": {
         "title": "Destruição",
-        "intro": "[PT] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
+        "intro": "O fascismo destruiu o primeiro movimento. Os nazistas queimaram o instituto de Hirschfeld, endureceram o Parágrafo 175 e deportaram milhares de homens gays para campos de concentração. Lembrar essa época é uma das razões de esta linha do tempo existir."
       },
       "homophile-years": {
         "title": "Os anos homófilos",
@@ -7726,7 +7726,7 @@
       },
       "liberation": {
         "title": "Libertação",
-        "intro": "[PT] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
+        "intro": "Em 1969, Stonewall transformou décadas de organização discreta em revolta aberta. As paradas do Orgulho se espalharam pelo mundo, a homossexualidade saiu dos manuais de psiquiatria e as primeiras leis antidiscriminação foram conquistadas."
       },
       "aids-crisis": {
         "title": "A crise da aids",
@@ -7734,33 +7734,33 @@
       },
       "recognition": {
         "title": "Reconhecimento",
-        "intro": "[PT] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
+        "intro": "Das primeiras uniões registradas à abertura do casamento nos Países Baixos em 2001, tribunais e parlamentos começaram a reconhecer as vidas queer: a descriminalização se acelerou e os direitos trans deixaram de ser marginais no campo jurídico."
       },
       "equality-wave": {
         "title": "A onda da igualdade",
-        "intro": "[PT] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
+        "intro": "A década de 2010 levou o casamento igualitário a dezenas de países em todos os continentes, trouxe decisões judiciais históricas, dos Estados Unidos à Índia, e deu às pessoas queer uma visibilidade sem precedentes na vida pública."
       },
       "backlash-now": {
         "title": "Reação e presente",
-        "intro": "[PT] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
+        "intro": "O progresso continua. E a reação organizada também: “zonas livres de LGBT”, leis antitrans e novas campanhas de criminalização. A linha do tempo ainda está sendo escrita."
       }
     },
     "era": {
-      "showAll": "[PT] Show all {{count}} events",
+      "showAll": "Mostrar todos os {{count}} acontecimentos",
       "showFewer": "Mostrar menos",
-      "keyFigures": "[PT] Key figures of this era"
+      "keyFigures": "Figuras-chave desta época"
     },
     "partOf": "Parte de: {{era}}",
     "prev": "Antes",
     "next": "Depois",
     "onThisDay": "Neste dia",
     "eraNav": "Ir para a época",
-    "stats": "[PT] {{count}} milestones across {{eras}} eras",
+    "stats": "{{count}} marcos em {{eras}} épocas",
     "timelineNav": "Navegação da linha do tempo",
     "explore": {
       "country": "Guia de viagem: {{name}}",
       "city": "Guia da cidade: {{name}}",
-      "events": "[PT] Events in {{name}} today"
+      "events": "Eventos em {{name}} hoje"
     },
     "facts": {
       "impact": "Impacto",
@@ -7768,9 +7768,9 @@
       "era": "Época"
     },
     "photoCredit": "Foto",
-    "eraNavHeading": "[PT] The line, end to end",
+    "eraNavHeading": "A linha, de ponta a ponta",
     "eraNavStation": "{{era}}, {{count}} marcos",
-    "emptyTitle": "[PT] No service on this stretch of the line",
+    "emptyTitle": "Sem serviço neste trecho da linha",
     "eraNavInk": "Em preto: épocas de perseguição.",
     "photoOriginal": "Arquivo original",
     "photoLicenceNotice": "Aviso de licença do fotógrafo",
@@ -7783,7 +7783,7 @@
       "lede": "Guias comparativos, listas escolhidas a dedo e missões da comunidade. Escritos por editores, sem enrolação.",
       "metaDescription": "Guias escritos pela redação, listas escolhidas a dedo e missões da comunidade sobre lugares, eventos e compras LGBTQ+.",
       "empty": "Nenhum guia ainda.",
-      "emptyHint": "[PT] New guides land regularly. Check back soon."
+      "emptyHint": "Publicamos novos guias com regularidade. Volte em breve."
     },
     "format": {
       "guide": "Guia",
@@ -7837,7 +7837,7 @@
       "fallbackTitle": "Guia",
       "notFound": {
         "title": "Guia não encontrado.",
-        "description": "[PT] It may have been moved or unpublished."
+        "description": "Pode ter sido movido ou não estar mais publicado."
       },
       "keyDetail": "Detalhe principal",
       "onePick": "1 indicação",
@@ -7863,13 +7863,13 @@
       "tags": "Tags",
       "region": "Região",
       "recapTitle": "Resumo publicado",
-      "recapBody": "[PT] Read the editorial recap with named contributor credits in the News section.",
+      "recapBody": "Leia na seção Notícias o resumo editorial, com os nomes de quem contribuiu.",
       "progress": "Progresso",
-      "progressCaption": "[PT] {{contributors}} contributors · {{pending}} pending review",
+      "progressCaption": "{{contributors}} participantes · {{pending}} aguardando revisão",
       "join": "Entrar",
       "signIn": "Entrar",
       "toParticipate": "para participar.",
-      "showMe": "[PT] Show me in contributors",
+      "showMe": "Mostrar meu nome entre os participantes",
       "displayName": "Nome de exibição (opcional)",
       "anonymous": "Anônimo",
       "saving": "Salvando…",
@@ -7879,8 +7879,8 @@
       "joinCta": "Participar da missão",
       "joined": "Você entrou na missão",
       "contributors": "Participantes",
-      "noContributors": "[PT] No public contributors yet.",
-      "activeBanner": "[PT] Community quest · live now"
+      "noContributors": "Ainda não há participantes públicos.",
+      "activeBanner": "Missão da comunidade · em andamento"
     },
     "rail": {
       "title": "Guias",
@@ -7920,14 +7920,14 @@
     "value": {
       "legal": "Legal",
       "criminalised": "Criminalizado",
-      "noKnownLegalBarriers": "[PT] No known legal barriers",
+      "noKnownLegalBarriers": "Sem barreiras legais conhecidas",
       "nonExplicitLegalBarriers": "Barreiras legais não explícitas",
       "explicitLegalBarriers": "Barreiras legais explícitas",
-      "legalBarriersLikely": "[PT] Legal barriers likely to exist",
+      "legalBarriersLikely": "É provável que existam barreiras legais",
       "marriage": "Casamento",
-      "marriageAndCivilUnion": "[PT] Marriage & civil union",
+      "marriageAndCivilUnion": "Casamento e união civil",
       "civilUnionOnly": "Apenas união civil",
-      "jointAndSecondParentAdoption": "[PT] Joint & second-parent adoption",
+      "jointAndSecondParentAdoption": "Adoção conjunta e do filho do parceiro",
       "secondParentAdoptionOnly": "Apenas adoção do filho do parceiro",
       "noAdoptionPossible": "Adoção não é possível",
       "banned": "Proibido",
@@ -7936,8 +7936,8 @@
       "possible": "Possível",
       "nominallyPossible": "Nominalmente possível",
       "notPossible": "Não é possível",
-      "notPossibleWithExceptions": "[PT] Not possible (exceptions documented)",
-      "yesNonBinaryMarkerOnly": "[PT] Yes (non-binary marker only)",
+      "notPossibleWithExceptions": "Não é possível (exceções documentadas)",
+      "yesNonBinaryMarkerOnly": "Sim (apenas marcador não binário)",
       "yes": "Sim",
       "no": "Não",
       "varies": "Varia",
@@ -7967,45 +7967,45 @@
     "sources": {
       "breadcrumb": "Fontes",
       "eyebrow": "Método",
-      "title": "[PT] Where this data comes from",
-      "lede": "[PT] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
-      "metaTitle": "[PT] Where our LGBTQ+ rights data comes from",
-      "metaDescription": "[PT] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
+      "title": "De onde vêm estes dados",
+      "lede": "Publicamos a situação legal das pessoas LGBTQ+ em todos os países e territórios que cobrimos. Esta página explica quem a registrou, com que frequência a atualizamos, quanto dela realmente temos e quais perguntas ela não consegue responder.",
+      "metaTitle": "De onde vêm nossos dados sobre direitos LGBTQ+",
+      "metaDescription": "As fontes, a frequência de atualização, a cobertura e os limites conhecidos da situação legal que publicamos para cada país e território.",
       "backToRights": "Voltar aos direitos",
       "section": {
         "source": "A fonte",
         "coverage": "Cobertura",
         "score": "A pontuação de igualdade",
-        "limits": "[PT] What this data cannot tell you",
+        "limits": "O que estes dados não podem dizer",
         "download": "Baixar os dados"
       },
       "kicker": {
         "source": "ILGA World",
-        "coverage": "[PT] What we actually hold",
-        "score": "[PT] How it is built, and what it hides",
+        "coverage": "O que realmente temos",
+        "score": "Como é calculada e o que ela esconde",
         "download": "CSV ou JSON, todos os países"
       },
       "coverage": {
-        "status": "[PT] Countries with a recorded legal status",
-        "scored": "[PT] Countries with an equality score",
-        "rights": "[PT] Distinct rights tracked per country"
+        "status": "Países com situação legal registrada",
+        "scored": "Países com pontuação de igualdade",
+        "rights": "Direitos distintos registrados por país"
       },
       "body": {
         "source": "Todo status legal neste site vem da ILGA World Database, o conjunto de dados de referência mantido pela International Lesbian, Gay, Bisexual, Trans and Intersex Association. Isso cobre criminalização, reconhecimento de parcerias, proteção antidiscriminação, reconhecimento de gênero, terapias de conversão e integridade corporal intersexo.",
-        "refresh": "[PT] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
+        "refresh": "Importamos tudo de novo todas as noites. Quando a página de um país mostra uma data de “Atualizado”, é a data em que a ILGA revisou aquele registro pela última vez, não a data em que nós o obtivemos.",
         "link": "Base de dados da ILGA World",
-        "unscored": "[PT] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
-        "scoreHow": "[PT] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
-        "scoreLimit": "[PT] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
-        "scoreLens": "[PT] It is also a single number for very different lives. Protections are recorded separately for sexual orientation, gender identity, gender expression and sex characteristics, and those four rarely move together — a country can protect sexual orientation thoroughly and gender identity not at all. Read the per-right breakdown on a country page rather than the score alone.",
-        "scoreNotSafety": "[PT] The score describes law on paper. It is not a safety rating, and it says nothing about enforcement, policing or how welcome you will be made to feel."
+        "unscored": "As linhas sem pontuação são territórios desabitados ou quase desabitados sem registro na ILGA. Nós os listamos como “sem pontuação” em vez de atribuir um valor padrão, porque um valor padrão pareceria uma medição.",
+        "scoreHow": "A pontuação vai de 0 a 100. Ela começa em 50 e sobe ou desce a cada direito registrado: descriminalização e casamento pesam mais, seguidos de proteção contra discriminação, leis sobre crimes de ódio, adoção, reconhecimento legal de gênero e proibição da terapia de conversão.",
+        "scoreLimit": "Como ela começa em 50 e soma a partir daí, um país sobre o qual não temos quase nada fica no meio da escala em vez de aparecer como desconhecido. Uma pontuação intermediária pode indicar direitos intermediários ou poucos dados, e o número não diz qual dos dois.",
+        "scoreLens": "Além disso, é um único número para vidas muito diferentes. As proteções são registradas separadamente para orientação sexual, identidade de gênero, expressão de gênero e características sexuais, e as quatro raramente avançam juntas. Um país pode proteger amplamente a orientação sexual e não proteger em nada a identidade de gênero. Leia o detalhamento por direito na página do país, não só a pontuação.",
+        "scoreNotSafety": "A pontuação descreve a lei no papel. Não é uma avaliação de segurança e não diz nada sobre a aplicação da lei, a atuação da polícia ou a acolhida que você terá."
       },
       "limits": {
         "national": "É nacional. Onde os direitos variam por estado ou província, como nos Estados Unidos, Indonésia, Nigéria e México, um único número nacional dilui essa diferença.",
-        "enforcement": "[PT] It records statutes, not enforcement. A law that is rarely applied and a law applied constantly look identical here.",
-        "trans": "[PT] Several facts that matter most to trans travellers are not in this dataset at all: bathroom and facility access, how identity documents are treated at borders, and access to gender-affirming healthcare.",
-        "personal": "[PT] It knows nothing about you. Your citizenship, residency, gender marker and relationship status all change what applies, and we hold none of them.",
-        "corrections": "[PT] If something here is wrong, tell us — corrections to the underlying record should also go to ILGA, who maintain it."
+        "enforcement": "Estes dados registram leis, não a aplicação delas. Uma lei raramente aplicada e uma lei aplicada o tempo todo parecem idênticas aqui.",
+        "trans": "Vários dos dados que mais importam para pessoas trans que viajam não estão neste conjunto: acesso a banheiros e instalações, como documentos de identidade são tratados nas fronteiras e acesso a cuidados de saúde de afirmação de gênero.",
+        "personal": "Estes dados não dizem nada sobre você. Sua cidadania, sua residência, seu marcador de gênero e seu status de relacionamento mudam o que se aplica a você, e não temos nenhum desses dados.",
+        "corrections": "Se algo aqui estiver errado, avise. Correções no registro original também devem ser enviadas à ILGA, que o mantém."
       },
       "methodologyLink": "Cada peso, os limiares dos níveis e como citar",
       "download": {
@@ -8016,17 +8016,17 @@
       }
     },
     "lens": {
-      "title": "[PT] Who the law protects",
+      "title": "Quem a lei protege",
       "lgb": "Lésbicas, gays, bissexuais",
       "trans": "Trans",
       "intersex": "Intersexo",
-      "notCovered": "[PT] Not recorded by our source:",
-      "noData": "[PT] We hold no recorded legal status for this country or territory."
+      "notCovered": "Não registrado pela nossa fonte:",
+      "noData": "Não temos a situação legal registrada para este país ou território."
     },
     "verdict": {
       "criminalized-severe": "Criminalizado: pena de morte",
       "criminalized": "Criminalizado",
-      "hostile": "[PT] Few or no protections",
+      "hostile": "Poucas ou nenhuma proteção",
       "partial": "Algumas proteções",
       "protected": "Proteções amplas",
       "unknown": "Dados insuficientes"
@@ -8479,7 +8479,7 @@
       "seeByCountry": "Ver o estado por país",
       "spansAllRights": "Isto abrange todo um domínio do direito, não uma única lei. Registamos 18 direitos distintos, país a país.",
       "seeAllRights": "Ver os 18 direitos por país",
-      "seeAllInSearch": "[PT] See all in search",
+      "seeAllInSearch": "Ver tudo na busca",
       "shopAll": "Ver tudo",
       "figure": "Diagrama",
       "workbooks": {
@@ -8511,7 +8511,7 @@
       "title": "As bandeiras"
     },
     "preview": {
-      "adultGated": "[PT] 18+ term. Open the entry to confirm your age.",
+      "adultGated": "Termo para maiores de 18 anos. Abra o verbete para confirmar sua idade.",
       "open": "Ler o verbete"
     },
     "fromGlossary": {
@@ -8524,14 +8524,14 @@
       "bandTitle": "O diagrama",
       "bandTitlePlural": "Diagramas",
       "loading": "Desenhando o diagrama",
-      "readAsTable": "[PT] Read as a table",
+      "readAsTable": "Ler como tabela",
       "hideTable": "Ocultar a tabela",
       "readMore": "Ler o verbete",
       "sources": "Baseado em",
-      "checkedOn": "[PT] Claims last checked against these sources on {{date}}.",
-      "sensitiveBody": "[PT] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
-      "adultBody": "[PT] This diagram is for adults.",
-      "adultReveal": "[PT] 18+ · Show diagram",
+      "checkedOn": "Afirmações verificadas com estas fontes pela última vez em {{date}}.",
+      "sensitiveBody": "Este diagrama trata de um tema que pode ser difícil para algumas pessoas. É uma definição, não um conselho.",
+      "adultBody": "Este diagrama é para pessoas adultas.",
+      "adultReveal": "18+ · Mostrar diagrama",
       "table": {
         "line": "Linha",
         "stops": "Paradas",
@@ -8661,20 +8661,20 @@
     }
   },
   "village": {
-    "eyebrow": "[PT] District · Green line",
+    "eyebrow": "Bairro · Linha verde",
     "loading": "Carregando este bairro",
-    "loadingVenues": "[PT] Loading the stop list",
+    "loadingVenues": "Carregando a lista de paradas",
     "sections": "Seções",
-    "planTrip": "[PT] Plan a trip to {{name}}",
+    "planTrip": "Planejar uma viagem para {{name}}",
     "relatedByTag": "Relacionado por tag",
     "notFound": {
       "title": "Esse bairro não existe.",
-      "body": "[PT] This stop is not on the line.",
+      "body": "Esta parada não está na linha.",
       "cta": "Todos os bairros queer"
     },
     "toast": {
       "errorTitle": "Erro",
-      "loadFailed": "[PT] Failed to load village details"
+      "loadFailed": "Não foi possível carregar os dados do bairro"
     },
     "facts": {
       "city": "Cidade",
@@ -8692,7 +8692,7 @@
     "section": {
       "about": "Sobre {{name}}",
       "walk": "Locais",
-      "walkNote": "[PT] Stops in order, with the straight-line gap between them.",
+      "walkNote": "Paradas em ordem, com a distância em linha reta entre elas.",
       "events": "Próximos eventos",
       "photos": "Fotos",
       "city": "A cidade",
@@ -8716,16 +8716,16 @@
       "alt": "{{name}}, foto {{n}}"
     },
     "parentCity": {
-      "body": "[PT] The wider city this district sits in.",
+      "body": "A cidade à qual este bairro pertence.",
       "action": "Abrir"
     },
     "map": {
-      "caption": "[PT] Walking distance in {{city}}."
+      "caption": "Distâncias a pé em {{city}}."
     },
     "endOfLine": {
       "eyebrow": "Fim da linha",
-      "title": "[PT] Looking for another district?",
-      "body": "[PT] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
+      "title": "Procurando outro bairro?",
+      "body": "Bairros queer são áreas para percorrer a pé, com bares, cafés e espaços comunitários. Há mais deles.",
       "city": "Mais em {{city}}"
     },
     "loadingPlaces": "Carregando lugares",
@@ -8748,20 +8748,20 @@
   },
   "competitions": {
     "eyebrow": "Competições",
-    "title": "[PT] Every season, every queen, every placement",
-    "intro": "[PT] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
-    "metaTitle": "[PT] Drag Race seasons, pageants and every queen who competed",
-    "metaDescription": "[PT] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
-    "totals": "[PT] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
+    "title": "Seis tipos de competição, seis conjuntos de registros",
+    "intro": "Séries de televisão são exibidas em episódios e têm uma tabela de colocações. Um concurso de beleza é decidido em uma noite. Um título leather é concedido em uma convenção. Cada tipo tem sua própria página, porque uma tabela que os classificasse entre si não responderia a nenhuma pergunta real.",
+    "metaTitle": "Competições drag, concursos de beleza e de títulos | Queer Guide",
+    "metaDescription": "As séries de competição drag, os concursos de beleza drag e trans e os concursos de títulos gays e leather. Seis tipos, cada um com todas as edições e todas as pessoas que competiram.",
+    "totals": "{{competitions}} competições · {{editions}} edições · {{entrants}} participações · {{linked}} vinculadas a um perfil",
     "viewNav": "Escolher uma visualização",
     "viewSeasons": "Temporadas e edições",
     "viewRoster": "Todo mundo que competiu",
     "viewGrid": "Tabela de colocações",
     "viewCharts": "Números",
     "pickSeason": "Temporada",
-    "noGrid": "[PT] No placement grid is recorded for this season.",
-    "loadFailed": "[PT] This data could not be loaded right now.",
-    "credit": "[PT] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
+    "noGrid": "Não há tabela de colocações registrada para esta temporada.",
+    "loadFailed": "Não foi possível carregar estes dados agora.",
+    "credit": "Dados de temporadas, participantes e colocações da Wikipedia, publicados sob CC BY-SA.",
     "competition": "Competição",
     "edition": "Edição",
     "entrants": "Participantes",
@@ -8771,8 +8771,8 @@
     "winner": "Vitória",
     "winners": {
       "title": "Vitórias",
-      "caption": "[PT] {{withPhoto}} of {{total}} winners have a photograph on file.",
-      "captionCapped": "[PT] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
+      "caption": "Temos foto de {{withPhoto}} das {{total}} vitórias.",
+      "captionCapped": "As {{shown}} mais recentes das {{withPhoto}} vitórias com foto. {{total}} no total.",
       "spoilerHint": "Mostra resultados"
     },
     "runnerUp": "Segundo lugar",
@@ -8787,10 +8787,10 @@
     "age": "Idade",
     "hometown": "Cidade natal",
     "showAll": "Mostrar todos ({{count}})",
-    "searchPlaceholder": "[PT] Search by name, season or hometown",
-    "noResults": "[PT] Nothing matches that search.",
-    "legend": "[PT] What the colours mean",
-    "notInEpisode": "[PT] Not in this episode",
+    "searchPlaceholder": "Buscar por nome, temporada ou cidade natal",
+    "noResults": "Nada corresponde a essa busca.",
+    "legend": "O que as cores significam",
+    "notInEpisode": "Não está neste episódio",
     "kindDragRace": "Drag Race",
     "kindPageant": "Concurso",
     "allKinds": "Tudo",
@@ -8799,49 +8799,49 @@
     "entrantsPerCompetition": "Participantes por competição",
     "editionsPerYear": "Edições por ano",
     "ageDistribution": "Idade na gravação",
-    "forPerson": "[PT] Drag Race & pageants",
+    "forPerson": "Drag Race e concursos de títulos",
     "charts": {
       "ageUnder": "Menos de 20",
       "ageOver": "45 ou mais",
       "perYear": "Temporadas por ano",
-      "perYearNote": "[PT] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
-      "perYearAlt": "[PT] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
+      "perYearNote": "Contadas pela data de exibição do primeiro episódio. Temporadas ainda sem data de exibição ficam de fora e são contadas abaixo.",
+      "perYearAlt": "{{total}} temporadas foram ao ar entre {{first}} e {{last}}. O ano com mais temporadas é {{peakYear}}, com {{peakCount}}.",
       "perYearTotal": "{{n}} temporadas com data",
-      "perYearUndated": "[PT] {{n}} with no air date",
-      "noDates": "[PT] No season carries an air date.",
+      "perYearUndated": "{{n}} sem data de exibição",
+      "noDates": "Nenhuma temporada tem data de exibição.",
       "perCompetition": "Participantes por competição",
-      "perCompetitionNote": "[PT] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
-      "perCompetitionNoteAll": "[PT] Percentages are of all entrants.",
-      "noEntrants": "[PT] No entrants on file.",
-      "ages": "[PT] Age at the time of competing",
-      "agesNote": "[PT] Only entrants whose age is on file. Percentages are of that group, not of everyone.",
-      "agesSummary": "[PT] {{known}} of {{total}} entrants have an age on file. Youngest {{min}}, oldest {{max}}, mean {{mean}}.",
-      "noAges": "[PT] No entrant has an age on file.",
-      "linkage": "[PT] Entrants with a page on this site",
-      "linkageNote": "[PT] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
+      "perCompetitionNote": "As 15 maiores de {{n}} competições. As porcentagens são sobre o total de participantes.",
+      "perCompetitionNoteAll": "As porcentagens são sobre o total de participantes.",
+      "noEntrants": "Nenhum participante registrado.",
+      "ages": "Idade ao competir",
+      "agesNote": "Só participantes com idade registrada. As porcentagens são sobre esse grupo, não sobre o total.",
+      "agesSummary": "{{known}} de {{total}} participantes têm idade registrada. Mínima {{min}}, máxima {{max}}, média {{mean}}.",
+      "noAges": "Nenhum participante tem idade registrada.",
+      "linkage": "Participantes com página neste site",
+      "linkageNote": "Só há link para participantes com página pública de personalidade. Os demais aparecem aqui e em nenhum outro lugar.",
       "linked": "Com página",
       "unlinked": "Sem página",
-      "linkageSummary": "[PT] {{linked}} of {{total}} entrants have a page."
+      "linkageSummary": "{{linked}} de {{total}} participantes têm página."
     },
     "grid": {
-      "legend": "[PT] What each mark means",
-      "legendAbsent": "[PT] Blank: not in this episode",
-      "caption": "[PT] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
+      "legend": "O que cada marca significa",
+      "legendAbsent": "Em branco: não está neste episódio",
+      "caption": "Colocações episódio a episódio de {{edition}}. Cada linha é uma pessoa participante e cada coluna, um episódio.",
       "entrant": "Participante",
       "episodeN": "Episódio {{n}}",
-      "absent": "[PT] not in this episode"
+      "absent": "não está neste episódio"
     },
     "roster": {
       "place": "{{n}}º lugar",
       "winnersOnly": "Vitórias",
       "search": "Buscar participantes",
-      "searchPlaceholder": "[PT] Search by name, season or hometown…",
+      "searchPlaceholder": "Buscar por nome, temporada ou cidade natal…",
       "filter": "Filtrar participantes",
-      "count": "[PT] {{shown}} of {{total}} entrants",
+      "count": "{{shown}} de {{total}} participantes",
       "challengeWins": "Desafios vencidos",
       "lipSyncs": "Lip syncs",
       "age": "Idade",
-      "showAll": "[PT] Show all {{n}} entrants",
+      "showAll": "Mostrar todos os {{n}} participantes",
       "empty": "Nenhum participante corresponde."
     },
     "kind": {
@@ -8852,8 +8852,8 @@
     "table": {
       "search": "Buscar temporadas",
       "searchPlaceholder": "Buscar temporadas…",
-      "filterKind": "[PT] Filter by kind of competition",
-      "caption": "[PT] One row per season or edition, with its entrants, air dates and results.",
+      "filterKind": "Filtrar por tipo de competição",
+      "caption": "Uma linha por temporada ou edição, com participantes e resultados.",
       "competition": "Competição",
       "edition": "Edição",
       "entrants": "Participantes",
@@ -8864,7 +8864,7 @@
       "runnersUp": "Segundo lugar",
       "missCongeniality": "Miss Simpatia",
       "outlet": "Emissora / organização",
-      "showAll": "[PT] Show all {{n}} seasons",
+      "showAll": "Mostrar todas as {{n}} temporadas",
       "empty": "Nenhuma temporada corresponde.",
       "filterFormat": "Filtrar por formato",
       "hidden": "Oculto",
@@ -8876,33 +8876,33 @@
     },
     "category": {
       "dragSeries": "Séries de competição drag",
-      "dragSeriesBlurb": "[PT] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
+      "dragSeriesBlurb": "Televisão em episódios: as franquias de Drag Race ao lado de programas independentes como Dragula, La Más Draga e Drag Den. Cada temporada tem uma tabela de colocações episódio a episódio.",
       "dragKing": "Competições de drag kings",
-      "dragKingBlurb": "[PT] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
+      "dragKingBlurb": "Competições de drag kings. King of Drag é uma série de televisão, mas fica aqui e não com as outras séries porque, entre as franquias de drag queens, seria uma linha em trinta e três.",
       "dragPageant": "Concursos de beleza drag",
-      "dragPageantBlurb": "[PT] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
+      "dragPageantBlurb": "Concursos de beleza drag decididos em um único evento, e não ao longo de uma temporada. O Miss Gay America acontece desde 1973 e o Miss Continental desde 1980, ambos anteriores às séries de televisão.",
       "transPageant": "Concursos de beleza trans",
-      "transPageantBlurb": "[PT] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
+      "transPageantBlurb": "Concursos de beleza para mulheres trans, como o Miss International Queen, que se descreve como o maior do mundo, e o Miss T World.",
       "gayTitle": "Concursos de títulos gays",
-      "gayTitleBlurb": "[PT] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
-      "leatherTitle": "[PT] Leather & fetish titles",
-      "leatherTitleBlurb": "[PT] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
+      "gayTitleBlurb": "Concursos de títulos para homens gays. O Mr Gay World é uma final internacional; o Mr Gay Europe se descreve como uma competição sobre temas LGBTQIA+, e não como um concurso de beleza.",
+      "leatherTitle": "Títulos leather e fetichistas",
+      "leatherTitleBlurb": "Concursos de títulos leather e fetichistas, ambos realizados como convenções de vários dias. O International Mr. Leather acontece desde 1979 e se define como convenção e competição, não como concurso de beleza.",
       "hubTitle": "Competições por tipo",
-      "hubIntro": "[PT] Comparison only makes sense between similar contests, so each type has its own page.",
+      "hubIntro": "Só faz sentido comparar concursos parecidos, por isso cada tipo tem sua própria página.",
       "backToHub": "Todos os tipos de competição",
-      "countLine": "[PT] {{competitions}} competitions · {{editions}} editions",
-      "dragSeriesMetaTitle": "[PT] Drag Competition Series: Every Season | Queer Guide",
-      "dragSeriesMetaDescription": "[PT] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
-      "dragKingMetaTitle": "[PT] Drag King Competitions | Queer Guide",
-      "dragKingMetaDescription": "[PT] Drag king competitions: King of Drag and the San Francisco Drag King Contest, which has run since 1994.",
-      "dragPageantMetaTitle": "[PT] Drag Pageantry: Miss Gay America and Miss Continental | Queer Guide",
-      "dragPageantMetaDescription": "[PT] Drag pageantry systems: Miss Gay America since 1973 and Miss Continental since 1980, with every titleholder by year.",
-      "transPageantMetaTitle": "[PT] Transgender Beauty Pageants | Queer Guide",
-      "transPageantMetaDescription": "[PT] Transgender beauty pageants: Miss International Queen, Miss T World, Miss Star International and Miss Fabulous Thailand, with every titleholder by year.",
-      "gayTitleMetaTitle": "[PT] Gay Titleholder Contests: Mr Gay World and Mr Gay Europe | Queer Guide",
-      "gayTitleMetaDescription": "[PT] Gay titleholder contests: Mr Gay World, Mr Gay Europe and Mr. Gay India, with every titleholder by year.",
-      "leatherTitleMetaTitle": "[PT] Leather and Fetish Titles: IML and MIR | Queer Guide",
-      "leatherTitleMetaDescription": "[PT] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
+      "countLine": "{{competitions}} competições · {{editions}} edições",
+      "dragSeriesMetaTitle": "Séries de competição drag: todas as temporadas | Queer Guide",
+      "dragSeriesMetaDescription": "Todas as temporadas das franquias de Drag Race e das séries independentes de competição drag, com vitórias, segundos lugares e uma tabela de colocações episódio a episódio.",
+      "dragKingMetaTitle": "Competições de drag kings | Queer Guide",
+      "dragKingMetaDescription": "Competições de drag kings: King of Drag e o San Francisco Drag King Contest, que acontece desde 1994.",
+      "dragPageantMetaTitle": "Concursos de beleza drag: Miss Gay America e Miss Continental | Queer Guide",
+      "dragPageantMetaDescription": "Concursos de beleza drag: Miss Gay America desde 1973 e Miss Continental desde 1980, com todos os títulos por ano.",
+      "transPageantMetaTitle": "Concursos de beleza trans | Queer Guide",
+      "transPageantMetaDescription": "Concursos de beleza trans: Miss International Queen, Miss T World, Miss Star International e Miss Fabulous Thailand, com todos os títulos por ano.",
+      "gayTitleMetaTitle": "Concursos de títulos gays: Mr Gay World e Mr Gay Europe | Queer Guide",
+      "gayTitleMetaDescription": "Concursos de títulos gays: Mr Gay World, Mr Gay Europe e Mr. Gay India, com todos os títulos por ano.",
+      "leatherTitleMetaTitle": "Títulos leather e fetichistas: IML e MIR | Queer Guide",
+      "leatherTitleMetaDescription": "Concursos de títulos leather e fetichistas: International Mr. Leather desde 1979 e Mister International Rubber, com todos os títulos por ano."
     },
     "hubCountCompetitions_one": "{{count}} competição",
     "hubCountCompetitions_other": "{{count}} competições",
@@ -8913,33 +8913,33 @@
       "competitions": "Competições",
       "editions": "Edições",
       "entrants": "Participações",
-      "linked": "[PT] Linked to a profile"
+      "linked": "Com perfil vinculado"
     },
     "backToPersonalities": "← Personalidades",
     "competedAs": "como {{name}}",
     "backToHub": "Voltar para todas as competições"
   },
   "styleguide": {
-    "metaTitle": "[PT] Editorial styleguide and tone of voice",
-    "metaDescription": "[PT] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
+    "metaTitle": "Guia de estilo editorial e tom de voz",
+    "metaDescription": "Como o queer.guide escreve: as regras de voz, a terminologia que usamos e a que evitamos, e os motivos de ambas. É o mesmo padrão que nossos processos automáticos de conteúdo recebem.",
     "section": {
       "terminology": "Terminologia",
       "examples": "Exemplos práticos",
       "machine": "Para máquinas"
     },
-    "terminologyLede": "[PT] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
+    "terminologyLede": "À esquerda, riscado, está o que não escrevemos. À direita, em negrito, o que escrevemos no lugar. O motivo importa mais que a regra: quem edita e sabe por que uma palavra é inadequada consegue lidar também com as que ainda não estão nesta tabela.",
     "before": "Antes",
     "after": "Depois",
     "machine": {
-      "intro": "[PT] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
-      "params": "[PT] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
-      "semver": "[PT] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
+      "intro": "Tudo acima é compilado em um prompt de sistema versionado e entregue a cada processo automático de redação e enriquecimento desta plataforma. Ele é público, não interno. Se você trabalha com nossos dados, pode ler exatamente quais instruções nossos processos receberam.",
+      "params": "format=text|json · profile=full|core|compact · v=1.0.0 fixa uma versão. As versões são imutáveis, então uma requisição com versão fixa sempre retorna o mesmo texto.",
+      "semver": "Versões de correção mudam a redação. Versões menores adicionam ou flexibilizam uma regra. Versões maiores invertem uma, o único caso em que textos validados com uma versão anterior precisam ser verificados de novo."
     },
     "breadcrumb": "Guia de estilo",
     "eyebrow": "Padrão editorial v{{version}}",
     "eyebrowUnpublished": "Padrão editorial",
     "title": "Como escrevemos",
-    "lede": "[PT] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
+    "lede": "As regras de voz, as palavras que usamos e as que não usamos, e o raciocínio por trás de ambas. Pessoas editoras da comunidade mantêm esta página, e as mesmas regras entram nas instruções dos nossos processos automáticos de conteúdo."
   },
   "podcasts": {
     "metaTitle": "Podcasts LGBTQ+",
