@@ -414,7 +414,8 @@ function StandardReviewQueue() {
             'artwork'
           )
             leftCases.current.add(reviewKey(decision.item));
-          toast.success(`Decision saved: ${decision.item.title}`);
+          // Keep the previous success toast away from the sticky decision footer.
+          toast.success(`Decision saved: ${decision.item.title}`, { position: 'top-left' });
           setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
           setLastOutcome(batchId ?? null);
           if (round) advanceRound('saved');
