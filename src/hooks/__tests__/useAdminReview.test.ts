@@ -130,6 +130,60 @@ describe('review decision adapters', () => {
     ).rejects.toThrow('cannot match an event location');
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+  it('uses only the exact boundary recheck and matching source reconciliation', async () => {
+    mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const reviewed = {
+      ...item('general-review', {
+        review_type: 'city_link_conflict',
+        details: { reason: 'city region boundary', restricted: false, evidence: 'a'.repeat(32) },
+      }),
+      content_type: 'city',
+      entity_table: 'cities',
+    } as ReviewItem;
+    await decideReview({
+      item: reviewed,
+      action: 'approve',
+      payload: { city_boundary_recheck: 'b'.repeat(32) },
+    });
+    expect(mocks.rpc).toHaveBeenNthCalledWith(1, 'recheck_corrected_city_boundary', {
+      p_review_id: 'source-id',
+      p_expected_evidence: 'a'.repeat(32),
+      p_token: 'b'.repeat(32),
+    });
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2, 'reconcile_admin_review_cases', {
+      p_queue_type: 'general-review',
+      p_item_ids: ['source-id'],
+    });
+    expect(mocks.rpc).toHaveBeenCalledTimes(2);
+  });
+  it('keeps stale or protected boundary rechecks from falling back to approval', async () => {
+    const makeItem = (restricted: boolean) =>
+      ({
+        ...item('general-review', {
+          review_type: 'city_link_conflict',
+          details: { reason: 'city region boundary', restricted, evidence: 'a'.repeat(32) },
+        }),
+        content_type: 'city',
+        entity_table: 'cities',
+      }) as ReviewItem;
+    await expect(
+      decideReview({
+        item: makeItem(true),
+        action: 'approve',
+        payload: { city_boundary_recheck: 'b'.repeat(32) },
+      }),
+    ).rejects.toThrow('Refresh the exact city boundary finding');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValue({ data: { ok: false, error: 'Source changed' }, error: null });
+    await expect(
+      decideReview({
+        item: makeItem(false),
+        action: 'approve',
+        payload: { city_boundary_recheck: 'b'.repeat(32) },
+      }),
+    ).rejects.toThrow('Source changed');
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
   it('uses the authenticated server dispatcher with the original source ID, not a UI selection key', async () => {
     mocks.rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await decideReview({

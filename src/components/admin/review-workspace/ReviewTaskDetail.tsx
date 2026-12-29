@@ -607,7 +607,13 @@ export function ReviewTaskDetail({
             />
           ))
         )}
-        <CityBoundaryReviewContext item={item} />
+        <CityBoundaryReviewContext
+          item={item}
+          busy={busy || decisionPending}
+          onRecheck={(token) =>
+            onDecision({ item, action: 'approve', payload: { city_boundary_recheck: token } })
+          }
+        />
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
