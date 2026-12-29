@@ -426,6 +426,7 @@ function ContentListPanelBody(props: ContentListPanelProps) {
                   style={{ backgroundColor: tintOf(typeColor), color: typeColor }}
                 >
                   {c.totalCount.toLocaleString()}
+                  {!c.config && ' loaded · up to 100 per type'}
                 </Badge>
               )}
             </span>

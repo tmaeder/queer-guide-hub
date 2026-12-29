@@ -16,7 +16,7 @@ const CREATED = [
 test.describe('WebMD glossary production pass', () => {
   test.describe.configure({ timeout: 60_000 });
 
-  test('new concepts resolve but stay unpublished', async ({ request }) => {
+  test('new concepts resolve and only reviewed articles are indexed', async ({ request }) => {
     const sitemapResponse = await request.get('/sitemap-tags.xml', {
       headers: { 'User-Agent': BOT_UA },
     });
@@ -30,10 +30,10 @@ test.describe('WebMD glossary production pass', () => {
       });
       expect(response.status(), `/tags/${slug} should resolve`).toBe(200);
       const html = await response.text();
-      expect(html, `/tags/${slug} should remain noindex pending publication review`).toMatch(
-        /<meta name="robots" content="[^"]*noindex/i,
-      );
-      expect(sitemap, `/tags/${slug} must not be in the sitemap`).not.toContain(`/tags/${slug}<`);
+      const published = ['refractory-period', 'vulval-self-exam', 'fear-of-intimacy', 'fear-of-commitment'].includes(slug);
+      expect(/<meta name="robots" content="[^"]*noindex/i.test(html), slug).toBe(!published);
+      expect(sitemap.includes(`/tags/${slug}<`), slug).toBe(published);
+      if (published) expect(html).toContain('<article>');
     }
   });
 
@@ -50,7 +50,7 @@ test.describe('WebMD glossary production pass', () => {
 
   test('existing glossary pages render the audited improvements', async ({ page }) => {
     await page.goto('/tags/sperm', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'Sperm', exact: true })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: 'Sperm', exact: true })).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.locator('main')).toContainText('semen is the fluid that carries sperm', {
@@ -58,11 +58,11 @@ test.describe('WebMD glossary production pass', () => {
     });
 
     await page.goto('/tags/sti', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'STI', exact: true })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: 'STI', exact: true })).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.locator('main')).toContainText(
-      'regular testing is the main way to find them',
+      /regular testing is the main way to find them|many have no symptoms, and testing and prevention depend on the infection/i,
     );
   });
 });

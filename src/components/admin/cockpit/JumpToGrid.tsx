@@ -29,7 +29,12 @@ export function JumpToGrid({
 }) {
   const destinations = adminNavSections.flatMap((section) =>
     section.items
-      .filter((item) => item.countTable && roleAtLeast(role, resolveItemMinRole(item, section)))
+      .filter(
+        (item) =>
+          item.countTable &&
+          (!item.editorOnly || role === 'editor') &&
+          roleAtLeast(role, resolveItemMinRole(item, section)),
+      )
       .map((item) => ({
         id: item.id,
         label: item.label,

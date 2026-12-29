@@ -16,7 +16,8 @@ import {
   validateOrganisationLocations,
 } from '@/lib/cms/organisationLocations';
 import { validateAgainstRegistry } from '@/lib/cms/zodFromFields';
-import type { EditorState, CMSContentMetadata, FieldGroup } from '@/types/cms';
+import type { EditorState, CMSContentMetadata, FieldGroup, FieldUpdateOptions } from '@/types/cms';
+import { hotelLocationPatch, matchesHotelLocationSnapshot } from '@/lib/cms/hotelLocation';
 
 /**
  * Turn a resolver refusal code into something an editor can act on.
@@ -55,7 +56,7 @@ interface UseCMSEditorReturn {
   /** Update a single field */
   setField: (name: string, value: unknown) => void;
   /** Update multiple fields at once */
-  setFields: (fields: Record<string, unknown>) => void;
+  setFields: (fields: Record<string, unknown>, options?: FieldUpdateOptions) => void;
   /** Save changes to the database */
   save: () => Promise<boolean>;
   /** Reset form to original data */
@@ -216,39 +217,40 @@ export function useCMSEditor({
 
   // ── Field updates ──────────────────────────────────────────────
 
-  const setField = useCallback((name: string, value: unknown) => {
-    setState((prev) => {
-      const newData = { ...prev.data, [name]: value };
-      if (JSON.stringify(value) === JSON.stringify(prev.originalData[name])) {
-        dirtyFieldsRef.current.delete(name);
-      } else {
-        dirtyFieldsRef.current.add(name);
-      }
-      return {
-        ...prev,
-        data: newData,
-        isDirty: dirtyFieldsRef.current.size > 0,
-      };
-    });
-  }, []);
-
-  const setFields = useCallback((fields: Record<string, unknown>) => {
-    setState((prev) => {
-      const newData = { ...prev.data, ...fields };
-      for (const [name, value] of Object.entries(fields)) {
-        if (JSON.stringify(value) === JSON.stringify(prev.originalData[name])) {
-          dirtyFieldsRef.current.delete(name);
-        } else {
-          dirtyFieldsRef.current.add(name);
+  const setFields = useCallback(
+    (fields: Record<string, unknown>, options?: FieldUpdateOptions) => {
+      setState((prev) => {
+        if (
+          options?.expectedValues &&
+          !matchesHotelLocationSnapshot(prev.data, options.expectedValues)
+        )
+          return prev;
+        const patch =
+          contentType === 'hotels'
+            ? hotelLocationPatch(prev.data, fields, options?.validatedHotelPosition)
+            : fields;
+        const newData = { ...prev.data, ...patch };
+        for (const [name, value] of Object.entries(patch)) {
+          if (JSON.stringify(value) === JSON.stringify(prev.originalData[name])) {
+            dirtyFieldsRef.current.delete(name);
+          } else {
+            dirtyFieldsRef.current.add(name);
+          }
         }
-      }
-      return {
-        ...prev,
-        data: newData,
-        isDirty: dirtyFieldsRef.current.size > 0,
-      };
-    });
-  }, []);
+        return {
+          ...prev,
+          data: newData,
+          isDirty: dirtyFieldsRef.current.size > 0,
+        };
+      });
+    },
+    [contentType],
+  );
+
+  const setField = useCallback(
+    (name: string, value: unknown) => setFields({ [name]: value }),
+    [setFields],
+  );
 
   // ── Save ───────────────────────────────────────────────────────
 
@@ -512,6 +514,21 @@ export function useCMSEditor({
             droppedFields.push(key);
           }
         }
+        // A cleared hotel pin must come back cleared, too. Do not report
+        // success if a server trigger retained or replaced either coordinate.
+        if (contentType === 'hotels' && ('latitude' in saveData || 'longitude' in saveData)) {
+          for (const field of ['latitude', 'longitude']) {
+            const expected = state.data[field];
+            const stored = serverRow[field];
+            if (
+              !droppedFields.includes(field) &&
+              (expected == null
+                ? stored != null
+                : stored == null || Number(expected) !== Number(stored))
+            )
+              droppedFields.push(field);
+          }
+        }
         // Locations are written by a column allowlist on the server. An edit it
         // does not know must not be reported as saved.
         if (config.editorRpc && dirtyFieldsRef.current.has('_locations')) {
@@ -616,6 +633,7 @@ export function useCMSEditor({
     }
   }, [
     config,
+    contentType,
     state.data,
     state.itemId,
     state.originalData._locations,

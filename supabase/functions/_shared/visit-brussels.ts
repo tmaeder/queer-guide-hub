@@ -117,8 +117,9 @@ export function brusselsOccurrences(html: string, card: BrusselsCard, nowMs: num
   const sourceWebsite = officialWebsite(t.website) ?? officialWebsite(fr.website)
   const boundStart = day(row.date_start)
   const boundEnd = day(row.date_end)
+  const exhibition = isExhibition(row)
   const seen = new Map<string, AgendaEvent>()
-  let invalid = false
+  let invalid = exhibition && ((row.date_start != null && !boundStart) || (row.date_end != null && !boundEnd))
   const conflicting = new Set<string>()
   for (const raw of row.dates) {
     const date = obj(raw)
@@ -135,6 +136,8 @@ export function brusselsOccurrences(html: string, card: BrusselsCard, nowMs: num
     const endTime = clock(date.end)
     const parsedEnd = time && endTime ? zonedWallTimeToUtc(`${d}T${endTime}`, ZONE) : null
     const end = parsedEnd && Date.parse(parsedEnd) > Date.parse(start) ? parsedEnd : undefined
+    // An explicit but unusable closing clock cannot support an exhibition span.
+    if (exhibition && date.end != null && !end) { invalid = true; continue }
     // The source's stable event ID plus exact local occurrence; equal titles
     // at different venues or dates never become the same in-source identity.
     const id = `vb-${card.id}-${d}-${time ?? 'date'}`
@@ -155,8 +158,58 @@ export function brusselsOccurrences(html: string, card: BrusselsCard, nowMs: num
     else seen.set(id, event)
   }
   for (const id of conflicting) seen.delete(id)
+  const known = !invalid && !conflicting.size
+  const events = [...seen.values()]
+  // An exhibition's `dates` are opening hours, not separate performances.
+  // Keep its event-level identity even when only the final open day remains.
+  if (exhibition) {
+    if (!known || !events.length) return { known, events: [] }
+    events.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    const days = [...new Set(events.map(e => String(e.sourceOccurrence?.day)))].sort()
+    const firstDay = days[0], lastDay = days[days.length - 1]
+    const firstRows = events.filter(e => e.sourceOccurrence?.day === firstDay)
+    const lastRows = events.filter(e => e.sourceOccurrence?.day === lastDay)
+    const first = firstRows[0]
+    // Multiple opening periods on the last day may overlap. Use the latest
+    // explicit closing time, never the last opening time as a closing time.
+    const firstClockKnown = firstRows.every(e => e.sourceOccurrence?.start != null)
+    const lastClockKnown = lastRows.every(e => e.end !== undefined)
+    const last = lastClockKnown
+      ? [...lastRows].sort((a, b) => Date.parse(b.end!) - Date.parse(a.end!))[0]
+      : undefined
+    // If either endpoint clock is unknown, the source still establishes an
+    // inclusive calendar-date range. Represent that range without invented
+    // timestamps or mixed time precision.
+    const timed = firstClockKnown && last !== undefined
+    return {
+      known,
+      events: [{
+        ...first,
+        id: `vb-${card.id}-run`,
+        start: timed ? first.start : firstDay,
+        end: timed ? last.end : lastDay !== firstDay ? lastDay : undefined,
+        timezone: timed ? ZONE : undefined,
+        dateEvidence: firstDay === lastDay ? firstDay : `${firstDay}..${lastDay}`,
+        sourceOccurrence: {
+          publisher_event_id: card.id, kind: 'exhibition', day: firstDay, last_day: lastDay,
+          start: firstClockKnown ? first.sourceOccurrence?.start ?? null : null,
+          end: last?.sourceOccurrence?.end ?? null,
+          open_days: days.length,
+        },
+      }],
+    }
+  }
   // Ambiguous/malformed occurrence data is not a successful full scan.
-  return { known: !invalid && !conflicting.size, events: [...seen.values()] }
+  return { known, events }
+}
+
+/** The publisher's main category 23 is "Exhibitions" (fr "Expositions"). */
+function isExhibition(row: Obj): boolean {
+  const main = obj(obj(row.categories).main)
+  // A supplied, different category ID wins over an inconsistent label.
+  if (main.id !== undefined && main.id !== null) return main.id === 23 || main.id === '23'
+  const en = str(obj(main.translations).en).toLowerCase()
+  return en === 'exhibitions' || en === 'exhibition'
 }
 
 interface Checkpoint { after: string | null; count: number; failed: boolean }
