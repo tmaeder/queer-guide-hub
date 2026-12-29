@@ -554,7 +554,12 @@ export function ReviewTaskDetail({
           </fieldset>
         )}
         <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
-        <VenueClosureOnlyReview item={item} onEditingChange={onEditingChange} />
+        <VenueClosureOnlyReview
+          item={item}
+          record={publicationContext.isError ? null : publicationRecord}
+          recordLoading={recordLoading}
+          onEditingChange={onEditingChange}
+        />
         <CityLinkReceiptRetry item={item} />
         {personalityPublication ? (
           publicationRecord ? (
