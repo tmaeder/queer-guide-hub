@@ -1,4 +1,5 @@
 import { hashKey, useQuery } from '@tanstack/react-query';
+import { publicEventTitles } from '@/lib/publicEventSearch';
 import { useMemo } from 'react';
 import { useDebounce } from './useDebounce';
 import { useLoadingTimedOut } from './useLoadingTimedOut';
@@ -20,6 +21,7 @@ const MIN_QUERY_LEN = 2;
 
 export interface SearchResult {
   objectID: string;
+  eventStatus?: string;
   title: string;
   description?: string;
   type: string;
@@ -377,25 +379,32 @@ export const useSearch = (
     enabled,
     retry: false, // searchFetch already retries a timeout once
     queryFn: async ({ signal }) => {
-      const data = await searchFetch<SearchResponse>('/', requestBody, {
-        signal,
-        countKey: searchCountKey(requestBody.query, requestBody.filters),
-        count,
-      }).catch((err: unknown) => {
-        if (!signal.aborted) console.error('Search error:', err);
-        throw err;
-      });
-      const results = sanitiseHits(data?.hits, filters);
+      const [data, events] = await Promise.all([
+        searchFetch<SearchResponse>('/', requestBody, {
+          signal,
+          countKey: searchCountKey(requestBody.query, requestBody.filters),
+          count,
+        }).catch((err: unknown) => {
+          if (!signal.aborted) console.error('Search error:', err);
+          throw err;
+        }),
+        publicEventTitles(debouncedQuery, filters, page, requestBody.hitsPerPage, signal, sort),
+      ]);
+      const indexed = sanitiseHits(data?.hits, filters);
+      const results = events.hits.length
+        ? sanitiseHits([...events.hits, ...indexed], filters)
+        : indexed;
+      const overlap = indexed.length + events.hits.length - results.length;
       // P0-1: report the post-filter count so totals don't include hits we
       // just dropped.
       const reportedTotal = data?.totalHits ?? data?.hits?.length ?? 0;
-      const dropped = (data?.hits?.length ?? 0) - results.length;
+      const dropped = (data?.hits?.length ?? 0) - indexed.length;
       return {
         results,
         suggestions: sanitiseHits(data?.suggestions, {}),
         facets: sanitiseFacets(data?.facetDistribution),
         facetsPending: data?.facetsPending === true,
-        totalHits: Math.max(results.length, reportedTotal - dropped),
+        totalHits: Math.max(results.length, reportedTotal - dropped + events.total - overlap),
         cityFilter: typeof data?.cityFilter === 'string' ? data.cityFilter : null,
         facetStats: sanitiseStats(data?.facetStats),
       };
@@ -588,15 +597,31 @@ export const useSearchOverview = (
     placeholderData: options.keepPrevious ? (previous) => previous : undefined,
     queryFn: async ({ signal }) => {
       // Same key as the scoped list: "See all" is not a second search.
-      const data = await searchFetch<GroupedSearchResponse>('/', requestBody, {
-        signal,
-        countKey: searchCountKey(requestBody.query, requestBody.filters),
-        count,
-      }).catch((err: unknown) => {
-        if (!signal.aborted) console.error('Search overview error:', err);
-        throw err;
-      });
-      return parseOverview(data, filters);
+      const [data, events] = await Promise.all([
+        searchFetch<GroupedSearchResponse>('/', requestBody, {
+          signal,
+          countKey: searchCountKey(requestBody.query, requestBody.filters),
+          count,
+        }).catch((err: unknown) => {
+          if (!signal.aborted) console.error('Search overview error:', err);
+          throw err;
+        }),
+        publicEventTitles(debouncedQuery, filters, 0, perType, signal),
+      ]);
+      const overview = parseOverview(data, filters);
+      if (overview.groups && events.hits.length) {
+        let group = overview.groups.find((g) => g.type === 'event');
+        if (!group) {
+          group = { type: 'event', hits: [], total: 0 };
+          overview.groups.push(group);
+        }
+        const merged = sanitiseHits([...events.hits, ...group.hits], filters);
+        const overlap = events.hits.length + group.hits.length - merged.length;
+        group.hits = merged.slice(0, perType);
+        group.total += events.total - overlap;
+        overview.totalHits += events.total - overlap;
+      }
+      return overview;
     },
   });
 
