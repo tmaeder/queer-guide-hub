@@ -79,10 +79,12 @@ match capture evidence is a hold, not a fuzzy match.
 
 The exporter must mark other_conflicts true for ambiguous identity, overlapping
 occurrences/duplicate candidates, parent/donor or other references requiring
-review, competing receipts, pending review repairs, previous date/time revisions,
-CMS revisions, inconsistent provenance, or other uncertain eligibility. Mark
-human_edited true if there is a human time edit even when the corrected record
-is a control. Both access/privacy booleans must be known from source data;
+review, competing receipts, pending review repairs, unreconciled previous
+date/time or CMS revisions, inconsistent provenance, or other uncertain
+eligibility. Mark human_edited true if there is a human time edit even when
+the corrected record is a control. A known, reconciled pilot correction alone
+is not an unresolved other_conflicts finding; any actual unresolved conflict
+still holds the control before network access. Both access/privacy booleans must be known from source data;
 unknown is not false. The audit never reads database values itself.
 
 Pin expected_fingerprint **before** the fresh export. Use SHA-256 of UTF-8
