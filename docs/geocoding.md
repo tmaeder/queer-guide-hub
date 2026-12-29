@@ -158,3 +158,9 @@ functions fall back to komoot.
 
 Result: `logs/update-status` (`OK …` / `FAIL …`) and `logs/update-<date>.log`.
 Disk: needs ~1× DB + 63 GB tarball free while it runs.
+
+### Native venue reverse-postal safety
+
+Use the existing `geo_address_drain` (native `backfill-venue-cities` postal mode) job for recurring or backlog work. The former `scripts/data-quality/backfill-venue-postal.mjs` direct writer is retired: it made reverse requests from queued points without the current venue privacy, precise-coordinate, and snapshot checks.
+
+For venues, the native worker checks the current privacy/risk flags, canonical city/address evidence, and exact centroid or audited snap/centroid-repair provenance before a reverse request. It holds unsuitable points without fetching geocoder data, rechecks the same record/queue snapshot after the response, and commits the result only through the guarded service RPC under database row locks. A hold never invents or clears an existing postcode. Other entity-kind postal pathways are unchanged.
