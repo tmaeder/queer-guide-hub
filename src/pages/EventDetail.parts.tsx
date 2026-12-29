@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { format } from 'date-fns';
 import { programmeDayOf } from '@/utils/eventProgrammeView';
+import { isAgendaqIndexedSchedule } from '@/lib/agendaqSchedule';
 import { formatPortTime, type CruisePort, type CruiseSailing } from '@/lib/cruise';
 import {
   Calendar,
@@ -185,8 +186,7 @@ export async function fetchEvent(
 ): Promise<EventWithRelations | null> {
   const event = await fetchEventBySlugOrId<EventWithRelations>(slug, EVENT_SELECT_FIELDS, userId);
   if (!event) return null;
-  const schedule = (event as unknown as { schedule?: { source?: string; kind?: string } }).schedule;
-  if (schedule?.source !== 'agendaq-raw' || schedule.kind !== 'recurrence') return event;
+  if (!isAgendaqIndexedSchedule(event)) return event;
   const now = new Date().toISOString();
   const { data, error } = await untypedFrom('event_dates')
     .select('open_at,close_at')

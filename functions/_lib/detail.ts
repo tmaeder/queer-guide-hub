@@ -37,6 +37,7 @@ import { organizationMeta, type OrganizationMetaSource } from '../../src/lib/org
 import { TITLE_SUFFIX } from '../../src/lib/siteTitle';
 import { descriptionSummary } from '../../src/lib/descriptionText';
 import { isCityCentroid } from '../../src/lib/eventCoordinates';
+import { isAgendaqIndexedSchedule } from '../../src/lib/agendaqSchedule';
 import {
   eventBoundCalendarDay,
   eventBoundIsDateOnly,
@@ -931,7 +932,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const rows = await fetchRows(
     env,
     'events',
-    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
+    'id,parent_event_id,title,slug,description,address,city,state,country,postal_code,start_date,end_date,latitude,longitude,images,ticket_url,social_links,organizer_name,venue_name,price_min,price_max,is_free,currency,liveness_status,event_type,timezone,updated_at,safety_gated,status,seo_indexable,date_status,schedule_source:schedule->>source,schedule_kind:schedule->>kind,start_date_precision:field_provenance->start_date->>precision,start_time_status:field_provenance->start_date->>time_status,end_date_precision:field_provenance->end_date->>precision,coordinate_provenance:field_provenance->latitude,cities(slug,seo_indexable,duplicate_of_id,shell_status)',
     // status=not.in.(cancelled,unconfirmed) is the archive gate — the existence engine writes
     // 'cancelled' to archive an event, and sitemap-events.xml.ts already
     // excludes it, but this renderer did not, so an archived event kept a fully
@@ -950,9 +951,11 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const description = stringField(row, 'description') ?? '';
   const city = stringField(row, 'city');
   const country = stringField(row, 'country');
-  const timePending = row.start_date_precision === 'day' && row.start_time_status === 'pending';
-  const startDate = eventDateField(row, 'start_date');
-  const endDate = eventDateField(row, 'end_date');
+  const indexedSchedule = isAgendaqIndexedSchedule(row);
+  const timePending =
+    !indexedSchedule && row.start_date_precision === 'day' && row.start_time_status === 'pending';
+  const startDate = indexedSchedule ? undefined : eventDateField(row, 'start_date');
+  const endDate = indexedSchedule ? undefined : eventDateField(row, 'end_date');
   const bounds = eventDateBounds(row);
   const startCalendarDate = eventBoundCalendarDay(bounds, 'start_date') || undefined;
   const endCalendarDate = eventBoundCalendarDay(bounds, 'end_date') || undefined;
@@ -984,7 +987,7 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   const body = `<main data-prerendered="bot-ua">
     <article>
       <h1>${escape(title)}</h1>
-      ${expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startCalendarDate ?? startDate)}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endCalendarDate ?? endDate)}</time>` : ''}</p>` : ''}
+      ${indexedSchedule ? '<p><strong>When:</strong> Multiple scheduled dates. See the event schedule for individual sessions.</p>' : expectedMonth ? `<p><strong>When:</strong> Expected ${escape(expectedMonth)} (date not yet confirmed)</p>` : startDate ? `<p><strong>When:</strong> <time datetime="${escape(startDate)}">${escape(startCalendarDate ?? startDate)}</time>${endDate ? ` – <time datetime="${escape(endDate)}">${escape(endCalendarDate ?? endDate)}</time>` : ''}</p>` : ''}
       ${timePending ? `<p>${row.status === 'completed' ? 'Start time unknown' : 'Time to be announced'}.</p>` : ''}
       ${city ? `<p><strong>Where:</strong> ${escape([stringField(row, 'venue_name'), stringField(row, 'address'), city, country].filter(Boolean).join(', '))}</p>` : ''}
       ${description ? paragraphsHtmlLinked(description, glossary) : ''}
@@ -1062,16 +1065,17 @@ async function eventDetail(env: Env, slug: string, pathname: string): Promise<De
   // its own row, an umbrella has to look its children up. `p_limit` is capped
   // because subEvent is a hint for a crawler, not a sitemap — the day-part pages
   // are in sitemap-events.xml on their own account.
-  await attachProgrammeLd(env, row, eventLd);
+  if (!indexedSchedule) await attachProgrammeLd(env, row, eventLd);
 
   // seo_indexable was in neither the select nor this return, so an event page
   // was indexable whatever the column said. The stale comment further down this
   // file claiming eventDetail "already" honoured it was simply wrong.
-  // No Event block for a projected date: schema.org needs an exact startDate and we don't have one.
+  // Neither a projected date nor a schedule container is an exact, separately
+  // addressable event; its source span must not be indexed as one continuous Event.
   return {
     meta,
     body,
-    jsonLd: expectedMonth ? '' : renderLd(prune(eventLd)),
+    jsonLd: expectedMonth || indexedSchedule ? '' : renderLd(prune(eventLd)),
     indexable: row.seo_indexable !== false,
   };
 }
