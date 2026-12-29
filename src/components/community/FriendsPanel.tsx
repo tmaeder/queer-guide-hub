@@ -12,7 +12,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
-import { useSOS } from '@/hooks/useSOS';
 import { useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
 import { SosContactsSettings } from '@/components/profile/settings/SosContactsSettings';
 import { SosContactToggle } from '@/components/safety/SosContactToggle';
@@ -111,7 +110,7 @@ function PersonRow({
 }
 
 /**
- * Friends + pending-requests management (accept/reject/remove), SOS, and
+ * Friends + pending-requests management (accept/reject/remove), SOS contacts, and
  * start-conversation — the reusable body of the /hub/friends page,
  * also embedded in the /hub Contacts module. Assumes a signed-in user
  * (callers wrap in AuthGate). No page chrome — the container supplies it.
@@ -121,8 +120,9 @@ export function FriendsPanel() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  // Friend-request notifications link to ?tab=requests.
-  const initialTab = searchParams.get('tab') === 'requests' ? 'requests' : 'friends';
+  // Friend-request notifications link to ?tab=requests, the Hub menu's SOS bar to ?tab=sos.
+  const tab = searchParams.get('tab');
+  const initialTab = tab === 'requests' || tab === 'sos' ? tab : 'friends';
   const {
     acceptFriendRequest,
     rejectFriendRequest,
@@ -152,13 +152,8 @@ export function FriendsPanel() {
     : [];
   const { audience, contactIds } = useSosContacts();
   const promptSosContact = useSosFriendPrompt();
-  // Until the choice is known the button stays usable: the server picks the
-  // recipients, so a failed load must not block an SOS.
   const sosRecipientIds =
     audience === 'chosen' ? friendIds.filter((id) => contactIds.includes(id)) : friendIds;
-  const { sendSOS, canSend, loading: sosLoading, cooldownSeconds } = useSOS(sosRecipientIds);
-  const nobodyChosen =
-    audience === 'chosen' && friendIds.length > 0 && sosRecipientIds.length === 0;
 
   const profileIds = [
     ...new Set([
@@ -196,66 +191,7 @@ export function FriendsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive" disabled={!canSend || sosLoading} className="gap-1.5">
-              <Siren size={16} />
-              {cooldownSeconds > 0
-                ? `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, '0')}`
-                : t('sos.button')}
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('sos.confirmTitle')}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {audience === 'chosen'
-                  ? t('sos.contacts.confirmChosen', {
-                      names: sosRecipientIds
-                        .map(
-                          (id) =>
-                            profilesById.get(id)?.display_name || t('common.unknown', 'Unknown'),
-                        )
-                        .join(', '),
-                      defaultValue:
-                        'This alerts {{names}} right away. Your location is shared if available.',
-                    })
-                  : t('sos.confirmBody', { count: friendIds.length })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <p className="text-sm">
-              {t(
-                'sos.notEmergency',
-                'SOS does not call the police or an ambulance. In immediate danger, call the emergency number first.',
-              )}{' '}
-              <LocalizedLink to="/sos" className="underline">
-                {t('sos.howItWorks', 'How SOS works')}
-              </LocalizedLink>
-            </p>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('common.cancel', 'Cancel')}</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={sendSOS}
-                className="bg-destructive text-destructive-foreground"
-              >
-                <Siren size={16} className="mr-1.5" />
-                {sosLoading ? t('sos.sending') : t('sos.send')}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        {nobodyChosen && (
-          <p role="status" className="text-sm font-medium">
-            {t(
-              'sos.contacts.nobody',
-              'Nobody is chosen, so an SOS would reach no one. Choose at least one person.',
-            )}
-          </p>
-        )}
-      </div>
-
-      <Tabs defaultValue={initialTab} style={{ width: '100%' }}>
+      <Tabs key={initialTab} defaultValue={initialTab} style={{ width: '100%' }}>
         <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="friends" className="w-full px-1 text-center sm:px-4">
             <div className="flex items-center gap-2">
