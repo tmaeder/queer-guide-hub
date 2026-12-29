@@ -155,7 +155,14 @@ for (const family of taxonomyFamilies) {
       const link = page
         .locator('#admin-main-content')
         .getByRole('link', { name: target.label, exact: true });
-      if (target.id === 'event_categories') {
+      if (
+        [
+          'event_categories',
+          'event_amenities',
+          'event_services',
+          'accessibility_attributes',
+        ].includes(target.id)
+      ) {
         await expect(link).toHaveCount(0);
         await page.goto(target.route);
       } else {

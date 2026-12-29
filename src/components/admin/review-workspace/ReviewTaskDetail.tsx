@@ -20,6 +20,7 @@ import {
 } from '@/hooks/useAdminReview';
 import { VenueMatchPanel, type VenueMatchSelection } from './VenueMatchPanel';
 import { VenueLocationOnlyReview } from './VenueLocationOnlyReview';
+import { VenueCoordinatesOnlyReview } from './VenueCoordinatesOnlyReview';
 import { VenueClosureOnlyReview } from './VenueClosureOnlyReview';
 import { CityLinkReceiptRetry } from './CityLinkReceiptRetry';
 import {
@@ -233,6 +234,7 @@ export function ReviewTaskDetail({
   // the record of this case has arrived.
   const recordLoading =
     !venueMatch && !cruise && (publicationContext.isLoading || publicationContext.isFetching);
+  const protectedVenueTag = workflow === 'tags' && Boolean(item.risk_flags?.protected_venue_tag);
   const utilityTag =
     workflow === 'sensitive-tags' &&
     (publicationRecord?.publication_role ?? meta.publication_role) === 'utility';
@@ -292,25 +294,27 @@ export function ReviewTaskDetail({
       : ['group-requests', 'tag-merges', 'milestone-duplicates'].includes(workflow) &&
           (!publicationRecord || !publicationContext.data?.related?.record)
         ? 'Load both sides of this review before approving.'
-        : utilityTag
-          ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
-          : publicationBlocked
-            ? 'Complete the profile and its source evidence before publishing.'
-            : livenessConfirmation && !publicationRecord?.updated_at
-              ? 'Load the current event before confirming it.'
-              : descriptionRepair && !descriptionReady
-                ? 'Save a usable description before resolving this finding.'
-                : venueMatch && !venueSelection
-                  ? 'Select a verified venue match below.'
-                  : cruise && !cruiseReady
-                    ? 'Choose the target event and resolve every itinerary port.'
-                    : workflow === 'venue-status-reports' && !closureStatus
-                      ? 'Choose open or permanently closed.'
-                      : workflow === 'brand-ownership' && !ownershipEvidenceReady
-                        ? 'Add a source URL and explain how it supports each selected ownership claim.'
-                        : contract.approveDisabled
-                          ? 'Correct the required fields using Edit before approving.'
-                          : null;
+        : protectedVenueTag
+          ? 'Protected venue tag approval requires a separate source-evidenced administrator review. Do not approve from this workflow.'
+          : utilityTag
+            ? 'Utility vocabulary stays unindexed. Finish article checks and change publication role before indexing.'
+            : publicationBlocked
+              ? 'Complete the profile and its source evidence before publishing.'
+              : livenessConfirmation && !publicationRecord?.updated_at
+                ? 'Load the current event before confirming it.'
+                : descriptionRepair && !descriptionReady
+                  ? 'Save a usable description before resolving this finding.'
+                  : venueMatch && !venueSelection
+                    ? 'Select a verified venue match below.'
+                    : cruise && !cruiseReady
+                      ? 'Choose the target event and resolve every itinerary port.'
+                      : workflow === 'venue-status-reports' && !closureStatus
+                        ? 'Choose open or permanently closed.'
+                        : workflow === 'brand-ownership' && !ownershipEvidenceReady
+                          ? 'Add a source URL and explain how it supports each selected ownership claim.'
+                          : contract.approveDisabled
+                            ? 'Correct the required fields using Edit before approving.'
+                            : null;
   const issue = String(meta.issue_code ?? '');
   const needsDescription =
     workflow === 'editorial' ||
@@ -359,7 +363,7 @@ export function ReviewTaskDetail({
 
   function decide(action: 'approve' | 'reject', venueChoice = venueSelection) {
     if (decisionPending || recordLoading || (busy && !venueChoice?.event_location)) return;
-    if (action === 'approve' && (publicationBlocked || utilityTag)) return;
+    if (action === 'approve' && (publicationBlocked || utilityTag || protectedVenueTag)) return;
     if (action === 'approve' && descriptionRepair && !descriptionReady) return;
     let problem = '';
     if (
@@ -554,6 +558,7 @@ export function ReviewTaskDetail({
           </fieldset>
         )}
         <VenueLocationOnlyReview item={item} onEditingChange={onEditingChange} />
+        <VenueCoordinatesOnlyReview item={item} onEditingChange={onEditingChange} />
         <VenueClosureOnlyReview item={item} onEditingChange={onEditingChange} />
         <CityLinkReceiptRetry item={item} />
         {personalityPublication ? (
@@ -594,6 +599,7 @@ export function ReviewTaskDetail({
             <ReviewEvidencePanel
               item={item}
               flags={reviewFlags}
+              hideSourceStatus={sourceCheck}
               candidateOrganizationId={
                 workflow === 'org-link-review'
                   ? adoptionChoice === 'existing'
@@ -604,7 +610,13 @@ export function ReviewTaskDetail({
             />
           ))
         )}
-        <CityBoundaryReviewContext item={item} />
+        <CityBoundaryReviewContext
+          item={item}
+          busy={busy || decisionPending}
+          onRecheck={(token) =>
+            onDecision({ item, action: 'approve', payload: { city_boundary_recheck: token } })
+          }
+        />
         <div className="mt-4 flex flex-col gap-4">
           <details className="order-last">
             <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">

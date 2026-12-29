@@ -95,6 +95,7 @@ jobs:
             run_exact_news_source_duplicates.py \
             run_review_source_repairs.py \
             run_review_city_context.py \
+            run_city_translation_profile_parity.py \
             run_event_calendar_recovery.py \
             run_publisher_venue_websites.py \
             run_city_identity_recovery.py \
@@ -407,6 +408,13 @@ jobs:
       # secret the step stays strict and says it could not verify.
       - name: Bounded sibling migration scans
         run: node --test scripts/lib/sibling-migrations.test.mjs
+      - name: Check actual applied migration order
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: xqeacpakadqfxjxjcewc
+        run: |
+          node --test scripts/lib/remote-migration-order.test.mjs
+          node scripts/check-remote-migration-order.mjs
       - name: Run node scripts/check-migration-versions.mjs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -618,3 +626,4 @@ jobs:
           done
           echo "::error::deno tests failed after 3 attempts"
           exit 1
+

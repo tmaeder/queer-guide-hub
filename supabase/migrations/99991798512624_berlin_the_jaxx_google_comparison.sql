@@ -7,10 +7,11 @@
 --   hours (Sunday opens at 12:00, not 13:00) as weekly slots, amenities, and the
 --   tag `cruising`: the business calls itself "Cruising-Club und Shop". The tag
 --   is a reviewed assignment, otherwise entity_tags_before_write() may drop it.
--- Merged: "The Jaxx Club" in Belper, England (ceb28c32). It is an import
---   accident: a Spartacus record without address or contact data whose country
---   code DE was geocoded as the British postcode DE56. The same import's second
---   copy already points at the Berlin row. Reversible with unmerge_venues.
+-- Deferred: "The Jaxx Club" in Belper, England (ceb28c32) is a possible
+--   import accident, but its current country is GB and the Berlin venue is DE.
+--   The production duplicate-country guard rejected the merge (23514). Leave
+--   the Belper row and all its references untouched; independent review is
+--   required before any correction or merge. Do not bypass that guard.
 -- Decided by the site owner on 2026-12-28: The Jaxx and Man Moviethek in Essen
 --   (c3486c27) are both cruising bars: category bar plus the tag `cruising`. Not
 --   the category `cruising`, which would hide the pages from signed-out visitors.
@@ -21,6 +22,12 @@
 -- The listing does not tick "Sicherer Ort für Transgender", so no trans-friendly
 --   tag.
 --
+-- The first deploy failed on 2026-12-29: another venue row for the same place
+-- (8d76693c, visible to signed-in members only) made the content identity guard
+-- refuse the corrected name or address. Those two are now skipped with a notice
+-- while that row is live, so the rest applies and later migrations are not
+-- blocked. Whether to merge the two rows is the site owner's decision.
+--
 -- Accessibility claims go to the review queue, never straight onto the row.
 -- Updates are guarded on the current value, so a re-run changes nothing.
 
@@ -28,7 +35,6 @@ do $mig$
 declare
   v_jaxx   constant uuid := '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc';
   v_man    constant uuid := 'c3486c27-ba1f-4b52-addc-e6a13bca53c3';
-  v_belper constant uuid := 'ceb28c32-6689-4a68-98b3-4d11bd58d5ad';
   v_src    constant text := 'Google Maps listing, screenshot 2026-12-28';
   v_tag    uuid;
   v_sauna  uuid;
@@ -40,8 +46,16 @@ begin
     return;
   end if;
 
-  update public.venues set name = 'The Jaxx' where id = v_jaxx and name = 'The Jaxx Club';
-  update public.venues set address = 'Motzstraße 19' where id = v_jaxx and address = 'Sex Shops/Blue Movies';
+  begin
+    update public.venues set name = 'The Jaxx' where id = v_jaxx and name = 'The Jaxx Club';
+  exception when unique_violation then
+    raise notice 'the-jaxx: name kept, a second row for this venue exists (%)', sqlerrm;
+  end;
+  begin
+    update public.venues set address = 'Motzstraße 19' where id = v_jaxx and address = 'Sex Shops/Blue Movies';
+  exception when unique_violation then
+    raise notice 'the-jaxx: address kept, a second row for this venue exists (%)', sqlerrm;
+  end;
   update public.venues set state = 'Berlin' where id = v_jaxx and nullif(btrim(state), '') is null;
 
   update public.venues
@@ -117,13 +131,6 @@ begin
                       where q.entity_type = 'venue' and q.entity_id = v_jaxx
                         and q.field = 'accessibility_attributes');
 
-  -- Only while the Belper row is still the empty import that was read.
-  if exists (select 1 from public.venues
-              where id = v_belper and duplicate_of_id is null and name = 'The Jaxx Club'
-                and postal_code = 'DE56 1NP' and coalesce(btrim(address), '') = ''
-                and website is null and phone is null) then
-    perform public._venue_merge_core(v_jaxx, v_belper, null);
-  end if;
 end
 $mig$;
 
@@ -131,8 +138,8 @@ do $verify$
 begin
   if exists (select 1 from public.venues
               where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null
-                and (address = 'Sex Shops/Blue Movies' or hours is null or hours->>'source' = 'spartacus')) then
-    raise exception 'the-jaxx: stale address or hours still set';
+                and (hours is null or hours->>'source' = 'spartacus')) then
+    raise exception 'the-jaxx: stale hours still set';
   end if;
   if exists (select 1 from public.venues
               where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null

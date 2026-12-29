@@ -1,3 +1,4 @@
+import { cameoIdentityHeld, cameoScope } from '../_shared/display-cameo-identity.ts'
 import { bearadiseProgrammeHeld } from '../_shared/bearadise-programme-scope.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
 import { getServiceClient, jsonResponse, errorResponse, corsResponse, requireInternalOrAdmin } from '../_shared/supabase-client.ts'
@@ -48,7 +49,7 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, normalized_data, entity_type, target_table')
+      .select('id, normalized_data, entity_type, target_table, source_name')
       .eq('ai_validation_status', 'pending')
       // A dispositioned row is FINISHED — committed, rejected, or errored — and
       // re-validating it changes nothing. Without this filter the work list is
@@ -414,6 +415,14 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
         status = 'needs_review'
         confidence = 0.5
         warnings.push('W_FESTIVAL_PROGRAMME_PROMOTER_MEMBERSHIP')
+      }
+      if (status !== 'rejected' && validator === 'event' && cameoScope(item.source_name, {}, n)) {
+        // Only the exact fixed public cinema cohort needs its raw receipt.
+        const { data: capture, error: captureError } = await supabase.from('ingestion_staging')
+          .select('raw_data').eq('id', item.id).eq('source_name', 'display-magazin').maybeSingle()
+        if (captureError || cameoIdentityHeld(item.source_name, capture?.raw_data ?? {}, n)) {
+          status = 'needs_review'; confidence = 0.5; warnings.push('W_DISPLAY_CAMEO_FILM_IDENTITY_REVIEW')
+        }
       }
       if (status === 'approved' && programmeMeta.source === 'festival-programme' && programmeMeta.extraction_method === 'text') {
         status = 'needs_review'

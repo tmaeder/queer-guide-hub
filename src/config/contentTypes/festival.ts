@@ -65,6 +65,34 @@ export const festivalContentType: ContentTypeConfig = {
       required: true,
       relatedFields: { country_id: 'country_id' },
     },
+    {
+      name: 'timezone',
+      label: 'Timezone',
+      type: 'text',
+      group: 'location',
+      placeholder: 'e.g. America/New_York',
+      helpText: 'Use the verified city IANA timezone. Leave empty if not known.',
+    },
+    {
+      name: 'latitude',
+      label: 'Latitude',
+      type: 'number',
+      group: 'location',
+      min: -90,
+      max: 90,
+      helpText:
+        'Only enter a verified public festival location. Clear both coordinates for a city-only brand.',
+    },
+    {
+      name: 'longitude',
+      label: 'Longitude',
+      type: 'number',
+      group: 'location',
+      min: -180,
+      max: 180,
+      helpText:
+        'Only enter a verified public festival location. Clear both coordinates for a city-only brand.',
+    },
     { name: 'city_id', label: 'City reference', type: 'text', group: 'location', hidden: true },
     {
       name: 'country_id',
