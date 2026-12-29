@@ -567,3 +567,43 @@ describe('inline decisions', () => {
     expect(decide).toHaveBeenCalledWith(expect.objectContaining({ action: 'reject', notes: '' }));
   });
 });
+
+it('blocks both terminal actions on a stale original event mapping', () => {
+  const item = {
+    entity_table: 'cities',
+    entity_id: 'long-island',
+    meta: {
+      review_type: 'city_link_conflict',
+      details: {
+        member_type: 'event',
+        member_count: 55,
+        restricted: false,
+        reason: 'non settlement',
+        evidence: 'snapshot',
+      },
+    },
+  } as Partial<ReviewItem>;
+  mocks.context.mockReturnValue({
+    data: {
+      record: { name: 'Long Island' },
+      cityMappingScope: {
+        assessment: 'changed',
+        evidence_current: false,
+        original_count: 55,
+        still_linked_count: 34,
+      },
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+  });
+  const decide = renderTask('general-review', item);
+  const approve = screen.getByRole('button', { name: 'Resolve finding' });
+  const reject = screen.getByRole('button', { name: 'Dismiss finding' });
+  expect(approve).toBeDisabled();
+  expect(reject).toBeDisabled();
+  expect(screen.getByText(/Mapping membership or evidence changed/)).toBeVisible();
+  fireEvent.click(approve);
+  fireEvent.click(reject);
+  expect(decide).not.toHaveBeenCalled();
+});
