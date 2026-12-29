@@ -1,5 +1,5 @@
 {
-  "total": 392,
+  "total": 390,
   "files": {
     "src/components/admin/CloudflareDashboard.tsx": {
       "react-hooks/set-state-in-effect": 1
@@ -799,9 +799,6 @@
     },
     "src/pages/__tests__/ResetPassword.test.tsx": {
       "jsx-a11y/anchor-is-valid": 1
-    },
-    "src/pages/admin/AdminAnalytics.tsx": {
-      "react-hooks/immutability": 1
     },
     "src/pages/admin/AdminMailbox.tsx": {
       "jsx-a11y/no-noninteractive-element-interactions": 1
