@@ -121,12 +121,14 @@ const EMPTY_ITEMS: ReviewItem[] = [];
 // Keep only keys. Each decision must still use the live item and its current fingerprint.
 type ReviewRound = {
   remaining: string[];
+  upcoming: string[];
   skipped: string[];
   saved: string[];
   closed: number;
 };
-const newRound = (remaining: string[]): ReviewRound => ({
+const newRound = (remaining: string[], upcoming: string[]): ReviewRound => ({
   remaining,
+  upcoming,
   skipped: [],
   saved: [],
   closed: 0,
@@ -304,14 +306,17 @@ function StandardReviewQueue() {
     [changeParams, mutation],
   );
   const startIndex = selectedRow ? items.indexOf(selectedRow) : 0;
-  const roundKeys = items.slice(startIndex, startIndex + 10).map(reviewKey);
-  const startRound = (keys: string[]) => {
+  const pageKeys = items.slice(startIndex).map(reviewKey);
+  const roundKeys = pageKeys.slice(0, 10);
+  // A round follows the original page order even when saves refill the list.
+  const nextKeys = round?.upcoming.slice(0, 10) ?? [];
+  const startRound = (keys: string[], upcoming: string[]) => {
     if (!keys.length || busy) return;
     mutation.reset();
     setLastActed(null);
     setLastOutcome(null);
     setLastViewedKey(keys[0]);
-    setRound(newRound(keys));
+    setRound(newRound(keys, upcoming));
     changeParams({ selected: keys[0], focus: '1' }, false);
   };
   const showList = () => {
@@ -327,6 +332,7 @@ function StandardReviewQueue() {
       setRound({
         ...round,
         remaining,
+        upcoming: round.upcoming.filter((key) => !siblings.has(key)),
         saved: result === 'saved' ? [...round.saved, current] : round.saved,
         skipped: result === 'skipped' ? [...round.skipped, current] : round.skipped,
         closed: round.closed + Number(result === 'closed'),
@@ -950,7 +956,7 @@ function StandardReviewQueue() {
                     disabled={busy || query.isFetching || search !== debouncedSearch}
                     className="min-h-10 px-2 sm:px-4"
                     title="Review one case at a time. Skipped cases stay open."
-                    onClick={() => startRound(roundKeys)}
+                    onClick={() => startRound(roundKeys, pageKeys.slice(10))}
                   >
                     <Play size={14} className="hidden sm:block" />
                     Review {roundKeys.length}
@@ -1116,8 +1122,20 @@ function StandardReviewQueue() {
             <p className="text-sm text-muted-foreground">Skipped cases stay in the queue.</p>
           )}
           <div className="flex flex-wrap justify-center gap-2">
+            {nextKeys.length > 0 && (
+              <Button
+                disabled={busy}
+                onClick={() => startRound(nextKeys, round.upcoming.slice(10))}
+              >
+                Review next {nextKeys.length}
+              </Button>
+            )}
             {round.skipped.length > 0 && (
-              <Button disabled={busy} onClick={() => startRound(round.skipped)}>
+              <Button
+                variant={nextKeys.length ? 'outline' : 'default'}
+                disabled={busy}
+                onClick={() => startRound(round.skipped, round.upcoming)}
+              >
                 Review skipped
               </Button>
             )}
@@ -1530,7 +1548,8 @@ function StandardReviewQueue() {
                           </Button>
                         )}
                         {round
-                          ? !bookmarked.isLoading && !bookmarkMismatch && (
+                          ? !bookmarked.isLoading &&
+                            !bookmarkMismatch && (
                               <Button
                                 onClick={() =>
                                   advanceRound(bookmarked.isError ? 'skipped' : 'closed')
