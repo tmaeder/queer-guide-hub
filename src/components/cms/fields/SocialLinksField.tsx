@@ -1,6 +1,7 @@
 import {
   mediaKey,
-  mediaTitlePattern,
+  mediaMetadataPattern,
+  mediaKindKey,
   mediaTitleKey,
   personalityMedia,
 } from '@/lib/personalityMedia';
@@ -176,11 +177,24 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
     onChange(cleaned);
   };
 
-  const setUrl = (key: string, url: string) => update({ ...links, [key]: url });
+  const setUrl = (key: string, url: string) => {
+    const next = { ...links, [key]: url };
+    if (
+      field.personalityMedia &&
+      mediaKey.test(key) &&
+      personalityMedia(links[key])?.src !== personalityMedia(url)?.src
+    ) {
+      delete next[mediaKindKey(key)];
+    }
+    update(next);
+  };
   const remove = (key: string) => {
     const next = { ...links };
     delete next[key];
-    if (field.personalityMedia && mediaKey.test(key)) delete next[mediaTitleKey(key)];
+    if (field.personalityMedia && mediaKey.test(key)) {
+      delete next[mediaTitleKey(key)];
+      delete next[mediaKindKey(key)];
+    }
     update(next);
   };
 
@@ -200,7 +214,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
   };
 
   const entries = Object.entries(links).filter(
-    ([key]) => !field.personalityMedia || !mediaTitlePattern.test(key),
+    ([key]) => !field.personalityMedia || !mediaMetadataPattern.test(key),
   );
   const availablePlatforms = PLATFORMS.filter((p) => links[p.key] === undefined);
 
@@ -240,14 +254,30 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
               >
                 <X className="h-4 w-4" />
               </Button>
+              {field.personalityMedia && mediaKey.test(key) && personalityMedia(url)?.video && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    disabled={disabled}
+                    checked={links[mediaKindKey(key)] === 'trailer'}
+                    onChange={(event) =>
+                      update({
+                        ...links,
+                        [mediaKindKey(key)]: event.target.checked ? 'trailer' : '',
+                      })
+                    }
+                  />
+                  Movie trailer
+                </label>
+              )}
               {field.personalityMedia && mediaKey.test(key) && (
                 <Input
                   value={links[mediaTitleKey(key)] ?? ''}
                   onChange={(event) =>
                     onChange({ ...links, [mediaTitleKey(key)]: event.target.value })
                   }
-                  aria-label={`${def?.label} playlist or movie title`}
-                  placeholder="Playlist or movie title"
+                  aria-label={`${def?.label} playlist or video title`}
+                  placeholder="Playlist or video title"
                   disabled={disabled}
                   maxLength={120}
                 />
@@ -280,12 +310,12 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
               <div className="space-y-2">
                 <p className="text-sm">
                   Add public playlists from YouTube, Apple Music, SoundCloud or Spotify, or
-                  individual YouTube movie trailers.
+                  individual YouTube videos. Mark movie trailers after adding them.
                 </p>
                 <div className="flex gap-2">
                   <Input
-                    aria-label="Playlist or trailer URL"
-                    placeholder="Playlist or trailer URL"
+                    aria-label="Playlist or video URL"
+                    placeholder="Playlist or video URL"
                     value={mediaUrl}
                     onChange={(event) => setMediaUrl(event.target.value)}
                     onKeyDown={(event) => {
@@ -296,7 +326,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
                     }}
                   />
                   <Button type="button" disabled={!media} onClick={addMedia}>
-                    {media?.trailer ? 'Add trailer' : 'Add playlist'}
+                    {media?.video ? 'Add video' : 'Add playlist'}
                   </Button>
                 </div>
                 {mediaUrl && !media && (
