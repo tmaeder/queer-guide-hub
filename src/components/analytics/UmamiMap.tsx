@@ -171,7 +171,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           <div style="padding: 8px; min-width: 120px;">
             <div style="font-weight: bold; margin-bottom: 4px;">${country.country}</div>
             <div style="color: hsl(var(--muted-foreground)); font-size: 12px;">
-              ${country.count.toLocaleString()} visitors (${country.percentage}%)
+              ${country.count.toLocaleString()} sessions (${country.percentage}%)
             </div>
           </div>
         `);
@@ -211,7 +211,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
               Geographic Distribution
             </span>
           </CardTitle>
-          <CardDescription>Visitor locations worldwide</CardDescription>
+          <CardDescription>Top five countries by sessions</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-96 bg-muted rounded-element flex items-center justify-center animate-pulse">
@@ -232,7 +232,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           </span>
         </CardTitle>
         <CardDescription>
-          Visitor locations worldwide - Hover over markers for details
+          Top five countries by sessions - Hover over markers for details
         </CardDescription>
       </CardHeader>
       <CardContent>
