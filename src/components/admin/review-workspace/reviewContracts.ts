@@ -126,6 +126,16 @@ export function reviewContract(item: ReviewItem): ReviewContract {
           'Attach this entity to the selected business, or create the new business you explicitly choose.',
       };
     case 'tags': {
+      if (item.risk_flags?.protected_venue_tag)
+        return {
+          approve: 'Approval on hold',
+          approveDisabled: true,
+          reject: 'Dismiss unsupported suggestion',
+          consequence:
+            'Protected venue tags require individual administrator review with verified source evidence. This workflow does not yet support that approval.',
+          rejectConsequence:
+            'Explicitly dismiss only this unsupported proposal, without changing the existing venue tags.',
+        };
       if (item.risk_flags?.approve_unsupported)
         return {
           approve: 'Merge tag pair',

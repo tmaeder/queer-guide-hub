@@ -12,6 +12,7 @@
  * which hold the per-type semantics and write `admin_lifecycle_audit`.
  */
 import { useState } from 'react';
+import { RestoreLegacyTheatreOccurrenceDialog } from '@/components/admin/events/RestoreLegacyTheatreOccurrenceDialog';
 import {
   Archive,
   ArchiveRestore,
@@ -63,6 +64,7 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
   const { archive, restore, remove, busy } = useEntityLifecycle(lifecycle);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reason, setReason] = useState('');
+  const [restoreOccurrence, setRestoreOccurrence] = useState(false);
 
   const { id } = item;
   const { isAdmin } = useAdminEditMode();
@@ -74,6 +76,12 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
     isAdmin && !!statusField?.options?.length && !statusField.readOnly && !statusField.virtual;
   const row = item.raw ?? {};
   const title = item.title || id;
+  const canReviewOccurrenceRestore =
+    isAdmin &&
+    item.contentType === 'events' &&
+    !!row.duplicate_of_id &&
+    row.data_source === 'siegessaeule' &&
+    ['theater', 'comedy'].includes(String(row.event_type));
   const archived = isArchived(row, lifecycle);
   const canArchive = Boolean(lifecycle?.archive);
   const canDelete = Boolean(lifecycle) && lifecycle?.deletable !== false;
@@ -144,6 +152,11 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
               <SquareArrowOutUpRight size={15} aria-hidden="true" /> View live
             </DropdownMenuItem>
           )}
+          {canReviewOccurrenceRestore && (
+            <DropdownMenuItem className="gap-2" onSelect={() => setRestoreOccurrence(true)}>
+              <ArchiveRestore size={15} aria-hidden="true" /> Review separate occurrence restoration
+            </DropdownMenuItem>
+          )}
           {canArchive && !archived && (
             <DropdownMenuItem
               className="gap-2"
@@ -176,6 +189,13 @@ export function RowActionsMenu({ item, config, onEdit, onDone }: RowActionsMenuP
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {restoreOccurrence && canReviewOccurrenceRestore && (
+        <RestoreLegacyTheatreOccurrenceDialog
+          dropId={id}
+          onClose={() => setRestoreOccurrence(false)}
+          onRestored={onDone}
+        />
+      )}
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>

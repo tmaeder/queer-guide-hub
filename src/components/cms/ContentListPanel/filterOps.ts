@@ -71,10 +71,40 @@ function isBlank(value: unknown): boolean {
 }
 
 /**
+ * A native date input selects a calendar day, not a moment. The CMS list
+ * displays timestamps in the viewer's local timezone (relativeTime and its
+ * toLocaleString tooltip). Convert that same local day's two midnight
+ * boundaries to UTC instants for PostgREST. Calendar arithmetic, rather than
+ * adding 24 hours, handles 23/25-hour days at daylight-saving transitions.
+ * DATE columns retain their literal calendar-date comparisons.
+ */
+function localCalendarDay(value: unknown): { start: string; end: string } | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const start = new Date(`${value}T00:00:00`);
+  const [year, month, day] = value.split('-').map(Number);
+  if (
+    start.getFullYear() !== year ||
+    start.getMonth() + 1 !== month ||
+    start.getDate() !== day
+  ) {
+    return undefined;
+  }
+
+  const end = new Date(start);
+  end.setDate(start.getDate() + 1);
+  end.setHours(0, 0, 0, 0);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+/**
  * Apply one filter. Returns the builder unchanged when the filter has no usable
  * value, so a half-typed row never truncates the result set.
  */
-export function applyFilter<T extends QueryBuilderLike<T>>(query: T, filter: Filter): T {
+export function applyFilter<T extends QueryBuilderLike<T>>(
+  query: T,
+  filter: Filter,
+  fieldType?: FieldConfig['type'],
+): T {
   const { field, op, value } = filter;
 
   switch (op) {
@@ -96,8 +126,11 @@ export function applyFilter<T extends QueryBuilderLike<T>>(query: T, filter: Fil
     const lo = range.from ?? range.min;
     const hi = range.to ?? range.max;
     let q = query;
-    if (!isBlank(lo)) q = q.gte(field, lo);
-    if (!isBlank(hi)) q = q.lte(field, hi);
+    const loDay = fieldType === 'datetime' ? localCalendarDay(lo) : undefined;
+    const hiDay = fieldType === 'datetime' ? localCalendarDay(hi) : undefined;
+    if (!isBlank(lo)) q = q.gte(field, loDay?.start ?? lo);
+    if (hiDay) q = q.lt(field, hiDay.end);
+    else if (!isBlank(hi)) q = q.lte(field, hi);
     return q;
   }
 
@@ -116,8 +149,11 @@ export function applyFilter<T extends QueryBuilderLike<T>>(query: T, filter: Fil
 
   switch (op) {
     case 'eq':
-    case 'on':
       return query.eq(field, value);
+    case 'on': {
+      const day = fieldType === 'datetime' ? localCalendarDay(value) : undefined;
+      return day ? query.gte(field, day.start).lt(field, day.end) : query.eq(field, value);
+    }
     case 'neq':
       return query.neq(field, value);
     case 'gt':
@@ -143,8 +179,15 @@ export function applyFilter<T extends QueryBuilderLike<T>>(query: T, filter: Fil
   }
 }
 
-export function applyFilters<T extends QueryBuilderLike<T>>(query: T, filters: Filter[]): T {
-  return filters.reduce<T>((q, f) => applyFilter(q, f), query);
+export function applyFilters<T extends QueryBuilderLike<T>>(
+  query: T,
+  filters: Filter[],
+  fields: readonly Pick<FieldConfig, 'name' | 'type'>[] = [],
+): T {
+  return filters.reduce<T>(
+    (q, f) => applyFilter(q, f, fields.find((field) => field.name === f.field)?.type),
+    query,
+  );
 }
 
 /**

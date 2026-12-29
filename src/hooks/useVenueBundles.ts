@@ -31,6 +31,11 @@ export interface VenueBundleMember {
   event_id: string;
   title: string;
   start_date: string | null;
+  end_date?: string | null;
+  start_date_precision?: string | null;
+  end_date_precision?: string | null;
+  event_status?: string | null;
+  date_status?: string | null;
   timezone: string | null;
   updated_at: string;
   address: string | null;
