@@ -176,19 +176,63 @@ function ClosureForm({
   );
 }
 
-function ClosureReview({
-  item,
-  onEditingChange,
-}: {
+type CurrentClosureState = 'loading' | 'unavailable' | 'closed' | 'reviewable';
+
+function currentClosureState(
+  item: ReviewItem,
+  record: Record<string, unknown> | null | undefined,
+  recordLoading: boolean,
+): CurrentClosureState {
+  if (recordLoading) return 'loading';
+  if (
+    !item.entity_id ||
+    !record ||
+    record.id !== item.entity_id ||
+    record.safety_gated !== false ||
+    record.gated_location_private !== false ||
+    record.category === 'cruising' ||
+    record.duplicate_of_id !== null ||
+    record.organization_id !== null ||
+    record.review_status !== 'approved'
+  )
+    return 'unavailable';
+  if (record.closure_status === 'permanently_closed') return 'closed';
+  return record.closure_status === 'open' || record.closure_status === 'unknown'
+    ? 'reviewable'
+    : 'unavailable';
+}
+
+function recordedClosureDate(record: Record<string, unknown> | null | undefined): string {
+  const date = record?.closed_on;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  switch (record?.closed_on_precision) {
+    case 'year':
+      return date.slice(0, 4);
+    case 'month':
+      return date.slice(0, 7);
+    case 'day':
+      return date;
+    default:
+      return '';
+  }
+}
+
+type ClosureReviewProps = {
   item: ReviewItem;
+  record: Record<string, unknown> | null | undefined;
+  recordLoading: boolean;
   onEditingChange?: (editing: boolean) => void;
-}) {
+};
+
+function ClosureReview({ item, record, recordLoading, onEditingChange }: ClosureReviewProps) {
   const [open, setOpen] = useState(false),
     [saved, setSaved] = useState(false);
   const { user } = useAuth();
+  const currentState = currentClosureState(item, record, recordLoading);
+  const closureDate = recordedClosureDate(record);
   const query = useQuery({
     queryKey: ['venue-closure-only-context', user?.id, item.id],
-    enabled: open && !!user?.id,
+    enabled: open && currentState === 'reviewable' && !!user?.id,
     queryFn: async ({ signal }) => {
       const { data, error } = await untypedSupabase
         .rpc('get_review_venue_closure_only_context', { p_review_id: item.id })
@@ -211,6 +255,33 @@ function ClosureReview({
         <p role="status">
           Permanent closure saved. Geography remains a separate review; refresh before deciding it.
         </p>
+      ) : currentState === 'loading' ? (
+        <p role="status">Loading current venue status…</p>
+      ) : currentState === 'closed' ? (
+        <>
+          <p role="status">
+            Permanently closed
+            {closureDate ? ` · ${closureDate}` : ' · Closing date unknown'}.
+            {record?.seo_indexable === false ? ' SEO indexing disabled.' : ''}
+            {' Geography remains a separate review.'}
+          </p>
+          {open && (
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+          )}
+        </>
+      ) : currentState === 'unavailable' ? (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Current venue is unavailable for closure-only review.
+          </p>
+          {open && (
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+          )}
+        </>
       ) : !open ? (
         <Button variant="outline" onClick={() => setOpen(true)}>
           Record verified permanent closure
@@ -242,13 +313,7 @@ function ClosureReview({
     </section>
   );
 }
-export function VenueClosureOnlyReview({
-  item,
-  onEditingChange,
-}: {
-  item: ReviewItem;
-  onEditingChange?: (editing: boolean) => void;
-}) {
-  if (!isVenueClosureOnlyReview(item)) return null;
-  return <ClosureReview key={item.id} item={item} onEditingChange={onEditingChange} />;
+export function VenueClosureOnlyReview(props: ClosureReviewProps) {
+  if (!isVenueClosureOnlyReview(props.item)) return null;
+  return <ClosureReview key={props.item.id} {...props} />;
 }

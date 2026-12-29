@@ -6,7 +6,11 @@ import {
 } from '@/hooks/useReviewStatus';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { untypedFrom } from '@/integrations/supabase/untyped';
+import { untypedFrom, untypedRpc } from '@/integrations/supabase/untyped';
+import {
+  publicEventMappingDetails,
+  type CityMappingScope,
+} from '@/components/admin/review-workspace/cityMappingScope';
 import type { ReviewItem } from './useAdminReview';
 import { reviewEntityTable } from '@/components/admin/review-workspace/reviewEvidence';
 
@@ -34,6 +38,7 @@ export interface ReviewContext {
   /** personality_claim_sources rows, for person publication only. */
   claims?: Record<string, unknown>[];
   related?: { label: string; record: Record<string, unknown> | null };
+  cityMappingScope?: CityMappingScope | null;
 }
 export function useReviewContext(
   item: ReviewItem,
@@ -42,6 +47,7 @@ export function useReviewContext(
 ) {
   const { user } = useAuth();
   const table = reviewEntityTable(item.entity_table);
+  const mapping = publicEventMappingDetails(item);
   const proposed = item.meta?.org as { id?: string } | undefined;
   const relatedTable =
     item.queue_type === 'group-requests'
@@ -72,6 +78,7 @@ export function useReviewContext(
       item.queue_type,
       table,
       item.entity_id,
+      ...(mapping ? [item.id, mapping.evidence] : []),
       ...(relatedTable ? [relatedTable, relatedId] : []),
       ...(candidateId ? [candidateId] : []),
     ],
@@ -148,6 +155,18 @@ export function useReviewContext(
         if (result.error) throw new Error(result.error.message);
         claims = (result.data ?? []) as Record<string, unknown>[];
       }
+      let cityMappingScope: CityMappingScope | null | undefined;
+      if (mapping) {
+        const result = await untypedRpc<CityMappingScope | null>(
+          'get_public_event_mapping_group_scope',
+          {
+            p_review_id: item.id,
+            p_expected_evidence: typeof mapping.evidence === 'string' ? mapping.evidence : null,
+          },
+        );
+        if (result.error) throw new Error(result.error.message);
+        cityMappingScope = result.data;
+      }
       return {
         record,
         location: names.filter(Boolean).join(', ') || null,
@@ -155,9 +174,10 @@ export function useReviewContext(
         candidate,
         claims,
         related,
+        cityMappingScope,
       };
     },
-    staleTime: 30_000,
+    staleTime: mapping ? 0 : 30_000,
   });
 }
 

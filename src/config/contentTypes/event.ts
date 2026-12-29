@@ -139,6 +139,8 @@ export const eventFields: FieldConfig[] = [
     type: 'location',
     group: 'location',
     resolverType: 'address',
+    clearCoordinatesOnAddressChange: true,
+    helpText: 'Changing the address clears the previous map pin until the new address is validated.',
     relatedFields: {
       city: 'city',
       state: 'state',
