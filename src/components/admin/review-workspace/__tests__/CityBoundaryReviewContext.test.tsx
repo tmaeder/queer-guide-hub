@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReviewItem } from '@/hooks/useAdminReview';
@@ -91,6 +91,73 @@ describe('city boundary review context', () => {
       </QueryClientProvider>,
     );
     expect(rpc).not.toHaveBeenCalled();
+  });
+  it('offers a distinct recheck only for a stale exact finding with a server token', async () => {
+    const token = 'b'.repeat(32);
+    const item = {
+      ...relevant,
+      meta: {
+        ...relevant.meta,
+        details: { ...(relevant.meta.details as object), evidence: 'a'.repeat(32) },
+      },
+    };
+    const onRecheck = vi.fn();
+    rpc.mockReset();
+    rpc.mockImplementation((name: string) => ({
+      abortSignal: () =>
+        Promise.resolve({
+          data: name === 'get_city_boundary_review_context' ? { assessment: 'stale' } : { token },
+          error: null,
+        }),
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <CityBoundaryReviewContext item={item} onRecheck={onRecheck} busy />
+      </QueryClientProvider>,
+    );
+    const button = await screen.findByRole('button', { name: 'Recheck corrected boundary' });
+    expect(button).toBeDisabled();
+    expect(rpc).toHaveBeenCalledWith('preview_city_boundary_recheck', { p_review_id: item.id });
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <CityBoundaryReviewContext item={item} onRecheck={onRecheck} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(button);
+    expect(onRecheck).toHaveBeenCalledExactlyOnceWith(token);
+    expect(
+      screen.getByText(/does not verify the actual location or approve publication/),
+    ).toBeInTheDocument();
+  });
+  it('keeps a changed but still conflicting boundary finding open', async () => {
+    rpc.mockReset();
+    rpc.mockImplementation((name: string) => ({
+      abortSignal: () =>
+        Promise.resolve({
+          data: name === 'get_city_boundary_review_context' ? { assessment: 'stale' } : null,
+          error: null,
+        }),
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const item = {
+      ...relevant,
+      meta: {
+        ...relevant.meta,
+        details: { ...(relevant.meta.details as object), evidence: 'a'.repeat(32) },
+      },
+    };
+    render(
+      <QueryClientProvider client={client}>
+        <CityBoundaryReviewContext item={item} onRecheck={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('preview_city_boundary_recheck', { p_review_id: item.id }),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Recheck corrected boundary' }),
+    ).not.toBeInTheDocument();
   });
   it('loads only exact city boundary findings, never grouped/private/venue issues', () => {
     expect(isCityBoundaryReview(relevant)).toBe(true);
