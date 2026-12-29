@@ -17,7 +17,7 @@ The review inbox collects cases a machine should not decide alone: duplicate ent
 4. Read the sentence above the buttons. It says what your decision does.
 5. Decide. The buttons are named differently depending on the case, such as “Publish personality” or “Accept exception”. Then the next case opens.
 
-With **Review 10** you work through up to ten cases in a row, one at a time. At the end you see what was saved and what was skipped.
+With **Review 10** you work through up to ten cases in a row, one at a time. At the end you see what was saved and what was skipped. **Review next** continues with the next cases, **Review skipped** brings back the ones you skipped.
 
 ## What you see
 

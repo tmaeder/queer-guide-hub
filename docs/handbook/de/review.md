@@ -17,7 +17,7 @@ In der Review-Inbox landen Fälle, die eine Maschine nicht allein entscheiden so
 4. Lies den Satz über den Knöpfen. Er sagt, was deine Entscheidung auslöst.
 5. Entscheide. Die Knöpfe heißen je nach Fall anders, etwa „Publish personality“ oder „Accept exception“. Danach öffnet sich der nächste Fall.
 
-Mit **Review 10** arbeitest du bis zu zehn Fälle am Stück ab, einen nach dem anderen. Am Ende siehst du, was gespeichert und was übersprungen wurde.
+Mit **Review 10** arbeitest du bis zu zehn Fälle am Stück ab, einen nach dem anderen. Am Ende siehst du, was gespeichert und was übersprungen wurde. Mit **Review next** machst du mit den nächsten Fällen weiter, mit **Review skipped** holst du die übersprungenen zurück.
 
 ## Was du siehst
 

@@ -41,15 +41,13 @@ const ROUTES = [
   { path: '/organizations/demask', name: 'DeMask', eyebrow: /Organization/ },
   // The venue row is spelled "Demask", the organisation "DeMask".
   { path: '/venues/demask', name: 'Demask', eyebrow: /Venue/ },
-  { path: '/events/capital-pride-ottawa-2026', name: 'Capital Pride', eyebrow: /Event/ },
+  { path: '/events/kaohsiung-pride-2027', name: 'Kaohsiung Pride', eyebrow: /Event/ },
   // A genuinely PAST event, for the same reason `/venues/lehighton` is above:
   // without one the empty-section test never sees the state that 99.2% of the
   // corpus is in (39,795 of 40,119 live events have finished).
   //
-  // The route above is NOT that case and looks like it is — it is a multi-day
-  // festival whose `end_date` is still ahead, so it renders the "be the first
-  // to RSVP" prompt and its "Who's going" section has a body. `is_past` is
-  // `coalesce(end_date, start_date) < now()`, never `start_date` alone.
+  // The route above is the upcoming case. Use a canonical slug here, never a
+  // merged duplicate: CI's sampled database may lack the row it redirects to.
   {
     path: '/events/denver-pridefest-2026',
     name: 'Denver PrideFest',

@@ -33,11 +33,11 @@
       }
     ],
     "reviewed": {
-      "src/pages/admin/AdminReviewQueue.tsx": "35bc8faaf1ef0b80fa15a61ce05935a8dad7d8af",
+      "src/pages/admin/AdminReviewQueue.tsx": "fce59de16d0126032394fd0963b0e7b5055fd95e",
       "src/components/admin/review-workspace/reviewContracts.ts": "507587e5ac0c4b35e3ff2ab55948f6b487fb9306",
       "src/components/admin/review-workspace/reviewOutcomes.ts": "38c5d3437b94c29ad68365a5cbd0a9a9a07d42c5",
       "src/components/admin/review-workspace/ReviewDecisionHeader.tsx": "13028fda7046f38ac00b2058294901b595f4804f",
-      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "73c389823381546ff28a33ba87d58127670110ac",
+      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "78fb574ae9cfb03af9f2be9db30d68600fa8c4ff",
       "src/components/admin/review-workspace/ReviewAutomationPanel.tsx": "6cf2619e44615e56f5559b1ae3c03de655174c10",
       "src/components/admin/review-workspace/ReviewSyncNotice.tsx": "c675e2e9e9849b51d1643b66229a1e3fc719f017",
       "src/components/admin/review-workspace/publicationEvidence.ts": "f99ffa3cdbe8fe04c0701781197283977e45a2e4",
