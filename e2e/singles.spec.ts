@@ -41,7 +41,7 @@ const ROUTES = [
   { path: '/organizations/demask', name: 'DeMask', eyebrow: /Organization/ },
   // The venue row is spelled "Demask", the organisation "DeMask".
   { path: '/venues/demask', name: 'Demask', eyebrow: /Venue/ },
-  { path: '/events/capital-pride-ottawa-2026', name: 'Capital Pride', eyebrow: /Event/ },
+  { path: '/events/capital-pride-1', name: 'Capital Pride', eyebrow: /Event/ },
   // A genuinely PAST event, for the same reason `/venues/lehighton` is above:
   // without one the empty-section test never sees the state that 99.2% of the
   // corpus is in (39,795 of 40,119 live events have finished).

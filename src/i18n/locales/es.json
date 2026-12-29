@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "Vida personal",
+      "culture": "Cultura e historia",
+      "world": "Lugares y derechos"
+    },
     "rights": "Derechos por país",
     "title": "Saber",
     "terms": "Términos",
