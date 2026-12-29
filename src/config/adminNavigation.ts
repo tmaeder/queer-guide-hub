@@ -55,6 +55,7 @@ import {
   Network,
   Trash2,
   Megaphone,
+  LifeBuoy,
 } from '@/components/icons';
 import type { LucideIcon } from '@/components/icons';
 import { ROLE_RANK, type AdminRole } from '@/config/adminRoles';
@@ -171,6 +172,14 @@ export const adminNavSections: AdminNavSection[] = [
           'subscribers',
           'affiliate',
         ],
+      },
+      {
+        id: 'handbook',
+        label: 'Handbook',
+        icon: LifeBuoy,
+        route: '/admin/handbook',
+        showCount: false,
+        keywords: ['handbuch', 'manual', 'help', 'hilfe', 'anleitung', 'sos'],
       },
     ],
   },

@@ -136,6 +136,7 @@ const EmailUpdates = lazyRetry(() => import('./pages/EmailUpdates'));
 
 const AdminSearchIntelligence = lazyRetry(() => import('./pages/admin/AdminSearchIntelligence'));
 const AdminDesignSystem = lazyRetry(() => import('./pages/admin/DesignSystem'));
+const AdminHandbook = lazyRetry(() => import('./pages/admin/AdminHandbook'));
 const AdminStyleguide = lazyRetry(() => import('./pages/admin/AdminStyleguide'));
 const SharedRedirectReport = lazyRetry(() => import('./pages/SharedRedirectReport'));
 const SharedMediaFolder = lazyRetry(() => import('./pages/SharedMediaFolder'));
@@ -561,6 +562,7 @@ export const AppRoutes = () => {
           <Route path="audit" element={<AuditLog />} />
           <Route path="search-intelligence" element={<AdminSearchIntelligence />} />
           <Route path="design" element={<AdminDesignSystem />} />
+          <Route path="handbook" element={<AdminHandbook />} />
           <Route path="styleguide" element={<AdminStyleguide />} />
           <Route path="links" element={<Navigate to="/admin/automation" replace />} />
           <Route

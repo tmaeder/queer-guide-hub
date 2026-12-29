@@ -21,6 +21,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/hooks/useProfile';
 import { useInboxRealtime, useInboxUnreadCounts } from '@/hooks/useInboxFeed';
 import { useOnlineFriendIds } from '@/hooks/useFriendIds';
+import { SosSendBar } from '@/components/safety/SosSendBar';
 import { HubPanel } from './HubPanel';
 
 /** Three tiles per row; a short last row stretches to fill (no holes). */
@@ -62,7 +63,7 @@ const LINK_SECTIONS = HUB_MODULES.filter(
 );
 
 /**
- * The Hub menu: your status, then tabs for Messages, Alerts, Plans and Friends
+ * The Hub menu: your status and the SOS bar, then tabs for Messages, Alerts, Plans and Friends
  * (each showing its own items), links to the other Hub sections, and the
  * photo-scan shortcut. One body for the phone sheet (dock → Hub) and the
  * desktop header popover.
@@ -114,6 +115,7 @@ export function HubMenuBody({
       )}
       {user ? (
         <>
+          <SosSendBar onNavigate={onNavigate} />
           <section
             aria-label={t('header.mobileNav.hub', 'Hub')}
             className="overflow-hidden rounded-container bg-muted"

@@ -21,6 +21,9 @@ vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));
 vi.mock('@/hooks/usePlansBadge', () => ({
   usePlansBadge: () => ({ count: 0, acknowledge: () => {} }),
 }));
+vi.mock('@/components/safety/SosSendBar', () => ({
+  SosSendBar: () => <div data-testid="sos-bar" />,
+}));
 vi.mock('@/components/people/GoLiveSwitch', () => ({ GoLiveSwitch: () => null }));
 vi.mock('@/components/status/StatusEditor', () => ({
   StatusEditor: () => <div data-testid="status-editor" />,
