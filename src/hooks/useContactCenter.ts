@@ -231,6 +231,11 @@ export function useContactContext(ticketId: string, search: string) {
 }
 
 export interface ManagementInvitation {
+  entity_id: string;
+  kind: string;
+  linked: boolean;
+  managed: boolean;
+  owner_email: string | null;
   doc_id: string;
   title: string;
   city: string | null;
@@ -246,4 +251,43 @@ export interface ManagementInvitation {
   delivered_at: string | null;
   responded_at: string | null;
   expires_at: string | null;
+}
+
+interface OwnerAccount {
+  id: string;
+  email: string;
+  username: string | null;
+}
+
+export function useDirectOwnership(ticket: string, item: ManagementInvitation) {
+  const client = useQueryClient();
+  const lookup = useMutation({
+    mutationFn: async (email: string) => {
+      const { data, error } = await untypedRpc<OwnerAccount>('contact_center_owner_account', {
+        p_email: email.trim(),
+      });
+      if (error || !data) throw new Error(error?.message || 'Account unavailable.');
+      return data;
+    },
+  });
+  const assign = useMutation({
+    mutationFn: async (account: OwnerAccount) => {
+      const { error } = await untypedRpc('contact_center_assign_listing', {
+        p_ticket: ticket,
+        p_doc: item.doc_id,
+        p_entity: item.entity_id,
+        p_user: account.id,
+        p_email: account.email,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => toast.success('Listing assigned to verified account'),
+    onSettled: () =>
+      Promise.all(
+        ['contact-center', 'listing-ownership', 'claim-outreach'].map((key) =>
+          client.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
+  });
+  return { lookup, assign };
 }
