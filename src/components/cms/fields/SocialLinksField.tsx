@@ -7,6 +7,7 @@ import {
   X,
 } from '@/components/icons';
 import { Twitter, Instagram, Linkedin, Github, Facebook, Youtube } from '@/components/icons/brand';
+import { PLATFORMS as socialPlatforms } from '@/lib/social/registry';
 import { FieldWrapper } from './FieldWrapper';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ const PLATFORMS: PlatformDef[] = [
   { key: 'bluesky', label: 'Bluesky', icon: Globe, detect: /bsky\.app\//i, placeholder: 'https://bsky.app/profile/handle' },
   { key: 'mastodon', label: 'Mastodon', icon: Globe, detect: /mastodon|@.+@/i, placeholder: 'https://mastodon.social/@username' },
   { key: 'spotify', label: 'Spotify', icon: Music, detect: /spotify\.com\//i, placeholder: 'https://open.spotify.com/artist/...' },
+  { key: 'apple_music', label: 'Apple Music', icon: Music, detect: socialPlatforms.find((p) => p.key === 'apple_music')?.detect, placeholder: 'https://music.apple.com/de/artist/...' },
   { key: 'soundcloud', label: 'SoundCloud', icon: Music, detect: /soundcloud\.com\//i, placeholder: 'https://soundcloud.com/username' },
   { key: 'patreon', label: 'Patreon', icon: Globe, detect: /patreon\.com\//i, placeholder: 'https://patreon.com/username' },
   { key: 'shop', label: 'Shop / Merch', icon: ShoppingBag, placeholder: 'https://shop.example.com' },
