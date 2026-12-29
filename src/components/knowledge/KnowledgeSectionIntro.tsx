@@ -73,7 +73,7 @@ export function KnowledgeSectionIntro({
   const destination = (to: string) => (to.startsWith('#') ? `${pathname}${search}${to}` : to);
   return (
     <div className="knowledge-section-intro grid gap-4 lg:grid-cols-12 lg:items-center">
-      <div className="grid min-w-0 gap-4 lg:col-span-8">
+      <div className="grid min-w-0 gap-4 lg:col-span-7">
         <div className="flex min-w-0 flex-col justify-center rounded-panel bg-card p-4 md:p-8">
           <h1 className="m-0 max-w-reading break-words text-balance font-display text-headline leading-tight sm:text-display">
             {title}
@@ -113,7 +113,7 @@ export function KnowledgeSectionIntro({
           </div>
         )}
       </div>
-      <div className="min-w-0 lg:col-span-4">
+      <div className="min-w-0 lg:col-span-5">
         {media ?? (photo && <KnowledgePhoto photo={photo} priority />)}
       </div>
     </div>
