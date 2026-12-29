@@ -41,6 +41,8 @@ Members set this in Hub → Friends → SOS contacts. The same choice is in Sett
 | That an SOS was sent, when and by whom | sender and recipients | stays |
 | Push notification on the lock screen | anyone who sees the phone | only “Urgent message”, without name or location |
 
+The download in Settings → Your account contains a member's own SOS alerts with their recipients, and their own SOS contacts. Having been chosen by someone else is not listed there.
+
 The location is a snapshot and does not follow the person. With discreet notifications on, the lock screen says only that there is a new notification.
 
 Anyone with direct database access could technically read the entries. Do not do that to answer curious or worried questions from third parties. An SOS can reveal where a queer person is right now.
@@ -83,7 +85,6 @@ They have to ask the person to remove them. Alternatively, they can end the frie
 ## Known gaps
 
 - **Failed SOS pushes do not appear in the admin area.** The nightly system check only counts failed background jobs overall. If the push service rejects a single device, that is recorded only in the log of the `push-dispatcher` function.
-- **The data export does not include sent SOS alerts or SOS contacts.** This concerns the download in Settings → Your account. If someone asks for all stored data, these have to be added by hand.
 
 ## Before you change anything
 

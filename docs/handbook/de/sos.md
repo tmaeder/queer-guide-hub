@@ -41,6 +41,8 @@ Mitglieder legen das unter Hub → Freunde → SOS-Kontakte fest. Dieselbe Auswa
 | Dass, wann und von wem ein SOS gesendet wurde | sendende Person und Empfänger*innen | bleibt |
 | Push-Nachricht auf dem Sperrbildschirm | alle, die das Handy sehen | nur „Dringende Nachricht“, ohne Namen oder Standort |
 
+Der Download unter Einstellungen → Dein Konto enthält die eigenen gesendeten SOS samt Empfänger*innen und die eigenen SOS-Kontakte. Von anderen ausgewählt worden zu sein, steht dort nicht.
+
 Der Standort ist eine Momentaufnahme und wandert nicht mit. Mit diskreten Benachrichtigungen steht auf dem Sperrbildschirm nur, dass es eine neue Benachrichtigung gibt.
 
 Wer direkten Zugriff auf die Datenbank hat, könnte die Einträge technisch lesen. Tu das nicht, um neugierige oder besorgte Fragen Dritter zu beantworten. Ein SOS kann verraten, wo eine queere Person gerade ist.
@@ -83,7 +85,6 @@ Die Person muss selbst darum bitten, entfernt zu werden. Alternativ kann sie die
 ## Bekannte Lücken
 
 - **Fehlgeschlagene SOS-Pushes erscheinen nicht im Admin-Bereich.** Die nächtliche Systemprüfung zählt nur fehlgeschlagene Hintergrundaufgaben insgesamt. Lehnt der Push-Dienst ein einzelnes Gerät ab, steht das nur im Protokoll der Funktion `push-dispatcher`.
-- **Der Datenexport enthält gesendete SOS und SOS-Kontakte nicht.** Betroffen ist der Download unter Einstellungen → Dein Konto. Fragt jemand nach allen gespeicherten Daten, müssen diese von Hand ergänzt werden.
 
 ## Bevor du etwas änderst
 

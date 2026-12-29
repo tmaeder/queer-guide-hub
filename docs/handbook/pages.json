@@ -1,4 +1,49 @@
 {
+  "review": {
+    "sources": [
+      {
+        "file": "src/pages/admin/AdminReviewQueue.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/reviewContracts.ts"
+      },
+      {
+        "file": "src/components/admin/review-workspace/reviewOutcomes.ts"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewDecisionHeader.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewTaskDetail.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewAutomationPanel.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/ReviewSyncNotice.tsx"
+      },
+      {
+        "file": "src/components/admin/review-workspace/publicationEvidence.ts"
+      },
+      {
+        "file": "src/hooks/useReviewStatus.ts"
+      },
+      {
+        "file": "docs/architecture/review-decision-outcomes.md"
+      }
+    ],
+    "reviewed": {
+      "src/pages/admin/AdminReviewQueue.tsx": "35bc8faaf1ef0b80fa15a61ce05935a8dad7d8af",
+      "src/components/admin/review-workspace/reviewContracts.ts": "507587e5ac0c4b35e3ff2ab55948f6b487fb9306",
+      "src/components/admin/review-workspace/reviewOutcomes.ts": "38c5d3437b94c29ad68365a5cbd0a9a9a07d42c5",
+      "src/components/admin/review-workspace/ReviewDecisionHeader.tsx": "13028fda7046f38ac00b2058294901b595f4804f",
+      "src/components/admin/review-workspace/ReviewTaskDetail.tsx": "73c389823381546ff28a33ba87d58127670110ac",
+      "src/components/admin/review-workspace/ReviewAutomationPanel.tsx": "6cf2619e44615e56f5559b1ae3c03de655174c10",
+      "src/components/admin/review-workspace/ReviewSyncNotice.tsx": "c675e2e9e9849b51d1643b66229a1e3fc719f017",
+      "src/hooks/useReviewStatus.ts": "33e3cfe7e1920e435f85992c0e1f46ab20886ad7",
+      "docs/architecture/review-decision-outcomes.md": "57785c0466039dece132f3fc818dd40f723332c8"
+    }
+  },
   "sos": {
     "sources": [
       {
@@ -93,7 +138,8 @@
       "supabase/migrations/99991791396229_workbook_gdpr_export.sql": "bf0164b7301ccc8f939d84a6e8c6a5d27f1214bb",
       "supabase/migrations/99991797922854_gdpr_export_photo_folders.sql": "f5ffe9c5e78a6b27bbd9b814e0ae7cbc76a51d9d",
       "supabase/migrations/99991798260210_venue_status_checks.sql": "107607587446338fdaee1e6093716b5b5353ea0c",
-      "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba"
+      "supabase/migrations/99991798389944_sos_contacts.sql": "55645886c671a7e0eb109f58a44d7f842b5936ba",
+      "supabase/migrations/99991798542696_export_sos_data.sql": "007c70c75dc933525213c98fb02072c7cbe7718e"
     }
   }
 }
