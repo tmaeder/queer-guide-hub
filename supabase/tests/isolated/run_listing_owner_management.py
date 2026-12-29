@@ -108,6 +108,10 @@ with tempfile.TemporaryDirectory(prefix='qg-ownership-') as directory:
         checks += (ROOT / 'supabase/tests/listing_claim_invitations.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_outreach.sql').read_text()
         checks += (ROOT / 'supabase/tests/listing_claim_website_proof.sql').read_text()
+        checks += next(migrations_dir.glob('*_contact_management_invitations.sql')).read_text()
+        checks += next(migrations_dir.glob('*_contact_invitation_resend.sql')).read_text()
+        checks += next(migrations_dir.glob('*_contact_direct_ownership.sql')).read_text()
+        checks += (ROOT / 'supabase/tests/contact_direct_ownership.sql').read_text()
         native_checks = """
 begin;
 insert into public.organizations(id,name,slug,status) values('20000000-0000-0000-0000-000000000003','Unlisted org','unlisted-org','published');

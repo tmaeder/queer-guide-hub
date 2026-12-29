@@ -257,3 +257,22 @@ describe('public/umami.js — locale list drift', () => {
     expect(new Set(match![1].split('|'))).toEqual(new Set(SUPPORTED_LOCALES));
   });
 });
+
+describe('website technology dimensions', () => {
+  it.each([
+    ['iPad Mac OS X Mobile Safari', 'tablet', 'iOS', 'Safari'],
+    ['Linux Android Chrome Safari', 'tablet', 'Android', 'Chrome'],
+    ['Linux Android Chrome Mobile Safari EdgA/122', 'mobile', 'Android', 'Edge'],
+    ['iPhone Mac OS X CriOS/120 Mobile Safari', 'mobile', 'iOS', 'Chrome'],
+    ['Windows Chrome Safari Edg/120', 'desktop', 'Windows', 'Edge'],
+  ])('classifies %s', (ua, device, os, browser) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    try {
+      loadTracker();
+      vi.advanceTimersByTime(500);
+      expect(beacons()[0].body).toMatchObject({ device, os, browser });
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
