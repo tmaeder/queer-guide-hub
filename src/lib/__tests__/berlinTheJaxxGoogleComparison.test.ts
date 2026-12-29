@@ -56,8 +56,6 @@ beforeEach(async () => {
       assignment_source text, evidence jsonb, reviewed_at timestamptz, unique (tag_id, entity_id, entity_type));
     create table public.entity_review_queue (entity_type text, entity_id uuid, field text,
       proposed_value jsonb, citations jsonb, confidence numeric, model text, status text);
-    create function public._venue_merge_core(k uuid, d uuid, a uuid) returns jsonb language sql
-      as 'update public.venues set duplicate_of_id = k where id = d returning ''{}''::jsonb';
     insert into public.unified_tags (slug) values ('cruising'), ('sauna');
     insert into public.venue_sources values ('${JAXX}', 'spartacus', '{}'), ('${MAN}', 'spartacus', '{}');
     insert into public.venues (id, name, address, postal_code, website, phone, category, hours, amenities, tags) values
@@ -72,7 +70,7 @@ beforeEach(async () => {
 });
 
 describe('The Jaxx compared with Google Maps', () => {
-  it('corrects the row, merges the Belper copy and changes nothing on a re-run', async () => {
+  it('corrects the row, leaves the Belper copy alone and changes nothing on a re-run', async () => {
     await db.exec(sql);
     const jaxx = await venue(JAXX);
     expect(jaxx).toMatchObject({
@@ -83,7 +81,7 @@ describe('The Jaxx compared with Google Maps', () => {
       amenities: ['beer', 'full-bar'],
       tags: ['queer-friendly', 'cruising'],
     });
-    expect((await venue(BELPER)).duplicate_of_id).toBe(JAXX);
+    expect((await venue(BELPER)).duplicate_of_id).toBeNull();
     await db.exec(sql);
     expect(await venue(JAXX)).toEqual(jaxx);
     const q = await db.query('select status from public.entity_review_queue');
@@ -129,7 +127,6 @@ describe('The Jaxx compared with Google Maps', () => {
   it('keeps later edits and a rejected tag', async () => {
     await db.exec(`
       update public.venues set name = 'Jaxx', address = 'x', hours = '{"source":"website"}' where id = '${JAXX}';
-      update public.venues set website = 'https://example.org' where id = '${BELPER}';
       insert into public.tag_suggestions (entity_id, entity_type, tag_id, suggested_tag_name, status)
         select '${JAXX}', 'venue', id, slug, 'rejected' from public.unified_tags where slug = 'cruising';
     `);
@@ -140,6 +137,5 @@ describe('The Jaxx compared with Google Maps', () => {
       hours: { source: 'website' },
       tags: ['queer-friendly'],
     });
-    expect((await venue(BELPER)).duplicate_of_id).toBeNull();
   });
 });

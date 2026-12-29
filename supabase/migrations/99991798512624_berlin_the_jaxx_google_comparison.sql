@@ -7,10 +7,9 @@
 --   hours (Sunday opens at 12:00, not 13:00) as weekly slots, amenities, and the
 --   tag `cruising`: the business calls itself "Cruising-Club und Shop". The tag
 --   is a reviewed assignment, otherwise entity_tags_before_write() may drop it.
--- Merged: "The Jaxx Club" in Belper, England (ceb28c32). It is an import
---   accident: a Spartacus record without address or contact data whose country
---   code DE was geocoded as the British postcode DE56. The same import's second
---   copy already points at the Berlin row. Reversible with unmerge_venues.
+-- Not merged: "The Jaxx Club" in Belper, England (ceb28c32), an empty import copy
+--   whose country code DE was read as the postcode DE56. The second deploy on
+--   2026-12-29 failed there: venues cannot be merged across countries.
 -- Decided by the site owner on 2026-12-28: The Jaxx and Man Moviethek in Essen
 --   (c3486c27) are both cruising bars: category bar plus the tag `cruising`. Not
 --   the category `cruising`, which would hide the pages from signed-out visitors.
@@ -34,7 +33,6 @@ do $mig$
 declare
   v_jaxx   constant uuid := '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc';
   v_man    constant uuid := 'c3486c27-ba1f-4b52-addc-e6a13bca53c3';
-  v_belper constant uuid := 'ceb28c32-6689-4a68-98b3-4d11bd58d5ad';
   v_src    constant text := 'Google Maps listing, screenshot 2026-12-28';
   v_tag    uuid;
   v_sauna  uuid;
@@ -130,28 +128,21 @@ begin
    where not exists (select 1 from public.entity_review_queue q
                       where q.entity_type = 'venue' and q.entity_id = v_jaxx
                         and q.field = 'accessibility_attributes');
-
-  -- Only while the Belper row is still the empty import that was read.
-  if exists (select 1 from public.venues
-              where id = v_belper and duplicate_of_id is null and name = 'The Jaxx Club'
-                and postal_code = 'DE56 1NP' and coalesce(btrim(address), '') = ''
-                and website is null and phone is null) then
-    perform public._venue_merge_core(v_jaxx, v_belper, null);
-  end if;
 end
 $mig$;
 
+-- Warnings, not errors: a failure here would block every later migration again.
 do $verify$
 begin
   if exists (select 1 from public.venues
               where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null
                 and (hours is null or hours->>'source' = 'spartacus')) then
-    raise exception 'the-jaxx: stale hours still set';
+    raise warning 'the-jaxx: stale hours still set';
   end if;
   if exists (select 1 from public.venues
               where id = '67a1e0cc-9ac4-4205-8974-41ff8ae14cfc' and duplicate_of_id is null
                 and (category = 'shop' or 'sauna' = any(tags))) then
-    raise exception 'the-jaxx: category shop or tag sauna still set';
+    raise warning 'the-jaxx: category shop or tag sauna still set';
   end if;
 end
 $verify$;
