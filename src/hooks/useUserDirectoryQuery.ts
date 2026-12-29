@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
+import { fetchMemberLocations, memberIdsByLocation } from '@/hooks/memberLocations';
 
 export type Profile = {
   user_id: string;
@@ -15,6 +16,7 @@ export type Profile = {
   user_mode?: string | null;
   is_business?: boolean | null;
   bio?: string | null;
+  /** City and country, from member_locations: only when the member shares it with the viewer. */
   location?: string | null;
   occupation?: string | null;
   education?: string | null;
@@ -89,12 +91,13 @@ export const PROFILE_PAGE_SIZE = 60;
  * `profiles` covering exactly this set (plus the presence columns `profile_status_v`
  * needs), so `select('*')` here would fail with `permission denied for table profiles`.
  *
- * `bio` and `location` are not rendered on the anon card — they back the search `.or()`
- * below, which is visible signed-out. Everything else the grid shows for anon is here;
+ * `bio` is not rendered on the anon card — it backs the search `.or()` below, which is
+ * visible signed-out. `location` is never selected here, signed in or not: it follows
+ * privacy_settings.location_visibility and arrives through member_locations. Everything else the grid shows for anon is here;
  * the rest of the card sits behind `isAuthed` in UserDirectoryGrid.
  */
 export const ANON_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at';
+  'user_id, display_name, avatar_url, bio, website, user_mode, is_business, verified_identity, created_at';
 
 /**
  * The anon set plus the fields the signed-in card renders and its filter panel queries.
@@ -105,7 +108,7 @@ export const ANON_DIRECTORY_COLS =
  * cast below. Keep both as plain literals.
  */
 export const AUTHED_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, location, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity';
+  'user_id, display_name, avatar_url, bio, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity';
 
 export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
@@ -126,14 +129,21 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
       if (filters.searchQuery) {
         const escaped = filters.searchQuery.replace(/[,()]/g, ' ').trim();
         if (escaped) {
-          query = query.or(
-            `display_name.ilike.%${escaped}%,bio.ilike.%${escaped}%,location.ilike.%${escaped}%`,
-          );
+          // Matches by place come from member_ids_by_location, which leaves out members
+          // who hide their location. A failure there just drops the place matches.
+          const byPlace = user ? ((await memberIdsByLocation(escaped)).data ?? []) : [];
+          const clauses = [`display_name.ilike.%${escaped}%`, `bio.ilike.%${escaped}%`];
+          if (byPlace.length > 0) clauses.push(`user_id.in.(${byPlace.join(',')})`);
+          query = query.or(clauses.join(','));
         }
       }
 
       if (filters.location) {
-        query = query.ilike('location', `%${filters.location}%`);
+        if (!user) return [];
+        const { data: ids, error: idsError } = await memberIdsByLocation(filters.location);
+        if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
+        if (!ids || ids.length === 0) return [];
+        query = query.in('user_id', ids);
       }
 
       // Age filters on the real age. Only members who opted in to showing it
@@ -276,6 +286,14 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
             ageById.has(p.user_id) ? { ...p, age: ageById.get(p.user_id) } : p,
           );
         }
+      }
+
+      // Locations for the cards, only where the member shares theirs with this viewer.
+      if (user && filteredData.length > 0) {
+        const locationById = await fetchMemberLocations(filteredData.map((p) => p.user_id));
+        filteredData = filteredData.map((p) =>
+          locationById.has(p.user_id) ? { ...p, location: locationById.get(p.user_id) } : p,
+        );
       }
 
       return filteredData;
