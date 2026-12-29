@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  isVenueLocationOnlyReview,
+  isVenueCityLinkCorrectionReview,
   venueLocationOnlyPayload,
   venueAddressOnlyPayload,
   type LocationContext,
@@ -270,7 +270,7 @@ export function VenueLocationOnlyReview({
   item: ReviewItem;
   onEditingChange?: (editing: boolean) => void;
 }) {
-  if (!isVenueLocationOnlyReview(item)) return null;
+  if (!isVenueCityLinkCorrectionReview(item)) return null;
   return <LocationReview item={item} onEditingChange={onEditingChange} />;
 }
 
