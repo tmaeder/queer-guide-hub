@@ -49,6 +49,34 @@ async function edgeBlock(path: string, type: string, tables: Record<string, Row[
   return blocks[0];
 }
 
+describe('public event statuses', () => {
+  it.each([
+    ['Active', 'EventScheduled'],
+    ['Cancelled', 'EventCancelled'],
+    ['Postponed', 'EventPostponed'],
+    ['Unconfirmed', undefined],
+    ['Completed', undefined],
+  ])('renders %s without misrepresenting the date', async (label, schemaStatus) => {
+    const detail = await edgeDetail('/events/day', {
+      events: [
+        {
+          title: 'Community Day',
+          slug: 'day',
+          start_date: '2020-01-01T18:00:00Z',
+          status: label!.toLowerCase(),
+          liveness_status: 'unknown',
+          is_public: true,
+          ticket_url: 'https://example.org/tickets',
+        },
+      ],
+    });
+    expect(detail?.body).toContain(`<p>${label}</p>`);
+    const event = JSON.parse(jsonLdBodies(detail!.jsonLd)[0]);
+    expect(event.eventStatus).toBe(schemaStatus ? `https://schema.org/${schemaStatus}` : undefined);
+    if (label !== 'Active') expect(event.offers).toBeUndefined();
+  });
+});
+
 describe('AgendaQ indexed schedule crawler output', () => {
   it('keeps the schedule indexable but never advertises a 2022–2027 continuous Event', async () => {
     const row = {
