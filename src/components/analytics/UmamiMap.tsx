@@ -17,9 +17,10 @@ interface CountryData {
 interface UmamiMapProps {
   countryData: CountryData[];
   loading?: boolean;
+  unit?: 'page loads' | 'sessions';
 }
 
-export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
+export const UmamiMap = ({ countryData, loading = false, unit = 'sessions' }: UmamiMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
@@ -116,7 +117,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           closeButton: false,
           closeOnClick: false,
         }).setText(
-          `${country.country} · ${country.count.toLocaleString()} sessions (${country.percentage || '<1'}%)`,
+          `${country.country} · ${country.count.toLocaleString()} ${unit} (${country.percentage || '<1'}%)`,
         );
 
         // Create marker
@@ -142,7 +143,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
       markers.current.forEach((marker) => marker.remove());
       markers.current = [];
     };
-  }, [countryData, loading, mapReady]);
+  }, [countryData, loading, mapReady, unit]);
 
   if (loading) {
     return (
@@ -154,7 +155,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
               Geographic Distribution
             </span>
           </CardTitle>
-          <CardDescription>Sessions by country</CardDescription>
+          <CardDescription>{unit} by country</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-96 bg-muted rounded-element flex items-center justify-center animate-pulse">
@@ -175,7 +176,7 @@ export const UmamiMap = ({ countryData, loading = false }: UmamiMapProps) => {
           </span>
         </CardTitle>
         <CardDescription>
-          Zoom in to separate nearby countries. Markers show session counts at country centers.
+          Zoom in to separate nearby countries. Markers show {unit} at country centers.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -7,7 +7,7 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
   const ua = headers.get('user-agent') ?? '';
   const cf = (
     request as Request & {
-      cf?: { botManagement?: { verifiedBot?: boolean; score?: number } };
+      cf?: { botManagement?: { verifiedBot?: boolean; score?: number; detectionIds?: number[] } };
     }
   ).cf?.botManagement;
   if (
@@ -22,7 +22,7 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
       [headers.get('purpose'), headers.get('sec-purpose'), headers.get('x-moz')].join(' '),
     ) ||
     cf?.verifiedBot ||
-    (cf?.score && cf.score < 30) ||
+    (cf?.detectionIds?.length && cf.score && cf.score < 30) ||
     syntheticTrafficReason(request) ||
     isBotUserAgent(ua) ||
     /selenium|webdriver|phantomjs|headless|cypress|webpagetest|synthetic|monitoring|bot\b/i.test(ua)
@@ -33,21 +33,24 @@ export function pageLoadDevice(request: Request, path: string, response: Respons
   return /Mobi|iPhone|iPod/i.test(ua) ? 'mobile' : 'desktop';
 }
 
-export async function recordPageLoad(env: Env, device: string) {
+export async function recordPageLoad(env: Env, device: string, country: unknown) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.SUPABASE_URL) return;
   try {
     const response = await fetch(
-      new URL('/rest/v1/rpc/record_server_page_load', env.SUPABASE_URL),
+      new URL('/rest/v1/rpc/record_server_page_load', env.SUPABASE_URL).href,
       {
         method: 'POST',
-        redirect: 'error',
+        redirect: 'manual',
         headers: {
           'Content-Type': 'application/json',
           apikey: key,
           ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}),
         },
-        body: JSON.stringify({ p_device: device }),
+        body: JSON.stringify({
+          p_device: device,
+          p_country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : 'XX',
+        }),
       },
     );
     if (!response.ok) console.warn('Page load counter rejected', response.status);
