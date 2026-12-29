@@ -80,6 +80,31 @@ describe('VenueCard', () => {
     expectNoNestedInteractive(container);
   });
 
+  it('says neither the city nor the category twice', () => {
+    render(
+      <MemoryRouter>
+        <VenueCard
+          venue={
+            {
+              ...(VENUE as object),
+              name: 'Kalwil',
+              city: 'Berlin',
+              state: 'Berlin',
+              country: 'DE',
+              category: 'cafe',
+              tags: ['breakfast', 'cafe', 'coffee'],
+            } as never
+          }
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('Berlin, Berlin')).toBeNull();
+    expect(screen.getByText(/^Berlin, /)).toBeInTheDocument();
+    expect(screen.getByText('Breakfast')).toBeInTheDocument();
+    expect(screen.queryByText('Coffee')).toBeNull();
+    expect(screen.queryByText('Cafe')).toBeNull();
+  });
+
   it('draws the category mark in the plate when there is no photo', () => {
     const { container } = render(
       <MemoryRouter>
