@@ -1,8 +1,18 @@
+import { hiddenTaxonomies, TAXONOMY_CATALOG } from './taxonomyCatalog';
 import { contentTypeRegistry } from './contentTypes';
 import type { ContentTypeConfig } from '@/types/cms';
 
 export const navigableContentTypes = Object.values(contentTypeRegistry).filter(
-  (type) => type.id !== 'event_categories',
+  ({ id }) =>
+    !hiddenTaxonomies.has(id) &&
+    !['feedback', 'cultural_edges', 'cultural_assignments'].includes(id),
+);
+
+// The map retains references. The menu groups vocabularies and publisher profiles under their own tools.
+export const menuContentTypes = navigableContentTypes.filter(
+  ({ id }) =>
+    id !== 'news_sources' &&
+    (id === 'unified_tags' || !TAXONOMY_CATALOG.some((term) => term.id === id)),
 );
 
 const GROUPS: Record<string, string[]> = {
