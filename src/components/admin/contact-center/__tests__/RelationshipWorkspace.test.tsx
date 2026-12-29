@@ -410,3 +410,42 @@ it('keeps private note drafts separate across record switches', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Pride association/ }));
   expect(await screen.findByLabelText('Private note')).toHaveValue('unsaved');
 });
+
+it('filters recorded messages before CRM activation and renders safe previews', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data:
+      method === 'crm_queue'
+        ? { rows: [org], total: 1 }
+        : method === 'crm_history'
+          ? {
+              total: 1,
+              rows: [
+                {
+                  id: 'mail',
+                  category: 'messages',
+                  kind: 'automatic',
+                  status: 'delivered',
+                  created_at: '2026-12-28',
+                  recipient: 'qa@example.invalid',
+                  subject: 'Welcome',
+                  body: '<b>Plain text</b>',
+                },
+              ],
+            }
+          : null,
+    error: null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&org=guide-org');
+  fireEvent.click(await screen.findByRole('button', { name: 'Messages & email' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_history',
+      expect.objectContaining({ p_org: org.id, p_filter: 'messages', p_id: null }),
+    ),
+  );
+  expect(await screen.findByText('Automated email')).toBeVisible();
+  expect(screen.getByText('delivered')).toBeVisible();
+  fireEvent.click(screen.getByText('View message'));
+  expect(screen.getByText('<b>Plain text</b>')).toBeVisible();
+  expect(rpc.mock.calls.some(([name]) => name === 'crm_save')).toBe(false);
+});

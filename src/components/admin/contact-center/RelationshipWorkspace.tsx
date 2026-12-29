@@ -49,6 +49,12 @@ type Contact = {
 };
 type Affiliate = { id: string; name: string; enabled: boolean };
 const activityLabels = {
+  automatic: 'Automated email',
+  campaign: 'Campaign email',
+  mail: 'Mailbox email',
+  reply: 'Staff reply',
+  notification: 'In-app notification',
+  ticket_event: 'Inbox',
   created: 'Relationship created',
   updated: 'Relationship updated',
   note: 'Private note',
@@ -151,7 +157,8 @@ function useCrmWrite<T>(name: string, onSaved?: (data: T | null) => void, ensure
         predicate: ({ queryKey }) => {
           const section = queryKey[2];
           if (section === 'search-tickets' || section === 'preview') return false;
-          if (section === 'detail') return !record || queryKey[3] === record;
+          if (section === 'detail' || section === 'history')
+            return !record || queryKey[3] === record;
           if (section === 'target') return name === 'crm_save' || !record;
           if (section === 'ticket') return queryKey[3] === args.p_ticket;
           return section === 'list' || name === 'crm_save' || !record;
@@ -961,6 +968,19 @@ function RecordPanel({
     affiliate_partners: [],
     affiliate_merchants: [],
   };
+  const [filter, setFilter] = useState('all');
+  const history = useQuery({
+    queryKey: [...key, 'history', id, data.member_id, data.organization_id, filter, activityPage],
+    enabled: !!key[1] && !!(id || data.member_id || data.organization_id),
+    queryFn: () =>
+      crmRpc<{ rows: HistoryItem[]; total: number }>('crm_history', {
+        p_id: id ?? null,
+        p_member: id ? null : data.member_id,
+        p_org: id ? null : data.organization_id,
+        p_filter: filter,
+        p_page: activityPage,
+      }),
+  });
   const values = {
     name: data.name,
     stage: data.stage,
@@ -991,6 +1011,7 @@ function RecordPanel({
     'crm_note',
     () => {
       setNote('');
+      setFilter('all');
       if (activityPage) onActivityPage(0);
     },
     ensure,
@@ -1341,23 +1362,57 @@ function RecordPanel({
           </section>
         </div>
         <section aria-label="Activity" className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2">
-          <h3 className="font-semibold">Activity</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">
+              Activity {history.data?.total ? '· ' + history.data.total : ''}
+            </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={history.isFetching}
+              onClick={() => void history.refetch()}
+            >
+              Refresh activity
+            </Button>
+          </div>
+          <div role="group" aria-label="Filter activity" className="flex flex-wrap gap-1">
+            {['all', 'messages', 'notes', 'tickets', 'changes'].map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={filter === value ? 'default' : 'ghost'}
+                aria-pressed={filter === value}
+                onClick={() => {
+                  setFilter(value);
+                  if (activityPage) onActivityPage(0);
+                }}
+              >
+                {value === 'messages'
+                  ? 'Messages & email'
+                  : value[0].toUpperCase() + value.slice(1)}
+              </Button>
+            ))}
+          </div>
+          {history.isError && <p role="alert">Could not load activity. Refresh to retry.</p>}
+          {history.isLoading && <p role="status">Loading activity…</p>}
+          {history.data?.rows?.length === 0 && (
+            <AdminEmpty
+              variant="inline"
+              noun={
+                filter === 'messages'
+                  ? 'recorded emails or system notifications'
+                  : 'activity entries'
+              }
+              filtered={filter !== 'all'}
+            />
+          )}
           <ol className="divide-y divide-border-hairline">
-            {data.activity.map((item) => (
-              <li key={item.id} className="space-y-1 py-2 text-13">
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <strong>{activityLabels[item.kind]}</strong>
-                  <span className="text-muted-foreground">
-                    {item.actor_id ? (staff.get(item.actor_id) ?? 'Staff') : 'Former staff'} ·{' '}
-                    {new Date(item.created_at).toLocaleString()}
-                  </span>
-                </div>
-                {item.body && <p className="whitespace-pre-wrap break-words">{item.body}</p>}
-              </li>
+            {history.data?.rows?.map((item) => (
+              <ActivityEntry key={item.kind + item.id} item={item} staff={staff} />
             ))}
           </ol>
           <RecordPages
-            total={data.activity_count}
+            total={history.data?.total ?? 0}
             page={activityPage}
             onPage={onActivityPage}
             noun="activity"
@@ -1365,6 +1420,64 @@ function RecordPanel({
         </section>
       </div>
     </>
+  );
+}
+
+type HistoryItem = Detail['activity'][number] & {
+  category: string;
+  subject: string | null;
+  recipient: string | null;
+  status: string | null;
+  accepted_at: string | null;
+  delivered_at: string | null;
+  ticket_id: string | null;
+};
+
+function ActivityEntry({ item, staff }: { item: HistoryItem; staff: Map<string, string> }) {
+  const message = item.category === 'messages';
+  const actor = item.actor_id
+    ? (staff.get(item.actor_id) ?? 'Staff')
+    : message || item.kind === 'ticket_event'
+      ? 'System'
+      : 'Former staff';
+  return (
+    <li className="space-y-1 py-4 text-13 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center gap-2">
+        <strong>{activityLabels[item.kind]}</strong>
+        {item.status && (
+          <Badge variant="outline" className="capitalize">
+            {item.status}
+          </Badge>
+        )}
+      </div>
+      <p className="text-muted-foreground">
+        {actor} ·{' '}
+        <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>
+      </p>
+      {item.subject && <p className="font-medium">{item.subject}</p>}
+      {item.recipient && <p>To {item.recipient}</p>}
+      {item.accepted_at && <p>Accepted · {new Date(item.accepted_at).toLocaleString()}</p>}
+      {item.delivered_at && <p>Delivered · {new Date(item.delivered_at).toLocaleString()}</p>}
+      {item.body ? (
+        message || item.body.length > 300 ? (
+          <details>
+            <summary className="cursor-pointer py-1 underline">
+              {message ? 'View message' : 'View details'}
+            </summary>
+            <p className="whitespace-pre-wrap">{item.body}</p>
+          </details>
+        ) : (
+          <p className="whitespace-pre-wrap">{item.body}</p>
+        )
+      ) : (
+        message && <p className="text-muted-foreground">Preview unavailable</p>
+      )}
+      {item.ticket_id && (
+        <Link className="underline" to={ticketPath(item.ticket_id)}>
+          View ticket in Inbox
+        </Link>
+      )}
+    </li>
   );
 }
 
@@ -1558,6 +1671,7 @@ function TicketPreview({ item }: { item: Detail['tickets'][number] }) {
     onSettled: () => {
       void cache.invalidateQueries({ queryKey: [...key, 'preview', item.id] });
       void cache.invalidateQueries({ queryKey: [...key, 'detail'] });
+      void cache.invalidateQueries({ queryKey: [...key, 'history'] });
       void cache.invalidateQueries({ queryKey: [...key, 'search-tickets'] });
       void cache.invalidateQueries({ queryKey: ['contact-center', key[1]] });
     },
