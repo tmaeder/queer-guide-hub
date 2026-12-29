@@ -1,5 +1,10 @@
 {
   "knowledge": {
+    "directory": {
+      "personal": "自分のこと",
+      "culture": "文化と歴史",
+      "world": "地域と権利"
+    },
     "rights": "国別の権利",
     "title": "知識",
     "terms": "用語",
