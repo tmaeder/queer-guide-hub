@@ -135,7 +135,7 @@ export function useNightlifeVenues(
       const base = supabase
         .from('venues')
         .select(
-          'id, name, slug, category, city, state, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
+          'id, name, slug, category, city, state, country, description, images, hours, tags, price_range, verified, closed_at, closure_status, safety_gated, logo_url, logo_on_ink',
         )
         .eq('city_id', cityId!)
         .is('duplicate_of_id', null)
