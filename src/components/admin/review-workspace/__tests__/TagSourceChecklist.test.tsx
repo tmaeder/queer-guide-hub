@@ -97,3 +97,18 @@ describe('source review readiness', () => {
     await waitFor(() => expect(change).toHaveBeenCalledWith([]));
   });
 });
+
+it('opens repairs directly when no source qualifies and keeps historical status secondary', () => {
+  state.sources = state.sources.slice(1);
+  render(
+    <TagSourceChecklist tagId="tag" selected={[]} onChange={vi.fn()} recordedStatus="complete" />,
+  );
+  expect(screen.getByText('No source can be confirmed yet')).toBeVisible();
+  expect(screen.getByText('Source editor')).toBeVisible();
+  expect(screen.getByText('complete')).not.toBeVisible();
+  expect(screen.getByText('Historical source without mapping')).not.toBeVisible();
+  fireEvent.click(screen.getByText('Unavailable sources (2)'));
+  expect(
+    screen.getByRole('checkbox', { name: 'Historical source without mapping' }),
+  ).toBeDisabled();
+});

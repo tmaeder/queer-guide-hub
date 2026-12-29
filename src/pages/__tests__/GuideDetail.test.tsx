@@ -218,3 +218,52 @@ describe('GuideDetail — orientation', () => {
     expect(screen.getByText(/Last updated/)).toBeInTheDocument();
   });
 });
+
+it('links credited section photographs and prose to local detail pages', () => {
+  useGuideMock.mockReturnValue({
+    data: {
+      guide: {
+        id: 'g3',
+        slug: 'music',
+        format: 'guide',
+        title: 'Music',
+        updated_at: '2026-12-29',
+        meta: {
+          section_photos: {
+            first: {
+              src: '/images/guides/judy.webp',
+              href: '/personalities/judy-garland',
+              alt: 'Judy on stage',
+              caption: 'Judy Garland',
+              credit: 'MGM',
+            },
+            second: {
+              src: '/images/guides/judy.webp',
+              href: '//bad.example',
+              alt: 'invalid',
+              caption: 'Invalid',
+              credit: 'unknown',
+            },
+          },
+        },
+      },
+      picks: [],
+      sections: [
+        {
+          id: 'first',
+          kind: 'prose',
+          body_md: '[Stonewall](https://queer.guide/history/stonewall-1969)',
+        },
+        { id: 'second', kind: 'prose', body_md: '## Pride' },
+      ],
+    },
+  });
+  renderAt('music');
+  expect(screen.getByAltText('Judy on stage').closest('a')).toHaveAttribute(
+    'href',
+    '/personalities/judy-garland',
+  );
+  expect(screen.getByText('MGM')).toBeInTheDocument();
+  expect(screen.getByText('Stonewall').closest('a')).not.toHaveAttribute('target');
+  expect(screen.queryByAltText('invalid')).toBeNull();
+});

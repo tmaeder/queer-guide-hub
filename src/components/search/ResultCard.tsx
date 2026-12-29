@@ -14,6 +14,7 @@ import { formatDistance } from '@/lib/formatDistance';
 import { formatNewsTag } from '@/lib/newsTags';
 import { hrefForSearchResult } from '@/lib/searchRoutes';
 import { resolveType } from '@/lib/searchTaxonomy';
+import { eventDateAvailable, eventStateLabel } from '@/lib/eventStatus';
 import { scopeLabel } from '@/lib/searchScopeLabel';
 import type { SearchResult } from '@/hooks/useSearch';
 import { cn } from '@/lib/utils';
@@ -87,7 +88,7 @@ function ResultCardImpl({
   const snippet = result._highlight?.snippet ?? result.description;
   const showNetwork = !result.imageUrl && type === 'city' && hasCityNetwork(result.slug);
   const tripEntity =
-    type === 'venue' || type === 'event'
+    type === 'venue' || (type === 'event' && eventDateAvailable({ status: result.eventStatus }))
       ? { type: type as 'venue' | 'event', id: result.objectID, name: title }
       : null;
   const pointId = searchPointId(result);
@@ -95,6 +96,7 @@ function ResultCardImpl({
   const eyebrow = (
     <p className="flex min-w-0 items-center gap-1.5 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
       <span className="truncate">{scopeLabel(t, type)}</span>
+      {result.eventStatus && <span>· {eventStateLabel({ status: result.eventStatus })}</span>}
       {result.category && (
         <>
           <span aria-hidden>·</span>
