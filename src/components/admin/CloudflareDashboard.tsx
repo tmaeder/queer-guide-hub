@@ -59,7 +59,13 @@ export function CloudflareDashboard() {
       results.forEach((result, index) => {
         if (result.status === 'rejected') {
           errors[keys[index]] =
-            result.reason instanceof Error ? result.reason.message : 'Request failed';
+            result.reason instanceof Error
+              ? /403|unauthori[sz]ed|does not have permission|authentication error|com\.cloudflare\.api/i.test(
+                  result.reason.message,
+                )
+                ? 'Access denied. Check the Cloudflare token and zone read permissions.'
+                : result.reason.message
+              : 'Request failed';
         }
       });
       const [analytics, zoneInfo, securitySettings, performanceSettings] = results;

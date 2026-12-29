@@ -130,9 +130,9 @@ beforeAll(async () => {
     alter default privileges grant execute on functions to anon,authenticated,service_role;
     alter default privileges grant all on sequences to anon,authenticated,service_role;
   `);
-  await db.exec('begin; ' + read('99991798571000_personality_manual_receipts.sql') + ' commit;');
+  await db.exec('begin; ' + read('99991798574001_personality_manual_receipts.sql') + ' commit;');
   await db.exec(
-    'begin; ' + read('99991798571400_personality_publication_review_request.sql') + ' commit;',
+    'begin; ' + read('99991798574002_personality_publication_review_request.sql') + ' commit;',
   );
 }, 60_000);
 afterAll(async () => db?.close());

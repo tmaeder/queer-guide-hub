@@ -4,7 +4,7 @@ import { OrganisationRelationshipsField } from './OrganisationRelationshipsField
 import React from 'react';
 import { contentKind, preserveStructuredStorage } from './structured/structuredValue';
 import { OrganisationLocationsField } from './OrganisationLocationsField';
-import type { FieldConfig } from '@/types/cms';
+import type { FieldConfig, FieldUpdateOptions } from '@/types/cms';
 import { TextField } from './TextField';
 import { TextAreaField } from './TextAreaField';
 import { RichTextField } from './RichTextField';
@@ -35,7 +35,7 @@ export interface FieldProps {
   error?: string;
   disabled?: boolean;
   /** Batch-set multiple fields at once (used by location fields to set related fields) */
-  setFields?: (fields: Record<string, unknown>) => void;
+  setFields?: (fields: Record<string, unknown>, options?: FieldUpdateOptions) => void;
   /** All current form values (used by fields that depend on sibling field values) */
   allValues?: Record<string, unknown>;
   originalValues?: Record<string, unknown>;
@@ -74,7 +74,7 @@ const FIELD_COMPONENTS: Record<string, React.ComponentType<FieldProps>> = {
 };
 
 interface FieldRendererProps extends FieldProps {
-  setFields?: (fields: Record<string, unknown>) => void;
+  setFields?: (fields: Record<string, unknown>, options?: FieldUpdateOptions) => void;
   allValues?: Record<string, unknown>;
 }
 

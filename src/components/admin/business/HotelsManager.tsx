@@ -6,7 +6,7 @@ import { FieldRenderer } from '@/components/cms/fields/FieldRenderer';
  * Hotels registry in the Organisation workspace. The shared CMS list owns
  * presentation; existing hotel hooks and dialogs own protected mutations.
  */
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -35,6 +35,7 @@ import { RefreshCw } from '@/components/icons';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
 import { usePromoteToOrg } from '@/hooks/useBusinessSpine';
+import { hotelLocationPatch, validPropertyPoint } from '@/lib/cms/hotelLocation';
 
 const HOTEL_TYPES = [
   { value: 'hotel', label: 'Hotel' },
@@ -90,6 +91,20 @@ const emptyForm = {
   verified: false,
 };
 
+function updatePropertyLocation(
+  current: typeof emptyForm,
+  patch: Record<string, unknown>,
+  validated = false,
+): typeof emptyForm {
+  const updates = hotelLocationPatch(current, patch, validated);
+  return {
+    ...current,
+    ...updates,
+    latitude: 'latitude' in updates ? String(updates.latitude ?? '') : current.latitude,
+    longitude: 'longitude' in updates ? String(updates.longitude ?? '') : current.longitude,
+  };
+}
+
 export function HotelsManager() {
   const { user } = useAuth();
   const { resolveAddress } = useAddressResolver();
@@ -97,6 +112,7 @@ export function HotelsManager() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingHotel, setEditingHotel] = useState<HotelRow | null>(null);
+  const locationRequest = useRef(0);
   const [formData, setFormData] = useState(emptyForm);
   const [bulkRows, setBulkRows] = useState<Record<string, unknown>[]>([]);
   const [listVersion, setListVersion] = useState(0);
@@ -134,11 +150,13 @@ export function HotelsManager() {
     queryClient.invalidateQueries({ queryKey: ['admin-table', 'hotels'] });
 
   const resetForm = () => {
+    locationRequest.current += 1;
     setFormData(emptyForm);
     setEditingHotel(null);
   };
 
   const handleEdit = (hotel: HotelRow) => {
+    locationRequest.current += 1;
     setEditingHotel(hotel);
     setFormData({
       name: hotel.name || '',
@@ -182,6 +200,8 @@ export function HotelsManager() {
       return;
     }
 
+    // A later geocoder reply must not repopulate the form during or after save.
+    locationRequest.current += 1;
     const payload: Record<string, unknown> = {
       name: formData.name.trim(),
       description: formData.description.trim() || null,
@@ -209,7 +229,19 @@ export function HotelsManager() {
 
     try {
       if (editingHotel) {
-        await updateHotel(editingHotel.id, payload as Record<string, unknown>);
+        const saved = await updateHotel(editingHotel.id, payload as Record<string, unknown>);
+        if (saved.latitude !== payload.latitude || saved.longitude !== payload.longitude) {
+          setFormData((p) => ({
+            ...p,
+            latitude: saved.latitude == null ? '' : String(saved.latitude),
+            longitude: saved.longitude == null ? '' : String(saved.longitude),
+          }));
+          invalidateTable();
+          toast.error(
+            'The hotel was updated, but the requested map pin was not saved. Reload and review the location.',
+          );
+          return;
+        }
         toast.success('Hotel updated');
       } else {
         payload.created_by = user?.id;
@@ -285,7 +317,13 @@ export function HotelsManager() {
           },
         ]}
       />
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          if (!open) locationRequest.current += 1;
+          setIsDialogOpen(open);
+        }}
+      >
         <DialogContent style={{ maxWidth: 600, maxHeight: '90vh' }} className="overflow-auto">
           <DialogHeader>
             <DialogTitle>{editingHotel ? 'Edit hotel' : 'New hotel'}</DialogTitle>
@@ -337,43 +375,68 @@ export function HotelsManager() {
             <HotelFormSection title="Location">
               <LocationAutocomplete
                 value={formData.address}
+                requirePropertyAddress
                 onChange={async (address, coordinates, components) => {
-                  setFormData((p) => ({
-                    ...p,
-                    address,
-                    latitude: coordinates ? String(coordinates.lat) : p.latitude,
-                    longitude: coordinates ? String(coordinates.lng) : p.longitude,
-                    ...(components?.city ? { city: components.city } : {}),
-                    ...(components?.country ? { country: components.country } : {}),
-                  }));
+                  const request = ++locationRequest.current;
+                  const validated =
+                    !!coordinates && validPropertyPoint(coordinates.lat, coordinates.lng);
+                  const point =
+                    validated && coordinates
+                      ? { latitude: coordinates.lat, longitude: coordinates.lng }
+                      : {};
+                  setFormData((p) =>
+                    updatePropertyLocation(
+                      p,
+                      {
+                        address,
+                        ...point,
+                        ...(components?.city ? { city: components.city } : {}),
+                        ...(components?.country ? { country: components.country } : {}),
+                      },
+                      validated,
+                    ),
+                  );
                   if (components?.country) {
                     const resolved = await resolveAddress(
                       components.city,
                       components.country,
-                      coordinates?.lat,
-                      coordinates?.lng,
+                      validated ? coordinates?.lat : undefined,
+                      validated ? coordinates?.lng : undefined,
                     );
-                    if (resolved) {
-                      setFormData((p) => ({
-                        ...p,
-                        ...(resolved.city_name ? { city: resolved.city_name } : {}),
-                        ...(resolved.country_name ? { country: resolved.country_name } : {}),
-                        city_id: resolved.city_id || '',
-                        country_id: resolved.country_id || '',
-                      }));
+                    if (resolved && request === locationRequest.current) {
+                      setFormData((p) =>
+                        updatePropertyLocation(
+                          p,
+                          {
+                            ...(resolved.city_name ? { city: resolved.city_name } : {}),
+                            ...(resolved.country_name ? { country: resolved.country_name } : {}),
+                            city_id: resolved.city_id || '',
+                            country_id: resolved.country_id || '',
+                            ...point,
+                          },
+                          validated,
+                        ),
+                      );
                     }
                   }
                 }}
                 placeholder="Search for hotel address..."
                 label="Address"
               />
+              <p className="text-xs text-muted-foreground">
+                Changing the address or locality clears the old map pin until a property is
+                selected.
+              </p>
               <div className="flex gap-4">
                 <div className="flex flex-col gap-2 flex-1">
                   <Label htmlFor="hotel-city">City</Label>
                   <Input
                     id="hotel-city"
                     value={formData.city}
-                    onChange={(e) => setFormData((p) => ({ ...p, city: e.target.value }))}
+                    onChange={(e) => {
+                      locationRequest.current += 1;
+                      setFormData((p) => updatePropertyLocation(p, { city: e.target.value }));
+                    }}
                   />
                 </div>
                 <div className="flex flex-col gap-2 flex-1">
@@ -381,7 +444,10 @@ export function HotelsManager() {
                   <Input
                     id="hotel-country"
                     value={formData.country}
-                    onChange={(e) => setFormData((p) => ({ ...p, country: e.target.value }))}
+                    onChange={(e) => {
+                      locationRequest.current += 1;
+                      setFormData((p) => updatePropertyLocation(p, { country: e.target.value }));
+                    }}
                   />
                 </div>
               </div>

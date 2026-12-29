@@ -169,3 +169,23 @@ Deno.test("admin authentication uses the current runtime secret key after legacy
     Deno.env.delete("SUPABASE_SECRET_KEYS");
   }
 });
+
+Deno.test("dashboard uses the zone reader without changing other Cloudflare requests", async () => {
+  const original = globalThis.fetch;
+  const headers: Array<string | null> = [];
+  Deno.env.set("CLOUDFLARE_DASHBOARD_READ_TOKEN", "test-reader");
+  globalThis.fetch = async (_input, init) => {
+    headers.push(
+      new Headers((init as RequestInit)?.headers).get("Authorization"),
+    );
+    return Response.json({ success: true, result: {} });
+  };
+  try {
+    await handleRequest(req("zone-info"), authorized);
+    await handleRequest(req("dns-records"), authorized);
+    assertEquals(headers, ["Bearer test-reader", "Bearer test-token"]);
+  } finally {
+    Deno.env.delete("CLOUDFLARE_DASHBOARD_READ_TOKEN");
+    globalThis.fetch = original;
+  }
+});
