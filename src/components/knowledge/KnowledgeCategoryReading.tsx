@@ -16,7 +16,7 @@ function ReadingLink({ tag, featured = false }: { tag: CentralizedTag; featured?
         <span
           className={
             featured
-              ? 'font-display text-headline leading-tight md:text-display break-words group-hover:underline'
+              ? 'font-sans font-bold tracking-tight text-headline leading-tight md:text-display break-words group-hover:underline'
               : 'text-body-lg font-bold break-words group-hover:underline'
           }
         >
@@ -58,7 +58,7 @@ export function KnowledgeCategoryReading({
         <section aria-labelledby="category-start-heading">
           <h2
             id="category-start-heading"
-            className="mb-6 text-balance font-display text-headline leading-tight md:text-display"
+            className="mb-6 text-balance font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
           >
             {t('knowledge.editorial.startReading', 'Find a starting point')}
           </h2>
@@ -67,7 +67,7 @@ export function KnowledgeCategoryReading({
               <ReadingLink tag={feature} featured />
             </div>
             <div className="min-w-0 rounded-panel bg-card p-4 text-foreground md:p-8">
-              <h3 className="mb-2 font-display text-headline">
+              <h3 className="mb-2 font-sans font-bold tracking-tight text-headline">
                 {t('knowledge.editorial.readNext', 'Read next')}
               </h3>
               <ul className="m-0 list-none p-0">
@@ -85,7 +85,7 @@ export function KnowledgeCategoryReading({
         <section aria-labelledby="category-subjects-heading">
           <h2
             id="category-subjects-heading"
-            className="mb-6 font-display text-headline leading-tight md:text-display"
+            className="mb-6 font-sans font-bold tracking-tight text-headline leading-tight md:text-display"
           >
             {t('knowledge.editorial.explore', 'Explore by subject')}
           </h2>
@@ -93,7 +93,7 @@ export function KnowledgeCategoryReading({
             {groups.map(({ category, articles }) => (
               <div key={category.id} className="min-w-0 rounded-panel bg-card p-4 md:p-8">
                 <KnowledgePhoto photo={KNOWLEDGE_CATEGORY_PHOTOS[category.slug] ?? photo} />
-                <h3 className="break-words font-display text-headline">
+                <h3 className="break-words font-sans font-bold tracking-tight text-headline">
                   <LocalizedLink
                     to={`/tags/c/${category.slug}`}
                     className="inline-flex min-h-11 items-center gap-4 text-foreground no-underline underline-offset-4 hover:underline"
