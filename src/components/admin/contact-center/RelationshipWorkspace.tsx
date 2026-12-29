@@ -115,9 +115,25 @@ function useCrmWrite<T>(name: string, onSaved?: (data: T | null) => void, ensure
       }
       return crmRpc<T>(name, args);
     },
-    onSuccess: async (data) => {
-      await cache.invalidateQueries({ queryKey: key });
+    onSuccess: (data, args) => {
       onSaved?.(data);
+      if (name === 'crm_note') toast.success('Note saved');
+      if (name === 'crm_contact_save')
+        toast.success(args.p_remove ? 'Contact removed' : 'Contact saved');
+      if (name === 'crm_ticket_link' || args.p_ticket)
+        toast.success(args.p_remove ? 'Ticket unlinked' : 'Ticket linked');
+      // A committed write must not wait for directory or Inbox reads.
+      const record = args.p_relationship ?? args.p_id;
+      void cache.invalidateQueries({
+        queryKey: key,
+        predicate: ({ queryKey }) => {
+          const section = queryKey[2];
+          if (section === 'search-tickets' || section === 'preview') return false;
+          if (section === 'detail') return !record || queryKey[3] === record;
+          if (section === 'ticket') return queryKey[3] === args.p_ticket;
+          return section === 'list' || name === 'crm_save' || !record;
+        },
+      });
     },
     onError: (error) => {
       toast.error(error.message);

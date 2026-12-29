@@ -265,3 +265,39 @@ it('manages existing business contacts, follow-ups and ticket links inside direc
   );
   expect(screen.getByRole('dialog')).toBeVisible();
 });
+
+it('confirms committed notes while the detail refresh is still pending', async () => {
+  let saved = false;
+  let release!: () => void;
+  const refresh = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  rpc.mockImplementation(async (method: string) => {
+    if (method === 'crm_note') saved = true;
+    if (method === 'crm_detail' && saved) await refresh;
+    return {
+      error: null,
+      data:
+        method === 'crm_businesses'
+          ? { rows: [{ ...org, relationship_id: relationship.id }], total: 1 }
+          : method === 'crm_detail'
+            ? relationship
+            : null,
+    };
+  });
+  mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
+  fireEvent.click(await screen.findByRole('button', { name: /Pride association/ }));
+  await screen.findByRole('link', { name: 'Full relationship' });
+  const note = screen.getByLabelText('Private note');
+  fireEvent.change(note, { target: { value: 'Follow up tomorrow' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
+  try {
+    await waitFor(() => expect(note).toHaveValue(''));
+    expect(rpc.mock.calls.filter(([name]) => name === 'crm_detail')).toHaveLength(2);
+    expect(rpc.mock.calls.filter(([name]) => name === 'crm_businesses')).toHaveLength(1);
+    fireEvent.change(note, { target: { value: 'Second note' } });
+    expect(screen.getByRole('button', { name: 'Add note' })).toBeEnabled();
+  } finally {
+    release();
+  }
+});
