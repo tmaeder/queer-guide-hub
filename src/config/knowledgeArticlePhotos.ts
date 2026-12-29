@@ -126,6 +126,20 @@ export const OBSERVANCE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
 };
 
 export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
+  ableism: {
+    file: 'articles/ableism',
+    alt: 'A wheelchair at the top of a flight of stairs.',
+    position: '50% 50%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/61bdcfcf-fd88-4f3a-942c-060b629d3b5a',
+  },
+  accountability: {
+    file: 'articles/accountability',
+    alt: 'A hand finishes spelling accountability in white letters on a wooden board.',
+    position: '50% 50%',
+    credit: 'melpaul199 · Envato Elements',
+    source: 'https://app.envato.com/photos/f73e2c0d-6f77-47cb-b4b6-cb6348e0b452',
+  },
   'aids-crisis': {
     file: 'articles/aids-crisis',
     alt: 'Panels of the AIDS Memorial Quilt on the National Mall in Washington, DC.',
@@ -171,12 +185,33 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  bodyguard: {
+    file: 'articles/bodyguard',
+    alt: 'A security professional adjusts an earpiece beside a car.',
+    position: '50% 50%',
+    credit: 'seventyfourimages · Envato Elements',
+    source: 'https://app.envato.com/photos/4fe4e6ed-2f61-4296-a56c-015f140d9fed',
+  },
   chemsex: {
     file: 'articles/chemsex',
     alt: 'Individually wrapped condoms on a grey surface.',
     position: '50% 50%',
     credit: 'Andrey Matveev · Unsplash',
     source: 'https://unsplash.com/photos/EcJjtIQsrX8',
+  },
+  clothing: {
+    file: 'articles/clothing',
+    alt: 'A rack of clothes arranged by colour against a pink wall.',
+    position: '50% 50%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/d73cf87b-dd8e-4662-baf4-12b8ba7b49a1',
+  },
+  coven: {
+    file: 'articles/coven',
+    alt: 'Purple candles burning in a brass candelabrum.',
+    position: '50% 50%',
+    credit: 'PedaltotheStock · Envato Elements',
+    source: 'https://app.envato.com/photos/4bfda4a6-4c8a-4958-a8fd-0e60fa053d10',
   },
   doxxing: {
     file: 'articles/doxxing',
@@ -215,10 +250,17 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
   },
   'gender-neutral': {
     file: 'articles/gender-neutral',
-    alt: 'A shared restroom sign on a wooden door.',
+    alt: 'An all-gender restroom sign on a blue wall.',
     position: '50% 50%',
-    credit: 'Tim Mossholder · Pexels',
-    source: 'https://www.pexels.com/photo/5341491/',
+    credit: 'TonyTheTigersSon · Envato Elements',
+    source: 'https://app.envato.com/photos/3ddc16e2-71ed-40bc-a6d8-d52650d1b5d8',
+  },
+  'gender-studies': {
+    file: 'articles/gender-studies',
+    alt: 'A rainbow ribbon rests on a stack of books.',
+    position: '62% 37%',
+    credit: 'EnriqueMicaelo · Envato Elements',
+    source: 'https://app.envato.com/photos/f97019cb-0eae-41fd-bbb5-182c94da223c',
   },
   humor: {
     file: 'articles/humor',
@@ -269,6 +311,27 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Daniel Emale · Unsplash',
     source: 'https://unsplash.com/photos/zBZZfr8_0ME',
   },
+  menopause: {
+    file: 'articles/menopause',
+    alt: 'Letter tiles spelling menopause on a pink background.',
+    position: '50% 50%',
+    credit: 'fauziEv8 · Envato Elements',
+    source: 'https://app.envato.com/photos/d5020ba1-1c62-430b-80b1-be0c5f189cf2',
+  },
+  'mental-illness': {
+    file: 'articles/mental-illness',
+    alt: 'A green ribbon beside a mental health awareness message.',
+    position: '50% 50%',
+    credit: 'wirestock · Envato Elements',
+    source: 'https://app.envato.com/photos/5e57f6fa-8ec9-49fb-b09c-5a854ab29b9e',
+  },
+  motivation: {
+    file: 'articles/motivation',
+    alt: 'Starting blocks lined up on a running track.',
+    position: '50% 50%',
+    credit: 'realsportsphotos · Envato Elements',
+    source: 'https://app.envato.com/photos/34f808fb-f0e1-4629-984e-7cb58ff08579',
+  },
   'non-binary': {
     file: 'articles/non-binary',
     alt: 'A non-binary flag waving against a clear blue sky.',
@@ -303,6 +366,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Gender_recognition_pins_cropped.jpg',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
+  'rainbow-washing': {
+    file: 'articles/rainbow-washing',
+    alt: 'A banknote fastened to a rainbow flag.',
+    position: '50% 50%',
+    credit: 'Masson-Simon · Envato Elements',
+    source: 'https://app.envato.com/photos/392b6da0-91af-4693-91eb-208577554e77',
   },
   'safe-space': {
     file: 'articles/safe-space',
@@ -349,6 +419,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'Andrew Patrick Photo · Pexels',
     source: 'https://www.pexels.com/photo/9331396/',
   },
+  stigma: {
+    file: 'articles/stigma',
+    alt: 'The word stigma surrounded by labels in a word cloud.',
+    position: '50% 50%',
+    credit: 'PedaltotheStock · Envato Elements',
+    source: 'https://app.envato.com/photos/a26d468b-343b-4826-ac3c-bb4261d2c1bd',
+  },
   'trans-history': {
     file: 'articles/trans-history',
     alt: 'The Transgender Oral History Project exhibit at the University of Minnesota.',
@@ -385,5 +462,12 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'Pavel Danilyuk · Pexels',
     source: 'https://www.pexels.com/photo/8553678/',
+  },
+  'violence-prevention': {
+    file: 'articles/violence-prevention',
+    alt: 'A purple ribbon forms part of a message to stop violence.',
+    position: '50% 50%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/86819af6-1ad8-4d95-a873-f5ec8779cb14',
   },
 };
