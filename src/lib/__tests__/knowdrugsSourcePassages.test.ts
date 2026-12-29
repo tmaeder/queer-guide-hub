@@ -50,9 +50,13 @@ describe(MIGRATION, () => {
     expect(sql).toContain('s.review_note is null and s.is_public is false');
     expect(sql).toContain('(select count(*) from _go) <> 404');
     expect(sql).toContain('Stale, missing or changed source/target snapshot; no mappings applied');
+    // Drift skips with a warning and empties _go, so nothing is written.
+    expect(sql).toContain("raise warning 'Stale, missing or changed source/target snapshot");
+    expect(sql).not.toContain("raise exception 'Stale");
+    expect(sql).toContain('delete from _go;');
   });
 
-  it('fails closed on removed receipts and preserves all metadata and old passages', () => {
+  it('checks removed receipts and preserves all metadata and old passages', () => {
     expect(sql).toContain("to_jsonb(s)-'claim_summary'-'claim_passages'");
     expect(sql).toContain('is distinct from g.before_receipt');
     expect(sql).toContain('s.id is null or s.claim_passages is distinct from g.passages');

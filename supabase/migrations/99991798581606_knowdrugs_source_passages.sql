@@ -11,8 +11,8 @@
 -- claim_summary. It confirms nothing:
 -- verified_at stays null and a signed-in reviewer still checks every source.
 -- The exact pending source and target snapshots are locked and rechecked; any
--- mismatch aborts the whole mechanical mapping without changing review or
--- publication status. The one unmapped source remains untouched.
+-- mismatch skips the whole mechanical mapping with a warning, without changing
+-- review or publication status. The one unmapped source remains untouched.
 
 begin;
 
@@ -1028,8 +1028,10 @@ begin
 end $$;
 
 -- A database that holds none of these entries or sources (a fresh local or CI
--- database) has nothing to map: the migration is then a no-op. Any database
--- that holds even one of them must match the exact snapshot below.
+-- database) has nothing to map. A database whose entries or sources differ in
+-- any way from the exact snapshot (e.g. CI's older production copy) is skipped
+-- with a warning. Either way the migration writes nothing; only an exact match
+-- of all 404 sources and 159 entries is mapped. _absent.absent is the skip flag.
 create temporary table _absent on commit drop as
 select not exists (select 1 from public.unified_tags t where t.id in (select tag_id from _map))
    and not exists (select 1 from public.tag_sources s where s.id in (select source_id from _map)) as absent;
@@ -1068,7 +1070,10 @@ begin
   if (select absent from _absent) then
     raise notice 'KnowDrugs entries and sources absent; nothing to map';
   elsif (select count(*) from _go) <> 404 then
-    raise exception 'Stale, missing or changed source/target snapshot; no mappings applied';
+    -- All or nothing: on any drift nothing is written and the run is skipped.
+    raise warning 'Stale, missing or changed source/target snapshot; no mappings applied (% of 404 exact)', (select count(*) from _go);
+    update _absent set absent = true;
+    delete from _go;
   end if;
 end $$;
 

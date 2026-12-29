@@ -172,14 +172,13 @@ describe(MIGRATION + ' exact mechanical guard', () => {
       await db.close();
     }
   }, 30000);
-  it('still fails closed when only the sources are gone and the entries remain', async () => {
+  it('skips without changes when only the sources are gone and the entries remain', async () => {
     const { db, sql } = await fixture();
     try {
       await db.exec('delete from public.tag_sources;');
-      await expect(db.exec(sql)).rejects.toThrow(
-        /Stale, missing or changed source\/target snapshot/,
-      );
-      await db.exec('rollback');
+      const before = await snapshot(db);
+      await db.exec(sql);
+      expect(await snapshot(db)).toEqual(before);
     } finally {
       await db.close();
     }
@@ -240,16 +239,13 @@ for each row execute function api_private.unexpected_metadata_change();
     ['deleted target', `delete from public.unified_tags where id=${firstTag}`],
   ]) {
     it(
-      'fails closed on ' + label,
+      'skips without any change on ' + label,
       async () => {
         const { db, sql } = await fixture();
         try {
           await db.exec(change);
           const before = await snapshot(db);
-          await expect(db.exec(sql)).rejects.toThrow(
-            /Stale, missing or changed source\/target snapshot/,
-          );
-          await db.exec('rollback');
+          await db.exec(sql);
           expect(await snapshot(db)).toEqual(before);
         } finally {
           await db.close();
