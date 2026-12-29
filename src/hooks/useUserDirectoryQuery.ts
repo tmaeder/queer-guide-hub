@@ -2,27 +2,29 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/integrations/supabase/untyped';
 import { useAuth } from '@/hooks/useAuth';
-import { fetchMemberLocations, memberIdsByLocation } from '@/hooks/memberLocations';
+import { memberIdsByLocation } from '@/hooks/memberLocations';
 
-export type Profile = {
+/** From member_card_details: a field is null unless the member shares it with the viewer. */
+type MemberCardDetails = {
+  user_id: string;
+  /** City and country. */
+  location: string | null;
+  pronouns: string | null;
+  gender_identity: string | null;
+  occupation: string | null;
+};
+
+export type Profile = Partial<MemberCardDetails> & {
   user_id: string;
   display_name?: string | null;
   avatar_url?: string | null;
-  pronouns?: string | null;
-  age_range?: string | null;
   /** Whole years, from member_ages: only for members who opted in and whose profile the viewer may see. */
   age?: number | null;
   verified_identity?: boolean | null;
   user_mode?: string | null;
   is_business?: boolean | null;
   bio?: string | null;
-  /** City and country, from member_locations: only when the member shares it with the viewer. */
-  location?: string | null;
-  occupation?: string | null;
-  education?: string | null;
   created_at?: string | null;
-  gender_identity?: string | null;
-  website?: string | null;
 };
 
 export interface UserFilters {
@@ -87,28 +89,15 @@ interface UseUserDirectoryQueryArgs {
 export const PROFILE_PAGE_SIZE = 60;
 
 /**
- * Columns a signed-out visitor may read. `anon` holds a column-level SELECT grant on
- * `profiles` covering exactly this set (plus the presence columns `profile_status_v`
- * needs), so `select('*')` here would fail with `permission denied for table profiles`.
+ * The columns this query reads, signed in or not. `anon` holds a column-level SELECT grant
+ * covering them, so `select('*')` here would fail with `permission denied for table profiles`.
  *
- * `bio` is not rendered on the anon card — it backs the search `.or()` below, which is
- * visible signed-out. `location` is never selected here, signed in or not: it follows
- * privacy_settings.location_visibility and arrives through member_locations. Everything else the grid shows for anon is here;
- * the rest of the card sits behind `isAuthed` in UserDirectoryGrid.
+ * `bio` backs the search `.or()` below. Fields with their own visibility setting (location,
+ * pronouns, gender identity, occupation, education, links) are never selected: signed-in
+ * viewers get what each member shares with them from member_card_details.
  */
-export const ANON_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, website, user_mode, is_business, verified_identity, created_at';
-
-/**
- * The anon set plus the fields the signed-in card renders and its filter panel queries.
- *
- * Spelled out in full rather than composed as `${ANON_DIRECTORY_COLS}, ...`: postgrest-js
- * parses the select list at the TYPE level, and a template-literal type defeats that
- * parser — it degrades the result to `ParserError[]`, which then fails the `as Profile[]`
- * cast below. Keep both as plain literals.
- */
-export const AUTHED_DIRECTORY_COLS =
-  'user_id, display_name, avatar_url, bio, website, user_mode, is_business, verified_identity, created_at, pronouns, age_range, occupation, education, gender_identity';
+export const DIRECTORY_COLS =
+  'user_id, display_name, avatar_url, bio, user_mode, is_business, verified_identity, created_at';
 
 export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirectoryQueryArgs) {
   const { user } = useAuth();
@@ -116,15 +105,7 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
     queryKey: ['user-directory', filters, user?.id],
     enabled,
     queryFn: async () => {
-      // postgrest-js parses the select list at the TYPE level, and it cannot parse a
-      // *union* of two literals — passing `user ? AUTHED : ANON` directly degrades the
-      // result to `ParserError[]`. Pinning the parameter to the anon literal keeps the
-      // inference working and is the honest description of the contract: the anon columns
-      // are the guaranteed subset, and a signed-in caller gets strictly more.
-      const columns = (
-        user ? AUTHED_DIRECTORY_COLS : ANON_DIRECTORY_COLS
-      ) as typeof ANON_DIRECTORY_COLS;
-      let query = supabase.from('profiles').select(columns).limit(PROFILE_PAGE_SIZE);
+      let query = supabase.from('profiles').select(DIRECTORY_COLS).limit(PROFILE_PAGE_SIZE);
 
       if (filters.searchQuery) {
         const escaped = filters.searchQuery.replace(/[,()]/g, ' ').trim();
@@ -173,16 +154,19 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
         query = query.in('user_id', ids);
       }
 
-      if (filters.occupation) {
-        query = query.ilike('occupation', `%${filters.occupation}%`);
-      }
-
-      if (filters.education && filters.education !== 'all') {
-        query = query.eq('education', filters.education);
-      }
-
-      if (filters.genderIdentity && filters.genderIdentity !== 'all') {
-        query = query.eq('gender_identity', filters.genderIdentity);
+      // Gender, occupation and education only match members who show that field to the viewer.
+      const education = filters.education === 'all' ? '' : filters.education;
+      const genderIdentity = filters.genderIdentity === 'all' ? '' : filters.genderIdentity;
+      if (filters.occupation || education || genderIdentity) {
+        if (!user) return [];
+        const { data: ids, error: idsError } = await untypedRpc<string[]>('member_ids_by_details', {
+          p_gender_identity: genderIdentity || null,
+          p_occupation: filters.occupation || null,
+          p_education: education || null,
+        });
+        if (idsError) throw new Error(`Failed to load profiles: ${idsError.message}`);
+        if (!ids || ids.length === 0) return [];
+        query = query.in('user_id', ids);
       }
 
       if (filters.isBusiness) {
@@ -288,12 +272,17 @@ export function useUserDirectoryQuery({ filters, enabled = true }: UseUserDirect
         }
       }
 
-      // Locations for the cards, only where the member shares theirs with this viewer.
+      // Place, pronouns, gender and occupation, each only where the member shares it with
+      // this viewer. A failure just leaves them off.
       if (user && filteredData.length > 0) {
-        const locationById = await fetchMemberLocations(filteredData.map((p) => p.user_id));
-        filteredData = filteredData.map((p) =>
-          locationById.has(p.user_id) ? { ...p, location: locationById.get(p.user_id) } : p,
+        const { data: details, error: detailsError } = await untypedRpc<MemberCardDetails[]>(
+          'member_card_details',
+          { p_user_ids: filteredData.map((p) => p.user_id) },
         );
+        if (!detailsError && details) {
+          const detailsById = new Map(details.map((d) => [d.user_id, d]));
+          filteredData = filteredData.map((p) => ({ ...p, ...detailsById.get(p.user_id) }));
+        }
       }
 
       return filteredData;

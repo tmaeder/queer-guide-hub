@@ -4771,6 +4771,7 @@
       "signedOutEmptyTitle": "Accedi per vedere i membri",
       "signedOutEmptyBody": "I profili dei membri sono visibili dopo l'accesso.",
       "ageFilterHint": "Compaiono solo i membri che mostrano la loro età sul profilo.",
+      "genderFilterHint": "Compaiono solo i membri che ti mostrano il loro genere.",
       "interestFilterHint": "Membri che hanno scelto uno di questi e mostrano i propri interessi."
     },
     "friends": {
