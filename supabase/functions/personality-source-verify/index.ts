@@ -32,6 +32,7 @@ import {
   requireInternalOrAdmin,
 } from '../_shared/supabase-client.ts'
 import { decodeBytes } from '../_shared/decode-charset.ts'
+import { discoverCanonicalWikipedia } from '../_shared/personality-canonical-wikipedia.ts'
 import { chatCompletion } from '../_shared/openai-client.ts'
 import {
   CONNECTION_BASIS,
@@ -93,14 +94,6 @@ async function wikipedia(url: string): Promise<{ title: string; text: string; qi
   }
 }
 
-async function enwikiFor(qid: string): Promise<string | null> {
-  const j = await fetchJson(
-    `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${qid}`,
-  )
-  const t = obj(obj(obj(obj(j.entities)[qid]).sitelinks).enwiki).title
-  return typeof t === 'string' ? `https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}` : null
-}
-
 async function webPage(url: string): Promise<{ title: string; text: string } | null> {
   const res = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(10000) })
   if (!res.ok || !/html|text/i.test(res.headers.get('content-type') ?? '')) return null
@@ -114,17 +107,8 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
   const rows = c.sources.filter((s) =>
     usableSourceUrl(s.url) && s.decision !== 'hold' && (s.identity_match ?? 'exact') === 'exact'
   )
-  const urls = new Set(rows.map((s) => s.url))
-  // A Wikidata row for the person's own QID points at their English article.
-  const virtual: SourceRow[] = []
-  if (c.wikidata_qid && rows.some((s) => s.slug === 'wikidata' && s.entity_id === c.wikidata_qid)) {
-    const wp = await enwikiFor(c.wikidata_qid).catch(() => null)
-    if (wp && !urls.has(wp)) {
-      virtual.push({ id: '', slug: 'wikipedia', entity_id: wp, url: wp, identity_match: null, decision: null, connection_basis: null })
-    }
-  }
   const out: Fetched[] = []
-  for (const s of [...rows.filter((r) => r.slug !== 'wikidata'), ...virtual]) {
+  for (const s of rows.filter((r) => r.slug !== 'wikidata')) {
     if (out.length >= MAX_SOURCES) break
     const url = s.url!
     try {
@@ -138,6 +122,16 @@ async function gatherSources(c: Candidate): Promise<Fetched[]> {
         out.push({ source_id: s.id, url, title: p.title || new URL(url).hostname, text: p.text, confidence: 0.8, connection_basis: s.connection_basis })
       }
     } catch { /* unreachable source: try the next one */ }
+  }
+  // A private manual intake may carry an exact QID without a source row.
+  // Discover only its canonical English article, retaining a null source ID for
+  // the existing guarded SQL apply. Do not replace an explicitly held source.
+  if (out.length < MAX_SOURCES) {
+    const w = await discoverCanonicalWikipedia(c)
+    if (w && !out.some((source) => source.url === w.url) &&
+        !c.sources.some((source) => source.url === w.url)) {
+      out.push({ source_id: null, url: w.url, title: w.title, text: w.text, confidence: 0.9, connection_basis: null })
+    }
   }
   return out
 }
