@@ -362,7 +362,7 @@ export async function fetchEventsPage(
           .select('id')
           .eq('is_public', true)
           .is('duplicate_of_id', null)
-          .gte('start_date', nowIso)
+          .or(endsAtOrAfter(nowIso))
           .ilike('description', `%${filters.search}%`)
           .order('start_date')
           .limit(100);

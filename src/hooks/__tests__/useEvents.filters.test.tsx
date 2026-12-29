@@ -40,8 +40,18 @@ describe('fetchEventsPage filters → search_events RPC', () => {
     expect(chain).toHaveBeenCalledWith('ilike', 'title', '%Vernissage%');
     expect(chain).not.toHaveBeenCalledWith('eq', 'status', 'active');
     expect(chain).not.toHaveBeenCalledWith('eq', 'series_next', true);
-    expect(chain).not.toHaveBeenCalledWith('or', expect.stringContaining('end_date.gte'));
     expect(chain).not.toHaveBeenCalledWith('lte', 'start_date', expect.anything());
+    // Only the description lookup is limited to current events. It must keep
+    // running ones, so it tests the end date, never the start date alone.
+    const calls = chain.mock.calls;
+    const lookup = calls.findIndex(([m, a]) => m === 'select' && a === 'id');
+    const bounds = calls.flatMap(([m, a], i) =>
+      m === 'or' && String(a).includes('end_date.gte') ? [i] : [],
+    );
+    expect(lookup).toBeGreaterThan(-1);
+    expect(bounds).toHaveLength(1);
+    expect(bounds[0]).toBeGreaterThan(lookup);
+    expect(chain).not.toHaveBeenCalledWith('gte', 'start_date', expect.anything());
   });
 
   it.each([
