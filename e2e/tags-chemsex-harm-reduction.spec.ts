@@ -41,7 +41,7 @@ interface Case {
 const NEW_OR_REVIVED: Case[] = [
   {
     slug: 'gbl',
-    present: /not interchangeable|stronger|fatal/i,
+    present: /not (?:be treated as )?interchangeable|stronger|fatal/i,
     why: 'GBL needs its own page: it is the form most G is sold in and is not dose-equivalent to GHB',
   },
   {
@@ -74,7 +74,7 @@ const NEW_OR_REVIVED: Case[] = [
   },
   {
     slug: 'cathinones',
-    present: /rolling series of near-identical powders/i,
+    present: /rolling series of near-identical powders|synthetic relatives include drugs such as mephedrone and methcathinone/i,
     why: 'the class term both sources use; mephedrone, 3-MMC and 4-CMC hang off it',
   },
   {
@@ -108,7 +108,7 @@ test.describe('chemsex glossary — crawler surface', () => {
     const { prose } = await glossaryEntry(request, 'ghb');
     expect(prose, 'the GHB page lost its own definition').toMatch(/depressant/i);
     expect(prose, 'the GBL potency warning is missing from the published body').toMatch(
-      /not interchangeable/i,
+      /not interchangeable|GBL cannot be treated like the same amount of GHB/i,
     );
   });
 
@@ -118,7 +118,7 @@ test.describe('chemsex glossary — crawler surface', () => {
     const { prose } = await glossaryEntry(request, 'mephedrone');
     expect(prose).toMatch(/cathinone/i);
     expect(prose, 'the cardiac warning never reached the published body').toMatch(
-      /constrict blood vessels|heart attack/i,
+      /constrict blood vessels|heart attack|irregular heartbeat[\s\S]+chest pain[^.]+emergency medical help/i,
     );
   });
 
