@@ -11,7 +11,9 @@ const DIR = resolve(__dirname, '../../../supabase/migrations');
 const FILE = readdirSync(DIR).find((f) => f.endsWith('_member_card_details.sql'))!;
 const readMigration = (name: string) => readFileSync(resolve(DIR, name), 'utf8');
 const VIS = readMigration('20260618100000_profile_field_visibility_reconcile.sql');
-const resolverStart = VIS.indexOf('CREATE OR REPLACE FUNCTION public.resolve_profile_field_visibility');
+const resolverStart = VIS.indexOf(
+  'CREATE OR REPLACE FUNCTION public.resolve_profile_field_visibility',
+);
 const resolver = VIS.slice(resolverStart, VIS.indexOf('$$;', resolverStart) + 3);
 
 // The 20260618 profile lens used by the original test predates private basic
@@ -20,10 +22,12 @@ const resolver = VIS.slice(resolverStart, VIS.indexOf('$$;', resolverStart) + 3)
 // this body also matches the deployed function definition at review time.
 const full = readMigration('20260910172218_profile_identity_flags.sql');
 const fullStart = full.indexOf('CREATE OR REPLACE FUNCTION public.get_public_profile_safe');
-let safe = full.slice(fullStart, full.indexOf('$function$;', fullStart) + 11).replace(
-  'CREATE OR REPLACE FUNCTION public.get_public_profile_safe',
-  'CREATE OR REPLACE FUNCTION api_private.get_public_profile_safe',
-);
+let safe = full
+  .slice(fullStart, full.indexOf('$function$;', fullStart) + 11)
+  .replace(
+    'CREATE OR REPLACE FUNCTION public.get_public_profile_safe',
+    'CREATE OR REPLACE FUNCTION api_private.get_public_profile_safe',
+  );
 function patchExactly(body: string, from: string, to: string): string {
   if (body.split(from).length !== 2) throw new Error('profile lens fixture anchor changed');
   return body.replace(from, () => to);
@@ -43,12 +47,16 @@ const hideAnchor = hide.slice(hide.indexOf("('api_private.get_public_profile_saf
 const hidePair = /\$a\$([\s\S]*?)\$a\$,\s*\$b\$([\s\S]*?)\$b\$/.exec(hideAnchor)!;
 safe = patchExactly(safe, hidePair[1], hidePair[2]);
 const interests = readMigration('99991798139914_unified_into_picker.sql');
-const interestAnchor = interests.slice(interests.indexOf("array['api_private.get_public_profile_safe(uuid)'"));
+const interestAnchor = interests.slice(
+  interests.indexOf("array['api_private.get_public_profile_safe(uuid)'"),
+);
 const interestPair = /\$q\$([\s\S]*?)\$q\$,\s*\$q\$([\s\S]*?)\$q\$/.exec(interestAnchor)!;
 safe = patchExactly(safe, interestPair[1], interestPair[2]);
 const testStart = hide.indexOf('create or replace function api_private.viewer_sees_test_accounts');
 const testAccounts = hide.slice(testStart, hide.indexOf('$fn$;', testStart) + 5);
-const sharedStart = interests.indexOf('create or replace function api_private.shared_interest_slugs');
+const sharedStart = interests.indexOf(
+  'create or replace function api_private.shared_interest_slugs',
+);
 const shared = interests.slice(sharedStart, interests.indexOf('$function$;', sharedStart) + 11);
 const SAFE = [resolver, testAccounts, shared, safe].join('\n');
 
@@ -81,9 +89,9 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create function api_private.has_role_jwt(public.app_role) returns boolean language sql as
-      $ select coalesce(current_setting('test.admin', true)='true',false) $;
+      $$ select coalesce(current_setting('test.admin', true)='true',false) $$;
     create function public.has_role_jwt(public.app_role) returns boolean language sql as
-      $ select api_private.has_role_jwt($1) $;
+      $$ select api_private.has_role_jwt($1) $$;
     grant usage on schema auth to authenticated, anon, service_role;
     grant usage on schema api_private to authenticated, anon, service_role;
     create table public.user_relationships (user_id uuid, target_user_id uuid,
@@ -118,13 +126,21 @@ beforeAll(async () => {
        ($1, $2, 'friend', 'accepted'), ($3, $1, 'block', 'accepted'), ($1, $4, 'block', 'accepted')`,
     [VIEWER, MEMBERS.friend[0], MEMBERS.blocked[0], MEMBERS.blockedByViewer[0]],
   );
-  await db.query('update public.profiles set is_test_account=true where user_id=$1',[MEMBERS.testAccount[0]]);
-  await db.query('update public.profiles set social_accounts=$2 where user_id=$1',[MEMBERS.malformedSocial[0],JSON.stringify({invalid:'DO_NOT_LEAK_SYNTHETIC_JSON'})]);
+  await db.query('update public.profiles set is_test_account=true where user_id=$1', [
+    MEMBERS.testAccount[0],
+  ]);
+  await db.query('update public.profiles set social_accounts=$2 where user_id=$1', [
+    MEMBERS.malformedSocial[0],
+    JSON.stringify({ invalid: 'DO_NOT_LEAK_SYNTHETIC_JSON' }),
+  ]);
   await db.exec(readFileSync(resolve(DIR, FILE), 'utf8'));
 });
 afterAll(() => db?.close());
 
-const as = async (uid: string, role: 'authenticated' | 'anon' | 'service_role' = 'authenticated') => {
+const as = async (
+  uid: string,
+  role: 'authenticated' | 'anon' | 'service_role' = 'authenticated',
+) => {
   await db.exec('reset role');
   await db.query(`select set_config('test.uid', $1, false)`, [uid]);
   await db.exec(`set role ${role}`);
@@ -202,7 +218,6 @@ describe('member directory details', () => {
     expect(await found(null, 'x'.repeat(201))).toEqual([]);
   });
 
-
   it('holds a single malformed setting without exposing its raw value or suppressing safe results', async () => {
     await as(VIEWER);
     const result = await db.query<Row>('select * from public.member_card_details($1::uuid[])', [
@@ -222,10 +237,10 @@ describe('member directory details', () => {
         '2090-01-01'::timestamptz,'{"identity_visibility":"friends","interests_visibility":"private"}',
         'Non-binary','Nurse','PhD' from generate_series(1,301) i`);
     await as(VIEWER);
-    const before = await found(null,'Nurse');
-    const beforeGender = await found('Non-binary',null,'PhD');
+    const before = await found(null, 'Nurse');
+    const beforeGender = await found('Non-binary', null, 'PhD');
     expect(before).toEqual(JOB_VISIBLE);
-    expect(beforeGender).toEqual(['friend','sharesGender']);
+    expect(beforeGender).toEqual(['friend', 'sharesGender']);
     // Change *only* values nobody is allowed to see. Observable results must
     // remain identical, not reveal the changed hidden cohort.
     await db.exec('reset role');
@@ -233,8 +248,8 @@ describe('member directory details', () => {
       where user_id::text between '00000000-0000-0000-0000-000000005001'
         and '00000000-0000-0000-0000-000000005301'`);
     await as(VIEWER);
-    expect(await found(null,'Nurse')).toEqual(before);
-    expect(await found('Non-binary',null,'PhD')).toEqual(beforeGender);
+    expect(await found(null, 'Nurse')).toEqual(before);
+    expect(await found('Non-binary', null, 'PhD')).toEqual(beforeGender);
   }, 20000);
 
   it('caps visible matches deterministically even when the newest timestamps tie', async () => {
@@ -244,21 +259,24 @@ describe('member directory details', () => {
         '2080-01-01'::timestamptz,'{"interests_visibility":"community"}','Visible synthetic job'
         from generate_series(305,1,-1) i`);
     await as(VIEWER);
-    const query = async () => (await db.query<{id:string}>(
-      'select public.member_ids_by_details(null,$1,null) id',['Visible synthetic job'],
-    )).rows.map((r)=>r.id);
-    const expected = Array.from({length:300},(_,i)=>id(6001+i));
+    const query = async () =>
+      (
+        await db.query<{ id: string }>('select public.member_ids_by_details(null,$1,null) id', [
+          'Visible synthetic job',
+        ])
+      ).rows.map((r) => r.id);
+    const expected = Array.from({ length: 300 }, (_, i) => id(6001 + i));
     expect(await query()).toEqual(expected);
     expect(await query()).toEqual(expected);
   }, 20000);
 
   it('bounds card lookups to 200 IDs without exposing a blocked or test-account card', async () => {
     await as(VIEWER);
-    const unknown = Array.from({length:199},(_,i)=>id(9000+i));
+    const unknown = Array.from({ length: 199 }, (_, i) => id(9000 + i));
     const result = await db.query<Row>('select * from public.member_card_details($1::uuid[])', [
-      [...unknown,MEMBERS.stranger[0],MEMBERS.friend[0]],
+      [...unknown, MEMBERS.stranger[0], MEMBERS.friend[0]],
     ]);
-    expect(result.rows.map((r)=>r.user_id)).toEqual([MEMBERS.stranger[0]]);
+    expect(result.rows.map((r) => r.user_id)).toEqual([MEMBERS.stranger[0]]);
   });
 
   it('returns nothing to a role without a viewer', async () => {
@@ -280,8 +298,12 @@ it('only signed-in members may call either function, with no direct helper acces
     'api_private.member_directory_safe_profile(uuid)','EXECUTE') ok`);
   expect(helper.rows[0].ok).toBe(false);
   await as('', 'anon');
-  await expect(db.query('select public.member_ids_by_details($1)', ['Non-binary'])).rejects.toThrow(/permission denied/i);
-  await expect(db.query('select * from public.member_card_details($1::uuid[])', [[MEMBERS.stranger[0]]])).rejects.toThrow(/permission denied/i);
+  await expect(db.query('select public.member_ids_by_details($1)', ['Non-binary'])).rejects.toThrow(
+    /permission denied/i,
+  );
+  await expect(
+    db.query('select * from public.member_card_details($1::uuid[])', [[MEMBERS.stranger[0]]]),
+  ).rejects.toThrow(/permission denied/i);
   await as(VIEWER);
-  expect(await found('Non-binary')).toEqual(['friend','sharesGender']);
+  expect(await found('Non-binary')).toEqual(['friend', 'sharesGender']);
 });
