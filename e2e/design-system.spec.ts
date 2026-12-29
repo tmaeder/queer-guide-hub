@@ -456,7 +456,7 @@ test.describe('design system: sanctioned ink only', () => {
     '/country/germany',
     '/villages/chueca',
     '/venues/scum-and-villainy-cantina',
-    '/events/capital-pride-ottawa-2026',
+    '/events/kaohsiung-pride-2027',
   ];
 
   /**
@@ -519,7 +519,7 @@ test.describe('design system: sanctioned ink only', () => {
     '/villages/chueca': [...RISK_PALETTE, ...EQUALITY_PALETTE],
     // Venue and event both render `SafetyAlertBanner` from their country.
     '/venues/scum-and-villainy-cantina': [...RISK_PALETTE, ...EQUALITY_PALETTE],
-    '/events/capital-pride-ottawa-2026': [...RISK_PALETTE, ...EQUALITY_PALETTE],
+    '/events/kaohsiung-pride-2027': [...RISK_PALETTE, ...EQUALITY_PALETTE],
   };
 
   // What counts as "this page has rendered its chrome".
