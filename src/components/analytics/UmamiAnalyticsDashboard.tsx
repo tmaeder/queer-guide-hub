@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useWebsiteStats } from './useWebsiteStats';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,85 +34,8 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
-import { supabase } from '@/integrations/supabase/client';
 import { UmamiMap } from './UmamiMap';
 import { durationMs } from '@/lib/animation';
-
-interface UmamiSession {
-  session_id: string;
-  hostname: string;
-  browser: string;
-  os: string;
-  device: string;
-  screen: string;
-  language: string;
-  country: string;
-  city: string;
-  created_at: string;
-}
-
-interface UmamiEvent {
-  event_id: string;
-  url_path: string;
-  page_title: string;
-  event_name: string;
-  event_type: number;
-  created_at: string;
-  session: UmamiSession;
-}
-
-interface UmamiStats {
-  totalPageViews: number;
-  totalSessions: number;
-  uniqueVisitors: number;
-  avgSessionDuration: number;
-  bounceRate: number;
-  lastHourViews?: number;
-  lastHourSessions?: number;
-  topPages: Array<{
-    path: string;
-    views: number;
-    percentage: number;
-  }>;
-  topBrowsers: Array<{
-    browser: string;
-    count: number;
-    percentage: number;
-  }>;
-  topCountries: Array<{
-    country: string;
-    count: number;
-    percentage: number;
-  }>;
-  topDevices: Array<{
-    device: string;
-    count: number;
-    percentage: number;
-  }>;
-  topLanguages: Array<{
-    language: string;
-    count: number;
-    percentage: number;
-  }>;
-  topScreens: Array<{
-    screen: string;
-    count: number;
-    percentage: number;
-  }>;
-  hourlyData: Array<{
-    hour: string;
-    views: number;
-    sessions: number;
-  }>;
-  dailyData: Array<{
-    date: string;
-    views: number;
-    sessions: number;
-    visitors: number;
-  }>;
-  recentEvents: UmamiEvent[];
-  liveVisitors: number;
-}
 
 const formatDuration = (seconds: number) => {
   const s = Math.round(seconds);
@@ -120,136 +44,28 @@ const formatDuration = (seconds: number) => {
 };
 
 export const UmamiAnalyticsDashboard = () => {
-  const [stats, setStats] = useState<UmamiStats>({
-    totalPageViews: 0,
-    totalSessions: 0,
-    uniqueVisitors: 0,
-    avgSessionDuration: 0,
-    bounceRate: 0,
-    topPages: [],
-    topBrowsers: [],
-    topCountries: [],
-    topDevices: [],
-    topLanguages: [],
-    topScreens: [],
-    hourlyData: [],
-    dailyData: [],
-    recentEvents: [],
-    liveVisitors: 0,
-  });
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('7d');
   const [deviceFilter, setDeviceFilter] = useState<'all' | 'desktop' | 'mobile' | 'tablet'>('all');
-  const [countryFilter, _setCountryFilter] = useState<string>('all');
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const {
+    data: stats,
+    isLoading: loading,
+    isFetching: refreshing,
+    isError,
+    refetch,
+  } = useWebsiteStats(dateRange, deviceFilter, autoRefresh);
+  const handleRefresh = () => void refetch();
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability -- function declared below; effect/callback fires after render so the binding is initialized when called.
-    fetchUmamiStats();
-
-    // Auto-refresh every 5 minutes if enabled
-    let interval: NodeJS.Timeout;
-    if (autoRefresh) {
-      interval = setInterval(
-        () => {
-          fetchUmamiStats(true);
-        },
-        5 * 60 * 1000,
-      );
-    }
-
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchUmamiStats defined below, re-run on filter changes
-  }, [dateRange, deviceFilter, countryFilter, autoRefresh]);
-
-  const fetchUmamiStats = async (isRefresh = false) => {
-    try {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError(null);
-
-      // Get current session for auth header
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const { data: analyticsData, error } = await supabase.functions.invoke('umami-dashboard', {
-        body: {
-          action: 'get_enhanced_stats',
-          dateRange,
-          deviceFilter,
-          countryFilter,
-        },
-        headers: session?.access_token
-          ? {
-              Authorization: `Bearer ${session.access_token}`,
-            }
-          : {},
-      });
-
-      if (error) {
-        console.error('Error fetching Umami stats:', error);
-        setError('Failed to load analytics data. Umami may not be configured yet.');
-        return;
-      }
-
-      if (!analyticsData) throw new Error('Missing website analytics');
-      setStats(analyticsData);
-    } catch (error) {
-      console.error('Error fetching Umami stats:', error);
-      setError('Analytics service unavailable. Please check your configuration.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  const handleRefresh = () => {
-    fetchUmamiStats(true);
-  };
-
-  const handleExport = async () => {
-    try {
-      // Get current session for auth header
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const { data } = await supabase.functions.invoke('umami-dashboard', {
-        body: {
-          action: 'export_data',
-          dateRange,
-          deviceFilter,
-          countryFilter,
-        },
-        headers: session?.access_token
-          ? {
-              Authorization: `Bearer ${session.access_token}`,
-            }
-          : {},
-      });
-      if (data) {
-        const blob = new Blob([JSON.stringify(data, null, 2)], {
-          type: 'application/json',
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `analytics-${new Date().toISOString().split('T')[0]}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-    } catch (error) {
-      console.error('Error exporting data:', error);
-    }
+  const handleExport = () => {
+    const report = { dateRange, deviceFilter, ...stats };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+    );
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-${dateRange}-${deviceFilter}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   if (loading) {
@@ -269,7 +85,7 @@ export const UmamiAnalyticsDashboard = () => {
     );
   }
 
-  if (error) {
+  if (isError || !stats) {
     return (
       <div className="flex flex-col gap-6">
         <Card>
@@ -280,21 +96,12 @@ export const UmamiAnalyticsDashboard = () => {
               </div>
               <div>
                 <CardTitle>Analytics Unavailable</CardTitle>
-                <CardDescription>{error}</CardDescription>
+                <CardDescription>Could not load website statistics.</CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-4">
-              <p className="text-sm text-muted-foreground">
-                To enable analytics tracking, you need to configure Umami analytics:
-              </p>
-              <ol className="list-decimal list-inside flex flex-col gap-2 text-sm text-muted-foreground">
-                <li>Set up an Umami instance or use Umami Cloud</li>
-                <li>Create a website tracking code</li>
-                <li>Add the tracking script to your site</li>
-                <li>Configure the database connection</li>
-              </ol>
               <div className="flex gap-2 mt-4">
                 <Button
                   variant="outline"
@@ -315,8 +122,17 @@ export const UmamiAnalyticsDashboard = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div></div>
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <div>
+          <h2 className="font-semibold">Website traffic excluding admin pages</h2>
+          <p className="text-sm text-muted-foreground">
+            Only consented page views. Performance reports do not count as visits.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {new Date(stats.windowStart).toISOString().slice(0, 16).replace('T', ' ')} –{' '}
+            {new Date(stats.windowEnd).toISOString().slice(0, 16).replace('T', ' ')} UTC
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline">
             <span
@@ -327,14 +143,14 @@ export const UmamiAnalyticsDashboard = () => {
                 backgroundColor: 'green',
               }}
             />
-            {stats.liveVisitors} Live
+            {stats.liveVisitors} in last 5 min
           </Badge>
           <Button variant="outline" size="sm" onClick={handleRefresh} loading={refreshing}>
             Refresh
           </Button>
           <Button variant="outline" size="sm" onClick={handleExport}>
             <Download size={12} />
-            Export
+            Export report
           </Button>
         </div>
       </div>
@@ -428,19 +244,19 @@ export const UmamiAnalyticsDashboard = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.totalSessions.toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">Total sessions</p>
+            <p className="text-xs text-muted-foreground">30-minute sessions with a page view</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Visitor Days</CardTitle>
+            <CardTitle>Visitor days</CardTitle>
             <Monitor size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.uniqueVisitors.toLocaleString()}</p>
             <p className="text-xs text-muted-foreground">
-              Estimated visitors counted once per UTC day
+              Sum of daily visitor estimates. Repeat visits on different days count again.
             </p>
           </CardContent>
         </Card>
@@ -451,8 +267,12 @@ export const UmamiAnalyticsDashboard = () => {
             <Clock size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{formatDuration(stats.avgSessionDuration)}</p>
-            <p className="text-xs text-muted-foreground">Sessions with measurable duration</p>
+            <p className="text-2xl font-bold">
+              {stats.measuredSessions ? formatDuration(stats.avgSessionDuration) : '—'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              First to last view in {stats.measuredSessions} measured sessions
+            </p>
           </CardContent>
         </Card>
 
@@ -462,8 +282,10 @@ export const UmamiAnalyticsDashboard = () => {
             <TrendingUp size={16} className="text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats.bounceRate}%</p>
-            <p className="text-xs text-muted-foreground">Single page visits</p>
+            <p className="text-2xl font-bold">
+              {stats.totalSessions ? `${stats.bounceRate}%` : '—'}
+            </p>
+            <p className="text-xs text-muted-foreground">Sessions with one page view</p>
           </CardContent>
         </Card>
       </div>
@@ -484,7 +306,9 @@ export const UmamiAnalyticsDashboard = () => {
           <Card>
             <CardHeader>
               <CardTitle>Traffic Overview</CardTitle>
-              <CardDescription>Page views and sessions by UTC day</CardDescription>
+              <CardDescription>
+                Page views and sessions by UTC day. First and last days are partial.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
@@ -627,7 +451,7 @@ export const UmamiAnalyticsDashboard = () => {
                       <div>
                         <p className="font-medium">{country.country}</p>
                         <p className="text-xs text-muted-foreground">
-                          {country.percentage}% of total traffic
+                          {country.percentage}% of sessions
                         </p>
                       </div>
                     </div>
@@ -648,7 +472,7 @@ export const UmamiAnalyticsDashboard = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Browsers</CardTitle>
-                <CardDescription>Most used browsers</CardDescription>
+                <CardDescription>Sessions by browser</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4">
@@ -672,7 +496,7 @@ export const UmamiAnalyticsDashboard = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Devices</CardTitle>
-                <CardDescription>Device types</CardDescription>
+                <CardDescription>Sessions by device</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4">
@@ -696,7 +520,7 @@ export const UmamiAnalyticsDashboard = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Screen Sizes</CardTitle>
-                <CardDescription>Most common screen resolutions</CardDescription>
+                <CardDescription>Sessions by screen resolution</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4">
@@ -743,7 +567,7 @@ export const UmamiAnalyticsDashboard = () => {
                       {stats.liveVisitors}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Visitors with activity in last 5 minutes
+                      Estimated visitors with page views in last 5 minutes
                     </p>
                   </div>
                   <div className="flex flex-col gap-2">
@@ -752,7 +576,7 @@ export const UmamiAnalyticsDashboard = () => {
                       <span className="font-medium">{stats.lastHourViews ?? '—'}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span>Sessions (last hour)</span>
+                      <span>Sessions with views (last hour)</span>
                       <span className="font-medium">{stats.lastHourSessions ?? '—'}</span>
                     </div>
                   </div>
@@ -767,7 +591,7 @@ export const UmamiAnalyticsDashboard = () => {
                   <Activity size={16} />
                   Recent Activity
                 </CardTitle>
-                <CardDescription>Latest page views and events</CardDescription>
+                <CardDescription>Latest page views</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4 max-h-80 overflow-y-auto">
