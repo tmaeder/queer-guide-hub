@@ -3587,7 +3587,7 @@
       "sti": {
         "label": "STI & HIV exposure",
         "hint": "PEP, testing, treatment",
-        "urgent": "If you may have been exposed to HIV, PEP has to start within 72 hours — the sooner the better. Go to an emergency department or sexual health clinic now.",
+        "urgent": "If you may have been exposed to HIV, PEP has to start within 72 hours, and the sooner the better. Go to an emergency department or sexual health clinic now.",
         "step_1": "Say “I need PEP” at the emergency department or sexual health clinic. It is a 28-day course of pills.",
         "step_2": "Get tested for HIV and other STIs. Some infections only show up on a test weeks later, so you may be asked to come back.",
         "step_3": "Most STIs are treatable, and many clinics test for free and anonymously.",

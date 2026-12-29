@@ -1287,7 +1287,7 @@
       "title": "规划路线",
       "button": "规划路线",
       "eyebrow": "真实旅行者",
-      "subtitle": "Real itineraries from QG travelers — copy ideas, find queer-friendly stops, plan your own.",
+      "subtitle": "来自 QG 旅行者的真实行程。借鉴灵感，寻找酷儿友好的站点，规划自己的旅行。",
       "searchPlaceholder": "按城市筛选…",
       "aria": "规划一条穿过真实城市的路线",
       "sortAria": "行程排序",
@@ -1356,14 +1356,14 @@
       "moreInspirationDescription": "匹配的公开行程不多，可以改用模板开始。",
       "emptyTitle": "暂无公开行程",
       "emptyFiltered": "没有与该城市匹配的公开行程，请换一个城市。",
-      "emptyDescription": "Be the first — make any of your trips public from the Share dialog.",
+      "emptyDescription": "来做第一个分享的人。你可以在分享窗口中公开任意行程。",
       "anonymous": "一位 QG 旅行者",
       "placeCount": "{{count}} 个地点",
       "fork": "复制到我的行程",
       "forkAria": "复制此行程",
       "forking": "正在复制…",
       "forked": "行程已复制",
-      "forkedDescription": "Your copy is ready — edit days and places freely.",
+      "forkedDescription": "你的副本已就绪。可以自由编辑日期和地点。",
       "forkError": "无法创建行程",
       "inspiredTitle": "灵感来自：{{title}}",
       "signalsAria": "行程的复制和保存次数",
@@ -1468,7 +1468,7 @@
       "toursTicketsDayTrips": "游览、门票、一日游",
       "title": "集中处理预订",
       "description": "逐一查看行程中每座城市的酒店和游玩项目。",
-      "emptyHint": "Add places to your trip first — we'll generate bookable links per city.",
+      "emptyHint": "请先在行程中添加地点。我们会为每个城市生成预订链接。",
       "openedOf": "已打开 {{booked}}/{{total}} 项",
       "allSkipped": "已跳过所有步骤",
       "revisitHint": "你可以随时从“预算”标签页重新打开。",
@@ -1857,7 +1857,7 @@
       "resent": "验证邮件已发送，请查看收件箱。",
       "backToLogin": "返回登录",
       "continue": "继续前往 Queer Guide",
-      "banner": "Verify your email to unlock contributions and messaging.",
+      "banner": "验证邮箱后即可使用投稿和消息功能。",
       "bannerSent": "验证邮件已发送，请查看收件箱。",
       "resendShort": "重新发送",
       "gateTitle": "请先验证你的邮箱",
@@ -3220,7 +3220,7 @@
     "expect_1": "你会听到简短的问候。你不必说出自己的名字。",
     "expect_2": "你可以随时挂断，也可以根据需要多次回拨。",
     "expect_3": "在德国、奥地利和瑞士，免费热线不会出现在电话详单中。",
-    "expect_4": "If you can't speak, ask for text or chat — most hotlines offer it.",
+    "expect_4": "如果你无法说话，可以要求通过短信或在线聊天沟通。大多数热线都提供这种方式。",
     "self_help_trigger": "还没准备好开口？",
     "self_help_title": "让自己平静下来",
     "self_help_desc": "等待时可以用的简短方法；如果你还没准备好打电话，也可以先试试这些。",
@@ -3237,7 +3237,7 @@
     "grounding_2": "2 样你能闻到的东西",
     "grounding_1": "1 样你能尝到的东西",
     "safety_plan_title": "安全计划",
-    "safety_plan_desc": "A short written plan you can pull up when things get bad — your warning signs, coping steps, people to call, and reasons to live.",
+    "safety_plan_desc": "一份简短的书面计划，状况变糟时可以拿出来看：你的预警信号、应对步骤、可以打电话的人，以及活下去的理由。",
     "safety_plan_link": "打开模板（Stanley-Brown）",
     "report": "举报",
     "report_aria": "报告此热线的问题",
@@ -3326,7 +3326,127 @@
     "unkeep": "取消收藏",
     "visit_site": "打开其网站",
     "website": "网站",
-    "see_all_lines": "查看所有热线"
+    "see_all_lines": "查看所有热线",
+    "need": {
+      "crisis": {
+        "label": "心理健康与危机",
+        "hint": "现在就找人谈谈"
+      },
+      "sti": {
+        "label": "性传播感染与 HIV 暴露",
+        "hint": "PEP、检测、治疗",
+        "urgent": "如果你可能暴露于 HIV，必须在 72 小时内开始 PEP（暴露后预防，即“HIV 阻断药”），越早越好。现在就去急诊科或性健康诊所。",
+        "step_1": "在急诊科或性健康诊所说：“我需要 PEP（HIV 阻断药）。”这是一个为期 28 天的服药疗程。",
+        "step_2": "接受 HIV 和其他性传播感染检测。有些感染要到几周后才能检测出来，所以可能会让你再来一次。",
+        "step_3": "大多数性传播感染都可以治疗，许多诊所提供免费、匿名的检测。",
+        "step_4": "在拿到结果之前，请使用安全套或避免性行为。如果检测结果呈阳性，请告诉近期的性伴侣。"
+      },
+      "pregnancy": {
+        "label": "意外怀孕",
+        "hint": "紧急避孕、可选方案",
+        "urgent": "紧急避孕越早进行效果越好：左炔诺孕酮片在 3 天（72 小时）内，醋酸乌利司他片（ulipristal）在 5 天内，含铜宫内节育器在 5 天内。",
+        "step_1": "药店出售紧急避孕药，很多时候不需要处方。医生或性健康诊所可以为你放置含铜宫内节育器。",
+        "step_2": "任何有子宫的人都可能怀孕，包括跨性别男性和非二元性别者，使用睾酮期间也可能怀孕。",
+        "step_3": "如果你已经怀孕，诊所或咨询机构可以在不施加压力的情况下，和你谈清楚每一种选择。",
+        "step_4": "各国的堕胎法律差别很大。出行前请先查清楚，并使用能告诉你当地哪些做法合法的服务。"
+      },
+      "sexual-assault": {
+        "label": "强奸与性侵犯",
+        "hint": "医疗护理、你的选择",
+        "urgent": "如果你有危险，请拨打上方的紧急号码。在 72 小时内就医可以预防 HIV（PEP）和怀孕（紧急避孕）。",
+        "step_1": "无论之前或当时发生了什么，这都不是你的错。",
+        "step_2": "不报警也可以就医。是否报警由你决定，现在或以后都可以。",
+        "step_3": "如果你可能会报警，证据在 72 小时内最容易采集。如果可以，请避免清洗身体或换衣服，并把当时穿的衣物放在纸袋里保存。如果你已经洗过或换过，仍然可以得到帮助。",
+        "step_4": "如果你觉得自己被下了药，请尽快要求做尿检。",
+        "step_5": "专门的性暴力援助机构可以陪你去诊所或警察局。"
+      },
+      "violence": {
+        "label": "暴力与仇恨犯罪",
+        "hint": "袭击、威胁、家中虐待",
+        "urgent": "如果你此刻有危险，请拨打上方的紧急号码。",
+        "step_1": "先去安全的地方，如有受伤请接受治疗。",
+        "step_2": "趁还记得，写下发生的事：日期、时间、地点、对方说了什么、谁看到了。",
+        "step_3": "保留证据：伤处和损坏物品的照片、消息截图、证人姓名。",
+        "step_4": "你可以报警。在许多地方，你也可以向 LGBTQ+ 组织报告，由他们替你匿名举报。",
+        "step_5": "如果暴力发生在家里，家庭暴力援助机构可以帮你计划如何安全离开。"
+      },
+      "legal": {
+        "label": "法律帮助",
+        "hint": "歧视、警察、你的权利",
+        "step_1": "查清你所在地和目的地的法律规定。",
+        "step_2": "保留所有事情的记录：信件、电子邮件、日期和姓名。",
+        "step_3": "在许多国家，可以通过 LGBTQ+ 组织、法律诊所或监察专员办公室获得免费法律咨询。",
+        "step_4": "如果你被逮捕，通常可以要求见律师，并且在没有律师的情况下不必为自己作解释。"
+      },
+      "asylum": {
+        "label": "庇护与离开一个国家",
+        "hint": "迫害、迁居、避难",
+        "step_1": "根据联合国难民署（UNHCR）的指导意见，因性倾向或性别认同受到迫害，是公认的庇护理由。",
+        "step_2": "抵达后尽早申请庇护。拖延可能对你的申请不利。",
+        "step_3": "在庇护面谈之前先获取法律意见，并如实陈述，即使这很难。",
+        "step_4": "如果把消息或照片留在手机上不安全，请在其他地方保存一份副本。"
+      },
+      "trans-health": {
+        "label": "跨性别健康",
+        "hint": "激素、医疗、寻找医疗人员",
+        "step_1": "如果你拿不到激素，请向医生或药房要求开过渡处方，而不是突然停药。",
+        "step_2": "来自不受监管渠道的激素确实有风险。如果你在使用，请验血检查激素水平。",
+        "step_3": "由跨性别者主导的组织往往有一份名单，列出能善待跨性别者的医疗人员。",
+        "step_4": "你可以带一位信任的人陪你就诊。"
+      },
+      "drugs": {
+        "label": "药物与药爱",
+        "hint": "药物过量、减害、支持",
+        "urgent": "如果有人叫不醒、呼吸异常或身体发青：拨打紧急号码，让对方侧躺，并守在旁边。",
+        "step_1": "告诉急救人员用了什么药物。他们是来救治的，这些信息能救命。",
+        "step_2": "绝不要把 G（GHB/GBL）和酒精混用，每次用药之间至少间隔 2 小时。",
+        "step_3": "如果可能涉及阿片类药物，纳洛酮可以逆转药物过量。如果你有，就用上。",
+        "step_4": "药物成分检测服务可以在你使用之前检测你手上的东西。",
+        "step_5": "如果你觉得药爱已不在自己的掌控之中，药爱支持服务会帮助你，不作评判。"
+      }
+    },
+    "need_link": {
+      "pep": "PEP",
+      "prep": "PrEP",
+      "doxy-pep": "Doxy-PEP",
+      "sti-testing": "性传播感染检测",
+      "u-equals-u": "U=U",
+      "emergency-contraception": "紧急避孕",
+      "morning-after-pill": "事后避孕药",
+      "pregnancy": "怀孕",
+      "sexual-assault": "性侵犯",
+      "spiking": "被下药",
+      "consent": "同意",
+      "hate-crimes": "仇恨犯罪",
+      "intimate-partner-violence": "亲密伴侣暴力",
+      "domestic-violence": "家庭暴力",
+      "rights-by-country": "各国权利状况",
+      "asylum": "庇护",
+      "gender-affirming-care": "性别肯定医疗",
+      "chemsex": "药爱",
+      "ghb": "GHB",
+      "overdose": "药物过量",
+      "naloxone": "纳洛酮",
+      "drug-checking": "药物成分检测",
+      "harm-reduction": "减害"
+    },
+    "need_service": {
+      "women-on-web": "堕胎信息与远程医疗，支持多种语言",
+      "rainbow-railroad": "帮助 LGBTQI+ 人群逃离国家支持的暴力",
+      "oram": "为 LGBTIQ 难民和寻求庇护者提供支持",
+      "unhcr": "各国庇护信息"
+    },
+    "safety_plan_download": "下载计划（PDF）",
+    "safety_plan_link_original": "Stanley-Brown 原版",
+    "need_title": "发生了什么？",
+    "need_steps": "该怎么做",
+    "need_services": "可以提供帮助的服务",
+    "need_read": "了解更多",
+    "need_lines": "可以提供帮助的热线",
+    "need_no_lines": "我们的名录中还没有这个国家针对此类情况的热线。下方的 LGBTQ+ 热线可以为你指引当地服务。",
+    "countryTitleInt": "全球",
+    "countryTitleIn": "{{country}}的",
+    "countryTitle": "{{place}} LGBTQ+ 危机热线"
   },
   "sos": {
     "button": "SOS",
@@ -6128,8 +6248,8 @@
     },
     "geolocate": {
       "unsupported": "无法使用定位",
-      "denied": "Location access is off — showing the default area",
-      "unavailable": "Couldn't get your location — showing the default area",
+      "denied": "位置访问已关闭。正在显示默认区域",
+      "unavailable": "无法获取你的位置。正在显示默认区域",
       "timeout": "Location lookup timed out — showing the default area"
     },
     "share": {
@@ -7613,7 +7733,44 @@
       "privacy": "账户免费且私密：除非你选择公开，你的个人资料不会展示给其他访客，我们也绝不分享你浏览的内容。",
       "perkFree": "免费",
       "perkPrivate": "私密资料",
-      "perkNeverShared": "你浏览的内容绝不会被分享"
+      "perkNeverShared": "你浏览的内容绝不会被分享",
+      "body": "在这个目的地，LGBTQ+ 人群面临较高的法律风险，因此场所、活动和组织不公开显示。请登录后查看。",
+      "bodySensitive": "这里有些地点属于敏感场所，我们只向已登录成员显示。请登录后查看。",
+      "title_one": "这里有 {{count}} 个地点仅向已登录成员显示",
+      "title_other": "这里有 {{count}} 个地点仅向已登录成员显示",
+      "invite_one": "这里还有 {{count}} 个地点，面向成员",
+      "invite_other": "这里还有 {{count}} 个地点，面向成员",
+      "join": "创建免费账户",
+      "signIn": "登录",
+      "cta": "登录后查看"
+    },
+    "discreetPrompt": {
+      "pushReason": "目前，通知会在他人可能看到的屏幕上显示是谁发的消息以及内容。",
+      "done": "低调通知已开启。",
+      "title": "在锁屏上隐藏姓名和消息？",
+      "turnOn": "开启低调通知",
+      "open": "打开安全设置"
+    },
+    "beforeYouGo": {
+      "done": "完成",
+      "discreet": "锁屏通知和电子邮件不显示任何人名，也不引用任何内容",
+      "turnOn": "开启",
+      "quickExit": "每个页面都有快速离开按钮",
+      "signInsSome_one": "另有 {{count}} 个登录或浏览器可以访问你的账户。只保留你要带走的设备。",
+      "signInsSome_other": "另有 {{count}} 个登录或浏览器可以访问你的账户。只保留你要带走的设备。",
+      "signInsNone": "仅在此设备上登录",
+      "review": "检查",
+      "title": "出发之前",
+      "body": "这次旅行包括一个可能因酷儿身份而被起诉的国家。以下设置可避免你手机和收件箱里的内容暴露你的身份。"
+    },
+    "gatedDetail": {
+      "tag": {
+        "title": "登录后查看此词条",
+        "body": "此词汇表条目涉及露骨内容，且其定义尚未经编辑审核，因此仅向已登录成员显示。"
+      },
+      "title": "登录后查看此地点",
+      "body": "在这个目的地，LGBTQ+ 人群面临较高的法律风险，因此此内容仅向已登录成员显示。",
+      "cta": "登录"
     }
   },
   "connections": {
