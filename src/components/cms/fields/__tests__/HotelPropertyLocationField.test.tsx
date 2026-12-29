@@ -36,6 +36,7 @@ const field: FieldConfig = {
   name: 'address',
   label: 'Address',
   type: 'location',
+  group: 'location',
   requirePropertyAddress: true,
   relatedFields: {
     city: 'city',
