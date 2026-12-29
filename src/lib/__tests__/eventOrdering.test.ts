@@ -158,9 +158,9 @@ describe('useEvents uses the overlap predicate', () => {
     expect(code).not.toMatch(/\.gte\(\s*'start_date'\s*,\s*filters[.?]*\.?dateRange/);
   });
 
-  it('calls endsAtOrAfter for the upcoming feed, the date window and the description lookup', () => {
+  it('calls endsAtOrAfter for both the upcoming feed and the date window', () => {
     const calls = code.match(/\.or\(\s*endsAtOrAfter\(/g) ?? [];
-    expect(calls.length).toBe(3);
+    expect(calls.length).toBe(2);
   });
 });
 
