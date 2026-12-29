@@ -1,11 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { rpcMock, chain } = vi.hoisted(() => ({ rpcMock: vi.fn(), chain: vi.fn() }));
+const { rpcMock, chain, description } = vi.hoisted(() => ({
+  rpcMock: vi.fn(),
+  chain: vi.fn(),
+  description: vi.fn(),
+}));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     rpc: (name: string, args: Record<string, unknown>) => rpcMock(name, args),
     from: () => {
+      let query = chain;
       const handler: ProxyHandler<object> = {
         get: (_t, p) =>
           p === 'data'
@@ -17,7 +22,8 @@ vi.mock('@/integrations/supabase/client', () => ({
                 : p === 'then'
                   ? undefined
                   : (...args: unknown[]) => {
-                      chain(p, ...args);
+                      if (p === 'select' && args[0] === 'id') query = description;
+                      query(p, ...args);
                       return new Proxy(() => {}, handler);
                     },
         apply: () => new Proxy(() => {}, handler),
@@ -42,6 +48,8 @@ describe('fetchEventsPage filters → search_events RPC', () => {
     expect(chain).not.toHaveBeenCalledWith('eq', 'series_next', true);
     expect(chain).not.toHaveBeenCalledWith('or', expect.stringContaining('end_date.gte'));
     expect(chain).not.toHaveBeenCalledWith('lte', 'start_date', expect.anything());
+    expect(description).toHaveBeenCalledWith('ilike', 'description', '%Vernissage%');
+    expect(description).toHaveBeenCalledWith('or', expect.stringContaining('end_date.gte'));
   });
 
   it.each([
@@ -66,6 +74,7 @@ describe('fetchEventsPage filters → search_events RPC', () => {
   beforeEach(() => {
     rpcMock.mockReset();
     chain.mockClear();
+    description.mockClear();
     rpcMock.mockResolvedValue({ data: [], error: null });
   });
 
