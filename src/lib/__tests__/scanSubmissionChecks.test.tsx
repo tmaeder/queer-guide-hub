@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import '@/i18n';
 import {
   buildSubmissionRow,
   type FlyerScanItem,
@@ -57,7 +58,9 @@ describe('eventLacksLocation', () => {
     expect(eventLacksLocation(buildSubmissionRow(gummi()))).toBe(true);
   });
   it('accepts a city, an address, coordinates or a chosen venue', () => {
-    expect(eventLacksLocation(buildSubmissionRow(gummi(), { edits: { city: 'Berlin' } }))).toBe(false);
+    expect(eventLacksLocation(buildSubmissionRow(gummi(), { edits: { city: 'Berlin' } }))).toBe(
+      false,
+    );
     expect(
       eventLacksLocation(buildSubmissionRow(gummi(), { edits: { address: 'Spitalgasse 5' } })),
     ).toBe(false);
@@ -100,11 +103,15 @@ describe('corroboratedVenueId', () => {
   });
   it('refuses a namesake in another city', () => {
     const elsewhere = { ...lab, city_id: 'hamburg' };
-    expect(corroboratedVenueId(gummi({ city: berlin, venue_candidates: [elsewhere] }))).toBeUndefined();
+    expect(
+      corroboratedVenueId(gummi({ city: berlin, venue_candidates: [elsewhere] })),
+    ).toBeUndefined();
   });
   it('refuses two strong matches', () => {
     const twin = { ...lab, id: 'twin', score: 0.96 };
-    expect(corroboratedVenueId(gummi({ city: berlin, venue_candidates: [lab, twin] }))).toBeUndefined();
+    expect(
+      corroboratedVenueId(gummi({ city: berlin, venue_candidates: [lab, twin] })),
+    ).toBeUndefined();
   });
   it('refuses a weak match', () => {
     expect(
