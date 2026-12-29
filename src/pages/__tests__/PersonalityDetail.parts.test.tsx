@@ -3,7 +3,7 @@ vi.mock('@/components/knowledge/KnowledgeReferences', () => ({ KnowledgeReferenc
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 // Light mocks so the parts render in isolation without async data / i18n / admin plumbing.
@@ -183,4 +183,39 @@ describe('PersonalityDetail.parts', () => {
     // Once on the lifespan line; no second "Born 1987" status chip.
     expect(screen.getAllByText('Born 1987')).toHaveLength(1);
   });
+});
+
+it('loads only selected media, ignores untrusted hosts and leaves social profiles alone', () => {
+  const social_links = {
+    youtube: 'https://youtube.com/@example',
+    media_1: 'https://youtu.be/abcdefghijk?si=test',
+    media_2: 'https://open.spotify.com/playlist/1234567890123456789012?si=test',
+    media_3: 'https://music.apple.com/us/playlist/example/pl.example',
+    media_4: 'https://soundcloud.com/artist/sets/collection',
+    media_5: 'https://music.youtube.com/playlist?list=PLexample1234',
+    media_6: 'https://youtube.com.example.org/watch?v=abcdefghijk',
+    media_7: 'javascript:alert(1)',
+  };
+  const { container } = render(
+    <MemoryRouter>
+      <PersonalityOverview personality={makePersonality({ social_links })} />
+    </MemoryRouter>,
+  );
+  expect(container.querySelector('iframe')).toBeNull();
+  const buttons = screen.getAllByRole('button', { name: /Movie trailer|Playlist/ });
+  expect(buttons).toHaveLength(5);
+  const sources = [
+    'https://www.youtube-nocookie.com/embed/abcdefghijk',
+    'https://open.spotify.com/embed/playlist/1234567890123456789012',
+    'https://embed.music.apple.com/us/playlist/example/pl.example',
+    'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fartist%2Fsets%2Fcollection',
+    'https://www.youtube-nocookie.com/embed/videoseries?list=PLexample1234',
+  ];
+  buttons.forEach((button, index) => {
+    fireEvent.click(button);
+    expect(container.querySelectorAll('iframe')).toHaveLength(1);
+    expect(container.querySelector('iframe')?.src).toBe(sources[index]);
+  });
+  fireEvent.click(buttons[4]);
+  expect(container.querySelector('iframe')).toBeNull();
 });

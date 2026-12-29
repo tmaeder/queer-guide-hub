@@ -100,6 +100,10 @@ const SCRIPT_SRC_HOSTS = [
 const CF_PAGES_INLINE_SCRIPT_HASHES: string[] = [];
 
 const FRAME_SRC = [
+  'https://www.youtube-nocookie.com',
+  'https://embed.music.apple.com',
+  'https://w.soundcloud.com',
+  'https://open.spotify.com',
   "'self'",
   'https://challenges.cloudflare.com',
   'https://js.stripe.com',

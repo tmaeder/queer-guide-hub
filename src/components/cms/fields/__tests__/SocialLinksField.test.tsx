@@ -35,3 +35,28 @@ describe('SocialLinksField', () => {
     expect(onChange).toHaveBeenCalledWith({});
   });
 });
+
+it('adds trailers without replacing YouTube channels or previous media', () => {
+  const onChange = vi.fn();
+  const links = {
+    youtube: 'https://youtube.com/@example',
+    media_1: 'https://youtu.be/abcdefghijk',
+  };
+  render(
+    <SocialLinksField
+      field={{
+        name: 'social_links',
+        type: 'social_links',
+        group: 'details',
+        label: 'Social',
+        personalityMedia: true,
+      }}
+      value={links}
+      onChange={onChange}
+    />,
+  );
+  const url = 'https://www.youtube.com/watch?v=12345678901';
+  fireEvent.change(screen.getByLabelText('Playlist or trailer URL'), { target: { value: url } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add trailer' }));
+  expect(onChange).toHaveBeenCalledWith({ ...links, media_2: url });
+});
