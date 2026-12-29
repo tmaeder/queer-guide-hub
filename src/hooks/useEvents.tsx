@@ -68,6 +68,8 @@ export type EventFilters = {
   bounds?: { minLat: number; maxLat: number; minLng: number; maxLng: number };
   limit?: number;
   includePast?: boolean;
+  /** Public directory, as opposed to upcoming recommendations. */
+  catalogue?: boolean;
   featured?: boolean;
   isFree?: boolean;
   sort?: 'date-asc' | 'date-desc' | 'popularity' | 'distance' | 'recent';
@@ -99,6 +101,7 @@ export async function fetchEventsPage(
   // city match or overlap-aware date filtering. Geo-bounds / nearMe
   // still use the legacy client query below (RPC has no geo filter).
   const useRpc =
+    !filters?.catalogue &&
     !filters?.bounds &&
     !filters?.nearMe &&
     !filters?.featured &&
@@ -157,8 +160,15 @@ export async function fetchEventsPage(
     data = rows.map((r) => r.event);
     count = rows.length > 0 ? Number(rows[0].total) : 0;
   } else {
-    let query = supabase
-      .from('events')
+    const directorySearch = filters?.catalogue && filters.search?.trim();
+    const source =
+      directorySearch && directorySearch.length >= 2
+        ? supabase.rpc('public_event_matches', {
+            p_query: directorySearch,
+            p_descriptions: !filters.includePast,
+          })
+        : supabase.from('events');
+    let query = source
       .select(
         `
         *,
@@ -181,15 +191,20 @@ export async function fetchEventsPage(
         // no limit (useEventsQuery({}) on /venues) the anon role's 3 s
         // statement timeout returned 500 (PageSpeed, 2026-12-20).
       )
-      .eq('status', 'active')
+      .eq('is_public', true)
       .is('duplicate_of_id', null)
       // Held, rejected and archived events stay out of the feed, the same
       // rule search_events and site search apply. NULL counts as approved.
       .or(`review_status.is.null,review_status.not.in.(${HIDDEN_REVIEW_STATUSES.join(',')})`);
 
+    if (!filters?.catalogue) query = query.eq('status', 'active');
+    const allDates = filters?.catalogue && (filters.search?.trim() || filters.dateRange);
+
     // Repeat dates stay collapsed unless the reader requests a date window.
-    if (!filters?.includePast && !filters?.dateRange && !filters?.observance) {
-      query = query.eq('series_next', true);
+    if (!allDates && !filters?.includePast && !filters?.dateRange && !filters?.observance) {
+      query = filters?.catalogue
+        ? query.or('series_next.eq.true,status.neq.active')
+        : query.eq('series_next', true);
       const wantsProgrammeEvents = Boolean(
         filters?.search?.trim() ||
         filters?.eventType ||
@@ -224,7 +239,7 @@ export async function fetchEventsPage(
     const nowIso = new Date().toISOString();
     if (filters?.includePast) {
       query = query.lte('start_date', nowIso);
-    } else {
+    } else if (!allDates) {
       // An event that has STARTED but not ENDED is upcoming to a reader —
       // a four-day festival on its second day is the most relevant row on
       // the page, and `gte('start_date', now)` dropped it. `search_events`
@@ -344,8 +359,11 @@ export async function fetchEventsPage(
       query = query.limit(filters.limit);
     }
 
-    if (filters?.search) {
-      query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+    if (filters?.search && (!directorySearch || directorySearch.length < 2)) {
+      const pattern = `"%${filters.search.replace(/["\\]/g, '\\$&')}%"`;
+      query = filters.catalogue
+        ? query.ilike('title', `%${filters.search}%`)
+        : query.or(`title.ilike.${pattern},description.ilike.${pattern}`);
     }
 
     if (typeof page === 'number') {
@@ -380,7 +398,7 @@ export async function fetchEventsPage(
   // them by how long ago they began — see src/lib/eventOrdering.ts. Only
   // the default ascending feed; the other sorts order by something else.
   const defaultSort = !filters?.sort || filters.sort === 'date-asc';
-  if (!filters?.includePast && defaultSort) {
+  if (!filters?.includePast && defaultSort && !(filters?.catalogue && filters.search)) {
     eventsData = orderUpcoming(eventsData, Date.now());
   }
 
@@ -535,6 +553,7 @@ export function useEventsFeed(request: FeedRequest | null) {
       const { count } = await supabase
         .from('events')
         .select('id', { head: true, count: 'exact' })
+        .eq('is_public', true)
         .is('duplicate_of_id', null);
       return count ?? 0;
     },

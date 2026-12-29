@@ -1,0 +1,35 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+const newer = readFileSync(
+  'supabase/migrations/99991798518575_city_translation_profile_parity.sql',
+  'utf8',
+);
+const recoveredOlder = readFileSync(
+  'supabase/migrations/99991798536550_city_translation_profile_parity_receipt_recovery.sql',
+  'utf8',
+);
+// Source fixture from supabase/tests/isolated/run_city_translation_profile_parity.py.
+// Assert the two separately-authored migrations can run in the recovered order.
+const fixture =
+  "\ncreate role anon;\ncreate role authenticated;\ncreate role service_role;\ncreate schema api_private;\ncreate table fixture_city (\n  id integer primary key, seo_indexable boolean, description_i18n jsonb,\n  field_provenance jsonb, current_description_hash text, identity_warning boolean\n);\ninsert into fixture_city values\n (1,true,'{\"de\":\"aktuell\"}','{\"description_i18n\":{\"source_hash\":\"current\"}}','current',true),\n (2,true,'{\"de\":\"aktuell\"}','{\"description\":{\"source_hash\":\"current\"}}','current',false),\n (3,true,'{\"de\":\"alt\"}','{\"description\":{\"source_hash\":\"old\"},\"description_i18n\":{\"source_hash\":\"old\"}}','current',true),\n (4,true,'{\"de\":\"unbekannt\"}','{}','current',false),\n (5,true,'{}','{}','current',false),\n (6,false,'{\"de\":\"alt\"}','{}','current',true);\ncreate view public.city_quality_profile as\n select f.id,\n   case when f.seo_indexable and f.description_i18n <> '{}'::jsonb\n     and coalesce((f.field_provenance -> 'description'::text) ->> 'source_hash'::text,''::text) <> f.current_description_hash\n     and coalesce((f.field_provenance -> 'description_i18n'::text) ->> 'source_hash'::text,''::text) <> f.current_description_hash\n     then 'CITY_TRANSLATION_STALE'::text end translation_issue,\n   case when f.identity_warning then 'CITY_IDENTITY_AMBIGUOUS'::text end identity_issue\n from fixture_city f;\ncreate function public._city_quality_full_profile()\n returns setof public.city_quality_profile language sql stable security invoker\n set search_path=public as $body$\n  select f.id,\n  CASE WHEN f.seo_indexable AND f.description_i18n <> '{}'::jsonb AND COALESCE((f.field_provenance -> 'description'::text) ->> 'source_hash'::text, ''::text) <> f.current_description_hash THEN 'CITY_TRANSLATION_STALE'::text END translation_issue,\n  case when f.identity_warning then 'CITY_IDENTITY_AMBIGUOUS'::text end identity_issue\n  from public.fixture_city f\n $body$;\nrevoke all on function public._city_quality_full_profile() from public,anon,authenticated;\ngrant execute on function public._city_quality_full_profile() to service_role;\ncreate table fixture_worklist (id integer,work_stage text,item jsonb);\ninsert into fixture_worklist values\n (1,'blocked','{\"meta\":{\"review_type\":\"CITY_TRANSLATION_STALE\"}}'),\n (2,'blocked','{\"meta\":{\"review_type\":\"city_link_conflict\"}}'),\n (3,'blocked','{\"meta\":{\"review_type\":\"city_map_coordinates_unresolved\"}}'),\n (4,'blocked','{\"meta\":{\"review_type\":\"other_proposal\"}}'),\n (5,'ready','{\"meta\":{\"review_type\":\"other_proposal\"}}');\ncreate function api_private.run_review_default_deny(p_batch integer default 100,p_dry_run boolean default true)\n returns jsonb language sql security definer set search_path=''\n as $body$\n select coalesce(jsonb_agg(id order by id),'[]'::jsonb)\n from (\n  select wl.id from public.fixture_worklist wl\n  where wl.work_stage='blocked'\n   and coalesce(wl.item #>> '{meta,review_type}', '') not in ('city_map_coordinates_unresolved','city_link_conflict')\n  order by wl.id limit p_batch\n ) c\n $body$;\nrevoke all on function api_private.run_review_default_deny(integer,boolean) from public,anon,authenticated;\ngrant execute on function api_private.run_review_default_deny(integer,boolean) to service_role;\ncreate temp table before_meta as\n select oid,(to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)) metadata from pg_proc p\n where oid in ('public._city_quality_full_profile()'::regprocedure,\n   'api_private.run_review_default_deny(integer,boolean)'::regprocedure);\ncreate temp table before_rows as select * from fixture_city;\ncreate temp table before_view as select pg_get_viewdef('public.city_quality_profile'::regclass) def;\ndo $$begin\n if not exists(select 1 from public._city_quality_full_profile() where id=1 and translation_issue='CITY_TRANSLATION_STALE') then\n  raise exception 'Old helper did not reproduce mismatch'; end if;\n if api_private.run_review_default_deny(100,true) <> '[1,4]'::jsonb then\n  raise exception 'Old default deny fixture did not reproduce incorrect routing'; end if;\nend$$;\n";
+const assertions =
+  "\ndo $$begin\n if exists((select * from public._city_quality_full_profile() except select * from public.city_quality_profile)\n   union all (select * from public.city_quality_profile except select * from public._city_quality_full_profile())) then\n  raise exception 'Optimized profile and canonical view disagree'; end if;\n if (select array_agg(id order by id) from public._city_quality_full_profile()\n     where translation_issue='CITY_TRANSLATION_STALE') is distinct from array[3,4] then\n  raise exception 'Current/missing translation stamp or visibility semantics changed'; end if;\n if api_private.run_review_default_deny(100,true) <> '[4]'::jsonb then\n  raise exception 'Internal translation exclusion changed unrelated deny routing'; end if;\n if exists(select 1 from before_meta b join pg_proc p on p.oid=b.oid\n   where b.metadata is distinct from ((to_jsonb(p)-'prosrc'-'prosqlbody'-'proargdefaults') || jsonb_build_object('argument_defaults',pg_get_expr(p.proargdefaults,0),'function_arguments',pg_get_function_arguments(p.oid)))) then\n  raise exception 'Function ownership, ACL or runtime contract changed'; end if;\n if (select def from before_view) is distinct from pg_get_viewdef('public.city_quality_profile'::regclass)\n   then raise exception 'Canonical view was changed'; end if;\n if exists((select * from fixture_city except select * from before_rows)\n   union all (select * from before_rows except select * from fixture_city)) then\n  raise exception 'Migration mutated city rows'; end if;\n if has_function_privilege('anon','public._city_quality_full_profile()','execute')\n   or has_function_privilege('authenticated','api_private.run_review_default_deny(integer,boolean)','execute')\n  then raise exception 'Function ACL weakened'; end if;\nend$$;\n";
+
+it('applies full translation parity first, then the recovered idempotent predicate without changing data or ACL', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(fixture);
+    await db.exec('begin;' + newer + recoveredOlder + assertions + 'commit;');
+    expect(
+      (
+        await db.query<{ result: unknown }>(
+          'select api_private.run_review_default_deny(100,true) as result',
+        )
+      ).rows[0].result,
+    ).toEqual([4]);
+  } finally {
+    await db.close();
+  }
+}, 30000);

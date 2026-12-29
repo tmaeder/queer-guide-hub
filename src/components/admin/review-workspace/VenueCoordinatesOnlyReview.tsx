@@ -109,7 +109,7 @@ function CoordinateForm({
     draft.confirmed;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-sm">
         {context.name} · {context.address} · {context.city}, {context.state}, {context.country}
       </p>
