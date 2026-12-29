@@ -1,5 +1,8 @@
 export const mediaKey = /^media_\d+$/;
 
+export const mediaTitlePattern = /^media_title_\d+$/;
+export const mediaTitleKey = (key: string) => key.replace('media_', 'media_title_');
+
 export function personalityMedia(value: unknown) {
   if (typeof value !== 'string' || !URL.canParse(value)) return null;
   const url = new URL(value);
@@ -17,31 +20,39 @@ export function personalityMedia(value: unknown) {
       (host === 'youtu.be' || path === '/playlist' || path === '/watch') &&
       /^[\w-]{10,100}$/.test(list)
     ) {
-      return { provider: 'YouTube', src: base + 'videoseries?list=' + list, trailer: false };
+      return {
+        provider: 'YouTube' as const,
+        src: base + 'videoseries?list=' + list,
+        trailer: false,
+      };
     }
     const id =
       host === 'youtu.be' ? path.slice(1) : path === '/watch' ? url.searchParams.get('v') : null;
     if (id && /^[\w-]{11}$/.test(id)) {
-      return { provider: 'YouTube', src: base + id, trailer: true };
+      return { provider: 'YouTube' as const, src: base + id, trailer: true };
     }
   }
   const spotify = path.match(/^\/(?:intl-[a-z]+\/)?playlist\/([a-zA-Z0-9]{22})$/);
   if (host === 'open.spotify.com' && spotify) {
     return {
-      provider: 'Spotify',
+      provider: 'Spotify' as const,
       src: 'https://open.spotify.com/embed/playlist/' + spotify[1],
       trailer: false,
     };
   }
   if (host === 'music.apple.com' && /^\/[a-z]{2}\/playlist\/(?:[^/]+\/)?pl\.[\w-]+$/.test(path)) {
-    return { provider: 'Apple Music', src: 'https://embed.music.apple.com' + path, trailer: false };
+    return {
+      provider: 'Apple Music' as const,
+      src: 'https://embed.music.apple.com' + path,
+      trailer: false,
+    };
   }
   if (
     ['soundcloud.com', 'www.soundcloud.com'].includes(host) &&
     /^\/[\w-]+\/sets\/[\w-]+$/.test(path)
   ) {
     return {
-      provider: 'SoundCloud',
+      provider: 'SoundCloud' as const,
       src:
         'https://w.soundcloud.com/player/?url=' +
         encodeURIComponent('https://soundcloud.com' + path),

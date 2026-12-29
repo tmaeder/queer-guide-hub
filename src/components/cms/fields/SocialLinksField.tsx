@@ -1,4 +1,9 @@
-import { mediaKey, personalityMedia } from '@/lib/personalityMedia';
+import {
+  mediaKey,
+  mediaTitlePattern,
+  mediaTitleKey,
+  personalityMedia,
+} from '@/lib/personalityMedia';
 import { useMemo, useState } from 'react';
 import { Globe, Music, Plus, ShoppingBag, X } from '@/components/icons';
 import { Twitter, Instagram, Linkedin, Github, Facebook, Youtube } from '@/components/icons/brand';
@@ -167,6 +172,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
   const remove = (key: string) => {
     const next = { ...links };
     delete next[key];
+    if (field.personalityMedia && mediaKey.test(key)) delete next[mediaTitleKey(key)];
     update(next);
   };
 
@@ -185,7 +191,9 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
     setQuickAdd('');
   };
 
-  const entries = Object.entries(links);
+  const entries = Object.entries(links).filter(
+    ([key]) => !field.personalityMedia || !mediaTitlePattern.test(key),
+  );
   const availablePlatforms = PLATFORMS.filter((p) => links[p.key] === undefined);
 
   return (
@@ -202,7 +210,7 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
               : PLATFORM_MAP.get(key);
           const Icon = def?.icon ?? Globe;
           return (
-            <div key={key} className="flex items-center gap-2">
+            <div key={key} className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-2 w-32 shrink-0 text-sm">
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="truncate">{def?.label ?? key}</span>
@@ -224,6 +232,18 @@ export function SocialLinksField({ field, value, onChange, error, disabled }: Fi
               >
                 <X className="h-4 w-4" />
               </Button>
+              {field.personalityMedia && mediaKey.test(key) && (
+                <Input
+                  value={links[mediaTitleKey(key)] ?? ''}
+                  onChange={(event) =>
+                    onChange({ ...links, [mediaTitleKey(key)]: event.target.value })
+                  }
+                  aria-label={`${def?.label} playlist or movie title`}
+                  placeholder="Playlist or movie title"
+                  disabled={disabled}
+                  maxLength={120}
+                />
+              )}
             </div>
           );
         })}
