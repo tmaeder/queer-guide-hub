@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
 const migration = readFileSync(
-  resolve('supabase/migrations/99991798574007_gaycities_typed_event_time.sql'),
+  resolve('supabase/migrations/99991798587640_gaycities_typed_event_time.sql'),
   'utf8',
 );
 const id = (n: number) => `ff000000-0000-0000-0000-${String(n).padStart(12, '0')}`;

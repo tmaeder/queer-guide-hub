@@ -1,53 +1,75 @@
+import type { ReactNode } from 'react';
+import { KnowledgeCover } from './KnowledgeSectionIntro';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { KnowledgeTopicMediaAsset } from '@/config/knowledgeTopicMedia';
 
 export function KnowledgeTopicMedia({
   media,
+  children,
   priority = false,
 }: {
   media: KnowledgeTopicMediaAsset;
+  children?: ReactNode;
   priority?: boolean;
 }) {
   const base = '/images/knowledge/topics/';
   const reducedMotion = useReducedMotion();
   const illustration = media.kind === 'video';
+  const visual =
+    illustration && !reducedMotion ? (
+      <video
+        key={media.file}
+        src={`${base}${media.file}`}
+        poster={`${base}${media.poster}`}
+        width={media.width}
+        height={media.height}
+        aria-label={media.alt}
+        autoPlay
+        loop
+        playsInline
+        muted
+        preload="metadata"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition: media.position }}
+      />
+    ) : (
+      <img
+        src={`${base}${illustration ? media.poster : media.file}`}
+        width={media.width}
+        height={media.height}
+        alt={media.alt}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
+        className={
+          illustration || children
+            ? 'absolute inset-0 h-full w-full object-cover'
+            : 'h-auto max-h-[32rem] w-full rounded-container object-contain'
+        }
+        style={{
+          objectPosition: media.position ?? (children && !illustration ? '50% 32%' : undefined),
+        }}
+      />
+    );
+  if (children)
+    return (
+      <KnowledgeCover
+        media={<div className="absolute inset-0 -z-20">{visual}</div>}
+        credit={
+          <a
+            className="inline-flex items-center min-h-6 rounded-element bg-track-ring/75 px-2 text-2xs text-white hover:underline"
+            href={media.source}
+          >
+            {media.credit}
+          </a>
+        }
+      >
+        {children}
+      </KnowledgeCover>
+    );
   return (
     <figure className={illustration ? 'knowledge-topic-motion m-0 min-w-0' : 'm-0 min-w-0'}>
-      <div className={illustration ? 'knowledge-topic-illustration' : undefined}>
-        {illustration && !reducedMotion ? (
-          <video
-            key={media.file}
-            src={`${base}${media.file}`}
-            poster={`${base}${media.poster}`}
-            width={media.width}
-            height={media.height}
-            aria-label={media.alt}
-            autoPlay
-            loop
-            playsInline
-            muted
-            preload="metadata"
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: media.position }}
-          />
-        ) : (
-          <img
-            src={`${base}${illustration ? media.poster : media.file}`}
-            width={media.width}
-            height={media.height}
-            alt={media.alt}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : 'auto'}
-            decoding="async"
-            className={
-              illustration
-                ? 'absolute inset-0 h-full w-full object-cover'
-                : 'h-auto max-h-[32rem] w-full rounded-container object-contain'
-            }
-            style={illustration ? { objectPosition: media.position } : undefined}
-          />
-        )}
-      </div>
+      <div className={illustration ? 'knowledge-topic-illustration' : undefined}>{visual}</div>
       <figcaption
         className={
           illustration

@@ -47,6 +47,8 @@ function show(page: React.ReactNode) {
 const report = {
   windowStart: '2026-12-22T10:30:00Z',
   windowEnd: '2026-12-29T10:30:00Z',
+  serverPageLoads: 958,
+  serverStartedAt: '2026-12-27T07:30:00Z',
   totalPageViews: 614,
   totalSessions: 201,
   uniqueVisitors: 180,
@@ -69,6 +71,10 @@ it('shows scope, exact rolling window and measured duration', async () => {
   expect(await screen.findByText('614')).toBeTruthy();
   expect(screen.getByText(/excluding admin pages/)).toBeTruthy();
   expect(screen.getByText(/2026-12-22 10:30 – 2026-12-29 10:30 UTC/)).toBeTruthy();
+  expect(screen.getByText('Server page loads')).toBeTruthy();
+  expect(screen.getByText('958')).toBeTruthy();
+  expect(screen.getByText('Partial data since 2026-12-27 07:30 UTC')).toBeTruthy();
+  expect(screen.getByText('Browser page views')).toBeTruthy();
   expect(screen.getByText('49%')).toBeTruthy();
   expect(screen.getByText('1m 30s')).toBeTruthy();
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
@@ -132,4 +138,34 @@ it('lists countries beyond the top five and keeps unlocated sessions visible', a
   expect(await screen.findByText('Japan')).toBeTruthy();
   expect(screen.getByText('Unknown')).toBeTruthy();
   expect(screen.getByText('<1% of sessions')).toBeTruthy();
+});
+
+it('switches geography between anonymous loads and consented sessions without mixing them', async () => {
+  const row = { count: 1, percentage: 100, latitude: null, longitude: null };
+  invoke.mockResolvedValue({
+    data: {
+      ...report,
+      serverPageLoads: 2,
+      totalSessions: 1,
+      serverCountries: [
+        { ...row, country: 'Canada', percentage: 50 },
+        { ...row, country: 'Not collected', percentage: 50 },
+      ],
+      topCountries: [{ ...row, country: 'Japan' }],
+    },
+  });
+  show(<UmamiAnalyticsDashboard />);
+  fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Geography' }), {
+    button: 0,
+    ctrlKey: false,
+  });
+  expect(await screen.findByText('Canada')).toBeTruthy();
+  expect(screen.getByText('Not collected')).toBeTruthy();
+  expect(screen.getAllByText('50% of page loads')).toHaveLength(2);
+  expect(screen.queryByText('Japan')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Browser sessions/ }));
+  expect(await screen.findByText('Japan')).toBeTruthy();
+  expect(screen.queryByText('Canada')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Server page loads/ }));
+  expect(await screen.findByText('Canada')).toBeTruthy();
 });
