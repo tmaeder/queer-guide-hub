@@ -12,7 +12,7 @@ import {
 
 type Read = (url: string) => Promise<string>
 type Artist = { name: string; apple?: string; spotify?: string; youtube?: string; soundcloud?: string }
-type Film = { title: string; year: number; rank: number; imdb?: string }
+type Film = { title: string; year: number; rank: number }
 export type PickedMedia = { title: string; url: string; kind: 'music' | 'trailer' }
 export type Profile = { name: string; wikidata_qid: string; social_links: Record<string, unknown> | null }
 const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
@@ -92,17 +92,16 @@ export async function credits(p: Profile, read: Read) {
   // relationship to this film, such as its director or documentary subject.
   const actor = person.some(({ role }) => ['Q33999', 'Q10800557', 'Q10798782', 'Q2405480'].includes(role))
   const cast = await query(
-    `SELECT DISTINCT ?film ?title ?year ?rank ?imdb WHERE {
+    `SELECT DISTINCT ?film ?title ?year ?rank WHERE {
     VALUES ?a {wd:${qid}} ?film wdt:P161 ?a; wdt:P31 wd:Q11424; wdt:P577 ?date; wikibase:sitelinks ?rank; rdfs:label ?title .
-    OPTIONAL { ?film wdt:P345 ?imdb }
     ${actor ? '' : '?film (wdt:P57|wdt:P921|wdt:P58) ?a .'}
     FILTER(lang(?title)="en" && ?rank>=1 && YEAR(?date)>=1930 && YEAR(?date)<=YEAR(NOW()))
     BIND(YEAR(?date) AS ?year) } LIMIT 500`,
     read,
   )
-  for (const { film, title, year, rank, imdb } of cast) {
+  for (const { film, title, year, rank } of cast) {
     if (film && year && title && Number(year) < (films.get(film)?.year ?? Infinity)) {
-      films.set(film, { title, year: Number(year), rank: Number(rank), ...(imdb ? { imdb } : {}) })
+      films.set(film, { title, year: Number(year), rank: Number(rank) })
     }
   }
   return {
@@ -284,8 +283,8 @@ function matchesTrailer(title: string, film: Film) {
   return !!match && same(match[1], film.title) && Number(match[2] ?? match[3]) === film.year
 }
 
-async function searchTrailer(film: Film, read: Read, videoId?: string): Promise<PickedMedia | null> {
-  const query = videoId ?? (film.title + ' ' + film.year + ' official trailer')
+async function searchTrailer(film: Film, read: Read): Promise<PickedMedia | null> {
+  const query = film.title + ' ' + film.year + ' official trailer'
   const tree = youtubeData(
     await read('https://www.youtube.com/results?search_query=' + encodeURIComponent(query)),
   )
@@ -293,7 +292,7 @@ async function searchTrailer(film: Film, read: Read, videoId?: string): Promise<
   let failed = false
   let checks = 0
   for (const item of youtubeItems(tree, 'videoRenderer')) {
-    if (!item || (videoId && item.videoId !== videoId)) continue
+    if (!item) continue
     const label = item.title as { simpleText?: string; runs?: { text: string }[] }
     const preview = label?.simpleText ?? label?.runs?.map((run) => run.text).join('')
     if (preview && !matchesTrailer(preview, film)) continue
@@ -334,34 +333,10 @@ async function searchTrailer(film: Film, read: Read, videoId?: string): Promise<
 
 export async function trailer(film: Film, read: Read): Promise<PickedMedia | null> {
   if (norm(film.title).length < 3) return null
-  try {
-    return await searchTrailer(film, read)
-  } catch (error) {
-    if (!film.imdb || !/^tt\d{7,10}$/.test(film.imdb)) throw error
-    // Catalog provides candidate IDs only. YouTube still has to verify the publisher.
-    const { meta } = JSON.parse(
-      await read('https://v3-cinemeta.strem.io/meta/movie/' + film.imdb + '.json'),
-    )
-    if (meta?.type !== 'movie' || (meta.imdb_id ?? meta.id) !== film.imdb) throw error
-    // Older catalog records omit the optional list when no trailers are indexed.
-    if (meta.trailers === undefined && typeof meta.name === 'string' && meta.name.trim()) return null
-    if (!Array.isArray(meta.trailers)) throw error
-    let failed = false
-    for (const clip of meta.trailers.slice(0, 4)) {
-      if (clip?.type !== 'Trailer' || !/^[\w-]{11}$/.test(clip.source)) continue
-      try {
-        const url = 'https://www.youtube.com/watch?v=' + clip.source
-        const details = await metadata('www.youtube.com', url, read)
-        if (!distributors.has(details.author_name) || !matchesTrailer(details.title, film)) continue
-        const video = await searchTrailer(film, read, clip.source)
-        if (video) return video
-      } catch {
-        failed = true
-      }
-    }
-    if (failed) throw error
-    return null
-  }
+  // Do not query a third-party movie catalog when primary discovery fails.
+  // Keep that failure retryable until the catalog and canonical publishers
+  // have independently verified permission and identity mappings.
+  return await searchTrailer(film, read)
 }
 
 export async function discover(p: Profile, read: Read) {

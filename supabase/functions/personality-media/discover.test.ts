@@ -477,37 +477,6 @@ const trailerMetadata = JSON.stringify({
   author_url: channelUrl(distributorChannel),
 })
 
-Deno.test('catalog fallback requires exact film ID and verified YouTube video identity', async () => {
-  const lookup = (id: string, item: unknown) =>
-    trailer(
-      film,
-      mockRead((url) => {
-        if (url.includes('cinemeta')) {
-          return JSON.stringify({
-            meta: {
-              id,
-              type: 'movie',
-              trailers: [{ type: 'Trailer', source: verified.videoRenderer.videoId }],
-            },
-          })
-        }
-        if (url.includes('oembed')) return trailerMetadata
-        if (url.endsWith(verified.videoRenderer.videoId)) return youtube([item])
-        throw new Error('redirect loop')
-      }),
-    )
-  assertEquals((await lookup(film.imdb, verified))?.kind, 'trailer')
-  await assertRejects(lookup('tt1111111', verified))
-  assertEquals(
-    await lookup(film.imdb, { videoRenderer: { ...verified.videoRenderer, ownerBadges: [] } }),
-    null,
-  )
-  assertEquals(
-    await lookup(film.imdb, { videoRenderer: { ...verified.videoRenderer, videoId: 'xxxxxxxxxxx' } }),
-    null,
-  )
-})
-
 Deno.test('skips unrelated results and continues after unavailable video metadata', async () => {
   let checks = 0
   const clip = await trailer(
@@ -553,17 +522,33 @@ Deno.test('unresolved failures retry unless another credited film has a verified
   }
 })
 
-Deno.test('catalog may omit trailers on a named movie but malformed records still retry', async () => {
-  const lookup = (fields: Record<string, unknown>) =>
-    trailer(
-      film,
-      mockRead((url) =>
-        url.includes('cinemeta')
-          ? JSON.stringify({ meta: { id: film.imdb, type: 'movie', ...fields } })
-          : 'No search data'
-      ),
-    )
-  assertEquals(await lookup({ name: 'Example' }), null)
-  await assertRejects(lookup({}))
-  await assertRejects(lookup({ name: 'Example', trailers: 'bad data' }))
+Deno.test('primary discovery failure remains retryable even with a valid IMDb identifier', async () => {
+  const calls: string[] = []
+  await assertRejects(trailer(film, mockRead((url) => {
+    calls.push(url)
+    throw new Error('primary lookup unavailable')
+  })))
+  assertEquals(calls.length, 1)
+  assertEquals(new URL(calls[0]).hostname, 'www.youtube.com')
+})
+
+Deno.test('unavailable primary metadata does not query a third-party catalog or clear retry', async () => {
+  const calls: string[] = []
+  await assertRejects(trailer(film, mockRead((url) => {
+    calls.push(url)
+    if (url.includes('/results')) return youtube([verified])
+    throw new Error('metadata unavailable')
+  })))
+  assertEquals(calls.length, 2)
+  assertEquals(calls.every((url) => new URL(url).hostname === 'www.youtube.com'), true)
+})
+
+Deno.test('confirmed primary no-match completes without querying a catalog', async () => {
+  const calls: string[] = []
+  assertEquals(await trailer(film, mockRead((url) => {
+    calls.push(url)
+    return youtube([])
+  })), null)
+  assertEquals(calls.length, 1)
+  assertEquals(new URL(calls[0]).hostname, 'www.youtube.com')
 })

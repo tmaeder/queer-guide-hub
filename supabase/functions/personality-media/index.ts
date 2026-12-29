@@ -19,9 +19,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return jsonResponse({ error: 'POST required' }, 405, req)
   const body = await req.json().catch(() => ({}))
   const budget = workBudget(85000)
-  let catalogLookups = 0
   async function read(url: string) {
-    if (url.startsWith('https://v3-cinemeta.strem.io/')) catalogLookups++
     const res = await fetch(url, {
       headers: {
         'User-Agent': 'QueerGuide/1.0 (https://queer.guide; contact@queer.guide)',
@@ -33,9 +31,6 @@ Deno.serve(async (req) => {
     })
     if (!res.ok) {
       await res.body?.cancel()
-      if (url.startsWith('https://www.youtube.com/oembed?') && [401, 404, 410].includes(res.status)) {
-        return '{}'
-      }
       throw new Error(new URL(url).hostname + ' ' + res.status)
     }
     return res.text()
@@ -53,7 +48,7 @@ Deno.serve(async (req) => {
     if (!data) return jsonResponse({ error: 'No eligible profile' }, 404, req)
     const result = await discover(data, read)
     return jsonResponse(
-      { ...result, catalogLookups, patch: additions(data.social_links, result.found) },
+      { ...result, patch: additions(data.social_links, result.found) },
       200,
       req,
     )
@@ -107,5 +102,5 @@ Deno.serve(async (req) => {
     added += count
     if (retry) retrying++
   }
-  return jsonResponse({ success: true, checked, added, retrying, catalogLookups }, 200, req)
+  return jsonResponse({ success: true, checked, added, retrying }, 200, req)
 })
