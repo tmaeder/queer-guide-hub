@@ -28,7 +28,7 @@ export function eventAccessibilityOccurrence(ev: Record<string, unknown>): Local
   const provenance = object(object(ev.field_provenance).start_date)
   const precision = normalize(provenance.precision)
   const timeStatus = normalize(provenance.time_status)
-  if (ev.date_status !== 'confirmed' || !/^(?:UTC|[A-Za-z_]+(?:\/[A-Za-z0-9_.+\-]+)+)$/.test(zone)
+  if (ev.date_status !== 'confirmed' || !/^(?:UTC|[A-Za-z_]+(?:\/[A-Za-z0-9_.+-]+)+)$/.test(zone)
     || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(start)
     || (precision && !['minute', 'datetime'].includes(precision))
     || (timeStatus && !['confirmed', 'explicit', 'exact'].includes(timeStatus))) return null
