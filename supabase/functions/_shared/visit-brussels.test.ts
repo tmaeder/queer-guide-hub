@@ -121,3 +121,27 @@ Deno.test('failed detail batch never falls back to listing date or model', async
   } catch { failed = true }
   assert(failed)
 })
+
+Deno.test('an exhibition is one event spanning its open days, not one event per day', () => {
+  const exhibitionDates = ['2027-04-07', '2027-04-08', '2027-04-09', '2027-04-11']
+    .map(day => ({ day, start: '11:00:00', end: '19:00:00', is_canceled: false }))
+  const result = brusselsOccurrences(detail(rawDetail({
+    date_start: '2027-04-07', date_end: '2027-04-11', dates: exhibitionDates,
+    categories: { main: { id: 23, translations: { en: 'Exhibitions', fr: 'Expositions' } } },
+  })), CARD, NOW)
+  assert(result.known)
+  assertEquals(result.events.length, 1)
+  const e = result.events[0]
+  assertEquals(e.id, 'vb-592085-run')
+  assertEquals(e.start, '2027-04-07T09:00:00.000Z')
+  assertEquals(e.end, '2027-04-11T17:00:00.000Z')
+  assertEquals(e.dateEvidence, '2027-04-07..2027-04-11')
+  assertEquals(e.sourceOccurrence?.open_days, 4)
+})
+
+Deno.test('a theatre run keeps one event per performance', () => {
+  const result = brusselsOccurrences(detail(rawDetail({
+    categories: { main: { id: 49, translations: { en: 'Theatre' } } },
+  })), CARD, NOW)
+  assertEquals(result.events.length, 5)
+})

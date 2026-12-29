@@ -155,8 +155,41 @@ export function brusselsOccurrences(html: string, card: BrusselsCard, nowMs: num
     else seen.set(id, event)
   }
   for (const id of conflicting) seen.delete(id)
+  const known = !invalid && !conflicting.size
+  const events = [...seen.values()]
+  // An exhibition's `dates` are its opening hours, one row per day it is open,
+  // not separate performances. Publishing each row made a five-month show into
+  // 159 events. The publisher's own category says which it is.
+  if (isExhibition(row) && events.length > 1) {
+    events.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    const first = events[0], last = events[events.length - 1]
+    const firstDay = String(first.sourceOccurrence?.day)
+    const lastDay = String(last.sourceOccurrence?.day)
+    return {
+      known,
+      events: [{
+        ...first,
+        id: `vb-${card.id}-run`,
+        end: last.end ?? (last.start !== first.start ? last.start : undefined),
+        dateEvidence: `${firstDay}..${lastDay}`,
+        sourceOccurrence: {
+          publisher_event_id: card.id, kind: 'exhibition', day: firstDay, last_day: lastDay,
+          start: first.sourceOccurrence?.start ?? null, end: last.sourceOccurrence?.end ?? null,
+          open_days: events.length,
+        },
+      }],
+    }
+  }
   // Ambiguous/malformed occurrence data is not a successful full scan.
-  return { known: !invalid && !conflicting.size, events: [...seen.values()] }
+  return { known, events }
+}
+
+/** The publisher's main category 23 is "Exhibitions" (fr "Expositions"). */
+function isExhibition(row: Obj): boolean {
+  const main = obj(obj(row.categories).main)
+  if (main.id === 23) return true
+  const en = str(obj(main.translations).en).toLowerCase()
+  return en === 'exhibitions' || en === 'exhibition'
 }
 
 interface Checkpoint { after: string | null; count: number; failed: boolean }
