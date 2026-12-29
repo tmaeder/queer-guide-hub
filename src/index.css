@@ -1193,29 +1193,39 @@ body {
   outline-color: hsl(var(--track-ring)) !important;
 }
 
+/* Knowledge uses type size and weight for hierarchy, including photo captions. */
+main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
+  --foreground: 0 0% 0%;
+  --muted-foreground: var(--foreground);
+  --color-foreground: hsl(var(--foreground));
+  --color-card-foreground: var(--color-foreground);
+  --color-muted-foreground: var(--color-foreground);
+  --color-track-ring: black;
+  --knowledge-inverse: white;
+  color: var(--color-foreground);
+
+  & .text-background,
+  & .hover\:text-background:hover {
+    color: var(--knowledge-inverse);
+  }
+
+  & .tabular-nums.text-destructive {
+    color: var(--color-foreground);
+  }
+}
+
+.dark main:has(.knowledge-header, #knowledge-sections, .knowledge-destination) {
+  --foreground: 0 0% 100%;
+  --knowledge-inverse: black;
+}
+
 .knowledge-section-search > form {
   margin-top: 0;
 }
 
-.knowledge-section-search :is(input, select) {
-  color: hsl(var(--track-ring));
-  background-color: hsl(var(--track-ring) / 0.05);
-  border-color: hsl(var(--track-ring) / 0.4);
-  box-shadow: none;
-}
-
-.knowledge-section-search input::placeholder {
-  color: hsl(var(--track-ring) / 0.7);
-}
-
-.knowledge-section-search select option {
-  color: hsl(var(--foreground));
-  background-color: hsl(var(--card));
-}
-
 .knowledge-section-search button[type='submit'] {
   color: white;
-  background-color: hsl(var(--track-ring));
+  background-color: var(--color-swatch-navy);
 }
 
 :focus:not(:focus-visible) {
@@ -3374,9 +3384,10 @@ label a:hover {
 .knowledge-bento h1,
 .knowledge-observance h1 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 400;
+  font-weight: 700;
+  overflow-wrap: anywhere;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
@@ -3839,7 +3850,7 @@ label a:hover {
 
 .knowledge-personality-identity {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-columns: 6rem minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
 }
@@ -3857,8 +3868,8 @@ label a:hover {
 }
 
 .knowledge-personality-portrait {
-  width: 5rem;
-  height: 5rem;
+  width: 6rem;
+  height: 8rem;
 }
 
 .knowledge-personality-meta,
@@ -4047,12 +4058,12 @@ label a:hover {
   }
 
   .knowledge-personality-identity {
-    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-columns: 12rem minmax(0, 1fr);
   }
 
   .knowledge-personality-portrait {
-    width: 7rem;
-    height: 7rem;
+    width: 12rem;
+    height: 15rem;
   }
 }
 
@@ -4299,7 +4310,7 @@ label a:hover {
   }
 }
 
-/* Topic articles share News' colored tiles, without splitting prose into masonry. */
+/* Keep article text and controls on a solid surface beside the media. */
 .knowledge-topic {
   --knowledge-gap: 1rem;
   --knowledge-pad: 1rem;
@@ -4333,13 +4344,15 @@ label a:hover {
 }
 
 .knowledge-topic .knowledge-bento-opening {
-  background: hsl(var(--track-pink));
-  color: hsl(var(--track-ring));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: hsl(var(--foreground));
 }
 
 .knowledge-topic h1 {
   max-width: 22ch;
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: clamp(2rem, 4vw, 4rem);
   overflow-wrap: anywhere;
 }
 
@@ -4365,7 +4378,7 @@ label a:hover {
 }
 
 .knowledge-topic .knowledge-bento-actions button:hover {
-  background: hsl(var(--track-ring) / 0.08);
+  background: hsl(var(--foreground) / 0.08);
 }
 
 .knowledge-topic-photo {
@@ -4454,8 +4467,8 @@ label a:hover {
 }
 
 .knowledge-topic .knowledge-topic-context {
-  background: hsl(var(--track-yellow));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-topic-context > dl {
@@ -4477,8 +4490,8 @@ label a:hover {
 }
 
 .knowledge-topic .knowledge-topic-resources {
-  background: hsl(var(--track-blue));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-topic-resources > section {
@@ -4496,8 +4509,8 @@ label a:hover {
   grid-column: 1 / -1;
   display: grid;
   gap: 1.5rem;
-  background: hsl(var(--track-green));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-topic-sources > section {
@@ -4513,8 +4526,8 @@ label a:hover {
 
 .knowledge-topic .knowledge-bento-footer {
   margin-top: var(--knowledge-gap);
-  background: hsl(var(--track-yellow));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-topic .knowledge-bento-footer p {
@@ -4535,7 +4548,7 @@ label a:hover {
 
 @media (min-width: 1024px) {
   .knowledge-topic-hero-media {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .knowledge-topic-columns:has(.knowledge-bento-prose) {
@@ -4548,15 +4561,15 @@ label a:hover {
   }
 }
 
-/* Knowledge articles extend the approved overview bento without recoloring prose. */
+/* Profiles, milestones and awareness days. */
 .knowledge-personality .knowledge-bento-story > .knowledge-bento-opening,
 .knowledge-article-introduction,
 .knowledge-observance > header > .knowledge-bento-lead > div:first-child {
   padding: var(--knowledge-pad);
   border: 0;
   border-radius: var(--radius-panel);
-  background: hsl(var(--track-pink));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 :is(.knowledge-personality .knowledge-bento-opening, .knowledge-article-introduction)
@@ -4569,7 +4582,7 @@ label a:hover {
 }
 
 .knowledge-personality .knowledge-bento-opening .knowledge-personality-actions button {
-  color: hsl(var(--track-ring));
+  color: hsl(var(--foreground));
   border-color: currentColor;
 }
 
@@ -4594,7 +4607,8 @@ label a:hover {
 .knowledge-article-photo {
   min-width: 0;
   margin: 0;
-  padding: var(--knowledge-pad);
+  padding: 0;
+  overflow: hidden;
   border-radius: var(--radius-panel);
   background: hsl(var(--card));
   color: hsl(var(--foreground));
@@ -4612,8 +4626,8 @@ label a:hover {
 .knowledge-personality .knowledge-personality-facts > [data-slot='card']:first-child {
   border: 0;
   border-radius: var(--radius-panel);
-  background: hsl(var(--track-blue));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-observance .knowledge-observance-date :is(.text-muted-foreground, a),
@@ -4624,41 +4638,37 @@ label a:hover {
 :is(.knowledge-topic, .knowledge-personality, .knowledge-milestone, .knowledge-observance)
   :is(.knowledge-article-introduction, .knowledge-observance-date, .knowledge-bento-opening)
   :focus-visible {
-  outline-color: hsl(var(--track-ring)) !important;
+  outline-color: hsl(var(--foreground)) !important;
 }
 
 .knowledge-topic-photo > figure {
-  padding: var(--knowledge-pad);
-}
-
-.knowledge-topic h1 {
-  font-size: clamp(2rem, 5vw, 4.5rem);
+  padding: 0;
 }
 
 @media (min-width: 1024px) {
   .knowledge-milestone-hero:has(> figure) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 
   .knowledge-observance > header > .knowledge-bento-lead {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr);
   }
 }
 
 .knowledge-milestone #what-changed {
   border: 0;
   border-radius: var(--radius-panel);
-  background: hsl(var(--track-yellow));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-milestone #sources,
 .knowledge-observance .knowledge-bento-rail > .knowledge-article-sources {
   border: 0;
   border-radius: var(--radius-panel);
-  background: hsl(var(--track-green));
-  color: hsl(var(--track-ring));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
 .knowledge-milestone :is(#what-changed, #sources) .text-muted-foreground {
@@ -4666,21 +4676,21 @@ label a:hover {
 }
 
 .knowledge-personality .knowledge-personality-initials {
-  background: hsl(var(--track-ring) / 0.08);
-  color: hsl(var(--track-ring));
+  background: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
 }
 
 .knowledge-personality .knowledge-bento-opening .knowledge-personality-actions button:hover {
-  background: hsl(var(--track-ring) / 0.08);
+  background: hsl(var(--foreground) / 0.08);
 }
 
 .knowledge-milestone :is(#what-changed, #sources) :focus-visible,
 .knowledge-observance .knowledge-article-sources :focus-visible {
-  outline-color: hsl(var(--track-ring)) !important;
+  outline-color: hsl(var(--foreground)) !important;
 }
 
 .knowledge-article-introduction .bg-muted {
-  background: hsl(var(--track-ring) / 0.08);
+  background: hsl(var(--foreground) / 0.08);
 }
 
 .knowledge-personality .knowledge-personality-facts > [data-slot='card']:first-child :focus-visible,
@@ -4692,7 +4702,7 @@ label a:hover {
     .knowledge-bento-footer
   )
   :focus-visible {
-  outline-color: hsl(var(--track-ring)) !important;
+  outline-color: hsl(var(--foreground)) !important;
 }
 
 /* Shared overlay arrivals preserve each surface's positioning transform. */

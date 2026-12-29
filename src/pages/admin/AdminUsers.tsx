@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
+import { fetchDirectoryMember } from '@/lib/adminUsers';
 import { useAdminRoles } from '@/hooks/useAdminRoles';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,46 @@ interface UserRow {
   last_seen_at: string | null;
   /** Confirmation handle for the danger zone on the detail sheet. */
   username?: string | null;
+}
+
+const profileFields =
+  'id,user_id,email,username,display_name,first_name,last_name,avatar_url,location,user_mode,is_online,moderation_status,profile_completion_percentage,pronouns,created_at,last_seen_at';
+
+export function DirectoryMember({ id, onClose }: { id: string; onClose: () => void }) {
+  const client = useQueryClient();
+  const profile = useQuery({
+    queryKey: ['admin-directory-member', id],
+    queryFn: () => fetchDirectoryMember<UserRow>(id),
+    gcTime: 0,
+  });
+  if (profile.isPending) return <p role="status">Loading account…</p>;
+  if (!profile.data)
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-2">
+        Could not load account.
+        <Button variant="outline" size="sm" onClick={() => void profile.refetch()}>
+          Retry
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Dismiss
+        </Button>
+      </div>
+    );
+  return (
+    <UserDetailSheet
+      user={profile.data}
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      onUserUpdated={() => {
+        void profile.refetch();
+        void client.invalidateQueries({ queryKey: ['admin-crm'] });
+        void client.invalidateQueries({ queryKey: ['admin-table', 'profiles'] });
+        void client.invalidateQueries({ queryKey: ['admin-user-stats'] });
+      }}
+    />
+  );
 }
 
 const ROLE_COLORS: Record<string, string> = {
@@ -226,8 +267,7 @@ export default function AdminUsers({ embedded = false }: { embedded?: boolean })
   const tableConfig: AdminTableConfig<UserRow> = useMemo(
     () => ({
       tableName: 'profiles',
-      select:
-        'id,user_id,email,username,display_name,first_name,last_name,avatar_url,location,user_mode,is_online,moderation_status,profile_completion_percentage,pronouns,created_at,last_seen_at',
+      select: profileFields,
       columns,
       defaultSort: { column: 'created_at', direction: 'desc' as const },
       defaultPageSize: 25,

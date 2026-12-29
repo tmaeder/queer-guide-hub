@@ -436,7 +436,7 @@ export default function Personalities() {
           </div>
         </div>
         {/* NSFW visibility hint — surfaces the otherwise-hidden adult filter. */}
-        <div className="knowledge-overview-tile rounded-panel bg-track-blue p-4 text-13 text-track-ring md:p-8">
+        <div className="rounded-panel bg-card p-4 text-13 text-foreground md:p-8">
           {filters.exclude_adult !== false ? (
             <>
               {t('pages.personalities.ui.hidingAdult', 'Hiding adult performers')} ·{' '}

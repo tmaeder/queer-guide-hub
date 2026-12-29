@@ -106,10 +106,81 @@ it('includes guide organisations before a CRM relationship exists', async () => 
     error: null,
   });
   mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
-  const link = await screen.findByRole('link', { name: 'Start relationship' });
-  expect(link).toHaveAttribute('href', '/admin/postfach?view=crm&org=guide-org');
+  const start = await screen.findByRole('button', { name: 'Start relationship' });
+  expect(screen.getByRole('link', { name: org.name })).toHaveAttribute(
+    'href',
+    '/admin/content/organizations?edit=guide-org',
+  );
   expect(screen.getByRole('link', { name: 'Claims' })).toHaveAttribute(
     'href',
     expect.stringContaining('type=organizations&id=guide-org'),
+  );
+  fireEvent.click(start);
+  expect(screen.getByLabelText('Relationship name')).toHaveValue(org.name);
+  expect(screen.getByText('Organisation · Pride association')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('shows next steps, switches closed records to all and preserves filters on return', async () => {
+  rpc.mockImplementation(async (method: string) => ({
+    data:
+      method === 'crm_list'
+        ? { rows: [{ ...relationship, next_step: 'Confirm dates' }], total: 1, counts: { all: 1 } }
+        : relationship,
+    error: null,
+  }));
+  mount(<RelationshipWorkspace />, '/admin/postfach?view=crm&scope=mine');
+  fireEvent.change(screen.getByLabelText('Stage filter'), { target: { value: 'closed' } });
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_list',
+      expect.objectContaining({ p_view: 'all', p_stage: 'closed' }),
+    ),
+  );
+  fireEvent.click(await screen.findByText('Confirm dates'));
+  expect(await screen.findByRole('button', { name: 'Edit relationship' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to pipeline' }));
+  expect(screen.getByLabelText('Stage filter')).toHaveValue('closed');
+  fireEvent.click(screen.getByRole('button', { name: /^Open/ }));
+  expect(screen.getByLabelText('Stage filter')).toHaveValue('all');
+});
+
+it('opens member accounts in context and starts relationships with the selected account', async () => {
+  const member = { id: 'member-1', name: 'Alex', email: 'alex@example.invalid', has_profile: true };
+  rpc.mockImplementation(async (name: string) => ({
+    data: name === 'crm_members' ? { rows: [member], total: 42 } : null,
+    error: null,
+  }));
+  mount(<CrmDirectory kind="members" />, '/admin/postfach?view=crm&section=members&q=alex&page=1');
+  const name = await screen.findByRole('link', { name: 'Alex' });
+  expect(name).toHaveAttribute(
+    'href',
+    '/admin/postfach?view=crm&section=members&q=alex&page=1&member=member-1',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Start relationship' }));
+  expect(screen.getByLabelText('Relationship name')).toHaveValue('Alex');
+  fireEvent.click(screen.getByRole('button', { name: 'Save relationship' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      'crm_save',
+      expect.objectContaining({
+        p_values: expect.objectContaining({ member_id: 'member-1', organization_id: null }),
+      }),
+    ),
+  );
+});
+
+it('jumps across business pages and clears stale page numbers on search', async () => {
+  rpc.mockResolvedValue({ data: { rows: [org], total: 8429 }, error: null });
+  mount(<CrmDirectory kind="businesses" />, '/admin/postfach?view=crm&section=businesses');
+  fireEvent.change(await screen.findByLabelText('Page number'), { target: { value: '38' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('crm_businesses', { p_query: '', p_page: 37 }),
+  );
+  fireEvent.change(screen.getByLabelText('Search businesses'), { target: { value: 'Pride' } });
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('crm_businesses', { p_query: 'Pride', p_page: 0 }),
   );
 });
