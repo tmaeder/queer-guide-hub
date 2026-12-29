@@ -8,6 +8,7 @@ import { untypedRpc } from '@/integrations/supabase/untyped';
 import { AdminArchetypeHeader } from '@/components/admin/frames/AdminArchetypeHeader';
 import { AdminEmpty } from '@/components/admin/primitives/AdminEmpty';
 import { AdminCardSkeleton } from '@/components/admin/primitives/AdminLoading';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1134,6 +1135,8 @@ type DirectoryRow = {
   relationship_id: string | null;
   stage: Stage | null;
   roles?: string[];
+  slug?: string;
+  claim_status?: string;
   email?: string;
   has_profile?: boolean;
 };
@@ -1155,133 +1158,220 @@ export function CrmDirectory({ kind }: { kind: 'businesses' | 'members' }) {
         p_page: page,
       }),
   });
-  const selectPage = (value: number) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set('page', String(value));
-      return next;
-    });
+  const [creating, setCreating] = useState<DirectoryRow | null>(null);
   const total = directory.data?.total ?? 0;
+  const pages = Math.ceil(total / 25);
+  const updateSearch = (value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    next.delete('page');
+    setParams(next, { replace: true });
+  };
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('page', String(value));
+    else next.delete('page');
+    setParams(next);
+  };
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <AdminArchetypeHeader
         title={title}
+        routeLine={null}
+        className="gap-2 py-0"
         actions={
-          business ? (
-            <Button asChild variant="outline">
-              <Link to="/admin/content/organizations">Manage guide organisations</Link>
-            </Button>
-          ) : (
-            <Button asChild variant="outline">
-              <Link to="/admin/postfach?view=crm&section=members&accounts=1">
-                Account administration
-              </Link>
-            </Button>
-          )
+          <Button asChild variant="outline" size="sm">
+            <Link
+              to={
+                business
+                  ? '/admin/content/organizations'
+                  : '/admin/postfach?view=crm&section=members&accounts=1'
+              }
+            >
+              {business ? 'Manage organisations' : 'Account administration'}
+            </Link>
+          </Button>
         }
       />
-      <Input
-        className="max-w-md"
-        aria-label={`Search ${kind}`}
-        placeholder={business ? 'Search by organisation name…' : 'Search by name or account email…'}
-        value={search}
-        onChange={(event) => {
-          const value = event.target.value;
-          setParams(
-            (current) => {
-              const next = new URLSearchParams(current);
-              if (value) next.set('q', value);
-              else next.delete('q');
-              next.delete('page');
-              return next;
-            },
-            { replace: true },
-          );
-        }}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          className="w-full sm:max-w-md"
+          aria-label={`Search ${kind}`}
+          maxLength={160}
+          placeholder={
+            business ? 'Search by organisation name or slug…' : 'Search by name, username or email…'
+          }
+          value={search}
+          onChange={(event) => updateSearch(event.target.value)}
+        />
+        {search && (
+          <Button size="sm" variant="ghost" onClick={() => updateSearch('')}>
+            Clear search
+          </Button>
+        )}
+        <span role="status" className="text-13 tabular-nums text-muted-foreground sm:ml-auto">
+          {directory.isFetching || search.trim() !== debounced
+            ? 'Searching…'
+            : directory.isSuccess && `${total.toLocaleString()} ${kind}`}
+        </span>
+      </div>
       {directory.isPending && <AdminCardSkeleton />}
       {directory.isError && (
-        <Button variant="outline" onClick={() => void directory.refetch()}>
-          Retry loading {kind}
-        </Button>
+        <div role="alert" className="space-y-2">
+          <p>Could not load {kind}.</p>
+          <Button variant="outline" onClick={() => void directory.refetch()}>
+            Retry loading {kind}
+          </Button>
+        </div>
       )}
-      {directory.isSuccess && total === 0 && <AdminEmpty noun={kind} filtered={!!debounced} />}
-      {directory.isSuccess && total > 0 && (
+      {directory.isSuccess &&
+        !directory.data?.rows.length &&
+        (page > 0 ? (
+          <Button variant="outline" onClick={() => selectPage(0)}>
+            Return to first page
+          </Button>
+        ) : (
+          <AdminEmpty noun={kind} filtered={!!debounced} />
+        ))}
+      {directory.data?.rows.length ? (
         <>
-          <p className="text-13 text-muted-foreground">
-            {total} {business ? 'guide organisations' : 'guide accounts'}
-          </p>
-          <ul className="divide-y divide-border-hairline rounded-element border border-border-hairline px-4">
-            {directory.data?.rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div className="min-w-0 break-words">
-                  {business ? (
-                    <Link
-                      className="font-medium underline"
-                      to={`/admin/content/organizations?edit=${row.id}`}
-                    >
-                      {row.name}
-                    </Link>
-                  ) : (
-                    <span className="font-medium">{row.name}</span>
-                  )}
-                  <p className="text-13 text-muted-foreground">
-                    {business ? row.roles?.join(' · ') : row.email}
-                    {!business && !row.has_profile && ' · No profile'}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {business ? (
-                    <Button asChild variant="ghost" size="sm">
+          <ul aria-label={title} className="divide-y divide-border-hairline">
+            {directory.data.rows.map((row) => {
+              const account = new URLSearchParams(params);
+              account.set('member', row.id);
+              const name = row.name.trim() || row.email || row.slug || 'Unnamed';
+              const record = business
+                ? `/admin/content/organizations?edit=${row.id}`
+                : `?${account}`;
+              const description = business
+                ? row.roles?.map((role) => role.replaceAll('_', ' ')).join(' · ') || row.slug
+                : row.email;
+              return (
+                <li
+                  key={row.id}
+                  className="grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[minmax(0,1fr)_auto]"
+                >
+                  <div className="min-w-0">
+                    {business || row.has_profile ? (
                       <Link
-                        to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${row.id}`}
+                        className="inline-block max-w-full break-words text-sm font-semibold hover:underline"
+                        to={record}
                       >
-                        Claims
+                        {name}
                       </Link>
-                    </Button>
-                  ) : (
-                    row.has_profile && (
+                    ) : (
+                      <span className="break-words text-sm font-semibold">{name}</span>
+                    )}
+                    <p className="break-words text-13 text-muted-foreground">
+                      {description}
+                      {!business && !row.has_profile && ' · No profile'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {business ? (
                       <Button asChild variant="ghost" size="sm">
-                        <Link to={`/admin/postfach?view=crm&section=members&member=${row.id}`}>
-                          Manage account
+                        <Link
+                          to={`/admin/postfach?view=crm&section=claims&type=organizations&id=${row.id}`}
+                        >
+                          Claims
+                          {row.claim_status &&
+                            row.claim_status !== 'unclaimed' &&
+                            ` · ${row.claim_status}`}
                         </Link>
                       </Button>
-                    )
-                  )}
-                  <Button asChild variant="outline" size="sm">
-                    <Link
-                      to={
-                        row.relationship_id
-                          ? relationshipPath(row.relationship_id)
-                          : `/admin/postfach?view=crm&${business ? 'org' : 'member'}=${row.id}`
-                      }
-                    >
-                      {row.stage ? stages[row.stage] : 'Start relationship'}
-                    </Link>
-                  </Button>
-                </div>
-              </li>
-            ))}
+                    ) : (
+                      row.has_profile && (
+                        <Button asChild variant="ghost" size="sm">
+                          <Link to={record}>Manage account</Link>
+                        </Button>
+                      )
+                    )}
+                    {row.relationship_id ? (
+                      <Button asChild variant="outline" size="sm">
+                        <Link to={relationshipPath(row.relationship_id)}>
+                          Open relationship{row.stage && ` · ${stages[row.stage]}`}
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" onClick={() => setCreating(row)}>
+                        Start relationship
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => selectPage(page - 1)}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={(page + 1) * 25 >= total}
-              onClick={() => selectPage(page + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          {pages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => selectPage(page - 1)}
+              >
+                Previous
+              </Button>
+              <form
+                className="flex items-center gap-1 text-13"
+                key={page}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  selectPage(Number(new FormData(event.currentTarget).get('page')) - 1);
+                }}
+              >
+                <Input
+                  className="w-20"
+                  type="number"
+                  required
+                  min={1}
+                  max={pages}
+                  defaultValue={page + 1}
+                  aria-label="Page number"
+                  name="page"
+                />
+                of {pages}
+                <Button variant="ghost" size="sm" type="submit">
+                  Go
+                </Button>
+              </form>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page + 1 >= pages}
+                onClick={() => selectPage(page + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </>
+      ) : null}
+      {creating && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setCreating(null);
+          }}
+        >
+          <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto p-4">
+            <DialogTitle className="break-words pr-8">{creating.name}</DialogTitle>
+            <DialogDescription>
+              {business ? 'Guide organisation' : creating.email || 'Guide member'}
+            </DialogDescription>
+            <RelationshipForm
+              org={business ? { ...creating, slug: creating.slug ?? '' } : undefined}
+              member={business ? undefined : creating}
+              onCancel={() => setCreating(null)}
+              onSaved={(id) => {
+                setCreating(null);
+                setParams({ view: 'crm', relationship: id });
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
