@@ -146,18 +146,18 @@ describe('totals and city links', () => {
 
 describe('Pride landing dates distinguish projected months from confirmed calendar days', () => {
   const pride = (slug: string, date: string, extra: Record<string, unknown> = {}) => ({
-      ...event(slug, date),
-      city: 'Boston',
-      cities: { slug: 'boston', name: 'Boston' },
-      city_id: 'boston-city',
-      country: 'US',
-      address: 'Boston venue',
-      date_status: 'confirmed',
-      event_type: 'pride',
-      safety_gated: false,
-      is_public: true,
-      ...extra,
-    });
+    ...event(slug, date),
+    city: 'Boston',
+    cities: { slug: 'boston', name: 'Boston' },
+    city_id: 'boston-city',
+    country: 'US',
+    address: 'Boston venue',
+    date_status: 'confirmed',
+    event_type: 'pride',
+    safety_gated: false,
+    is_public: true,
+    ...extra,
+  });
   // Deliberately out of order. Preserve the existing server sort and all filters.
   const rows = [
     pride('confirmed', '2027-06-19T20:00:00+00:00'),
@@ -198,13 +198,15 @@ describe('Pride landing dates distinguish projected months from confirmed calend
             (q.get('duplicate_of_id') !== 'is.null' || !row.duplicate_of_id) &&
             (q.get('status') !== 'not.in.(cancelled,unconfirmed)' ||
               !['cancelled', 'unconfirmed'].includes(row.status)) &&
-            q.getAll('start_date').every((condition) =>
-              condition.startsWith('gte.')
-                ? row.start_date >= condition.slice(4)
-                : condition.startsWith('lt.')
-                  ? row.start_date < condition.slice(3)
-                  : true,
-            ),
+            q
+              .getAll('start_date')
+              .every((condition) =>
+                condition.startsWith('gte.')
+                  ? row.start_date >= condition.slice(4)
+                  : condition.startsWith('lt.')
+                    ? row.start_date < condition.slice(3)
+                    : true,
+              ),
         );
         if (q.get('order')?.startsWith('start_date.asc')) {
           results = [...results].sort((a, b) => a.start_date.localeCompare(b.start_date));
