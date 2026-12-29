@@ -14,10 +14,12 @@
 --    Real 0490x numbers stay as they are: a subscriber number never starts with
 --    0, and those numbers are shorter than 12 digits.
 -- 2. Stored numbers are corrected.
--- 3. 17 pairs, each read by hand (same street address or coordinates, same
+-- 3. 18 pairs, each read by hand (same street address or coordinates, same
 --    number, same name), are merged. Reversible with unmerge_venues.
+--    Hein & Fiete had two addresses; the owner confirmed Pulverteich 21, which
+--    is the one the survivor has.
 --    Not merged, because the rows disagree: Sonntags-Club / Sonntags-Club Cafe,
---    Hein & Fiete (two addresses), Peitschenhandel / gay-peitscht,
+--    Peitschenhandel / gay-peitscht,
 --    RoB / Frontplay.
 
 set local lock_timeout = '15s';
@@ -86,7 +88,8 @@ begin
     ('e8531555-fa23-4698-a841-9ea1acbe25a8', '7f971168-a187-40dd-91c9-ad8a8fdb22e0'), -- R&Co
     ('4bcb1435-0930-45f0-9dab-4549bdcf67f1', 'b957a875-6f50-4f7c-96a9-839c06966278'), -- BKA Theater
     ('f2697a1e-7b93-46e8-94c9-e029b7fc904a', '9f64ea65-b417-4665-8b0a-4561a5fbb7b1'), -- Rub Addiction
-    ('53c9fc29-8024-4a55-ad1a-0f5665d869d6', 'b6814e07-5d56-4344-bdd3-dbdda745b37b')  -- Marienhof
+    ('53c9fc29-8024-4a55-ad1a-0f5665d869d6', 'b6814e07-5d56-4344-bdd3-dbdda745b37b'), -- Marienhof
+    ('4a333788-cc32-490d-a1f5-6ca954456eab', '6126729e-3c45-4ad5-8f70-3da44ebb577d')  -- Hein & Fiete
   ) x(keep_id, drop_id) loop
     select * into k from public.venues where id = p.keep_id;
     select * into d from public.venues where id = p.drop_id;
