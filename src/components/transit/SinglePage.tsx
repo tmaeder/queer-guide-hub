@@ -244,8 +244,9 @@ export function SinglePage({
             <div
               className={cn('knowledge-topic-hero', headerMedia && 'knowledge-topic-hero-media')}
             >
-              {renderCover ? renderCover(masthead) : opening}
+              {/* Content notes must precede a large cover, not follow its media or actions. */}
               {renderCover && tags && <div className="knowledge-bento-notes">{tags}</div>}
+              {renderCover ? renderCover(masthead) : opening}
               {headerMedia && <div className="knowledge-topic-photo">{headerMedia}</div>}
             </div>
             <div className="knowledge-topic-columns">

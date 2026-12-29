@@ -355,7 +355,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
   function deliverDocument(response: Response) {
     const device = pageLoadDevice(request, cleanPath, response);
-    if (device) context.waitUntil(recordPageLoad(env, device));
+    if (device) context.waitUntil(recordPageLoad(env, device, request.cf?.country));
     return response;
   }
 
