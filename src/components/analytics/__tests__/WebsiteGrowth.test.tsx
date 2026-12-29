@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { UmamiAnalyticsDashboard } from '../UmamiAnalyticsDashboard';
@@ -14,6 +14,7 @@ vi.mock('@/hooks/useSearchIntelligence', () => ({
     data: { total: 0, distinct_q: 0, ctr_pct: 0, zero_pct: 0 },
   }),
 }));
+vi.mock('@/lib/webglSupport', () => ({ isWebglSupported: () => false }));
 vi.mock('maplibre-gl', () => ({ setWorkerUrl: vi.fn() }));
 vi.mock('../TravelMeetFunnel', () => ({ TravelMeetFunnel: () => null }));
 vi.mock('recharts', () => ({
@@ -106,4 +107,29 @@ it('keeps raw counts separate from same-account conversion and missing search de
   expect(invoke).toHaveBeenCalledWith('umami-dashboard', {
     body: expect.objectContaining({ dateRange: '30d', deviceFilter: 'all' }),
   });
+});
+
+it('lists countries beyond the top five and keeps unlocated sessions visible', async () => {
+  const topCountries = [
+    'Switzerland',
+    'Germany',
+    'France',
+    'Italy',
+    'Spain',
+    'Japan',
+    'Unknown',
+  ].map((country, i) => ({
+    country,
+    count: 7 - i,
+    percentage: i === 6 ? 0 : 5,
+    latitude: i === 6 ? null : 40,
+    longitude: i === 6 ? null : 10,
+  }));
+  invoke.mockResolvedValue({ data: { ...report, topCountries } });
+  show(<UmamiAnalyticsDashboard />);
+  const tab = await screen.findByRole('tab', { name: 'Geography' });
+  fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
+  expect(await screen.findByText('Japan')).toBeTruthy();
+  expect(screen.getByText('Unknown')).toBeTruthy();
+  expect(screen.getByText('<1% of sessions')).toBeTruthy();
 });
