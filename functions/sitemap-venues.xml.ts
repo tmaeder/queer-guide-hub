@@ -8,6 +8,7 @@ import {
   type Env,
   type SitemapEntry,
 } from './_lib/sitemap';
+import { publicVenueDiscoveryFilter } from './_lib/venueDiscovery';
 
 export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request }) => {
   const part = partFilter(request);
@@ -25,7 +26,7 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
     // duplicate_of_id — merged venues are redirect stubs, not pages. Before
     // pagination landed the 1000-row truncation hid them; unpaginated this
     // filter is worth 10,538 duplicate URLs (measured 2026-08-02).
-    'slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null' + part,
+    publicVenueDiscoveryFilter() + part,
   );
   const entries: SitemapEntry[] = rows
     .filter((r) => typeof r.slug === 'string' && (r.slug as string).length > 0)
@@ -36,4 +37,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
       priority: 0.6,
     }));
   return xmlResponse(urlsetXml(entries), 3600);
-});
+}, 'public-venue-discovery-v1');

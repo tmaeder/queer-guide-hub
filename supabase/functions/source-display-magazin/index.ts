@@ -4,6 +4,7 @@ import type { SourceAdapter, RawItem, NormalizedItem, AdapterConfig } from '../_
 import { writeToStaging } from '../_shared/source-adapter.ts'
 import { withErrorReporting } from '../_shared/report-api-error.ts'
 import { displayFeedItems, fetchDisplayFeed } from './feed.ts'
+import { verifyCameoSessions } from './cameo-programme.ts'
 import { placeKey, swissEvidence, venueKeys, type KnownSwiss } from './place.ts'
 
 // ============================================================
@@ -182,10 +183,10 @@ export const eventAdapter: SourceAdapter = {
 
   async fetch(config: AdapterConfig): Promise<RawItem[]> {
     const payload = await fetchDisplayFeed(AbortSignal.timeout(15000))
-    return displayFeedItems(payload, {
+    return await verifyCameoSessions(displayFeedItems(payload, {
       now: Date.now(), daysBack: Math.min(30, Math.max(0, Number(config.filters?.daysBack ?? 7) || 0)),
       limit: Math.min(500, Math.max(1, Number(config.batchSize) || 300)),
-    })
+    }))
   },
 
   getSourceId: (raw) => String(raw.sourceId),
@@ -246,6 +247,7 @@ export const eventAdapter: SourceAdapter = {
         ...(e.publisher_parent_website ? { publisher_parent_website: e.publisher_parent_website } : {}),
         ...(invalidEnd ? { source_date_issue: { code: 'publisher_end_before_start', published_end: e.end_date } } : {}),
         source_session: e.source_session,
+        ...(e.cameo_programme ? { cameo_programme: e.cameo_programme } : {}),
         ...(evidence ? { country_evidence: evidence } : {}),
         all_day: e.all_day,
         cost: e.cost === '' ? null : e.cost ?? null,

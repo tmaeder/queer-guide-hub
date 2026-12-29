@@ -184,6 +184,26 @@ describe('inline decisions', () => {
     expect(screen.getByRole('button', { name: 'Confirm event is current' })).toBeDisabled();
     expect(decide).not.toHaveBeenCalled();
   });
+  it('blocks protected tag approval and requires explicit confirmation for individual dismissal', () => {
+    mocks.context.mockReturnValue({
+      data: { record: { name: 'Fixture venue', updated_at: '2026-12-28T12:00:00Z' } },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+    });
+    const decide = renderTask('tags', {
+      risk_flags: { protected_venue_tag: true, requires_confirm: true, confirm_rejection: true },
+      meta: { tag_id: 'fixture' },
+    });
+    const approve = screen.getByRole('button', { name: 'Approval on hold' });
+    expect(approve).toBeDisabled();
+    fireEvent.click(approve);
+    expect(decide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss unsupported suggestion' }));
+    expect(decide).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'reject', confirm: true }),
+    );
+  });
   it('withholds merge approval until both live tag records are loaded', () => {
     mocks.context.mockReturnValue({
       data: { record: { name: 'Canonical tag' } },

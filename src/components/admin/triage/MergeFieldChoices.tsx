@@ -22,6 +22,8 @@ interface Props {
   notice?: string;
   /** Readable names for linked records: id → label. */
   references?: Record<string, string>;
+  /** Optional source-specific display only. Raw values and choices remain unchanged. */
+  formatValue?: (value: unknown, field: string, record?: MergeRecord) => string | undefined;
 }
 
 const PRIORITY = [
@@ -54,16 +56,18 @@ export function MergeFieldChoices({
   lockedFields = [],
   notice,
   references,
+  formatValue,
 }: Props) {
   const text = (record: MergeRecord, field: string) => JSON.stringify(record.values[field]);
   const labelOf = (field: string) =>
     field === 'venue_id' ? 'linked venue' : field.replace(/_/g, ' ');
-  const show = (value: unknown, field: string) =>
-    field === 'venue_id' && typeof value === 'string' ? (
+  const show = (value: unknown, field: string, record?: MergeRecord) =>
+    formatValue?.(value, field, record) ??
+    (field === 'venue_id' && typeof value === 'string' ? (
       <span>{references?.[value] ?? value}</span>
     ) : (
       <StructuredValue value={value} field={field} />
-    );
+    ));
   const fields = Object.keys(records[0].values)
     .filter((field) => records.some((record) => !empty(record.values[field])))
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -141,7 +145,7 @@ export function MergeFieldChoices({
                         {record.label}
                         {record.id === suggestion && ' · Suggested'}
                       </span>
-                      {show(record.values[field], field)}
+                      {show(record.values[field], field, record)}
                     </span>
                   </label>
                 ))}
@@ -182,7 +186,19 @@ export function MergeFieldChoices({
               <div key={field} className="py-2">
                 <dt className="text-xs capitalize text-muted-foreground">{labelOf(field)}</dt>
                 <dd className="mt-1 min-w-0 break-words">
-                  {show(records[0].values[field], field)}
+                  {formatValue &&
+                  new Set(records.map((record) => formatValue(record.values[field], field, record)))
+                    .size > 1 ? (
+                    <ul className="space-y-1">
+                      {records.map((record) => (
+                        <li key={record.id}>
+                          {record.label}: {show(record.values[field], field, record)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    show(records[0].values[field], field, records[0])
+                  )}
                 </dd>
               </div>
             ))}

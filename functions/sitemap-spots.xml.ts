@@ -16,6 +16,7 @@ import {
   type Env,
   type SitemapEntry,
 } from './_lib/sitemap';
+import { publicVenueDiscoveryFilter } from './_lib/venueDiscovery';
 import { spotsCanonical } from './_lib/spots';
 
 const ORG_MIN_TEXT = 150;
@@ -34,12 +35,7 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
   if (part === null) return new Response('Not found', { status: 404 });
 
   const [venues, orgs] = await Promise.all([
-    fetchRows(
-      env,
-      'venues',
-      'slug,updated_at',
-      'slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null' + part,
-    ),
+    fetchRows(env, 'venues', 'slug,updated_at', publicVenueDiscoveryFilter() + part),
     fetchRows(
       env,
       'organizations',
@@ -62,4 +58,4 @@ export const onRequest: PagesFunction<Env> = withEdgeCache(async ({ env, request
       priority: 0.6,
     }));
   return xmlResponse(urlsetXml(entries), 3600);
-});
+}, 'public-venue-discovery-v1');
