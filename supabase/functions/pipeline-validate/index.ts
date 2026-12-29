@@ -1,3 +1,4 @@
+import { gaycitiesStagingBounds, gaycitiesDateReversed, gaycitiesCalendarRuleValue } from './gaycities-time-validation.ts'
 import { cameoIdentityHeld, cameoScope } from '../_shared/display-cameo-identity.ts'
 import { bearadiseProgrammeHeld } from '../_shared/bearadise-programme-scope.ts'
 import { parseIngestionCohort } from '../_shared/ingestion-cohort.ts'
@@ -49,7 +50,7 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
 
     let query = supabase
       .from('ingestion_staging')
-      .select('id, normalized_data, entity_type, target_table, source_name')
+      .select('id, normalized_data, entity_type, target_table, source_name, source_entity_id')
       .eq('ai_validation_status', 'pending')
       // A dispositioned row is FINISHED — committed, rejected, or errored — and
       // re-validating it changes nothing. Without this filter the work list is
@@ -264,6 +265,9 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
         warnings.push(...contractWarnings)
         const startStr = String(n.start_date || dates.start || '').trim()
         const endStr   = String(n.end_date || dates.end || '').trim()
+        const gaycities = gaycitiesStagingBounds(item.source_name, item.source_entity_id, n)
+        if (gaycities === 'invalid') warnings.push('W_GAYCITIES_TIME_CONTRACT_REVIEW')
+        const typedBounds = gaycities && gaycities !== 'invalid' ? gaycities : null
 
         if (title.length < 3) errors.push('E_TITLE_TOO_SHORT')
         if (title.length > 300) warnings.push('W_TITLE_TRUNCATED')
@@ -274,7 +278,10 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
 
         if (startStr && !Number.isFinite(startTs)) errors.push('E_INVALID_START_DATE')
         if (endStr   && !Number.isFinite(endTs))   errors.push('E_INVALID_END_DATE')
-        if (Number.isFinite(startTs) && Number.isFinite(endTs) && endTs < startTs) {
+        const reversed = typedBounds?.end
+          ? gaycitiesDateReversed(typedBounds.start, typedBounds.end)
+          : Number.isFinite(startTs) && Number.isFinite(endTs) && endTs < startTs
+        if (reversed) {
           errors.push('E_END_BEFORE_START')
         }
         // Past > 1yr → warn (likely already-finished archive data)
@@ -296,7 +303,11 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
         // See ./pride-rules.ts for the measurement behind that — the checks were
         // firing on 578 rows whose start is a bare date, where they reported the
         // source's date format rather than the event's schedule.
-        warnings.push(...prideScheduleWarnings({ eventType: String(n.event_type ?? ''), startStr, endStr }))
+        warnings.push(...prideScheduleWarnings({
+          eventType: String(n.event_type ?? ''),
+          startStr: typedBounds ? gaycitiesCalendarRuleValue(typedBounds.start) : startStr,
+          endStr: typedBounds ? gaycitiesCalendarRuleValue(typedBounds.end) : endStr,
+        }))
 
         // Location: need either venue_id, city, or geo
         const hasVenue = !!n.venue_id
@@ -406,6 +417,11 @@ Deno.serve(withErrorReporting('pipeline-validate', async (req) => {
       } else {
         status = 'approved'
         confidence = warnings.length === 0 ? 1.0 : Math.max(0.7, 1 - warnings.length * 0.05)
+      }
+
+      if (status !== 'rejected' && warnings.includes('W_GAYCITIES_TIME_CONTRACT_REVIEW')) {
+        status = 'needs_review'
+        confidence = 0.5
       }
 
       // Prose extraction preserves literal source evidence, but date/subject
