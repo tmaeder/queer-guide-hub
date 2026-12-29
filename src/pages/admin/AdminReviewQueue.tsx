@@ -439,13 +439,15 @@ function StandardReviewQueue() {
       const next = nextAfter(decision.item);
       mutation.mutate(decision, {
         onSuccess: (batchId) => {
-          // Do not re-enable an already saved detail during the next render.
-          activeDecisionKey.current = null;
           if (
             (decision.item.meta?.review_case as { family?: string } | undefined)?.family !==
             'artwork'
-          )
+          ) {
+            // Do not re-enable an already saved detail during the next render.
+            // Artwork cases may intentionally retain unselected pending members.
+            activeDecisionKey.current = null;
             leftCases.current.add(reviewKey(decision.item));
+          }
           toast.success(`Decision saved: ${decision.item.title}`);
           setLastActed(!batchId && decision.item.can_reopen ? decision.item : null);
           setLastOutcome(batchId ?? null);
