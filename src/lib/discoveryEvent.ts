@@ -1,7 +1,9 @@
 import type { Database } from '@/integrations/supabase/types';
 
 type Event = Database['public']['Tables']['events']['Row'];
-type DiscoveryEvent = Pick<Event, 'start_date' | 'liveness_status' | 'age_restriction'>;
+type DiscoveryEvent = Pick<Event, 'start_date' | 'liveness_status' | 'age_restriction'> & {
+  status?: Event['status'];
+};
 
 export const DISCOVERY_EVENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const UNAVAILABLE_EVENTS = new Set(['dead', 'cancelled', 'dead_link']);
@@ -14,6 +16,7 @@ export function selectDiscoveryEvent<T extends DiscoveryEvent>(events: readonly 
   for (const event of events) {
     const start = Date.parse(event.start_date);
     if (
+      (!event.status || event.status === 'active') &&
       start >= now &&
       start < earliest &&
       !UNAVAILABLE_EVENTS.has(event.liveness_status) &&
