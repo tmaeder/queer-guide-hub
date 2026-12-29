@@ -28,6 +28,8 @@ interface UmamiStats {
   windowStart: string;
   windowEnd: string;
   measuredSessions: number;
+  serverPageLoads?: number;
+  serverStartedAt?: string | null;
   totalPageViews: number;
   totalSessions: number;
   uniqueVisitors: number;

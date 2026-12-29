@@ -65,6 +65,7 @@ import { bootGuardTag } from './_lib/boot-guard';
 import { placeTagEdgeLocation } from './_lib/placeTagRedirect';
 import { legacyPathEdgeLocation } from './_lib/legacyPathRedirect';
 import { applySecurityHeaders, generateCspNonce } from './_lib/securityHeaders';
+import { pageLoadDevice, recordPageLoad } from './_lib/serverPageLoads';
 import type { Env } from './_lib/sitemap';
 import {
   preferredContent,
@@ -352,6 +353,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     const response = markdownResponse(document?.markdown ?? pageMarkdown(publicPage!));
     return request.method === 'HEAD' ? new Response(null, response) : response;
   }
+  function deliverDocument(response: Response) {
+    const device = pageLoadDevice(request, cleanPath, response);
+    if (device) context.waitUntil(recordPageLoad(env, device));
+    return response;
+  }
+
   if (document) {
     const escape = (text: string) =>
       text
@@ -385,7 +392,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       },
     );
     applySecurityHeaders(response, cspNonce);
-    return response;
+    return deliverDocument(response);
   }
 
   // `_redirects` stops applying rules after this project's 100th entry. The
@@ -443,7 +450,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       .on('script, style', new ScriptNonceInjector(cspNonce))
       .transform(landing);
     applySecurityHeaders(secured, cspNonce);
-    return secured;
+    return deliverDocument(secured);
   }
 
   // A /pride/:year/:city (or /region/:slug) URL this module declined — an
@@ -879,7 +886,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (basePath.startsWith('/share/redirect-report/') || basePath === '/share/media-folder') {
     setRedirectReportHeaders(rewritten.headers, indexable);
   }
-  return publicDocumentDelivery(request, basePath, rewritten);
+  return deliverDocument(publicDocumentDelivery(request, basePath, rewritten));
 };
 
 type NotFoundKind = {

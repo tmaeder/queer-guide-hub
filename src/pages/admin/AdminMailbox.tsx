@@ -2,13 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyRetry } from '@/utils/lazyRetry';
 import ContactCenter from '@/components/admin/contact-center/ContactCenter';
-import RelationshipWorkspace, {
-  CrmDirectory,
-} from '@/components/admin/contact-center/RelationshipWorkspace';
+import RelationshipWorkspace from '@/components/admin/contact-center/RelationshipWorkspace';
 import { TrackLoader } from '@/components/transit/TrackLoader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Building2,
   Handshake,
   Inbox,
   KeyRound,
@@ -17,7 +14,6 @@ import {
   Plus,
   Send,
   Trash2,
-  UsersRound,
 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -77,21 +73,9 @@ const crmNavigation = [
     items: [
       {
         id: 'relationships',
-        label: 'Relationships',
+        label: 'Contacts & follow-ups',
         icon: Handshake,
         to: '/admin/postfach?view=crm',
-      },
-      {
-        id: 'members',
-        label: 'Members',
-        icon: UsersRound,
-        to: '/admin/postfach?view=crm&section=members',
-      },
-      {
-        id: 'businesses',
-        label: 'Businesses',
-        icon: Building2,
-        to: '/admin/postfach?view=crm&section=businesses',
       },
     ],
   },
@@ -127,7 +111,12 @@ const crmNavigation = [
 ] as const;
 
 function CrmNavigation({ section }: { section: string }) {
-  const active = section === 'staff' ? 'tickets' : section;
+  const active =
+    section === 'staff'
+      ? 'tickets'
+      : ['members', 'businesses'].includes(section)
+        ? 'relationships'
+        : section;
   const navigate = useNavigate();
   const [records, support, growth] = crmNavigation;
   const primary = [support.items[0], ...records.items];
@@ -145,7 +134,6 @@ function CrmNavigation({ section }: { section: string }) {
           aria-current={active === id ? 'page' : undefined}
           className={cn(
             'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 text-13 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-            (id === 'members' || id === 'businesses') && 'hidden md:inline-flex',
             active === id
               ? 'border-foreground'
               : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -157,19 +145,15 @@ function CrmNavigation({ section }: { section: string }) {
       ))}
       <select
         aria-label="More CRM sections"
-        value={other?.to ?? primary.slice(2).find((item) => item.id === active)?.to ?? ''}
+        value={other?.to ?? ''}
         className="ml-auto h-10 min-w-0 max-w-44 bg-background text-13 font-medium"
         onChange={(event) => navigate(event.target.value)}
       >
         <option value="" disabled>
           More
         </option>
-        {[...primary.slice(2), ...secondary].map((item) => (
-          <option
-            key={item.id}
-            value={item.to}
-            className={item.id === 'members' || item.id === 'businesses' ? 'md:hidden' : undefined}
-          >
+        {secondary.map((item) => (
+          <option key={item.id} value={item.to}>
             {item.label}
           </option>
         ))}
@@ -273,34 +257,37 @@ export default function AdminMailbox() {
       <CrmNavigation section={section} />
       {section === 'staff' ? (
         <StaffMailbox internalOnly />
-      ) : section === 'members' ? (
+      ) : section === 'members' &&
+        (params.has('member') || params.has('association') || params.has('accounts')) ? (
         <>
-          <nav aria-label="Membership" className="flex flex-wrap gap-2">
-            <Button
-              asChild
-              size="sm"
-              variant={params.get('association') === '1' ? 'ghost' : 'secondary'}
-            >
-              <Link
-                to="/admin/postfach?view=crm&section=members"
-                aria-current={params.get('association') === '1' ? undefined : 'page'}
+          {(params.has('association') || params.has('accounts')) && (
+            <nav aria-label="Membership" className="flex flex-wrap gap-2">
+              <Button
+                asChild
+                size="sm"
+                variant={params.get('association') === '1' ? 'ghost' : 'secondary'}
               >
-                Guide accounts
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="sm"
-              variant={params.get('association') === '1' ? 'secondary' : 'ghost'}
-            >
-              <Link
-                to="/admin/postfach?view=crm&section=members&association=1"
-                aria-current={params.get('association') === '1' ? 'page' : undefined}
+                <Link
+                  to="/admin/postfach?view=crm&section=members"
+                  aria-current={params.get('association') === '1' ? undefined : 'page'}
+                >
+                  Guide accounts
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="sm"
+                variant={params.get('association') === '1' ? 'secondary' : 'ghost'}
               >
-                Verein register
-              </Link>
-            </Button>
-          </nav>
+                <Link
+                  to="/admin/postfach?view=crm&section=members&association=1"
+                  aria-current={params.get('association') === '1' ? 'page' : undefined}
+                >
+                  Verein register
+                </Link>
+              </Button>
+            </nav>
+          )}
           {params.get('association') === '1' ? (
             <CrmAssociation />
           ) : params.has('accounts') ? (
@@ -317,12 +304,10 @@ export default function AdminMailbox() {
                   }}
                 />
               )}
-              <CrmDirectory key="members" kind="members" />
+              <RelationshipWorkspace />
             </>
           )}
         </>
-      ) : section === 'businesses' ? (
-        <CrmDirectory kind="businesses" />
       ) : section === 'claims' ? (
         <CrmClaims key={params.get('id') ?? 'all'} review crm />
       ) : section === 'marketing' ? (
