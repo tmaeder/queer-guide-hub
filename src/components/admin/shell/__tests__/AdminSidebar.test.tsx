@@ -215,6 +215,34 @@ describe('AdminSidebar', () => {
       '/admin/trash',
       '/admin/x?queue=feedback',
     ]);
+    const itemGroup = screen.getByRole('link', { name: 'Item' }).parentElement?.parentElement;
+    const trashGroup = screen.getByRole('link', { name: 'Trash' }).parentElement?.parentElement;
+    const feedbackGroup = screen.getByRole('link', { name: 'Feedback' }).parentElement?.parentElement;
+    expect(trashGroup).toBeTruthy();
+    expect(trashGroup).toBe(feedbackGroup);
+    expect(trashGroup).not.toBe(itemGroup);
+    expect(trashGroup?.querySelectorAll(':scope > .border-t')).toHaveLength(1);
+  });
+
+  it('does not merge separate ungrouped runs across a repeated named group', () => {
+    const items = adminNavSections[0].items;
+    items.push(
+      { id: 'repeat', label: 'Repeat', route: '/admin/repeat', icon: Box, group: 'Content' },
+      { id: 'next', label: 'Next', route: '/admin/next', icon: Box },
+      { id: 'last', label: 'Last', route: '/admin/last', icon: Box },
+    );
+    try {
+      at('/admin/x/deep');
+      const groupOf = (name: string) =>
+        screen.getByRole('link', { name }).parentElement?.parentElement;
+      expect(groupOf('Deep')).toBe(groupOf('Repeat'));
+      expect(groupOf('Trash')).toBe(groupOf('Feedback'));
+      expect(groupOf('Next')).toBe(groupOf('Last'));
+      expect(groupOf('Next')).not.toBe(groupOf('Trash'));
+      expect(groupOf('Next')?.querySelectorAll(':scope > .border-t')).toHaveLength(1);
+    } finally {
+      items.splice(-3);
+    }
   });
 
   it('updates the current destination when only the workspace query changes', () => {
