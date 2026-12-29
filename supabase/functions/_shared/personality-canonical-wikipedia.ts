@@ -209,7 +209,7 @@ export async function discoverCanonicalWikipedia(
     const sitelink = obj(obj(entity.sitelinks).enwiki)
     const title = sitelink.title
     if (sitelink.site !== 'enwiki' || typeof title !== 'string' ||
-        !title.trim() || title.length > 512 || /[\u0000-\u001f\u007f]/.test(title)) return null
+        !title.trim() || title.length > 512 || /[\u0000-\u001f\u007f]/.test(title)) return null // eslint-disable-line no-control-regex -- rejects titles carrying control characters
 
     const pageUrl = new URL('https://en.wikipedia.org/w/api.php')
     pageUrl.search = new URLSearchParams({
