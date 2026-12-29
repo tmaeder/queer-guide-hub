@@ -95,6 +95,7 @@ jobs:
             run_exact_news_source_duplicates.py \
             run_review_source_repairs.py \
             run_review_city_context.py \
+            run_city_translation_profile_parity.py \
             run_event_calendar_recovery.py \
             run_publisher_venue_websites.py \
             run_city_identity_recovery.py \

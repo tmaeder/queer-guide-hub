@@ -1,4 +1,5 @@
 import type { VenueBundleCandidate, VenueBundleMember } from '@/hooks/useVenueBundles';
+import { eventBoundIsDateOnly } from '@/lib/eventDatePrecision';
 
 export function candidateEvidence(candidate: VenueBundleCandidate): string[] {
   return [
@@ -37,10 +38,32 @@ export function groupBySeries(members: VenueBundleMember[]): MemberSeries[] {
   return [...groups.values()].sort((a, b) => b.members.length - a.members.length);
 }
 
-export function memberDate(member: Pick<VenueBundleMember, 'start_date' | 'timezone'>): string {
+/** Unconfirmed records stay visible, but are researched outside the batch matcher. */
+export function memberCanLink(member: Pick<VenueBundleMember, 'event_status'>): boolean {
+  return member.event_status === 'active';
+}
+
+export function memberDate(
+  member: Pick<
+    VenueBundleMember,
+    'start_date' | 'end_date' | 'timezone' | 'start_date_precision' | 'end_date_precision'
+  >,
+): string {
   if (!member.start_date) return 'Date missing';
-  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
   const date = new Date(member.start_date);
+  const bounds = {
+    ...member,
+    field_provenance: {
+      start_date: { precision: member.start_date_precision },
+      end_date: { precision: member.end_date_precision },
+    },
+  };
+  // The displayed network payload carries the end bound and precision alongside the
+  // start. For legacy callers without that contract, retain the timed display.
+  if ('end_date' in member && eventBoundIsDateOnly(bounds, 'start_date')) {
+    return date.toLocaleDateString([], { dateStyle: 'medium', timeZone: 'UTC' });
+  }
+  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
   try {
     return date.toLocaleString([], { ...options, timeZone: member.timezone ?? 'UTC' });
   } catch {

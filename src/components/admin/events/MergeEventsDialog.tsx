@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { untypedRpc } from '@/integrations/supabase/untyped';
-import { formatEventDateTime } from '@/lib/event-time';
+import { formatEventMergeBound, formatUnattributedMergeDate } from '@/lib/eventMergeDatePreview';
+import type { EventDateBounds } from '@/lib/eventDatePrecision';
 import { MergeFieldChoices } from '@/components/admin/triage/MergeFieldChoices';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,8 @@ interface PreviewRecord {
   title: string;
   slug: string | null;
   start_date: string | null;
+  end_date?: string | null;
+  field_provenance?: unknown;
   timezone: string | null;
   city: string | null;
   venue_name: string | null;
@@ -67,9 +70,18 @@ const MOVE_TEXT: Record<string, string> = {
   programme_children: 'programme items',
 };
 
+function bounds(record: PreviewRecord): EventDateBounds {
+  return {
+    start_date: record.start_date,
+    end_date:
+      record.end_date ??
+      (typeof record.values.end_date === 'string' ? record.values.end_date : null),
+    timezone: record.timezone,
+    field_provenance: record.field_provenance,
+  };
+}
 function when(record: PreviewRecord): string {
-  if (!record.start_date) return 'No date';
-  return formatEventDateTime(record.start_date, null, record.timezone);
+  return formatEventMergeBound(bounds(record), 'start_date');
 }
 
 interface Props {
@@ -347,6 +359,18 @@ export function MergeEventsDialog({ eventIds, onClose, onChanged }: Props) {
                   }))}
                   automatic={data.automatic}
                   references={data.references}
+                  formatValue={(value, field, record) => {
+                    if (field !== 'start_date' && field !== 'end_date') return undefined;
+                    const source = data.records.find((entry) => entry.id === record?.id);
+                    if (!source) return formatUnattributedMergeDate(value);
+                    return formatEventMergeBound(
+                      {
+                        ...bounds(source),
+                        [field]: typeof value === 'string' ? value : null,
+                      },
+                      field,
+                    );
+                  }}
                   choices={choices}
                   onChange={(next) => stamp && setEdits({ revision: stamp, choices: next })}
                   disabled={busy || preview.isFetching}

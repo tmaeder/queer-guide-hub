@@ -82,29 +82,35 @@ export function VenueAutocompleteField({
         }
         setLoading(true);
         try {
-          const filters: Array<{ col: string; val: unknown; op?: 'eq' | 'ilike' }> = [];
+          // Merged venue rows remain readable for redirects and audit, but must not
+          // compete with their canonical target or consume the 20-result limit.
+          const filters: Array<{ col: string; val: unknown; op?: 'eq' | 'ilike' | 'is' }> = [
+            { col: 'duplicate_of_id', val: null, op: 'is' },
+          ];
           if (currentCityId) filters.push({ col: 'city_id', val: currentCityId });
           if (q) filters.push({ col: 'name', val: `%${q}%`, op: 'ilike' });
           const rows = await listFromWhere<Record<string, unknown>>(
             'venues',
-            'id, name, address, city, country, city_id, country_id, postal_code, latitude, longitude',
+            'id, name, address, city, country, city_id, country_id, postal_code, latitude, longitude, duplicate_of_id',
             filters,
             { order: { col: 'name', ascending: true }, limit: 20 },
           );
           if (cancelled) return;
           setVenues(
-            rows.map((v) => ({
-              id: v.id as string,
-              name: v.name as string,
-              address: (v.address as string) ?? null,
-              city: (v.city as string) ?? null,
-              country: (v.country as string) ?? null,
-              city_id: (v.city_id as string) ?? null,
-              country_id: (v.country_id as string) ?? null,
-              postal_code: (v.postal_code as string) ?? null,
-              latitude: (v.latitude as number) ?? null,
-              longitude: (v.longitude as number) ?? null,
-            })),
+            rows
+              .filter((v) => v.duplicate_of_id == null)
+              .map((v) => ({
+                id: v.id as string,
+                name: v.name as string,
+                address: (v.address as string) ?? null,
+                city: (v.city as string) ?? null,
+                country: (v.country as string) ?? null,
+                city_id: (v.city_id as string) ?? null,
+                country_id: (v.country_id as string) ?? null,
+                postal_code: (v.postal_code as string) ?? null,
+                latitude: (v.latitude as number) ?? null,
+                longitude: (v.longitude as number) ?? null,
+              })),
           );
         } catch (err) {
           console.error('Error fetching venues:', err);

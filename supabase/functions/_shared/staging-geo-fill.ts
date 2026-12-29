@@ -127,6 +127,55 @@ export function mayForwardGeocode(loc: Loc): boolean {
   return Boolean(str(loc.address) || str(loc.country) || str(loc.country_code))
 }
 
+// City and district hits are useful locality evidence, not evidence of a
+// particular postal address. Reverse hits can also be a nearby unrelated
+// building. Only an exact source street + house number may authorize a newly
+// supplied premise postcode. Token matching rejects numbers embedded in
+// other numbers, ranges, or street-name substrings. Unknown abbreviations
+// deliberately fail closed rather than guessing an address.
+function premiseTokens(value: string): string[] {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .match(/[\p{L}\p{N}]+(?:[-/][\p{L}\p{N}]+)*/gu) ?? []
+}
+
+function sameTokens(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((token, index) => token === b[index])
+}
+
+function sourceHasPremiseCandidate(loc: Loc): boolean {
+  const street = str(loc.street)
+  const house = str(loc.house_number) ?? str(loc.housenumber)
+  if (street && house && /^\d/.test(house)) return true
+  const address = str(loc.address)
+  if (!address) return false
+  const tokens = premiseTokens(address)
+  return tokens.some(token => /^\d/.test(token)) && tokens.some(token => /\p{L}/u.test(token))
+}
+
+export function premisePostalCorroborates(loc: Loc, place: PhotonPlace): boolean {
+  const street = str(place.street)
+  const house = str(place.houseNumber)
+  if (!street || !house || !/^\d/.test(house)) return false
+  const streetTokens = premiseTokens(street)
+  const houseTokens = premiseTokens(house)
+  if (!streetTokens.length || !houseTokens.length || !streetTokens.some(t => /\p{L}/u.test(t))) return false
+  const sourceStreet = str(loc.street)
+  const sourceHouse = str(loc.house_number) ?? str(loc.housenumber)
+  if (sourceStreet && !sameTokens(premiseTokens(sourceStreet), streetTokens)) return false
+  if (sourceHouse && !sameTokens(premiseTokens(sourceHouse), houseTokens)) return false
+  if (sourceStreet && sourceHouse) return true
+  const address = str(loc.address)
+  if (!address) return false
+  // The postcode or a city elsewhere in the full address cannot stand in
+  // for a house number. Require exactly one address segment with the street
+  // and number in either common ordering, not a partial house suffix.
+  return address.split(/[,;\n]/).some(segment => {
+    const tokens = premiseTokens(segment)
+    return sameTokens(tokens, [...streetTokens, ...houseTokens]) ||
+      sameTokens(tokens, [...houseTokens, ...streetTokens])
+  })
+}
+
 export type GeoGap = 'coords' | 'country' | 'postal_code' | 'state'
 
 /**
@@ -137,7 +186,8 @@ export function fillableGaps(loc: Loc): GeoGap[] {
   const gaps: GeoGap[] = []
   if (num(loc.lat) === null || num(loc.lng) === null) gaps.push('coords')
   if (!str(loc.country) && !str(loc.country_code)) gaps.push('country')
-  if (!str(loc.postal_code)) gaps.push('postal_code')
+  // Do not repeatedly fetch city-only rows just to invent a postcode.
+  if (!str(loc.postal_code) && sourceHasPremiseCandidate(loc)) gaps.push('postal_code')
   if (!str(loc.state)) gaps.push('state')
   return gaps
 }
@@ -172,7 +222,9 @@ export function applyPlace(
     set('country', place.countrycode)
     set('country_code', place.countrycode)
   }
-  if (place.postcode && !str(loc.postal_code)) set('postal_code', place.postcode)
+  if (place.postcode && !str(loc.postal_code) && premisePostalCorroborates(loc, place)) {
+    set('postal_code', place.postcode)
+  }
   if (place.state && !str(loc.state)) set('state', place.state)
 
   return { next, filled }

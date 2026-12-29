@@ -1,8 +1,9 @@
 -- Contract tests for the column-level SELECT allowlists on public.profiles —
--- BOTH roles since 20510101100000: anon (19 columns) and authenticated.
+-- BOTH roles since 20510101100000: anon (18 columns) and authenticated.
 -- last_seen_at / last_active_at left BOTH allowlists in 99991796686541: when a member
 -- was last online is theirs to share through presence_visibility, not a column a
--- stranger reads off the row.
+-- stranger reads off the row. location left both in profiles_location_not_selectable: it
+-- follows privacy_settings.location_visibility and is read through member_locations().
 -- Run via: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f profiles_column_grants.sql
 -- (after 20260816120000_profiles_anon_column_grants.sql has been applied).
 --
@@ -26,13 +27,13 @@ do $$
 declare
   expected text[] := array[
     'id','user_id','username','display_name','avatar_url','website','user_mode',
-    'is_business','verified_identity','bio','location','created_at',
+    'is_business','verified_identity','bio','created_at',
     'status_emoji','status_text','status_expires_at','availability_tags',
     'dnd_until','travel_mode','presence_visibility'
   ];
   granted  text[];
   sensitive text[] := array[
-    'last_seen_at','last_active_at',
+    'last_seen_at','last_active_at','location',
     'email','phone','date_of_birth','emergency_contact_name','emergency_contact_phone',
     'gender_identity','sexual_orientation','kink_interests','kink_experience_level',
     'bdsm_role','sexual_health_status','income_range','immigration_status',
@@ -109,13 +110,13 @@ begin
   select count(*) into n from public.profiles;
 
   -- the members directory, exactly as src/hooks/useUserDirectoryQuery.ts issues it
-  perform user_id, display_name, avatar_url, bio, location, website, user_mode,
+  perform user_id, display_name, avatar_url, bio, website, user_mode,
           is_business, verified_identity, created_at
      from public.profiles order by created_at desc limit 60;
 
-  -- its anon-visible search box (bio/location are granted for this and nothing else)
+  -- its anon-visible search box (bio is granted for this and nothing else)
   perform 1 from public.profiles
-   where display_name ilike '%a%' or bio ilike '%a%' or location ilike '%a%';
+   where display_name ilike '%a%' or bio ilike '%a%';
 
   -- security_invoker views. profile_status_v is the sharp edge: its body reads
   -- presence_visibility in the WHERE and dnd_until in a CASE, neither of which the
@@ -138,6 +139,7 @@ declare
   probes text[] := array[
     'select * from public.profiles limit 1',
     'select email from public.profiles limit 1',
+    'select location from public.profiles limit 1',
     'select privacy_settings from public.profiles limit 1',
     'select gender_identity from public.profiles limit 1',
     'select sexual_orientation from public.profiles limit 1',
@@ -215,7 +217,7 @@ do $$
 declare
   expected text[] := array[
     'availability_tags','avatar_url','bio','created_at','display_name','dnd_until','id',
-    'is_business','location','presence_visibility',
+    'is_business','presence_visibility',
     'status_emoji','status_expires_at','status_text','travel_mode','user_id','user_mode',
     'username','verified_identity','website','age_range','education','gender_identity',
     'has_children','has_pets','occupation','pronouns','relationship_status',
@@ -224,7 +226,7 @@ declare
     'vibe_emoji','vibe_text','vibe_expires_at'
   ];
   granted text[];
-  sensitive text[] := array['last_seen_at','last_active_at',
+  sensitive text[] := array['last_seen_at','last_active_at','location',
     'email','phone','phone_encrypted','date_of_birth',
     'kink_interests','kink_experience_level','verified_email','verified_phone',
     'emergency_contact_phone','emergency_contact_phone_encrypted','interests'];
@@ -245,7 +247,7 @@ begin
   if leaked is not null then
     raise exception 'FAIL(9): sensitive column(s) selectable by authenticated: %', leaked;
   end if;
-  raise notice 'PASS 9: authenticated holds exactly the 41-column allowlist';
+  raise notice 'PASS 9: authenticated holds exactly its SELECT allowlist';
 end $$;
 
 -- 10: the authenticated WRITE allowlist (20540101100000) --------------------

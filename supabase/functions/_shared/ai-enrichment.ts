@@ -440,6 +440,7 @@ export interface EventMoatEnrichment {
   lgbtq_relevance_score?: number
   clean_title?: string                  // cleaned human-readable title from flyer-style raw title
   extracted_date?: string               // ISO YYYY-MM-DD start date as stated on the page
+  extracted_start_time?: string         // local HH:mm start time as explicitly stated on the page
   extracted_end_date?: string           // explicit final date, never inferred from a weekday
   field_evidence?: Record<string, string> // exact source quotes supporting extracted fields
   extracted_venue_name?: string         // venue name as stated on the page
@@ -449,7 +450,7 @@ export interface EventMoatEnrichment {
 
 const MOAT_KEYS = ['description', 'accessibility_attributes', 'accessibility_notes', 'target_groups',
   'age_restriction', 'dress_code', 'safety_notes', 'lineup', 'lgbtq_relevance_score',
-  'clean_title', 'extracted_date', 'extracted_end_date', 'field_evidence', 'extracted_venue_name', 'extracted_address', 'confidence']
+  'clean_title', 'extracted_date', 'extracted_start_time', 'extracted_end_date', 'field_evidence', 'extracted_venue_name', 'extracted_address', 'confidence']
 
 const MOAT_SYSTEM_PROMPT = `${BASE_CONTEXT}
 
@@ -466,6 +467,7 @@ Hard rules:
   If the page states the OPPOSITE, say so with one of: not-wheelchair-accessible, not-step-free,
   no-accessible-restroom. Never soften a stated lack of access into a positive flag, and never
   guess: unstated means omit. Anything outside this list is discarded downstream.
+  Audio description, captioning, sign-language interpretation and relaxed performances apply ONLY to an explicitly listed occurrence. Never infer them from a venue's general accessibility page, another performance, or destination context. For each slug you propose, cite its own exact PAGE TEXT in field_evidence using key accessibility_attributes.<slug>. For these occurrence-specific slugs, cite the exact title, full date and local show start time in that occurrence's own supporting quote; if a clearly labelled accessibility schedule lists performances, quote the exact matching row. The canonical occurrence below is a comparison target, NOT source evidence. Omit if not independently confirmed.
 - accessibility_notes: short free text if the page gives accessibility detail.
 - target_groups: who the event is for, if stated. Pick ONLY from this closed list:
   lgbtq, gay, lesbian, sapphic, bisexual, trans, non-binary, intersex, aspec, flinta, allies,
@@ -483,8 +485,9 @@ Hard rules:
 - lgbtq_relevance_score: 0.0-1.0 how clearly LGBTQ+ this event is.
 - clean_title: a cleaned, human-readable version of the given event title (titles often arrive as flyer text: emoji spam, ALL CAPS, embedded dates/prices/venue tags, decorative symbols). Keep the actual event name, normal casing, no dates/prices/venues/emoji. null if the given title is already clean.
 - extracted_date: the event START date exactly as stated on the page, ISO format YYYY-MM-DD. null unless clearly stated.
+- extracted_start_time: the event START time exactly as stated on the page, normalized to local HH:mm (24-hour). Omit if not explicitly stated for that date; never invent a time or treat doors-open as show start.
 - extracted_end_date: the explicit final/end date, ISO YYYY-MM-DD. Omit if no year is stated; never infer a year or recurrence interval.
-- field_evidence: an object mapping each extracted field name to a short EXACT quote copied from PAGE TEXT that supports it. Include description, accessibility_attributes, target_groups, age_restriction, extracted_venue_name, extracted_address, safety_notes, dress_code and lineup when populated. Do not supply a field without a supporting page quote. Destination context does not prove venue policies.
+- field_evidence: an object mapping each extracted field name to a short EXACT quote copied from PAGE TEXT that supports it. Include description, per-slug accessibility_attributes.<slug>, target_groups, age_restriction, extracted_venue_name, extracted_address, safety_notes, dress_code and lineup when populated. Do not supply a field without a supporting page quote. Destination context does not prove venue policies.
 - extracted_venue_name: the venue name exactly as stated on the page. null if not stated.
 - extracted_address: the street address exactly as stated on the page. null if not stated.
 - confidence: 0.0-1.0 how well the page text supported this extraction (low if the page was thin/irrelevant).
@@ -497,7 +500,7 @@ Respond ONLY with valid JSON. No markdown code blocks.`
  */
 export async function researchEnrichEventFromPage(
   supabase: SupabaseClient,
-  input: { title: string; city?: string; country?: string; venue_name?: string; existingDescription?: string; pageText: string; safetyContext?: string },
+  input: { title: string; city?: string; country?: string; venue_name?: string; existingDescription?: string; pageText: string; safetyContext?: string; occurrence?: { date: string; time: string; timezone: string }; accessibilityOccurrenceExcerpt?: string },
 ): Promise<EventMoatEnrichment | null> {
   if (!(await isOpenAIAvailable(supabase))) return null
   const page = (input.pageText || '').slice(0, 6000)
@@ -505,14 +508,16 @@ export async function researchEnrichEventFromPage(
 
   const userPrompt = `Event: ${ud(input.title)}
 City: ${ud(input.city || 'N/A')} | Country: ${ud(input.country || 'N/A')} | Venue: ${ud(input.venue_name || 'N/A')}
+${input.occurrence ? `Canonical occurrence (comparison only): ${ud(input.occurrence.date)} ${ud(input.occurrence.time)} ${ud(input.occurrence.timezone)}` : 'Canonical occurrence time not proven; omit occurrence-dependent accessibility.'}
 ${input.existingDescription ? `Existing description: ${ud(input.existingDescription.slice(0, 300))}` : ''}
 ${input.safetyContext ? `DESTINATION CONTEXT (for safety_notes only): ${ud(input.safetyContext)}` : ''}
 
 PAGE TEXT:
 ${ud(page)}
+${input.accessibilityOccurrenceExcerpt ? `ADDITIONAL EXACT PAGE EXCERPT (accessibility schedule): ${ud(input.accessibilityOccurrenceExcerpt.slice(0, 400))}` : ''}
 
 Respond with JSON using these keys (null where unknown):
-{"description":"...","accessibility_attributes":[...],"accessibility_notes":"...","target_groups":[...],"age_restriction":"...","dress_code":"...","safety_notes":"...","lineup":[...],"lgbtq_relevance_score":0.0,"clean_title":"...","extracted_date":"YYYY-MM-DD","extracted_end_date":"YYYY-MM-DD","field_evidence":{"description":"exact supporting page quote"},"extracted_venue_name":"...","extracted_address":"...","confidence":0.0}`
+{"description":"...","accessibility_attributes":[...],"accessibility_notes":"...","target_groups":[...],"age_restriction":"...","dress_code":"...","safety_notes":"...","lineup":[...],"lgbtq_relevance_score":0.0,"clean_title":"...","extracted_date":"YYYY-MM-DD","extracted_start_time":"HH:mm","extracted_end_date":"YYYY-MM-DD","field_evidence":{"description":"exact supporting page quote","accessibility_attributes.audio-description":"exact matching occurrence quote"},"extracted_venue_name":"...","extracted_address":"...","confidence":0.0}`
 
   try {
     const result = await chatCompletion(supabase, {
