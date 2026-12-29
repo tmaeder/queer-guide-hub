@@ -599,6 +599,7 @@ export function ReviewTaskDetail({
             <ReviewEvidencePanel
               item={item}
               flags={reviewFlags}
+              hideSourceStatus={sourceCheck}
               candidateOrganizationId={
                 workflow === 'org-link-review'
                   ? adoptionChoice === 'existing'

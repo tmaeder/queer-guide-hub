@@ -11,8 +11,6 @@ import {
   MessageSquare,
   Clock,
   Check,
-  UserRound,
-  Zap,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,7 +58,8 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
   const page = Math.max(0, Math.floor(Number(params.get('page')) || 0));
   const selectedId = params.get('ticket');
   const [showRules, setShowRules] = useState(false);
-  const [mobileDetail, setMobileDetail] = useState(!!selectedId);
+  const mobileDetail = !!selectedId;
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const { user, list, selectedTicket, rules, staff, update, refresh } = useContactCenter(
     {
       search: deferredSearch,
@@ -87,17 +86,28 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
       },
       { replace: key === 'search' },
     );
-    setMobileDetail(false);
   };
+  const noteKey = user?.id + '/' + selected?.id;
+  const index = tickets.findIndex((item) => item.id === selected?.id);
+  const nextTicket = index >= 0 ? tickets[index + 1] : undefined;
+  const selectTicket = (id?: string) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('ticket', id);
+    else next.delete('ticket');
+    setParams(next);
+  };
+  const filtered =
+    !!search || queue !== 'all' || source !== 'all' || page > 0 || params.has('view');
   useEffect(() => {
     document.title = 'Contact center · Admin · Queer Guide';
   }, []);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-2">
       <AdminArchetypeHeader
         title="Contact center"
-        routeLine="WORKSPACE / CONTACT CENTER"
+        routeLine={null}
+        className="gap-2 py-0"
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={onStaff}>
@@ -124,108 +134,124 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           </>
         }
       />
-      <div
-        className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-element bg-muted px-4 py-2 text-13"
-        aria-label="Contact center overview"
-      >
-        <span className="flex items-center gap-2">
-          <Inbox className="size-4" />
-          <strong className="tabular-nums">{list.data?.counts.active ?? '—'}</strong> active
-        </span>
-        <span className="flex items-center gap-2">
-          <UserRound className="size-4" />
-          <strong className="tabular-nums">{list.data?.counts.unassigned ?? '—'}</strong> unassigned
-        </span>
-        <span className="flex items-center gap-2">
-          <Clock className="size-4" />
-          <strong className="tabular-nums">{list.data?.counts.overdue ?? '—'}</strong> overdue
-        </span>
-        <span className="ml-auto flex items-center gap-2 text-muted-foreground">
-          <Zap className="size-4" />
-          Automatic triage on arrival
-        </span>
-      </div>
-      <nav aria-label="Ticket views" className="flex gap-1 overflow-x-auto pb-2">
-        {ticketViews.map(([id, label]) => (
-          <Button
-            key={id}
-            variant={view === id ? 'default' : 'ghost'}
-            size="sm"
-            className="shrink-0"
-            aria-current={view === id ? 'page' : undefined}
-            onClick={() => setFilter('view', id)}
-          >
-            {label}
-            <span className="ml-2 tabular-nums opacity-70">{list.data?.counts[id] ?? '—'}</span>
-          </Button>
-        ))}
-      </nav>
-      <div
-        className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]"
-        aria-label="Ticket filters"
-      >
-        <div className="relative">
-          <Input
-            aria-label="Search tickets"
-            aria-describedby="ticket-search-help"
-            maxLength={200}
-            className="pr-16"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setSearch('');
-            }}
-            placeholder="Search tickets, contacts or #number…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {search && (
+      <div className={cn('space-y-2', mobileDetail && 'hidden lg:block')}>
+        <nav aria-label="Ticket views" className="flex flex-wrap items-center gap-1">
+          {ticketViews.slice(0, 4).map(([id, label]) => (
             <Button
-              variant="ghost"
+              key={id}
+              variant={view === id ? 'default' : 'ghost'}
               size="sm"
-              className="absolute right-1 top-1 h-8"
-              aria-label="Clear ticket search"
-              onClick={() => setSearch('')}
+              className="hidden shrink-0 sm:inline-flex"
+              aria-current={view === id ? 'page' : undefined}
+              onClick={() => setFilter('view', id)}
             >
-              Clear
+              {label}
+              <span className="ml-2 tabular-nums opacity-70">{list.data?.counts[id] ?? '—'}</span>
+            </Button>
+          ))}
+          <select
+            aria-label="Ticket view"
+            className="h-11 min-w-0 flex-1 rounded-element bg-muted px-2 text-13 font-medium sm:hidden"
+            value={view}
+            onChange={(event) => setFilter('view', event.target.value)}
+          >
+            {ticketViews.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label} ({list.data?.counts[id] ?? '—'})
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="More ticket views"
+            className="hidden h-9 min-w-0 max-w-full rounded-element bg-muted px-2 text-13 sm:block"
+            value={ticketViews.slice(4).some(([id]) => id === view) ? view : ''}
+            onChange={(event) => setFilter('view', event.target.value)}
+          >
+            <option value="" disabled>
+              More views
+            </option>
+            {ticketViews.slice(4).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label} ({list.data?.counts[id] ?? '—'})
+              </option>
+            ))}
+          </select>
+          {filtered && (
+            <Button variant="ghost" size="sm" onClick={() => setParams({})}>
+              Reset filters
             </Button>
           )}
+        </nav>
+        <div
+          className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)]"
+          aria-label="Ticket filters"
+        >
+          <div className="relative col-span-2 sm:col-span-1">
+            <Input
+              aria-label="Search tickets"
+              aria-describedby="ticket-search-help"
+              maxLength={200}
+              className="pr-16"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setSearch('');
+              }}
+              placeholder="Search tickets, contacts or #number…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="absolute right-1 top-1 h-8"
+                aria-label="Clear ticket search"
+                onClick={() => setSearch('')}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+          <select
+            aria-label="Queue"
+            className={selectClass}
+            value={queue}
+            onChange={(e) => setFilter('queue', e.target.value)}
+          >
+            <option value="all">All queues</option>
+            {rules.data?.map((rule) => (
+              <option key={rule.queue} value={rule.queue}>
+                {rule.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Channel"
+            className={selectClass}
+            value={source}
+            onChange={(e) => setFilter('source', e.target.value)}
+          >
+            <option value="all">All channels</option>
+            {Object.entries(sourceLabels).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
         </div>
-        <select
-          aria-label="Queue"
-          className={selectClass}
-          value={queue}
-          onChange={(e) => setFilter('queue', e.target.value)}
+        <p
+          id="ticket-search-help"
+          className={search.trim() ? 'text-xs text-muted-foreground' : 'sr-only'}
         >
-          <option value="all">All queues</option>
-          {rules.data?.map((rule) => (
-            <option key={rule.queue} value={rule.queue}>
-              {rule.label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Channel"
-          className={selectClass}
-          value={source}
-          onChange={(e) => setFilter('source', e.target.value)}
-        >
-          <option value="all">All channels</option>
-          {Object.entries(sourceLabels).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <p id="ticket-search-help" className="text-xs text-muted-foreground">
-        {search.trim()
-          ? `Searching ${view === 'all' ? 'all tickets, including resolved' : (ticketViews.find(([id]) => id === view)?.[1] ?? view)}. Best matches first. Includes messages, notes and replies.`
-          : 'Search by #ticket, name, email or words in any order. Search includes resolved tickets unless a view is selected.'}
-      </p>
-      {(search.trim() !== deferredSearch || (list.isFetching && !list.isPending)) && (
-        <p role="status" className="text-xs text-muted-foreground">
-          Updating results…
+          {search.trim()
+            ? `Searching ${view === 'all' ? 'all tickets, including resolved' : (ticketViews.find(([id]) => id === view)?.[1] ?? view)}. Best matches first. Includes messages, notes and replies.`
+            : 'Search by #ticket, name, email or words in any order. Search includes resolved tickets unless a view is selected.'}
         </p>
-      )}
+        {(search.trim() !== deferredSearch || (list.isFetching && !list.isPending)) && (
+          <p role="status" className="text-xs text-muted-foreground">
+            Updating results…
+          </p>
+        )}
+      </div>
       {list.isError ? (
         <div role="alert" className="rounded-element bg-muted p-6">
           <p>Could not load tickets. Your requests remain saved.</p>
@@ -249,24 +275,20 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
               <span>{search.trim() ? 'Best matches first' : 'Priority · oldest first'}</span>
             </div>
             {tickets.length ? (
-              <ul className="max-h-[60dvh] divide-y divide-border-hairline overflow-y-auto">
+              <ul
+                key={page}
+                className="max-h-[60dvh] divide-y divide-border-hairline overflow-y-auto"
+              >
                 {tickets.map((ticket) => (
                   <li key={ticket.id}>
                     <button
                       type="button"
                       className={cn(
-                        'w-full min-w-0 p-4 text-left transition-colors hover:bg-muted',
+                        'w-full min-w-0 border-l-2 border-transparent px-4 py-2 text-left transition-colors hover:bg-muted aria-pressed:border-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                         selected?.id === ticket.id && 'bg-muted',
                       )}
                       aria-pressed={selected?.id === ticket.id}
-                      onClick={() => {
-                        setParams((previous) => {
-                          const next = new URLSearchParams(previous);
-                          next.set('ticket', ticket.id);
-                          return next;
-                        });
-                        setMobileDetail(true);
-                      }}
+                      onClick={() => selectTicket(ticket.id)}
                     >
                       <span className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                         <span className="truncate">
@@ -275,10 +297,10 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                         <span
                           className={cn(
                             'shrink-0 font-medium',
-                            ticket.priority === 'urgent' && 'text-foreground',
+                            ticket.priority === 'urgent' && 'text-destructive',
                           )}
                         >
-                          {ticket.priority}
+                          {ticket.priority === 'normal' ? '' : ticket.priority}
                         </span>
                       </span>
                       <span className="block truncate text-13 font-semibold">{ticket.subject}</span>
@@ -293,7 +315,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                       <span className="mt-2 block truncate text-13 text-muted-foreground">
                         {ticket.body}
                       </span>
-                      <span className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <Badge variant="secondary">{statusLabels[ticket.status]}</Badge>
                         <span className="text-muted-foreground">{responseTarget(ticket)}</span>
                       </span>
@@ -312,7 +334,6 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                   variant="ghost"
                   className="mt-4"
                   onClick={() => {
-                    setSearch('');
                     setParams({ view: 'all' });
                   }}
                 >
@@ -320,7 +341,7 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                 </Button>
               </div>
             )}
-            {(list.data?.total ?? 0) > 50 && (
+            {((list.data?.total ?? 0) > 50 || page > 0) && (
               <div className="flex items-center justify-between p-4">
                 <Button
                   variant="ghost"
@@ -362,14 +383,42 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
           </section>
           {selected ? (
             <div className={cn('min-w-0', !mobileDetail && 'hidden lg:block')}>
-              <Button
-                variant="ghost"
-                className="mb-2 lg:hidden"
-                onClick={() => setMobileDetail(false)}
-              >
-                <ArrowLeft className="mr-2 size-4" />
-                Back to tickets
-              </Button>
+              <div className="mb-2 flex flex-wrap items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="lg:hidden"
+                  onClick={() => selectTicket()}
+                >
+                  <ArrowLeft className="mr-2 size-4" />
+                  Back to tickets
+                </Button>
+                {index >= 0 && (
+                  <>
+                    <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                      {page * 50 + index + 1} of {list.data?.total}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Previous ticket"
+                      disabled={!index}
+                      onClick={() => selectTicket(tickets[index - 1].id)}
+                    >
+                      <ArrowLeft className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Next ticket"
+                      disabled={!nextTicket}
+                      onClick={() => selectTicket(nextTicket?.id)}
+                    >
+                      <ArrowRight className="size-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
               <TicketDetail
                 key={selected.id}
                 ticket={selected}
@@ -377,7 +426,20 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                 staff={staff.data ?? []}
                 staffError={staff.isError}
                 userId={user?.id ?? ''}
+                noteBody={notes[noteKey] ?? ''}
+                setNoteBody={(body) => setNotes((previous) => ({ ...previous, [noteKey]: body }))}
                 saving={update.isPending}
+                resolveNext={
+                  nextTicket
+                    ? () =>
+                        update.mutate(
+                          { ticket: selected, patch: { status: 'resolved' } },
+                          {
+                            onSuccess: () => selectTicket(nextTicket.id),
+                          },
+                        )
+                    : undefined
+                }
                 update={(patch) => update.mutate({ ticket: selected, patch })}
                 refresh={refresh}
               />
@@ -388,6 +450,9 @@ export default function ContactCenter({ onStaff }: { onStaff: () => void }) {
                 <AdminTextSkeleton lines={5} />
               ) : (
                 <>
+                  <Button variant="ghost" onClick={() => selectTicket()}>
+                    Back to tickets
+                  </Button>
                   <p role="alert">Selected ticket could not be loaded.</p>
                   <Button variant="outline" className="mt-4" onClick={() => void refresh()}>
                     Try again
@@ -442,6 +507,9 @@ function TicketDetail({
   staffError,
   userId,
   saving,
+  noteBody,
+  setNoteBody,
+  resolveNext,
   update,
   refresh,
 }: {
@@ -451,11 +519,13 @@ function TicketDetail({
   staffError: boolean;
   userId: string;
   saving: boolean;
+  noteBody: string;
+  setNoteBody: (body: string) => void;
+  resolveNext?: () => void;
   update: (patch: Record<string, string | null>) => void;
   refresh: () => Promise<unknown>;
 }) {
   const { events, replies, note } = useContactConversation(ticket);
-  const [noteBody, setNoteBody] = useState('');
   const [replyOpen, setReplyOpen] = useState(false);
   const isSpam = ticket.status === 'spam';
   const [replyInitialText, setReplyInitialText] = useState('');
@@ -516,6 +586,16 @@ function TicketDetail({
                 <Mail className="mr-2 size-4" />
                 Reply to customer
               </Button>
+              {resolveNext && ticket.status !== 'resolved' && (
+                <Button
+                  className="ml-2 mt-4"
+                  variant="outline"
+                  disabled={saving || !!noteBody.trim() || note.isPending}
+                  onClick={resolveNext}
+                >
+                  Resolve & next
+                </Button>
+              )}
               {!ticket.can_reply && (
                 <p className="mt-2 text-13 text-muted-foreground">
                   No reply address supplied. Use internal notes to track follow-up.
@@ -632,7 +712,7 @@ function TicketDetail({
             Priority
             <select
               className={cn(selectClass, 'mt-1')}
-              value={ticket.priority}
+              value={ticket.priority === 'normal' ? '' : ticket.priority}
               disabled={saving}
               onChange={(e) => update({ priority: e.target.value })}
             >
@@ -698,10 +778,6 @@ function TicketDetail({
             <p className="mt-2">{responseTarget(ticket)}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Target: {dateLabel(ticket.response_due_at)}
-            </p>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Intake automation sets targets. Customer waiting time continues until a reply is
-              accepted for delivery.
             </p>
           </div>
         </div>
