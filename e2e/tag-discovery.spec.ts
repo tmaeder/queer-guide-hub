@@ -46,7 +46,7 @@ test.describe('tag discovery', () => {
     // Clicking resolves the tag page (the slug-resolver fix) — not a 404.
     await bearBar.click();
     await expect(page).toHaveURL(/\/tags\/bear-bar/);
-    await expect(page.getByRole('heading', { name: /^Bear[- ]Bar$/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /^Bear[- ]Bar$/i })).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText(/tag not found/i)).toHaveCount(0);
@@ -56,7 +56,7 @@ test.describe('tag discovery', () => {
     page,
   }) => {
     await page.goto('/tags/bear-bar');
-    await expect(page.getByRole('heading', { name: /^Bear[- ]Bar$/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: /^Bear[- ]Bar$/i })).toBeVisible({
       timeout: 15_000,
     });
 
@@ -67,12 +67,11 @@ test.describe('tag discovery', () => {
     await expect(page.getByRole('button', { name: /^Follow$/ })).toBeVisible();
   });
 
-  test('marketplace-tagged term shows a Shop section on the tag page', async ({ page }) => {
+  test('Everyday links to tagged marketplace items', async ({ page }) => {
     await page.goto('/tags/occ-everyday');
-    await expect(page.getByRole('heading', { name: /^Everyday$/i })).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.getByRole('heading', { name: 'Shop' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Everyday' })).toBeVisible();
+    const rail = page.getByRole('heading', { name: 'Related content' });
+    await expect(page.locator('section', { has: rail }).locator('a[href^="/marketplace/"]').first()).toBeVisible();
   });
 
   test('the cross-entity glossary rail renders on a venue detail', async ({ page }) => {
