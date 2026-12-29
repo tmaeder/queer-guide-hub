@@ -9,6 +9,9 @@
  * `topics` are hotline topic slugs from the `help` CMS page; a situation shows
  * the lines tagged with any of them. `external` services are international and
  * were checked by hand; add one only with a URL you have opened.
+ *
+ * The English here is only the fallback. The texts readers see are the
+ * `help.need*` keys in the locale files; `situations.test.ts` keeps them equal.
  */
 
 import {
@@ -46,7 +49,7 @@ export interface Situation {
   /** Glossary and site pages with the full explanation. */
   links: { label: string; to: string }[];
   /** International services, opened in a new tab. */
-  external: { name: string; href: string; note: string }[];
+  external: { id: string; name: string; href: string; note: string }[];
 }
 
 export const SITUATIONS: Situation[] = [
@@ -104,6 +107,7 @@ export const SITUATIONS: Situation[] = [
     ],
     external: [
       {
+        id: 'women-on-web',
         name: 'Women on Web',
         href: 'https://www.womenonweb.org/',
         note: 'Abortion information and telemedicine, many languages',
@@ -186,16 +190,19 @@ export const SITUATIONS: Situation[] = [
     ],
     external: [
       {
+        id: 'rainbow-railroad',
         name: 'Rainbow Railroad',
         href: 'https://www.rainbowrailroad.org/',
         note: 'Helps LGBTQI+ people escape state-sponsored violence',
       },
       {
+        id: 'oram',
         name: 'ORAM',
         href: 'https://oramrefugee.org/',
         note: 'Support for LGBTIQ refugees and asylum seekers',
       },
       {
+        id: 'unhcr',
         name: 'UNHCR Help',
         href: 'https://help.unhcr.org/',
         note: 'Country-by-country asylum information',

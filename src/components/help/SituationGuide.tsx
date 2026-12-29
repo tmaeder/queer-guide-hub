@@ -132,7 +132,9 @@ export function SituationGuide({
                     >
                       <span>
                         <span className="block text-15 font-bold">{e.name}</span>
-                        <span className="block text-13 opacity-80">{e.note}</span>
+                        <span className="block text-13 opacity-80">
+                          {t(`help.need_service.${e.id}`, e.note)}
+                        </span>
                       </span>
                       <ExternalLink size={16} aria-hidden className="mt-1 shrink-0" />
                     </a>
@@ -154,7 +156,7 @@ export function SituationGuide({
                       to={l.to}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-element bg-muted px-4 text-13 font-bold text-inherit no-underline hover:bg-foreground hover:text-background"
                     >
-                      {l.label}
+                      {t(`help.need_link.${l.to.replace('/tags/', '')}`, l.label)}
                       <ArrowRight size={14} aria-hidden className="rtl:rotate-180" />
                     </LocalizedLink>
                   </li>

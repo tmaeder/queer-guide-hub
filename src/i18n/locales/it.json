@@ -3326,7 +3326,127 @@
     "unkeep": "Non conservare più",
     "visit_site": "Apri il loro sito",
     "website": "Sito web",
-    "see_all_lines": "Vedi tutte le linee"
+    "see_all_lines": "Vedi tutte le linee",
+    "need": {
+      "crisis": {
+        "label": "Salute mentale e crisi",
+        "hint": "Parla subito con qualcuno"
+      },
+      "sti": {
+        "label": "IST ed esposizione all’HIV",
+        "hint": "PEP, test, cure",
+        "urgent": "Se è possibile che tu abbia avuto un’esposizione all’HIV, la PEP deve iniziare entro 72 ore. Prima è, meglio è. Vai adesso al pronto soccorso o in un centro di salute sessuale.",
+        "step_1": "Di’ «Ho bisogno della PEP» al pronto soccorso o al centro di salute sessuale. È una terapia di 28 giorni in compresse.",
+        "step_2": "Fai il test per l’HIV e le altre IST. Alcune infezioni risultano dai test solo settimane dopo, quindi potrebbero chiederti di tornare.",
+        "step_3": "La maggior parte delle IST si può curare e molti centri fanno i test gratis e in forma anonima.",
+        "step_4": "Finché non hai i risultati, usa il preservativo o evita i rapporti sessuali, e avvisa i partner recenti se un test risulta positivo."
+      },
+      "pregnancy": {
+        "label": "Gravidanza indesiderata",
+        "hint": "Contraccezione d’emergenza, opzioni",
+        "urgent": "Prima prendi la contraccezione d’emergenza, meglio funziona: compresse di levonorgestrel entro 3 giorni (72 ore), compresse di ulipristal entro 5 giorni, spirale al rame (IUD) entro 5 giorni.",
+        "step_1": "Le farmacie vendono la contraccezione d’emergenza, spesso senza ricetta. Un medico o un centro di salute sessuale può inserire una spirale al rame (IUD).",
+        "step_2": "Chiunque abbia un utero può restare incinta, compresi gli uomini trans e le persone non binarie, anche durante l’assunzione di testosterone.",
+        "step_3": "Se hai già una gravidanza in corso, un centro medico o un consultorio può parlare con te di ogni opzione, senza pressioni.",
+        "step_4": "Le leggi sull’aborto cambiano molto da paese a paese. Informati prima di viaggiare e usa servizi che ti dicono che cosa è legale dove ti trovi."
+      },
+      "sexual-assault": {
+        "label": "Stupro e violenza sessuale",
+        "hint": "Cure mediche, le tue scelte",
+        "urgent": "Se sei in pericolo, chiama il numero di emergenza qui sopra. Le cure mediche entro 72 ore possono prevenire l’HIV (PEP) e una gravidanza (contraccezione d’emergenza).",
+        "step_1": "Non è stata colpa tua, qualunque cosa sia successa prima o durante.",
+        "step_2": "Puoi ricevere cure mediche senza denunciare alla polizia. Denunciare è una tua decisione, adesso o più avanti.",
+        "step_3": "Se pensi che potresti denunciare, le prove si raccolgono più facilmente entro 72 ore. Se puoi, evita di lavarti o di cambiarti i vestiti e conserva quello che indossavi in un sacchetto di carta. Se lo hai già fatto, puoi comunque ricevere aiuto.",
+        "step_4": "Se pensi che ti abbiano dato una droga a tua insaputa, chiedi un esame delle urine il prima possibile.",
+        "step_5": "Un servizio specializzato in violenza sessuale può accompagnarti, al centro medico o alla polizia."
+      },
+      "violence": {
+        "label": "Violenza e crimini d’odio",
+        "hint": "Aggressioni, minacce, violenza in casa",
+        "urgent": "Se sei in pericolo in questo momento, chiama il numero di emergenza qui sopra.",
+        "step_1": "Prima di tutto vai in un posto sicuro e fai controllare eventuali ferite.",
+        "step_2": "Scrivi che cosa è successo finché lo ricordi: data, ora, luogo, che cosa è stato detto, chi ha visto.",
+        "step_3": "Conserva le prove: foto delle ferite e dei danni, screenshot dei messaggi, nomi dei testimoni.",
+        "step_4": "Puoi denunciare alla polizia oppure, in molti luoghi, rivolgerti a un’associazione LGBTQ+ che segnala il fatto per te in forma anonima.",
+        "step_5": "Se la violenza avviene in casa, un servizio contro la violenza domestica può aiutarti a pianificare come andartene in sicurezza."
+      },
+      "legal": {
+        "label": "Assistenza legale",
+        "hint": "Discriminazione, polizia, i tuoi diritti",
+        "step_1": "Controlla che cosa dice la legge dove ti trovi e dove stai andando.",
+        "step_2": "Conserva traccia di tutto quello che è successo: lettere, email, date e nomi.",
+        "step_3": "In molti paesi c’è consulenza legale gratuita tramite organizzazioni LGBTQ+, sportelli legali o uffici del difensore civico.",
+        "step_4": "Se ti arrestano, di solito puoi chiedere assistenza legale e non devi dare spiegazioni senza la presenza di un avvocato o un’avvocata."
+      },
+      "asylum": {
+        "label": "Asilo e lasciare un paese",
+        "hint": "Persecuzione, trasferimento, rifugio",
+        "step_1": "La persecuzione per il tuo orientamento sessuale o la tua identità di genere è un motivo di asilo riconosciuto secondo le linee guida dell’UNHCR.",
+        "step_2": "Chiedi asilo il prima possibile dopo l’arrivo. I ritardi possono pesare contro una domanda.",
+        "step_3": "Chiedi consulenza legale prima del colloquio per l’asilo e di’ la verità anche quando è difficile.",
+        "step_4": "Se non è sicuro tenere messaggi o foto sul telefono, conservane una copia altrove."
+      },
+      "trans-health": {
+        "label": "Salute trans",
+        "hint": "Ormoni, cure, trovare specialisti",
+        "step_1": "Se non riesci ad avere i tuoi ormoni, chiedi una ricetta temporanea a un medico o a una farmacia, invece di interrompere bruscamente.",
+        "step_2": "Gli ormoni da fonti non controllate comportano rischi reali. Se li usi, fai gli esami del sangue per controllare i livelli.",
+        "step_3": "I gruppi gestiti da persone trans hanno spesso elenchi di professionisti sanitari che trattano bene le persone trans.",
+        "step_4": "Puoi portare agli appuntamenti una persona di cui ti fidi."
+      },
+      "drugs": {
+        "label": "Droghe e chemsex",
+        "hint": "Overdose, riduzione del danno, supporto",
+        "urgent": "Se una persona non si sveglia, respira in modo strano o sta diventando blu: chiama il numero di emergenza, mettila su un fianco e resta con lei.",
+        "step_1": "Di’ al personale dell’ambulanza che cosa è stato preso. È lì per curare, e questa informazione salva vite.",
+        "step_2": "Non mescolare mai G (GHB/GBL) e alcol, e lascia passare almeno 2 ore tra una dose e l’altra.",
+        "step_3": "Se è possibile che ci siano di mezzo oppioidi, il naloxone inverte gli effetti di un’overdose. Usalo se ce l’hai.",
+        "step_4": "I servizi di drug checking analizzano quello che hai prima che tu lo prenda.",
+        "step_5": "Se senti di non avere più il controllo sul chemsex, i servizi di supporto per il chemsex lavorano senza giudicare."
+      }
+    },
+    "need_link": {
+      "pep": "PEP",
+      "prep": "PrEP",
+      "doxy-pep": "Doxy-PEP",
+      "sti-testing": "Test per le IST",
+      "u-equals-u": "U=U",
+      "emergency-contraception": "Contraccezione d’emergenza",
+      "morning-after-pill": "Pillola del giorno dopo",
+      "pregnancy": "Gravidanza",
+      "sexual-assault": "Violenza sessuale",
+      "spiking": "Droghe a tua insaputa (spiking)",
+      "consent": "Consenso",
+      "hate-crimes": "Crimini d’odio",
+      "intimate-partner-violence": "Violenza nella coppia",
+      "domestic-violence": "Violenza domestica",
+      "rights-by-country": "Diritti per paese",
+      "asylum": "Asilo",
+      "gender-affirming-care": "Cure di affermazione di genere",
+      "chemsex": "Chemsex",
+      "ghb": "GHB",
+      "overdose": "Overdose",
+      "naloxone": "Naloxone",
+      "drug-checking": "Drug checking (analisi delle sostanze)",
+      "harm-reduction": "Riduzione del danno"
+    },
+    "need_service": {
+      "women-on-web": "Informazioni sull’aborto e telemedicina, in molte lingue",
+      "rainbow-railroad": "Aiuta le persone LGBTQI+ a fuggire dalla violenza sostenuta dallo Stato",
+      "oram": "Supporto per persone LGBTIQ rifugiate e richiedenti asilo",
+      "unhcr": "Informazioni sull’asilo, paese per paese"
+    },
+    "safety_plan_download": "Scarica il piano (PDF)",
+    "safety_plan_link_original": "Originale Stanley-Brown",
+    "need_title": "Che cosa sta succedendo?",
+    "need_steps": "Cosa fare",
+    "need_services": "Servizi che possono aiutare",
+    "need_read": "Per saperne di più",
+    "need_lines": "Linee che possono aiutare",
+    "need_no_lines": "Nel nostro elenco non c’è ancora una linea su questo tema per questo paese. Le linee LGBTQ+ qui sotto possono indicarti servizi locali.",
+    "countryTitleInt": "in tutto il mondo",
+    "countryTitleIn": "({{country}})",
+    "countryTitle": "Linee di crisi LGBTQ+ {{place}}"
   },
   "sos": {
     "button": "SOS",
@@ -7613,7 +7733,44 @@
       "privacy": "Un account è gratuito e privato: il tuo profilo non viene mai mostrato agli altri visitatori se non lo scegli tu, e non condividiamo mai ciò che guardi.",
       "perkFree": "Gratuito",
       "perkPrivate": "Profilo privato",
-      "perkNeverShared": "Ciò che guardi non viene mai condiviso"
+      "perkNeverShared": "Ciò che guardi non viene mai condiviso",
+      "body": "Questa destinazione presenta un rischio legale elevato per le persone LGBTQ+, quindi luoghi, eventi e organizzazioni non sono mostrati pubblicamente. Accedi per vederli.",
+      "bodySensitive": "Alcuni luoghi qui sono sensibili e li mostriamo solo ai membri che hanno effettuato l’accesso. Accedi per vederli.",
+      "title_one": "{{count}} luogo qui è visibile solo ai membri che hanno effettuato l’accesso",
+      "title_other": "{{count}} luoghi qui sono visibili solo ai membri che hanno effettuato l’accesso",
+      "invite_one": "Qui c’è {{count}} altro luogo, per i membri",
+      "invite_other": "Qui ci sono altri {{count}} luoghi, per i membri",
+      "join": "Crea un account gratuito",
+      "signIn": "Accedi",
+      "cta": "Accedi per vedere"
+    },
+    "discreetPrompt": {
+      "pushReason": "Ora le notifiche mostrano chi ha scritto e che cosa ha detto, su uno schermo che altre persone potrebbero vedere.",
+      "done": "Le notifiche discrete sono attive.",
+      "title": "Nascondere nomi e messaggi sulla schermata di blocco?",
+      "turnOn": "Attiva le notifiche discrete",
+      "open": "Apri le impostazioni di sicurezza"
+    },
+    "beforeYouGo": {
+      "done": "Fatto",
+      "discreet": "Le notifiche sulla schermata di blocco e le email non fanno nomi e non citano nulla",
+      "turnOn": "Attiva",
+      "quickExit": "Un pulsante di uscita rapida su ogni pagina",
+      "signInsSome_one": "{{count}} altro accesso o browser può raggiungere il tuo account. Lascia solo i dispositivi che porti con te.",
+      "signInsSome_other": "{{count}} altri accessi o browser possono raggiungere il tuo account. Lascia solo i dispositivi che porti con te.",
+      "signInsNone": "Accesso attivo solo su questo dispositivo",
+      "review": "Controlla",
+      "title": "Prima di partire",
+      "body": "Questo viaggio include un paese in cui essere queer può essere perseguito penalmente. Queste impostazioni evitano che quello che hai sul telefono e nella posta ti tradisca."
+    },
+    "gatedDetail": {
+      "tag": {
+        "title": "Accedi per vedere questo termine",
+        "body": "Questa voce del glossario riguarda contenuti espliciti e la sua definizione non è ancora stata revisionata dalla redazione, quindi è visibile solo ai membri che hanno effettuato l’accesso."
+      },
+      "title": "Accedi per vedere questo luogo",
+      "body": "Questa destinazione presenta un rischio legale elevato per le persone LGBTQ+, quindi questo contenuto è visibile solo ai membri che hanno effettuato l’accesso.",
+      "cta": "Accedi"
     }
   },
   "connections": {
