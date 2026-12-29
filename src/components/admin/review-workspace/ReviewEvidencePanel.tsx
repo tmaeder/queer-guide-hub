@@ -7,6 +7,7 @@ import type { ReviewItem } from '@/hooks/useAdminReview';
 import { reviewCitations, reviewHttpUrl } from './reviewEvidence';
 import { ReviewThumb } from './ReviewMedia';
 import { HistoricalAidsChEvidence } from './HistoricalAidsChEvidence';
+import { publicEventMappingDetails } from './cityMappingScope';
 
 const label = (key: string) => key.replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase());
 /** Detector checks as short rows: booleans read Yes / No, the long reason sits last. */
@@ -90,6 +91,8 @@ export function ReviewEvidencePanel({
   hideFields?: string[];
 }) {
   const context = useReviewContext(item, candidateOrganizationId);
+  const publicMapping = publicEventMappingDetails(item);
+  const mappingScope = context.data?.cityMappingScope;
   const record = context.data?.record;
   const meta = item.meta ?? {};
   const sources = reviewCitations(meta, record);
@@ -220,10 +223,58 @@ export function ReviewEvidencePanel({
             </div>
           </div>
           {location.member_count && (
-            <p className="font-semibold">
-              One decision affects {location.member_count} records from{' '}
-              {location.mapping_source || 'this source'}.
-            </p>
+            <div className="space-y-1">
+              <p className="font-semibold">
+                Original finding: {location.member_count} records from{' '}
+                {location.mapping_source || 'this source'}.
+              </p>
+              {publicMapping &&
+                (context.isFetching ? (
+                  <p role="status" className="text-sm">
+                    Checking current mapping members…
+                  </p>
+                ) : !context.isError &&
+                  mappingScope?.original_count != null &&
+                  mappingScope.still_linked_count != null ? (
+                  <>
+                    <p className="text-sm font-medium">
+                      {mappingScope.still_linked_count} of {mappingScope.original_count} original
+                      records still link to this city.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {mappingScope.changed_link_count ?? 0} changed links;{' '}
+                      {mappingScope.unavailable_count ?? 0} unavailable.{' '}
+                      {mappingScope.current_mapping_count ?? 0} still match the original mapping
+                      evidence.
+                    </p>
+                    {mappingScope.evidence_current !== true && (
+                      <p role="status" className="text-sm font-medium">
+                        This snapshot has changed. Wait for the mapping scan and refresh before
+                        deciding.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p role="status" className="text-sm">
+                    Current mapping evidence is unavailable. Refresh before deciding.
+                  </p>
+                ))}
+              {publicMapping && (
+                <button
+                  type="button"
+                  className="min-h-8 text-sm underline underline-offset-4"
+                  disabled={context.isFetching}
+                  onClick={() => void context.refetch()}
+                >
+                  Refresh mapping evidence
+                </button>
+              )}
+              {!publicMapping && (
+                <p className="text-xs text-muted-foreground">
+                  Membership is recorded at the last mapping scan.
+                </p>
+              )}
+            </div>
           )}
           {location.restricted && (
             <p className="text-sm font-medium">

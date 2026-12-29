@@ -444,7 +444,7 @@ export function cityReviewReason(item: ReviewItem) {
     | { reason?: string; linked_region?: string; expected_region?: string; member_count?: number }
     | undefined;
   if (!details) return item.subtitle;
-  if (details.member_count) return `${details.member_count} records share this mapping`;
+  if (details.member_count) return `Original mapping: ${details.member_count} records`;
   switch (details.reason) {
     case 'distant city':
       return 'Map pin far from city';
@@ -468,7 +468,7 @@ export function cityReviewReason(item: ReviewItem) {
 export function reviewQuestion(item: ReviewItem): string {
   if (item.meta?.review_type === 'city_link_conflict') {
     const details = item.meta.details as { reason?: string; member_count?: number } | undefined;
-    if (details?.member_count) return 'Is this city correct for the entire group?';
+    if (details?.member_count) return 'Is the recorded group mapping correct?';
     switch (details?.reason) {
       case 'distant city':
         return 'Is the city or the map pin wrong?';
