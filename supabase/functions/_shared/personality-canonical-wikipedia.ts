@@ -178,6 +178,16 @@ function boundedArticleText(extract: string, candidate: WikiCandidate): Pick<Can
   return { text: evidenceSegments.join(OMITTED), evidenceSegments }
 }
 
+// ASCII C0 and DEL are invalid in canonical sitelink titles. Keep all
+// other Unicode code points unchanged.
+function hasAsciiControl(value: string): boolean {
+  for (const char of value) {
+    const code = char.charCodeAt(0)
+    if (code <= 0x1f || code === 0x7f) return true
+  }
+  return false
+}
+
 function isHuman(entity: JsonObject): boolean {
   const p31 = obj(entity.claims).P31
   return Array.isArray(p31) && p31.some((entry) => {
@@ -209,7 +219,7 @@ export async function discoverCanonicalWikipedia(
     const sitelink = obj(obj(entity.sitelinks).enwiki)
     const title = sitelink.title
     if (sitelink.site !== 'enwiki' || typeof title !== 'string' ||
-        !title.trim() || title.length > 512 || /[\u0000-\u001f\u007f]/.test(title)) return null
+        !title.trim() || title.length > 512 || hasAsciiControl(title)) return null
 
     const pageUrl = new URL('https://en.wikipedia.org/w/api.php')
     pageUrl.search = new URLSearchParams({
