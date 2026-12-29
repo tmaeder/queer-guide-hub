@@ -80,10 +80,16 @@ export function classificationGroup(taxonomy: string): string {
       : 'Content & profile classifications';
 }
 
-/** Every family is directly discoverable, including those sharing the term table. */
+export const hiddenTaxonomies = new Set([
+  'event_categories',
+  'event_amenities',
+  'event_services',
+  'accessibility_attributes',
+]);
+
 export function getTaxonomyDestinations({ includeHidden = false } = {}) {
   const tables = TAXONOMY_CATALOG.filter(
-    (term) => includeHidden || term.id !== 'event_categories',
+    (term) => includeHidden || !hiddenTaxonomies.has(term.id),
   ).map((term) => ({
     ...term,
     route: `/admin/content/${term.id}`,
