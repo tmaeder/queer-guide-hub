@@ -10,6 +10,7 @@ import {
 } from '../adminNavigation';
 import { roleAtLeast } from '../adminRoles';
 import { ADMIN_QUEUES } from '../adminQueues';
+import { TAXONOMY_CATALOG } from '../taxonomyCatalog';
 import { contentTypeRegistry } from '../contentTypes';
 
 describe('adminNavSections shape', () => {
@@ -29,6 +30,22 @@ describe('adminNavSections shape', () => {
     for (const route of marketing.items.map((i) => i.route)) {
       expect(getRouteMinRole(route), route).toBe('admin');
     }
+  });
+
+  it('keeps one destination per workspace and preserves editor access to tags', () => {
+    const items = adminNavSections.flatMap((section) => section.items);
+    expect(items.filter((item) => item.label === 'Feedback').map((item) => item.route)).toEqual([
+      '/admin/feedback?tab=triage',
+    ]);
+    expect(getNavItemByRoute('/admin/content/unified_tags')).toBeDefined();
+    expect(getNavItemByRoute('/admin/content/festival_events')?.label).toBe('Festival editions');
+    expect(getBreadcrumbsForRoute('/admin/marketing').map((c) => c.label)).toEqual([
+      'Admin Console',
+      'Marketing',
+    ]);
+    expect(getRouteMinRole('/admin/news-sources')).toBe('moderator');
+    expect(getRouteMinRole('/admin/content/news_sources')).toBe('admin');
+    expect(getNavItemByRoute('/admin/taxonomies')).toBeDefined();
   });
 
   it('retires settings navigation while preserving vocabulary role floors', () => {
@@ -81,7 +98,12 @@ describe('adminNavSections shape', () => {
     for (const config of Object.values(contentTypeRegistry)) {
       const route = `/admin/content/${config.id}`;
       const item = content.items.find((item) => item.route === route);
-      if (config.id === 'event_categories') {
+      if (
+        ['feedback', 'news_sources', 'cultural_edges', 'cultural_assignments'].includes(
+          config.id,
+        ) ||
+        (config.id !== 'unified_tags' && TAXONOMY_CATALOG.some((t) => t.id === config.id))
+      ) {
         expect(item).toBeUndefined();
         continue;
       }
