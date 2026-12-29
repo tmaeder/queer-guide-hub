@@ -9,6 +9,7 @@ let mockUser: { id: string; email?: string } | null = null;
 let mockRoles = { isAdmin: false, isModerator: false };
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mockUser, signOut: vi.fn() }) }));
+vi.mock('@/hooks/useSosCount', () => ({ useSosCount: () => ({ ready: true, on: 0, total: 0 }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({ useAdminRoles: () => mockRoles }));
 vi.mock('@/hooks/useInboxBadge', () => ({ useInboxBadge: () => 0 }));

@@ -20,17 +20,17 @@ Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durc
 
 ## Wer ein SOS bekommt
 
-Mitglieder legen das unter Hub → Freunde → SOS-Kontakte fest. Dieselbe Auswahl gibt es unter Einstellungen → Anmeldung & Sicherheit. Der Knopf im Hub-Menü zeigt, wie viele Personen er alarmiert.
+Mitglieder legen das im Profil-Menü unter **SOS-Kontakte** fest. Dort hat jede befreundete Person einen Schalter. Dieselbe Liste gibt es unter Hub → Freunde → SOS-Kontakte und unter Einstellungen → Anmeldung & Sicherheit. Der Knopf im Hub-Menü zeigt, wie viele Personen er alarmiert.
 
-| Auswahl | Wer alarmiert wird |
+| Einstellung | Wer alarmiert wird |
 | --- | --- |
-| Noch nichts eingestellt | alle Freund*innen |
-| Alle Freund*innen | alle Freund*innen |
-| Nur ausgewählte Personen | nur diese Personen |
-| Nur ausgewählte Personen, aber niemand gewählt | **niemand**; die App warnt davor |
+| Noch nichts geändert | alle Freund*innen |
+| Einzelne Personen ausgeschaltet | alle anderen Freund*innen |
+| Früher „Nur ausgewählte Personen“ eingestellt | nur die eingeschalteten Personen |
+| Alle ausgeschaltet | **niemand**; die App warnt davor |
 
-- Wer zum ersten Mal eine befreundete Person auswählt, stellt damit auf „Nur ausgewählte Personen“ um.
-- Ausgewählte Personen erfahren davon. Wer entfernt wird, erfährt es nicht.
+- Bevor eine Freundschaftsanfrage gesendet oder angenommen wird, fragt die App, ob die Person das SOS bekommen soll. Bei „Nein“ bleibt sie ausgeschaltet.
+- Wer eingeschaltet wird, erfährt davon, bei einer offenen Anfrage erst nach der Annahme. Wer ausgeschaltet wird, erfährt es nicht.
 - Endet die Freundschaft oder blockiert eine Person die andere, fällt der SOS-Kontakt weg.
 
 ## Wer was sieht
@@ -54,7 +54,7 @@ Verweise sofort auf den Notruf des Landes, in dem die Person ist, und auf `/help
 Geht zusammen diese Punkte durch:
 
 1. Kam nach dem Senden die Bestätigung mit der Zahl der Freund*innen? Wenn nicht, wurde nichts gesendet.
-2. Ist „Nur ausgewählte Personen“ eingestellt und die Person nicht dabei?
+2. Ist die Person unter Profil → SOS-Kontakte eingeschaltet?
 3. Seid ihr noch befreundet?
 4. Steht das SOS bei der Empfängerin im Postfach? Dann kam es an, und nur die Push-Nachricht fehlte.
 5. Sind Push-Benachrichtigungen auf ihrem Gerät eingeschaltet? Auf dem iPhone muss die Web-App dafür zum Home-Bildschirm hinzugefügt sein.
@@ -69,7 +69,7 @@ Das SOS ging nicht an dieses Konto, oder die Freundschaft besteht nicht mehr. Sa
 Rate dazu, die Person zu blockieren. Danach kommt von ihr kein SOS mehr an. Reicht das nicht, prüfe das Konto unter **System → Trust & safety** (`/admin/trust`, nur Admins).
 
 **„Ich will kein SOS-Kontakt sein“**
-Die Person muss selbst darum bitten, entfernt zu werden. Alternativ kann sie die Freundschaft beenden.
+Die Person muss selbst darum bitten, ausgeschaltet zu werden. Alternativ kann sie die Freundschaft beenden.
 
 ## Was du überwachen solltest
 

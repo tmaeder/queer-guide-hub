@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -10,16 +10,16 @@ import en from '@/i18n/locales/en.json';
 
 const h = vi.hoisted(() => ({
   audience: 'all' as string | null,
-  contacts: [] as string[],
+  marks: {} as Record<string, boolean>,
   fail: false,
+  run: vi.fn(),
+  calls: [] as string[],
   rpc: vi.fn(),
   toast: vi.fn(),
-  navigate: vi.fn(),
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
-vi.mock('@/hooks/useLocalizedNavigate', () => ({ useLocalizedNavigate: () => h.navigate }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     rpc: h.rpc,
@@ -32,7 +32,10 @@ vi.mock('@/integrations/supabase/client', () => ({
           error: h.fail ? new Error('down') : null,
         }),
         then: (done: (v: unknown) => unknown) =>
-          done({ data: h.contacts.map((contact_id) => ({ contact_id })), error: null }),
+          done({
+            data: Object.entries(h.marks).map(([contact_id, active]) => ({ contact_id, active })),
+            error: null,
+          }),
       };
       void table;
       return chain;
@@ -50,8 +53,8 @@ vi.mock('@/hooks/useUserRelationships', () => ({
     refetch: vi.fn(),
   }),
 }));
-vi.mock('@/hooks/usePageFetchers', () => ({
-  fetchProfilesByUserIds: async () => [
+vi.mock('@/hooks/useFriendProfiles', () => ({
+  useFriendProfiles: () => [
     { user_id: 'alex', display_name: 'Alex', avatar_url: null },
     { user_id: 'sam', display_name: 'Sam', avatar_url: null },
   ],
@@ -59,7 +62,7 @@ vi.mock('@/hooks/usePageFetchers', () => ({
 
 import { SosContactToggle } from '../SosContactToggle';
 import { SosContactsSettings } from '@/components/profile/settings/SosContactsSettings';
-import { useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { useSosAsk } from '../useSosAsk';
 
 // Real English strings, so a wrong key or placeholder fails here.
 void i18n.use(initReactI18next).init({
@@ -81,102 +84,118 @@ const show = (ui: ReactNode) =>
 
 beforeEach(() => {
   h.audience = 'all';
-  h.contacts = [];
+  h.marks = {};
+  h.calls = [];
+  h.run.mockReset().mockImplementation(async () => {
+    h.calls.push('run');
+    return { error: null };
+  });
   h.fail = false;
   h.toast.mockReset();
-  h.navigate.mockReset();
-  h.rpc.mockReset().mockResolvedValue({ error: null });
+  h.rpc.mockReset().mockImplementation(async (_name: string, args: { p_on: boolean }) => {
+    h.calls.push(args.p_on ? 'on' : 'off');
+    return { error: null };
+  });
 });
 
 describe('SosContactToggle', () => {
-  it('asks before the first choice narrows the SOS from all friends', async () => {
-    show(<SosContactToggle userId="alex" name="Alex" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'SOS contact: Alex' }));
-    expect(h.rpc).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole('button', { name: 'Only chosen people' }));
-    await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('sos_contact_set', { p_contact: 'alex', p_on: true }),
-    );
-  });
-
-  it('switches a chosen person off directly', async () => {
-    h.audience = 'chosen';
-    h.contacts = ['alex'];
+  it('shows a friend as on by default and switches only them off', async () => {
     show(<SosContactToggle userId="alex" name="Alex" />);
     const button = await screen.findByRole('button', { name: 'SOS contact: Alex' });
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(button);
     await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('sos_contact_set', { p_contact: 'alex', p_on: false }),
+      expect(h.rpc).toHaveBeenCalledWith('sos_recipient_set', { p_contact: 'alex', p_on: false }),
     );
   });
 });
 
 describe('SosContactsSettings', () => {
-  it('starts at all friends and can switch to chosen people', async () => {
+  const alex = () => screen.findByRole('switch', { name: 'SOS contact: Alex' });
+  const sam = () => screen.findByRole('switch', { name: 'SOS contact: Sam' });
+
+  it('lists every friend, on until switched off', async () => {
     h.audience = null;
+    h.marks = { sam: false };
     show(<SosContactsSettings />);
-    const all = await screen.findByRole('radio', { name: 'All friends (2)' });
-    expect((all as HTMLInputElement).checked).toBe(true);
-    expect(screen.queryByRole('switch')).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: 'Only chosen people (0)' }));
+    expect(await alex()).toBeChecked();
+    expect(await sam()).not.toBeChecked();
+    fireEvent.click(await sam());
     await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('sos_audience_set', { p_audience: 'chosen' }),
+      expect(h.rpc).toHaveBeenCalledWith('sos_recipient_set', { p_contact: 'sam', p_on: true }),
     );
   });
 
-  it('lists every friend, chosen first', async () => {
+  it('shows an earlier choice of people as it is: everyone else is off', async () => {
     h.audience = 'chosen';
-    h.contacts = ['sam'];
+    h.marks = { sam: true };
     show(<SosContactsSettings />);
-    await screen.findByRole('switch', { name: 'SOS contact: Alex' });
-    const rows = screen.getAllByRole('listitem');
-    expect(within(rows[0]).getByText('Sam')).toBeTruthy();
-    expect(within(rows[1]).getByText('Alex')).toBeTruthy();
+    expect(await alex()).not.toBeChecked();
+    expect(await sam()).toBeChecked();
   });
 
-  it('warns when nobody is chosen', async () => {
-    h.audience = 'chosen';
+  it('warns when everyone is off', async () => {
+    h.marks = { alex: false, sam: false };
     show(<SosContactsSettings />);
     expect(await screen.findByText(/would reach no one/)).toBeTruthy();
   });
 
-  it('shows an error, never "all friends", when the choice cannot be loaded', async () => {
+  it('shows an error, never a guess, when the choice cannot be loaded', async () => {
     h.fail = true;
     show(<SosContactsSettings />);
     expect(await screen.findByText('Could not load your SOS contacts.')).toBeTruthy();
-    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
   });
 });
 
-describe('useSosFriendPrompt', () => {
-  function Prompt({ when }: { when: 'accepted' | 'requested' }) {
-    const prompt = useSosFriendPrompt();
-    const { audience } = useSosContacts();
-    return audience ? <button onClick={() => prompt('alex', when)}>go</button> : null;
-  }
-
-  it('offers to add a new friend, and adds them on yes', async () => {
-    h.audience = 'chosen';
-    show(<Prompt when="accepted" />);
-    fireEvent.click(await screen.findByText('go'));
-    h.toast.mock.calls[0][0].action.onClick();
-    await waitFor(() =>
-      expect(h.rpc).toHaveBeenCalledWith('sos_contact_set', { p_contact: 'alex', p_on: true }),
+describe('useSosAsk', () => {
+  function Ask({ when }: { when: 'request' | 'accept' }) {
+    const { askSos, sosDialog } = useSosAsk();
+    return (
+      <>
+        <button onClick={() => askSos({ userId: 'kim', name: 'Kim', when, run: h.run })}>go</button>
+        {sosDialog}
+      </>
     );
+  }
+  const answer = async (when: 'request' | 'accept', label: string) => {
+    show(<Ask when={when} />);
+    fireEvent.click(screen.getByText('go'));
+    expect(await screen.findByText('Should Kim get your SOS?')).toBeTruthy();
+    expect(h.run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: label }));
+  };
+
+  it('yes: sends the request, then marks the person', async () => {
+    await answer('request', 'Yes, and send request');
+    await waitFor(() => expect(h.calls).toEqual(['run', 'on']));
   });
 
-  it('while everyone is alerted, it says so and only links to the settings', async () => {
-    show(<Prompt when="accepted" />);
-    fireEvent.click(await screen.findByText('go'));
-    h.toast.mock.calls[0][0].action.onClick();
-    expect(h.navigate).toHaveBeenCalledWith('/settings/security?field=sos');
+  it.each([
+    ['request', 'No, just send request'],
+    ['accept', 'No, just accept'],
+  ] as const)('no: is saved before the %s happens', async (when, label) => {
+    await answer(when, label);
+    await waitFor(() => expect(h.calls).toEqual(['off', 'run']));
+  });
+
+  it('no: does not send anything if the answer cannot be saved', async () => {
+    h.rpc.mockResolvedValue({ error: new Error('down') });
+    await answer('accept', 'No, just accept');
+    await waitFor(() => expect(h.toast).toHaveBeenCalled());
+    expect(h.run).not.toHaveBeenCalled();
+  });
+
+  it('yes: does not mark anyone if the request fails', async () => {
+    h.run.mockResolvedValue({ error: 'blocked' });
+    await answer('request', 'Yes, and send request');
+    await waitFor(() => expect(h.run).toHaveBeenCalled());
     expect(h.rpc).not.toHaveBeenCalled();
   });
 
-  it('stays quiet about a sent request while everyone is alerted', async () => {
-    show(<Prompt when="requested" />);
-    fireEvent.click(await screen.findByText('go'));
-    expect(h.toast).not.toHaveBeenCalled();
+  it('cancel does nothing at all', async () => {
+    await answer('request', 'Cancel');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(h.calls).toEqual([]);
   });
 });
