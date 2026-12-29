@@ -19,6 +19,10 @@ vi.mock('@/hooks/useInboxFeed', () => ({
   useInboxRealtime: () => undefined,
   useInboxUnreadCounts: () => ({ all: mockUnread, alerts: 0 }),
 }));
+// Reads friends and SOS settings; covered by SosSendBar.test.tsx.
+vi.mock('@/components/safety/SosSendBar', () => ({
+  SosSendBar: () => <div data-testid="sos-bar" />,
+}));
 // The inbox panel has its own spec; here only its presence matters.
 vi.mock('@/components/hub/HubPanel', () => ({
   HubPanel: () => <div data-testid="hub-panel" />,
