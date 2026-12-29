@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -16,13 +17,14 @@ import { Check, Eye } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useWatchedUrls } from '@/hooks/useWatchedUrls';
 
-const FREQUENCIES: Array<{ value: string; label: string }> = [
-  { value: '360', label: 'Every 6 hours' },
-  { value: '1440', label: 'Daily' },
-  { value: '10080', label: 'Weekly' },
+const FREQUENCIES: Array<{ value: string; labelKey: string }> = [
+  { value: '360', labelKey: 'submission.watch.sixHours' },
+  { value: '1440', labelKey: 'submission.watch.daily' },
+  { value: '10080', labelKey: 'submission.watch.weekly' },
 ];
 
 export function WatchSiteControl({ url }: { url: string }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { watches, addWatch } = useWatchedUrls();
   const [frequency, setFrequency] = useState('1440');
@@ -33,7 +35,7 @@ export function WatchSiteControl({ url }: { url: string }) {
     return (
       <div className="flex items-center gap-2 rounded-element p-4 text-sm text-muted-foreground bg-surface-container">
         <Check size={16} className="shrink-0" />
-        You’re watching this site — new content will be queued for review automatically.
+        {t('submission.watch.already')}
       </div>
     );
   }
@@ -42,13 +44,13 @@ export function WatchSiteControl({ url }: { url: string }) {
     try {
       await addWatch.mutateAsync({ url, frequency_minutes: Number(frequency) });
       toast({
-        title: 'Watching this site',
-        description: 'We’ll check it and import new content for review.',
+        title: t('submission.watch.startedTitle'),
+        description: t('submission.watch.startedBody'),
       });
-    } catch (err) {
+    } catch {
       toast({
-        title: 'Could not start watching',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        title: t('submission.watch.failedTitle'),
+        description: t('contribute.common.tryAgain'),
         variant: 'destructive',
       });
     }
@@ -58,11 +60,9 @@ export function WatchSiteControl({ url }: { url: string }) {
     <div className="flex flex-col gap-2 rounded-element p-4 bg-surface-container">
       <div className="flex items-center gap-2 text-sm font-semibold">
         <Eye size={16} className="shrink-0" />
-        Watch this site for updates
+        {t('submission.watch.title')}
       </div>
-      <p className="text-xs text-muted-foreground">
-        We’ll re-check it on a schedule and auto-queue new content for review.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('submission.watch.body')}</p>
       <div className="flex items-center gap-2">
         <Select value={frequency} onValueChange={setFrequency}>
           <SelectTrigger className="h-9 w-40 text-sm">
@@ -71,13 +71,13 @@ export function WatchSiteControl({ url }: { url: string }) {
           <SelectContent>
             {FREQUENCIES.map((f) => (
               <SelectItem key={f.value} value={f.value}>
-                {f.label}
+                {t(f.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Button size="sm" variant="outline" onClick={onWatch} disabled={addWatch.isPending}>
-          {addWatch.isPending ? 'Saving…' : 'Watch'}
+          {addWatch.isPending ? t('submission.watch.saving') : t('submission.watch.cta')}
         </Button>
       </div>
     </div>

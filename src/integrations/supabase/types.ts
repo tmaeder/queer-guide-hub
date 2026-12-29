@@ -38146,6 +38146,10 @@ export type Database = {
         Returns: Json
       }
       sos_audience_set: { Args: { p_audience: string }; Returns: undefined }
+      sos_recipient_set: {
+        Args: { p_contact: string; p_on: boolean }
+        Returns: undefined
+      }
       sos_contact_set: {
         Args: { p_contact: string; p_on: boolean }
         Returns: undefined

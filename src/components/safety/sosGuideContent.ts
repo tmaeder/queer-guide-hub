@@ -32,7 +32,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         id: 'sender',
         title: 'Sending an SOS',
         items: [
-          'Choose your SOS contacts in Hub → Friends → SOS contacts. Until you choose, an SOS goes to all your friends on Queer Guide.',
+          'At first, all your friends on Queer Guide get your SOS. Under Profile → SOS contacts you can switch each person off or on. When you add or accept a friend, we ask you.',
           'Open the Hub menu, tap “Send SOS” at the top and confirm.',
           'Your device may ask to share your location. If you decline, or it takes longer than 5 seconds, the SOS is sent without it. You see which one happened.',
           'You can send the next SOS after 5 minutes.',
@@ -57,7 +57,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
           'The location is where you were when you sent it. It does not follow you.',
           'We delete the location automatically after 7 days. That an SOS was sent, by whom and when, stays visible to the people who received it.',
           'The notification on the phone says “Urgent message”, without your name or location. With discreet notifications on, it says only “New notification”.',
-          'People you choose are told. People you remove are not.',
+          'People you switch on are told. People you switch off are not.',
         ],
       },
       {
@@ -82,7 +82,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
         id: 'sender',
         title: 'Ein SOS senden',
         items: [
-          'Wähle deine SOS-Kontakte unter Hub → Freunde → SOS-Kontakte. Solange du niemanden auswählst, geht ein SOS an alle deine Freund*innen auf Queer Guide.',
+          'Am Anfang bekommen alle deine Freund*innen auf Queer Guide dein SOS. Unter Profil → SOS-Kontakte kannst du jede Person aus- oder einschalten. Bei jeder neuen Freundschaft fragen wir dich.',
           'Öffne das Hub-Menü, tippe oben auf „SOS senden“ und bestätige.',
           'Dein Gerät fragt eventuell, ob es deinen Standort teilen darf. Lehnst du ab oder dauert es länger als 5 Sekunden, geht das SOS ohne Standort raus. Du siehst danach, ob er dabei war.',
           'Das nächste SOS kannst du nach 5 Minuten senden.',
@@ -107,7 +107,7 @@ export const SOS_GUIDE: Record<'en' | 'de', SosGuide> = {
           'Der Standort zeigt, wo du beim Senden warst. Er wandert nicht mit.',
           'Nach 7 Tagen löschen wir den Standort automatisch. Dass und wann du ein SOS gesendet hast, bleibt für die Empfänger*innen sichtbar.',
           'Auf dem Handy steht nur „Dringende Nachricht“, ohne deinen Namen oder Standort. Mit diskreten Benachrichtigungen steht dort nur, dass es eine neue Benachrichtigung gibt.',
-          'Ausgewählte Personen erfahren, dass du sie ausgewählt hast. Wenn du sie entfernst, erfahren sie das nicht.',
+          'Wen du einschaltest, der erfährt davon. Vom Ausschalten erfährt niemand.',
         ],
       },
       {

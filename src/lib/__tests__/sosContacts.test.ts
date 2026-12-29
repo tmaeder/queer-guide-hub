@@ -1,4 +1,4 @@
-// Runs *_sos_contacts end to end in PGlite, on top of the real 2026-06-23 SOS
+// Runs *_sos_contacts and *_sos_recipient_switch end to end in PGlite, on top of the real 2026-06-23 SOS
 // tables. The question it answers: who gets a distress signal, and who can read
 // the coordinates in it.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 const dir = resolve(process.cwd(), 'supabase/migrations');
 const read = (f: string) => readFileSync(resolve(dir, f), 'utf8');
 const migration = read(readdirSync(dir).find((f) => f.endsWith('_sos_contacts.sql'))!);
+const switches = read(readdirSync(dir).find((f) => f.endsWith('_sos_recipient_switch.sql'))!);
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [ME, ALEX, SAM, KIM] = [1, 2, 3, 4].map(uid);
 
@@ -76,13 +77,23 @@ beforeAll(async () => {
   await db.exec(`insert into sos_alerts (id, sender_id) values ('${uid(90)}', '${ME}');
     insert into notifications (user_id, type, related_id, metadata) values ('${ALEX}', 'sos', '${uid(90)}', '{"lat":1,"lng":2,"sos":true}');`);
   await db.exec(migration);
+  // Before the switches, active=false meant nothing while everyone was alerted (ME), and
+  // "not chosen" otherwise (SAM).
+  await db.exec(`insert into sos_settings (user_id, audience) values ('${SAM}', 'chosen');
+    insert into sos_trusted_contacts (user_id, contact_id, active) values
+      ('${ME}', '${ALEX}', false), ('${ME}', '${SAM}', true), ('${SAM}', '${ALEX}', false);`);
+  await db.exec(switches);
 }, 60_000);
 afterAll(() => db.close());
 
+let marks: unknown;
 let backfilled: number | undefined;
 let oldNotice: unknown;
 beforeEach(async () => {
   backfilled ??= (await db.query('select 1 from sos_alert_recipients')).rows.length;
+  marks ??= (
+    await db.query('select user_id, contact_id, active from sos_trusted_contacts order by user_id')
+  ).rows;
   oldNotice ??= (await db.query('select metadata, action_url from notifications')).rows[0];
   // Friendships run both ways: I asked Alex and Kim, Sam asked me.
   await db.exec(`delete from user_relationships; delete from notifications; delete from sos_alerts;
@@ -133,6 +144,85 @@ describe('who an SOS reaches', () => {
     expect(await recipients()).toEqual([]);
     expect((await db.query('select 1 from sos_trusted_contacts')).rows).toHaveLength(0);
     expect(await told(SAM)).toBe(0);
+  });
+});
+
+describe('one switch per friend', () => {
+  const set = (who: string, on: boolean, user = ME) =>
+    as(user, `select public.sos_recipient_set('${who}', ${on})`);
+
+  it('leaves out only the person switched off, and tells nobody', async () => {
+    await set(ALEX, false);
+    expect(await recipients()).toEqual([SAM]);
+    expect(await audience()).toBeUndefined();
+    expect((await db.query('select 1 from notifications')).rows).toHaveLength(0);
+  });
+
+  it('switching on brings the person back, tells them once and narrows nothing', async () => {
+    await set(ALEX, false);
+    await set(ALEX, true);
+    expect(await recipients()).toEqual([ALEX, SAM]);
+    expect(await told(ALEX)).toBe(1);
+    expect(await told(SAM)).toBe(0);
+  });
+
+  it('with everyone switched off an SOS reaches nobody', async () => {
+    await set(ALEX, false);
+    await set(SAM, false);
+    await expect(as(ME, 'select * from api_private.send_sos()')).rejects.toThrow(
+      'sos_no_recipients',
+    );
+  });
+
+  it('keeps an earlier choice of people: others stay out until switched on', async () => {
+    await contact(SAM, true);
+    expect(await recipients()).toEqual([SAM]);
+    await set(ALEX, true);
+    expect(await recipients()).toEqual([ALEX, SAM]);
+    await set(SAM, false);
+    expect(await recipients()).toEqual([ALEX]);
+  });
+
+  it('a "no" saved before the request holds once it is accepted', async () => {
+    await db.exec(`delete from user_relationships where target_user_id = '${KIM}'`);
+    await set(KIM, false);
+    await db.exec(`insert into user_relationships (user_id, target_user_id, relationship_type, status)
+      values ('${ME}', '${KIM}', 'friend', 'pending');
+      update user_relationships set status = 'accepted' where target_user_id = '${KIM}'`);
+    expect(await recipients()).toEqual([ALEX, SAM]);
+    expect(await told(KIM)).toBe(0);
+  });
+
+  it('a "yes" on a sent request is told only once it is accepted', async () => {
+    await set(KIM, true);
+    expect(await told(KIM)).toBe(0);
+    await db.exec(
+      `update user_relationships set status = 'accepted' where target_user_id = '${KIM}'`,
+    );
+    expect(await recipients()).toEqual([ALEX, SAM, KIM]);
+    expect(await told(KIM)).toBe(1);
+  });
+
+  it('a "no" to someone who asked me holds after I accept', async () => {
+    await set(ME, false, KIM);
+    await db.exec(
+      `update user_relationships set status = 'accepted' where target_user_id = '${KIM}'`,
+    );
+    const { rows } = await db.query(`select * from api_private.sos_recipients('${KIM}')`);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('refuses to switch on a stranger or myself, and hides my marks from the other person', async () => {
+    await expect(set(KIM, true, SAM)).rejects.toThrow('sos_not_a_friend');
+    await expect(set(ME, false)).rejects.toThrow('invalid argument');
+    await set(ALEX, false);
+    expect(await as(ALEX, 'select * from sos_trusted_contacts')).toHaveLength(0);
+  });
+
+  it('"All friends" from an older app version really means all', async () => {
+    await set(ALEX, false);
+    await as(ME, `select public.sos_audience_set('all')`);
+    expect(await recipients()).toEqual([ALEX, SAM]);
   });
 });
 
@@ -292,7 +382,16 @@ describe('the migration', () => {
     expect(rows[0].d).toContain('sos_contact');
   });
 
-  it('can run twice', async () => {
+  it('leaves nobody out who got the SOS before the switches existed', () =>
+    expect(marks).toEqual([
+      { user_id: ME, contact_id: SAM, active: true },
+      { user_id: SAM, contact_id: ALEX, active: false },
+    ]));
+
+  it('can run twice without losing a choice', async () => {
+    await as(ME, `select public.sos_recipient_set('${ALEX}', false)`);
     await db.exec(migration);
+    await db.exec(switches);
+    expect(await recipients()).toEqual([SAM]);
   });
 });
