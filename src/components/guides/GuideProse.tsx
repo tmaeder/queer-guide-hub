@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LocalizedLink } from '@/components/routing/LocalizedLink';
 import { GlossaryLinkedProse } from '@/components/tags/GlossaryLinkedText';
 
 // Deliberately small Markdown subset: headings, bullet lists and source links.
@@ -6,6 +7,16 @@ import { GlossaryLinkedProse } from '@/components/tags/GlossaryLinkedText';
 function inline(text: string): ReactNode[] {
   return text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g).map((part, i) => {
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link?.[2].startsWith('https://queer.guide/')) {
+      const path = link[2].slice('https://queer.guide'.length);
+      if (/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path)) {
+        return (
+          <LocalizedLink key={i} to={path} className="underline underline-offset-4">
+            {link[1]}
+          </LocalizedLink>
+        );
+      }
+    }
     return link ? (
       <a
         key={i}
