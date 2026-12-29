@@ -33,6 +33,30 @@ test('edition conflicts remain reviewable; historical context stays qualified', 
   assert.equal(eventDescriptionIssues('Founded in 2001. This edition runs on 20 June 2026.', 'Pride 2026').includes('edition_conflict'), false);
 });
 
+test('explicit creation-year history does not conflict with the current event edition', () => {
+  const title = 'Paris Tournament 2027';
+  const source = '<p>The 20th Tournoi International de Paris (TIP) takes place from 14 to 16 May 2027.</p><p>Created in 2004 by the Fédération Sportive LGBT+, this inclusive multisport tournament promotes participation and respectful competition regardless of identity.</p>';
+  const cleaned = cleanEventDescription(source);
+  assert.equal(eventDescriptionIssues(cleaned, title, 'en').includes('edition_conflict'), false);
+  assert.equal(cleanEventDescription(cleaned), cleaned);
+  assert.deepEqual(validateEventDescriptionEdit(source, {description: cleaned, language:'en', review:false}, title), []);
+});
+
+test('creation-year exception does not cover ambiguous edition wording or other wrong-year schedules', () => {
+  const title = 'Paris Tournament 2027';
+  for (const description of [
+    'Created in 2004, the tournament will take place in May 2026.',
+    'Created in 2004, the tournament takes place in May 2026.',
+    'Created in 2004, the tournament returns in 2026.',
+    'Created in 2004, the 2026 tournament welcomes everyone.',
+    'Created for the 2026 edition.',
+    'Created in 2026 edition.',
+    'Created in 2026 for the tournament.',
+    'Created in 2026–27.',
+    'Created in 2004, the tournament returns in 2004.',
+  ]) assert.ok(eventDescriptionIssues(description, title, 'en').includes('edition_conflict'), description);
+});
+
 test('unknown language metadata requires verification, while prose validation stays independent', () => {
   const text = 'Line-up: Alex B2B Morgan.';
   assert.deepEqual(eventDescriptionIssues(text, '', null), ['needs_english']);
