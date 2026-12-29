@@ -10,8 +10,8 @@ const h = vi.hoisted(() => ({
   friends: ['alex', 'sam'],
   hasLoaded: true,
   error: null as string | null,
-  audience: 'all' as 'all' | 'chosen' | undefined,
-  contactIds: [] as string[],
+  loaded: true,
+  off: [] as string[],
   cooldown: 0,
   sendSOS: vi.fn(),
   refetch: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock('@/hooks/useUserRelationships', () => ({
   }),
 }));
 vi.mock('@/hooks/useSosContacts', () => ({
-  useSosContacts: () => ({ audience: h.audience, contactIds: h.contactIds }),
+  useSosContacts: () => ({ loaded: h.loaded, reaches: (id: string) => !h.off.includes(id) }),
 }));
 vi.mock('@/hooks/useFriendProfiles', () => ({
   useFriendProfiles: () => [{ user_id: 'sam', display_name: 'Sam', avatar_url: null }],
@@ -68,8 +68,8 @@ beforeEach(() => {
     friends: ['alex', 'sam'],
     hasLoaded: true,
     error: null,
-    audience: 'all',
-    contactIds: [],
+    loaded: true,
+    off: [],
     cooldown: 0,
   });
   h.sendSOS.mockReset();
@@ -86,9 +86,8 @@ describe('SosSendBar', () => {
     expect(h.sendSOS).toHaveBeenCalledTimes(1);
   });
 
-  it('counts and names only the chosen contacts who are still friends', async () => {
-    h.audience = 'chosen';
-    h.contactIds = ['sam', 'former-friend'];
+  it('counts and names only the friends who are switched on', async () => {
+    h.off = ['alex'];
     show();
     expect(h.recipients).toEqual(['sam']);
     expect(bar()).toHaveTextContent('Alerts 1 person');
@@ -96,8 +95,8 @@ describe('SosSendBar', () => {
     expect(await screen.findByText(/This alerts Sam right away/)).toBeInTheDocument();
   });
 
-  it('leads to the SOS contacts when nobody is chosen', () => {
-    h.audience = 'chosen';
+  it('leads to the SOS contacts when everyone is switched off', () => {
+    h.off = ['alex', 'sam'];
     show();
     expect(screen.getByRole('link', { name: /would reach no one/ })).toHaveAttribute(
       'href',
@@ -125,7 +124,7 @@ describe('SosSendBar', () => {
   });
 
   it('stays usable while the choice is unknown, and shows the wait after sending', () => {
-    h.audience = undefined;
+    h.loaded = false;
     const { unmount } = show();
     expect(bar()).toBeEnabled();
     unmount();
