@@ -512,7 +512,7 @@
       "people": "People",
       "cities": "Cities",
       "places": "Places",
-      "tags": "[ES] Tags",
+      "tags": "Etiquetas",
       "history": "Historia",
       "countries": "Países",
       "organizations": "Organizaciones",
@@ -654,7 +654,7 @@
     "tagline": "Cada línea. Cada estación. Todo el mundo.",
     "contributors": "Personas colaboradoras",
     "emergency": {
-      "eyebrow": "[ES] In an emergency",
+      "eyebrow": "En una emergencia",
       "title": "Líneas de crisis, 24 horas",
       "body": "Línea de atención trans, apoyo en crisis LGBT+ y números de emergencia locales, ordenados por país y siempre a un clic desde cualquier página."
     },
@@ -897,18 +897,18 @@
       "dayUpdated": "Día actualizado",
       "dragHandleAria": "Arrastra para reordenar",
       "a11yCoverage": "[ES] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
-      "applied": "[ES] Added {{count}} stops",
+      "applied": "{{count}} paradas añadidas",
       "apply": "[ES] Add {{count}} stops to the trip",
       "applyFailed": "[ES] Could not add the plan",
       "budgetCoverage": "[ES] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
-      "event": "[ES] Event",
+      "event": "Evento",
       "exhausted": "[ES] Nothing left. The matches here are already on other days.",
       "loadFailed": "[ES] Could not load places for these cities. Try again in a moment.",
-      "matchesNeeds": "[ES] Matches your needs",
+      "matchesNeeds": "Se ajusta a tus necesidades",
       "needDates": "[ES] Set the trip dates and a destination city, and the days can be built from them.",
       "noCandidate": "[ES] Nothing listed here for this time of day.",
       "paceLabel": "[ES] How full a day",
-      "reroll": "[ES] Try another",
+      "reroll": "Probar otra",
       "summary": "[ES] {{filled}} of {{requested}} slots filled",
       "timeUnknown": "[ES] time of day not known",
       "tooFew": "[ES] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
@@ -1183,7 +1183,7 @@
       "packing": "Equipaje",
       "collaborate": "Colaborar",
       "journal": "Diario",
-      "buildDays": "[ES] Build the days"
+      "buildDays": "Planificar los días"
     },
     "today": {
       "offlineBanner": "Sin conexión — mostrando tu itinerario guardado.",
@@ -1985,9 +1985,9 @@
     "ticketsRequired": "Requiere entrada",
     "soldOut": "Agotado",
     "cancelled": "Cancelado",
-    "inTrip": "[ES] In trip",
-    "duringYourTrip": "[ES] During your trip",
-    "featured": "[ES] Featured",
+    "inTrip": "En el viaje",
+    "duringYourTrip": "Durante tu viaje",
+    "featured": "Destacado",
     "rsvpEmptyMember": "[ES] No RSVPs yet. Be the first.",
     "rsvpEmptyAnon": "[ES] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[ES] People you may know",
@@ -1998,8 +1998,8 @@
       "venueAccessibility": "Accesibilidad del lugar",
       "embarkation": "Embarque",
       "ship": "Barco",
-      "eyebrow": "[ES] Event",
-      "sections": "[ES] Sections",
+      "eyebrow": "Evento",
+      "sections": "Secciones",
       "section": {
         "about": "Acerca de",
         "where": "Cómo llegar",
@@ -2433,22 +2433,22 @@
       "unlocked": "Desbloqueado: {{name}}",
       "fallback": "Nuevo logro obtenido"
     },
-    "closed": "[ES] Closed",
-    "openNow": "[ES] Open now",
-    "locationUnknown": "[ES] Location unknown",
+    "closed": "Cerrado",
+    "openNow": "Abierto ahora",
+    "locationUnknown": "Ubicación desconocida",
     "detail": {
-      "eyebrow": "[ES] Venue",
-      "closed": "[ES] Permanently closed",
+      "eyebrow": "Local",
+      "closed": "Cerrado permanentemente",
       "temporarilyClosed": "Cerrado temporalmente",
       "presumedClosed": "Posiblemente cerrado",
       "section": {
-        "about": "[ES] About",
-        "hours": "[ES] Opening hours",
-        "access": "[ES] Access",
-        "whatsOn": "[ES] What's on here",
-        "signals": "[ES] Visitor signals",
-        "reviews": "[ES] Reviews",
-        "photos": "[ES] Photos",
+        "about": "Acerca de",
+        "hours": "Horario",
+        "access": "Acceso",
+        "whatsOn": "Qué hay aquí",
+        "signals": "Señales de visitantes",
+        "reviews": "Reseñas",
+        "photos": "Fotos",
         "location": "Ubicación y contacto",
         "upcomingEvents": "Próximos eventos"
       },
@@ -2541,10 +2541,10 @@
     "newArrival": "Novedad",
     "featured": "Destacado",
     "reviews": "Reseñas",
-    "adultBadge": "[ES] 18+",
-    "adBadge": "[ES] Ad",
-    "outOfStock": "[ES] Out of stock",
-    "queerOwnedBadge": "[ES] Queer-owned",
+    "adultBadge": "18+",
+    "adBadge": "Anuncio",
+    "outOfStock": "Agotado",
+    "queerOwnedBadge": "De propiedad queer",
     "showAdultMakerListings": "Mostrar anuncios para adultos (18+)",
     "noBrandListings": "No hay anuncios visibles con tu configuración actual.",
     "sort": {
@@ -3488,7 +3488,7 @@
     "news": {
       "title": "Últimas noticias",
       "eyebrow": "Crónicas",
-      "editorsPick": "[ES] Editors' pick",
+      "editorsPick": "Selección editorial",
       "topics": "Temas de actualidad",
       "topic": {
         "all": "Todo",
@@ -3557,9 +3557,9 @@
         "thisWeek": "Esta semana",
         "later": "Más adelante"
       },
-      "onNow": "[ES] On now",
+      "onNow": "En curso",
       "prideFallback": {
-        "title": "[ES] Pride season ahead"
+        "title": "Se acerca la temporada del Orgullo"
       }
     },
     "shop": {
@@ -3567,23 +3567,23 @@
       "title": "De negocios queer",
       "description": "Productos y servicios de negocios queer y trans.",
       "seeAll": "Ver mercado",
-      "fallbackTitle": "[ES] Community picks"
+      "fallbackTitle": "Favoritos de la comunidad"
     },
     "hero": {
       "stats": {
-        "places": "[ES] {{n}} places",
-        "events": "[ES] {{n}} events",
+        "places": "{{n}} lugares",
+        "events": "{{n}} eventos",
         "eventsUpcoming": "{{n}} eventos próximos",
-        "cities": "[ES] {{n}} cities",
+        "cities": "{{n}} ciudades",
         "inView": "[ES] {{n}} places in view"
       },
-      "invite": "[ES] Open the map"
+      "invite": "Abrir el mapa"
     },
     "bornThisWeek": {
-      "eyebrow": "[ES] Community history",
-      "title": "[ES] Born this week",
-      "seeAll": "[ES] All personalities",
-      "celebrate": "[ES] Celebrate {{name}}"
+      "eyebrow": "Historia de la comunidad",
+      "title": "Nacidos esta semana",
+      "seeAll": "Todas las personalidades",
+      "celebrate": "Celebrar a {{name}}"
     },
     "map": {
       "interchangeEyebrow": "Intercambio",
@@ -3655,7 +3655,7 @@
       "tagsStiGuide": "Guía de ITS",
       "rightsByCountry": "Derechos por país",
       "transRights": "Derechos trans",
-      "competitions": "[ES] Drag Race",
+      "competitions": "Drag Race",
       "newsAll": "Todas las noticias",
       "meetDiscover": "Descubrir",
       "meetups": "Encuentros",
@@ -3792,7 +3792,7 @@
       "openHub": "Abrir Hub",
       "admin": "Admin"
     },
-    "primaryNavigation": "[ES] Primary",
+    "primaryNavigation": "Principal",
     "signInToContribute": "Inicia sesión para contribuir",
     "inbox": {
       "label": "Bandeja de entrada",
@@ -4166,7 +4166,7 @@
         "subtitle": "Busca vuelos, hoteles y actividades — sin necesidad de viaje.",
         "headline": "Reservar sin viaje",
         "tripContext": "[ES] Searching for your {{city}} trip",
-        "tripContextChange": "[ES] change"
+        "tripContextChange": "cambiar"
       },
       "plan": {
         "switchTrip": "Cambiar viaje activo"
@@ -4174,19 +4174,19 @@
       "lede": "[ES] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "Sigue descubriendo {{city}} y añade lugares y eventos directamente a tu viaje activo.",
       "sections": {
-        "plan": "[ES] Plan your trip",
-        "planKicker": "[ES] The planner",
-        "map": "[ES] See the map",
+        "plan": "Planifica tu viaje",
+        "planKicker": "El planificador",
+        "map": "Ver el mapa",
         "mapKicker": "[ES] Destinations at a glance",
-        "inspiration": "[ES] Where to go",
-        "inspirationKicker": "[ES] Destinations",
-        "villages": "[ES] Neighborhoods",
-        "villagesKicker": "[ES] Queer villages worldwide",
-        "pride": "[ES] Pride season",
-        "book": "[ES] Getting there",
-        "bookKicker": "[ES] Flights and stays",
+        "inspiration": "Adónde ir",
+        "inspirationKicker": "Destinos",
+        "villages": "Barrios",
+        "villagesKicker": "Barrios queer del mundo",
+        "pride": "Temporada del Orgullo",
+        "book": "Cómo llegar",
+        "bookKicker": "Vuelos y alojamiento",
         "safety": "[ES] Know before you go",
-        "safetyKicker": "[ES] The legal picture",
+        "safetyKicker": "La situación legal",
         "cruises": "Cruceros"
       },
       "map": {
@@ -4194,13 +4194,13 @@
         "openFull": "[ES] Open the full map"
       },
       "goNow": {
-        "kicker": "[ES] This month",
-        "heading": "[ES] Go now — {{month}}",
-        "trending": "[ES] Trending now"
+        "kicker": "Este mes",
+        "heading": "Ve ahora, {{month}}",
+        "trending": "Tendencias"
       },
       "cover": {
-        "kicker": "[ES] Cover story",
-        "read": "[ES] Read the guide",
+        "kicker": "Tema de portada",
+        "read": "Leer la guía",
         "label": "Destinos sugeridos",
         "previous": "Sugerencia anterior",
         "next": "Sugerencia siguiente"
@@ -4208,8 +4208,8 @@
       "destinations": {
         "empty": "[ES] No destinations match this filter."
       },
-      "collections": "[ES] Collections",
-      "trending": "[ES] Trending now",
+      "collections": "Colecciones",
+      "trending": "Tendencias",
       "cruises": {
         "all": "Todos los cruceros queer"
       },
@@ -4755,7 +4755,7 @@
     },
     "groupDetail": {
       "signInRequired": "Inicia sesión para ver los detalles del grupo.",
-      "openInMessages": "[ES] Open in Messages",
+      "openInMessages": "Abrir en Mensajes",
       "about": {
         "title": "Antes de unirte",
         "organisers": "Organizadores",
@@ -5006,10 +5006,10 @@
       "turnOff": "Desactivar"
     },
     "forwarding": {
-      "title": "[ES] Your queer.guide email",
+      "title": "Tu correo de queer.guide",
       "description": "[ES] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[ES] Copy address",
-      "openInbox": "[ES] Open inbox",
+      "copy": "Copiar dirección",
+      "openInbox": "Abrir bandeja de entrada",
       "claimFirst": "[ES] Choose a username above to activate your address."
     },
     "title": "Configuración",
@@ -6133,68 +6133,68 @@
       "timeout": "Location lookup timed out — showing the default area"
     },
     "share": {
-      "title": "[ES] Map view",
-      "copied": "[ES] Link copied",
+      "title": "Vista de mapa",
+      "copied": "Enlace copiado",
       "copiedDescription": "[ES] Paste to share this view",
-      "failed": "[ES] Share failed"
+      "failed": "Error al compartir"
     },
     "commandBar": {
-      "searchThisMap": "[ES] Search this map",
-      "searching": "[ES] Searching",
-      "clearSearch": "[ES] Clear search",
+      "searchThisMap": "Buscar en este mapa",
+      "searching": "Buscando",
+      "clearSearch": "Borrar búsqueda",
       "typeMore": "[ES] Type at least 2 characters",
       "filterMapFor": "[ES] Filter map for “{{query}}”",
       "jumpToPlace": "[ES] Jump to a place",
       "noMatches": "[ES] No places match — Enter still filters the map.",
-      "filters": "[ES] Filters",
-      "filtersActive": "[ES] Filters, {{count}} active",
-      "filtersAndLayers": "[ES] Filters & layers",
-      "layers": "[ES] Layers",
-      "more": "[ES] More map options",
-      "moreShort": "[ES] More",
-      "mapOptions": "[ES] Map options",
-      "myLocation": "[ES] My location",
-      "fitResults": "[ES] Fit to results",
-      "shareView": "[ES] Share view",
-      "reset": "[ES] Reset"
+      "filters": "Filtros",
+      "filtersActive": "Filtros, {{count}} activos",
+      "filtersAndLayers": "Filtros y capas",
+      "layers": "Capas",
+      "more": "Más opciones del mapa",
+      "moreShort": "Más",
+      "mapOptions": "Opciones del mapa",
+      "myLocation": "Mi ubicación",
+      "fitResults": "Ajustar a los resultados",
+      "shareView": "Compartir vista",
+      "reset": "Restablecer"
     },
     "entityType": {
-      "venue": "[ES] Venue",
-      "event": "[ES] Event",
-      "city": "[ES] City",
-      "country": "[ES] Country",
-      "marketplace": "[ES] Listing",
-      "personality": "[ES] Person",
-      "queer_village": "[ES] Village",
-      "group": "[ES] Group",
-      "news": "[ES] News",
-      "tag": "[ES] Tag",
-      "user": "[ES] User"
+      "venue": "Local",
+      "event": "Evento",
+      "city": "Ciudad",
+      "country": "País",
+      "marketplace": "Anuncio",
+      "personality": "Persona",
+      "queer_village": "Barrio",
+      "group": "Grupo",
+      "news": "Noticias",
+      "tag": "Etiqueta",
+      "user": "Usuario"
     },
     "quick": {
-      "groupLabel": "[ES] Quick filters",
-      "openNow": "[ES] Open now",
-      "tonight": "[ES] Tonight",
-      "thisWeekend": "[ES] This weekend",
-      "thisMonth": "[ES] This month",
-      "saved": "[ES] Saved"
+      "groupLabel": "Filtros rápidos",
+      "openNow": "Abierto ahora",
+      "tonight": "Esta noche",
+      "thisWeekend": "Este fin de semana",
+      "thisMonth": "Este mes",
+      "saved": "Guardado"
     },
     "sheet": {
-      "title": "[ES] Map options",
-      "view": "[ES] View",
-      "filters": "[ES] Filters",
-      "time": "[ES] Time",
-      "layers": "[ES] Layers",
-      "actions": "[ES] Map actions"
+      "title": "Opciones del mapa",
+      "view": "Vista",
+      "filters": "Filtros",
+      "time": "Hora",
+      "layers": "Capas",
+      "actions": "Acciones del mapa"
     },
     "time": {
-      "label": "[ES] Time range",
-      "anyTime": "[ES] Any time",
-      "chooseDates": "[ES] Choose dates",
+      "label": "Periodo",
+      "anyTime": "Cualquier momento",
+      "chooseDates": "Elegir fechas",
       "pickRange": "[ES] Pick a start & end",
       "untilEndDate": "[ES] {{start}} – end date",
-      "clear": "[ES] Clear",
-      "apply": "[ES] Apply dates"
+      "clear": "Borrar",
+      "apply": "Aplicar fechas"
     },
     "nav": {
       "zoomIn": "Acercar",
@@ -6203,22 +6203,22 @@
       "geolocate": "Mostrar mi ubicación"
     },
     "legend": {
-      "label": "[ES] Legend",
-      "show": "[ES] Show map legend",
-      "hide": "[ES] Hide map legend",
-      "title": "[ES] What you're seeing",
+      "label": "Leyenda",
+      "show": "Mostrar leyenda",
+      "hide": "Ocultar leyenda",
+      "title": "Lo que ves",
       "featured": "[ES] Ringed = featured spot",
       "live": "[ES] Pulsing = open now / live",
-      "areas": "[ES] Areas",
+      "areas": "Zonas",
       "densityTitle": "[ES] Density of queer life",
-      "fewer": "[ES] Fewer",
-      "more": "[ES] More"
+      "fewer": "Menos",
+      "more": "Más"
     },
     "rail": {
       "inView_one": "[ES] {{count}} place in view",
       "inView_other": "[ES] {{count}} places in view",
-      "hide": "[ES] Hide nearby places",
-      "listLabel": "[ES] Places in view",
+      "hide": "Ocultar lugares cercanos",
+      "listLabel": "Lugares a la vista",
       "atSpot_one": "{{count}} lugar en este punto",
       "atSpot_other": "{{count}} lugares en este punto",
       "showAll": "Todos los lugares a la vista",
@@ -6228,47 +6228,47 @@
     "firstRun": {
       "spotsInView_one": "[ES] {{count}} queer spot in view",
       "spotsInView_other": "[ES] {{count}} queer spots in view",
-      "dismiss": "[ES] Dismiss"
+      "dismiss": "Descartar"
     },
     "canvas": {
-      "loading": "[ES] Loading",
-      "loadingEllipsis": "[ES] Loading...",
+      "loading": "Cargando",
+      "loadingEllipsis": "Cargando...",
       "resultsInView_one": "[ES] {{count}} result in view",
       "resultsInView_other": "[ES] {{count}} results in view",
       "clickToZoom": "[ES] Click to zoom in",
-      "venueCount_one": "[ES] {{count}} venue",
-      "venueCount_other": "[ES] {{count}} venues",
-      "eventCount_one": "[ES] {{count}} event",
-      "eventCount_other": "[ES] {{count}} events",
-      "restroomCount_one": "[ES] {{count}} restroom",
-      "restroomCount_other": "[ES] {{count}} restrooms",
-      "hotelCount_one": "[ES] {{count}} hotel",
-      "hotelCount_other": "[ES] {{count}} hotels",
-      "placeCount_one": "[ES] {{count}} place",
-      "placeCount_other": "[ES] {{count}} places",
+      "venueCount_one": "{{count}} local",
+      "venueCount_other": "{{count}} locales",
+      "eventCount_one": "{{count}} evento",
+      "eventCount_other": "{{count}} eventos",
+      "restroomCount_one": "{{count}} baño",
+      "restroomCount_other": "{{count}} baños",
+      "hotelCount_one": "{{count}} hotel",
+      "hotelCount_other": "{{count}} hoteles",
+      "placeCount_one": "{{count}} lugar",
+      "placeCount_other": "{{count}} lugares",
       "emptyOpenNow": "[ES] Nothing open right now in view — turn off Open now or try later.",
       "emptyTimeRange": "[ES] No events in this time range here — widen the dates or pan out.",
       "emptySearch": "[ES] No matches for \"{{query}}\" here — clear search or pan out.",
       "emptyDefault": "[ES] No spots here yet — pan, zoom out, or put one on the map."
     },
     "layers": {
-      "venues": "[ES] Venues",
-      "events": "[ES] Events",
-      "cities": "[ES] Cities",
-      "countries": "[ES] Countries",
-      "restrooms": "[ES] Restrooms",
-      "hotels": "[ES] Hotels",
-      "neighbourhoods": "[ES] Villages"
+      "venues": "Lugares",
+      "events": "Eventos",
+      "cities": "Ciudades",
+      "countries": "Países",
+      "restrooms": "Baños",
+      "hotels": "Hoteles",
+      "neighbourhoods": "Barrios"
     },
     "filterChips": {
-      "groupLabel": "[ES] Active filters",
-      "remove": "[ES] Remove filter: {{label}}",
-      "clearAll": "[ES] Clear all",
-      "within": "[ES] Within {{km}} km",
-      "accessible": "[ES] Accessible",
-      "queerOwned": "[ES] Queer-owned",
-      "tags_one": "[ES] {{count}} tag",
-      "tags_other": "[ES] {{count}} tags"
+      "groupLabel": "Filtros activos",
+      "remove": "Quitar filtro: {{label}}",
+      "clearAll": "Borrar todo",
+      "within": "En {{km}} km",
+      "accessible": "Accesible",
+      "queerOwned": "De propiedad queer",
+      "tags_one": "{{count}} etiqueta",
+      "tags_other": "{{count}} etiquetas"
     },
     "view": {
       "stations": "Estaciones",
@@ -6345,67 +6345,67 @@
         "legalScopeDated": "Leyes nacionales, datos de ILGA sincronizados el {{date}}. No es una valoración de seguridad local.",
         "legalScope": "Leyes nacionales. No es una valoración de seguridad local."
       },
-      "eyebrow": "[ES] City",
-      "sections": "[ES] Sections",
-      "loadingVenues": "[ES] Loading venues",
-      "openEvent": "[ES] Open",
+      "eyebrow": "Ciudad",
+      "sections": "Secciones",
+      "loadingVenues": "Cargando locales",
+      "openEvent": "Abrir",
       "openMap": "[ES] Open the full map",
-      "createTrip": "[ES] Create trip",
-      "officialWebsite": "[ES] Official website",
-      "favorite": "[ES] Save to favorites",
-      "favorited": "[ES] Saved to favorites",
+      "createTrip": "Crear viaje",
+      "officialWebsite": "Sitio web oficial",
+      "favorite": "Guardar en favoritos",
+      "favorited": "Guardado en favoritos",
       "census": {
-        "stops": "[ES] {{n}} stops",
-        "districts": "[ES] {{n}} districts",
-        "departures": "[ES] {{n}} departures"
+        "stops": "{{n}} paradas",
+        "districts": "{{n}} barrios",
+        "departures": "{{n}} salidas"
       },
       "section": {
-        "rights": "[ES] Safety & rights",
+        "rights": "Seguridad y derechos",
         "rightsNote": "[ES] Know before you go.",
-        "venues": "[ES] Where to go",
-        "districts": "[ES] Queer districts",
+        "venues": "Adónde ir",
+        "districts": "Barrios queer",
         "districtsNote": "[ES] Walkable clusters of bars, cafés and community spaces.",
         "events": "Próximos eventos",
-        "overview": "[ES] About {{city}}",
-        "travel": "[ES] Getting there",
-        "news": "[ES] In the news",
-        "nearby": "[ES] Nearby",
+        "overview": "Sobre {{city}}",
+        "travel": "Cómo llegar",
+        "news": "En las noticias",
+        "nearby": "Cerca",
         "venuesNote": "Los lugares con foto aparecen primero. Filtra por tipo para acotar la lista.",
         "rightsNoteScoped": "Leyes nacionales y orientación local para {{city}}."
       },
       "stats": {
-        "venues": "[ES] Venues",
-        "districts": "[ES] Districts",
-        "events": "[ES] Upcoming events"
+        "venues": "Lugares",
+        "districts": "Barrios",
+        "events": "Próximos eventos"
       },
       "about": {
-        "status": "[ES] Status",
-        "capital": "[ES] Capital city",
-        "regionalCapital": "[ES] Regional capital",
-        "capitalOfRegion": "[ES] Capital of",
-        "majorCity": "[ES] Major city",
-        "region": "[ES] Region",
-        "timezone": "[ES] Timezone",
-        "area": "[ES] Area",
-        "elevation": "[ES] Elevation",
-        "postalCodes": "[ES] Postal codes",
-        "costOfLiving": "[ES] Cost of living",
-        "universities": "[ES] Universities",
-        "sisterCities": "[ES] Sister cities"
+        "status": "Estado",
+        "capital": "Capital",
+        "regionalCapital": "Capital regional",
+        "capitalOfRegion": "Capital de",
+        "majorCity": "Ciudad importante",
+        "region": "Región",
+        "timezone": "Zona horaria",
+        "area": "Superficie",
+        "elevation": "Altitud",
+        "postalCodes": "Códigos postales",
+        "costOfLiving": "Coste de vida",
+        "universities": "Universidades",
+        "sisterCities": "Ciudades hermanas"
       },
       "travel": {
-        "gettingAround": "[ES] Getting around",
+        "gettingAround": "Cómo moverse",
         "noDealsTitle": "[ES] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
         "noDealsBody": "[ES] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
         "noAirport": "No",
         "nearestAirports": "Aeropuertos más cercanos"
       },
       "endOfLine": {
-        "eyebrow": "[ES] End of line",
-        "title": "[ES] Riding on?",
+        "eyebrow": "Fin de línea",
+        "title": "¿Sigues el viaje?",
         "body": "[ES] Every city on the guide carries the same modules: safety and rights first, then the places.",
-        "allCities": "[ES] All cities",
-        "country": "[ES] More in {{country}}"
+        "allCities": "Todas las ciudades",
+        "country": "Más en {{country}}"
       },
       "disclosure": {
         "overview": "Leer sobre {{city}}",
@@ -6421,29 +6421,29 @@
       "exploreNearby": "Destinos cercanos y similares",
       "exploreNearbyNote": "Sigue desde aquí sin repetir la guía principal."
     },
-    "capital": "[ES] Capital",
-    "regionalCapital": "[ES] Regional capital",
-    "continentClear": "[ES] Clear",
-    "continentsTitle": "[ES] Continents",
-    "counting": "[ES] Counting…",
-    "highRisk": "[ES] Criminalized",
+    "capital": "Capital",
+    "regionalCapital": "Capital regional",
+    "continentClear": "Borrar",
+    "continentsTitle": "Continentes",
+    "counting": "Contando…",
+    "highRisk": "Criminalizado",
     "inView": "[ES] {{count}} cities in the directory, ranked by how much of each one we hold.",
     "lineEyebrow": "[ES] Cities · Green line",
     "mapTeaserLede": "[ES] Every city as a pin, coloured by its country’s equality score.",
     "mapTeaserTitle": "[ES] See it on the map",
     "networkMode": {
-      "subway": "[ES] Metro network",
-      "light_rail": "[ES] Light rail network",
-      "tram": "[ES] Tram network"
+      "subway": "Red de metro",
+      "light_rail": "Red de tren ligero",
+      "tram": "Red de tranvía"
     },
-    "openMap": "[ES] Open the map",
-    "pridePill": "[ES] Pride · {{date}}",
-    "continentCount_one": "[ES] {{count}} city",
-    "continentCount_other": "[ES] {{count}} cities",
-    "venueCount_one": "[ES] {{count}} place",
-    "venueCount_other": "[ES] {{count}} places",
-    "villageCount_one": "[ES] {{count}} district",
-    "villageCount_other": "[ES] {{count}} districts",
+    "openMap": "Abrir el mapa",
+    "pridePill": "Orgullo · {{date}}",
+    "continentCount_one": "{{count}} ciudad",
+    "continentCount_other": "{{count}} ciudades",
+    "venueCount_one": "{{count}} lugar",
+    "venueCount_other": "{{count}} lugares",
+    "villageCount_one": "{{count}} barrio",
+    "villageCount_other": "{{count}} barrios",
     "discovery": {
       "noMatches": "Sin resultados. Prueba otro filtro.",
       "showing": "Mostrando {{shown}} de {{count}}",
@@ -6606,7 +6606,7 @@
       "nearby": "Cerca",
       "news": "Noticias",
       "map": "Mapa",
-      "history": "[ES] Legal record",
+      "history": "Historial legal",
       "historyNote": "[ES] What changed and when. Safety information without a date is not safety information.",
       "about": "Acerca de {{country}}"
     },
@@ -6628,9 +6628,9 @@
       "lifeExpectancy": "Esperanza de vida",
       "literacy": "Alfabetización",
       "income": "Nivel de ingresos",
-      "venues": "[ES] Venues",
-      "events": "[ES] Upcoming events",
-      "weather": "[ES] Now in {{city}}"
+      "venues": "Lugares",
+      "events": "Próximos eventos",
+      "weather": "Ahora en {{city}}"
     },
     "cities": {
       "emptyTitle": "Aún no hay ciudades",
@@ -6697,21 +6697,21 @@
       "deathPenaltyPossible": "[ES] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[ES] Plan carefully — safety briefing included",
-    "eyebrow": "[ES] Country",
-    "sections": "[ES] Sections",
+    "eyebrow": "País",
+    "sections": "Secciones",
     "openMap": "[ES] Open the full map",
     "census": {
-      "cities": "[ES] {{n}} cities",
-      "stops": "[ES] {{n}} stops",
-      "departures": "[ES] {{n}} departures",
+      "cities": "{{n}} ciudades",
+      "stops": "{{n}} paradas",
+      "departures": "{{n}} salidas",
       "places": "{{n}} lugares",
       "upcomingEvents": "{{n}} próximos eventos"
     },
     "history": {
-      "seeAll": "[ES] Full timeline"
+      "seeAll": "Cronología completa"
     },
     "endOfLine": {
-      "eyebrow": "[ES] End of line",
+      "eyebrow": "Fin de línea",
       "title": "[ES] Compare the law elsewhere",
       "body": "[ES] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[ES] Rights across the world"
@@ -6745,7 +6745,7 @@
       "alerts": "Alertas",
       "matches": "Coincidencias",
       "matchesUnread": "{{count}} coincidencias nuevas",
-      "groups": "[ES] Groups",
+      "groups": "Grupos",
       "groupsUnread": "[ES] {{count}} unread group messages",
       "unread": "{{count}} sin leer",
       "conversations": "Conversaciones",
@@ -6818,7 +6818,7 @@
       "aVenue": "Lugar"
     },
     "matchTag": "Coincidencia",
-    "openAlerts": "[ES] All notifications",
+    "openAlerts": "Todas las notificaciones",
     "mail": {
       "delivery": {
         "label": "Entrega: {{status}}",
@@ -6987,7 +6987,7 @@
     "contributors": "Colaboradores",
     "wishlists": "Listas de deseos",
     "tags": "Etiquetas",
-    "organizations": "[ES] Organizations",
+    "organizations": "Organizaciones",
     "guides": "Guías",
     "people": "Conocer gente",
     "showCollapsed": "Mostrar los niveles superiores",
@@ -7057,8 +7057,8 @@
       "title": "Añadir a Queer Guide",
       "subtitle": "Sube un cartel o pega un enlace. Los elementos extraídos se envían para revisión y se comparten en este chat."
     },
-    "group": "[ES] Group",
-    "groupMemberCount": "[ES] {{count}} members",
+    "group": "Grupo",
+    "groupMemberCount": "{{count}} miembros",
     "composer": {
       "label": "Mensaje",
       "send": "Enviar mensaje",
@@ -7293,52 +7293,52 @@
       "yourCity": "tu destino",
       "travelSuggest": "¿Vas a {{city}}? Deja que otras personas que van te encuentren."
     },
-    "yourArea": "[ES] your area",
-    "loadingSpaces": "[ES] Finding places…",
-    "addPlace": "[ES] Add one",
-    "allVenues": "[ES] All venues",
-    "allGroups": "[ES] All groups",
-    "allEvents": "[ES] All events",
-    "goingOut": "[ES] Going out",
-    "backToHub": "[ES] Meet people",
-    "groupMembers": "[ES] {{count}} members",
+    "yourArea": "tu zona",
+    "loadingSpaces": "Buscando lugares…",
+    "addPlace": "Añadir uno",
+    "allVenues": "Todos los lugares",
+    "allGroups": "Todos los grupos",
+    "allEvents": "Todos los eventos",
+    "goingOut": "Salir",
+    "backToHub": "Conocer gente",
+    "groupMembers": "{{count}} miembros",
     "titleCity": "[ES] Meet people in {{city}}",
     "fullGuide": "[ES] Full guide to {{city}}",
     "lede": "[ES] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
     "safetyBody": "[ES] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[ES] LGBTQ+ rights by country",
     "sections": {
-      "spaces": "[ES] Community spaces",
+      "spaces": "Espacios comunitarios",
       "spacesKicker": "[ES] Places built for meeting people",
       "spacesKickerCity": "[ES] Places built for meeting people in {{city}}",
       "spacesEmpty": "[ES] No community spaces are listed for {{where}} yet.",
       "spacesCountryFallback": "[ES] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
-      "groups": "[ES] Groups to join",
+      "groups": "Grupos a los que unirte",
       "groupsKicker": "[ES] Smaller rooms than a whole city",
       "groupsEmpty": "[ES] No public groups yet.",
-      "whatsOn": "[ES] What's on",
+      "whatsOn": "Qué hay",
       "whatsOnKicker": "[ES] Turning up somewhere beats messaging",
-      "regulars": "[ES] Bars and cafés",
+      "regulars": "Bares y cafés",
       "regularsKicker": "[ES] Where people become regulars",
-      "members": "[ES] Members",
+      "members": "Miembros",
       "membersKicker": "[ES] People you can message directly",
-      "safety": "[ES] Before you go",
-      "elsewhere": "[ES] Elsewhere",
+      "safety": "Antes de ir",
+      "elsewhere": "En otros lugares",
       "elsewhereKicker": "[ES] Cities with the deepest scenes",
       "groupsKickerWorldwide": "Grupos públicos de cualquier lugar. Los grupos aún no están vinculados a una ciudad."
     },
     "spaceKind": {
-      "venue": "[ES] Community centre",
-      "village": "[ES] Queer neighbourhood"
+      "venue": "Centro comunitario",
+      "village": "Barrio queer"
     },
     "rail": {
-      "title": "[ES] Members to meet",
-      "titleCity": "[ES] Members in {{city}}",
-      "seeAll": "[ES] See all"
+      "title": "Miembros para conocer",
+      "titleCity": "Miembros en {{city}}",
+      "seeAll": "Ver todo"
     },
     "card": {
-      "member": "[ES] Member",
-      "match": "[ES] {{score}}% match",
+      "member": "Miembro",
+      "match": "{{score}} % de afinidad",
       "dating": "Citas",
       "youShare": "Compartís:",
       "youShareMore": "+{{count}}"
@@ -7346,12 +7346,12 @@
     "members": {
       "emptyTitle": "[ES] No members are listed here yet",
       "emptyBody": "[ES] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[ES] Create a profile",
+      "emptyCtaAnon": "Crear un perfil",
       "emptyCtaMember": "[ES] Set up your profile",
       "discoveryOffTitle": "[ES] You are not discoverable yet",
       "discoveryOffBody": "[ES] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
-      "discoveryOffCta": "[ES] Turn on discovery",
-      "discoveryOnPending": "[ES] Turning on…",
+      "discoveryOffCta": "Activar visibilidad",
+      "discoveryOnPending": "Activando…",
       "countHere": "[ES] {{count}} members listed in {{city}}",
       "countTotal": "[ES] {{count}} members are listed",
       "signedOutBody": "[ES] Member profiles are only shown to signed-in members, never to visitors or search engines.",
@@ -7366,28 +7366,28 @@
       "members": "[ES] Browse everyone who is listed"
     },
     "tabs": {
-      "friends": "[ES] Friends",
-      "dating": "[ES] Dating",
-      "travel": "[ES] Travel buddies",
-      "nearby": "[ES] Nearby"
+      "friends": "Amistades",
+      "dating": "Citas",
+      "travel": "Compañía de viaje",
+      "nearby": "Cerca"
     },
     "empty": {
       "nearby": "[ES] No one nearby right now. Check back later."
     },
     "signals": {
-      "chemistryHigh": "[ES] High chemistry",
-      "chemistry": "[ES] Chemistry",
-      "mutual": "[ES] {{count}} mutual",
-      "events_one": "[ES] {{count}} event",
-      "events_other": "[ES] {{count}} events",
-      "groups_one": "[ES] {{count}} group",
-      "groups_other": "[ES] {{count}} groups"
+      "chemistryHigh": "Mucha química",
+      "chemistry": "Química",
+      "mutual": "{{count}} en común",
+      "events_one": "{{count}} evento",
+      "events_other": "{{count}} eventos",
+      "groups_one": "{{count}} grupo",
+      "groups_other": "{{count}} grupos"
     },
     "interests": {
       "title": "[ES] What are you into?",
       "blurb": "Elige algunos. Definen los lugares, eventos y personas que te sugerimos.",
       "blurbSignedOut": "[ES] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[ES] {{count}} selected",
+      "count": "{{count}} seleccionados",
       "signIn": "Inicia sesión para elegir intereses",
       "limit": "{{count}} de {{max}} elegidos",
       "atLimit": "Has llegado al límite. Quita uno para elegir otro.",
@@ -7445,48 +7445,48 @@
         "reservation": "Reserva",
         "going": "Asisto",
         "saved": "Guardado",
-        "groupEvent": "[ES] Group event",
-        "birthday": "[ES] Birthday",
-        "history": "[ES] Queer history",
-        "news": "[ES] Saved news"
+        "groupEvent": "Evento de grupo",
+        "birthday": "Cumpleaños",
+        "history": "Historia queer",
+        "news": "Noticias guardadas"
       },
       "scope": {
-        "all": "[ES] All",
-        "trips": "[ES] Trips",
-        "groups": "[ES] Groups"
+        "all": "Todos",
+        "trips": "Viajes",
+        "groups": "Grupos"
       },
       "views": {
-        "month": "[ES] Month",
-        "week": "[ES] Week",
-        "day": "[ES] Day"
+        "month": "Mes",
+        "week": "Semana",
+        "day": "Día"
       },
       "nav": {
-        "prev": "[ES] Previous",
-        "next": "[ES] Next",
-        "today": "[ES] Today"
+        "prev": "Anterior",
+        "next": "Siguiente",
+        "today": "Hoy"
       },
       "layers": {
-        "button": "[ES] Layers",
-        "title": "[ES] Show on calendar",
-        "trips": "[ES] Trips & bookings",
-        "events": "[ES] Events",
-        "birthdays": "[ES] Friends' birthdays",
-        "history": "[ES] Queer history",
-        "news": "[ES] Saved news"
+        "button": "Capas",
+        "title": "Mostrar en el calendario",
+        "trips": "Viajes y reservas",
+        "events": "Eventos",
+        "birthdays": "Cumpleaños de amistades",
+        "history": "Historia queer",
+        "news": "Noticias guardadas"
       },
-      "tripsButton": "[ES] Trips",
-      "gridLabel": "[ES] Calendar",
-      "cellItems_one": "[ES] {{count}} item",
-      "cellItems_other": "[ES] {{count}} items",
+      "tripsButton": "Viajes",
+      "gridLabel": "Calendario",
+      "cellItems_one": "{{count}} elemento",
+      "cellItems_other": "{{count}} elementos",
       "historyCount": "[ES] Queer history · {{count}}",
-      "more": "[ES] +{{count}} more",
+      "more": "+{{count}} más",
       "dayEmpty": "[ES] Nothing on this day.",
-      "weekEmpty": "[ES] Nothing this week.",
+      "weekEmpty": "Nada esta semana.",
       "onThisDay": "[ES] On this day in queer history",
       "bornYearsAgo": "[ES] born {{count}} years ago",
       "diedYearsAgo": "[ES] died {{count}} years ago",
       "tripsDrawer": {
-        "title": "[ES] Your trips"
+        "title": "Tus viajes"
       },
       "yearsAgo": "hace {{count}} años"
     },
@@ -7505,10 +7505,10 @@
       "yourMatches": "Tus coincidencias",
       "yourMatchesBody": "{{count}} conversaciones de coincidencias",
       "yourMatchesEmpty": "Aún no tienes coincidencias.",
-      "groupsEmptyTitle": "[ES] No groups yet.",
+      "groupsEmptyTitle": "Aún no hay grupos.",
       "groupsEmptyBody": "[ES] Join a group to find people and events near you.",
-      "groupMembers": "[ES] {{count}} members",
-      "browseMoreGroups": "[ES] Browse more groups"
+      "groupMembers": "{{count}} miembros",
+      "browseMoreGroups": "Ver más grupos"
     },
     "news": {
       "title": "Noticias",
@@ -7536,10 +7536,10 @@
       "findPeople": "Buscar personas",
       "noFriends": "Aún no tienes amistades.",
       "wantsToConnect": "Quiere conectar",
-      "allCaughtUp": "[ES] All caught up.",
-      "next48h": "[ES] Next two days",
-      "requests": "[ES] Friend requests",
-      "allPeople": "[ES] All people",
+      "allCaughtUp": "Todo al día.",
+      "next48h": "Próximos dos días",
+      "requests": "Solicitudes de amistad",
+      "allPeople": "Todas las personas",
       "nextTrip": "Próximo viaje",
       "allTrips": "Todos los viajes",
       "nothingNeedsYou": "Ahora mismo no hay nada pendiente.",
@@ -7569,32 +7569,32 @@
       "safetyNotesTitle": "[ES] Safety notes for {{name}}",
       "nationalDisclaimer": "[ES] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
       "nationalDisclaimerNoCountry": "[ES] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
-      "loading": "[ES] Loading rights data...",
+      "loading": "Cargando datos de derechos…",
       "noData": "[ES] Rights data is not available for this location."
     },
-    "loadingDetails": "[ES] Loading city details...",
-    "notFoundTitle": "[ES] City not found",
+    "loadingDetails": "Cargando datos de la ciudad…",
+    "notFoundTitle": "Ciudad no encontrada",
     "notFoundDescription": "[ES] The city you're looking for doesn't exist.",
     "backToPlaces": "[ES] ← Back to Places",
-    "similarCities": "[ES] Similar cities",
+    "similarCities": "Ciudades similares",
     "localsToMeet": "[ES] Locals and travellers to meet in {{city}}"
   },
   "favorites": {
-    "removedTitle": "[ES] Removed from favorites",
-    "addedTitle": "[ES] Added to favorites",
+    "removedTitle": "Quitado de favoritos",
+    "addedTitle": "Añadido a favoritos",
     "removedDescription": "[ES] {{name}} removed from your favorites",
     "addedDescription": "[ES] {{name}} added to your favorites",
     "updateFailed": "[ES] Failed to update favorites"
   },
   "social": {
-    "friendsGoing": "[ES] friends going",
-    "going": "[ES] going",
-    "friendsSaved": "[ES] friends saved",
-    "inTrips": "[ES] in trips"
+    "friendsGoing": "amistades van",
+    "going": "van",
+    "friendsSaved": "amistades lo guardaron",
+    "inTrips": "en viajes"
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[ES] Legal risk"
+      "risk": "Riesgo legal"
     },
     "similar": {
       "reason": "Elegido por descripciones, etiquetas y lugares similares."
@@ -7613,18 +7613,18 @@
     }
   },
   "connections": {
-    "title": "[ES] Connections",
+    "title": "Conexiones",
     "subtitle": "Mira cómo se relacionan entre sí los lugares, eventos y personas de queer.guide.",
     "hint": "[ES] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
     "mobileHint": "Primero las conexiones más cercanas. Vuelve a centrar para empezar desde otra entidad.",
     "stats": "[ES] {{nodes}} entities, {{links}} links",
-    "open": "[ES] Open {{title}}",
-    "openShort": "[ES] Open",
-    "recenter": "[ES] Connections",
+    "open": "Abrir {{title}}",
+    "openShort": "Abrir",
+    "recenter": "Conexiones",
     "error": "[ES] Could not load connections. Please try again later.",
     "emptyTitle": "[ES] Pick a starting point",
     "emptyDescription": "Abre cualquier local, evento, ciudad o persona y usa su botón Conexiones para empezar desde ahí.",
-    "emptyCta": "[ES] Search the guide",
+    "emptyCta": "Buscar en la guía",
     "explore": "Ver conexiones"
   },
   "milestones": {
@@ -7642,10 +7642,10 @@
       "clear": "Borrar filtros",
       "major": "Hitos principales",
       "showAll": "Todos los hitos",
-      "heading": "[ES] Filter the timeline",
-      "categoryGroup": "[ES] Category",
-      "scopeGroup": "[ES] Depth",
-      "impactGroup": "[ES] Impact"
+      "heading": "Filtrar la cronología",
+      "categoryGroup": "Categoría",
+      "scopeGroup": "Profundidad",
+      "impactGroup": "Impacto"
     },
     "category": {
       "uprising-movement": "Levantamiento / Movimiento",
@@ -7665,8 +7665,8 @@
       "sources": "Fuentes",
       "linked": "Personas y lugares involucrados",
       "related": "Más de {{country}}",
-      "sameYear": "[ES] Elsewhere in {{year}}",
-      "story": "[ES] What happened",
+      "sameYear": "En otros lugares en {{year}}",
+      "story": "Qué pasó",
       "whatChanged": "Qué cambió",
       "sameYearNote": "[ES] What was happening in other countries the same year."
     },
@@ -7676,7 +7676,7 @@
       "place": "Lugar",
       "city": "Ciudad",
       "country": "País",
-      "explore": "[ES] Then & now",
+      "explore": "Antes y ahora",
       "visit": "Visita esta historia"
     },
     "entityType": {
@@ -7705,11 +7705,11 @@
     },
     "eras": {
       "hidden-lives": {
-        "title": "[ES] Hidden lives",
+        "title": "Vidas ocultas",
         "intro": "Antes de 1800, la vida queer sobrevivió a la sombra de la ley y la iglesia. Lo que conserva el registro es sobre todo persecución: juicios, ejecuciones, edictos. Junto a ello, destellos raros de amor y comunidad que los sobrevivieron."
       },
       "empire-criminalization": {
-        "title": "[ES] Empire & criminalization",
+        "title": "Imperio y criminalización",
         "intro": "[ES] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
       },
       "birth-of-movement": {
@@ -7717,59 +7717,59 @@
         "intro": "[ES] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
       },
       "destruction": {
-        "title": "[ES] Destruction",
+        "title": "Destrucción",
         "intro": "[ES] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
       },
       "homophile-years": {
-        "title": "[ES] The homophile years",
+        "title": "Los años homófilos",
         "intro": "Tras la guerra, pequeños grupos «homófilos» reconstruyeron en silencio: Mattachine, las Daughters of Bilitis, Arcadie, el COC. Cambiaron radicalidad por respetabilidad mientras seguían las redadas y las purgas."
       },
       "liberation": {
-        "title": "[ES] Liberation",
+        "title": "Liberación",
         "intro": "[ES] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
       },
       "aids-crisis": {
-        "title": "[ES] The AIDS crisis",
+        "title": "La crisis del sida",
         "intro": "Una generación fue diezmada mientras los gobiernos miraban a otro lado. El duelo de la epidemia forjó el activismo combativo que transformó por igual la medicina y la política queer: ACT UP, campañas por el acceso al tratamiento."
       },
       "recognition": {
-        "title": "[ES] Recognition",
+        "title": "Reconocimiento",
         "intro": "[ES] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
       },
       "equality-wave": {
-        "title": "[ES] The equality wave",
+        "title": "La ola de igualdad",
         "intro": "[ES] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
       },
       "backlash-now": {
-        "title": "[ES] Backlash & now",
+        "title": "Reacción y presente",
         "intro": "[ES] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
       }
     },
     "era": {
       "showAll": "[ES] Show all {{count}} events",
-      "showFewer": "[ES] Show fewer",
+      "showFewer": "Mostrar menos",
       "keyFigures": "[ES] Key figures of this era"
     },
-    "partOf": "[ES] Part of: {{era}}",
-    "prev": "[ES] Earlier",
-    "next": "[ES] Later",
-    "onThisDay": "[ES] On this day",
-    "eraNav": "[ES] Jump to era",
+    "partOf": "Parte de: {{era}}",
+    "prev": "Antes",
+    "next": "Más tarde",
+    "onThisDay": "Tal día como hoy",
+    "eraNav": "Ir a la época",
     "stats": "[ES] {{count}} milestones across {{eras}} eras",
-    "timelineNav": "[ES] Timeline navigation",
+    "timelineNav": "Navegación de la cronología",
     "explore": {
-      "country": "[ES] Travel guide: {{name}}",
-      "city": "[ES] City guide: {{name}}",
+      "country": "Guía de viaje: {{name}}",
+      "city": "Guía de la ciudad: {{name}}",
       "events": "[ES] Events in {{name}} today"
     },
     "facts": {
-      "impact": "[ES] Impact",
-      "category": "[ES] Category",
-      "era": "[ES] Era"
+      "impact": "Impacto",
+      "category": "Categoría",
+      "era": "Época"
     },
-    "photoCredit": "[ES] Photo",
+    "photoCredit": "Foto",
     "eraNavHeading": "[ES] The line, end to end",
-    "eraNavStation": "[ES] {{era}} — {{count}} milestones",
+    "eraNavStation": "{{era}}, {{count}} hitos",
     "emptyTitle": "[ES] No service on this stretch of the line",
     "eraNavInk": "En negro: épocas de persecución.",
     "photoOriginal": "Archivo original",
@@ -7778,39 +7778,39 @@
   },
   "guides": {
     "hub": {
-      "title": "[ES] Guides",
-      "eyebrow": "[ES] Editorial",
+      "title": "Guías",
+      "eyebrow": "Editorial",
       "lede": "Guías comparativas, listas hechas a mano y misiones de la comunidad. Escritas por editores, sin relleno.",
       "metaDescription": "Guías escritas por la redacción, listas hechas a mano y misiones de la comunidad sobre lugares, eventos y compras LGBTQ+.",
-      "empty": "[ES] No guides yet.",
+      "empty": "Aún no hay guías.",
       "emptyHint": "[ES] New guides land regularly. Check back soon."
     },
     "format": {
-      "guide": "[ES] Guide",
-      "list": "[ES] List",
-      "quest": "[ES] Quest"
+      "guide": "Guía",
+      "list": "Lista",
+      "quest": "Misión"
     },
     "card": {
-      "minRead": "[ES] {{count}} min read",
-      "picks": "[ES] {{count}} picks",
-      "open": "[ES] Open guide:",
-      "placeholder": "[ES] Editorial",
-      "communityQuest": "[ES] Community quest"
+      "minRead": "{{count}} min de lectura",
+      "picks": "{{count}} recomendaciones",
+      "open": "Abrir guía:",
+      "placeholder": "Editorial",
+      "communityQuest": "Misión comunitaria"
     },
     "boost": {
-      "homeCity": "[ES] Near you",
-      "interest": "[ES] Matches your interests",
-      "categoryAffinity": "[ES] Picks for you",
-      "featured": "[ES] Editor’s pick",
-      "continueReading": "[ES] Continue reading",
-      "activeQuest": "[ES] Quest live now"
+      "homeCity": "Cerca de ti",
+      "interest": "Coincide con tus intereses",
+      "categoryAffinity": "Recomendaciones para ti",
+      "featured": "Selección editorial",
+      "continueReading": "Seguir leyendo",
+      "activeQuest": "Misión en curso"
     },
     "tier": {
-      "top": "[ES] Our pick",
-      "alsoGreat": "[ES] Also great",
-      "upgrade": "[ES] Worth the upgrade",
-      "budget": "[ES] Budget pick",
-      "avoid": "[ES] Skip this one",
+      "top": "Nuestra elección",
+      "alsoGreat": "También muy bueno",
+      "upgrade": "Vale la pena pagar más",
+      "budget": "Opción económica",
+      "avoid": "Mejor evitarlo",
       "support": {
         "top": "Punto de partida",
         "alsoGreat": "También disponible",
@@ -7820,23 +7820,23 @@
       }
     },
     "pick": {
-      "pros": "[ES] Pros",
-      "cons": "[ES] Cons",
-      "seeFullPage": "[ES] See full page",
-      "unavailable": "[ES] No longer available"
+      "pros": "Ventajas",
+      "cons": "Desventajas",
+      "seeFullPage": "Ver página completa",
+      "unavailable": "Ya no está disponible"
     },
     "detail": {
-      "allGuides": "[ES] All guides",
-      "atAGlance": "[ES] At a glance",
-      "tier": "[ES] Tier",
-      "pick": "[ES] Pick",
-      "where": "[ES] Where",
-      "bestFor": "[ES] Best for",
-      "lastUpdated": "[ES] Last updated",
-      "browseAll": "[ES] Browse all guides",
-      "fallbackTitle": "[ES] Guide",
+      "allGuides": "Todas las guías",
+      "atAGlance": "De un vistazo",
+      "tier": "Nivel",
+      "pick": "Recomendación",
+      "where": "Dónde",
+      "bestFor": "Ideal para",
+      "lastUpdated": "Última actualización",
+      "browseAll": "Ver todas las guías",
+      "fallbackTitle": "Guía",
       "notFound": {
-        "title": "[ES] Guide not found.",
+        "title": "Guía no encontrada.",
         "description": "[ES] It may have been moved or unpublished."
       },
       "keyDetail": "Dato clave",
@@ -7850,67 +7850,67 @@
       "contents": "Contenido"
     },
     "quest": {
-      "module": "[ES] Quest",
-      "liveNow": "[ES] Live now",
-      "completed": "[ES] Completed",
-      "scheduled": "[ES] Scheduled",
-      "startsSoon": "[ES] Starts soon",
-      "ended": "[ES] Ended",
-      "criteria": "[ES] Criteria",
-      "type": "[ES] Type",
-      "target": "[ES] Target",
-      "contributions": "[ES] {{count}} contributions",
-      "tags": "[ES] Tags",
-      "region": "[ES] Region",
-      "recapTitle": "[ES] Recap published",
+      "module": "Misión",
+      "liveNow": "En curso",
+      "completed": "Finalizado",
+      "scheduled": "Programado",
+      "startsSoon": "Empieza pronto",
+      "ended": "Finalizado",
+      "criteria": "Criterios",
+      "type": "Tipo",
+      "target": "Objetivo",
+      "contributions": "{{count}} contribuciones",
+      "tags": "Etiquetas",
+      "region": "Región",
+      "recapTitle": "Resumen publicado",
       "recapBody": "[ES] Read the editorial recap with named contributor credits in the News section.",
-      "progress": "[ES] Progress",
+      "progress": "Progreso",
       "progressCaption": "[ES] {{contributors}} contributors · {{pending}} pending review",
-      "join": "[ES] Join",
-      "signIn": "[ES] Sign in",
-      "toParticipate": "[ES] to participate.",
+      "join": "Unirse",
+      "signIn": "Iniciar sesión",
+      "toParticipate": "para participar.",
       "showMe": "[ES] Show me in contributors",
-      "displayName": "[ES] Display name (optional)",
-      "anonymous": "[ES] Anonymous",
-      "saving": "[ES] Saving…",
-      "update": "[ES] Update",
-      "updated": "[ES] Updated",
-      "joining": "[ES] Joining…",
-      "joinCta": "[ES] Join quest",
-      "joined": "[ES] Joined quest",
-      "contributors": "[ES] Contributors",
+      "displayName": "Nombre visible (opcional)",
+      "anonymous": "Anónimo",
+      "saving": "Guardando…",
+      "update": "Actualizar",
+      "updated": "Actualizado",
+      "joining": "Uniéndote…",
+      "joinCta": "Unirse a la misión",
+      "joined": "Te uniste a la misión",
+      "contributors": "Participantes",
       "noContributors": "[ES] No public contributors yet.",
       "activeBanner": "[ES] Community quest · live now"
     },
     "rail": {
-      "title": "[ES] Guides",
-      "seeAll": "[ES] All guides",
+      "title": "Guías",
+      "seeAll": "Todas las guías",
       "titleWorldwide": "Guías de todas partes"
     },
     "filters": {
-      "label": "[ES] Filter guides",
-      "all": "[ES] All",
-      "quests": "[ES] Quests",
+      "label": "Filtrar guías",
+      "all": "Todos",
+      "quests": "Misiones",
       "entity": {
-        "venue": "[ES] Places",
-        "event": "[ES] Events",
-        "marketplace": "[ES] Shopping",
-        "city": "[ES] Cities",
-        "country": "[ES] Countries",
-        "queerVillage": "[ES] Villages",
-        "personality": "[ES] People",
-        "news": "[ES] News",
-        "milestone": "[ES] History",
-        "group": "[ES] Groups",
-        "organization": "[ES] Organizations"
+        "venue": "Lugares",
+        "event": "Eventos",
+        "marketplace": "Compras",
+        "city": "Ciudades",
+        "country": "Países",
+        "queerVillage": "Barrios",
+        "personality": "Personas",
+        "news": "Noticias",
+        "milestone": "Historia",
+        "group": "Grupos",
+        "organization": "Organizaciones"
       }
     },
     "continueReading": {
-      "title": "[ES] Continue reading",
-      "pctRead": "[ES] {{pct}}% read"
+      "title": "Seguir leyendo",
+      "pctRead": "{{pct}} % leído"
     },
     "featuredIn": {
-      "title": "[ES] Featured in guides"
+      "title": "Destacado en guías"
     },
     "source": "Fuente",
     "noVerifiedPicks": "Estamos revisando las recomendaciones. Vuelve más tarde para ver una selección actualizada.",
@@ -7918,69 +7918,69 @@
   },
   "rights": {
     "value": {
-      "legal": "[ES] Legal",
-      "criminalised": "[ES] Criminalised",
+      "legal": "Legal",
+      "criminalised": "Criminalizado",
       "noKnownLegalBarriers": "[ES] No known legal barriers",
-      "nonExplicitLegalBarriers": "[ES] Non-explicit legal barriers",
-      "explicitLegalBarriers": "[ES] Explicit legal barriers",
+      "nonExplicitLegalBarriers": "Barreras legales no explícitas",
+      "explicitLegalBarriers": "Barreras legales explícitas",
       "legalBarriersLikely": "[ES] Legal barriers likely to exist",
-      "marriage": "[ES] Marriage",
+      "marriage": "Matrimonio",
       "marriageAndCivilUnion": "[ES] Marriage & civil union",
-      "civilUnionOnly": "[ES] Civil union only",
+      "civilUnionOnly": "Solo unión civil",
       "jointAndSecondParentAdoption": "[ES] Joint & second-parent adoption",
-      "secondParentAdoptionOnly": "[ES] Second-parent adoption only",
-      "noAdoptionPossible": "[ES] No adoption possible",
-      "banned": "[ES] Banned",
-      "notBanned": "[ES] Not banned",
-      "indirect": "[ES] Indirect",
-      "possible": "[ES] Possible",
-      "nominallyPossible": "[ES] Nominally possible",
-      "notPossible": "[ES] Not possible",
+      "secondParentAdoptionOnly": "Solo adopción del hijo de la pareja",
+      "noAdoptionPossible": "Adopción no posible",
+      "banned": "Prohibido",
+      "notBanned": "No prohibido",
+      "indirect": "Indirecto",
+      "possible": "Posible",
+      "nominallyPossible": "Nominalmente posible",
+      "notPossible": "No es posible",
       "notPossibleWithExceptions": "[ES] Not possible (exceptions documented)",
       "yesNonBinaryMarkerOnly": "[ES] Yes (non-binary marker only)",
-      "yes": "[ES] Yes",
-      "no": "[ES] No",
-      "varies": "[ES] Varies",
-      "unclear": "[ES] Unclear",
-      "notApplicable": "[ES] Not applicable",
-      "required": "[ES] Required",
-      "notRequired": "[ES] Not required"
+      "yes": "Sí",
+      "no": "No",
+      "varies": "Varía",
+      "unclear": "No está claro",
+      "notApplicable": "No aplica",
+      "required": "Obligatorio",
+      "notRequired": "No obligatorio"
     },
     "attr": {
       "so": {
-        "abbr": "[ES] SO",
-        "full": "[ES] Sexual orientation"
+        "abbr": "SO",
+        "full": "Orientación sexual"
       },
       "gi": {
-        "abbr": "[ES] GI",
-        "full": "[ES] Gender identity"
+        "abbr": "GI",
+        "full": "Identidad de género"
       },
       "ge": {
-        "abbr": "[ES] GE",
-        "full": "[ES] Gender expression"
+        "abbr": "GE",
+        "full": "Expresión de género"
       },
       "sc": {
-        "abbr": "[ES] SC",
-        "full": "[ES] Sex characteristics"
+        "abbr": "SC",
+        "full": "Características sexuales"
       }
     },
     "sources": {
-      "breadcrumb": "[ES] Sources",
-      "eyebrow": "[ES] Method",
+      "breadcrumb": "Fuentes",
+      "eyebrow": "Método",
       "title": "[ES] Where this data comes from",
       "lede": "[ES] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
       "metaTitle": "[ES] Where our LGBTQ+ rights data comes from",
       "metaDescription": "[ES] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
-      "backToRights": "[ES] Back to rights",
+      "backToRights": "Volver a derechos",
       "section": {
-        "source": "[ES] The source",
-        "coverage": "[ES] Coverage",
-        "score": "[ES] The equality score",
+        "source": "La fuente",
+        "coverage": "Cobertura",
+        "score": "La puntuación de igualdad",
         "limits": "[ES] What this data cannot tell you",
         "download": "Descargar los datos"
       },
       "kicker": {
-        "source": "[ES] ILGA World",
+        "source": "ILGA World",
         "coverage": "[ES] What we actually hold",
         "score": "[ES] How it is built, and what it hides",
         "download": "CSV o JSON, todos los países"
@@ -7993,7 +7993,7 @@
       "body": {
         "source": "Todo estatus legal de este sitio procede de la ILGA World Database, el conjunto de datos de referencia que mantiene la International Lesbian, Gay, Bisexual, Trans and Intersex Association. Eso abarca criminalización, reconocimiento de la pareja, protección antidiscriminación, reconocimiento de género, terapias de conversión e integridad corporal intersex.",
         "refresh": "[ES] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
-        "link": "[ES] ILGA World Database",
+        "link": "Base de datos de ILGA World",
         "unscored": "[ES] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
         "scoreHow": "[ES] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
         "scoreLimit": "[ES] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
@@ -8017,19 +8017,19 @@
     },
     "lens": {
       "title": "[ES] Who the law protects",
-      "lgb": "[ES] Lesbian, gay, bisexual",
-      "trans": "[ES] Trans",
-      "intersex": "[ES] Intersex",
+      "lgb": "Lesbianas, gais, bisexuales",
+      "trans": "Trans",
+      "intersex": "Intersex",
       "notCovered": "[ES] Not recorded by our source:",
       "noData": "[ES] We hold no recorded legal status for this country or territory."
     },
     "verdict": {
-      "criminalized-severe": "[ES] Criminalised — death penalty",
-      "criminalized": "[ES] Criminalised",
+      "criminalized-severe": "Criminalizado: pena de muerte",
+      "criminalized": "Criminalizado",
       "hostile": "[ES] Few or no protections",
-      "partial": "[ES] Some protections",
-      "protected": "[ES] Broad protections",
-      "unknown": "[ES] Not enough data"
+      "partial": "Algunas protecciones",
+      "protected": "Amplias protecciones",
+      "unknown": "Datos insuficientes"
     },
     "methodology": {
       "cite": {
@@ -8481,7 +8481,7 @@
       "seeAllRights": "Ver los 18 derechos por país",
       "seeAllInSearch": "[ES] See all in search",
       "shopAll": "Ver todo",
-      "figure": "[ES] Diagram",
+      "figure": "Diagrama",
       "workbooks": {
         "eyebrow": "Para trabajarlo",
         "title": "Ejercicios",
@@ -8512,34 +8512,34 @@
     },
     "preview": {
       "adultGated": "[ES] 18+ term. Open the entry to confirm your age.",
-      "open": "[ES] Read the entry"
+      "open": "Leer la entrada"
     },
     "fromGlossary": {
       "title": "Del glosario",
       "all": "Todos los términos"
     },
     "figures": {
-      "eyebrow": "[ES] Diagram",
-      "bandEyebrow": "[ES] Drawn",
-      "bandTitle": "[ES] The diagram",
-      "bandTitlePlural": "[ES] Diagrams",
-      "loading": "[ES] Drawing the diagram",
+      "eyebrow": "Diagrama",
+      "bandEyebrow": "Dibujado",
+      "bandTitle": "El diagrama",
+      "bandTitlePlural": "Diagramas",
+      "loading": "Dibujando el diagrama",
       "readAsTable": "[ES] Read as a table",
-      "hideTable": "[ES] Hide the table",
-      "readMore": "[ES] Read the entry",
-      "sources": "[ES] Drawn from",
+      "hideTable": "Ocultar la tabla",
+      "readMore": "Leer la entrada",
+      "sources": "Basado en",
       "checkedOn": "[ES] Claims last checked against these sources on {{date}}.",
       "sensitiveBody": "[ES] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[ES] This diagram is for adults.",
       "adultReveal": "[ES] 18+ · Show diagram",
       "table": {
-        "line": "[ES] Line",
-        "stops": "[ES] Stops",
-        "runsTo": "[ES] Runs to",
-        "stop": "[ES] Stop",
-        "kind": "[ES] Kind",
-        "detail": "[ES] Detail",
-        "leadsTo": "[ES] Leads to"
+        "line": "Línea",
+        "stops": "Paradas",
+        "runsTo": "Va hasta",
+        "stop": "Parada",
+        "kind": "Tipo",
+        "detail": "Detalle",
+        "leadsTo": "Lleva a"
       },
       "fourLines": {
         "title": "Cuatro líneas",
@@ -8662,71 +8662,71 @@
   },
   "village": {
     "eyebrow": "[ES] District · Green line",
-    "loading": "[ES] Loading this district",
+    "loading": "Cargando este barrio",
     "loadingVenues": "[ES] Loading the stop list",
-    "sections": "[ES] Sections",
+    "sections": "Secciones",
     "planTrip": "[ES] Plan a trip to {{name}}",
-    "relatedByTag": "[ES] Related by tag",
+    "relatedByTag": "Relacionado por etiqueta",
     "notFound": {
-      "title": "[ES] No such district.",
+      "title": "Ese barrio no existe.",
       "body": "[ES] This stop is not on the line.",
-      "cta": "[ES] All queer villages"
+      "cta": "Todos los barrios queer"
     },
     "toast": {
-      "errorTitle": "[ES] Error",
+      "errorTitle": "Error",
       "loadFailed": "[ES] Failed to load village details"
     },
     "facts": {
-      "city": "[ES] City",
-      "country": "[ES] Country",
-      "venues": "[ES] Venues",
-      "events": "[ES] Upcoming events",
-      "editorsPick": "[ES] Editor’s pick"
+      "city": "Ciudad",
+      "country": "País",
+      "venues": "Lugares",
+      "events": "Próximos eventos",
+      "editorsPick": "Selección editorial"
     },
     "census": {
-      "stops": "[ES] {{n}} stops",
-      "departures": "[ES] {{n}} departures",
+      "stops": "{{n}} paradas",
+      "departures": "{{n}} salidas",
       "places": "{{n}} lugares",
       "events": "{{n}} eventos"
     },
     "section": {
-      "about": "[ES] About {{name}}",
+      "about": "Sobre {{name}}",
       "walk": "Locales",
       "walkNote": "[ES] Stops in order, with the straight-line gap between them.",
       "events": "Próximos eventos",
-      "photos": "[ES] Photos",
+      "photos": "Fotos",
       "city": "La ciudad",
       "map": "Mapa",
       "directoryNote": "Lugares de este barrio. No es una ruta a pie.",
       "visit": "Visita"
     },
     "action": {
-      "website": "[ES] Website",
-      "favorite": "[ES] Save to favorites",
-      "favorited": "[ES] Saved to favorites"
+      "website": "Sitio web",
+      "favorite": "Guardar en favoritos",
+      "favorited": "Guardado en favoritos"
     },
     "events": {
-      "open": "[ES] Open"
+      "open": "Abrir"
     },
     "landmarks": {
-      "title": "[ES] Notable landmarks"
+      "title": "Lugares emblemáticos"
     },
     "photo": {
-      "caption": "[ES] {{village}}, {{city}}",
-      "alt": "[ES] {{name}}, photo {{n}}"
+      "caption": "{{village}}, {{city}}",
+      "alt": "{{name}}, foto {{n}}"
     },
     "parentCity": {
       "body": "[ES] The wider city this district sits in.",
-      "action": "[ES] Open"
+      "action": "Abrir"
     },
     "map": {
       "caption": "[ES] Walking distance in {{city}}."
     },
     "endOfLine": {
-      "eyebrow": "[ES] End of line",
+      "eyebrow": "Fin de línea",
       "title": "[ES] Looking for another district?",
       "body": "[ES] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[ES] More in {{city}}"
+      "city": "Más en {{city}}"
     },
     "loadingPlaces": "Cargando lugares",
     "directory": {
@@ -8747,69 +8747,69 @@
     }
   },
   "competitions": {
-    "eyebrow": "[ES] Drag Race & the pageant circuit",
+    "eyebrow": "Competiciones",
     "title": "[ES] Every season, every queen, every placement",
     "intro": "[ES] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
     "metaTitle": "[ES] Drag Race seasons, pageants and every queen who competed",
     "metaDescription": "[ES] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
     "totals": "[ES] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
-    "viewNav": "[ES] Choose a view",
-    "viewSeasons": "[ES] Seasons & editions",
-    "viewRoster": "[ES] Everyone who competed",
-    "viewGrid": "[ES] Placement grid",
-    "viewCharts": "[ES] Numbers",
-    "pickSeason": "[ES] Season",
+    "viewNav": "Elegir una vista",
+    "viewSeasons": "Temporadas y ediciones",
+    "viewRoster": "Todas las personas que compitieron",
+    "viewGrid": "Tabla de posiciones",
+    "viewCharts": "Cifras",
+    "pickSeason": "Temporada",
     "noGrid": "[ES] No placement grid is recorded for this season.",
     "loadFailed": "[ES] This data could not be loaded right now.",
     "credit": "[ES] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
-    "competition": "[ES] Competition",
-    "edition": "[ES] Edition",
-    "entrants": "[ES] Entrants",
-    "episodes": "[ES] Episodes",
-    "firstAired": "[ES] First aired",
-    "lastAired": "[ES] Last aired",
-    "winner": "[ES] Winner",
+    "competition": "Competición",
+    "edition": "Edición",
+    "entrants": "Participantes",
+    "episodes": "Episodios",
+    "firstAired": "Estreno",
+    "lastAired": "Última emisión",
+    "winner": "Ganó",
     "winners": {
-      "title": "[ES] Winners",
+      "title": "Ganaron",
       "caption": "[ES] {{withPhoto}} of {{total}} winners have a photograph on file.",
       "captionCapped": "[ES] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
       "spoilerHint": "Muestra los resultados"
     },
-    "runnerUp": "[ES] Runner-up",
-    "runnersUp": "[ES] Runners-up",
-    "missCongeniality": "[ES] Miss Congeniality",
-    "network": "[ES] Network",
-    "organizer": "[ES] Organizer",
-    "host": "[ES] Host",
-    "placement": "[ES] Placement",
-    "challengeWins": "[ES] Challenge wins",
-    "lipSyncs": "[ES] Lip syncs",
-    "age": "[ES] Age",
-    "hometown": "[ES] Hometown",
-    "showAll": "[ES] Show all {{count}}",
+    "runnerUp": "Segundo puesto",
+    "runnersUp": "Segundos puestos",
+    "missCongeniality": "Miss Simpatía",
+    "network": "Cadena",
+    "organizer": "Organización",
+    "host": "Presentación",
+    "placement": "Posición",
+    "challengeWins": "Retos ganados",
+    "lipSyncs": "Lip syncs",
+    "age": "Edad",
+    "hometown": "Ciudad de origen",
+    "showAll": "Mostrar los {{count}}",
     "searchPlaceholder": "[ES] Search by name, season or hometown",
     "noResults": "[ES] Nothing matches that search.",
     "legend": "[ES] What the colours mean",
     "notInEpisode": "[ES] Not in this episode",
-    "kindDragRace": "[ES] Drag Race",
-    "kindPageant": "[ES] Pageant",
-    "allKinds": "[ES] All",
-    "year": "[ES] Year",
-    "linkedProfiles": "[ES] Linked profiles",
-    "entrantsPerCompetition": "[ES] Entrants per competition",
-    "editionsPerYear": "[ES] Editions per year",
-    "ageDistribution": "[ES] Age at filming",
+    "kindDragRace": "Drag Race",
+    "kindPageant": "Certamen",
+    "allKinds": "Todos",
+    "year": "Año",
+    "linkedProfiles": "Perfiles vinculados",
+    "entrantsPerCompetition": "Participantes por competición",
+    "editionsPerYear": "Ediciones por año",
+    "ageDistribution": "Edad en el rodaje",
     "forPerson": "[ES] Drag Race & pageants",
     "charts": {
-      "ageUnder": "[ES] Under 20",
-      "ageOver": "[ES] 45 and over",
-      "perYear": "[ES] Seasons per year",
+      "ageUnder": "Menos de 20",
+      "ageOver": "45 o más",
+      "perYear": "Temporadas por año",
       "perYearNote": "[ES] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
       "perYearAlt": "[ES] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
-      "perYearTotal": "[ES] {{n}} seasons dated",
+      "perYearTotal": "{{n}} temporadas con fecha",
       "perYearUndated": "[ES] {{n}} with no air date",
       "noDates": "[ES] No season carries an air date.",
-      "perCompetition": "[ES] Entrants per competition",
+      "perCompetition": "Participantes por competición",
       "perCompetitionNote": "[ES] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
       "perCompetitionNoteAll": "[ES] Percentages are of all entrants.",
       "noEntrants": "[ES] No entrants on file.",
@@ -8819,54 +8819,54 @@
       "noAges": "[ES] No entrant has an age on file.",
       "linkage": "[ES] Entrants with a page on this site",
       "linkageNote": "[ES] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
-      "linked": "[ES] Has a page",
-      "unlinked": "[ES] No page",
+      "linked": "Con página",
+      "unlinked": "Sin página",
       "linkageSummary": "[ES] {{linked}} of {{total}} entrants have a page."
     },
     "grid": {
       "legend": "[ES] What each mark means",
       "legendAbsent": "[ES] Blank: not in this episode",
       "caption": "[ES] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
-      "entrant": "[ES] Entrant",
-      "episodeN": "[ES] Episode {{n}}",
+      "entrant": "Participante",
+      "episodeN": "Episodio {{n}}",
       "absent": "[ES] not in this episode"
     },
     "roster": {
-      "place": "[ES] Place {{n}}",
-      "winnersOnly": "[ES] Winners",
-      "search": "[ES] Search entrants",
+      "place": "Puesto {{n}}",
+      "winnersOnly": "Ganaron",
+      "search": "Buscar participantes",
       "searchPlaceholder": "[ES] Search by name, season or hometown…",
-      "filter": "[ES] Filter entrants",
+      "filter": "Filtrar participantes",
       "count": "[ES] {{shown}} of {{total}} entrants",
-      "challengeWins": "[ES] Challenge wins",
-      "lipSyncs": "[ES] Lip syncs",
-      "age": "[ES] Age",
+      "challengeWins": "Retos ganados",
+      "lipSyncs": "Lip syncs",
+      "age": "Edad",
       "showAll": "[ES] Show all {{n}} entrants",
-      "empty": "[ES] No entrant matches."
+      "empty": "Ningún participante coincide."
     },
     "kind": {
-      "all": "[ES] All",
+      "all": "Todos",
       "dragRace": "[ES] Drag Race",
       "pageant": "[ES] Pageants"
     },
     "table": {
-      "search": "[ES] Search seasons",
-      "searchPlaceholder": "[ES] Search seasons…",
+      "search": "Buscar temporadas",
+      "searchPlaceholder": "Buscar temporadas…",
       "filterKind": "[ES] Filter by kind of competition",
       "caption": "[ES] One row per season or edition, with its entrants, air dates and results.",
-      "competition": "[ES] Competition",
-      "edition": "[ES] Edition",
-      "entrants": "[ES] Entrants",
-      "episodes": "[ES] Episodes",
-      "firstAired": "[ES] First aired",
-      "lastAired": "[ES] Last aired",
-      "winners": "[ES] Winner(s)",
-      "runnersUp": "[ES] Runner(s)-up",
-      "missCongeniality": "[ES] Miss Congeniality",
-      "outlet": "[ES] Network / organizer",
+      "competition": "Competición",
+      "edition": "Edición",
+      "entrants": "Participantes",
+      "episodes": "Episodios",
+      "firstAired": "Estreno",
+      "lastAired": "Última emisión",
+      "winners": "Ganó",
+      "runnersUp": "Segundo puesto",
+      "missCongeniality": "Miss Simpatía",
+      "outlet": "Cadena / organización",
       "showAll": "[ES] Show all {{n}} seasons",
-      "empty": "[ES] No season matches.",
-      "filterFormat": "[ES] Filter by format",
+      "empty": "Ninguna temporada coincide.",
+      "filterFormat": "Filtrar por formato",
       "hidden": "Oculto",
       "allFormats": "Todos los formatos ({{n}})",
       "hideResults": "Ocultar resultados (spoilers)",
@@ -8875,21 +8875,21 @@
       "allColumns": "Todas las columnas"
     },
     "category": {
-      "dragSeries": "[ES] Drag competition series",
+      "dragSeries": "Series de competición drag",
       "dragSeriesBlurb": "[ES] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
-      "dragKing": "[ES] Drag king competitions",
+      "dragKing": "Competiciones de drag kings",
       "dragKingBlurb": "[ES] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
-      "dragPageant": "[ES] Drag pageantry",
+      "dragPageant": "Certámenes drag",
       "dragPageantBlurb": "[ES] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
-      "transPageant": "[ES] Transgender pageants",
+      "transPageant": "Certámenes trans",
       "transPageantBlurb": "[ES] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
-      "gayTitle": "[ES] Gay titleholder contests",
+      "gayTitle": "Concursos de títulos gais",
       "gayTitleBlurb": "[ES] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
       "leatherTitle": "[ES] Leather & fetish titles",
       "leatherTitleBlurb": "[ES] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
-      "hubTitle": "[ES] Competitions by type",
+      "hubTitle": "Competiciones por tipo",
       "hubIntro": "[ES] Comparison only makes sense between similar contests, so each type has its own page.",
-      "backToHub": "[ES] All competition types",
+      "backToHub": "Todos los tipos de competición",
       "countLine": "[ES] {{competitions}} competitions · {{editions}} editions",
       "dragSeriesMetaTitle": "[ES] Drag Competition Series: Every Season | Queer Guide",
       "dragSeriesMetaDescription": "[ES] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
@@ -8904,15 +8904,15 @@
       "leatherTitleMetaTitle": "[ES] Leather and Fetish Titles: IML and MIR | Queer Guide",
       "leatherTitleMetaDescription": "[ES] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
     },
-    "hubCountCompetitions_one": "[ES] {{count}} competition",
-    "hubCountCompetitions_other": "[ES] {{count}} competitions",
-    "hubCountEditions_one": "[ES] {{count}} edition",
-    "hubCountEditions_other": "[ES] {{count}} editions",
-    "hubCountsPending": "[ES] Counting",
+    "hubCountCompetitions_one": "{{count}} competición",
+    "hubCountCompetitions_other": "{{count}} competiciones",
+    "hubCountEditions_one": "{{count}} edición",
+    "hubCountEditions_other": "{{count}} ediciones",
+    "hubCountsPending": "Contando",
     "stat": {
-      "competitions": "[ES] Competitions",
-      "editions": "[ES] Editions",
-      "entrants": "[ES] Entries",
+      "competitions": "Competiciones",
+      "editions": "Ediciones",
+      "entrants": "Participaciones",
       "linked": "[ES] Linked to a profile"
     },
     "backToPersonalities": "← Personalidades",
@@ -8923,22 +8923,22 @@
     "metaTitle": "[ES] Editorial styleguide and tone of voice",
     "metaDescription": "[ES] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
     "section": {
-      "terminology": "[ES] Terminology",
-      "examples": "[ES] Worked examples",
-      "machine": "[ES] For machines"
+      "terminology": "Terminología",
+      "examples": "Ejemplos prácticos",
+      "machine": "Para máquinas"
     },
     "terminologyLede": "[ES] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
-    "before": "[ES] Before",
-    "after": "[ES] After",
+    "before": "Antes",
+    "after": "Después",
     "machine": {
       "intro": "[ES] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
       "params": "[ES] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
       "semver": "[ES] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
     },
-    "breadcrumb": "[ES] Styleguide",
-    "eyebrow": "[ES] Editorial standard v{{version}}",
-    "eyebrowUnpublished": "[ES] Editorial standard",
-    "title": "[ES] How we write",
+    "breadcrumb": "Guía de estilo",
+    "eyebrow": "Norma editorial v{{version}}",
+    "eyebrowUnpublished": "Norma editorial",
+    "title": "Cómo escribimos",
     "lede": "[ES] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
   },
   "podcasts": {

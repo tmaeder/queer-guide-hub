@@ -522,7 +522,7 @@
       "people": "People",
       "cities": "Cities",
       "places": "Places",
-      "tags": "[RU] Tags",
+      "tags": "Теги",
       "history": "История",
       "countries": "Страны",
       "organizations": "Организации",
@@ -664,7 +664,7 @@
     "tagline": "Каждая линия. Каждая станция. Каждый и каждая.",
     "contributors": "Участники и участницы",
     "emergency": {
-      "eyebrow": "[RU] In an emergency",
+      "eyebrow": "В экстренной ситуации",
       "title": "Кризисные линии, круглосуточно",
       "body": "Транс-линия поддержки, кризисная помощь ЛГБТ+ и местные экстренные номера — по странам и всегда в одном клике с любой страницы."
     },
@@ -923,18 +923,18 @@
       "dayUpdated": "День обновлён",
       "dragHandleAria": "Перетащите для перестановки",
       "a11yCoverage": "[RU] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
-      "applied": "[RU] Added {{count}} stops",
+      "applied": "Добавлено остановок: {{count}}",
       "apply": "[RU] Add {{count}} stops to the trip",
       "applyFailed": "[RU] Could not add the plan",
       "budgetCoverage": "[RU] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
-      "event": "[RU] Event",
+      "event": "Событие",
       "exhausted": "[RU] Nothing left. The matches here are already on other days.",
       "loadFailed": "[RU] Could not load places for these cities. Try again in a moment.",
-      "matchesNeeds": "[RU] Matches your needs",
+      "matchesNeeds": "Соответствует вашим потребностям",
       "needDates": "[RU] Set the trip dates and a destination city, and the days can be built from them.",
       "noCandidate": "[RU] Nothing listed here for this time of day.",
       "paceLabel": "[RU] How full a day",
-      "reroll": "[RU] Try another",
+      "reroll": "Попробовать другой",
       "summary": "[RU] {{filled}} of {{requested}} slots filled",
       "timeUnknown": "[RU] time of day not known",
       "tooFew": "[RU] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
@@ -1221,7 +1221,7 @@
       "packing": "Сборы",
       "collaborate": "Совместная работа",
       "journal": "Дневник",
-      "buildDays": "[RU] Build the days"
+      "buildDays": "Составить план по дням"
     },
     "today": {
       "offlineBanner": "Вы не в сети — показан последний сохранённый маршрут.",
@@ -2027,9 +2027,9 @@
     "ticketsRequired": "Нужны билеты",
     "soldOut": "Распродано",
     "cancelled": "Отменено",
-    "inTrip": "[RU] In trip",
-    "duringYourTrip": "[RU] During your trip",
-    "featured": "[RU] Featured",
+    "inTrip": "В поездке",
+    "duringYourTrip": "Во время вашей поездки",
+    "featured": "Рекомендуемое",
     "rsvpEmptyMember": "[RU] No RSVPs yet. Be the first.",
     "rsvpEmptyAnon": "[RU] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[RU] People you may know",
@@ -2040,8 +2040,8 @@
       "venueAccessibility": "Доступность места проведения",
       "embarkation": "Посадка",
       "ship": "Судно",
-      "eyebrow": "[RU] Event",
-      "sections": "[RU] Sections",
+      "eyebrow": "Событие",
+      "sections": "Разделы",
       "section": {
         "about": "О событии",
         "where": "Как добраться",
@@ -2483,22 +2483,22 @@
       "unlocked": "Открыто: {{name}}",
       "fallback": "Новое достижение"
     },
-    "closed": "[RU] Closed",
-    "openNow": "[RU] Open now",
-    "locationUnknown": "[RU] Location unknown",
+    "closed": "Закрыто",
+    "openNow": "Открыто сейчас",
+    "locationUnknown": "Место неизвестно",
     "detail": {
-      "eyebrow": "[RU] Venue",
-      "closed": "[RU] Permanently closed",
+      "eyebrow": "Место",
+      "closed": "Закрыто навсегда",
       "temporarilyClosed": "Временно закрыто",
       "presumedClosed": "Вероятно, закрыто",
       "section": {
-        "about": "[RU] About",
-        "hours": "[RU] Opening hours",
-        "access": "[RU] Access",
-        "whatsOn": "[RU] What's on here",
-        "signals": "[RU] Visitor signals",
-        "reviews": "[RU] Reviews",
-        "photos": "[RU] Photos",
+        "about": "О месте",
+        "hours": "Часы работы",
+        "access": "Доступность",
+        "whatsOn": "Что здесь проходит",
+        "signals": "Отметки посетителей",
+        "reviews": "Отзывы",
+        "photos": "Фото",
         "location": "Адрес и контакты",
         "upcomingEvents": "Ближайшие мероприятия"
       },
@@ -2591,10 +2591,10 @@
     "newArrival": "Новинка",
     "featured": "Рекомендуемое",
     "reviews": "Отзывы",
-    "adultBadge": "[RU] 18+",
-    "adBadge": "[RU] Ad",
-    "outOfStock": "[RU] Out of stock",
-    "queerOwnedBadge": "[RU] Queer-owned",
+    "adultBadge": "18+",
+    "adBadge": "Реклама",
+    "outOfStock": "Нет в наличии",
+    "queerOwnedBadge": "Квир-владельцы",
     "showAdultMakerListings": "Показать объявления для взрослых (18+)",
     "noBrandListings": "С текущими настройками нет доступных объявлений.",
     "sort": {
@@ -3548,7 +3548,7 @@
     "news": {
       "title": "Последние новости",
       "eyebrow": "Сводки",
-      "editorsPick": "[RU] Editors' pick",
+      "editorsPick": "Выбор редакции",
       "topics": "Темы новостей",
       "topic": {
         "all": "Все",
@@ -3617,9 +3617,9 @@
         "thisWeek": "На этой неделе",
         "later": "Позже"
       },
-      "onNow": "[RU] On now",
+      "onNow": "Идёт сейчас",
       "prideFallback": {
-        "title": "[RU] Pride season ahead"
+        "title": "Скоро сезон прайдов"
       }
     },
     "shop": {
@@ -3627,23 +3627,23 @@
       "title": "Квир-бренды",
       "description": "Товары и услуги от квир- и транс-бизнесов.",
       "seeAll": "В маркетплейс",
-      "fallbackTitle": "[RU] Community picks"
+      "fallbackTitle": "Выбор сообщества"
     },
     "hero": {
       "stats": {
-        "places": "[RU] {{n}} places",
-        "events": "[RU] {{n}} events",
+        "places": "Мест: {{n}}",
+        "events": "Событий: {{n}}",
         "eventsUpcoming": "{{n}} предстоящих событий",
-        "cities": "[RU] {{n}} cities",
+        "cities": "Городов: {{n}}",
         "inView": "[RU] {{n}} places in view"
       },
-      "invite": "[RU] Open the map"
+      "invite": "Открыть карту"
     },
     "bornThisWeek": {
-      "eyebrow": "[RU] Community history",
-      "title": "[RU] Born this week",
-      "seeAll": "[RU] All personalities",
-      "celebrate": "[RU] Celebrate {{name}}"
+      "eyebrow": "История сообщества",
+      "title": "Родились на этой неделе",
+      "seeAll": "Все персоналии",
+      "celebrate": "Поздравить: {{name}}"
     },
     "map": {
       "interchangeEyebrow": "Пересадка",
@@ -3715,7 +3715,7 @@
       "tagsStiGuide": "Гид по ИППП",
       "rightsByCountry": "Права по странам",
       "transRights": "Права трансгендерных людей",
-      "competitions": "[RU] Drag Race",
+      "competitions": "Drag Race",
       "newsAll": "Все новости",
       "meetDiscover": "Обзор",
       "meetups": "Встречи",
@@ -3852,7 +3852,7 @@
       "openHub": "Открыть хаб",
       "admin": "Админ"
     },
-    "primaryNavigation": "[RU] Primary",
+    "primaryNavigation": "Основная навигация",
     "signInToContribute": "Войдите, чтобы внести вклад",
     "inbox": {
       "label": "Входящие",
@@ -4234,7 +4234,7 @@
         "subtitle": "Ищите рейсы, отели и активности — без необходимости в поездке.",
         "headline": "Забронировать без путешествия",
         "tripContext": "[RU] Searching for your {{city}} trip",
-        "tripContextChange": "[RU] change"
+        "tripContextChange": "изменить"
       },
       "plan": {
         "switchTrip": "Переключить активное путешествие"
@@ -4242,19 +4242,19 @@
       "lede": "[RU] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "Продолжайте открывать {{city}} и добавляйте места и события прямо в активную поездку.",
       "sections": {
-        "plan": "[RU] Plan your trip",
-        "planKicker": "[RU] The planner",
-        "map": "[RU] See the map",
+        "plan": "Спланируйте поездку",
+        "planKicker": "Планировщик",
+        "map": "Смотреть карту",
         "mapKicker": "[RU] Destinations at a glance",
-        "inspiration": "[RU] Where to go",
-        "inspirationKicker": "[RU] Destinations",
-        "villages": "[RU] Neighborhoods",
-        "villagesKicker": "[RU] Queer villages worldwide",
-        "pride": "[RU] Pride season",
-        "book": "[RU] Getting there",
-        "bookKicker": "[RU] Flights and stays",
+        "inspiration": "Куда пойти",
+        "inspirationKicker": "Направления",
+        "villages": "Районы",
+        "villagesKicker": "Квир-кварталы мира",
+        "pride": "Сезон прайдов",
+        "book": "Как добраться",
+        "bookKicker": "Перелёты и жильё",
         "safety": "[RU] Know before you go",
-        "safetyKicker": "[RU] The legal picture",
+        "safetyKicker": "Правовая ситуация",
         "cruises": "Круизы"
       },
       "map": {
@@ -4262,13 +4262,13 @@
         "openFull": "[RU] Open the full map"
       },
       "goNow": {
-        "kicker": "[RU] This month",
-        "heading": "[RU] Go now — {{month}}",
-        "trending": "[RU] Trending now"
+        "kicker": "В этом месяце",
+        "heading": "Самое время, {{month}}",
+        "trending": "Сейчас в тренде"
       },
       "cover": {
-        "kicker": "[RU] Cover story",
-        "read": "[RU] Read the guide",
+        "kicker": "Главный материал",
+        "read": "Читать гид",
         "label": "Рекомендуемые направления",
         "previous": "Предыдущее предложение",
         "next": "Следующее предложение"
@@ -4276,8 +4276,8 @@
       "destinations": {
         "empty": "[RU] No destinations match this filter."
       },
-      "collections": "[RU] Collections",
-      "trending": "[RU] Trending now",
+      "collections": "Подборки",
+      "trending": "Сейчас в тренде",
       "cruises": {
         "all": "Все квир-круизы"
       },
@@ -4835,7 +4835,7 @@
     },
     "groupDetail": {
       "signInRequired": "Войди, чтобы увидеть подробности группы.",
-      "openInMessages": "[RU] Open in Messages",
+      "openInMessages": "Открыть в сообщениях",
       "about": {
         "title": "Прежде чем вступить",
         "organisers": "Организаторы",
@@ -5086,10 +5086,10 @@
       "turnOff": "Выключить"
     },
     "forwarding": {
-      "title": "[RU] Your queer.guide email",
+      "title": "Ваша почта queer.guide",
       "description": "[RU] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[RU] Copy address",
-      "openInbox": "[RU] Open inbox",
+      "copy": "Скопировать адрес",
+      "openInbox": "Открыть входящие",
       "claimFirst": "[RU] Choose a username above to activate your address."
     },
     "title": "Настройки",
@@ -6213,68 +6213,68 @@
       "timeout": "Location lookup timed out — showing the default area"
     },
     "share": {
-      "title": "[RU] Map view",
-      "copied": "[RU] Link copied",
+      "title": "Вид на карте",
+      "copied": "Ссылка скопирована",
       "copiedDescription": "[RU] Paste to share this view",
-      "failed": "[RU] Share failed"
+      "failed": "Не удалось поделиться"
     },
     "commandBar": {
-      "searchThisMap": "[RU] Search this map",
-      "searching": "[RU] Searching",
-      "clearSearch": "[RU] Clear search",
+      "searchThisMap": "Искать на карте",
+      "searching": "Поиск",
+      "clearSearch": "Очистить поиск",
       "typeMore": "[RU] Type at least 2 characters",
       "filterMapFor": "[RU] Filter map for “{{query}}”",
       "jumpToPlace": "[RU] Jump to a place",
       "noMatches": "[RU] No places match — Enter still filters the map.",
-      "filters": "[RU] Filters",
-      "filtersActive": "[RU] Filters, {{count}} active",
-      "filtersAndLayers": "[RU] Filters & layers",
-      "layers": "[RU] Layers",
-      "more": "[RU] More map options",
-      "moreShort": "[RU] More",
-      "mapOptions": "[RU] Map options",
-      "myLocation": "[RU] My location",
-      "fitResults": "[RU] Fit to results",
-      "shareView": "[RU] Share view",
-      "reset": "[RU] Reset"
+      "filters": "Фильтры",
+      "filtersActive": "Фильтры, активных: {{count}}",
+      "filtersAndLayers": "Фильтры и слои",
+      "layers": "Слои",
+      "more": "Другие параметры карты",
+      "moreShort": "Ещё",
+      "mapOptions": "Параметры карты",
+      "myLocation": "Моё местоположение",
+      "fitResults": "Показать все результаты",
+      "shareView": "Поделиться видом",
+      "reset": "Сбросить"
     },
     "entityType": {
-      "venue": "[RU] Venue",
-      "event": "[RU] Event",
-      "city": "[RU] City",
-      "country": "[RU] Country",
-      "marketplace": "[RU] Listing",
-      "personality": "[RU] Person",
-      "queer_village": "[RU] Village",
-      "group": "[RU] Group",
-      "news": "[RU] News",
-      "tag": "[RU] Tag",
-      "user": "[RU] User"
+      "venue": "Место",
+      "event": "Событие",
+      "city": "Город",
+      "country": "Страна",
+      "marketplace": "Объявление",
+      "personality": "Персона",
+      "queer_village": "Квартал",
+      "group": "Группа",
+      "news": "Новости",
+      "tag": "Тег",
+      "user": "Пользователь"
     },
     "quick": {
-      "groupLabel": "[RU] Quick filters",
-      "openNow": "[RU] Open now",
-      "tonight": "[RU] Tonight",
-      "thisWeekend": "[RU] This weekend",
-      "thisMonth": "[RU] This month",
-      "saved": "[RU] Saved"
+      "groupLabel": "Быстрые фильтры",
+      "openNow": "Открыто сейчас",
+      "tonight": "Сегодня вечером",
+      "thisWeekend": "В эти выходные",
+      "thisMonth": "В этом месяце",
+      "saved": "Сохранено"
     },
     "sheet": {
-      "title": "[RU] Map options",
-      "view": "[RU] View",
-      "filters": "[RU] Filters",
-      "time": "[RU] Time",
-      "layers": "[RU] Layers",
-      "actions": "[RU] Map actions"
+      "title": "Параметры карты",
+      "view": "Вид",
+      "filters": "Фильтры",
+      "time": "Время",
+      "layers": "Слои",
+      "actions": "Действия с картой"
     },
     "time": {
-      "label": "[RU] Time range",
-      "anyTime": "[RU] Any time",
-      "chooseDates": "[RU] Choose dates",
+      "label": "Период",
+      "anyTime": "В любое время",
+      "chooseDates": "Выбрать даты",
       "pickRange": "[RU] Pick a start & end",
       "untilEndDate": "[RU] {{start}} – end date",
-      "clear": "[RU] Clear",
-      "apply": "[RU] Apply dates"
+      "clear": "Очистить",
+      "apply": "Применить даты"
     },
     "nav": {
       "zoomIn": "Приблизить",
@@ -6283,22 +6283,22 @@
       "geolocate": "Показать моё местоположение"
     },
     "legend": {
-      "label": "[RU] Legend",
-      "show": "[RU] Show map legend",
-      "hide": "[RU] Hide map legend",
-      "title": "[RU] What you're seeing",
+      "label": "Условные обозначения",
+      "show": "Показать обозначения",
+      "hide": "Скрыть обозначения",
+      "title": "Что на карте",
       "featured": "[RU] Ringed = featured spot",
       "live": "[RU] Pulsing = open now / live",
-      "areas": "[RU] Areas",
+      "areas": "Районы",
       "densityTitle": "[RU] Density of queer life",
-      "fewer": "[RU] Fewer",
-      "more": "[RU] More"
+      "fewer": "Меньше",
+      "more": "Больше"
     },
     "rail": {
       "inView_one": "[RU] {{count}} place in view",
       "inView_other": "[RU] {{count}} places in view",
-      "hide": "[RU] Hide nearby places",
-      "listLabel": "[RU] Places in view",
+      "hide": "Скрыть места рядом",
+      "listLabel": "Места на экране",
       "atSpot_one": "{{count}} место в этой точке",
       "atSpot_other": "{{count}} мест в этой точке",
       "showAll": "Все места в поле зрения",
@@ -6308,47 +6308,59 @@
     "firstRun": {
       "spotsInView_one": "[RU] {{count}} queer spot in view",
       "spotsInView_other": "[RU] {{count}} queer spots in view",
-      "dismiss": "[RU] Dismiss"
+      "dismiss": "Закрыть"
     },
     "canvas": {
-      "loading": "[RU] Loading",
-      "loadingEllipsis": "[RU] Loading...",
+      "loading": "Загрузка",
+      "loadingEllipsis": "Загрузка...",
       "resultsInView_one": "[RU] {{count}} result in view",
       "resultsInView_other": "[RU] {{count}} results in view",
       "clickToZoom": "[RU] Click to zoom in",
-      "venueCount_one": "[RU] {{count}} venue",
-      "venueCount_other": "[RU] {{count}} venues",
-      "eventCount_one": "[RU] {{count}} event",
-      "eventCount_other": "[RU] {{count}} events",
-      "restroomCount_one": "[RU] {{count}} restroom",
-      "restroomCount_other": "[RU] {{count}} restrooms",
-      "hotelCount_one": "[RU] {{count}} hotel",
-      "hotelCount_other": "[RU] {{count}} hotels",
-      "placeCount_one": "[RU] {{count}} place",
-      "placeCount_other": "[RU] {{count}} places",
+      "venueCount_one": "{{count}} место",
+      "venueCount_other": "{{count}} места",
+      "venueCount_few": "{{count}} места",
+      "venueCount_many": "{{count}} мест",
+      "eventCount_one": "{{count}} событие",
+      "eventCount_other": "{{count}} события",
+      "eventCount_few": "{{count}} события",
+      "eventCount_many": "{{count}} событий",
+      "restroomCount_one": "{{count}} туалет",
+      "restroomCount_other": "{{count}} туалета",
+      "restroomCount_few": "{{count}} туалета",
+      "restroomCount_many": "{{count}} туалетов",
+      "hotelCount_one": "{{count}} отель",
+      "hotelCount_other": "{{count}} отеля",
+      "hotelCount_few": "{{count}} отеля",
+      "hotelCount_many": "{{count}} отелей",
+      "placeCount_one": "{{count}} место",
+      "placeCount_other": "{{count}} места",
+      "placeCount_few": "{{count}} места",
+      "placeCount_many": "{{count}} мест",
       "emptyOpenNow": "[RU] Nothing open right now in view — turn off Open now or try later.",
       "emptyTimeRange": "[RU] No events in this time range here — widen the dates or pan out.",
       "emptySearch": "[RU] No matches for \"{{query}}\" here — clear search or pan out.",
       "emptyDefault": "[RU] No spots here yet — pan, zoom out, or put one on the map."
     },
     "layers": {
-      "venues": "[RU] Venues",
-      "events": "[RU] Events",
-      "cities": "[RU] Cities",
-      "countries": "[RU] Countries",
-      "restrooms": "[RU] Restrooms",
-      "hotels": "[RU] Hotels",
-      "neighbourhoods": "[RU] Villages"
+      "venues": "Места",
+      "events": "События",
+      "cities": "Города",
+      "countries": "Страны",
+      "restrooms": "Туалеты",
+      "hotels": "Отели",
+      "neighbourhoods": "Кварталы"
     },
     "filterChips": {
-      "groupLabel": "[RU] Active filters",
-      "remove": "[RU] Remove filter: {{label}}",
-      "clearAll": "[RU] Clear all",
-      "within": "[RU] Within {{km}} km",
-      "accessible": "[RU] Accessible",
-      "queerOwned": "[RU] Queer-owned",
-      "tags_one": "[RU] {{count}} tag",
-      "tags_other": "[RU] {{count}} tags"
+      "groupLabel": "Активные фильтры",
+      "remove": "Убрать фильтр: {{label}}",
+      "clearAll": "Очистить всё",
+      "within": "В радиусе {{km}} км",
+      "accessible": "Доступная среда",
+      "queerOwned": "Квир-владельцы",
+      "tags_one": "{{count}} тег",
+      "tags_other": "{{count}} тега",
+      "tags_few": "{{count}} тега",
+      "tags_many": "{{count}} тегов"
     },
     "view": {
       "stations": "Станции",
@@ -6425,67 +6437,67 @@
         "legalScopeDated": "Национальные законы, данные ILGA от {{date}}. Это не оценка местной безопасности.",
         "legalScope": "Национальные законы. Это не оценка местной безопасности."
       },
-      "eyebrow": "[RU] City",
-      "sections": "[RU] Sections",
-      "loadingVenues": "[RU] Loading venues",
-      "openEvent": "[RU] Open",
+      "eyebrow": "Город",
+      "sections": "Разделы",
+      "loadingVenues": "Загрузка мест",
+      "openEvent": "Открыть",
       "openMap": "[RU] Open the full map",
-      "createTrip": "[RU] Create trip",
-      "officialWebsite": "[RU] Official website",
-      "favorite": "[RU] Save to favorites",
-      "favorited": "[RU] Saved to favorites",
+      "createTrip": "Создать поездку",
+      "officialWebsite": "Официальный сайт",
+      "favorite": "Добавить в избранное",
+      "favorited": "В избранном",
       "census": {
-        "stops": "[RU] {{n}} stops",
-        "districts": "[RU] {{n}} districts",
-        "departures": "[RU] {{n}} departures"
+        "stops": "Остановок: {{n}}",
+        "districts": "Районов: {{n}}",
+        "departures": "Отправлений: {{n}}"
       },
       "section": {
-        "rights": "[RU] Safety & rights",
+        "rights": "Безопасность и права",
         "rightsNote": "[RU] Know before you go.",
-        "venues": "[RU] Where to go",
-        "districts": "[RU] Queer districts",
+        "venues": "Куда пойти",
+        "districts": "Квир-районы",
         "districtsNote": "[RU] Walkable clusters of bars, cafés and community spaces.",
         "events": "Ближайшие события",
-        "overview": "[RU] About {{city}}",
-        "travel": "[RU] Getting there",
-        "news": "[RU] In the news",
-        "nearby": "[RU] Nearby",
+        "overview": "О городе {{city}}",
+        "travel": "Как добраться",
+        "news": "В новостях",
+        "nearby": "Рядом",
         "venuesNote": "Места с фото показаны первыми. Выберите тип, чтобы сузить список.",
         "rightsNoteScoped": "Национальные законы и местные рекомендации для города {{city}}."
       },
       "stats": {
-        "venues": "[RU] Venues",
-        "districts": "[RU] Districts",
-        "events": "[RU] Upcoming events"
+        "venues": "Места",
+        "districts": "Районы",
+        "events": "Ближайшие события"
       },
       "about": {
-        "status": "[RU] Status",
-        "capital": "[RU] Capital city",
-        "regionalCapital": "[RU] Regional capital",
-        "capitalOfRegion": "[RU] Capital of",
-        "majorCity": "[RU] Major city",
-        "region": "[RU] Region",
-        "timezone": "[RU] Timezone",
-        "area": "[RU] Area",
-        "elevation": "[RU] Elevation",
-        "postalCodes": "[RU] Postal codes",
-        "costOfLiving": "[RU] Cost of living",
-        "universities": "[RU] Universities",
-        "sisterCities": "[RU] Sister cities"
+        "status": "Статус",
+        "capital": "Столица",
+        "regionalCapital": "Административный центр",
+        "capitalOfRegion": "Столица региона",
+        "majorCity": "Крупный город",
+        "region": "Регион",
+        "timezone": "Часовой пояс",
+        "area": "Площадь",
+        "elevation": "Высота",
+        "postalCodes": "Почтовые индексы",
+        "costOfLiving": "Стоимость жизни",
+        "universities": "Университеты",
+        "sisterCities": "Города-побратимы"
       },
       "travel": {
-        "gettingAround": "[RU] Getting around",
+        "gettingAround": "Транспорт",
         "noDealsTitle": "[RU] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
         "noDealsBody": "[RU] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
         "noAirport": "Нет",
         "nearestAirports": "Ближайшие аэропорты"
       },
       "endOfLine": {
-        "eyebrow": "[RU] End of line",
-        "title": "[RU] Riding on?",
+        "eyebrow": "Конечная",
+        "title": "Едете дальше?",
         "body": "[RU] Every city on the guide carries the same modules: safety and rights first, then the places.",
-        "allCities": "[RU] All cities",
-        "country": "[RU] More in {{country}}"
+        "allCities": "Все города",
+        "country": "Ещё: {{country}}"
       },
       "disclosure": {
         "overview": "О городе {{city}}",
@@ -6501,29 +6513,35 @@
       "exploreNearby": "Ближайшие и похожие направления",
       "exploreNearbyNote": "Продолжайте отсюда, не возвращаясь к основному путеводителю."
     },
-    "capital": "[RU] Capital",
-    "regionalCapital": "[RU] Regional capital",
-    "continentClear": "[RU] Clear",
-    "continentsTitle": "[RU] Continents",
-    "counting": "[RU] Counting…",
-    "highRisk": "[RU] Criminalized",
+    "capital": "Столица",
+    "regionalCapital": "Административный центр",
+    "continentClear": "Очистить",
+    "continentsTitle": "Континенты",
+    "counting": "Подсчёт…",
+    "highRisk": "Криминализировано",
     "inView": "[RU] {{count}} cities in the directory, ranked by how much of each one we hold.",
     "lineEyebrow": "[RU] Cities · Green line",
     "mapTeaserLede": "[RU] Every city as a pin, coloured by its country’s equality score.",
     "mapTeaserTitle": "[RU] See it on the map",
     "networkMode": {
-      "subway": "[RU] Metro network",
-      "light_rail": "[RU] Light rail network",
-      "tram": "[RU] Tram network"
+      "subway": "Сеть метро",
+      "light_rail": "Сеть легкорельса",
+      "tram": "Трамвайная сеть"
     },
-    "openMap": "[RU] Open the map",
-    "pridePill": "[RU] Pride · {{date}}",
-    "continentCount_one": "[RU] {{count}} city",
-    "continentCount_other": "[RU] {{count}} cities",
-    "venueCount_one": "[RU] {{count}} place",
-    "venueCount_other": "[RU] {{count}} places",
-    "villageCount_one": "[RU] {{count}} district",
-    "villageCount_other": "[RU] {{count}} districts",
+    "openMap": "Открыть карту",
+    "pridePill": "Прайд · {{date}}",
+    "continentCount_one": "{{count}} город",
+    "continentCount_other": "{{count}} города",
+    "continentCount_few": "{{count}} города",
+    "continentCount_many": "{{count}} городов",
+    "venueCount_one": "{{count}} место",
+    "venueCount_other": "{{count}} места",
+    "venueCount_few": "{{count}} места",
+    "venueCount_many": "{{count}} мест",
+    "villageCount_one": "{{count}} район",
+    "villageCount_other": "{{count}} района",
+    "villageCount_few": "{{count}} района",
+    "villageCount_many": "{{count}} районов",
     "discovery": {
       "noMatches": "Нет результатов. Попробуйте другой фильтр.",
       "showing": "Показано {{shown}} из {{count}}",
@@ -6686,7 +6704,7 @@
       "nearby": "Рядом",
       "news": "Новости",
       "map": "Карта",
-      "history": "[RU] Legal record",
+      "history": "История законов",
       "historyNote": "[RU] What changed and when. Safety information without a date is not safety information.",
       "about": "О стране {{country}}"
     },
@@ -6708,9 +6726,9 @@
       "lifeExpectancy": "Продолжительность жизни",
       "literacy": "Грамотность",
       "income": "Уровень дохода",
-      "venues": "[RU] Venues",
-      "events": "[RU] Upcoming events",
-      "weather": "[RU] Now in {{city}}"
+      "venues": "Места",
+      "events": "Ближайшие события",
+      "weather": "Сейчас: {{city}}"
     },
     "cities": {
       "emptyTitle": "Пока нет городов",
@@ -6777,21 +6795,21 @@
       "deathPenaltyPossible": "[RU] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[RU] Plan carefully — safety briefing included",
-    "eyebrow": "[RU] Country",
-    "sections": "[RU] Sections",
+    "eyebrow": "Страна",
+    "sections": "Разделы",
     "openMap": "[RU] Open the full map",
     "census": {
-      "cities": "[RU] {{n}} cities",
-      "stops": "[RU] {{n}} stops",
-      "departures": "[RU] {{n}} departures",
+      "cities": "Городов: {{n}}",
+      "stops": "Остановок: {{n}}",
+      "departures": "Отправлений: {{n}}",
       "places": "Мест: {{n}}",
       "upcomingEvents": "Ближайших мероприятий: {{n}}"
     },
     "history": {
-      "seeAll": "[RU] Full timeline"
+      "seeAll": "Полная хронология"
     },
     "endOfLine": {
-      "eyebrow": "[RU] End of line",
+      "eyebrow": "Конечная",
       "title": "[RU] Compare the law elsewhere",
       "body": "[RU] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[RU] Rights across the world"
@@ -6825,7 +6843,7 @@
       "alerts": "Оповещения",
       "matches": "Совпадения",
       "matchesUnread": "{{count}} новых совпадений",
-      "groups": "[RU] Groups",
+      "groups": "Группы",
       "groupsUnread": "[RU] {{count}} unread group messages",
       "unread": "Непрочитанных: {{count}}",
       "conversations": "Переписки",
@@ -6898,7 +6916,7 @@
       "aVenue": "Место"
     },
     "matchTag": "Совпадение",
-    "openAlerts": "[RU] All notifications",
+    "openAlerts": "Все уведомления",
     "mail": {
       "delivery": {
         "label": "Доставка: {{status}}",
@@ -7067,7 +7085,7 @@
     "contributors": "Участники",
     "wishlists": "Списки желаний",
     "tags": "Теги",
-    "organizations": "[RU] Organizations",
+    "organizations": "Организации",
     "guides": "Гиды",
     "people": "Знакомства",
     "showCollapsed": "Показать уровни выше",
@@ -7137,8 +7155,8 @@
       "title": "Добавить в Queer Guide",
       "subtitle": "Перетащите флаер или вставьте ссылку. Найденные элементы отправляются на проверку и публикуются в этом чате."
     },
-    "group": "[RU] Group",
-    "groupMemberCount": "[RU] {{count}} members",
+    "group": "Группа",
+    "groupMemberCount": "{{count}} участников",
     "composer": {
       "label": "Сообщение",
       "send": "Отправить сообщение",
@@ -7375,52 +7393,52 @@
       "yourCity": "вашем пункте назначения",
       "travelSuggest": "Едете в {{city}}? Пусть вас найдут те, кто тоже туда едет."
     },
-    "yourArea": "[RU] your area",
-    "loadingSpaces": "[RU] Finding places…",
-    "addPlace": "[RU] Add one",
-    "allVenues": "[RU] All venues",
-    "allGroups": "[RU] All groups",
-    "allEvents": "[RU] All events",
-    "goingOut": "[RU] Going out",
-    "backToHub": "[RU] Meet people",
-    "groupMembers": "[RU] {{count}} members",
+    "yourArea": "ваш район",
+    "loadingSpaces": "Ищем места…",
+    "addPlace": "Добавить",
+    "allVenues": "Все места",
+    "allGroups": "Все группы",
+    "allEvents": "Все события",
+    "goingOut": "Куда пойти",
+    "backToHub": "Знакомства",
+    "groupMembers": "{{count}} участников",
     "titleCity": "[RU] Meet people in {{city}}",
     "fullGuide": "[RU] Full guide to {{city}}",
     "lede": "[RU] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
     "safetyBody": "[RU] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[RU] LGBTQ+ rights by country",
     "sections": {
-      "spaces": "[RU] Community spaces",
+      "spaces": "Общественные пространства",
       "spacesKicker": "[RU] Places built for meeting people",
       "spacesKickerCity": "[RU] Places built for meeting people in {{city}}",
       "spacesEmpty": "[RU] No community spaces are listed for {{where}} yet.",
       "spacesCountryFallback": "[RU] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
-      "groups": "[RU] Groups to join",
+      "groups": "Группы для вступления",
       "groupsKicker": "[RU] Smaller rooms than a whole city",
       "groupsEmpty": "[RU] No public groups yet.",
-      "whatsOn": "[RU] What's on",
+      "whatsOn": "Афиша",
       "whatsOnKicker": "[RU] Turning up somewhere beats messaging",
-      "regulars": "[RU] Bars and cafés",
+      "regulars": "Бары и кафе",
       "regularsKicker": "[RU] Where people become regulars",
-      "members": "[RU] Members",
+      "members": "Участники",
       "membersKicker": "[RU] People you can message directly",
-      "safety": "[RU] Before you go",
-      "elsewhere": "[RU] Elsewhere",
+      "safety": "Перед выходом",
+      "elsewhere": "В других местах",
       "elsewhereKicker": "[RU] Cities with the deepest scenes",
       "groupsKickerWorldwide": "Открытые группы отовсюду. Группы пока не привязаны к городу."
     },
     "spaceKind": {
-      "venue": "[RU] Community centre",
-      "village": "[RU] Queer neighbourhood"
+      "venue": "Общественный центр",
+      "village": "Квир-район"
     },
     "rail": {
-      "title": "[RU] Members to meet",
-      "titleCity": "[RU] Members in {{city}}",
-      "seeAll": "[RU] See all"
+      "title": "С кем познакомиться",
+      "titleCity": "Участники: {{city}}",
+      "seeAll": "Смотреть все"
     },
     "card": {
-      "member": "[RU] Member",
-      "match": "[RU] {{score}}% match",
+      "member": "Участник",
+      "match": "Совпадение: {{score}} %",
       "dating": "Знакомства",
       "youShare": "Общее:",
       "youShareMore": "+{{count}}"
@@ -7428,12 +7446,12 @@
     "members": {
       "emptyTitle": "[RU] No members are listed here yet",
       "emptyBody": "[RU] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[RU] Create a profile",
+      "emptyCtaAnon": "Создать профиль",
       "emptyCtaMember": "[RU] Set up your profile",
       "discoveryOffTitle": "[RU] You are not discoverable yet",
       "discoveryOffBody": "[RU] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
-      "discoveryOffCta": "[RU] Turn on discovery",
-      "discoveryOnPending": "[RU] Turning on…",
+      "discoveryOffCta": "Включить видимость",
+      "discoveryOnPending": "Включение…",
       "countHere": "[RU] {{count}} members listed in {{city}}",
       "countTotal": "[RU] {{count}} members are listed",
       "signedOutBody": "[RU] Member profiles are only shown to signed-in members, never to visitors or search engines.",
@@ -7448,28 +7466,32 @@
       "members": "[RU] Browse everyone who is listed"
     },
     "tabs": {
-      "friends": "[RU] Friends",
-      "dating": "[RU] Dating",
-      "travel": "[RU] Travel buddies",
-      "nearby": "[RU] Nearby"
+      "friends": "Друзья",
+      "dating": "Знакомства",
+      "travel": "Попутчики",
+      "nearby": "Рядом"
     },
     "empty": {
       "nearby": "[RU] No one nearby right now. Check back later."
     },
     "signals": {
-      "chemistryHigh": "[RU] High chemistry",
-      "chemistry": "[RU] Chemistry",
-      "mutual": "[RU] {{count}} mutual",
-      "events_one": "[RU] {{count}} event",
-      "events_other": "[RU] {{count}} events",
-      "groups_one": "[RU] {{count}} group",
-      "groups_other": "[RU] {{count}} groups"
+      "chemistryHigh": "Сильная химия",
+      "chemistry": "Химия",
+      "mutual": "{{count}} общих",
+      "events_one": "{{count}} событие",
+      "events_other": "{{count}} события",
+      "events_few": "{{count}} события",
+      "events_many": "{{count}} событий",
+      "groups_one": "{{count}} группа",
+      "groups_other": "{{count}} группы",
+      "groups_few": "{{count}} группы",
+      "groups_many": "{{count}} групп"
     },
     "interests": {
       "title": "[RU] What are you into?",
       "blurb": "Выбери несколько. Они определяют, какие места, события и людей мы предлагаем.",
       "blurbSignedOut": "[RU] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[RU] {{count}} selected",
+      "count": "Выбрано: {{count}}",
       "signIn": "Войдите, чтобы выбрать интересы",
       "limit": "Выбрано {{count}} из {{max}}",
       "atLimit": "Достигнут предел. Уберите один интерес, чтобы выбрать другой.",
@@ -7527,48 +7549,50 @@
         "reservation": "Бронь",
         "going": "Иду",
         "saved": "Сохранено",
-        "groupEvent": "[RU] Group event",
-        "birthday": "[RU] Birthday",
-        "history": "[RU] Queer history",
-        "news": "[RU] Saved news"
+        "groupEvent": "Событие группы",
+        "birthday": "День рождения",
+        "history": "Квир-история",
+        "news": "Сохранённые новости"
       },
       "scope": {
-        "all": "[RU] All",
-        "trips": "[RU] Trips",
-        "groups": "[RU] Groups"
+        "all": "Все",
+        "trips": "Поездки",
+        "groups": "Группы"
       },
       "views": {
-        "month": "[RU] Month",
-        "week": "[RU] Week",
-        "day": "[RU] Day"
+        "month": "Месяц",
+        "week": "Неделя",
+        "day": "День"
       },
       "nav": {
-        "prev": "[RU] Previous",
-        "next": "[RU] Next",
-        "today": "[RU] Today"
+        "prev": "Назад",
+        "next": "Далее",
+        "today": "Сегодня"
       },
       "layers": {
-        "button": "[RU] Layers",
-        "title": "[RU] Show on calendar",
-        "trips": "[RU] Trips & bookings",
-        "events": "[RU] Events",
-        "birthdays": "[RU] Friends' birthdays",
-        "history": "[RU] Queer history",
-        "news": "[RU] Saved news"
+        "button": "Слои",
+        "title": "Показывать в календаре",
+        "trips": "Поездки и брони",
+        "events": "События",
+        "birthdays": "Дни рождения друзей",
+        "history": "Квир-история",
+        "news": "Сохранённые новости"
       },
-      "tripsButton": "[RU] Trips",
-      "gridLabel": "[RU] Calendar",
-      "cellItems_one": "[RU] {{count}} item",
-      "cellItems_other": "[RU] {{count}} items",
+      "tripsButton": "Поездки",
+      "gridLabel": "Календарь",
+      "cellItems_one": "{{count}} запись",
+      "cellItems_other": "{{count}} записи",
+      "cellItems_few": "{{count}} записи",
+      "cellItems_many": "{{count}} записей",
       "historyCount": "[RU] Queer history · {{count}}",
-      "more": "[RU] +{{count}} more",
+      "more": "ещё {{count}}",
       "dayEmpty": "[RU] Nothing on this day.",
-      "weekEmpty": "[RU] Nothing this week.",
+      "weekEmpty": "На этой неделе ничего.",
       "onThisDay": "[RU] On this day in queer history",
       "bornYearsAgo": "[RU] born {{count}} years ago",
       "diedYearsAgo": "[RU] died {{count}} years ago",
       "tripsDrawer": {
-        "title": "[RU] Your trips"
+        "title": "Ваши поездки"
       },
       "yearsAgo": "{{count}} лет назад"
     },
@@ -7587,10 +7611,10 @@
       "yourMatches": "Ваши совпадения",
       "yourMatchesBody": "{{count}} бесед по совпадениям",
       "yourMatchesEmpty": "Пока нет совпадений.",
-      "groupsEmptyTitle": "[RU] No groups yet.",
+      "groupsEmptyTitle": "Пока нет групп.",
       "groupsEmptyBody": "[RU] Join a group to find people and events near you.",
-      "groupMembers": "[RU] {{count}} members",
-      "browseMoreGroups": "[RU] Browse more groups"
+      "groupMembers": "{{count}} участников",
+      "browseMoreGroups": "Другие группы"
     },
     "news": {
       "title": "Новости",
@@ -7618,10 +7642,10 @@
       "findPeople": "Найти людей",
       "noFriends": "Пока нет друзей.",
       "wantsToConnect": "Хочет подключиться",
-      "allCaughtUp": "[RU] All caught up.",
-      "next48h": "[RU] Next two days",
-      "requests": "[RU] Friend requests",
-      "allPeople": "[RU] All people",
+      "allCaughtUp": "Всё просмотрено.",
+      "next48h": "Ближайшие два дня",
+      "requests": "Запросы в друзья",
+      "allPeople": "Все люди",
       "nextTrip": "Следующая поездка",
       "allTrips": "Все поездки",
       "nothingNeedsYou": "Сейчас ничего не требует вашего внимания.",
@@ -7651,32 +7675,32 @@
       "safetyNotesTitle": "[RU] Safety notes for {{name}}",
       "nationalDisclaimer": "[RU] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
       "nationalDisclaimerNoCountry": "[RU] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
-      "loading": "[RU] Loading rights data...",
+      "loading": "Загрузка данных о правах…",
       "noData": "[RU] Rights data is not available for this location."
     },
-    "loadingDetails": "[RU] Loading city details...",
-    "notFoundTitle": "[RU] City not found",
+    "loadingDetails": "Загрузка данных о городе…",
+    "notFoundTitle": "Город не найден",
     "notFoundDescription": "[RU] The city you're looking for doesn't exist.",
     "backToPlaces": "[RU] ← Back to Places",
-    "similarCities": "[RU] Similar cities",
+    "similarCities": "Похожие города",
     "localsToMeet": "[RU] Locals and travellers to meet in {{city}}"
   },
   "favorites": {
-    "removedTitle": "[RU] Removed from favorites",
-    "addedTitle": "[RU] Added to favorites",
+    "removedTitle": "Удалено из избранного",
+    "addedTitle": "Добавлено в избранное",
     "removedDescription": "[RU] {{name}} removed from your favorites",
     "addedDescription": "[RU] {{name}} added to your favorites",
     "updateFailed": "[RU] Failed to update favorites"
   },
   "social": {
-    "friendsGoing": "[RU] friends going",
-    "going": "[RU] going",
-    "friendsSaved": "[RU] friends saved",
-    "inTrips": "[RU] in trips"
+    "friendsGoing": "друзей идут",
+    "going": "идут",
+    "friendsSaved": "друзей сохранили",
+    "inTrips": "в поездках"
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[RU] Legal risk"
+      "risk": "Правовой риск"
     },
     "similar": {
       "reason": "Подобрано по сходным описаниям, тегам и местам."
@@ -7695,18 +7719,18 @@
     }
   },
   "connections": {
-    "title": "[RU] Connections",
+    "title": "Связи",
     "subtitle": "Посмотрите, как места, события и люди на queer.guide связаны между собой.",
     "hint": "[RU] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
     "mobileHint": "Сначала ближайшие связи. Сместите центр, чтобы начать с другого объекта.",
     "stats": "[RU] {{nodes}} entities, {{links}} links",
-    "open": "[RU] Open {{title}}",
-    "openShort": "[RU] Open",
-    "recenter": "[RU] Connections",
+    "open": "Открыть: {{title}}",
+    "openShort": "Открыть",
+    "recenter": "Связи",
     "error": "[RU] Could not load connections. Please try again later.",
     "emptyTitle": "[RU] Pick a starting point",
     "emptyDescription": "Откройте место, событие, город или человека и нажмите «Связи», чтобы начать оттуда.",
-    "emptyCta": "[RU] Search the guide",
+    "emptyCta": "Искать в гиде",
     "explore": "Показать связи"
   },
   "milestones": {
@@ -7724,10 +7748,10 @@
       "clear": "Сбросить фильтры",
       "major": "Ключевые вехи",
       "showAll": "Все вехи",
-      "heading": "[RU] Filter the timeline",
-      "categoryGroup": "[RU] Category",
-      "scopeGroup": "[RU] Depth",
-      "impactGroup": "[RU] Impact"
+      "heading": "Фильтровать хронологию",
+      "categoryGroup": "Категория",
+      "scopeGroup": "Глубина",
+      "impactGroup": "Значение"
     },
     "category": {
       "uprising-movement": "Восстание / Движение",
@@ -7747,8 +7771,8 @@
       "sources": "Источники",
       "linked": "Причастные люди и места",
       "related": "Ещё из {{country}}",
-      "sameYear": "[RU] Elsewhere in {{year}}",
-      "story": "[RU] What happened",
+      "sameYear": "В других местах, {{year}}",
+      "story": "Что произошло",
       "whatChanged": "Что изменилось",
       "sameYearNote": "[RU] What was happening in other countries the same year."
     },
@@ -7758,7 +7782,7 @@
       "place": "Место",
       "city": "Город",
       "country": "Страна",
-      "explore": "[RU] Then & now",
+      "explore": "Тогда и сейчас",
       "visit": "Посетить эту историю"
     },
     "entityType": {
@@ -7787,11 +7811,11 @@
     },
     "eras": {
       "hidden-lives": {
-        "title": "[RU] Hidden lives",
+        "title": "Скрытые жизни",
         "intro": "До 1800 года квир-жизнь выживала в тени закона и церкви. В документах сохранились в основном преследования: суды, казни, эдикты. Рядом с ними — редкие свидетельства любви и сообщества, пережившие их."
       },
       "empire-criminalization": {
-        "title": "[RU] Empire & criminalization",
+        "title": "Империя и криминализация",
         "intro": "[RU] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
       },
       "birth-of-movement": {
@@ -7799,59 +7823,59 @@
         "intro": "[RU] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
       },
       "destruction": {
-        "title": "[RU] Destruction",
+        "title": "Уничтожение",
         "intro": "[RU] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
       },
       "homophile-years": {
-        "title": "[RU] The homophile years",
+        "title": "Гомофильские годы",
         "intro": "После войны небольшие «гомофильные» группы тихо восстанавливались: «Маттачине», «Дочери Билитис», «Аркадия», COC. Они променяли радикальность на респектабельность, а облавы и чистки продолжались."
       },
       "liberation": {
-        "title": "[RU] Liberation",
+        "title": "Освобождение",
         "intro": "[RU] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
       },
       "aids-crisis": {
-        "title": "[RU] The AIDS crisis",
+        "title": "Кризис СПИДа",
         "intro": "Целое поколение было выкошено, пока правительства смотрели в сторону. Скорбь эпидемии выковала боевой активизм, изменивший и медицину, и квир-политику: ACT UP, кампании за доступ к лечению."
       },
       "recognition": {
-        "title": "[RU] Recognition",
+        "title": "Признание",
         "intro": "[RU] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
       },
       "equality-wave": {
-        "title": "[RU] The equality wave",
+        "title": "Волна равенства",
         "intro": "[RU] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
       },
       "backlash-now": {
-        "title": "[RU] Backlash & now",
+        "title": "Откат и наши дни",
         "intro": "[RU] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
       }
     },
     "era": {
       "showAll": "[RU] Show all {{count}} events",
-      "showFewer": "[RU] Show fewer",
+      "showFewer": "Показать меньше",
       "keyFigures": "[RU] Key figures of this era"
     },
-    "partOf": "[RU] Part of: {{era}}",
-    "prev": "[RU] Earlier",
-    "next": "[RU] Later",
-    "onThisDay": "[RU] On this day",
-    "eraNav": "[RU] Jump to era",
+    "partOf": "Часть эпохи: {{era}}",
+    "prev": "Раньше",
+    "next": "Позже",
+    "onThisDay": "В этот день",
+    "eraNav": "Перейти к эпохе",
     "stats": "[RU] {{count}} milestones across {{eras}} eras",
-    "timelineNav": "[RU] Timeline navigation",
+    "timelineNav": "Навигация по хронологии",
     "explore": {
-      "country": "[RU] Travel guide: {{name}}",
-      "city": "[RU] City guide: {{name}}",
+      "country": "Путеводитель: {{name}}",
+      "city": "Гид по городу: {{name}}",
       "events": "[RU] Events in {{name}} today"
     },
     "facts": {
-      "impact": "[RU] Impact",
-      "category": "[RU] Category",
-      "era": "[RU] Era"
+      "impact": "Значение",
+      "category": "Категория",
+      "era": "Эпоха"
     },
-    "photoCredit": "[RU] Photo",
+    "photoCredit": "Фото",
     "eraNavHeading": "[RU] The line, end to end",
-    "eraNavStation": "[RU] {{era}} — {{count}} milestones",
+    "eraNavStation": "{{era}}, событий: {{count}}",
     "emptyTitle": "[RU] No service on this stretch of the line",
     "eraNavInk": "Чёрным отмечены эпохи преследований.",
     "photoOriginal": "Исходный файл",
@@ -7860,39 +7884,39 @@
   },
   "guides": {
     "hub": {
-      "title": "[RU] Guides",
-      "eyebrow": "[RU] Editorial",
+      "title": "Гиды",
+      "eyebrow": "Редакция",
       "lede": "Сравнительные гиды, списки, собранные вручную, и задания сообщества. Пишут редакторы, без воды.",
       "metaDescription": "Гиды от редакции, списки, собранные вручную, и задания сообщества о ЛГБТК+ местах, событиях и покупках.",
-      "empty": "[RU] No guides yet.",
+      "empty": "Пока нет гидов.",
       "emptyHint": "[RU] New guides land regularly. Check back soon."
     },
     "format": {
-      "guide": "[RU] Guide",
-      "list": "[RU] List",
-      "quest": "[RU] Quest"
+      "guide": "Гид",
+      "list": "Список",
+      "quest": "Квест"
     },
     "card": {
-      "minRead": "[RU] {{count}} min read",
-      "picks": "[RU] {{count}} picks",
-      "open": "[RU] Open guide:",
-      "placeholder": "[RU] Editorial",
-      "communityQuest": "[RU] Community quest"
+      "minRead": "{{count}} мин чтения",
+      "picks": "Рекомендаций: {{count}}",
+      "open": "Открыть гид:",
+      "placeholder": "Редакция",
+      "communityQuest": "Квест сообщества"
     },
     "boost": {
-      "homeCity": "[RU] Near you",
-      "interest": "[RU] Matches your interests",
-      "categoryAffinity": "[RU] Picks for you",
-      "featured": "[RU] Editor’s pick",
-      "continueReading": "[RU] Continue reading",
-      "activeQuest": "[RU] Quest live now"
+      "homeCity": "Рядом",
+      "interest": "По вашим интересам",
+      "categoryAffinity": "Рекомендации для вас",
+      "featured": "Выбор редакции",
+      "continueReading": "Читать дальше",
+      "activeQuest": "Квест идёт"
     },
     "tier": {
-      "top": "[RU] Our pick",
-      "alsoGreat": "[RU] Also great",
-      "upgrade": "[RU] Worth the upgrade",
-      "budget": "[RU] Budget pick",
-      "avoid": "[RU] Skip this one",
+      "top": "Наш выбор",
+      "alsoGreat": "Тоже отлично",
+      "upgrade": "Стоит доплаты",
+      "budget": "Бюджетный выбор",
+      "avoid": "Лучше пропустить",
       "support": {
         "top": "Отправная точка",
         "alsoGreat": "Также доступно",
@@ -7902,23 +7926,23 @@
       }
     },
     "pick": {
-      "pros": "[RU] Pros",
-      "cons": "[RU] Cons",
-      "seeFullPage": "[RU] See full page",
-      "unavailable": "[RU] No longer available"
+      "pros": "Плюсы",
+      "cons": "Минусы",
+      "seeFullPage": "Открыть страницу",
+      "unavailable": "Больше недоступно"
     },
     "detail": {
-      "allGuides": "[RU] All guides",
-      "atAGlance": "[RU] At a glance",
-      "tier": "[RU] Tier",
-      "pick": "[RU] Pick",
-      "where": "[RU] Where",
-      "bestFor": "[RU] Best for",
-      "lastUpdated": "[RU] Last updated",
-      "browseAll": "[RU] Browse all guides",
-      "fallbackTitle": "[RU] Guide",
+      "allGuides": "Все гиды",
+      "atAGlance": "Коротко",
+      "tier": "Уровень",
+      "pick": "Рекомендация",
+      "where": "Где",
+      "bestFor": "Подходит для",
+      "lastUpdated": "Обновлено",
+      "browseAll": "Смотреть все гиды",
+      "fallbackTitle": "Гид",
       "notFound": {
-        "title": "[RU] Guide not found.",
+        "title": "Гид не найден.",
         "description": "[RU] It may have been moved or unpublished."
       },
       "keyDetail": "Главное",
@@ -7932,67 +7956,67 @@
       "contents": "Содержание"
     },
     "quest": {
-      "module": "[RU] Quest",
-      "liveNow": "[RU] Live now",
-      "completed": "[RU] Completed",
-      "scheduled": "[RU] Scheduled",
-      "startsSoon": "[RU] Starts soon",
-      "ended": "[RU] Ended",
-      "criteria": "[RU] Criteria",
-      "type": "[RU] Type",
-      "target": "[RU] Target",
-      "contributions": "[RU] {{count}} contributions",
-      "tags": "[RU] Tags",
-      "region": "[RU] Region",
-      "recapTitle": "[RU] Recap published",
+      "module": "Квест",
+      "liveNow": "Идёт сейчас",
+      "completed": "Завершено",
+      "scheduled": "Запланировано",
+      "startsSoon": "Скоро начнётся",
+      "ended": "Завершено",
+      "criteria": "Критерии",
+      "type": "Тип",
+      "target": "Цель",
+      "contributions": "Вкладов: {{count}}",
+      "tags": "Теги",
+      "region": "Регион",
+      "recapTitle": "Итоги опубликованы",
       "recapBody": "[RU] Read the editorial recap with named contributor credits in the News section.",
-      "progress": "[RU] Progress",
+      "progress": "Прогресс",
       "progressCaption": "[RU] {{contributors}} contributors · {{pending}} pending review",
-      "join": "[RU] Join",
-      "signIn": "[RU] Sign in",
-      "toParticipate": "[RU] to participate.",
+      "join": "Вступить",
+      "signIn": "Войти",
+      "toParticipate": "чтобы участвовать.",
       "showMe": "[RU] Show me in contributors",
-      "displayName": "[RU] Display name (optional)",
-      "anonymous": "[RU] Anonymous",
-      "saving": "[RU] Saving…",
-      "update": "[RU] Update",
-      "updated": "[RU] Updated",
-      "joining": "[RU] Joining…",
-      "joinCta": "[RU] Join quest",
-      "joined": "[RU] Joined quest",
-      "contributors": "[RU] Contributors",
+      "displayName": "Отображаемое имя (необязательно)",
+      "anonymous": "Анонимно",
+      "saving": "Сохранение…",
+      "update": "Обновить",
+      "updated": "Обновлено",
+      "joining": "Вступление…",
+      "joinCta": "Присоединиться к квесту",
+      "joined": "Вы участвуете в квесте",
+      "contributors": "Участники",
       "noContributors": "[RU] No public contributors yet.",
       "activeBanner": "[RU] Community quest · live now"
     },
     "rail": {
-      "title": "[RU] Guides",
-      "seeAll": "[RU] All guides",
+      "title": "Гиды",
+      "seeAll": "Все гиды",
       "titleWorldwide": "Гиды со всего мира"
     },
     "filters": {
-      "label": "[RU] Filter guides",
-      "all": "[RU] All",
-      "quests": "[RU] Quests",
+      "label": "Фильтровать гиды",
+      "all": "Все",
+      "quests": "Квесты",
       "entity": {
-        "venue": "[RU] Places",
-        "event": "[RU] Events",
-        "marketplace": "[RU] Shopping",
-        "city": "[RU] Cities",
-        "country": "[RU] Countries",
-        "queerVillage": "[RU] Villages",
-        "personality": "[RU] People",
-        "news": "[RU] News",
-        "milestone": "[RU] History",
-        "group": "[RU] Groups",
-        "organization": "[RU] Organizations"
+        "venue": "Места",
+        "event": "События",
+        "marketplace": "Покупки",
+        "city": "Города",
+        "country": "Страны",
+        "queerVillage": "Кварталы",
+        "personality": "Люди",
+        "news": "Новости",
+        "milestone": "История",
+        "group": "Группы",
+        "organization": "Организации"
       }
     },
     "continueReading": {
-      "title": "[RU] Continue reading",
-      "pctRead": "[RU] {{pct}}% read"
+      "title": "Читать дальше",
+      "pctRead": "Прочитано {{pct}} %"
     },
     "featuredIn": {
-      "title": "[RU] Featured in guides"
+      "title": "Упоминается в гидах"
     },
     "source": "Источник",
     "noVerifiedPicks": "Рекомендации проходят проверку. Загляните позже за обновлённой подборкой.",
@@ -8000,69 +8024,69 @@
   },
   "rights": {
     "value": {
-      "legal": "[RU] Legal",
-      "criminalised": "[RU] Criminalised",
+      "legal": "Законно",
+      "criminalised": "Криминализировано",
       "noKnownLegalBarriers": "[RU] No known legal barriers",
-      "nonExplicitLegalBarriers": "[RU] Non-explicit legal barriers",
-      "explicitLegalBarriers": "[RU] Explicit legal barriers",
+      "nonExplicitLegalBarriers": "Неявные правовые барьеры",
+      "explicitLegalBarriers": "Явные правовые барьеры",
       "legalBarriersLikely": "[RU] Legal barriers likely to exist",
-      "marriage": "[RU] Marriage",
+      "marriage": "Брак",
       "marriageAndCivilUnion": "[RU] Marriage & civil union",
-      "civilUnionOnly": "[RU] Civil union only",
+      "civilUnionOnly": "Только гражданский союз",
       "jointAndSecondParentAdoption": "[RU] Joint & second-parent adoption",
-      "secondParentAdoptionOnly": "[RU] Second-parent adoption only",
-      "noAdoptionPossible": "[RU] No adoption possible",
-      "banned": "[RU] Banned",
-      "notBanned": "[RU] Not banned",
-      "indirect": "[RU] Indirect",
-      "possible": "[RU] Possible",
-      "nominallyPossible": "[RU] Nominally possible",
-      "notPossible": "[RU] Not possible",
+      "secondParentAdoptionOnly": "Только усыновление вторым родителем",
+      "noAdoptionPossible": "Усыновление невозможно",
+      "banned": "Запрещено",
+      "notBanned": "Не запрещено",
+      "indirect": "Косвенно",
+      "possible": "Возможно",
+      "nominallyPossible": "Номинально возможно",
+      "notPossible": "Невозможно",
       "notPossibleWithExceptions": "[RU] Not possible (exceptions documented)",
       "yesNonBinaryMarkerOnly": "[RU] Yes (non-binary marker only)",
-      "yes": "[RU] Yes",
-      "no": "[RU] No",
-      "varies": "[RU] Varies",
-      "unclear": "[RU] Unclear",
-      "notApplicable": "[RU] Not applicable",
-      "required": "[RU] Required",
-      "notRequired": "[RU] Not required"
+      "yes": "Да",
+      "no": "Нет",
+      "varies": "По-разному",
+      "unclear": "Неясно",
+      "notApplicable": "Не применимо",
+      "required": "Обязательно",
+      "notRequired": "Не обязательно"
     },
     "attr": {
       "so": {
-        "abbr": "[RU] SO",
-        "full": "[RU] Sexual orientation"
+        "abbr": "SO",
+        "full": "Сексуальная ориентация"
       },
       "gi": {
-        "abbr": "[RU] GI",
-        "full": "[RU] Gender identity"
+        "abbr": "GI",
+        "full": "Гендерная идентичность"
       },
       "ge": {
-        "abbr": "[RU] GE",
-        "full": "[RU] Gender expression"
+        "abbr": "GE",
+        "full": "Гендерное самовыражение"
       },
       "sc": {
-        "abbr": "[RU] SC",
-        "full": "[RU] Sex characteristics"
+        "abbr": "SC",
+        "full": "Половые признаки"
       }
     },
     "sources": {
-      "breadcrumb": "[RU] Sources",
-      "eyebrow": "[RU] Method",
+      "breadcrumb": "Источники",
+      "eyebrow": "Метод",
       "title": "[RU] Where this data comes from",
       "lede": "[RU] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
       "metaTitle": "[RU] Where our LGBTQ+ rights data comes from",
       "metaDescription": "[RU] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
-      "backToRights": "[RU] Back to rights",
+      "backToRights": "Назад к правам",
       "section": {
-        "source": "[RU] The source",
-        "coverage": "[RU] Coverage",
-        "score": "[RU] The equality score",
+        "source": "Источник",
+        "coverage": "Охват",
+        "score": "Индекс равенства",
         "limits": "[RU] What this data cannot tell you",
         "download": "Скачать данные"
       },
       "kicker": {
-        "source": "[RU] ILGA World",
+        "source": "ILGA World",
         "coverage": "[RU] What we actually hold",
         "score": "[RU] How it is built, and what it hides",
         "download": "CSV или JSON, все страны"
@@ -8075,7 +8099,7 @@
       "body": {
         "source": "Любой правовой статус на этом сайте взят из ILGA World Database — эталонного набора данных, который ведёт International Lesbian, Gay, Bisexual, Trans and Intersex Association. Он охватывает криминализацию, признание партнёрств, защиту от дискриминации, признание гендера, конверсионную терапию и телесную неприкосновенность интерсекс-людей.",
         "refresh": "[RU] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
-        "link": "[RU] ILGA World Database",
+        "link": "База данных ILGA World",
         "unscored": "[RU] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
         "scoreHow": "[RU] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
         "scoreLimit": "[RU] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
@@ -8099,19 +8123,19 @@
     },
     "lens": {
       "title": "[RU] Who the law protects",
-      "lgb": "[RU] Lesbian, gay, bisexual",
-      "trans": "[RU] Trans",
-      "intersex": "[RU] Intersex",
+      "lgb": "Лесбиянки, геи, бисексуалы",
+      "trans": "Транс",
+      "intersex": "Интерсекс",
       "notCovered": "[RU] Not recorded by our source:",
       "noData": "[RU] We hold no recorded legal status for this country or territory."
     },
     "verdict": {
-      "criminalized-severe": "[RU] Criminalised — death penalty",
-      "criminalized": "[RU] Criminalised",
+      "criminalized-severe": "Криминализировано: смертная казнь",
+      "criminalized": "Криминализировано",
       "hostile": "[RU] Few or no protections",
-      "partial": "[RU] Some protections",
-      "protected": "[RU] Broad protections",
-      "unknown": "[RU] Not enough data"
+      "partial": "Частичная защита",
+      "protected": "Широкая защита",
+      "unknown": "Недостаточно данных"
     },
     "methodology": {
       "cite": {
@@ -8563,7 +8587,7 @@
       "seeAllRights": "Посмотреть все 18 прав по странам",
       "seeAllInSearch": "[RU] See all in search",
       "shopAll": "Смотреть все",
-      "figure": "[RU] Diagram",
+      "figure": "Схема",
       "workbooks": {
         "eyebrow": "Проработать",
         "title": "Упражнения",
@@ -8594,34 +8618,34 @@
     },
     "preview": {
       "adultGated": "[RU] 18+ term. Open the entry to confirm your age.",
-      "open": "[RU] Read the entry"
+      "open": "Читать статью"
     },
     "fromGlossary": {
       "title": "Из глоссария",
       "all": "Все термины"
     },
     "figures": {
-      "eyebrow": "[RU] Diagram",
-      "bandEyebrow": "[RU] Drawn",
-      "bandTitle": "[RU] The diagram",
-      "bandTitlePlural": "[RU] Diagrams",
-      "loading": "[RU] Drawing the diagram",
+      "eyebrow": "Схема",
+      "bandEyebrow": "Наглядно",
+      "bandTitle": "Схема",
+      "bandTitlePlural": "Схемы",
+      "loading": "Рисуем схему",
       "readAsTable": "[RU] Read as a table",
-      "hideTable": "[RU] Hide the table",
-      "readMore": "[RU] Read the entry",
-      "sources": "[RU] Drawn from",
+      "hideTable": "Скрыть таблицу",
+      "readMore": "Читать статью",
+      "sources": "По данным",
       "checkedOn": "[RU] Claims last checked against these sources on {{date}}.",
       "sensitiveBody": "[RU] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[RU] This diagram is for adults.",
       "adultReveal": "[RU] 18+ · Show diagram",
       "table": {
-        "line": "[RU] Line",
-        "stops": "[RU] Stops",
-        "runsTo": "[RU] Runs to",
-        "stop": "[RU] Stop",
-        "kind": "[RU] Kind",
-        "detail": "[RU] Detail",
-        "leadsTo": "[RU] Leads to"
+        "line": "Линия",
+        "stops": "Остановки",
+        "runsTo": "Ведёт до",
+        "stop": "Остановка",
+        "kind": "Вид",
+        "detail": "Подробности",
+        "leadsTo": "Ведёт к"
       },
       "fourLines": {
         "title": "Четыре линии",
@@ -8744,71 +8768,71 @@
   },
   "village": {
     "eyebrow": "[RU] District · Green line",
-    "loading": "[RU] Loading this district",
+    "loading": "Загрузка района",
     "loadingVenues": "[RU] Loading the stop list",
-    "sections": "[RU] Sections",
+    "sections": "Разделы",
     "planTrip": "[RU] Plan a trip to {{name}}",
-    "relatedByTag": "[RU] Related by tag",
+    "relatedByTag": "Похожее по тегам",
     "notFound": {
-      "title": "[RU] No such district.",
+      "title": "Такого района нет.",
       "body": "[RU] This stop is not on the line.",
-      "cta": "[RU] All queer villages"
+      "cta": "Все квир-кварталы"
     },
     "toast": {
-      "errorTitle": "[RU] Error",
+      "errorTitle": "Ошибка",
       "loadFailed": "[RU] Failed to load village details"
     },
     "facts": {
-      "city": "[RU] City",
-      "country": "[RU] Country",
-      "venues": "[RU] Venues",
-      "events": "[RU] Upcoming events",
-      "editorsPick": "[RU] Editor’s pick"
+      "city": "Город",
+      "country": "Страна",
+      "venues": "Места",
+      "events": "Ближайшие события",
+      "editorsPick": "Выбор редакции"
     },
     "census": {
-      "stops": "[RU] {{n}} stops",
-      "departures": "[RU] {{n}} departures",
+      "stops": "Остановок: {{n}}",
+      "departures": "Отправлений: {{n}}",
       "places": "Мест: {{n}}",
       "events": "Мероприятий: {{n}}"
     },
     "section": {
-      "about": "[RU] About {{name}}",
+      "about": "О {{name}}",
       "walk": "Заведения",
       "walkNote": "[RU] Stops in order, with the straight-line gap between them.",
       "events": "Ближайшие события",
-      "photos": "[RU] Photos",
+      "photos": "Фото",
       "city": "Город",
       "map": "Карта",
       "directoryNote": "Места в этом районе. Это не пешеходный маршрут.",
       "visit": "Посещение"
     },
     "action": {
-      "website": "[RU] Website",
-      "favorite": "[RU] Save to favorites",
-      "favorited": "[RU] Saved to favorites"
+      "website": "Сайт",
+      "favorite": "Добавить в избранное",
+      "favorited": "В избранном"
     },
     "events": {
-      "open": "[RU] Open"
+      "open": "Открыть"
     },
     "landmarks": {
-      "title": "[RU] Notable landmarks"
+      "title": "Достопримечательности"
     },
     "photo": {
-      "caption": "[RU] {{village}}, {{city}}",
-      "alt": "[RU] {{name}}, photo {{n}}"
+      "caption": "{{village}}, {{city}}",
+      "alt": "{{name}}, фото {{n}}"
     },
     "parentCity": {
       "body": "[RU] The wider city this district sits in.",
-      "action": "[RU] Open"
+      "action": "Открыть"
     },
     "map": {
       "caption": "[RU] Walking distance in {{city}}."
     },
     "endOfLine": {
-      "eyebrow": "[RU] End of line",
+      "eyebrow": "Конечная",
       "title": "[RU] Looking for another district?",
       "body": "[RU] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[RU] More in {{city}}"
+      "city": "Ещё: {{city}}"
     },
     "loadingPlaces": "Загрузка мест",
     "directory": {
@@ -8829,69 +8853,69 @@
     }
   },
   "competitions": {
-    "eyebrow": "[RU] Drag Race & the pageant circuit",
+    "eyebrow": "Конкурсы",
     "title": "[RU] Every season, every queen, every placement",
     "intro": "[RU] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
     "metaTitle": "[RU] Drag Race seasons, pageants and every queen who competed",
     "metaDescription": "[RU] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
     "totals": "[RU] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
-    "viewNav": "[RU] Choose a view",
-    "viewSeasons": "[RU] Seasons & editions",
-    "viewRoster": "[RU] Everyone who competed",
-    "viewGrid": "[RU] Placement grid",
-    "viewCharts": "[RU] Numbers",
-    "pickSeason": "[RU] Season",
+    "viewNav": "Выбрать вид",
+    "viewSeasons": "Сезоны и выпуски",
+    "viewRoster": "Все, кто участвовал",
+    "viewGrid": "Таблица результатов",
+    "viewCharts": "Цифры",
+    "pickSeason": "Сезон",
     "noGrid": "[RU] No placement grid is recorded for this season.",
     "loadFailed": "[RU] This data could not be loaded right now.",
     "credit": "[RU] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
-    "competition": "[RU] Competition",
-    "edition": "[RU] Edition",
-    "entrants": "[RU] Entrants",
-    "episodes": "[RU] Episodes",
-    "firstAired": "[RU] First aired",
-    "lastAired": "[RU] Last aired",
-    "winner": "[RU] Winner",
+    "competition": "Конкурс",
+    "edition": "Выпуск",
+    "entrants": "Участники",
+    "episodes": "Выпуски",
+    "firstAired": "Премьера",
+    "lastAired": "Последний эфир",
+    "winner": "Победа",
     "winners": {
-      "title": "[RU] Winners",
+      "title": "Победители",
       "caption": "[RU] {{withPhoto}} of {{total}} winners have a photograph on file.",
       "captionCapped": "[RU] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
       "spoilerHint": "Показывает результаты"
     },
-    "runnerUp": "[RU] Runner-up",
-    "runnersUp": "[RU] Runners-up",
-    "missCongeniality": "[RU] Miss Congeniality",
-    "network": "[RU] Network",
-    "organizer": "[RU] Organizer",
-    "host": "[RU] Host",
-    "placement": "[RU] Placement",
-    "challengeWins": "[RU] Challenge wins",
-    "lipSyncs": "[RU] Lip syncs",
-    "age": "[RU] Age",
-    "hometown": "[RU] Hometown",
-    "showAll": "[RU] Show all {{count}}",
+    "runnerUp": "Второе место",
+    "runnersUp": "Вторые места",
+    "missCongeniality": "Мисс Конгениальность",
+    "network": "Канал",
+    "organizer": "Организатор",
+    "host": "Ведущий",
+    "placement": "Место",
+    "challengeWins": "Победы в испытаниях",
+    "lipSyncs": "Липсинки",
+    "age": "Возраст",
+    "hometown": "Родной город",
+    "showAll": "Показать все ({{count}})",
     "searchPlaceholder": "[RU] Search by name, season or hometown",
     "noResults": "[RU] Nothing matches that search.",
     "legend": "[RU] What the colours mean",
     "notInEpisode": "[RU] Not in this episode",
-    "kindDragRace": "[RU] Drag Race",
-    "kindPageant": "[RU] Pageant",
-    "allKinds": "[RU] All",
-    "year": "[RU] Year",
-    "linkedProfiles": "[RU] Linked profiles",
-    "entrantsPerCompetition": "[RU] Entrants per competition",
-    "editionsPerYear": "[RU] Editions per year",
-    "ageDistribution": "[RU] Age at filming",
+    "kindDragRace": "Drag Race",
+    "kindPageant": "Конкурс красоты",
+    "allKinds": "Все",
+    "year": "Год",
+    "linkedProfiles": "Связанные профили",
+    "entrantsPerCompetition": "Участники по конкурсам",
+    "editionsPerYear": "Выпусков в год",
+    "ageDistribution": "Возраст на съёмках",
     "forPerson": "[RU] Drag Race & pageants",
     "charts": {
-      "ageUnder": "[RU] Under 20",
-      "ageOver": "[RU] 45 and over",
-      "perYear": "[RU] Seasons per year",
+      "ageUnder": "До 20",
+      "ageOver": "45 и старше",
+      "perYear": "Сезонов в год",
       "perYearNote": "[RU] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
       "perYearAlt": "[RU] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
-      "perYearTotal": "[RU] {{n}} seasons dated",
+      "perYearTotal": "Сезонов с датой: {{n}}",
       "perYearUndated": "[RU] {{n}} with no air date",
       "noDates": "[RU] No season carries an air date.",
-      "perCompetition": "[RU] Entrants per competition",
+      "perCompetition": "Участники по конкурсам",
       "perCompetitionNote": "[RU] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
       "perCompetitionNoteAll": "[RU] Percentages are of all entrants.",
       "noEntrants": "[RU] No entrants on file.",
@@ -8901,54 +8925,54 @@
       "noAges": "[RU] No entrant has an age on file.",
       "linkage": "[RU] Entrants with a page on this site",
       "linkageNote": "[RU] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
-      "linked": "[RU] Has a page",
-      "unlinked": "[RU] No page",
+      "linked": "Есть страница",
+      "unlinked": "Нет страницы",
       "linkageSummary": "[RU] {{linked}} of {{total}} entrants have a page."
     },
     "grid": {
       "legend": "[RU] What each mark means",
       "legendAbsent": "[RU] Blank: not in this episode",
       "caption": "[RU] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
-      "entrant": "[RU] Entrant",
-      "episodeN": "[RU] Episode {{n}}",
+      "entrant": "Участник",
+      "episodeN": "Выпуск {{n}}",
       "absent": "[RU] not in this episode"
     },
     "roster": {
-      "place": "[RU] Place {{n}}",
-      "winnersOnly": "[RU] Winners",
-      "search": "[RU] Search entrants",
+      "place": "Место: {{n}}",
+      "winnersOnly": "Победители",
+      "search": "Искать участников",
       "searchPlaceholder": "[RU] Search by name, season or hometown…",
-      "filter": "[RU] Filter entrants",
+      "filter": "Фильтровать участников",
       "count": "[RU] {{shown}} of {{total}} entrants",
-      "challengeWins": "[RU] Challenge wins",
-      "lipSyncs": "[RU] Lip syncs",
-      "age": "[RU] Age",
+      "challengeWins": "Победы в испытаниях",
+      "lipSyncs": "Липсинки",
+      "age": "Возраст",
       "showAll": "[RU] Show all {{n}} entrants",
-      "empty": "[RU] No entrant matches."
+      "empty": "Участники не найдены."
     },
     "kind": {
-      "all": "[RU] All",
+      "all": "Все",
       "dragRace": "[RU] Drag Race",
       "pageant": "[RU] Pageants"
     },
     "table": {
-      "search": "[RU] Search seasons",
-      "searchPlaceholder": "[RU] Search seasons…",
+      "search": "Искать сезоны",
+      "searchPlaceholder": "Искать сезоны…",
       "filterKind": "[RU] Filter by kind of competition",
       "caption": "[RU] One row per season or edition, with its entrants, air dates and results.",
-      "competition": "[RU] Competition",
-      "edition": "[RU] Edition",
-      "entrants": "[RU] Entrants",
-      "episodes": "[RU] Episodes",
-      "firstAired": "[RU] First aired",
-      "lastAired": "[RU] Last aired",
-      "winners": "[RU] Winner(s)",
-      "runnersUp": "[RU] Runner(s)-up",
-      "missCongeniality": "[RU] Miss Congeniality",
-      "outlet": "[RU] Network / organizer",
+      "competition": "Конкурс",
+      "edition": "Выпуск",
+      "entrants": "Участники",
+      "episodes": "Выпуски",
+      "firstAired": "Премьера",
+      "lastAired": "Последний эфир",
+      "winners": "Победа",
+      "runnersUp": "Второе место",
+      "missCongeniality": "Мисс Конгениальность",
+      "outlet": "Канал / организатор",
       "showAll": "[RU] Show all {{n}} seasons",
-      "empty": "[RU] No season matches.",
-      "filterFormat": "[RU] Filter by format",
+      "empty": "Сезоны не найдены.",
+      "filterFormat": "Фильтр по формату",
       "hidden": "Скрыто",
       "allFormats": "Все форматы ({{n}})",
       "hideResults": "Скрыть результаты (спойлеры)",
@@ -8957,21 +8981,21 @@
       "allColumns": "Все столбцы"
     },
     "category": {
-      "dragSeries": "[RU] Drag competition series",
+      "dragSeries": "Драг-шоу с конкурсом",
       "dragSeriesBlurb": "[RU] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
-      "dragKing": "[RU] Drag king competitions",
+      "dragKing": "Конкурсы дрэг-кингов",
       "dragKingBlurb": "[RU] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
-      "dragPageant": "[RU] Drag pageantry",
+      "dragPageant": "Драг-конкурсы красоты",
       "dragPageantBlurb": "[RU] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
-      "transPageant": "[RU] Transgender pageants",
+      "transPageant": "Транс-конкурсы красоты",
       "transPageantBlurb": "[RU] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
-      "gayTitle": "[RU] Gay titleholder contests",
+      "gayTitle": "Гей-конкурсы на титул",
       "gayTitleBlurb": "[RU] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
       "leatherTitle": "[RU] Leather & fetish titles",
       "leatherTitleBlurb": "[RU] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
-      "hubTitle": "[RU] Competitions by type",
+      "hubTitle": "Конкурсы по типам",
       "hubIntro": "[RU] Comparison only makes sense between similar contests, so each type has its own page.",
-      "backToHub": "[RU] All competition types",
+      "backToHub": "Все типы конкурсов",
       "countLine": "[RU] {{competitions}} competitions · {{editions}} editions",
       "dragSeriesMetaTitle": "[RU] Drag Competition Series: Every Season | Queer Guide",
       "dragSeriesMetaDescription": "[RU] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
@@ -8986,15 +9010,19 @@
       "leatherTitleMetaTitle": "[RU] Leather and Fetish Titles: IML and MIR | Queer Guide",
       "leatherTitleMetaDescription": "[RU] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
     },
-    "hubCountCompetitions_one": "[RU] {{count}} competition",
-    "hubCountCompetitions_other": "[RU] {{count}} competitions",
-    "hubCountEditions_one": "[RU] {{count}} edition",
-    "hubCountEditions_other": "[RU] {{count}} editions",
-    "hubCountsPending": "[RU] Counting",
+    "hubCountCompetitions_one": "{{count}} конкурс",
+    "hubCountCompetitions_other": "{{count}} конкурса",
+    "hubCountCompetitions_few": "{{count}} конкурса",
+    "hubCountCompetitions_many": "{{count}} конкурсов",
+    "hubCountEditions_one": "{{count}} выпуск",
+    "hubCountEditions_other": "{{count}} выпуска",
+    "hubCountEditions_few": "{{count}} выпуска",
+    "hubCountEditions_many": "{{count}} выпусков",
+    "hubCountsPending": "Подсчёт",
     "stat": {
-      "competitions": "[RU] Competitions",
-      "editions": "[RU] Editions",
-      "entrants": "[RU] Entries",
+      "competitions": "Конкурсы",
+      "editions": "Выпуски",
+      "entrants": "Участий",
       "linked": "[RU] Linked to a profile"
     },
     "backToPersonalities": "← Личности",
@@ -9005,22 +9033,22 @@
     "metaTitle": "[RU] Editorial styleguide and tone of voice",
     "metaDescription": "[RU] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
     "section": {
-      "terminology": "[RU] Terminology",
-      "examples": "[RU] Worked examples",
-      "machine": "[RU] For machines"
+      "terminology": "Терминология",
+      "examples": "Примеры",
+      "machine": "Для машин"
     },
     "terminologyLede": "[RU] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
-    "before": "[RU] Before",
-    "after": "[RU] After",
+    "before": "До",
+    "after": "После",
     "machine": {
       "intro": "[RU] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
       "params": "[RU] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
       "semver": "[RU] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
     },
-    "breadcrumb": "[RU] Styleguide",
-    "eyebrow": "[RU] Editorial standard v{{version}}",
-    "eyebrowUnpublished": "[RU] Editorial standard",
-    "title": "[RU] How we write",
+    "breadcrumb": "Руководство по стилю",
+    "eyebrow": "Редакционный стандарт v{{version}}",
+    "eyebrowUnpublished": "Редакционный стандарт",
+    "title": "Как мы пишем",
     "lede": "[RU] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
   },
   "podcasts": {

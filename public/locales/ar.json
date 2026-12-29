@@ -532,7 +532,7 @@
       "people": "People",
       "cities": "Cities",
       "places": "Places",
-      "tags": "[AR] Tags",
+      "tags": "الوسوم",
       "history": "التاريخ",
       "countries": "الدول",
       "organizations": "المنظمات",
@@ -674,7 +674,7 @@
     "tagline": "كل خط. كل محطة. الجميع.",
     "contributors": "المساهمون والمساهمات",
     "emergency": {
-      "eyebrow": "[AR] In an emergency",
+      "eyebrow": "في حالة الطوارئ",
       "title": "خطوط الأزمات، على مدار ٢٤ ساعة",
       "body": "خط دعم للأشخاص العابرين، ودعم الأزمات لمجتمع الميم، وأرقام الطوارئ المحلية، مرتّبة حسب البلد وعلى بُعد نقرة واحدة من أي صفحة."
     },
@@ -917,18 +917,18 @@
       "dayUpdated": "تم تحديث اليوم",
       "dragHandleAria": "اسحب لإعادة الترتيب",
       "a11yCoverage": "[AR] {{withData}} of {{total}} places here publish accessibility information. Nothing is ruled out for staying silent.",
-      "applied": "[AR] Added {{count}} stops",
+      "applied": "عدد المحطات المضافة: {{count}}",
       "apply": "[AR] Add {{count}} stops to the trip",
       "applyFailed": "[AR] Could not add the plan",
       "budgetCoverage": "[AR] {{withData}} of {{total}} places here list a price. Budget nudges the order; it does not filter.",
-      "event": "[AR] Event",
+      "event": "فعالية",
       "exhausted": "[AR] Nothing left. The matches here are already on other days.",
       "loadFailed": "[AR] Could not load places for these cities. Try again in a moment.",
-      "matchesNeeds": "[AR] Matches your needs",
+      "matchesNeeds": "يلبي احتياجاتك",
       "needDates": "[AR] Set the trip dates and a destination city, and the days can be built from them.",
       "noCandidate": "[AR] Nothing listed here for this time of day.",
       "paceLabel": "[AR] How full a day",
-      "reroll": "[AR] Try another",
+      "reroll": "جرّب أخرى",
       "summary": "[AR] {{filled}} of {{requested}} slots filled",
       "timeUnknown": "[AR] time of day not known",
       "tooFew": "[AR] Only {{count}} places here match that. Not enough to build days from. Try another vibe, or add stops by hand.",
@@ -1203,7 +1203,7 @@
       "packing": "التعبئة",
       "collaborate": "التعاون",
       "journal": "اليوميات",
-      "buildDays": "[AR] Build the days"
+      "buildDays": "خطّط الأيام"
     },
     "today": {
       "offlineBanner": "أنت غير متصل — نعرض آخر خط سير محفوظ.",
@@ -2011,9 +2011,9 @@
     "ticketsRequired": "تذاكر مطلوبة",
     "soldOut": "نفدت الكمية",
     "cancelled": "ملغاة",
-    "inTrip": "[AR] In trip",
-    "duringYourTrip": "[AR] During your trip",
-    "featured": "[AR] Featured",
+    "inTrip": "ضمن الرحلة",
+    "duringYourTrip": "خلال رحلتك",
+    "featured": "مميز",
     "rsvpEmptyMember": "[AR] No RSVPs yet. Be the first.",
     "rsvpEmptyAnon": "[AR] No RSVPs yet. Sign in to be the first.",
     "peopleYouMayKnow": "[AR] People you may know",
@@ -2024,8 +2024,8 @@
       "venueAccessibility": "إمكانية الوصول في المكان",
       "embarkation": "الصعود إلى السفينة",
       "ship": "السفينة",
-      "eyebrow": "[AR] Event",
-      "sections": "[AR] Sections",
+      "eyebrow": "فعالية",
+      "sections": "الأقسام",
       "section": {
         "about": "نبذة",
         "where": "الوصول",
@@ -2467,22 +2467,22 @@
       "unlocked": "تم فتح: {{name}}",
       "fallback": "إنجاز جديد"
     },
-    "closed": "[AR] Closed",
-    "openNow": "[AR] Open now",
-    "locationUnknown": "[AR] Location unknown",
+    "closed": "مغلق",
+    "openNow": "مفتوح الآن",
+    "locationUnknown": "الموقع غير معروف",
     "detail": {
-      "eyebrow": "[AR] Venue",
-      "closed": "[AR] Permanently closed",
+      "eyebrow": "مكان",
+      "closed": "مغلق نهائيًا",
       "temporarilyClosed": "مغلق مؤقتًا",
       "presumedClosed": "يُرجّح أنه مغلق",
       "section": {
-        "about": "[AR] About",
-        "hours": "[AR] Opening hours",
-        "access": "[AR] Access",
-        "whatsOn": "[AR] What's on here",
-        "signals": "[AR] Visitor signals",
-        "reviews": "[AR] Reviews",
-        "photos": "[AR] Photos",
+        "about": "نبذة",
+        "hours": "ساعات العمل",
+        "access": "الوصول",
+        "whatsOn": "ما يحدث هنا",
+        "signals": "إشارات الزوار",
+        "reviews": "المراجعات",
+        "photos": "الصور",
         "location": "الموقع والتواصل",
         "upcomingEvents": "الفعاليات القادمة"
       },
@@ -2575,10 +2575,10 @@
     "newArrival": "وصل حديثاً",
     "featured": "مميز",
     "reviews": "المراجعات",
-    "adultBadge": "[AR] 18+",
-    "adBadge": "[AR] Ad",
-    "outOfStock": "[AR] Out of stock",
-    "queerOwnedBadge": "[AR] Queer-owned",
+    "adultBadge": "18+",
+    "adBadge": "إعلان",
+    "outOfStock": "نفد المخزون",
+    "queerOwnedBadge": "بملكية كويرية",
     "showAdultMakerListings": "عرض الإدراجات المخصصة للبالغين (18+)",
     "noBrandListings": "لا تظهر أي إدراجات وفق إعداداتك الحالية.",
     "sort": {
@@ -3530,7 +3530,7 @@
     "news": {
       "title": "آخر الأخبار",
       "eyebrow": "مستجدات",
-      "editorsPick": "[AR] Editors' pick",
+      "editorsPick": "اختيار المحررين",
       "topics": "مواضيع الأخبار",
       "topic": {
         "all": "الكل",
@@ -3599,9 +3599,9 @@
         "thisWeek": "هذا الأسبوع",
         "later": "لاحقًا"
       },
-      "onNow": "[AR] On now",
+      "onNow": "جارٍ الآن",
       "prideFallback": {
-        "title": "[AR] Pride season ahead"
+        "title": "موسم الفخر قادم"
       }
     },
     "shop": {
@@ -3609,23 +3609,23 @@
       "title": "علامات كويرية",
       "description": "منتجات وخدمات من أعمال يملكها أشخاص كوير وترانس.",
       "seeAll": "تصفح السوق",
-      "fallbackTitle": "[AR] Community picks"
+      "fallbackTitle": "اختيارات المجتمع"
     },
     "hero": {
       "stats": {
-        "places": "[AR] {{n}} places",
-        "events": "[AR] {{n}} events",
+        "places": "الأماكن: {{n}}",
+        "events": "الفعاليات: {{n}}",
         "eventsUpcoming": "{{n}} فعالية قادمة",
-        "cities": "[AR] {{n}} cities",
+        "cities": "المدن: {{n}}",
         "inView": "[AR] {{n}} places in view"
       },
-      "invite": "[AR] Open the map"
+      "invite": "افتح الخريطة"
     },
     "bornThisWeek": {
-      "eyebrow": "[AR] Community history",
-      "title": "[AR] Born this week",
-      "seeAll": "[AR] All personalities",
-      "celebrate": "[AR] Celebrate {{name}}"
+      "eyebrow": "تاريخ المجتمع",
+      "title": "مواليد هذا الأسبوع",
+      "seeAll": "جميع الشخصيات",
+      "celebrate": "احتفل بـ {{name}}"
     },
     "map": {
       "interchangeEyebrow": "نقطة تبادل",
@@ -3697,7 +3697,7 @@
       "tagsStiGuide": "دليل الأمراض المنقولة جنسيًا",
       "rightsByCountry": "الحقوق حسب البلد",
       "transRights": "حقوق العابرين جنسيًا",
-      "competitions": "[AR] Drag Race",
+      "competitions": "Drag Race",
       "newsAll": "كل الأخبار",
       "meetDiscover": "استكشف",
       "meetups": "لقاءات",
@@ -3834,7 +3834,7 @@
       "openHub": "فتح المركز",
       "admin": "الإدارة"
     },
-    "primaryNavigation": "[AR] Primary",
+    "primaryNavigation": "الرئيسية",
     "signInToContribute": "سجّل الدخول للمساهمة",
     "inbox": {
       "label": "صندوق الوارد",
@@ -4216,7 +4216,7 @@
         "subtitle": "ابحث عن رحلات وفنادق وأنشطة — دون الحاجة لرحلة.",
         "headline": "احجز بدون رحلة",
         "tripContext": "[AR] Searching for your {{city}} trip",
-        "tripContextChange": "[AR] change"
+        "tripContextChange": "تغيير"
       },
       "plan": {
         "switchTrip": "تبديل الرحلة النشطة"
@@ -4224,19 +4224,19 @@
       "lede": "[AR] Pick a place, build the trip, book the pieces — with the legal picture built in.",
       "activeLede": "واصل استكشاف {{city}} وأضف الأماكن والفعاليات مباشرة إلى رحلتك النشطة.",
       "sections": {
-        "plan": "[AR] Plan your trip",
-        "planKicker": "[AR] The planner",
-        "map": "[AR] See the map",
+        "plan": "خطّط لرحلتك",
+        "planKicker": "المخطِّط",
+        "map": "اعرض الخريطة",
         "mapKicker": "[AR] Destinations at a glance",
-        "inspiration": "[AR] Where to go",
-        "inspirationKicker": "[AR] Destinations",
-        "villages": "[AR] Neighborhoods",
-        "villagesKicker": "[AR] Queer villages worldwide",
-        "pride": "[AR] Pride season",
-        "book": "[AR] Getting there",
-        "bookKicker": "[AR] Flights and stays",
+        "inspiration": "إلى أين تذهب",
+        "inspirationKicker": "الوجهات",
+        "villages": "الأحياء",
+        "villagesKicker": "الأحياء الكويرية حول العالم",
+        "pride": "موسم الفخر",
+        "book": "الوصول",
+        "bookKicker": "رحلات طيران وإقامة",
         "safety": "[AR] Know before you go",
-        "safetyKicker": "[AR] The legal picture",
+        "safetyKicker": "الوضع القانوني",
         "cruises": "رحلات بحرية"
       },
       "map": {
@@ -4244,13 +4244,13 @@
         "openFull": "[AR] Open the full map"
       },
       "goNow": {
-        "kicker": "[AR] This month",
-        "heading": "[AR] Go now — {{month}}",
-        "trending": "[AR] Trending now"
+        "kicker": "هذا الشهر",
+        "heading": "اذهب الآن، {{month}}",
+        "trending": "الأكثر رواجًا الآن"
       },
       "cover": {
-        "kicker": "[AR] Cover story",
-        "read": "[AR] Read the guide",
+        "kicker": "قصة الغلاف",
+        "read": "اقرأ الدليل",
         "label": "وجهات مقترحة",
         "previous": "الاقتراح السابق",
         "next": "الاقتراح التالي"
@@ -4258,8 +4258,8 @@
       "destinations": {
         "empty": "[AR] No destinations match this filter."
       },
-      "collections": "[AR] Collections",
-      "trending": "[AR] Trending now",
+      "collections": "المجموعات",
+      "trending": "الأكثر رواجًا الآن",
       "cruises": {
         "all": "كل الرحلات البحرية الكويرية"
       },
@@ -4829,7 +4829,7 @@
     },
     "groupDetail": {
       "signInRequired": "يرجى تسجيل الدخول لعرض تفاصيل المجموعة.",
-      "openInMessages": "[AR] Open in Messages",
+      "openInMessages": "فتح في الرسائل",
       "about": {
         "title": "قبل أن تنضم",
         "organisers": "المنظّمون",
@@ -5080,10 +5080,10 @@
       "turnOff": "إيقاف"
     },
     "forwarding": {
-      "title": "[AR] Your queer.guide email",
+      "title": "بريدك على queer.guide",
       "description": "[AR] Mail sent to your address appears in your inbox. Forward booking confirmations (Booking.com, Airbnb, Lufthansa and more) and they also show up as trip cards awaiting your approval.",
-      "copy": "[AR] Copy address",
-      "openInbox": "[AR] Open inbox",
+      "copy": "نسخ العنوان",
+      "openInbox": "فتح صندوق الوارد",
       "claimFirst": "[AR] Choose a username above to activate your address."
     },
     "title": "الإعدادات",
@@ -6207,68 +6207,68 @@
       "timeout": "Location lookup timed out — showing the default area"
     },
     "share": {
-      "title": "[AR] Map view",
-      "copied": "[AR] Link copied",
+      "title": "عرض الخريطة",
+      "copied": "تم نسخ الرابط",
       "copiedDescription": "[AR] Paste to share this view",
-      "failed": "[AR] Share failed"
+      "failed": "فشلت المشاركة"
     },
     "commandBar": {
-      "searchThisMap": "[AR] Search this map",
-      "searching": "[AR] Searching",
-      "clearSearch": "[AR] Clear search",
+      "searchThisMap": "ابحث في هذه الخريطة",
+      "searching": "جارٍ البحث",
+      "clearSearch": "مسح البحث",
       "typeMore": "[AR] Type at least 2 characters",
       "filterMapFor": "[AR] Filter map for “{{query}}”",
       "jumpToPlace": "[AR] Jump to a place",
       "noMatches": "[AR] No places match — Enter still filters the map.",
-      "filters": "[AR] Filters",
-      "filtersActive": "[AR] Filters, {{count}} active",
-      "filtersAndLayers": "[AR] Filters & layers",
-      "layers": "[AR] Layers",
-      "more": "[AR] More map options",
-      "moreShort": "[AR] More",
-      "mapOptions": "[AR] Map options",
-      "myLocation": "[AR] My location",
-      "fitResults": "[AR] Fit to results",
-      "shareView": "[AR] Share view",
-      "reset": "[AR] Reset"
+      "filters": "المرشحات",
+      "filtersActive": "عوامل التصفية، النشطة: {{count}}",
+      "filtersAndLayers": "عوامل التصفية والطبقات",
+      "layers": "الطبقات",
+      "more": "المزيد من خيارات الخريطة",
+      "moreShort": "المزيد",
+      "mapOptions": "خيارات الخريطة",
+      "myLocation": "موقعي",
+      "fitResults": "ملاءمة النتائج",
+      "shareView": "مشاركة العرض",
+      "reset": "إعادة ضبط"
     },
     "entityType": {
-      "venue": "[AR] Venue",
-      "event": "[AR] Event",
-      "city": "[AR] City",
-      "country": "[AR] Country",
-      "marketplace": "[AR] Listing",
-      "personality": "[AR] Person",
-      "queer_village": "[AR] Village",
-      "group": "[AR] Group",
-      "news": "[AR] News",
-      "tag": "[AR] Tag",
-      "user": "[AR] User"
+      "venue": "مكان",
+      "event": "فعالية",
+      "city": "المدينة",
+      "country": "البلد",
+      "marketplace": "إعلان",
+      "personality": "شخص",
+      "queer_village": "حي",
+      "group": "مجموعة",
+      "news": "الأخبار",
+      "tag": "وسم",
+      "user": "مستخدم"
     },
     "quick": {
-      "groupLabel": "[AR] Quick filters",
-      "openNow": "[AR] Open now",
-      "tonight": "[AR] Tonight",
-      "thisWeekend": "[AR] This weekend",
-      "thisMonth": "[AR] This month",
-      "saved": "[AR] Saved"
+      "groupLabel": "عوامل تصفية سريعة",
+      "openNow": "مفتوح الآن",
+      "tonight": "الليلة",
+      "thisWeekend": "نهاية هذا الأسبوع",
+      "thisMonth": "هذا الشهر",
+      "saved": "المحفوظات"
     },
     "sheet": {
-      "title": "[AR] Map options",
-      "view": "[AR] View",
-      "filters": "[AR] Filters",
-      "time": "[AR] Time",
-      "layers": "[AR] Layers",
-      "actions": "[AR] Map actions"
+      "title": "خيارات الخريطة",
+      "view": "العرض",
+      "filters": "المرشحات",
+      "time": "الوقت",
+      "layers": "الطبقات",
+      "actions": "إجراءات الخريطة"
     },
     "time": {
-      "label": "[AR] Time range",
-      "anyTime": "[AR] Any time",
-      "chooseDates": "[AR] Choose dates",
+      "label": "النطاق الزمني",
+      "anyTime": "أي وقت",
+      "chooseDates": "اختيار التواريخ",
       "pickRange": "[AR] Pick a start & end",
       "untilEndDate": "[AR] {{start}} – end date",
-      "clear": "[AR] Clear",
-      "apply": "[AR] Apply dates"
+      "clear": "مسح",
+      "apply": "تطبيق التواريخ"
     },
     "nav": {
       "zoomIn": "تكبير",
@@ -6277,22 +6277,22 @@
       "geolocate": "عرض موقعي"
     },
     "legend": {
-      "label": "[AR] Legend",
-      "show": "[AR] Show map legend",
-      "hide": "[AR] Hide map legend",
-      "title": "[AR] What you're seeing",
+      "label": "مفتاح الخريطة",
+      "show": "إظهار مفتاح الخريطة",
+      "hide": "إخفاء مفتاح الخريطة",
+      "title": "ما تراه",
       "featured": "[AR] Ringed = featured spot",
       "live": "[AR] Pulsing = open now / live",
-      "areas": "[AR] Areas",
+      "areas": "المناطق",
       "densityTitle": "[AR] Density of queer life",
-      "fewer": "[AR] Fewer",
-      "more": "[AR] More"
+      "fewer": "أقل",
+      "more": "أكثر"
     },
     "rail": {
       "inView_one": "[AR] {{count}} place in view",
       "inView_other": "[AR] {{count}} places in view",
-      "hide": "[AR] Hide nearby places",
-      "listLabel": "[AR] Places in view",
+      "hide": "إخفاء الأماكن القريبة",
+      "listLabel": "الأماكن المعروضة",
       "atSpot_one": "{{count}} مكان في هذه النقطة",
       "atSpot_other": "{{count}} أماكن في هذه النقطة",
       "showAll": "كل الأماكن المعروضة",
@@ -6302,47 +6302,71 @@
     "firstRun": {
       "spotsInView_one": "[AR] {{count}} queer spot in view",
       "spotsInView_other": "[AR] {{count}} queer spots in view",
-      "dismiss": "[AR] Dismiss"
+      "dismiss": "تجاهل"
     },
     "canvas": {
-      "loading": "[AR] Loading",
-      "loadingEllipsis": "[AR] Loading...",
+      "loading": "جارٍ التحميل",
+      "loadingEllipsis": "جارٍ التحميل…",
       "resultsInView_one": "[AR] {{count}} result in view",
       "resultsInView_other": "[AR] {{count}} results in view",
       "clickToZoom": "[AR] Click to zoom in",
-      "venueCount_one": "[AR] {{count}} venue",
-      "venueCount_other": "[AR] {{count}} venues",
-      "eventCount_one": "[AR] {{count}} event",
-      "eventCount_other": "[AR] {{count}} events",
-      "restroomCount_one": "[AR] {{count}} restroom",
-      "restroomCount_other": "[AR] {{count}} restrooms",
-      "hotelCount_one": "[AR] {{count}} hotel",
-      "hotelCount_other": "[AR] {{count}} hotels",
-      "placeCount_one": "[AR] {{count}} place",
-      "placeCount_other": "[AR] {{count}} places",
+      "venueCount_one": "مكان واحد",
+      "venueCount_other": "{{count}} مكان",
+      "venueCount_zero": "لا أماكن",
+      "venueCount_two": "مكانان",
+      "venueCount_few": "{{count}} أماكن",
+      "venueCount_many": "{{count}} مكانًا",
+      "eventCount_one": "فعالية واحدة",
+      "eventCount_other": "{{count}} فعالية",
+      "eventCount_zero": "لا فعاليات",
+      "eventCount_two": "فعاليتان",
+      "eventCount_few": "{{count}} فعاليات",
+      "eventCount_many": "{{count}} فعالية",
+      "restroomCount_one": "دورة مياه واحدة",
+      "restroomCount_other": "{{count}} دورة مياه",
+      "restroomCount_zero": "لا دورات مياه",
+      "restroomCount_two": "دورتا مياه",
+      "restroomCount_few": "{{count}} دورات مياه",
+      "restroomCount_many": "{{count}} دورة مياه",
+      "hotelCount_one": "فندق واحد",
+      "hotelCount_other": "{{count}} فندق",
+      "hotelCount_zero": "لا فنادق",
+      "hotelCount_two": "فندقان",
+      "hotelCount_few": "{{count}} فنادق",
+      "hotelCount_many": "{{count}} فندقًا",
+      "placeCount_one": "مكان واحد",
+      "placeCount_other": "{{count}} مكان",
+      "placeCount_zero": "لا أماكن",
+      "placeCount_two": "مكانان",
+      "placeCount_few": "{{count}} أماكن",
+      "placeCount_many": "{{count}} مكانًا",
       "emptyOpenNow": "[AR] Nothing open right now in view — turn off Open now or try later.",
       "emptyTimeRange": "[AR] No events in this time range here — widen the dates or pan out.",
       "emptySearch": "[AR] No matches for \"{{query}}\" here — clear search or pan out.",
       "emptyDefault": "[AR] No spots here yet — pan, zoom out, or put one on the map."
     },
     "layers": {
-      "venues": "[AR] Venues",
-      "events": "[AR] Events",
-      "cities": "[AR] Cities",
-      "countries": "[AR] Countries",
-      "restrooms": "[AR] Restrooms",
-      "hotels": "[AR] Hotels",
-      "neighbourhoods": "[AR] Villages"
+      "venues": "الأماكن",
+      "events": "الفعاليات",
+      "cities": "المدن",
+      "countries": "البلدان",
+      "restrooms": "دورات المياه",
+      "hotels": "الفنادق",
+      "neighbourhoods": "الأحياء"
     },
     "filterChips": {
-      "groupLabel": "[AR] Active filters",
-      "remove": "[AR] Remove filter: {{label}}",
-      "clearAll": "[AR] Clear all",
-      "within": "[AR] Within {{km}} km",
-      "accessible": "[AR] Accessible",
-      "queerOwned": "[AR] Queer-owned",
-      "tags_one": "[AR] {{count}} tag",
-      "tags_other": "[AR] {{count}} tags"
+      "groupLabel": "الفلاتر النشطة",
+      "remove": "إزالة عامل التصفية: {{label}}",
+      "clearAll": "مسح الكل",
+      "within": "في نطاق {{km}} كم",
+      "accessible": "مهيأ لذوي الإعاقة",
+      "queerOwned": "بملكية كويرية",
+      "tags_one": "وسم واحد",
+      "tags_other": "{{count}} وسم",
+      "tags_zero": "لا وسوم",
+      "tags_two": "وسمان",
+      "tags_few": "{{count}} وسوم",
+      "tags_many": "{{count}} وسمًا"
     },
     "view": {
       "stations": "المحطات",
@@ -6419,67 +6443,67 @@
         "legalScopeDated": "قوانين وطنية، وبيانات ILGA متزامنة في {{date}}. ليس تقييماً محلياً للسلامة.",
         "legalScope": "قوانين وطنية. ليس تقييماً محلياً للسلامة."
       },
-      "eyebrow": "[AR] City",
-      "sections": "[AR] Sections",
-      "loadingVenues": "[AR] Loading venues",
-      "openEvent": "[AR] Open",
+      "eyebrow": "المدينة",
+      "sections": "الأقسام",
+      "loadingVenues": "جارٍ تحميل الأماكن",
+      "openEvent": "فتح",
       "openMap": "[AR] Open the full map",
-      "createTrip": "[AR] Create trip",
-      "officialWebsite": "[AR] Official website",
-      "favorite": "[AR] Save to favorites",
-      "favorited": "[AR] Saved to favorites",
+      "createTrip": "إنشاء الرحلة",
+      "officialWebsite": "الموقع الرسمي",
+      "favorite": "حفظ في المفضلة",
+      "favorited": "محفوظ في المفضلة",
       "census": {
-        "stops": "[AR] {{n}} stops",
-        "districts": "[AR] {{n}} districts",
-        "departures": "[AR] {{n}} departures"
+        "stops": "المحطات: {{n}}",
+        "districts": "الأحياء: {{n}}",
+        "departures": "المغادرات: {{n}}"
       },
       "section": {
-        "rights": "[AR] Safety & rights",
+        "rights": "السلامة والحقوق",
         "rightsNote": "[AR] Know before you go.",
-        "venues": "[AR] Where to go",
-        "districts": "[AR] Queer districts",
+        "venues": "إلى أين تذهب",
+        "districts": "الأحياء الكويرية",
         "districtsNote": "[AR] Walkable clusters of bars, cafés and community spaces.",
         "events": "الفعاليات القادمة",
-        "overview": "[AR] About {{city}}",
-        "travel": "[AR] Getting there",
-        "news": "[AR] In the news",
-        "nearby": "[AR] Nearby",
+        "overview": "عن {{city}}",
+        "travel": "الوصول",
+        "news": "في الأخبار",
+        "nearby": "القريبة",
         "venuesNote": "الأماكن التي لها صورة تظهر أولاً. صفِّ حسب النوع لتضييق القائمة.",
         "rightsNoteScoped": "القوانين الوطنية والإرشادات المحلية لمدينة {{city}}."
       },
       "stats": {
-        "venues": "[AR] Venues",
-        "districts": "[AR] Districts",
-        "events": "[AR] Upcoming events"
+        "venues": "الأماكن",
+        "districts": "الأحياء",
+        "events": "الفعاليات القادمة"
       },
       "about": {
-        "status": "[AR] Status",
-        "capital": "[AR] Capital city",
-        "regionalCapital": "[AR] Regional capital",
-        "capitalOfRegion": "[AR] Capital of",
-        "majorCity": "[AR] Major city",
-        "region": "[AR] Region",
-        "timezone": "[AR] Timezone",
-        "area": "[AR] Area",
-        "elevation": "[AR] Elevation",
-        "postalCodes": "[AR] Postal codes",
-        "costOfLiving": "[AR] Cost of living",
-        "universities": "[AR] Universities",
-        "sisterCities": "[AR] Sister cities"
+        "status": "الحالة",
+        "capital": "العاصمة",
+        "regionalCapital": "عاصمة إقليمية",
+        "capitalOfRegion": "عاصمة",
+        "majorCity": "مدينة رئيسية",
+        "region": "المنطقة",
+        "timezone": "المنطقة الزمنية",
+        "area": "المساحة",
+        "elevation": "الارتفاع",
+        "postalCodes": "الرموز البريدية",
+        "costOfLiving": "تكلفة المعيشة",
+        "universities": "الجامعات",
+        "sisterCities": "المدن الشقيقة"
       },
       "travel": {
-        "gettingAround": "[AR] Getting around",
+        "gettingAround": "التنقل",
         "noDealsTitle": "[AR] We don't promote travel deals for destinations where LGBTQ+ people face criminal penalties.",
         "noDealsBody": "[AR] If you need to travel to {{city}}, read the safety and rights section first and use the trip planner — it includes a safety briefing for high-risk destinations.",
         "noAirport": "لا",
         "nearestAirports": "أقرب المطارات"
       },
       "endOfLine": {
-        "eyebrow": "[AR] End of line",
-        "title": "[AR] Riding on?",
+        "eyebrow": "نهاية الخط",
+        "title": "تكمل الرحلة؟",
         "body": "[AR] Every city on the guide carries the same modules: safety and rights first, then the places.",
-        "allCities": "[AR] All cities",
-        "country": "[AR] More in {{country}}"
+        "allCities": "جميع المدن",
+        "country": "المزيد في {{country}}"
       },
       "disclosure": {
         "overview": "اقرأ عن {{city}}",
@@ -6495,29 +6519,41 @@
       "exploreNearby": "وجهات قريبة ومشابهة",
       "exploreNearbyNote": "تابع من هنا دون تكرار الدليل الرئيسي."
     },
-    "capital": "[AR] Capital",
-    "regionalCapital": "[AR] Regional capital",
-    "continentClear": "[AR] Clear",
-    "continentsTitle": "[AR] Continents",
-    "counting": "[AR] Counting…",
-    "highRisk": "[AR] Criminalized",
+    "capital": "العاصمة",
+    "regionalCapital": "عاصمة إقليمية",
+    "continentClear": "مسح",
+    "continentsTitle": "القارات",
+    "counting": "جارٍ العد…",
+    "highRisk": "مُجرَّم",
     "inView": "[AR] {{count}} cities in the directory, ranked by how much of each one we hold.",
     "lineEyebrow": "[AR] Cities · Green line",
     "mapTeaserLede": "[AR] Every city as a pin, coloured by its country’s equality score.",
     "mapTeaserTitle": "[AR] See it on the map",
     "networkMode": {
-      "subway": "[AR] Metro network",
-      "light_rail": "[AR] Light rail network",
-      "tram": "[AR] Tram network"
+      "subway": "شبكة المترو",
+      "light_rail": "شبكة القطار الخفيف",
+      "tram": "شبكة الترام"
     },
-    "openMap": "[AR] Open the map",
-    "pridePill": "[AR] Pride · {{date}}",
-    "continentCount_one": "[AR] {{count}} city",
-    "continentCount_other": "[AR] {{count}} cities",
-    "venueCount_one": "[AR] {{count}} place",
-    "venueCount_other": "[AR] {{count}} places",
-    "villageCount_one": "[AR] {{count}} district",
-    "villageCount_other": "[AR] {{count}} districts",
+    "openMap": "افتح الخريطة",
+    "pridePill": "الفخر · {{date}}",
+    "continentCount_one": "مدينة واحدة",
+    "continentCount_other": "{{count}} مدينة",
+    "continentCount_zero": "لا مدن",
+    "continentCount_two": "مدينتان",
+    "continentCount_few": "{{count}} مدن",
+    "continentCount_many": "{{count}} مدينة",
+    "venueCount_one": "مكان واحد",
+    "venueCount_other": "{{count}} مكان",
+    "venueCount_zero": "لا أماكن",
+    "venueCount_two": "مكانان",
+    "venueCount_few": "{{count}} أماكن",
+    "venueCount_many": "{{count}} مكانًا",
+    "villageCount_one": "حي واحد",
+    "villageCount_other": "{{count}} حي",
+    "villageCount_zero": "لا أحياء",
+    "villageCount_two": "حيّان",
+    "villageCount_few": "{{count}} أحياء",
+    "villageCount_many": "{{count}} حيًا",
     "discovery": {
       "noMatches": "لا توجد نتائج. جرّب مرشحًا آخر.",
       "showing": "عرض {{shown}} من {{count}}",
@@ -6680,7 +6716,7 @@
       "nearby": "القريبة",
       "news": "الأخبار",
       "map": "الخريطة",
-      "history": "[AR] Legal record",
+      "history": "السجل القانوني",
       "historyNote": "[AR] What changed and when. Safety information without a date is not safety information.",
       "about": "عن {{country}}"
     },
@@ -6702,9 +6738,9 @@
       "lifeExpectancy": "متوسط العمر المتوقع",
       "literacy": "معدل الإلمام بالقراءة",
       "income": "مستوى الدخل",
-      "venues": "[AR] Venues",
-      "events": "[AR] Upcoming events",
-      "weather": "[AR] Now in {{city}}"
+      "venues": "الأماكن",
+      "events": "الفعاليات القادمة",
+      "weather": "الآن في {{city}}"
     },
     "cities": {
       "emptyTitle": "لا مدن بعد",
@@ -6771,21 +6807,21 @@
       "deathPenaltyPossible": "[AR] death penalty possible, no legal certainty"
     },
     "planTripHighRisk": "[AR] Plan carefully — safety briefing included",
-    "eyebrow": "[AR] Country",
-    "sections": "[AR] Sections",
+    "eyebrow": "البلد",
+    "sections": "الأقسام",
     "openMap": "[AR] Open the full map",
     "census": {
-      "cities": "[AR] {{n}} cities",
-      "stops": "[AR] {{n}} stops",
-      "departures": "[AR] {{n}} departures",
+      "cities": "المدن: {{n}}",
+      "stops": "المحطات: {{n}}",
+      "departures": "المغادرات: {{n}}",
       "places": "{{n}} أماكن",
       "upcomingEvents": "{{n}} فعاليات قادمة"
     },
     "history": {
-      "seeAll": "[AR] Full timeline"
+      "seeAll": "الخط الزمني الكامل"
     },
     "endOfLine": {
-      "eyebrow": "[AR] End of line",
+      "eyebrow": "نهاية الخط",
       "title": "[AR] Compare the law elsewhere",
       "body": "[AR] Every country page carries the same legal breakdown, from the same sources, with the date it was checked.",
       "rights": "[AR] Rights across the world"
@@ -6819,7 +6855,7 @@
       "alerts": "التنبيهات",
       "matches": "التوافقات",
       "matchesUnread": "{{count}} تطابقات جديدة",
-      "groups": "[AR] Groups",
+      "groups": "المجموعات",
       "groupsUnread": "[AR] {{count}} unread group messages",
       "unread": "{{count}} غير مقروءة",
       "conversations": "المحادثات",
@@ -6892,7 +6928,7 @@
       "aVenue": "مكان"
     },
     "matchTag": "تطابق",
-    "openAlerts": "[AR] All notifications",
+    "openAlerts": "كل الإشعارات",
     "mail": {
       "delivery": {
         "label": "التسليم: {{status}}",
@@ -7061,7 +7097,7 @@
     "contributors": "المساهمون",
     "wishlists": "قوائم الرغبات",
     "tags": "الوسوم",
-    "organizations": "[AR] Organizations",
+    "organizations": "المنظمات",
     "guides": "الأدلة",
     "people": "تعرّف على أشخاص",
     "showCollapsed": "إظهار المستويات الأعلى",
@@ -7131,8 +7167,8 @@
       "title": "إضافة إلى Queer Guide",
       "subtitle": "ارفع منشورًا أو الصق رابطًا. تُرسَل العناصر المستخرجة للمراجعة وتُشارَك في هذه المحادثة."
     },
-    "group": "[AR] Group",
-    "groupMemberCount": "[AR] {{count}} members",
+    "group": "مجموعة",
+    "groupMemberCount": "{{count}} عضو",
     "composer": {
       "label": "رسالة",
       "send": "إرسال الرسالة",
@@ -7367,52 +7403,52 @@
       "yourCity": "وجهتك",
       "travelSuggest": "متجه إلى {{city}}؟ دع الآخرين الذاهبين إلى هناك يجدونك."
     },
-    "yourArea": "[AR] your area",
-    "loadingSpaces": "[AR] Finding places…",
-    "addPlace": "[AR] Add one",
-    "allVenues": "[AR] All venues",
-    "allGroups": "[AR] All groups",
-    "allEvents": "[AR] All events",
-    "goingOut": "[AR] Going out",
-    "backToHub": "[AR] Meet people",
-    "groupMembers": "[AR] {{count}} members",
+    "yourArea": "منطقتك",
+    "loadingSpaces": "جارٍ البحث عن أماكن…",
+    "addPlace": "أضف واحدًا",
+    "allVenues": "كل الأماكن",
+    "allGroups": "كل المجموعات",
+    "allEvents": "جميع الفعاليات",
+    "goingOut": "الخروج",
+    "backToHub": "تعرّف على أشخاص",
+    "groupMembers": "{{count}} عضو",
     "titleCity": "[AR] Meet people in {{city}}",
     "fullGuide": "[AR] Full guide to {{city}}",
     "lede": "[AR] The spaces, groups and events where queer people actually gather — plus the members, travel buddies and dates you can find here.",
     "safetyBody": "[AR] Meeting strangers carries different risk in different countries. Check the legal position for where you are before you arrange to meet someone.",
     "safetyCta": "[AR] LGBTQ+ rights by country",
     "sections": {
-      "spaces": "[AR] Community spaces",
+      "spaces": "مساحات مجتمعية",
       "spacesKicker": "[AR] Places built for meeting people",
       "spacesKickerCity": "[AR] Places built for meeting people in {{city}}",
       "spacesEmpty": "[AR] No community spaces are listed for {{where}} yet.",
       "spacesCountryFallback": "[AR] Nothing is listed in {{where}} itself, so these are elsewhere in the country. Community centres are recorded for 120 cities and queer villages for 104 — a gap here means we have no record, not that there is nowhere to go.",
-      "groups": "[AR] Groups to join",
+      "groups": "مجموعات للانضمام",
       "groupsKicker": "[AR] Smaller rooms than a whole city",
       "groupsEmpty": "[AR] No public groups yet.",
-      "whatsOn": "[AR] What's on",
+      "whatsOn": "ما يحدث الآن",
       "whatsOnKicker": "[AR] Turning up somewhere beats messaging",
-      "regulars": "[AR] Bars and cafés",
+      "regulars": "حانات ومقاهٍ",
       "regularsKicker": "[AR] Where people become regulars",
-      "members": "[AR] Members",
+      "members": "الأعضاء",
       "membersKicker": "[AR] People you can message directly",
-      "safety": "[AR] Before you go",
-      "elsewhere": "[AR] Elsewhere",
+      "safety": "قبل أن تذهب",
+      "elsewhere": "في أماكن أخرى",
       "elsewhereKicker": "[AR] Cities with the deepest scenes",
       "groupsKickerWorldwide": "مجموعات عامة من أي مكان. المجموعات غير مرتبطة بمدينة بعد."
     },
     "spaceKind": {
-      "venue": "[AR] Community centre",
-      "village": "[AR] Queer neighbourhood"
+      "venue": "مركز مجتمعي",
+      "village": "حي كويري"
     },
     "rail": {
-      "title": "[AR] Members to meet",
-      "titleCity": "[AR] Members in {{city}}",
-      "seeAll": "[AR] See all"
+      "title": "أعضاء للتعارف",
+      "titleCity": "الأعضاء في {{city}}",
+      "seeAll": "عرض الكل"
     },
     "card": {
-      "member": "[AR] Member",
-      "match": "[AR] {{score}}% match",
+      "member": "عضو",
+      "match": "توافق {{score}}%",
       "dating": "المواعدة",
       "youShare": "تشتركان في:",
       "youShareMore": "+{{count}}"
@@ -7420,12 +7456,12 @@
     "members": {
       "emptyTitle": "[AR] No members are listed here yet",
       "emptyBody": "[AR] Member profiles are new. Community spaces, groups and events are where people are meeting in the meantime.",
-      "emptyCtaAnon": "[AR] Create a profile",
+      "emptyCtaAnon": "إنشاء ملف شخصي",
       "emptyCtaMember": "[AR] Set up your profile",
       "discoveryOffTitle": "[AR] You are not discoverable yet",
       "discoveryOffBody": "[AR] Discovery is off by default, so you are hidden — and so is everyone else who has left it off. Turn it on to appear to other members, and to see the {{count}} who are listed.",
-      "discoveryOffCta": "[AR] Turn on discovery",
-      "discoveryOnPending": "[AR] Turning on…",
+      "discoveryOffCta": "تفعيل الظهور",
+      "discoveryOnPending": "جارٍ التفعيل…",
       "countHere": "[AR] {{count}} members listed in {{city}}",
       "countTotal": "[AR] {{count}} members are listed",
       "signedOutBody": "[AR] Member profiles are only shown to signed-in members, never to visitors or search engines.",
@@ -7440,28 +7476,36 @@
       "members": "[AR] Browse everyone who is listed"
     },
     "tabs": {
-      "friends": "[AR] Friends",
-      "dating": "[AR] Dating",
-      "travel": "[AR] Travel buddies",
-      "nearby": "[AR] Nearby"
+      "friends": "الأصدقاء",
+      "dating": "المواعدة",
+      "travel": "رفاق السفر",
+      "nearby": "القريبة"
     },
     "empty": {
       "nearby": "[AR] No one nearby right now. Check back later."
     },
     "signals": {
-      "chemistryHigh": "[AR] High chemistry",
-      "chemistry": "[AR] Chemistry",
-      "mutual": "[AR] {{count}} mutual",
-      "events_one": "[AR] {{count}} event",
-      "events_other": "[AR] {{count}} events",
-      "groups_one": "[AR] {{count}} group",
-      "groups_other": "[AR] {{count}} groups"
+      "chemistryHigh": "انسجام كبير",
+      "chemistry": "انسجام",
+      "mutual": "{{count}} مشترك",
+      "events_one": "فعالية واحدة",
+      "events_other": "{{count}} فعالية",
+      "events_zero": "لا فعاليات",
+      "events_two": "فعاليتان",
+      "events_few": "{{count}} فعاليات",
+      "events_many": "{{count}} فعالية",
+      "groups_one": "مجموعة واحدة",
+      "groups_other": "{{count}} مجموعة",
+      "groups_zero": "لا مجموعات",
+      "groups_two": "مجموعتان",
+      "groups_few": "{{count}} مجموعات",
+      "groups_many": "{{count}} مجموعة"
     },
     "interests": {
       "title": "[AR] What are you into?",
       "blurb": "اختر بعضها. فهي تحدد الأماكن والفعاليات والأشخاص الذين نقترحهم.",
       "blurbSignedOut": "[AR] Sign in to pick a few. They shape what we suggest, and they are how other members find people with something in common.",
-      "count": "[AR] {{count}} selected",
+      "count": "المحدد: {{count}}",
       "signIn": "سجّل الدخول لاختيار الاهتمامات",
       "limit": "تم اختيار {{count}} من {{max}}",
       "atLimit": "لقد وصلت إلى الحد الأقصى. أزل أحدها لاختيار غيره.",
@@ -7519,48 +7563,52 @@
         "reservation": "حجز",
         "going": "سأحضر",
         "saved": "محفوظ",
-        "groupEvent": "[AR] Group event",
-        "birthday": "[AR] Birthday",
-        "history": "[AR] Queer history",
-        "news": "[AR] Saved news"
+        "groupEvent": "فعالية جماعية",
+        "birthday": "عيد ميلاد",
+        "history": "التاريخ الكويري",
+        "news": "أخبار محفوظة"
       },
       "scope": {
-        "all": "[AR] All",
-        "trips": "[AR] Trips",
-        "groups": "[AR] Groups"
+        "all": "الكل",
+        "trips": "الرحلات",
+        "groups": "المجموعات"
       },
       "views": {
-        "month": "[AR] Month",
-        "week": "[AR] Week",
-        "day": "[AR] Day"
+        "month": "شهر",
+        "week": "أسبوع",
+        "day": "يوم"
       },
       "nav": {
-        "prev": "[AR] Previous",
-        "next": "[AR] Next",
-        "today": "[AR] Today"
+        "prev": "السابق",
+        "next": "التالي",
+        "today": "اليوم"
       },
       "layers": {
-        "button": "[AR] Layers",
-        "title": "[AR] Show on calendar",
-        "trips": "[AR] Trips & bookings",
-        "events": "[AR] Events",
-        "birthdays": "[AR] Friends' birthdays",
-        "history": "[AR] Queer history",
-        "news": "[AR] Saved news"
+        "button": "الطبقات",
+        "title": "العرض في التقويم",
+        "trips": "الرحلات والحجوزات",
+        "events": "الفعاليات",
+        "birthdays": "أعياد ميلاد الأصدقاء",
+        "history": "التاريخ الكويري",
+        "news": "أخبار محفوظة"
       },
-      "tripsButton": "[AR] Trips",
-      "gridLabel": "[AR] Calendar",
-      "cellItems_one": "[AR] {{count}} item",
-      "cellItems_other": "[AR] {{count}} items",
+      "tripsButton": "الرحلات",
+      "gridLabel": "التقويم",
+      "cellItems_one": "عنصر واحد",
+      "cellItems_other": "{{count}} عنصر",
+      "cellItems_zero": "لا عناصر",
+      "cellItems_two": "عنصران",
+      "cellItems_few": "{{count}} عناصر",
+      "cellItems_many": "{{count}} عنصرًا",
       "historyCount": "[AR] Queer history · {{count}}",
-      "more": "[AR] +{{count}} more",
+      "more": "+{{count}} أخرى",
       "dayEmpty": "[AR] Nothing on this day.",
-      "weekEmpty": "[AR] Nothing this week.",
+      "weekEmpty": "لا شيء هذا الأسبوع.",
       "onThisDay": "[AR] On this day in queer history",
       "bornYearsAgo": "[AR] born {{count}} years ago",
       "diedYearsAgo": "[AR] died {{count}} years ago",
       "tripsDrawer": {
-        "title": "[AR] Your trips"
+        "title": "رحلاتك"
       },
       "yearsAgo": "قبل {{count}} سنة"
     },
@@ -7579,10 +7627,10 @@
       "yourMatches": "توافقاتك",
       "yourMatchesBody": "{{count}} محادثة توافق",
       "yourMatchesEmpty": "لا توافقات بعد.",
-      "groupsEmptyTitle": "[AR] No groups yet.",
+      "groupsEmptyTitle": "لا مجموعات بعد.",
       "groupsEmptyBody": "[AR] Join a group to find people and events near you.",
-      "groupMembers": "[AR] {{count}} members",
-      "browseMoreGroups": "[AR] Browse more groups"
+      "groupMembers": "{{count}} عضو",
+      "browseMoreGroups": "تصفح المزيد من المجموعات"
     },
     "news": {
       "title": "الأخبار",
@@ -7610,10 +7658,10 @@
       "findPeople": "ابحث عن أشخاص",
       "noFriends": "لا أصدقاء بعد.",
       "wantsToConnect": "طلب تواصل",
-      "allCaughtUp": "[AR] All caught up.",
-      "next48h": "[AR] Next two days",
-      "requests": "[AR] Friend requests",
-      "allPeople": "[AR] All people",
+      "allCaughtUp": "لا جديد لديك.",
+      "next48h": "اليومان القادمان",
+      "requests": "طلبات الصداقة",
+      "allPeople": "كل الأشخاص",
       "nextTrip": "الرحلة القادمة",
       "allTrips": "كل الرحلات",
       "nothingNeedsYou": "لا شيء يحتاجك الآن.",
@@ -7643,32 +7691,32 @@
       "safetyNotesTitle": "[AR] Safety notes for {{name}}",
       "nationalDisclaimer": "[AR] The rights status below applies to <countryLink>{{country}}</countryLink> at the national level. Local laws and enforcement in {{city}} may vary.",
       "nationalDisclaimerNoCountry": "[AR] The rights status below applies to this country at the national level. Local laws and enforcement in {{city}} may vary.",
-      "loading": "[AR] Loading rights data...",
+      "loading": "جارٍ تحميل بيانات الحقوق…",
       "noData": "[AR] Rights data is not available for this location."
     },
-    "loadingDetails": "[AR] Loading city details...",
-    "notFoundTitle": "[AR] City not found",
+    "loadingDetails": "جارٍ تحميل تفاصيل المدينة…",
+    "notFoundTitle": "المدينة غير موجودة",
     "notFoundDescription": "[AR] The city you're looking for doesn't exist.",
     "backToPlaces": "[AR] ← Back to Places",
-    "similarCities": "[AR] Similar cities",
+    "similarCities": "مدن مشابهة",
     "localsToMeet": "[AR] Locals and travellers to meet in {{city}}"
   },
   "favorites": {
-    "removedTitle": "[AR] Removed from favorites",
-    "addedTitle": "[AR] Added to favorites",
+    "removedTitle": "أُزيل من المفضلة",
+    "addedTitle": "أُضيف إلى المفضلة",
     "removedDescription": "[AR] {{name}} removed from your favorites",
     "addedDescription": "[AR] {{name}} added to your favorites",
     "updateFailed": "[AR] Failed to update favorites"
   },
   "social": {
-    "friendsGoing": "[AR] friends going",
-    "going": "[AR] going",
-    "friendsSaved": "[AR] friends saved",
-    "inTrips": "[AR] in trips"
+    "friendsGoing": "أصدقاء ذاهبون",
+    "going": "ذاهبون",
+    "friendsSaved": "أصدقاء حفظوه",
+    "inTrips": "في رحلات"
   },
   "discovery": {
     "nextLeg": {
-      "risk": "[AR] Legal risk"
+      "risk": "خطر قانوني"
     },
     "similar": {
       "reason": "اختيرت لتشابه الأوصاف والوسوم والأماكن."
@@ -7687,18 +7735,18 @@
     }
   },
   "connections": {
-    "title": "[AR] Connections",
+    "title": "الروابط",
     "subtitle": "اطّلع على كيفية ارتباط الأماكن والفعاليات والأشخاص على queer.guide ببعضها.",
     "hint": "[AR] Click a card to expand its connections. Drag to rearrange, scroll to zoom. The arrow opens the detail page.",
     "mobileHint": "أقرب الروابط أولاً. أعِد التمركز لتبدأ من عنصر آخر.",
     "stats": "[AR] {{nodes}} entities, {{links}} links",
-    "open": "[AR] Open {{title}}",
-    "openShort": "[AR] Open",
-    "recenter": "[AR] Connections",
+    "open": "فتح {{title}}",
+    "openShort": "فتح",
+    "recenter": "الروابط",
     "error": "[AR] Could not load connections. Please try again later.",
     "emptyTitle": "[AR] Pick a starting point",
     "emptyDescription": "افتح أي مكان أو فعالية أو مدينة أو شخص واستخدم زر «الروابط» لتبدأ من هناك.",
-    "emptyCta": "[AR] Search the guide",
+    "emptyCta": "ابحث في الدليل",
     "explore": "عرض الروابط"
   },
   "milestones": {
@@ -7716,10 +7764,10 @@
       "clear": "مسح المرشحات",
       "major": "المحطات الرئيسية",
       "showAll": "كل المحطات",
-      "heading": "[AR] Filter the timeline",
-      "categoryGroup": "[AR] Category",
-      "scopeGroup": "[AR] Depth",
-      "impactGroup": "[AR] Impact"
+      "heading": "تصفية الخط الزمني",
+      "categoryGroup": "الفئة",
+      "scopeGroup": "العمق",
+      "impactGroup": "الأثر"
     },
     "category": {
       "uprising-movement": "انتفاضة / حركة",
@@ -7739,8 +7787,8 @@
       "sources": "المصادر",
       "linked": "أشخاص وأماكن ذات صلة",
       "related": "المزيد من {{country}}",
-      "sameYear": "[AR] Elsewhere in {{year}}",
-      "story": "[AR] What happened",
+      "sameYear": "في أماكن أخرى عام {{year}}",
+      "story": "ماذا حدث",
       "whatChanged": "ما الذي تغيّر",
       "sameYearNote": "[AR] What was happening in other countries the same year."
     },
@@ -7750,7 +7798,7 @@
       "place": "المكان",
       "city": "المدينة",
       "country": "الدولة",
-      "explore": "[AR] Then & now",
+      "explore": "بين الأمس واليوم",
       "visit": "زُر هذا التاريخ"
     },
     "entityType": {
@@ -7779,11 +7827,11 @@
     },
     "eras": {
       "hidden-lives": {
-        "title": "[AR] Hidden lives",
+        "title": "حيوات خفية",
         "intro": "قبل عام 1800 نجت الحياة الكويرية في ظل القانون والكنيسة. ما حفظه السجل هو الاضطهاد في معظمه: محاكمات وإعدامات ومراسيم. وإلى جانبه لمحات نادرة من حب ومجتمع بقيت بعده."
       },
       "empire-criminalization": {
-        "title": "[AR] Empire & criminalization",
+        "title": "الإمبراطورية والتجريم",
         "intro": "[AR] Colonial empires exported sodomy laws across the globe in the 19th century, while a few states — revolutionary France first among them — quietly removed their own. Much of today's legal map was drawn in this era."
       },
       "birth-of-movement": {
@@ -7791,59 +7839,59 @@
         "intro": "[AR] Between the 1860s and the early 1930s the first words, organizations and campaigns emerged: Kertbeny coined 'homosexual', Hirschfeld founded the first gay rights organization, and Berlin briefly became the queer capital of the world."
       },
       "destruction": {
-        "title": "[AR] Destruction",
+        "title": "التدمير",
         "intro": "[AR] Fascism destroyed the first movement. The Nazis burned Hirschfeld's institute, tightened Paragraph 175 and deported thousands of gay men to concentration camps. Remembering this era is part of why this timeline exists."
       },
       "homophile-years": {
-        "title": "[AR] The homophile years",
+        "title": "سنوات الحركة الهوموفيلية",
         "intro": "بعد الحرب أعادت جماعات «هوموفيلية» صغيرة البناء بهدوء: ماتاشين، وبنات بيليتيس، وأركادي، وCOC. استبدلت الراديكالية بالاحترام الاجتماعي بينما استمرت المداهمات وحملات التطهير."
       },
       "liberation": {
-        "title": "[AR] Liberation",
+        "title": "التحرر",
         "intro": "[AR] Stonewall in 1969 turned decades of quiet organizing into open revolt. Pride marches spread worldwide, homosexuality left the psychiatric manuals, and the first anti-discrimination laws were won."
       },
       "aids-crisis": {
-        "title": "[AR] The AIDS crisis",
+        "title": "أزمة الإيدز",
         "intro": "أُبيد جيل كامل بينما أشاحت الحكومات بوجهها. صاغ حزن الوباء نضالاً مقاتلاً أعاد تشكيل الطب والسياسة الكويرية معاً: أكت أب، وحملات إتاحة العلاج."
       },
       "recognition": {
-        "title": "[AR] Recognition",
+        "title": "الاعتراف",
         "intro": "[AR] From the first registered partnerships to the Netherlands opening marriage in 2001, courts and parliaments began recognizing queer lives: decriminalization accelerated and trans rights entered the legal mainstream."
       },
       "equality-wave": {
-        "title": "[AR] The equality wave",
+        "title": "موجة المساواة",
         "intro": "[AR] The 2010s brought marriage equality to dozens of countries on every continent, landmark court rulings from the United States to India, and unprecedented queer visibility in public life."
       },
       "backlash-now": {
-        "title": "[AR] Backlash & now",
+        "title": "الردة والحاضر",
         "intro": "[AR] Progress continues — and so does organized backlash: 'LGBT-free zones', anti-trans legislation and new criminalization drives. The timeline is still being written."
       }
     },
     "era": {
       "showAll": "[AR] Show all {{count}} events",
-      "showFewer": "[AR] Show fewer",
+      "showFewer": "عرض أقل",
       "keyFigures": "[AR] Key figures of this era"
     },
-    "partOf": "[AR] Part of: {{era}}",
-    "prev": "[AR] Earlier",
-    "next": "[AR] Later",
-    "onThisDay": "[AR] On this day",
-    "eraNav": "[AR] Jump to era",
+    "partOf": "جزء من: {{era}}",
+    "prev": "سابقًا",
+    "next": "لاحقًا",
+    "onThisDay": "في مثل هذا اليوم",
+    "eraNav": "الانتقال إلى حقبة",
     "stats": "[AR] {{count}} milestones across {{eras}} eras",
-    "timelineNav": "[AR] Timeline navigation",
+    "timelineNav": "التنقل في الخط الزمني",
     "explore": {
-      "country": "[AR] Travel guide: {{name}}",
-      "city": "[AR] City guide: {{name}}",
+      "country": "دليل السفر: {{name}}",
+      "city": "دليل المدينة: {{name}}",
       "events": "[AR] Events in {{name}} today"
     },
     "facts": {
-      "impact": "[AR] Impact",
-      "category": "[AR] Category",
-      "era": "[AR] Era"
+      "impact": "الأثر",
+      "category": "الفئة",
+      "era": "الحقبة"
     },
-    "photoCredit": "[AR] Photo",
+    "photoCredit": "الصورة",
     "eraNavHeading": "[AR] The line, end to end",
-    "eraNavStation": "[AR] {{era}} — {{count}} milestones",
+    "eraNavStation": "{{era}}، المحطات: {{count}}",
     "emptyTitle": "[AR] No service on this stretch of the line",
     "eraNavInk": "باللون الأسود: عصور الاضطهاد.",
     "photoOriginal": "الملف الأصلي",
@@ -7852,39 +7900,39 @@
   },
   "guides": {
     "hub": {
-      "title": "[AR] Guides",
-      "eyebrow": "[AR] Editorial",
+      "title": "الأدلة",
+      "eyebrow": "التحرير",
       "lede": "أدلة قائمة على المقارنة، وقوائم مختارة بعناية، ومهام مجتمعية. يكتبها محررون، بلا حشو.",
       "metaDescription": "أدلة يكتبها المحررون، وقوائم مختارة بعناية، ومهام مجتمعية تغطي الأماكن والفعاليات والتسوّق للمجتمع الميم.",
-      "empty": "[AR] No guides yet.",
+      "empty": "لا أدلة بعد.",
       "emptyHint": "[AR] New guides land regularly. Check back soon."
     },
     "format": {
-      "guide": "[AR] Guide",
-      "list": "[AR] List",
-      "quest": "[AR] Quest"
+      "guide": "دليل",
+      "list": "قائمة",
+      "quest": "مهمة"
     },
     "card": {
-      "minRead": "[AR] {{count}} min read",
-      "picks": "[AR] {{count}} picks",
-      "open": "[AR] Open guide:",
-      "placeholder": "[AR] Editorial",
-      "communityQuest": "[AR] Community quest"
+      "minRead": "قراءة {{count}} دقيقة",
+      "picks": "التوصيات: {{count}}",
+      "open": "افتح الدليل:",
+      "placeholder": "التحرير",
+      "communityQuest": "مهمة مجتمعية"
     },
     "boost": {
-      "homeCity": "[AR] Near you",
-      "interest": "[AR] Matches your interests",
-      "categoryAffinity": "[AR] Picks for you",
-      "featured": "[AR] Editor’s pick",
-      "continueReading": "[AR] Continue reading",
-      "activeQuest": "[AR] Quest live now"
+      "homeCity": "بالقرب منك",
+      "interest": "يطابق اهتماماتك",
+      "categoryAffinity": "توصيات لك",
+      "featured": "اختيار المحررين",
+      "continueReading": "متابعة القراءة",
+      "activeQuest": "المهمة جارية الآن"
     },
     "tier": {
-      "top": "[AR] Our pick",
-      "alsoGreat": "[AR] Also great",
-      "upgrade": "[AR] Worth the upgrade",
-      "budget": "[AR] Budget pick",
-      "avoid": "[AR] Skip this one",
+      "top": "اختيارنا",
+      "alsoGreat": "رائع أيضًا",
+      "upgrade": "يستحق السعر الأعلى",
+      "budget": "خيار اقتصادي",
+      "avoid": "يفضّل تجنّبه",
       "support": {
         "top": "نقطة البداية",
         "alsoGreat": "خيارات أخرى",
@@ -7894,23 +7942,23 @@
       }
     },
     "pick": {
-      "pros": "[AR] Pros",
-      "cons": "[AR] Cons",
-      "seeFullPage": "[AR] See full page",
-      "unavailable": "[AR] No longer available"
+      "pros": "الإيجابيات",
+      "cons": "السلبيات",
+      "seeFullPage": "عرض الصفحة كاملة",
+      "unavailable": "لم يعد متاحًا"
     },
     "detail": {
-      "allGuides": "[AR] All guides",
-      "atAGlance": "[AR] At a glance",
-      "tier": "[AR] Tier",
-      "pick": "[AR] Pick",
-      "where": "[AR] Where",
-      "bestFor": "[AR] Best for",
-      "lastUpdated": "[AR] Last updated",
-      "browseAll": "[AR] Browse all guides",
-      "fallbackTitle": "[AR] Guide",
+      "allGuides": "كل الأدلة",
+      "atAGlance": "نظرة سريعة",
+      "tier": "الفئة",
+      "pick": "التوصية",
+      "where": "أين",
+      "bestFor": "الأفضل لـ",
+      "lastUpdated": "آخر تحديث",
+      "browseAll": "تصفح كل الأدلة",
+      "fallbackTitle": "دليل",
       "notFound": {
-        "title": "[AR] Guide not found.",
+        "title": "الدليل غير موجود.",
         "description": "[AR] It may have been moved or unpublished."
       },
       "keyDetail": "تفصيل أساسي",
@@ -7924,67 +7972,67 @@
       "contents": "المحتويات"
     },
     "quest": {
-      "module": "[AR] Quest",
-      "liveNow": "[AR] Live now",
-      "completed": "[AR] Completed",
-      "scheduled": "[AR] Scheduled",
-      "startsSoon": "[AR] Starts soon",
-      "ended": "[AR] Ended",
-      "criteria": "[AR] Criteria",
-      "type": "[AR] Type",
-      "target": "[AR] Target",
-      "contributions": "[AR] {{count}} contributions",
-      "tags": "[AR] Tags",
-      "region": "[AR] Region",
-      "recapTitle": "[AR] Recap published",
+      "module": "مهمة",
+      "liveNow": "جارية الآن",
+      "completed": "مكتملة",
+      "scheduled": "مجدولة",
+      "startsSoon": "تبدأ قريبًا",
+      "ended": "انتهى",
+      "criteria": "المعايير",
+      "type": "النوع",
+      "target": "الهدف",
+      "contributions": "المساهمات: {{count}}",
+      "tags": "الوسوم",
+      "region": "المنطقة",
+      "recapTitle": "نُشر الملخص",
       "recapBody": "[AR] Read the editorial recap with named contributor credits in the News section.",
-      "progress": "[AR] Progress",
+      "progress": "التقدّم",
       "progressCaption": "[AR] {{contributors}} contributors · {{pending}} pending review",
-      "join": "[AR] Join",
-      "signIn": "[AR] Sign in",
-      "toParticipate": "[AR] to participate.",
+      "join": "انضمام",
+      "signIn": "تسجيل الدخول",
+      "toParticipate": "للمشاركة.",
       "showMe": "[AR] Show me in contributors",
-      "displayName": "[AR] Display name (optional)",
-      "anonymous": "[AR] Anonymous",
-      "saving": "[AR] Saving…",
-      "update": "[AR] Update",
-      "updated": "[AR] Updated",
-      "joining": "[AR] Joining…",
-      "joinCta": "[AR] Join quest",
-      "joined": "[AR] Joined quest",
-      "contributors": "[AR] Contributors",
+      "displayName": "الاسم المعروض (اختياري)",
+      "anonymous": "مجهول الهوية",
+      "saving": "جارٍ الحفظ…",
+      "update": "تحديث",
+      "updated": "تم التحديث",
+      "joining": "جارٍ الانضمام…",
+      "joinCta": "الانضمام إلى المهمة",
+      "joined": "انضممت إلى المهمة",
+      "contributors": "المساهمون",
       "noContributors": "[AR] No public contributors yet.",
       "activeBanner": "[AR] Community quest · live now"
     },
     "rail": {
-      "title": "[AR] Guides",
-      "seeAll": "[AR] All guides",
+      "title": "الأدلة",
+      "seeAll": "كل الأدلة",
       "titleWorldwide": "أدلة من كل مكان"
     },
     "filters": {
-      "label": "[AR] Filter guides",
-      "all": "[AR] All",
-      "quests": "[AR] Quests",
+      "label": "تصفية الأدلة",
+      "all": "الكل",
+      "quests": "المهام",
       "entity": {
-        "venue": "[AR] Places",
-        "event": "[AR] Events",
-        "marketplace": "[AR] Shopping",
-        "city": "[AR] Cities",
-        "country": "[AR] Countries",
-        "queerVillage": "[AR] Villages",
-        "personality": "[AR] People",
-        "news": "[AR] News",
-        "milestone": "[AR] History",
-        "group": "[AR] Groups",
-        "organization": "[AR] Organizations"
+        "venue": "أماكن",
+        "event": "الفعاليات",
+        "marketplace": "التسوق",
+        "city": "المدن",
+        "country": "البلدان",
+        "queerVillage": "الأحياء",
+        "personality": "الأشخاص",
+        "news": "الأخبار",
+        "milestone": "التاريخ",
+        "group": "المجموعات",
+        "organization": "المنظمات"
       }
     },
     "continueReading": {
-      "title": "[AR] Continue reading",
-      "pctRead": "[AR] {{pct}}% read"
+      "title": "متابعة القراءة",
+      "pctRead": "قُرئ {{pct}}%"
     },
     "featuredIn": {
-      "title": "[AR] Featured in guides"
+      "title": "مذكور في الأدلة"
     },
     "source": "المصدر",
     "noVerifiedPicks": "التوصيات قيد المراجعة. عد لاحقاً للاطلاع على اختيارات محدّثة.",
@@ -7992,69 +8040,69 @@
   },
   "rights": {
     "value": {
-      "legal": "[AR] Legal",
-      "criminalised": "[AR] Criminalised",
+      "legal": "قانوني",
+      "criminalised": "مُجرَّم",
       "noKnownLegalBarriers": "[AR] No known legal barriers",
-      "nonExplicitLegalBarriers": "[AR] Non-explicit legal barriers",
-      "explicitLegalBarriers": "[AR] Explicit legal barriers",
+      "nonExplicitLegalBarriers": "حواجز قانونية غير صريحة",
+      "explicitLegalBarriers": "حواجز قانونية صريحة",
       "legalBarriersLikely": "[AR] Legal barriers likely to exist",
-      "marriage": "[AR] Marriage",
+      "marriage": "الزواج",
       "marriageAndCivilUnion": "[AR] Marriage & civil union",
-      "civilUnionOnly": "[AR] Civil union only",
+      "civilUnionOnly": "اتحاد مدني فقط",
       "jointAndSecondParentAdoption": "[AR] Joint & second-parent adoption",
-      "secondParentAdoptionOnly": "[AR] Second-parent adoption only",
-      "noAdoptionPossible": "[AR] No adoption possible",
-      "banned": "[AR] Banned",
-      "notBanned": "[AR] Not banned",
-      "indirect": "[AR] Indirect",
-      "possible": "[AR] Possible",
-      "nominallyPossible": "[AR] Nominally possible",
-      "notPossible": "[AR] Not possible",
+      "secondParentAdoptionOnly": "تبني الوالد الثاني فقط",
+      "noAdoptionPossible": "التبني غير ممكن",
+      "banned": "محظور",
+      "notBanned": "غير محظور",
+      "indirect": "غير مباشر",
+      "possible": "ممكن",
+      "nominallyPossible": "ممكن اسميًا",
+      "notPossible": "غير ممكن",
       "notPossibleWithExceptions": "[AR] Not possible (exceptions documented)",
       "yesNonBinaryMarkerOnly": "[AR] Yes (non-binary marker only)",
-      "yes": "[AR] Yes",
-      "no": "[AR] No",
-      "varies": "[AR] Varies",
-      "unclear": "[AR] Unclear",
-      "notApplicable": "[AR] Not applicable",
-      "required": "[AR] Required",
-      "notRequired": "[AR] Not required"
+      "yes": "نعم",
+      "no": "لا",
+      "varies": "يختلف",
+      "unclear": "غير واضح",
+      "notApplicable": "لا ينطبق",
+      "required": "مطلوب",
+      "notRequired": "غير مطلوب"
     },
     "attr": {
       "so": {
-        "abbr": "[AR] SO",
-        "full": "[AR] Sexual orientation"
+        "abbr": "SO",
+        "full": "التوجه الجنسي"
       },
       "gi": {
-        "abbr": "[AR] GI",
-        "full": "[AR] Gender identity"
+        "abbr": "GI",
+        "full": "الهوية الجندرية"
       },
       "ge": {
-        "abbr": "[AR] GE",
-        "full": "[AR] Gender expression"
+        "abbr": "GE",
+        "full": "التعبير الجندري"
       },
       "sc": {
-        "abbr": "[AR] SC",
-        "full": "[AR] Sex characteristics"
+        "abbr": "SC",
+        "full": "الخصائص الجنسية"
       }
     },
     "sources": {
-      "breadcrumb": "[AR] Sources",
-      "eyebrow": "[AR] Method",
+      "breadcrumb": "المصادر",
+      "eyebrow": "المنهج",
       "title": "[AR] Where this data comes from",
       "lede": "[AR] We publish the legal status of LGBTQ+ people in every country and territory we cover. This page says who recorded it, how often we refresh it, how much of it we actually hold, and the questions it cannot answer.",
       "metaTitle": "[AR] Where our LGBTQ+ rights data comes from",
       "metaDescription": "[AR] The sources, refresh cadence, coverage and known limits behind the legal status we publish for every country and territory.",
-      "backToRights": "[AR] Back to rights",
+      "backToRights": "العودة إلى الحقوق",
       "section": {
-        "source": "[AR] The source",
-        "coverage": "[AR] Coverage",
-        "score": "[AR] The equality score",
+        "source": "المصدر",
+        "coverage": "نطاق التغطية",
+        "score": "درجة المساواة",
         "limits": "[AR] What this data cannot tell you",
         "download": "تنزيل البيانات"
       },
       "kicker": {
-        "source": "[AR] ILGA World",
+        "source": "ILGA World",
         "coverage": "[AR] What we actually hold",
         "score": "[AR] How it is built, and what it hides",
         "download": "CSV أو JSON، جميع البلدان"
@@ -8067,7 +8115,7 @@
       "body": {
         "source": "كل وضع قانوني على هذا الموقع مصدره قاعدة بيانات ILGA World، وهي المجموعة المرجعية التي تديرها الرابطة الدولية للمثليات والمثليين ومزدوجي التوجه الجنسي والعابرين وثنائيي الجنس. ويشمل ذلك التجريم، والاعتراف بالشراكة، والحماية من التمييز، والاعتراف بالنوع الاجتماعي، والعلاج التحويلي، وسلامة الجسد لثنائيي الجنس.",
         "refresh": "[AR] We re-import it nightly. Where a country page shows an \"Updated\" date, that is the date ILGA last revised that record, not the date we fetched it.",
-        "link": "[AR] ILGA World Database",
+        "link": "قاعدة بيانات ILGA World",
         "unscored": "[AR] The unscored rows are uninhabited or near-uninhabited territories with no ILGA entry. We list them as \"not scored\" rather than giving them a default, because a default would read as a measurement.",
         "scoreHow": "[AR] The score runs 0–100. It starts at 50 and moves up or down as each recorded right is added: decriminalisation and marriage weigh heaviest, then anti-discrimination protections, hate-crime law, adoption, legal gender recognition and a conversion-therapy ban.",
         "scoreLimit": "[AR] Because it opens at 50 and adds from there, a country we hold almost nothing about lands mid-scale rather than reading as unknown. A middling score can mean middling rights or thin data, and the number cannot tell you which.",
@@ -8091,19 +8139,19 @@
     },
     "lens": {
       "title": "[AR] Who the law protects",
-      "lgb": "[AR] Lesbian, gay, bisexual",
-      "trans": "[AR] Trans",
-      "intersex": "[AR] Intersex",
+      "lgb": "مثليات ومثليون ومزدوجو الميل الجنسي",
+      "trans": "ترانس",
+      "intersex": "ثنائيو الجنس",
       "notCovered": "[AR] Not recorded by our source:",
       "noData": "[AR] We hold no recorded legal status for this country or territory."
     },
     "verdict": {
-      "criminalized-severe": "[AR] Criminalised — death penalty",
-      "criminalized": "[AR] Criminalised",
+      "criminalized-severe": "مُجرَّم: عقوبة الإعدام",
+      "criminalized": "مُجرَّم",
       "hostile": "[AR] Few or no protections",
-      "partial": "[AR] Some protections",
-      "protected": "[AR] Broad protections",
-      "unknown": "[AR] Not enough data"
+      "partial": "بعض الحماية",
+      "protected": "حماية واسعة",
+      "unknown": "بيانات غير كافية"
     },
     "methodology": {
       "cite": {
@@ -8555,7 +8603,7 @@
       "seeAllRights": "اطّلع على الحقوق الـ18 حسب الدولة",
       "seeAllInSearch": "[AR] See all in search",
       "shopAll": "تسوق الكل",
-      "figure": "[AR] Diagram",
+      "figure": "رسم توضيحي",
       "workbooks": {
         "eyebrow": "للعمل عليه",
         "title": "تمارين",
@@ -8586,34 +8634,34 @@
     },
     "preview": {
       "adultGated": "[AR] 18+ term. Open the entry to confirm your age.",
-      "open": "[AR] Read the entry"
+      "open": "اقرأ المدخل"
     },
     "fromGlossary": {
       "title": "من المسرد",
       "all": "كل المصطلحات"
     },
     "figures": {
-      "eyebrow": "[AR] Diagram",
-      "bandEyebrow": "[AR] Drawn",
-      "bandTitle": "[AR] The diagram",
-      "bandTitlePlural": "[AR] Diagrams",
-      "loading": "[AR] Drawing the diagram",
+      "eyebrow": "رسم توضيحي",
+      "bandEyebrow": "مرسوم",
+      "bandTitle": "الرسم التوضيحي",
+      "bandTitlePlural": "رسوم توضيحية",
+      "loading": "جارٍ رسم المخطط",
       "readAsTable": "[AR] Read as a table",
-      "hideTable": "[AR] Hide the table",
-      "readMore": "[AR] Read the entry",
-      "sources": "[AR] Drawn from",
+      "hideTable": "إخفاء الجدول",
+      "readMore": "اقرأ المدخل",
+      "sources": "استنادًا إلى",
       "checkedOn": "[AR] Claims last checked against these sources on {{date}}.",
       "sensitiveBody": "[AR] This diagram covers a subject some readers find difficult. It is a definition, not advice.",
       "adultBody": "[AR] This diagram is for adults.",
       "adultReveal": "[AR] 18+ · Show diagram",
       "table": {
-        "line": "[AR] Line",
-        "stops": "[AR] Stops",
-        "runsTo": "[AR] Runs to",
-        "stop": "[AR] Stop",
-        "kind": "[AR] Kind",
-        "detail": "[AR] Detail",
-        "leadsTo": "[AR] Leads to"
+        "line": "الخط",
+        "stops": "المحطات",
+        "runsTo": "يصل إلى",
+        "stop": "محطة",
+        "kind": "النوع",
+        "detail": "التفاصيل",
+        "leadsTo": "يؤدي إلى"
       },
       "fourLines": {
         "title": "أربعة خطوط",
@@ -8736,71 +8784,71 @@
   },
   "village": {
     "eyebrow": "[AR] District · Green line",
-    "loading": "[AR] Loading this district",
+    "loading": "جارٍ تحميل هذا الحي",
     "loadingVenues": "[AR] Loading the stop list",
-    "sections": "[AR] Sections",
+    "sections": "الأقسام",
     "planTrip": "[AR] Plan a trip to {{name}}",
-    "relatedByTag": "[AR] Related by tag",
+    "relatedByTag": "مرتبط عبر الوسوم",
     "notFound": {
-      "title": "[AR] No such district.",
+      "title": "لا يوجد حي بهذا الاسم.",
       "body": "[AR] This stop is not on the line.",
-      "cta": "[AR] All queer villages"
+      "cta": "كل الأحياء الكويرية"
     },
     "toast": {
-      "errorTitle": "[AR] Error",
+      "errorTitle": "خطأ",
       "loadFailed": "[AR] Failed to load village details"
     },
     "facts": {
-      "city": "[AR] City",
-      "country": "[AR] Country",
-      "venues": "[AR] Venues",
-      "events": "[AR] Upcoming events",
-      "editorsPick": "[AR] Editor’s pick"
+      "city": "المدينة",
+      "country": "البلد",
+      "venues": "الأماكن",
+      "events": "الفعاليات القادمة",
+      "editorsPick": "اختيار المحررين"
     },
     "census": {
-      "stops": "[AR] {{n}} stops",
-      "departures": "[AR] {{n}} departures",
+      "stops": "المحطات: {{n}}",
+      "departures": "المغادرات: {{n}}",
       "places": "{{n}} أماكن",
       "events": "{{n}} فعاليات"
     },
     "section": {
-      "about": "[AR] About {{name}}",
+      "about": "عن {{name}}",
       "walk": "الأماكن",
       "walkNote": "[AR] Stops in order, with the straight-line gap between them.",
       "events": "الفعاليات القادمة",
-      "photos": "[AR] Photos",
+      "photos": "الصور",
       "city": "المدينة",
       "map": "الخريطة",
       "directoryNote": "أماكن في هذا الحي. ليس مساراً للمشي.",
       "visit": "الزيارة"
     },
     "action": {
-      "website": "[AR] Website",
-      "favorite": "[AR] Save to favorites",
-      "favorited": "[AR] Saved to favorites"
+      "website": "الموقع الإلكتروني",
+      "favorite": "حفظ في المفضلة",
+      "favorited": "محفوظ في المفضلة"
     },
     "events": {
-      "open": "[AR] Open"
+      "open": "فتح"
     },
     "landmarks": {
-      "title": "[AR] Notable landmarks"
+      "title": "معالم بارزة"
     },
     "photo": {
-      "caption": "[AR] {{village}}, {{city}}",
-      "alt": "[AR] {{name}}, photo {{n}}"
+      "caption": "{{village}}، {{city}}",
+      "alt": "{{name}}، صورة {{n}}"
     },
     "parentCity": {
       "body": "[AR] The wider city this district sits in.",
-      "action": "[AR] Open"
+      "action": "فتح"
     },
     "map": {
       "caption": "[AR] Walking distance in {{city}}."
     },
     "endOfLine": {
-      "eyebrow": "[AR] End of line",
+      "eyebrow": "نهاية الخط",
       "title": "[AR] Looking for another district?",
       "body": "[AR] Queer villages are walkable clusters of bars, cafés and community spaces. There are more of them.",
-      "city": "[AR] More in {{city}}"
+      "city": "المزيد في {{city}}"
     },
     "loadingPlaces": "جارٍ تحميل الأماكن",
     "directory": {
@@ -8821,69 +8869,69 @@
     }
   },
   "competitions": {
-    "eyebrow": "[AR] Drag Race & the pageant circuit",
+    "eyebrow": "المسابقات",
     "title": "[AR] Every season, every queen, every placement",
     "intro": "[AR] The Drag Race television franchises and the LGBTQ+ titleholder pageants, in one place. Season tables, the full roster, and the episode-by-episode grid.",
     "metaTitle": "[AR] Drag Race seasons, pageants and every queen who competed",
     "metaDescription": "[AR] Every season of the Drag Race franchises and the LGBTQ+ titleholder pageant circuit: winners, runners-up, Miss Congeniality, and an episode-by-episode placement grid.",
     "totals": "[AR] {{competitions}} competitions · {{editions}} editions · {{entrants}} entries · {{linked}} linked to a profile",
-    "viewNav": "[AR] Choose a view",
-    "viewSeasons": "[AR] Seasons & editions",
-    "viewRoster": "[AR] Everyone who competed",
-    "viewGrid": "[AR] Placement grid",
-    "viewCharts": "[AR] Numbers",
-    "pickSeason": "[AR] Season",
+    "viewNav": "اختر طريقة العرض",
+    "viewSeasons": "المواسم والنسخ",
+    "viewRoster": "كل من شارك",
+    "viewGrid": "جدول المراكز",
+    "viewCharts": "أرقام",
+    "pickSeason": "الموسم",
     "noGrid": "[AR] No placement grid is recorded for this season.",
     "loadFailed": "[AR] This data could not be loaded right now.",
     "credit": "[AR] Season, contestant and placement data from Wikipedia, published under CC BY-SA.",
-    "competition": "[AR] Competition",
-    "edition": "[AR] Edition",
-    "entrants": "[AR] Entrants",
-    "episodes": "[AR] Episodes",
-    "firstAired": "[AR] First aired",
-    "lastAired": "[AR] Last aired",
-    "winner": "[AR] Winner",
+    "competition": "المسابقة",
+    "edition": "النسخة",
+    "entrants": "المتسابقون",
+    "episodes": "الحلقات",
+    "firstAired": "أول عرض",
+    "lastAired": "آخر عرض",
+    "winner": "الفوز",
     "winners": {
-      "title": "[AR] Winners",
+      "title": "الفائزون",
       "caption": "[AR] {{withPhoto}} of {{total}} winners have a photograph on file.",
       "captionCapped": "[AR] The {{shown}} most recent of {{withPhoto}} winners with a photograph. {{total}} winners in total.",
       "spoilerHint": "يعرض النتائج"
     },
-    "runnerUp": "[AR] Runner-up",
-    "runnersUp": "[AR] Runners-up",
-    "missCongeniality": "[AR] Miss Congeniality",
-    "network": "[AR] Network",
-    "organizer": "[AR] Organizer",
-    "host": "[AR] Host",
-    "placement": "[AR] Placement",
-    "challengeWins": "[AR] Challenge wins",
-    "lipSyncs": "[AR] Lip syncs",
-    "age": "[AR] Age",
-    "hometown": "[AR] Hometown",
-    "showAll": "[AR] Show all {{count}}",
+    "runnerUp": "المركز الثاني",
+    "runnersUp": "المراكز الثانية",
+    "missCongeniality": "Miss Congeniality",
+    "network": "القناة",
+    "organizer": "الجهة المنظمة",
+    "host": "التقديم",
+    "placement": "المركز",
+    "challengeWins": "التحديات المكسوبة",
+    "lipSyncs": "مواجهات مزامنة الشفاه",
+    "age": "العمر",
+    "hometown": "مسقط الرأس",
+    "showAll": "عرض الكل ({{count}})",
     "searchPlaceholder": "[AR] Search by name, season or hometown",
     "noResults": "[AR] Nothing matches that search.",
     "legend": "[AR] What the colours mean",
     "notInEpisode": "[AR] Not in this episode",
-    "kindDragRace": "[AR] Drag Race",
-    "kindPageant": "[AR] Pageant",
-    "allKinds": "[AR] All",
-    "year": "[AR] Year",
-    "linkedProfiles": "[AR] Linked profiles",
-    "entrantsPerCompetition": "[AR] Entrants per competition",
-    "editionsPerYear": "[AR] Editions per year",
-    "ageDistribution": "[AR] Age at filming",
+    "kindDragRace": "Drag Race",
+    "kindPageant": "مسابقة جمال",
+    "allKinds": "الكل",
+    "year": "السنة",
+    "linkedProfiles": "ملفات مرتبطة",
+    "entrantsPerCompetition": "المتسابقون حسب المسابقة",
+    "editionsPerYear": "النسخ سنويًا",
+    "ageDistribution": "العمر عند التصوير",
     "forPerson": "[AR] Drag Race & pageants",
     "charts": {
-      "ageUnder": "[AR] Under 20",
-      "ageOver": "[AR] 45 and over",
-      "perYear": "[AR] Seasons per year",
+      "ageUnder": "أقل من 20",
+      "ageOver": "45 فأكثر",
+      "perYear": "المواسم سنويًا",
       "perYearNote": "[AR] Counted by the date the first episode aired. Seasons with no air date yet are left off and counted below.",
       "perYearAlt": "[AR] {{total}} seasons aired between {{first}} and {{last}}. The busiest year is {{peakYear}} with {{peakCount}}.",
-      "perYearTotal": "[AR] {{n}} seasons dated",
+      "perYearTotal": "المواسم المؤرخة: {{n}}",
       "perYearUndated": "[AR] {{n}} with no air date",
       "noDates": "[AR] No season carries an air date.",
-      "perCompetition": "[AR] Entrants per competition",
+      "perCompetition": "المتسابقون حسب المسابقة",
       "perCompetitionNote": "[AR] The 15 largest of {{n}} competitions. Percentages are of all entrants.",
       "perCompetitionNoteAll": "[AR] Percentages are of all entrants.",
       "noEntrants": "[AR] No entrants on file.",
@@ -8893,54 +8941,54 @@
       "noAges": "[AR] No entrant has an age on file.",
       "linkage": "[AR] Entrants with a page on this site",
       "linkageNote": "[AR] An entrant is linked only when a public personality page exists. The rest are named here and nowhere else.",
-      "linked": "[AR] Has a page",
-      "unlinked": "[AR] No page",
+      "linked": "له صفحة",
+      "unlinked": "بلا صفحة",
       "linkageSummary": "[AR] {{linked}} of {{total}} entrants have a page."
     },
     "grid": {
       "legend": "[AR] What each mark means",
       "legendAbsent": "[AR] Blank: not in this episode",
       "caption": "[AR] Episode by episode placements for {{edition}}. Each row is one entrant, each column one episode.",
-      "entrant": "[AR] Entrant",
-      "episodeN": "[AR] Episode {{n}}",
+      "entrant": "متسابق",
+      "episodeN": "الحلقة {{n}}",
       "absent": "[AR] not in this episode"
     },
     "roster": {
-      "place": "[AR] Place {{n}}",
-      "winnersOnly": "[AR] Winners",
-      "search": "[AR] Search entrants",
+      "place": "المركز {{n}}",
+      "winnersOnly": "الفائزون",
+      "search": "البحث عن متسابقين",
       "searchPlaceholder": "[AR] Search by name, season or hometown…",
-      "filter": "[AR] Filter entrants",
+      "filter": "تصفية المتسابقين",
       "count": "[AR] {{shown}} of {{total}} entrants",
-      "challengeWins": "[AR] Challenge wins",
-      "lipSyncs": "[AR] Lip syncs",
-      "age": "[AR] Age",
+      "challengeWins": "التحديات المكسوبة",
+      "lipSyncs": "مواجهات مزامنة الشفاه",
+      "age": "العمر",
       "showAll": "[AR] Show all {{n}} entrants",
-      "empty": "[AR] No entrant matches."
+      "empty": "لا متسابق مطابق."
     },
     "kind": {
-      "all": "[AR] All",
+      "all": "الكل",
       "dragRace": "[AR] Drag Race",
       "pageant": "[AR] Pageants"
     },
     "table": {
-      "search": "[AR] Search seasons",
-      "searchPlaceholder": "[AR] Search seasons…",
+      "search": "البحث في المواسم",
+      "searchPlaceholder": "البحث في المواسم…",
       "filterKind": "[AR] Filter by kind of competition",
       "caption": "[AR] One row per season or edition, with its entrants, air dates and results.",
-      "competition": "[AR] Competition",
-      "edition": "[AR] Edition",
-      "entrants": "[AR] Entrants",
-      "episodes": "[AR] Episodes",
-      "firstAired": "[AR] First aired",
-      "lastAired": "[AR] Last aired",
-      "winners": "[AR] Winner(s)",
-      "runnersUp": "[AR] Runner(s)-up",
-      "missCongeniality": "[AR] Miss Congeniality",
-      "outlet": "[AR] Network / organizer",
+      "competition": "المسابقة",
+      "edition": "النسخة",
+      "entrants": "المتسابقون",
+      "episodes": "الحلقات",
+      "firstAired": "أول عرض",
+      "lastAired": "آخر عرض",
+      "winners": "الفوز",
+      "runnersUp": "المركز الثاني",
+      "missCongeniality": "Miss Congeniality",
+      "outlet": "القناة / الجهة المنظمة",
       "showAll": "[AR] Show all {{n}} seasons",
-      "empty": "[AR] No season matches.",
-      "filterFormat": "[AR] Filter by format",
+      "empty": "لا موسم مطابق.",
+      "filterFormat": "تصفية حسب الصيغة",
       "hidden": "مخفي",
       "allFormats": "كل الصيغ ({{n}})",
       "hideResults": "إخفاء النتائج (حرق الأحداث)",
@@ -8949,21 +8997,21 @@
       "allColumns": "كل الأعمدة"
     },
     "category": {
-      "dragSeries": "[AR] Drag competition series",
+      "dragSeries": "مسلسلات مسابقات الدراغ",
       "dragSeriesBlurb": "[AR] Episodic television: the Drag Race franchises alongside independent shows like Dragula, La Más Draga and Drag Den. Each season carries an episode-by-episode placement grid.",
-      "dragKing": "[AR] Drag king competitions",
+      "dragKing": "مسابقات الدراغ كينغ",
       "dragKingBlurb": "[AR] Competitions for drag kings. King of Drag is a television series and sits here rather than with the other series, because filed among the queen franchises it would be one row in thirty-three.",
-      "dragPageant": "[AR] Drag pageantry",
+      "dragPageant": "مسابقات جمال الدراغ",
       "dragPageantBlurb": "[AR] Drag pageantry systems, decided at a single event rather than across a season. Miss Gay America has run since 1973 and Miss Continental since 1980 — both older than the television.",
-      "transPageant": "[AR] Transgender pageants",
+      "transPageant": "مسابقات جمال الترانس",
       "transPageantBlurb": "[AR] Beauty pageants for transgender women, including Miss International Queen — which describes itself as the world’s largest — and Miss T World.",
-      "gayTitle": "[AR] Gay titleholder contests",
+      "gayTitle": "مسابقات الألقاب المثلية",
       "gayTitleBlurb": "[AR] Titleholder contests for gay men. Mr Gay World is an international final; Mr Gay Europe describes itself as a competition about LGBTQIA+ themes rather than a pageant.",
       "leatherTitle": "[AR] Leather & fetish titles",
       "leatherTitleBlurb": "[AR] Leather and fetish title contests, both run as multi-day conventions. International Mr. Leather has been held since 1979 and calls itself a convention and competition, not a pageant.",
-      "hubTitle": "[AR] Competitions by type",
+      "hubTitle": "المسابقات حسب النوع",
       "hubIntro": "[AR] Comparison only makes sense between similar contests, so each type has its own page.",
-      "backToHub": "[AR] All competition types",
+      "backToHub": "كل أنواع المسابقات",
       "countLine": "[AR] {{competitions}} competitions · {{editions}} editions",
       "dragSeriesMetaTitle": "[AR] Drag Competition Series: Every Season | Queer Guide",
       "dragSeriesMetaDescription": "[AR] Every season of the Drag Race franchises and the independent drag competition series, with winners, runners-up and an episode-by-episode placement grid.",
@@ -8978,15 +9026,23 @@
       "leatherTitleMetaTitle": "[AR] Leather and Fetish Titles: IML and MIR | Queer Guide",
       "leatherTitleMetaDescription": "[AR] Leather and fetish title contests: International Mr. Leather since 1979 and Mister International Rubber, with every titleholder by year."
     },
-    "hubCountCompetitions_one": "[AR] {{count}} competition",
-    "hubCountCompetitions_other": "[AR] {{count}} competitions",
-    "hubCountEditions_one": "[AR] {{count}} edition",
-    "hubCountEditions_other": "[AR] {{count}} editions",
-    "hubCountsPending": "[AR] Counting",
+    "hubCountCompetitions_one": "مسابقة واحدة",
+    "hubCountCompetitions_other": "{{count}} مسابقة",
+    "hubCountCompetitions_zero": "لا مسابقات",
+    "hubCountCompetitions_two": "مسابقتان",
+    "hubCountCompetitions_few": "{{count}} مسابقات",
+    "hubCountCompetitions_many": "{{count}} مسابقة",
+    "hubCountEditions_one": "نسخة واحدة",
+    "hubCountEditions_other": "{{count}} نسخة",
+    "hubCountEditions_zero": "لا نسخ",
+    "hubCountEditions_two": "نسختان",
+    "hubCountEditions_few": "{{count}} نسخ",
+    "hubCountEditions_many": "{{count}} نسخة",
+    "hubCountsPending": "جارٍ العد",
     "stat": {
-      "competitions": "[AR] Competitions",
-      "editions": "[AR] Editions",
-      "entrants": "[AR] Entries",
+      "competitions": "المسابقات",
+      "editions": "النسخ",
+      "entrants": "المشاركات",
       "linked": "[AR] Linked to a profile"
     },
     "backToPersonalities": "→ الشخصيات",
@@ -8997,22 +9053,22 @@
     "metaTitle": "[AR] Editorial styleguide and tone of voice",
     "metaDescription": "[AR] How queer.guide writes: the voice rules, the terminology we use and avoid, and the reasons for both. The same standard our automated content pipelines are given.",
     "section": {
-      "terminology": "[AR] Terminology",
-      "examples": "[AR] Worked examples",
-      "machine": "[AR] For machines"
+      "terminology": "المصطلحات",
+      "examples": "أمثلة تطبيقية",
+      "machine": "للآلات"
     },
     "terminologyLede": "[AR] Struck-through on the left is what we do not write. Bold on the right is what we write instead. The reason matters more than the rule: an editor who knows why a word is wrong can handle the word this table has not reached yet.",
-    "before": "[AR] Before",
-    "after": "[AR] After",
+    "before": "قبل",
+    "after": "بعد",
     "machine": {
       "intro": "[AR] Everything above is compiled into a versioned system prompt and handed to every automated writing and enrichment job on this platform. It is published, not internal. If you build on our data, you can read exactly what our pipelines were told.",
       "params": "[AR] format=text|json · profile=full|core|compact · v=1.0.0 pins a version. Versions are immutable, so a pinned request returns the same text forever.",
       "semver": "[AR] Patch releases change wording. Minor releases add or relax a rule. Major releases reverse one, which is the only case where output validated against an earlier version needs re-checking."
     },
-    "breadcrumb": "[AR] Styleguide",
-    "eyebrow": "[AR] Editorial standard v{{version}}",
-    "eyebrowUnpublished": "[AR] Editorial standard",
-    "title": "[AR] How we write",
+    "breadcrumb": "دليل الأسلوب",
+    "eyebrow": "المعيار التحريري v{{version}}",
+    "eyebrowUnpublished": "المعيار التحريري",
+    "title": "كيف نكتب",
     "lede": "[AR] The voice rules, the words we use and the words we do not, and the reasoning behind both. Community editors maintain this page, and the same rules are compiled into the instructions our automated content pipelines run on."
   },
   "podcasts": {
