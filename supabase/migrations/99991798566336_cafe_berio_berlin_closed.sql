@@ -9,7 +9,7 @@
 -- unmerge_venues(audit_id). closed_at and seo_indexable follow from
 -- closure_status (venues_zz_closure_sync). Rows that moved are skipped.
 
-select set_config('app.actor', 'migration:99991798564692_cafe_berio_berlin_closed', true);
+select set_config('app.actor', 'migration:99991798566336_cafe_berio_berlin_closed', true);
 
 do $berio$
 declare
