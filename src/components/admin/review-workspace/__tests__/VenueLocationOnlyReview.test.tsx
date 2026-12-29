@@ -57,7 +57,9 @@ describe('venue location-only review', () => {
       .mockImplementation((name: string) =>
         name === 'get_review_venue_location_only_context'
           ? { abortSignal: () => Promise.resolve({ data: context, error: null }) }
-          : Promise.resolve({ data: { venue_id: 'venue' }, error: null }),
+          : name === 'check_review_location_duplicate'
+            ? { abortSignal: () => Promise.resolve({ data: { duplicate: false }, error: null }) }
+            : Promise.resolve({ data: { venue_id: 'venue' }, error: null }),
       );
     const edit = vi.fn();
     render(
@@ -85,11 +87,12 @@ describe('venue location-only review', () => {
     const save = screen.getByRole('button', { name: 'Save location only' });
     expect(save).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
-    expect(save).toBeEnabled();
+    await waitFor(() => expect(save).toBeEnabled());
     fireEvent.change(screen.getByLabelText('Verified postal code'), { target: { value: '40212' } });
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Verified postal code'), { target: { value: '40213' } });
     fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(save).toBeEnabled());
     fireEvent.click(save);
     await waitFor(() =>
       expect(screen.getByText(/no organisation was created/)).toBeInTheDocument(),
@@ -107,20 +110,61 @@ describe('venue location-only review', () => {
     );
     expect(edit).toHaveBeenCalledWith(false);
   });
+  it('blocks matching drafts and discards the warning after an address edit', async () => {
+    rpc.mockReset().mockImplementation((name, args) => ({
+      abortSignal: () =>
+        Promise.resolve({
+          data:
+            name === 'get_review_venue_location_only_context'
+              ? context
+              : { duplicate: args.p_address === context.address, slug: 'existing-venue' },
+          error: null,
+        }),
+    }));
+    render(
+      <QueryClientProvider client={client()}>
+        <VenueLocationOnlyReview item={item} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Correct location only' }));
+    fireEvent.change(await screen.findByLabelText('Verified existing city'), {
+      target: { value: 'city' },
+    });
+    fireEvent.change(screen.getByLabelText('Verified postal code'), { target: { value: '40213' } });
+    fireEvent.change(screen.getByLabelText('Verified source URL'), {
+      target: { value: 'https://example.org' },
+    });
+    fireEvent.change(screen.getByLabelText('What the source verifies'), {
+      target: { value: 'Official venue address and city verified.' },
+    });
+    fireEvent.click(screen.getByRole('checkbox'));
+    const save = screen.getByRole('button', { name: 'Save location only' });
+    expect(save).toBeDisabled();
+    expect(await screen.findByRole('link', { name: 'Open matching venue' })).toHaveAttribute(
+      'href',
+      '/venues/existing-venue',
+    );
+    expect(save).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Street address'), {
+      target: { value: 'Other Street 20' },
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(save).toBeEnabled());
+    expect(rpc).toHaveBeenCalledTimes(3);
+  });
   it('corrects address only without a review ID, city change or organisation creation', async () => {
-    rpc
-      .mockReset()
-      .mockImplementation((name: string) =>
-        name === 'get_venue_address_only_context'
-          ? {
-              abortSignal: () =>
-                Promise.resolve({
-                  data: { ...context, city: 'Düsseldorf', candidates: [], evidence: undefined },
-                  error: null,
-                }),
-            }
-          : Promise.resolve({ data: { venue_id: 'venue' }, error: null }),
-      );
+    rpc.mockReset().mockImplementation((name: string) =>
+      name === 'get_venue_address_only_context'
+        ? {
+            abortSignal: () =>
+              Promise.resolve({
+                data: { ...context, city: 'Düsseldorf', candidates: [], evidence: undefined },
+                error: null,
+              }),
+          }
+        : Promise.resolve({ data: { venue_id: 'venue' }, error: null }),
+    );
     const edit = vi.fn();
     render(
       <QueryClientProvider client={client()}>

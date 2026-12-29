@@ -31,9 +31,9 @@ describe('saving a review that may already be decided', () => {
 
   it('does not save a case that was decided automatically and takes it off the list', async () => {
     answer({ get_admin_review_status: closed });
-    await expect(decideOpenReview({ item, action: 'approve' })).rejects.toThrow(
-      new ReviewClosedError('automation'),
-    );
+    await expect(
+      decideOpenReview({ item, action: 'approve', payload: { archive_venues: ['venue'] } }),
+    ).rejects.toThrow(new ReviewClosedError('automation'));
     expect(called()).toEqual(['get_admin_review_status', 'reconcile_admin_review_cases']);
     expect(rpc).toHaveBeenNthCalledWith(1, 'get_admin_review_status', {
       p_queue_type: 'event-quality',
@@ -43,9 +43,9 @@ describe('saving a review that may already be decided', () => {
     });
   });
 
-  it('names a decision that lands between the check and the save', async () => {
+  it('identifies a concurrent decision after a rejected write', async () => {
     answer({
-      get_admin_review_status: [open, closed],
+      get_admin_review_status: closed,
       decide_admin_review_case: Promise.resolve({
         data: null,
         error: { code: 'PT409', message: 'This item is no longer pending. Refresh the queue.' },
@@ -54,20 +54,37 @@ describe('saving a review that may already be decided', () => {
     await expect(decideOpenReview({ item, action: 'approve' })).rejects.toBeInstanceOf(
       ReviewClosedError,
     );
+    expect(called()).toEqual([
+      'decide_admin_review_case',
+      'get_admin_review_status',
+      'reconcile_admin_review_cases',
+    ]);
   });
 
   it('asks for another look when the evidence changed', async () => {
     answer({ get_admin_review_status: { ...open, changed: true } });
-    await expect(decideOpenReview({ item, action: 'approve' })).rejects.toThrow(/changed since/);
+    await expect(
+      decideOpenReview({ item, action: 'approve', payload: { archive_venues: ['venue'] } }),
+    ).rejects.toThrow(/changed since/);
     expect(called()).toEqual(['get_admin_review_status']);
   });
 
-  it('saves when the check cannot answer, because the server checks again', async () => {
+  it('saves fingerprinted records in one request', async () => {
     answer({
       get_admin_review_status: Promise.resolve({ data: null, error: { message: 'down' } }),
       decide_admin_review_case: { ok: true },
     });
     await expect(decideOpenReview({ item, action: 'approve' })).resolves.toBeUndefined();
+    expect(called()).toEqual(['decide_admin_review_case']);
+  });
+
+  it('reports changed evidence after a rejected record write', async () => {
+    answer({
+      get_admin_review_status: { ...open, changed: true },
+      decide_admin_review_case: { ok: false },
+    });
+    await expect(decideOpenReview({ item, action: 'approve' })).rejects.toThrow(/changed since/);
+    expect(called()).toEqual(['decide_admin_review_case', 'get_admin_review_status']);
   });
 
   it('keeps the real error of a case that is still open', async () => {

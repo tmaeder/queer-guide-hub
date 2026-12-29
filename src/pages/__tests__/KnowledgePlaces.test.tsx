@@ -208,7 +208,7 @@ describe('Knowledge places page', () => {
     expect(screen.queryByRole('link', { name: 'Country guide' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse all places' })).toHaveAttribute(
       'href',
-      '#places-directory',
+      '/de/knowledge/places#places-directory',
     );
     fireEvent.click(within(index).getByRole('button', { name: 'Iceland' }));
     expect(screen.queryByRole('region', { name: 'Featured places' })).not.toBeInTheDocument();
