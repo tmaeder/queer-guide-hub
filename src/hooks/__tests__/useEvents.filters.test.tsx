@@ -31,13 +31,19 @@ vi.mock('@/utils/fetchWithRetry', () => ({
   queryWithRetry: (fn: () => Promise<unknown>) => fn(),
 }));
 
+import { supabase } from '@/integrations/supabase/client';
 import { fetchEventsPage } from '../useEvents';
 
 describe('fetchEventsPage filters → search_events RPC', () => {
   it('includes public dates across all statuses and years for a directory search', async () => {
+    rpcMock.mockReturnValueOnce(supabase.from('events'));
     await fetchEventsPage({ catalogue: true, search: 'Vernissage' });
     expect(chain).toHaveBeenCalledWith('eq', 'is_public', true);
-    expect(chain).toHaveBeenCalledWith('ilike', 'title', '%Vernissage%');
+    expect(rpcMock).toHaveBeenCalledWith('public_event_matches', {
+      p_query: 'Vernissage',
+      p_descriptions: true,
+    });
+    expect(chain).not.toHaveBeenCalledWith('ilike', 'title', expect.anything());
     expect(chain).not.toHaveBeenCalledWith('eq', 'status', 'active');
     expect(chain).not.toHaveBeenCalledWith('eq', 'series_next', true);
     expect(chain).not.toHaveBeenCalledWith('or', expect.stringContaining('end_date.gte'));

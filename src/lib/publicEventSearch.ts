@@ -22,20 +22,13 @@ export async function publicEventTitles(
   )
     return empty;
 
-  const pattern = text
-    .trim()
-    .replace(/[\\%_]/g, '\\$&')
-    .replaceAll('*', ' ');
   let query = supabase
-    .from('events')
+    .rpc('public_event_matches', { p_query: text.trim() })
     .select(
       'id,title,slug,status,liveness_status,start_date,end_date,city,country,event_type,logo_url,price_min,tags',
     )
     .eq('is_public', true)
-    .eq('safety_gated', false)
-    .is('duplicate_of_id', null)
-    .or('review_status.is.null,review_status.not.in.(archived,rejected,pending,pending_review)')
-    .ilike('title', '%' + pattern + '%');
+    .eq('safety_gated', false);
   if (filters.location) query = query.ilike('city', filters.location);
   if (filters.categories?.length) query = query.in('event_type', filters.categories);
   if (filters.tags?.length) query = query.overlaps('tags', filters.tags);
