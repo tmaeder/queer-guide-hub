@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { StructuredValue } from '@/components/admin/triage/StructuredDataView';
@@ -212,7 +213,7 @@ function GroupSelection({
     selected.some((m) => !(values[optionKey(m)] ?? translationText(proposed(m))).trim());
   return (
     <div className="flex min-h-full flex-col md:h-full md:min-h-0">
-      <div className="flex-1 space-y-6 overflow-y-auto p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:min-h-0 md:overflow-y-auto md:p-6">
         <p className="text-sm text-muted-foreground">
           {kind === 'tags'
             ? 'Keep the tags that fit this content. Remove any that do not.'
@@ -394,7 +395,7 @@ function GroupSelection({
           />
         )}
       </div>
-      <div className="sticky bottom-0 space-y-2 border-t border-border bg-card p-4 md:px-6">
+      <footer className="sticky bottom-0 z-10 shrink-0 space-y-2 border-t border-border bg-muted px-4 py-2 md:static md:px-6">
         {stale && (
           <p role="alert" className="text-sm">
             Suggestions or content changed. Your draft is kept. Discard changes to load the latest
@@ -418,6 +419,41 @@ function GroupSelection({
         )}
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            variant="ghost"
+            className="mr-auto min-h-10 px-2"
+            disabled={busy || dirty}
+            onClick={onSkip}
+          >
+            <SkipForward size={16} /> Skip
+          </Button>
+          {dirty && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setRemoved(new Set());
+                setChoices({});
+                setValues({});
+                setDraftSource(null);
+              }}
+            >
+              Discard changes
+            </Button>
+          )}
+          {selected.length > 0 && (
+            <Button
+              variant="outline"
+              className="min-h-10 px-2"
+              data-review-action="reject"
+              disabled={disabled}
+              onClick={() => submit('reject')}
+            >
+              Reject all
+            </Button>
+          )}
+          <Button
+            className="min-h-10 whitespace-normal px-2"
+            data-review-action={selected.length ? 'approve' : 'reject'}
             disabled={
               disabled ||
               unresolved ||
@@ -434,30 +470,8 @@ function GroupSelection({
                 ? `Save & approve ${selectedCount} ${kind === 'tags' ? (selectedCount === 1 ? 'tag' : 'tags') : selectedCount === 1 ? 'change' : 'changes'}`
                 : 'Reject all proposals'}
           </Button>
-          {selected.length > 0 && (
-            <Button variant="outline" disabled={disabled} onClick={() => submit('reject')}>
-              Reject all
-            </Button>
-          )}
-          {dirty && (
-            <Button
-              variant="ghost"
-              disabled={busy}
-              onClick={() => {
-                setRemoved(new Set());
-                setChoices({});
-                setValues({});
-                setDraftSource(null);
-              }}
-            >
-              Discard changes
-            </Button>
-          )}
-          <Button variant="ghost" disabled={busy || dirty} onClick={onSkip}>
-            Skip
-          </Button>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }
