@@ -11,7 +11,9 @@
 --
 -- The whole payload is compared, so a changed title, text, date, audio file,
 -- image or transcript is read again, also when a publisher goes back to an
--- earlier version. Nothing is skipped while a capture is still pending.
+-- earlier version. A parser change to publisher-derived normalized fields is
+-- also read again; derived tags are not part of the identity. A pending review
+-- or unresolved explicit manual hold is never settled by the repeat arm.
 --
 -- No capture and no article is written.
 
@@ -25,12 +27,32 @@ declare
   v_from text := $a$ select c.sid,c.feed_id::text from catalogue c$a$;
   v_to text := $a$ select q.sid,q.feed_id::text from qualified q
  where not exists(select 1 from public.ingestion_staging open where open.source_name='rss-news'
-     and open.target_table='news_articles' and open.source_entity_id=q.sid and open.disposition='pending')
+     and open.target_table='news_articles' and open.source_entity_id=q.sid
+     and (open.disposition='pending' or open.review_status='pending_review'
+       or coalesce(open.enriched_data->>'manual_hold','false')<>'false'
+       or coalesce(open.enriched_data->>'manual_review_required','false')<>'false'
+       or coalesce(open.dedup_details->>'manual_hold','false')<>'false'))
    and 3=(select count(*) from (
-     select r.raw_data,r.disposition from public.ingestion_staging r
+     select r.source_type,r.raw_data,r.normalized_data,r.disposition,r.review_status from public.ingestion_staging r
      where r.source_name='rss-news' and r.target_table='news_articles' and r.source_entity_id=q.sid
      order by r.created_at desc,r.id desc limit 3) newest
-     where newest.raw_data=q.raw and newest.disposition in('rejected','committed','inserted','updated'))
+     where newest.source_type='rss-news' and newest.raw_data=q.raw
+       and newest.normalized_data->>'sourceId'=q.sid
+       and newest.normalized_data#>>'{metadata,source_id}'=q.feed_id::text
+       and newest.normalized_data#>>'{metadata,url}'=q.sid
+       and newest.normalized_data#>>'{metadata,media_type}'='podcast'
+       and newest.normalized_data->'urls'=q.norm->'urls'
+       and newest.normalized_data->>'name'=q.norm->>'name'
+       and newest.normalized_data->>'description'=q.norm->>'description'
+       and newest.normalized_data#>>'{metadata,excerpt}' is not distinct from q.norm#>>'{metadata,excerpt}'
+       and newest.normalized_data#>>'{metadata,author}' is not distinct from q.norm#>>'{metadata,author}'
+       and newest.normalized_data#>>'{metadata,published_at}' is not distinct from q.norm#>>'{metadata,published_at}'
+       and newest.normalized_data#>>'{metadata,audio_url}' is not distinct from q.norm#>>'{metadata,audio_url}'
+       and newest.normalized_data#>>'{metadata,image_url}' is not distinct from q.norm#>>'{metadata,image_url}'
+       and newest.normalized_data#>>'{metadata,duration_seconds}' is not distinct from q.norm#>>'{metadata,duration_seconds}'
+       and newest.normalized_data#>'{metadata,podcast_transcript_links}' is not distinct from q.norm#>'{metadata,podcast_transcript_links}'
+       and ((newest.disposition='rejected' and newest.review_status in('auto','rejected'))
+         or (newest.disposition in('committed','inserted','updated') and newest.review_status in('auto','approved'))))
  union
  select c.sid,c.feed_id::text from catalogue c$a$;
 begin
@@ -52,7 +74,7 @@ declare
     pg_get_functiondef('public.rss_podcast_settled_captures(jsonb)'::regprocedure),
     '--[^' || chr(10) || ']*', '', 'g');
 begin
-  if position('where newest.raw_data=q.raw and newest.disposition in' in v_code) = 0 then
+  if position('where newest.source_type=''rss-news'' and newest.raw_data=q.raw' in v_code) = 0 then
     raise exception 'P1: repeated podcast captures do not settle';
   end if;
   perform * from public.rss_podcast_settled_captures('[]'::jsonb);

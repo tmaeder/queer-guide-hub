@@ -58,23 +58,27 @@ it('stops reading a podcast episode after three identical finished captures', as
     await db.exec(migration);
 
     let n = 1;
-    const capture = (disposition: string, r: object = raw) =>
+    const capture = (disposition: string, r: object = raw, normalized: object = norm) =>
       db.query(
         `insert into ingestion_staging values($1,'rss-news','rss-news','news_articles',$2,$3,$4,$5,$6,null,null,null,'{}','{}',timestamptz '2026-12-20' + $7 * interval '1 hour','approved')`,
         [
           id(100 + ++n),
           url,
           r,
-          norm,
+          normalized,
           disposition,
-          disposition === 'pending' ? 'auto' : 'rejected',
+          disposition === 'pending'
+            ? 'pending_review'
+            : disposition === 'rejected'
+              ? 'rejected'
+              : 'approved',
           n,
         ],
       );
-    const settled = async (r: object = raw) =>
+    const settled = async (r: object = raw, normalized: object = norm, sid = url) =>
       (
         await db.query('select * from public.rss_podcast_settled_captures($1)', [
-          JSON.stringify([{ id: url, raw: r, normalized: norm }]),
+          JSON.stringify([{ id: sid, raw: r, normalized }]),
         ])
       ).rows.length;
 
@@ -89,6 +93,19 @@ it('stops reading a podcast episode after three identical finished captures', as
     // a changed episode is read again
     expect(await settled({ ...raw, content: text + ' New paragraph.' })).toBe(0);
     expect(await settled({ ...raw, image_url: 'https://publisher.example/new.jpg' })).toBe(0);
+    for (const [key, value] of Object.entries({
+      audio_url: 'https://publisher.example/audio/two.mp3',
+      image_url: 'https://publisher.example/new.jpg',
+      podcast_transcript_links: [{ url: 'https://publisher.example/transcript' }],
+      published_at: '2026-12-21T12:00:00Z',
+    })) {
+      expect(
+        await settled(
+          { ...raw, [key]: value },
+          { ...norm, metadata: { ...norm.metadata, [key]: value } },
+        ),
+      ).toBe(0);
+    }
 
     // nothing is skipped while a capture is still being checked
     await capture('pending');
@@ -96,9 +113,66 @@ it('stops reading a podcast episode after three identical finished captures', as
     await db.exec(`delete from ingestion_staging where disposition = 'pending'`);
     expect(await settled()).toBe(1);
 
-    // the publisher changed the title and went back: the first version is read again
-    await capture('updated', { ...raw, title: 'Working title' });
+    // Publisher-derived normalized content changing without a publisher raw
+    // change can be a parser repair. The repeat arm must fail open.
+    expect(await settled(raw, { ...norm, description: text + ' Repaired parser output.' })).toBe(0);
+    expect(await settled(raw, { ...norm, name: 'Refined episode title' })).toBe(0);
+    expect(
+      await settled(raw, { ...norm, metadata: { ...norm.metadata, excerpt: 'New excerpt' } }),
+    ).toBe(0);
+    expect(
+      await settled(raw, { ...norm, metadata: { ...norm.metadata, author: 'New author' } }),
+    ).toBe(0);
+    expect(await settled(raw, { ...norm, tags: ['derived-tag'] })).toBe(1);
+    expect(await settled(raw, norm, url + '#different-id')).toBe(0);
+    expect(await settled(raw, { ...norm, urls: [url, url + '/different'] })).toBe(0);
+
+    // A terminal disposition alone is insufficient when review is open,
+    // the source identity is untrustworthy, or an explicit hold remains.
+    for (const [change, undo] of [
+      [
+        "update ingestion_staging set review_status='pending_review' where disposition='updated'",
+        "update ingestion_staging set review_status='approved' where disposition='updated'",
+      ],
+      [
+        `update ingestion_staging set enriched_data='{"manual_hold":true}' where disposition='updated'`,
+        "update ingestion_staging set enriched_data='{}' where disposition='updated'",
+      ],
+      [
+        `update ingestion_staging set enriched_data='{"manual_review_required":true}' where disposition='updated'`,
+        "update ingestion_staging set enriched_data='{}' where disposition='updated'",
+      ],
+      [
+        `update ingestion_staging set dedup_details='{"manual_hold":true}' where disposition='updated'`,
+        "update ingestion_staging set dedup_details='{}' where disposition='updated'",
+      ],
+      [
+        "update ingestion_staging set source_type='other-source' where disposition='updated'",
+        "update ingestion_staging set source_type='rss-news' where disposition='updated'",
+      ],
+    ]) {
+      await db.exec(change);
+      expect(await settled()).toBe(0);
+      await db.exec(undo);
+      expect(await settled()).toBe(1);
+    }
+
+    // Changed publisher values and a literal reversion must not inherit a
+    // previous version's three-capture threshold.
+    const changed = { ...raw, title: 'Working title' };
+    const changedNorm = { ...norm, name: changed.title };
+    expect(await settled(changed, changedNorm)).toBe(0);
+    await capture('updated', changed, changedNorm);
+    expect(await settled(changed, changedNorm)).toBe(0);
     expect(await settled()).toBe(0);
+    await capture('updated');
+    await capture('updated');
+    expect(await settled()).toBe(0);
+    await capture('updated');
+    expect(await settled()).toBe(1);
+    const before = (await db.query('select * from ingestion_staging order by id')).rows;
+    expect(await settled()).toBe(1);
+    expect((await db.query('select * from ingestion_staging order by id')).rows).toEqual(before);
   } finally {
     await db.close();
   }
