@@ -35,6 +35,7 @@ export function SinglePage({
   summary,
   backdrop,
   headerMedia,
+  renderCover,
   purchase,
   body,
   rail,
@@ -70,6 +71,7 @@ export function SinglePage({
   backdrop?: React.ReactNode;
   /** Destination photograph beside the title on desktop, below it on phones. */
   headerMedia?: React.ReactNode;
+  renderCover?: (heading: React.ReactNode) => React.ReactNode;
   /** Product price, seller destination and purchase disclosures beside the gallery. */
   purchase?: React.ReactNode;
   body: React.ReactNode;
@@ -134,7 +136,7 @@ export function SinglePage({
       {/* Tags follow the action: a long classification row (sixteen
           service tags on a support organisation, measured 2026-11-27) must
           not stand between the visitor and the one thing they came to do. */}
-      {tags && (
+      {tags && !renderCover && (
         <div
           className={
             isKnowledgeLayout ? 'knowledge-bento-notes' : density === 'dense' ? 'mt-2' : 'mt-4'
@@ -242,7 +244,8 @@ export function SinglePage({
             <div
               className={cn('knowledge-topic-hero', headerMedia && 'knowledge-topic-hero-media')}
             >
-              {opening}
+              {renderCover ? renderCover(masthead) : opening}
+              {renderCover && tags && <div className="knowledge-bento-notes">{tags}</div>}
               {headerMedia && <div className="knowledge-topic-photo">{headerMedia}</div>}
             </div>
             <div className="knowledge-topic-columns">
