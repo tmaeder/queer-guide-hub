@@ -37,7 +37,9 @@ describe('Knowledge surface design contract', () => {
       expect(code).not.toContain('bg-swatch-navy');
     }
     const css = source('src/index.css');
-    const submit = /\.knowledge-section-search button\[type='submit'\]\s*\{([^}]+)\}/.exec(css)?.[1];
+    const submit = /\.knowledge-section-search button\[type='submit'\]\s*\{([^}]+)\}/.exec(
+      css,
+    )?.[1];
     expect(submit).toContain('color: var(--knowledge-inverse, hsl(var(--background)))');
     expect(submit).toContain('background-color: var(--color-foreground)');
     expect(css).toContain('--color-swatch-navy: hsl(220 60% 25%)');
@@ -47,8 +49,14 @@ describe('Knowledge surface design contract', () => {
 
   it('keeps black-on-white or white-on-black ink pairs in both Knowledge modes', () => {
     const css = source('src/index.css');
-    const light = /main:has\(\.knowledge-header, #knowledge-sections, \.knowledge-destination\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
-    const dark = /\.dark main:has\(\.knowledge-header, #knowledge-sections, \.knowledge-destination\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1];
+    const light =
+      /main:has\(\.knowledge-header, #knowledge-sections, \.knowledge-destination\)\s*\{([\s\S]*?)\n\}/.exec(
+        css,
+      )?.[1];
+    const dark =
+      /\.dark main:has\(\.knowledge-header, #knowledge-sections, \.knowledge-destination\)\s*\{([\s\S]*?)\n\}/.exec(
+        css,
+      )?.[1];
     expect(light).toContain('--foreground: 0 0% 0%');
     expect(light).toContain('--knowledge-inverse: white');
     expect(light).toContain('--color-foreground: hsl(var(--foreground))');
