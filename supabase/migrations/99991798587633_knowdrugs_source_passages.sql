@@ -16,7 +16,7 @@
 
 begin;
 
-select set_config('app.actor', 'migration:99991798585764_knowdrugs_source_passages', true);
+select set_config('app.actor', 'migration:99991798587633_knowdrugs_source_passages', true);
 
 create temporary table _map (
   source_id uuid primary key, tag_id uuid not null, h text not null,
