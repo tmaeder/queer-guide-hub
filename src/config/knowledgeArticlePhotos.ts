@@ -231,6 +231,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  'aids-memorials': {
+    file: 'articles/aids-memorials',
+    alt: 'Jill Biden walking between panels of the AIDS Memorial Quilt in 2012',
+    position: '50% 52%',
+    credit: 'Chuck Kennedy',
+    source: 'https://commons.wikimedia.org/wiki/File:Jill_Biden_with_AIDS_quilt_-_2012.jpg',
+    license: 'Public domain',
+    licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
   'al-lad': {
     file: 'articles/al-lad',
     alt: 'Blotter paper printed with AL-LAD lettering.',
@@ -239,6 +248,20 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:AL-LAD_blotter.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  amenorrhoea: {
+    file: 'articles/amenorrhoea',
+    alt: 'Handwritten period tracker in a grid-lined journal',
+    position: '50% 52%',
+    credit: 'Bich Tran · Pexels',
+    source: 'https://www.pexels.com/photo/732443/',
+  },
+  'anal-sex': {
+    file: 'articles/anal-sex',
+    alt: 'Clear bottle of lubricant beside condoms and foil packets',
+    position: '50% 52%',
+    credit: 'AtlasComposer · Envato Elements',
+    source: 'https://app.envato.com/photos/a85e8aa1-2393-4f0c-a7fe-cdfc1af26ac0',
   },
   armodafinil: {
     file: 'articles/armodafinil',
@@ -333,12 +356,36 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  'bisexual-history': {
+    file: 'articles/bisexual-history',
+    alt: 'Marcher in a Bisexual Pride shirt at Capital Pride in Washington, D.C.',
+    position: '50% 51%',
+    credit: 'Tim Evanson',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Bisexual_Pride_-_DC_Capital_Pride_-_2014-06-07.jpg',
+    license: 'CC BY-SA 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+  },
+  'board-member': {
+    file: 'articles/board-member',
+    alt: 'Black chairs around a glass conference table in a sunlit boardroom',
+    position: '50% 55%',
+    credit: 'PedaltotheStock · Envato Elements',
+    source: 'https://app.envato.com/photos/93c360a5-e47a-4c8e-b78c-fa2b3ef053f1',
+  },
   bodyguard: {
     file: 'articles/bodyguard',
     alt: 'A security professional adjusts an earpiece beside a car.',
     position: '50% 50%',
     credit: 'seventyfourimages · Envato Elements',
     source: 'https://app.envato.com/photos/4fe4e6ed-2f61-4296-a56c-015f140d9fed',
+  },
+  boss: {
+    file: 'articles/boss',
+    alt: 'Empty black leather executive chair behind a desk',
+    position: '50% 55%',
+    credit: 'zeffss · Envato Elements',
+    source: 'https://app.envato.com/photos/aa8e61ed-5b5a-41dc-8cf8-c849f90d6453',
   },
   'boston-marriage': {
     file: 'articles/boston-marriage',
@@ -380,6 +427,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Somadril.JPG',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+  },
+  cat: {
+    file: 'articles/cat',
+    alt: 'Pink cat-ear headband against a pink backdrop',
+    position: '50% 50%',
+    credit: 'Pictures_for_You · Envato Elements',
+    source: 'https://app.envato.com/photos/d4af852a-cfab-4020-83a7-3b22b9e42d25',
   },
   chemsex: {
     file: 'articles/chemsex',
@@ -453,6 +507,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
   },
+  'crushing-on': {
+    file: 'articles/crushing-on',
+    alt: 'Heart stickers scattered around a notebook on a red background',
+    position: '50% 50%',
+    credit: 'Jakub Żerdzicki · Unsplash',
+    source: 'https://unsplash.com/photos/xucQnPWyglA',
+  },
   'cuddle-buddy': {
     file: 'articles/cuddle-buddy',
     alt: 'Two friends embracing on a sofa.',
@@ -468,6 +529,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Currycombs.jpg',
     license: 'Public domain',
     licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'dance-of-the-forty-one': {
+    file: 'articles/dance-of-the-forty-one',
+    alt: 'Commemorative plaque for the Baile de los 41 on a stone wall',
+    position: '50% 50%',
+    credit: 'Mario Yaír TS',
+    source: 'https://commons.wikimedia.org/wiki/File:Placa_conmemorativa_del_Baile_de_los_41.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
   datura: {
     file: 'articles/datura',
@@ -495,6 +565,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
       'https://commons.wikimedia.org/wiki/File:Dihydrcodeine_Tablets_Package_Almus_30_mg_2017.jpg',
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+  },
+  doctor: {
+    file: 'articles/doctor',
+    alt: 'White coat and stethoscope hanging on a wall',
+    position: '50% 40%',
+    credit: 'WBMUL · Envato Elements',
+    source: 'https://app.envato.com/photos/b3f1f6fe-cf74-476c-9fbf-1c27d2e34fc9',
   },
   'domestic-violence': {
     file: 'articles/domestic-violence',
@@ -531,6 +608,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
+  enchantress: {
+    file: 'articles/enchantress',
+    alt: 'Crystal ball and antique books on purple cloth',
+    position: '50% 53%',
+    credit: 'PedaltotheStock · Envato Elements',
+    source: 'https://app.envato.com/photos/93d98411-fc21-49a2-b1f2-bd6e44c6ae33',
+  },
   exclusive: {
     file: 'articles/exclusive',
     alt: 'Heart-shaped padlocks on a railing.',
@@ -558,6 +642,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'jchizhe · Envato Elements',
     source: 'https://app.envato.com/photos/8c19c764-e05f-4606-894d-7a0c85fcbdf6',
+  },
+  'fertility-counseling': {
+    file: 'articles/fertility-counseling',
+    alt: 'Microscope and laboratory equipment on a white workbench',
+    position: '50% 54%',
+    credit: 'Trnava University · Unsplash',
+    source: 'https://unsplash.com/photos/_9xRHrMOjeg',
   },
   fisting: {
     file: 'articles/fisting',
@@ -588,6 +679,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 53%',
     credit: 'IGOR LOLATTO · Unsplash',
     source: 'https://unsplash.com/photos/TdwYsTmA2Bc',
+  },
+  fox: {
+    file: 'articles/fox',
+    alt: 'Gold fox costume mask with pointed ears',
+    position: '50% 50%',
+    credit: 'Nick_Paschalis · Envato Elements',
+    source: 'https://app.envato.com/photos/e7b63950-c384-40da-bf35-3fa60f2f67b9',
   },
   'free-love': {
     file: 'articles/free-love',
@@ -692,6 +790,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 2.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
   },
+  genealogy: {
+    file: 'articles/genealogy',
+    alt: 'Old family portraits arranged across an open album',
+    position: '50% 55%',
+    credit: 'Thiago José Amaral · Pexels',
+    source: 'https://www.pexels.com/photo/6274899/',
+  },
   girlfriend: {
     file: 'articles/girlfriend',
     alt: 'Two people linking little fingers.',
@@ -725,6 +830,15 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
+  homophile: {
+    file: 'articles/homophile',
+    alt: 'Homophile movement organiser Frank Kameny waving at a parade',
+    position: '50% 32%',
+    credit: 'David from Washington, DC',
+    source: 'https://commons.wikimedia.org/wiki/File:Frank_Kameny_(3649609801).jpg',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
+  },
   'homosexuality-in-ancient-rome': {
     file: 'articles/homosexuality-in-ancient-rome',
     alt: 'A marble statue of Antinous from Delphi.',
@@ -733,6 +847,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:024MAD_Antinous.jpg',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+  },
+  'human-ashtray': {
+    file: 'articles/human-ashtray',
+    alt: 'Cigarette resting in a glass ashtray on a wooden surface',
+    position: '50% 58%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/f8051926-e048-45bb-b6b8-12cac97db0be',
   },
   'human-trafficking': {
     file: 'articles/human-trafficking',
@@ -763,6 +884,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 48%',
     credit: 'Markus Winkler · Pexels',
     source: 'https://www.pexels.com/photo/4144768/',
+  },
+  'hypno-bottom': {
+    file: 'articles/hypno-bottom',
+    alt: 'Pocket watch swinging from a chain',
+    position: '50% 65%',
+    credit: 'ESBProfessional · Envato Elements',
+    source: 'https://app.envato.com/photos/90b4a339-4afd-429f-9c9c-6f66f9aec5f7',
   },
   'identity-politics': {
     file: 'articles/identity-politics',
@@ -862,6 +990,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
   },
+  'kegel-exercises': {
+    file: 'articles/kegel-exercises',
+    alt: 'Anatomical model showing the bones of the pelvis',
+    position: '50% 55%',
+    credit: 'Magda Ehlers · Pexels',
+    source: 'https://www.pexels.com/photo/27376660/',
+  },
   'lavender-scare': {
     file: 'articles/lavender-scare',
     alt: 'Frank Kameny, who challenged the dismissal of gay federal employees, at Pride in 2010.',
@@ -916,6 +1051,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
   },
+  'lgbt-history-of-germany': {
+    file: 'articles/lgbt-history-of-germany',
+    alt: 'People exchanging rainbow flags at Berlin Pride',
+    position: '50% 44%',
+    credit: 'Gpress info · Pexels',
+    source: 'https://www.pexels.com/photo/12987814/',
+  },
   lidocaine: {
     file: 'articles/lidocaine',
     alt: 'A glass cartridge of local anaesthetic containing lidocaine.',
@@ -947,6 +1089,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'Rumeysa Tekeli · Pexels',
     source: 'https://www.pexels.com/photo/36616337/',
+  },
+  maid: {
+    file: 'articles/maid',
+    alt: 'Black and white apron costume hanging on a clothes rail',
+    position: '50% 45%',
+    credit: 'africaimages · Envato Elements',
+    source: 'https://app.envato.com/photos/e6ec8ea3-11f3-4612-bff5-5cb790c4d736',
   },
   male: {
     file: 'articles/male',
@@ -1019,6 +1168,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 50%',
     credit: 'wirestock · Envato Elements',
     source: 'https://app.envato.com/photos/5e57f6fa-8ec9-49fb-b09c-5a854ab29b9e',
+  },
+  metrosexual: {
+    file: 'articles/metrosexual',
+    alt: 'Razor, comb, hairbrush, watch and grooming balm on a dark surface',
+    position: '50% 50%',
+    credit: 'Castorly Stock · Pexels',
+    source: 'https://www.pexels.com/photo/3944746/',
   },
   miscarriage: {
     file: 'articles/miscarriage',
@@ -1180,6 +1336,20 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'Public domain',
     licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
   },
+  'premenstrual-dysphoric-disorder': {
+    file: 'articles/premenstrual-dysphoric-disorder',
+    alt: 'Red pins marking dates on a menstrual calendar',
+    position: '50% 52%',
+    credit: 'Towfiqu barbhuiya · Unsplash',
+    source: 'https://unsplash.com/photos/bwOAixLG0uc',
+  },
+  prince: {
+    file: 'articles/prince',
+    alt: 'Golden crown resting on a tasseled red velvet cushion',
+    position: '50% 45%',
+    credit: 'svetlaya_83 · Envato Elements',
+    source: 'https://app.envato.com/photos/41697d7b-5505-4c9d-a65b-3d5cdeeff121',
+  },
   'prince-s-wand': {
     file: 'articles/prince-s-wand',
     alt: 'A stainless steel Prince’s Wand with its curved attachment.',
@@ -1189,6 +1359,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
+  princess: {
+    file: 'articles/princess',
+    alt: 'Silver tiara with pink stones on a blush background',
+    position: '50% 50%',
+    credit: 'yavdat · Envato Elements',
+    source: 'https://app.envato.com/photos/aa9462fe-da96-4f61-a25a-b23d2e22ac29',
+  },
   'privacy-protection': {
     file: 'articles/privacy-protection',
     alt: 'A badge asking others not to take photographs.',
@@ -1197,6 +1374,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Wikimania_impression_nophoto.jpg',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  professor: {
+    file: 'articles/professor',
+    alt: 'Mortarboard and books beside a chalkboard',
+    position: '50% 63%',
+    credit: 'AtlasComposer · Envato Elements',
+    source: 'https://app.envato.com/photos/b94f3d27-8464-4402-bdac-0907da6a9007',
   },
   pronouns: {
     file: 'articles/pronouns',
@@ -1232,6 +1416,27 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 45%',
     credit: 'AtlasComposer · Envato Elements',
     source: 'https://app.envato.com/photos/ff27c803-c233-4389-a9bd-5a680e3c4673',
+  },
+  queen: {
+    file: 'articles/queen',
+    alt: 'Sparkling tiara reflected on a black surface',
+    position: '50% 55%',
+    credit: 'westend61 · Envato Elements',
+    source: 'https://app.envato.com/photos/b89e72f8-918b-4445-b167-df5b54643519',
+  },
+  'queer-coding': {
+    file: 'articles/queer-coding',
+    alt: 'Vintage film projector silhouetted against a window',
+    position: '50% 50%',
+    credit: 'Sami TÜRK · Pexels',
+    source: 'https://www.pexels.com/photo/34084878/',
+  },
+  'queer-for-queer-q4q': {
+    file: 'articles/queer-for-queer-q4q',
+    alt: 'Rainbow-striped heart against a black background',
+    position: '50% 50%',
+    credit: 'Katie Rainbow 🏳️‍🌈 · Pexels',
+    source: 'https://www.pexels.com/photo/8680880/',
   },
   queerbaiting: {
     file: 'articles/queerbaiting',
@@ -1338,6 +1543,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'photobalance · Envato Elements',
     source: 'https://app.envato.com/photos/f52b4fc2-6316-43f6-8fed-5370dc67e2f0',
   },
+  sailor: {
+    file: 'articles/sailor',
+    alt: 'White sailor cap with a navy pompom and anchor insignia',
+    position: '50% 55%',
+    credit: 'wirestock · Envato Elements',
+    source: 'https://app.envato.com/photos/36c0ed18-9932-4eb7-b26a-59d58cf27c5a',
+  },
   sapphic: {
     file: 'articles/sapphic',
     alt: 'Two interlocking Venus symbols on a rainbow flag.',
@@ -1361,6 +1573,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 60%',
     credit: 'Davidson Free Media · Pexels',
     source: 'https://www.pexels.com/photo/3880017/',
+  },
+  servant: {
+    file: 'articles/servant',
+    alt: 'White-gloved hand balancing a silver serving tray',
+    position: '50% 50%',
+    credit: 'annakhomulo · Envato Elements',
+    source: 'https://app.envato.com/photos/5aa9cf5d-9a33-4509-b506-055fadc5e858',
   },
   sexparty: {
     file: 'articles/sexparty',
@@ -1477,6 +1696,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
   },
+  t4t: {
+    file: 'articles/t4t',
+    alt: 'Trans pride flag with pink, white and blue stripes',
+    position: '50% 50%',
+    credit: 'Alexander Grey · Unsplash',
+    source: 'https://unsplash.com/photos/uUkjeWxSh7c',
+  },
   tapentadol: {
     file: 'articles/tapentadol',
     alt: 'Packaging for tapentadol tablets.',
@@ -1485,6 +1711,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Palexia_IR_50mg_(Australia).jpg',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  },
+  taskmaster: {
+    file: 'articles/taskmaster',
+    alt: 'Wooden clipboard with a blank to-do list',
+    position: '50% 38%',
+    credit: 'BreakingTheWalls · Envato Elements',
+    source: 'https://app.envato.com/photos/75f9493d-3af7-4fc6-9603-b84ea2dca0db',
   },
   temazepam: {
     file: 'articles/temazepam',
@@ -1501,6 +1734,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     position: '50% 55%',
     credit: 'chormail · Envato Elements',
     source: 'https://app.envato.com/photos/b1ed64e2-0e7a-4ea4-83e9-af539c7e49c7',
+  },
+  'testicular-cancer-screening': {
+    file: 'articles/testicular-cancer-screening',
+    alt: 'Lavender cancer awareness ribbon against a pale background',
+    position: '50% 50%',
+    credit: 'Tara Winstead · Pexels',
+    source: 'https://www.pexels.com/photo/8385408/',
   },
   'the-hanky-code': {
     file: 'articles/the-hanky-code',
@@ -1597,6 +1837,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     credit: 'africaimages · Envato Elements',
     source: 'https://app.envato.com/photos/86819af6-1ad8-4d95-a873-f5ec8779cb14',
   },
+  'vulval-self-exam': {
+    file: 'articles/vulval-self-exam',
+    alt: 'Pink heart-shaped hand mirror resting on an open book',
+    position: '50% 50%',
+    credit: 'betül nur akyürek · Pexels',
+    source: 'https://www.pexels.com/photo/34436068/',
+  },
   'wartenberg-wheel': {
     file: 'articles/wartenberg-wheel',
     alt: 'A Wartenberg wheel with a metal handle and a rotating row of pins.',
@@ -1605,6 +1852,13 @@ export const ARTICLE_PHOTOS: Partial<Record<string, EditorialPhoto>> = {
     source: 'https://commons.wikimedia.org/wiki/File:Wartenbergwheel.jpg',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  'wax-top': {
+    file: 'articles/wax-top',
+    alt: 'Molten wax dripping down a candle against a stone wall',
+    position: '50% 43%',
+    credit: 'Chatham172 · Envato Elements',
+    source: 'https://app.envato.com/photos/60bfeb45-bbae-44ba-bc21-39eb3d7e7782',
   },
   whip: {
     file: 'articles/whip',
