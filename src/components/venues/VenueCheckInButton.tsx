@@ -10,13 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useVenueCheckins } from '@/hooks/useVenueCheckins';
@@ -43,9 +36,6 @@ export function VenueCheckInButton({
   const { checkInAtVenue, loading } = useVenueCheckins();
   const { user } = useAuth();
   const [isPublic, setIsPublic] = useState(false);
-  const [locationVisibility, setLocationVisibility] = useState<'private' | 'friends' | 'public'>(
-    'private',
-  );
   const [showPrivacyDialog, setShowPrivacyDialog] = useState(false);
 
   if (!user) {
@@ -59,7 +49,7 @@ export function VenueCheckInButton({
   const handleCheckIn = async () => {
     const result = await checkInAtVenue(venueId, venueLatitude, venueLongitude, {
       isPublic,
-      locationVisibility,
+      locationVisibility: 'private',
     });
     if (result.success && onCheckInSuccess) {
       onCheckInSuccess();
@@ -120,39 +110,9 @@ export function VenueCheckInButton({
               <Switch id="public-check-in" checked={isPublic} onCheckedChange={setIsPublic} />
             </div>
 
-            {isPublic && (
-              <div className="flex flex-col gap-2">
-                <Label className="text-sm font-medium">
-                  {t('venues.checkInDialog.locationVisibility')}
-                </Label>
-                <Select
-                  value={locationVisibility}
-                  onValueChange={(value: 'private' | 'friends' | 'public') =>
-                    setLocationVisibility(value)
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="private">
-                      {t('venues.checkInDialog.optionPrivate')}
-                    </SelectItem>
-                    <SelectItem value="friends">
-                      {t('venues.checkInDialog.optionFriends')}
-                    </SelectItem>
-                    <SelectItem value="public">{t('venues.checkInDialog.optionPublic')}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  {locationVisibility === 'friends'
-                    ? t('venues.checkInDialog.hintFriends')
-                    : locationVisibility === 'public'
-                      ? t('venues.checkInDialog.hintPublic')
-                      : t('venues.checkInDialog.hintPrivate')}
-                </p>
-              </div>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {t('venues.checkInDialog.sharingNotice')}
+            </p>
           </div>
 
           <div className="flex gap-4">

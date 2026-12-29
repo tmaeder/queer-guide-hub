@@ -2549,29 +2549,23 @@
       "rateLimited": "Hoje já respondeste sobre 10 lugares. Tenta novamente amanhã."
     },
     "checkInDialog": {
-      "title": "Check-in privado",
-      "privacyTitle": "Sua localização está protegida",
-      "privacyBody": "Sua localização exata é excluída após 30 dias. O check-in é mantido. Escolha abaixo quem pode vê-lo.",
-      "visible": "Tornar o check-in visível para outras pessoas",
-      "locationVisibility": "Visibilidade da localização",
-      "optionPrivate": "Privada (só você)",
-      "optionFriends": "Só amizades (aproximada)",
-      "optionPublic": "Pública (muito aproximada)",
-      "hintPrivate": "Só você pode ver sua localização exata.",
-      "hintFriends": "Suas amizades veem sua localização com precisão de cerca de 100 m.",
-      "hintPublic": "Outras pessoas veem sua localização com precisão de cerca de 1 km.",
+      "title": "Check-in em um local",
+      "privacyTitle": "Localização e privacidade",
+      "privacyBody": "Armazenamos sua localização exata para verificar a proximidade do local. Administradores autorizados podem acessá-la. A limpeza programada elimina as coordenadas dos check-ins com mais de 30 dias; o registro do check-in é mantido.",
+      "visible": "Compartilhar este check-in com outros membros",
       "submitting": "Fazendo check-in…",
       "tooFarTitle": "Longe demais do local",
       "tooFarBody": "Você precisa estar a no máximo {{max}} m do local para fazer check-in. Você está a {{distance}} m.",
       "successTitle": "Check-in feito",
-      "successPrivate": "Só você pode ver este check-in.",
-      "successPublic": "Suas amizades podem ver este check-in.",
+      "successPrivate": "Seu check-in foi salvo sem compartilhamento com outros membros.",
+      "successPublic": "Seu check-in foi salvo com o compartilhamento ativado.",
       "deniedTitle": "Acesso à localização negado",
       "deniedBody": "Permita o acesso à localização para fazer check-in nos locais.",
       "timeoutTitle": "Tempo de localização esgotado",
       "timeoutBody": "Não foi possível determinar sua localização. Tente novamente.",
       "failedTitle": "Falha no check-in",
-      "failedBody": "O check-in não funcionou. Tente novamente."
+      "failedBody": "O check-in não funcionou. Tente novamente.",
+      "sharingNotice": "Os check-ins compartilhados são visíveis para seus contatos aceitos, sem as coordenadas exatas do seu dispositivo. Se você ativou o compartilhamento de atividades no Bluesky, o check-in também poderá ser publicado lá. Mantenha o compartilhamento desativado se não quiser que outros membros vejam o check-in."
     }
   },
   "marketplace": {

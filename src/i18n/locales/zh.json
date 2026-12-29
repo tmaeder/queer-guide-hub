@@ -2549,29 +2549,23 @@
       "rateLimited": "你今天已就 10 个地点作答，请明天再试。"
     },
     "checkInDialog": {
-      "title": "私密签到",
-      "privacyTitle": "你的位置受到保护",
-      "privacyBody": "你的精确位置会在 30 天后删除，签到记录会保留。请在下方选择谁可以看到。",
-      "visible": "让其他人看到此签到",
-      "locationVisibility": "位置可见范围",
-      "optionPrivate": "私密（仅自己）",
-      "optionFriends": "仅好友（大致位置）",
-      "optionPublic": "公开（非常粗略）",
-      "hintPrivate": "只有你能看到自己的精确位置。",
-      "hintFriends": "好友看到的位置精度约为 100 米。",
-      "hintPublic": "其他人看到的位置精度约为 1 公里。",
+      "title": "在场所签到",
+      "privacyTitle": "位置与隐私",
+      "privacyBody": "我们会保存你的精确位置以确认你与场所的距离。获授权的管理员可以访问该信息。定期清理会删除超过30天的签到坐标，但签到记录本身会保留。",
+      "visible": "与其他成员共享此签到",
       "submitting": "正在签到…",
       "tooFarTitle": "离场所太远",
       "tooFarBody": "你必须在场所 {{max}} 米以内才能签到。你目前距离 {{distance}} 米。",
       "successTitle": "签到成功",
-      "successPrivate": "只有你能看到此签到。",
-      "successPublic": "你的好友可以看到此签到。",
+      "successPrivate": "已保存签到，未与其他成员共享。",
+      "successPublic": "已保存签到，共享已启用。",
       "deniedTitle": "位置访问被拒绝",
       "deniedBody": "请允许访问位置，以便在场所签到。",
       "timeoutTitle": "获取位置超时",
       "timeoutBody": "无法确定你的位置，请重试。",
       "failedTitle": "签到失败",
-      "failedBody": "签到未成功，请重试。"
+      "failedBody": "签到未成功，请重试。",
+      "sharingNotice": "共享的签到对已接受的联系人可见，但不包含你设备的精确坐标。如果你启用了 Bluesky 活动共享，签到也可能发布到那里。如果不希望其他成员看到签到，请保持共享关闭。"
     }
   },
   "marketplace": {
