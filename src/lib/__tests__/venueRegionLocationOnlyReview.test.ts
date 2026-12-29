@@ -31,8 +31,8 @@ create function public.haversine_m(numeric,numeric,numeric,numeric) returns nume
 create function public.fixture_bad_location_trigger() returns trigger language plpgsql as $$begin if new.postal_code='99999' then new.organization_id='ff000000-0000-0000-0000-000000000500';end if;return new;end$$;
 create trigger fixture_bad_location before update on venues for each row execute function public.fixture_bad_location_trigger();`);
     await db.exec(read('supabase/migrations/99991798486100_review_venue_location_only.sql'));
-    await db.exec(read('supabase/migrations/99991798564586_review_venue_region_location_only.sql'));
-    await db.exec(read('supabase/migrations/99991798564586_review_venue_region_location_only.sql'));
+    await db.exec(read('supabase/migrations/99991798566116_review_venue_region_location_only.sql'));
+    await db.exec(read('supabase/migrations/99991798566116_review_venue_region_location_only.sql'));
     await db.query("insert into countries values($1,'US'),($2,'CA')", [id(100), id(101)]);
     await db.query(
       `insert into cities(id,name,country_id,region_name,region_code,latitude,longitude) values
