@@ -13,6 +13,7 @@
  * the whole session survives the browser discarding the tab.
  */
 
+import type { DateQuestion } from '../../supabase/functions/_shared/scan-event-date';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -121,6 +122,8 @@ export interface DuplicateMatch {
 export interface FlyerScanItem {
   detected_type: DetectedType;
   fields: Record<string, ExtractedField>;
+  /** Date parts the flyer does not print; the submitter has to answer. */
+  date_question?: DateQuestion | null;
   tag_suggestions?: TagSuggestion[];
   matches: {
     venue_candidates: VenueCandidate[];

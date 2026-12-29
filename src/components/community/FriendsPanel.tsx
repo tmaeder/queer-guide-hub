@@ -12,9 +12,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProfilesByUserIds } from '@/hooks/usePageFetchers';
 import { StartConversationButton } from '@/components/messaging/StartConversationButton';
-import { useSosContacts, useSosFriendPrompt } from '@/hooks/useSosContacts';
+import { useSosContacts } from '@/hooks/useSosContacts';
+import { useSosAsk } from '@/components/safety/useSosAsk';
 import { SosContactsSettings } from '@/components/profile/settings/SosContactsSettings';
-import { SosContactToggle } from '@/components/safety/SosContactToggle';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
@@ -150,10 +150,9 @@ export function FriendsPanel() {
   const friendIds = user
     ? friends.map((f) => (f.user_id === user.id ? f.target_user_id : f.user_id))
     : [];
-  const { audience, contactIds } = useSosContacts();
-  const promptSosContact = useSosFriendPrompt();
-  const sosRecipientIds =
-    audience === 'chosen' ? friendIds.filter((id) => contactIds.includes(id)) : friendIds;
+  const { reaches, loaded: sosLoaded } = useSosContacts();
+  const { askSos, sosDialog } = useSosAsk();
+  const sosRecipientIds = friendIds.filter(reaches);
 
   const profileIds = [
     ...new Set([
@@ -191,6 +190,7 @@ export function FriendsPanel() {
 
   return (
     <div className="flex flex-col gap-6">
+      {sosDialog}
       <Tabs key={initialTab} defaultValue={initialTab} style={{ width: '100%' }}>
         <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="friends" className="w-full px-1 text-center sm:px-4">
@@ -215,7 +215,7 @@ export function FriendsPanel() {
             <div className="flex items-center gap-2">
               <Siren size={16} className="hidden sm:block" />
               {t('sos.contacts.title', 'SOS contacts')}
-              {audience ? ` (${sosRecipientIds.length})` : ''}
+              {sosLoaded ? ` (${sosRecipientIds.length})` : ''}
             </div>
           </TabsTrigger>
         </TabsList>
@@ -267,7 +267,7 @@ export function FriendsPanel() {
                         userId={friendId}
                         profile={profile}
                         online={isOnline}
-                        sosContact={!!audience && sosRecipientIds.includes(friendId)}
+                        sosContact={sosLoaded && reaches(friendId)}
                         actions={
                           <>
                             <StartConversationButton
@@ -360,10 +360,14 @@ export function FriendsPanel() {
                           <Button
                             variant="default"
                             size="sm"
-                            onClick={async () => {
-                              const { error: failed } = await acceptFriendRequest(request.id);
-                              if (!failed) promptSosContact(request.user_id, 'accepted');
-                            }}
+                            onClick={() =>
+                              askSos({
+                                userId: request.user_id,
+                                name: profile?.display_name,
+                                when: 'accept',
+                                run: () => acceptFriendRequest(request.id),
+                              })
+                            }
                             disabled={loading}
                           >
                             <div className="flex items-center gap-2">
@@ -413,12 +417,6 @@ export function FriendsPanel() {
                           <Badge variant="secondary">
                             {t('pages.friends.pendingBadge', 'Pending')}
                           </Badge>
-                          {audience === 'chosen' && (
-                            <SosContactToggle
-                              userId={request.target_user_id}
-                              name={profile?.display_name}
-                            />
-                          )}
                           <Button
                             variant="soft"
                             size="sm"
