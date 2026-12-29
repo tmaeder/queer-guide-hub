@@ -430,7 +430,52 @@ it('compares regions up front, preserves group warnings and folds the raw findin
   );
   expect(screen.getByText('Newark · US-NJ')).toBeVisible();
   expect(screen.getByText('Conflicting region')).toBeVisible();
-  expect(screen.getByText(/One decision affects 6 records/)).toBeVisible();
+  expect(screen.getByText(/Original finding: 6 records/)).toBeVisible();
   expect(screen.getByText(/Protected location/)).toBeVisible();
   expect(screen.getByText('Original finding').closest('details')).not.toHaveAttribute('open');
+});
+
+it('shows original and current public mapping counts without implying all original records remain affected', () => {
+  state.context = {
+    data: {
+      record: { name: 'Long Island' },
+      signals: [],
+      cityMappingScope: {
+        assessment: 'changed',
+        original_count: 55,
+        still_linked_count: 34,
+        changed_link_count: 21,
+        unavailable_count: 0,
+        current_mapping_count: 34,
+        evidence_current: false,
+      },
+    },
+  };
+  render(
+    <ReviewEvidencePanel
+      item={{
+        ...item,
+        queue_type: 'general-review',
+        meta: {
+          review_type: 'city_link_conflict',
+          details: {
+            reason: 'non settlement',
+            linked_city: 'Long Island',
+            member_type: 'event',
+            member_count: 55,
+            restricted: false,
+            mapping_source: 'gaycities',
+            evidence: 'snapshot',
+          },
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText('Original finding: 55 records from gaycities.')).toBeVisible();
+  expect(screen.getByText('34 of 55 original records still link to this city.')).toBeVisible();
+  expect(screen.getByText(/21 changed links; 0 unavailable/)).toBeVisible();
+  expect(screen.getByText(/This snapshot has changed/)).toBeVisible();
+  expect(screen.queryByText(/One decision affects/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh mapping evidence' }));
+  expect(state.reload).toHaveBeenCalledOnce();
 });

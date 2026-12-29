@@ -85,3 +85,79 @@ describe('LocationField structured street', () => {
     expect(setFields).not.toHaveBeenCalled();
   });
 });
+
+describe('LocationField event address coordinates', () => {
+  const eventAddress = {
+    name: 'address',
+    label: 'Address',
+    type: 'location',
+    clearCoordinatesOnAddressChange: true,
+    relatedFields: { latitude: 'latitude', longitude: 'longitude', city: 'city' },
+  } as never;
+
+  beforeEach(() => {
+    captured = null;
+  });
+
+  it('clears both old coordinates when a different street address is manually entered', async () => {
+    const setFields = vi.fn();
+    render(
+      <LocationField
+        field={eventAddress}
+        value="1300 SE Stark Street"
+        onChange={vi.fn()}
+        setFields={setFields}
+      />,
+    );
+    await captured!('635 N Killingsworth Court');
+    expect(setFields).toHaveBeenCalledWith({ latitude: null, longitude: null });
+  });
+
+  it('preserves a position on a no-op address callback', async () => {
+    const setFields = vi.fn();
+    render(
+      <LocationField
+        field={eventAddress}
+        value="635 N Killingsworth Court"
+        onChange={vi.fn()}
+        setFields={setFields}
+      />,
+    );
+    await captured!(' 635 N Killingsworth Court ');
+    expect(setFields).not.toHaveBeenCalled();
+  });
+
+  it('uses the newly validated coordinate pair instead of clearing it', async () => {
+    const setFields = vi.fn();
+    render(
+      <LocationField
+        field={eventAddress}
+        value="1300 SE Stark Street"
+        onChange={vi.fn()}
+        setFields={setFields}
+      />,
+    );
+    await captured!('635 N Killingsworth Court', { lat: 45.562, lng: -122.674 });
+    expect(setFields).toHaveBeenCalledWith({ latitude: 45.562, longitude: -122.674 });
+  });
+
+  it('leaves non-opted-in location fields unchanged', async () => {
+    const setFields = vi.fn();
+    const genericAddress = {
+      name: 'address',
+      label: 'Address',
+      type: 'location',
+      relatedFields: { latitude: 'latitude', longitude: 'longitude' },
+    } as never;
+    render(
+      <LocationField
+        field={genericAddress}
+        value="Old address"
+        onChange={vi.fn()}
+        setFields={setFields}
+      />,
+    );
+    await captured!('Changed address');
+    expect(setFields).not.toHaveBeenCalled();
+  });
+});
