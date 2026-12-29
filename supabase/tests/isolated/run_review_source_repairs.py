@@ -240,13 +240,99 @@ do $$begin
  if exists(select 1 from cron.job where command not like '%''source_repair'',true%')then raise exception 'Schedule routing missing';end if;
 end$$;
 """
+
+# Regression: a successful cleanup must invalidate the scan's input version,
+# and only exactly evidenced historical HTML cases are queued for reassessment.
+quality_version_fixtures = r"""
+alter table public.events add column updated_at timestamptz default '2026-12-01T00:00:00Z';
+alter table public.events add column is_public boolean default true;
+alter table public.events add column safety_gated boolean default false;
+alter table public.events add column review_status text default 'approved';
+alter table api_private.event_description_backups add column captured_at timestamptz default now();
+create table public.event_quality_current(event_id uuid primary key,input_updated_at timestamptz,assessed_at timestamptz);
+create table api_private.event_quality_cluster_rescan(event_id uuid primary key,queued_at timestamptz default now());
+create function test_description_recheck(label text) returns uuid language plpgsql as $
+declare id uuid:=md5(label)::uuid; original jsonb;
+begin
+ insert into public.events(id,title,description,content_language,start_date,status)
+ values(id,label,'Clean event description.','en','2026-12-15T12:00:00Z','active');
+ insert into public.event_quality_current values(id,'2026-12-01T00:00:00Z','2026-12-02T00:00:00Z');
+ insert into public.event_quality_issues(event_id,issue_code,detector,status,last_seen_at,evidence)
+ values(id,'DESCRIPTION_HTML','event-quality-scan','open','2026-12-02T00:00:00Z','{}');
+ original:=jsonb_build_object('title',label,'description','<p>Clean event description.</p>',
+   'content_language','en','start_date','2026-12-15T12:00:00Z'::timestamptz);
+ insert into api_private.event_description_backups(event_id,source_hash,original,cleaned,version,captured_at)
+ values(id,md5(original::text),original,jsonb_build_object('description','Clean event description.','content_language','en'),'test','2026-12-03T00:00:00Z');
+ return id;
+end$;
+select test_description_recheck(x) from unnest(array[
+ 'quality-recheck-good','quality-recheck-hidden','quality-recheck-gated','quality-recheck-unconfirmed',
+ 'quality-recheck-hold','quality-recheck-reviewed','quality-recheck-missing-backup','quality-recheck-bad-hash',
+ 'quality-recheck-old-backup','quality-recheck-changed-text','quality-recheck-current-html',
+ 'quality-recheck-fresh-version','quality-recheck-duplicate','quality-recheck-queued']) x;
+update public.events set is_public=false where id=md5('quality-recheck-hidden')::uuid;
+update public.events set safety_gated=true where id=md5('quality-recheck-gated')::uuid;
+update public.events set status='unconfirmed' where id=md5('quality-recheck-unconfirmed')::uuid;
+update public.event_quality_issues set evidence='{"manual_hold":true}' where event_id=md5('quality-recheck-hold')::uuid;
+update public.event_quality_issues set reviewed_at=now() where event_id=md5('quality-recheck-reviewed')::uuid;
+delete from api_private.event_description_backups where event_id=md5('quality-recheck-missing-backup')::uuid;
+update api_private.event_description_backups set source_hash=repeat('0',32) where event_id=md5('quality-recheck-bad-hash')::uuid;
+update api_private.event_description_backups set captured_at='2026-12-01T00:00:00Z' where event_id=md5('quality-recheck-old-backup')::uuid;
+update public.events set description='Different current text.' where id=md5('quality-recheck-changed-text')::uuid;
+update public.events set description='<p>Clean event description.</p>' where id=md5('quality-recheck-current-html')::uuid;
+update public.events set updated_at='2026-12-04T00:00:00Z' where id=md5('quality-recheck-fresh-version')::uuid;
+update public.events set duplicate_of_id=md5('quality-recheck-good')::uuid where id=md5('quality-recheck-duplicate')::uuid;
+insert into api_private.event_quality_cluster_rescan values(md5('quality-recheck-queued')::uuid,'2026-12-05T00:00:00Z');
+"""
+quality_version_assertions = r"""
+do $begin
+ if (select count(*) from api_private.event_quality_cluster_rescan)<>2
+   or not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=md5('quality-recheck-good')::uuid)
+   or not exists(select 1 from api_private.event_quality_cluster_rescan where event_id=md5('quality-recheck-queued')::uuid
+     and queued_at='2026-12-05T00:00:00Z')
+ then raise exception 'Historical HTML recheck evidence/visibility/hold guard failed';end if;
+ if exists(select 1 from public.event_quality_issues where issue_code='DESCRIPTION_HTML' and status<>'open')
+ then raise exception 'Migration directly changed review decisions';end if;
+ if exists(select 1 from security_before b join pg_proc p on p.oid=b.oid
+   where row(b.proowner,b.proacl,b.proconfig,b.prosecdef) is distinct from row(p.proowner,p.proacl,p.proconfig,p.prosecdef))
+ then raise exception 'Version fix changed existing writer security';end if;
+end$;
+insert into public.events(id,title,description,content_language,start_date,status,is_public)
+ values(md5('quality-writer')::uuid,'Writer version test','<p>Plain description.</p>','en','2026-12-15T12:00:00Z','active',true);
+insert into api_private.event_description_jobs(event_id,state,stage,issues)
+ values(md5('quality-writer')::uuid,'working','pending',array[]::text[]);
+do $declare e public.events%rowtype; before_version timestamptz; after_version timestamptz; n integer; expected jsonb;
+begin
+ select * into e from public.events where id=md5('quality-writer')::uuid;
+ before_version:=e.updated_at;
+ expected:=jsonb_build_object('title',e.title,'description',e.description,'content_language',e.content_language,'start_date',e.start_date);
+ n:=public.apply_event_description_cleanup(jsonb_build_array(jsonb_build_object('id',e.id,'expected',expected,
+  'description','Plain description.','language','en','state','done','issues','[]'::jsonb)),'quality-version-test');
+ select * into e from public.events where id=e.id;
+ after_version:=e.updated_at;
+ if n<>1 or e.description<>'Plain description.' or after_version<=before_version or not e.is_public or e.status<>'active'
+ then raise exception 'Changed cleanup failed to advance input version';end if;
+ if not exists(select 1 from api_private.event_description_backups where event_id=e.id and original->>'description'='<p>Plain description.</p>')
+ then raise exception 'Cleanup backup missing';end if;
+ -- stale snapshots and no-op patches must not bump the version.
+ n:=public.apply_event_description_cleanup(jsonb_build_array(jsonb_build_object('id',e.id,'expected',expected,
+  'description','Different stale description.','language','en','state','done','issues','[]'::jsonb)),'quality-version-test');
+ if n<>0 or (select updated_at from public.events where id=e.id)<>after_version then raise exception 'Stale patch changed version';end if;
+ expected:=jsonb_build_object('title',e.title,'description',e.description,'content_language',e.content_language,'start_date',e.start_date);
+ n:=public.apply_event_description_cleanup(jsonb_build_array(jsonb_build_object('id',e.id,'expected',expected,
+  'description',e.description,'language','en','state','done','issues','[]'::jsonb)),'quality-version-test');
+ if n<>1 or (select updated_at from public.events where id=e.id)<>after_version then raise exception 'No-op patch changed version';end if;
+end$;
+"""
+quality_version_patch = next(M.glob('*_event_description_cleanup_quality_version.sql')).read_text()
+
 patch = next(M.glob('*_review_source_repair_flow.sql')).read_text() + next(M.glob('*_review_recovery_claim_bounds.sql')).read_text()
 with tempfile.TemporaryDirectory(prefix='qg-source-repairs-') as tmp:
     data = str(Path(tmp) / 'data')
     subprocess.run([str(PG / 'initdb'), '-D', data, '-A', 'trust', '--no-locale', '--encoding=UTF8'], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([str(PG / 'pg_ctl'), '-D', data, '-l', str(Path(tmp) / 'postgres.log'), '-o', f'-k {tmp} -p 55496 -c listen_addresses=', '-w', 'start'], check=True, stdout=subprocess.DEVNULL)
     try:
-        result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55496', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=schema + baseline + 'begin;' + patch + seeds + 'commit;', text=True, capture_output=True)
+        result = subprocess.run([str(PG / 'psql'), '-X', '-h', tmp, '-p', '55496', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], input=schema + baseline + 'begin;' + patch + seeds + quality_version_fixtures + quality_version_patch + quality_version_assertions + 'commit;', text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr)
         psql = [str(PG / 'psql'), '-XqAt', '-h', tmp, '-p', '55496', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
