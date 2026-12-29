@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router';
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: { id: 'me', email: 'me@x.co' }, signOut: vi.fn() }),
 }));
+vi.mock('@/hooks/useSosCount', () => ({ useSosCount: () => ({ ready: true, on: 0, total: 0 }) }));
 vi.mock('@/hooks/useProfile', () => ({ useProfile: () => ({ profile: null }) }));
 vi.mock('@/hooks/useAdminRoles', () => ({
   useAdminRoles: () => ({ isAdmin: false, isModerator: false }),

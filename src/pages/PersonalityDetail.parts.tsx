@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Spotify, Youtube } from '@/components/icons/brand';
 import {
   mediaKey,
-  mediaTitlePattern,
+  mediaMetadataPattern,
+  mediaKindKey,
   mediaTitleKey,
   personalityMedia,
 } from '@/lib/personalityMedia';
@@ -570,10 +571,10 @@ function PersonalityMedia({ personality }: { personality: Personality }) {
     return [{ ...media, url, key, title: typeof title === 'string' ? title.trim() : '' }];
   });
   if (!items.length) return null;
-  const music = items.some((item) => !item.trailer);
-  const movies = items.some((item) => item.trailer);
+  const music = items.some((item) => !item.video);
+  const videos = items.some((item) => item.video);
   const heading =
-    music && movies
+    music && videos
       ? t('pages.personalities.ui.listenWatch', 'Listen & watch')
       : music
         ? t('pages.personalities.ui.listen', 'Listen')
@@ -585,10 +586,12 @@ function PersonalityMedia({ personality }: { personality: Personality }) {
       </CardHeader>
       <CardContent className="knowledge-card-content divide-y divide-border">
         {items
-          .sort((a, b) => Number(a.trailer) - Number(b.trailer))
-          .map(({ provider, src, trailer, url, key, title }) => {
-            const kind = trailer
-              ? t('common.video', 'Video')
+          .sort((a, b) => Number(a.video) - Number(b.video))
+          .map(({ provider, src, video, url, key, title }) => {
+            const kind = video
+              ? links[mediaKindKey(key)] === 'trailer'
+                ? t('pages.personalities.ui.trailer', 'Movie trailer')
+                : t('common.video', 'Video')
               : t('pages.personalities.ui.playlist', 'Playlist');
             const label = title || personality.name;
             const caption = `${kind} · ${provider}`;
@@ -942,7 +945,7 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
         {(['social', 'performer'] as const).map((category) => {
           const links = splitLinksByCategory(personality.social_links)[category];
           for (const key of Object.keys(links))
-            if (mediaKey.test(key) || mediaTitlePattern.test(key)) delete links[key];
+            if (mediaKey.test(key) || mediaMetadataPattern.test(key)) delete links[key];
           if (Object.keys(links).length === 0) return null;
           return (
             <Card key={category}>

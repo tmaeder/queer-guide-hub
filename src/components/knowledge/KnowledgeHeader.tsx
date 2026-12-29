@@ -85,7 +85,7 @@ export function KnowledgeHeader({
                     ? 'whitespace-nowrap rounded-element px-2 md:px-4'
                     : 'rounded-container px-2 sm:gap-4 sm:px-4 sm:py-4',
                   active
-                    ? 'bg-swatch-navy text-white'
+                    ? 'bg-foreground text-background'
                     : compact
                       ? 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       : 'bg-card text-foreground shadow-soft hover:bg-surface-container',
@@ -113,7 +113,7 @@ export function KnowledgeHeader({
                     aria-hidden="true"
                     className={cn(
                       compact ? 'sr-only' : 'mt-2 block text-13 leading-snug',
-                      active ? 'text-white' : 'text-muted-foreground',
+                      active ? 'text-background' : 'text-muted-foreground',
                     )}
                   >
                     {item.hint}

@@ -116,6 +116,7 @@ Deno.test('preserves existing slots and curated trailers, retries without duplic
     instagram: 'social',
     media_1: 'https://youtu.be/Abcdef12345',
     media_title_1: 'Manual',
+    media_kind_1: 'trailer',
     media_3: 'curated',
   }
   const music = { title: 'Album', url: 'https://soundcloud.com/jamie/sets/ep', kind: 'music' as const }
@@ -147,4 +148,12 @@ Deno.test('provider failures keep verified matches available for saving', async 
   )
   assertEquals(result.found.map((item) => item.title), ['This Is Example Band'])
   assertEquals(result.failures, ['apple'])
+})
+
+Deno.test('a concert can coexist with an automatically identified trailer', () => {
+  const url = 'https://youtu.be/Zbcdef12345'
+  assertEquals(
+    additions({ media_1: 'https://youtu.be/Abcdef12345' }, [{ kind: 'trailer', url, title: 'Film' }]),
+    { media_2: url, media_title_2: 'Film', media_kind_2: 'trailer' },
+  )
 })
