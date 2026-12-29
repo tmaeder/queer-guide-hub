@@ -58,6 +58,15 @@ const venuesPage2: Hit[] = Array.from({ length: 5 }, (_, i) => ({
 }));
 
 test.describe('search results', () => {
+  // Search also merges live public event titles (publicEventTitles). These
+  // tests mock the worker, so stub the live lookup too or real events shift
+  // and outnumber the fixture hits.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/rest/v1/rpc/public_event_matches*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+    );
+  });
+
   test('q=queer renders no blank cards and no literal `undefined`', async ({ page }) => {
     await page.route(SEARCH_HOST_RE, mockSearch({ 1: venuesPage1 }, 20));
     await page.goto('/search?q=queer');
