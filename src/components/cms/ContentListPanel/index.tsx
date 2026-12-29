@@ -38,6 +38,7 @@ import { useContentListController } from './useContentListController';
 import { ExportExcelButton } from '@/components/admin/ExportExcelButton';
 import { exportToExcel, generateFilename } from '@/utils/excelExport';
 import { exportContentType } from './exportContentList';
+import { exportOpenItems, supportsOpenItems } from '@/lib/tableImport/openItems';
 import { TableImportDialog } from '@/components/cms/import/TableImportDialog';
 import { writableFields } from '@/lib/tableImport/plan';
 import { OPERATOR_LABELS } from './filterOps';
@@ -290,6 +291,12 @@ function ContentListPanelBody(props: ContentListPanelProps) {
 
       {importButton}
       {c.config?.toolbarActions?.()}
+      {config && supportsOpenItems(config) && (
+        <ExportExcelButton
+          label="Export open items (Excel)"
+          onExport={() => exportOpenItems(config)}
+        />
+      )}
       {exportActions}
     </AdminToolsPopover>
   );

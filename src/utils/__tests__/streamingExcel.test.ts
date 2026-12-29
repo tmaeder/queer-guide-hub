@@ -20,6 +20,16 @@ async function load(blob: Blob) {
 }
 
 describe('bounded-memory Excel export', () => {
+  it('marks every central directory entry as streamed, or LibreOffice rejects the file', async () => {
+    const blob = await streamingExcelBlob([
+      { name: 'Data', rows: [{}], columns: [{ header: 'A', accessor: () => 'x', text: true }] },
+    ]);
+    const view = new DataView(await buffer(blob));
+    const flags: number[] = [];
+    for (let i = 0; i + 46 <= view.byteLength; i++)
+      if (view.getUint32(i, true) === 0x02014b50) flags.push(view.getUint16(i + 8, true) & 8);
+    expect(flags).toEqual([8, 8, 8, 8, 8, 8]);
+  });
   it('round trips all 1501 identities, types, Unicode, XML and formula-looking text', async () => {
     const rows = Array.from({ length: 1501 }, (_, id) => ({
       id,
