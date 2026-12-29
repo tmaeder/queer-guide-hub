@@ -27,6 +27,8 @@ import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
  *
  * 2. THE GATES ARE COPIED VERBATIM FROM THE SITEMAP GENERATORS, which are the
  *    already-reviewed source of truth for "may a crawler see this row".
+ *    Venue discovery shares the detail/sitemap gate and additionally follows
+ *    the SPA catalogue's closed_at list rule.
  *    fetchRows PREFERS the service-role key and therefore BYPASSES RLS, so
  *    `safety_gated=eq.false` has to be stated explicitly — omitting it would
  *    publish venues and events in criminalizing countries to anonymous
@@ -40,6 +42,7 @@ import { MARKETPLACE_DEPARTMENT_META } from '../../src/lib/seoMeta';
  *    contract in docs/SEO.md — a subset of what a real user sees, never more.
  */
 import { fetchRows, type Env } from './sitemap';
+import { publicVenueListDiscoveryFilter } from './venueDiscovery';
 
 type HubSpec = {
   /** Postgres table to read. */
@@ -53,7 +56,7 @@ type HubSpec = {
    * change them together or the crawler body and the sitemap disagree about
    * what is publishable.
    */
-  filter: string;
+  filter: string | (() => string);
   /**
    * Ordering. Deliberately by quality/usage rather than `updated_at`: these are
    * the pages we most want crawled and they are a stable set, where
@@ -152,8 +155,7 @@ const HUBS: Record<string, HubSpec[]> = {
       table: 'venues',
       labelColumn: 'name',
       prefix: '/venues/',
-      filter:
-        'slug=not.is.null&seo_indexable=eq.true&safety_gated=eq.false&duplicate_of_id=is.null',
+      filter: publicVenueListDiscoveryFilter,
       order: 'quality_score.desc.nullslast,slug.asc',
       limit: 60,
       heading: 'LGBTQ+ venues on Queer Guide',
@@ -447,7 +449,10 @@ export async function buildHubLinksHtml(env: Env, pathname: string): Promise<str
           env,
           spec.table,
           `slug,${spec.labelColumn}${spec.extraColumns ? `,${spec.extraColumns}` : ''}`,
-          spec.filter.replace('__TODAY__', today),
+          (typeof spec.filter === 'function' ? spec.filter() : spec.filter).replace(
+            '__TODAY__',
+            today,
+          ),
           spec.limit,
           spec.order,
         );
