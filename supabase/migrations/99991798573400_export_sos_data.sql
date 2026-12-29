@@ -2,7 +2,7 @@
 -- data stored about a member, and the export had none of this.
 --
 --   sos_settings  who the member's SOS goes to (all friends or chosen people).
---   sos_contacts  the people the member chose.
+--   sos_contacts  the people the member switched on or off, with that setting.
 --   sos_alerts    alerts the member sent, with who received them. The location
 --                 is included until the 7-day purge deletes it.
 --
