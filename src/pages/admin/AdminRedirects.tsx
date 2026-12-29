@@ -230,6 +230,7 @@ export default function AdminRedirects() {
   return (
     <div className="min-w-0">
       <AdminArchetypeHeader
+        className="sm:flex-col sm:items-start"
         title={
           <>
             Redirects{' '}
