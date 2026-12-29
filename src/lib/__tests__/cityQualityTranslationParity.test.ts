@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { resolve } from 'node:path';
 
-const migration = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798499000_city_translation_profile_parity.sql'), 'utf8');
+const migration = readFileSync(resolve(process.cwd(), 'supabase/migrations/99991798536550_city_translation_profile_parity_receipt_recovery.sql'), 'utf8');
 
 it('restores the public view stale-translation rule without changing ACLs', async () => {
   const db = new PGlite();
@@ -50,3 +50,4 @@ revoke execute on function public._city_quality_full_profile() from public;
     await db.close();
   }
 }, 30_000);
+
