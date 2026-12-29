@@ -33,7 +33,7 @@ declare
   v_tag    uuid;
   v_sauna  uuid;
 begin
-  perform set_config('app.actor', 'migration:99991798498223_berlin_the_jaxx_google_comparison', true);
+  perform set_config('app.actor', 'migration:99991798512624_berlin_the_jaxx_google_comparison', true);
 
   if not exists (select 1 from public.venues where id = v_jaxx and duplicate_of_id is null) then
     raise notice 'the-jaxx: no live row, nothing to do';
