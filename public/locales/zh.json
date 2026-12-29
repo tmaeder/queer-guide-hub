@@ -3365,26 +3365,14 @@
       "description": "你发送 SOS 时会通知的人。他们会在 Queer Guide 上收到提醒；如果你的设备共享位置，也会包含你的位置。",
       "toggle": "SOS 联系人",
       "toggleLabel": "SOS 联系人：{{name}}",
-      "choose": "选择联系人",
-      "audienceAll": "所有朋友（{{total}}）",
-      "audienceChosen": "仅选定的人（{{total}}）",
       "nobody": "你没有选择任何人，SOS 不会送达任何人。请至少选择一人。",
       "search": "搜索朋友",
-      "notice": "你选择的人会收到消息，以便有所准备。移除时不会通知对方。",
+      "notice": "开启后，对方会收到一条消息，以便做好准备。关闭时不会通知对方。",
       "loading": "正在加载 SOS 联系人",
       "loadFailed": "无法加载你的 SOS 联系人。",
       "saveFailed": "无法保存你的 SOS 联系人。",
-      "promptTitle": "发送 SOS 时通知此人？",
-      "promptBody": "对方会知道你选择了自己。",
-      "promptPendingBody": "对方接受你的请求后生效。",
-      "promptYes": "是，通知对方",
-      "promptAllTitle": "你的 SOS 会发送给所有朋友",
-      "promptAllBody": "现在也包括此人。",
-      "narrowTitle": "仅通知选定的人？",
-      "narrowBody": "你的 SOS 目前会发送给所有朋友。如果选择 {{name}}，将只发送给你选定的人。{{name}} 会收到消息。",
-      "narrowConfirm": "仅选定的人",
-      "keepAll": "继续通知所有朋友",
-      "confirmChosen": "这将立即通知 {{names}}。如果可用，你的位置将被共享。"
+      "confirmChosen": "这将立即通知 {{names}}。如果可用，你的位置将被共享。",
+      "summary": "{{total}} 位朋友中有 {{on}} 位会收到你的 SOS"
     },
     "howItWorks": "SOS 如何运作",
     "notEmergency": "SOS 不会报警，也不会叫救护车。如有直接危险，请先拨打紧急电话。",
@@ -3417,6 +3405,17 @@
       "accuracy": "精确度约 {{meters}} 米",
       "directions": "在 Google 地图中查看路线",
       "locationDeleted": "位置已在 7 天后删除。"
+    },
+    "ask": {
+      "someone": "此人",
+      "title": "要让 {{name}} 收到你的 SOS 吗？",
+      "body": "如果你发送 SOS，{{name}} 会立即收到提醒，并在可用时看到你的位置。",
+      "pending": "好友请求被接受后生效。",
+      "yesSend": "是，并发送请求",
+      "noSend": "否，仅发送请求",
+      "yesAccept": "是，并接受",
+      "noAccept": "否，仅接受",
+      "hint": "你可以随时在 个人资料 → SOS 联系人 中更改。"
     }
   },
   "home": {

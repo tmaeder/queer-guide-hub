@@ -17,9 +17,7 @@ vi.mock('@/hooks/useUserRelationships', () => ({
   }),
 }));
 vi.mock('@/hooks/useSosContacts', () => ({
-  SOS_SETTINGS_PATH: '/settings/security?field=sos',
-  useSosContacts: () => ({ audience: undefined, contactIds: [], saving: false }),
-  useSosFriendPrompt: () => vi.fn(),
+  useSosContacts: () => ({ loaded: false, reaches: () => true, setContact: vi.fn() }),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 

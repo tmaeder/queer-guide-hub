@@ -3365,26 +3365,14 @@
       "description": "SOS を送ったときに通知される人です。Queer Guide 上でアラートが届き、端末が共有していれば位置情報も含まれます。",
       "toggle": "SOS 連絡先",
       "toggleLabel": "SOS 連絡先: {{name}}",
-      "choose": "連絡先を選ぶ",
-      "audienceAll": "すべての友だち（{{total}}）",
-      "audienceChosen": "選んだ人だけ（{{total}}）",
       "nobody": "誰も選ばれていないため、SOS は誰にも届きません。少なくとも 1 人を選んでください。",
       "search": "友だちを検索",
-      "notice": "選んだ人には、備えられるようにメッセージが届きます。外したときは通知されません。",
+      "notice": "オンにした人には、備えられるようにメッセージが届きます。オフにしても相手には通知されません。",
       "loading": "SOS 連絡先を読み込み中",
       "loadFailed": "SOS 連絡先を読み込めませんでした。",
       "saveFailed": "SOS 連絡先を保存できませんでした。",
-      "promptTitle": "SOS を送ったとき、この人に通知しますか？",
-      "promptBody": "選ばれたことが相手に伝わります。",
-      "promptPendingBody": "相手がリクエストを承認すると有効になります。",
-      "promptYes": "はい、通知する",
-      "promptAllTitle": "SOS はすべての友だちに届きます",
-      "promptAllBody": "この人も含まれるようになりました。",
-      "narrowTitle": "選んだ人だけに通知しますか？",
-      "narrowBody": "現在、SOS はすべての友だちに届きます。{{name}} を選ぶと、選んだ人だけに届くようになります。{{name}} にはメッセージが届きます。",
-      "narrowConfirm": "選んだ人だけ",
-      "keepAll": "すべての友だちへの通知を続ける",
-      "confirmChosen": "{{names}} にすぐ通知されます。利用可能な場合、現在地が共有されます。"
+      "confirmChosen": "{{names}} にすぐ通知されます。利用可能な場合、現在地が共有されます。",
+      "summary": "友だち {{total}} 人中 {{on}} 人に SOS が届きます"
     },
     "howItWorks": "SOS の仕組み",
     "notEmergency": "SOS は警察や救急車を呼びません。差し迫った危険があるときは、まず緊急通報番号に電話してください。",
@@ -3417,6 +3405,17 @@
       "accuracy": "精度は約 {{meters}} m",
       "directions": "Google マップで経路を見る",
       "locationDeleted": "位置情報は 7 日後に削除されました。"
+    },
+    "ask": {
+      "someone": "この人",
+      "title": "{{name}} に SOS を届けますか？",
+      "body": "SOS を送ると、{{name}} にすぐ通知され、利用可能な場合は現在地も表示されます。",
+      "pending": "友だちリクエストが承認されると有効になります。",
+      "yesSend": "はい、リクエストを送る",
+      "noSend": "いいえ、リクエストだけ送る",
+      "yesAccept": "はい、承認する",
+      "noAccept": "いいえ、承認だけする",
+      "hint": "プロフィール → SOS 連絡先 でいつでも変更できます。"
     }
   },
   "home": {
