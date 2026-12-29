@@ -53,7 +53,9 @@ begin
   if not has_function_privilege('authenticated', 'public.member_locations(uuid[])', 'EXECUTE') then
     raise exception 'P4 failed: lists have no way left to show a shared location';
   end if;
-  if position($s$'location'$s$ in pg_get_functiondef('public.profiles_column_exposure()'::regprocedure)) > 0 then
+  if position($s$'location'$s$ in regexp_replace(
+       pg_get_functiondef('public.profiles_column_exposure()'::regprocedure),
+       '--[^' || chr(10) || ']*', '', 'g')) > 0 then
     raise exception 'P5 failed: profiles_column_exposure() still allows location';
   end if;
 end
