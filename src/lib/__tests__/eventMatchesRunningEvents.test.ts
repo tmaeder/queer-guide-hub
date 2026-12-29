@@ -53,6 +53,18 @@ describe('public_event_matches', () => {
     expect(found).toContain('Running');
   });
 
+  it('does not let editorially hidden running matches consume the visible running limit', async () => {
+    await db.exec(`insert into public.events
+      (title, description, start_date, end_date, review_status) values
+      ('Visible running', 'find the cedar', now() - interval '2 days', now() + interval '1 day', 'approved'),
+      ('Visible future', 'find the cedar', now() + interval '1 day', null, 'approved');
+      insert into public.events (title, description, start_date, end_date, review_status)
+      select 'Hidden running', 'find the cedar', now() - interval '1 hour', now() + interval '1 day',
+        (array['archived', 'pending', 'pending_review', 'rejected'])[(n % 4) + 1]
+      from generate_series(1, 104) as series(n)`);
+    expect(await titles('cedar', true)).toEqual(['Visible future', 'Visible running']);
+  });
+
   it('searches titles only when descriptions are off', async () => {
     expect(await titles('river', false)).toEqual(['River night']);
   });

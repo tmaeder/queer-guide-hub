@@ -26,6 +26,7 @@ as $$
     (select r.id from public.events r
      where p_descriptions and length(btrim(p_query)) >= 2
        and r.is_public and r.duplicate_of_id is null
+       and (r.review_status is null or r.review_status not in ('archived','pending','pending_review','rejected'))
        and r.start_date < now() and r.end_date >= now()
        and r.description ilike '%' || replace(replace(replace(btrim(p_query), E'\\', E'\\\\'), '%', E'\\%'), '_', E'\\_') || '%'
      order by r.start_date desc limit 100)
