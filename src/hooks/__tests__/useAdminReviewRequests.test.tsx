@@ -34,6 +34,13 @@ import {
   useSelectedReviewItem,
   type ReviewItem,
 } from '../useAdminReview';
+import {
+  useVenueBundles,
+  useVenueBundle,
+  useVenueBundleActions,
+  type VenueBundle,
+  type VenueBundleMember,
+} from '../useVenueBundles';
 import { useReviewCase } from '../useReviewCase';
 import { useReviewProposalGroup } from '../useReviewProposalGroup';
 import { prefetchInitialReviewLanding } from '@/initialRoute';
@@ -333,6 +340,79 @@ describe('review requests', () => {
     await waitFor(() => expect(link.result.current.data).toEqual(updated.item));
     expect(read).toHaveBeenCalledTimes(2);
   });
+  it('marks the saved record stale without fetching its outgoing panel', async () => {
+    const client = new QueryClient();
+    const key = ['review-case-details', 'staff', 'case'];
+    client.setQueryData(key, {});
+    mocks.mutateRpc.mockResolvedValue({ data: { ok: true }, error: null });
+    const { result } = renderHook(
+      () => {
+        useReviewCase('case');
+        return useReviewDecision();
+      },
+      {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    const item = {
+      id: 'source',
+      queue_type: 'event-quality',
+      meta: { review_case: { id: 'case', family: 'record', fingerprint: 'f' } },
+    } as unknown as ReviewItem;
+    await act(async () => {
+      await result.current.mutateAsync({ item, action: 'approve' });
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
+  it.each([1, 2])(
+    'only skips detail reload when linking the entire bundle (events=%i)',
+    async (events) => {
+      const client = new QueryClient();
+      const bundle = { name_key: 'club', city_id: 'city', events } as VenueBundle;
+      const next = { ...bundle, city_id: 'other', events: 1 };
+      const key = ['venue-bundles', 'staff', '', null, 1];
+      client.setQueryData(key, { items: [bundle, next], total: 2, events_total: events + 1 });
+      client.setQueryData(['venue-bundle', 'staff', 'club', 'city', ''], {});
+      mocks.mutateRpc.mockResolvedValue({
+        data: { ok: true, linked: ['event'], failed: [], remaining: [] },
+        error: null,
+      });
+      mocks.rpc.mockReturnValue({ abortSignal: () => new Promise(() => {}) });
+      const { result } = renderHook(
+        () => {
+          useVenueBundles('', null, 1);
+          useVenueBundle(bundle, '');
+          return useVenueBundleActions();
+        },
+        {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      await act(async () => {
+        await result.current.link.mutateAsync({
+          bundle,
+          venueId: 'v',
+          members: [{ event_id: 'event', updated_at: 'date' } as VenueBundleMember],
+        });
+      });
+      expect(client.getQueryData(key)).toEqual(
+        events === 1
+          ? { items: [next], total: 1, events_total: 1 }
+          : { items: [bundle, next], total: 2, events_total: 3 },
+      );
+      expect(mocks.rpc.mock.calls.map(([fn]) => fn)).toEqual(
+        events === 1
+          ? ['get_admin_review_venue_bundles']
+          : ['get_admin_review_venue_bundles', 'get_admin_review_venue_bundle'],
+      );
+    },
+  );
   it.each([true, false])(
     'refreshes open group details only when save fails (success=%s)',
     async (success) => {

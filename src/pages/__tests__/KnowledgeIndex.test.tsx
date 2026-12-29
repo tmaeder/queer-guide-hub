@@ -51,10 +51,16 @@ describe('Knowledge landing and existing bookmarks', () => {
       screen.getAllByRole('img').filter((image) => image.getAttribute('loading') === 'eager'),
     ).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: /Pexels$/ })).toHaveLength(11);
-    expect(screen.getByRole('link', { name: 'Explore sections' })).toHaveAttribute(
-      'href',
-      '/de/tags#knowledge-sections',
-    );
+    const groups = within(nav).getAllByRole('heading', { level: 3 });
+    expect(groups).toHaveLength(3);
+    for (const heading of groups) {
+      const target = heading.closest('section')!;
+      expect(target.id).toBeTruthy();
+      expect(screen.getByRole('link', { name: heading.textContent! })).toHaveAttribute(
+        'href',
+        '/de/tags#' + target.id,
+      );
+    }
   });
 
   it.each(['q=consent', 'dir=asc', 'profession=writer', 'category=Gender', 'adult=1', 'view=list'])(
