@@ -2,8 +2,6 @@
 // No arbitrary URL input, no HTTP redirects, no MediaWiki page redirects.
 // This only returns source text; the existing verifier still requires verbatim
 // quotes and writes pending claims. Human editorial approval remains mandatory.
-import { pageNamesPerson } from './personality-grounding.ts'
-
 const UA = 'QueerGuideBot/1.0 (https://queer.guide; personality-source-verify)'
 const MAX_JSON_BYTES = 1_000_000
 const MAX_TEXT = 14_000
@@ -81,6 +79,48 @@ async function boundedJson(url: URL, fetcher: typeof fetch): Promise<JsonObject>
   return obj(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
 }
 
+const WORD_CHARS = '\\p{L}\\p{M}\\p{N}'
+const normalName = (value: string): string =>
+  value.normalize('NFKC')
+    .replace(/[‘’‚‛′]/g, "'")
+    .replace(/[“”„‟″]/g, '"')
+    .replace(/[‐-―−]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function wholeName(text: string, name: string): boolean {
+  const normalized = normalName(name)
+  if (!normalized) return false
+  return new RegExp(`(^|[^${WORD_CHARS}])${escapeRegex(normalized)}(?=$|[^${WORD_CHARS}])`, 'u')
+    .test(normalName(text))
+}
+
+const DISAMBIGUATOR = /\b(musician|singer|rapper|composer|producer|actor|actress|artist|performer|dj|band|group|duo|writer|songwriter|pianist|guitarist|dancer|conductor|entertainer|politician|director|disambiguation)\b/i
+const nontrivialName = (value: string): boolean =>
+  (value.match(/\p{L}/gu) ?? []).length >= 3 && !DISAMBIGUATOR.test(value)
+
+/** For manually entered stage/legal aliases, require both exact name parts in
+ * the lead and a known birth year. Never interpret an occupational parenthesis
+ * as an alias. A literal full name still follows the ordinary identity path. */
+export function canonicalArticleNamesPerson(text: string, name: string, birthDate: string | null): boolean {
+  const year = birthDate?.match(/^(\d{4})-\d{2}-\d{2}$/)?.[1]
+  if (birthDate && (!year || !wholeName(text, year))) return false
+  if (wholeName(text, name)) return true
+  if (!year) return false
+  const alias = name.trim().match(/^([^()]+) \(([^()]+)\)$/u)
+  if (!alias) return false
+  const [, outer, inner] = alias
+  if (!nontrivialName(outer) || !nontrivialName(inner) ||
+      normalName(outer) === normalName(inner) ||
+      ![outer, inner].some((part) => part.trim().split(/\s+/u).length >= 2)) return false
+  // Wiki article leads normally establish names and dates. Do not satisfy
+  // an alias match from incidental name mentions deeper in the article.
+  const lead = text.slice(0, 1000)
+  return wholeName(lead, outer) && wholeName(lead, inner) && wholeName(lead, year)
+}
+
 function isHuman(entity: JsonObject): boolean {
   const p31 = obj(entity.claims).P31
   return Array.isArray(p31) && p31.some((entry) => {
@@ -127,9 +167,9 @@ export async function discoverCanonicalWikipedia(
         page.title !== title || obj(page.pageprops).wikibase_item !== qid ||
         typeof page.extract !== 'string' || !page.extract.trim()) return null
     const text = page.extract.slice(0, MAX_TEXT)
-    // No namesake/alias guessing; exact name and known birth year are additional
-    // checks to a manually entered QID. Unsupported aliases stay pending.
-    if (!pageNamesPerson(text, candidate.name, candidate.birth_date)) return null
+    // Exact whole-token names and known dates corroborate the stored QID;
+    // the only alias exception requires both lead names and a known birth year.
+    if (!canonicalArticleNamesPerson(text, candidate.name, candidate.birth_date)) return null
     return {
       title,
       url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_')),
