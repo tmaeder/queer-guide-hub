@@ -5097,6 +5097,7 @@
       "signedOutEmptyTitle": "Sign in to see members",
       "signedOutEmptyBody": "Member profiles are visible once you sign in.",
       "ageFilterHint": "Only members who show their age on their profile match.",
+      "genderFilterHint": "Only members who show you their gender match.",
       "interestFilterHint": "Members who picked any of these and show their interests."
     },
     "friends": {

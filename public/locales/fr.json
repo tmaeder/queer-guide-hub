@@ -4931,6 +4931,7 @@
       "signedOutEmptyTitle": "Connectez-vous pour voir les membres",
       "signedOutEmptyBody": "Les profils des membres sont visibles une fois connecté·e.",
       "ageFilterHint": "Seuls les membres qui affichent leur âge sur leur profil apparaissent.",
+      "genderFilterHint": "Seuls les membres qui vous montrent leur genre apparaissent.",
       "interestFilterHint": "Les membres qui ont choisi l’un de ces centres d’intérêt et les affichent."
     },
     "friends": {
