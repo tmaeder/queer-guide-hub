@@ -143,3 +143,123 @@ describe('totals and city links', () => {
     expect(html).toContain('<li>Snowshoe — 1 event</li>');
   });
 });
+
+describe('Pride landing dates distinguish projected months from confirmed calendar days', () => {
+  const pride = (slug: string, date: string, extra: Record<string, unknown> = {}) => ({
+      ...event(slug, date),
+      city: 'Boston',
+      cities: { slug: 'boston', name: 'Boston' },
+      city_id: 'boston-city',
+      country: 'US',
+      address: 'Boston venue',
+      date_status: 'confirmed',
+      event_type: 'pride',
+      safety_gated: false,
+      is_public: true,
+      ...extra,
+    });
+  // Deliberately out of order. Preserve the existing server sort and all filters.
+  const rows = [
+    pride('confirmed', '2027-06-19T20:00:00+00:00'),
+    pride('legacy', '2027-06-20', { date_status: null }),
+    pride('projected-first', '2027-06-01T00:00:00+00:00', { date_status: 'projected' }),
+    pride('gated', '2027-06-01', { safety_gated: true }),
+    pride('private', '2027-06-02', { is_public: false }),
+    pride('duplicate', '2027-06-03', { duplicate_of_id: 'confirmed' }),
+    pride('cancelled', '2027-06-04', { status: 'cancelled' }),
+    pride('unconfirmed', '2027-06-06', { status: 'unconfirmed' }),
+    pride('projected-second', '2027-06-05T00:00:00+00:00', { date_status: 'projected' }),
+    pride('other-kind', '2027-06-07', { event_type: 'festival' }),
+    pride('other-year', '2028-06-01'),
+    pride('projected-third', '2027-06-12T00:00:00+00:00', { date_status: 'projected' }),
+  ];
+  const projections: URLSearchParams[] = [];
+  const servePrideRows = (country: 'US' | 'DE') => {
+    projections.length = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string) => {
+        const url = new URL(input);
+        const q = url.searchParams;
+        if (url.pathname.endsWith('/cities')) {
+          return new Response(
+            JSON.stringify([{ id: 'boston-city', name: 'Boston', slug: 'boston' }]),
+          );
+        }
+        projections.push(q);
+        const sourceRows =
+          country === 'US' ? rows : rows.map((row) => ({ ...row, country, city: 'Berlin' }));
+        let results = sourceRows.filter(
+          (row) =>
+            (!q.get('country') || q.get('country')?.includes(`"${row.country}"`)) &&
+            (q.get('event_type') !== 'eq.pride' || row.event_type === 'pride') &&
+            (q.get('safety_gated') !== 'eq.false' || !row.safety_gated) &&
+            (q.get('is_public') !== 'eq.true' || row.is_public) &&
+            (q.get('duplicate_of_id') !== 'is.null' || !row.duplicate_of_id) &&
+            (q.get('status') !== 'not.in.(cancelled,unconfirmed)' ||
+              !['cancelled', 'unconfirmed'].includes(row.status)) &&
+            q.getAll('start_date').every((condition) =>
+              condition.startsWith('gte.')
+                ? row.start_date >= condition.slice(4)
+                : condition.startsWith('lt.')
+                  ? row.start_date < condition.slice(3)
+                  : true,
+            ),
+        );
+        if (q.get('order')?.startsWith('start_date.asc')) {
+          results = [...results].sort((a, b) => a.start_date.localeCompare(b.start_date));
+        }
+        // Model PostgREST projection: a row has no date_status unless requested.
+        const hasDateStatus = q.get('select')?.split(',').includes('date_status');
+        return new Response(
+          JSON.stringify(
+            results.map((row) => ({
+              ...row,
+              date_status: hasDateStatus ? row.date_status : undefined,
+            })),
+          ),
+        );
+      }),
+    );
+  };
+
+  it.each([
+    '/pride/2027',
+    '/pride/2027/world',
+    '/pride/2027/region/americas',
+    '/pride/2027/region/europe',
+    '/pride/2027/boston',
+  ])('%s shows expected months without changing dates, links or visibility', async (path) => {
+    servePrideRows(path.endsWith('/europe') ? 'DE' : 'US');
+    const html = await (await resolveLandingRoute(env, path))!.text();
+    expect(cards(html)).toEqual([
+      '/events/projected-first',
+      '/events/projected-second',
+      '/events/projected-third',
+      '/events/confirmed',
+      '/events/legacy',
+    ]);
+    expect(html.match(/Expected June 2027/g)).toHaveLength(3);
+    expect(html).toContain('2027-06-19');
+    expect(html).toContain('2027-06-20');
+    for (const guessed of ['2027-06-01', '2027-06-05', '2027-06-12']) {
+      expect(html).not.toContain(guessed);
+    }
+    expect(html).toContain(`<link rel="canonical" href="https://queer.guide${path}">`);
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).not.toContain('noindex');
+    expect(projections).toHaveLength(1);
+    const query = projections[0];
+    expect(query.get('select')?.split(',')).toContain('date_status');
+    expect(query.get('event_type')).toBe('eq.pride');
+    expect(query.get('safety_gated')).toBe('eq.false');
+    expect(query.get('is_public')).toBe('eq.true');
+    expect(query.get('duplicate_of_id')).toBe('is.null');
+    expect(query.get('status')).toBe('not.in.(cancelled,unconfirmed)');
+    expect(query.getAll('start_date')).toEqual(['gte.2027-01-01', 'lt.2028-01-01']);
+    expect(query.get('order')).toMatch(/^start_date\.asc/);
+    if (path.endsWith('/boston')) expect(query.get('city_id')).toBe('eq.boston-city');
+    if (path.endsWith('/americas')) expect(query.get('country')).toContain('"US"');
+    if (path.endsWith('/europe')) expect(query.get('country')).toContain('"DE"');
+  });
+});
