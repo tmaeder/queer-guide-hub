@@ -54,12 +54,22 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
         if (map.postal_code && components.postcode) updates[map.postal_code] = components.postcode;
       }
 
-      // Auto-populate lat/lng from coordinates
+      // Auto-populate lat/lng from coordinates. For opted-in address fields,
+      // manually changing an address without a newly validated position must
+      // not leave directions pointing to the previous place.
       if (coordinates) {
         const latField = map.latitude || 'latitude';
         const lngField = map.longitude || 'longitude';
         updates[latField] = coordinates.lat;
         updates[lngField] = coordinates.lng;
+      } else if (
+        field.clearCoordinatesOnAddressChange &&
+        map.latitude &&
+        map.longitude &&
+        address.trim() !== String(value ?? '').trim()
+      ) {
+        updates[map.latitude] = null;
+        updates[map.longitude] = null;
       }
 
       // Apply text field + coordinate updates immediately
@@ -110,7 +120,14 @@ export function LocationField({ field, value, onChange, error, disabled, setFiel
         }
       }
     },
-    [onChange, setFields, field.relatedFields, resolveAddress],
+    [
+      onChange,
+      setFields,
+      field.relatedFields,
+      field.clearCoordinatesOnAddressChange,
+      value,
+      resolveAddress,
+    ],
   );
 
   return (

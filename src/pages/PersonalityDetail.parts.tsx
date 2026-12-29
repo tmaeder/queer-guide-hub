@@ -1,3 +1,11 @@
+import { useState } from 'react';
+import { Spotify, Youtube } from '@/components/icons/brand';
+import {
+  mediaKey,
+  mediaTitlePattern,
+  mediaTitleKey,
+  personalityMedia,
+} from '@/lib/personalityMedia';
 import { KnowledgeReferences } from '@/components/knowledge/KnowledgeReferences';
 import { buildCfSrcSet } from '@/utils/cloudflareOptimizations';
 import { PersonalityText } from '@/components/personalities/PersonalityText';
@@ -14,6 +22,10 @@ import { personalityProfessionLabel } from '@/lib/professionDisplay';
 import { calculateAge } from '@/lib/personAge';
 import { localizedCountryName } from '@/lib/localizedCountryName';
 import {
+  Music,
+  Waves,
+  X,
+  Play,
   ExternalLink,
   Calendar,
   MapPin,
@@ -540,6 +552,117 @@ function RelatedContent({ personality }: { personality: Personality }) {
   );
 }
 
+const players = {
+  Spotify: { icon: Spotify, color: 'var(--color-green-600)' },
+  YouTube: { icon: Youtube, color: 'var(--color-red-600)' },
+  'Apple Music': { icon: Music, color: 'var(--color-rose-600)' },
+  SoundCloud: { icon: Waves, color: 'var(--color-orange-600)' },
+};
+
+function PersonalityMedia({ personality }: { personality: Personality }) {
+  const { t } = useTranslation();
+  const [active, setActive] = useState<string>();
+  const links = personality.social_links ?? {};
+  const items = Object.entries(links).flatMap(([key, url]) => {
+    const media = mediaKey.test(key) && personalityMedia(url);
+    if (!media || typeof url !== 'string') return [];
+    const title = links[mediaTitleKey(key)];
+    return [{ ...media, url, key, title: typeof title === 'string' ? title.trim() : '' }];
+  });
+  if (!items.length) return null;
+  const music = items.some((item) => !item.trailer);
+  const movies = items.some((item) => item.trailer);
+  const heading =
+    music && movies
+      ? t('pages.personalities.ui.listenWatch', 'Listen & watch')
+      : music
+        ? t('pages.personalities.ui.listen', 'Listen')
+        : t('pages.personalities.ui.watch', 'Watch');
+  return (
+    <Card className="col-span-full min-w-0">
+      <CardHeader className="knowledge-card-header">
+        <CardTitle as="h2">{heading}</CardTitle>
+      </CardHeader>
+      <CardContent className="knowledge-card-content divide-y divide-border">
+        {items
+          .sort((a, b) => Number(a.trailer) - Number(b.trailer))
+          .map(({ provider, src, trailer, url, key, title }) => {
+            const kind = trailer
+              ? t('common.video', 'Video')
+              : t('pages.personalities.ui.playlist', 'Playlist');
+            const label = title || personality.name;
+            const caption = `${kind} · ${provider}`;
+            const { icon: Icon, color } = players[provider];
+            const open = active === key;
+            return (
+              <div key={key} className="py-2 last:pb-0 first:pt-0">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    className="group flex min-w-0 flex-1 items-center gap-2 sm:gap-4 rounded-element py-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
+                    aria-expanded={open}
+                    onClick={() => setActive(open ? undefined : key)}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 sm:size-11 shrink-0 place-items-center rounded-element text-white"
+                      style={{ backgroundColor: color }}
+                    >
+                      <Icon size={24} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm sm:text-base font-semibold leading-snug [overflow-wrap:anywhere]">
+                        {label}
+                      </span>
+                      <span className="block text-xs sm:text-sm text-muted-foreground">
+                        {caption}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors group-hover:bg-foreground group-hover:text-background group-aria-expanded:bg-foreground group-aria-expanded:text-background"
+                    >
+                      {open ? <X size={18} /> : <Play size={16} />}
+                    </span>
+                  </button>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 text-muted-foreground"
+                  >
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${label} · ${caption} ↗`}
+                    >
+                      <ExternalLink size={16} />
+                    </a>
+                  </Button>
+                </div>
+                {open && (
+                  <iframe
+                    title={`${label} · ${caption}`}
+                    src={src}
+                    className={
+                      provider === 'YouTube'
+                        ? 'my-2 w-full aspect-video min-h-[200px] rounded-container'
+                        : 'my-2 w-full h-[380px] rounded-container'
+                    }
+                    allow="encrypted-media; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                )}
+              </div>
+            );
+          })}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function PersonalityOverview({
   personality,
   editorial,
@@ -578,6 +701,8 @@ export function PersonalityOverview({
             </CardContent>
           </Card>
         )}
+
+        <PersonalityMedia key={personality.id} personality={personality} />
 
         {connection && (
           <Card>
@@ -816,6 +941,8 @@ export function PersonalitySidebar({ personality }: { personality: Personality }
 
         {(['social', 'performer'] as const).map((category) => {
           const links = splitLinksByCategory(personality.social_links)[category];
+          for (const key of Object.keys(links))
+            if (mediaKey.test(key) || mediaTitlePattern.test(key)) delete links[key];
           if (Object.keys(links).length === 0) return null;
           return (
             <Card key={category}>
