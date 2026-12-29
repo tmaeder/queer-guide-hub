@@ -8,6 +8,9 @@
         "file": "src/components/community/FriendsPanel.tsx"
       },
       {
+        "file": "src/components/safety/SosSendBar.tsx"
+      },
+      {
         "file": "src/components/profile/settings/SosContactsSettings.tsx"
       },
       {
@@ -62,8 +65,9 @@
       }
     ],
     "reviewed": {
-      "src/components/safety/sosGuideContent.ts": "bb1d2ecebb4eb5bf59546c3a5e9be9349076837d",
-      "src/components/community/FriendsPanel.tsx": "c4446ab95723e350fa5c0bfcd7a4a02506f77873",
+      "src/components/safety/sosGuideContent.ts": "7725218bdda173ca312c0d51bee90c9a8bd02e86",
+      "src/components/community/FriendsPanel.tsx": "a4bbc5d9ef144a75dfab7db6ae3d30bad91c35b8",
+      "src/components/safety/SosSendBar.tsx": "0124aa83b1b108cf0c186840a3fb6542407651d5",
       "src/components/profile/settings/SosContactsSettings.tsx": "e9d9e554f15e4fdb15d73b099bd335db4d1b3c88",
       "src/hooks/useSOS.tsx": "b7015f5254e6197395d33232362e2f23600d888d",
       "src/hooks/useSosContacts.ts": "082787fe4e4c264c24aceb003d6d9238095a21cb",
@@ -75,8 +79,8 @@
       "src/pages/admin/AdminAutomation.tsx": "dfb42da2173d323e94ca9cf68c39eaa23b97b4f4",
       "src/components/admin/automation/AutomationList.tsx": "d25cd02a88a301163da5eb0794938f23fa0b8ae9",
       "src/components/admin/process-map/describeAutomation.ts": "abfca5ade153ca7e723ad72198b3eacb85d8c5fb",
-      "src/i18n/locales/de.json#sos": "b3eec08411212c4a026d6bb768ebcaab879ce91e",
-      "src/i18n/locales/en.json#sos": "974d30a9dccbd766e7a21a6307e201b7e0d3bb8e",
+      "src/i18n/locales/de.json#sos": "51c5f660775974bb03f5755c6baddda9cc8c5a02",
+      "src/i18n/locales/en.json#sos": "1690b2484fc82557640ccb3c859205976fab1d28",
       "src/i18n/locales/de.json#settings.sections": "925d5f65bbdf9f015c590e33ef5589acc19af95f",
       "src/i18n/locales/en.json#settings.sections": "6b3ea35da7c5d26c8f453026db5bf958bcb54523",
       "supabase/migrations/20260623141131_sos_backend.sql": "3eaa82a75c25b08a3ffaf80814d4fa01960e6f4a",

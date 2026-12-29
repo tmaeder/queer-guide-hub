@@ -10,7 +10,7 @@ With SOS, a member alerts their friends on Queer Guide and, where possible, shar
 
 ## What happens when someone sends an SOS
 
-1. The member opens Hub → Friends, taps **SOS** and confirms.
+1. The member opens the Hub menu, taps **Send SOS** at the top and confirms. Members without friends on Queer Guide do not see the button.
 2. The device tries for up to 5 seconds to find the location. If that fails, the SOS is sent without it. The member then sees whether it was included.
 3. The server decides who receives the SOS. These are always accepted friends, and never anyone where a block exists.
 4. Every recipient gets an inbox alert and, where turned on, a push notification.
@@ -20,7 +20,7 @@ The next SOS is possible after 5 minutes. The server enforces this.
 
 ## Who receives an SOS
 
-Members set this in Settings → Sign-in & security → SOS contacts.
+Members set this in Hub → Friends → SOS contacts. The same choice is in Settings → Sign-in & security. The button in the Hub menu shows how many people it alerts.
 
 | Choice | Who is alerted |
 | --- | --- |

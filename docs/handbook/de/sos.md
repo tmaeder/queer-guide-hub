@@ -10,7 +10,7 @@ Mit SOS alarmiert ein Mitglied die eigenen Freund*innen auf Queer Guide und teil
 
 ## So läuft ein SOS ab
 
-1. Das Mitglied öffnet Hub → Freunde, tippt auf **SOS** und bestätigt.
+1. Das Mitglied öffnet das Hub-Menü, tippt oben auf **SOS senden** und bestätigt. Wer noch keine Freund*innen auf Queer Guide hat, sieht den Knopf nicht.
 2. Das Gerät versucht bis zu 5 Sekunden lang, den Standort zu bestimmen. Klappt das nicht, geht das SOS ohne Standort raus. Das Mitglied sieht danach, ob er dabei war.
 3. Der Server bestimmt, wer das SOS bekommt. Das sind immer nur angenommene Freund*innen, und nie jemand, bei dem eine Blockierung besteht.
 4. Alle Empfänger*innen bekommen einen Eintrag im Postfach und, wo eingeschaltet, eine Push-Nachricht.
@@ -20,7 +20,7 @@ Das nächste SOS ist nach 5 Minuten möglich. Diese Sperre setzt der Server durc
 
 ## Wer ein SOS bekommt
 
-Mitglieder legen das unter Einstellungen → Anmeldung & Sicherheit → SOS-Kontakte fest.
+Mitglieder legen das unter Hub → Freunde → SOS-Kontakte fest. Dieselbe Auswahl gibt es unter Einstellungen → Anmeldung & Sicherheit. Der Knopf im Hub-Menü zeigt, wie viele Personen er alarmiert.
 
 | Auswahl | Wer alarmiert wird |
 | --- | --- |
