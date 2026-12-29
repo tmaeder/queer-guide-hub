@@ -17,7 +17,7 @@ import TagsIndex from './TagsIndex';
 const GROUPS = [
   {
     key: 'personal',
-    color: 'bg-track-pink',
+    color: 'bg-track-green',
     label: 'Personal life',
     sections: ['identity', 'sex-relationships', 'health'],
   },
@@ -65,9 +65,9 @@ function KnowledgeLanding() {
   return (
     <>
       <PageContainer as="header" className="pb-0 md:pb-0">
-        <div className="grid items-center gap-6 rounded-panel bg-track-ring p-4 text-white md:grid-cols-2 md:p-6 lg:gap-8 lg:p-8">
+        <div className="grid items-center gap-6 rounded-panel bg-white bg-linear-to-r from-track-blue/15 to-track-blue/25 p-4 text-swatch-navy md:grid-cols-2 md:p-6 lg:gap-8 lg:p-8">
           <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-display leading-tight text-track-pink sm:text-hero md:text-display lg:text-hero xl:text-hero-xl">
+            <h1 className="m-0 break-words font-sans text-headline font-bold leading-tight tracking-tight text-swatch-navy sm:text-display md:text-headline lg:text-display xl:text-hero">
               {t('knowledge.title', 'Knowledge')}
             </h1>
             <p className="mt-4 max-w-reading text-pretty text-body sm:text-body-lg leading-relaxed">
@@ -98,7 +98,7 @@ function KnowledgeLanding() {
               />
               <Button
                 type="submit"
-                className="min-h-11 bg-track-pink px-2 text-track-ring hover:bg-track-pink/90 sm:px-6"
+                className="min-h-11 bg-swatch-navy px-2 text-white hover:bg-swatch-navy/90 sm:px-6"
               >
                 <span className="sr-only sm:not-sr-only">{t('common.search', 'Search')}</span>
                 <TransitIcon name="arrow-right" size={20} className="sm:hidden rtl:rotate-180" />
@@ -109,7 +109,7 @@ function KnowledgeLanding() {
                 <LocalizedLink
                   key={group.key}
                   to={{ pathname, search, hash: '#knowledge-' + group.key }}
-                  className="inline-flex min-h-11 items-center gap-2 text-15 font-bold text-white underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-2 text-15 font-bold text-swatch-navy underline-offset-4 hover:underline"
                 >
                   {t(`knowledge.directory.${group.key}`, group.label)}
                   <TransitIcon name="arrow-right" size={16} className="rotate-90" />
@@ -117,7 +117,7 @@ function KnowledgeLanding() {
               ))}
             </div>
           </div>
-          <div className="min-w-0 [&_figcaption_span]:text-white">
+          <div className="min-w-0 [&_figcaption_span]:text-swatch-navy">
             <KnowledgePhoto
               photo={{
                 ...KNOWLEDGE_EDITORIAL.identity.feature.photo,
@@ -137,7 +137,7 @@ function KnowledgeLanding() {
           aria-label={t('knowledge.navigation', 'Knowledge sections')}
           className="scroll-mt-24"
         >
-          <h2 className="mb-6 font-display text-headline leading-tight md:text-display">
+          <h2 className="mb-6 font-sans text-headline font-bold tracking-tight leading-tight text-swatch-navy dark:text-white md:text-display">
             {t('knowledge.exploreSections', 'Explore sections')}
           </h2>
           <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -148,7 +148,7 @@ function KnowledgeLanding() {
                 className="scroll-mt-24 min-w-0"
               >
                 <h3
-                  className={`mb-4 break-words rounded-container px-4 py-4 font-display text-headline leading-tight text-track-ring ${group.color}`}
+                  className={`mb-4 break-words rounded-container px-4 py-4 font-sans font-bold tracking-tight text-title leading-tight text-swatch-navy ${group.color}`}
                 >
                   {t(`knowledge.directory.${group.key}`, group.label)}
                 </h3>
@@ -176,7 +176,7 @@ function KnowledgeLanding() {
                             />
                             <div className="break-words px-4 pt-4 xl:px-6">
                               <div className="flex items-start justify-between gap-2">
-                                <h4 className="font-display text-headline leading-tight underline-offset-4 group-hover:underline">
+                                <h4 className="font-sans font-bold text-title tracking-tight text-swatch-navy dark:text-white leading-tight underline-offset-4 group-hover:underline">
                                   {t(`knowledge.sections.${id}.label`, section.label)}
                                 </h4>
                                 <TransitIcon
