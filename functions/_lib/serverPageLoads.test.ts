@@ -40,7 +40,7 @@ it('drops automated requests, previews, admin, errors and non-documents', () => 
     request({ 'sec-fetch-mode': 'cors' }),
     request({}, 'HEAD'),
     request({}, 'GET', 'preview.pages.dev'),
-    Object.assign(request(), { cf: { botManagement: { score: 8 } } }),
+    Object.assign(request(), { cf: { botManagement: { score: 8, detectionIds: [123] } } }),
     Object.assign(request(), { cf: { botManagement: { verifiedBot: true } } }),
   ])
     expect(pageLoadDevice(req, '/', page)).toBeNull();
@@ -64,6 +64,10 @@ it('sends only device class and tolerates ingest failures', async () => {
       ASSETS: { fetch },
     },
     'mobile',
+  );
+  expect(send).toHaveBeenCalledWith(
+    'https://example.org/rest/v1/rpc/record_server_page_load',
+    expect.objectContaining({ method: 'POST', redirect: 'manual' }),
   );
   expect(send).toHaveBeenCalledOnce();
   expect(send.mock.calls[0][1].body).toBe('{"p_device":"mobile"}');
