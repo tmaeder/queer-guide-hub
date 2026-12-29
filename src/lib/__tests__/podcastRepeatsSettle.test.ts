@@ -1,0 +1,105 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+
+const DIR = 'supabase/migrations';
+const read = (suffix: string) =>
+  readFileSync(
+    join(
+      DIR,
+      readdirSync(DIR).find((f) => f.endsWith(suffix))!,
+    ),
+    'utf8',
+  );
+
+const id = (n: number) => '00000000-0000-0000-0000-' + String(n).padStart(12, '0');
+const url = 'https://publisher.example/podcast/episode-one';
+const text = 'This is the complete public publisher episode description.';
+const raw = {
+  source_id: id(1),
+  url,
+  title: 'Episode One',
+  content: text,
+  published_at: '2026-12-20T12:00:00Z',
+  media_type: 'podcast',
+  audio_url: 'https://publisher.example/audio/one.mp3',
+  podcast_transcript_links: [],
+};
+const norm = {
+  sourceId: url,
+  name: raw.title,
+  description: text,
+  urls: [url],
+  metadata: {
+    source_id: id(1),
+    url,
+    media_type: 'podcast',
+    audio_url: raw.audio_url,
+    podcast_transcript_links: [],
+    published_at: raw.published_at,
+  },
+};
+
+it('stops reading a podcast episode after three identical finished captures', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create schema api_private;create role anon;create role authenticated;create role service_role;
+ create table news_sources(id uuid primary key,feed_type text,source_type text,is_active bool,auto_paused bool,is_aggregator bool);
+ create table ingestion_staging(id uuid primary key,source_name text,source_type text,target_table text,source_entity_id text,raw_data jsonb,normalized_data jsonb,disposition text,review_status text,reviewed_by uuid,reviewed_at timestamptz,target_record_id uuid,enriched_data jsonb,dedup_details jsonb,created_at timestamptz,ai_validation_status text);
+ create table news_articles(id uuid primary key,source_id uuid,url text,title text,content text,excerpt text,image_url text,author text,published_at timestamptz,media_type text,audio_url text,duration_seconds integer,podcast_transcript_links jsonb,podcast_transcript_feed_links jsonb,duplicate_of_id uuid,archived_at timestamptz,seo_indexable bool,quality_status text,quality_decision jsonb,auto_publish_blocked_reasons text[],integrity_flags text[],sensitivity_flags jsonb,needs_attention bool,editorial_note text,podcast_transcript_pending bool,podcast_text_pending_since timestamptz,has_code_residue bool,canonical_url text);
+ create table content_revisions(source_table text,source_id uuid,actor_kind text);
+ create function api_private.review_news_machine_outcome(jsonb) returns text language sql stable as $$select 'review'$$;
+ insert into news_sources values('${id(1)}','podcast','rss',true,false,false);`);
+    await db.exec(read('_news_settled_rejections.sql'));
+    await db.exec(read('_rss_podcast_exact_capture_replay.sql'));
+    const migration = read('_podcast_repeats_settle_after_three_reads.sql');
+    await db.exec(migration);
+    await db.exec(migration);
+
+    let n = 1;
+    const capture = (disposition: string, r: object = raw) =>
+      db.query(
+        `insert into ingestion_staging values($1,'rss-news','rss-news','news_articles',$2,$3,$4,$5,$6,null,null,null,'{}','{}',timestamptz '2026-12-20' + $7 * interval '1 hour','approved')`,
+        [
+          id(100 + ++n),
+          url,
+          r,
+          norm,
+          disposition,
+          disposition === 'pending' ? 'auto' : 'rejected',
+          n,
+        ],
+      );
+    const settled = async (r: object = raw) =>
+      (
+        await db.query('select * from public.rss_podcast_settled_captures($1)', [
+          JSON.stringify([{ id: url, raw: r, normalized: norm }]),
+        ])
+      ).rows.length;
+
+    await capture('inserted');
+    await capture('updated');
+    expect(await settled()).toBe(0);
+
+    // the outcome does not matter, only that nothing changed
+    await capture('rejected');
+    expect(await settled()).toBe(1);
+
+    // a changed episode is read again
+    expect(await settled({ ...raw, content: text + ' New paragraph.' })).toBe(0);
+    expect(await settled({ ...raw, image_url: 'https://publisher.example/new.jpg' })).toBe(0);
+
+    // nothing is skipped while a capture is still being checked
+    await capture('pending');
+    expect(await settled()).toBe(0);
+    await db.exec(`delete from ingestion_staging where disposition = 'pending'`);
+    expect(await settled()).toBe(1);
+
+    // the publisher changed the title and went back: the first version is read again
+    await capture('updated', { ...raw, title: 'Working title' });
+    expect(await settled()).toBe(0);
+  } finally {
+    await db.close();
+  }
+}, 30000);
